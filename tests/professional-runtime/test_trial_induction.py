@@ -4,6 +4,7 @@
 # Constitutional basis: C-023, C-035, C-059, C-063, C-071, C-079
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import uuid
@@ -92,6 +93,25 @@ async def test_real_adapter_gives_a_bounded_trial_reply_for_every_trial_skill(sk
     assert len(reply) <= MAXIMUM_REPLY_CHARACTERS
 
 
+async def test_real_adapter_reads_the_customers_words_even_when_the_runtime_sends_no_piece_states() -> None:
+    client = _client()
+    try:
+        turn = await client.induction_turn(
+            mandate=_mandate(TRIAL_SKILLS[0]),
+            execution_id=uuid.uuid4(),
+            idempotency_key=uuid.uuid4(),
+            correlation_id=uuid.uuid4(),
+            customer_text="i am beauty artist in viman nagar pune",
+            answered_turns=1,
+        )
+    finally:
+        await client.close()
+
+    reply = render_reply(turn, include_notice=False, turn_number=1)
+    assert "Viman Nagar Pune" in reply and "only my guesses" in reply and reply.endswith("?")
+    assert "I have what I need" not in reply and "add it under Our Business" not in reply and len(reply) <= MAXIMUM_REPLY_CHARACTERS
+
+
 async def test_adapter_refusals_become_one_stable_error() -> None:
     wrong_secret = _client(bearer="not-the-service-secret")
     wrong_artifact = _client()
@@ -137,9 +157,25 @@ async def test_a_result_whose_digest_does_not_match_its_output_is_refused() -> N
 
 
 def test_a_finished_induction_says_so_and_still_carries_the_trial_notice() -> None:
-    reply = render_reply({"kind": "INDUCTION_TURN", "nextQuestion": None, "summaryState": "READY", "sideEffects": []})
+    done = {"kind": "INDUCTION_TURN", "nextQuestion": None, "summaryState": "READY", "sideEffects": [], "confirmedRequirementRefs": ["DMA-IND-007"]}
 
-    assert reply == f"{TRIAL_NOTICE}\n\n{INDUCTION_COMPLETE}"
+    assert render_reply(done) == f"{TRIAL_NOTICE}\n\n{INDUCTION_COMPLETE}"
+    assert render_reply({**done, "confirmedRequirementRefs": [], "pieceStates": {"who": {"state": "CONFIRMED"}}}).endswith(INDUCTION_COMPLETE)
+
+
+@pytest.mark.parametrize(
+    "turn",
+    [
+        {"summaryState": "READY"},
+        {"summaryState": "INCOMPLETE", "confirmedRequirementRefs": ["DMA-IND-007"]},
+        {"summaryState": "READY", "confirmedRequirementRefs": [], "pieceStates": {"kind": {"state": "SEEN"}, "where": {"state": "TOLD"}}},
+    ],
+)
+def test_readiness_is_never_claimed_without_a_confirmed_piece_and_the_reply_is_one_question(turn: dict[str, Any]) -> None:
+    replies = [render_reply({"kind": "INDUCTION_TURN", "nextQuestion": None, "sideEffects": [], **turn}, include_notice=False, turn_number=n) for n in range(4)]
+
+    assert all("I have what I need" not in reply and reply.endswith("?") and reply.count("?") == 1 for reply in replies)
+    assert all(first != second for first, second in itertools.pairwise(replies))
 
 
 @pytest.mark.parametrize(

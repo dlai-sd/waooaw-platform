@@ -24,6 +24,7 @@
       {"pieceId": "fee", "label": {"en": "A first appointment costs"}},
       {"pieceId": "rep", "label": {"en": "How often clients return"}}
     ],
+    "freeText": {"kind": {"pieceId": "kind", "words": ["beauty artist", "makeup artist", "make-up artist", "bridal makeup", "beautician", "hair stylist", "beauty salon", "beauty parlour", "beauty parlor", "mehendi artist", "salon"]}},
     "neverClaim": ["guarantee", "guaranteed", "100%", "best salon", "number one", "#1", "permanent result", "गारंटी", "100% सफल", "गॅरंटी"]
   }
 }

@@ -35,6 +35,7 @@ journeys:
   - slice-5-navigation-alerts-oversight
   - slice-6-agent-operation-dma-journey
   - slice-7-social-connections
+  - slice-8-ai-native-trial
 synthetic:
   customers_per_run: 2
   max_open_relationships: 20

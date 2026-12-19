@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 176,
-   "digest": "19230084b34a6caa",
+   "files": 178,
+   "digest": "e91c2690cf258177",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 492,
-   "digest": "4a336888af188168",
+   "files": 494,
+   "digest": "b197d379b35f81cb",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 977,
-   "digest": "160577f52467e93c",
+   "digest": "2e01857f17cca827",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "3cc4f9bcd120eb26",
+   "digest": "d51dfe91193a4552",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

@@ -5,8 +5,10 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -17,14 +19,17 @@ public sealed class ProfessionalsController : ControllerBase
 {
     private readonly IProfessionalCatalog _catalog;
     private readonly IRelationshipTrialOwnerGateway _trialOwners;
+    private readonly IConfiguration _configuration;
 
     public ProfessionalsController(
         IProfessionalCatalog catalog,
-        IRelationshipTrialOwnerGateway trialOwners
+        IRelationshipTrialOwnerGateway trialOwners,
+        IConfiguration configuration
     )
     {
         _catalog = catalog;
         _trialOwners = trialOwners;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -114,7 +119,7 @@ public sealed class ProfessionalsController : ControllerBase
                 disclosureRevision = disclosure.DisclosureRevision,
                 termsVersion = disclosure.TermsVersion,
                 suitability = disclosure.Suitability,
-                capabilitySignals = disclosure.Skills.Take(3).Select(skill => skill.DisplayName),
+                capabilitySignals = disclosure.Skills.Take(4).Select(skill => skill.DisplayName),
                 limitations = disclosure.Limitations,
                 customerRights = disclosure.CustomerRights,
                 eligibility = disclosure.Eligibility,
@@ -138,6 +143,8 @@ public sealed class ProfessionalsController : ControllerBase
                 schemaVersion = "1.0.0",
                 producedAt = DateTimeOffset.UtcNow,
                 nextCursor,
+                // The Founder switch as a plain flag: a customer with no trial relationship cannot read it from workspace outputs.
+                nativeTrialCard = AiNativeTrialSwitch.IsOn(_configuration),
                 items,
             }
         );

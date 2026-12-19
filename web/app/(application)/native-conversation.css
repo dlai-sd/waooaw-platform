@@ -15,8 +15,15 @@
   padding: clamp(.75rem, 2vw, 1.5rem);
   border-radius: 1.5rem;
   color: var(--color-puzzle-ink);
-  background: var(--color-puzzle-board);
-  box-shadow: 0 0 0 1px var(--color-border), 0 1rem 2.5rem
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 12%,
+    color-mix(in srgb, var(--color-focus) 26%, var(--color-puzzle-board)) 0%,
+    color-mix(in srgb, var(--color-focus) 10%, var(--color-puzzle-board)) 42%,
+    var(--color-puzzle-board) 72%
+  );
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-focus) 14%, var(--color-border)), 0 0 70px 6px
+    color-mix(in srgb, var(--color-focus) 18%, transparent), inset 0 0 80px
+    color-mix(in srgb, var(--color-focus) 10%, transparent), 0 1rem 2.5rem
     color-mix(in srgb, var(--color-puzzle-shade-solid) 14%, transparent);
 }
 .nt-top {
@@ -160,8 +167,12 @@
 .nt-card-panel {
   padding: 1.125rem;
   border-radius: 1.5rem;
-  background: color-mix(in srgb, var(--color-puzzle-paper) 70%, var(--color-puzzle-board));
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-puzzle-light) 11%, transparent),
+    color-mix(in srgb, var(--color-puzzle-light) 3%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px var(--color-border), inset 0 0 40px color-mix(in srgb, var(--color-focus) 8%, transparent);
   min-width: 0;
 }
 .nt-card-panel h2 {
@@ -173,6 +184,30 @@
   margin: .25rem 0 .75rem;
   font-size: .8125rem;
   color: var(--color-puzzle-ink-soft);
+}
+.nt-start {
+  display: grid;
+  justify-items: start;
+  gap: .25rem;
+}
+.nt-start .nt-hint {
+  max-width: 56ch;
+}
+.nt-start-go {
+  padding: .625rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-puzzle-ink);
+  background: color-mix(in srgb, var(--color-focus) 20%, var(--color-puzzle-board));
+  box-shadow: inset 0 0 0 2px var(--color-focus);
+}
+.nt-start-go:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .nt-ex {
   margin: .5rem 0 0;
@@ -290,8 +325,12 @@
   padding: 1.125rem;
   border-radius: 1.5rem;
   height: 100%;
-  background: color-mix(in srgb, var(--color-puzzle-paper) 70%, var(--color-puzzle-board));
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-puzzle-light) 11%, transparent),
+    color-mix(in srgb, var(--color-puzzle-light) 3%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px var(--color-border), inset 0 0 40px color-mix(in srgb, var(--color-focus) 8%, transparent);
 }
 .nt-goal.confirmed {
   background: color-mix(in srgb, var(--color-puzzle-ok) 16%, var(--color-puzzle-board));
@@ -687,7 +726,15 @@
   position: relative;
   width: 100%;
   margin: 0 auto;
-  padding: .125rem 0;
+  padding: clamp(.5rem, 1.6vw, 1rem);
+  border-radius: 1.25rem;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 35%,
+    color-mix(in srgb, var(--color-puzzle-light) 7%, var(--color-puzzle-tray)),
+    var(--color-puzzle-tray)
+  );
+  box-shadow: inset 0 .125rem .75rem color-mix(in srgb, var(--color-puzzle-shade-solid) 34%, transparent), 0 0 0 1px
+    color-mix(in srgb, var(--color-puzzle-light) 10%, transparent);
 }
 .nt-svg,
 .nt-demo,
@@ -699,9 +746,30 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: max(18rem, calc(100dvh - 22rem));
+  max-height: max(26rem, calc(100dvh - 14rem));
   margin: 0 auto;
   overflow: visible;
+}
+.nt-svg.reflow {
+  max-height: none;
+}
+.nt-pcs {
+  fill: url(#ntp-sheen);
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nt-sheen-hi {
+  stop-color: var(--color-puzzle-light);
+  stop-opacity: 0.16;
+}
+.nt-sheen-mid {
+  stop-color: var(--color-puzzle-light);
+  stop-opacity: 0;
+}
+.nt-sheen-lo {
+  stop-color: var(--color-puzzle-shade-solid);
+  stop-opacity: 0.26;
 }
 .nt-lit {
   lighting-color: var(--color-puzzle-light);
@@ -721,39 +789,41 @@
   transform: translate(-2px, -5px);
 }
 .nt-pcp {
-  fill: var(--color-puzzle-empty);
+  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-wait), var(--color-puzzle-tile));
+  stroke: color-mix(in srgb, var(--h) 55%, transparent);
+  stroke-width: 1.6;
   transition: fill .3s;
   transform-box: fill-box;
   transform-origin: center;
   filter: url(#ntp-b0);
 }
 .nt-pc.opt .nt-pcp {
-  fill: color-mix(in srgb, var(--color-text) 3%, var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--h) 7%, var(--color-puzzle-tile));
   stroke: var(--color-puzzle-border);
   stroke-width: 1.6;
   stroke-dasharray: 5 5;
 }
 .nt-pc.ask .nt-pcp {
-  fill: color-mix(in srgb, var(--color-puzzle-ask) var(--puzzle-mix-ask), var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--color-puzzle-ask) var(--puzzle-mix-ask), var(--color-puzzle-tile));
   stroke: var(--color-puzzle-ask);
-  stroke-width: 2.4;
-  filter: url(#ntp-b1);
+  stroke-width: 2.8;
+  filter: url(#ntp-b1) drop-shadow(0 0 .5rem color-mix(in srgb, var(--color-puzzle-ask) 70%, transparent));
   animation: nt-glow 2.4s ease-in-out infinite;
 }
 .nt-pc.chk .nt-pcp {
-  fill: color-mix(in srgb, var(--color-puzzle-ask) 32%, var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--color-puzzle-ask) 28%, var(--color-puzzle-tile));
   filter: url(#ntp-b1);
 }
 .nt-pc.told .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-told), var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-told), var(--color-puzzle-tile));
   filter: url(#ntp-b1);
 }
 .nt-pc.seen .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-seen), var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-seen), var(--color-puzzle-tile));
   filter: url(#ntp-b1);
 }
 .nt-pc.ok .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-tile));
 }
 .nt-pc:hover .nt-pcp {
   filter: url(#ntp-b2);
@@ -790,12 +860,6 @@
   line-height: 1;
   letter-spacing: .5px;
   pointer-events: none;
-}
-.nt-mark.back text {
-  fill: color-mix(in srgb, var(--color-puzzle-ink) 10%, transparent);
-}
-.nt-mark.front text {
-  fill: transparent;
 }
 .nt-mark.done.front text {
   fill: color-mix(in srgb, var(--color-puzzle-ink) 12%, transparent);
@@ -837,56 +901,58 @@
   gap: 2px;
   overflow: hidden;
   font-size: 12px;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--color-puzzle-ink);
   pointer-events: none;
 }
 .nt-pfl {
-  font-size: 10px;
-  letter-spacing: .06em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--color-puzzle-ink-soft);
+  color: var(--color-puzzle-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .nt-pfv {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .nt-pfv em {
-  font-weight: 400;
+  font-weight: 500;
   font-style: normal;
-  color: var(--color-puzzle-ink-soft);
+  color: var(--color-puzzle-ink);
 }
 .nt-pf.a2 .nt-pfv {
-  font-size: 15px;
+  font-size: 17px;
   -webkit-line-clamp: 4;
 }
 .nt-pf.a4 .nt-pfv {
-  font-size: 19px;
+  font-size: 21px;
   -webkit-line-clamp: 6;
 }
 .nt-pf.a2 .nt-pfl,
 .nt-pf.a4 .nt-pfl {
-  font-size: 11px;
+  font-size: 12px;
 }
 .nt-pfs {
   margin-top: auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--color-puzzle-ink);
 }
 .nt-pfs i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--color-puzzle-ink-soft);
   flex: none;
@@ -928,7 +994,7 @@
   margin-top: auto;
 }
 .nt-pc.conn .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-board));
+  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-tile));
 }
 .nt-star {
   font-style: normal;
@@ -1142,7 +1208,8 @@
 }
 
 /* ---- The puzzle box: lid, ribbon and a loop that shows how the pieces fit ---- */
-.nt-fit {
+/* Named apart from the goal's `.nt-fit` chip row in native-trial.css, which would turn this wrapper into a flex row. */
+.nt-boxfit {
   container-type: inline-size;
   position: relative;
   width: min(100%, calc((100dvh - 24.5rem) * 1.38));
@@ -1355,8 +1422,13 @@
   border-radius: 999px;
   font-weight: 600;
   font-size: max(.78rem, 1.54cqw);
-  color: var(--color-cta-text);
-  background: var(--color-cta);
+  color: var(--color-puzzle-note-ink);
+  background: linear-gradient(
+    160deg,
+    var(--color-puzzle-ribbon-hi),
+    color-mix(in srgb, var(--color-puzzle-ribbon) 85%, var(--color-cta))
+  );
+  box-shadow: 0 0 26px color-mix(in srgb, var(--color-puzzle-ribbon-hi) 55%, transparent);
   animation: nt-go 2s ease-in-out infinite;
 }
 .nt-go i {
@@ -1486,6 +1558,7 @@
 .nt-sc[viewBox] {
   stroke: var(--color-puzzle-on-deep);
   stroke-width: 2;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-puzzle-on-deep) 70%, transparent));
 }
 .nt-box.cut {
   cursor: default;
@@ -1530,6 +1603,7 @@
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--color-puzzle-shade-solid) 40%, transparent));
 }
 .nt-dl {
+  text-rendering: geometricPrecision;
   fill: var(--color-puzzle-on-deep);
   font-size: 10px;
   font-weight: 600;
@@ -1538,6 +1612,7 @@
   text-anchor: middle;
 }
 .nt-dv {
+  text-rendering: geometricPrecision;
   fill: var(--color-puzzle-on-deep);
   font-size: 12.5px;
   font-weight: 500;
@@ -1556,7 +1631,7 @@
 
 @keyframes nt-glow {
   50% {
-    opacity: 0.55;
+    opacity: 0.8;
   }
 }
 @keyframes nt-attend {
@@ -1709,6 +1784,7 @@
 @keyframes nt-go {
   50% {
     transform: translateX(5px);
+    box-shadow: 0 0 38px color-mix(in srgb, var(--color-puzzle-ribbon-hi) 80%, transparent);
   }
 }
 @keyframes nt-sc {
@@ -1835,9 +1911,10 @@
   .nt-rib {
     display: none;
   }
-  .nt-fit {
+  .nt-boxfit {
     min-width: 0;
     width: 100%;
+    padding-inline: .75rem;
   }
   .nt-demowrap {
     display: none;
@@ -1857,7 +1934,7 @@
 @media (prefers-reduced-motion: reduce) {
   .nt-canvas *,
   .nt-canvas *::before,
-  .nt-fit *,
+  .nt-boxfit *,
   .nt-card {
     animation: none !important;
     transition-duration: .01ms !important;

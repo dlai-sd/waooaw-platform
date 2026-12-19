@@ -598,10 +598,10 @@
   },
   {
    "path": "src/business-platform/Controllers/ProfessionalsController.cs",
-   "sha": "bc4b72af771eb070",
-   "lines": 177,
+   "sha": "04da6f8c359b9ef8",
+   "lines": 184,
    "symbols": [
-    "class ProfessionalsController:16"
+    "class ProfessionalsController:18"
    ]
   },
   {
@@ -8902,10 +8902,10 @@
   },
   {
    "path": "tests/business-platform.Tests/ProfessionalsControllerTests.cs",
-   "sha": "ceed902672c1c899",
-   "lines": 480,
+   "sha": "1cf281a951a17a2b",
+   "lines": 536,
    "symbols": [
-    "class ProfessionalsControllerTests:18"
+    "class ProfessionalsControllerTests:20"
    ]
   },
   {

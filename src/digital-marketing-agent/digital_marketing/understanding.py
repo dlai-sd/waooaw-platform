@@ -95,6 +95,8 @@ class _Checks:
         self.injection_reason = document["injection"]["reason"]
         self.skip_maximum = int(document["skip"]["maximumLength"])
         self.skip = [re.compile(p, flags) for p in document["skip"]["patterns"]]
+        self.place = dict(document["freeText"]["place"])
+        self.replies = dict(document["replies"])
 
 
 @lru_cache(maxsize=1)
@@ -343,10 +345,66 @@ def validate_understanding_result(raw: Any) -> dict[str, Any]:
     }
 
 
+_LETTER = "A-Za-z\u0900-\u097F"
+_WORD = rf"[{_LETTER}][{_LETTER}'’-]*"
+
+
+@lru_cache(maxsize=1)
+def _place_pattern() -> re.Pattern[str]:
+    config = load_checks().place
+    introducers = "|".join(re.escape(word) for word in sorted(config["introducers"], key=len, reverse=True))
+    head = rf"{_WORD}(?:[ \t]+{_WORD}){{0,{int(config['maximumWords']) - 1}}}"
+    tail = rf"(?:[ \t]*,[ \t]*{_WORD}(?:[ \t]+{_WORD}){{0,{int(config['maximumTrailingWords']) - 1}}})?"
+    return re.compile(rf"(?<![{_LETTER}])(?:{introducers})[ \t]+(?P<value>{head}{tail})", re.IGNORECASE)
+
+
+def _read_place(digits: str, start: int, end: int) -> tuple[str, int, int] | None:
+    """A place the customer's words seem to name: what follows 'in', 'at' or 'near', cut at an end word. Only a guess, so the caller marks it INFERRED."""
+    config = load_checks().place
+    ends = {word.lower() for word in config["endWords"]}
+    refused = {word.lower() for word in config["notPlaceFirstWords"]}
+    for found in _place_pattern().finditer(digits, start, end):
+        value_start = found.start("value")
+        kept_end = value_start
+        kept = 0
+        for token in re.finditer(r"\S+", found.group("value")):
+            bare = token.group().strip(",").lower()
+            if bare in ends or (kept == 0 and bare in refused):
+                break
+            kept += 1
+            kept_end = value_start + token.end()
+        if kept == 0:
+            continue
+        value = digits[value_start:kept_end].strip(" ,")
+        if len(value) < 2:
+            continue
+        return (value.title() if value == value.lower() and value.isascii() else value), found.start(), value_start + len(digits[value_start:kept_end].rstrip(" ,"))
+    return None
+
+
+def _read_kind(pack: Mapping[str, Any], digits: str, start: int, end: int) -> tuple[str, str, int, int] | None:
+    """The business kind a pack's own declared words name (`induction.freeText.kind`); a pack with none gives nothing, and the reader then asks."""
+    declared = pack["induction"].get("freeText", {}).get("kind")
+    words = declared.get("words") if isinstance(declared, Mapping) else None
+    if not isinstance(words, list) or not isinstance(declared.get("pieceId"), str):
+        return None
+    usable = sorted((word.strip() for word in words if isinstance(word, str) and word.strip()), key=len, reverse=True)
+    if not usable:
+        return None
+    alternation = "|".join(r"\s+".join(re.escape(part) for part in word.split()) for word in usable)
+    found = re.search(rf"(?<![{_LETTER}])(?:{alternation})(?![{_LETTER}])", digits[start:end], re.IGNORECASE)
+    if not found:
+        return None
+    value = found.group()
+    return declared["pieceId"], (value[0].upper() + value[1:] if value == value.lower() else value), start + found.start(), start + found.end()
+
+
 class FallbackReader:
     """The reader with no model: URL, handle, phone and money shapes, the pack's patterns and its routing words, and pointing.
     It places what it can read and never claims what it cannot: a shape it cannot read is an UNCLEAR mention, free text it
-    routes by keyword is only INFERRED, and only a piece the customer pointed at takes the customer's words as STATED."""
+    routes by keyword is only INFERRED, and only a piece the customer pointed at takes the customer's words as STATED.
+    With no piece pointed at it also guesses the business kind (only from the words the pack declares) and a place after 'in',
+    'at' or 'near'; both are INFERRED, so the customer confirms them on the board. It is a stopgap for when no model is available."""
 
     def read(
         self,
@@ -438,6 +496,16 @@ class FallbackReader:
                     start, end = max(runs, key=lambda run: run[1] - run[0])
                     add(pointed["pieceId"], text[start:end], "STATED", 0.5, start, end)
         elif not pointed:
+            place_piece = load_checks().place["pieceId"]
+            for index, (start, end) in enumerate(sentences):
+                kind = _read_kind(pack, digits, start, end)
+                if kind and kind[0] in pieces and pieces[kind[0]]["shape"] is None:
+                    add(kind[0], kind[1], "INFERRED", 0.4, kind[2], kind[3])
+                    claimed.add(index)
+                place = _read_place(digits, start, end) if place_piece in pieces and place_piece not in facts else None
+                if place and pieces[place_piece]["shape"] == "place":
+                    add(place_piece, place[0], "INFERRED", 0.4, place[1], place[2])
+                    claimed.add(index)
             routes = [(route["pieceId"], [re.compile(k, re.IGNORECASE) for k in route["keywords"]]) for route in induction.get("routing", [])]
             for index, (start, end) in enumerate(sentences):
                 segment = digits[start:end]

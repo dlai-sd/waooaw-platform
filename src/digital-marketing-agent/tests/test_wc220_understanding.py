@@ -423,7 +423,7 @@ def test_t9_08_the_induction_output_names_outputs_and_understanding_at_the_top_l
     assert len(out["outputs"]) == 1 and out["outputs"][0]["componentKind"] == "PUZZLE"
     assert validate_puzzle_declaration(out["outputs"][0])["data"]["progress"]["inPlace"] == 1
     assert validate_understanding_result(out["understanding"])["facts"][0]["pieceId"] == "who"
-    assert "puzzle" not in out and out["nextQuestion"]["text"].startswith("I ")
+    assert "puzzle" not in out and out["nextQuestion"]["text"].startswith("You told me: ") and out["nextQuestion"]["text"].endswith("?")
 
 
 def test_t9_08_the_reader_result_or_failure_from_the_tool_loop_is_used() -> None:

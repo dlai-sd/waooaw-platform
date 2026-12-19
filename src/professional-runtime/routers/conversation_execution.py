@@ -683,7 +683,7 @@ async def _dispatch_trial_induction(
             answered_turns=answered_turns,
             **new_call,
         )
-        text = render_reply(turn, include_notice=answered_turns == 0, note=note)
+        text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns)
         if hook is not None:
             # R011: the agent speaks first, about something it already observed. A turn the agent starts is not counted against the chat allowance.
             try:

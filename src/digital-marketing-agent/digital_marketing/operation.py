@@ -20,15 +20,15 @@ from urllib.parse import urlparse
 from .connect_intent import asks_to_connect
 from .employment import _load_json
 from .goal_guard import JudgementInvalid
-from .goal_data import GoalDataInvalid
-from .goal_reader import GoalsInvalid, goals_requested, normalised_goal_state
+from .goal_data import GoalDataInvalid, load_goal_words
+from .goal_reader import GoalsInvalid, goal_id_for, goals_requested, goals_turn, normalised_goal_state
 from .goal_turn import goal_flow
 from .owner_message import item, owner_message
 from .picture import clean_refs, findings_are_confirmed, observations_from_facts, picture_view, planner_context_fields, planner_question
 from .planner_learning import clean_lessons, fold_ledger_lessons
 from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
-from .understanding import UnderstandingInvalid, confirmed_requirement_refs, run_payload_turn, understanding_requested
+from .understanding import UnderstandingInvalid, confirmed_requirement_refs, load_checks, run_payload_turn, understanding_requested
 
 SENSITIVE_LAYERS = frozenset({"RELIGION", "POLITICS"})
 ALWAYS_SUGGESTED_LAYERS = ("FESTIVAL", "LOCAL", "SEASON")
@@ -37,6 +37,7 @@ LAYER_FIT = {
     "ART": frozenset({"beauty", "design", "photography", "education", "boutique", "studio"}),
 }
 MAXIMUM_CANDIDATES = 200
+MAXIMUM_REPLY_SENTENCE = 390
 MAXIMUM_PROPOSALS = 100
 _IDENTIFIER = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
 _UNSAFE_TEXT = re.compile(r"[<>{}`\\]")
@@ -390,6 +391,79 @@ def _with_ledger_lessons(payload: dict[str, Any]) -> dict[str, Any]:
     return {**payload, "goalState": state}
 
 
+def _trial_words_to_read(payload: dict[str, Any]) -> bool:
+    """A Trial turn that carries the customer's words is always read into the puzzle; counting turns never stands in for reading them."""
+    text = payload.get("customerText")
+    return payload.get("engagementMode") == "TRIAL" and isinstance(text, str) and bool(text.strip())
+
+
+def _lower_first(text: str) -> str:
+    return text[:1].lower() + text[1:]
+
+
+def _ask_text(piece: dict[str, Any] | None, turn: int) -> str:
+    """One plain question for a piece, in the pack's own words where it declares them, wrapped differently on consecutive turns."""
+    replies = load_checks().replies
+    if piece is None:
+        return "Please say it again, or point at the piece."
+    declared = piece.get("ask")
+    ask = declared["en"] if isinstance(declared, dict) and isinstance(declared.get("en"), str) else replies["askFallback"].format(label=_lower_first(piece["label"]["en"]))
+    wrappers = replies["askWrappers"]
+    return wrappers[turn % len(wrappers)].format(ask=ask, askLower=_lower_first(ask))
+
+
+def _goal_item(goal: dict[str, Any]) -> str:
+    measure = next((m for m in load_goal_words()["measures"] if m["measureId"] == goal["measureId"]), None)
+    words = measure["perMonth"]["en"] if measure else "a month"
+    return load_checks().replies["goalItem"].format(amount=goal["amount"], measure=words)
+
+
+def _read_goals_from_words(payload: dict[str, Any], turn_id: str) -> dict[str, Any] | None:
+    """With no model reading the words, a number tied to a measure ('40 enquiries in a month') is proposed as a goal: PROPOSED, never confirmed.
+    The owner confirms it on the goal tab. A model result or failure in the payload means a model already read the words, so nothing is added.
+    Returns the new goal state (only when a goal was newly placed), the newly placed goals, and whether any goal was read at all."""
+    text = payload.get("customerText")
+    if payload.get("readerResult") is not None or payload.get("readerFailure") is not None or not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        run = goals_turn(payload.get("goalState"), text, turn_id=turn_id, induction_approved=False)
+    except (GoalsInvalid, GoalDataInvalid, UnderstandingInvalid):
+        return None
+    read = [entry for entry in run["accepted"] if entry.get("kind") == "GOAL"]
+    placed = [run["state"]["goals"][goal_id_for(entry["measureId"])] for entry in read if entry.get("placed") == "PLACED"]
+    return {"state": run["state"] if placed else None, "placed": placed, "seen": bool(read)}
+
+
+def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, Any] | None, turn: int, items: int = 4) -> str:
+    """What was read from the customer's words, said first and plainly: what they told me, what is only my guess, or that nothing could be read.
+    It names at most `items` pieces and never says the profile is ready; only the board's confirmed pieces can do that."""
+    replies = load_checks().replies
+    labels = {piece["pieceId"]: piece["label"]["en"] for piece in pack["induction"]["pieces"]}
+    new = set(outcome["recent"]["landed"]) | set(outcome["recent"]["found"])
+    told: list[str] = []
+    guessed: list[str] = []
+    for fact in outcome["result"]["facts"]:
+        if fact["pieceId"] not in new or not fact["value"] or fact["status"] == "UNCLEAR":
+            continue
+        entry = f"{_lower_first(labels.get(fact['pieceId'], fact['pieceId']))}: {_clip_words(fact['value'])}"
+        (guessed if fact["status"] in ("INFERRED", "OBSERVED") else told).append(entry)
+    guessed += [_goal_item(goal) for goal in (goals or {"placed": []})["placed"]]
+    told, guessed = told[:items], guessed[: max(items - len(told[:items]), 1 if guessed else 0)]
+    parts = []
+    if told:
+        parts.append(replies["told"].format(items="; ".join(told)))
+    if guessed:
+        parts.append(replies["picked"].format(items="; ".join(guessed)))
+    if not parts:
+        nothing = [replies["nothingNew"]] if outcome["accepted"] or (goals and goals["seen"]) else replies["nothingRead"]
+        parts.append(nothing[turn % len(nothing)])
+    return " ".join(parts)
+
+
+def _clip_words(value: str, maximum: int = 60) -> str:
+    return value if len(value) <= maximum else value[: maximum - 1].rstrip() + "…"
+
+
 def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
     """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns.
 
@@ -414,6 +488,9 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
         raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID") from error
     pack, outcome, declaration = run["pack"], run["outcome"], run["declaration"]
+    goals_read = None if on_goal_tab else _read_goals_from_words(payload, outcome["turnId"])
+    words_said = isinstance(payload.get("customerText"), str) and bool(payload["customerText"].strip())
+    turn_number = payload["answeredTurns"] if isinstance(payload.get("answeredTurns"), int) and not isinstance(payload.get("answeredTurns"), bool) else 0
     confirmed = confirmed_requirement_refs(pack, outcome["pieceStates"])
     requirements = copy.deepcopy(requirements)
     for requirement in requirements:
@@ -424,17 +501,28 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     next_question: dict[str, Any] | None = None
     if question:
         piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == question["pieceId"]), None)
-        label = piece["label"]["en"] if piece else None
         next_question = {
             "requirementRef": piece["requirementRef"] if piece and piece.get("requirementRef") else None,
             "pieceId": question["pieceId"],
             "kind": "ASK_PIECE" if piece else "SAY_AGAIN",
             "reasonKey": question["reasonKey"],
             "skippable": question["skippable"],
-            "text": f"I would like to know: {label}." if label else "Please say it again, or point at the piece.",
+            "text": _ask_text(piece, turn_number),
         }
     # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
     planner = payload.get("planner")
+    if next_question is None and words_said and not on_goal_tab and not (isinstance(planner, dict) and planner.get("enabled") is True):
+        # Words came in and nothing could be placed, so every piece is still waiting: ask the first piece the pack needs, one plain question.
+        first = next((p for p in pack["induction"]["pieces"] if p["needed"] and outcome["pieceStates"][p["pieceId"]]["state"] == "WAIT"), None)
+        if first is not None:
+            next_question = {
+                "requirementRef": first.get("requirementRef"),
+                "pieceId": first["pieceId"],
+                "kind": "ASK_PIECE",
+                "reasonKey": "ask.reason." + first["pieceId"],
+                "skippable": bool(first["optional"]),
+                "text": _ask_text(first, turn_number),
+            }
     planner_view: dict[str, Any] | None = None
     if not on_goal_tab and isinstance(planner, dict) and planner.get("enabled") is True:
         declined = [ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64]
@@ -443,6 +531,15 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
         )
         next_question = planner_question(planner_view, question["pieceId"] if question else None, str(payload.get("language") or "en"))
+    elif next_question is not None and words_said and not on_goal_tab:
+        # What was read comes first, then the one question. It travels in the question's text (the 1.1 owner message carries structure only).
+        # A reflection that does not fit is made shorter by naming fewer pieces, never cut mid-sentence.
+        budget = MAXIMUM_REPLY_SENTENCE - len(next_question["text"]) - 1
+        for items in (4, 2, 1):
+            reflection = _reflection(pack, outcome, goals_read, turn_number, items)
+            if len(reflection) <= budget:
+                next_question = {**next_question, "text": f"{reflection} {next_question['text']}"}
+                break
     # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
     learning = list(outcome["learning"])
     if not on_goal_tab:
@@ -469,6 +566,9 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         "learning": learning,
         "sideEffects": [],
     }
+    if goals_read and goals_read["state"] is not None:
+        # A goal read from free text is only proposed; the owner confirms it on the goal tab.
+        result["goalState"] = goals_read["state"]
     if (offer := asks_to_connect(payload.get("customerText"))) is not None:
         # Offered, never done: the web shows the connection card, and the owner chooses on Google's own screen.
         result["offerConnection"] = offer
@@ -527,7 +627,7 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
         not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
     ):
         raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    if understanding_requested(payload) or goals_requested(payload):
+    if understanding_requested(payload) or goals_requested(payload) or _trial_words_to_read(payload):
         return _understood_induction_turn(payload, requirements)
     if answered_turns and payload.get("engagementMode") != "TRIAL":
         # WC197-R009, deprecated for a Trial (WC220-R062): each earlier customer message answered one question, so the next
@@ -587,7 +687,7 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
         "kind": "INDUCTION_TURN",
         "opening": "Here is what I already found about your business."
         if first_turn and labels
-        else ("Thank you. To keep this, add it under Our Business." if answered_turns else None),
+        else ("Thank you. To keep this, add it under Our Business." if answered_turns and payload.get("engagementMode") != "TRIAL" else None),
         "labels": labels,
         "nextQuestion": question,
         "summaryState": state,
