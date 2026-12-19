@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 977,
-   "digest": "8b7bc3a7f4ed1efd",
+   "digest": "160577f52467e93c",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

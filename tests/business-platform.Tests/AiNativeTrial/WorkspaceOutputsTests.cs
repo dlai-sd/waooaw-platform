@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Waooaw.BusinessPlatform.Controllers;
@@ -290,6 +291,23 @@ public sealed class WorkspaceOutputsTests
             view.Outputs.Select(output => output.GetProperty("componentKind").GetString()!).ToArray()
         );
         Assert.Equal("out_puzzle_79", view.Outputs[^1].GetProperty("outputId").GetString());
+    }
+
+    [Fact]
+    public void ThePointerRowIsDeclaredAsDependingOnItsMessageSoTheMessageIsAlwaysSavedFirst()
+    {
+        // The database holds a foreign key from the pointer row to the message row. If the model does not declare it, the two rows saved
+        // together can be written in the wrong order and the send fails with a 23503 foreign key violation (seen live on Demo, 2026-12-19).
+        using var db = new ConversationFitnessDbFactory(Guid.NewGuid().ToString("N")).CreateDbContext();
+        var pointer = db.Model.FindEntityType(typeof(ConversationMessagePointer))!;
+
+        var foreignKey = Assert.Single(pointer.GetForeignKeys());
+
+        Assert.Equal(typeof(ConversationMessage), foreignKey.PrincipalEntityType.ClrType);
+        Assert.Equal(
+            [nameof(ConversationMessagePointer.MessageId)],
+            foreignKey.Properties.Select(property => property.Name)
+        );
     }
 
     [Fact]

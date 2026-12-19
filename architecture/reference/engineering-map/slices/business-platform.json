@@ -889,8 +889,8 @@
   },
   {
    "path": "src/business-platform/Infrastructure/ConversationStoreDbContext.cs",
-   "sha": "2ce0472c9542943a",
-   "lines": 838,
+   "sha": "b8c8b068abf9c6bb",
+   "lines": 845,
    "symbols": [
     "class ConversationProjection:7",
     "class ConversationMessage:19",
@@ -6771,10 +6771,10 @@
   },
   {
    "path": "tests/business-platform.Tests/AiNativeTrial/WorkspaceOutputsTests.cs",
-   "sha": "ea1044017142babe",
-   "lines": 440,
+   "sha": "29de0ec77f0a8c5e",
+   "lines": 458,
    "symbols": [
-    "class WorkspaceOutputsTests:19"
+    "class WorkspaceOutputsTests:20"
    ]
   },
   {
