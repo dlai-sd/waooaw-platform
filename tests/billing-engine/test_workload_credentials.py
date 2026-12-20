@@ -245,6 +245,18 @@ def test_hot_reload_swaps_the_delegation_key_set_without_restart(cloud) -> None:
     assert verify_token(auth.verifier, token(first.bp_key, kid_of(first), now, "e4")).envelope_id == "e4"
 
 
+def test_the_professional_runtime_actor_source_is_accepted_and_an_unknown_one_is_not(cloud) -> None:
+    pair = fx.build_pair(cloud)
+    snapshot = accept(pair)
+    now = int(cloud.now.timestamp())
+    verifier = DelegatedContextVerifier(
+        snapshot.grants, snapshot.delegation_keys, ReplayStore(), now=lambda: now, anchors=lambda: snapshot.anchors
+    )
+    assert verify_token(verifier, token(pair.bp_key, kid_of(pair), now, "pr-1", actor_source="PR_RUNTIME")).envelope_id == "pr-1"
+    with pytest.raises(ServiceAuthError, match="DELEGATED_CONTEXT_INVALID"):
+        verify_token(verifier, token(pair.bp_key, kid_of(pair), now, "pr-2", actor_source="ANYONE"))
+
+
 def test_envelope_key_must_be_active_currently_valid_chained_and_carry_the_oid(cloud) -> None:
     pair = fx.build_pair(cloud, delegation={"activate_after": timedelta(minutes=10)})
     snapshot = accept(pair)

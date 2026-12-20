@@ -922,12 +922,13 @@ async def _execute(
                 if dumped.get(name) is None:
                     dumped.pop(name, None)
         return JSONResponse(dumped)
-    except EmploymentAuthError:
+    except EmploymentAuthError as error:
+        logger.warning("service_auth decision=deny target=ai-runtime route=%s step=%s", route, getattr(error, "step", ""))
         return JSONResponse({"code": "GENERATION_UNAUTHORIZED"}, status_code=401)
     except EmploymentDispatchStoppedError:
         return JSONResponse({"code": "GENERATION_STOPPED"}, status_code=423)
-    except ValueError:
-        logger.warning("Generation source or read authority conflicts")
+    except ValueError as error:
+        logger.warning("Generation source or read authority conflicts: %s", error)
         return JSONResponse({"code": "GENERATION_BINDING_CONFLICT"}, status_code=409)
     except httpx.HTTPStatusError as error:
         logger.warning("Original generation read authority withheld: %s", error.response.status_code)

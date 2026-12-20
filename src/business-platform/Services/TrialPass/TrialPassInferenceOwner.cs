@@ -342,7 +342,7 @@ public sealed class TrialPassInferenceOwner(
             || request.ContributionRef != caller.ContributionId
             || request.RelationshipRef != caller.RelationshipId
             || mandate.IdempotencyIdentity != caller.IdempotencyKey
-            || mandate.IdempotencyIdentity != request.ContributionRef
+            || request.ContributionRef == mandate.IdempotencyIdentity
             || mandate.TenantId != caller.TenantId
             || mandate.RelationshipId != caller.RelationshipId
             || mandate.ActorId != caller.ActorId

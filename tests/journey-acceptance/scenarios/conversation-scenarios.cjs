@@ -70,6 +70,42 @@ async function signIn(page, customer) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function register(page, customer) {
+  await page.goto("/register?returnTo=%2Fmarketplace", { waitUntil: "domcontentloaded" }).catch(async () => {
+    await page.waitForLoadState("domcontentloaded");
+    await page.goto("/register?returnTo=%2Fmarketplace", { waitUntil: "domcontentloaded" });
+  });
+  const name = page.locator('input[autocomplete="name"]');
+  const phone = page.locator('input[type="tel"]');
+  const finish = page.getByRole("button", { name: /^register$/i });
+  const first = await Promise.race([
+    name.waitFor({ state: "visible", timeout: 20000 }).then(() => "profile"),
+    phone.waitFor({ state: "visible", timeout: 20000 }).then(() => "phone"),
+    finish.waitFor({ state: "visible", timeout: 20000 }).then(() => "finish"),
+    page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 20000 }).then(() => "done"),
+  ]).catch(() => "done");
+  if (first === "done") return;
+  if (first === "profile") {
+    await name.fill("Synthetic Customer");
+    await page.locator('input[autocomplete="organization"]').fill("My Beauty Studio");
+    await page.getByLabel(/type of business/i).fill("Beauty Artist");
+    await page.getByRole("button", { name: /save and continue/i }).click();
+    await phone.waitFor({ state: "visible", timeout: 30000 });
+  }
+  if (await phone.isVisible()) {
+    const digits = customer.userId.replace(/[^0-9a-f]/gi, "").slice(0, 7);
+    await phone.fill(`+1555${String(Number.parseInt(digits, 16) % 10000000).padStart(7, "0")}`);
+    await page.getByRole("button", { name: /send whatsapp verification code/i }).click();
+    const code = page.locator('input[name="code"]');
+    await code.waitFor({ state: "visible", timeout: 30000 });
+    await code.fill("123456");
+    await page.getByRole("button", { name: /verify code/i }).click();
+    await finish.waitFor({ state: "visible", timeout: 30000 });
+  }
+  await finish.click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 60000, waitUntil: "commit" });
+}
+
 async function startTrial(page) {
   await page.goto("/marketplace");
   await page.waitForLoadState("domcontentloaded");
@@ -314,6 +350,7 @@ async function main() {
     let conversation;
     try {
       await signIn(page, RUN.customers[label]);
+      await register(page, RUN.customers[label]);
       await startTrial(page);
       conversation = new Conversation(page, await relationshipId(page));
       await conversation.learnSkill();

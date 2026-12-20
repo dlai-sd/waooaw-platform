@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Https;
 
 namespace Waooaw.WorkloadIdentity;
 
-public sealed class InferenceWorkloadRejectedException : Exception;
+public sealed class InferenceWorkloadRejectedException(string? reason = null) : Exception(reason ?? "rejected");
 
 public sealed record InferenceWorkloadContext(Guid TenantId, Guid RelationshipId, Guid ActorId, string Role,
     Guid ContributionId, Guid ExecutionId, Guid IdempotencyKey, IReadOnlyDictionary<string, string> ExpectedVersions);
@@ -112,7 +112,17 @@ public sealed class InferenceWorkloadValidator(IConfiguration configuration, Tim
                 || value.GetProperty("request_digest").GetString() != digest
                 || value.GetProperty("not_before").GetInt64() > now || expires <= now
                 || value.GetProperty("issued_at").GetInt64() > now || expires - value.GetProperty("issued_at").GetInt64() > 60)
-                throw new InferenceWorkloadRejectedException();
+                throw new InferenceWorkloadRejectedException(
+                    "claims:" + string.Join(',', new (string Name, bool Failed)[]
+                    {
+                        ("issuer", value.GetProperty("issuer_uri").GetString() != callerUri),
+                        ("audience", value.GetProperty("target_audience").GetString() != target.GetProperty("audience").GetString()),
+                        ("route_operation", value.GetProperty("route").GetString() != route || value.GetProperty("operation").GetString() != operation),
+                        ("purpose", value.GetProperty("purpose").GetString() != purpose),
+                        ("actor_source", value.GetProperty("actor_source").GetString() != actorSource),
+                        ("digest", value.GetProperty("request_digest").GetString() != digest),
+                        ("window", value.GetProperty("not_before").GetInt64() > now || expires <= now || value.GetProperty("issued_at").GetInt64() > now || expires - value.GetProperty("issued_at").GetInt64() > 60),
+                    }.Where(check => check.Failed).Select(check => check.Name)));
             using var signingCertificate = inbound is null
                 ? X509CertificateLoader.LoadCertificateFromFile(Path.Combine(credentials!, "workloads", callerName, "delegation-cert.pem"))
                 : inbound.DelegationCertificate(callerName, value.GetProperty("key_id").GetString()!) ?? throw new InferenceWorkloadRejectedException();

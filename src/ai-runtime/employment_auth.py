@@ -24,7 +24,9 @@ MAX_ENVELOPE_LIFETIME_SECONDS = 60
 
 
 class EmploymentAuthError(RuntimeError):
-    pass
+    def __init__(self, code: str = "AIR_EMPLOYMENT_UNAUTHORIZED", step: str = "") -> None:
+        super().__init__(code)
+        self.step = step
 
 
 def _expand_route_grants(value: object) -> list[dict[str, Any]]:
@@ -205,23 +207,23 @@ class EmploymentWorkloadAuth:
         certificate_der = request.scope.get("state", {}).get(PEER_CERTIFICATE_STATE_KEY)
         authorization = request.headers.get("Authorization", "")
         if certificate_der is None or not authorization.startswith("Bearer "):
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED")
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "no_peer_certificate_or_bearer")
         try:
             certificate = x509.load_der_x509_certificate(certificate_der)
         except ValueError as error:
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED") from error
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "peer_certificate_unreadable") from error
         peer_identity = self._peer_identity(certificate)
         try:
             payload_part, signature_part = authorization.removeprefix("Bearer ").split(".", maxsplit=1)
             payload = _decode(payload_part)
             context = DelegatedContext(**json.loads(payload))
         except (TypeError, ValueError, KeyError, json.JSONDecodeError) as error:
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED") from error
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "context_unreadable") from error
         if payload != _canonical_context(context) and payload != _dotnet_canonical_context(context):
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED")
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "context_not_canonical")
         public_key = self._public_keys.get((context.issuer_uri, context.key_id))
         if public_key is None:
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED")
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "delegation_key_unknown")
         try:
             signature = _decode(signature_part)
             if isinstance(public_key, ed25519.Ed25519PublicKey):
@@ -229,32 +231,32 @@ class EmploymentWorkloadAuth:
             else:
                 public_key.verify(signature, payload, ec.ECDSA(hashes.SHA256()))
         except InvalidSignature as error:
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED") from error
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", "signature_invalid") from error
         grant = RouteGrant(peer_identity, self.audience, request.method, route, operation, 1)
         now = self._now()
         correlation_id = request.headers.get("X-Correlation-Id", "")
-        exact = (
-            grant in self._grants
-            and context.schema_version == "1.0"
-            and context.issuer_uri == peer_identity
-            and context.target_audience == self.audience
-            and context.method == request.method
-            and context.route == route
-            and context.operation == operation
-            and context.contract_major == 1
-            and context.request_digest == request_digest
-            and context.actor_source == "BP_SESSION"
-            and (relationship_id is None or context.relationship_id == relationship_id)
-            and bool(context.tenant_id)
-            and bool(context.actor_subject)
-            and context.correlation_id == correlation_id
-            and (idempotency_key is None or context.idempotency_key == idempotency_key)
-            and context.not_before <= now < context.expires_at
-            and context.issued_at <= now
-            and 0 < context.expires_at - context.issued_at <= MAX_ENVELOPE_LIFETIME_SECONDS
-        )
-        if not exact:
-            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED")
+        checks = {
+            "grant": grant in self._grants,
+            "schema_version": context.schema_version == "1.0",
+            "issuer_is_peer": context.issuer_uri == peer_identity,
+            "audience": context.target_audience == self.audience,
+            "method": context.method == request.method,
+            "route": context.route == route,
+            "operation": context.operation == operation,
+            "contract_major": context.contract_major == 1,
+            "request_digest": context.request_digest == request_digest,
+            "actor_source": context.actor_source == "BP_SESSION",
+            "relationship": relationship_id is None or context.relationship_id == relationship_id,
+            "tenant": bool(context.tenant_id),
+            "actor_subject": bool(context.actor_subject),
+            "correlation": context.correlation_id == correlation_id,
+            "idempotency": idempotency_key is None or context.idempotency_key == idempotency_key,
+            "validity_window": context.not_before <= now < context.expires_at and context.issued_at <= now,
+            "lifetime": 0 < context.expires_at - context.issued_at <= MAX_ENVELOPE_LIFETIME_SECONDS,
+        }
+        if not all(checks.values()):
+            failed = ",".join(name for name, ok in checks.items() if not ok)
+            raise EmploymentAuthError("AIR_EMPLOYMENT_UNAUTHORIZED", f"failed:{failed}")
         self._replay_store.consume(
             (
                 peer_identity,

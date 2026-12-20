@@ -257,19 +257,20 @@ public sealed class Wc223InferencePassTests
             Web
         )!;
         var run = execution ?? Execution;
+        var contribution = new Guid("00000000-0000-0000-0000-0000000000c1");
         var caller = new InferenceCaller(
             Tenant,
             Relationship,
             mandate.ActorId,
             mandate.ActorRole,
-            mandate.IdempotencyIdentity,
+            contribution,
             run,
             mandate.IdempotencyIdentity
         );
         var request = new ConversationInferenceRequest(
             run,
             Guid.Empty,
-            mandate.IdempotencyIdentity,
+            contribution,
             Relationship,
             new string('a', 64),
             new string('b', 64),

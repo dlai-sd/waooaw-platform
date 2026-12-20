@@ -121,6 +121,7 @@ def verify_peer(response: httpx.Response, expected_peer: str | None) -> None:
         return
     stream = response.extensions.get("network_stream")
     ssl_object = stream.get_extra_info("ssl_object") if stream is not None else None
-    der = ssl_object.getpeercert(binary_form=True) if ssl_object is not None else None
+    # Positional on purpose: httpcore's sync stream hands back the raw C-level socket object, which refuses keyword arguments.
+    der = ssl_object.getpeercert(True) if ssl_object is not None else None
     if not der or certificate_uris(x509.load_der_x509_certificate(der)) != [expected_peer]:
         raise ValueError("peer workload identity mismatch")

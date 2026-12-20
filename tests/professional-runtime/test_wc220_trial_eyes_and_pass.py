@@ -647,7 +647,13 @@ def test_the_generation_port_sends_the_input_under_the_pass_and_never_a_layer_or
     trusted, key, payload = gateway.sent[0]
     assert answer["state"] == "COMPLETED" and "promptLayers" not in payload and "tier" not in payload
     assert payload["operationalMandate"] == {"mandateId": "p1"} and payload["skillCompletion"]["toolRequestId"] == "tr_planner0"
-    assert str(key) == payload["contributionRef"] == str(skill_completion_key(grant.invocation_id, 1, "tr_planner0"))
+    # AI Runtime hashes its own dump of the request, so the optional members must be present as nulls or the signed digest never matches.
+    assert {name: payload[name] for name in ("conversationId", "batch", "conversationService")} == {
+        "conversationId": None,
+        "batch": None,
+        "conversationService": None,
+    }
+    assert str(key) == str(skill_completion_key(grant.invocation_id, 1, "tr_planner0")) != payload["contributionRef"]
     assert (
         trusted.actor_subject == "actor-1"
         and trusted.effective_role == "OWNER"

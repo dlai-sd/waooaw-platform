@@ -19,6 +19,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtensionOID, ObjectIdentifier
 
 MAX_ENVELOPE_LIFETIME_SECONDS = 60
+# The peer allow-list per operation is the real guard; the Professional Runtime signs its own trial-spend calls with this source.
+ACTOR_SOURCES = frozenset({"BP_SESSION", "PR_RUNTIME"})
 PEER_CERTIFICATE_STATE_KEY = "adr046.peer_certificate_der"
 DELEGATION_SIGNING_OID = ObjectIdentifier("1.3.6.1.4.1.55555.46.1")
 
@@ -263,7 +265,7 @@ class DelegatedContextVerifier:
             and context.operation == operation
             and context.contract_major == contract_major
             and context.request_digest == request_digest
-            and context.actor_source == "BP_SESSION"
+            and context.actor_source in ACTOR_SOURCES
             and context.not_before <= now < context.expires_at
             and context.issued_at <= now
             and 0 < context.expires_at - context.issued_at <= MAX_ENVELOPE_LIFETIME_SECONDS

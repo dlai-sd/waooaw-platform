@@ -1277,3 +1277,16 @@ def test_default_spawn_starts_a_real_child_process(monkeypatch) -> None:
     monkeypatch.setattr(entrypoint.subprocess, "Popen", popen)
     assert entrypoint._spawn(["a", "b"]) is popen.return_value
     popen.assert_called_once_with(["a", "b"])
+
+
+def test_verify_peer_reads_the_certificate_from_a_socket_that_refuses_keyword_arguments(monkeypatch) -> None:
+    import holder_client_support
+
+    # httpcore's sync stream returns the raw C-level socket, whose getpeercert takes the flag positionally only.
+    stream = SimpleNamespace(get_extra_info=lambda _name: SimpleNamespace(getpeercert=lambda binary_form, /: b"der"))
+    monkeypatch.setattr(holder_client_support.x509, "load_der_x509_certificate", lambda der: der)
+    monkeypatch.setattr(holder_client_support, "certificate_uris", lambda certificate: ["spiffe://demo/billing"])
+    response = SimpleNamespace(extensions={"network_stream": stream})
+    holder_client_support.verify_peer(response, "spiffe://demo/billing")
+    with pytest.raises(ValueError, match="mismatch"):
+        holder_client_support.verify_peer(response, "spiffe://demo/other")

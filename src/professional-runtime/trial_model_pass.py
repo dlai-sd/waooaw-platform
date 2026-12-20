@@ -161,11 +161,17 @@ class TrialPassGeneration:
         turn = self._turn_for(grant.relationship_id)
         idempotency = skill_completion_key(grant.invocation_id, grant.step_number, grant.tool_request_id)
         execution = uuid5(UUID(grant.relationship_id), f"{grant.turn_id}:execution")
+        # AI Runtime refuses a call whose contribution is its own idempotency key (a contribution is the work, the key is the step).
+        contribution = uuid5(UUID(grant.relationship_id), f"{grant.turn_id}:contribution")
         payload: dict[str, Any] = {
             "schemaVersion": SCHEMA_VERSION,
             "relationshipRef": grant.relationship_id,
+            # AI Runtime hashes its own dump of the request, nulls included, so the optional members are named here exactly as it dumps them.
+            "conversationId": None,
+            "batch": None,
+            "conversationService": None,
             "executionId": str(execution),
-            "contributionRef": str(idempotency),
+            "contributionRef": str(contribution),
             "operationalMandate": dict(grant.mandate),
             "input": {"text": body["input"]["text"], "language": body["input"].get("language", "en")},
             "skillCompletion": {
@@ -195,7 +201,7 @@ class TrialPassGeneration:
             tenant_id=turn.tenant_id,
             relationship_id=grant.relationship_id,
             purpose="CONVERSATION_GENERATION",
-            subject_reference=str(idempotency),
+            subject_reference=str(contribution),
             request_digest=payload["requestDigest"],
             command_id=str(execution),
             idempotency_key=str(idempotency),
