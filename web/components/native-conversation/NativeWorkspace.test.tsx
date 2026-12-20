@@ -378,10 +378,12 @@ describe('the jigsaw first (WC-221 J-01, J-02, J-06, J-07, A-05)', () => {
     expect(panel.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('keeps the older header when there is no puzzle to show', () => {
+  it('keeps the breadcrumb and the drawn title out of the way before the first tile exists too', () => {
     render(<NativeWorkspace initial={answer([])} locale="en" relationshipId="r-1" />);
 
-    expect(screen.getByRole('link', { name: 'My agents' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My agents' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to our relationship' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Our professional at work' })).toHaveClass('visually-hidden');
   });
 
   it('points without drawing a bar above the board, and carries the tile label and state for the composer chip', () => {

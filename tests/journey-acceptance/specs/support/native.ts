@@ -74,14 +74,36 @@ export interface TimelineTurn {
 }
 
 /** The relationship the run already holds, one this customer already started, or a new trial, so a marketplace probe exists. */
-export async function relationshipOf(page: Page, run: Run): Promise<string> {
+export async function relationshipOf(page: Page, run: Run, seed = true): Promise<string> {
   const known = run.value("relationshipId");
   if (known !== undefined) {
+    if (seed) {
+      await seedBoard(run, page, known);
+    }
     return known;
   }
   const relationship = (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
   run.setValue("relationshipId", relationship);
+  if (seed) {
+    await seedBoard(run, page, relationship);
+  }
   return relationship;
+}
+
+/** A new trial has no board until the customer says something about the business (the page asks for exactly that), so the first note is sent once. */
+async function seedBoard(run: Run, page: Page, relationshipId: string): Promise<void> {
+  const before = await readOutputs(run, page, relationshipId);
+  if (before.status !== 200 || !before.switchOn || before.puzzleDeclared) {
+    return;
+  }
+  await openNativePage(page, relationshipId);
+  await converse(page, "We run a bridal studio in Viman Nagar, Pune. Our customers are women planning their weddings.");
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    if ((await readOutputs(run, page, relationshipId)).puzzleDeclared) {
+      return;
+    }
+    await page.waitForTimeout(5000);
+  }
 }
 
 /** W2: the platform's own answer for the AI native workspace, through the web application's same-origin route. */
@@ -106,6 +128,16 @@ export async function readOutputs(run: Run, page: Page, relationshipId: string):
     })),
     categories: (puzzle?.data?.categories ?? []).map((category) => category.categoryId ?? ""),
   };
+}
+
+/** The pages before the customer's first note: the switch is on and the workspace answers; the board itself is drawn from the first note. */
+export function requireNativeSwitch(outputs: NativeOutputs): void {
+  if (outputs.status !== 200) {
+    throw new BlockedByFlag(`the workspace outputs route answered HTTP ${outputs.status}: the AI native build is not deployed or switch ${UI_SWITCH} is off ${SWITCH_OWNER}`);
+  }
+  if (!outputs.switchOn) {
+    throw new BlockedByFlag(`Founder switch ${UI_SWITCH} is off ${SWITCH_OWNER}`);
+  }
 }
 
 /** A switch that is off, or a build that is not deployed, is BLOCKED-BY-FLAG with the exact switch name, never a pass or a failure. */

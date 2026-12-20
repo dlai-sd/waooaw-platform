@@ -510,17 +510,12 @@ export function NativeWorkspace({
   return (
     <div className={boardFirst ? 'nt-canvas nt-boardfirst' : 'nt-canvas'}>
       {stoppedStrip}
-      {boardFirst ? null : (
+      {boardFirst || !trialLine ? null : (
         <div className="nt-top">
-          <nav aria-label={copy.breadcrumbHome} className="nt-crumbs">
-            <Link href="/professionals/mine">{copy.breadcrumbAgents}</Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/relationships/${encodeURIComponent(relationshipId)}`}>{copy.breadcrumbHome}</Link>
-          </nav>
-          {trialLine ? <span className="nt-trialchip">{trialLine}</span> : null}
+          <span className="nt-trialchip">{trialLine}</span>
         </div>
       )}
-      <h1 className={boardFirst ? 'nt-title visually-hidden' : 'nt-title'}>{copy.workspaceTitle}</h1>
+      <h1 className="nt-title visually-hidden">{copy.workspaceTitle}</h1>
 
       <TrialEndPanel
         approvePending={approvePending}

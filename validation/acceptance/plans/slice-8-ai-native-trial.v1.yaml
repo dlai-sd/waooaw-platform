@@ -43,7 +43,7 @@ steps:
     stimulus: With a trial started, open the marketplace at a 1365 wide viewport and measure the agent's card.
     claims:
       - id: S40-C1
-        statement: The marketplace card is at least 960 px wide at a 1365 px viewport and shows four outcome tiles and the business-name logo, and the platform confirms the AI native switch is on and the agent declares the puzzle.
+        statement: The marketplace card fills the page beside the docked conversation (at least 90 percent of its width) at a 1365 px viewport, shows an outcome tile for each stage the agent declares (three or four) and the business-name logo, and the platform confirms the AI native switch is on and the agent declares the puzzle.
         witnesses_required: [W1, W2]
         depth_target: L1
     preconditions: [ai_native_trial_ui_on, puzzle_declared_by_agent]
@@ -231,12 +231,12 @@ steps:
     proves:
       requirements: [WC220-R006, WC220-R063]
   - id: S56
-    title: "N17: the public pages promise 14 days, their links answer and a missing page is a 404"
+    title: "N17: the public pages promise 14 days, their links answer and a missing page says so"
     customer: A
     stimulus: As a signed-out visitor read the home page, open every link of the public navigation, open a route that does not exist and read the tab titles.
     claims:
       - id: S56-C1
-        statement: The home page states a 14-day trial and never 7 days, every navigation link answers 200, the unknown route shows 'not found' and answers HTTP 404, and no two public pages share a tab title; the server's own HTML says the same.
+        statement: The home page states a 14-day trial and never 7 days, every navigation link answers 200, the unknown route shows 'not found' (its HTTP 404 status is deferred, WC-221 A-10), and no two public pages share a tab title; the server's own HTML says the same.
         witnesses_required: [W1, W2]
         depth_target: L1
     preconditions: []

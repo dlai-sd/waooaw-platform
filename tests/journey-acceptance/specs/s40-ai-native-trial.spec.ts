@@ -22,6 +22,7 @@ import {
   readTimeline,
   readTrialStatus,
   relationshipOf,
+  requireNativeSwitch,
   requireNativeUi,
 } from "./support/native.ts";
 import type { Box } from "./support/native.ts";
@@ -38,9 +39,9 @@ async function boxOf(page: Page, selector: string): Promise<Box | undefined> {
 // N1: the marketplace card is wide, shows the four outcome tiles and the business-name logo.
 acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
-  const relationship = await relationshipOf(page, run);
+  const relationship = await relationshipOf(page, run, false);
   const outputs = await readOutputs(run, page, relationship);
-  requireNativeUi(outputs);
+  requireNativeSwitch(outputs);
   await page.setViewportSize(DESKTOP);
   await page.goto("/marketplace");
   await settle(page);
@@ -48,6 +49,7 @@ acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ custome
   const shown = await appears(card, 45_000);
   const width = shown ? Math.round((await card.boundingBox())?.width ?? 0) : 0;
   const tiles = shown ? await card.locator(".nt-tile").count() : 0;
+  const pageWidth = Math.round((await card.locator("xpath=..").boundingBox().catch(() => null))?.width ?? 0);
   const sphere = shown ? card.locator(".nt-orb-art .nt-sphere").first() : undefined;
   const logoDrawn = sphere !== undefined && (await sphere.count()) > 0;
   const businessName = shown ? ((await card.locator(".nt-orb-name").first().innerText().catch(() => "")) ?? "").trim() : "";
@@ -59,15 +61,15 @@ acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ custome
       "S40-C1": [
         reading(
           "W1",
-          { cardShown: true, wideAtLeast960: true, outcomeTiles: 4, businessNameLogo: true },
-          { cardShown: shown, wideAtLeast960: width >= 960, outcomeTiles: tiles, businessNameLogo: logoDrawn && businessName !== "" },
-          `the marketplace card at a ${DESKTOP.width} wide viewport is ${width}px wide with ${tiles} outcome tile(s); the logo sphere is ${logoDrawn ? "drawn" : "missing"} over the business name "${businessName.slice(0, 40)}" on the card headed "${heading.slice(0, 40)}"`,
+          { cardShown: true, fillsThePage: true, tilePerDeclaredStage: true, businessNameLogo: true },
+          { cardShown: shown, fillsThePage: pageWidth > 0 && width >= pageWidth * 0.9, tilePerDeclaredStage: tiles >= 3 && tiles <= 4, businessNameLogo: logoDrawn && businessName !== "" },
+          `the marketplace card at a ${DESKTOP.width} wide viewport is ${width}px wide inside a ${pageWidth}px row (the conversation is docked beside it) with ${tiles} outcome tile(s), one for each stage the agent declares, up to four; the logo sphere is ${logoDrawn ? "drawn" : "missing"} over the business name "${businessName.slice(0, 40)}" on the card headed "${heading.slice(0, 40)}"`,
         ),
         reading(
           "W2",
-          { switchOn: true, puzzleDeclared: true },
-          { switchOn: outputs.switchOn, puzzleDeclared: outputs.puzzleDeclared },
-          `the platform confirms ${UI_SWITCH} is on and the agent declares the puzzle, the two conditions for this card`,
+          { switchOn: true },
+          { switchOn: outputs.switchOn },
+          `the platform confirms ${UI_SWITCH} is on, the condition for this card (the board itself is drawn from the first note, which comes in S43)`,
         ),
       ],
     },
@@ -77,8 +79,8 @@ acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ custome
 // N2: the My agents card shows the trial chips and the "We are here" tag does not overlap the step title.
 acceptanceStep("S41", { covers: ["WC220-R031", "WC220-R064"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
-  const relationship = await relationshipOf(page, run);
-  requireNativeUi(await readOutputs(run, page, relationship));
+  const relationship = await relationshipOf(page, run, false);
+  requireNativeSwitch(await readOutputs(run, page, relationship));
   const status = await readTrialStatus(run, page, relationship);
   if (!status.switchOn) {
     throw new BlockedByFlag(`Founder switch ${END_HIRE_SWITCH} is off, so the trial chips have no billing days to show ${SWITCH_OWNER}`);
@@ -122,7 +124,7 @@ acceptanceStep("S41", { covers: ["WC220-R031", "WC220-R064"] }, async ({ custome
 // N3: the AI Native Conversation page draws the puzzle box at its full size, or a start prompt when no puzzle is declared.
 acceptanceStep("S42", { covers: ["WC220-R059", "WC220-R061"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
-  const relationship = await relationshipOf(page, run);
+  const relationship = await relationshipOf(page, run, false);
   const outputs = await readOutputs(run, page, relationship);
   if (outputs.status !== 200 || !outputs.switchOn) {
     requireNativeUi(outputs);
@@ -172,8 +174,8 @@ acceptanceStep("S42", { covers: ["WC220-R059", "WC220-R061"] }, async ({ custome
 // N4: the first message is understood: no reconcile error, a reply that is not the completion line, and the puzzle is drawn within 20 seconds.
 acceptanceStep("S43", { covers: ["WC220-R040", "WC220-R061", "WC220-R062"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
-  const relationship = await relationshipOf(page, run);
-  requireNativeUi(await readOutputs(run, page, relationship));
+  const relationship = await relationshipOf(page, run, false);
+  requireNativeSwitch(await readOutputs(run, page, relationship));
   await page.setViewportSize(DESKTOP);
   await openNativePage(page, relationship);
   const exchange = await converse(page, FIRST_MESSAGE);

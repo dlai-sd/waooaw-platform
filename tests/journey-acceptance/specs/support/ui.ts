@@ -248,6 +248,12 @@ export async function startTrial(page: Page, offer: RegExp): Promise<TrialHandof
     timeout: 90_000,
   });
   await page.getByRole("button", { name: /confirm free .*trial/i }).click();
+  // WC220-R008: the notice about what will be read comes after Confirm, and its choice is what starts the trial. The journeys agree to it
+  // (the agent then reads the public pages); the notice does not appear when the customer has no website step or the flag is off.
+  const readPublicPages = page.getByRole("button", { name: /read our public pages/i });
+  if (await appears(readPublicPages, 15_000)) {
+    await readPublicPages.click();
+  }
   const answer = await confirmation;
   const body = (await answer.json().catch(() => ({}))) as { relationshipId?: string };
   if (body.relationshipId === undefined) {

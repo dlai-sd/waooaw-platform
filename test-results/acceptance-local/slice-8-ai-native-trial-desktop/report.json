@@ -1,0 +1,1046 @@
+{
+  "schema": "waooaw.acceptance-report/v1",
+  "verdict": "FAIL",
+  "workflow_conclusion": "failure",
+  "candidate": {
+    "environment": "demo",
+    "journey_id": "slice-8-ai-native-trial",
+    "device": "desktop",
+    "commit": "96af35c69112b2b4805799fcb9f8ddccd707bc06",
+    "journey_digest": "c667f77bbbc7dd9f355a97b7886ba0523e8abccb431e1f67e84dc88da313cc19",
+    "profile_digest": "6017e5c10a662997c391c56e37c0d63df4e1969e31b0aaa7b0cfb67e97d68793",
+    "services": [],
+    "started_at": "2026-12-20T06:59:38Z",
+    "finished_at": "2026-12-20T07:25:11.667Z"
+  },
+  "not_tested": {
+    "environment_unavailable": false,
+    "not_covered_steps": [
+      {
+        "step": "S44",
+        "reason": "prerequisite step S43 did not pass (FAIL)"
+      }
+    ],
+    "not_covered": [
+      {
+        "id": "AE-01-S02",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-01-S05",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-01-S06",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-01-S07",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-01-S08",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-01-S10",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-02-S01",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-02-S02",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-02-S03",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-02-S04",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "AE-02-S05",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-02",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-03",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-04",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-08",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-09",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-10",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-11",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-12",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-15",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-16",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-17",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-18",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-19",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-20",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-21",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-22",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "PG-23",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R009",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R010",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R011",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R012",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R013",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R014",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R015",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R016",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC107-R019",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC149-R007",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC149-R008",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC149-R009",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC149-R010",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R001",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R002",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R003",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R004",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R005",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R006",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R007",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R008",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R009",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R010",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R011",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC170-R012",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC171-R001",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC171-R002",
+        "reason": "no step reached any depth for this identifier in this run"
+      },
+      {
+        "id": "WC171-R004",
+        "reason": "no step reached any depth for this identifier in this run"
+      }
+    ],
+    "not_witnessed": [],
+    "blocked_by_flag": [],
+    "flaky": [],
+    "declared_limits": [
+      "Google and Facebook first-login linking is not exercised by local synthetic users (NOT-COVERED).",
+      "The trial verified-identity hash binding is not exercised because synthetic users carry no such claim (NOT-COVERED).",
+      "Playwright trace and video are not captured in v1 because they cannot be masked reliably; screenshots are not captured either; a redacted network log is kept."
+    ]
+  },
+  "failures": [
+    {
+      "step": "S40",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S41",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S42",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S43",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S46",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S47",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S48",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S49",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S50",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S52",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S51",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S54",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S55",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "step": "S57",
+      "reason": "step raised: locator.fill: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#username')\u001b[22m\n"
+    },
+    {
+      "step": "S58",
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    }
+  ],
+  "guard_findings": [
+    {
+      "guard": "personal_data_leakage",
+      "where": "A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    },
+    {
+      "guard": "personal_data_leakage",
+      "where": "A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    },
+    {
+      "guard": "personal_data_leakage",
+      "where": "A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    },
+    {
+      "guard": "personal_data_leakage",
+      "where": "B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    },
+    {
+      "guard": "personal_data_leakage",
+      "where": "B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    },
+    {
+      "guard": "personal_data_leakage",
+      "where": "B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css",
+      "detail": "email on non-synthetic domain 2x.jpg"
+    }
+  ],
+  "provider_mode_findings": [],
+  "synthetic_volume": {
+    "customers_created": 0,
+    "customers_removed": 0,
+    "left_over": []
+  },
+  "coverage": {
+    "AE-01-S02": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-01-S05": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-01-S06": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-01-S07": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-01-S08": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-01-S10": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-02-S01": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-02-S02": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-02-S03": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-02-S04": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "AE-02-S05": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-02": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-03": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-04": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-08": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-09": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-10": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-11": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-12": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-15": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-16": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-17": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-18": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-19": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-20": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-21": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-22": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "PG-23": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R009": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R010": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R011": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R012": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R013": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R014": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R015": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R016": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC107-R019": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC149-R007": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC149-R008": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC149-R009": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC149-R010": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R001": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R002": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R003": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R004": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R005": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R006": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R007": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R008": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R009": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R010": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R011": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC170-R012": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC171-R001": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC171-R002": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC171-R004": {
+      "depth": "NOT-COVERED",
+      "steps": []
+    },
+    "WC220-R006": {
+      "depth": "L1",
+      "steps": [
+        "S55",
+        "S58"
+      ]
+    },
+    "WC220-R007": {
+      "depth": "L3",
+      "steps": [
+        "S53"
+      ]
+    },
+    "WC220-R008": {
+      "depth": "L3",
+      "steps": [
+        "S53"
+      ]
+    },
+    "WC220-R009": {
+      "depth": "L1",
+      "steps": [
+        "S56"
+      ]
+    },
+    "WC220-R013": {
+      "depth": "L1",
+      "steps": [
+        "S50"
+      ]
+    },
+    "WC220-R015": {
+      "depth": "L1",
+      "steps": [
+        "S54"
+      ]
+    },
+    "WC220-R020": {
+      "depth": "L1",
+      "steps": [
+        "S51"
+      ]
+    },
+    "WC220-R031": {
+      "depth": "L1",
+      "steps": [
+        "S41"
+      ]
+    },
+    "WC220-R036": {
+      "depth": "L1",
+      "steps": [
+        "S45",
+        "S57"
+      ]
+    },
+    "WC220-R040": {
+      "depth": "L1",
+      "steps": [
+        "S43",
+        "S46"
+      ]
+    },
+    "WC220-R054": {
+      "depth": "L1",
+      "steps": [
+        "S54"
+      ]
+    },
+    "WC220-R056": {
+      "depth": "L1",
+      "steps": [
+        "S45",
+        "S57"
+      ]
+    },
+    "WC220-R059": {
+      "depth": "L1",
+      "steps": [
+        "S42"
+      ]
+    },
+    "WC220-R061": {
+      "depth": "L1",
+      "steps": [
+        "S42",
+        "S43",
+        "S47",
+        "S48",
+        "S49",
+        "S50",
+        "S52"
+      ]
+    },
+    "WC220-R062": {
+      "depth": "L1",
+      "steps": [
+        "S43",
+        "S46",
+        "S51"
+      ]
+    },
+    "WC220-R063": {
+      "depth": "L1",
+      "steps": [
+        "S40",
+        "S47",
+        "S48",
+        "S49",
+        "S52",
+        "S55",
+        "S58"
+      ]
+    },
+    "WC220-R064": {
+      "depth": "L1",
+      "steps": [
+        "S40",
+        "S41",
+        "S56"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "stepId": "S40",
+      "title": "N1: the marketplace card is wide and shows four outcome tiles and the business-name logo",
+      "identifiers": [
+        "WC220-R063",
+        "WC220-R064"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S41",
+      "title": "N2: the My agents card shows trial chips and the We are here tag clears the step title",
+      "identifiers": [
+        "WC220-R031",
+        "WC220-R064"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S42",
+      "title": "N3: the AI Native Conversation page draws the puzzle box at full size",
+      "identifiers": [
+        "WC220-R059",
+        "WC220-R061"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S43",
+      "title": "N4: the first message is understood, answered, and the puzzle is drawn",
+      "identifiers": [
+        "WC220-R040",
+        "WC220-R061",
+        "WC220-R062"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S44",
+      "title": "N5: a second message gets a different reply",
+      "identifiers": [
+        "WC220-R040",
+        "WC220-R062"
+      ],
+      "failurePath": false,
+      "verdict": "NOT-COVERED",
+      "reached": null,
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "prerequisite step S43 did not pass (FAIL)"
+    },
+    {
+      "stepId": "S45",
+      "title": "N6: the Founder menu has Feature switches and Trial economics and no customer entries",
+      "identifiers": [
+        "WC220-R036",
+        "WC220-R056"
+      ],
+      "failurePath": false,
+      "verdict": "PASS",
+      "reached": "L1",
+      "witnessesRead": [
+        "W1",
+        "W2"
+      ],
+      "claims": [
+        {
+          "claimId": "S45-C1",
+          "verdict": "PASS",
+          "witnessesRead": [
+            "W1",
+            "W2"
+          ],
+          "reason": "all required witnesses agree"
+        }
+      ],
+      "retries": 0,
+      "reason": ""
+    },
+    {
+      "stepId": "S46",
+      "title": "N7: messages with special characters, Hindi, Marathi and an emoji are sent and answered",
+      "identifiers": [
+        "WC220-R040",
+        "WC220-R062"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S47",
+      "title": "N8: Enter sends, Shift+Enter and Alt+Enter add a line, and nothing is sent while composing",
+      "identifiers": [
+        "WC220-R063",
+        "WC220-R061"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S48",
+      "title": "N9: the dock stays inside the visible area on a laptop and is a bottom sheet on a phone",
+      "identifiers": [
+        "WC220-R063",
+        "WC220-R061"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S49",
+      "title": "N10: the board comes first and a phone shows one category at a time",
+      "identifiers": [
+        "WC220-R061",
+        "WC220-R063"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S50",
+      "title": "N11: choosing a tile does not move the board and the sent message names the tile",
+      "identifiers": [
+        "WC220-R013",
+        "WC220-R061"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S52",
+      "title": "N13: tiles show their state and icons, keep their text apart, and the board thinks once and then stops",
+      "identifiers": [
+        "WC220-R061",
+        "WC220-R063"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S51",
+      "title": "N12: a customer confirms what the agent found, by typing yes, by the Yes chip, and clears one with no",
+      "identifiers": [
+        "WC220-R062",
+        "WC220-R020"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S53",
+      "title": "N14: a customer on a laptop can finish registration, and bad input is refused",
+      "identifiers": [
+        "WC220-R008",
+        "WC220-R007"
+      ],
+      "failurePath": false,
+      "verdict": "PASS",
+      "reached": "L3",
+      "witnessesRead": [
+        "W1",
+        "W2"
+      ],
+      "claims": [
+        {
+          "claimId": "S53-C1",
+          "verdict": "PASS",
+          "witnessesRead": [
+            "W1",
+            "W2"
+          ],
+          "reason": "all required witnesses agree"
+        }
+      ],
+      "retries": 0,
+      "reason": ""
+    },
+    {
+      "stepId": "S54",
+      "title": "N15: after Emergency Stop every page says plainly that work is stopped and how to restart",
+      "identifiers": [
+        "WC220-R054",
+        "WC220-R015"
+      ],
+      "failurePath": true,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S55",
+      "title": "N16: the trial pages read in Marathi and pass accessibility checks in light and dark",
+      "identifiers": [
+        "WC220-R006",
+        "WC220-R063"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    },
+    {
+      "stepId": "S56",
+      "title": "N17: the public pages promise 14 days, their links answer and a missing page says so",
+      "identifiers": [
+        "WC220-R009",
+        "WC220-R064"
+      ],
+      "failurePath": false,
+      "verdict": "PASS",
+      "reached": "L1",
+      "witnessesRead": [
+        "W1",
+        "W2"
+      ],
+      "claims": [
+        {
+          "claimId": "S56-C1",
+          "verdict": "PASS",
+          "witnessesRead": [
+            "W1",
+            "W2"
+          ],
+          "reason": "all required witnesses agree"
+        }
+      ],
+      "retries": 0,
+      "reason": ""
+    },
+    {
+      "stepId": "S57",
+      "title": "N18: the Founder walk, home, menu, page frames, Feature switches, alerts and layout",
+      "identifiers": [
+        "WC220-R036",
+        "WC220-R056"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: locator.fill: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#username')\u001b[22m\n"
+    },
+    {
+      "stepId": "S58",
+      "title": "N19: the trial pages do not jump while loading and load quickly, each with its own tab title",
+      "identifiers": [
+        "WC220-R063",
+        "WC220-R006"
+      ],
+      "failurePath": false,
+      "verdict": "FAIL",
+      "reached": "L1",
+      "witnessesRead": [],
+      "claims": [],
+      "retries": 0,
+      "reason": "step raised: page.waitForResponse: Timeout 90000ms exceeded while waiting for event \"response\""
+    }
+  ],
+  "passed": [
+    "S45",
+    "S53",
+    "S56"
+  ],
+  "telemetry": {
+    "source": "none",
+    "correlation_id": "acc-s1220bcaa",
+    "services": [],
+    "note": "No telemetry was read: the environment profile has no telemetry workspace, so service reach is NOT-WITNESSED and WC107-R018 stays unproven."
+  },
+  "exploratory_notes": []
+}

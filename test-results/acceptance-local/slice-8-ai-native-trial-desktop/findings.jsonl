@@ -1,0 +1,9 @@
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}

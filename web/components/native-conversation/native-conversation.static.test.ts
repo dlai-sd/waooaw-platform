@@ -307,10 +307,11 @@ describe('WC-221 the tile states, the card and the board follow the theme', () =
     expect(card).toMatch(/:root\[data-theme="dark"\] \.nt-offer\s*\{[^}]*--nt-bg-1:/);
   });
 
-  it('draws no stopped or pointing bar above the board and hides the older header once a puzzle exists', () => {
+  it('draws no stopped or pointing bar above the board and no breadcrumb at any time', () => {
     const workspace = readFileSync(join(root, 'components/native-conversation/NativeWorkspace.tsx'), 'utf8');
     expect(workspace).not.toMatch(/className="nt-pnt"/);
-    expect(workspace).toMatch(/boardFirst \? null : \(\s*<div className="nt-top">/);
+    expect(workspace).not.toMatch(/className="nt-crumbs"/);
+    expect(workspace).toMatch(/boardFirst \|\| !trialLine \? null : \(\s*<div className="nt-top">/);
     expect(css).not.toMatch(/\.nt-pnt/);
   });
 

@@ -1,0 +1,48 @@
+{
+  "schema": "waooaw.acceptance-rollup/v1",
+  "requirement": "WC107-R019",
+  "devices": [
+    "desktop",
+    "mobile"
+  ],
+  "journeys": [
+    {
+      "id": "login",
+      "title": "Login",
+      "steps": [
+        "S2"
+      ]
+    },
+    {
+      "id": "registration",
+      "title": "Registration",
+      "steps": [],
+      "reason": "First-time registration and brokered first login are not exercised by local synthetic users (architecture T9), so this journey cannot be proven by the harness yet."
+    },
+    {
+      "id": "logout-and-returning-login",
+      "title": "Logout and returning login",
+      "steps": [
+        "S2"
+      ]
+    },
+    {
+      "id": "trial",
+      "title": "Trial",
+      "steps": [
+        "S3",
+        "S3b",
+        "S11"
+      ]
+    },
+    {
+      "id": "hire",
+      "title": "Hire",
+      "steps": [
+        "S10",
+        "S5",
+        "S5b"
+      ]
+    }
+  ]
+}
