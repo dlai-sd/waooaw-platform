@@ -268,9 +268,10 @@ class TrialSpendClient:
             command_id=key_text,
             idempotency_key=key_text,
             expected_versions={},
-            issued_at=now,
-            not_before=now,
-            expires_at=now + 60,
+            # Two seconds back: the receiving container's clock may trail by a moment and refuses an envelope issued in its future.
+            issued_at=now - 2,
+            not_before=now - 2,
+            expires_at=now + 58,
             envelope_id=str(uuid4()),
             correlation_id=key_text,
         )

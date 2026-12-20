@@ -190,9 +190,10 @@ class EmploymentAirGateway:
             command_id=trusted_context.command_id,
             idempotency_key=str(idempotency_key),
             expected_versions=trusted_context.expected_versions,
-            issued_at=now,
-            not_before=now,
-            expires_at=now + 60,
+            # Two seconds back: the receiving container's clock may trail by a moment and refuses an envelope issued in its future.
+            issued_at=now - 2,
+            not_before=now - 2,
+            expires_at=now + 58,
             envelope_id=str(uuid4()),
             correlation_id=correlation_id,
         )
