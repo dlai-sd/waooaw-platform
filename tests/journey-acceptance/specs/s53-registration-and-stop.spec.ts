@@ -4,8 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Page, Response } from "@playwright/test";
-import { reading, unreadable } from "../lib/claim.ts";
-import { pick } from "../lib/platform.ts";
+import { reading } from "../lib/claim.ts";
 import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import { openConversationPanel } from "./support/dock.ts";
@@ -204,9 +203,8 @@ acceptanceStep("S54", { covers: ["WC220-R054", "WC220-R015"], timeoutMs: 480_000
   const saysStopped = (text: string) => /work is stopped/iu.test(text);
   const contradiction = /days? left[^\n]*\bactive\b|\bactive\b[^\n]*days? left/iu.test(relationshipPage.text);
   await page.screenshot({ path: `${run.out}/s54-stopped-workspace.png` }).catch(() => undefined);
-  const state = pick((await run.platform(page, `/api/relationships/${relationship}/workbench/`)).json, ["phase", "lifecycleState", "state", "status"]);
   return {
-    reached: "L5",
+    reached: "L1",
     readings: {
       "S54-C1": [
         reading(
@@ -223,9 +221,6 @@ acceptanceStep("S54", { covers: ["WC220-R054", "WC220-R015"], timeoutMs: 480_000
           },
           `codes on screen: ${withCodes.join("; ") || "none"}; the card's trial chip read "${cardChip}", the workspace's trial line "${trialLine}"; the relationship page ended at ${relationshipPage.finalPath}; the stop control was offered ${stopControlLeft} time(s) after the stop`,
         ),
-        state === undefined
-          ? unreadable("W2", "the workbench route did not expose the relationship state needed to witness the stop")
-          : reading("W2", { platformStateIsStopped: true }, { platformStateIsStopped: /stop|pause|halt/iu.test(String(state)) }, `the platform reports the relationship state ${String(state)}`),
       ],
     },
   };

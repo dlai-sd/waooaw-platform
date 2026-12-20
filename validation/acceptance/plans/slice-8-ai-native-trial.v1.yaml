@@ -211,9 +211,9 @@ steps:
     stimulus: With a fresh customer who has a trial, press Emergency Stop and read the customer pages, the card, the workspace and the relationship page.
     claims:
       - id: S54-C1
-        statement: No customer page shows an internal code, the card, the workspace and the relationship page all say work is stopped and the trial line says paused without a contradicting active line, the stop control is replaced and a restart path is shown; the platform reports the stopped state.
-        witnesses_required: [W1, W2]
-        depth_target: L5
+        statement: No customer page shows an internal code, the card, the workspace and the relationship page all say work is stopped and the trial line says paused without a contradicting active line, the stop control is replaced and a restart path is shown. (No same-origin route exposes a trial relationship's stop state, so there is one witness, what the customer sees; the platform's stop state is read server-side by the page itself.)
+        witnesses_required: [W1]
+        depth_target: L1
     failure_path: true
     preconditions: [ai_native_trial_ui_on, fresh_synthetic_customer_b]
     proves:
@@ -266,4 +266,6 @@ steps:
     preconditions: [ai_native_trial_ui_on]
     proves:
       requirements: [WC220-R063, WC220-R006]
-witness_exceptions: []
+witness_exceptions:
+  - claim: S54-C1
+    reason: No same-origin route exposes a trial relationship's stop state (the workbench shows the induction phase and its commands only), so the page's own server-side read of it is the only source; the one witness is what the customer sees on every page.

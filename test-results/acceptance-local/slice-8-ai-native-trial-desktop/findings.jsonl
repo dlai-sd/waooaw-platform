@@ -4,6 +4,13 @@
 {"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
 {"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
 {"guard":"personal_data_leakage","where":"B GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
+{"guard":"personal_data_leakage","where":"B GET /professionals/mine","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /professionals/mine","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /relationships/dd331173-148d-4d45-9a38-fd8b7ec362b1/native","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /relationships/dd331173-148d-4d45-9a38-fd8b7ec362b1/native","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /professionals/mine","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /professionals/mine","detail":"email on non-synthetic domain dlaisd.com"}
+{"guard":"personal_data_leakage","where":"B GET /relationships/dd331173-148d-4d45-9a38-fd8b7ec362b1/native","detail":"email on non-synthetic domain dlaisd.com"}
 {"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
 {"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
 {"guard":"personal_data_leakage","where":"A GET /resources/smpsn/common/keycloak/node_modules/@patternfly/patternfly/patternfly.min.css","detail":"email on non-synthetic domain 2x.jpg"}
