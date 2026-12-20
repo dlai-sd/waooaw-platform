@@ -1273,18 +1273,22 @@ select:focus-visible,
 .app-shell-founder:has(.side-navigation[data-expanded="true"]) {
   --nav-width: 184px;
 }
-.app-shell-customer {
+.app-shell-customer,
+.app-shell-founder {
   --portal-text-size: .78rem;
   --portal-title-size: calc(var(--portal-text-size) + 2pt);
   font-size: var(--portal-text-size);
   letter-spacing: 0px;
 }
-.app-shell-customer :where(p, a, button, label, input, textarea, select, option, li, dt, dd, span, small, strong, em) {
+.app-shell-customer :where(p, a, button, label, input, textarea, select, option, li, dt, dd, span, small, strong, em),
+.app-shell-founder :where(p, a, button, label, input, textarea, select, option, li, dt, dd, span, small, strong, em) {
   font-size: var(--portal-text-size) !important;
   letter-spacing: 0px;
 }
 .app-shell-customer :where(h1, h2, h3),
-.app-shell-customer :where(h1, h2, h3) * {
+.app-shell-customer :where(h1, h2, h3) *,
+.app-shell-founder :where(h1, h2, h3),
+.app-shell-founder :where(h1, h2, h3) * {
   font-size: var(--portal-title-size) !important;
   letter-spacing: 0px;
 }
@@ -7559,4 +7563,166 @@ dialog.workbench-section {
   --color-puzzle-ribbon-hi: color-mix(in srgb, var(--color-brand-orange) 32%, var(--color-text));
   --color-puzzle-note: color-mix(in srgb, var(--color-brand-orange) 12%, var(--color-text));
   --color-puzzle-toast: color-mix(in srgb, var(--color-brand-green) 45%, var(--color-text));
+}
+
+/* WC-221 shared tokens for the signed-in pages: spacing, text sizes, widths and the touch target. Colours come only from
+   the colour tokens above, so the light and the dark theme both follow. */
+:root {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --text-s: .8125rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5rem;
+  --touch-target: 44px;
+  --topbar-default: 44px;
+  --page-width: 68rem;
+  --card-min: 15rem;
+  --detail-width: 24rem;
+  --focus-ring: 3px solid var(--color-focus);
+  --chip-on: color-mix(in srgb, var(--green) 16%, var(--surface));
+  --chip-off: color-mix(in srgb, var(--muted) 14%, var(--surface));
+  --chip-default: color-mix(in srgb, var(--blue) 14%, var(--surface));
+  --chip-attention: color-mix(in srgb, var(--orange) 16%, var(--surface));
+}
+.app-shell {
+  --radius-s: var(--skin-r-s, .375rem);
+  --radius-m: var(--skin-r-m, .5rem);
+  --radius-l: var(--skin-r-l, .75rem);
+  --radius-pill: 999px;
+  --card-shadow: var(--skin-elev, none);
+}
+
+/* WC-221 S-07: the page title and its one line sit in the top frame after the logo. For every page the registry knows,
+   the in-page heading block (eyebrow, title, description and the rule under it) is hidden, so no page has to change. */
+.app-shell.has-frame-title .app-topbar-start {
+  flex: 1 1 auto;
+}
+.app-frame-title {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin-inline-start: var(--space-2);
+}
+.app-frame-title h1 {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-l) !important;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-frame-title p {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell.has-frame-title .portal-heading {
+  display: none;
+}
+.founder-navigation .navigation-group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.founder-navigation .navigation-group + .navigation-group {
+  margin-block-start: var(--space-3);
+}
+@media (max-width: 599px) {
+  .app-shell.has-frame-title .app-topbar-start {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .app-frame-title p {
+    display: none;
+  }
+  .app-frame-title h1 {
+    font-size: var(--text-m) !important;
+  }
+  .app-shell .guide-strip,
+  .app-shell .guide-restore {
+    inset-inline-start: var(--space-3);
+    inset-block-end: calc(72px + var(--space-3));
+  }
+  .bottom-navigation-founder {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* WC-221 A-03, A-04: shared controls. Buttons, links used as buttons and selects on the signed-in pages reach the 44px touch
+   target, a bare select takes the shared look, and a disabled button is one recognisable style, not a flat grey block. */
+.app-shell[data-skin] :where(.primary-command, .secondary-command, .secondary-link, .text-command, .primary-link) {
+  min-block-size: var(--touch-target);
+}
+.app-shell[data-skin] :where(.portal-page, .founder-page) :where(button, select, summary) {
+  min-block-size: var(--touch-target);
+}
+.app-shell[data-skin] :where(.portal-page, .founder-page) label:has(> input[type="checkbox"], > input[type="radio"]),
+.app-shell[data-skin] .portal-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+}
+.secondary-command {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m, .5rem);
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondary-command:hover,
+.secondary-command:focus-visible {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+select.select-control {
+  position: static;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: var(--detail-width);
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-3);
+  overflow: visible;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m, .5rem);
+  color: var(--ink);
+  background: var(--surface);
+  opacity: 1;
+  cursor: pointer;
+}
+select.select-control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.app-shell
+  :is(.primary-command, .secondary-command, .secondary-link, .text-command):is(:disabled, [aria-disabled="true"]) {
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
 }

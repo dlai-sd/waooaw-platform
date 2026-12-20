@@ -34,3 +34,22 @@ export function forgetOurWebsite(): void {
     // Nothing was kept.
   }
 }
+
+const hostName = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
+
+// An http(s) address, or a bare domain such as example.com, which is read as https. Empty is allowed. Anything else is not a website.
+export function checkOurWebsite(raw: string): { valid: boolean; value: string } {
+  const typed = raw.trim();
+  if (!typed) return { valid: true, value: '' };
+  if (typed.length > MOST_CHARACTERS || /\s/.test(typed)) return { valid: false, value: typed };
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(typed);
+  if (hasScheme && !/^https?:\/\//i.test(typed)) return { valid: false, value: typed };
+  const candidate = hasScheme ? typed : `https://${typed}`;
+  try {
+    const url = new URL(candidate);
+    const usable = (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+    return usable && hostName.test(url.hostname) ? { valid: true, value: candidate } : { valid: false, value: typed };
+  } catch {
+    return { valid: false, value: typed };
+  }
+}

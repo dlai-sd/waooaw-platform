@@ -10,6 +10,17 @@
 .nt-page {
   min-width: 0;
 }
+/* Tokens of the tile states and the watermark, for light and for dark, made only from the delivered tokens. */
+.nt-canvas {
+  --color-puzzle-review-fill: color-mix(in srgb, var(--color-brand-orange) 26%, var(--color-puzzle-tile));
+  --color-puzzle-review-edge: var(--orange);
+  --nt-wm-opacity: 0.12;
+}
+:root[data-theme="dark"] .nt-canvas {
+  --color-puzzle-review-fill: color-mix(in srgb, var(--color-brand-orange) 42%, var(--color-puzzle-tile));
+  --color-puzzle-review-edge: var(--orange);
+  --nt-wm-opacity: 0.14;
+}
 .nt-canvas {
   --nt-gap: .75rem;
   padding: clamp(.75rem, 2vw, 1.5rem);
@@ -120,7 +131,7 @@
   background: color-mix(in srgb, var(--color-puzzle-ok) 45%, var(--color-puzzle-board));
 }
 .nt-tb.lock {
-  opacity: 0.85;
+  opacity: 1;
 }
 .nt-tt {
   display: grid;
@@ -131,36 +142,14 @@
   font-size: .875rem;
   font-weight: 600;
 }
+/* The caption under a step name sits on the selected step's tint too, so it takes the full ink to keep 4.5:1 in light. */
 .nt-tt small {
   font-size: .75rem;
-  color: var(--color-puzzle-ink-soft);
+  color: var(--color-puzzle-ink);
 }
 .nt-view {
   margin-top: .375rem;
   min-width: 0;
-}
-
-.nt-pnt {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  margin-top: .625rem;
-  padding: .25rem .375rem .25rem .875rem;
-  border-radius: .875rem;
-  font-size: .8125rem;
-  background: color-mix(in srgb, var(--color-focus) 20%, var(--color-puzzle-board));
-}
-.nt-pnt button {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: inherit;
-  cursor: pointer;
-  background: color-mix(in srgb, var(--color-puzzle-ink) 12%, transparent);
 }
 
 /* ---- Panels shared by goals, profile and the waiting states ---- */
@@ -753,6 +742,174 @@
 .nt-svg.reflow {
   max-height: none;
 }
+
+/* ---- Board first: the jigsaw is at the top of the page and, with its footer, fits one screen ---- */
+.nt-canvas.nt-boardfirst {
+  padding: .375rem clamp(.5rem, 1.6vw, 1rem) .5rem;
+}
+.nt-boardfirst .nt-tabs {
+  margin-top: 0;
+  padding: .25rem;
+  gap: .375rem;
+}
+.nt-boardfirst .nt-tb {
+  min-height: 44px;
+  gap: .5rem;
+  padding: .125rem .75rem .125rem .375rem;
+}
+.nt-boardfirst .nt-tn {
+  width: 30px;
+  height: 30px;
+}
+.nt-boardfirst .nt-view {
+  margin-top: .375rem;
+}
+.nt-boardfirst .nt-wrap {
+  padding: .25rem;
+}
+.nt-boardfirst .nt-svg {
+  max-height: max(18rem, calc(100dvh - 16.5rem));
+}
+.nt-boardfirst .nt-svg.reflow {
+  max-height: none;
+}
+.nt-boardfirst .nt-capline {
+  margin-top: .25rem;
+  padding: .375rem .75rem;
+}
+.nt-boardfirst .nt-banner {
+  margin: .25rem 0 0;
+  padding: .375rem .75rem;
+}
+/* What I can see now, the trial line and the invitation to connect: one slim strip under the board. */
+.nt-boardfirst .nt-below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  margin-top: .375rem;
+  font-size: .8125rem;
+}
+.nt-boardfirst .nt-below .nt-trialchip {
+  min-height: 28px;
+  padding: .125rem .75rem;
+}
+.nt-canvas.nt-boardfirst .nt-below .nt-invite {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.nt-canvas.nt-boardfirst .nt-below .nt-see {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .125rem .75rem;
+  margin: 0;
+  padding: .125rem .75rem;
+  border-radius: 999px;
+}
+.nt-canvas.nt-boardfirst .nt-below .nt-see h2 {
+  margin: 0;
+  font-size: .8125rem;
+}
+.nt-canvas.nt-boardfirst .nt-below .nt-see ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem .75rem;
+}
+.nt-canvas.nt-boardfirst .nt-below .nt-src {
+  min-height: 24px;
+  font-size: .8125rem;
+}
+
+/* ---- Emergency Stop, in plain words ---- */
+.nt-stopped {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  margin: 0 0 .5rem;
+  padding: .375rem .875rem;
+  border-radius: 1rem;
+  font-size: .8125rem;
+  color: var(--color-puzzle-ink);
+  background: color-mix(in srgb, var(--color-puzzle-review-edge) 18%, var(--color-puzzle-board));
+  box-shadow: inset 0 0 0 1.5px var(--color-puzzle-review-edge);
+}
+.nt-stopped b {
+  font-weight: 700;
+}
+.nt-stopped a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-puzzle-ink);
+  text-decoration: underline;
+}
+.nt-stopped a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---- On a phone the board shows one group of pieces at a time ---- */
+.nt-groups {
+  display: flex;
+  gap: .375rem;
+  margin: 0 0 .375rem;
+  padding: 0 0 .25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.nt-grp {
+  flex: none;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: .375rem;
+  min-height: 44px;
+  padding: .25rem .875rem;
+  border: 0;
+  border-radius: 1.375rem;
+  font: inherit;
+  text-align: left;
+  color: var(--color-puzzle-ink);
+  cursor: pointer;
+  background: color-mix(in srgb, var(--h) 14%, var(--color-puzzle-board));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 45%, transparent);
+}
+.nt-grp[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--h) 30%, var(--color-puzzle-board));
+  box-shadow: inset 0 0 0 2.5px var(--color-focus);
+}
+.nt-grp:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.nt-grp i {
+  grid-row: 1 / span 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--h);
+}
+.nt-grp b {
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nt-grp small {
+  font-size: .75rem;
+  color: var(--color-puzzle-ink);
+}
+.nt-grp.rev b::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: .375rem;
+  border-radius: 50%;
+  background: var(--color-puzzle-review-edge);
+}
 .nt-pcs {
   fill: url(#ntp-sheen);
   pointer-events: none;
@@ -811,19 +968,27 @@
   animation: nt-glow 2.4s ease-in-out infinite;
 }
 .nt-pc.chk .nt-pcp {
-  fill: color-mix(in srgb, var(--color-puzzle-ask) 28%, var(--color-puzzle-tile));
+  fill: var(--color-puzzle-review-fill);
+  stroke: var(--color-puzzle-review-edge);
+  stroke-width: 2.6;
   filter: url(#ntp-b1);
 }
 .nt-pc.told .nt-pcp {
   fill: color-mix(in srgb, var(--h) var(--puzzle-mix-told), var(--color-puzzle-tile));
   filter: url(#ntp-b1);
 }
+/* Found by me and waiting for us: light orange, with the "review me" eye. */
 .nt-pc.seen .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-seen), var(--color-puzzle-tile));
+  fill: var(--color-puzzle-review-fill);
+  stroke: var(--color-puzzle-review-edge);
+  stroke-width: 1.8;
   filter: url(#ntp-b1);
 }
+/* Confirmed by us: green. */
 .nt-pc.ok .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-tile));
+  fill: color-mix(in srgb, var(--color-puzzle-ok) var(--puzzle-mix-ok), var(--color-puzzle-tile));
+  stroke: color-mix(in srgb, var(--color-puzzle-ok) 70%, transparent);
+  stroke-width: 2;
 }
 .nt-pc:hover .nt-pcp {
   filter: url(#ntp-b2);
@@ -894,6 +1059,7 @@
   pointer-events: none;
 }
 .nt-pf {
+  position: relative;
   box-sizing: border-box;
   height: 100%;
   display: flex;
@@ -904,6 +1070,52 @@
   line-height: 1.2;
   color: var(--color-puzzle-ink);
   pointer-events: none;
+}
+.nt-pf > :not(.nt-wm, .nt-rev, .visually-hidden) {
+  position: relative;
+  z-index: 1;
+}
+/* A faint icon that fits the tile, behind its words. Decoration only. */
+.nt-wm {
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  z-index: 0;
+  width: 46px;
+  height: 46px;
+  color: var(--color-puzzle-ink);
+  opacity: var(--nt-wm-opacity);
+  pointer-events: none;
+}
+.nt-pf.a2 .nt-wm {
+  width: 70px;
+  height: 70px;
+}
+.nt-pf.a4 .nt-wm {
+  width: 112px;
+  height: 112px;
+}
+.nt-wm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The eye that says "please check this one". */
+.nt-pf > .nt-rev {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--color-puzzle-ink);
+  background: var(--color-puzzle-review-fill);
+  box-shadow: inset 0 0 0 1.5px var(--color-puzzle-review-edge);
+}
+.nt-pf.rev .nt-pfl {
+  padding-right: 22px;
 }
 .nt-pfl {
   font-size: 11px;
@@ -965,7 +1177,7 @@
   background: var(--color-puzzle-ask);
 }
 .nt-pfs.seen i {
-  background: var(--color-puzzle-seen);
+  background: var(--color-puzzle-review-edge);
 }
 .nt-pfs.told i {
   background: var(--color-puzzle-told);
@@ -994,11 +1206,11 @@
   margin-top: auto;
 }
 .nt-pc.conn .nt-pcp {
-  fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-tile));
+  fill: color-mix(in srgb, var(--color-puzzle-ok) var(--puzzle-mix-ok), var(--color-puzzle-tile));
 }
 .nt-star {
   font-style: normal;
-  color: var(--color-puzzle-ask);
+  color: var(--color-puzzle-review-edge);
   margin-left: 4px;
 }
 .nt-capline {
@@ -1094,19 +1306,25 @@
 }
 .nt-br {
   position: relative;
-  width: 128px;
-  height: 128px;
+  width: 112px;
+  height: 112px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   color: var(--color-puzzle-on-deep);
+  /* A translucent halo, so the tiles under the brain stay readable. */
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--color-puzzle-deep) 92%, transparent) 55%,
-    transparent 72%
+    color-mix(in srgb, var(--color-puzzle-deep) 72%, transparent) 38%,
+    color-mix(in srgb, var(--color-puzzle-deep) 40%, transparent) 55%,
+    transparent 74%
   );
   box-shadow: 0 0 3.5rem .6rem color-mix(in srgb, var(--color-puzzle-found) 40%, transparent);
   animation: nt-hover 2.6s ease-in-out infinite;
+}
+/* While I think, the tile text steps back so the brain over the middle of the board never hides a word. */
+.nt-wrap.thinking .nt-pf {
+  opacity: 0.5;
 }
 .nt-br svg {
   stroke: currentColor;
@@ -1927,6 +2145,33 @@
   }
   .nt-title {
     font-size: 1.4rem;
+  }
+  /* The three steps stay in one slim row: the names only, the captions are read out but not drawn. */
+  .nt-boardfirst .nt-tabs {
+    flex-wrap: nowrap;
+  }
+  .nt-boardfirst .nt-tb {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: .375rem;
+    padding: .125rem .5rem .125rem .25rem;
+  }
+  .nt-boardfirst .nt-tn {
+    width: 24px;
+    height: 24px;
+    font-size: .75rem;
+  }
+  .nt-boardfirst .nt-tt b {
+    font-size: .75rem;
+    line-height: 1.15;
+  }
+  .nt-boardfirst .nt-tt small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

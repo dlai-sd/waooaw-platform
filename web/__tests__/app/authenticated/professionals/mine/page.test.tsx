@@ -3,12 +3,16 @@ import MyProfessionalsPage from '@/app/(application)/professionals/mine/page';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { getIdentitySession } from '@/lib/api/identity';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
+import { resolvePlatformAccess } from '@/lib/platform-access-server';
 
 const originalFetch = global.fetch;
 
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
 jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn() }));
 jest.mock('@/lib/api/relationships', () => ({ listEmploymentRelationships: jest.fn() }));
+jest.mock('@/lib/platform-access-server', () => ({
+  resolvePlatformAccess: jest.fn().mockResolvedValue({ administrator: false, founder: false }),
+}));
 jest.mock('@/lib/i18n-server', () => ({
   getRequestI18n: async () => ({
     messages: {
@@ -282,6 +286,19 @@ describe('MyProfessionalsPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Hire or try a WAOOAW AI Agent now.' })).toBeVisible();
     expect(mockListEmploymentRelationships).not.toHaveBeenCalled();
+  });
+
+  it('tells a Founder or staff account that customer pages are for customers instead of inviting registration (WC-221 F-12)', async () => {
+    mockGetIdentitySession.mockResolvedValue({ kind: 'registration-required' });
+    jest.mocked(resolvePlatformAccess).mockResolvedValueOnce({ administrator: true, founder: true } as never);
+
+    render(await MyProfessionalsPage());
+
+    expect(
+      screen.getByRole('heading', { name: 'This is a Founder account. Customer pages are for customers.' })
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: /Open Founder home/ })).toHaveAttribute('href', '/founder');
+    expect(screen.queryByText(/begin registration/)).not.toBeInTheDocument();
   });
 
   it('requires sign-in before reading employed professionals', async () => {

@@ -8,6 +8,7 @@ import { getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { landingTarget } from '@/lib/landing-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 
 export default async function ApplicationHomePage() {
@@ -15,7 +16,9 @@ export default async function ApplicationHomePage() {
   if (!accessToken) redirect('/login');
 
   const identity = await getIdentitySession(accessToken);
-  if (identity.kind === 'registration-required') redirect('/marketplace');
+  // A Founder or a staff account lands on its own home; everyone else on the customer start page.
+  if (identity.kind === 'registration-required')
+    redirect(await landingTarget(accessToken, { registeredCustomer: false }));
   if (identity.kind === 'expired' || identity.kind === 'unauthorized') redirect('/login');
   if (identity.kind === 'step-up' || identity.kind === 'forbidden') {
     return (
@@ -39,6 +42,9 @@ export default async function ApplicationHomePage() {
       />
     );
   }
+
+  const landing = await landingTarget(accessToken, { registeredCustomer: true });
+  if (landing !== '/home') redirect(landing);
 
   let relationships: Awaited<ReturnType<typeof listEmploymentRelationships>>;
   try {

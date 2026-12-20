@@ -464,10 +464,53 @@ def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, 
     if guessed:
         parts.append(replies["picked"].format(items="; ".join(guessed)))
     if not parts:
-        unread = replies["nothingReadKnown"] if from_registration else replies["nothingRead"]
-        nothing = [replies["nothingNew"]] if outcome["accepted"] or (goals and goals["seen"]) else unread
+        if outcome["accepted"] or (goals and goals["seen"]):
+            names: list[str] = []
+            for entry in outcome["accepted"]:
+                name = _lower_first(labels[entry["pieceId"]]) if entry["pieceId"] in labels else None
+                if name and name not in names:
+                    names.append(name)
+            nothing = [line.format(items=" and ".join(names[:2])) for line in replies["nothingNew"]] if names else replies["nothingNewPlain"]
+        else:
+            nothing = replies["nothingReadKnown"] if from_registration else replies["nothingRead"]
         parts.append(nothing[turn % len(nothing)])
     return " ".join(parts)
+
+
+_ANSWER_LINES = {
+    "CONFIRMED": "answerConfirmed",
+    "CLEARED": "answerCleared",
+    "ALREADY": "answerAlready",
+    "NEEDS_WORDS": "answerNeedsWords",
+    "UNSURE": "answerUnsure",
+    "SKIPPED": "answerSkipped",
+}
+
+
+def _answer_line(pack: dict[str, Any], outcome: dict[str, Any], turn: int, value_limit: int = 60) -> str:
+    """WC-221 G-02: the line for a yes or no said about one tile; it names the tile and, when confirmed, the value that stays."""
+    answered = outcome.get("answered")
+    if not answered:
+        return ""
+    piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == answered["pieceId"]), None)
+    if piece is None:
+        return ""
+    variants = load_checks().replies[_ANSWER_LINES[answered["result"]]]
+    label = piece["label"]["en"]
+    value = outcome["pieceStates"][answered["pieceId"]]["value"] or ""
+    return variants[turn % len(variants)].format(label=_lower_first(label), Label=label, value=_clip_words(value, value_limit))
+
+
+def _still_need_line(pack: dict[str, Any], piece_id: str, turn: int) -> str:
+    """WC-221 G-05: the same question is never asked twice in a row without saying why; the reason is the pack's own link text for the piece."""
+    replies = load_checks().replies
+    link = next((entry for entry in pack["induction"].get("links", []) if entry.get("from") == piece_id), None)
+    reason = link["reason"].get("en") if link and isinstance(link.get("reason"), dict) else None
+    if isinstance(reason, str) and reason.strip():
+        variants = replies["stillNeed"]
+        return variants[turn % len(variants)].format(reason=_lower_first(reason.strip().rstrip(".")))
+    variants = replies["stillNeedPlain"]
+    return variants[turn % len(variants)]
 
 
 def _clip_words(value: str, maximum: int = 60) -> str:
@@ -560,12 +603,20 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
         )
         next_question = planner_question(planner_view, question["pieceId"] if question else None, str(payload.get("language") or "en"))
+        answer_line = _answer_line(pack, outcome, turn_number)
+        if answer_line and next_question is not None and len(answer_line) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
+            next_question = {**next_question, "text": f"{answer_line} {next_question['text']}"}
     elif next_question is not None and words_said and not on_goal_tab:
+        # G-05: the same question again in a row says why it is asked again, and is worded plainly.
+        again_piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
+        if again_piece is not None and not outcome.get("answered") and outcome.get("previousPieceId") == next_question["pieceId"]:
+            reason = _still_need_line(pack, next_question["pieceId"], turn_number)
+            next_question = {**next_question, "text": f"{reason} {_ask_text(again_piece, 0)}"}
         # What was read comes first, then the one question. It travels in the question's text (the 1.1 owner message carries structure only).
         # A reflection that does not fit is made shorter by naming fewer pieces, never cut mid-sentence.
         budget = MAXIMUM_REPLY_SENTENCE - len(next_question["text"]) - 1 - (len(registration_line) + 1 if registration_line else 0)
-        for items in (4, 2, 1):
-            reflection = _reflection(pack, outcome, goals_read, turn_number, items)
+        for items, limit in ((4, 60), (2, 30), (1, 12)):
+            reflection = _answer_line(pack, outcome, turn_number, limit) or _reflection(pack, outcome, goals_read, turn_number, items)
             if len(reflection) <= budget:
                 next_question = {**next_question, "text": f"{reflection} {next_question['text']}"}
                 break

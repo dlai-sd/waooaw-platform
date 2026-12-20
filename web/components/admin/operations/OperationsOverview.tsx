@@ -8,23 +8,13 @@ import { buildTiles, summarize } from './operations-status';
 
 const humanize = (value: string) => value.replaceAll('_', ' ').toLowerCase();
 
-// The overview reports only the signals still open, so "by state" is the open work by kind; closed signals are not
-// returned and are not charted.
+// The overview reports only the signals still open. Open signals, blocked and unresolved messages are the tiles above and
+// are not drawn again; the one chart is the delivery of urgent alerts, which no tile shows.
 export function deliveryBars(deliveries: OverviewView['deliveries'] | undefined): BarItem[] {
   return (deliveries ?? []).map((item) => ({
     label: `${humanize(item.channel)} · ${humanize(item.outcome)}`,
     value: item.count,
   }));
-}
-
-export function openWorkBars(
-  view: Pick<OverviewView, 'openSignals' | 'blockedMessages' | 'unresolvedMessages'>
-): BarItem[] {
-  return [
-    { label: 'Open signals', value: view.openSignals },
-    { label: 'Blocked messages', value: view.blockedMessages },
-    { label: 'Unresolved messages', value: view.unresolvedMessages },
-  ].filter((item) => Number.isFinite(item.value));
 }
 
 export function OperationsOverview({ overview }: { overview: OverviewView }) {
@@ -46,7 +36,6 @@ export function OperationsOverview({ overview }: { overview: OverviewView }) {
           title="Urgent alert deliveries, last 24 hours"
           valueHeading="Deliveries"
         />
-        <BarChart items={openWorkBars(overview)} labelHeading="Kind" title="Open work, by kind" valueHeading="Items" />
       </div>
     </div>
   );

@@ -1,0 +1,93 @@
+{
+  "description": "WC-221 C-01 cross-language contract: the operational mandate digest must be the same in the Business Platform (OperationalMandateResolver.Digest) and in the Professional Runtime (_mandate_digest, the reference: json.dumps with ensure_ascii=False, compact separators, sorted keys). Each vector is baseMandate with its overrides applied. expectedDigest is produced once by test_print_vector_digests in tests/professional-runtime/test_wc221_mandate_digest_vectors.py and then read by both test suites.",
+  "baseMandate": {
+    "schemaVersion": "1.0",
+    "mandateId": "6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0c001",
+    "mandateDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "tenantId": "6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b001",
+    "relationshipId": "6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b002",
+    "agentInstanceId": "6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0c002",
+    "actorId": "6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b003",
+    "actorRole": "EMPLOYER",
+    "relationshipLifecycle": "TRIAL_ACTIVE",
+    "engagementMode": "TRIAL",
+    "professionalType": "DIGITAL_MARKETING_LOCAL_SERVICE",
+    "releaseSequence": 1,
+    "professionalVersion": "1.0.0",
+    "specificationRevision": "3.1",
+    "specificationDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "admissionRevision": 1,
+    "admissionContentDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "artifactDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "baseSpecVersion": "1.0",
+    "constitutionalDnaVersion": "2.0",
+    "pacVersion": "1.0.0",
+    "adapterProtocolVersion": "1.0.0",
+    "customerContractDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "skillId": "CUSTOMER_PROFILING",
+    "skillVersion": "1.0.0",
+    "inputSchemaDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "outputSchemaDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "promptVersion": "1.0.0",
+    "promptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "contextRevision": 1,
+    "configurationRevision": 1,
+    "goalRevision": 1,
+    "decisionSpaceRevision": 1,
+    "budgetAllowanceRef": "profile:TRIAL_ADVISORY:6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b002:no-spend",
+    "reviewPolicyRevision": 1,
+    "approvalRefs": ["trial-binding:6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0c003"],
+    "stopped": false,
+    "stopEvidenceRef": null,
+    "operationalPurpose": "CONVERSATION_MESSAGE",
+    "permittedActions": ["PRESENT_PROFILE_PROPOSAL"],
+    "exclusions": ["UNDECLARED_ACTION"],
+    "deadline": "2030-01-01T00:00:00Z",
+    "idempotencyIdentity": "22222222-2222-2222-2222-222222222222",
+    "constitutionalDecisionRef": "ce-decision:6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b004",
+    "constitutionalEvidenceRef": "ce-evidence:6a0f1d92-0b0d-4a3b-9a62-0c8bf7d0b004",
+    "billingReservationRef": null,
+    "billingAttributionRef": null
+  },
+  "vectors": [
+    { "name": "plain", "overrides": { "operationalPurpose": "CONVERSATION_MESSAGE" }, "expectedDigest": "sha256:eb2fca304a0a00a943352fe4c212a5ffbc36e6b77dcdc3db0ce6556d61c03363" },
+    { "name": "plain-sentence", "overrides": { "operationalPurpose": "Our customers are 20 plus age ladies, preferably working professionals." }, "expectedDigest": "sha256:2b7973dc7ee54544559f5e1e465ff9075974141a048ec235ae51b648bfafe72d" },
+    { "name": "plus", "overrides": { "operationalPurpose": "20+ women, a+b" }, "expectedDigest": "sha256:c4125c1497fe27f7afaaef18aca8248f1b51de03169c8e4f7c3242f4344d53f9" },
+    { "name": "ampersand", "overrides": { "operationalPurpose": "50% off & more" }, "expectedDigest": "sha256:617de805323c536d55318c7197239b683f3c63c4b47c1b2ee21cbb86ed999ba1" },
+    { "name": "double-quote", "overrides": { "operationalPurpose": "say \"hello\" now" }, "expectedDigest": "sha256:bd90e5e7e7b6f5d7628bc4157aae85c5ea23fbd899625ab786cb1d6ba986efe5" },
+    { "name": "apostrophe", "overrides": { "operationalPurpose": "it's fine" }, "expectedDigest": "sha256:cce3309c5f8aba8f793ca0bb199886c935b64c00f4a1388ffaf907a4f36c2e30" },
+    { "name": "angle-brackets", "overrides": { "operationalPurpose": "<b>bold</b> a>b a<b" }, "expectedDigest": "sha256:04e22d9c5abd16e45b523f476f082f29b9592d1df710ce1c39e486b46acdee9a" },
+    { "name": "tab", "overrides": { "operationalPurpose": "a\tb" }, "expectedDigest": "sha256:edec80e5fe411421114cdd19ec00ab3f383d5cedc123bbc50dba4305ab20f5f7" },
+    { "name": "newline", "overrides": { "operationalPurpose": "line one\nline two\r\nline three" }, "expectedDigest": "sha256:b6e954b3fbbb83d6f7b102132c23f605c3c12fbd8a266564ad56c0386ba7f672" },
+    { "name": "backslash", "overrides": { "operationalPurpose": "C:\\path\\to\\file" }, "expectedDigest": "sha256:73021ca3e7892197d271b97f18d88b120da94eb2cf778981da058a80fbbdea44" },
+    { "name": "control-characters", "overrides": { "operationalPurpose": "a\u0001b\u001fc\u007fd\b\f" }, "expectedDigest": "sha256:ed9af772904447fdfaffb84232eceb527293b992de7ed294519506a01d680e1d" },
+    { "name": "hindi", "overrides": { "operationalPurpose": "बहुत अच्छा सैलून" }, "expectedDigest": "sha256:633105c79b4cff6d7142b35d0b17a9b4852d75ada400c8f6296c9b0b641aa479" },
+    { "name": "marathi", "overrides": { "operationalPurpose": "आमचे ग्राहक वीस वर्षांवरील महिला आहेत" }, "expectedDigest": "sha256:20c28020f80ce68650170e1fafff38444798721ed19be89729a3f81425b417ac" },
+    { "name": "emoji", "overrides": { "operationalPurpose": "glow up \ud83d\ude00 \ud83d\udc85" }, "expectedDigest": "sha256:fe02ac32bd7b0096e77dc1bee91a36b440e1bceeb0074f7293cb1d34ccb44ac9" },
+    { "name": "line-separator", "overrides": { "operationalPurpose": "a\u2028b\u2029c" }, "expectedDigest": "sha256:3e4e9f4198998e2fdcb006d123de292f681233a406a587b50f560d562c48d299" },
+    { "name": "every-special-character", "overrides": { "operationalPurpose": "+ & \" ' < > \t \n \\ बहुत \ud83d\ude00 \u2028" }, "expectedDigest": "sha256:31c9bdcca36fb906813c2b17f0f8ff8b69fbec3c40c8efaa76c8702b6050e024" },
+    {
+      "name": "other-string-fields-and-arrays",
+      "overrides": {
+        "budgetAllowanceRef": "allowance a&b +\"c\"",
+        "approvalRefs": ["trial-binding:x<y", "बहुत"],
+        "exclusions": ["UNDECLARED_ACTION", "it's"]
+      },
+      "expectedDigest": "sha256:d0eb45a34e6e9b9bb5c99abda3335960ed68a6f7b8e88812f89ce0634e74723c"
+    },
+    {
+      "name": "nested-conversation-operation",
+      "overrides": {
+        "conversationOperation": {
+          "kind": "PROFESSIONAL_RESPONSE",
+          "governedAction": "PRESENT_PROFILE_PROPOSAL",
+          "inputSchemaDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "outputSchemaDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "promptPolicy": { "ref": "prompt:synthetic", "version": "1.0.0", "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777" },
+          "modelPolicy": { "ref": "model-policy:synthetic", "version": "1.0.0", "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999" }
+        }
+      },
+      "expectedDigest": "sha256:76b827fcb32fe793f57874c0ddee496cd09083d3d2aadb09a57f89ca88329866"
+    }
+  ]
+}

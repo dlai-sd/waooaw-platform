@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 BUSINESS_PLATFORM: Final = "business-platform"
 POLL_SECONDS: Final = 15.0
+FAILURE_LOG_INTERVAL_SECONDS: Final = 600.0
 SWITCHES_ROUTE: Final = "/internal/v1/switches"
 SWITCHES_OPERATION: Final = "readSwitches"
 SWITCHES_PURPOSE: Final = "PLATFORM_SWITCHES_READ"
@@ -76,10 +77,23 @@ def acceptable(key: str, value: object) -> bool:
 
 
 class RuntimeSwitches:
-    def __init__(self, fetch: Fetch | None = None) -> None:
+    def __init__(self, fetch: Fetch | None = None, *, clock: Callable[[], float] = time.monotonic) -> None:
         self._fetch = fetch
         self._values: dict[str, str] = {}
         self.failures = 0
+        self._clock = clock
+        self._last_logged_failure: str | None = None
+        self._last_logged_at = 0.0
+
+    def _log_failure(self, error: Exception) -> None:
+        """First occurrence, a changed failure, or once per FAILURE_LOG_INTERVAL_SECONDS: a steady outage is one line, not one per poll."""
+        kind = type(error).__name__
+        now = self._clock()
+        if kind == self._last_logged_failure and now - self._last_logged_at < FAILURE_LOG_INTERVAL_SECONDS:
+            return
+        self._last_logged_failure = kind
+        self._last_logged_at = now
+        logger.warning("runtime switches unavailable: %s (failed polls: %d)", kind, self.failures)
 
     async def refresh(self) -> bool:
         if self._fetch is None:
@@ -88,10 +102,11 @@ class RuntimeSwitches:
             raw = await self._fetch()
         except Exception as error:  # keep what we have: the environment value, or the last answer
             self.failures += 1
-            logger.warning("runtime switches unavailable: %s", type(error).__name__)
+            self._log_failure(error)
             return False
         self._values = {key: value for key, value in raw.items() if acceptable(key, value)}
         self.failures = 0
+        self._last_logged_failure = None
         return True
 
     def value(self, key: str) -> str | None:

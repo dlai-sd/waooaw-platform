@@ -49,10 +49,8 @@ export function OfferabilityWorkbench() {
   }
 
   return (
-    <main className="offerability-workbench">
+    <div className="offerability-workbench">
       <header className="offerability-heading">
-        <p className="eyebrow">Founder decision</p>
-        <h1>Offerability</h1>
         <p>Check whether a customer price covers what the agent costs to run, before you offer it.</p>
         <p>
           Direct contribution is the money left from the customer price after the direct costs of running the agent.
@@ -152,6 +150,6 @@ export function OfferabilityWorkbench() {
           </div>
         ) : null}
       </section>
-    </main>
+    </div>
   );
 }

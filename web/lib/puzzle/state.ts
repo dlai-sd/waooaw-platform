@@ -16,9 +16,36 @@ const kinds: Record<PieceState, PieceKind> = {
   CONFIRMED: 'ok',
 };
 
+// Names the server or an older agent may use for a state; anything else is read as plain "not looked at yet", never refused.
+const aliases: Record<string, PieceState> = {
+  ASK: 'ASKING',
+  OPTIONAL: 'MISSING',
+  REVIEW: 'SEEN',
+  FOUND: 'SEEN',
+  INFERRED: 'SEEN',
+  STATED: 'TOLD',
+};
+
+export function readPieceState(raw: unknown): PieceState {
+  const name = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+  if (Object.prototype.hasOwnProperty.call(kinds, name)) return name as PieceState;
+  return Object.prototype.hasOwnProperty.call(aliases, name) ? aliases[name] : 'WAIT';
+}
+
+// The state word the conversation dock reads from the pointing target: the piece model's names, with ASK and OPTIONAL as the dock
+// says them.
+export function pointState(state: PieceState, phase: PuzzlePhase): string {
+  const kind = pieceKind(state, phase);
+  if (kind === 'ok') return 'CONFIRMED';
+  return state === 'ASKING' ? 'ASK' : state === 'MISSING' ? 'OPTIONAL' : state;
+}
+
+// A tile the customer is asked to look at: found by the agent (seen) or contradicted by what it read (check).
+export const needsReview = (kind: PieceKind): boolean => kind === 'seen' || kind === 'chk';
+
 // Once induction is approved, what was told or seen counts as in place.
 export function pieceKind(state: PieceState, phase: PuzzlePhase): PieceKind {
-  const kind = kinds[state];
+  const kind = kinds[state] ?? 'wt';
   return phase === 'DONE' && (kind === 'seen' || kind === 'told') ? 'ok' : kind;
 }
 

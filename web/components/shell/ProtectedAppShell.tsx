@@ -45,10 +45,12 @@ import type { Messages } from '@/lib/i18n';
 import { portalMessages } from '@/lib/portal-i18n';
 import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
-import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
+import { founderMenuGroups, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
+import { documentTitleFor, pageMeta } from '@/lib/page-registry';
 import type { Density, Palette, SkinId, Layout } from '@/lib/skin';
 import { AppShell } from './AppShell';
 import { AppearanceSync } from './AppearanceSync';
+import { DocumentTitle } from './DocumentTitle';
 import { ExperienceControls } from './ExperienceControls';
 import { GuideStrip } from './GuideStrip';
 import { LayoutChoiceProvider } from './LayoutChoice';
@@ -139,38 +141,37 @@ export function ProtectedAppShell({
   const accountToggle = useRef<HTMLElement>(null);
   const portal = portalMessages[locale];
   const registeredCustomer = identitySession !== undefined;
+  const frameMeta = pageMeta(pathname ?? '');
+  // A Founder, in either shell, gets the one Founder menu; a staff account that is not a customer has no customer settings.
+  const founderMenuShown = variant === 'founder' || founderSession;
+  const staffOnly =
+    variant === 'customer' &&
+    !founderSession &&
+    !registeredCustomer &&
+    (showAccess || showOperations || showPricingAdmin || showProviderAdmin);
   // One global menu for every customer and agent; staff tools sit in their own group and never in the customer list.
-  const links: MenuLink[] =
-    variant === 'founder'
-      ? founderMenu(messages.founderHome)
-      : platformMenu(
-          {
-            myAgents: portal.myAgents,
-            marketplace: portal.marketplace,
-            alerts: portal.alerts,
-            settings: messages.settings,
-          },
-          { founder: founderSession }
-        );
-  // A Founder sees the Founder group in every shell, including the platform and /admin pages.
-  const founderLinks: MenuLink[] = variant === 'customer' && founderSession ? founderMenu(messages.founderHome) : [];
-  // The Founder holds every staff tool, so the Founder menu reaches all of them; Staff access sits in the Founder group.
-  const operationsLinks: MenuLink[] =
-    variant === 'founder'
-      ? operationsMenu({
-          showKeyVaultAdmin: true,
-          showOperations: true,
-          showPricingAdmin: true,
-          showProviderAdmin: true,
-        })
-      : operationsMenu({
-          founder: founderSession,
-          showAccess,
-          showKeyVaultAdmin,
-          showOperations,
-          showPricingAdmin,
-          showProviderAdmin,
-        });
+  const links: MenuLink[] = platformMenu(
+    {
+      myAgents: portal.myAgents,
+      marketplace: portal.marketplace,
+      alerts: portal.alerts,
+      settings: messages.settings,
+    },
+    { founder: founderMenuShown, staffOnly }
+  );
+  // The Founder holds every staff tool, so the one Founder menu reaches all of them, in groups.
+  const founderGroups = founderMenuShown
+    ? founderMenuGroups(messages.founderHome, { showKeyVaultAdmin: variant === 'founder' ? true : showKeyVaultAdmin })
+    : [];
+  const operationsLinks: MenuLink[] = founderMenuShown
+    ? []
+    : operationsMenu({
+        showAccess,
+        showKeyVaultAdmin,
+        showOperations,
+        showPricingAdmin,
+        showProviderAdmin,
+      });
   useEffect(() => {
     if (identitySession) recordAuthTransition('SESSION_RESOLVED');
   }, [identitySession]);
@@ -301,13 +302,15 @@ export function ProtectedAppShell({
           </button>
         ) : null}
       </div>
-      <nav aria-label={variant === 'founder' ? messages.founderNavigation : messages.customerNavigation}>
-        {renderLinks(links)}
-      </nav>
-      {founderLinks.length > 0 ? (
-        <nav aria-label={messages.founderNavigation} className="operations-navigation">
-          <p className="section-label">{messages.founder}</p>
-          {renderLinks(founderLinks)}
+      <nav aria-label={founderMenuShown ? 'Platform' : messages.customerNavigation}>{renderLinks(links)}</nav>
+      {founderGroups.length > 0 ? (
+        <nav aria-label={messages.founderNavigation} className="operations-navigation founder-navigation">
+          {founderGroups.map((group) => (
+            <div className="navigation-group" key={group.id}>
+              <p className="section-label">{group.title}</p>
+              {renderLinks(group.links)}
+            </div>
+          ))}
         </nav>
       ) : null}
       {operationsLinks.length > 0 ? (
@@ -356,6 +359,10 @@ export function ProtectedAppShell({
           <Link href="/founder">
             <ShieldCheck aria-hidden="true" size={21} />
             <span>{messages.founderHome}</span>
+          </Link>
+          <Link href="/alerts">
+            <Bell aria-hidden="true" size={21} />
+            <span>{portal.alerts}</span>
           </Link>
           <button
             aria-controls="customer-navigation"
@@ -432,6 +439,7 @@ export function ProtectedAppShell({
           stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
           modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
           density={appearance?.density}
+          frameMeta={frameMeta}
           layout={appearance?.layout}
           layoutTools={variant === 'customer' && registeredCustomer ? <LayoutToggles messages={messages} /> : null}
           motionChoice={appearance?.reduceMotion}
@@ -442,6 +450,7 @@ export function ProtectedAppShell({
           variant={variant}
         >
           {appearance ? <AppearanceSync messages={messages} /> : null}
+          <DocumentTitle title={documentTitleFor(pathname ?? '')} />
           {appearance ? <GuideStrip messages={messages} /> : null}
           {children}
         </AppShell>

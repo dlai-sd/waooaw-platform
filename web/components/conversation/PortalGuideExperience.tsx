@@ -7,12 +7,16 @@
 
 import { ArrowUp, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import type { PortalInteractionMessageV1 } from '@/lib/api/generated/models/PortalInteractionMessageV1';
 import { PortalInteractionSubmissionV1FromJSON } from '@/lib/api/generated/models/PortalInteractionSubmissionV1';
 import { PortalInteractionTimelinePageV1FromJSON } from '@/lib/api/generated/models/PortalInteractionTimelinePageV1';
 import type { PortalInteractionSurfaceV1 } from '@/lib/api/generated/models/PortalInteractionSurfaceV1';
 import { PORTAL_GUIDE_STARTERS } from '@/lib/portal-guide-starters';
+import { handleComposerKey } from './composer-keys';
+import { conversationCopy } from './conversation-copy';
+import { guideEntries } from './guide-replies';
 
 const draftKey = 'waooaw:conversation:portal:draft';
 
@@ -38,6 +42,18 @@ export function PortalGuideExperience({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const copy = conversationCopy(locale);
+  const pathname = usePathname();
+  const draftField = useRef<HTMLTextAreaElement>(null);
+
+  // One scroll area for the panel: the box grows with the text up to its own limit instead of showing a bar of its own.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the box is re-measured whenever the draft changes
+  useEffect(() => {
+    const field = draftField.current;
+    if (!field) return;
+    field.style.blockSize = 'auto';
+    field.style.blockSize = `${field.scrollHeight}px`;
+  }, [draft]);
 
   useEffect(() => {
     setDraft(localStorage.getItem(draftKey) ?? '');
@@ -118,16 +134,18 @@ export function PortalGuideExperience({
               : 'Ask where to find agents, alerts, billing or account settings.'}
           </p>
         ) : null}
-        {messages.map((message) => (
+        {guideEntries(messages, currentSurface, pathname).map(({ message, repeated, capabilities }) => (
           <article
             aria-label={message.actor === 'CUSTOMER' ? 'Your message' : 'Reply from the guide'}
             className={`guide-message guide-message-${message.actor.toLowerCase()}`}
             key={message.messageId}
           >
-            {message.content.map((block, index) => (
-              <p key={`${message.messageId}-${index}`}>{block.text}</p>
-            ))}
-            {message.capabilities.map((capability) => (
+            {repeated ? (
+              <p>{copy.sameAsBefore}</p>
+            ) : (
+              message.content.map((block, index) => <p key={`${message.messageId}-${index}`}>{block.text}</p>)
+            )}
+            {capabilities.map((capability) => (
               <Link
                 className="secondary-link"
                 href={capability.destination}
@@ -159,14 +177,20 @@ export function PortalGuideExperience({
           void send();
         }}
       >
-        <label htmlFor="portal-guide-draft">Ask the Guide</label>
+        <label className="visually-hidden" htmlFor="portal-guide-draft">
+          Ask the Guide
+        </label>
         <div className="portal-guide-composer">
           <textarea
             id="portal-guide-draft"
             maxLength={4000}
             onChange={(event) => updateDraft(event.target.value)}
+            onKeyDown={(event) =>
+              handleComposerKey(event, { value: draft, setValue: updateDraft, send: () => void send() })
+            }
             placeholder="Where can I review my agents?"
-            rows={3}
+            ref={draftField}
+            rows={1}
             value={draft}
           />
           <button
@@ -183,6 +207,7 @@ export function PortalGuideExperience({
             )}
           </button>
         </div>
+        <p className="composer-hint">{copy.enterHint}</p>
       </form>
     </section>
   );

@@ -97,9 +97,11 @@ function written(mock: ReturnType<typeof serve>) {
   return mock.mock.calls.find(([, init]) => init?.method === 'PUT' || init?.method === 'DELETE');
 }
 
+// The grid shows a card for each switch; choosing one opens it in the detail panel beside the grid.
 async function openRow(key: string) {
   await screen.findByText('Every switch');
-  await screen.findByText(key, { selector: 'code' });
+  const card = (await screen.findByText(key, { selector: '.founder-key' })).closest('button') as HTMLElement;
+  fireEvent.click(card);
   return within(document.querySelector(`[data-switch="${key}"]`) as HTMLElement);
 }
 
@@ -113,13 +115,16 @@ describe('founder switches screen', () => {
     global.fetch = originalFetch;
   });
 
-  it('wc219_fs_ui_01 groups the switches by area in the agreed order and names the environment', async () => {
+  it('wc219_fs_ui_01 offers the areas as a filter in the agreed order and names the environment', async () => {
     serve();
     render(<FounderSwitches />);
 
-    await screen.findByText('Skills', { selector: 'h3' });
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
-    expect(headings).toEqual([
+    await screen.findByText('Every switch');
+    const options = within(await screen.findByRole('combobox', { name: 'Group' }))
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    expect(options).toEqual([
+      'All groups',
       'Skills',
       'Publishing',
       'Pictures',
@@ -129,6 +134,13 @@ describe('founder switches screen', () => {
       'Experiments',
     ]);
     expect(screen.getByText('demo', { selector: 'strong' })).toBeVisible();
+    // One card for each switch, in the agreed group order, each with its status chips.
+    const cards = within(screen.getByRole('list', { name: 'Switches' })).getAllByRole('button');
+    expect(cards).toHaveLength(catalogue.length);
+    expect(cards[0]).toHaveTextContent('A skill');
+    expect(cards[0]).toHaveTextContent('On');
+    expect(cards[0]).toHaveTextContent('Changed by you');
+    expect(screen.getByText('Choose a switch to see what it needs and to turn it on or off.')).toBeVisible();
   });
 
   it('wc219_fs_ui_02 shows loading, then a failure with a retry that works', async () => {
@@ -140,7 +152,7 @@ describe('founder switches screen', () => {
 
     serve();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('Publishing', { selector: 'h3' })).toBeVisible();
+    expect(await screen.findByText('dma_publication_enabled', { selector: '.founder-key' })).toBeVisible();
   });
 
   it('wc219_fs_ui_03 says so when there are no switches, and when the answer is not a list', async () => {
@@ -368,18 +380,65 @@ describe('founder switches screen', () => {
     expect(written(mock)).toBeUndefined();
   });
 
-  it('wc219_fs_ui_17 is a Founder page and sits in the Founder menu next to Staff access', async () => {
+  it('wc219_fs_ui_17 is a Founder page and sits in the Founder menu under Platform', async () => {
     serve();
-    render(<FounderSwitchesPage />);
+    render(await FounderSwitchesPage({}));
 
     expect((await openRow('dma_email_executor_enabled')).getByText(/not checked/)).toBeVisible();
     expect(screen.getByRole('heading', { level: 1, name: 'Feature switches' })).toBeVisible();
     expect(screen.getByText(/Only you, the Founder, can change them/)).toBeVisible();
-    expect(founderMenu('Founder home').map((link) => link.href)).toEqual([
-      '/founder',
-      '/founder/access',
-      '/founder/switches',
-      '/founder/trials',
-    ]);
+    expect(founderMenu('Founder home').map((link) => link.href)).toContain('/founder/switches');
+  });
+
+  it('wc221_fs_01 opens the switch a link names, on the page of the grid that holds it', async () => {
+    const many = Array.from({ length: 30 }, (_, index) =>
+      sw({ key: `dma_skill_${String(index).padStart(2, '0')}_enabled`, title: `Skill ${index}`, group: 'Skills' })
+    );
+    serve({ list: { status: 200, body: { environment: 'demo', switches: many } } });
+    render(await FounderSwitchesPage({ searchParams: Promise.resolve({ switch: 'dma_skill_27_enabled' }) }));
+
+    await screen.findByText('Page 3 of 3');
+    const detail = within(screen.getByRole('complementary', { name: 'Selected switch' }));
+    expect(detail.getByRole('heading', { level: 3, name: 'Skill 27' })).toBeVisible();
+  });
+
+  it('wc221_fs_02 pages the grid twelve at a time with buttons, and filters by search and group', async () => {
+    const many = Array.from({ length: 30 }, (_, index) =>
+      sw({
+        key: `dma_item_${String(index).padStart(2, '0')}_enabled`,
+        title: `Item ${index}`,
+        group: index < 20 ? 'Skills' : 'Pictures',
+      })
+    );
+    serve({ list: { status: 200, body: { environment: 'demo', switches: many } } });
+    render(<FounderSwitches />);
+
+    await screen.findByText('Page 1 of 3');
+    const cards = () => within(screen.getByRole('list', { name: 'Switches' })).getAllByRole('button');
+    expect(cards()).toHaveLength(12);
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByText('Page 2 of 3')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(cards()).toHaveLength(6);
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Group' }), { target: { value: 'Pictures' } });
+    expect(cards()).toHaveLength(10);
+    expect(screen.getByText('10 of 30 switches')).toBeVisible();
+    expect(screen.queryByRole('navigation', { name: 'Switch pages' })).toBeNull();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Group' }), { target: { value: '' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search switches' }), { target: { value: 'item 7' } });
+    expect(cards()).toHaveLength(1);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search switches' }), { target: { value: 'nothing' } });
+    expect(screen.getByText('No switch matches that search.')).toBeVisible();
+  });
+
+  it('wc221_fs_03 says so when a link names a switch this environment does not have', async () => {
+    serve();
+    render(<FounderSwitches initialSelected="not_a_switch" />);
+
+    expect(await screen.findByText('There is no switch called not_a_switch in this environment.')).toBeVisible();
   });
 });

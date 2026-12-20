@@ -10,6 +10,7 @@ import { PublicCatalogue } from './PublicCatalogue';
 import { PublicFooter } from './PublicFooter';
 import { Brand } from '@/components/shell/Brand';
 import { listPublicProfessionals } from '@/config/professionals';
+import { siteConfig, TRIAL_DAYS } from '@/config/site';
 import { getMessages } from '@/lib/i18n';
 import { announcementCookieName } from '@/lib/announcement';
 
@@ -200,16 +201,13 @@ describe('public acquisition components', () => {
     render(
       <AnnouncementBar
         announcement={{
-          enabled: true,
-          headline: 'Try WAOOAW AI Agents free for 7 days',
-          detail: 'no card required, no commitment.',
-          ctaLabel: 'Start your free trial',
-          href: '/register',
+          ...siteConfig.announcement,
           revision: 'r1',
         }}
       />
     );
-    expect(screen.getByText('Try WAOOAW AI Agents free for 7 days').tagName).toBe('STRONG');
+    expect(screen.getByText(`Try WAOOAW AI Agents free for ${TRIAL_DAYS} days`).tagName).toBe('STRONG');
+    expect(screen.getByText('Try WAOOAW AI Agents free for 14 days')).toBeVisible();
     expect(screen.getByText(/no card required, no commitment/)).toBeVisible();
     expect(screen.getByRole('link', { name: /Start your free trial/ })).toHaveAttribute('href', '/register');
   });

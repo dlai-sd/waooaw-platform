@@ -9,9 +9,18 @@
 
 .nt-offer {
   --nt-glow: var(--color-focus);
-  --nt-light: var(--color-puzzle-on-deep);
+  /* The card follows the theme: its words and glass take the theme's ink on the theme's board. The lit sphere and the stage badges
+     are dark glass in both themes, so they keep a light ink of their own (--nt-on-deep). */
+  --nt-on-deep: var(--color-puzzle-on-deep);
+  --nt-on-glow: var(--color-puzzle-on-deep);
+  --nt-light: var(--color-text);
   --nt-dim: color-mix(in srgb, var(--nt-light) 82%, var(--nt-glow));
   --nt-icy: color-mix(in srgb, var(--nt-glow) 50%, var(--nt-light));
+  --nt-bg-1: color-mix(in srgb, var(--color-focus) 16%, var(--color-puzzle-board));
+  --nt-bg-2: color-mix(in srgb, var(--color-focus) 10%, var(--color-puzzle-board));
+  --nt-bg-3: color-mix(in srgb, var(--color-focus) 5%, var(--color-puzzle-board));
+  --nt-bg-4: var(--color-puzzle-board);
+  --nt-text-shadow: none;
   --nt-glass: linear-gradient(
     160deg,
     color-mix(in srgb, var(--nt-light) 11%, transparent),
@@ -34,14 +43,28 @@
   color: var(--nt-light);
   background: radial-gradient(
     ellipse 90% 80% at 50% 36%,
-    color-mix(in srgb, var(--color-puzzle-card) 50%, var(--color-puzzle-deep)) 0%,
-    color-mix(in srgb, var(--color-puzzle-card) 26%, var(--color-puzzle-deep)) 38%,
-    color-mix(in srgb, var(--color-puzzle-card) 10%, var(--color-puzzle-deep)) 68%,
-    color-mix(in srgb, var(--color-puzzle-shade-solid) 8%, var(--color-puzzle-deep)) 100%
+    var(--nt-bg-1) 0%,
+    var(--nt-bg-2) 38%,
+    var(--nt-bg-3) 68%,
+    var(--nt-bg-4) 100%
   );
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nt-glow) 10%, transparent), 0 0 4.4rem .4rem
     color-mix(in srgb, var(--nt-glow) 24%, transparent), inset 0 0 5rem
     color-mix(in srgb, var(--nt-glow) 14%, transparent);
+}
+:root[data-theme="dark"] .nt-offer {
+  --nt-on-glow: var(--color-puzzle-deep);
+  --nt-bg-1: color-mix(in srgb, var(--color-puzzle-card) 50%, var(--color-puzzle-deep));
+  --nt-bg-2: color-mix(in srgb, var(--color-puzzle-card) 26%, var(--color-puzzle-deep));
+  --nt-bg-3: color-mix(in srgb, var(--color-puzzle-card) 10%, var(--color-puzzle-deep));
+  --nt-bg-4: color-mix(in srgb, var(--color-puzzle-shade-solid) 8%, var(--color-puzzle-deep));
+  --nt-text-shadow: 0 2px 10px color-mix(in srgb, var(--color-puzzle-shade-solid) 65%, transparent);
+}
+/* Dark glass in both themes: the sphere and the stage badges keep a light ink. */
+.nt-sphere,
+.nt-badge {
+  --nt-light: var(--nt-on-deep);
+  --nt-icy: color-mix(in srgb, var(--nt-glow) 50%, var(--nt-on-deep));
 }
 
 /* The card is the whole row: its grid cell neither frames nor lifts it. */
@@ -128,6 +151,48 @@
 .nt-live.reading i {
   background: var(--color-puzzle-ok);
   box-shadow: 0 0 .5rem var(--color-puzzle-ok);
+}
+/* Emergency Stop: a calm badge, a trial that reads as paused, and one plain sentence with who can restart it. */
+.nt-offer-chip.stopped {
+  font-weight: 600;
+  color: var(--nt-light);
+  background: color-mix(in srgb, var(--orange) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--orange);
+}
+.nt-offer-chip.paused i {
+  background: var(--orange);
+  box-shadow: none;
+}
+.portal-page .nt-offer .nt-stopped-line {
+  margin-top: .625rem;
+  font-size: .875rem;
+}
+.nt-stopped-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nt-light);
+  text-decoration: underline;
+}
+.nt-stopped-line a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* A Founder or staff account looking at the customer card: one calm line and a way back. */
+.portal-page .nt-founder-note {
+  flex: 1 1 17.5rem;
+  font-size: .9375rem;
+}
+.nt-founder-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nt-light);
+  text-decoration: underline;
+}
+.nt-founder-note a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* ---- Stage: the business and its stages ---- */
@@ -322,7 +387,7 @@
   font-size: clamp(.95rem, 1.8vw, 1.2rem);
   font-weight: 600;
   line-height: 1.2;
-  text-shadow: 0 2px 10px color-mix(in srgb, var(--color-puzzle-shade-solid) 65%, transparent);
+  text-shadow: var(--nt-text-shadow);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -369,6 +434,18 @@
 .nt-tile.t4 {
   grid-column: 3;
   grid-row: 2;
+}
+/* Fewer than four stages: the odd tile is centred in its column, never left beside an empty corner. */
+.nt-tiles[data-count="3"] .nt-tile.t3,
+.nt-tiles[data-count="2"] .nt-tile.t1,
+.nt-tiles[data-count="2"] .nt-tile.t2,
+.nt-tiles[data-count="1"] .nt-tile.t1 {
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin-top: 0;
+}
+.nt-tiles[data-count="2"] .nt-tile.t2 {
+  grid-column: 3;
 }
 /* Each stage is a lit glass badge, tied to the sphere by its facing edge. */
 .nt-badge {
@@ -750,7 +827,7 @@
   place-items: center;
   font-size: .8125rem;
   font-weight: 700;
-  color: var(--color-puzzle-deep);
+  color: var(--nt-on-glow);
   background: var(--nt-glow);
 }
 .nt-phases li > span:not(.nt-num) {
@@ -840,6 +917,28 @@
   .nt-tile.t4 {
     grid-column: 2;
     grid-row: 4;
+  }
+  .nt-tiles[data-count="3"] .nt-tile.t1,
+  .nt-tiles[data-count="2"] .nt-tile.t1 {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+  .nt-tiles[data-count="3"] .nt-tile.t2,
+  .nt-tiles[data-count="2"] .nt-tile.t2 {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+  .nt-tiles[data-count="3"] .nt-tile.t3 {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    align-self: start;
+  }
+  .nt-tiles[data-count="1"] .nt-tile.t1 {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: start;
   }
   .nt-tile {
     margin-top: 0;

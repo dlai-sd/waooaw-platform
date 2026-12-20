@@ -269,6 +269,8 @@ public static class ConversationRefusalReason
     public const string EvidenceMissing = "EVIDENCE_MISSING";
     public const string MandateReplayInvalid = "MANDATE_REPLAY_INVALID";
     public const string GatewayFailed = "GATEWAY_FAILED";
+    public const string RuntimeRefused = "RUNTIME_REFUSED";
+    public const string ExecutionUnknown = "EXECUTION_UNKNOWN";
 }
 
 public sealed class ConversationRequestException(string message) : Exception(message);
@@ -1043,7 +1045,7 @@ public sealed class ConversationService
             idempotencyKey,
             evidenceId,
             request.SkillId,
-            request.Content[0].Text,
+            OperationalMandateResolver.ConversationPurpose,
             cancellationToken
         );
         ConversationBatchTaskIdentity? batchTask = null;
@@ -1344,6 +1346,7 @@ public sealed class ConversationService
                 false
             );
             idempotency.ResponseJson = JsonSerializer.Serialize(unresolved, JsonOptions);
+            var refused = IsRuntimeRefusal(exception);
             db.Events.Add(
                 CreateEvent(
                     conversation,
@@ -1354,19 +1357,31 @@ public sealed class ConversationService
                     execution.ExecutionId,
                     new
                     {
-                        code = "CONVERSATION_EXECUTION_UNAVAILABLE",
-                        retryable = true,
+                        code = refused
+                            ? "CONVERSATION_REQUEST_REFUSED"
+                            : "CONVERSATION_EXECUTION_UNAVAILABLE",
+                        retryable = !refused,
                         partial = false,
                     }
                 )
             );
             await db.SaveChangesAsync(cancellationToken);
             throw new ConversationExecutionUnavailableException(
-                ConversationRefusalReason.GatewayFailed,
+                refused
+                    ? ConversationRefusalReason.RuntimeRefused
+                    : ConversationRefusalReason.GatewayFailed,
                 exception
             );
         }
     }
+
+    // WC-221 C-03: the runtime refused this exact request (mandate, idempotency or Decision Space); sending it again cannot succeed.
+    private static bool IsRuntimeRefusal(Exception exception) =>
+        exception
+            is ConversationExecutionUnavailableException
+            {
+                Reason: ConversationRefusalReason.RuntimeRefused
+            };
 
     public async Task<ConversationCommandResult<ConversationSubmissionV1>> RetryAsync(
         Guid tenantId,
@@ -1504,7 +1519,7 @@ public sealed class ConversationService
             originalIdempotencyKey,
             retryEvidenceId,
             message.SkillId,
-            retryContent[0].Text,
+            OperationalMandateResolver.ConversationPurpose,
             cancellationToken
         );
         await using var retryAdmission =
@@ -1649,6 +1664,7 @@ public sealed class ConversationService
                 CreateSubmission(tenantId, relationshipId, message, execution, "UNRESOLVED", false),
                 JsonOptions
             );
+            var refused = IsRuntimeRefusal(exception);
             db.Events.Add(
                 CreateEvent(
                     conversation,
@@ -1659,15 +1675,19 @@ public sealed class ConversationService
                     execution.ExecutionId,
                     new
                     {
-                        code = "CONVERSATION_EXECUTION_UNAVAILABLE",
-                        retryable = true,
+                        code = refused
+                            ? "CONVERSATION_REQUEST_REFUSED"
+                            : "CONVERSATION_EXECUTION_UNAVAILABLE",
+                        retryable = !refused,
                         partial = false,
                     }
                 )
             );
             await db.SaveChangesAsync(cancellationToken);
             throw new ConversationExecutionUnavailableException(
-                ConversationRefusalReason.GatewayFailed,
+                refused
+                    ? ConversationRefusalReason.RuntimeRefused
+                    : ConversationRefusalReason.GatewayFailed,
                 exception
             );
         }

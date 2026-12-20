@@ -99,7 +99,8 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
   if (first === "profile") {
     await name.fill("Synthetic Customer");
     await page.locator('input[autocomplete="organization"]').fill("Synthetic Test Clinic");
-    await page.locator("form input").last().fill("Dental clinic");
+    // The website field now follows the business type and also sits in the form, so the type of business is found by its label.
+    await page.getByLabel(/type of business/i).fill("Dental clinic");
     await page.getByRole("button", { name: /save and continue/i }).click();
     await phone.waitFor({ state: "visible", timeout: 30_000 });
   }

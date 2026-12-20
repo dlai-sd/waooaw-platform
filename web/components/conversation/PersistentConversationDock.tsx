@@ -16,6 +16,7 @@ import {
 } from 'react';
 import type { PortalInteractionSurfaceV1 } from '@/lib/api/generated/models/PortalInteractionSurfaceV1';
 import { conversationStateEvent, toggleConversationEvent } from '@/lib/conversation-events';
+import '../../app/(application)/conversation-dock.css';
 import { ConversationExperience } from './ConversationExperience';
 import { usePanelSlots } from './PanelSlots';
 import { PortalGuideExperience } from './PortalGuideExperience';
@@ -23,6 +24,10 @@ import { PortalGuideExperience } from './PortalGuideExperience';
 const MIN_WIDTH = 320;
 const DEFAULT_WIDTH_PERCENT = 40;
 const WIDTH_STORAGE_KEY = 'waooaw:conversation-width-px';
+// The customer's own open or close choice, kept for this browser session only.
+const CHOICE_KEY = 'waooaw:conversation-choice';
+const DESKTOP_QUERY = '(min-width: 900px)';
+const NATIVE_PAGE = /^\/relationships\/[^/]+\/native(?:\/|$)/;
 
 function maxPanelWidth() {
   return Math.max(560, Math.floor(window.innerWidth * 0.45));
@@ -94,7 +99,11 @@ export function PersistentConversationDock({
 }) {
   const pathname = usePathname();
   const context = routeContext(pathname);
+  const nativePage = NATIVE_PAGE.test(pathname);
   const [open, setOpen] = useState(false);
+  // True until the first client decision on whether the panel starts open; the stylesheet keeps its column reserved meanwhile.
+  const [deciding, setDeciding] = useState(true);
+  const [sized, setSized] = useState(false);
   const [width, setWidth] = useState(400);
   const [maxWidth, setMaxWidth] = useState(560);
   const slots = usePanelSlots();
@@ -110,9 +119,51 @@ export function PersistentConversationDock({
   const lastOpener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setOpen(localStorage.getItem('waooaw:conversation-open') === 'true');
     setWidth(storedWidth() ?? percentWidth(conversationWidthPercent));
+    setSized(true);
   }, [conversationWidthPercent]);
+  // The customer's own choice in this session wins; with none, the workspace page opens the conversation on a desktop
+  // screen; otherwise the last state is kept.
+  useEffect(() => {
+    let choice: string | null = null;
+    try {
+      choice = sessionStorage.getItem(CHOICE_KEY);
+    } catch {
+      choice = null;
+    }
+    const desktop = window.matchMedia?.(DESKTOP_QUERY).matches ?? false;
+    const next = choice
+      ? choice === 'open'
+      : nativePage && desktop
+        ? true
+        : localStorage.getItem('waooaw:conversation-open') === 'true';
+    setOpen(next);
+    if (!choice && next && nativePage) {
+      localStorage.setItem('waooaw:conversation-open', 'true');
+      window.dispatchEvent(new CustomEvent<boolean>(conversationStateEvent, { detail: true }));
+    }
+    setDeciding(false);
+  }, [nativePage]);
+  // On a phone the conversation is a sheet above the keyboard: its height follows what is visible, not the whole window.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const node = dock.current;
+    if (!open || !viewport || !node) return undefined;
+    const fit = () => {
+      const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      node.style.setProperty('--dock-visible-height', `${Math.round(viewport.height)}px`);
+      node.style.setProperty('--dock-keyboard', `${Math.round(keyboard)}px`);
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    return () => {
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+      node.style.removeProperty('--dock-visible-height');
+      node.style.removeProperty('--dock-keyboard');
+    };
+  }, [open]);
   useEffect(
     () => () => {
       clearTimeout(saveTimer.current);
@@ -207,6 +258,11 @@ export function PersistentConversationDock({
   function setDockOpen(value: boolean) {
     setOpen(value);
     localStorage.setItem('waooaw:conversation-open', String(value));
+    try {
+      sessionStorage.setItem(CHOICE_KEY, value ? 'open' : 'closed');
+    } catch {
+      // The choice is a convenience; without session storage the next page falls back to the last state.
+    }
     window.dispatchEvent(new CustomEvent<boolean>(conversationStateEvent, { detail: value }));
     if (value) requestAnimationFrame(() => closeButton.current?.focus());
   }
@@ -287,10 +343,11 @@ export function PersistentConversationDock({
         className="persistent-conversation"
         data-open={open}
         data-reduce-motion={reduceMotion}
+        data-reserve={deciding && nativePage ? 'true' : undefined}
         data-variant={workbench ? 'workbench' : undefined}
         id="persistent-conversation"
         ref={dock}
-        style={{ '--guide-width': `${width}px` } as CSSProperties}
+        style={(sized ? { '--guide-width': `${width}px` } : undefined) as CSSProperties | undefined}
       >
         <div
           aria-label="Resize Guide"

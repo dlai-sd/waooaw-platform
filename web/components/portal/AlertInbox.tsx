@@ -114,7 +114,11 @@ export function AlertInbox({ agents, relationshipId, showControls = false, local
       {!relationshipId && agents && agents.length > 0 ? (
         <label className="alert-filter">
           <span>{copy.filterLabel}</span>
-          <select value={filter ?? ''} onChange={(event) => setFilter(event.target.value || undefined)}>
+          <select
+            className="select-control"
+            value={filter ?? ''}
+            onChange={(event) => setFilter(event.target.value || undefined)}
+          >
             <option value="">{copy.allAgents}</option>
             {agents.map((agent) => (
               <option key={agent.id} value={agent.id}>

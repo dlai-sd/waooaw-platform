@@ -137,8 +137,8 @@
   },
   {
    "path": "src/business-platform/Controllers/ConversationController.cs",
-   "sha": "859d5d1ef366ff6f",
-   "lines": 626,
+   "sha": "65b64c6f678a2485",
+   "lines": 635,
    "symbols": [
     "record ConversationProblemDetail:12",
     "class ConversationController:27"
@@ -2438,11 +2438,11 @@
   },
   {
    "path": "src/business-platform/Services/ConversationRuntimeEventWorker.cs",
-   "sha": "5286ae5994c07a98",
-   "lines": 222,
+   "sha": "fe364c75d4077a45",
+   "lines": 288,
    "symbols": [
     "class ConversationRuntimeEventWorker:8",
-    "class ConversationRuntimeEventHostedService:167"
+    "class ConversationRuntimeEventHostedService:233"
    ]
   },
   {
@@ -2466,8 +2466,8 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "54aa7719fdf56bcf",
-   "lines": 2669,
+   "sha": "2cb75889a277f4be",
+   "lines": 2689,
    "symbols": [
     "class ConversationInputContract:18",
     "record ConversationTextBlockV1:47",
@@ -2493,17 +2493,17 @@
     "class ConversationExecutionUnavailableException:238",
     "class OperationalMandateUnavailableException:246",
     "class ConversationRefusalReason:255",
-    "class ConversationRequestException:273",
-    "class ConversationCursorOptions:275",
-    "class ConversationCursorOptionsValidator:285",
-    "class ConversationCursorHealthCheck:302",
-    "interface IConversationExecutionGateway:323",
-    "interface IOperationalMandateResolver:347",
-    "record OperationalMandateReadiness:368",
-    "class UnconfiguredOperationalMandateResolver:370",
-    "class UnconfiguredConversationExecutionGateway:397",
-    "class ConversationCursorCodec:421",
-    "class ConversationService:518"
+    "class ConversationRequestException:275",
+    "class ConversationCursorOptions:277",
+    "class ConversationCursorOptionsValidator:287",
+    "class ConversationCursorHealthCheck:304",
+    "interface IConversationExecutionGateway:325",
+    "interface IOperationalMandateResolver:349",
+    "record OperationalMandateReadiness:370",
+    "class UnconfiguredOperationalMandateResolver:372",
+    "class UnconfiguredConversationExecutionGateway:399",
+    "class ConversationCursorCodec:423",
+    "class ConversationService:520"
    ]
   },
   {
@@ -3248,13 +3248,13 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.Events.cs",
-   "sha": "9103c717aa0eae3e",
-   "lines": 453,
+   "sha": "3ca63e546782685b",
+   "lines": 458,
    "symbols": [
     "record RuntimeExecutionEventV1:9",
     "interface IConversationExecutionEventSource:21",
     "class HttpConversationExecutionGateway:33",
-    "class RuntimeEventStreamReader:190"
+    "class RuntimeEventStreamReader:195"
    ]
   },
   {
@@ -3267,8 +3267,8 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "a0f58fdb4081864d",
-   "lines": 920,
+   "sha": "51e236c3e50b4e2d",
+   "lines": 964,
    "symbols": [
     "interface IConversationBatchExecutionGateway:16",
     "class HttpConversationExecutionGateway:28",
@@ -3964,10 +3964,10 @@
   },
   {
    "path": "src/business-platform/Services/OperationalMandateResolver.cs",
-   "sha": "3b3bc967b59c068c",
-   "lines": 917,
+   "sha": "bb2a926fe5c4f29c",
+   "lines": 1044,
    "symbols": [
-    "class OperationalMandateResolver:12"
+    "class OperationalMandateResolver:13"
    ]
   },
   {
@@ -7079,8 +7079,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/ConversationRuntimeEventIngestionTests.cs",
-   "sha": "208fbaf8c12983a6",
-   "lines": 543,
+   "sha": "4435267d79fa54b3",
+   "lines": 648,
    "symbols": [
     "class ConversationRuntimeEventIngestionTests:14"
    ]
@@ -7095,15 +7095,15 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/ConversationServiceTests.cs",
-   "sha": "73417607b711817a",
-   "lines": 1909,
+   "sha": "394be77555fb622d",
+   "lines": 1995,
    "symbols": [
     "class InMemoryConversationFactory:19",
     "class ConversationConstitutionalGatewayStub:30",
     "class ConversationExecutionGatewayStub:58",
-    "class CapturingLogger:129",
-    "class OperationalMandateResolverStub:147",
-    "class ConversationServiceTests:231"
+    "class CapturingLogger:134",
+    "class OperationalMandateResolverStub:152",
+    "class ConversationServiceTests:238"
    ]
   },
   {
@@ -7140,11 +7140,11 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/OperationalMandateResolverTests.cs",
-   "sha": "2059d1390ed7b756",
-   "lines": 792,
+   "sha": "e1ab1d583dbcd2ca",
+   "lines": 903,
    "symbols": [
     "class OperationalMandateResolverTests:16",
-    "record Fixture:783"
+    "record Fixture:894"
    ]
   },
   {
@@ -7210,6 +7210,14 @@
    "symbols": [
     "class TrialConversationOptions:14",
     "class TrialConversationFixture:33"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Conversation/Wc221MandateDigestTests.cs",
+   "sha": "a28470b526e03685",
+   "lines": 152,
+   "symbols": [
+    "class Wc221MandateDigestTests:11"
    ]
   },
   {
@@ -9666,7 +9674,7 @@
   },
   {
    "path": "tests/business-platform.Tests/VisitorConversation/VisitorStateMachineTests.cs",
-   "sha": "149ee99ed688f900",
+   "sha": "55874d61315b4b9f",
    "lines": 838,
    "symbols": [
     "class VisitorTestContent:9",

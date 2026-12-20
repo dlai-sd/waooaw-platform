@@ -4,13 +4,16 @@
 // Constitutional basis: C-001, C-059, C-101
 
 import { type CSSProperties, type KeyboardEvent, type ReactElement, useEffect, useMemo, useRef, useState } from 'react';
+import { Eye } from 'lucide-react';
 import type { NativeCopy } from '@/lib/native-conversation/copy';
 import { DEFAULT_COLUMNS, packCells } from '@/lib/puzzle/cells';
 import type { PuzzleCategory, PuzzleData, PuzzlePiece } from '@/lib/puzzle/declaration';
 import { buildGeometry, roadPath } from '@/lib/puzzle/geometry';
+import { isMoveKey, nextSpot } from '@/lib/puzzle/navigate';
 import type { Road } from '@/lib/puzzle/roads';
-import { type PieceKind, pieceKind } from '@/lib/puzzle/state';
+import { type PieceKind, needsReview, pieceKind } from '@/lib/puzzle/state';
 import { hashUnit } from '@/lib/puzzle/edges';
+import { Watermark } from './PieceMark';
 
 export type Fresh = { given: boolean; snap: boolean; landed: boolean; delay: number };
 
@@ -28,6 +31,10 @@ type Props = {
   // Pieces whose source is connected, read-only (R067): lit, and with a plain status line.
   connectedIds?: ReadonlySet<string>;
   onPoint?: (piece: PuzzlePiece) => void;
+  // Escape lets the pointed tile go.
+  onClear?: () => void;
+  // A phone shows one group of pieces in two columns at a time.
+  compact?: boolean;
 };
 
 const BLUR = [
@@ -136,6 +143,13 @@ function columnsFor(width: number): number {
   return width >= 520 ? 4 : 2;
 }
 
+function focusTile(svg: SVGSVGElement | null, id: string): void {
+  const tile = Array.from(svg?.querySelectorAll('[data-piece]') ?? []).find(
+    (element) => element.getAttribute('data-piece') === id
+  );
+  (tile as unknown as { focus?: () => void } | undefined)?.focus?.();
+}
+
 export function PuzzleSvg({
   data,
   pieces,
@@ -149,13 +163,19 @@ export function PuzzleSvg({
   interactive,
   connectedIds,
   onPoint,
+  onClear,
+  compact = false,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [columns, setColumns] = useState(DEFAULT_COLUMNS);
+  const [measured, setMeasured] = useState(DEFAULT_COLUMNS);
+  const columns = compact ? 2 : measured;
+  // One Tab stop for the whole board: the tile last focused (else the pointed one, else the first) holds it, and the arrows move it.
+  const [roving, setRoving] = useState<string | null>(null);
+  const keyboardFocus = useRef<string | null>(null);
   useEffect(() => {
     const element = svgRef.current;
     if (!interactive || !element || typeof ResizeObserver === 'undefined') return undefined;
-    const watch = new ResizeObserver(() => setColumns(columnsFor(element.clientWidth)));
+    const watch = new ResizeObserver(() => setMeasured(columnsFor(element.clientWidth)));
     watch.observe(element);
     return () => watch.disconnect();
   }, [interactive]);
@@ -180,6 +200,21 @@ export function PuzzleSvg({
     data.categories.map((category) => [category.categoryId, category])
   );
   const shapeOf = new Map(geometry.shapes.map((shape) => [shape.pieceId, shape]));
+  const spots = geometry.shapes.map((shape) => ({
+    pieceId: shape.pieceId,
+    x: shape.x,
+    y: shape.y,
+    width: shape.width,
+    height: shape.height,
+  }));
+  const tabStop = [roving, selectedId].find((id) => id && shapeOf.has(id)) ?? geometry.shapes[0]?.pieceId ?? null;
+  // Pointing lifts the tile to the top of the drawing, which moves its node; a keyboard user keeps the focus on it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the focus is restored once for each change of the pointed tile
+  useEffect(() => {
+    const id = keyboardFocus.current;
+    keyboardFocus.current = null;
+    if (id) focusTile(svgRef.current, id);
+  }, [selectedId]);
   const kindOf = (piece: PuzzlePiece) => pieceKind(piece.state, data.phase);
   const done = data.phase === 'DONE';
   // The "understood" line is the approval's reward. While the board is being worked it stays clean: a faint line of text
@@ -207,6 +242,7 @@ export function PuzzleSvg({
     const status = selected ? copy.listening : foundIds.has(piece.pieceId) ? copy.foundThis : stateText(kind, copy);
     const empty =
       kind === 'opt' ? copy.emptyMissing : kind === 'ask' ? copy.emptyAsking : kind === 'wt' ? '' : copy.emptyWait;
+    const reviewing = needsReview(kind);
     const classes = [
       'nt-pc',
       kind,
@@ -217,7 +253,7 @@ export function PuzzleSvg({
     ]
       .filter(Boolean)
       .join(' ');
-    const label = `${piece.label}: ${stateText(kind, copy) || copy.stateWait}${piece.value ? `. ${piece.value}` : ''}${connected ? `. ${copy.pieceConnected}` : ''}`;
+    const label = `${piece.label}: ${stateText(kind, copy) || copy.stateWait}${piece.value ? `. ${piece.value}` : ''}${reviewing ? `. ${copy.reviewMe}` : ''}${connected ? `. ${copy.pieceConnected}` : ''}`;
     const style = {
       '--h': hue,
       '--dl': `${(effect?.delay ?? 0).toFixed(2)}s`,
@@ -227,14 +263,25 @@ export function PuzzleSvg({
     } as CSSProperties;
     const handlers = interactive
       ? {
-          tabIndex: 0,
+          tabIndex: piece.pieceId === tabStop ? 0 : -1,
           role: 'button' as const,
           'aria-pressed': selected,
           onClick: () => onPoint?.(piece),
+          onFocus: () => setRoving(piece.pieceId),
           onKeyDown: (event: KeyboardEvent<SVGGElement>) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
+              keyboardFocus.current = piece.pieceId;
               onPoint?.(piece);
+            } else if (event.key === 'Escape') {
+              onClear?.();
+            } else if (isMoveKey(event.key)) {
+              event.preventDefault();
+              const next = nextSpot(spots, piece.pieceId, event.key);
+              if (next) {
+                setRoving(next);
+                focusTile(svgRef.current, next);
+              }
             }
           },
         }
@@ -244,6 +291,7 @@ export function PuzzleSvg({
         aria-label={interactive ? label : undefined}
         className={classes}
         data-piece={piece.pieceId}
+        data-state={piece.state}
         key={piece.pieceId}
         style={style}
         {...handlers}
@@ -260,7 +308,16 @@ export function PuzzleSvg({
           style={{ transform: `rotate(${angle}deg) scale(${scale})` } as CSSProperties}
         />
         <foreignObject height={shape.height - 44} width={shape.width - 32} x={shape.x + 16} y={shape.y + 24}>
-          <div className={`nt-pf a${shape.area}`}>
+          <div className={`nt-pf a${shape.area}${reviewing ? ' rev' : ''}`}>
+            <Watermark piece={piece} />
+            {reviewing ? (
+              <>
+                <i className="nt-rev">
+                  <Eye size={13} strokeWidth={2.4} />
+                </i>
+                <span className="visually-hidden">{copy.reviewMe}</span>
+              </>
+            ) : null}
             <span className="nt-pfl">
               {piece.label}
               {piece.needed ? (

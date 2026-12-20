@@ -13,7 +13,9 @@ export const outputDeclaredEvent = 'waooaw:output-declared';
 export const pointTargetEvent = 'waooaw:conversation-point';
 export const conversationActivityEvent = 'waooaw:conversation-activity';
 
-export type OutputPoint = { outputId: string; targetId: string; label: string };
+// `label` and `state` describe the pointed tile for the composer chip (`state` is the piece model's word: WAIT, ASK, SEEN, CHECK,
+// TOLD, CONFIRMED or OPTIONAL); both are display facts and the server resolves the target by `targetId` alone.
+export type OutputPoint = { outputId: string; targetId: string; label: string; state?: string };
 export type PointRelease = 'cleared' | 'sent';
 export type PointChange = { target: OutputPoint | null; reason?: PointRelease };
 export type ConversationActivity = 'sent' | 'done';

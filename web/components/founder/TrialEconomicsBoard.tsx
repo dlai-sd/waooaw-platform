@@ -2,8 +2,12 @@
 // Constitutional basis: C-001, C-023, C-049, C-059, C-063, C-065
 
 import Link from 'next/link';
+import { FounderPage } from '@/components/founder/page-template';
 import { formatPaise } from '@/lib/api/founder';
 import type { BoardState, EconomicsCut, Measure, TrialEconomics, TrialSwitch } from '@/lib/api/founder-trials';
+
+// The switch that turns the board on, named in the Business Platform's own switch list.
+const TRIAL_BOARD_SWITCH = 'trial_founder_board_enabled';
 
 type Props = {
   state: BoardState;
@@ -266,12 +270,11 @@ function Board({ data, switches }: { data: TrialEconomics; switches: readonly Tr
 // spend or customer text: the parser keeps only the fields drawn here (R036).
 export function TrialEconomicsBoard({ state, cohort, switches }: Props) {
   return (
-    <section aria-labelledby="founder-trials-title" className="portal-page founder-trials">
-      <header className="portal-heading">
-        <p className="eyebrow">Founder</p>
-        <h1 id="founder-trials-title">Trial economics</h1>
-        <p>What each free trial costs, what it brings back as hires, and how the daily ceiling is being used.</p>
-      </header>
+    <FounderPage
+      className="founder-trials"
+      intro="What each free trial costs, what it brings back as hires, and how the daily ceiling is being used."
+      title="Trial economics"
+    >
       <form className="ft-cohort" method="get">
         <label htmlFor="ft-cohort">Cohort week</label>
         <input defaultValue={cohort ?? ''} id="ft-cohort" name="cohort" pattern="\d{4}-W\d{2}" placeholder="2026-W52" />
@@ -283,8 +286,11 @@ export function TrialEconomicsBoard({ state, cohort, switches }: Props) {
       {state.kind === 'switch-off' ? (
         // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         <p className="workbench-hint" role="status">
-          The trial economics board is switched off. Turn on the trial board switch to see it; nothing is shown until
-          then.
+          The trial economics board is switched off. Turn on{' '}
+          <Link className="secondary-link" href={`/founder/switches?switch=${TRIAL_BOARD_SWITCH}`}>
+            the trial board switch
+          </Link>{' '}
+          to see it; nothing is shown until then.
         </p>
       ) : null}
       {state.kind === 'not-available-yet' ? (
@@ -299,6 +305,6 @@ export function TrialEconomicsBoard({ state, cohort, switches }: Props) {
           <strong>Error:</strong> The trial economics could not be read just now. Try again shortly.
         </p>
       ) : null}
-    </section>
+    </FounderPage>
   );
 }

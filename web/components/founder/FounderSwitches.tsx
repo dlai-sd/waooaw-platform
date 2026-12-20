@@ -15,6 +15,7 @@ import {
   appliesLiveText,
   asSwitchChange,
   groupSwitches,
+  groupTitle,
   isOffValue,
   newRequestId,
   openSoftNeeds,
@@ -24,10 +25,12 @@ import {
   valueLabel,
 } from '@/lib/founder-switches';
 import { stepUpResumingText, useResumeAfterStepUp } from '@/lib/step-up-resume';
-import { type FormEvent, useCallback, useEffect, useId, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 type Remote = { status: 'loading' } | { status: 'loaded'; data: SwitchList } | { status: 'failed' };
 type Draft = { item: FounderSwitch; method: 'PUT' | 'DELETE'; value: string; requestId: string };
+
+const SWITCHES_PER_PAGE = 12;
 
 const base = '/api/platform/switches';
 const pendingKey = 'switches.change';
@@ -82,7 +85,26 @@ function ProblemText({ problem }: { problem: SwitchProblem }) {
   );
 }
 
-function SwitchRow({
+function SwitchChips({ item }: { item: FounderSwitch }) {
+  const on = item.kind === 'bool' ? item.effectiveValue === 'true' : !isOffValue(item.effectiveValue);
+  return (
+    <span className="providers-chips">
+      <span className="status-label providers-chip" data-tone={on ? 'ok' : 'muted'}>
+        {valueLabel(item.effectiveValue)}
+      </span>
+      <span className="status-label providers-chip" data-tone="muted">
+        {item.source === 'runtime' ? 'Changed by you' : 'Default'}
+      </span>
+      {item.locked ? (
+        <span className="status-label providers-chip" data-tone="muted">
+          Locked
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function SwitchDetail({
   item,
   choice,
   onChoice,
@@ -100,8 +122,8 @@ function SwitchRow({
   const blocked = (value: string) => turningOn(value) && blocking.length > 0;
   const next = item.effectiveValue === 'true' ? 'false' : 'true';
   return (
-    <li className="workbench-section access-card" data-switch={item.key}>
-      <h4>{item.title}</h4>
+    <div className="workbench-stack" data-switch={item.key}>
+      <h3>{item.title}</h3>
       <p className="workbench-hint">
         <code>{item.key}</code>
       </p>
@@ -174,11 +196,11 @@ function SwitchRow({
           ) : null}
         </div>
       )}
-    </li>
+    </div>
   );
 }
 
-export function FounderSwitches() {
+export function FounderSwitches({ initialSelected }: { initialSelected?: string } = {}) {
   const [state, setState] = useState<Remote>({ status: 'loading' });
   const [message, setMessage] = useState<string | null>(null);
   const [problem, setProblem] = useState<SwitchProblem | null>(null);
@@ -187,6 +209,12 @@ export function FounderSwitches() {
   const [reason, setReason] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [choices, setChoices] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState('');
+  const [groupFilter, setGroupFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [selectedKey, setSelectedKey] = useState<string | null>(initialSelected ?? null);
+  const detail = useRef<HTMLElement>(null);
+  const placed = useRef(false);
 
   const load = useCallback(async (): Promise<SwitchList | null> => {
     const result = await call('GET', '');
@@ -198,6 +226,15 @@ export function FounderSwitches() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A link that names a switch opens on the page of the grid that holds it.
+  useEffect(() => {
+    if (placed.current || state.status !== 'loaded' || !initialSelected) return;
+    placed.current = true;
+    const ordered = groupSwitches(state.data.switches).flatMap((group) => group.items);
+    const index = ordered.findIndex((item) => item.key === initialSelected);
+    if (index >= 0) setPage(Math.floor(index / SWITCHES_PER_PAGE) + 1);
+  }, [state, initialSelected]);
 
   function closeDraft() {
     setDraft(null);
@@ -273,6 +310,26 @@ export function FounderSwitches() {
 
   const softOpen = draft && draft.method === 'PUT' && !isOffValue(draft.value) ? openSoftNeeds(draft.item) : [];
 
+  const switches = state.status === 'loaded' ? state.data.switches : [];
+  const groups = groupSwitches(switches);
+  const needle = query.trim().toLowerCase();
+  const matching = groups
+    .filter((group) => groupFilter === '' || group.title === groupFilter)
+    .flatMap((group) => group.items)
+    .filter(
+      (item) => needle === '' || item.title.toLowerCase().includes(needle) || item.key.toLowerCase().includes(needle)
+    );
+  const pageCount = Math.max(1, Math.ceil(matching.length / SWITCHES_PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const visible = matching.slice((currentPage - 1) * SWITCHES_PER_PAGE, currentPage * SWITCHES_PER_PAGE);
+  const selected = switches.find((item) => item.key === selectedKey) ?? null;
+
+  // On a phone the detail sits under the grid, so choosing a card brings it into view.
+  function choose(key: string) {
+    setSelectedKey(key);
+    if (window.matchMedia?.('(max-width: 899px)')?.matches) detail.current?.scrollIntoView?.({ block: 'nearest' });
+  }
+
   return (
     <section aria-labelledby="founder-switches-list-title" className="workbench-stack">
       <h2 id="founder-switches-list-title">Every switch</h2>
@@ -312,24 +369,114 @@ export function FounderSwitches() {
       {state.status === 'loaded' && state.data.switches.length === 0 ? (
         <p className="workbench-hint">No switches are available in this environment.</p>
       ) : null}
-      {state.status === 'loaded'
-        ? groupSwitches(state.data.switches).map((group) => (
-            <section aria-label={group.title} className="workbench-section" key={group.title}>
-              <h3>{group.title}</h3>
-              <ul aria-label={`${group.title} switches`} className="connections-list">
-                {group.items.map((item) => (
-                  <SwitchRow
-                    choice={choices[item.key] ?? item.effectiveValue}
-                    item={item}
-                    key={item.key}
-                    onChoice={(value) => setChoices((current) => ({ ...current, [item.key]: value }))}
-                    onTurn={(method, value) => openDraft(item, method, value)}
-                  />
+      {state.status === 'loaded' && switches.length > 0 ? (
+        <>
+          {/* biome-ignore lint/a11y/useSemanticElements: the search element has no typing in this React release */}
+          <form className="founder-toolbar" onSubmit={(event) => event.preventDefault()} role="search">
+            <label>
+              Search switches
+              <input
+                aria-label="Search switches"
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                type="search"
+                value={query}
+              />
+            </label>
+            <label>
+              Group
+              <select
+                aria-label="Group"
+                className="select-control"
+                onChange={(event) => {
+                  setGroupFilter(event.target.value);
+                  setPage(1);
+                }}
+                value={groupFilter}
+              >
+                <option value="">All groups</option>
+                {groups.map((group) => (
+                  <option key={group.title} value={group.title}>
+                    {group.title}
+                  </option>
                 ))}
-              </ul>
-            </section>
-          ))
-        : null}
+              </select>
+            </label>
+            <output aria-live="polite" className="founder-count">
+              {matching.length} of {switches.length} switches
+            </output>
+          </form>
+          <div className="providers-layout founder-switch-layout">
+            <div className="founder-switch-master">
+              {visible.length === 0 ? (
+                <p className="workbench-hint">No switch matches that search.</p>
+              ) : (
+                <ul aria-label="Switches" className="founder-card-grid">
+                  {visible.map((item) => (
+                    <li key={item.key}>
+                      <button
+                        aria-current={item.key === selectedKey ? 'true' : undefined}
+                        className="providers-item founder-switch-card"
+                        onClick={() => choose(item.key)}
+                        type="button"
+                      >
+                        <span className="providers-item-name">
+                          <strong>{item.title}</strong>
+                          <span className="founder-key">{item.key}</span>
+                        </span>
+                        <SwitchChips item={item} />
+                        <span className="founder-switch-group">{groupTitle(item.group)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {pageCount > 1 ? (
+                <nav aria-label="Switch pages" className="founder-pager">
+                  <button
+                    className="secondary-link"
+                    disabled={currentPage <= 1}
+                    onClick={() => setPage(currentPage - 1)}
+                    type="button"
+                  >
+                    Previous page
+                  </button>
+                  <output aria-live="polite">
+                    Page {currentPage} of {pageCount}
+                  </output>
+                  <button
+                    className="secondary-link"
+                    disabled={currentPage >= pageCount}
+                    onClick={() => setPage(currentPage + 1)}
+                    type="button"
+                  >
+                    Next page
+                  </button>
+                </nav>
+              ) : null}
+            </div>
+            <aside aria-label="Selected switch" className="founder-switch-detail" ref={detail}>
+              {selected ? (
+                <SwitchDetail
+                  choice={choices[selected.key] ?? selected.effectiveValue}
+                  item={selected}
+                  key={selected.key}
+                  onChoice={(value) => setChoices((current) => ({ ...current, [selected.key]: value }))}
+                  onTurn={(method, value) => openDraft(selected, method, value)}
+                />
+              ) : (
+                <p className="workbench-hint">
+                  {selectedKey
+                    ? `There is no switch called ${selectedKey} in this environment.`
+                    : 'Choose a switch to see what it needs and to turn it on or off.'}
+                </p>
+              )}
+            </aside>
+          </div>
+        </>
+      ) : null}
 
       {draft ? (
         <EditSurface onClose={closeDraft} title={draftTitle(draft)}>

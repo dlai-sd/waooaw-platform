@@ -3,11 +3,11 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.4 (WC220-R061)
 // Constitutional basis: C-001, C-059, C-101
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type NativeCopy, fillCopy } from '@/lib/native-conversation/copy';
 import type { PuzzleData, PuzzlePiece, PuzzleRecent } from '@/lib/puzzle/declaration';
 import { type Road, roadsFor } from '@/lib/puzzle/roads';
-import { pieceKind, completeCategories } from '@/lib/puzzle/state';
+import { completeCategories, needsReview, pieceKind } from '@/lib/puzzle/state';
 import { composerField, flyAnswerCard, inviteComposer, motionAllowed, wait } from './motion';
 import { PuzzleBox, ThinkingBrain } from './PuzzleBox';
 import { type Fresh, PuzzleSvg } from './PuzzleSvg';
@@ -50,15 +50,45 @@ type BoardProps = {
   // The pieces whose source is connected, read-only: each shows its plain status line.
   connectedIds?: ReadonlySet<string>;
   onPoint: (piece: PuzzlePiece) => void;
+  // Escape lets the pointed piece go.
+  onClear?: () => void;
 };
 
-function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, connectedIds, onPoint }: BoardProps) {
+// Below this width the board shows one group of pieces at a time, in two columns.
+const PHONE_WIDTH = 520;
+
+const allNeededIn = (progress: PuzzleData['progress']) =>
+  progress.neededOf > 0 && progress.neededDone >= progress.neededOf;
+
+function OpenBoard({
+  data,
+  copy,
+  selectedId,
+  thinking,
+  live,
+  approvalReady,
+  connectedIds,
+  onPoint,
+  onClear,
+}: BoardProps) {
   const [motion, setMotion] = useState<Motion>(() => REST(data));
   const prior = useRef<Map<string, PuzzlePiece>>(new Map(data.pieces.map((piece) => [piece.pieceId, piece])));
+  const priorProgress = useRef(data.progress);
   const latest = useRef(data);
   latest.current = data;
   const answers = useRef(0);
   const seen = useRef(live?.seq ?? 0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [phone, setPhone] = useState(false);
+  const [group, setGroup] = useState<string | null>(null);
+
+  useEffect(() => {
+    const element = wrapRef.current;
+    if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(() => setPhone(element.clientWidth > 0 && element.clientWidth < PHONE_WIDTH));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
 
   // A declaration read again with nothing happening (a reload, a tab switch) settles the board without motion.
   useEffect(() => {
@@ -82,6 +112,8 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
     const roads = roadsFor(found, landed, current.links);
     const completed = completeCategories(current.categories, current.pieces, current.phase);
     const newlyComplete = live.recent.completed.filter((id) => completed.has(id) || id);
+    // Every needed piece is confirmed now and was not a moment ago: the business is understood, as when it is approved.
+    const understood = live.becameDone || (allNeededIn(current.progress) && !allNeededIn(priorProgress.current));
     const toastFor = (categoryId: string) =>
       fillCopy(copy.toastCategory, {
         category: current.categories.find((category) => category.categoryId === categoryId)?.label ?? categoryId,
@@ -92,9 +124,11 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
         ...REST(current),
         found: new Set(found),
         roads,
-        toast: live.becameDone ? copy.toastDone : newlyComplete.length ? toastFor(newlyComplete[0]) : null,
+        toast: understood ? copy.toastDone : newlyComplete.length ? toastFor(newlyComplete[0]) : null,
       });
-      return undefined;
+      // The colour change is the whole signal; the line is read and then goes.
+      const quiet = window.setTimeout(() => setMotion((now) => ({ ...now, toast: null })), 4000);
+      return () => window.clearTimeout(quiet);
     }
 
     // Information given flies in, and a piece that became confirmed snaps tight; a landed answer waits for its card.
@@ -154,13 +188,13 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
       const flying = new Map(fresh);
       found.forEach((id, index) => flying.set(id, { given: true, snap: false, landed: false, delay: index * 0.16 }));
       update({ brain: false, found: new Set(found), roads, fresh: flying });
-      if (live.becameDone || newlyComplete.length) {
+      if (understood || newlyComplete.length) {
         await wait(600);
         if (token.cancelled) return;
         update({
-          burstCategories: live.becameDone ? new Set() : new Set(newlyComplete),
-          burstAll: live.becameDone,
-          toast: live.becameDone ? copy.toastDone : toastFor(newlyComplete[0]),
+          burstCategories: understood ? new Set() : new Set(newlyComplete),
+          burstAll: understood,
+          toast: understood ? copy.toastDone : toastFor(newlyComplete[0]),
         });
         await wait(3200);
         if (token.cancelled) return;
@@ -179,6 +213,7 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
   // After the run has read the previous pieces, the current ones become the previous ones.
   useEffect(() => {
     prior.current = new Map(data.pieces.map((piece) => [piece.pieceId, piece]));
+    priorProgress.current = data.progress;
   }, [data]);
 
   const shown = useMemo(
@@ -190,6 +225,33 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
   const lead = motion.roads[0]?.from;
   const leadPiece = lead ? data.pieces.find((piece) => piece.pieceId === lead) : undefined;
   const showBrain = thinking || motion.brain;
+
+  // A phone shows one group of pieces at a time. The group follows the pointed piece, a piece being landed or a piece just found,
+  // so the tile the conversation is about is always on the screen.
+  const followId = motion.raised ?? selectedId ?? [...motion.found][0] ?? null;
+  const followGroup = followId ? data.pieces.find((piece) => piece.pieceId === followId)?.categoryId : undefined;
+  useEffect(() => {
+    if (followGroup) setGroup(followGroup);
+  }, [followGroup]);
+  const activeGroup =
+    data.categories.find((category) => category.categoryId === group)?.categoryId ?? data.categories[0]?.categoryId;
+  // The chosen group's chip scrolls into view in the swipe row, so a pointed tile's group is never off to the side.
+  const groupsRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the chip is brought into view once for each change of group
+  useEffect(() => {
+    const chip = groupsRef.current?.querySelector('[aria-pressed="true"]');
+    chip?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+  }, [activeGroup, phone]);
+  const drawn = phone ? shown.filter((piece) => piece.categoryId === activeGroup) : shown;
+  const groups = data.categories.map((category) => {
+    const own = data.pieces.filter((piece) => piece.categoryId === category.categoryId);
+    return {
+      category,
+      total: own.length,
+      done: own.filter((piece) => pieceKind(piece.state, data.phase) === 'ok').length,
+      review: own.filter((piece) => needsReview(pieceKind(piece.state, data.phase))).length,
+    };
+  });
   const caption = showBrain ? (
     // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
     <p className="nt-capline" role="status">
@@ -221,30 +283,51 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
 
   return (
     <>
-      {data.phase === 'DONE' ? (
-        <div className="nt-banner ok">{copy.bannerApproved}</div>
-      ) : approvalReady ? (
-        <div className="nt-banner">{copy.bannerReady}</div>
+      {phone ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+        <div aria-label={copy.boardGroupsLabel} className="nt-groups" ref={groupsRef} role="group">
+          {groups.map(({ category, total, done, review }) => (
+            <button
+              aria-pressed={category.categoryId === activeGroup}
+              className={`nt-grp${review ? ' rev' : ''}`}
+              key={category.categoryId}
+              onClick={() => setGroup(category.categoryId)}
+              style={{ '--h': `var(--color-puzzle-${category.hueIndex})` } as CSSProperties}
+              type="button"
+            >
+              <i />
+              <b>{category.label}</b>
+              <small>
+                {fillCopy(copy.boardGroupCount, { done, total })}
+                {review ? (
+                  <span className="visually-hidden"> · {fillCopy(copy.boardNeedsReview, { n: review })}</span>
+                ) : null}
+              </small>
+            </button>
+          ))}
+        </div>
       ) : null}
-      <div className="nt-wrap">
+      <div className={showBrain ? 'nt-wrap thinking' : 'nt-wrap'} ref={wrapRef}>
         {motion.toast ? (
           // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
           <div className="nt-toast" role="status">
             ✓ {motion.toast}
           </div>
         ) : null}
-        {showBrain ? <ThinkingBrain copy={copy} /> : null}
+        {showBrain ? <ThinkingBrain copy={copy} line={false} /> : null}
         <PuzzleSvg
           burstAll={motion.burstAll}
           burstCategories={motion.burstCategories}
+          compact={phone}
           connectedIds={connectedIds}
           copy={copy}
           data={data}
           foundIds={motion.found}
           fresh={motion.fresh}
           interactive
+          onClear={onClear}
           onPoint={onPoint}
-          pieces={shown}
+          pieces={drawn}
           roads={motion.roads}
           selectedId={effectiveSelected}
         />
@@ -253,6 +336,11 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
         </p>
       </div>
       {caption}
+      {data.phase === 'DONE' ? (
+        <div className="nt-banner ok">{copy.bannerApproved}</div>
+      ) : approvalReady ? (
+        <div className="nt-banner">{copy.bannerReady}</div>
+      ) : null}
     </>
   );
 }

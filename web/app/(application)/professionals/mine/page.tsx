@@ -29,6 +29,9 @@ import {
   type SetupState,
 } from '@/lib/my-agents-wording';
 import { getServerAccessToken } from '@/lib/server-auth';
+import { siteConfig } from '@/config/site';
+import { resolvePlatformAccess } from '@/lib/platform-access-server';
+import { customerWord, isStopped, withoutCodes } from '@/lib/native-conversation/stopped';
 import { MyAgentsSelection } from './MyAgentsSelection';
 import { OpenAgentLink } from './OpenAgentLink';
 import '../../native-card.css';
@@ -64,12 +67,14 @@ function NativeTrialCard({
   entry,
   item,
   locale,
+  stopped,
 }: {
   businessName?: string;
   copy: NativeCopy;
   entry: NativeEntry;
   item: EmploymentRelationshipSummaryV1;
   locale: string;
+  stopped: boolean;
 }) {
   const { tabs } = entry.outputs;
   const { trial } = entry;
@@ -84,6 +89,7 @@ function NativeTrialCard({
       locale={locale}
       phase={phase}
       stages={cardStagesOf(entry.outputs.outputs, copy)}
+      stopped={stopped}
       trial={trial}
     >
       <Link className="primary-link" href={`/relationships/${encodeURIComponent(item.relationshipId)}/native`}>
@@ -103,23 +109,32 @@ async function businessNameOf(accessToken: string): Promise<string | undefined> 
   }
 }
 
-// The card has the whole row; the delivered facts of the relationship stay below it, in a panel of their own.
-function LegacyPanel({ children, framed }: { children: ReactNode; framed: boolean }) {
-  return framed ? <div className="nt-legacy">{children}</div> : <>{children}</>;
+// A trial that uses the native card has one surface: the card. The older summary (setup, skills, goal, work, performance, billing)
+// repeats it in other words, so it is drawn only for every other relationship.
+function LegacyPanel({ children, hidden }: { children: ReactNode; hidden: boolean }) {
+  return hidden ? null : <>{children}</>;
 }
 
-function EmptyMyAgentsWorkspace() {
+function EmptyMyAgentsWorkspace({ copy, founder }: { copy: NativeCopy; founder: boolean }) {
+  // A Founder or staff account has no customer account to register: the page says so and leads back to the Founder pages.
+  if (founder)
+    return (
+      <section className="agent-empty-primary" aria-labelledby="my-agents-empty-title">
+        <Store aria-hidden="true" size={36} />
+        <h1 id="my-agents-empty-title">{copy.founderLine}</h1>
+        <Link className="primary-link" href="/founder">
+          {copy.founderLink} <ArrowRight aria-hidden="true" size={18} />
+        </Link>
+      </section>
+    );
   return (
     <section className="agent-empty-primary" aria-labelledby="my-agents-empty-title">
       <Store aria-hidden="true" size={36} />
-      <p className="eyebrow">Build your AI team</p>
-      <h1 id="my-agents-empty-title">Hire or try a WAOOAW AI Agent now.</h1>
-      <p>
-        Browse available professionals, compare their scope and terms, and begin registration only when you choose Trial
-        or Hire.
-      </p>
+      <p className="eyebrow">{copy.emptyEyebrow}</p>
+      <h1 id="my-agents-empty-title">{copy.emptyTitle}</h1>
+      <p>{copy.emptyBody}</p>
       <Link className="primary-link" href="/marketplace">
-        Browse Marketplace <ArrowRight aria-hidden="true" size={18} />
+        {copy.emptyCta} <ArrowRight aria-hidden="true" size={18} />
       </Link>
     </section>
   );
@@ -138,13 +153,14 @@ export default async function MyProfessionalsPage() {
       />
     );
   try {
-    const identity = await getIdentitySession(accessToken);
-    if (identity.kind === 'registration-required') return <EmptyMyAgentsWorkspace />;
-    if (identity.kind !== 'ready') throw new Error('Customer identity is unavailable.');
-    const page = await listEmploymentRelationships(accessToken);
-    if (!page.items.length) return <EmptyMyAgentsWorkspace />;
     // WC220-R064: a trial of an agent that declares the puzzle, with the Founder switch on, shows the frozen card.
     const copy = nativeCopy(locale);
+    const identity = await getIdentitySession(accessToken);
+    if (identity.kind === 'registration-required')
+      return <EmptyMyAgentsWorkspace copy={copy} founder={(await resolvePlatformAccess(accessToken)).administrator} />;
+    if (identity.kind !== 'ready') throw new Error('Customer identity is unavailable.');
+    const page = await listEmploymentRelationships(accessToken);
+    if (!page.items.length) return <EmptyMyAgentsWorkspace copy={copy} founder={false} />;
     const businessName = page.items.some((item) => item.acquisitionMode === 'TRIAL')
       ? await businessNameOf(accessToken)
       : undefined;
@@ -175,15 +191,21 @@ export default async function MyProfessionalsPage() {
               tabIndex={-1}
             >
               {native[index] ? (
-                <NativeTrialCard
-                  businessName={businessName}
-                  copy={copy}
-                  entry={native[index]}
-                  item={item}
-                  locale={locale}
-                />
+                <>
+                  <NativeTrialCard
+                    businessName={businessName}
+                    copy={copy}
+                    entry={native[index]}
+                    item={item}
+                    locale={locale}
+                    stopped={isStopped(item.lifecycleState) || isStopped(item.availabilityState)}
+                  />
+                  {item.blockerSummary ? (
+                    <p className="portal-error">{withoutCodes(item.blockerSummary, copy)}</p>
+                  ) : null}
+                </>
               ) : null}
-              <LegacyPanel framed={Boolean(native[index])}>
+              <LegacyPanel hidden={Boolean(native[index])}>
                 {item.endsAt ? (
                   <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
                 ) : null}
@@ -192,9 +214,14 @@ export default async function MyProfessionalsPage() {
                   <h2>{item.professionalDisplayName}</h2>
                   <span className="status-label">
                     {commercialStatus(item.commercialState, item.commercialStateUntil) ??
-                      (item.trialStatus ?? item.lifecycleState).replaceAll('_', ' ')}
+                      customerWord(item.trialStatus ?? item.lifecycleState, copy)}
                   </span>
                 </div>
+                {isStopped(item.lifecycleState) || isStopped(item.availabilityState) ? (
+                  <output className="portal-error">
+                    {copy.stoppedLine} <a href={`mailto:${siteConfig.contactEmail}`}>{copy.stoppedAsk}</a>
+                  </output>
+                ) : null}
                 <p className="agent-mode" data-mode={item.acquisitionMode ?? 'UNKNOWN'}>
                   <span>Engagement mode</span>
                   <strong>{item.acquisitionMode ? `${item.acquisitionMode} MODE` : 'MODE NOT RECORDED'}</strong>
@@ -240,10 +267,10 @@ export default async function MyProfessionalsPage() {
                     <dd>{item.billingSummary}</dd>
                   </div>
                 </dl>
-                {item.blockerSummary ? <p className="portal-error">{item.blockerSummary}</p> : null}
+                {item.blockerSummary ? <p className="portal-error">{withoutCodes(item.blockerSummary, copy)}</p> : null}
                 <footer>
                   <span>
-                    {item.availabilityState.replaceAll('_', ' ')} · confirmed{' '}
+                    {customerWord(item.availabilityState, copy)} · confirmed{' '}
                     {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(
                       item.lastAuthoritativelyConfirmedAt
                     )}

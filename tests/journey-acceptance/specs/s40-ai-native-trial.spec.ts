@@ -1,12 +1,11 @@
 // Implements: validation/acceptance/plans/slice-8-ai-native-trial.v1.yaml steps S40 to S45 (journey steps N1 to N6)
 // Implements: work-contracts/WC-220-ai-native-trial.md WC220-R031, R036, R056, R059, R061, R062, R064 (gap G4, task T13)
 // Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { reading } from "../lib/claim.ts";
 import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
+import { openFounder } from "./support/founder.ts";
 import {
   COMPLETION_LINE,
   END_HIRE_SWITCH,
@@ -30,7 +29,6 @@ import { appears, settle } from "./support/ui.ts";
 
 const DESKTOP = { width: 1365, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const FOUNDER_SESSION = "session-founder.json";
 
 async function boxOf(page: Page, selector: string): Promise<Box | undefined> {
   const found = await page.locator(selector).first().boundingBox();
@@ -50,8 +48,9 @@ acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ custome
   const shown = await appears(card, 45_000);
   const width = shown ? Math.round((await card.boundingBox())?.width ?? 0) : 0;
   const tiles = shown ? await card.locator(".nt-tile").count() : 0;
-  const logo = shown ? card.locator(".nt-sphere-card").first() : undefined;
-  const logoText = logo === undefined ? "" : ((await logo.innerText().catch(() => "")) ?? "").trim();
+  const sphere = shown ? card.locator(".nt-orb-art .nt-sphere").first() : undefined;
+  const logoDrawn = sphere !== undefined && (await sphere.count()) > 0;
+  const businessName = shown ? ((await card.locator(".nt-orb-name").first().innerText().catch(() => "")) ?? "").trim() : "";
   const heading = shown ? ((await card.locator("h2").first().innerText()) ?? "").trim() : "";
   await page.screenshot({ path: `${run.out}/s40-marketplace-card.png`, fullPage: false }).catch(() => undefined);
   return {
@@ -61,8 +60,8 @@ acceptanceStep("S40", { covers: ["WC220-R063", "WC220-R064"] }, async ({ custome
         reading(
           "W1",
           { cardShown: true, wideAtLeast960: true, outcomeTiles: 4, businessNameLogo: true },
-          { cardShown: shown, wideAtLeast960: width >= 960, outcomeTiles: tiles, businessNameLogo: logoText !== "" && logoText === heading },
-          `the marketplace card at a ${DESKTOP.width} wide viewport is ${width}px wide with ${tiles} outcome tile(s) and the logo reads "${logoText.slice(0, 40)}"`,
+          { cardShown: shown, wideAtLeast960: width >= 960, outcomeTiles: tiles, businessNameLogo: logoDrawn && businessName !== "" },
+          `the marketplace card at a ${DESKTOP.width} wide viewport is ${width}px wide with ${tiles} outcome tile(s); the logo sphere is ${logoDrawn ? "drawn" : "missing"} over the business name "${businessName.slice(0, 40)}" on the card headed "${heading.slice(0, 40)}"`,
         ),
         reading(
           "W2",
@@ -196,14 +195,15 @@ acceptanceStep("S43", { covers: ["WC220-R040", "WC220-R061", "WC220-R062"] }, as
       "S43-C1": [
         reading(
           "W1",
-          { noReconcileError: true, replyShown: true, replyIsNotCompletionLine: true, puzzleOrBoxDrawnWithin20s: true },
+          { ownSendAccepted: true, noReconcileError: true, replyShown: true, replyIsNotCompletionLine: true, puzzleOrBoxDrawnWithin20s: true },
           {
+            ownSendAccepted: exchange.accepted,
             noReconcileError: !RECONCILE_ERROR.test(exchange.errorText),
-            replyShown: exchange.reply !== "",
+            replyShown: exchange.replyArrived && exchange.reply !== "",
             replyIsNotCompletionLine: !COMPLETION_LINE.test(exchange.reply),
             puzzleOrBoxDrawnWithin20s: drawn,
           },
-          `the reply came ${exchange.seconds}s after Send and began: "${exchange.reply.slice(0, 80)}"; ${pieceCount} jigsaw piece(s) drawn`,
+          `the message's own POST answered ${exchange.status}; the reply came ${exchange.seconds}s after Send and began: "${exchange.reply.slice(0, 80)}"; ${pieceCount} jigsaw piece(s) drawn`,
         ),
         reading(
           "W2",
@@ -239,9 +239,14 @@ acceptanceStep("S44", { covers: ["WC220-R040", "WC220-R062"] }, async ({ custome
       "S44-C1": [
         reading(
           "W1",
-          { replyShown: true, differsFromPrevious: true, noReconcileError: true },
-          { replyShown: exchange.reply !== "", differsFromPrevious: normalise(exchange.reply) !== normalise(exchange.previousReply), noReconcileError: !RECONCILE_ERROR.test(exchange.errorText) },
-          `the second reply came ${exchange.seconds}s after Send and began: "${exchange.reply.slice(0, 80)}"`,
+          { ownSendAccepted: true, replyShown: true, differsFromPrevious: true, noReconcileError: true },
+          {
+            ownSendAccepted: exchange.accepted,
+            replyShown: exchange.replyArrived && exchange.reply !== "",
+            differsFromPrevious: normalise(exchange.reply) !== normalise(exchange.previousReply),
+            noReconcileError: !RECONCILE_ERROR.test(exchange.errorText),
+          },
+          `the second message's own POST answered ${exchange.status}; its reply came ${exchange.seconds}s after Send and began: "${exchange.reply.slice(0, 80)}"`,
         ),
         reading(
           "W2",
@@ -254,23 +259,13 @@ acceptanceStep("S44", { covers: ["WC220-R040", "WC220-R062"] }, async ({ custome
   };
 });
 
-// N6: a Founder session sees Feature switches and Trial economics and no customer entries. The harness holds no Founder sign-in of its own,
-// so the Founder places a signed-in storage state next to the run's private sign-in files; without it the step says so and passes nothing.
+// N6: a Founder session sees Feature switches and Trial economics and no customer entries. The Founder is the harness customer labelled C
+// (support/founder.ts); its account must be listed in the Demo setting PlatformAccess:Founders, and without that the step says so and passes nothing.
 acceptanceStep("S45", { covers: ["WC220-R036", "WC220-R056"] }, async ({ browser, run }) => {
-  const sessionFile = join(run.privateDir, FOUNDER_SESSION);
-  if (!existsSync(sessionFile)) {
-    throw new BlockedByFlag(`no Founder session is available to the harness: put a signed-in Playwright storage state at ${FOUNDER_SESSION} in the harness private folder (owner: Founder)`);
-  }
-  // The Founder's pages carry real configuration, so this context is not network-logged or guarded as a synthetic customer is.
-  const context = await browser.newContext({ baseURL: run.profile.origins.web, storageState: sessionFile, viewport: DESKTOP });
+  const { page, context } = await openFounder(browser, run, DESKTOP);
   try {
-    await run.correlate(context);
-    const page = await context.newPage();
     await page.goto("/founder");
     await settle(page);
-    if (new URL(page.url()).pathname.startsWith("/login") || page.url().includes("/api/auth")) {
-      throw new BlockedByFlag(`the Founder session in ${FOUNDER_SESSION} has expired (owner: Founder)`);
-    }
     const links = page.locator("nav a");
     const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
     const switches = page.locator('nav a[href="/founder/switches"]').first();

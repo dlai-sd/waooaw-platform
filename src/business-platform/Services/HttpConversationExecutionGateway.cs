@@ -686,6 +686,44 @@ public sealed partial class HttpConversationExecutionGateway(
         }
     }
 
+    // WC-221 C-03: a 409 carrying one of these runtime problem codes is a deterministic refusal of this request, not an outage.
+    private static readonly string[] RuntimeRefusalCodes =
+    [
+        "EXECUTION_MANDATE_INVALID",
+        "EXECUTION_IDEMPOTENCY_CONFLICT",
+        "EXECUTION_DECISION_SPACE_STALE",
+    ];
+
+    internal static async Task<bool> IsRuntimeRefusalAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        if (response.StatusCode != System.Net.HttpStatusCode.Conflict)
+            return false;
+        try
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            var buffer = new byte[4096];
+            var length = 0;
+            int count;
+            while (
+                length < buffer.Length
+                && (count = await stream.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0
+            )
+                length += count;
+            using var document = JsonDocument.Parse(buffer.AsMemory(0, length));
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("code", out var code)
+                && code.ValueKind == JsonValueKind.String
+                && RuntimeRefusalCodes.Contains(code.GetString()!, StringComparer.Ordinal);
+        }
+        catch (Exception exception) when (exception is IOException or JsonException)
+        {
+            return false;
+        }
+    }
+
     private async Task<ExecutionReceipt> SendCommandAsync(
         HttpRequestMessage request,
         Guid runtimeExecutionId,
@@ -715,7 +753,13 @@ public sealed partial class HttpConversationExecutionGateway(
                 response.StatusCode
                 is not (System.Net.HttpStatusCode.Accepted or System.Net.HttpStatusCode.OK)
             )
+            {
+                if (!cancelling && await IsRuntimeRefusalAsync(response, deadline.Token))
+                    throw new ConversationExecutionUnavailableException(
+                        ConversationRefusalReason.RuntimeRefused
+                    );
                 throw new ConversationExecutionUnavailableException();
+            }
             using var body = new MemoryStream();
             await using var stream = await response.Content.ReadAsStreamAsync(deadline.Token);
             var buffer = new byte[4096];

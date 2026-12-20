@@ -134,7 +134,6 @@ const en = {
 export type TrialCopy = typeof en;
 
 const hi: TrialCopy = {
-  ...en,
   wordNotSure: 'अभी पक्का नहीं',
   wordPossible: 'संभव',
   wordFairlySure: 'काफ़ी हद तक पक्का',
@@ -212,6 +211,7 @@ const hi: TrialCopy = {
   storyTitle: 'हमने साथ मिलकर क्या किया',
   storyLead: 'हर पंक्ति अपने स्रोत के साथ आती है।',
   storyNext: 'मैं आगे क्या करूँगा',
+  storySource: '{label} · {date}',
   storySources: 'यह कहाँ से आया',
   storyWaiting: 'हमारे पढ़ने की प्रतीक्षा में',
   hireTitle: 'मुझे हायर करें, एक कदम में',
@@ -258,7 +258,6 @@ const hi: TrialCopy = {
 };
 
 const mr: TrialCopy = {
-  ...en,
   wordNotSure: 'अजून खात्री नाही',
   wordPossible: 'शक्य',
   wordFairlySure: 'बऱ्यापैकी खात्री',
@@ -336,6 +335,7 @@ const mr: TrialCopy = {
   storyTitle: 'आम्ही एकत्र काय केले',
   storyLead: 'प्रत्येक ओळ तिच्या स्रोतासह येते.',
   storyNext: 'मी पुढे काय करीन',
+  storySource: '{label} · {date}',
   storySources: 'हे कुठून आले',
   storyWaiting: 'आमच्या वाचण्याची वाट पाहत आहे',
   hireTitle: 'मला नेमा, एका पायरीत',

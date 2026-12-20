@@ -1,6 +1,8 @@
 import type { IdentityProvider } from '@/lib/api/generated/models/IdentityProvider';
 import { getIdentitySession, listIdentityProviders } from '@/lib/api/identity';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { noPlatformAccess } from '@/lib/platform-access';
+import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { render, screen } from '@testing-library/react';
 import { redirect } from 'next/navigation';
@@ -10,6 +12,7 @@ import { RegisterView } from './RegisterView';
 jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
 jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn(), listIdentityProviders: jest.fn() }));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn() }));
+jest.mock('@/lib/platform-access-server', () => ({ resolvePlatformAccess: jest.fn() }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
 jest.mock('./ProviderCommands', () => ({
   ProviderCommands: ({
@@ -63,6 +66,7 @@ beforeEach(() => {
   } as Awaited<ReturnType<typeof getRequestI18n>>);
   jest.mocked(listIdentityProviders).mockResolvedValue(providers);
   jest.mocked(getServerAccessToken).mockResolvedValue(undefined);
+  jest.mocked(resolvePlatformAccess).mockResolvedValue(noPlatformAccess);
   jest.mocked(redirect).mockImplementation(() => {
     throw new Error('NEXT_REDIRECT');
   });
@@ -99,6 +103,33 @@ describe('authentication views', () => {
 
     expect(redirect).toHaveBeenCalledWith('/marketplace');
     expect(listIdentityProviders).not.toHaveBeenCalled();
+  });
+
+  it('lands a Founder on Founder home after sign-in, with or without a customer account, but honours an asked-for page', async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('access-token');
+    jest.mocked(resolvePlatformAccess).mockResolvedValue({ ...noPlatformAccess, founder: true, administrator: true });
+
+    jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'registration-required' });
+    await expect(LoginView({ searchParams: Promise.resolve({}) })).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenLastCalledWith('/founder');
+
+    jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
+    await expect(LoginView({ searchParams: Promise.resolve({}) })).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenLastCalledWith('/founder');
+
+    await expect(LoginView({ searchParams: Promise.resolve({ returnTo: '/settings' }) })).rejects.toThrow(
+      'NEXT_REDIRECT'
+    );
+    expect(redirect).toHaveBeenLastCalledWith('/settings');
+  });
+
+  it('keeps a customer on the customer start page after sign-in', async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('access-token');
+    jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
+
+    await expect(LoginView({ searchParams: Promise.resolve({}) })).rejects.toThrow('NEXT_REDIRECT');
+
+    expect(redirect).toHaveBeenLastCalledWith('/home');
   });
 
   it('falls back to provider login when an authenticated broker session has no access token', async () => {

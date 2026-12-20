@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { TextDecoder as NodeTextDecoder } from 'node:util';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
+import { currentPointTarget, setPointTarget } from '@/lib/conversation-events';
 import { ConversationExperience } from './ConversationExperience';
 
 const relationshipId = '5f33925b-fb0c-4366-8414-7f85309639b9';
@@ -212,6 +213,21 @@ function jsonResponse(body: unknown, status = 200) {
   } as Response);
 }
 
+function acceptedSubmission(clientMessageId = '51885e4d-53ac-4abf-ad77-58cd127a3dc4') {
+  return jsonResponse({
+    schemaVersion: '1.0',
+    outcome: 'ACCEPTED',
+    message: message({ actor: 'CUSTOMER', clientMessageId, cards: [], partial: false }),
+    executionId: '3ead2d21-f908-40b5-9510-b1e77f516d7e',
+    authoritativeCursor: 'authoritative-cursor-0002',
+    replayed: false,
+  });
+}
+
+function postsOf(mock: FetchMock) {
+  return apiCalls(mock).filter(([, init]) => init?.method === 'POST');
+}
+
 function setOnline(value: boolean) {
   Object.defineProperty(navigator, 'onLine', { configurable: true, value });
 }
@@ -256,9 +272,14 @@ describe('ConversationExperience', () => {
       );
       await waitFor(() =>
         expect(screen.getByRole('status')).toHaveTextContent(
-          state === 'UNRESOLVED' ? 'Operator reconciliation is required' : 'The original runtime result was recovered'
+          state === 'UNRESOLVED' ? 'We have not received a reply yet.' : 'The reply has arrived.'
         )
       );
+      expect(
+        screen.getByText(state === 'UNRESOLVED' ? 'We have not received a reply yet.' : 'The reply has arrived.', {
+          selector: 'p',
+        })
+      ).toBeVisible();
       const commands = apiCalls(fetchMock).filter(([, init]) => init?.method === 'POST');
       expect(commands).toHaveLength(1);
       expect(JSON.parse(String(commands[0][1]?.body))).toEqual(
@@ -321,14 +342,14 @@ describe('ConversationExperience', () => {
       });
       render(<ConversationExperience relationshipId={relationshipId} />);
 
-      expect(await screen.findByText(/This professional cannot take messages in your Trial yet\./)).toBeVisible();
-      expect(screen.getByText(/Reason: TRIAL_EXPIRED/)).toBeVisible();
+      expect(await screen.findByText(/Your trial has ended, so messages are closed\./)).toBeVisible();
+      expect(screen.queryByText(/TRIAL_EXPIRED|Reason:/)).toBeNull();
       expect(screen.queryByLabelText('Skill for this message')).toBeNull();
       fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Hello' } });
       expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
     });
 
-    it('explains an empty accepted list without blaming the Trial', async () => {
+    it('explains an empty accepted list in plain words without an internal code', async () => {
       installFetch(async () => jsonResponse(timeline([])), undefined, {
         skills: [],
         conversationSkills: [],
@@ -336,7 +357,30 @@ describe('ConversationExperience', () => {
       });
       render(<ConversationExperience relationshipId={relationshipId} />);
 
-      expect(await screen.findByText(/No accepted Skills are available for this professional yet\./)).toBeVisible();
+      expect(await screen.findByText('No skills are switched on for this professional yet.')).toBeVisible();
+      expect(screen.queryByText(/NO_ACCEPTED_SKILL|Reason:/)).toBeNull();
+    });
+
+    it('says work is stopped, never an internal code, when the platform names a stopped reason', async () => {
+      installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [],
+        conversationSkillsReason: 'STOPPED_EMERGENCY',
+      });
+      render(<ConversationExperience relationshipId={relationshipId} restartBy="owner" />);
+
+      expect(await screen.findByText('Work is stopped. Nothing runs until you restart it.')).toBeVisible();
+      expect(screen.getByText('The owner of this account can restart it.')).toBeVisible();
+      expect(screen.queryByText(/STOPPED_EMERGENCY|NO_ACCEPTED_SKILL/)).toBeNull();
+    });
+
+    it('says work is stopped, and who to ask when that is not known, once Emergency Stop holds', async () => {
+      installFetch(async () => jsonResponse(timeline([])));
+      render(<ConversationExperience relationshipId={relationshipId} relationshipStopped />);
+
+      expect(await screen.findByText('Work is stopped. Nothing runs until you restart it.')).toBeVisible();
+      expect(screen.getByText('Please contact support.')).toBeVisible();
+      expect(screen.getByLabelText('Message your professional')).toBeDisabled();
     });
 
     it('asks the customer to choose when there is more than one skill', async () => {
@@ -1071,7 +1115,7 @@ describe('ConversationExperience', () => {
       expect(screen.getAllByRole('checkbox').map((box) => box.parentElement?.textContent)).toEqual(['Celebrations']);
       const draft = screen.getByLabelText('Message your professional');
       expect(screen.getByText('Sections row').compareDocumentPosition(draft)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(screen.getByText('Enter sends · Alt+Enter new line')).toBeVisible();
+      expect(screen.getByText('Enter to send, Shift+Enter for a new line')).toBeVisible();
       const send = screen.getByRole('button', { name: 'Send' });
       expect(send).toHaveTextContent('');
       const mic = screen.getByRole('button', { name: 'Speak your message' });
@@ -1113,17 +1157,236 @@ describe('ConversationExperience', () => {
     });
   });
 
-  it('keeps Enter from sending in the default variant', async () => {
-    const mock = installFetch(async () => jsonResponse(timeline([])));
+  it('sends on Enter in the default variant, as in every other variant', async () => {
+    const mock = installFetch(async (_url, init) =>
+      init?.method === 'POST' ? acceptedSubmission() : jsonResponse(timeline([]))
+    );
     render(<ConversationExperience relationshipId={relationshipId} />);
     const draft = await screen.findByLabelText('Message your professional');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
 
     fireEvent.change(draft, { target: { value: 'Please summarize today.' } });
     fireEvent.keyDown(draft, { key: 'Enter' });
 
-    expect(apiCalls(mock).filter(([, init]) => init?.method === 'POST')).toHaveLength(0);
-    expect(screen.getByText('Enter sends only with the Send button.')).toBeVisible();
+    await waitFor(() => expect(postsOf(mock)).toHaveLength(1));
     expect(screen.getByText('Work with your professional')).toBeVisible();
+  });
+
+  describe('one keyboard rule for the box (K-01, G-11)', () => {
+    it('starts a new line on Shift+Enter and Alt+Enter, never sends an empty box, and says so in its hint', async () => {
+      const mock = installFetch(async (_url, init) =>
+        init?.method === 'POST' ? acceptedSubmission() : jsonResponse(timeline([]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+      expect(screen.getByText('Enter to send, Shift+Enter for a new line')).toBeVisible();
+
+      fireEvent.keyDown(draft, { key: 'Enter' });
+      fireEvent.change(draft, { target: { value: '   ' } });
+      fireEvent.keyDown(draft, { key: 'Enter' });
+      fireEvent.change(draft, { target: { value: 'Line one' } });
+      fireEvent.keyDown(draft, { key: 'Enter', altKey: true });
+      expect(draft).toHaveValue('Line one\n');
+      expect(fireEvent.keyDown(draft, { key: 'Enter', shiftKey: true })).toBe(true);
+      expect(postsOf(mock)).toHaveLength(0);
+    });
+
+    it('never sends while an input method editor is composing', async () => {
+      const mock = installFetch(async () => jsonResponse(timeline([])));
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+
+      fireEvent.change(draft, { target: { value: 'नमस्ते' } });
+      fireEvent.keyDown(draft, { key: 'Enter', isComposing: true });
+      fireEvent.keyDown(draft, { key: 'Enter', keyCode: 229 });
+
+      expect(postsOf(mock)).toHaveLength(0);
+      expect(draft).toHaveValue('नमस्ते');
+    });
+
+    it.each([
+      ['hi-IN', 'भेजने के लिए Enter, नई पंक्ति के लिए Shift+Enter'],
+      ['mr-IN', 'पाठवण्यासाठी Enter, नवीन ओळीसाठी Shift+Enter'],
+    ])('says it in %s', async (voiceLocale, hint) => {
+      installFetch(async () => jsonResponse(timeline([])));
+      render(<ConversationExperience relationshipId={relationshipId} voiceLocale={voiceLocale} />);
+
+      expect(await screen.findByText(hint)).toBeVisible();
+    });
+  });
+
+  describe('the skill choice and the composer (S-02, J-04)', () => {
+    it('keeps the choice of skill behind one menu button and opens it when Enter is pressed before a choice', async () => {
+      installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [
+          { skillId: 'campaign_planning', skillVersion: '1.0.0', basis: 'CUSTOMER_ACCEPTED' },
+          { skillId: 'local_seo', skillVersion: '2.0.0', basis: 'CUSTOMER_ACCEPTED' },
+        ],
+        conversationSkillsReason: null,
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await screen.findByLabelText('Message your professional');
+      await screen.findByLabelText('Skill for this message');
+      const button = screen.getByRole('button', { name: 'Options for this message' });
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByText('Choose a skill in the options menu to send.')).toBeVisible();
+
+      fireEvent.change(draft, { target: { value: 'Hello' } });
+      fireEvent.keyDown(draft, { key: 'Enter' });
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.keyDown(draft, { key: 'Escape' });
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
+  describe('failed sends and checks (C-03, C-05, G-16)', () => {
+    const sendOnce = async (text: string) => {
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+      fireEvent.change(draft, { target: { value: text } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      return draft;
+    };
+
+    it('says a refusal plainly with its reference, offers no retry, and puts the words back to edit', async () => {
+      installFetch(async (_url, init) =>
+        init?.method === 'POST'
+          ? jsonResponse(
+              {
+                code: 'CONVERSATION_REQUEST_REFUSED',
+                title: 'This message could not be saved.',
+                correlationId: 'ref-123',
+              },
+              409
+            )
+          : jsonResponse(timeline([]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await sendOnce('Please summarize today.');
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('This message could not be saved.');
+      expect(alert).toHaveTextContent('Reference: ref-123');
+      expect(alert).not.toHaveTextContent('CONVERSATION_REQUEST_REFUSED');
+      expect(screen.queryByRole('button', { name: 'Retry original message' })).toBeNull();
+      fireEvent.change(draft, { target: { value: '' } });
+      fireEvent.click(within(alert).getByRole('button', { name: 'Edit and send again' }));
+      expect(draft).toHaveValue('Please summarize today.');
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('keeps Retry for an outage, says when to try again, and offers no edit', async () => {
+      installFetch(async (_url, init) =>
+        init?.method === 'POST'
+          ? jsonResponse(
+              {
+                code: 'CONVERSATION_EXECUTION_UNAVAILABLE',
+                title: 'Conversation is temporarily unavailable.',
+                retryAfterSeconds: 30,
+              },
+              503
+            )
+          : jsonResponse(timeline([]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      await sendOnce('Please summarize today.');
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('You can try again in 30 seconds.');
+      expect(within(alert).queryByRole('button', { name: 'Edit and send again' })).toBeNull();
+      expect(await screen.findByRole('button', { name: 'Retry original message' })).toBeVisible();
+    });
+
+    it('clears the failure as soon as a later send is accepted', async () => {
+      let sends = 0;
+      installFetch(async (_url, init) => {
+        if (init?.method !== 'POST') return jsonResponse(timeline([]));
+        sends += 1;
+        return sends === 1
+          ? jsonResponse({ code: 'CONVERSATION_REQUEST_REFUSED', title: 'This message could not be saved.' }, 409)
+          : acceptedSubmission();
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      await sendOnce('Please summarize today.');
+      expect(await screen.findByRole('alert')).toHaveTextContent('This message could not be saved.');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    });
+
+    it('says in plain words when the original never arrived, and offers to edit it', async () => {
+      const sent = message({
+        actor: 'CUSTOMER',
+        processingState: 'RUNNING',
+        deliveryState: 'ACCEPTED',
+        cards: [],
+        content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'Please summarize today.' }],
+      });
+      installFetch(async (url) =>
+        String(url).includes('messageExecutionId=')
+          ? jsonResponse({ title: 'Not found.' }, 404)
+          : jsonResponse(timeline([sent]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Check original runtime result' }));
+
+      expect(await screen.findByText('It did not reach me, please send it again.', { selector: 'p' })).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Edit and send again' }));
+      expect(screen.getByLabelText('Message your professional')).toHaveValue('Please summarize today.');
+    });
+  });
+
+  describe('pointing at a tile (J-02, J-03)', () => {
+    const tile = { outputId: 'induction', targetId: 'instagram', label: 'Our Instagram', state: 'SEEN' };
+    afterEach(() => {
+      act(() => setPointTarget(null, 'cleared'));
+    });
+
+    it('shows the tile as a chip with its own placeholder, and the quick answers send exact words with the tile', async () => {
+      const mock = installFetch(async (_url, init) =>
+        init?.method === 'POST'
+          ? acceptedSubmission('00000000-0000-4000-8000-000000000001')
+          : jsonResponse(timeline([]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+
+      act(() => setPointTarget(tile));
+      expect(screen.getByText('Our Instagram')).toBeVisible();
+      expect(draft).toHaveAttribute('placeholder', 'Tell me about Our Instagram, or press Esc to let it go');
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, that is right' }));
+
+      await waitFor(() => expect(postsOf(mock)).toHaveLength(1));
+      expect(JSON.parse(String(postsOf(mock)[0][1]?.body))).toEqual(
+        expect.objectContaining({
+          text: 'Yes, that is right',
+          pointTarget: { outputId: 'induction', targetId: 'instagram' },
+        })
+      );
+      expect(await screen.findByText('Pointing at: Our Instagram')).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Stop pointing at Our Instagram' })).toBeNull();
+    });
+
+    it('offers no quick answers unless the tile is waiting for the customer, and lets go on Escape or the chip', async () => {
+      installFetch(async () => jsonResponse(timeline([])));
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      const draft = await screen.findByLabelText('Message your professional');
+
+      act(() => setPointTarget({ outputId: 'induction', targetId: 'instagram', label: 'Our Instagram' }));
+      expect(screen.queryByRole('group', { name: 'Quick answers' })).toBeNull();
+      fireEvent.keyDown(draft, { key: 'Escape' });
+      expect(currentPointTarget()).toBeNull();
+      expect(screen.queryByText('Our Instagram')).toBeNull();
+
+      act(() => setPointTarget(tile));
+      fireEvent.click(screen.getByRole('button', { name: 'Stop pointing at Our Instagram' }));
+      expect(currentPointTarget()).toBeNull();
+    });
   });
 });

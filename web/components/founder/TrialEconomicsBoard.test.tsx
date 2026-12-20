@@ -267,6 +267,14 @@ describe('the Founder trial board', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('could not be read just now');
   });
 
+  it('links the switched off message to the switch that turns the board on', () => {
+    render(<TrialEconomicsBoard cohort={undefined} state={{ kind: 'switch-off' }} switches={null} />);
+    expect(within(screen.getByRole('status')).getByRole('link', { name: 'the trial board switch' })).toHaveAttribute(
+      'href',
+      '/founder/switches?switch=trial_founder_board_enabled'
+    );
+  });
+
   it('shows an unreadable measure in words, never as zero, and offers a labelled cohort field', () => {
     const empty = readBoard({ switchOn: true, trialEconomics: { trialsStarted: 0, acquisitionCostPerTrial: tooFew } });
     render(<TrialEconomicsBoard cohort="2026-W51" state={empty} switches={[]} />);

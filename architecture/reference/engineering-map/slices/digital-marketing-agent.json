@@ -335,6 +335,11 @@
    "lines": 13
   },
   {
+   "path": "src/digital-marketing-agent/contracts/confirm-words.v1.json",
+   "sha": "6fc1d5a69198c59e",
+   "lines": 55
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/content-social-manifest.v1.json",
    "sha": "8f1633827ed9904d",
    "lines": 76
@@ -376,8 +381,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.induction.v1.json",
-   "sha": "ab140b30af2110f2",
-   "lines": 121
+   "sha": "86584e9d9414fb51",
+   "lines": 122
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/general_local_business.benchmarks.v1.json",
@@ -391,8 +396,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/general_local_business.induction.v1.json",
-   "sha": "91fc49bc4e262b40",
-   "lines": 122
+   "sha": "db255d012e3f351c",
+   "lines": 123
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/restaurant.benchmarks.v1.json",
@@ -1246,8 +1251,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/understanding-checks.v1.json",
-   "sha": "3c0d2027bfab9a2d",
-   "lines": 108
+   "sha": "3bc2f3069546ff89",
+   "lines": 155
   },
   {
    "path": "src/digital-marketing-agent/contracts/vocabulary-rules.v1.json",
@@ -1654,8 +1659,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/operation.py",
-   "sha": "c5ffff2690a96614",
-   "lines": 1002,
+   "sha": "3c5686f51882ba1e",
+   "lines": 1053,
    "symbols": [
     "def _key:75",
     "def _text:79",
@@ -1677,16 +1682,18 @@
     "def _goal_item:422",
     "def _read_goals_from_words:428",
     "def _reflection:444",
-    "def _clip_words:473",
-    "def _registration_line:477",
-    "def _understood_induction_turn:495",
-    "def induction_turn:643",
-    "def enrich_public_footprint:730",
-    "def propose_goals:767",
-    "def build_digest:799",
-    "def _plain:873",
-    "def enrichment_start:877",
-    "def enrichment_resume:908"
+    "def _answer_line:490",
+    "def _still_need_line:504",
+    "def _clip_words:516",
+    "def _registration_line:520",
+    "def _understood_induction_turn:538",
+    "def induction_turn:694",
+    "def enrich_public_footprint:781",
+    "def propose_goals:818",
+    "def build_digest:850",
+    "def _plain:924",
+    "def enrichment_start:928",
+    "def enrichment_resume:959"
    ]
   },
   {
@@ -3644,49 +3651,58 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/understanding.py",
-   "sha": "e7f365b0b9d9bb5c",
-   "lines": 1029,
+   "sha": "7c176db1642c7db2",
+   "lines": 1195,
    "symbols": [
-    "class UnderstandingInvalid:50",
-    "class ReaderUnavailable:54",
-    "class Reader:64",
-    "class _Checks:81",
-    "def load_checks:103",
-    "def to_ascii_digits:107",
-    "def _clip:112",
-    "def _trim:116",
-    "def _sentences:124",
-    "def _runs:139",
-    "def _mask:150",
-    "def find_injections:156",
-    "def _refusal:162",
-    "def _passed:166",
-    "def _failed:170",
-    "def run_check:174",
-    "def never_claim_check:210",
-    "def shape_checks:218",
-    "def _words:228",
-    "def values_match:232",
-    "def _closed:258",
-    "def _optional_text:267",
-    "def _notes:275",
-    "def validate_understanding_result:289",
-    "def _place_pattern:353",
-    "def _read_place:361",
-    "def _read_kind:385",
-    "class FallbackReader:402",
-    "class PrecomputedReader:535",
-    "class FailedReader:545",
-    "def _observation:559",
-    "def registered_pieces:578",
-    "def _place_registered:595",
-    "def _next_question:616",
-    "def understand_turn:635",
-    "def _with_result:929",
-    "def confirmed_requirement_refs:943",
-    "def reader_from_payload:958",
-    "def understanding_requested:970",
-    "def run_payload_turn:975"
+    "class UnderstandingInvalid:51",
+    "class ReaderUnavailable:55",
+    "class Reader:65",
+    "class _Checks:82",
+    "def load_checks:107",
+    "def _reply_tokens:111",
+    "class _Answers:117",
+    "def load_answers:130",
+    "def _strip_phrases:134",
+    "def reply_word:142",
+    "def _place_words:156",
+    "def _only_generic:160",
+    "def _place_score:167",
+    "def to_ascii_digits:173",
+    "def _clip:178",
+    "def _trim:182",
+    "def _sentences:190",
+    "def _runs:205",
+    "def _mask:216",
+    "def find_injections:222",
+    "def _refusal:228",
+    "def _passed:232",
+    "def _failed:236",
+    "def run_check:240",
+    "def never_claim_check:276",
+    "def shape_checks:284",
+    "def _words:294",
+    "def values_match:298",
+    "def _closed:324",
+    "def _optional_text:333",
+    "def _notes:341",
+    "def validate_understanding_result:355",
+    "def _place_pattern:419",
+    "def _read_places:427",
+    "def _read_kind:454",
+    "class FallbackReader:471",
+    "class PrecomputedReader:607",
+    "class FailedReader:617",
+    "def _observation:631",
+    "def registered_pieces:650",
+    "def _place_registered:667",
+    "def _next_question:688",
+    "def _answer_tile:707",
+    "def understand_turn:768",
+    "def _with_result:1094",
+    "def confirmed_requirement_refs:1108",
+    "def reader_from_payload:1123",
+    "def understanding_requested:1135",
+    "def run_payload_turn:1140"
    ]
   },
   {
@@ -5788,6 +5804,34 @@
     "def test_an_owner_asking_to_connect_google_gets_the_offer_in_the_turn_output_and_the_guard_accepts_it:641",
     "def test_other_words_never_offer_the_connection:649",
     "def test_the_offer_key_is_a_structured_key_in_both_services_and_only_google_passes_the_guard:653"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc221_confirm.py",
+   "sha": "edc65c5dceb29a75",
+   "lines": 200,
+   "symbols": [
+    "def place_state:20",
+    "def turn:24",
+    "def declared:31",
+    "def reply:35",
+    "def test_the_demo_case_a_yes_on_the_pointed_seen_tile_confirms_it_and_keeps_the_value:39",
+    "def test_english_hindi_and_marathi_affirmatives_confirm_the_pointed_tile:55",
+    "def test_a_no_on_the_pointed_tile_clears_the_guess_and_asks_again:62",
+    "def test_a_real_new_value_on_the_pointed_tile_is_stored_as_told_and_the_old_guess_is_a_correction:73",
+    "def test_a_yes_or_no_never_becomes_a_value_even_when_the_tile_is_empty:81",
+    "def test_a_yes_on_a_tile_already_told_changes_nothing:91",
+    "def test_a_message_that_says_both_yes_and_no_changes_nothing_and_asks_again:97",
+    "def test_an_optional_tile_can_still_be_left_out_with_the_delivered_skip_words:104",
+    "def test_without_a_pointed_tile_a_yes_is_not_a_value_and_confirms_nothing:110",
+    "def test_the_answer_words_come_from_data_and_a_message_with_words_of_its_own_is_a_value:137",
+    "def test_the_neighbourhood_sentence_never_replaces_the_place_the_board_holds:142",
+    "def test_the_neighbourhood_sentence_gives_no_place_when_none_is_known:150",
+    "def test_general_words_alone_are_not_a_place:157",
+    "def test_the_most_specific_place_in_a_message_is_the_one_guessed:162",
+    "def test_two_messages_do_not_get_the_same_reply_and_a_repeated_question_says_why:168",
+    "def test_a_repeated_match_is_reflected_with_the_tile_it_matched_and_never_says_the_profile_is_ready:180",
+    "def test_the_three_tile_states_are_emitted_distinctly_and_no_review_flag_is_added_to_the_closed_piece_shape:190"
    ]
   },
   {
@@ -7895,6 +7939,34 @@
     "def test_an_owner_asking_to_connect_google_gets_the_offer_in_the_turn_output_and_the_guard_accepts_it:641",
     "def test_other_words_never_offer_the_connection:649",
     "def test_the_offer_key_is_a_structured_key_in_both_services_and_only_google_passes_the_guard:653"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc221_confirm.py",
+   "sha": "edc65c5dceb29a75",
+   "lines": 200,
+   "symbols": [
+    "def place_state:20",
+    "def turn:24",
+    "def declared:31",
+    "def reply:35",
+    "def test_the_demo_case_a_yes_on_the_pointed_seen_tile_confirms_it_and_keeps_the_value:39",
+    "def test_english_hindi_and_marathi_affirmatives_confirm_the_pointed_tile:55",
+    "def test_a_no_on_the_pointed_tile_clears_the_guess_and_asks_again:62",
+    "def test_a_real_new_value_on_the_pointed_tile_is_stored_as_told_and_the_old_guess_is_a_correction:73",
+    "def test_a_yes_or_no_never_becomes_a_value_even_when_the_tile_is_empty:81",
+    "def test_a_yes_on_a_tile_already_told_changes_nothing:91",
+    "def test_a_message_that_says_both_yes_and_no_changes_nothing_and_asks_again:97",
+    "def test_an_optional_tile_can_still_be_left_out_with_the_delivered_skip_words:104",
+    "def test_without_a_pointed_tile_a_yes_is_not_a_value_and_confirms_nothing:110",
+    "def test_the_answer_words_come_from_data_and_a_message_with_words_of_its_own_is_a_value:137",
+    "def test_the_neighbourhood_sentence_never_replaces_the_place_the_board_holds:142",
+    "def test_the_neighbourhood_sentence_gives_no_place_when_none_is_known:150",
+    "def test_general_words_alone_are_not_a_place:157",
+    "def test_the_most_specific_place_in_a_message_is_the_one_guessed:162",
+    "def test_two_messages_do_not_get_the_same_reply_and_a_repeated_question_says_why:168",
+    "def test_a_repeated_match_is_reflected_with_the_tile_it_matched_and_never_says_the_profile_is_ready:180",
+    "def test_the_three_tile_states_are_emitted_distinctly_and_no_review_flag_is_added_to_the_closed_piece_shape:190"
    ]
   },
   {

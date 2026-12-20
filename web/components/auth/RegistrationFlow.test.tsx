@@ -344,7 +344,10 @@ describe('F2 registration flow', () => {
         })
       );
     render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} returnTo="/settings" />);
-    const profileForm = (await screen.findByLabelText('Your name')).closest('form');
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Asha' } });
+    fireEvent.change(screen.getByLabelText('Business name'), { target: { value: 'Field Works' } });
+    fireEvent.change(screen.getByLabelText('Type of business'), { target: { value: 'Farm supplies' } });
+    const profileForm = screen.getByLabelText('Your name').closest('form');
     if (!profileForm) throw new Error('Profile form is required');
     fireEvent.submit(profileForm);
 

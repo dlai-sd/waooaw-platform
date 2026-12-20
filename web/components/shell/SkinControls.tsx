@@ -143,7 +143,11 @@ function useLook(initial: LookState) {
 }
 
 // The one panel for how the portal looks. It is the left-menu popover and a section of Settings.
-export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages; initial: LookState }) {
+export function LookAndFeelPanel({
+  messages,
+  initial,
+  showLanguage = true,
+}: { messages: LookMessages; initial: LookState; showLanguage?: boolean }) {
   const { skin, palette, density, reduceMotion, layout, chooseSkin, patch, reset, setDensity, setMotion, setLayout } =
     useLook(initial);
   const chosen = { ...defaultLayout, ...layout };
@@ -177,7 +181,7 @@ export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages
           ))}
         </div>
       </fieldset>
-      <ExperienceControls messages={messages} />
+      <ExperienceControls messages={messages} showLanguage={showLanguage} />
       <div>
         <h3>{messages.paletteTitle}</h3>
         <p>{messages.paletteHelp}</p>

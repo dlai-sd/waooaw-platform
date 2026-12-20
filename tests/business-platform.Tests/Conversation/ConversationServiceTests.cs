@@ -61,6 +61,7 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
     public int StartCount { get; private set; }
     public int CancelCount { get; private set; }
     public bool FailStart { get; set; }
+    public bool RefuseStart { get; set; }
     public bool StopStart { get; set; }
     public OperationalMandateV1? LastMandate { get; private set; }
     public Guid? LastExecutionId { get; private set; }
@@ -88,6 +89,10 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
         LastIdempotencyKey = idempotencyKey;
         if (StopStart)
             throw new ConversationStoppedException();
+        if (RefuseStart)
+            throw new ConversationExecutionUnavailableException(
+                ConversationRefusalReason.RuntimeRefused
+            );
         if (FailStart)
         {
             throw new ConversationExecutionUnavailableException();
@@ -150,6 +155,7 @@ internal sealed class OperationalMandateResolverStub : IOperationalMandateResolv
     public bool Fail { get; set; }
     public string FailReason { get; set; } = ConversationRefusalReason.Unspecified;
     public int ResolveCount { get; private set; }
+    public List<string> Purposes { get; } = [];
 
     public Task<OperationalMandateReadiness> GetReadinessAsync(
         Guid tenantId,
@@ -170,6 +176,7 @@ internal sealed class OperationalMandateResolverStub : IOperationalMandateResolv
     )
     {
         ResolveCount += 1;
+        Purposes.Add(operationalPurpose);
         if (Fail)
         {
             throw new OperationalMandateUnavailableException(FailReason);
@@ -1182,6 +1189,85 @@ public sealed class ConversationServiceTests
         Assert.Contains("reason=GATEWAY_FAILED", logged);
         Assert.Contains("cause=ConversationExecutionUnavailableException", logged);
         Assert.DoesNotContain("gateway cannot be reached", logged);
+    }
+
+    [Theory]
+    [InlineData("a+b")]
+    [InlineData("50% off & more \"now\" <b>'x'</b>")]
+    [InlineData("बहुत अच्छा सैलून 😀")]
+    public async Task Send_UsesTheFixedConversationPurposeNeverTheCustomerText(string text)
+    {
+        var context = await CreateContextAsync();
+
+        await context.Service.SendAsync(
+            context.TenantId,
+            context.ParticipantId,
+            context.RelationshipId,
+            Guid.NewGuid(),
+            CreateRequest(text),
+            CancellationToken.None
+        );
+
+        Assert.Equal(
+            OperationalMandateResolver.ConversationPurpose,
+            Assert.Single(context.MandateResolver.Purposes)
+        );
+        Assert.Equal(
+            OperationalMandateResolver.ConversationPurpose,
+            context.ExecutionGateway.LastMandate!.OperationalPurpose
+        );
+    }
+
+    [Fact]
+    public async Task Controller_MapsARuntimeRefusalToANonRetryableProblemAndKeeps503ForOutages()
+    {
+        var context = await CreateContextAsync();
+        var controller = CreateController(context, context.TenantId, context.ParticipantId);
+        controller.Request.Headers["Idempotency-Key"] = Guid.NewGuid().ToString("D");
+        context.ExecutionGateway.RefuseStart = true;
+
+        var refused = await controller.SendMessageAsync(
+            context.RelationshipId,
+            CreateRequest("refused by the runtime"),
+            CancellationToken.None
+        );
+
+        AssertProblem(refused, StatusCodes.Status409Conflict, "CONVERSATION_REQUEST_REFUSED");
+        var problem = Assert.IsType<ConversationProblemDetail>(
+            Assert.IsType<ObjectResult>(refused).Value
+        );
+        Assert.Null(problem.RetryAfterSeconds);
+        Assert.NotEqual(Guid.Empty, problem.CorrelationId);
+        Assert.Equal(
+            "We could not send this message. Please change it a little or try again later.",
+            problem.Title
+        );
+        Assert.False(controller.Response.Headers.ContainsKey("Retry-After"));
+        await using (var db = context.ConversationFactory.CreateDbContext())
+        {
+            var failed = await db.Events.SingleAsync(row => row.EventType == "message.failed");
+            Assert.Contains("CONVERSATION_REQUEST_REFUSED", failed.DataJson);
+            Assert.Contains("\"retryable\":false", failed.DataJson);
+        }
+
+        context.ExecutionGateway.RefuseStart = false;
+        context.ExecutionGateway.FailStart = true;
+        controller.Request.Headers["Idempotency-Key"] = Guid.NewGuid().ToString("D");
+        var outage = await controller.SendMessageAsync(
+            context.RelationshipId,
+            CreateRequest("runtime outage"),
+            CancellationToken.None
+        );
+        AssertProblem(
+            outage,
+            StatusCodes.Status503ServiceUnavailable,
+            "CONVERSATION_EXECUTION_UNAVAILABLE"
+        );
+        Assert.Equal(
+            30,
+            Assert.IsType<ConversationProblemDetail>(Assert.IsType<ObjectResult>(outage).Value)
+                .RetryAfterSeconds
+        );
     }
 
     [Fact]

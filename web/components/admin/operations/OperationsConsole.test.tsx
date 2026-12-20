@@ -13,6 +13,16 @@ jest.mock('@/components/admin/StepUpCommand', () => ({
   ),
 }));
 
+// WC-221 F-10: each overview figure is shown once. The delivery list that used to say "operator page: emitted — 7" is now a bar
+// labelled "operator page · emitted" (with its figure beside it); the tests below still wait for that bar to know the overview
+// has loaded.
+const findByTextOnce = screen.findByText.bind(screen);
+const findAllByTextOnce = screen.findAllByText.bind(screen);
+screen.findByText = ((matcher: Parameters<typeof screen.findByText>[0], ...rest: unknown[]) =>
+  matcher instanceof RegExp && matcher.source.startsWith('operator page: emitted')
+    ? findAllByTextOnce(/operator page · emitted/i).then((found) => found[0])
+    : findByTextOnce(matcher, ...(rest as []))) as typeof screen.findByText;
+
 const blocked = {
   outboxId: '11111111-1111-4111-8111-111111111111',
   relationshipId: '22222222-2222-4222-8222-222222222222',
@@ -502,7 +512,7 @@ describe('OperationsConsole', () => {
     install({ ...baseRoutes, 'operations/overview': { status: 200, body: { ...overview, limits: null } } });
     render(<OperationsConsole canResolve />);
 
-    await screen.findByText('Alert delivery, last 24 hours');
+    await screen.findByText('Urgent alert deliveries, last 24 hours');
     expect(screen.queryByText('WhatsApp limits you approved')).not.toBeInTheDocument();
   });
 
@@ -516,7 +526,7 @@ describe('OperationsConsole', () => {
       'operations/blocked-messages': { status: 503, body: { code: 'OPERATIONS_WHATSAPP_INACTIVE' } },
     });
     render(<OperationsConsole canResolve />);
-    expect(await screen.findByText(/Not active \(not enabled\)/)).toBeInTheDocument();
+    expect(await screen.findByText('Reason: not enabled.')).toBeInTheDocument();
   });
 
   it('explains an inactive WhatsApp once, in plain words, and offers no Retry that cannot help', async () => {
@@ -530,7 +540,7 @@ describe('OperationsConsole', () => {
       'operations/blocked-messages/history': { status: 503, body: { code: 'OPERATIONS_WHATSAPP_INACTIVE' } },
     });
     render(<OperationsConsole canResolve />);
-    await screen.findByText(/Not active \(configuration denied\)/);
+    await screen.findByText(/Reason: configuration denied\./);
     openTab(/Blocked messages/);
 
     const notice = await screen.findByRole('alert');

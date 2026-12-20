@@ -3,6 +3,7 @@
 
 import { Filter, Image as ImageIcon, PhoneCall, ShieldCheck, Store } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { siteConfig } from '@/config/site';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
 import { type CardPackage, componentLine, formatPrice, inclusionsOf } from '@/lib/native-conversation/packages';
 import { formatDay } from '@/lib/native-conversation/trial';
@@ -44,17 +45,29 @@ type Props = {
   liveLine?: string;
   // Present on My agents (even when empty): the two panels under the stage. Absent on the marketplace.
   insights?: CardInsights;
+  // Emergency Stop holds this relationship: the card says so in plain words and the trial reads as paused.
+  stopped?: boolean;
   // The call to action: the delivered trial start on the marketplace, the workspace link on My agents.
   children?: ReactNode;
 };
 
 // The curves from the badges to the sphere, in percent of the stage so they need no script; the stroke keeps its width when stretched.
+// A tile that has no partner in its column is centred between the two rows, and its curve leaves from there.
 const LINKS = [
   'M10 13 C32 13 38 22 50 29.5',
   'M10 63 C32 63 38 40 50 29.5',
   'M90 13 C68 13 62 22 50 29.5',
   'M90 63 C68 63 62 40 50 29.5',
 ];
+const LEFT_CENTRED = 'M10 38 C32 38 38 33 50 29.5';
+const RIGHT_CENTRED = 'M90 38 C68 38 62 33 50 29.5';
+
+function linksFor(count: number): string[] {
+  if (count >= 4) return LINKS;
+  if (count === 3) return [LINKS[0], LINKS[1], RIGHT_CENTRED];
+  if (count === 2) return [LEFT_CENTRED, RIGHT_CENTRED];
+  return count === 1 ? [LEFT_CENTRED] : [];
+}
 
 // The frozen card, built on the delivered portal card list: the business at the centre, the stages around it, the packages as an
 // accordion and the three phases of the trial. Package names, prices and inclusions are the pricing source's (R064).
@@ -70,6 +83,7 @@ export function AgentTrialCard({
   phase,
   liveLine,
   insights,
+  stopped = false,
   children,
 }: Props) {
   const phases = [
@@ -84,33 +98,45 @@ export function AgentTrialCard({
     <section aria-labelledby={titleId} className="nt-offer">
       <header className="nt-offer-head">
         <h2 id={titleId}>{heading}</h2>
-        {trial ? (
+        {trial || stopped ? (
           <span className="nt-offer-chips">
-            <span className="nt-offer-chip live">
+            {stopped ? <span className="nt-offer-chip stopped">{copy.stoppedBadge}</span> : null}
+            <span className={stopped ? 'nt-offer-chip paused' : 'nt-offer-chip live'}>
               {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
               <i aria-hidden="true" />
               {copy.trialChip}
-              {trial.day && trial.days ? ` · ${fillCopy(copy.trialDay, { day: trial.day, days: trial.days })}` : ''}
+              {stopped ? ` · ${copy.trialPaused}` : ''}
+              {!stopped && trial?.day && trial.days
+                ? ` · ${fillCopy(copy.trialDay, { day: trial.day, days: trial.days })}`
+                : ''}
             </span>
-            <span className="nt-offer-chip">
-              {trial.endsOn && trial.startedOn
-                ? `${fillCopy(copy.cardDates, {
-                    from: formatDay(trial.startedOn, locale),
-                    to: formatDay(trial.endsOn, locale),
-                  })} · `
-                : trial.endsOn
-                  ? `${fillCopy(copy.trialEndsOn, { date: formatDay(trial.endsOn, locale) })} · `
-                  : ''}
-              {trial.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: trial.daysLeft })}
-            </span>
+            {trial ? (
+              <span className="nt-offer-chip">
+                {trial.endsOn && trial.startedOn
+                  ? `${fillCopy(copy.cardDates, {
+                      from: formatDay(trial.startedOn, locale),
+                      to: formatDay(trial.endsOn, locale),
+                    })} · `
+                  : trial.endsOn
+                    ? `${fillCopy(copy.trialEndsOn, { date: formatDay(trial.endsOn, locale) })} · `
+                    : ''}
+                {trial.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: trial.daysLeft })}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </header>
+      {stopped ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+        <p className="nt-stopped-line" role="status">
+          {copy.stoppedLine} <a href={`mailto:${siteConfig.contactEmail}`}>{copy.stoppedAsk}</a>
+        </p>
+      ) : null}
 
       {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
       <div aria-label={copy.cardStages} className="nt-stage" role="group">
         <svg aria-hidden="true" className="nt-links" focusable="false" preserveAspectRatio="none" viewBox="0 0 100 100">
-          {LINKS.slice(0, Math.min(stages.length, PLACES)).map((path) => (
+          {linksFor(Math.min(stages.length, PLACES)).map((path) => (
             <path d={path} key={path} />
           ))}
         </svg>
@@ -139,7 +165,7 @@ export function AgentTrialCard({
           </p>
         </div>
         <div aria-hidden="true" className="nt-rail" />
-        <ul className="nt-tiles">
+        <ul className="nt-tiles" data-count={Math.min(stages.length, PLACES)}>
           {stages.slice(0, PLACES).map((stage, index) => {
             const Icon = STAGE_ICONS[index % STAGE_ICONS.length];
             return (

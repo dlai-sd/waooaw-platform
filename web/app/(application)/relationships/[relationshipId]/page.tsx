@@ -18,6 +18,7 @@ import { getCustomerEngagementProgress } from '@/lib/api/customer-engagement';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
 import { getWorkspaceOutputs } from '@/lib/api/native-outputs';
 import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
+import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getWorkbench } from '@/lib/api/workbench';
@@ -59,6 +60,16 @@ export default async function RelationshipPage({
     getContractJourney(relationshipId, accessToken),
     listEmploymentRelationships(accessToken),
   ]);
+  // A trial that uses the AI native conversation has one place to describe the business and set goals: the jigsaw workspace.
+  // The older evaluation journey and its business form stay for every other relationship.
+  const summary = relationships.items.find((item) => item.relationshipId === relationshipId);
+  if (
+    summary?.acquisitionMode === 'TRIAL' &&
+    (relationship.state === 'TRIAL_ACTIVE' || isStopped(relationship.state))
+  ) {
+    const nativeOutputs = await getWorkspaceOutputs(relationshipId, accessToken);
+    if (nativeEntryAvailable(nativeOutputs)) redirect(`/relationships/${encodeURIComponent(relationshipId)}/native`);
+  }
   if (!operational) {
     const disclosure =
       relationship.state === 'CONFIGURING' ? await getProfessionalDisclosure(relationship.professionalType) : null;
@@ -73,7 +84,6 @@ export default async function RelationshipPage({
       />
     );
     if (!hireStates.has(relationship.state)) return preActivation;
-    const summary = relationships.items.find((item) => item.relationshipId === relationshipId);
     return (
       <>
         <HireProgress

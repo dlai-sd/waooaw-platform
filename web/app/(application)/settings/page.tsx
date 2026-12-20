@@ -83,6 +83,7 @@ export default async function SettingsPage() {
                     skin: appearance.skin,
                   }}
                   messages={messages}
+                  showLanguage={false}
                 />
               ),
             },

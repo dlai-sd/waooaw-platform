@@ -13,9 +13,10 @@ import {
   Clock3,
   LoaderCircle,
   RotateCcw,
-  Send,
+  SlidersHorizontal,
   Square,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
@@ -35,13 +36,18 @@ import { subscribeDrafts } from '@/lib/conversation/notices';
 import {
   currentActiveTab,
   currentPointTarget,
+  type OutputPoint,
   publishConversationActivity,
   publishOutputDeclared,
   publishOwnerMessage,
   setPointTarget,
+  subscribePointTarget,
   subscribeTurnRequest,
 } from '@/lib/conversation-events';
+import { type ConversationProblem, readConversationProblem, REQUEST_REFUSED_CODE } from '@/lib/conversation/problem';
 import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
+import { handleComposerKey } from './composer-keys';
+import { conversationCopy, fillCopy, restartText, unavailableText } from './conversation-copy';
 
 // WC205-R011: two or more of the customer's messages in a row that the professional could not process are shown as one calm
 // line with the means to send the last one again. Nothing is hidden for good: "Show details" lists every message and its
@@ -100,11 +106,10 @@ interface SkillDecisionsPayload {
   conversationSkillsReason?: string | null;
 }
 
-function skillsUnavailableMessage(reason: string) {
-  return reason === 'NO_ACCEPTED_SKILL'
-    ? 'No accepted Skills are available for this professional yet.'
-    : 'This professional cannot take messages in your Trial yet.';
-}
+// The tile the customer pointed at. The board may add the tile's state (SEEN: the agent found a value and awaits the customer).
+type PointedTile = OutputPoint & { state?: string };
+
+const isSeen = (tile: PointedTile | null) => tile?.state?.toUpperCase() === 'SEEN';
 
 interface ConversationExperienceProps {
   relationshipId: string;
@@ -112,6 +117,8 @@ interface ConversationExperienceProps {
   /** The language the customer works in; decides whether the mic is offered (English, Hindi and Marathi only). */
   voiceLocale?: string;
   relationshipStopped?: boolean;
+  /** Who can restart stopped work, when the page knows it; otherwise the composer says "contact support". */
+  restartBy?: 'owner' | 'support';
   variant?: 'workbench';
   heading?: string;
   aboveComposer?: ReactNode;
@@ -142,29 +149,53 @@ function mergeMessages(current: ConversationMessageV1[], incoming: ConversationM
 }
 
 async function readProblem(response: Response): Promise<string> {
-  const body = (await response.json().catch(() => undefined)) as { title?: unknown } | undefined;
-  return typeof body?.title === 'string'
-    ? body.title
-    : 'The conversation outcome is unknown. Reconnect before retrying.';
+  return (await readConversationProblem(response)).title;
 }
 
 const SKILL_REQUIRED_TITLE = 'Enable a skill first.';
 const EVIDENCE_RECHECK_MS = 8000;
 const EVIDENCE_RECHECK_LIMIT = 8;
+const POINT_TAG_LIMIT = 60;
 
+function pointTagsKey(relationshipId: string) {
+  return `waooaw:conversation:${relationshipId}:pointing-tags`;
+}
+
+function textOf(message: ConversationMessageV1) {
+  return message.content.map((block) => block.text).join('\n');
+}
+
+// A send or a retry the platform answered with a problem; the problem says whether trying again can help.
 class SendRefused extends Error {
-  constructor(
-    message: string,
-    readonly status: number
-  ) {
-    super(message);
+  constructor(readonly problem: ConversationProblem) {
+    super(problem.title);
   }
 
-  // A 4xx other than timeout or rate limit is a definite refusal: the message was not accepted.
+  get status() {
+    return this.problem.status;
+  }
+
+  // A refusal, or a 4xx other than timeout or rate limit, is definite: the message was not accepted.
   get definite() {
-    return this.status >= 400 && this.status < 500 && this.status !== 408 && this.status !== 429;
+    return (
+      this.problem.code === REQUEST_REFUSED_CODE ||
+      (this.problem.status >= 400 &&
+        this.problem.status < 500 &&
+        this.problem.status !== 408 &&
+        this.problem.status !== 429)
+    );
   }
 }
+
+// What the banner knows about the last problem beyond its title: the reference, the wait, and the text to edit.
+interface ErrorMeta {
+  title: string;
+  correlationId?: string;
+  retryAfterSeconds?: number;
+  editText?: string;
+}
+
+type CheckNote = { text: string; kind: 'wait' | 'again' | 'ok' | 'error' };
 
 async function consumeEventStream(response: Response, onEvent: (event: ConversationStreamEventV1) => Promise<void>) {
   if (!response.body) throw new Error('Conversation stream has no readable body.');
@@ -321,12 +352,14 @@ export function ConversationExperience({
   locale = 'en-IN',
   voiceLocale: voiceLanguage = 'en-IN',
   relationshipStopped = false,
+  restartBy,
   variant,
   heading,
   aboveComposer,
 }: ConversationExperienceProps) {
   const workbench = variant === 'workbench';
   const copy = useExperienceCopy();
+  const words = conversationCopy(voiceLanguage);
   const [openRuns, setOpenRuns] = useState<Record<string, boolean>>({});
   const [voiceNote, setVoiceNote] = useState<VoiceNote>(null);
   const [messages, setMessages] = useState<ConversationMessageV1[]>([]);
@@ -345,8 +378,54 @@ export function ConversationExperience({
   const [sending, setSending] = useState(false);
   const [recoveringMessageId, setRecoveringMessageId] = useState<string>();
   const [error, setError] = useState('');
+  const [errorMeta, setErrorMeta] = useState<ErrorMeta>();
   const [announcement, setAnnouncement] = useState('');
+  const [pointed, setPointed] = useState<PointedTile | null>(null);
+  const [pointTags, setPointTags] = useState<Record<string, string>>({});
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Messages whose original cannot be retried (the platform refused it, or it never arrived): the customer edits and sends again.
+  const [blocked, setBlocked] = useState<Record<string, string>>({});
+  const [checkNotes, setCheckNotes] = useState<Record<string, CheckNote>>({});
   const draftField = useRef<HTMLTextAreaElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const stopped = relationshipStopped || connection === 'stopped';
+
+  // WC220-R013 and WC221 J-02: the tile the customer chose on the board shows as a chip in the box.
+  useEffect(() => {
+    setPointed(currentPointTarget());
+    return subscribePointTarget((change) => setPointed(change.target));
+  }, []);
+
+  // WC221 J-03: the label a message was sent with stays for the session, so the message keeps its "Pointing at" tag.
+  useEffect(() => {
+    try {
+      setPointTags(JSON.parse(sessionStorage.getItem(pointTagsKey(relationshipId)) ?? '{}') as Record<string, string>);
+    } catch {
+      setPointTags({});
+    }
+  }, [relationshipId]);
+
+  function rememberPointTag(clientMessageId: string, label: string) {
+    setPointTags((current) => {
+      const next = Object.fromEntries(Object.entries({ ...current, [clientMessageId]: label }).slice(-POINT_TAG_LIMIT));
+      try {
+        sessionStorage.setItem(pointTagsKey(relationshipId), JSON.stringify(next));
+      } catch {
+        // The tag is a convenience; a full or blocked store only means it is not kept for a reload.
+      }
+      return next;
+    });
+  }
+
+  const showProblem = useCallback((problem: ConversationProblem, editText?: string) => {
+    setError(problem.title);
+    setErrorMeta({
+      title: problem.title,
+      correlationId: problem.correlationId,
+      retryAfterSeconds: problem.retryable ? problem.retryAfterSeconds : undefined,
+      editText: problem.retryable ? undefined : editText,
+    });
+  }, []);
 
   // WC205-R007: a page may put a request in the box ("let me fill what I can"); the customer reads it and sends it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: updateDraft only sets state and storage for this relationship
@@ -379,10 +458,18 @@ export function ConversationExperience({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the field is re-measured whenever the draft changes
   useEffect(() => {
     const field = draftField.current;
-    if (!workbench || !field) return;
+    if (!field) return;
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
-  }, [draft, workbench]);
+  }, [draft]);
+
+  // The message list is the one scroll area of the pane; it opens at the newest message and follows a new one.
+  const newestMessageId = messages.at(-1)?.messageId;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the list scrolls when the newest message changes
+  useEffect(() => {
+    const list = timelineRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [newestMessageId, loading]);
 
   useEffect(() => {
     let active = true;
@@ -411,13 +498,13 @@ export function ConversationExperience({
   }, [relationshipId]);
 
   useEffect(() => {
-    const stopped = (event: Event) => {
+    const onStopped = (event: Event) => {
       if ((event as CustomEvent<{ relationshipId?: string }>).detail?.relationshipId !== relationshipId) return;
       setConnection('stopped');
       setAnnouncement('Emergency Stop confirmed. Conversation commands are disabled.');
     };
-    window.addEventListener('waooaw:relationship-stopped', stopped);
-    return () => window.removeEventListener('waooaw:relationship-stopped', stopped);
+    window.addEventListener('waooaw:relationship-stopped', onStopped);
+    return () => window.removeEventListener('waooaw:relationship-stopped', onStopped);
   }, [relationshipId]);
 
   const fetchTimeline = useCallback(
@@ -500,7 +587,7 @@ export function ConversationExperience({
             expectedCursor: cursor || undefined,
           }),
         });
-        if (!response.ok) throw new SendRefused(await readProblem(response), response.status);
+        if (!response.ok) throw new SendRefused(await readConversationProblem(response));
         const submission = ConversationSubmissionV1FromJSON(await response.json());
         setMessages((current) =>
           mergeMessages(
@@ -515,12 +602,14 @@ export function ConversationExperience({
         localStorage.removeItem(storageKey(relationshipId, 'draft'));
         setQueued(undefined);
         setDraft('');
+        // C-05: a send that was accepted ends the failure the customer was shown for an earlier one.
+        setError('');
         publishConversationActivity('sent');
         publishOwnerMessage(contribution.text);
         setAnnouncement('Message accepted. Professional processing is pending.');
       } catch (caught) {
-        const message = caught instanceof Error ? caught.message : 'The send outcome is unknown.';
-        setError(message);
+        if (caught instanceof SendRefused) showProblem(caught.problem, contribution.text);
+        else setError(caught instanceof Error ? caught.message : 'The send outcome is unknown.');
         if (caught instanceof SendRefused && caught.definite) {
           // Nothing was stored: release the composer and keep the draft so the customer can fix and resend.
           localStorage.removeItem(storageKey(relationshipId, 'outbox'));
@@ -546,7 +635,7 @@ export function ConversationExperience({
         setSending(false);
       }
     },
-    [fetchTimeline, locale, relationshipId]
+    [fetchTimeline, locale, relationshipId, showProblem]
   );
 
   const reconcileContribution = useCallback(
@@ -557,6 +646,7 @@ export function ConversationExperience({
         localStorage.removeItem(storageKey(relationshipId, 'draft'));
         setQueued(undefined);
         setDraft('');
+        setError('');
         setAnnouncement('Message reconciled with the authoritative timeline.');
         return;
       }
@@ -714,23 +804,45 @@ export function ConversationExperience({
   }
 
   function draftKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (!workbench || event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-    if (event.altKey) {
-      event.preventDefault();
-      const field = event.currentTarget;
-      const caret = field.selectionStart + 1;
-      updateDraft(`${draft.slice(0, field.selectionStart)}\n${draft.slice(field.selectionEnd)}`);
-      requestAnimationFrame(() => field.setSelectionRange(caret, caret));
-      return;
-    }
-    if (event.shiftKey || event.ctrlKey || event.metaKey) return;
-    event.preventDefault();
-    if (connection !== 'stopped') void sendMessage();
+    handleComposerKey(event, {
+      value: draft,
+      setValue: updateDraft,
+      send: () => {
+        if (!stopped) void sendMessage();
+      },
+    });
   }
 
-  async function sendMessage(request?: { text: string; pointTarget?: { outputId: string; targetId: string } }) {
+  // Escape lets go of the pointed tile (or closes the options menu first); the dock must not also close on that key.
+  function composerKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key !== 'Escape') return;
+    if (menuOpen) {
+      event.stopPropagation();
+      setMenuOpen(false);
+    } else if (pointed) {
+      event.stopPropagation();
+      setPointTarget(null, 'cleared');
+    }
+  }
+
+  // The customer's own words go back into the box, so a message that cannot be retried can be changed and sent again.
+  function editAgain(text: string) {
+    updateDraft(text);
+    setError('');
+    setErrorMeta(undefined);
+    window.setTimeout(() => draftField.current?.focus(), 0);
+  }
+
+  async function sendMessage(request?: {
+    text: string;
+    pointTarget?: { outputId: string; targetId: string; label?: string };
+  }) {
     const text = (request?.text ?? draft).trim();
-    if (!text || !selectedSkillId || sending || queued) return;
+    if (!text || sending || queued) return;
+    if (!selectedSkillId) {
+      if (conversationSkills.length > 1) setMenuOpen(true);
+      return;
+    }
     const point = request ? request.pointTarget : currentPointTarget();
     const tab = currentActiveTab();
     const contribution = {
@@ -743,6 +855,8 @@ export function ConversationExperience({
     };
     localStorage.setItem(storageKey(relationshipId, 'outbox'), JSON.stringify(contribution));
     setQueued(contribution);
+    setMenuOpen(false);
+    if (point?.label) rememberPointTag(contribution.clientMessageId, point.label);
     if (point) setPointTarget(null, 'sent');
     setMessages((current) =>
       mergeMessages(current, [
@@ -794,26 +908,35 @@ export function ConversationExperience({
           idempotencyKey,
         }),
       });
-      if (!response.ok) throw new Error(await readProblem(response));
+      if (!response.ok) throw new SendRefused(await readConversationProblem(response));
       const submission = ConversationSubmissionV1FromJSON(await response.json());
       setMessages((current) => mergeMessages(current, [submission.message]));
       setExecutionId(submission.executionId);
+      setError('');
       setAnnouncement('Retry accepted for the original message.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Retry outcome is unknown.');
+      if (caught instanceof SendRefused) {
+        const text = textOf(message);
+        showProblem(caught.problem, text);
+        if (!caught.problem.retryable) setBlocked((current) => ({ ...current, [message.messageId]: text }));
+      } else setError(caught instanceof Error ? caught.message : 'Retry outcome is unknown.');
     }
   }
 
   async function recover(message: ConversationMessageV1) {
-    if (recoveringMessageId || connection === 'stopped') return;
+    if (recoveringMessageId || stopped) return;
     setRecoveringMessageId(message.messageId);
     setError('');
+    const note = (next: CheckNote) => {
+      setCheckNotes((current) => ({ ...current, [message.messageId]: next }));
+      setAnnouncement(next.text);
+    };
     try {
       const status = await fetch(
         `/api/conversations/${encodeURIComponent(relationshipId)}?messageExecutionId=${encodeURIComponent(message.messageId)}`,
         { cache: 'no-store' }
       );
-      if (!status.ok) throw new Error(await readProblem(status));
+      if (!status.ok) throw new SendRefused(await readConversationProblem(status));
       const execution = ConversationExecutionStatusV1FromJSON(await status.json());
       if (!Number.isSafeInteger(execution.projectionVersion) || execution.projectionVersion === undefined)
         throw new Error('Recovery version is unavailable. Refresh before checking this result.');
@@ -828,16 +951,21 @@ export function ConversationExperience({
           idempotencyKey: crypto.randomUUID(),
         }),
       });
-      if (!response.ok) throw new Error(await readProblem(response));
+      if (!response.ok) throw new SendRefused(await readConversationProblem(response));
       const outcome = ConversationReconciliationOutcomeV1FromJSON(await response.json());
       await fetchTimeline();
-      setAnnouncement(
-        outcome.state === 'UNRESOLVED'
-          ? 'The original runtime result is still unknown. Operator reconciliation is required. No work was restarted.'
-          : 'The original runtime result was recovered. No work was restarted.'
-      );
+      // G-16: the check always ends in a plain sentence on the message, not only in a hidden announcement.
+      if (outcome.state === 'UNRESOLVED') note({ text: words.checkNotYet, kind: 'wait' });
+      else if (outcome.state === 'COMPLETED') note({ text: words.checkArrived, kind: 'ok' });
+      else {
+        note({ text: words.checkNotReached, kind: 'again' });
+        setBlocked((current) => ({ ...current, [message.messageId]: textOf(message) }));
+      }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Recovery outcome is unknown. No work was restarted.');
+      if (caught instanceof SendRefused && caught.status === 404) {
+        note({ text: words.checkNotReached, kind: 'again' });
+        setBlocked((current) => ({ ...current, [message.messageId]: textOf(message) }));
+      } else note({ text: words.checkFailed, kind: 'error' });
     } finally {
       setRecoveringMessageId(undefined);
     }
@@ -868,8 +996,40 @@ export function ConversationExperience({
   const runs = workbench ? failedRuns(messages) : [];
   const foldOf = new Map<string, FailedRun>();
   for (const run of runs) for (const id of run.ids) foldOf.set(id, run);
-  const compactSkill = workbench && conversationSkills.length === 1;
+  const compactSkill = conversationSkills.length === 1;
+  const manySkills = conversationSkills.length > 1;
+  const noSkills = skillsLoaded && !conversationSkills.length;
+  const stoppedView = stopped || (noSkills && /STOP/i.test(skillsReason ?? ''));
+  const needsChoice = skillsLoaded && manySkills && !selectedSkillId;
   const sendLabel = queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send';
+  const skillControlId = `conversation-skill-${relationshipId}`;
+  const placeholder = pointed
+    ? fillCopy(words.pointingPlaceholder, { label: pointed.label })
+    : 'Describe the outcome you need';
+  const skillLabel = (
+    <label className={compactSkill ? 'visually-hidden' : undefined} htmlFor={skillControlId}>
+      Skill for this message
+    </label>
+  );
+  const skillSelect = (
+    <select
+      className={compactSkill ? 'visually-hidden' : undefined}
+      disabled={stopped || sending || Boolean(queued) || !skillsLoaded}
+      id={skillControlId}
+      onChange={(event) => setSelectedSkillId(event.target.value)}
+      value={selectedSkillId}
+    >
+      {conversationSkills.length === 1 ? null : (
+        <option value="">{skillsLoaded ? 'Choose a Skill for this message' : 'Loading Skills'}</option>
+      )}
+      {conversationSkills.map((skill) => (
+        <option key={`${skill.skillId}:${skill.skillVersion}`} value={skill.skillId}>
+          {skill.skillId.replaceAll('_', ' ').toLowerCase()} · {skill.skillVersion}
+          {skill.basis === 'TRIAL_ADVISORY_DEFAULT' ? ' · advice only in your Trial' : ''}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <section
       className="conversation-experience"
@@ -893,7 +1053,7 @@ export function ConversationExperience({
           Load earlier messages
         </button>
       ) : null}
-      <div className="conversation-timeline" aria-busy={loading} aria-label="Conversation timeline">
+      <div className="conversation-timeline" aria-busy={loading} aria-label="Conversation timeline" ref={timelineRef}>
         {loading ? (
           <p className="conversation-empty">
             <LoaderCircle aria-hidden="true" className="spin" /> Loading conversation…
@@ -960,6 +1120,11 @@ export function ConversationExperience({
                 }
                 className={`conversation-message message-${message.actor.toLowerCase()}`}
               >
+                {pointTags[message.clientMessageId ?? message.messageId] ? (
+                  <span className="message-pointing">
+                    {fillCopy(words.pointingTag, { label: pointTags[message.clientMessageId ?? message.messageId] })}
+                  </span>
+                ) : null}
                 {message.content.map((block, index) => (
                   <p key={`${message.messageId}-${index}`}>{block.text}</p>
                 ))}
@@ -982,18 +1147,35 @@ export function ConversationExperience({
                   message.deliveryState === 'UNRESOLVED') ? (
                   <button
                     className="retry-command"
-                    disabled={Boolean(recoveringMessageId) || connection === 'stopped'}
+                    disabled={Boolean(recoveringMessageId) || stopped}
                     onClick={() => void recover(message)}
                     type="button"
                   >
                     Check original runtime result
                   </button>
                 ) : null}
-                {message.deliveryState === 'FAILED' || message.deliveryState === 'UNRESOLVED' ? (
-                  <button className="retry-command" onClick={() => void retry(message)} type="button">
-                    <RotateCcw aria-hidden="true" size={16} />
-                    Retry original message
-                  </button>
+                {checkNotes[message.messageId] ? (
+                  <p className="check-note" data-kind={checkNotes[message.messageId].kind}>
+                    {checkNotes[message.messageId].text}
+                  </p>
+                ) : null}
+                {message.deliveryState === 'FAILED' ||
+                message.deliveryState === 'UNRESOLVED' ||
+                blocked[message.messageId] !== undefined ? (
+                  blocked[message.messageId] !== undefined ? (
+                    <button
+                      className="retry-command"
+                      onClick={() => editAgain(blocked[message.messageId])}
+                      type="button"
+                    >
+                      {words.editAndSend}
+                    </button>
+                  ) : (
+                    <button className="retry-command" onClick={() => void retry(message)} type="button">
+                      <RotateCcw aria-hidden="true" size={16} />
+                      Retry original message
+                    </button>
+                  )
                 ) : null}
               </article>
             </div>
@@ -1002,58 +1184,106 @@ export function ConversationExperience({
         {workbench ? <ConversationNotices /> : null}
       </div>
 
+      {error ? (
+        <p className="conversation-error" role="alert">
+          {error}
+          {errorMeta?.title === error && errorMeta.retryAfterSeconds ? (
+            <> {fillCopy(words.retryIn, { n: errorMeta.retryAfterSeconds })}</>
+          ) : null}
+          {errorMeta?.title === error && errorMeta.correlationId ? (
+            <> {fillCopy(words.reference, { id: errorMeta.correlationId })}</>
+          ) : null}
+          {error === SKILL_REQUIRED_TITLE ? (
+            <>
+              {' '}
+              <a href={`/relationships/${encodeURIComponent(relationshipId)}#skill-decisions-title`}>
+                Choose skills for this agent
+              </a>
+            </>
+          ) : null}
+          {errorMeta?.title === error && errorMeta.editText !== undefined ? (
+            <>
+              {' '}
+              <button
+                className="conversation-error-action"
+                onClick={() => editAgain(errorMeta.editText ?? '')}
+                type="button"
+              >
+                {words.editAndSend}
+              </button>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
       <form
         className="conversation-composer"
+        onKeyDown={composerKeyDown}
         onSubmit={(event) => {
           event.preventDefault();
           void sendMessage();
         }}
       >
-        {skillsLoaded && !conversationSkills.length ? (
-          <output>
-            {skillsUnavailableMessage(skillsReason ?? 'NO_ACCEPTED_SKILL')}
-            {skillsReason ? <small> Reason: {skillsReason}</small> : null}
+        {stoppedView ? (
+          <output className="composer-notice" data-kind="stopped">
+            <span>{words.stopped}</span> <small>{restartText(words, restartBy)}</small>
           </output>
-        ) : (
+        ) : noSkills ? (
+          <output className="composer-notice">{unavailableText(words, skillsReason)}</output>
+        ) : compactSkill ? (
           <>
-            <label
-              className={compactSkill ? 'visually-hidden' : undefined}
-              htmlFor={`conversation-skill-${relationshipId}`}
-            >
-              Skill for this message
-            </label>
-            <select
-              className={compactSkill ? 'visually-hidden' : undefined}
-              disabled={connection === 'stopped' || sending || Boolean(queued) || !skillsLoaded}
-              id={`conversation-skill-${relationshipId}`}
-              onChange={(event) => setSelectedSkillId(event.target.value)}
-              value={selectedSkillId}
-            >
-              {conversationSkills.length === 1 ? null : (
-                <option value="">{skillsLoaded ? 'Choose a Skill for this message' : 'Loading Skills'}</option>
-              )}
-              {conversationSkills.map((skill) => (
-                <option key={`${skill.skillId}:${skill.skillVersion}`} value={skill.skillId}>
-                  {skill.skillId.replaceAll('_', ' ').toLowerCase()} · {skill.skillVersion}
-                  {skill.basis === 'TRIAL_ADVISORY_DEFAULT' ? ' · advice only in your Trial' : ''}
-                </option>
-              ))}
-            </select>
+            {skillLabel}
+            {skillSelect}
           </>
-        )}
+        ) : null}
         {workbench && aboveComposer ? <div className="wb-above-composer">{aboveComposer}</div> : null}
-        <label className={workbench ? 'visually-hidden' : undefined} htmlFor={`conversation-draft-${relationshipId}`}>
+        {pointed ? (
+          <div className="composer-chips">
+            <span className="composer-chip" data-state={pointed.state}>
+              <span className="composer-chip-label">{pointed.label}</span>
+              <button
+                aria-label={fillCopy(words.stopPointing, { label: pointed.label })}
+                className="composer-chip-remove"
+                onClick={() => setPointTarget(null, 'cleared')}
+                type="button"
+              >
+                <X aria-hidden="true" size={14} />
+              </button>
+            </span>
+          </div>
+        ) : null}
+        {pointed && isSeen(pointed) && !stopped ? (
+          <fieldset className="composer-quick">
+            <legend className="visually-hidden">{words.quickLabel}</legend>
+            {[words.quickYes, words.quickNo].map((answer) => (
+              <button
+                disabled={sending || Boolean(queued) || !selectedSkillId}
+                key={answer}
+                onClick={() =>
+                  void sendMessage({
+                    text: answer,
+                    pointTarget: { outputId: pointed.outputId, targetId: pointed.targetId, label: pointed.label },
+                  })
+                }
+                type="button"
+              >
+                {answer}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
+        <label className="visually-hidden" htmlFor={`conversation-draft-${relationshipId}`}>
           Message your professional
         </label>
         <textarea
-          disabled={connection === 'stopped'}
+          disabled={stopped}
           id={`conversation-draft-${relationshipId}`}
           maxLength={32000}
           onChange={(event) => updateDraft(event.target.value)}
           onKeyDown={draftKeyDown}
-          placeholder="Describe the outcome you need"
+          placeholder={placeholder}
           ref={draftField}
-          rows={workbench ? 1 : 3}
+          rows={1}
           value={draft}
         />
         <div className="composer-commands">
@@ -1066,15 +1296,35 @@ export function ConversationExperience({
               ? voiceNote.text
               : connection === 'offline' || queued
                 ? 'Draft retained on this device until reconciliation.'
-                : workbench
-                  ? 'Enter sends · Alt+Enter new line'
-                  : 'Enter sends only with the Send button.'}
+                : needsChoice
+                  ? words.chooseSkillHint
+                  : words.enterHint}
           </span>
           {executionId ? (
             <button className="cancel-command" onClick={() => void cancel()} type="button">
               <Square aria-hidden="true" size={16} />
               Cancel response
             </button>
+          ) : null}
+          {manySkills && !stoppedView ? (
+            <div className="composer-skill" data-open={menuOpen}>
+              <button
+                aria-controls={`${skillControlId}-menu`}
+                aria-expanded={menuOpen}
+                aria-label={words.optionsLabel}
+                className="composer-skill-button"
+                data-needs-choice={needsChoice}
+                onClick={() => setMenuOpen((open) => !open)}
+                title={words.optionsLabel}
+                type="button"
+              >
+                <SlidersHorizontal aria-hidden="true" size={18} />
+              </button>
+              <div className="composer-skill-menu" id={`${skillControlId}-menu`}>
+                {skillLabel}
+                {skillSelect}
+              </div>
+            </div>
           ) : null}
           <VoiceMic
             locale={voiceLanguage}
@@ -1084,38 +1334,22 @@ export function ConversationExperience({
               draftField.current?.focus();
             }}
             relationshipId={relationshipId}
-            relationshipStopped={connection === 'stopped'}
+            relationshipStopped={stopped}
           />
           <button
-            aria-label={workbench ? sendLabel : undefined}
+            aria-label={sendLabel}
             className="send-command"
-            disabled={!draft.trim() || !selectedSkillId || sending || Boolean(queued) || connection === 'stopped'}
+            disabled={!draft.trim() || !selectedSkillId || sending || Boolean(queued) || stopped}
             type="submit"
           >
             {sending ? (
               <LoaderCircle aria-hidden="true" className="spin" size={18} />
-            ) : workbench ? (
-              <ArrowUp aria-hidden="true" size={20} />
             ) : (
-              <Send aria-hidden="true" size={18} />
+              <ArrowUp aria-hidden="true" size={20} />
             )}
-            {workbench ? null : sendLabel}
           </button>
         </div>
       </form>
-      {error ? (
-        <p className="conversation-error" role="alert">
-          {error}
-          {error === SKILL_REQUIRED_TITLE ? (
-            <>
-              {' '}
-              <a href={`/relationships/${encodeURIComponent(relationshipId)}#skill-decisions-title`}>
-                Choose skills for this agent
-              </a>
-            </>
-          ) : null}
-        </p>
-      ) : null}
       <output className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
       </output>

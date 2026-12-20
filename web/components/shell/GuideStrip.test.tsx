@@ -80,6 +80,7 @@ describe('guide cards', () => {
     ['/admin/providers', 'guideProviders'],
     ['/admin/operations', 'guideOperations'],
     ['/admin/money', 'guideMoney'],
+    ['/admin/sales-and-money', 'guideMoney'],
     ['/admin/sales', 'guideMoney'],
     ['/admin/azure-key-vault', 'guideVault'],
     ['/founder', 'guideFounder'],

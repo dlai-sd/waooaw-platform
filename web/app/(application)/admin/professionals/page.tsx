@@ -3,6 +3,7 @@
 
 import { redirect } from 'next/navigation';
 import { ProfessionalApprovals } from '@/components/admin/ProfessionalApprovals';
+import { FounderPage } from '@/components/founder/page-template';
 import { StateView } from '@/components/system/StateView';
 import { asApprovals, type ProfessionalApproval } from '@/lib/professional-approvals';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
@@ -41,17 +42,11 @@ export default async function ProfessionalsAdminPage() {
     );
   }
   return (
-    <section aria-labelledby="professionals-title" className="portal-page">
-      <header className="portal-heading">
-        <p className="eyebrow">Founder</p>
-        <h1 id="professionals-title">Professionals</h1>
-        <p>
-          Decide which professionals customers may take on a Trial or Hire. Your approval covers every customer and is
-          tied to the exact definition in this release. Approving, suspending or retiring needs a fresh strong sign-in,
-          and every decision is recorded with your name and the time.
-        </p>
-      </header>
+    <FounderPage
+      intro="Decide which professionals customers may take on a Trial or Hire. Your approval covers every customer and is tied to the exact definition in this release. Approving, suspending or retiring needs a fresh strong sign-in, and every decision is recorded with your name and the time."
+      title="Professionals"
+    >
       <ProfessionalApprovals initial={approvals} />
-    </section>
+    </FounderPage>
   );
 }

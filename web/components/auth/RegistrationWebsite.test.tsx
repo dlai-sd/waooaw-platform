@@ -57,6 +57,7 @@ describe('our website at sign-up (R067)', () => {
 
     fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Asha' } });
     fireEvent.change(screen.getByLabelText('Business name'), { target: { value: 'Field Works' } });
+    fireEvent.change(screen.getByLabelText('Type of business'), { target: { value: 'Farm supplies' } });
     fireEvent.change(screen.getByLabelText(/Our website/), { target: { value: '  example.org/menu ' } });
     expect(sessionStorage.getItem(siteKey)).toBe('example.org/menu');
 

@@ -3,7 +3,7 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2, §6.4 (WC220-R060, WC220-R061)
 // Constitutional basis: C-001, C-059, C-101
 
-import { Check, Lock, X } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -15,6 +15,7 @@ import {
   subscribeOutputDeclared,
   subscribePointTarget,
 } from '@/lib/conversation-events';
+import { siteConfig } from '@/config/site';
 import { fillCopy, nativeCopy, type NativeCopy } from '@/lib/native-conversation/copy';
 import {
   type OutputsResponse,
@@ -56,6 +57,7 @@ import {
 } from '@/lib/native-conversation/trial';
 import { readPlan, readPreview, undrawnFallbacks } from '@/lib/native-conversation/trial-outputs';
 import { type OutputDeclaration, type PuzzlePiece, readPuzzle } from '@/lib/puzzle/declaration';
+import { pointState } from '@/lib/puzzle/state';
 import { ConfirmPlanTurn } from './ConfirmPlanTurn';
 import { GoalsPanel } from './GoalsPanel';
 import { GoogleInvitation } from './GoogleInvitation';
@@ -80,6 +82,8 @@ type Props = {
   trial?: NativeTrialFacts;
   // What the hire path needs: the delivered hire page is named by the agent's type, version and route slug.
   hireDefaults?: HireDefaults;
+  // Emergency Stop holds the relationship: the page says so in plain words and the trial reads as paused.
+  stopped?: boolean;
 };
 
 const TABS: readonly TabId[] = ['induct', 'goals', 'operations'];
@@ -124,6 +128,7 @@ export function NativeWorkspace({
   packages,
   trial = noTrialFacts,
   hireDefaults,
+  stopped = false,
 }: Props) {
   const copy = useMemo(() => nativeCopy(locale), [locale]);
   const [outputs, setOutputs] = useState<OutputDeclaration[]>(initial.outputs);
@@ -249,9 +254,12 @@ export function NativeWorkspace({
   );
 
   const point = useCallback(
-    (outputId: string, targetId: string, label: string) => {
+    (outputId: string, targetId: string, label: string, state?: string) => {
       const same = pointed?.outputId === outputId && pointed.targetId === targetId && pointed.label === label;
-      setPointTarget(same ? null : { outputId, targetId, label }, same ? 'cleared' : undefined);
+      setPointTarget(
+        same ? null : { outputId, targetId, label, ...(state ? { state } : {}) },
+        same ? 'cleared' : undefined
+      );
     },
     [pointed]
   );
@@ -260,6 +268,18 @@ export function NativeWorkspace({
 
   const puzzleDeclaration = findByKind(outputs, 'PUZZLE');
   const puzzle = puzzleDeclaration ? readPuzzle(puzzleDeclaration) : null;
+  // A reply can change the pointed tile (seen, then confirmed): the composer's chip reads the state from the pointing, so it is
+  // kept current. A reply carries a new output id, so a pointing whose own output has been replaced follows the tile by its id.
+  // It changes nothing else and moves nothing on the board.
+  const pointedOutputReplaced = !!pointed && !outputs.some((output) => output.outputId === pointed.outputId);
+  const pointedPiece =
+    puzzle && puzzleDeclaration && pointed && (pointed.outputId === puzzleDeclaration.outputId || pointedOutputReplaced)
+      ? puzzle.pieces.find((piece) => piece.pieceId === pointed.targetId)
+      : undefined;
+  const pointedState = pointedPiece && puzzle ? pointState(pointedPiece.state, puzzle.phase) : undefined;
+  useEffect(() => {
+    if (pointed && pointedState && pointed.state !== pointedState) setPointTarget({ ...pointed, state: pointedState });
+  }, [pointed, pointedState]);
   const goalsDeclaration = findCarrying(outputs, 'goals', 'GOALS');
   const profileDeclaration = findCarrying(outputs, 'dimensions', 'PROFILE');
   const goals = readGoals(goalsDeclaration);
@@ -337,11 +357,15 @@ export function NativeWorkspace({
       ? status.status === 'EXPIRED'
         ? `${copy.trialChip} · ${copy.trialEnded}`
         : status.billingReadable && status.daysLeft !== null
-          ? `${copy.trialChip} · ${status.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: status.daysLeft })}${
+          ? `${copy.trialChip}${stopped ? ` · ${copy.trialPaused}` : ''} · ${status.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: status.daysLeft })}${
               status.endsOn ? ` · ${fillCopy(copy.trialEndsOn, { date: formatDay(status.endsOn, locale) })}` : ''
             }`
-          : copy.trialChip
-      : null;
+          : stopped
+            ? `${copy.trialChip} · ${copy.trialPaused}`
+            : copy.trialChip
+      : stopped && !hiredNow
+        ? `${copy.trialChip} · ${copy.trialPaused}`
+        : null;
 
   // The confirmation turn after payment: our words go through the conversation, naming the plan by its digest (R034).
   const confirmTurn = hirePlan ? (
@@ -453,24 +477,50 @@ export function NativeWorkspace({
         copy={copy}
         data={puzzle}
         live={live}
-        onPoint={(piece: PuzzlePiece) => point(puzzleDeclaration.outputId, piece.pieceId, piece.label)}
+        onClear={() => setPointTarget(null, 'cleared')}
+        onPoint={(piece: PuzzlePiece) =>
+          point(puzzleDeclaration.outputId, piece.pieceId, piece.label, pointState(piece.state, puzzle.phase))
+        }
         selectedId={pointedIn(puzzleDeclaration)}
         thinking={thinking}
       />
     );
   }
 
+  // Once the puzzle exists the board comes first: no breadcrumb, no title block, and what I can see now goes below it.
+  const boardFirst = puzzle !== null;
+  const invitation = <GoogleInvitation connection={google} copy={copy} view={inviteView} />;
+  const sourcesStrip = (
+    <SourcesStrip
+      copy={copy}
+      googleConnected={google.state.link === 'connected' && !hiredNow}
+      locale={locale}
+      sources={shownSources}
+    />
+  );
+  const stoppedStrip = stopped ? (
+    // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+    <p className="nt-stopped" role="status">
+      <b>{copy.stoppedBadge}</b>
+      <span>{copy.stoppedLine}</span>
+      <a href={`mailto:${siteConfig.contactEmail}`}>{copy.stoppedAsk}</a>
+    </p>
+  ) : null;
+
   return (
-    <div className="nt-canvas">
-      <div className="nt-top">
-        <nav aria-label={copy.breadcrumbHome} className="nt-crumbs">
-          <Link href="/professionals/mine">{copy.breadcrumbAgents}</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/relationships/${encodeURIComponent(relationshipId)}`}>{copy.breadcrumbHome}</Link>
-        </nav>
-        {trialLine ? <span className="nt-trialchip">{trialLine}</span> : null}
-      </div>
-      <h1 className="nt-title">{copy.workspaceTitle}</h1>
+    <div className={boardFirst ? 'nt-canvas nt-boardfirst' : 'nt-canvas'}>
+      {stoppedStrip}
+      {boardFirst ? null : (
+        <div className="nt-top">
+          <nav aria-label={copy.breadcrumbHome} className="nt-crumbs">
+            <Link href="/professionals/mine">{copy.breadcrumbAgents}</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/relationships/${encodeURIComponent(relationshipId)}`}>{copy.breadcrumbHome}</Link>
+          </nav>
+          {trialLine ? <span className="nt-trialchip">{trialLine}</span> : null}
+        </div>
+      )}
+      <h1 className={boardFirst ? 'nt-title visually-hidden' : 'nt-title'}>{copy.workspaceTitle}</h1>
 
       <TrialEndPanel
         approvePending={approvePending}
@@ -481,13 +531,12 @@ export function NativeWorkspace({
         locale={locale}
       />
 
-      <GoogleInvitation connection={google} copy={copy} view={inviteView} />
-      <SourcesStrip
-        copy={copy}
-        googleConnected={google.state.link === 'connected' && !hiredNow}
-        locale={locale}
-        sources={shownSources}
-      />
+      {boardFirst ? null : (
+        <>
+          {invitation}
+          {sourcesStrip}
+        </>
+      )}
 
       <div aria-label={copy.tabsLabel} className="nt-tabs" role="tablist">
         {TABS.map((id, index) => {
@@ -531,13 +580,8 @@ export function NativeWorkspace({
       </div>
 
       {pointed ? (
-        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
-        <div className="nt-pnt" role="status">
-          <span>{fillCopy(copy.pointing, { label: pointed.label })}</span>
-          <button aria-label={copy.stopPointing} onClick={() => setPointTarget(null, 'cleared')} type="button">
-            <X aria-hidden="true" size={16} />
-          </button>
-        </div>
+        // The pointed tile shows as a chip in the composer; here it is only announced, so nothing on the page moves.
+        <output className="visually-hidden">{fillCopy(copy.pointing, { label: pointed.label })}</output>
       ) : null}
 
       <div aria-labelledby={`nt-tab-${active}`} className="nt-view" id={`nt-panel-${active}`} role="tabpanel">
@@ -598,6 +642,13 @@ export function NativeWorkspace({
           </section>
         ) : null}
       </div>
+      {boardFirst ? (
+        <div className="nt-below">
+          {trialLine ? <span className="nt-trialchip">{trialLine}</span> : null}
+          {invitation}
+          {sourcesStrip}
+        </div>
+      ) : null}
     </div>
   );
 }

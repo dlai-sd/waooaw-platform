@@ -401,17 +401,22 @@
   }
 }
 
-/* ---- WC-202: the written guide strip ---- */
+/* ---- WC-202: the written guide strip. WC-221 S-06: a floating card that takes no room in the page. ---- */
 .guide-strip {
+  position: fixed;
+  z-index: 40;
+  inset-inline-start: calc(var(--nav-width, 0px) + var(--space-4, 1rem));
+  inset-block-end: var(--space-4, 1rem);
   display: flex;
   align-items: flex-start;
   gap: .75rem;
-  margin-block-end: 1rem;
+  inline-size: min(24rem, calc(100vw - 2rem));
   padding: .75rem 1rem;
   border: 1px solid var(--line);
   border-inline-start: 3px solid var(--skin-accent-ink, var(--color-command-blue));
   border-radius: var(--skin-r-m, 8px);
-  background: var(--skin-wash, var(--color-surface-strong));
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .guide-strip-mark {
   flex: none;
@@ -450,7 +455,14 @@
   outline-offset: 2px;
 }
 .guide-restore {
-  margin-block-end: .5rem;
+  position: fixed;
+  z-index: 40;
+  inset-inline-start: calc(var(--nav-width, 0px) + var(--space-4, 1rem));
+  inset-block-end: var(--space-4, 1rem);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 /* ---- WC-202: step by step sections ---- */

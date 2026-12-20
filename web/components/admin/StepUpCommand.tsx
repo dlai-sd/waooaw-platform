@@ -24,7 +24,7 @@ export function StepUpCommand({ pendingKey, payload }: Props) {
           if (pendingKey) savePendingStepUp(pendingKey, payload ?? {});
           void signIn(
             'keycloak',
-            { callbackUrl: window.location.href, waooawIntent: 'LOGIN' },
+            { callbackUrl: `${window.location.origin}${window.location.pathname}`, waooawIntent: 'LOGIN' },
             { prompt: 'login', max_age: '0', acr_values: '2' }
           );
         }}

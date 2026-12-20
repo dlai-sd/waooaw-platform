@@ -125,6 +125,19 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
             CancellationToken.None
         );
 
+        // WC-221: customer text never enters the mandate, so a different text on the same key replays the same mandate.
+        var differentText = await resolver.ResolveAsync(
+            fixture.TenantId,
+            fixture.ParticipantId,
+            fixture.RelationshipId,
+            key,
+            Guid.NewGuid(),
+            "CUSTOMER_PROFILING",
+            "A different purpose cannot widen replay",
+            CancellationToken.None
+        );
+        Assert.Equal(OperationalMandateResolver.ConversationPurpose, first.OperationalPurpose);
+        Assert.Equal(first.MandateId, differentText.MandateId);
         await Assert.ThrowsAsync<ConversationIdempotencyConflictException>(() =>
             resolver.ResolveAsync(
                 fixture.TenantId,
@@ -132,8 +145,8 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
                 fixture.RelationshipId,
                 key,
                 Guid.NewGuid(),
-                "CUSTOMER_PROFILING",
-                "A different purpose cannot widen replay",
+                "ANOTHER_SKILL",
+                "Prepare the profile",
                 CancellationToken.None
             )
         );
@@ -540,6 +553,104 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
             new JsonSerializerOptions(JsonSerializerDefaults.Web)
         );
         Assert.DoesNotContain("conversationOperation", json, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("a+b")]
+    [InlineData("C++ & \"Java\" <b>'x'</b>\t\n")]
+    [InlineData("बहुत अच्छा सैलून 😀")]
+    public async Task NoCustomerTextCanEnterTheMandate(string text)
+    {
+        var fixture = await CreateFixtureAsync();
+        var mandate = await new OperationalMandateResolver(fixture.Factory).ResolveAsync(
+            fixture.TenantId,
+            fixture.ParticipantId,
+            fixture.RelationshipId,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "CUSTOMER_PROFILING",
+            text,
+            CancellationToken.None
+        );
+        Assert.Equal(OperationalMandateResolver.ConversationPurpose, mandate.OperationalPurpose);
+        Assert.DoesNotContain(
+            text,
+            OperationalMandateResolver.Canonical(mandate),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public async Task ReplayOfAMandateStoredWithCustomerTextStillMatches()
+    {
+        var fixture = await CreateFixtureAsync();
+        var resolver = new OperationalMandateResolver(fixture.Factory);
+        var key = Guid.NewGuid();
+        var first = await resolver.ResolveAsync(
+            fixture.TenantId,
+            fixture.ParticipantId,
+            fixture.RelationshipId,
+            key,
+            Guid.NewGuid(),
+            "CUSTOMER_PROFILING",
+            "ignored",
+            CancellationToken.None
+        );
+        // A mandate stored before WC-221: the customer's text as the purpose, signed with the old escaping.
+        var legacy = first with { OperationalPurpose = "a+b & <c>", MandateDigest = string.Empty };
+        legacy = legacy with { MandateDigest = OperationalMandateResolver.LegacyDigest(legacy) };
+        Guid snapshotId;
+        OperationalMandateSnapshot stored;
+        await using (var db = fixture.Factory.CreateDbContext())
+        {
+            stored = await db.OperationalMandateSnapshots.AsNoTracking().SingleAsync();
+            snapshotId = stored.MandateId;
+            db.OperationalMandateSnapshots.Remove(
+                await db.OperationalMandateSnapshots.SingleAsync(row => row.MandateId == snapshotId)
+            );
+            await db.SaveChangesAsync();
+        }
+        await using (var db = fixture.Factory.CreateDbContext())
+        {
+            db.OperationalMandateSnapshots.Add(
+                new OperationalMandateSnapshot
+                {
+                    MandateId = stored.MandateId,
+                    TenantId = stored.TenantId,
+                    RelationshipId = stored.RelationshipId,
+                    AgentInstanceId = stored.AgentInstanceId,
+                    ActorParticipantId = stored.ActorParticipantId,
+                    AdmissionId = stored.AdmissionId,
+                    RuntimeBindingId = stored.RuntimeBindingId,
+                    ContractId = stored.ContractId,
+                    DecisionSpaceSnapshotId = stored.DecisionSpaceSnapshotId,
+                    ConstitutionalEvidenceId = stored.ConstitutionalEvidenceId,
+                    IdempotencyIdentity = stored.IdempotencyIdentity,
+                    SkillId = stored.SkillId,
+                    MandateDigest = legacy.MandateDigest,
+                    MandateJson = JsonSerializer.Serialize(
+                        legacy,
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                    ),
+                    Deadline = stored.Deadline,
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        var replay = await resolver.ResolveAsync(
+            fixture.TenantId,
+            fixture.ParticipantId,
+            fixture.RelationshipId,
+            key,
+            Guid.NewGuid(),
+            "CUSTOMER_PROFILING",
+            "a different text",
+            CancellationToken.None
+        );
+
+        Assert.Equal("a+b & <c>", replay.OperationalPurpose);
+        Assert.Equal(legacy.MandateDigest, replay.MandateDigest);
     }
 
     private static ConversationOperationBindingV1 TestOperation() =>
