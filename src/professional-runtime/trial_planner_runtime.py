@@ -3,6 +3,7 @@
 # Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.4 to §6.13 (WC220-R011, R016, R019 to R021, R023, R025, R049, R052 to R054)
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.5 to §6.9 (WC220-R018)
 # Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001, WC223-R002
 # Constitutional basis: C-001, C-023, C-059, C-063, C-101, ADR-046
 #
 # Nothing here is on until the Founder switches ai_native_trial_ui and trial_planner_enabled are exactly "true"; the spend and the observation have
@@ -15,14 +16,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import re
 import threading
 import time
 from collections.abc import Awaitable, Mapping, Sequence
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -52,6 +51,13 @@ from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees
 from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, TrialPassSource, use_grant
 from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
 from trial_planner import StopChecks, TurnPlanner, Wake
+from trial_reader import (
+    parse_json_object,
+    piece_catalogue,
+    plausible_reading,
+    reader_input,
+    sanitise_reading,
+)
 from trial_ports import (
     AskCandidate,
     CapReached,
@@ -598,8 +604,8 @@ class ToolHandlerModel:
             elif self._tier == "local":
                 actual, measured = 0, True
             outcome_word = "OK"
-            parsed = json.loads(data.get("text", "")) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
-            return parsed if isinstance(parsed, Mapping) else None
+            parsed = parse_json_object(data["text"]) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
+            return parsed
         except (ValueError, TypeError):
             return None
         finally:
@@ -656,31 +662,32 @@ class GatedPlannerHook:
         Business Platform pass. It never raises into the conversation path."""
         if self._reader is None or relationship_id not in self._active or not (owner_text and owner_text.strip()):
             return None
+        reader, turn_id = self._reader, f"reader:{execution_ref}"
+        language_code = (language or "en").split("-")[0].lower() or "en"
+        timeout = reader_timeout(self._environ)
+        deadline = time.monotonic() + timeout
         try:
-            answer = self._reader.read_words(
-                relationship_id,
-                f"reader:{execution_ref}",
-                json.dumps(
-                    {
-                        "message": owner_text,
-                        "pointedPieceId": pointed_piece_id,
-                        "pieceStates": dict(piece_states or {}),
-                        "pieces": piece_catalogue(self._data_directory, business_type),
-                    },
-                    sort_keys=True,
-                    ensure_ascii=False,
-                ),
-                language.split("-")[0] or "en",
+            text, question = reader_input(
+                owner_text, language_code, pointed_piece_id, piece_states, piece_catalogue(self._data_directory, business_type)
             )
+
+            def ask() -> Mapping[str, Any] | None:
+                # A call that waited in the queue past its deadline is never made: the owner's reply has gone on without it.
+                return reader.read_words(relationship_id, turn_id, text, language_code) if time.monotonic() < deadline else None
+
+            answer = _READER_POOL.submit(ask).result(timeout)
+        except TimeoutError:
+            logger.warning("Trial reader too slow (%.0fs): the agent reads the words with its rules", timeout)
+            return None
         except Exception:
             logger.warning("Trial reader not used: the agent reads the words with its rules", exc_info=True)
             return None
         if answer is None:
             return None
-        if not plausible_reading(answer):
+        reading = sanitise_reading(answer, question)
+        if reading is None:
             logger.warning("Trial reader answer is not an understanding result: the agent reads the words with its rules")
-            return None
-        return answer
+        return reading
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
@@ -979,6 +986,7 @@ def _pass_source(
     layer: str | None = None,
 ) -> TrialPassSource | None:
     """The one-turn pass source over the mint route, for the planner's own prompt layer or the `layer` given (the reader's)."""
+    own_layer = layer is None
     layer = layer or declaration.section("model").get("promptLayer")
     if not isinstance(layer, str):
         return None
@@ -987,7 +995,14 @@ def _pass_source(
     except Exception as error:
         logger.error("Trial pass route not built (%s)", type(error).__name__)
         return None
-    return TrialPassSource(_signed_call(post, bridge, scope, True), scope.turn, switches, environ, layer=layer)
+    return TrialPassSource(
+        _signed_call(post, bridge, scope, True),
+        scope.turn,
+        switches,
+        environ,
+        layer=layer,
+        operation="TRIAL_PLANNER" if own_layer else "TRIAL_READER",
+    )
 
 
 def _trial_observation_handler(
@@ -1137,52 +1152,22 @@ def _model(
     )
 
 
-READER_ALLOWED_KEYS = frozenset(
-    {"schemaVersion", "facts", "turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion", "choice"}
-)
 # The reader's own prompt layer: the only other layer the Business Platform pass is minted for. It stays behind the Founder switches.
 DEFAULT_READER_LAYER = "skill_trial_reader@1"
-GENERAL_DOMAIN = "general_local_business"
-MAXIMUM_PIECES = 30
+# How long the owner's reply waits for the model; after it the agent's rules read the words and the late call settles on its own.
+DEFAULT_READER_TIMEOUT_SECONDS = 8.0
+_READER_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="trial-reader")
 
 
-def plausible_reading(answer: Mapping[str, Any]) -> bool:
-    """A light shape check before the agent sees the model's answer: the agent's own check is the authority, but an answer that is plainly not an
-    UnderstandingResult must not turn the turn into a wait, so it is dropped here and the rules read the words. An answer that read nothing and
-    answered no choice is dropped too: the agent's rules then still get their chance at the words."""
-    facts = answer.get("facts")
-    return (
-        isinstance(answer.get("schemaVersion"), str)
-        and set(answer) <= READER_ALLOWED_KEYS
-        and isinstance(facts, list)
-        and all(
-            isinstance(fact, Mapping) and isinstance(fact.get("pieceId"), str) and isinstance(fact.get("status"), str)
-            for fact in facts
-        )
-        and (bool(facts) or isinstance(answer.get("choice"), Mapping))
-    )
-
-
-@lru_cache(maxsize=16)
-def _pieces_of(directory: str, domain: str) -> tuple[tuple[str, str], ...]:
+def reader_timeout(environ: Mapping[str, str]) -> float:
+    """TRIAL_READER_TIMEOUT_SECONDS, kept between one and twenty seconds; the default when it is absent or not a number."""
     try:
-        document = json.loads((Path(directory) / "domain-packs" / f"{domain}.induction.v1.json").read_text(encoding="utf-8"))
-        listed = document["induction"]["pieces"]
-        return tuple(
-            (str(piece["pieceId"])[:32], str(piece.get("label", {}).get("en", ""))[:60]) for piece in listed[:MAXIMUM_PIECES]
-        )
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return ()
-
-
-def piece_catalogue(directory: Path | None, business_type: str | None) -> list[dict[str, str]]:
-    """The pieces the reader may place facts on: those of the business type's own induction pack, else of the general pack, as `pieceId` and
-    English `label`. Read from the agent's data (no pack, no catalogue: the reader then knows only the piece states it is given)."""
-    if directory is None:
-        return []
-    slug = re.sub(r"[^a-z0-9]+", "_", (business_type or "").lower()).strip("_")
-    pieces = (_pieces_of(str(directory), slug) if slug else ()) or _pieces_of(str(directory), GENERAL_DOMAIN)
-    return [{"pieceId": piece_id, "label": label} for piece_id, label in pieces]
+        seconds = float(environ.get("TRIAL_READER_TIMEOUT_SECONDS") or DEFAULT_READER_TIMEOUT_SECONDS)
+    except (TypeError, ValueError):
+        seconds = DEFAULT_READER_TIMEOUT_SECONDS
+    if seconds != seconds:  # "nan" parses as a float but is no duration
+        seconds = DEFAULT_READER_TIMEOUT_SECONDS
+    return min(max(seconds, 1.0), 20.0)
 
 
 def reader_settings(declaration: PlannerDeclaration, environ: Mapping[str, str]) -> tuple[str, str, int] | None:
@@ -1252,5 +1237,6 @@ __all__ = [
     "load_agent_data",
     "plausible_reading",
     "reader_settings",
+    "reader_timeout",
     "spend_rates",
 ]

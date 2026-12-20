@@ -1087,6 +1087,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Infrastructure/SupervisedHostedServices.cs",
+   "sha": "2a9bd47f444407bc",
+   "lines": 124,
+   "symbols": [
+    "class SupervisedHostedService:15",
+    "class SupervisedHostedServices:74"
+   ]
+  },
+  {
    "path": "src/business-platform/Infrastructure/TenantIsolationMiddleware.cs",
    "sha": "e133313db0bce704",
    "lines": 629,
@@ -1157,10 +1166,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "973944f1d798865a",
-   "lines": 1632,
+   "sha": "fcb0d44133fe25cc",
+   "lines": 1635,
    "symbols": [
-    "class Program:1631"
+    "class Program:1634"
    ]
   },
   {
@@ -2334,19 +2343,21 @@
   },
   {
    "path": "src/business-platform/Services/ConversationInferenceOwner.cs",
-   "sha": "02cd20886d34d840",
-   "lines": 2139,
+   "sha": "5889aeb4f1a98030",
+   "lines": 2202,
    "symbols": [
-    "record ConversationInferenceRequest:19",
-    "record ConversationInferenceBatchSourceV1:34",
-    "record ConversationInferenceBatchV1:49",
-    "record ConversationInferencePermitV1:57",
-    "record ConversationInferenceSettlementV1:67",
-    "record ConversationInferenceReceiptV1:70",
-    "record ConversationInferenceContentReadRequest:80",
-    "record ConversationInferenceContentReadV1:86",
-    "interface IConversationInferenceOwner:87",
-    "class ConversationInferenceOwner:117"
+    "class OptionalConversationIdConverter:22",
+    "record ConversationInferenceRequest:42",
+    "record ConversationInferenceSkillCompletionV1:60",
+    "record ConversationInferenceBatchSourceV1:68",
+    "record ConversationInferenceBatchV1:83",
+    "record ConversationInferencePermitV1:91",
+    "record ConversationInferenceSettlementV1:101",
+    "record ConversationInferenceReceiptV1:104",
+    "record ConversationInferenceContentReadRequest:114",
+    "record ConversationInferenceContentReadV1:120",
+    "interface IConversationInferenceOwner:121",
+    "class ConversationInferenceOwner:151"
    ]
   },
   {
@@ -2475,44 +2486,44 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "2cb75889a277f4be",
-   "lines": 2689,
+   "sha": "2f8f6413aa7885a9",
+   "lines": 2693,
    "symbols": [
-    "class ConversationInputContract:18",
-    "record ConversationTextBlockV1:47",
-    "record ConversationChannelOrigin:54",
-    "record ConversationWorkItemReferenceV1:56",
-    "record SendConversationMessageRequestV1:63",
-    "record UpdateConversationReadPositionRequestV1:83",
-    "record ConversationMessageV1:89",
-    "record ConversationTimelinePageV1:112",
-    "record ConversationSubmissionV1:124",
-    "record ConversationReadPositionV1:133",
-    "record ConversationExecutionStatusV1:140",
-    "record ConversationExecutionCallerV1:151",
-    "record ConversationStreamEventV1:160",
-    "record ConversationCommandResult:172",
-    "record OperationalMandateV1:174",
-    "class ConversationNotAccessibleException:226",
-    "class ConversationIdempotencyConflictException:228",
-    "class ConversationStateConflictException:230",
-    "class ConversationCursorExpiredException:232",
-    "class ConversationRetryNotAllowedException:234",
-    "class ConversationStoppedException:236",
-    "class ConversationExecutionUnavailableException:238",
-    "class OperationalMandateUnavailableException:246",
-    "class ConversationRefusalReason:255",
-    "class ConversationRequestException:275",
-    "class ConversationCursorOptions:277",
-    "class ConversationCursorOptionsValidator:287",
-    "class ConversationCursorHealthCheck:304",
-    "interface IConversationExecutionGateway:325",
-    "interface IOperationalMandateResolver:349",
-    "record OperationalMandateReadiness:370",
-    "class UnconfiguredOperationalMandateResolver:372",
-    "class UnconfiguredConversationExecutionGateway:399",
-    "class ConversationCursorCodec:423",
-    "class ConversationService:520"
+    "class ConversationInputContract:20",
+    "record ConversationTextBlockV1:49",
+    "record ConversationChannelOrigin:56",
+    "record ConversationWorkItemReferenceV1:58",
+    "record SendConversationMessageRequestV1:65",
+    "record UpdateConversationReadPositionRequestV1:85",
+    "record ConversationMessageV1:91",
+    "record ConversationTimelinePageV1:114",
+    "record ConversationSubmissionV1:126",
+    "record ConversationReadPositionV1:135",
+    "record ConversationExecutionStatusV1:142",
+    "record ConversationExecutionCallerV1:153",
+    "record ConversationStreamEventV1:162",
+    "record ConversationCommandResult:174",
+    "record OperationalMandateV1:176",
+    "class ConversationNotAccessibleException:230",
+    "class ConversationIdempotencyConflictException:232",
+    "class ConversationStateConflictException:234",
+    "class ConversationCursorExpiredException:236",
+    "class ConversationRetryNotAllowedException:238",
+    "class ConversationStoppedException:240",
+    "class ConversationExecutionUnavailableException:242",
+    "class OperationalMandateUnavailableException:250",
+    "class ConversationRefusalReason:259",
+    "class ConversationRequestException:279",
+    "class ConversationCursorOptions:281",
+    "class ConversationCursorOptionsValidator:291",
+    "class ConversationCursorHealthCheck:308",
+    "interface IConversationExecutionGateway:329",
+    "interface IOperationalMandateResolver:353",
+    "record OperationalMandateReadiness:374",
+    "class UnconfiguredOperationalMandateResolver:376",
+    "class UnconfiguredConversationExecutionGateway:403",
+    "class ConversationCursorCodec:427",
+    "class ConversationService:524"
    ]
   },
   {
@@ -5648,34 +5659,59 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "67f8710b4c9014f8",
-   "lines": 543,
+   "sha": "825517b6f4a8aad9",
+   "lines": 762,
    "symbols": [
-    "class TrialModelPassException:13",
-    "class TrialModelPassCodes:18",
-    "record TrialModelPassOptions:39",
-    "record TrialModelPassRequest:62",
-    "record TrialModelPassRecord:76",
-    "record TrialModelPassIssued:94",
-    "record TrialPassParent:101",
-    "interface ITrialPassParents:105",
-    "interface ITrialPassLayers:116",
-    "interface ITrialReservationProof:122",
-    "class UnconfiguredTrialReservationProof:133",
-    "interface ITrialModelPassStore:142",
-    "class TrialModelPassService:179",
-    "class InMemoryTrialModelPassStore:466"
+    "class TrialModelPassException:14",
+    "class TrialModelPassCodes:19",
+    "record TrialModelPassOptions:41",
+    "record TrialModelPassRequest:64",
+    "record TrialModelPassRecord:78",
+    "enum TrialPassInferencePhase:99",
+    "record TrialPassInferenceGrant:112",
+    "record TrialModelPassIssued:118",
+    "record TrialPassParent:125",
+    "interface ITrialPassParents:129",
+    "interface ITrialPassLayers:140",
+    "interface ITrialReservationProof:146",
+    "class UnconfiguredTrialReservationProof:157",
+    "interface ITrialModelPassStore:166",
+    "class TrialModelPassService:213",
+    "class InMemoryTrialModelPassStore:657"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/TrialPass/TrialPassInferenceInfrastructure.cs",
+   "sha": "33679a90d3e873a5",
+   "lines": 53,
+   "symbols": [
+    "class PostgresTrialPassProviders:10"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs",
+   "sha": "4550c6502ba10d3e",
+   "lines": 475,
+   "symbols": [
+    "interface ITrialPassInferenceOwner:14",
+    "record TrialPassInferenceOptions:21",
+    "record TrialPassProvider:69",
+    "interface ITrialPassProviders:80",
+    "interface ITrialPassEvidence:93",
+    "class ConstitutionalTrialPassEvidence:104",
+    "class TrialPassInferenceOwner:126"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "0712bbf40eb50631",
-   "lines": 245,
+   "sha": "7b6e3f0b2c107fbe",
+   "lines": 357,
    "symbols": [
-    "class PostgresTrialModelPassStore:10",
-    "class PostgresTrialPassParents:157",
-    "class PromptLayerStoreTrialPassLayers:194",
-    "class TrialPassRegistration:200"
+    "class PostgresTrialModelPassStore:13",
+    "class PostgresTrialPassParents:196",
+    "class HttpTrialReservationProof:239",
+    "class PromptLayerStoreTrialPassLayers:289",
+    "class TrialPassRegistration:295"
    ]
   },
   {
@@ -9691,18 +9727,34 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/TrialModelPassServiceTests.cs",
-   "sha": "90ceb223d1001fb6",
-   "lines": 297,
+   "sha": "1bafc1eb88457362",
+   "lines": 658,
    "symbols": [
     "class TrialModelPassServiceTests:12"
    ]
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc222ReaderPassTests.cs",
-   "sha": "ab2108814f76718f",
+   "sha": "9177f4d48fcac080",
    "lines": 233,
    "symbols": [
     "class Wc222ReaderPassTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs",
+   "sha": "6ed5754620c9e157",
+   "lines": 821,
+   "symbols": [
+    "class Wc223InferencePassTests:20"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/TrialPass/Wc223ReservationProofTests.cs",
+   "sha": "ac915f70468d9ea4",
+   "lines": 129,
+   "symbols": [
+    "class Wc223ReservationProofTests:14"
    ]
   },
   {
@@ -10117,6 +10169,14 @@
     "class Wc219WDatabase:14",
     "class Wc219WPostgresTests:87",
     "class Wc219WProviderSeedTests:278"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc223SupervisedHostedServiceTests.cs",
+   "sha": "29d9b2be833de36b",
+   "lines": 79,
+   "symbols": [
+    "class Wc223SupervisedHostedServiceTests:13"
    ]
   },
   {

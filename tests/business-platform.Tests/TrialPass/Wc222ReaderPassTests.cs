@@ -132,7 +132,7 @@ public sealed class Wc222ReaderPassTests
         var operation = mandate["conversationOperation"]!.AsObject();
         Assert.Equal("skill_trial_reader", operation["promptPolicy"]!["ref"]!.GetValue<string>());
         Assert.Equal(
-            "sha256:" + new string('e', 64),
+            TrialModelPassService.ArtifactDigest("text"),
             operation["promptPolicy"]!["digest"]!.GetValue<string>()
         );
         Assert.Equal("skill_trial_reader@1", mandate["trialPass"]!["layer"]!.GetValue<string>());

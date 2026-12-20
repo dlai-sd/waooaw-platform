@@ -179,15 +179,14 @@ def test_a_skill_after_the_word_in_is_not_taken_for_a_place() -> None:
     assert where.get("state") != "SEEN"
 
 
-def test_two_messages_do_not_get_the_same_reply_and_a_repeated_question_says_why() -> None:
+def test_two_messages_do_not_get_the_same_reply_and_a_question_is_never_repeated() -> None:
     first = turn("We run a bridal studio in Viman Nagar, Pune.", {}, number=0)
     second = turn("thank you very much", first["pieceStates"], number=1)
     third = turn("thank you very much", second["pieceStates"], number=2)
 
-    assert first["nextQuestion"]["pieceId"] == second["nextQuestion"]["pieceId"] == third["nextQuestion"]["pieceId"]
+    # WC-223: an answer that could not be read is met with a different question (with an example), never the same one again.
     assert len({reply(first), reply(second), reply(third)}) == 3
-    assert not any(marker in reply(first) for marker in ("asking again", "still need"))
-    assert all(any(marker in reply(out) for marker in ("asking again", "still need")) for out in (second, third))
+    assert len({first["nextQuestion"]["text"], second["nextQuestion"]["text"], third["nextQuestion"]["text"]}) == 3
     assert all(reply(out).count("?") == 1 and reply(out).endswith("?") and len(reply(out)) <= 390 for out in (first, second, third))
 
 

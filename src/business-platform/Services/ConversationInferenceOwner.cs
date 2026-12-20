@@ -4,21 +4,44 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C3-05
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-09
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-11
-// Constitutional basis: C-023, C-059, C-063
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+// Constitutional basis: C-023, C-059, C-063, C-078
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.Spend;
+using Waooaw.BusinessPlatform.Services.TrialPass;
 
 namespace Waooaw.BusinessPlatform.Services;
+
+/// <summary>A trial pass request belongs to no conversation: it carries a null conversation, which is read as the empty identifier and written back as null.</summary>
+public sealed class OptionalConversationIdConverter : JsonConverter<Guid>
+{
+    public override bool HandleNull => true;
+
+    public override Guid Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    ) => reader.TokenType == JsonTokenType.Null ? Guid.Empty : reader.GetGuid();
+
+    public override void Write(Utf8JsonWriter writer, Guid value, JsonSerializerOptions options)
+    {
+        if (value == Guid.Empty)
+            writer.WriteNullValue();
+        else
+            writer.WriteStringValue(value);
+    }
+}
 
 /// <summary>Original generation identity and optional immutable reservation usage.</summary>
 public sealed record ConversationInferenceRequest(
     Guid ExecutionId,
-    Guid ConversationId,
+    [property: JsonConverter(typeof(OptionalConversationIdConverter))] Guid ConversationId,
     Guid ContributionRef,
     Guid RelationshipRef,
     string RequestDigest,
@@ -29,7 +52,18 @@ public sealed record ConversationInferenceRequest(
     Guid? CommercialReservationId = null,
     long? InputTokens = null,
     long? OutputTokens = null,
-    ConversationInferenceBatchV1? Batch = null
+    ConversationInferenceBatchV1? Batch = null,
+    ConversationInferenceSkillCompletionV1? SkillCompletion = null
+);
+
+/// <summary>The skill-completion block AI Runtime derives the idempotency key from; only a trial pass request carries one.</summary>
+public sealed record ConversationInferenceSkillCompletionV1(
+    Guid InvocationId,
+    int StepNumber,
+    string ToolRequestId,
+    string SkillId,
+    string SkillVersion,
+    string Operation
 );
 
 public sealed record ConversationInferenceBatchSourceV1(
@@ -130,7 +164,8 @@ public sealed class ConversationInferenceOwner(
     EnvironmentSpendOptions? spendOptions = null,
     ISpendAccountResolver? spendAccounts = null,
     IPlatformAccountGateway? platformAccounts = null,
-    Visitor.VisitorTelemetry? telemetry = null
+    Visitor.VisitorTelemetry? telemetry = null,
+    ITrialPassInferenceOwner? trialPass = null
 ) : IConversationInferenceOwner
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -144,7 +179,20 @@ public sealed class ConversationInferenceOwner(
     private readonly ConversationEnvironmentSpendOwner _environmentSpend =
         environmentSpend ?? new ConversationEnvironmentSpendOwner();
 
+    private ITrialPassInferenceOwner TrialPassOwner =>
+        trialPass ?? throw new ConversationNotAccessibleException();
+
+    // A request that carries a trial model pass is answered by the pass owner alone; every other request is answered exactly as before.
     public Task<JsonElement> ResolveAsync(
+        InferenceCaller caller,
+        ConversationInferenceRequest request,
+        CancellationToken ct
+    ) =>
+        request.OperationalMandate.TrialPass is not null
+            ? TrialPassOwner.ResolveAsync(caller, request, ct)
+            : ResolveGovernedAsync(caller, request, ct);
+
+    private Task<JsonElement> ResolveGovernedAsync(
         InferenceCaller caller,
         ConversationInferenceRequest request,
         CancellationToken ct
@@ -187,6 +235,8 @@ public sealed class ConversationInferenceOwner(
         CancellationToken ct
     )
     {
+        if (request.OperationalMandate.TrialPass is not null)
+            return await TrialPassOwner.ReserveAsync(caller, request, ct);
         var (binding, resolved, reservationSource) = await WithSourceAsync(
             caller,
             request,
@@ -615,6 +665,11 @@ public sealed class ConversationInferenceOwner(
         CancellationToken ct
     )
     {
+        if (request.OperationalMandate.TrialPass is not null)
+        {
+            await TrialPassOwner.SettleAsync(caller, request, release, ct);
+            return;
+        }
         RequireOriginalIdentity(caller, request);
         if (
             request.ReservationId is not { } reservation
@@ -854,6 +909,8 @@ public sealed class ConversationInferenceOwner(
         CancellationToken ct
     )
     {
+        if (request.OperationalMandate.TrialPass is not null)
+            return await TrialPassOwner.ReconcileAsync(caller, request, ct);
         RequireOriginalIdentity(caller, request);
         if (request.InputTokens is not null || request.OutputTokens is not null)
             throw new ConversationStateConflictException();
@@ -1083,6 +1140,9 @@ public sealed class ConversationInferenceOwner(
     )
     {
         var original = request.Original;
+        // A pass is never read back through the content-recovery route: its answer goes only to the Professional Runtime call that held it.
+        if (original.OperationalMandate.TrialPass is not null)
+            throw new ConversationNotAccessibleException();
         var read = request.Permission;
         if (
             read.SchemaVersion != "1.0"
@@ -1722,6 +1782,9 @@ public sealed class ConversationInferenceOwner(
         ConversationInferenceRequest request
     )
     {
+        // The governed path has no conversation-less or skill-completion request (a pass request never reaches it); both stay refused as a binding conflict.
+        if (request.ConversationId == Guid.Empty || request.SkillCompletion is not null)
+            throw new ConversationStateConflictException();
         if (
             request.ExecutionId != caller.ExecutionId
             || request.ContributionRef != caller.ContributionId

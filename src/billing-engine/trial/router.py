@@ -2,7 +2,9 @@
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C3-02
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C3-03
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.8 (WC220-R068)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
 # constitutional_basis: C-059 (Implementation Traceability), C-003 (Ops Auth on internal endpoints)
+# Constitutional basis: C-001, C-059, C-063 (WC-223 reservation proof)
 from __future__ import annotations
 
 import uuid
@@ -18,6 +20,7 @@ from trial.daily_ceiling import TrialDailyCeiling
 from trial.hire_conversion import days_left, end_hire_enabled, hire_modes_for_trials, india_date, recorded_hire_start
 from trial.measured_costs import TrialMeasuredCosts
 from trial.package_economics import package_economics
+from trial.reservation_proof import reservation_proof
 from trial.service import TrialService
 from wallet.service import WalletService, _billing_profile_status
 
@@ -270,6 +273,21 @@ async def get_trial_acquisition_cost(started_from: datetime, started_to: datetim
     async with get_session_factory()() as session:
         trials = await TrialAcquisitionCost(session).for_window(started_from, until)
     return {"startedFrom": started_from.isoformat(), "startedTo": until.isoformat(), "trials": trials}
+
+
+@router.get("/reservation-proof", dependencies=[Depends(_require_ops_auth)])
+async def get_reservation_proof(tenant_id: uuid.UUID, relationship_id: uuid.UUID, reservation_id: uuid.UUID) -> dict:
+    """Whether a trial spend reservation exists for this tenant and relationship, is still held, and the paise it holds (WC-223 R001).
+
+    404 for a reservation that is not on this relationship's TRIAL account, so nothing is revealed about another tenant's reservations.
+    """
+    from database import get_session_factory
+
+    async with get_session_factory()() as session:
+        proof = await reservation_proof(session, tenant_id, relationship_id, reservation_id)
+    if proof is None:
+        raise HTTPException(status_code=404, detail={"code": "TRIAL_RESERVATION_NOT_FOUND"})
+    return proof
 
 
 @router.get("/cost-report", dependencies=[Depends(_require_ops_auth)])

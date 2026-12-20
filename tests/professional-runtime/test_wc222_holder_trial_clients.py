@@ -335,7 +335,20 @@ def test_the_hook_passes_a_plausible_reading_and_otherwise_leaves_the_words_to_t
 
     good, reader = hook(READING)
     assert good.read_words(RELATIONSHIP, "Asha Cakes", execution_ref="e1", pointed_piece_id="name", language="en-IN") == READING
-    assert reader.asked == [("reader:e1", {"message": "Asha Cakes", "pointedPieceId": "name", "pieceStates": {}, "pieces": []})]
+    assert reader.asked == [
+        (
+            "reader:e1",
+            {
+                "message": "Asha Cakes",
+                "language": "en",
+                "pointedPieceId": "name",
+                "openQuestion": "name",
+                "pieceStates": {},
+                "known": {},
+                "pieces": [],
+            },
+        )
+    ]
     assert hook(READING, active=False)[0].read_words(RELATIONSHIP, "x", execution_ref="e1") is None
     assert hook(RuntimeError("down"))[0].read_words(RELATIONSHIP, "x", execution_ref="e1") is None
     assert hook({"action": "WAIT"})[0].read_words(RELATIONSHIP, "x", execution_ref="e1") is None

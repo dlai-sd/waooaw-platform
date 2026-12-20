@@ -1,5 +1,7 @@
 // Implements: work-contracts/WC-221-ai-native-trial-recovery.md rows K-01, J-02, J-03, C-03, G-16, G-20, S-08
 // Constitutional basis: C-042 (Vocabulary Mandate), C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R005
+// Constitutional basis: C-059, C-063, C-101
 // The words the conversation dock and the Guide add around the messages, in English, Hindi and Marathi. A customer never
 // reads an internal code here: a reason code is turned into a plain sentence by `unavailableText` and nothing else.
 
@@ -18,10 +20,13 @@ export interface ConversationCopy {
   reference: string;
   retryIn: string;
   editAndSend: string;
-  checkNotYet: string;
-  checkNotReached: string;
-  checkArrived: string;
-  checkFailed: string;
+  sendFailed: string;
+  sendRefused: string;
+  tryAgain: string;
+  details: string;
+  markSent: string;
+  markWaiting: string;
+  markFailed: string;
   stopped: string;
   stoppedOwner: string;
   stoppedSupport: string;
@@ -44,10 +49,13 @@ const en: ConversationCopy = {
   reference: 'Reference: {id}',
   retryIn: 'You can try again in {n} seconds.',
   editAndSend: 'Edit and send again',
-  checkNotYet: 'We have not received a reply yet.',
-  checkNotReached: 'It did not reach me, please send it again.',
-  checkArrived: 'The reply has arrived.',
-  checkFailed: 'We could not check just now. Please try again.',
+  sendFailed: 'That did not go through. Nothing was lost. Try again.',
+  sendRefused: 'That could not be sent as it is. Nothing was lost. Edit it and send it again.',
+  tryAgain: 'Try again',
+  details: 'Details',
+  markSent: 'Sent',
+  markWaiting: 'Waiting to send',
+  markFailed: 'Not sent',
   stopped: 'Work is stopped. Nothing runs until you restart it.',
   stoppedOwner: 'The owner of this account can restart it.',
   stoppedSupport: 'Please contact support.',
@@ -70,10 +78,13 @@ const hi: ConversationCopy = {
   reference: 'संदर्भ: {id}',
   retryIn: '{n} सेकंड बाद आप फिर कोशिश कर सकते हैं।',
   editAndSend: 'बदलें और फिर भेजें',
-  checkNotYet: 'अभी तक जवाब नहीं मिला है।',
-  checkNotReached: 'यह मुझ तक नहीं पहुँचा, कृपया फिर से भेजें।',
-  checkArrived: 'जवाब आ गया है।',
-  checkFailed: 'अभी जाँच नहीं हो सकी। कृपया फिर कोशिश करें।',
+  sendFailed: 'यह नहीं जा सका। कुछ भी खोया नहीं है। फिर कोशिश करें।',
+  sendRefused: 'यह जैसा है वैसा नहीं भेजा जा सकता। कुछ भी खोया नहीं है। इसे बदलकर फिर भेजें।',
+  tryAgain: 'फिर कोशिश करें',
+  details: 'ब्योरा',
+  markSent: 'भेजा गया',
+  markWaiting: 'भेजने की प्रतीक्षा में',
+  markFailed: 'नहीं भेजा गया',
   stopped: 'काम रुका हुआ है। जब तक आप इसे फिर शुरू नहीं करते, कुछ नहीं चलेगा।',
   stoppedOwner: 'इस खाते के मालिक इसे फिर शुरू कर सकते हैं।',
   stoppedSupport: 'कृपया सहायता से संपर्क करें।',
@@ -96,10 +107,13 @@ const mr: ConversationCopy = {
   reference: 'संदर्भ: {id}',
   retryIn: '{n} सेकंदांनी तुम्ही पुन्हा प्रयत्न करू शकता.',
   editAndSend: 'बदला आणि पुन्हा पाठवा',
-  checkNotYet: 'अजून उत्तर मिळालेले नाही.',
-  checkNotReached: 'हे माझ्यापर्यंत पोहोचले नाही, कृपया पुन्हा पाठवा.',
-  checkArrived: 'उत्तर आले आहे.',
-  checkFailed: 'आत्ता तपासता आले नाही. कृपया पुन्हा प्रयत्न करा.',
+  sendFailed: 'ते गेले नाही. काहीही गमावलेले नाही. पुन्हा प्रयत्न करा.',
+  sendRefused: 'हे जसे आहे तसे पाठवता येत नाही. काहीही गमावलेले नाही. ते बदलून पुन्हा पाठवा.',
+  tryAgain: 'पुन्हा प्रयत्न करा',
+  details: 'तपशील',
+  markSent: 'पाठवले',
+  markWaiting: 'पाठवण्याच्या प्रतीक्षेत',
+  markFailed: 'पाठवले नाही',
   stopped: 'काम थांबले आहे. तुम्ही ते पुन्हा सुरू करेपर्यंत काहीही चालणार नाही.',
   stoppedOwner: 'या खात्याचे मालक ते पुन्हा सुरू करू शकतात.',
   stoppedSupport: 'कृपया सहाय्याशी संपर्क साधा.',

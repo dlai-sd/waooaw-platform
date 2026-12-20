@@ -3,6 +3,8 @@
 // Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R003, WC205-R011
 // Implements: architecture/reference/ux/wc-034-implementation-decomposition.md §F3 Conversation Core
 // Constitutional basis: C-001 (Human Override), C-023 (Evidence First), C-059 (Implementation Traceability), C-063 (Data Minimisation)
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R005
+// Constitutional basis: C-059, C-063, C-101
 
 import {
   ArrowUp,
@@ -20,8 +22,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
-import { ConversationExecutionStatusV1FromJSON } from '@/lib/api/generated/models/ConversationExecutionStatusV1';
-import { ConversationReconciliationOutcomeV1FromJSON } from '@/lib/api/generated/models/ConversationReconciliationOutcomeV1';
 import type { ConversationStreamEventV1 } from '@/lib/api/generated/models/ConversationStreamEventV1';
 import { ConversationSubmissionV1FromJSON } from '@/lib/api/generated/models/ConversationSubmissionV1';
 import {
@@ -153,8 +153,6 @@ async function readProblem(response: Response): Promise<string> {
 }
 
 const SKILL_REQUIRED_TITLE = 'Enable a skill first.';
-const EVIDENCE_RECHECK_MS = 8000;
-const EVIDENCE_RECHECK_LIMIT = 8;
 const POINT_TAG_LIMIT = 60;
 
 function pointTagsKey(relationshipId: string) {
@@ -194,8 +192,6 @@ interface ErrorMeta {
   retryAfterSeconds?: number;
   editText?: string;
 }
-
-type CheckNote = { text: string; kind: 'wait' | 'again' | 'ok' | 'error' };
 
 async function consumeEventStream(response: Response, onEvent: (event: ConversationStreamEventV1) => Promise<void>) {
   if (!response.body) throw new Error('Conversation stream has no readable body.');
@@ -290,8 +286,8 @@ function Card({
   );
 }
 
-// WC197-R011: when delivery, processing and evidence are all in order the message shows one quiet check; anything else is
-// said in words. Every label stays in the page for screen readers.
+// WC223-R005: a customer never reads an audit word. The audit status (delivery, processing, evidence) is kept for the failed
+// message alone, inside a collapsed "Details" disclosure; Founder and audit surfaces read it from the record.
 function MessageStatus({ message }: { message: ConversationMessageV1 }) {
   const delivery =
     message.deliveryState === 'ACCEPTED'
@@ -347,6 +343,51 @@ function MessageStatus({ message }: { message: ConversationMessageV1 }) {
   );
 }
 
+// A send the customer can still recover: it never arrived, its outcome is unknown, or the platform refused it as written.
+function failedSend(message: ConversationMessageV1, blocked: Record<string, string>) {
+  return (
+    message.deliveryState === 'FAILED' ||
+    message.deliveryState === 'UNRESOLVED' ||
+    blocked[message.messageId] !== undefined
+  );
+}
+
+// The time of the message and, for the customer's own, the sent mark. Nothing else is said under a message.
+function MessageFooter({
+  message,
+  locale,
+  words,
+}: {
+  message: ConversationMessageV1;
+  locale: string;
+  words: ReturnType<typeof conversationCopy>;
+}) {
+  return (
+    <div className="message-status message-meta">
+      <time dateTime={message.acceptedAt.toISOString()}>
+        {message.acceptedAt.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}
+      </time>
+      {message.actor === 'CUSTOMER' ? <SentMark message={message} words={words} /> : null}
+    </div>
+  );
+}
+
+// The only mark a customer message carries: sent, waiting to be sent, or not sent. Its name is the accessible name.
+function SentMark({ message, words }: { message: ConversationMessageV1; words: ReturnType<typeof conversationCopy> }) {
+  const mark =
+    message.deliveryState === 'ACCEPTED'
+      ? { icon: Check, label: words.markSent, state: 'sent' }
+      : message.deliveryState === 'LOCAL_ONLY'
+        ? { icon: Clock3, label: words.markWaiting, state: 'waiting' }
+        : { icon: CircleAlert, label: words.markFailed, state: 'failed' };
+  const Icon = mark.icon;
+  return (
+    <span aria-label={mark.label} className="message-mark" data-state={mark.state} role="img">
+      <Icon aria-hidden="true" size={14} />
+    </span>
+  );
+}
+
 export function ConversationExperience({
   relationshipId,
   locale = 'en-IN',
@@ -376,7 +417,6 @@ export function ConversationExperience({
   const [connection, setConnection] = useState<ConnectionState>(relationshipStopped ? 'stopped' : 'connecting');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [recoveringMessageId, setRecoveringMessageId] = useState<string>();
   const [error, setError] = useState('');
   const [errorMeta, setErrorMeta] = useState<ErrorMeta>();
   const [announcement, setAnnouncement] = useState('');
@@ -385,7 +425,6 @@ export function ConversationExperience({
   const [menuOpen, setMenuOpen] = useState(false);
   // Messages whose original cannot be retried (the platform refused it, or it never arrived): the customer edits and sends again.
   const [blocked, setBlocked] = useState<Record<string, string>>({});
-  const [checkNotes, setCheckNotes] = useState<Record<string, CheckNote>>({});
   const draftField = useRef<HTMLTextAreaElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const stopped = relationshipStopped || connection === 'stopped';
@@ -543,30 +582,6 @@ export function ConversationExperience({
     },
     [relationshipId]
   );
-
-  const evidenceWaitingFor = messages
-    .filter(
-      (message) =>
-        message.actor === 'PROFESSIONAL' &&
-        (message.processingState === 'COMPLETED' || message.processingState === 'FAILED') &&
-        message.evidenceState === 'PENDING'
-    )
-    .map((message) => message.messageId)
-    .join(',');
-  const [evidenceRechecks, setEvidenceRechecks] = useState({ waitingFor: '', count: 0 });
-
-  // The Constitutional Engine records a finished reply a few seconds after it is saved, so re-read the latest
-  // messages a bounded number of times until the label can say "Evidence recorded".
-  useEffect(() => {
-    if (!evidenceWaitingFor || relationshipStopped) return;
-    const count = evidenceRechecks.waitingFor === evidenceWaitingFor ? evidenceRechecks.count : 0;
-    if (count >= EVIDENCE_RECHECK_LIMIT) return;
-    const timer = setTimeout(() => {
-      setEvidenceRechecks({ waitingFor: evidenceWaitingFor, count: count + 1 });
-      void fetchTimeline({ refresh: true }).catch(() => setConnection('reconnecting'));
-    }, EVIDENCE_RECHECK_MS);
-    return () => clearTimeout(timer);
-  }, [evidenceWaitingFor, evidenceRechecks, fetchTimeline, relationshipStopped]);
 
   const submit = useCallback(
     async (contribution: QueuedContribution, cursor: string) => {
@@ -923,54 +938,6 @@ export function ConversationExperience({
     }
   }
 
-  async function recover(message: ConversationMessageV1) {
-    if (recoveringMessageId || stopped) return;
-    setRecoveringMessageId(message.messageId);
-    setError('');
-    const note = (next: CheckNote) => {
-      setCheckNotes((current) => ({ ...current, [message.messageId]: next }));
-      setAnnouncement(next.text);
-    };
-    try {
-      const status = await fetch(
-        `/api/conversations/${encodeURIComponent(relationshipId)}?messageExecutionId=${encodeURIComponent(message.messageId)}`,
-        { cache: 'no-store' }
-      );
-      if (!status.ok) throw new SendRefused(await readConversationProblem(status));
-      const execution = ConversationExecutionStatusV1FromJSON(await status.json());
-      if (!Number.isSafeInteger(execution.projectionVersion) || execution.projectionVersion === undefined)
-        throw new Error('Recovery version is unavailable. Refresh before checking this result.');
-      const response = await fetch(`/api/conversations/${encodeURIComponent(relationshipId)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'reconcile',
-          executionId: execution.executionId,
-          messageId: message.messageId,
-          expectedProjectionVersion: execution.projectionVersion,
-          idempotencyKey: crypto.randomUUID(),
-        }),
-      });
-      if (!response.ok) throw new SendRefused(await readConversationProblem(response));
-      const outcome = ConversationReconciliationOutcomeV1FromJSON(await response.json());
-      await fetchTimeline();
-      // G-16: the check always ends in a plain sentence on the message, not only in a hidden announcement.
-      if (outcome.state === 'UNRESOLVED') note({ text: words.checkNotYet, kind: 'wait' });
-      else if (outcome.state === 'COMPLETED') note({ text: words.checkArrived, kind: 'ok' });
-      else {
-        note({ text: words.checkNotReached, kind: 'again' });
-        setBlocked((current) => ({ ...current, [message.messageId]: textOf(message) }));
-      }
-    } catch (caught) {
-      if (caught instanceof SendRefused && caught.status === 404) {
-        note({ text: words.checkNotReached, kind: 'again' });
-        setBlocked((current) => ({ ...current, [message.messageId]: textOf(message) }));
-      } else note({ text: words.checkFailed, kind: 'error' });
-    } finally {
-      setRecoveringMessageId(undefined);
-    }
-  }
-
   async function cancel() {
     if (!executionId) return;
     const key = cancellationKey(relationshipId, executionId);
@@ -1148,41 +1115,29 @@ export function ConversationExperience({
                     onRetry={() => void retry(message)}
                   />
                 ))}
-                <MessageStatus message={message} />
-                {message.actor === 'CUSTOMER' &&
-                (['QUEUED', 'RUNNING', 'UNRESOLVED'].includes(message.processingState) ||
-                  message.deliveryState === 'UNRESOLVED') ? (
-                  <button
-                    className="retry-command"
-                    disabled={Boolean(recoveringMessageId) || stopped}
-                    onClick={() => void recover(message)}
-                    type="button"
-                  >
-                    Check original runtime result
-                  </button>
-                ) : null}
-                {checkNotes[message.messageId] ? (
-                  <p className="check-note" data-kind={checkNotes[message.messageId].kind}>
-                    {checkNotes[message.messageId].text}
-                  </p>
-                ) : null}
-                {message.deliveryState === 'FAILED' ||
-                message.deliveryState === 'UNRESOLVED' ||
-                blocked[message.messageId] !== undefined ? (
-                  blocked[message.messageId] !== undefined ? (
-                    <button
-                      className="retry-command"
-                      onClick={() => editAgain(blocked[message.messageId])}
-                      type="button"
-                    >
-                      {words.editAndSend}
-                    </button>
-                  ) : (
-                    <button className="retry-command" onClick={() => void retry(message)} type="button">
-                      <RotateCcw aria-hidden="true" size={16} />
-                      Retry original message
-                    </button>
-                  )
+                <MessageFooter locale={locale} message={message} words={words} />
+                {failedSend(message, blocked) ? (
+                  <div className="message-failed">
+                    <p>{blocked[message.messageId] !== undefined ? words.sendRefused : words.sendFailed}</p>
+                    {blocked[message.messageId] !== undefined ? (
+                      <button
+                        className="retry-command"
+                        onClick={() => editAgain(blocked[message.messageId])}
+                        type="button"
+                      >
+                        {words.editAndSend}
+                      </button>
+                    ) : (
+                      <button className="retry-command" onClick={() => void retry(message)} type="button">
+                        <RotateCcw aria-hidden="true" size={16} />
+                        {words.tryAgain}
+                      </button>
+                    )}
+                    <details className="message-details">
+                      <summary>{words.details}</summary>
+                      <MessageStatus message={message} />
+                    </details>
+                  </div>
                 ) : null}
               </article>
             </div>

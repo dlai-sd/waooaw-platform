@@ -4,6 +4,9 @@
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §7 (T9-01 to T9-08)
 # Implements: work-contracts/WC-222-ai-native-completion.md WC222-R007 (a declined value is not proposed again), WC222-R008 (the top-three choice)
 # Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004 (an address that cannot be read is never placed)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R002 (a plain reply to the question just asked fills that tile)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R003 (a concern is one exception question; a name that differs is asked once)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R004 (an answered question is not asked again)
 # Constitutional basis: C-001, C-059, C-101
 #
 # Reused: `employment._load_json` (packaged contract loading), `puzzle` (the domain pack and the declaration), the closed
@@ -35,6 +38,20 @@ from .address_choice import (
     same_address,
     unreadable_checks,
 )
+from .conversation_read import (
+    CHOICE_MARKER,
+    CONCERN_KINDS,
+    CONCERN_SOURCE,
+    MAXIMUM_CONCERNS,
+    choice_side,
+    clean_place,
+    fits_piece,
+    is_choice_piece,
+    is_plain_answer,
+    is_reconciled,
+    maximum_check_words,
+    summarise,
+)
 from .declined_memory import is_declined, remember
 from .employment import _load_json
 from .puzzle import (
@@ -58,6 +75,7 @@ MAX_FACTS = 40
 MAX_NOTES = 20
 MAX_MESSAGE = 4000
 MAX_VALUE = 240
+MAX_CONCERN_TEXT = 200
 MAX_QUOTE = 600
 MAX_NOTE_QUOTE = 200
 _SKIPPED_ABBREVIATIONS = r"(?<!\brs)(?<!\bdr)(?<!\bapprox)"
@@ -192,7 +210,13 @@ def to_ascii_digits(text: str) -> str:
 
 
 def _clip(text: str, maximum: int) -> str:
-    return text if len(text) <= maximum else text[: maximum - 1].rstrip() + "…"
+    """Within the limit, cut at a word and never inside one."""
+    if len(text) <= maximum:
+        return text
+    head = text[: maximum - 1]
+    if not text[maximum - 1].isspace() and " " in head:
+        head = head.rsplit(" ", 1)[0]
+    return head.rstrip() + "…"
 
 
 def _trim(text: str, start: int, end: int) -> tuple[int, int]:
@@ -368,10 +392,38 @@ def _notes(value: Any, where: str, reasons: Sequence[str] | None, extra: Sequenc
     return notes
 
 
+def _concerns(value: Any) -> list[dict[str, Any]]:
+    """What the model could not verify about a detail (WC223-R003): a closed list of {pieceId, kind, reason, suggestion}. Free text, never trusted as an instruction."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > MAXIMUM_CONCERNS:
+        raise UnderstandingInvalid("UNDERSTANDING_CONCERNS_LIST_INVALID")
+    concerns = []
+    for entry in value:
+        entry = _closed(entry, "CONCERN", ("pieceId", "kind", "reason"), ("suggestion",))
+        if not isinstance(entry["pieceId"], str) or len(entry["pieceId"]) > 32 or entry["kind"] not in CONCERN_KINDS:
+            raise UnderstandingInvalid("UNDERSTANDING_CONCERN_INVALID")
+        reason = _optional_text(entry["reason"], "CONCERN", MAX_CONCERN_TEXT)
+        if not reason or not reason.strip():
+            raise UnderstandingInvalid("UNDERSTANDING_CONCERN_INVALID")
+        concerns.append(
+            {
+                "pieceId": entry["pieceId"],
+                "kind": entry["kind"],
+                "reason": reason,
+                "suggestion": _optional_text(entry.get("suggestion"), "CONCERN", MAX_VALUE),
+            }
+        )
+    return concerns
+
+
 def validate_understanding_result(raw: Any) -> dict[str, Any]:
     """Rule 1 shape: closed fields only (section 6.3). The facts' own `checks` are read but never trusted; code recomputes them."""
     top = _closed(
-        raw, "RESULT", ("schemaVersion", "facts"), ("turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion", "choice")
+        raw,
+        "RESULT",
+        ("schemaVersion", "facts"),
+        ("turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion", "choice", "answeredPieceId", "concerns"),
     )
     if top["schemaVersion"] != RESULT_SCHEMA_VERSION or not isinstance(top["facts"], list) or len(top["facts"]) > MAX_FACTS:
         raise UnderstandingInvalid("UNDERSTANDING_RESULT_INVALID")
@@ -379,6 +431,8 @@ def validate_understanding_result(raw: Any) -> dict[str, Any]:
         _optional_text(_closed(top["choice"], "CHOICE", ("pieceId", "pick")).get("pieceId"), "CHOICE", 32)
     _optional_text(top.get("turnId"), "TURN_ID", 64)
     _optional_text(top.get("pointedPieceId"), "POINTED", 32)
+    answered_piece = _optional_text(top.get("answeredPieceId"), "ANSWERED", 32)
+    concerns = _concerns(top.get("concerns"))
     facts = []
     for entry in top["facts"]:
         fact = _closed(entry, "FACT", ("pieceId", "status"), ("value", "confidence", "evidence", "checks", "conflictsWith"))
@@ -428,6 +482,8 @@ def validate_understanding_result(raw: Any) -> dict[str, Any]:
         "unrouted": _notes(top.get("unrouted", []), "UNROUTED", UNROUTED_REASONS),
         "refused": _notes(top.get("refused", []), "REFUSED", None, ("source", "sourceRef")),
         "nextQuestion": dict(question) if question else None,
+        "answeredPieceId": answered_piece,
+        "concerns": concerns,
     }
 
 
@@ -527,6 +583,10 @@ class FallbackReader:
             if piece_id in facts or end <= start:
                 return
             quote = text[start:end][:MAX_QUOTE]
+            if value and pieces.get(piece_id, {}).get("shape") is None:
+                value = summarise(piece_id, value, MAX_VALUE)
+            elif value and status == "STATED" and pieces.get(piece_id, {}).get("shape") == "place":
+                value = clean_place(value)
             facts[piece_id] = {
                 "pieceId": piece_id,
                 "value": _clip(value.strip(), MAX_VALUE) if value else None,
@@ -892,6 +952,169 @@ def _clear_unreadable_tiles(
     return refused
 
 
+def _is_skip(text: str) -> bool:
+    checks = load_checks()
+    return 0 < len(text.strip()) <= checks.skip_maximum and any(pattern.search(text) for pattern in checks.skip)
+
+
+def open_question_piece(pack: Mapping[str, Any], states: Mapping[str, Mapping[str, Any]]) -> str | None:
+    """The piece of the question the customer is answering now (WC223-R002): a contradiction already put to them, else what the agent would
+    have asked next from these piece states. The runtime may say it itself (`askedPieceId`); this is for when it does not."""
+    for piece in pack["induction"]["pieces"]:
+        state = states[piece["pieceId"]]
+        if state["state"] == "CHECK" and state["asked"]:
+            return piece["pieceId"]
+    question = _next_question(pack, copy.deepcopy(dict(states)))
+    return question["pieceId"] if question else None
+
+
+def _bare_answer(piece: Mapping[str, Any], state: Mapping[str, Any], facts: list[dict[str, Any]], message: str, *, rules: bool) -> None:
+    """WC223-R002: a plain reply to the question just asked is the answer for that tile, with no model needed. A place is cleaned, a text tile is
+    summarised in the customer's words; the fact is STATED (told by the customer) and goes through the same checks as every other fact."""
+    piece_id = piece["pieceId"]
+    if piece["shape"] not in (None, "place") or state["state"] not in ("WAIT", "ASKING", "MISSING", "SEEN"):
+        return
+    if rules:
+        # A message that gives another detail of its own (a link, a number, a place after "in") is not a bare answer; the reader's facts stand.
+        place_piece = load_checks().place["pieceId"]
+        if any(
+            fact["pieceId"] != piece_id and (fact["status"] in ("STATED", "OBSERVED") or (fact["status"] == "INFERRED" and fact["pieceId"] == place_piece))
+            for fact in facts
+        ):
+            return
+    if not is_plain_answer(message, bare=reply_word(message), skipping=_is_skip(message)):
+        return
+    quote = message.strip()[:MAX_QUOTE]
+    guess = next((f for f in facts if rules and piece["shape"] == "place" and f["pieceId"] == piece_id and f["status"] == "INFERRED" and f["value"]), None)
+    if guess is not None:
+        # The reader already cut the place out of the sentence ("in Viman Nagar, Pune"); the customer's reply to the question makes it told.
+        said, quote = clean_place(guess["value"]), (guess["evidence"] or {}).get("quote") or quote
+    else:
+        said = clean_place(message) if piece["shape"] == "place" else summarise(piece_id, message, MAX_VALUE)
+    if not said or not fits_piece(piece_id, said):
+        return
+    if rules:
+        # The customer was answering one question: what the reader guessed for another tile from the same few words is not kept.
+        facts[:] = [fact for fact in facts if fact["status"] != "INFERRED" and not (fact["pieceId"] == piece_id and fact["status"] == "UNCLEAR")]
+    if any(fact["pieceId"] == piece_id for fact in facts) or len(facts) >= MAX_FACTS:
+        return
+    facts.append(
+        {
+            "pieceId": piece_id,
+            "status": "STATED",
+            "value": said,
+            "confidence": 0.6,
+            "evidence": {"quote": quote, "sourceRef": None},
+            "conflictsWith": None,
+        }
+    )
+
+
+def _answer_check(pack: Mapping[str, Any], piece: Mapping[str, Any], state: dict[str, Any], message: str, turn_id: str) -> dict[str, Any] | None:
+    """The customer's short answer to a contradiction or a concern put to them (WC223-R003). One answer settles the tile for good: it is CONFIRMED
+    by the customer's choice and is never asked about again. Returns None when the words are not such an answer, so they are read as usual.
+
+    A concern (a suggestion or a doubt the agent raised): yes takes the suggestion, or keeps the value when there is none; no keeps the customer's
+    value when there is a suggestion, or removes it when there is none; other words are the corrected value. A name that differs from the one held:
+    1 or 2 (registered or typed, first or second), either name in words, or any other name the customer gives."""
+    if len(message.split()) > maximum_check_words():
+        return None
+    piece_id = piece["pieceId"]
+    concern = state["sourceKey"] == CONCERN_SOURCE
+    held = state["value"]
+    other = state["pending"]["value"] if state["pending"] else None
+    bare = reply_word(message)
+    side = choice_side(message)
+    keep = take = clear = False
+    new: str | None = None
+    if bare in ("YES", "NO"):
+        if not concern:
+            return None
+        if other:
+            take, keep = bare == "YES", bare == "NO"
+        else:
+            keep, clear = bare == "YES", bare == "NO"
+    elif bare is not None or not held:
+        return None
+    elif side is not None and other:
+        take, keep = side == "second", side == "first"
+    elif piece["shape"] in (None, "place") and is_plain_answer(message, bare=None, skipping=_is_skip(message)):
+        said = clean_place(message) if piece["shape"] == "place" else summarise(piece_id, message, MAX_VALUE)
+        if values_match(piece, said, held):
+            keep = True
+        elif other and values_match(piece, said, other):
+            take = True
+        elif (concern or is_choice_piece(piece_id)) and fits_piece(piece_id, said) and not [check for check in shape_checks(piece, said, pack) if not check["ok"]]:
+            new = said
+        else:
+            return None
+    else:
+        return None
+    reference = f"{turn_id}{CHOICE_MARKER}"[:64]
+    done: dict[str, Any] = {"landed": [], "accepted": [], "learning": [], "facts": [], "answered": None}
+    previous = {"signal": "CORRECTION", "pieceId": piece_id, "turnId": turn_id, "previousEvidenceRef": state["evidenceRef"], "evidenceRef": reference}
+    if clear:
+        done["learning"].append({**previous, "previousBasis": state["basis"]})
+        declined = (CONCERN_SOURCE, held)
+        state.update(empty_state())
+        state["state"] = "ASKING"
+        remember(state, [declined])
+        done["answered"] = {"pieceId": piece_id, "answer": "NO", "result": "CLEARED"}
+        return done
+    value = held if keep else other if take else new
+    if value != held:
+        done["learning"].append({**previous, "previousBasis": state["basis"]})
+    state.update(state="CONFIRMED", value=value, basis="STATED", evidenceRef=reference, sourceKey="CONFIRMED", pending=None, asked=False)
+    quote = _clip(message.strip(), MAX_QUOTE)
+    start = len(message) - len(message.lstrip())
+    done.update(
+        landed=[piece_id],
+        accepted=[{"pieceId": piece_id, "status": "STATED", "state": "CONFIRMED", "evidenceRef": reference}],
+        facts=[
+            {
+                "pieceId": piece_id,
+                "value": value,
+                "status": "STATED",
+                "confidence": 0.9,
+                "evidence": {"quote": quote, "span": [start, start + len(quote)], "sourceRef": None},
+                "checks": [],
+                "conflictsWith": None,
+            }
+        ],
+        answered={"pieceId": piece_id, "answer": "YES", "result": "CONFIRMED"},
+    )
+    return done
+
+
+def _raise_concern(
+    pack: Mapping[str, Any], pieces: Mapping[str, Any], states: dict[str, dict[str, Any]], concern: Mapping[str, Any], turn_id: str
+) -> dict[str, Any] | None:
+    """WC223-R003: a concern the model raised about a detail the customer gave becomes the one question of the turn. The tile keeps the customer's
+    value and waits (CHECK) for their word; a suggestion is held as the pending value. A detail the customer already settled is not raised again."""
+    piece = pieces.get(concern["pieceId"])
+    state = states.get(concern["pieceId"])
+    if piece is None or state is None or state["state"] not in ("TOLD", "SEEN") or not state["value"] or is_reconciled(state):
+        return None
+    reason = plain_text(concern["reason"], MAX_CONCERN_TEXT)
+    suggestion = plain_text(concern["suggestion"] or "", MAX_VALUE)
+    if not reason or find_injections(reason) or find_injections(suggestion):
+        return None
+    if suggestion and (values_match(piece, suggestion, state["value"]) or [check for check in shape_checks(piece, suggestion, pack) if not check["ok"]]):
+        suggestion = ""
+    held = state["value"]
+    pending = {"value": suggestion, "evidenceRef": f"{turn_id}:concern"[:64], "basis": "STATED"} if suggestion else None
+    state.update(state="CHECK", pending=pending, sourceKey=CONCERN_SOURCE, asked=True)
+    return {
+        "pieceId": piece["pieceId"],
+        "kind": concern["kind"],
+        "value": held,
+        "other": suggestion,
+        "reason": reason,
+        "suggestion": suggestion or None,
+        "registered": False,
+    }
+
+
 def understand_turn(
     pack: Mapping[str, Any],
     message: str,
@@ -905,6 +1128,7 @@ def understand_turn(
     page_candidates: Any = None,
     address_checks: Any = None,
     model_choice: Any = None,
+    asked_piece_id: str | None = None,
 ) -> dict[str, Any]:
     """One customer message in, the new piece states out. Pure and deterministic given the reader's raw result.
 
@@ -915,14 +1139,19 @@ def understand_turn(
     gave) and `model_choice` (the model's reading of the answer to the top-three question) are described in `address_choice`: a choice is only
     ever made by the customer, and an address that could not be read is never placed (`unreadable` in the outcome).
 
+    `asked_piece_id` is the piece of the question the customer is answering (WC223-R002); without it, it is derived from the piece states. With no
+    model reading the words, a plain reply to that question is the answer for that piece. The model's `answeredPieceId` says the same when a model
+    read the words, and its `concerns` become the one exception question of the turn (`exception` in the outcome).
+
     Returns `status` UNDERSTOOD or WAIT (rule 4), `pieceStates` (a complete map), `accepted`, `dropped`, `unrouted`, `refused`,
-    `recent` {landed, found, completed}, `nextQuestion`, `unclear`, `unreadable`, `choice` and `learning` (corrections, for the caller to record)."""
+    `recent` {landed, found, completed}, `nextQuestion`, `unclear`, `unreadable`, `choice`, `answered`, `exception` and `learning` (corrections, for the caller to record)."""
     induction = pack["induction"]
     pieces = {piece["pieceId"]: piece for piece in induction["pieces"]}
     states = normalised_states(pack, piece_states)
     fresh = all(state["state"] == "WAIT" for state in states.values())
     # What the agent would have asked after the last turn; the same question again must say why (G-05).
     previous_question = _next_question(pack, copy.deepcopy(states))
+    asked = None if fresh else asked_piece_id if asked_piece_id in pieces else open_question_piece(pack, states)
     from_registration = _place_registered(pieces, states, registered or {})
     reported = unreadable_checks(address_checks)
     unreadable = _clear_unreadable_tiles(pieces, states, reported)
@@ -957,6 +1186,8 @@ def understand_turn(
             "refused": refused[:MAX_NOTES],
             "unclear": [],
             "unreadable": unreadable,
+            "exception": None,
+            "answered": None,
             "choice": None,
             "learning": [],
             "recent": {"landed": [], "found": [], "completed": []},
@@ -1007,6 +1238,37 @@ def understand_turn(
                 choice_done["facts"],
             )
 
+    # WC223-R003: a short answer to a contradiction or a concern already put to the customer settles that tile (rules path; a model reads its own).
+    check_piece = next((piece_id for piece_id in pieces if states[piece_id]["state"] == "CHECK" and states[piece_id]["asked"]), None)
+    if (
+        check_piece is not None
+        and (reader is None or reply_word(safe) in ("YES", "NO") or choice_side(safe) is not None)
+        and not usable
+        and pointed in (None, check_piece)
+        and safe.strip()
+    ):
+        settled = _answer_check(pack, pieces[check_piece], states[check_piece], safe, turn_id)
+        if settled is not None:
+            return _with_result(
+                finish(
+                    "UNDERSTOOD",
+                    None,
+                    pieceStates=states,
+                    accepted=settled["accepted"],
+                    learning=settled["learning"],
+                    recent={
+                        "landed": list(dict.fromkeys([*from_registration, *settled["landed"]])),
+                        "found": [],
+                        "completed": sorted(completed_categories(pack, states) - completed_categories(pack, before)),
+                    },
+                    nextQuestion=_next_question(pack, states),
+                    answered=settled["answered"],
+                    choice=choice_view(),
+                    previousPieceId=previous_question["pieceId"] if previous_question else None,
+                ),
+                settled["facts"],
+            )
+
     # G-02, G-25: a bare yes or no about a pointed tile answers that tile; it is never read as the tile's value.
     answer = reply_word(safe) if pointed and not usable else None
     if answer is not None and pointed:
@@ -1055,6 +1317,10 @@ def understand_turn(
             return wait("INVALID")
     else:
         result = validate_understanding_result(raw)
+
+    answering = result["answeredPieceId"] if result["answeredPieceId"] in pieces else (asked if reader is None else None)
+    if answering is not None and pointed in (None, answering) and safe.strip():
+        _bare_answer(pieces[answering], states[answering], result["facts"], safe, rules=reader is None)
 
     if target and model_said is not None and len(safe.split()) <= MAXIMUM_ANSWER_WORDS:
         choice_done = _answer_choice(pieces[target], states, open_choices[target], model_said, text, turn_id)
@@ -1204,6 +1470,10 @@ def understand_turn(
         status, value, ref = candidate["status"], candidate["value"], candidate["evidenceRef"]
         has_value = state["state"] not in ("WAIT", "ASKING", "MISSING")
         known = bool(state["value"])
+        if is_choice_piece(piece["pieceId"]) and is_reconciled(state) and value and not values_match(piece, state["value"] or "", value):
+            # The customer already chose between the two names; a name read again does not reopen it.
+            dropped.append({"pieceId": piece["pieceId"], "reason": "ALREADY_RECONCILED"})
+            continue
         if status == "UNCLEAR":
             if state["state"] in ("WAIT", "MISSING"):
                 state["state"], state["asked"] = "ASKING", False
@@ -1276,6 +1546,11 @@ def understand_turn(
             state = states[piece["pieceId"]]
             if state["state"] == "WAIT" and (piece["needed"] or piece["optional"]):
                 state["state"] = "ASKING" if piece["needed"] else "MISSING"
+    exception: dict[str, Any] | None = None
+    for concern in result["concerns"]:
+        exception = _raise_concern(pack, pieces, states, concern, turn_id)
+        if exception is not None:
+            break
     completed = sorted(completed_categories(pack, states) - completed_categories(pack, before))
     outcome = finish(
         "UNDERSTOOD",
@@ -1291,6 +1566,21 @@ def understand_turn(
         choice=choice_view(),
         previousPieceId=previous_question["pieceId"] if previous_question else None,
     )
+    question = outcome["nextQuestion"]
+    if exception is None and question and question["reasonKey"].startswith("ask.check.") and is_choice_piece(question["pieceId"]):
+        # A name that differs from the one held is asked once, as a choice between the two names (WC223-R003).
+        held_state = states[question["pieceId"]]
+        if held_state["pending"] and held_state["value"]:
+            exception = {
+                "pieceId": question["pieceId"],
+                "kind": "CHOICE",
+                "value": held_state["value"],
+                "other": held_state["pending"]["value"],
+                "reason": "",
+                "suggestion": None,
+                "registered": held_state["evidenceRef"] == REGISTRATION_EVIDENCE_REF,
+            }
+    outcome["exception"] = exception
     facts = [
         *(choice_done["facts"] if choice_done is not None else []),
         *(
@@ -1384,6 +1674,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
     ):
         raise PuzzleDeclarationInvalid("DMA_UNDERSTANDING_PAYLOAD_INVALID")
     pack = load_induction_pack(resolve_domain(payload)["domain"])
+    asked = _from_payload_or_planner(payload, "askedPieceId")
     turn_id = payload.get("turnId")
     if not isinstance(turn_id, str) or not turn_id:
         digest = hashlib.sha256(json.dumps([text, states, pointed], sort_keys=True, default=str).encode("utf-8")).hexdigest()
@@ -1400,6 +1691,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
         page_candidates=_from_payload_or_planner(payload, "candidates"),
         address_checks=_from_payload_or_planner(payload, "addressChecks"),
         model_choice=raw_choice(payload.get("readerResult")),
+        asked_piece_id=asked if isinstance(asked, str) else None,
     )
     phase = puzzle_phase(outcome["pieceStates"], approved=bool(payload.get("approved")))
     declaration = build_puzzle_declaration(pack, outcome["pieceStates"], outcome["recent"], phase, connected=connected_values(payload.get("planner")))
@@ -1416,6 +1708,7 @@ __all__ = [
     "UnderstandingInvalid",
     "confirmed_requirement_refs",
     "find_injections",
+    "open_question_piece",
     "reply_word",
     "run_check",
     "run_payload_turn",

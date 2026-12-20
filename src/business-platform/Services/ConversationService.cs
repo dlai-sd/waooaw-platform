@@ -1,6 +1,8 @@
 // Implements: architecture/reference/components/conversation-core.md § Public BP Contract; WC-134 R006
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R010
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R060, WC213-R061
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+// Constitutional basis: C-001, C-059, C-063, C-078
 // constitutional_basis: C-001, C-005, C-023, C-026, C-049, C-059, C-063
 
 using System.Diagnostics;
@@ -221,7 +223,9 @@ public sealed record OperationalMandateV1(
     string? BillingReservationRef,
     string? BillingAttributionRef,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        ConversationOperationBindingV1? ConversationOperation = null
+        ConversationOperationBindingV1? ConversationOperation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        JsonElement? TrialPass = null
 );
 
 public sealed class ConversationNotAccessibleException : Exception;

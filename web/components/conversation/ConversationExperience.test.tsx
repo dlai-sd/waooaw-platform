@@ -1,3 +1,5 @@
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R005
+// Constitutional basis: C-059, C-063, C-101
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { TextDecoder as NodeTextDecoder } from 'node:util';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
@@ -233,66 +235,26 @@ function setOnline(value: boolean) {
 }
 
 describe('ConversationExperience', () => {
-  it.each(['COMPLETED', 'UNRESOLVED'])(
-    'checks original results from a fresh device without restarting work: %s',
-    async (state) => {
-      const input = message({
-        actor: 'CUSTOMER',
-        processingState: 'RUNNING',
-        deliveryState: 'ACCEPTED',
-        cards: [],
-      });
-      const executionId = '3ead2d21-f908-40b5-9510-b1e77f516d7e';
-      const fetchMock = installFetch(async (url, init) => {
-        if (String(url).includes('messageExecutionId='))
-          return jsonResponse({
-            schemaVersion: '1.0',
-            executionId,
-            projectionVersion: 12,
-            state: 'RUNNING',
-            partial: true,
-            updatedAt: '2026-08-10T10:01:00Z',
-          });
-        if (init?.method === 'POST')
-          return jsonResponse({
-            schemaVersion: '1.0',
-            executionId,
-            state,
-            projectionVersion: 13,
-            replayed: false,
-            nextAction: state === 'UNRESOLVED' ? 'OPERATOR_RECONCILIATION_REQUIRED' : 'RECONCILE_CANONICAL_PROJECTION',
-          });
-        return jsonResponse(timeline([input]));
-      });
-      render(<ConversationExperience relationshipId={relationshipId} />);
-      fireEvent.click(
-        await screen.findByRole('button', {
-          name: 'Check original runtime result',
-        })
-      );
-      await waitFor(() =>
-        expect(screen.getByRole('status')).toHaveTextContent(
-          state === 'UNRESOLVED' ? 'We have not received a reply yet.' : 'The reply has arrived.'
-        )
-      );
-      expect(
-        screen.getByText(state === 'UNRESOLVED' ? 'We have not received a reply yet.' : 'The reply has arrived.', {
-          selector: 'p',
-        })
-      ).toBeVisible();
-      const commands = apiCalls(fetchMock).filter(([, init]) => init?.method === 'POST');
-      expect(commands).toHaveLength(1);
-      expect(JSON.parse(String(commands[0][1]?.body))).toEqual(
-        expect.objectContaining({
-          action: 'reconcile',
-          executionId,
-          messageId,
-          expectedProjectionVersion: 12,
-        })
-      );
-      expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:retry:${messageId}`)).toBeNull();
-    }
-  );
+  it('shows a message only its text, time and sent mark; never an audit word, never a runtime check button', async () => {
+    const input = message({
+      actor: 'CUSTOMER',
+      processingState: 'RUNNING',
+      deliveryState: 'ACCEPTED',
+      cards: [],
+    });
+    installFetch(async () => jsonResponse(timeline([input])));
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    const article = await screen.findByRole('article', { name: 'Your message' });
+    expect(within(article).getByText('Here is the current plan.')).toBeVisible();
+    expect(within(article).getByRole('img', { name: 'Sent' })).toBeVisible();
+    expect(within(article).getByText(/\d{1,2}:\d{2}/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Check original runtime result' })).toBeNull();
+    for (const audit of ['Accepted by WAOOAW', 'Professional response complete', 'Evidence recorded'])
+      expect(screen.queryByText(audit)).toBeNull();
+    expect(screen.queryByLabelText('Message status')).toBeNull();
+    expect(screen.queryByText('Details')).toBeNull();
+  });
 
   beforeEach(() => {
     localStorage.clear();
@@ -409,10 +371,9 @@ describe('ConversationExperience', () => {
     render(<ConversationExperience relationshipId={relationshipId} />);
 
     expect(await screen.findByText('Here is the current plan.')).toBeVisible();
-    expect(screen.getByText('Accepted by WAOOAW')).toBeVisible();
-    expect(screen.getByText('Professional processing')).toBeVisible();
-    expect(screen.getByText('Evidence pending')).toBeVisible();
-    expect(screen.queryByText('Evidence recorded')).not.toBeInTheDocument();
+    for (const audit of ['Accepted by WAOOAW', 'Professional processing', 'Evidence pending', 'Evidence recorded'])
+      expect(screen.queryByText(audit)).toBeNull();
+    expect(screen.queryByLabelText('Message status')).toBeNull();
     expect(screen.getByText(/Incomplete response/)).toBeVisible();
     expect(screen.getByRole('article', { name: 'plan card' })).toHaveTextContent('Increase qualified enquiries');
     expect(screen.getByRole('article', { name: 'action card' })).toHaveTextContent('Approve the brief');
@@ -427,7 +388,7 @@ describe('ConversationExperience', () => {
     );
   });
 
-  it('re-reads a finished reply that is still pending until the engine has recorded it, then stops', async () => {
+  it('does not poll the timeline for evidence, because no evidence word is shown to the customer', async () => {
     jest.useFakeTimers();
     try {
       const finished = message({
@@ -436,43 +397,28 @@ describe('ConversationExperience', () => {
         completionReason: 'COMPLETE',
         cards: [],
       });
-      let reads = 0;
-      const mock = installFetch(() => {
-        reads += 1;
-        return jsonResponse(
-          timeline([
-            reads < 2
-              ? finished
-              : message({
-                  ...finished,
-                  evidenceState: 'RECORDED',
-                  evidenceRecordId: 'e2d02f31-b25f-46e7-bec5-a0cb206c0aaa',
-                }),
-          ])
-        );
-      });
+      const mock = installFetch(() => jsonResponse(timeline([finished])));
       render(<ConversationExperience relationshipId={relationshipId} />);
 
-      expect(await screen.findByText('Evidence pending')).toBeVisible();
-      await act(async () => {
-        await jest.advanceTimersByTimeAsync(8000);
-      });
-      expect(await screen.findByText('Evidence recorded')).toBeVisible();
-      const readsWhenRecorded = apiCalls(mock).length;
+      expect(await screen.findByText('Here is the current plan.')).toBeVisible();
+      const reads = apiCalls(mock).length;
       await act(async () => {
         await jest.advanceTimersByTimeAsync(60000);
       });
-      expect(apiCalls(mock).length).toBe(readsWhenRecorded);
+      expect(apiCalls(mock).length).toBe(reads);
+      expect(screen.queryByText(/Evidence/)).toBeNull();
     } finally {
       jest.useRealTimers();
     }
   });
 
-  it('never reports recorded evidence without a non-null evidence record identity', async () => {
+  it('never shows an evidence word without a record identity, even in the failed-message details', async () => {
     installFetch(() =>
       jsonResponse(
         timeline([
           message({
+            actor: 'CUSTOMER',
+            deliveryState: 'FAILED',
             evidenceState: 'RECORDED',
             evidenceRecordId: undefined,
             cards: [],
@@ -482,7 +428,7 @@ describe('ConversationExperience', () => {
     );
     render(<ConversationExperience relationshipId={relationshipId} />);
 
-    expect(await screen.findByText('Evidence pending verification')).toBeVisible();
+    expect(await screen.findByText('Evidence pending verification')).toBeInTheDocument();
     expect(screen.queryByText('Evidence recorded')).not.toBeInTheDocument();
   });
 
@@ -596,7 +542,7 @@ describe('ConversationExperience', () => {
     const requestMock = installFetch(fetchMock);
     render(<ConversationExperience relationshipId={relationshipId} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry original message' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
     await waitFor(() => expect(apiCalls(requestMock)).toHaveLength(3));
     expect(apiCalls(requestMock)[1][0]).toContain('afterCursor=authoritative-cursor-0001');
@@ -747,7 +693,7 @@ describe('ConversationExperience', () => {
     expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:outbox`)).not.toBeNull();
   });
 
-  it('shows no sender names, marks a settled message with one quiet check, and says what needs attention in words', async () => {
+  it('shows no sender names or audit words; a failed message has one sentence, one button and collapsed details', async () => {
     const settled = message({
       cards: [],
       partial: false,
@@ -761,7 +707,7 @@ describe('ConversationExperience', () => {
       content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'Please plan my week.' }],
       cards: [],
       partial: false,
-      deliveryState: 'FAILED',
+      deliveryState: 'UNRESOLVED',
       processingState: 'FAILED',
     });
     installFetch(() => jsonResponse(timeline([settled, failed])));
@@ -771,12 +717,36 @@ describe('ConversationExperience', () => {
     expect(screen.queryByText('Your professional')).not.toBeInTheDocument();
     expect(screen.queryByText('You')).not.toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Reply from your professional' })).toBeInTheDocument();
-    expect(screen.getByRole('article', { name: 'Your message' })).toBeInTheDocument();
-    const [settledStatus, failedStatus] = screen.getAllByLabelText('Message status');
-    expect(settledStatus).toHaveAttribute('data-state', 'ok');
-    expect(failedStatus).toHaveAttribute('data-state', 'attention');
-    expect(within(failedStatus).getByText('Send failed')).not.toHaveClass('visually-hidden');
-    expect(within(settledStatus).getByText('Evidence recorded')).toHaveClass('visually-hidden');
+    const mine = screen.getByRole('article', { name: 'Your message' });
+    expect(within(mine).getByRole('img', { name: 'Not sent' })).toBeVisible();
+    expect(within(mine).getByText('That did not go through. Nothing was lost. Try again.')).toBeVisible();
+    expect(within(mine).getAllByRole('button', { name: /again|retry|check/i })).toHaveLength(1);
+    expect(within(mine).getByRole('button', { name: 'Try again' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Check original runtime result' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry original message' })).toBeNull();
+    // The audit words live only in the collapsed details of the failed message.
+    const details = within(mine).getByText('Details').closest('details');
+    expect(details).not.toHaveAttribute('open');
+    expect(within(details as HTMLElement).getByLabelText('Message status')).toHaveAttribute('data-state', 'attention');
+    expect(screen.getAllByLabelText('Message status')).toHaveLength(1);
+    expect(screen.queryByText('Evidence recorded')).toBeNull();
+    expect(screen.queryByText('Professional response complete')).toBeNull();
+  });
+
+  it('says a failed send in the language the customer works in', async () => {
+    const failed = message({
+      actor: 'CUSTOMER',
+      cards: [],
+      partial: false,
+      deliveryState: 'FAILED',
+      processingState: 'FAILED',
+    });
+    installFetch(() => jsonResponse(timeline([failed])));
+    render(<ConversationExperience relationshipId={relationshipId} voiceLocale="mr-IN" />);
+
+    expect(await screen.findByText('ते गेले नाही. काहीही गमावलेले नाही. पुन्हा प्रयत्न करा.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'पुन्हा प्रयत्न करा' })).toBeVisible();
+    expect(screen.getByRole('img', { name: 'पाठवले नाही' })).toBeVisible();
   });
 
   it('advances read position when the timeline identifies an unread boundary', async () => {
@@ -975,7 +945,7 @@ describe('ConversationExperience', () => {
     const requestMock = installFetch(fetchMock);
     render(<ConversationExperience relationshipId={relationshipId} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry original message' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(apiCalls(requestMock)).toHaveLength(3));
     expect(JSON.parse(String(apiCalls(requestMock)[2][1]?.body))).toEqual({
       action: 'retry',
@@ -1000,7 +970,7 @@ describe('ConversationExperience', () => {
     installFetch(async () => jsonResponse(timeline([unresolved])));
     render(<ConversationExperience relationshipId={relationshipId} />);
 
-    await screen.findByRole('button', { name: 'Retry original message' });
+    await screen.findByRole('button', { name: 'Try again' });
     fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Another try' } });
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
   });
@@ -1030,7 +1000,7 @@ describe('ConversationExperience', () => {
     await waitFor(() => expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:outbox`)).toBeNull());
     fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Again' } });
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
-    expect(screen.getAllByText('Retry original message')).toHaveLength(1);
+    expect(screen.getAllByText('Try again')).toHaveLength(1);
   });
 
   it('asks the customer to enable a skill, links to where, and keeps the draft', async () => {
@@ -1271,7 +1241,7 @@ describe('ConversationExperience', () => {
       expect(alert).toHaveTextContent('This message could not be saved.');
       expect(alert).toHaveTextContent('Reference: ref-123');
       expect(alert).not.toHaveTextContent('CONVERSATION_REQUEST_REFUSED');
-      expect(screen.queryByRole('button', { name: 'Retry original message' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       fireEvent.change(draft, { target: { value: '' } });
       fireEvent.click(within(alert).getByRole('button', { name: 'Edit and send again' }));
       expect(draft).toHaveValue('Please summarize today.');
@@ -1297,7 +1267,7 @@ describe('ConversationExperience', () => {
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('You can try again in 30 seconds.');
       expect(within(alert).queryByRole('button', { name: 'Edit and send again' })).toBeNull();
-      expect(await screen.findByRole('button', { name: 'Retry original message' })).toBeVisible();
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
     });
 
     it('clears the failure as soon as a later send is accepted', async () => {
@@ -1318,25 +1288,29 @@ describe('ConversationExperience', () => {
       await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     });
 
-    it('says in plain words when the original never arrived, and offers to edit it', async () => {
+    it('says a refused retry plainly and offers only to edit, never a second retry', async () => {
       const sent = message({
         actor: 'CUSTOMER',
-        processingState: 'RUNNING',
-        deliveryState: 'ACCEPTED',
+        deliveryState: 'FAILED',
+        processingState: 'FAILED',
         cards: [],
         content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'Please summarize today.' }],
       });
-      installFetch(async (url) =>
-        String(url).includes('messageExecutionId=')
-          ? jsonResponse({ title: 'Not found.' }, 404)
+      installFetch(async (_url, init) =>
+        init?.method === 'POST'
+          ? jsonResponse({ code: 'CONVERSATION_REQUEST_REFUSED', title: 'This message could not be saved.' }, 409)
           : jsonResponse(timeline([sent]))
       );
       render(<ConversationExperience relationshipId={relationshipId} />);
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Check original runtime result' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
-      expect(await screen.findByText('It did not reach me, please send it again.', { selector: 'p' })).toBeVisible();
-      fireEvent.click(screen.getByRole('button', { name: 'Edit and send again' }));
+      expect(
+        await screen.findByText('That could not be sent as it is. Nothing was lost. Edit it and send it again.')
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      const mine = screen.getByRole('article', { name: 'Your message' });
+      fireEvent.click(within(mine).getByRole('button', { name: 'Edit and send again' }));
       expect(screen.getByLabelText('Message your professional')).toHaveValue('Please summarize today.');
     });
   });

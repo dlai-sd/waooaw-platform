@@ -1,9 +1,10 @@
 # Implements: work-contracts/WC-134-batching-offering-and-spend-work-component.md §9.2
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+# Constitutional basis: C-001, C-059, C-063, C-078
 """Candidate institutional Ollama socket; tag-addressed dispatch remains unavailable."""
 
 from __future__ import annotations
 
-import hashlib
 import logging
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -12,7 +13,7 @@ from typing import NoReturn
 import httpx
 from ctg.governed_inference import GovernedInferenceToolGateway
 
-from conversation_generation import GenerationRequest, InferenceBinding, InferencePermit, canonical
+from conversation_generation import GenerationRequest, InferenceBinding, InferencePermit, canonical, prompt_artifact_digest
 from providers.credential_resolver import ProviderCredentialUnavailable
 from providers.hosted import HOSTED_ADAPTERS
 from providers.hosted.base import HOSTED_ADAPTER_PROVIDERS, HostedProviderError
@@ -35,8 +36,7 @@ class InstitutionalOllamaProvider:
 
     @staticmethod
     def _prompt(binding: InferenceBinding, request: GenerationRequest) -> str:
-        artifact = {"schemaVersion": "1.0", "systemPrompt": binding.system_prompt, "wrapper": binding.prompt_wrapper}
-        if "sha256:" + hashlib.sha256(canonical(artifact)).hexdigest() != binding.prompt_digest:
+        if prompt_artifact_digest(binding.system_prompt, binding.prompt_wrapper) != binding.prompt_digest:
             raise ValueError("Resolved prompt does not match its immutable policy artifact")
         if binding.conversation_context is None or not binding.conversation_context.turns:
             return binding.system_prompt + "\n\n" + request.input.text

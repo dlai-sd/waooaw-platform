@@ -398,6 +398,9 @@ if (!string.IsNullOrWhiteSpace(temporalHost))
         .AddWorkflow<ActivationWorkflow>()
         .AddScopedActivities<ActivationActivities>()
         .AddSingletonActivities<TrialExpiryActivities>();
+    // WC-223 R006: a Temporal that is restarting while the platform starts (a deployment, a secret sync) must not stop the whole host:
+    // the crash loop left customers' sends unresolved. The worker is supervised and retried instead.
+    builder.Services.SuperviseTemporalWorkers();
 }
 
 // ── Payload Store DbContext — DPDPA Right-to-Erasure (ADR-044) ───────────────

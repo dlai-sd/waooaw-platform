@@ -1542,30 +1542,39 @@
    ]
   },
   {
-   "path": "src/billing-engine/trial/router.py",
-   "sha": "4f996274db43f08a",
-   "lines": 307,
+   "path": "src/billing-engine/trial/reservation_proof.py",
+   "sha": "de151cebba84984a",
+   "lines": 55,
    "symbols": [
-    "def _get_settings:31",
-    "def _get_trial_service:35",
-    "def _require_ops_auth:43",
-    "class TrialStartRequest:55",
-    "class TrialStartResponse:66",
-    "class TrialConvertRequest:74",
-    "class TrialConvertResponse:82",
-    "class TrialExpireRequest:95",
-    "class TrialExpireResponse:99",
-    "def start_trial:109",
-    "def get_trial_status:132",
-    "def convert_trial:166",
-    "def get_hire_readiness:208",
-    "def get_hire_start:219",
-    "def get_hire_modes:239",
-    "def get_trial_ceiling:251",
-    "def get_trial_acquisition_cost:263",
-    "def get_trial_cost_report:276",
-    "def get_package_economics:292",
-    "def expire_trial:301"
+    "def reservation_proof:23"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/router.py",
+   "sha": "c4b189f85af5af82",
+   "lines": 325,
+   "symbols": [
+    "def _get_settings:34",
+    "def _get_trial_service:38",
+    "def _require_ops_auth:46",
+    "class TrialStartRequest:58",
+    "class TrialStartResponse:69",
+    "class TrialConvertRequest:77",
+    "class TrialConvertResponse:85",
+    "class TrialExpireRequest:98",
+    "class TrialExpireResponse:102",
+    "def start_trial:112",
+    "def get_trial_status:135",
+    "def convert_trial:169",
+    "def get_hire_readiness:211",
+    "def get_hire_start:222",
+    "def get_hire_modes:242",
+    "def get_trial_ceiling:254",
+    "def get_trial_acquisition_cost:266",
+    "def get_reservation_proof:279",
+    "def get_trial_cost_report:294",
+    "def get_package_economics:310",
+    "def expire_trial:319"
    ]
   },
   {
@@ -3745,6 +3754,19 @@
     "def test_t4_07_the_reserve_route_replays_refuses_in_typed_results_and_binds_the_key_to_the_turn:274",
     "def test_t4_06_the_remaining_route_reads_the_position_and_an_absent_grant_is_404:295",
     "def test_r056_with_the_switch_off_neither_route_answers_and_nothing_is_held:309"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc223_reservation_proof.py",
+   "sha": "f63d93c14473dfb7",
+   "lines": 117,
+   "symbols": [
+    "def _reserved:30",
+    "def test_a_live_reservation_is_held_with_its_paise:48",
+    "def test_a_settled_released_or_expired_reservation_holds_nothing:62",
+    "def test_another_tenant_relationship_or_unknown_reservation_is_not_found:88",
+    "def test_the_route_answers_the_proof_and_404_when_there_is_none:96",
+    "def test_the_route_requires_the_operations_token:109"
    ]
   },
   {
