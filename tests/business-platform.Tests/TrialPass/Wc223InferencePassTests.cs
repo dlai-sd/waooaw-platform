@@ -327,9 +327,7 @@ public sealed class Wc223InferencePassTests
         await RefusedAsync(() =>
             wired.Owner.SettleAsync(other.Caller, other.Settling(), false, default)
         );
-        Assert.Single(
-            wired.Evidence.Actions.Where(action => action == "CONVERSATION_MODEL_RESERVATION")
-        );
+        Assert.Single(wired.Evidence.Actions, action => action == "CONVERSATION_MODEL_RESERVATION");
     }
 
     [Fact]
@@ -355,7 +353,7 @@ public sealed class Wc223InferencePassTests
                 })
         );
 
-        Assert.Single(results.Where(won => won));
+        Assert.Single(results, won => won);
         Assert.Single(wired.Evidence.Actions);
     }
 
