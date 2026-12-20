@@ -1,0 +1,42 @@
+{
+  "schema": "waooaw.ai-native-ratchet-result/v1",
+  "head": "c689c6b648bb560858e0aa9b38d1af0aff1ea7c9",
+  "base": "0bd9790059b398fb48634a222551086db9c26f07",
+  "baseRef": "origin/main",
+  "dirty": false,
+  "ok": true,
+  "conditions": [
+    {
+      "number": 1,
+      "name": "A skill operation declares only tools in the allowed set",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "number": 2,
+      "name": "The coverage proxy is not below its recorded baseline",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "number": 3,
+      "name": "Added customer-facing strings pass the vocabulary linter",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "number": 4,
+      "name": "Output kinds stay in the catalogue and output components have no command element",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "number": 5,
+      "name": "A new skill declares observe, ledger and policy tools or has an exemption",
+      "ok": true,
+      "findings": []
+    }
+  ],
+  "exemptionsHonoured": [],
+  "exemptionsIgnored": []
+}

@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Authoring office | Platform IT Expert (Office 10, INST-010), 2026-12-20 |
-| Status | **COLLECTION PHASE - IMPLEMENTATION NOT YET AUTHORIZED.** Defects and enhancements are being collected and grooming is open. When the list is complete the office groups it into one plan and asks the Founder to authorize implementation for the session. |
+| Status | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized implementation in the current conversation ("You are authorized to make changes", 2026-12-20). Deferred rows are listed in the register with their reasons. |
 | Founder assignment | Current conversation, 2026-12-20: "We are not able to resolve conversation issue since last 4 deployments, this is shame." Open a new work contract for defects, enhancements and stories; use the engineering map index to save tokens; test new UI components with synthetic customers (not the earlier UI); collect defects, find the root cause, prepare the proposed fix; keep grooming the list and keep the synthetic customer pack up to date with the release; bring the Founder screens into synthetic testing; arrange Founder menus and pages logically on tokenised standard CSS; read Azure logs and traces where needed; run Docker tests once, after everything is complete. |
 | Roadmap | Not an item of `ROADMAP.md` (a recovery of WC-220, deviation approved 2026-12-17). `ROADMAP.md` and WC-168 to WC-173 are not edited. |
 | Depends on | WC-220 merged (PRs #730, #731, #732, #733) |
@@ -23,6 +23,46 @@
 | R6 | **The synthetic pack follows the release.** Every row that is fixed also updates the pack (a step, a witness or a helper) so the same defect cannot return unseen. |
 | R7 | **Demo only, forward fix.** Fixes are proven on Demo by Azure CLI only when Docker cannot reproduce them; live-only changes are kept in a ledger and made durable by one retrospective pull request that the Founder merges and releases. |
 | R8 | **Azure session.** The office uses its own Azure CLI device-code session (config folder `/home/codespace/.azure-waooaw`) for logs and traces, and signs out when the work ends. |
+
+## AI-Native Conformance
+
+**Touches a customer touchpoint or an agent skill:** YES
+
+This contract recovers the customer pages and the digital marketing agent built in WC-220. Each row names the requirement below that meets the rule.
+
+| # | Rule | Met by requirement | Exemption (reason) |
+|---|---|---|---|
+| 1 | Reuse first | WC221-R001 | |
+| 2 | The agent decides | WC221-R009 | |
+| 3 | Observe before asking | WC221-R009 | |
+| 4 | Speak the owner's language | WC221-R015 | |
+| 5 | Simulate | EXEMPT | A recovery contract adds no new simulation; the plan preview and the goal calculator were delivered in WC-220. |
+| 6 | Act inside the Decision Space | WC221-R012 | |
+| 7 | Improve | EXEMPT | The agent's learning from declined suggestions is deferred (register row R2-09) to the next contract; this one fixes the faults that blocked the loop. |
+| 8 | Two windows, one channel | WC221-R007 | |
+| 9 | The WAOOAW factor | WC221-R008 | |
+| 10 | The constitutional shell holds | WC221-R012 | |
+
+## Canonical Requirement Index
+
+| ID | Requirement | Source |
+|---|---|---|
+| WC221-R001 | A message with any character (plus, ampersand, quotes, angle brackets, tab, Hindi, Marathi, emoji) is accepted, reaches the agent and is answered; the Business Platform and the Professional Runtime compute the same mandate digest, and the mandate carries a fixed purpose, not the customer's words | Register C-01, C-02, C-03, C-05 |
+| WC221-R002 | A refused or unknown execution is closed and never retried, and a runtime refusal is shown to the customer in plain words | Register C-03, C-04 |
+| WC221-R003 | Enter sends, Shift+Enter and Alt+Enter add a line, and a key during text composition never sends | Register K-01, G-11, G-14 |
+| WC221-R004 | Every signed-in page shows its title and a description of at most 60 characters in the top frame; each role lands on a page it may use; Settings and Alerts show nothing that belongs to the other role | Register S-01, S-03, S-04, S-07, F-12, A-01 |
+| WC221-R005 | The Founder menu is in logical groups with no page listed twice; Founder pages use one page template on shared tokens; Feature switches is a paginated master and detail grid; Sales and Money is one page | Register F-01 to F-12 (F-04 deferred) |
+| WC221-R006 | The conversation is docked beside the page or is a bottom sheet on a phone, never taller than the window, with the composer always in view; the Guide floats and covers nothing that must be pressed | Register S-02, S-06, S-08, G-06, G-12, G-13, G-17, J-04 |
+| WC221-R007 | The board comes first on the workspace page with no breadcrumb and no title block above it; pointing at a tile shows it in the composer and in the sent message; the board and the conversation play as one | Register J-01 to J-04, E-01, G-07 to G-09 |
+| WC221-R008 | A tile the agent found is orange with a review mark, one the customer confirms is green with a short celebration, and a tile carries a watermark; a typed or chip "yes" confirms with the value unchanged and a "no" clears it | Register J-06 to J-08, G-02, G-03, G-10, G-25 |
+| WC221-R009 | The agent proposes only what it can read; a skill described after "expertise is in" is never taken for a place; replies vary and a repeated question says why | Register G-05, G-15, G-18, R2-08 |
+| WC221-R010 | Registration fits the window with its action row always reachable, validates each field where it is typed, and lists what was entered before it is sent | Register G-01, A-09 |
+| WC221-R011 | Public pages state the 14-day trial, their navigation links answer, and the unknown-page text is plain | Register P-07, A-10 |
+| WC221-R012 | After Emergency Stop every page says plainly that work is stopped and how to restart it, shows no internal code, and the header stop control reads as stopped, including after a reload | Register G-20 to G-22, R2-17 |
+| WC221-R013 | The synthetic pack covers the new customer pages and the Founder pages (steps S46 to S58), judges each send by its own platform answer, and reports BLOCKED-BY-FLAG and NOT-COVERED honestly | Register H-01 to H-05 |
+| WC221-R014 | Repeated identical log lines (rate limit, token validation, switch polling) are cut to one line, so a real fault can be seen | Register R-01, R-02 |
+| WC221-R015 | The new customer surfaces carry complete Hindi and Marathi wording | Register L-01 |
+| WC221-R016 | The new pages have no accessibility violations in light and dark, scrolling regions can take focus, and layout shift stays under 0.1 on the workspace page | Register A-05, A-07, A-08, R2-05, R2-06 |
 
 ## Defect And Enhancement Register
 
