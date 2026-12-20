@@ -1,4 +1,8 @@
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
+// Constitutional basis: C-059, C-063, C-101
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { PUBLIC_NOTICE_VERSION, noticeDigest } from '@/lib/public-notice';
 import { DisclosureContinuation } from './DisclosureContinuation';
 
 jest.mock('./AcquisitionContinuation', () => ({
@@ -58,14 +62,13 @@ describe('DisclosureContinuation', () => {
     expect(screen.queryByRole('button', { name: 'Credit or debit card' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'UPI' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continue to hire' })).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName(/the agent reads what is already public/);
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName(/posts nothing, sends nothing and spends nothing/);
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(continueButton);
 
-    // WC220-R008: the public-observation notice comes before the trial starts; "Not yet" starts it with no notice.
-    expect(screen.queryByTestId('continuation')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Before I read anything' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Not yet' }));
-
+    // WC222-R003: there is no notice screen; the terms checkbox carries the consent and the record goes with the start.
+    expect(screen.queryByRole('heading', { name: 'Before I read anything' })).not.toBeInTheDocument();
     expect(JSON.parse(screen.getByTestId('continuation').textContent ?? '{}')).toEqual({
       professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
       professionalVersion: '1.0.0',
@@ -74,6 +77,12 @@ describe('DisclosureContinuation', () => {
       termsVersion: '2026-07-18',
       idempotencyKey: '11111111-1111-4111-8111-111111111111',
       contractAcceptance: 'ACCEPT_EMPLOYMENT_CONTRACT',
+      publicNotice: {
+        noticeVersion: PUBLIC_NOTICE_VERSION,
+        textDigest: noticeDigest('en'),
+        language: 'en',
+        scope: ['OWNER_PUBLIC_PAGES', 'NEARBY_BUSINESS_PUBLIC_PAGES'],
+      },
     });
   });
 

@@ -4,6 +4,7 @@
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.7 (WC220-R029, WC220-R030)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Constitutional basis: C-001, C-023, C-035, C-059, C-063, C-071, C-079, C-101
 
 from __future__ import annotations
@@ -275,6 +276,7 @@ class AdapterTrialInductionClient:
         as_of: str | None = None,
         registered_business: dict[str, str] | None = None,
         planner_context: dict[str, Any] | None = None,
+        reader_result: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
@@ -298,6 +300,7 @@ class AdapterTrialInductionClient:
             ("asOf", as_of),
             ("registeredBusiness", registered_business),
             ("planner", planner_context),
+            ("readerResult", reader_result),
         ):
             if value is not None:
                 payload[name] = value

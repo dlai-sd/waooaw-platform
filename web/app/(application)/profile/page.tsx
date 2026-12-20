@@ -1,6 +1,8 @@
 import { logServerFailure } from '@/lib/server-failure';
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import { BadgeCheck, CircleAlert, Mail, Smartphone } from 'lucide-react';
 import { BillingProfileForm } from '@/components/billing/BillingProfileForm';
@@ -8,21 +10,23 @@ import { ProfileEditor } from '@/components/portal/ProfileEditor';
 import { WhatsAppAccountLink } from '@/components/portal/WhatsAppAccountLink';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { pageCopy, plainCode } from '@/lib/page-i18n';
 import { getCustomerProfile, getIdentitySession, listCustomerLoginMethods } from '@/lib/api/identity';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import type { EmploymentRelationshipSummaryV1 } from '@/lib/api/generated/models/EmploymentRelationshipSummaryV1';
 import { getServerAccessToken } from '@/lib/server-auth';
 
 export default async function ProfilePage() {
-  const [{ messages }, accessToken] = await Promise.all([getRequestI18n(), getServerAccessToken()]);
+  const [{ locale, messages }, accessToken] = await Promise.all([getRequestI18n(), getServerAccessToken()]);
+  const text = pageCopy(locale);
   if (!accessToken) {
     return (
       <StateView
         actionHref="/login"
-        actionLabel="Sign in"
+        actionLabel={text.signIn}
         kind="error"
-        title="Profile unavailable"
-        description="Sign in again to view your identity-owned profile."
+        title={text.profileUnavailable}
+        description={text.profileSignInAgain}
       />
     );
   }
@@ -33,10 +37,10 @@ export default async function ProfilePage() {
       return (
         <StateView
           actionHref="/marketplace"
-          actionLabel="Browse Marketplace"
+          actionLabel={text.browseMarketplace}
           kind="empty"
-          title="Your customer profile is ready to begin"
-          description="Your login is secure. Finish registration to add your name, business and a verified WhatsApp number. Billing details appear once you start a Trial or Hire."
+          title={text.profileReadyTitle}
+          description={text.profileReadyBody}
         />
       );
     }
@@ -63,7 +67,7 @@ export default async function ProfilePage() {
           .filter((item) => attachableStates.has(item.lifecycleState))
           .map((item) => ({
             relationshipId: item.relationshipId,
-            label: `${item.professionalDisplayName} - ${item.lifecycleState.replaceAll('_', ' ').toLowerCase()}`,
+            label: `${item.professionalDisplayName} - ${plainCode(text, item.lifecycleState)}`,
           }));
       } catch (error) {
         logServerFailure('web.portal.profile.whatsapp_relationships_failed', error);
@@ -73,36 +77,37 @@ export default async function ProfilePage() {
     return (
       <section className="portal-page" aria-labelledby="profile-title">
         <header className="portal-heading">
-          <p className="eyebrow">Account</p>
+          <p className="eyebrow">{text.profileEyebrow}</p>
           <h1 id="profile-title">{messages.profile}</h1>
-          <p>Identity and organization details are scoped to your authenticated account.</p>
+          <p>{text.profileIntro}</p>
         </header>
         <div className="portal-sections">
           <section aria-labelledby="identity-heading">
-            <h2 id="identity-heading">Identity</h2>
+            <h2 id="identity-heading">{text.profileIdentity}</h2>
             <ProfileEditor
               displayName={profile.displayName}
+              locale={locale}
               organizationDisplayName={profile.organizationDisplayName}
             />
             <dl className="detail-list">
               <div>
-                <dt>Role</dt>
-                <dd>{profile.activeRole.toLowerCase()}</dd>
+                <dt>{text.profileRole}</dt>
+                <dd>{plainCode(text, profile.activeRole)}</dd>
               </div>
               <div>
-                <dt>Email</dt>
+                <dt>{text.profileEmail}</dt>
                 <dd>
                   {profile.email}{' '}
                   {profile.emailVerified ? (
-                    <BadgeCheck aria-label="Verified" size={16} />
+                    <BadgeCheck aria-label={text.profileVerified} size={16} />
                   ) : (
-                    <CircleAlert aria-label="Not verified" size={16} />
+                    <CircleAlert aria-label={text.profileNotVerified} size={16} />
                   )}
                 </dd>
               </div>
               <div>
-                <dt>Mobile</dt>
-                <dd>{profile.mobileVerified ? 'Verified' : 'Not verified'}</dd>
+                <dt>{text.profileMobile}</dt>
+                <dd>{profile.mobileVerified ? text.profileVerified : text.profileNotVerified}</dd>
               </div>
             </dl>
           </section>
@@ -114,22 +119,22 @@ export default async function ProfilePage() {
             />
           ) : null}
           <section aria-labelledby="login-methods-heading">
-            <h2 id="login-methods-heading">Login methods</h2>
+            <h2 id="login-methods-heading">{text.profileLoginMethods}</h2>
             <ul className="method-list">
               {loginMethods.items.map((method) => (
                 <li key={method.provider}>
                   {method.provider === 'EMAIL' ? <Mail aria-hidden="true" /> : <Smartphone aria-hidden="true" />}
                   <div>
-                    <strong>{method.provider.toLowerCase()}</strong>
-                    <span>{method.maskedIdentifier ?? 'Identifier withheld'}</span>
+                    <strong>{plainCode(text, method.provider)}</strong>
+                    <span>{method.maskedIdentifier ?? text.profileWithheld}</span>
                   </div>
-                  <span className="status-label">{method.state.replaceAll('_', ' ').toLowerCase()}</span>
+                  <span className="status-label">{plainCode(text, method.state)}</span>
                 </li>
               ))}
             </ul>
           </section>
           <section id="billing" aria-labelledby="billing-heading">
-            <h2 id="billing-heading">Billing</h2>
+            <h2 id="billing-heading">{text.profileBilling}</h2>
             <BillingProfileForm />
           </section>
         </div>
@@ -143,7 +148,7 @@ export default async function ProfilePage() {
         actionLabel={messages.returnHome}
         back
         kind="error"
-        title="Profile unavailable"
+        title={text.profileUnavailable}
         description={messages.profileUnavailableDescription}
       />
     );

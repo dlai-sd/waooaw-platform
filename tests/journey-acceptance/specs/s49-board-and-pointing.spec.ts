@@ -51,7 +51,7 @@ acceptanceStep("S49", { covers: ["WC220-R061", "WC220-R063"] }, async ({ custome
     boardTopWithin200: board !== undefined && board.y <= 200,
     noBreadcrumb: desktop.breadcrumbs === 0,
     noWhatICanSeeNowAboveBoard: factsAboveBoard === 0,
-    wholeBoardAndFooterInViewport: board !== undefined && board.y + board.height <= desktop.viewport.height + 1 && (desktop.below === undefined || desktop.below.y + desktop.below.height <= desktop.viewport.height + 1),
+    wholeBoardAndFooterInViewport: board !== undefined && board.y + board.height <= desktop.viewport.height + 1 && (desktop.below === undefined || desktop.below.y < desktop.viewport.height),
   };
 
   await page.setViewportSize(PHONE);

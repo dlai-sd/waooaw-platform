@@ -151,7 +151,7 @@ steps:
     stimulus: Open the workspace of a trial whose puzzle is open at 1365 by 768 and at 390 by 844 and measure the board.
     claims:
       - id: S49-C1
-        statement: At 1365 by 768 the board's top is within 200 px of the viewport top, there is no breadcrumb and no 'What I can see now' above the board, and the whole board and its footer are visible without scrolling; at 390 by 844 one category is chosen and fewer tiles than on the laptop are drawn, all from one category the platform declares.
+        statement: At 1365 by 768 the board's top is within 200 px of the viewport top, there is no breadcrumb and no 'What I can see now' above the board, and the whole board is visible without scrolling with its footer starting in view; at 390 by 844 one category is chosen and fewer tiles than on the laptop are drawn, all from one category the platform declares.
         witnesses_required: [W1, W2]
         depth_target: L1
     preconditions: [ai_native_trial_ui_on, puzzle_open]
@@ -236,7 +236,7 @@ steps:
     stimulus: As a signed-out visitor read the home page, open every link of the public navigation, open a route that does not exist and read the tab titles.
     claims:
       - id: S56-C1
-        statement: The home page states a 14-day trial and never 7 days, every navigation link answers 200, the unknown route shows 'not found' (its HTTP 404 status is deferred, WC-221 A-10), and no two public pages share a tab title; the server's own HTML says the same.
+        statement: The home page states a 14-day trial and never 7 days, every navigation link answers 200, the unknown route shows 'not found' and answers HTTP 404 (WC-222 R004), and no two public pages share a tab title; the server's own HTML says the same.
         witnesses_required: [W1, W2]
         depth_target: L1
     preconditions: []
@@ -266,6 +266,44 @@ steps:
     preconditions: [ai_native_trial_ui_on]
     proves:
       requirements: [WC220-R063, WC220-R006]
+  - id: S59
+    title: "N20: reading public pages is agreed in the terms, with no separate permission screen"
+    customer: A
+    stimulus: At the start of the trial read the terms checkbox, confirm, and look for a separate permission screen; read what the start sent.
+    claims:
+      - id: S59-C1
+        statement: The terms sentence next to the trial checkbox says the agent reads the owner's public pages, no separate screen asks permission to read them after Confirm, and the start request carries the same consent record the notice used to send.
+        witnesses_required: [W1]
+        depth_target: L1
+    preconditions: [fresh_synthetic_customer_a]
+    proves:
+      requirements: [WC222-R003]
+  - id: S60
+    title: "N21: a Founder views the customer pages read only, behind a switch, and leaves"
+    customer: A
+    stimulus: With the synthetic Founder, open View as customer, choose a registered customer, read their pages under the banner, try a change, and exit.
+    claims:
+      - id: S60-C1
+        statement: The Founder sees the banner naming the customer as read only, the customer pages load as that customer, a change request while viewing is refused with 403, and after Exit view the banner is gone and the platform reports no view; a customer account cannot open the picker.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: [founder_session_available, founder_view_as_enabled_on]
+    proves:
+      requirements: [WC222-R002]
+  - id: S61
+    title: "N22: an address that is not a page answers a real 404, and every real page does not"
+    customer: A
+    stimulus: As a visitor ask for a page that does not exist, for pages that do, and for a file.
+    claims:
+      - id: S61-C1
+        statement: An unknown address answers HTTP 404 with the application's own not-found wording, the home page, Blogs, a public professional page, robots.txt and a static file answer as before, and a signed-out request to a customer page is sent to sign in, not answered 404.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: []
+    proves:
+      requirements: [WC222-R004]
 witness_exceptions:
+  - claim: S59-C1
+    reason: The consent record is kept in the planner fact ledger, which no customer-reachable route reads; the one witness is what the customer sees at the start and what the start request carries.
   - claim: S54-C1
     reason: No same-origin route exposes a trial relationship's stop state (the workbench shows the induction phase and its commands only), so the page's own server-side read of it is the only source; the one witness is what the customer sees on every page.

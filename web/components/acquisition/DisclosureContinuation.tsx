@@ -1,13 +1,17 @@
 'use client';
 
 // Implements: work-contracts/WC-107-fundamental-customer-journey-integrity.md R009, R010, R012, R017
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003, WC222-R005
 // Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BillingProfileForm } from '@/components/billing/BillingProfileForm';
+import { fillPage, pageCopy } from '@/lib/page-i18n';
+import { noticeLanguage, publicNoticeText } from '@/lib/public-notice';
 import { AcquisitionContinuation, type AcquisitionContinuationProps } from './AcquisitionContinuation';
-import { TrialStartWithNotice } from './TrialStartWithNotice';
+import { TrialStart } from './TrialStart';
 
 type AcquisitionIntent = 'trial' | 'hire';
 
@@ -46,9 +50,12 @@ export function DisclosureContinuation({
   activeTrial?: boolean;
   trialAvailable: boolean;
   trialDurationDays?: number;
-  // The owner's language, for the public-observation notice shown before a trial starts.
+  // The owner's language, for the words of the checkout and of the terms checkbox, which carries the public-pages consent.
   locale?: string;
 }) {
+  const copy = pageCopy(locale);
+  const terms = publicNoticeText(noticeLanguage(locale));
+  const consentWords = [terms.lead, ...terms.items, terms.foot].join(' ');
   const [accepted, setAccepted] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
@@ -117,34 +124,36 @@ export function DisclosureContinuation({
         setPayableInrPaise(priceInrPaise ?? 0);
         setCouponStatus(
           result.detail?.code === 'COUPON_EXPIRED'
-            ? 'That coupon has expired.'
+            ? copy.checkoutCouponExpired
             : result.detail?.code === 'COUPON_USED'
-              ? 'That coupon has reached its usage limit.'
-              : 'That coupon is not available for this offer.'
+              ? copy.checkoutCouponUsed
+              : copy.checkoutCouponNo
         );
         return;
       }
       setAppliedCoupon(normalized);
       setPayableInrPaise(result.payable_inr_paise);
       setCouponStatus(
-        `Coupon applied. Amount due now: ${new Intl.NumberFormat('en-IN', {
-          style: 'currency',
-          currency: 'INR',
-        }).format(result.payable_inr_paise / 100)}.`
+        fillPage(copy.checkoutCouponApplied, {
+          amount: new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+          }).format(result.payable_inr_paise / 100),
+        })
       );
     } catch {
       setAppliedCoupon(null);
       setPayableInrPaise(priceInrPaise ?? 0);
-      setCouponStatus('Coupon validation is unavailable. You can continue without a coupon or try again.');
+      setCouponStatus(copy.checkoutCouponUnavailable);
     } finally {
       setCheckingCoupon(false);
     }
   }
 
-  // WC220-R008: a trial shows the public-observation notice before it starts; a hire has none.
+  // The trial start carries the consent record of the terms checkbox; a hire has none.
   if (continuation) {
     return continuation.intent === 'trial' ? (
-      <TrialStartWithNotice {...continuation} locale={locale} />
+      <TrialStart {...continuation} locale={locale} />
     ) : (
       <AcquisitionContinuation {...continuation} />
     );
@@ -153,11 +162,11 @@ export function DisclosureContinuation({
   if (notOpenYet) {
     return (
       <section className="disclosure-continuation" aria-labelledby="acquisition-not-open-title">
-        <h2 id="acquisition-not-open-title">This professional is not open yet.</h2>
-        <p>Nothing can be started or charged for this professional right now. Please check back soon.</p>
+        <h2 id="acquisition-not-open-title">{copy.checkoutNotOpenTitle}</h2>
+        <p>{copy.checkoutNotOpenBody}</p>
         <div className="command-row">
           <Link className="text-command" href="/marketplace">
-            Back to the marketplace
+            {copy.checkoutBackToMarketplace}
           </Link>
         </div>
       </section>
@@ -166,17 +175,14 @@ export function DisclosureContinuation({
   if (registrationRequired) {
     return (
       <section className="disclosure-continuation" aria-labelledby="acquisition-register-title">
-        <h2 id="acquisition-register-title">Create your account to continue</h2>
-        <p>
-          A Trial or Hire needs a registered account with your name, business and a verified WhatsApp number. Nothing is
-          charged and nothing starts until you confirm.
-        </p>
+        <h2 id="acquisition-register-title">{copy.checkoutRegisterTitle}</h2>
+        <p>{copy.checkoutRegisterBody}</p>
         <div className="command-row">
           <Link className="primary-command" href={`/register?returnTo=${encodeURIComponent('/marketplace')}`}>
-            Complete registration
+            {copy.checkoutRegisterAction}
           </Link>
           <Link className="text-command" href="/marketplace">
-            Not now
+            {copy.checkoutNotNow}
           </Link>
         </div>
       </section>
@@ -185,19 +191,19 @@ export function DisclosureContinuation({
   if (!selectedIntent) {
     return (
       <section className="disclosure-continuation" aria-labelledby="acquisition-mode-title">
-        <h2 id="acquisition-mode-title">Choose Trial or Hire</h2>
-        <p>Select one mode to review its exact Employment Contract and checkout terms.</p>
+        <h2 id="acquisition-mode-title">{copy.checkoutChooseTitle}</h2>
+        <p>{copy.checkoutChooseBody}</p>
         <div className="command-row">
           {trialAvailable && activeTrial ? (
             <p className="trial-notice">
-              <strong>You already have a Trial</strong>.{' '}
+              <strong>{copy.checkoutHaveTrial}</strong>.{' '}
               <Link className="secondary-link" href="/professionals/mine">
-                Open My Agents
+                {copy.checkoutOpenMyAgents}
               </Link>
             </p>
           ) : trialAvailable ? (
             <button className="primary-command" onClick={() => setSelectedIntent('trial')} type="button">
-              Review free {trialDurationDays ?? 14}-day Trial
+              {fillPage(copy.checkoutReviewTrial, { days: trialDurationDays ?? 14 })}
             </button>
           ) : null}
           <button
@@ -206,17 +212,15 @@ export function DisclosureContinuation({
             onClick={() => setSelectedIntent('hire')}
             type="button"
           >
-            Review Hire
+            {copy.checkoutReviewHire}
           </button>
           {hireUnavailable ? (
             <p aria-live="polite">
-              {hireUnavailableReason === 'temporary'
-                ? 'The Hire price cannot be shown right now, so Hire is paused. Nothing is charged. Please try again in a few minutes.'
-                : 'Hire is not open for this professional yet because its monthly price has not been set up. Nothing is charged.'}
+              {hireUnavailableReason === 'temporary' ? copy.checkoutHireTemporary : copy.checkoutHireNotSet}
             </p>
           ) : null}
           <Link className="text-command" href="/marketplace">
-            Not now
+            {copy.checkoutNotNow}
           </Link>
         </div>
       </section>
@@ -238,39 +242,41 @@ export function DisclosureContinuation({
 
   return (
     <section className="disclosure-continuation" aria-labelledby="disclosure-decision-title">
-      <h2 id="disclosure-decision-title">{trialMode ? 'Free Trial checkout' : 'Hire checkout'}</h2>
+      <h2 id="disclosure-decision-title">{trialMode ? copy.checkoutTrialTitle : copy.checkoutHireTitle}</h2>
       {trialMode ? (
         <div className="identity-status">
-          <strong>Free Trial - {trialDurationDays ?? 14} days</strong>
-          <span>Amount due now: ₹0.00. The Trial does not convert to paid Hire automatically.</span>
+          <strong>{fillPage(copy.checkoutTrialDays, { days: trialDurationDays ?? 14 })}</strong>
+          <span>{copy.checkoutTrialZero}</span>
         </div>
       ) : null}
       <label>
         <input checked={accepted} onChange={(event) => setAccepted(event.target.checked)} type="checkbox" />{' '}
         <span>
-          I have opened and accept the{' '}
+          {trialMode ? terms.terms.beforeTrial : terms.terms.beforeHire}{' '}
           <Link href={contractPath} target="_blank">
-            Employment Contract
+            {terms.terms.contract}
           </Link>{' '}
-          for this {trialMode ? 'Trial' : 'Hire'} and acknowledge the <Link href="/privacy">Privacy Policy</Link>.
+          {trialMode ? terms.terms.betweenTrial : terms.terms.betweenHire}{' '}
+          <Link href="/privacy">{terms.terms.privacy}</Link>
+          {terms.terms.end} <span data-public-pages-consent>{consentWords}</span>
         </span>
       </label>
-      <p className="offer-terms-version">Contract version {termsVersion}. Nothing starts until you confirm.</p>
+      <p className="offer-terms-version">{fillPage(copy.checkoutContractVersion, { version: termsVersion })}</p>
       {trialMode ? (
         <div className="disclosure-coupon">
-          <label htmlFor="trial-coupon-code">Coupon code</label>
-          <input id="trial-coupon-code" disabled readOnly value="Not applicable during Trial" />
+          <label htmlFor="trial-coupon-code">{copy.checkoutCouponLabel}</label>
+          <input id="trial-coupon-code" disabled readOnly value={copy.checkoutCouponTrial} />
         </div>
       ) : (
         <div className="disclosure-coupon">
           <label htmlFor="disclosure-coupon-code">
-            Coupon code <span>(optional)</span>
+            {copy.checkoutCouponLabel} <span>{copy.checkoutOptional}</span>
           </label>
           <div>
             <input
               id="disclosure-coupon-code"
               autoComplete="off"
-              placeholder="Enter coupon code"
+              placeholder={copy.checkoutCouponPlaceholder}
               onChange={(event) => {
                 setCouponCode(event.target.value.toUpperCase());
                 setAppliedCoupon(null);
@@ -280,7 +286,7 @@ export function DisclosureContinuation({
               value={couponCode}
             />
             <button disabled={!couponCode.trim() || checkingCoupon} onClick={() => void applyCoupon()} type="button">
-              {checkingCoupon ? 'Checking...' : 'Apply'}
+              {checkingCoupon ? copy.checkoutChecking : copy.checkoutApply}
             </button>
           </div>
           {couponStatus ? <p aria-live="polite">{couponStatus}</p> : null}
@@ -288,33 +294,37 @@ export function DisclosureContinuation({
       )}
       {selectedIntent === 'hire' ? (
         <fieldset className="checkout-method-preview">
-          <legend>Billing details</legend>
+          <legend>{copy.checkoutBilling}</legend>
           <BillingProfileForm onCompleteChange={setBillingComplete} />
         </fieldset>
       ) : null}
       <fieldset className="checkout-method-preview">
-        <legend>{trialMode ? 'Payment' : 'Razorpay payment options'}</legend>
+        <legend>{trialMode ? copy.checkoutPayment : copy.checkoutRazorpayOptions}</legend>
         <p>
           {trialMode
-            ? 'Payment is not required during the free Trial.'
+            ? copy.checkoutNoPaymentTrial
             : zeroPayableHire
-              ? 'No payment method is required because the payable amount is INR 0.'
-              : 'Choose your payment method in secure Razorpay Checkout after confirmation.'}
+              ? copy.checkoutZeroPayable
+              : copy.checkoutChooseMethod}
         </p>
         {trialMode || zeroPayableHire ? null : (
-          <div className="command-row" aria-label="Razorpay payment methods">
-            {['Credit or debit card', 'UPI', 'Netbanking', 'Wallet'].map((method) => (
-              <button disabled key={method} type="button">
-                {method}
-              </button>
-            ))}
+          <div className="command-row" aria-label={copy.checkoutMethodsLabel}>
+            {[copy.checkoutMethodCard, 'UPI', copy.checkoutMethodNetbanking, copy.checkoutMethodWallet].map(
+              (method) => (
+                <button disabled key={method} type="button">
+                  {method}
+                </button>
+              )
+            )}
           </div>
         )}
       </fieldset>
       <div className="command-row">
         {selectedIntent === 'trial' ? (
           <button className="primary-command" disabled={!accepted} onClick={() => continueWith('trial')} type="button">
-            {trialDurationDays ? `Confirm free ${trialDurationDays}-day trial` : 'Confirm free trial'}
+            {trialDurationDays
+              ? fillPage(copy.checkoutConfirmTrialDays, { days: trialDurationDays })
+              : copy.checkoutConfirmTrial}
           </button>
         ) : null}
         {selectedIntent === 'hire' ? (
@@ -325,21 +335,19 @@ export function DisclosureContinuation({
             type="button"
           >
             {hireUnavailable
-              ? 'Hire pricing is unavailable'
+              ? copy.checkoutHirePricingUnavailable
               : zeroPayableHire
-                ? 'Confirm Hire - no payment required'
+                ? copy.checkoutConfirmHireZero
                 : priceInrPaise !== undefined
-                  ? `Continue to Razorpay - ${hireAmount}`
-                  : 'Continue to Hire'}
+                  ? fillPage(copy.checkoutContinueRazorpay, { amount: hireAmount })
+                  : copy.checkoutContinueHire}
           </button>
         ) : null}
         <Link className="text-command" href="/marketplace">
-          Not now
+          {copy.checkoutNotNow}
         </Link>
       </div>
-      {selectedIntent === 'hire' && !billingComplete ? (
-        <p aria-live="polite">Save your billing name and state to continue. Nothing is charged until you do.</p>
-      ) : null}
+      {selectedIntent === 'hire' && !billingComplete ? <p aria-live="polite">{copy.checkoutSaveBilling}</p> : null}
     </section>
   );
 }

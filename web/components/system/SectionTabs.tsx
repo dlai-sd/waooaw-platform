@@ -4,6 +4,7 @@
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R007
 // Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M5
 // Implements: architecture/reference/ux/customer-portal-layout-amendment.md L5
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R006
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 
 import { useLayoutChoice } from '@/components/shell/LayoutChoice';
@@ -126,70 +127,76 @@ export function SectionTabs({
     );
   }
 
+  // The first paint has no measured width. On a wide page a long set of tabs is drawn at the side, so the CSS container query below draws
+  // the side layout from the first paint (data-presume-left) and the later measurement changes nothing on screen (WC-222 R006).
+  const presumeLeft = layout === 'auto' && sections.length >= LEFT_MIN_SECTIONS;
+
   return (
-    <div className="section-tabs" data-layout={shown} ref={holder}>
-      {shown === 'select' ? (
-        <div className="section-picker">
-          <label htmlFor={`${idPrefix}-picker`}>{pickerLabel}</label>
-          <select
-            id={`${idPrefix}-picker`}
-            onChange={(event) => setActive(event.target.value)}
-            value={sections[index]?.id}
+    <div className="section-tabs-host">
+      <div className="section-tabs" data-layout={shown} data-presume-left={presumeLeft || undefined} ref={holder}>
+        {shown === 'select' ? (
+          <div className="section-picker">
+            <label htmlFor={`${idPrefix}-picker`}>{pickerLabel}</label>
+            <select
+              id={`${idPrefix}-picker`}
+              onChange={(event) => setActive(event.target.value)}
+              value={sections[index]?.id}
+            >
+              {sections.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.label}
+                  {section.count ? ` (${section.count})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div
+            aria-label={label}
+            aria-orientation={shown === 'left' ? 'vertical' : 'horizontal'}
+            className="section-tabs-list"
+            role="tablist"
           >
-            {sections.map((section) => (
-              <option key={section.id} value={section.id}>
-                {section.label}
-                {section.count ? ` (${section.count})` : ''}
-              </option>
-            ))}
-          </select>
+            {sections.map((section, position) => {
+              const selected = position === index;
+              return (
+                <button
+                  aria-controls={`${idPrefix}-panel-${section.id}`}
+                  aria-selected={selected}
+                  className="section-tab"
+                  id={`${idPrefix}-tab-${section.id}`}
+                  key={section.id}
+                  onClick={() => setActive(section.id)}
+                  onKeyDown={(event) => move(event, position)}
+                  ref={(element) => {
+                    tabs.current[position] = element;
+                  }}
+                  role="tab"
+                  tabIndex={selected ? 0 : -1}
+                  type="button"
+                >
+                  <span>{section.label}</span>
+                  {section.count ? <small>{section.count}</small> : null}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div className="section-tabs-panels">
+          {sections.map((section, position) => (
+            <section
+              aria-labelledby={shown === 'select' ? undefined : `${idPrefix}-tab-${section.id}`}
+              aria-label={shown === 'select' ? section.label : undefined}
+              className="section-panel"
+              hidden={position !== index}
+              id={`${idPrefix}-panel-${section.id}`}
+              key={section.id}
+              role={shown === 'select' ? 'region' : 'tabpanel'}
+            >
+              {section.content}
+            </section>
+          ))}
         </div>
-      ) : (
-        <div
-          aria-label={label}
-          aria-orientation={shown === 'left' ? 'vertical' : 'horizontal'}
-          className="section-tabs-list"
-          role="tablist"
-        >
-          {sections.map((section, position) => {
-            const selected = position === index;
-            return (
-              <button
-                aria-controls={`${idPrefix}-panel-${section.id}`}
-                aria-selected={selected}
-                className="section-tab"
-                id={`${idPrefix}-tab-${section.id}`}
-                key={section.id}
-                onClick={() => setActive(section.id)}
-                onKeyDown={(event) => move(event, position)}
-                ref={(element) => {
-                  tabs.current[position] = element;
-                }}
-                role="tab"
-                tabIndex={selected ? 0 : -1}
-                type="button"
-              >
-                <span>{section.label}</span>
-                {section.count ? <small>{section.count}</small> : null}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <div className="section-tabs-panels">
-        {sections.map((section, position) => (
-          <section
-            aria-labelledby={shown === 'select' ? undefined : `${idPrefix}-tab-${section.id}`}
-            aria-label={shown === 'select' ? section.label : undefined}
-            className="section-panel"
-            hidden={position !== index}
-            id={`${idPrefix}-panel-${section.id}`}
-            key={section.id}
-            role={shown === 'select' ? 'region' : 'tabpanel'}
-          >
-            {section.content}
-          </section>
-        ))}
       </div>
     </div>
   );

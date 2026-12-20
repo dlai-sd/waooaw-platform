@@ -261,6 +261,29 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+/* WC-222 R006: the host is the container the side layout is decided against, so a wide page draws the side tabs from the first paint
+   (the width measured later by script then changes nothing on screen). */
+.section-tabs-host {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+@container (min-width: 760px) {
+  .section-tabs[data-presume-left="true"][data-layout="top"] {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .section-tabs[data-presume-left="true"][data-layout="top"] .section-tabs-list {
+    flex-direction: column;
+    border-block-end: 0;
+    position: sticky;
+    inset-block-start: 0;
+  }
+  .section-tabs[data-presume-left="true"][data-layout="top"] .section-tab {
+    border-block-end: 0;
+    border-inline-start: 3px solid transparent;
+    border-radius: var(--skin-r-s, 8px);
+  }
+}
 .section-panel[hidden] {
   display: none;
 }

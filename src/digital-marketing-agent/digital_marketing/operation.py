@@ -5,6 +5,7 @@
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Implements: architecture/reference/agents/digital-marketing-agent.md §Skill 2 (content planning), §3.21 (theme cascade)
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.3, §6.4 (WC220-R061, WC220-R062)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004, R007, R008
 # Constitutional basis: C-058, C-061, C-062, C-063, C-071, C-094
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from datetime import date, timedelta
 from typing import Any
 from urllib.parse import urlparse
 
+from .address_choice import address_reply, language_of
 from .connect_intent import asks_to_connect
 from .employment import _load_json
 from .goal_guard import JudgementInvalid
@@ -606,7 +608,7 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         answer_line = _answer_line(pack, outcome, turn_number)
         if answer_line and next_question is not None and len(answer_line) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
             next_question = {**next_question, "text": f"{answer_line} {next_question['text']}"}
-    elif next_question is not None and words_said and not on_goal_tab:
+    elif next_question is not None and words_said and not on_goal_tab and not (outcome.get("choice") or {}).get("answered"):
         # G-05: the same question again in a row says why it is asked again, and is worded plainly.
         again_piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
         if again_piece is not None and not outcome.get("answered") and outcome.get("previousPieceId") == next_question["pieceId"]:
@@ -620,6 +622,20 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             if len(reflection) <= budget:
                 next_question = {**next_question, "text": f"{reflection} {next_question['text']}"}
                 break
+    said = None if on_goal_tab else address_reply(pack, outcome, language_of(payload.get("language")), turn_number, MAXIMUM_REPLY_SENTENCE)
+    if said is not None and said["mode"] == "ASK":
+        # WC222-R004, R008: an address that cannot be read, or the top-three choice, is the turn's one question; the plain line replaces the rest.
+        asked = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == said["pieceId"]), None)
+        next_question = {
+            "requirementRef": asked.get("requirementRef") if asked else None,
+            "pieceId": said["pieceId"],
+            "kind": "ASK_PIECE",
+            "reasonKey": said["reasonKey"],
+            "skippable": True,
+            "text": said["text"],
+        }
+    elif said is not None and next_question is not None and len(said["text"]) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
+        next_question = {**next_question, "text": f"{said['text']} {next_question['text']}"}
     if registration_line and next_question is not None and len(registration_line) + len(next_question["text"]) < MAXIMUM_REPLY_SENTENCE:
         # D16: what the customer typed at registration is said once, first, in one warm line before the one question.
         next_question = {**next_question, "text": f"{registration_line} {next_question['text']}"}

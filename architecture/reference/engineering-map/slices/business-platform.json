@@ -332,6 +332,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/FounderViewAsController.cs",
+   "sha": "141d162e8057e7c5",
+   "lines": 162,
+   "symbols": [
+    "record StartViewAsRequest:12",
+    "class FounderViewAsController:25"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/IdentityController.cs",
    "sha": "cf33a7e5654b1294",
    "lines": 2604,
@@ -928,12 +937,12 @@
   },
   {
    "path": "src/business-platform/Infrastructure/CustomerMembershipMiddleware.cs",
-   "sha": "2bd1c2096356564c",
-   "lines": 350,
+   "sha": "f4cd30e94f6968f1",
+   "lines": 372,
    "symbols": [
-    "class CustomerIdentityRouteAttribute:15",
-    "class StaffIdentityRouteAttribute:36",
-    "class CustomerMembershipMiddleware:37"
+    "class CustomerIdentityRouteAttribute:17",
+    "class StaffIdentityRouteAttribute:38",
+    "class CustomerMembershipMiddleware:39"
    ]
   },
   {
@@ -1148,10 +1157,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "83b2b4289ddd7170",
-   "lines": 1628,
+   "sha": "973944f1d798865a",
+   "lines": 1632,
    "symbols": [
-    "class Program:1627"
+    "class Program:1631"
    ]
   },
   {
@@ -2992,13 +3001,13 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "bc9e145157f5f36e",
-   "lines": 733,
+   "sha": "111b318c0c29be78",
+   "lines": 743,
    "symbols": [
-    "enum SwitchNeedKind:7",
-    "record SwitchNeedDefinition:24",
-    "record SwitchDefinition:32",
-    "class FounderSwitchCatalogue:73"
+    "enum SwitchNeedKind:9",
+    "record SwitchNeedDefinition:26",
+    "record SwitchDefinition:34",
+    "class FounderSwitchCatalogue:75"
    ]
   },
   {
@@ -3054,6 +3063,63 @@
    "lines": 77,
    "symbols": [
     "class Wc219FRegistration:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsAudit.cs",
+   "sha": "96c1a852490143a4",
+   "lines": 67,
+   "symbols": [
+    "record ViewAsAuditRecord:17",
+    "interface IViewAsAudit:38",
+    "class LoggingViewAsAudit:48"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsGate.cs",
+   "sha": "a5c530419bd70dc6",
+   "lines": 214,
+   "symbols": [
+    "record ViewAsRefusal:8",
+    "record ViewAsDecision:15",
+    "class FounderViewAsGate:32"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsMembershipResolver.cs",
+   "sha": "ad3e74ccb2ebdbac",
+   "lines": 91,
+   "symbols": [
+    "record ViewedCustomer:11",
+    "interface IViewAsCustomerResolver:18",
+    "class IdentityViewAsCustomerResolver:33"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsPrincipal.cs",
+   "sha": "1ed8b898c8831860",
+   "lines": 67,
+   "symbols": [
+    "class ViewAsPrincipal:17"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsRegistration.cs",
+   "sha": "5b1e1c46dcb0b3d8",
+   "lines": 21,
+   "symbols": [
+    "class FounderViewAsRegistration:5"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsTickets.cs",
+   "sha": "4757b0162eecdced",
+   "lines": 102,
+   "symbols": [
+    "class FounderViewAsSwitch:15",
+    "record ViewAsTicket:35",
+    "class ViewAsTicketService:46",
+    "record Payload:52"
    ]
   },
   {
@@ -5582,23 +5648,23 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "932a81d760e824f7",
-   "lines": 527,
+   "sha": "67f8710b4c9014f8",
+   "lines": 543,
    "symbols": [
-    "class TrialModelPassException:12",
-    "class TrialModelPassCodes:17",
-    "record TrialModelPassOptions:38",
-    "record TrialModelPassRequest:61",
-    "record TrialModelPassRecord:75",
-    "record TrialModelPassIssued:93",
-    "record TrialPassParent:100",
-    "interface ITrialPassParents:104",
-    "interface ITrialPassLayers:115",
-    "interface ITrialReservationProof:121",
-    "class UnconfiguredTrialReservationProof:132",
-    "interface ITrialModelPassStore:141",
-    "class TrialModelPassService:178",
-    "class InMemoryTrialModelPassStore:450"
+    "class TrialModelPassException:13",
+    "class TrialModelPassCodes:18",
+    "record TrialModelPassOptions:39",
+    "record TrialModelPassRequest:62",
+    "record TrialModelPassRecord:76",
+    "record TrialModelPassIssued:94",
+    "record TrialPassParent:101",
+    "interface ITrialPassParents:105",
+    "interface ITrialPassLayers:116",
+    "interface ITrialReservationProof:122",
+    "class UnconfiguredTrialReservationProof:133",
+    "interface ITrialModelPassStore:142",
+    "class TrialModelPassService:179",
+    "class InMemoryTrialModelPassStore:466"
    ]
   },
   {
@@ -7920,6 +7986,43 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsControllerTests.cs",
+   "sha": "e766bee83e24d019",
+   "lines": 170,
+   "symbols": [
+    "class Wc222ViewAsControllerTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsGateTests.cs",
+   "sha": "05a3ba48a23a6712",
+   "lines": 388,
+   "symbols": [
+    "class ViewAsClock:15",
+    "class CapturingViewAsAudit:22",
+    "class FakeViewAsResolver:36",
+    "class Wc222ViewAsRig:65",
+    "class Wc222ViewAsGateTests:156",
+    "class Wc222ViewAsGateKit:383"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsIdentityTests.cs",
+   "sha": "5acb7fa829b85d30",
+   "lines": 132,
+   "symbols": [
+    "class Wc222ViewAsIdentityTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsTicketAndSwitchTests.cs",
+   "sha": "ceb2d3fca8bfe5bc",
+   "lines": 92,
+   "symbols": [
+    "class Wc222ViewAsTicketAndSwitchTests:11"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/GeneratedEmploymentCommandOwnerGatewayTests.cs",
    "sha": "8db2e842febd283d",
    "lines": 656,
@@ -9592,6 +9695,14 @@
    "lines": 297,
    "symbols": [
     "class TrialModelPassServiceTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/TrialPass/Wc222ReaderPassTests.cs",
+   "sha": "ab2108814f76718f",
+   "lines": 233,
+   "symbols": [
+    "class Wc222ReaderPassTests:12"
    ]
   },
   {

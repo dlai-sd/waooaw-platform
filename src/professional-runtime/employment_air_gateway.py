@@ -1,4 +1,6 @@
 # Implements: architecture/reference/components/professional-runtime.md §Conversation execution
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
+# Constitutional basis: C-001, C-059, C-101
 """Signed PR-to-AIR transport for proposal-only employment interpretation."""
 
 from __future__ import annotations
@@ -6,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -13,7 +16,11 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from holder_client_support import HotReloadClientTls, SigningIdentity, holder_async_client, signing_identity, verify_peer
+from runtime_workload_credentials import CredentialError, CredentialHolder
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
+
+AI_RUNTIME = "ai-runtime"
 
 
 class EmploymentAirGateway:
@@ -24,17 +31,47 @@ class EmploymentAirGateway:
         self,
         base_url: str,
         client: httpx.AsyncClient,
-        issuer_uri: str,
-        key_id: str,
-        audience: str,
-        private_key: DelegationPrivateKey,
+        issuer_uri: str | None = None,
+        key_id: str | None = None,
+        audience: str | None = None,
+        private_key: DelegationPrivateKey | None = None,
+        *,
+        identity: Callable[[], SigningIdentity] | None = None,
     ) -> None:
+        """Either the fixed identity (a credentials folder) or `identity`, read at every call so a rotated Key Vault snapshot is used at once."""
         self._base_url = base_url.rstrip("/")
         self._client = client
-        self._issuer_uri = issuer_uri
-        self._key_id = key_id
-        self._audience = audience
-        self._private_key = private_key
+        self._identity: Callable[[], SigningIdentity]
+        if identity is not None:
+            self._identity = identity
+        elif issuer_uri is None or key_id is None or audience is None or private_key is None:
+            raise ValueError("the AIR gateway needs a fixed identity or an identity source")
+        else:
+            fixed = SigningIdentity(issuer_uri, key_id, audience, private_key)
+            self._identity = lambda: fixed
+
+    @classmethod
+    def from_holder(
+        cls, base_url: str, holder: CredentialHolder, key_directory: Path | None = None, client: httpx.AsyncClient | None = None
+    ) -> EmploymentAirGateway:
+        """The Key Vault form: signing key, audience, client certificate and trust roots follow the holder's current verified snapshot."""
+        http = client or holder_async_client(HotReloadClientTls(holder, key_directory))
+        return cls(base_url, http, identity=lambda: signing_identity(holder, AI_RUNTIME))
+
+    def _signer(self) -> SigningIdentity:
+        try:
+            return self._identity()
+        except CredentialError as error:
+            # Callers read a transport failure as "AI Runtime unreachable", which is what an unusable credential is.
+            raise httpx.TransportError("workload credential unavailable") from error
+
+    @staticmethod
+    def _check_peer(response: httpx.Response, identity: SigningIdentity) -> httpx.Response:
+        try:
+            verify_peer(response, identity.peer_uri)
+        except ValueError as error:
+            raise httpx.TransportError("AI Runtime peer identity mismatch") from error
+        return response
 
     @classmethod
     def from_credentials(
@@ -124,13 +161,14 @@ class EmploymentAirGateway:
             allow_nan=False,
         ).encode()
         digest = hashlib.sha256(canonical).hexdigest()
+        identity = self._signer()
         now = int(time.time())
         correlation_id = trusted_context.correlation_id
         context = DelegatedContext(
             schema_version="1.0",
-            key_id=self._key_id,
-            issuer_uri=self._issuer_uri,
-            target_audience=self._audience,
+            key_id=identity.key_id,
+            issuer_uri=identity.issuer_uri,
+            target_audience=identity.audience,
             method="POST",
             route=route,
             operation=operation,
@@ -163,13 +201,13 @@ class EmploymentAirGateway:
             content=canonical,
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
+                "Authorization": f"Bearer {sign_delegated_context(context, identity.private_key)}",
                 "Idempotency-Key": str(idempotency_key),
                 "X-Correlation-Id": correlation_id,
             },
             timeout=55.0 if operation == "generateConversation" else 15.0,
         )
-        return response
+        return self._check_peer(response, identity)
 
     async def get(
         self,
@@ -177,12 +215,13 @@ class EmploymentAirGateway:
         proposal_id: UUID,
     ) -> httpx.Response:
         route = "/internal/v1/employment-patch-proposals/{proposalId}"
+        identity = self._signer()
         now = int(time.time())
         context = DelegatedContext(
             schema_version="1.0",
-            key_id=self._key_id,
-            issuer_uri=self._issuer_uri,
-            target_audience=self._audience,
+            key_id=identity.key_id,
+            issuer_uri=identity.issuer_uri,
+            target_audience=identity.audience,
             method="GET",
             route=route,
             operation="getEmploymentPatchProposal",
@@ -204,12 +243,15 @@ class EmploymentAirGateway:
             envelope_id=str(uuid4()),
             correlation_id=trusted_context.correlation_id,
         )
-        return await self._client.get(
-            f"{self._base_url}/internal/v1/employment-patch-proposals/{proposal_id}",
-            headers={
-                "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
-                "X-Correlation-Id": trusted_context.correlation_id,
-            },
+        return self._check_peer(
+            await self._client.get(
+                f"{self._base_url}/internal/v1/employment-patch-proposals/{proposal_id}",
+                headers={
+                    "Authorization": f"Bearer {sign_delegated_context(context, identity.private_key)}",
+                    "X-Correlation-Id": trusted_context.correlation_id,
+                },
+            ),
+            identity,
         )
 
     async def close(self) -> None:

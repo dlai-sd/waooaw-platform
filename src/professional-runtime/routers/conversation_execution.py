@@ -1,7 +1,9 @@
 # Implements: architecture/reference/components/conversation-core.md §4 Internal PR Execution and Stream Contract
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # constitutional_basis: C-001, C-023, C-025, C-059, C-063, C-076; ADR-015, ADR-018, ADR-031
+# Constitutional basis: C-001, C-059, C-101
 from __future__ import annotations
 
 import asyncio
@@ -681,6 +683,25 @@ async def _dispatch_trial_induction(
             logger.info("Trial planner stopped the turn: reason=%s cancelled_chases=%s", gate.stop_reason, gate.cancelled_chases)
             return
         new_call["planner_context"] = gate.planner_context
+        if new_call.get("active_tab") in (None, "INDUCT"):
+            # WC222-R001: the model reads the owner's free text (inside the trial's allowance, under a Business Platform pass); a failed or refused
+            # call sends nothing and the agent reads the words with its rules. The goal tabs have their own reader, which is not fed here.
+            try:
+                reading = await run_in_threadpool(
+                    hook.read_words,
+                    relationship_id,
+                    body.content.text,
+                    execution_ref=str(execution_id),
+                    pointed_piece_id=new_call.get("pointed_piece_id"),
+                    piece_states=new_call.get("piece_states"),
+                    language=body.content.language or "en",
+                    business_type=(new_call.get("registered_business") or {}).get("type"),
+                )
+            except Exception:
+                logger.warning("Trial reader unavailable: the agent reads the words with its rules", exc_info=True)
+                reading = None
+            if reading is not None:
+                new_call["reader_result"] = dict(reading)
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
