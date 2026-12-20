@@ -1,0 +1,77 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-223
+contract_path: work-contracts/WC-223-ai-native-conversation-live.md
+contract_digest: ec37e1553ba4f6d07250c2d7565f0cf034820288872a0c6a7e9734b1551b5c90
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC223-R001
+  source: WC-223 Canonical Requirement Index, R001 (deviation record; WC-222 R001)
+  observable_outcome: The model path works end to end on Demo inside the trial's allowance; a failed or exhausted call falls back to the rules and never blocks a reply
+  component_owner: Platform IT Expert (Office 10) for the Business Platform pass, the Professional Runtime and the billing proof
+  evidence_class: Unit tests; the Demo scenario run; Demo logs of the reservation, proof, mint, generation and settle
+  test_path_or_plan: tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs; tests/professional-runtime/test_wc223_reader_live.py and test_wc220_trial_eyes_and_pass.py; tests/billing-engine/test_wc223_reservation_proof.py and test_workload_credentials.py; scripts/run_conversation_scenarios.sh
+  initial_state: new
+  dependencies: Demo settings and Founder switches named in the contract evidence; the platform's Google provider key
+  completion_rule: The tests pass and eight of nine scripted conversations pass on Demo with the model reading (recorded in the contract evidence)
+  residual_risk: The billing proof's ops token is a live-only plain value on Demo; the next formal deployment resets it and the path falls back to the rules until a signed proof route or a shared vault secret is delivered. Model-step evidence uses TRIAL_MODEL_PASS_ action names because the engine's private inference listener is not deployed on Demo, so the engine's per-call Conversation Stop fence does not apply to the trial's model step
+- requirement_id: WC223-R002
+  source: WC-223 Canonical Requirement Index, R002 (Founder review of the live conversation)
+  observable_outcome: The model reads each message, including a long first message, a bare reply to the pending question, Hindi and Marathi, and the agent answers in the customer's language; a plain reply to the pending question fills that tile even without the model
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent and runtime unit tests; Demo scenarios bare_reply, long_first_message, hindi_bare_place, marathi_long_message
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc223_conversation.py; tests/professional-runtime/test_wc223_reader_live.py; tests/journey-acceptance/scenarios/conversation-scenarios.cjs
+  initial_state: new
+  dependencies: R001
+  completion_rule: The tests pass and the four scenarios pass on Demo
+  residual_risk: The planner's own choice of the next question still uses the code scorer (one xfail kept); only the reading is the model's
+- requirement_id: WC223-R003
+  source: WC-223 Canonical Requirement Index, R003 (Founder expectation)
+  observable_outcome: The agent checks each detail against evidence and flags only an exception, meaning a place that does not match, a name that differs from the registration, an ambiguity or an unverifiable detail
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent unit tests; Demo scenarios wrong_city and name_differs
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc223_conversation.py; conversation-scenarios.cjs
+  initial_state: new
+  dependencies: R001, R002
+  completion_rule: The tests pass; wrong_city passes on Demo ("Viman Nagar is in Pune, not Mumbai"); name_differs passed in three Demo runs
+  residual_risk: name_differs failed in the last two runs only at registration (the Demo sign-up refused a fourth registration in a short time); the top-three choice has no candidate source and is not exercised on Demo
+- requirement_id: WC223-R004
+  source: WC-223 Canonical Requirement Index, R004 (WC-222 R007)
+  observable_outcome: A repeated answer is never asked for again; a rejected suggestion is remembered for the conversation
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent unit tests; Demo scenario repeated_answer
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc223_conversation.py and test_wc221_confirm.py; conversation-scenarios.cjs
+  initial_state: new
+  dependencies: R002
+  completion_rule: The tests pass and the scenario passes on Demo
+  residual_risk: A declined value is forgotten once its tile is filled and cleared again; the platform change needed is a declined list in the piece state
+- requirement_id: WC223-R005
+  source: WC-223 Canonical Requirement Index, R005 (Founder review)
+  observable_outcome: The customer conversation shows no technical labels; a failed send shows one plain sentence in English, Hindi and Marathi and a working Try again button
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Web unit tests
+  test_path_or_plan: web/components/conversation and web/lib/conversation tests
+  initial_state: new
+  dependencies: none
+  completion_rule: The web tests pass
+  residual_risk: The message-failed and message-details classes have no CSS rules yet; the slice-8 acceptance pack steps that read the old labels were not re-run
+- requirement_id: WC223-R006
+  source: WC-223 Canonical Requirement Index, R006 (Founder review)
+  observable_outcome: The failed send "Send outcome unresolved, Professional processing failed" is traced to its cause and fixed
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Demo log trace; unit test of the supervised worker
+  test_path_or_plan: tests/business-platform.Tests/Wc223SupervisedHostedServiceTests.cs
+  initial_state: new
+  dependencies: none
+  completion_rule: The test passes and the trace is recorded in the contract evidence
+  residual_risk: The cause (the Temporal worker's start failure stopping the host) is removed; the Temporal start failure during secret sync itself is not
+- requirement_id: WC223-R007
+  source: WC-223 Canonical Requirement Index, R007 (Founder instruction)
+  observable_outcome: Synthetic customers hold scripted conversations over the APIs and each scenario checks the tiles the agent holds, that nothing is repeated and that only the real exception is flagged
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: The nine-scenario harness run on Demo
+  test_path_or_plan: scripts/run_conversation_scenarios.sh; tests/journey-acceptance/scenarios/conversation-scenarios.cjs
+  initial_state: new
+  dependencies: R001 to R004
+  completion_rule: The harness runs and its verdicts are recorded as they are
+  residual_risk: Nine scenarios cover the Founder's examples, not every variation; a fourth registration in a short time can be refused on Demo

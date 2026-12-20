@@ -24,8 +24,8 @@
   },
   {
    "path": "src/ai-runtime/conversation_generation.py",
-   "sha": "99901583c57f8534",
-   "lines": 960,
+   "sha": "b57aa141962b1069",
+   "lines": 965,
    "symbols": [
     "class GenerationInput:34",
     "class BatchGenerationSource:47",
@@ -52,10 +52,10 @@
     "class GovernedProvider:628",
     "class GenerationRepository:640",
     "class GovernedGenerationService:653",
-    "def _execute:875",
-    "def generate:942",
-    "def reconcile:949",
-    "def recover_content:956"
+    "def _execute:879",
+    "def generate:947",
+    "def reconcile:954",
+    "def recover_content:961"
    ]
   },
   {
@@ -86,21 +86,21 @@
   },
   {
    "path": "src/ai-runtime/employment_auth.py",
-   "sha": "dd7da92a815e3b63",
-   "lines": 292,
+   "sha": "c8ee9ee04a57af2c",
+   "lines": 294,
    "symbols": [
     "class EmploymentAuthError:26",
-    "def _expand_route_grants:30",
-    "class RouteGrant:54",
-    "class DelegatedContext:64",
-    "def _decode:91",
-    "def _canonical_context:98",
-    "def _dotnet_string:105",
-    "def _dotnet_value:120",
-    "def _dotnet_canonical_context:131",
-    "class ReplayStore:136",
-    "class EmploymentWorkloadAuth:149",
-    "def request_digest:289"
+    "def _expand_route_grants:32",
+    "class RouteGrant:56",
+    "class DelegatedContext:66",
+    "def _decode:93",
+    "def _canonical_context:100",
+    "def _dotnet_string:107",
+    "def _dotnet_value:122",
+    "def _dotnet_canonical_context:133",
+    "class ReplayStore:138",
+    "class EmploymentWorkloadAuth:151",
+    "def request_digest:291"
    ]
   },
   {

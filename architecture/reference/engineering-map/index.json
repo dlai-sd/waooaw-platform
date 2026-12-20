@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 184,
-   "digest": "278c9955326cd080",
+   "digest": "eb6b181ebefb73cf",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -26,7 +26,7 @@
   },
   "ai-runtime": {
    "files": 85,
-   "digest": "4b565773fb9491e4",
+   "digest": "adcdcc97ade2c6b9",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 212,
-   "digest": "99ed0c56d15789e8",
+   "digest": "dbc2f089b41da051",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 998,
-   "digest": "dfb4ae6e8f45278c",
+   "digest": "2c5244c32404c810",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

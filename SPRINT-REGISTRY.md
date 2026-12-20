@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-20 · **Version:** 1.45.0 · **Work Contracts:** 213 Work Contracts recorded · 153 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-20 · **Version:** 1.45.0 · **Work Contracts:** 214 Work Contracts recorded · 154 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. | none recorded |
+| WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | **IN IMPLEMENTATION.** Branch `ib/223/model-live`, from `main` after PR #736. | none recorded |
+| WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. | #736 |
 | WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized im | #734 |
 | WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` | #733, #732, #731, #730, #729, #727 |
 | WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #718 |

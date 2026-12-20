@@ -820,8 +820,8 @@
   },
   {
    "path": "src/business-platform/Controllers/TrialPlannerStateController.cs",
-   "sha": "034114c9d7e4b3c4",
-   "lines": 98,
+   "sha": "44f66640ea4017f3",
+   "lines": 99,
    "symbols": [
     "class TrialPlannerStateController:24"
    ]
@@ -5690,8 +5690,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs",
-   "sha": "4550c6502ba10d3e",
-   "lines": 475,
+   "sha": "9b5b467b51324e9e",
+   "lines": 525,
    "symbols": [
     "interface ITrialPassInferenceOwner:14",
     "record TrialPassInferenceOptions:21",
@@ -5699,13 +5699,13 @@
     "interface ITrialPassProviders:80",
     "interface ITrialPassEvidence:93",
     "class ConstitutionalTrialPassEvidence:104",
-    "class TrialPassInferenceOwner:126"
+    "class TrialPassInferenceOwner:147"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "7b6e3f0b2c107fbe",
-   "lines": 357,
+   "sha": "7f35c85bbfb9ccd2",
+   "lines": 360,
    "symbols": [
     "class PostgresTrialModelPassStore:13",
     "class PostgresTrialPassParents:196",
@@ -9743,8 +9743,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs",
-   "sha": "6ed5754620c9e157",
-   "lines": 821,
+   "sha": "99c56d037e0bd4ef",
+   "lines": 823,
    "symbols": [
     "class Wc223InferencePassTests:20"
    ]
