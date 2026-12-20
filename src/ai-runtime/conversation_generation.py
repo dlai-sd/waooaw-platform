@@ -828,7 +828,11 @@ class GovernedGenerationService:
                 scrubbedClasses=scrubbed_classes,
             )
         except (ValueError, OSError, TimeoutError, httpx.HTTPError) as error:
-            logger.warning("Governed generation withheld: %s", type(error).__name__)
+            logger.warning(
+                "Governed generation withheld: %s%s",
+                type(error).__name__,
+                f" ({error})" if isinstance(error, ValueError) else "",
+            )
             if isinstance(error, httpx.HTTPStatusError) and not provider_started and permit is None:
                 if error.response.status_code == 503 and error.response.headers.get("X-Inference-State") == "QUEUED":
                     await self.repository.release_queue_claim(context.tenant_id, request.relationship_ref, key, request)

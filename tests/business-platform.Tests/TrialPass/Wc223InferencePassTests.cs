@@ -197,7 +197,8 @@ public sealed class Wc223InferencePassTests
             providers,
             evidence,
             () => switches.Options,
-            NullLogger<TrialPassInferenceOwner>.Instance
+            NullLogger<TrialPassInferenceOwner>.Instance,
+            clock
         );
         return new(owner, passes, store, clock, layers, providers, evidence, switches);
     }
@@ -304,7 +305,7 @@ public sealed class Wc223InferencePassTests
         Assert.Equal(Reservation, permit.CommercialReservationId);
         Assert.NotEqual(Guid.Empty, permit.EvidenceId);
         Assert.Equal(492m, permit.MaximumCostPaise);
-        Assert.Equal(call.Issued.ExpiresAt, permit.ExpiresAt);
+        Assert.Equal(wired.Clock.Now.AddSeconds(25), permit.ExpiresAt);
         Assert.Equal(binding.GetRawText(), permit.Binding.GetRawText());
         Assert.Equal(new[] { "CONVERSATION_MODEL_RESERVATION" }, wired.Evidence.Actions.ToArray());
 

@@ -324,7 +324,9 @@ public static class TrialPassRegistration
         );
         services.AddSingleton<ITrialPassProviders>(_ => new PostgresTrialPassProviders(connection));
         services.AddScoped<ITrialPassEvidence>(provider => new ConstitutionalTrialPassEvidence(
-            provider.GetRequiredService<ConversationInferenceEvidence>()
+            provider.GetRequiredService<IConfiguration>(),
+            provider.GetRequiredService<ConversationInferenceEvidence>(),
+            provider.GetRequiredService<IRelationshipConstitutionalGateway>()
         ));
         // The governed inference owner hands a request that carries a trial pass to this owner; with it unregistered every pass request is refused.
         services.AddScoped<ITrialPassInferenceOwner>(provider => new TrialPassInferenceOwner(
@@ -332,7 +334,8 @@ public static class TrialPassRegistration
             provider.GetRequiredService<ITrialPassProviders>(),
             provider.GetRequiredService<ITrialPassEvidence>(),
             provider.GetRequiredService<Func<TrialPassInferenceOptions>>(),
-            provider.GetRequiredService<ILogger<TrialPassInferenceOwner>>()
+            provider.GetRequiredService<ILogger<TrialPassInferenceOwner>>(),
+            provider.GetService<TimeProvider>() ?? TimeProvider.System
         ));
         services.AddSingleton(provider => new TrialModelPassService(
             provider.GetRequiredService<Func<TrialModelPassOptions>>(),

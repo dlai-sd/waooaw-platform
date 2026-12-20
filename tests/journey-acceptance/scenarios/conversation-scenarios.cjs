@@ -333,7 +333,7 @@ const SCENARIOS = [
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const labels = Object.keys(RUN.customers);
+  const labels = Object.keys(RUN.customers).slice(Number(process.env.OFFSET || 0));
   const chosen = SCENARIOS.filter((scenario) => ONLY.length === 0 || ONLY.includes(scenario.id));
   const results = [];
   const browser = await chromium.launch();

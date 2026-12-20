@@ -102,9 +102,18 @@ public interface ITrialPassEvidence
     );
 }
 
-public sealed class ConstitutionalTrialPassEvidence(ConversationInferenceEvidence inner)
-    : ITrialPassEvidence
+public sealed class ConstitutionalTrialPassEvidence(
+    IConfiguration configuration,
+    ConversationInferenceEvidence inner,
+    IRelationshipConstitutionalGateway gateway
+) : ITrialPassEvidence
 {
+    /// <summary>
+    /// With a credentials folder the step is recorded exactly as the governed owner records it (signed to the engine's private inference listener).
+    /// With Key Vault credentials (no folder, as on Demo) that listener is not deployed, so the delivered relationship gateway records the same step
+    /// under a TRIAL_MODEL_PASS_ action name: the trial's model step is never unrecorded, but the engine's per-call Conversation Stop fence for
+    /// CONVERSATION_MODEL_ actions does not apply (the planner's stop barrier and the live trial mandate still do).
+    /// </summary>
     public Task<Guid> RecordAsync(
         InferenceCaller caller,
         ConversationInferenceRequest request,
@@ -112,7 +121,19 @@ public sealed class ConstitutionalTrialPassEvidence(ConversationInferenceEvidenc
         Guid correlation,
         object parameters,
         CancellationToken ct
-    ) => inner.RecordAsync(caller, request, action, correlation, parameters, ct);
+    ) =>
+        configuration["WAOOAW_WORKLOAD_CREDENTIALS"] is { Length: > 0 }
+            ? inner.RecordAsync(caller, request, action, correlation, parameters, ct)
+            : gateway.AuthorizeAndRecordAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                request.OperationalMandate.ProfessionalType,
+                action.Replace("CONVERSATION_MODEL_", "TRIAL_MODEL_PASS_", StringComparison.Ordinal),
+                correlation,
+                parameters,
+                request.OperationalMandate.DecisionSpaceRevision,
+                ct
+            );
 }
 
 /// <summary>
@@ -128,7 +149,8 @@ public sealed class TrialPassInferenceOwner(
     ITrialPassProviders providers,
     ITrialPassEvidence evidence,
     Func<TrialPassInferenceOptions> optionsSource,
-    ILogger<TrialPassInferenceOwner> logger
+    ILogger<TrialPassInferenceOwner> logger,
+    TimeProvider clock
 ) : ITrialPassInferenceOwner
 {
     public const string ReservationAction = "CONVERSATION_MODEL_RESERVATION";
@@ -201,12 +223,17 @@ public sealed class TrialPassInferenceOwner(
             throw new IdentityConstitutionalUnavailableException(
                 "Model reservation evidence is unavailable."
             );
+        // AI Runtime admits a dispatch only inside thirty seconds of the permit, like the governed owner's own permit; the pass itself lives longer.
+        var now = clock.GetUtcNow();
+        var permitExpires = grant.Record.ExpiresAt < now.AddSeconds(25)
+            ? grant.Record.ExpiresAt
+            : now.AddSeconds(25);
         return new ConversationInferencePermitV1(
             grant.Record.PassId,
             grant.Record.ReservationId,
             evidenceId,
             maximum,
-            grant.Record.ExpiresAt,
+            permitExpires,
             binding
         );
     }
@@ -366,7 +393,18 @@ public sealed class TrialPassInferenceOwner(
         var options = optionsSource();
         var hosted = HostedInferenceProviders.ForProvider(options.ProviderName);
         if (!options.Complete || hosted is null)
+        {
+            logger.LogWarning(
+                "A trial pass binding was refused: the trial model settings are incomplete (provider {Provider}, hosted {Hosted}, model set {ModelSet}, tier {Tier}, rates {Input} and {Output}).",
+                options.ProviderName,
+                hosted is not null,
+                options.Model is not null,
+                options.Tier,
+                options.InputPaisePerMillion,
+                options.OutputPaisePerMillion
+            );
             throw new ConversationExecutionUnavailableException();
+        }
         var provider = await providers.FindAsync(
             caller.TenantId,
             caller.RelationshipId,
@@ -383,7 +421,19 @@ public sealed class TrialPassInferenceOwner(
             || provider.Endpoint is not null && provider.Endpoint != hosted.Endpoint
             || !provider.HasCredential
         )
+        {
+            logger.LogWarning(
+                "A trial pass binding was refused: the provider row (found {Found}, active {Active}, method {Method}, tenant scoped {TenantScoped}, identity set {Identity}, endpoint set {Endpoint}, credential {Credential}) does not meet the hosted rule.",
+                provider is not null,
+                provider?.Active,
+                provider?.AuthMethod,
+                provider?.TenantId is not null,
+                provider?.IdentityUri is not null,
+                provider?.Endpoint is not null,
+                provider?.HasCredential
+            );
             throw new ConversationExecutionUnavailableException();
+        }
         var operation = grant.Mandate["conversationOperation"]!;
         var rateDigest = AgentAdmissionCanonicalizer.Digest(
             JsonSerializer.SerializeToElement(

@@ -12,6 +12,6 @@ OUT="${OUT_DIR:-$ROOT/test-results/conversation-scenarios}"
 mkdir -p "$OUT"
 chmod 0777 "$OUT"
 exec docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e NODE_PATH=/opt/waooaw-web/node_modules \
-  -e RUN_FILE="/syn/$RUN.json" -e BASE="${BASE:-https://cp.demo.waooaw.com}" -e ONLY="${ONLY:-}" -e OUT=/out \
+  -e RUN_FILE="/syn/$RUN.json" -e BASE="${BASE:-https://cp.demo.waooaw.com}" -e ONLY="${ONLY:-}" -e OFFSET="${OFFSET:-0}" -e OUT=/out \
   -v /workspaces/.synthetic-customers:/syn:ro -v "$ROOT/tests/journey-acceptance/scenarios":/scenarios:ro -v "$OUT":/out \
   --entrypoint sh "$IMAGE" -c "cd /opt/waooaw-web && node /scenarios/conversation-scenarios.cjs"
