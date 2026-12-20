@@ -1,6 +1,7 @@
 // Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.5 and architecture/reference/components/ai-native-trial-trial-pass-proposal.md (WC220-R016, R018, R067)
 // Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
-// Constitutional basis: C-001, C-023, C-059, C-063, C-101
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+// Constitutional basis: C-001, C-023, C-059, C-063, C-078, C-101
 
 using System.Security.Cryptography;
 using System.Text;
@@ -33,6 +34,7 @@ public static class TrialModelPassCodes
     public const string Replayed = "TRIAL_PASS_REPLAYED";
     public const string CeilingExceeded = "TRIAL_PASS_CEILING_EXCEEDED";
     public const string ScopeMismatch = "TRIAL_PASS_SCOPE_MISMATCH";
+    public const string LayerDigestMismatch = "TRIAL_PASS_LAYER_DIGEST_MISMATCH";
 }
 
 /// <summary>The settings of the pass. Everything is off or the stricter value unless the setting says otherwise.</summary>
@@ -85,12 +87,34 @@ public sealed record TrialModelPassRecord(
     string MandateJson,
     DateTimeOffset ExpiresAt,
     string State,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    Guid? ConsumedExecutionId = null
 )
 {
     public const string Minted = "MINTED";
     public const string Consumed = "CONSUMED";
 }
+
+/// <summary>Which step of the one governed generation a pass is being asked for. Only the reserve step uses the pass up.</summary>
+public enum TrialPassInferencePhase
+{
+    /// <summary>Read the binding: the pass is minted and in force, or already used by this same execution.</summary>
+    Resolve,
+
+    /// <summary>Reconcile: the pass is the one minted, whatever its state or age (a read that answers nothing is not a use).</summary>
+    Inspect,
+
+    /// <summary>Settle, release or reconcile: the pass was used by exactly this execution (financial steps stay possible after the pass expires).</summary>
+    Settle,
+}
+
+/// <summary>What a pass proves for one generation: the stored pass, the layer it names as published now, and the one prompt digest of that layer.</summary>
+public sealed record TrialPassInferenceGrant(
+    TrialModelPassRecord Record,
+    JsonObject Mandate,
+    PromptLayer Layer,
+    string PromptDigest
+);
 
 public sealed record TrialModelPassIssued(
     Guid PassId,
@@ -129,7 +153,7 @@ public interface ITrialReservationProof
     );
 }
 
-/// <summary>Until the billing lookup is wired no pass can be minted: the pass never relies on the caller's word for a reservation.</summary>
+/// <summary>For tests and hosts with no billing client: no pass can be minted, because the pass never relies on the caller's word for a reservation.</summary>
 public sealed class UnconfiguredTrialReservationProof : ITrialReservationProof
 {
     public Task<long?> HeldPaiseAsync(
@@ -164,6 +188,16 @@ public interface ITrialModelPassStore
         Guid tenantId,
         Guid relationshipId,
         Guid passId,
+        DateTimeOffset now,
+        CancellationToken ct
+    );
+
+    /// <summary>Marks the pass used by one generation execution, once, in one statement: false for a pass that is not minted, is expired, or was already used.</summary>
+    Task<bool> TryConsumeForExecutionAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        Guid executionId,
         DateTimeOffset now,
         CancellationToken ct
     );
@@ -345,6 +379,162 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.Replayed);
     }
 
+    /// <summary>
+    /// The prompt wrapper the pass's layer is sent under. The one prompt digest of a pass layer (the value in the pass, in the binding and
+    /// recomputed by AI Runtime's provider before it sends the prompt) is the digest of the artifact {schemaVersion, systemPrompt, wrapper} with this wrapper.
+    /// </summary>
+    public const string PromptWrapper = "RAW_SYSTEM_DOUBLE_NEWLINE";
+
+    public const string ModelPolicyRef = "trial-planner-model";
+    public const string ModelPolicyVersion = "1";
+
+    /// <summary>The digest of the layer's prompt artifact: sha256 of the compact, key-sorted JSON AI Runtime's canonical() writes for the same artifact.</summary>
+    public static string ArtifactDigest(string systemPrompt) =>
+        Digest(ArtifactCanonical(systemPrompt));
+
+    /// <summary>Written by hand so that every character is written as Python's json.dumps(sort_keys, compact, ensure_ascii=False) writes it, whatever the encoder default.</summary>
+    internal static string ArtifactCanonical(string systemPrompt)
+    {
+        var builder = new StringBuilder("{\"schemaVersion\":\"1.0\",\"systemPrompt\":\"");
+        foreach (var character in systemPrompt)
+        {
+            switch (character)
+            {
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                case '\b':
+                    builder.Append("\\b");
+                    break;
+                case '\f':
+                    builder.Append("\\f");
+                    break;
+                case < ' ':
+                    builder.Append("\\u").Append(((int)character).ToString("x4"));
+                    break;
+                default:
+                    builder.Append(character);
+                    break;
+            }
+        }
+        return builder.Append("\",\"wrapper\":\"").Append(PromptWrapper).Append("\"}").ToString();
+    }
+
+    /// <summary>
+    /// A pass as sufficient authority for one governed generation, and nothing else: the pass is read from its own store row (never from what the caller
+    /// presented), must be the one minted (same digest, tenant, relationship and scope), must name a layer that is still published whose prompt digest is
+    /// the one in the pass, and must be unexpired. Resolve also accepts a pass already used by this same execution; settle needs exactly that.
+    /// </summary>
+    public async Task<TrialPassInferenceGrant> AuthorizeInferenceAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        string presentedDigest,
+        Guid executionId,
+        TrialPassInferencePhase phase,
+        CancellationToken ct
+    )
+    {
+        if (!options.Enabled)
+            throw new TrialModelPassException(TrialModelPassCodes.Off);
+        var now = clock.GetUtcNow();
+        var record =
+            await store.FindAsync(tenantId, relationshipId, passId, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+        if (
+            record.MandateDigest != presentedDigest
+            || JsonNode.Parse(record.MandateJson) is not JsonObject stored
+            || Text(stored, "mandateDigest") != record.MandateDigest
+            || DigestOf(stored) != record.MandateDigest
+            || Text(stored, "tenantId") != tenantId.ToString("D")
+            || Text(stored, "relationshipId") != relationshipId.ToString("D")
+            || Text(stored, "mandateId") != passId.ToString("D")
+            || Text(stored, "relationshipLifecycle") != "TRIAL_ACTIVE"
+            || Text(stored, "engagementMode") != "TRIAL"
+            || stored["stopped"]?.GetValue<bool>() != false
+            || stored["trialPass"] is not JsonObject terms
+            || terms["ceilingPaise"]?.GetValue<long>() != record.CeilingPaise
+            || Text(terms, "reservationId") != record.ReservationId.ToString("D")
+        )
+            throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+        var operation = stored["conversationOperation"] as JsonObject;
+        var policy = operation?["promptPolicy"] as JsonObject;
+        var model = operation?["modelPolicy"] as JsonObject;
+        if (
+            Text(operation, "kind") != Kind
+            || Text(operation, "governedAction") != GovernedAction
+            || Text(terms, "layer") is not { } pin
+            || !AllowedLayers.TryGetValue(pin, out var named)
+            || Text(policy, "ref") != named.Name
+            || Text(policy, "version") != named.Version.ToString()
+            || Text(model, "ref") != ModelPolicyRef
+            || Text(model, "version") != ModelPolicyVersion
+            || Text(model, "digest") != Digest($"{ModelPolicyRef}@{ModelPolicyVersion}")
+            || stored["permittedActions"] is not JsonArray { Count: 1 } actions
+            || actions[0]?.GetValue<string>() != GovernedAction
+        )
+            throw new TrialModelPassException(TrialModelPassCodes.ScopeMismatch);
+        var layer = await layers.FindAsync(named.Name, named.Version, ct);
+        if (layer is null || layer.Status != "PUBLISHED")
+            throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
+        var promptDigest = ArtifactDigest(layer.Text);
+        if (Text(policy, "digest") != promptDigest || Text(stored, "promptDigest") != promptDigest)
+            throw new TrialModelPassException(TrialModelPassCodes.LayerDigestMismatch);
+        var usedHere =
+            record.State == TrialModelPassRecord.Consumed
+            && record.ConsumedExecutionId == executionId;
+        if (phase == TrialPassInferencePhase.Settle)
+        {
+            if (!usedHere)
+                throw new TrialModelPassException(TrialModelPassCodes.Replayed);
+        }
+        else if (phase == TrialPassInferencePhase.Resolve)
+        {
+            if (record.ExpiresAt <= now)
+                throw new TrialModelPassException(TrialModelPassCodes.Expired);
+            if (record.State != TrialModelPassRecord.Minted && !usedHere)
+                throw new TrialModelPassException(TrialModelPassCodes.Replayed);
+        }
+        return new TrialPassInferenceGrant(record, stored, layer, promptDigest);
+    }
+
+    /// <summary>Uses the pass up for one execution, atomically: of two callers at most one wins, and a pass used before, or expired, never does.</summary>
+    public async Task ConsumeForInferenceAsync(
+        TrialPassInferenceGrant grant,
+        Guid executionId,
+        CancellationToken ct
+    )
+    {
+        if (!options.Enabled)
+            throw new TrialModelPassException(TrialModelPassCodes.Off);
+        var now = clock.GetUtcNow();
+        if (grant.Record.ExpiresAt <= now)
+            throw new TrialModelPassException(TrialModelPassCodes.Expired);
+        if (
+            !await store.TryConsumeForExecutionAsync(
+                grant.Record.TenantId,
+                grant.Record.RelationshipId,
+                grant.Record.PassId,
+                executionId,
+                now,
+                ct
+            )
+        )
+            throw new TrialModelPassException(TrialModelPassCodes.Replayed);
+    }
+
     private static TrialModelPassIssued Issued(TrialModelPassRecord record) =>
         new(
             record.PassId,
@@ -373,7 +563,8 @@ public sealed class TrialModelPassService(
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
         mandate["promptVersion"] = wanted.Version.ToString();
-        mandate["promptDigest"] = layer.TextDigest;
+        var promptDigest = ArtifactDigest(layer.Text);
+        mandate["promptDigest"] = promptDigest;
         mandate["deadline"] = expires.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         mandate["billingReservationRef"] = request.ReservationId.ToString("D");
         mandate["conversationOperation"] = new JsonObject
@@ -386,7 +577,7 @@ public sealed class TrialModelPassService(
             {
                 ["ref"] = wanted.Name,
                 ["version"] = wanted.Version.ToString(),
-                ["digest"] = layer.TextDigest,
+                ["digest"] = promptDigest,
             },
             ["modelPolicy"] = new JsonObject
             {
@@ -536,6 +727,34 @@ public sealed class InMemoryTrialModelPassStore : ITrialModelPassStore
             )
                 return Task.FromResult(false);
             _passes[passId] = pass with { State = TrialModelPassRecord.Consumed };
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<bool> TryConsumeForExecutionAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        Guid executionId,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        lock (_gate)
+        {
+            if (
+                !_passes.TryGetValue(passId, out var pass)
+                || pass.TenantId != tenantId
+                || pass.RelationshipId != relationshipId
+                || pass.State != TrialModelPassRecord.Minted
+                || pass.ExpiresAt <= now
+            )
+                return Task.FromResult(false);
+            _passes[passId] = pass with
+            {
+                State = TrialModelPassRecord.Consumed,
+                ConsumedExecutionId = executionId,
+            };
             return Task.FromResult(true);
         }
     }

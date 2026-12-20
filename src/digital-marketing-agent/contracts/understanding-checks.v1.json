@@ -228,6 +228,211 @@
       }
     }
   },
+  "conversation": {
+    "description": "Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R002 (a plain reply to the question just asked fills that tile without a model; wording in English, Hindi and Marathi), WC223-R003 (one exception question for a concern the model raised, or for a name that differs from the registered one) and WC223-R004 (an answered question is not asked again). Constitutional basis: C-001, C-059, C-101. Payload keys read by the adapter: `askedPieceId` (at the top level or inside `planner`: the piece of the question the customer is answering; when absent the agent derives it from the piece states) and `readerResult.answeredPieceId` and `readerResult.concerns` (a list of {pieceId, kind CONFLICT, UNVERIFIABLE or AMBIGUOUS, reason, suggestion} from the model reader). Words only; patterns are matched case-insensitively at the start (leaders) or the end (trailers) of the customer's words.",
+    "maximumBareWords": 30,
+    "bare": {
+      "description": "A bare reply is taken as the answer for a short-answer tile only when it looks like one: few words and none of the words of a sentence about something else. Greetings and thanks alone are not an answer to any question.",
+      "noiseWords": ["hello", "hi", "hey", "hii", "namaste", "thanks", "thank", "you", "thx", "नमस्ते", "नमस्कार", "धन्यवाद", "शुक्रिया", "आभार"],
+      "rejectWords": ["we", "i", "my", "our", "are", "is", "am", "was", "were", "want", "need", "please", "get", "have", "has", "can", "will", "would", "like", "open", "every", "month", "year", "week", "enquiries", "customers", "clients", "thanks", "hello"],
+      "pieces": {
+        "name": {"maximumWords": 5, "reject": true},
+        "kind": {"maximumWords": 6, "reject": true},
+        "where": {"maximumWords": 7, "reject": true}
+      }
+    },
+    "maximumCheckWords": 12,
+    "maximumItems": 12,
+    "maximumItemWords": 6,
+    "choicePieces": ["name"],
+    "listPieces": ["serv"],
+    "listSeparators": "\\s*[,;/&]\\s*|\\s+(?:and|plus|aur|और|तथा|आणि|व)\\s+",
+    "droppedTail": ["and", "or", "the", "a", "an", "of", "with", "for", "to", "that", "aur", "और", "आणि"],
+    "questionWords": {
+      "en": ["what", "why", "how", "when", "where", "who", "which", "whom", "whose"],
+      "hi": ["क्या", "कैसे", "क्यों", "कब", "कहाँ", "कहां", "कौन", "कितना", "कितने"],
+      "mr": ["काय", "कसे", "कसा", "कशी", "केव्हा", "कधी", "कुठे", "कोण", "किती"]
+    },
+    "leaders": {
+      "place": [
+        "^(?:(?:we|i)\\s+(?:are|am)\\s+|it\\s+is\\s+|it's\\s+|its\\s+|(?:my|our)\\s+(?:business|shop|studio|salon|clinic|parlou?r)\\s+is\\s+)?(?:based\\s+|located\\s+|situated\\s+)?(?:in|at|near|around)\\s+",
+        "^(?:हम|मैं|हमारा\\s+\\S+|मेरा\\s+\\S+)\\s+",
+        "^(?:आम्ही|मी|आमचे\\s+\\S+|माझे\\s+\\S+)\\s+"
+      ],
+      "name": [
+        "^(?:(?:my|our)\\s+(?:business|shop|studio|salon|clinic|parlou?r)\\s+(?:name\\s+)?is\\s+|(?:the\\s+)?name\\s+is\\s+|this\\s+is\\s+|it\\s+is\\s+|it's\\s+|we\\s+are\\s+|i\\s+am\\s+)",
+        "^(?:हमारे|मेरे)\\s+\\S+\\s+का\\s+नाम\\s+",
+        "^(?:आमच्या|माझ्या)\\s+\\S+\\s+(?:चे|ची|चा)\\s+नाव\\s+"
+      ],
+      "kind": [
+        "^(?:we\\s+(?:run|are|have)|i\\s+(?:run|am|have)|it\\s+is|it's)\\s+(?:an?\\s+)?",
+        "^(?:हम|मैं)\\s+",
+        "^(?:आम्ही|मी)\\s+"
+      ],
+      "serv": [
+        "^(?:we|i)\\s+(?:mainly\\s+|mostly\\s+)?(?:offer|provide|do|sell|have|give|specialise\\s+in|specialize\\s+in)\\s+",
+        "^(?:our|my)\\s+(?:services?|products?)\\s+(?:are|is|include)\\s+",
+        "^(?:services?|products?)\\s*[:\\-]\\s*",
+        "^(?:हम|मैं)\\s+",
+        "^(?:आम्ही|मी)\\s+"
+      ],
+      "who": [
+        "^(?:(?:my|our)\\s+)?(?:customers?|clients?)\\s+(?:are|is)\\s+",
+        "^(?:(?:हमारे|मेरे)\\s+)?(?:ग्राहक|कस्टमर|क्लाइंट)\\s+",
+        "^(?:(?:आमचे|माझे)\\s+)?(?:ग्राहक|कस्टमर|क्लायंट)\\s+"
+      ],
+      "why": [
+        "^(?:(?:my|our)\\s+)?(?:customers?|clients?)\\s+(?:choose|chooses|chose|pick|picks|come\\s+to|like|prefer|trust)\\s+(?:me|us)\\s+(?:for|because\\s+of|because|since|as)\\s+",
+        "^(?:because\\s+of|because|since)\\s+",
+        "^(?:(?:हमारे|मेरे)\\s+)?(?:ग्राहक|कस्टमर|क्लाइंट)\\s+(?:मुझे|हमें|हमको)\\s+",
+        "^(?:(?:आमचे|माझे)\\s+)?(?:ग्राहक|कस्टमर|क्लायंट)\\s+(?:मला|आम्हाला)\\s+"
+      ],
+      "default": [
+        "^(?:it\\s+is|it's|its)\\s+"
+      ]
+    },
+    "trailers": {
+      "place": [
+        "\\s+(?:में|मे|मध्ये|येथे|इथे)(?:\\s+(?:हैं|हूँ|हूं|है|आहे|आहोत|आहेत))?$",
+        "\\s+(?:हैं|हूँ|हूं|है|आहे|आहोत|आहेत)$"
+      ],
+      "text": [
+        "\\s+(?:करते हैं|करती हैं|करती हूँ|करती हूं|करता हूँ|करता हूं|देते हैं|देती हैं|चुनते हैं|चुनती हैं|हैं|है|आहेत|आहे|करतो|करते|देतो|देते|देतात|निवडतात)$"
+      ]
+    },
+    "asks": {
+      "name": {"hi": "आपके व्यवसाय का नाम क्या है?", "mr": "तुमच्या व्यवसायाचे नाव काय आहे?"},
+      "kind": {"hi": "आप किस तरह का व्यवसाय चलाते हैं?", "mr": "तुम्ही कोणत्या प्रकारचा व्यवसाय चालवता?"},
+      "where": {"hi": "आपका व्यवसाय किस इलाके और शहर में है?", "mr": "तुमचा व्यवसाय कोणत्या भागात आणि शहरात आहे?"},
+      "serv": {"hi": "आप अपने ग्राहकों को क्या देते हैं?", "mr": "तुम्ही तुमच्या ग्राहकांना काय देता?"},
+      "who": {"hi": "आपके ज़्यादातर ग्राहक कौन हैं?", "mr": "तुमचे बहुतेक ग्राहक कोण आहेत?"},
+      "why": {"hi": "आपके ग्राहक आपको क्यों चुनते हैं?", "mr": "तुमचे ग्राहक तुम्हाला का निवडतात?"},
+      "ig": {"hi": "क्या आपके व्यवसाय का इंस्टाग्राम पेज है? अगर है, तो उसका हैंडल क्या है?", "mr": "तुमच्या व्यवसायाचे इंस्टाग्राम पेज आहे का? असल्यास त्याचा हँडल काय आहे?"}
+    },
+    "examples": {
+      "name": {"en": "Glow Studio", "hi": "ग्लो स्टूडियो", "mr": "ग्लो स्टुडिओ"},
+      "kind": {"en": "a beauty studio", "hi": "एक ब्यूटी स्टूडियो", "mr": "एक ब्यूटी स्टुडिओ"},
+      "where": {"en": "Viman Nagar, Pune", "hi": "विमान नगर, पुणे", "mr": "विमान नगर, पुणे"},
+      "serv": {"en": "bridal makeup, nail art, hair styling", "hi": "ब्राइडल मेकअप, नेल आर्ट, हेयर स्टाइलिंग", "mr": "ब्रायडल मेकअप, नेल आर्ट, हेअर स्टायलिंग"},
+      "who": {"en": "working women aged 25 to 40", "hi": "25 से 40 साल की कामकाजी महिलाएँ", "mr": "25 ते 40 वयाच्या नोकरदार महिला"},
+      "why": {"en": "good quality and hygiene", "hi": "अच्छी क्वालिटी और साफ़-सफ़ाई", "mr": "चांगली क्वालिटी आणि स्वच्छता"}
+    },
+    "couldNotRead": {
+      "example": {
+        "en": "I could not make out {label} from that. {ask} For example: {example}",
+        "hi": "इससे मुझे {label} समझ नहीं आया। {ask} जैसे: {example}",
+        "mr": "यातून मला {label} समजले नाही. {ask} उदाहरणार्थ: {example}"
+      },
+      "plain": {
+        "en": "I could not make out {label} from that. {ask}",
+        "hi": "इससे मुझे {label} समझ नहीं आया। {ask}",
+        "mr": "यातून मला {label} समजले नाही. {ask}"
+      }
+    },
+    "stillNeed": {
+      "reason": {
+        "en": ["I am asking again because {reason}.", "I still need this one, because {reason}."],
+        "hi": ["फिर से पूछना ज़रूरी है क्योंकि {reason}।"],
+        "mr": ["पुन्हा विचारणे गरजेचे आहे कारण {reason}."]
+      },
+      "plain": {
+        "en": ["I still need this one to finish our picture.", "I am asking again because this one is still empty."],
+        "hi": ["हमारी तस्वीर पूरी करने के लिए यह जानकारी अभी भी चाहिए।"],
+        "mr": ["आपले चित्र पूर्ण करण्यासाठी ही माहिती अजून हवी आहे."]
+      }
+    },
+    "reflect": {
+      "told": {"en": "You told me: {items}.", "hi": "आपने बताया: {items}।", "mr": "तुम्ही सांगितले: {items}."},
+      "picked": {
+        "en": "From your words I picked up: {items}. These are only my guesses until you confirm them on the board.",
+        "hi": "आपकी बातों से मैंने यह समझा: {items}। जब तक आप बोर्ड पर पक्का नहीं करते, यह सिर्फ़ मेरा अंदाज़ा है।",
+        "mr": "तुमच्या बोलण्यातून मला हे समजले: {items}. तुम्ही बोर्डवर पक्के करेपर्यंत हा फक्त माझा अंदाज आहे."
+      },
+      "nothingNew": {
+        "en": ["Thank you, I already had {items}, so nothing changed."],
+        "hi": ["धन्यवाद, {items} पहले से मेरे पास था, इसलिए कुछ नहीं बदला।"],
+        "mr": ["धन्यवाद, {items} आधीच माझ्याकडे होते, त्यामुळे काहीही बदलले नाही."]
+      },
+      "nothingNewPlain": {
+        "en": ["I already had that, so nothing changed."],
+        "hi": ["यह पहले से हमारे बोर्ड पर है, इसलिए कुछ नहीं बदला।"],
+        "mr": ["हे आधीच आपल्या बोर्डवर आहे, त्यामुळे काहीही बदलले नाही."]
+      },
+      "nothingRead": {
+        "en": ["I could not read anything I can be sure of from that yet."],
+        "hi": ["इससे अभी कुछ भी पक्का समझ नहीं आया।"],
+        "mr": ["यातून मला अजून काहीही नक्की समजले नाही."]
+      },
+      "more": {"en": "{items} and {n} more", "hi": "{items} और {n} अन्य", "mr": "{items} आणि आणखी {n}"},
+      "joiner": {"en": " and ", "hi": " और ", "mr": " आणि "}
+    },
+    "answerLines": {
+      "CONFIRMED": {"hi": "धन्यवाद, यह पक्का हो गया। {Label}: {value}।", "mr": "धन्यवाद, हे पक्के झाले. {Label}: {value}."},
+      "CLEARED": {
+        "hi": "बताने के लिए धन्यवाद। मैंने इसे बोर्ड से हटा दिया है, ताकि कुछ गलत न रहे। अब इंतज़ार है: {label}।",
+        "mr": "सांगितल्याबद्दल धन्यवाद. मी हे बोर्डवरून काढले आहे, म्हणजे काहीही चुकीचे राहणार नाही. आता प्रतीक्षा: {label}."
+      },
+      "ALREADY": {"hi": "{Label} पहले से बोर्ड पर इसी तरह है, इसलिए कुछ नहीं बदला।", "mr": "{Label} आधीच बोर्डवर असेच आहे, त्यामुळे काहीही बदलले नाही."},
+      "NEEDS_WORDS": {"hi": "{label} के लिए सिर्फ़ हाँ या ना काफ़ी नहीं है; कृपया कुछ शब्द बताइए।", "mr": "{label} साठी फक्त हो किंवा नाही पुरेसे नाही; कृपया थोडे शब्द सांगा."},
+      "UNSURE": {"hi": "{label} के लिए यह साफ़ नहीं हुआ कि हाँ है या ना।", "mr": "{label} साठी हो की नाही ते स्पष्ट झाले नाही."},
+      "SKIPPED": {"hi": "ठीक है, {label} को अभी छोड़ देते हैं।", "mr": "ठीक आहे, {label} सध्या सोडून देऊ."}
+    },
+    "choiceWords": {
+      "filler": ["the", "one", "name", "use", "please", "i", "will", "want", "go", "with", "number", "option", "it", "is", "that", "this", "ok", "okay", "को", "वाला", "वाली", "नंबर", "क्रमांक", "ji", "जी"],
+      "first": ["1", "one", "first", "registered", "registration", "old", "earlier", "original", "एक", "पहला", "पहली", "रजिस्टर्ड", "पहिला", "पहिले", "नोंदणीकृत"],
+      "second": ["2", "two", "second", "typed", "new", "latest", "दो", "दूसरा", "दूसरी", "नया", "दुसरा", "दुसरे", "दोन", "नवीन"]
+    },
+    "choice": {
+      "registered": {
+        "en": "You typed “{typed}”, but our registration says “{held}”. Which name should I use? Say 1 for “{held}”, or 2 for “{typed}”.",
+        "hi": "आपने “{typed}” लिखा, लेकिन रजिस्ट्रेशन में “{held}” है। मैं कौन सा नाम इस्तेमाल करूँ? “{held}” के लिए 1 कहिए, या “{typed}” के लिए 2।",
+        "mr": "तुम्ही “{typed}” लिहिले, पण नोंदणीत “{held}” आहे. मी कोणते नाव वापरू? “{held}” साठी 1 सांगा, किंवा “{typed}” साठी 2."
+      },
+      "held": {
+        "en": "You typed “{typed}”, but I have “{held}”. Which name should I use? Say 1 for “{held}”, or 2 for “{typed}”.",
+        "hi": "आपने “{typed}” लिखा, लेकिन मेरे पास “{held}” है। मैं कौन सा नाम इस्तेमाल करूँ? “{held}” के लिए 1 कहिए, या “{typed}” के लिए 2।",
+        "mr": "तुम्ही “{typed}” लिहिले, पण माझ्याकडे “{held}” आहे. मी कोणते नाव वापरू? “{held}” साठी 1 सांगा, किंवा “{typed}” साठी 2."
+      }
+    },
+    "concern": {
+      "CONFLICT": {
+        "suggest": {
+          "en": "About “{value}”: {reason}. Did you mean {suggestion}? Say yes for {suggestion}, or no to keep “{value}”.",
+          "hi": "“{value}” के बारे में: {reason}। क्या आपका मतलब {suggestion} है? {suggestion} के लिए हाँ कहिए, या “{value}” रखने के लिए ना कहिए।",
+          "mr": "“{value}” बद्दल: {reason}. तुम्हाला {suggestion} म्हणायचे आहे का? {suggestion} साठी हो म्हणा, किंवा “{value}” ठेवण्यासाठी नाही म्हणा."
+        },
+        "plain": {
+          "en": "About “{value}”: {reason}. Could you tell me the right one?",
+          "hi": "“{value}” के बारे में: {reason}। क्या आप सही वाला बता सकते हैं?",
+          "mr": "“{value}” बद्दल: {reason}. तुम्ही बरोबर ते सांगू शकता का?"
+        }
+      },
+      "UNVERIFIABLE": {
+        "suggest": {
+          "en": "I could not check “{value}”: {reason}. Did you mean {suggestion}? Say yes for {suggestion}, or no to keep “{value}”.",
+          "hi": "मैं “{value}” जाँच नहीं सका: {reason}। क्या आपका मतलब {suggestion} है? {suggestion} के लिए हाँ कहिए, या “{value}” रखने के लिए ना कहिए।",
+          "mr": "मला “{value}” तपासता आले नाही: {reason}. तुम्हाला {suggestion} म्हणायचे आहे का? {suggestion} साठी हो म्हणा, किंवा “{value}” ठेवण्यासाठी नाही म्हणा."
+        },
+        "plain": {
+          "en": "I could not check “{value}”: {reason}. Is it right? Say yes to keep it, or tell me the correct one.",
+          "hi": "मैं “{value}” जाँच नहीं सका: {reason}। क्या यह सही है? रखने के लिए हाँ कहिए, या सही वाला बताइए।",
+          "mr": "मला “{value}” तपासता आले नाही: {reason}. हे बरोबर आहे का? ठेवण्यासाठी हो म्हणा, किंवा बरोबर ते सांगा."
+        }
+      },
+      "AMBIGUOUS": {
+        "suggest": {
+          "en": "“{value}” could mean more than one thing: {reason}. Did you mean {suggestion}? Say yes for {suggestion}, or no to keep “{value}”.",
+          "hi": "“{value}” के एक से ज़्यादा मतलब हो सकते हैं: {reason}। क्या आपका मतलब {suggestion} है? {suggestion} के लिए हाँ कहिए, या “{value}” रखने के लिए ना कहिए।",
+          "mr": "“{value}” चे एकापेक्षा जास्त अर्थ असू शकतात: {reason}. तुम्हाला {suggestion} म्हणायचे आहे का? {suggestion} साठी हो म्हणा, किंवा “{value}” ठेवण्यासाठी नाही म्हणा."
+        },
+        "plain": {
+          "en": "“{value}” could mean more than one thing: {reason}. Which one did you mean?",
+          "hi": "“{value}” के एक से ज़्यादा मतलब हो सकते हैं: {reason}। आपका मतलब कौन सा है?",
+          "mr": "“{value}” चे एकापेक्षा जास्त अर्थ असू शकतात: {reason}. तुम्हाला कोणता म्हणायचा आहे?"
+        }
+      }
+    }
+  },
   "skip": {
     "maximumLength": 60,
     "patterns": [

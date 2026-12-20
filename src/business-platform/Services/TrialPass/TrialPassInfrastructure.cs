@@ -1,6 +1,9 @@
 // Implements: architecture/reference/components/ai-native-trial-trial-pass-proposal.md (WC220-R016, WC220-R018, WC220-R067)
-// Constitutional basis: C-001, C-023, C-059, C-063, C-101
+// Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+// Constitutional basis: C-001, C-023, C-059, C-063, C-078, C-101
 
+using System.Net;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Npgsql;
 using Waooaw.BusinessPlatform.Services.Context;
@@ -11,7 +14,7 @@ namespace Waooaw.BusinessPlatform.Services.TrialPass;
 public sealed class PostgresTrialModelPassStore(string connectionString) : ITrialModelPassStore
 {
     private const string Columns =
-        "pass_id, tenant_id, relationship_id, turn_id, reservation_id, ceiling_paise, mandate_digest, mandate_json::text, expires_at, state, created_at";
+        "pass_id, tenant_id, relationship_id, turn_id, reservation_id, ceiling_paise, mandate_digest, mandate_json::text, expires_at, state, created_at, consumed_execution_id";
 
     public async Task<TrialModelPassRecord?> FindByTurnAsync(
         Guid tenantId,
@@ -108,6 +111,41 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
         }
     }
 
+    public async Task<bool> TryConsumeForExecutionAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        Guid executionId,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            // One statement, so two callers can never both win; the winner's execution is the only one that may settle.
+            await using var update = new NpgsqlCommand(
+                "UPDATE business.trial_model_passes SET state = 'CONSUMED', consumed_at = @n, consumed_execution_id = @x WHERE tenant_id = @t AND relationship_id = @r AND pass_id = @p AND state = 'MINTED' AND expires_at > @n",
+                connection,
+                transaction
+            );
+            update.Parameters.AddWithValue("t", tenantId);
+            update.Parameters.AddWithValue("r", relationshipId);
+            update.Parameters.AddWithValue("p", passId);
+            update.Parameters.AddWithValue("x", executionId);
+            update.Parameters.AddWithValue("n", now);
+            var won = await update.ExecuteNonQueryAsync(ct) == 1;
+            await transaction.CommitAsync(ct);
+            return won;
+        }
+    }
+
     private async Task<TrialModelPassRecord?> ReadAsync(
         string where,
         Guid tenantId,
@@ -147,7 +185,8 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
                 reader.GetString(7),
                 reader.GetFieldValue<DateTimeOffset>(8),
                 reader.GetString(9),
-                reader.GetFieldValue<DateTimeOffset>(10)
+                reader.GetFieldValue<DateTimeOffset>(10),
+                reader.IsDBNull(11) ? null : reader.GetGuid(11)
             );
         }
     }
@@ -192,6 +231,62 @@ public sealed class PostgresTrialPassParents(string connectionString) : ITrialPa
     }
 }
 
+/// <summary>
+/// Asks the billing engine, over its named HTTP client (the one that carries the operations token), whether the reservation exists on this tenant's and
+/// relationship's trial account, is still held, and what it holds. Fail closed: any error, any answer but 200, any mismatch or a hold that is not
+/// positive is no reservation.
+/// </summary>
+public sealed class HttpTrialReservationProof(IHttpClientFactory httpClientFactory)
+    : ITrialReservationProof
+{
+    public async Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient("WBE");
+            using var response = await client.GetAsync(
+                $"/trial/reservation-proof?tenant_id={tenantId:D}&relationship_id={relationshipId:D}&reservation_id={reservationId:D}",
+                ct
+            );
+            if (response.StatusCode != HttpStatusCode.OK)
+                return null;
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(ct),
+                cancellationToken: ct
+            );
+            var root = document.RootElement;
+            if (
+                root.ValueKind != JsonValueKind.Object
+                || root.GetProperty("tenantId").GetGuid() != tenantId
+                || root.GetProperty("relationshipId").GetGuid() != relationshipId
+                || root.GetProperty("reservationId").GetGuid() != reservationId
+                || root.GetProperty("held").ValueKind != JsonValueKind.True
+            )
+                return null;
+            var held = root.GetProperty("heldPaise").GetInt64();
+            return held > 0 ? held : null;
+        }
+        catch (Exception exception)
+            when (!ct.IsCancellationRequested
+                && exception
+                    is HttpRequestException
+                        or TaskCanceledException
+                        or JsonException
+                        or InvalidOperationException
+                        or KeyNotFoundException
+                        or FormatException
+            )
+        {
+            return null;
+        }
+    }
+}
+
 public sealed class PromptLayerStoreTrialPassLayers(IPromptLayerStore store) : ITrialPassLayers
 {
     public Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct) =>
@@ -217,11 +312,31 @@ public static class TrialPassRegistration
         services.AddSingleton<ITrialPassLayers>(provider => new PromptLayerStoreTrialPassLayers(
             provider.GetRequiredService<IPromptLayerStore>()
         ));
-        // Until billing can answer "does this reservation exist and what does it hold", no pass is minted: a caller's word is never enough.
-        services.AddSingleton<ITrialReservationProof, UnconfiguredTrialReservationProof>();
+        // Billing answers "does this reservation exist and what does it hold"; a caller's word is never enough.
+        services.AddSingleton<ITrialReservationProof>(provider => new HttpTrialReservationProof(
+            provider.GetRequiredService<IHttpClientFactory>()
+        ));
         services.AddSingleton<Func<TrialModelPassOptions>>(() =>
             TrialModelPassOptions.From(configuration)
         );
+        services.AddSingleton<Func<TrialPassInferenceOptions>>(() =>
+            TrialPassInferenceOptions.From(configuration)
+        );
+        services.AddSingleton<ITrialPassProviders>(_ => new PostgresTrialPassProviders(connection));
+        services.AddScoped<ITrialPassEvidence>(provider => new ConstitutionalTrialPassEvidence(
+            provider.GetRequiredService<IConfiguration>(),
+            provider.GetRequiredService<ConversationInferenceEvidence>(),
+            provider.GetRequiredService<IRelationshipConstitutionalGateway>()
+        ));
+        // The governed inference owner hands a request that carries a trial pass to this owner; with it unregistered every pass request is refused.
+        services.AddScoped<ITrialPassInferenceOwner>(provider => new TrialPassInferenceOwner(
+            provider.GetRequiredService<TrialModelPassService>(),
+            provider.GetRequiredService<ITrialPassProviders>(),
+            provider.GetRequiredService<ITrialPassEvidence>(),
+            provider.GetRequiredService<Func<TrialPassInferenceOptions>>(),
+            provider.GetRequiredService<ILogger<TrialPassInferenceOwner>>(),
+            provider.GetService<TimeProvider>() ?? TimeProvider.System
+        ));
         services.AddSingleton(provider => new TrialModelPassService(
             provider.GetRequiredService<Func<TrialModelPassOptions>>(),
             provider.GetRequiredService<ITrialPassParents>(),

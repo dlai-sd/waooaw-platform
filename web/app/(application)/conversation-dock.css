@@ -1,4 +1,5 @@
 /* WC-221 rows S-02, J-04, G-06 (docking), G-13, G-17 (phone sheet), J-02 (pointing chip), K-01 (hint), C-03 (failed sends), G-12, A-08.
+   WC223-R005: the check-note line is removed (a failed send now has one sentence and one button).
    The right-hand conversation (and the Guide) sits in the visible area: the pane header is pinned, the message list is the only
    scroll area, and the composer is pinned at the bottom. On a phone it is a bottom sheet above the bottom navigation.
    Colours and spacing come from the existing tokens only. Rules here beat the older dock rules by selector weight, not by order. */
@@ -195,14 +196,6 @@
   display: block;
   margin-block-end: var(--space-1, .25rem);
   color: var(--muted);
-}
-.conversation-message .check-note {
-  margin: var(--space-2, .5rem) 0 0;
-  color: var(--muted);
-}
-.conversation-message .check-note[data-kind="error"],
-.conversation-message .check-note[data-kind="again"] {
-  color: var(--color-error);
 }
 .conversation-error-action {
   min-block-size: var(--touch-target, 44px);

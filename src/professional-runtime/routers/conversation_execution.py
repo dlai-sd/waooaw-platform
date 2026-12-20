@@ -710,6 +710,7 @@ async def _dispatch_trial_induction(
             correlation_id=correlation_id,
             customer_text=body.content.text,
             answered_turns=answered_turns,
+            language=body.content.language,
             **new_call,
         )
         text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns)

@@ -2725,6 +2725,16 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc223-01-trial-prompt-layers.sql",
+   "sha": "a7c2676ee76aba4a",
+   "lines": 86
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc223-02-trial-pass-execution.sql",
+   "sha": "6249031bb37032e5",
+   "lines": 16
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

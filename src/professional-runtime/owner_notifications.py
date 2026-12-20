@@ -46,6 +46,17 @@ SEVERITIES = frozenset({"INFO", "LOW", "WARNING", "MEDIUM", "HIGH", "CRITICAL"})
 _TITLE_LIMIT = 60
 
 
+def canonical_numbers(value: Any) -> Any:
+    """An integral float becomes an integer, as Business Platform's canonical form writes it (1.0 is 1), so both sides hash the same bytes."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
+        return int(value)
+    if isinstance(value, dict):
+        return {key: canonical_numbers(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [canonical_numbers(item) for item in value]
+    return value
+
+
 class BusinessPlatformCallError(Exception):
     """Business Platform refused the call or could not be reached. The code is BP's closed code when it gave one."""
 
@@ -110,9 +121,9 @@ class SignedBusinessPlatformPost:
     ) -> dict[str, Any]:
         """The scope of the signed envelope is the body's own tenant and relationship, or the explicit pair for a route whose closed body carries neither."""
         # Same canonical form BP hashes: sorted keys, compact, and text that is not escaped to ASCII.
-        canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False, ensure_ascii=False).encode(
-            "utf-8"
-        )
+        canonical = json.dumps(
+            canonical_numbers(payload), separators=(",", ":"), sort_keys=True, allow_nan=False, ensure_ascii=False
+        ).encode("utf-8")
         try:
             identity = self._identity()
         except CredentialError as error:
@@ -138,9 +149,10 @@ class SignedBusinessPlatformPost:
             command_id=key,
             idempotency_key=key,
             expected_versions={},
-            issued_at=now,
-            not_before=now,
-            expires_at=now + 60,
+            # Two seconds back: the receiving container's clock may trail by a moment and refuses an envelope issued in its future.
+            issued_at=now - 2,
+            not_before=now - 2,
+            expires_at=now + 58,
             envelope_id=str(uuid4()),
             correlation_id=key,
         )

@@ -65,6 +65,7 @@ public sealed class TrialPlannerStateController(
         }
         catch (Exception error) when (error is InferenceWorkloadRejectedException or JsonException)
         {
+            logger.LogWarning(error, "A trial planner call was refused by the workload check.");
             return StatusCode(403, new { code = "TRIAL_PLANNER_AUTHORITY_DENIED" });
         }
 

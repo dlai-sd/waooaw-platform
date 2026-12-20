@@ -34,6 +34,22 @@ def paise_from_rupees(rupees: float) -> int:
     return max(0, int((Decimal(str(rupees)) * 100).to_integral_value(rounding=ROUND_CEILING)))
 
 
+# The upper-bound price of trial-spend-rates.v1.json (reference model: 4.0 USD in and 20.0 USD out per million tokens, 100 INR per USD).
+INPUT_PAISE_PER_MILLION_TOKENS = 40_000
+OUTPUT_PAISE_PER_MILLION_TOKENS = 200_000
+
+
+def paise_from_tokens(input_tokens: int, output_tokens: int) -> int:
+    """What a call really used, priced at the rates file's conservative upper bound and rounded up, for a call that reports tokens but no cost."""
+    return max(
+        0,
+        -(
+            -(max(0, input_tokens) * INPUT_PAISE_PER_MILLION_TOKENS + max(0, output_tokens) * OUTPUT_PAISE_PER_MILLION_TOKENS)
+            // 1_000_000
+        ),
+    )
+
+
 @dataclass(frozen=True)
 class Measured:
     """One call. `measured` is False when the amount is the reservation itself because the call reported no cost of its own."""

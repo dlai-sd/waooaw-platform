@@ -283,8 +283,8 @@
   },
   {
    "path": "src/professional-runtime/employment_air_gateway.py",
-   "sha": "1aa4182114263691",
-   "lines": 259,
+   "sha": "6a358c1ae51c1bc3",
+   "lines": 260,
    "symbols": [
     "class EmploymentAirGateway:26"
    ]
@@ -406,8 +406,8 @@
   },
   {
    "path": "src/professional-runtime/holder_client_support.py",
-   "sha": "6aaa4adf012e9057",
-   "lines": 127,
+   "sha": "8d9fcbe5225be9b9",
+   "lines": 128,
    "symbols": [
     "class SigningIdentity:38",
     "def delegation_private_key:48",
@@ -560,19 +560,20 @@
   },
   {
    "path": "src/professional-runtime/owner_notifications.py",
-   "sha": "b85191d25c829c8a",
-   "lines": 334,
+   "sha": "5215284b65b541c9",
+   "lines": 346,
    "symbols": [
-    "class BusinessPlatformCallError:49",
-    "class AlertDeclarationError:57",
-    "class DeclarationResult:62",
-    "class BusinessPlatformTransport:72",
-    "class SignedBusinessPlatformPost:76",
-    "def alert_transport:173",
-    "def _json_object:196",
-    "class OwnerNotificationClient:204",
-    "def _result:246",
-    "class NotificationDeclarer:264"
+    "def canonical_numbers:49",
+    "class BusinessPlatformCallError:60",
+    "class AlertDeclarationError:68",
+    "class DeclarationResult:73",
+    "class BusinessPlatformTransport:83",
+    "class SignedBusinessPlatformPost:87",
+    "def alert_transport:185",
+    "def _json_object:208",
+    "class OwnerNotificationClient:216",
+    "def _result:258",
+    "class NotificationDeclarer:276"
    ]
   },
   {
@@ -686,8 +687,8 @@
   },
   {
    "path": "src/professional-runtime/routers/conversation_execution.py",
-   "sha": "2f63413b4df3c2f7",
-   "lines": 2349,
+   "sha": "c7b8a6f8e958083f",
+   "lines": 2350,
    "symbols": [
     "def _ai_native_trial_ui_enabled:74",
     "class BPServiceContext:137",
@@ -713,28 +714,28 @@
     "def _generation_payload:426",
     "def _dispatch_professional_generation:465",
     "def _dispatch_trial_induction:596",
-    "def _dispatch_employment_proposal:819",
-    "def _dispatch_batch_execution:1129",
-    "def get_bp_service_context:1234",
-    "def get_conversation_service_context:1262",
-    "def get_temporal_client:1345",
-    "def get_reconciliation_temporal_client:1353",
-    "def _reconciliation_permission_active:1358",
-    "def get_reconciliation_service_context:1366",
-    "def _original_source_digest:1427",
-    "def _validate_terminal_snapshot:1432",
-    "def reconcile_conversation_execution:1497",
-    "def _recover_air_terminal_snapshot:1627",
-    "def get_constitutional_gateway:1801",
-    "def _query_state:1805",
-    "def _query_events:1812",
-    "def _resume_sequence:1817",
-    "def _sse_frame:1826",
-    "def stream_workflow_events:1832",
-    "def start_conversation_execution:1877",
-    "def start_conversation_batch_execution:2046",
-    "def stream_conversation_execution:2217",
-    "def cancel_conversation_execution:2299"
+    "def _dispatch_employment_proposal:820",
+    "def _dispatch_batch_execution:1130",
+    "def get_bp_service_context:1235",
+    "def get_conversation_service_context:1263",
+    "def get_temporal_client:1346",
+    "def get_reconciliation_temporal_client:1354",
+    "def _reconciliation_permission_active:1359",
+    "def get_reconciliation_service_context:1367",
+    "def _original_source_digest:1428",
+    "def _validate_terminal_snapshot:1433",
+    "def reconcile_conversation_execution:1498",
+    "def _recover_air_terminal_snapshot:1628",
+    "def get_constitutional_gateway:1802",
+    "def _query_state:1806",
+    "def _query_events:1813",
+    "def _resume_sequence:1818",
+    "def _sse_frame:1827",
+    "def stream_workflow_events:1833",
+    "def start_conversation_execution:1878",
+    "def start_conversation_batch_execution:2047",
+    "def stream_conversation_execution:2218",
+    "def cancel_conversation_execution:2300"
    ]
   },
   {
@@ -1266,25 +1267,25 @@
   },
   {
    "path": "src/professional-runtime/trial_induction.py",
-   "sha": "b9e173c9e65ed292",
-   "lines": 369,
+   "sha": "d4f42440127f6bba",
+   "lines": 375,
    "symbols": [
-    "class TrialInductionError:57",
-    "def canonical_digest:66",
-    "def workload_uri_from_credentials:71",
-    "def _sentence:80",
-    "def _carries_forbidden_name:90",
-    "def _bounded_text:98",
-    "def _additive_kind_is_valid:102",
-    "def _declaration_is_valid:122",
-    "def declared_outputs:153",
-    "def declared_piece_states:174",
-    "def declared_goal_state:183",
-    "def declared_offer_connection:192",
-    "def understanding_counts:197",
-    "def _has_confirmed_pieces:208",
-    "def render_reply:219",
-    "class AdapterTrialInductionClient:247"
+    "class TrialInductionError:58",
+    "def canonical_digest:67",
+    "def workload_uri_from_credentials:72",
+    "def _sentence:81",
+    "def _carries_forbidden_name:91",
+    "def _bounded_text:99",
+    "def _additive_kind_is_valid:103",
+    "def _declaration_is_valid:123",
+    "def declared_outputs:154",
+    "def declared_piece_states:175",
+    "def declared_goal_state:184",
+    "def declared_offer_connection:193",
+    "def understanding_counts:198",
+    "def _has_confirmed_pieces:209",
+    "def render_reply:220",
+    "class AdapterTrialInductionClient:248"
    ]
   },
   {
@@ -1300,27 +1301,28 @@
   },
   {
    "path": "src/professional-runtime/trial_measure.py",
-   "sha": "eff701455600eb8c",
-   "lines": 139,
+   "sha": "8abfbb24f082965b",
+   "lines": 152,
    "symbols": [
     "def paise_from_rupees:32",
-    "class Measured:38",
-    "class MeasureLog:57",
-    "def summarise:112"
+    "def paise_from_tokens:42",
+    "class Measured:51",
+    "class MeasureLog:70",
+    "def summarise:125"
    ]
   },
   {
    "path": "src/professional-runtime/trial_model_pass.py",
-   "sha": "19996561c91a8bd1",
-   "lines": 223,
+   "sha": "b576ff4ed0ba277d",
+   "lines": 243,
    "symbols": [
-    "class PassGrant:34",
-    "def active_grant:51",
-    "class use_grant:55",
-    "def skill_completion_key:69",
-    "class TrialPassSource:74",
-    "class TrialPassGeneration:135",
-    "class ReservedEstimate:202"
+    "class PassGrant:35",
+    "def active_grant:53",
+    "class use_grant:57",
+    "def skill_completion_key:71",
+    "class TrialPassSource:76",
+    "class TrialPassGeneration:149",
+    "class ReservedEstimate:222"
    ]
   },
   {
@@ -1407,46 +1409,44 @@
   },
   {
    "path": "src/professional-runtime/trial_planner_runtime.py",
-   "sha": "98f074ca34234904",
-   "lines": 1257,
+   "sha": "6ad1759ad718bac1",
+   "lines": 1267,
    "symbols": [
-    "class PlannerStateUnavailable:84",
-    "class AsyncBridge:88",
-    "class BoundTurn:110",
-    "class TenantScope:128",
-    "class BpPlannerClient:187",
-    "class BpFactsPort:233",
-    "class BpTrajectoryStore:248",
-    "class BpTimelinePort:284",
-    "def _day_of:295",
-    "class BpStopPort:299",
-    "class BpChasePort:329",
-    "class BpLedgerRead:351",
-    "class TrialEvents:380",
-    "class StateContextPort:399",
-    "class GatedObservation:446",
-    "class GatedSpend:459",
-    "class ToolHandlerModel:499",
-    "class GatedPlannerHook:623",
-    "def load_agent_data:711",
-    "def _whole:726",
-    "def file_rates:730",
-    "def spend_rates:752",
-    "def _bp_post:765",
-    "def build_trial_planner_hook:806",
-    "def _signed_call:935",
-    "def _observation_routes:951",
-    "def _pass_source:969",
-    "def _trial_observation_handler:993",
-    "def alert_transport_for:1030",
-    "def _real_spend:1061",
-    "def _real_observation:1091",
-    "def _model:1116",
-    "def plausible_reading:1149",
-    "def _pieces_of:1167",
-    "def piece_catalogue:1178",
-    "def reader_settings:1188",
-    "def _reader:1204"
+    "class PlannerStateUnavailable:90",
+    "class AsyncBridge:94",
+    "class BoundTurn:116",
+    "class TenantScope:134",
+    "class BpPlannerClient:193",
+    "class BpFactsPort:239",
+    "class BpTrajectoryStore:254",
+    "class BpTimelinePort:290",
+    "def _day_of:301",
+    "class BpStopPort:305",
+    "class BpChasePort:335",
+    "class BpLedgerRead:357",
+    "class TrialEvents:386",
+    "class StateContextPort:405",
+    "class GatedObservation:452",
+    "class GatedSpend:465",
+    "class ToolHandlerModel:505",
+    "class GatedPlannerHook:644",
+    "def load_agent_data:742",
+    "def _whole:757",
+    "def file_rates:761",
+    "def spend_rates:783",
+    "def _bp_post:796",
+    "def build_trial_planner_hook:837",
+    "def _signed_call:966",
+    "def _observation_routes:982",
+    "def _pass_source:1000",
+    "def _trial_observation_handler:1032",
+    "def alert_transport_for:1069",
+    "def _real_spend:1100",
+    "def _real_observation:1130",
+    "def _model:1155",
+    "def reader_timeout:1186",
+    "def reader_settings:1197",
+    "def _reader:1213"
    ]
   },
   {
@@ -1489,6 +1489,27 @@
    ]
   },
   {
+   "path": "src/professional-runtime/trial_reader.py",
+   "sha": "b0f9912ca8ada90b",
+   "lines": 282,
+   "symbols": [
+    "def parse_json_object:46",
+    "def _text:65",
+    "def clean_concerns:72",
+    "def _fact:94",
+    "def _notes:109",
+    "def _choice:120",
+    "def plausible_reading:129",
+    "def sanitise_reading:151",
+    "def known_values:182",
+    "def open_question:197",
+    "def reader_input:205",
+    "def _pack_pieces:231",
+    "def _pieces_of:247",
+    "def piece_catalogue:254"
+   ]
+  },
+  {
    "path": "src/professional-runtime/trial_replay.py",
    "sha": "fdd768e9aca0ae25",
    "lines": 316,
@@ -1510,8 +1531,8 @@
   },
   {
    "path": "src/professional-runtime/trial_spend.py",
-   "sha": "e21caf6ec3fbf784",
-   "lines": 563,
+   "sha": "38729398080ff3a3",
+   "lines": 564,
    "symbols": [
     "def trial_spend_enabled:93",
     "def _india_day:99",
@@ -1522,9 +1543,9 @@
     "class SpendPosition:165",
     "class EstimateRefused:178",
     "class TrialSpendClient:186",
-    "class TrialSpend:305",
-    "def default_components:483",
-    "class TrialSpendPort:493"
+    "class TrialSpend:306",
+    "def default_components:484",
+    "class TrialSpendPort:494"
    ]
   },
   {
@@ -3007,8 +3028,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc220_trial_eyes_and_pass.py",
-   "sha": "b51a541313b1dd4c",
-   "lines": 685,
+   "sha": "809aa246dd4109c0",
+   "lines": 691,
    "symbols": [
     "class Facts:56",
     "def context:67",
@@ -3042,9 +3063,9 @@
     "def test_with_the_pass_switch_off_the_model_is_not_reserved_or_called:580",
     "def test_the_model_runs_under_the_grant_and_the_grant_is_gone_afterwards:595",
     "def test_the_generation_port_sends_the_input_under_the_pass_and_never_a_layer_or_tier_of_its_own:611",
-    "def test_the_estimate_proceeds_only_while_a_grant_is_in_force:660",
-    "def test_the_bound_turn_keeps_the_parent_mandate_the_pass_is_issued_from:669",
-    "def test_the_new_shared_modules_name_no_domain_or_business:677"
+    "def test_the_estimate_proceeds_only_while_a_grant_is_in_force:666",
+    "def test_the_bound_turn_keeps_the_parent_mandate_the_pass_is_issued_from:675",
+    "def test_the_new_shared_modules_name_no_domain_or_business:683"
    ]
   },
   {
@@ -3287,8 +3308,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc222_holder_trial_clients.py",
-   "sha": "6fd8c27e6594b0a5",
-   "lines": 412,
+   "sha": "37490ab667b7f108",
+   "lines": 425,
    "symbols": [
     "class _Reader:58",
     "def _secrets:66",
@@ -3307,16 +3328,40 @@
     "def test_the_reader_reserves_calls_under_its_own_layer_and_settles:287",
     "def test_a_reader_that_cannot_answer_gives_nothing_and_never_raises:308",
     "def test_the_hook_passes_a_plausible_reading_and_otherwise_leaves_the_words_to_the_rules:316",
-    "def test_the_reader_defaults_to_its_own_layer_and_needs_paise:345",
-    "def test_a_choice_answer_is_plausible_and_an_answer_that_read_nothing_leaves_the_words_to_the_rules:358",
-    "def test_the_reader_is_given_the_pieces_of_the_business_type_pack_else_the_general_pack:364",
-    "def test_the_reading_reaches_the_agent_as_reader_result_and_only_when_there_is_one:372"
+    "def test_the_reader_defaults_to_its_own_layer_and_needs_paise:358",
+    "def test_a_choice_answer_is_plausible_and_an_answer_that_read_nothing_leaves_the_words_to_the_rules:371",
+    "def test_the_reader_is_given_the_pieces_of_the_business_type_pack_else_the_general_pack:377",
+    "def test_the_reading_reaches_the_agent_as_reader_result_and_only_when_there_is_one:385"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc223_reader_live.py",
+   "sha": "8888de98e84b74a9",
+   "lines": 302,
+   "symbols": [
+    "def test_the_init_file_publishes_exactly_the_text_of_both_layer_files_and_follows_the_update_rules:59",
+    "def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold:73",
+    "def test_a_whole_number_float_is_signed_as_the_integer_business_platform_hashes:81",
+    "def test_the_reader_layer_asks_for_the_closed_result_the_runtime_forwards_and_the_three_concern_kinds:89",
+    "def test_the_model_is_given_a_bounded_message_short_states_and_the_piece_just_asked_about:109",
+    "def test_the_catalogue_of_a_business_type_includes_the_general_pieces_under_its_own:122",
+    "def test_a_model_answer_in_a_fence_is_still_read:129",
+    "def test_the_reading_is_rebuilt_closed_and_the_two_additions_are_kept_only_when_they_hold:138",
+    "def test_a_reading_that_read_nothing_and_flagged_nothing_is_dropped:163",
+    "def _mandate:169",
+    "def test_the_concerns_and_the_answered_piece_reach_the_agent_inside_the_reader_result:190",
+    "def _hook:218",
+    "def test_the_reader_is_called_for_every_message_in_any_language_and_its_additions_are_passed_on:248",
+    "def test_a_slow_model_waits_a_few_seconds_at_most_and_the_rules_answer:261",
+    "def test_any_failure_sends_nothing_so_the_agent_reads_the_words:273",
+    "def test_the_timeout_is_a_few_seconds_by_default_and_kept_within_bounds:278",
+    "def test_a_reader_generation_is_labelled_as_a_read_and_the_planner_keeps_its_own_label:288"
    ]
   },
   {
    "path": "tests/professional-runtime/test_workload_credentials.py",
-   "sha": "578646f20c5aae5b",
-   "lines": 1280,
+   "sha": "ea7cf6d8156f9ea9",
+   "lines": 1293,
    "symbols": [
     "def auth_from_holder:72",
     "def cloud:77",
@@ -3399,7 +3444,8 @@
     "def test_supervisor_polls_until_a_child_exits:1237",
     "def test_private_listener_is_supervised_only_for_cloud_or_explicit_delivery:1249",
     "def test_entrypoint_main_translates_signals_into_a_clean_stop:1257",
-    "def test_default_spawn_starts_a_real_child_process:1275"
+    "def test_default_spawn_starts_a_real_child_process:1275",
+    "def test_verify_peer_reads_the_certificate_from_a_socket_that_refuses_keyword_arguments:1282"
    ]
   },
   {

@@ -1,4 +1,5 @@
 # Implements: architecture/reference/components/ai-native-trial-trial-pass-proposal.md and architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.5 (WC220-R016, R018, R067)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
 # Constitutional basis: C-001, C-059, C-101
 """The trial model pass on the Professional Runtime side: ask Business Platform for a one-turn pass, present it to AI Runtime, never go further.
 
@@ -43,6 +44,7 @@ class PassGrant:
     invocation_id: str
     mandate: Mapping[str, Any]
     ceiling_paise: int
+    operation: str = "TRIAL_PLANNER"
 
 
 _ACTIVE = threading.local()
@@ -82,8 +84,11 @@ class TrialPassSource:
         environ: Mapping[str, str],
         *,
         layer: str,
+        operation: str = "TRIAL_PLANNER",
     ) -> None:
         self._call, self._turn_for, self._switches, self._environ, self._layer = call, turn_for, switches, environ, layer
+        # The label the generation carries: the planner's own or the reader's, so a read and a plan are told apart in the evidence.
+        self._operation = operation
 
     def enabled(self) -> bool:
         return switch_is_on(self._switches, SWITCH, self._environ)
@@ -128,7 +133,16 @@ class TrialPassSource:
         if ceiling <= 0 or ceiling > reserved_paise:
             return None
         return PassGrant(
-            relationship_id, turn_id, reservation_id, int(reserved_paise), step, tool_request_id, invocation, mandate, ceiling
+            relationship_id,
+            turn_id,
+            reservation_id,
+            int(reserved_paise),
+            step,
+            tool_request_id,
+            invocation,
+            mandate,
+            ceiling,
+            self._operation,
         )
 
 
@@ -147,11 +161,17 @@ class TrialPassGeneration:
         turn = self._turn_for(grant.relationship_id)
         idempotency = skill_completion_key(grant.invocation_id, grant.step_number, grant.tool_request_id)
         execution = uuid5(UUID(grant.relationship_id), f"{grant.turn_id}:execution")
+        # AI Runtime refuses a call whose contribution is its own idempotency key (a contribution is the work, the key is the step).
+        contribution = uuid5(UUID(grant.relationship_id), f"{grant.turn_id}:contribution")
         payload: dict[str, Any] = {
             "schemaVersion": SCHEMA_VERSION,
             "relationshipRef": grant.relationship_id,
+            # AI Runtime hashes its own dump of the request, nulls included, so the optional members are named here exactly as it dumps them.
+            "conversationId": None,
+            "batch": None,
+            "conversationService": None,
             "executionId": str(execution),
-            "contributionRef": str(idempotency),
+            "contributionRef": str(contribution),
             "operationalMandate": dict(grant.mandate),
             "input": {"text": body["input"]["text"], "language": body["input"].get("language", "en")},
             "skillCompletion": {
@@ -160,7 +180,7 @@ class TrialPassGeneration:
                 "toolRequestId": grant.tool_request_id,
                 "skillId": turn.skill_id,
                 "skillVersion": turn.skill_version,
-                "operation": "TRIAL_PLANNER",
+                "operation": grant.operation,
             },
         }
         payload["requestDigest"] = hashlib.sha256(
@@ -181,7 +201,7 @@ class TrialPassGeneration:
             tenant_id=turn.tenant_id,
             relationship_id=grant.relationship_id,
             purpose="CONVERSATION_GENERATION",
-            subject_reference=str(idempotency),
+            subject_reference=str(contribution),
             request_digest=payload["requestDigest"],
             command_id=str(execution),
             idempotency_key=str(idempotency),

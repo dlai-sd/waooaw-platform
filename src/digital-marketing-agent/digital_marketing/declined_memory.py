@@ -8,6 +8,8 @@
 # (a source line is only drawn for a tile that holds a value). The memory lives there as `DEC:<source>.<digest>,...` (at most five entries within
 # the 64 characters the platform allows). It is lost when the customer states a new value for the tile, which is the "unless the customer says it
 # again in their own words" rule; a value turned down earlier is not remembered once the tile has been filled and cleared again (needs a platform field).
+# WC-223 (R004): checked again. `OutputDeclarationShape.PieceStateIsValid` refuses any key outside the seven, so a `declined` list cannot be sent
+# until the Business Platform accepts it; this scheme stays.
 
 from __future__ import annotations
 

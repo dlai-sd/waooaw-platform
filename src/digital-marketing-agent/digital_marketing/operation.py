@@ -6,6 +6,7 @@
 # Implements: architecture/reference/agents/digital-marketing-agent.md §Skill 2 (content planning), §3.21 (theme cascade)
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.3, §6.4 (WC220-R061, WC220-R062)
 # Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004, R007, R008
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R002, R003, R004
 # Constitutional basis: C-058, C-061, C-062, C-063, C-071, C-094
 
 from __future__ import annotations
@@ -20,21 +21,23 @@ from urllib.parse import urlparse
 
 from .address_choice import address_reply, language_of
 from .connect_intent import asks_to_connect
+from .conversation_read import answer_line_in, ask_in, concern_question, not_read_line, reflect_line, specifics, still_need_line
 from .employment import _load_json
 from .goal_guard import JudgementInvalid
 from .goal_data import GoalDataInvalid, load_goal_words
 from .goal_reader import GoalsInvalid, goal_id_for, goals_requested, goals_turn, normalised_goal_state
 from .goal_turn import goal_flow
 from .owner_message import item, owner_message
-from .picture import clean_refs, findings_are_confirmed, observations_from_facts, picture_view, planner_context_fields, planner_question
+from .picture import clean_refs, findings_are_confirmed, next_ask, observations_from_facts, picture_view, planner_context_fields, planner_question
 from .planner_learning import clean_lessons, fold_ledger_lessons
-from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, resolve_domain
+from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, localized, normalised_states, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
 from .understanding import (
     REGISTRATION_EVIDENCE_REF,
     UnderstandingInvalid,
     confirmed_requirement_refs,
     load_checks,
+    open_question_piece,
     run_payload_turn,
     understanding_requested,
 )
@@ -410,13 +413,41 @@ def _lower_first(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
-def _ask_text(piece: dict[str, Any] | None, turn: int) -> str:
-    """One plain question for a piece, in the pack's own words where it declares them, wrapped differently on consecutive turns."""
+def _planner_asked_piece(payload: dict[str, Any]) -> str | None:
+    """WC223-R002: with the planner on, the question last asked was an ask card, so the piece the customer is answering is the card's piece:
+    the piece the rules would have asked if it is still an ask, otherwise the best ask. The Professional Runtime may send `askedPieceId` itself."""
+    states, planner = payload.get("pieceStates"), payload.get("planner")
+    if not isinstance(planner, dict) or not (states is None or isinstance(states, dict)):
+        return None
+    try:
+        pack = load_induction_pack(resolve_domain(payload)["domain"])
+        normalised = normalised_states(pack, states)
+        view = picture_view(
+            pack,
+            normalised,
+            declined=[ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64],
+            observation_failed=[piece for piece in planner.get("observationFailed", []) if isinstance(piece, str)][:64],
+            findings_confirmed=planner.get("findingsConfirmed") is True,
+        )
+    except PuzzleDeclarationInvalid:
+        return None
+    if all(state["state"] == "WAIT" for state in normalised.values()):
+        return None
+    rules = open_question_piece(pack, normalised)
+    ask = next((entry for entry in view["asks"] if entry["pieceId"] == rules), None) or next_ask(view)
+    return ask["pieceId"] if ask else rules
+
+
+def _ask_text(piece: dict[str, Any] | None, turn: int, language: str = "en") -> str:
+    """One plain question for a piece, in the pack's own words where it declares them, wrapped differently on consecutive turns. Hindi and
+    Marathi come from the contract's own asks (the pack's words are English only); a piece with no such ask is asked in English."""
     replies = load_checks().replies
     if piece is None:
         return "Please say it again, or point at the piece."
     declared = piece.get("ask")
     ask = declared["en"] if isinstance(declared, dict) and isinstance(declared.get("en"), str) else replies["askFallback"].format(label=_lower_first(piece["label"]["en"]))
+    if language != "en" and ask_in(piece["pieceId"], language, "") != "":
+        return ask_in(piece["pieceId"], language, ask)
     wrappers = replies["askWrappers"]
     return wrappers[turn % len(wrappers)].format(ask=ask, askLower=_lower_first(ask))
 
@@ -443,11 +474,13 @@ def _read_goals_from_words(payload: dict[str, Any], turn_id: str) -> dict[str, A
     return {"state": run["state"] if placed else None, "placed": placed, "seen": bool(read)}
 
 
-def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, Any] | None, turn: int, items: int = 4) -> str:
+def _reflection(
+    pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, Any] | None, turn: int, items: int = 4, language: str = "en", *, allow_nothing: bool = True
+) -> str:
     """What was read from the customer's words, said first and plainly: what they told me, what is only my guess, or that nothing could be read.
-    It names at most `items` pieces and never says the profile is ready; only the board's confirmed pieces can do that."""
+    It names at most `items` pieces (and up to three things of a list) and never says the profile is ready; only the board's confirmed pieces can do that."""
     replies = load_checks().replies
-    labels = {piece["pieceId"]: piece["label"]["en"] for piece in pack["induction"]["pieces"]}
+    labels = {piece["pieceId"]: localized(piece["label"], language) for piece in pack["induction"]["pieces"]}
     states = outcome["pieceStates"]
     from_registration = {piece_id for piece_id, state in states.items() if state["evidenceRef"] == REGISTRATION_EVIDENCE_REF}
     new = (set(outcome["recent"]["landed"]) | set(outcome["recent"]["found"])) - from_registration
@@ -456,23 +489,30 @@ def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, 
     for fact in outcome["result"]["facts"]:
         if fact["pieceId"] not in new or not fact["value"] or fact["status"] == "UNCLEAR":
             continue
-        entry = f"{_lower_first(labels.get(fact['pieceId'], fact['pieceId']))}: {_clip_words(fact['value'])}"
+        # Only a list of things (services, customers) is split into items; a place such as "Viman Nagar, Pune" or a name keeps its own commas.
+        shown = specifics(fact["value"], language) if fact["pieceId"] not in {"where", "name", "kind", "site", "ig", "fb", "yt", "wa"} else fact["value"]
+        entry = f"{_lower_first(labels.get(fact['pieceId'], fact['pieceId']))}: {_clip_words(shown)}"
         (guessed if fact["status"] in ("INFERRED", "OBSERVED") else told).append(entry)
     guessed += [_goal_item(goal) for goal in (goals or {"placed": []})["placed"]]
     told, guessed = told[:items], guessed[: max(items - len(told[:items]), 1 if guessed else 0)]
     parts = []
     if told:
-        parts.append(replies["told"].format(items="; ".join(told)))
+        parts.append(reflect_line("told", language, items="; ".join(told)))
     if guessed:
-        parts.append(replies["picked"].format(items="; ".join(guessed)))
-    if not parts:
+        parts.append(reflect_line("picked", language, items="; ".join(guessed)))
+    if not parts and allow_nothing:
         if outcome["accepted"] or (goals and goals["seen"]):
             names: list[str] = []
             for entry in outcome["accepted"]:
                 name = _lower_first(labels[entry["pieceId"]]) if entry["pieceId"] in labels else None
                 if name and name not in names:
                     names.append(name)
-            nothing = [line.format(items=" and ".join(names[:2])) for line in replies["nothingNew"]] if names else replies["nothingNewPlain"]
+            if language != "en":
+                nothing = [reflect_line("nothingNew", language, items=" ".join(names[:2]))] if names else [reflect_line("nothingNewPlain", language)]
+            else:
+                nothing = [line.format(items=" and ".join(names[:2])) for line in replies["nothingNew"]] if names else replies["nothingNewPlain"]
+        elif language != "en":
+            nothing = [reflect_line("nothingRead", language)]
         else:
             nothing = replies["nothingReadKnown"] if from_registration else replies["nothingRead"]
         parts.append(nothing[turn % len(nothing)])
@@ -489,7 +529,7 @@ _ANSWER_LINES = {
 }
 
 
-def _answer_line(pack: dict[str, Any], outcome: dict[str, Any], turn: int, value_limit: int = 60) -> str:
+def _answer_line(pack: dict[str, Any], outcome: dict[str, Any], turn: int, value_limit: int = 60, language: str = "en") -> str:
     """WC-221 G-02: the line for a yes or no said about one tile; it names the tile and, when confirmed, the value that stays."""
     answered = outcome.get("answered")
     if not answered:
@@ -497,26 +537,33 @@ def _answer_line(pack: dict[str, Any], outcome: dict[str, Any], turn: int, value
     piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == answered["pieceId"]), None)
     if piece is None:
         return ""
+    label = localized(piece["label"], language)
+    value = _clip_words(outcome["pieceStates"][answered["pieceId"]]["value"] or "", value_limit)
+    local = answer_line_in(answered["result"], language) if language != "en" else None
+    if local is not None:
+        return local.format(label=_lower_first(label), Label=label, value=value)
     variants = load_checks().replies[_ANSWER_LINES[answered["result"]]]
-    label = piece["label"]["en"]
-    value = outcome["pieceStates"][answered["pieceId"]]["value"] or ""
-    return variants[turn % len(variants)].format(label=_lower_first(label), Label=label, value=_clip_words(value, value_limit))
+    return variants[turn % len(variants)].format(label=_lower_first(label), Label=label, value=value)
 
 
-def _still_need_line(pack: dict[str, Any], piece_id: str, turn: int) -> str:
-    """WC-221 G-05: the same question is never asked twice in a row without saying why; the reason is the pack's own link text for the piece."""
-    replies = load_checks().replies
+def _still_need_line(pack: dict[str, Any], piece_id: str, turn: int, language: str = "en") -> str:
+    """WC-221 G-05: the same question is never asked twice in a row without saying why; the reason is the pack's own link text for the asked piece
+    (WC223-R002: never another piece's), and the line is plain where the pack has no reason in the customer's language."""
     link = next((entry for entry in pack["induction"].get("links", []) if entry.get("from") == piece_id), None)
-    reason = link["reason"].get("en") if link and isinstance(link.get("reason"), dict) else None
+    reason = link["reason"].get(language) if link and isinstance(link.get("reason"), dict) else None
     if isinstance(reason, str) and reason.strip():
-        variants = replies["stillNeed"]
-        return variants[turn % len(variants)].format(reason=_lower_first(reason.strip().rstrip(".")))
-    variants = replies["stillNeedPlain"]
-    return variants[turn % len(variants)]
+        return still_need_line(_lower_first(reason.strip().rstrip(".")), language, turn)
+    return still_need_line(None, language, turn)
 
 
 def _clip_words(value: str, maximum: int = 60) -> str:
-    return value if len(value) <= maximum else value[: maximum - 1].rstrip() + "…"
+    """Within the limit, cut at a word and never inside one."""
+    if len(value) <= maximum:
+        return value
+    head = value[: maximum - 1]
+    if not value[maximum - 1].isspace() and " " in head:
+        head = head.rsplit(" ", 1)[0]
+    return head.rstrip(" ,;") + "…"
 
 
 def _registration_line(outcome: dict[str, Any], turn: int) -> str:
@@ -543,6 +590,7 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     WC220-R024, R026 to R030, R049: with a goal tab asked for (`tab` GOALS or OPERATIONS, or a stored `goalState`) the words belong to the
     goal reader instead, and the GOALS, PROFILE, PLAN and PREVIEW outputs of that tab are returned additively after the PUZZLE."""
     on_goal_tab = goals_requested(payload)
+    language = language_of(payload.get("language"))
     planner_on = isinstance(payload.get("planner"), dict) and payload["planner"].get("enabled") is True
     if planner_on and not on_goal_tab and payload["planner"].get("observedFacts"):
         # What the planner already read goes to the reader as observations, routed to a piece only where the domain pack says so.
@@ -556,6 +604,10 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         if on_goal_tab
         else payload
     )
+    if planner_on and not on_goal_tab and not isinstance(puzzle_payload.get("askedPieceId"), str):
+        asked_piece = _planner_asked_piece(puzzle_payload)
+        if asked_piece is not None:
+            puzzle_payload = {**puzzle_payload, "askedPieceId": asked_piece}
     try:
         run = run_payload_turn(puzzle_payload)
     except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
@@ -580,7 +632,7 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "kind": "ASK_PIECE" if piece else "SAY_AGAIN",
             "reasonKey": question["reasonKey"],
             "skippable": question["skippable"],
-            "text": _ask_text(piece, turn_number),
+            "text": _ask_text(piece, turn_number, language),
         }
     # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
     registration_line = "" if on_goal_tab else _registration_line(outcome, turn_number)
@@ -595,33 +647,54 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
                 "kind": "ASK_PIECE",
                 "reasonKey": "ask.reason." + first["pieceId"],
                 "skippable": bool(first["optional"]),
-                "text": _ask_text(first, turn_number),
+                "text": _ask_text(first, turn_number, language),
             }
     planner_view: dict[str, Any] | None = None
+    previous_piece = puzzle_payload.get("askedPieceId") if isinstance(puzzle_payload.get("askedPieceId"), str) else outcome.get("previousPieceId")
+
+    def with_lead(candidate: dict[str, Any], *, concrete_only: bool) -> dict[str, Any]:
+        """What was understood comes first, then the one question (the 1.1 owner message carries structure only, so it travels in the text).
+        A lead that does not fit is made shorter by naming fewer things, never cut mid-sentence."""
+        budget = MAXIMUM_REPLY_SENTENCE - len(candidate["text"]) - 1 - (len(registration_line) + 1 if registration_line else 0)
+        for items, limit in ((4, 60), (2, 30), (1, 12)):
+            lead = _answer_line(pack, outcome, turn_number, limit, language) or _reflection(
+                pack, outcome, goals_read, turn_number, items, language, allow_nothing=not concrete_only
+            )
+            if lead and len(lead) <= budget:
+                return {**candidate, "text": f"{lead} {candidate['text']}"}
+        return candidate
+
     if not on_goal_tab and isinstance(planner, dict) and planner.get("enabled") is True:
         declined = [ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64]
         failed = [piece for piece in planner.get("observationFailed", []) if isinstance(piece, str)][:64]
         planner_view = picture_view(
             pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
         )
-        next_question = planner_question(planner_view, question["pieceId"] if question else None, str(payload.get("language") or "en"))
-        answer_line = _answer_line(pack, outcome, turn_number)
-        if answer_line and next_question is not None and len(answer_line) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
-            next_question = {**next_question, "text": f"{answer_line} {next_question['text']}"}
+        next_question = planner_question(planner_view, question["pieceId"] if question else None, language)
+        if next_question is not None and words_said:
+            asked_again = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
+            if asked_again is not None and not outcome.get("answered") and previous_piece == next_question["pieceId"] and any(
+                entry["pieceId"] == asked_again["pieceId"] for entry in outcome["unclear"]
+            ):
+                # WC223-R002: an answer that could not be read is said so, and the question comes again worded differently, never the same card twice.
+                text = not_read_line(localized(asked_again["label"], language).lower(), _ask_text(asked_again, 0, language), asked_again["pieceId"], language)
+                next_question = {**next_question, "text": text}
+            next_question = with_lead(next_question, concrete_only=True)
     elif next_question is not None and words_said and not on_goal_tab and not (outcome.get("choice") or {}).get("answered"):
-        # G-05: the same question again in a row says why it is asked again, and is worded plainly.
+        # G-05: the same question again in a row says why it is asked again, and is worded plainly. An answer that could not be read is said so
+        # instead, with an example (WC223-R002), and the reason is always the asked piece's own.
         again_piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
-        if again_piece is not None and not outcome.get("answered") and outcome.get("previousPieceId") == next_question["pieceId"]:
-            reason = _still_need_line(pack, next_question["pieceId"], turn_number)
-            next_question = {**next_question, "text": f"{reason} {_ask_text(again_piece, 0)}"}
-        # What was read comes first, then the one question. It travels in the question's text (the 1.1 owner message carries structure only).
-        # A reflection that does not fit is made shorter by naming fewer pieces, never cut mid-sentence.
-        budget = MAXIMUM_REPLY_SENTENCE - len(next_question["text"]) - 1 - (len(registration_line) + 1 if registration_line else 0)
-        for items, limit in ((4, 60), (2, 30), (1, 12)):
-            reflection = _answer_line(pack, outcome, turn_number, limit) or _reflection(pack, outcome, goals_read, turn_number, items)
-            if len(reflection) <= budget:
-                next_question = {**next_question, "text": f"{reflection} {next_question['text']}"}
-                break
+        unread = False
+        if again_piece is not None and not outcome.get("answered") and previous_piece == next_question["pieceId"]:
+            asking = _ask_text(again_piece, 0, language)
+            unread = any(entry["pieceId"] == again_piece["pieceId"] for entry in outcome["unclear"])
+            if unread:
+                text = not_read_line(localized(again_piece["label"], language).lower(), asking, again_piece["pieceId"], language)
+            else:
+                text = f"{_still_need_line(pack, next_question['pieceId'], turn_number, language)} {asking}"
+            next_question = {**next_question, "text": text}
+        if not unread:
+            next_question = with_lead(next_question, concrete_only=False)
     said = None if on_goal_tab else address_reply(pack, outcome, language_of(payload.get("language")), turn_number, MAXIMUM_REPLY_SENTENCE)
     if said is not None and said["mode"] == "ASK":
         # WC222-R004, R008: an address that cannot be read, or the top-three choice, is the turn's one question; the plain line replaces the rest.
@@ -636,6 +709,33 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         }
     elif said is not None and next_question is not None and len(said["text"]) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
         next_question = {**next_question, "text": f"{said['text']} {next_question['text']}"}
+    exception = None if on_goal_tab else outcome.get("exception")
+    if exception is not None:
+        # WC223-R003: what could not be verified, or a name that differs, is the turn's one question, after a line on what was understood.
+        for value_limit, reason_limit, suggestion_limit in ((60, 140, 80), (40, 90, 50), (25, 50, 30)):
+            raised = {
+                **exception,
+                "value": _clip_words(exception["value"], value_limit),
+                "other": _clip_words(exception["other"] or "", value_limit),
+                "reason": _clip_words(exception["reason"], reason_limit),
+                "suggestion": _clip_words(exception["suggestion"], suggestion_limit) if exception["suggestion"] else None,
+            }
+            text = concern_question(raised, language)
+            if len(text) <= MAXIMUM_REPLY_SENTENCE:
+                break
+        lead = _reflection(pack, outcome, goals_read, turn_number, 4, language, allow_nothing=False)
+        if lead and len(lead) + len(text) + 1 <= MAXIMUM_REPLY_SENTENCE:
+            text = f"{lead} {text}"
+        flagged = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == exception["pieceId"]), None)
+        next_question = {
+            "requirementRef": flagged.get("requirementRef") if flagged else None,
+            "pieceId": exception["pieceId"],
+            "kind": "ASK_PIECE",
+            "reasonKey": "ask.check." + exception["pieceId"],
+            "skippable": False,
+            "text": text,
+        }
+        registration_line = ""
     if registration_line and next_question is not None and len(registration_line) + len(next_question["text"]) < MAXIMUM_REPLY_SENTENCE:
         # D16: what the customer typed at registration is said once, first, in one warm line before the one question.
         next_question = {**next_question, "text": f"{registration_line} {next_question['text']}"}

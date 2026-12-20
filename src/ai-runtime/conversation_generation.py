@@ -1,4 +1,6 @@
 # Implements: work-contracts/WC-134-batching-offering-and-spend-work-component.md §9.2
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+# Constitutional basis: C-001, C-059, C-063, C-078
 """Agent-bound bounded inference; dispatch claims are never replay permission."""
 
 from __future__ import annotations
@@ -249,6 +251,28 @@ class GenerationRequest(BaseModel):
                 raise ValueError("Conversation service is not admitted for this request")
         return str(kind)
 
+    def verify_trial_pass(self) -> None:
+        """A mandate that carries a trial model pass is one skill-completion call of a live trial and nothing wider; Business Platform verifies the pass itself."""
+        mandate = self.operational_mandate
+        terms = mandate.get("trialPass")
+        if terms is None:
+            return
+        operation = mandate.get("conversationOperation")
+        ceiling = terms.get("ceilingPaise") if isinstance(terms, dict) else None
+        if (
+            not isinstance(operation, dict)
+            or operation.get("kind") != SKILL_COMPLETION
+            or mandate.get("relationshipLifecycle") != "TRIAL_ACTIVE"
+            or mandate.get("engagementMode") != "TRIAL"
+            or mandate.get("permittedActions") != [operation.get("governedAction")]
+            or self.conversation_id is not None
+            or self.batch is not None
+            or not isinstance(ceiling, int)
+            or isinstance(ceiling, bool)
+            or ceiling <= 0
+        ):
+            raise ValueError("Trial pass is not admitted for this request")
+
     def verify_binding(self, context: Any, idempotency_key: UUID, *, recovery: bool) -> None:
         payload = self.model_dump(by_alias=True, mode="json", exclude={"request_digest"})
         digests = {
@@ -288,6 +312,7 @@ class GenerationRequest(BaseModel):
             raise ValueError("Generation is not bound to the accepted agent skill and relationship")
         deadline = datetime.fromisoformat(str(mandate["deadline"]).replace("Z", "+00:00"))
         self.verify_kind(idempotency_key, recovery)
+        self.verify_trial_pass()
         if deadline.tzinfo is None or (not recovery and deadline <= datetime.now(timezone.utc)):
             raise ValueError("Generation authority expired")
         if context.command_id != str(self.execution_id):
@@ -564,6 +589,17 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
+def prompt_artifact_digest(system_prompt: str, wrapper: str) -> str:
+    """The one digest of a prompt artifact: a binding's promptDigest, a mandate's promptPolicy digest and what the provider recomputes before it sends the prompt.
+
+    Business Platform computes the same value for a trial pass layer (TrialModelPassService.ArtifactDigest), so a layer's own text digest is never the one compared.
+    """
+    return (
+        "sha256:"
+        + hashlib.sha256(canonical({"schemaVersion": "1.0", "systemPrompt": system_prompt, "wrapper": wrapper})).hexdigest()
+    )
+
+
 SPEND_CAP_REACHED = "SPEND_CAP_REACHED"
 
 
@@ -792,7 +828,11 @@ class GovernedGenerationService:
                 scrubbedClasses=scrubbed_classes,
             )
         except (ValueError, OSError, TimeoutError, httpx.HTTPError) as error:
-            logger.warning("Governed generation withheld: %s", type(error).__name__)
+            logger.warning(
+                "Governed generation withheld: %s%s",
+                type(error).__name__,
+                f" ({error})" if isinstance(error, ValueError) else "",
+            )
             if isinstance(error, httpx.HTTPStatusError) and not provider_started and permit is None:
                 if error.response.status_code == 503 and error.response.headers.get("X-Inference-State") == "QUEUED":
                     await self.repository.release_queue_claim(context.tenant_id, request.relationship_ref, key, request)
@@ -886,12 +926,13 @@ async def _execute(
                 if dumped.get(name) is None:
                     dumped.pop(name, None)
         return JSONResponse(dumped)
-    except EmploymentAuthError:
+    except EmploymentAuthError as error:
+        logger.warning("service_auth decision=deny target=ai-runtime route=%s step=%s", route, getattr(error, "step", ""))
         return JSONResponse({"code": "GENERATION_UNAUTHORIZED"}, status_code=401)
     except EmploymentDispatchStoppedError:
         return JSONResponse({"code": "GENERATION_STOPPED"}, status_code=423)
-    except ValueError:
-        logger.warning("Generation source or read authority conflicts")
+    except ValueError as error:
+        logger.warning("Generation source or read authority conflicts: %s", error)
         return JSONResponse({"code": "GENERATION_BINDING_CONFLICT"}, status_code=409)
     except httpx.HTTPStatusError as error:
         logger.warning("Original generation read authority withheld: %s", error.response.status_code)
