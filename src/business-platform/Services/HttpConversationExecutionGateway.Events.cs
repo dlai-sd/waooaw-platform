@@ -103,6 +103,11 @@ public sealed partial class HttpConversationExecutionGateway
             throw new ConversationStoppedException();
         if (response.StatusCode == System.Net.HttpStatusCode.Gone)
             throw new ConversationCursorExpiredException();
+        // WC-221 C-04: the runtime no longer knows this execution; the worker closes it after repeated answers.
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            throw new ConversationExecutionUnavailableException(
+                ConversationRefusalReason.ExecutionUnknown
+            );
         if (
             response.StatusCode != System.Net.HttpStatusCode.OK
             || response.Content.Headers.ContentType?.MediaType != "text/event-stream"

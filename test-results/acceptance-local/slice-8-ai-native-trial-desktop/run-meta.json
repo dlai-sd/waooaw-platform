@@ -1,0 +1,10 @@
+{
+  "services": [],
+  "provider_mode_findings": [],
+  "synthetic_volume": {
+    "customers_created": 0,
+    "customers_removed": 0,
+    "left_over": []
+  },
+  "started_at": "2026-12-20T08:55:25Z"
+}

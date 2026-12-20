@@ -149,8 +149,7 @@ describe('F1 shell primitives', () => {
     expect(operations.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/admin/operations',
       '/admin/pricing',
-      '/admin/sales',
-      '/admin/money',
+      '/admin/sales-and-money',
       '/admin/providers',
       '/admin/agent-operation',
       '/admin/professionals',
@@ -159,7 +158,7 @@ describe('F1 shell primitives', () => {
     ]);
   });
 
-  it('gives the Founder shell its own links plus every staff tool, and never the customer list', () => {
+  it('gives the Founder shell one grouped Founder menu, with alerts and without the customer list', () => {
     render(
       <ProtectedAppShell messages={messages.en} variant="founder">
         <p>Founder content</p>
@@ -169,22 +168,34 @@ describe('F1 shell primitives', () => {
     expect(founder.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/founder',
       '/founder/access',
-      '/founder/switches',
+      '/admin/sales-and-money',
       '/founder/trials',
-    ]);
-    const tools = within(screen.getByRole('navigation', { name: 'Operations' }));
-    expect(tools.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/admin/operations',
       '/admin/pricing',
-      '/admin/sales',
-      '/admin/money',
-      '/admin/providers',
-      '/admin/agent-operation',
       '/admin/professionals',
+      '/admin/agent-operation',
+      '/admin/providers',
+      '/founder/switches',
+      '/admin/operations',
       '/admin/azure-key-vault',
     ]);
+    for (const heading of [
+      'Overview',
+      'People and access',
+      'Customers and money',
+      'Pricing and offers',
+      'Agents and providers',
+      'Platform',
+    ])
+      expect(founder.getByText(heading)).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Operations' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Marketplace' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /my agents/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: messages.en.settings })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Platform' }))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/alerts']);
   });
 
   it('lets a Founder sign out from the Founder shell with the same Sign out as the customer shell', () => {
@@ -216,14 +227,72 @@ describe('F1 shell primitives', () => {
     expect(founder.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/founder',
       '/founder/access',
-      '/founder/switches',
+      '/admin/sales-and-money',
       '/founder/trials',
+      '/admin/pricing',
+      '/admin/professionals',
+      '/admin/agent-operation',
+      '/admin/providers',
+      '/founder/switches',
+      '/admin/operations',
+      '/admin/azure-key-vault',
     ]);
     expect(screen.queryByRole('link', { name: /my agents/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /marketplace/i })).not.toBeInTheDocument();
-    // Staff access is in the Founder group only, never twice.
+    expect(screen.queryByRole('link', { name: messages.en.settings })).not.toBeInTheDocument();
+    // Every page is listed once: no staff group beside the Founder menu, and Staff access only in its group.
+    expect(screen.queryByRole('navigation', { name: 'Operations' })).not.toBeInTheDocument();
     expect(document.querySelectorAll('a[href="/access"]')).toHaveLength(0);
+    expect(document.querySelectorAll('a[href="/admin/sales"], a[href="/admin/money"]')).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('leaves Settings out of a staff account that is not a customer, and keeps it for a registered one', () => {
+    const { unmount } = render(
+      <ProtectedAppShell messages={messages.en} showOperations variant="customer">
+        <p>Staff content</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.queryByRole('link', { name: messages.en.settings })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Alerts' }).length).toBeGreaterThan(0);
+    unmount();
+
+    render(
+      <ProtectedAppShell
+        identitySession={{ assuranceLevel: 'AAL2_ACCOUNT' } as never}
+        messages={messages.en}
+        showOperations
+        variant="customer"
+      >
+        <p>Staff content</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.getByRole('link', { name: messages.en.settings })).toBeInTheDocument();
+  });
+
+  it('shows the page title and one line in the top frame, from the registry, and hides nothing for an unknown page', () => {
+    jest.mocked(usePathname).mockReturnValue('/founder/switches');
+    const { unmount } = render(
+      <AppShell
+        frameMeta={{ title: 'Feature switches', description: 'Turn features on or off.' }}
+        messages={messages.en}
+        variant="founder"
+      >
+        <p>Page</p>
+      </AppShell>
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Feature switches' })).toBeInTheDocument();
+    expect(screen.getByText('Turn features on or off.')).toBeInTheDocument();
+    expect(document.querySelector('.app-shell')).toHaveClass('has-frame-title');
+    unmount();
+
+    render(
+      <AppShell messages={messages.en} variant="founder">
+        <p>Page</p>
+      </AppShell>
+    );
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(document.querySelector('.app-shell')).not.toHaveClass('has-frame-title');
   });
 
   it('leaves customer and staff menus without a Founder group', () => {

@@ -105,3 +105,36 @@ describe('the frozen trial card: what I noticed and what we check together', () 
     expect((container.querySelector('.nt-know-bar i') as HTMLElement).style.width).toBe('60%');
   });
 });
+
+describe('the frozen trial card: balanced tiles and Emergency Stop (WC-221 W-01, G-21)', () => {
+  it.each([1, 2, 3, 4])(
+    'says how many tiles it draws (%s) so a lone tile is centred, never beside an empty corner',
+    (count) => {
+      const { container } = card({ stages: fourStages.slice(0, count) });
+      expect(container.querySelector('.nt-tiles')).toHaveAttribute('data-count', String(count));
+      expect(container.querySelectorAll('.nt-tile')).toHaveLength(count);
+    }
+  );
+
+  it('shows a calm stopped badge, a paused trial and who can restart it, with no internal code', () => {
+    const { container } = card({
+      stopped: true,
+      trial: { daysLeft: 11, day: 4, days: 14, startedOn: '2026-12-14', endsOn: '2026-12-28' },
+    });
+    expect(screen.getByText('Work is stopped')).toBeInTheDocument();
+    expect(screen.getByText('Free trial · paused')).toBeInTheDocument();
+    expect(screen.queryByText(/Day 4 of 14/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Nothing runs until you restart it/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ask us to restart it' })).toHaveAttribute(
+      'href',
+      'mailto:customersupport@dlaisd.com'
+    );
+    expect(container.textContent).not.toMatch(/STOPPED|_[A-Z]+/);
+  });
+
+  it('shows no stopped line for a running trial', () => {
+    card({ trial: { daysLeft: 11 } });
+    expect(screen.queryByText('Work is stopped')).not.toBeInTheDocument();
+    expect(screen.getByText('Free trial')).toBeInTheDocument();
+  });
+});

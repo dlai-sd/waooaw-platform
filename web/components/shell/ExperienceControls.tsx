@@ -35,9 +35,12 @@ function setPreference(name: string, value: string) {
 export function ExperienceControls({
   messages,
   reload = () => window.location.reload(),
+  showLanguage = true,
 }: {
   messages: Pick<Messages, 'darkTheme' | 'language' | 'lightTheme'>;
   reload?: () => void;
+  /** Settings keeps one language control, in Preferences; its look and feel section leaves this one out. */
+  showLanguage?: boolean;
 }) {
   const [locale, setLocale] = useState<SupportedLocale>('en');
   const [theme, setTheme] = useState<ThemePreference>('dark');
@@ -62,21 +65,23 @@ export function ExperienceControls({
 
   return (
     <div className="experience-controls">
-      <label className="select-control">
-        <Languages aria-hidden="true" size={18} />
-        <span className="visually-hidden">{messages.language}</span>
-        <select
-          aria-label={messages.language}
-          value={locale}
-          onChange={(event) => changeLocale(event.target.value as SupportedLocale)}
-        >
-          {supportedLocales.map((option) => (
-            <option key={option} value={option}>
-              {localeNames[option]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {showLanguage ? (
+        <label className="select-control">
+          <Languages aria-hidden="true" size={18} />
+          <span className="visually-hidden">{messages.language}</span>
+          <select
+            aria-label={messages.language}
+            value={locale}
+            onChange={(event) => changeLocale(event.target.value as SupportedLocale)}
+          >
+            {supportedLocales.map((option) => (
+              <option key={option} value={option}>
+                {localeNames[option]}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <button
         className="icon-command"
         type="button"

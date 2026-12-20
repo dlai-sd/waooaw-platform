@@ -272,7 +272,7 @@ public sealed class VisitorStateMachineTests
         Assert.Equal(VisitorStates.ProfessionalCard, t.Next.State);
         var text = Text(t);
         Assert.Contains("Digital Marketing Professional", text, StringComparison.Ordinal);
-        foreach (var action in new[] { "Interview this agent", "Try it free for 7 days", "Hire it", "Get a call back" })
+        foreach (var action in new[] { "Interview this agent", "Try it free for 14 days", "Hire it", "Get a call back" })
             Assert.Contains(action, text, StringComparison.Ordinal);
     }
 

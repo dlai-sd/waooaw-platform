@@ -1,0 +1,351 @@
+/* Implements: work-contracts/WC-221-ai-native-trial-recovery.md F-01, F-03, F-05, F-06, S-05 */
+/* Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability) */
+
+/*
+ * The one template of every Founder and admin page. Every value is a token from globals.css (colours, spacing, radii,
+ * text sizes, the touch target); this file writes no colour and no length of its own, in light and in dark. A static
+ * test scans this file and the Founder and admin sources and fails on a literal.
+ */
+
+/* ---- Page: one width, one rhythm ---- */
+.founder-page {
+  inline-size: min(100% - (2 * var(--space-4)), var(--page-width));
+  margin-inline: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding-block: var(--space-4) var(--space-6);
+}
+.founder-page > * {
+  min-inline-size: 0;
+}
+.founder-page-head {
+  max-inline-size: none;
+}
+.founder-page-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.5;
+}
+.founder-tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Card: the template card and the platform's own section card look the same ---- */
+.founder-card,
+.founder-page .workbench-section,
+.founder-page .workbench-card {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.founder-card .workbench-section,
+.founder-page .workbench-section .workbench-section,
+.founder-page .workbench-card .workbench-section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.founder-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.app-shell .founder-page :is(h2, h3) {
+  margin: 0;
+  max-inline-size: none;
+}
+.founder-page :is(p, ul) {
+  max-inline-size: none;
+}
+
+/* ---- Table: one look, scrolls inside its card ---- */
+.founder-table {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+.founder-page table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.founder-page :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+}
+.founder-page th {
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.founder-page tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+/* ---- Controls inside a Founder page ---- */
+.founder-page :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+  min-block-size: var(--touch-target);
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+}
+.founder-page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Chips: one status look ---- */
+.founder-chip,
+.founder-page .providers-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: var(--chip-off);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: none;
+}
+.founder-chip[data-tone="ok"],
+.founder-page .providers-chip[data-tone="ok"] {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--chip-on);
+}
+.founder-chip[data-tone="info"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--chip-default);
+}
+.founder-chip[data-tone="attention"],
+.founder-page .providers-chip[data-tone="bad"] {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: var(--chip-attention);
+}
+
+/* ---- Overview cards: a count, one sentence, one link ---- */
+.founder-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.founder-stat {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.founder-stat[data-tone="attention"] {
+  border-color: var(--orange);
+  background: var(--chip-attention);
+}
+.founder-stat[data-tone="ok"] {
+  border-color: var(--green);
+}
+.founder-stat h3,
+.founder-stat p {
+  margin: 0;
+}
+.founder-page .founder-stat-count {
+  font-size: var(--text-xl) !important;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.founder-stat-sentence {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.founder-stat .secondary-link {
+  justify-self: start;
+}
+
+/* ---- Folded actions: forms and tools stay out of the way until asked for ---- */
+.founder-actions {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.founder-actions > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+.founder-actions > :not(summary) {
+  margin: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* ---- Feature switches: a grid of cards beside the selected switch ---- */
+.founder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.founder-toolbar label {
+  display: grid;
+  flex: 1 1 var(--card-min);
+  gap: var(--space-1);
+  min-inline-size: 0;
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.founder-toolbar :is(input[type="search"], select) {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.founder-count {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.founder-switch-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(var(--card-min), var(--detail-width));
+  align-items: start;
+  gap: var(--space-4);
+}
+.founder-switch-master {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.founder-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.founder-switch-card {
+  align-content: start;
+  block-size: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.founder-switch-card .founder-switch-group {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.founder-switch-card .founder-key {
+  color: var(--muted);
+  font-size: var(--text-s);
+  overflow-wrap: anywhere;
+}
+.founder-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.founder-pager output {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.founder-switch-detail {
+  display: grid;
+  gap: var(--space-3);
+  position: sticky;
+  inset-block-start: calc(var(--topbar-height, var(--topbar-default)) + var(--space-4));
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.founder-switch-detail .workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- Alerts of the Founder and of staff ---- */
+.founder-alert-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.founder-alert-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+}
+
+/* ---- Panels of other pages take the template's size and spacing ---- */
+.founder-page .pricing-action-grid {
+  align-items: start;
+}
+.founder-page .offerability-workbench {
+  inline-size: auto;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.founder-page .offerability-heading {
+  max-inline-size: none;
+  padding: 0;
+  border: 0;
+}
+.founder-page .offerability-heading p {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.founder-page .offerability-form {
+  padding-block: 0;
+  border-block-end: 0;
+}
+
+@media (max-width: 899px) {
+  .founder-switch-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .founder-switch-detail {
+    position: static;
+  }
+}

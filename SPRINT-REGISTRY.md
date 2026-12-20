@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-19 · **Version:** 1.45.0 · **Work Contracts:** 211 Work Contracts recorded · 152 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-19 · **Version:** 1.45.0 · **Work Contracts:** 212 Work Contracts recorded · 152 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` | #731, #730, #729, #727 |
+| WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized im | none recorded |
+| WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` | #733, #732, #731, #730, #729, #727 |
 | WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #718 |
 | WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #725 |
 | WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #725, #724, #718 |
@@ -256,7 +257,7 @@ whole Work Contract is complete).
 | WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 |
 | WC-184 | A Static Miss Must Cost Seconds, Not A Precheck Run | BUILT and tested in Docker; no live step is needed (a process change) | #677, #675 |
 | WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #677, #676, #675 |
-| WC-182 | Demo Walk 3: Defects After The WC-181 Deployment | IN PROGRESS | #675 |
+| WC-182 | Demo Walk 3: Defects After The WC-181 Deployment | IN PROGRESS | #732, #675 |
 | WC-181 | Demo Trial Walk 2: Defects After The WC-180 Deployment | OPEN | #671 |
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |
 | WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 |
@@ -313,7 +314,7 @@ whole Work Contract is complete).
 | WC-126 | Safe Web Server Failure Logging | LOCALLY QUALIFIED - exact-head PR preparation and Founder review/merge pending. | #604, #565 |
 | WC-125 | AI Office Cost And Effectiveness Analysis | GOVERNANCE IMPLEMENTATION IN PROGRESS — NOT UNIVERSAL RUNTIME ENFORCEMENT | #548 |
 | WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #695, #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 |
-| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 |
+| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #733, #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 |
 | WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 |
 | WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 |
 | WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #697, #641, #577, #576, #575, #574, #501, #500 |

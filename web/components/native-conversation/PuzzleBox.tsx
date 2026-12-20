@@ -11,7 +11,9 @@ import type { DemoPiece, PuzzleData, PuzzlePiece } from '@/lib/puzzle/declaratio
 import { buildGeometry } from '@/lib/puzzle/geometry';
 import { PuzzleSvg } from './PuzzleSvg';
 
-export function ThinkingBrain({ copy }: { copy: NativeCopy }) {
+// The brain hovers over the board with a translucent halo. On the board the one thought line is the caption under it, so the brain
+// carries no second line there; the box has no caption and keeps its own.
+export function ThinkingBrain({ copy, line = true }: { copy: NativeCopy; line?: boolean }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
     <div aria-label={copy.brainLabel} className="nt-brain" role="status">
@@ -22,7 +24,7 @@ export function ThinkingBrain({ copy }: { copy: NativeCopy }) {
         <b />
         <b />
       </div>
-      <span className="nt-think">{copy.thinking}</span>
+      {line ? <span className="nt-think">{copy.thinking}</span> : null}
     </div>
   );
 }

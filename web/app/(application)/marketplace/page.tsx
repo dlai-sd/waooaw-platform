@@ -21,6 +21,7 @@ import { describePortalFailure } from '@/lib/api/portal-failure';
 import { portalMessages } from '@/lib/portal-i18n';
 import { logServerFailure } from '@/lib/server-failure';
 import { getServerAccessToken } from '@/lib/server-auth';
+import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import '../native-card.css';
 
 interface MarketplacePageProps {
@@ -137,13 +138,15 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     // A signed-in person who has not registered has no customer account yet: the price and the checkout both need one,
     // so ask for registration first instead of failing after the contract is accepted.
     const registrationRequired = await needsRegistration(accessToken);
+    const copy = nativeCopy(locale);
+    // A Founder or staff account has no customer account to register: the card's call to action is replaced by one calm line.
+    const founderAccount = registrationRequired && (await resolvePlatformAccess(accessToken)).administrator;
     const { trialTypes, probeId } = registrationRequired
       ? { trialTypes: new Set<string>(), probeId: undefined }
       : await professionalsWithActiveTrial(accessToken);
     // WC220-R064: the browse answer carries the Founder switch, so a customer with no trial still gets the frozen card;
     // an older answer without the flag falls back to the probe through an existing relationship.
     const nativeCards = page.nativeTrialCard ?? (await nativeUiOn(accessToken, probeId));
-    const copy = nativeCopy(locale);
     const businessName = nativeCards && !registrationRequired ? await organizationNameOf(accessToken) : undefined;
     const packageLists = await Promise.all(
       page.items.map((professional) =>
@@ -159,6 +162,11 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           ? resolveHireQuote(accessToken, professional.professionalType, professional.version)
           : Promise.resolve<HireQuoteResult>({ kind: 'not-offered' })
       )
+    );
+    const founderNote = (
+      <output className="nt-founder-note">
+        {copy.founderLine} <Link href="/founder">{copy.founderLink}</Link>
+      </output>
     );
     return (
       <section className="portal-page" aria-labelledby="marketplace-title">
@@ -202,6 +210,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                   trialDurationDays={professional.trial.durationDays}
                 />
               );
+              const control = founderAccount ? founderNote : continuationControl;
               return (
                 <li
                   className={nativeCards ? 'marketplace-offer nt-offer-item' : 'marketplace-offer'}
@@ -219,7 +228,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                         professional.availableIntents.has('TRIAL') ? professional.trial.durationDays : undefined
                       }
                     >
-                      {continuationControl}
+                      {control}
                     </AgentTrialCard>
                   ) : (
                     <>
@@ -257,7 +266,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                             <span>/ {quote.cadence.toLowerCase()}</span>
                             <small>Monthly price including GST. Final terms are shown before you accept.</small>
                           </p>
-                        ) : hireOffered && registrationRequired ? (
+                        ) : founderAccount ? null : hireOffered && registrationRequired ? (
                           <p>Complete registration to see the price</p>
                         ) : hireOffered ? (
                           <p>
@@ -275,14 +284,14 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                     </>
                   )}
                   <details className="offer-details">
-                    <summary>Scope, safeguards and your control</summary>
-                    <h3>Honest limits</h3>
+                    <summary>{copy.pageDetails}</summary>
+                    <h3>{copy.pageLimits}</h3>
                     <ul>
                       {professional.limitations.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
-                    <h3>Your control</h3>
+                    <h3>{copy.pageControl}</h3>
                     <ul>
                       {professional.customerRights.map((item) => (
                         <li key={item}>{item}</li>
@@ -295,13 +304,11 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                         intent: professional.availableIntents.has('TRIAL') ? 'trial' : 'hire',
                       })}`}
                     >
-                      Open expanded disclosure
+                      {copy.pageDisclosure}
                     </Link>
                   </details>
-                  {nativeCards ? null : continuationControl}
-                  <p className="offer-footnote">
-                    Review what is included before you decide. Nothing starts until you confirm.
-                  </p>
+                  {nativeCards ? null : control}
+                  <p className="offer-footnote">{copy.pageFootnote}</p>
                 </li>
               );
             })}
@@ -312,7 +319,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
             className="secondary-link portal-next"
             href={`/marketplace?cursor=${encodeURIComponent(page.nextCursor)}${filters.q ? `&q=${encodeURIComponent(filters.q)}` : ''}`}
           >
-            Next page <ArrowRight aria-hidden="true" size={18} />
+            {copy.pageNext} <ArrowRight aria-hidden="true" size={18} />
           </Link>
         ) : null}
       </section>

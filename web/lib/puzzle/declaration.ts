@@ -2,6 +2,7 @@
 // Constitutional basis: C-001, C-059, C-101
 
 import type { PieceSlot } from './cells';
+import { readPieceState } from './state';
 
 // The PUZZLE output component (`kindVersion` 1) exactly as the server declares it. Categories, pieces, weights, links and
 // labels are data from the agent's domain pack; shared code names none of them (R047).
@@ -99,7 +100,6 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
   for (const raw of data.pieces) {
     if (!isRecord(raw) || typeof raw.pieceId !== 'string' || typeof raw.categoryId !== 'string') return null;
     if (!known.has(raw.categoryId)) return null;
-    if (!PIECE_STATES.includes(raw.state as PieceState)) return null;
     const layout = isRecord(raw.layout)
       ? {
           col: count(raw.layout.col),
@@ -114,7 +114,7 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
       label: text(raw.label, raw.pieceId),
       needed: raw.needed === true,
       weight: count(raw.weight) || 1,
-      state: raw.state as PieceState,
+      state: readPieceState(raw.state),
       value: text(raw.value),
       basis: typeof raw.basis === 'string' ? raw.basis : null,
       sourceLine: text(raw.sourceLine),

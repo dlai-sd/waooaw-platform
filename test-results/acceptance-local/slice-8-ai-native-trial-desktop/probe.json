@@ -1,0 +1,20 @@
+{
+  "available": true,
+  "results": [
+    {
+      "name": "web",
+      "ready": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "identity",
+      "ready": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "platform",
+      "ready": true,
+      "detail": "HTTP 200"
+    }
+  ]
+}

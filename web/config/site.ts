@@ -1,5 +1,9 @@
 // Implements: work-contracts/WC-078-public-acquisition-experience-plan.md §Configurable Public Experience Contract
-// Constitutional basis: C-002 (Evidence Integrity), C-059 (Implementation Traceability)
+// Implements: work-contracts/WC-221-ai-native-trial-recovery.md P-07 (one trial length for every public text)
+// Constitutional basis: C-002 (Evidence Integrity), C-059 (Implementation Traceability), C-049 (Honest Limitation)
+
+// The free trial lasts this many days, the same as the agent trial policy and the trial card. Every public text takes its number from here.
+export const TRIAL_DAYS = 14;
 
 export const siteConfig = {
   name: 'WAOOAW',
@@ -10,7 +14,7 @@ export const siteConfig = {
   locales: ['en', 'hi', 'mr', 'ta', 'te', 'kn', 'gu', 'bn', 'ml', 'pa', 'ur'],
   announcement: {
     enabled: true,
-    headline: 'Try WAOOAW AI Agents free for 7 days',
+    headline: `Try WAOOAW AI Agents free for ${TRIAL_DAYS} days`,
     detail: 'no card required, no commitment.',
     ctaLabel: 'Start your free trial',
     href: '/register',

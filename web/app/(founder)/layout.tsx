@@ -13,6 +13,7 @@ import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../skins.css';
 import '../layout-parts.css';
+import '../founder-pages.css';
 
 export default async function FounderLayout({ children }: { children: ReactNode }) {
   const session = await getServerSession(authOptions);

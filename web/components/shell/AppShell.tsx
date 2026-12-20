@@ -8,6 +8,7 @@ import { AnnouncementBar } from '@/components/public/AnnouncementBar';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { siteConfig } from '@/config/site';
 import type { Messages } from '@/lib/i18n';
+import type { PageMeta } from '@/lib/page-registry';
 import { defaultLayout, type Density, type Layout, type SkinId } from '@/lib/skin';
 import type { CSSProperties, ReactNode } from 'react';
 import { Brand } from './Brand';
@@ -22,6 +23,7 @@ export function AppShell({
   bottomNavigation,
   children,
   conversationWorkspace,
+  frameMeta,
   headerStatus,
   layout,
   layoutTools,
@@ -43,6 +45,8 @@ export function AppShell({
   bottomNavigation?: ReactNode;
   children: ReactNode;
   conversationWorkspace?: ReactNode;
+  /** WC221 S-07: the page's title and one-line description, shown in the top frame in place of the in-page heading. */
+  frameMeta?: PageMeta | null;
   headerStatus?: ReactNode;
   /** WC202: the person's dock, edit style, voice and section choices. Each shows as one attribute of the shell. */
   layout?: Partial<Layout>;
@@ -69,10 +73,11 @@ export function AppShell({
   // Every signed-in shell is skinned and no other. The attribute is the one mark every skin rule is scoped by.
   const skinned = hasAppBar;
   const chosen = { ...defaultLayout, ...layout };
+  const framed = hasAppBar && frameMeta ? frameMeta : null;
   return (
     <>
       <div
-        className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}`}
+        className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}${framed ? ' has-frame-title' : ''}`}
         data-density={skinned ? density : undefined}
         data-dock={skinned ? chosen.dock : undefined}
         data-edit={skinned ? chosen.edit : undefined}
@@ -104,6 +109,12 @@ export function AppShell({
             <div className="app-topbar-start">
               <Brand compact />
               {navigationOpener}
+              {framed ? (
+                <div className="app-frame-title">
+                  <h1>{framed.title}</h1>
+                  <p>{framed.description}</p>
+                </div>
+              ) : null}
             </div>
             {workTools}
             <div className="app-topbar-end">

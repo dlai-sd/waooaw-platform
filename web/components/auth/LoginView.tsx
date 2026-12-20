@@ -10,6 +10,7 @@ import { redirect } from 'next/navigation';
 import { AuthBrand } from '@/components/auth/AuthBrand';
 import { ProviderCommands } from '@/components/auth/ProviderCommands';
 import { getIdentitySession, listIdentityProviders } from '@/lib/api/identity';
+import { landingTarget } from '@/lib/landing-server';
 import { safeReturnTarget } from '@/lib/safe-return';
 import { getServerAccessToken } from '@/lib/server-auth';
 
@@ -21,8 +22,10 @@ export async function LoginView({ searchParams }: { searchParams?: Promise<{ ret
   let recovery: { code: string; correlationId?: string } | undefined;
   if (accessToken) {
     const identity = await getIdentitySession(accessToken);
-    if (identity.kind === 'ready') redirect(returnTo);
-    if (identity.kind === 'registration-required') redirect('/marketplace');
+    if (identity.kind === 'ready')
+      redirect(await landingTarget(accessToken, { registeredCustomer: true, requested: returnTo }));
+    if (identity.kind === 'registration-required')
+      redirect(await landingTarget(accessToken, { registeredCustomer: false }));
     if (identity.kind === 'forbidden') recovery = { code: identity.code, correlationId: identity.correlationId };
     if (identity.kind === 'step-up') {
       recovery = { code: 'IDENTITY_STEP_UP_REQUIRED', correlationId: identity.correlationId };

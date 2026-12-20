@@ -1,6 +1,7 @@
 // Implements: work-contracts/WC-095-agent-employment-lifecycle-and-dma-customer-activation.md §6.3
 // constitutional_basis: C-001, C-005, C-007, C-023, C-026, C-059, C-063, C-079
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -28,6 +29,12 @@ public sealed class OperationalMandateResolver(
     // Names the profile; it is not the digest of any customer contract.
     internal static readonly string TrialAdvisoryProfileDigest =
         $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"waooaw:{TrialAdvisoryProfile.ToLowerInvariant()}-profile:{TrialAdvisoryProfileRevision}"))).ToLowerInvariant()}";
+
+    /// <summary>
+    /// WC-221 C-01: the purpose every conversation mandate carries. Customer text never enters the signed mandate, so
+    /// the mandate digest cannot depend on how a character is escaped (the runtime recomputes it from the same fields).
+    /// </summary>
+    public const string ConversationPurpose = "CONVERSATION_MESSAGE";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -222,6 +229,8 @@ public sealed class OperationalMandateResolver(
         CancellationToken cancellationToken
     )
     {
+        // The argument is kept for caller compatibility only; no caller can put customer text in the mandate.
+        operationalPurpose = ConversationPurpose;
         var replay = await db
             .OperationalMandateSnapshots.AsNoTracking()
             .SingleOrDefaultAsync(
@@ -243,14 +252,11 @@ public sealed class OperationalMandateResolver(
                 ?? throw new OperationalMandateUnavailableException(
                     ConversationRefusalReason.MandateReplayInvalid
                 );
+            // A mandate stored before WC-221 carries the customer's text as its purpose; the purpose is no longer a
+            // customer field, so replay is matched on actor and skill (message identity is bound by the request hash).
             if (
                 replayMandate.ActorId != participantId
                 || !string.Equals(replayMandate.SkillId, skillId, StringComparison.Ordinal)
-                || !string.Equals(
-                    replayMandate.OperationalPurpose,
-                    operationalPurpose,
-                    StringComparison.Ordinal
-                )
             )
             {
                 throw new ConversationIdempotencyConflictException();
@@ -644,6 +650,7 @@ public sealed class OperationalMandateResolver(
             var current = draft with
             {
                 MandateId = replayMandate.MandateId,
+                OperationalPurpose = replayMandate.OperationalPurpose,
                 Deadline = replayMandate.Deadline,
                 ConstitutionalDecisionRef = replayMandate.ConstitutionalDecisionRef,
                 ConstitutionalEvidenceRef = replayMandate.ConstitutionalEvidenceRef,
@@ -664,8 +671,8 @@ public sealed class OperationalMandateResolver(
                     != $"ce-decision:{replay.ConstitutionalEvidenceId:D}"
                 || replayMandate.ConstitutionalEvidenceRef
                     != $"ce-evidence:{replay.ConstitutionalEvidenceId:D}"
-                || Digest(replayMandate) != replayMandate.MandateDigest
-                || Digest(current) != replayMandate.MandateDigest
+                || !DigestMatches(replayMandate, replayMandate.MandateDigest)
+                || !DigestMatches(current, replayMandate.MandateDigest)
             )
                 throw new OperationalMandateUnavailableException(
                     ConversationRefusalReason.MandateReplayInvalid
@@ -881,7 +888,28 @@ public sealed class OperationalMandateResolver(
         );
     }
 
-    private static string Digest(OperationalMandateV1 mandate)
+    private static bool DigestMatches(OperationalMandateV1 mandate, string stored) =>
+        string.Equals(Digest(mandate), stored, StringComparison.Ordinal)
+        // A mandate stored before WC-221 was signed with the platform's default JSON escaping.
+        || string.Equals(LegacyDigest(mandate), stored, StringComparison.Ordinal);
+
+    /// <summary>
+    /// The mandate digest. The Professional Runtime's <c>_mandate_digest</c> (Python json.dumps with ensure_ascii=False,
+    /// compact separators and sorted keys) is the reference; the bytes written here must equal it for every string.
+    /// </summary>
+    internal static string Digest(OperationalMandateV1 mandate) =>
+        $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Canonical(mandate)))).ToLowerInvariant()}";
+
+    internal static string Canonical(OperationalMandateV1 mandate)
+    {
+        var normalized = NormalizedMandate(mandate);
+        using var document = JsonDocument.Parse(normalized.ToJsonString());
+        var builder = new StringBuilder();
+        AppendCanonical(builder, document.RootElement);
+        return builder.ToString();
+    }
+
+    private static JsonObject NormalizedMandate(OperationalMandateV1 mandate)
     {
         var canonical = JsonSerializer.Serialize(
             mandate with
@@ -895,6 +923,105 @@ public sealed class OperationalMandateResolver(
             ?? throw new OperationalMandateUnavailableException();
         normalized.Remove("mandateDigest");
         normalized["deadline"] = mandate.Deadline.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        return normalized;
+    }
+
+    private static void AppendCanonical(StringBuilder builder, JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                builder.Append('{');
+                var separator = string.Empty;
+                foreach (
+                    var property in element
+                        .EnumerateObject()
+                        .OrderBy(value => value.Name, StringComparer.Ordinal)
+                )
+                {
+                    builder.Append(separator);
+                    AppendCanonicalString(builder, property.Name);
+                    builder.Append(':');
+                    AppendCanonical(builder, property.Value);
+                    separator = ",";
+                }
+                builder.Append('}');
+                break;
+            case JsonValueKind.Array:
+                builder.Append('[');
+                var itemSeparator = string.Empty;
+                foreach (var item in element.EnumerateArray())
+                {
+                    builder.Append(itemSeparator);
+                    AppendCanonical(builder, item);
+                    itemSeparator = ",";
+                }
+                builder.Append(']');
+                break;
+            case JsonValueKind.String:
+                AppendCanonicalString(builder, element.GetString()!);
+                break;
+            case JsonValueKind.True:
+                builder.Append("true");
+                break;
+            case JsonValueKind.False:
+                builder.Append("false");
+                break;
+            case JsonValueKind.Null:
+                builder.Append("null");
+                break;
+            default:
+                builder.Append(element.GetRawText());
+                break;
+        }
+    }
+
+    // Python json.dumps(ensure_ascii=False): only the quote, the backslash and C0 controls are escaped.
+    private static void AppendCanonicalString(StringBuilder builder, string value)
+    {
+        builder.Append('"');
+        foreach (var character in value)
+        {
+            switch (character)
+            {
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '\b':
+                    builder.Append("\\b");
+                    break;
+                case '\f':
+                    builder.Append("\\f");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                default:
+                    if (character < 0x20)
+                        builder
+                            .Append("\\u")
+                            .Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
+                    else
+                        builder.Append(character);
+                    break;
+            }
+        }
+        builder.Append('"');
+    }
+
+    // The digest as computed before WC-221 (default .NET escaping, nested keys unsorted); replay verification only.
+    internal static string LegacyDigest(OperationalMandateV1 mandate)
+    {
+        var normalized = NormalizedMandate(mandate);
         using var document = JsonDocument.Parse(normalized.ToJsonString());
         var properties = document
             .RootElement.EnumerateObject()

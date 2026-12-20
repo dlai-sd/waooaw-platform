@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-05
+// Implements: work-contracts/WC-221-ai-native-trial-recovery.md F-11
 // Constitutional basis: C-023, C-059, C-063, C-088
 
 import { ExportImport } from '@/components/admin/pricing/ExportImport';
@@ -35,6 +36,7 @@ export default async function PricingOverviewPage() {
     // Reading the feed is also what raises the alert, once, for each newly submitted version.
     isFounder ? loadFounderAlerts(accessToken) : Promise.resolve(undefined),
   ]);
+  // Status comes first; the safety forms and the export and import sit behind one Actions area.
   return (
     <PricingPageFrame
       current="/admin/pricing"
@@ -43,11 +45,14 @@ export default async function PricingOverviewPage() {
     >
       {waiting === undefined ? null : <WaitingForYou alerts={waiting} />}
       <LiveMarginBanner margin={margin} status={status} />
-      <SafetyControls
-        grants={(grants ?? []).filter((version) => version.state === 'EFFECTIVE')}
-        packages={(packages ?? []).filter((version) => version.state === 'EFFECTIVE')}
-      />
-      <ExportImport />
+      <details className="founder-actions">
+        <summary>Actions</summary>
+        <SafetyControls
+          grants={(grants ?? []).filter((version) => version.state === 'EFFECTIVE')}
+          packages={(packages ?? []).filter((version) => version.state === 'EFFECTIVE')}
+        />
+        <ExportImport />
+      </details>
     </PricingPageFrame>
   );
 }

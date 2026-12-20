@@ -55,6 +55,20 @@ describe('My look and feel panel', () => {
     expect(buttonIn(panel, 'Calm Pulse')).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('offers the language here by default and leaves it out when Settings keeps its one language control', () => {
+    const { unmount } = renderPanel();
+    expect(screen.getByRole('combobox', { name: messages.language })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <div className="app-shell" data-skin="pulse">
+        <LookAndFeelPanel initial={initial} messages={messages} showLanguage={false} />
+      </div>
+    );
+    expect(screen.queryByRole('combobox', { name: messages.language })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: messages.lightTheme })).toBeInTheDocument();
+  });
+
   it('applies a palette instantly and stores it', () => {
     const { shell, panel } = renderPanel();
     fireEvent.click(screen.getByRole('button', { name: `${messages.accentOption} 4` }));

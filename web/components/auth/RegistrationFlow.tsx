@@ -7,7 +7,8 @@
 import { ArrowRight, CheckCircle2, LoaderCircle, Mail, Smartphone } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import '@/app/registration-dialog.css';
 import { AuthBrand } from '@/components/auth/AuthBrand';
 import { useAuthJourney } from '@/components/auth/AuthJourney';
 import { RegistrationProgress } from '@/components/auth/RegistrationProgress';
@@ -16,7 +17,7 @@ import type { IdentityRegistration, IdentityVerificationChallenge } from '@/lib/
 import type { IdentityMessages } from '@/lib/identity-messages';
 import type { SupportedLocale } from '@/lib/preferences';
 import { noticeLanguage, publicNoticeText } from '@/lib/public-notice';
-import { forgetOurWebsite, readOurWebsite, rememberOurWebsite } from '@/lib/registration-site';
+import { checkOurWebsite, forgetOurWebsite, readOurWebsite, rememberOurWebsite } from '@/lib/registration-site';
 import { registrationWhy } from '@/lib/registration-why-copy';
 
 type Draft = {
@@ -24,6 +25,9 @@ type Draft = {
   businessName: string;
   businessDomain: string;
 };
+type ProfileField = keyof Draft | 'website';
+type FieldErrors = Partial<Record<ProfileField, true>>;
+const profileFieldOrder: ProfileField[] = ['displayName', 'businessName', 'businessDomain', 'website'];
 type Command = Record<string, string> & { action: string };
 type ErrorKind =
   | ''
@@ -64,6 +68,9 @@ export function RegistrationFlow({
   const [website, setWebsite] = useState('');
   const [error, setError] = useState<ErrorKind>('');
   const [changingNumber, setChangingNumber] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [editingProfile, setEditingProfile] = useState(false);
+  const fieldRefs = useRef<Partial<Record<ProfileField, HTMLInputElement | null>>>({});
   const numberInput = useRef<HTMLInputElement>(null);
   const keys = useRef(new Map<string, string>());
   const activeRequest = useRef<AbortController>();
@@ -197,15 +204,52 @@ export function RegistrationFlow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
 
+  function clearFieldError(field: ProfileField) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const rest = { ...current };
+      delete rest[field];
+      return rest;
+    });
+  }
+
   function updateDraft(field: keyof Draft, value: string) {
     const next = { ...draft, [field]: value };
     setDraft(next);
     sessionStorage.setItem(draftKey, JSON.stringify(next));
+    clearFieldError(field);
   }
 
   function updateWebsite(value: string) {
     setWebsite(value);
     rememberOurWebsite(value);
+    clearFieldError('website');
+  }
+
+  function checkWebsiteField() {
+    if (!checkOurWebsite(website).valid) setFieldErrors((current) => ({ ...current, website: true }));
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const checked = checkOurWebsite(website);
+    const errors: FieldErrors = {};
+    if (!draft.displayName.trim()) errors.displayName = true;
+    if (!draft.businessName.trim()) errors.businessName = true;
+    if (!draft.businessDomain.trim()) errors.businessDomain = true;
+    if (!checked.valid) errors.website = true;
+    setFieldErrors(errors);
+    const firstInvalid = profileFieldOrder.find((field) => errors[field]);
+    if (firstInvalid) {
+      fieldRefs.current[firstInvalid]?.focus();
+      return;
+    }
+    if (checked.value !== website) {
+      setWebsite(checked.value);
+      rememberOurWebsite(checked.value);
+    }
+    const saved = await registrationCommand('profile', { ...draft, languagePreference: locale });
+    if (saved) setEditingProfile(false);
   }
 
   function registrationCommand(action: string, fields: Record<string, string> = {}) {
@@ -288,9 +332,11 @@ export function RegistrationFlow({
             {messages.email}
             <input autoComplete="email" name="email" required type="email" />
           </label>
-          <button className="primary-command" disabled={pending} type="submit">
-            {messages.sendCode} <Mail aria-hidden="true" size={18} />
-          </button>
+          <div className="registration-actions">
+            <button className="primary-command" disabled={pending} type="submit">
+              {messages.sendCode} <Mail aria-hidden="true" size={18} />
+            </button>
+          </div>
         </form>
       );
     return (
@@ -322,9 +368,11 @@ export function RegistrationFlow({
             required
           />
         </label>
-        <button className="primary-command" disabled={pending} type="submit">
-          {messages.verifyCode} <CheckCircle2 aria-hidden="true" size={18} />
-        </button>
+        <div className="registration-actions">
+          <button className="primary-command" disabled={pending} type="submit">
+            {messages.verifyCode} <CheckCircle2 aria-hidden="true" size={18} />
+          </button>
+        </div>
       </form>
     );
   }
@@ -360,25 +408,27 @@ export function RegistrationFlow({
           </label>
           <p>{messages.whatsappRegistrationPrompt}</p>
           {error === 'unavailable' ? <p>{messages.whatsappDeliveryUnresolved}</p> : null}
-          <button className="primary-command" disabled={pending} type="submit">
-            {error === 'unavailable' ? messages.retry : messages.requestWhatsappCode}{' '}
-            <Smartphone aria-hidden="true" size={18} />
-          </button>
-          {error === 'number-taken' ? (
-            <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
-              {messages.changeWhatsappNumber}
+          <div className="registration-actions">
+            <button className="primary-command" disabled={pending} type="submit">
+              {error === 'unavailable' ? messages.retry : messages.requestWhatsappCode}{' '}
+              <Smartphone aria-hidden="true" size={18} />
             </button>
-          ) : null}
-          {error === 'unavailable' ? (
-            <button
-              className="text-command"
-              disabled={pending}
-              onClick={() => keys.current.delete('mobile-start')}
-              type="submit"
-            >
-              {messages.requestNewWhatsappCode}
-            </button>
-          ) : null}
+            {error === 'number-taken' ? (
+              <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
+                {messages.changeWhatsappNumber}
+              </button>
+            ) : null}
+            {error === 'unavailable' ? (
+              <button
+                className="text-command"
+                disabled={pending}
+                onClick={() => keys.current.delete('mobile-start')}
+                type="submit"
+              >
+                {messages.requestNewWhatsappCode}
+              </button>
+            ) : null}
+          </div>
         </form>
       );
     return (
@@ -410,7 +460,7 @@ export function RegistrationFlow({
             required
           />
         </label>
-        <div className="command-row">
+        <div className="command-row registration-actions">
           <button className="text-command" disabled={pending} onClick={() => setChallenge(undefined)} type="button">
             {messages.changeWhatsappNumber}
           </button>
@@ -478,9 +528,39 @@ export function RegistrationFlow({
       </>
     );
 
-  const action = registration.nextAction;
+  const nextAction = registration.nextAction;
+  // Editing the entered details from the review shows the profile step again; the server accepts a changed profile until registration completes.
+  const action = editingProfile && nextAction === 'COMPLETE_REGISTRATION' ? 'COMPLETE_PROFILE' : nextAction;
   const why = registrationWhy(locale);
   const siteText = publicNoticeText(noticeLanguage(locale));
+  const profile: IdentityRegistration['profile'] = registration.profile ?? {};
+  const reviewed = {
+    displayName: (draft.displayName ?? '').trim() || profile.displayName || '',
+    businessName: (draft.businessName ?? '').trim() || profile.businessName || '',
+    businessDomain: (draft.businessDomain ?? '').trim() || profile.businessDomain || '',
+    website: checkOurWebsite(website).value,
+  };
+  const reviewRows: [string, string][] = [
+    [messages.displayName, reviewed.displayName],
+    [messages.businessName, reviewed.businessName],
+    [messages.businessDomain, reviewed.businessDomain],
+    [siteText.websiteLabel, reviewed.website],
+    [messages.whatsappNumber, registration.maskedMobile ?? ''],
+  ];
+  const fieldMessage: Record<ProfileField, string> = {
+    displayName: messages.nameRequired,
+    businessName: messages.businessNameRequired,
+    businessDomain: messages.businessDomainRequired,
+    website: messages.websiteInvalid,
+  };
+  const describedBy = (field: ProfileField, whyId: string) =>
+    fieldErrors[field] ? `${whyId} registration-error-${field}` : whyId;
+  const fieldError = (field: ProfileField) =>
+    fieldErrors[field] ? (
+      <p className="registration-field-error" id={`registration-error-${field}`} role="alert">
+        {fieldMessage[field]}
+      </p>
+    ) : null;
   return (
     <>
       <AuthBrand subtitle={messages.description} title={messages.title} />
@@ -492,135 +572,187 @@ export function RegistrationFlow({
           </p>
         ) : null}
         {error === 'duplicate' || error === 'number-taken' ? logInCommand() : null}
-        {registration.emailVerified && registration.maskedEmail ? (
-          <div className="verified-registration-email">
-            <label htmlFor="verified-registration-email">{messages.verifiedEmail}</label>
-            <input id="verified-registration-email" readOnly type="text" value={registration.maskedEmail} />
-            {providerName ? <span>{`${messages.verifiedBy} ${providerName}`}</span> : null}
-          </div>
-        ) : null}
-        {action === 'COMPLETE_PROFILE' ? (
-          <form
-            className="identity-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void registrationCommand('profile', {
-                ...draft,
-                languagePreference: locale,
-              });
-            }}
-          >
-            <label>
-              {messages.displayName}
-              <input
-                aria-describedby="registration-why-name"
-                autoComplete="name"
-                autoFocus
-                maxLength={120}
-                onChange={(event) => updateDraft('displayName', event.target.value)}
-                required
-                value={draft.displayName}
-              />
-            </label>
-            <small className="nt-field-why" id="registration-why-name">
-              {why.displayName}
-            </small>
-            <label>
-              {messages.businessName}
-              <input
-                aria-describedby="registration-why-business"
-                autoComplete="organization"
-                maxLength={160}
-                onChange={(event) => updateDraft('businessName', event.target.value)}
-                required
-                value={draft.businessName}
-              />
-            </label>
-            <small className="nt-field-why" id="registration-why-business">
-              {why.businessName}
-            </small>
-            <label>
-              {messages.businessDomain}
-              <input
-                aria-describedby="registration-why-domain"
-                maxLength={100}
-                onChange={(event) => updateDraft('businessDomain', event.target.value)}
-                required
-                value={draft.businessDomain}
-              />
-            </label>
-            <small className="nt-field-why" id="registration-why-domain">
-              {why.businessDomain}
-            </small>
-            <label>
-              <span>
-                {siteText.websiteLabel} <span className="nt-field-optional">{siteText.optional}</span>
-              </span>
-              <input
-                aria-describedby="registration-why-website"
-                autoComplete="url"
-                inputMode="url"
-                maxLength={300}
-                onChange={(event) => updateWebsite(event.target.value)}
-                type="text"
-                value={website}
-              />
-            </label>
-            <small className="nt-field-why" id="registration-why-website">
-              {why.website}
-            </small>
-            <small className="nt-field-why">{why.foot}</small>
-            <button className="primary-command" disabled={pending} type="submit">
-              {messages.saveProfile} <ArrowRight aria-hidden="true" size={18} />
-            </button>
-          </form>
-        ) : null}
-        {action === 'VERIFY_EMAIL' ? emailVerificationForm() : null}
-        {action === 'VERIFY_MOBILE' ? whatsappVerificationForm() : null}
-        {action === 'COMPLETE_REGISTRATION' ? (
-          registration.mobileVerified && !changingNumber ? (
-            <div className="identity-choice">
-              <Smartphone aria-hidden="true" size={28} />
-              <p>{messages.whatsappVerified}</p>
-              <div className="command-row">
-                <button className="text-command" disabled={pending} onClick={cancelRegistration} type="button">
-                  {messages.cancel}
-                </button>
-                {error === 'duplicate' ? (
-                  <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
-                    {messages.changeWhatsappNumber}
+        <div className="registration-scroll">
+          {registration.emailVerified && registration.maskedEmail ? (
+            <div className="verified-registration-email">
+              <label htmlFor="verified-registration-email">{messages.verifiedEmail}</label>
+              <input id="verified-registration-email" readOnly type="text" value={registration.maskedEmail} />
+              {providerName ? <span>{`${messages.verifiedBy} ${providerName}`}</span> : null}
+            </div>
+          ) : null}
+          {action === 'COMPLETE_PROFILE' ? (
+            <form className="identity-form" noValidate onSubmit={(event) => void saveProfile(event)}>
+              <label>
+                {messages.displayName}
+                <input
+                  aria-describedby={describedBy('displayName', 'registration-why-name')}
+                  aria-invalid={fieldErrors.displayName ? true : undefined}
+                  autoComplete="name"
+                  autoFocus
+                  maxLength={120}
+                  onChange={(event) => updateDraft('displayName', event.target.value)}
+                  ref={(node) => {
+                    fieldRefs.current.displayName = node;
+                  }}
+                  required
+                  value={draft.displayName}
+                />
+              </label>
+              {fieldError('displayName')}
+              <small className="nt-field-why" id="registration-why-name">
+                {why.displayName}
+              </small>
+              <label>
+                {messages.businessName}
+                <input
+                  aria-describedby={describedBy('businessName', 'registration-why-business')}
+                  aria-invalid={fieldErrors.businessName ? true : undefined}
+                  autoComplete="organization"
+                  maxLength={160}
+                  onChange={(event) => updateDraft('businessName', event.target.value)}
+                  ref={(node) => {
+                    fieldRefs.current.businessName = node;
+                  }}
+                  required
+                  value={draft.businessName}
+                />
+              </label>
+              {fieldError('businessName')}
+              <small className="nt-field-why" id="registration-why-business">
+                {why.businessName}
+              </small>
+              <label>
+                {messages.businessDomain}
+                <input
+                  aria-describedby={describedBy('businessDomain', 'registration-why-domain')}
+                  aria-invalid={fieldErrors.businessDomain ? true : undefined}
+                  maxLength={100}
+                  onChange={(event) => updateDraft('businessDomain', event.target.value)}
+                  ref={(node) => {
+                    fieldRefs.current.businessDomain = node;
+                  }}
+                  required
+                  value={draft.businessDomain}
+                />
+              </label>
+              {fieldError('businessDomain')}
+              <small className="nt-field-why" id="registration-why-domain">
+                {why.businessDomain}
+              </small>
+              <label>
+                <span>
+                  {siteText.websiteLabel} <span className="nt-field-optional">{siteText.optional}</span>
+                </span>
+                <input
+                  aria-describedby={describedBy('website', 'registration-why-website')}
+                  aria-invalid={fieldErrors.website ? true : undefined}
+                  autoComplete="url"
+                  inputMode="url"
+                  maxLength={300}
+                  onBlur={checkWebsiteField}
+                  onChange={(event) => updateWebsite(event.target.value)}
+                  ref={(node) => {
+                    fieldRefs.current.website = node;
+                  }}
+                  type="text"
+                  value={website}
+                />
+              </label>
+              {fieldError('website')}
+              <small className="nt-field-why" id="registration-why-website">
+                {why.website}
+              </small>
+              <small className="nt-field-why">{why.foot}</small>
+              <div className="registration-actions">
+                {editingProfile ? (
+                  <button
+                    className="text-command"
+                    disabled={pending}
+                    onClick={() => {
+                      setFieldErrors({});
+                      setEditingProfile(false);
+                    }}
+                    type="button"
+                  >
+                    {messages.cancel}
                   </button>
-                ) : null}{' '}
-                <button
-                  className="primary-command"
-                  disabled={pending}
-                  type="button"
-                  onClick={() => void registrationCommand('complete')}
-                >
-                  {messages.complete}
+                ) : null}
+                <button className="primary-command" disabled={pending} type="submit">
+                  {messages.saveProfile} <ArrowRight aria-hidden="true" size={18} />
                 </button>
               </div>
+            </form>
+          ) : null}
+          {action === 'VERIFY_EMAIL' ? emailVerificationForm() : null}
+          {action === 'VERIFY_MOBILE' ? whatsappVerificationForm() : null}
+          {action === 'COMPLETE_REGISTRATION' ? (
+            registration.mobileVerified && !changingNumber ? (
+              <div className="identity-choice registration-review">
+                <Smartphone aria-hidden="true" size={28} />
+                <p>{messages.whatsappVerified}</p>
+                <section aria-labelledby="registration-review-title" className="registration-review-details">
+                  <div className="registration-review-head">
+                    <h2 id="registration-review-title">{messages.reviewTitle}</h2>
+                    <button
+                      className="text-command registration-review-edit"
+                      disabled={pending}
+                      onClick={() => setEditingProfile(true)}
+                      type="button"
+                    >
+                      {messages.reviewEdit}
+                    </button>
+                  </div>
+                  <dl>
+                    {reviewRows
+                      .filter(([, value]) => value)
+                      .map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </section>
+                <div className="command-row registration-actions">
+                  <button className="text-command" disabled={pending} onClick={cancelRegistration} type="button">
+                    {messages.cancel}
+                  </button>
+                  {error === 'duplicate' ? (
+                    <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
+                      {messages.changeWhatsappNumber}
+                    </button>
+                  ) : null}{' '}
+                  <button
+                    className="primary-command"
+                    disabled={pending}
+                    type="button"
+                    onClick={() => void registrationCommand('complete')}
+                  >
+                    {messages.complete}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              whatsappVerificationForm()
+            )
+          ) : null}
+          {action === 'RESOLVE_DUPLICATE' ? <output>{messages.duplicate}</output> : null}
+          {action === 'CONTINUE_TO_DEFAULT_TARGET' || action === 'NONE' ? (
+            <div className="command-row registration-actions">
+              <button className="text-command" disabled={pending} onClick={cancelRegistration} type="button">
+                {messages.cancel}
+              </button>
+              <button
+                className="primary-command"
+                disabled={pending}
+                type="button"
+                onClick={() => void registrationCommand('complete')}
+              >
+                {messages.complete}
+              </button>
             </div>
-          ) : (
-            whatsappVerificationForm()
-          )
-        ) : null}
-        {action === 'RESOLVE_DUPLICATE' ? <output>{messages.duplicate}</output> : null}
-        {action === 'CONTINUE_TO_DEFAULT_TARGET' || action === 'NONE' ? (
-          <div className="command-row">
-            <button className="text-command" disabled={pending} onClick={cancelRegistration} type="button">
-              {messages.cancel}
-            </button>
-            <button
-              className="primary-command"
-              disabled={pending}
-              type="button"
-              onClick={() => void registrationCommand('complete')}
-            >
-              {messages.complete}
-            </button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
         {pending ? (
           <span aria-live="polite" className="identity-pending">
             <LoaderCircle aria-hidden="true" className="spin" size={18} /> {messages.working}

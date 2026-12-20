@@ -558,58 +558,10 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
           <section aria-labelledby="ops-overview">
             <h2 id="ops-overview">Overview</h2>
             <OperationsOverview overview={overview} />
-            <dl className="detail-list">
-              <div>
-                <dt>Environment</dt>
-                <dd>{overview.environment}</dd>
-              </div>
-              <div>
-                <dt>WhatsApp</dt>
-                <dd>
-                  {overview.whatsApp === 'ACTIVE'
-                    ? 'Active'
-                    : `Not active (${humanize(overview.whatsAppReason ?? 'unknown')})`}
-                </dd>
-              </div>
-              <div>
-                <dt>Open signals</dt>
-                <dd>{overview.openSignals}</dd>
-              </div>
-              <div>
-                <dt>Blocked messages</dt>
-                <dd>
-                  {overview.blockedMessages}
-                  {overview.oldestBlockedMinutes != null
-                    ? ` (oldest ${Math.round(overview.oldestBlockedMinutes)} min)`
-                    : ''}
-                </dd>
-              </div>
-              <div>
-                <dt>Unresolved messages</dt>
-                <dd>{overview.unresolvedMessages}</dd>
-              </div>
-              <div>
-                <dt>Oldest queued</dt>
-                <dd>
-                  {overview.oldestQueuedMinutes != null
-                    ? `${Math.round(overview.oldestQueuedMinutes)} min`
-                    : 'Nothing queued'}
-                </dd>
-              </div>
-            </dl>
+            <p className="workbench-hint">
+              Environment: <strong>{overview.environment}</strong>
+            </p>
             {overview.limits ? <WhatsAppLimitsPanel limits={overview.limits} /> : null}
-            <h3>Alert delivery, last 24 hours</h3>
-            {overview.deliveries.length === 0 ? (
-              <p>None recorded.</p>
-            ) : (
-              <ul className="portal-list">
-                {overview.deliveries.map((item) => (
-                  <li className="portal-list-item" key={`${item.channel}-${item.outcome}`}>
-                    {humanize(item.channel)}: {humanize(item.outcome)} — {item.count}
-                  </li>
-                ))}
-              </ul>
-            )}
             <h3>Service health</h3>
             <ul className="portal-list">
               {overview.services.map((service) => (

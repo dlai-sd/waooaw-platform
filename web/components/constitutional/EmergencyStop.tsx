@@ -1,7 +1,8 @@
 'use client';
 
 import { CircleStop } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { RELATIONSHIP_STOPPED, announceStopped, knownStopped } from '@/lib/relationship-stopped';
 
 interface EmergencyStopProps {
   contractId: string | null;
@@ -11,6 +12,17 @@ interface EmergencyStopProps {
 export function EmergencyStop({ contractId, activeSessionIds }: EmergencyStopProps) {
   const [status, setStatus] = useState<'idle' | 'stopping' | 'confirmed' | 'failed'>('idle');
   const ready = Boolean(contractId);
+
+  // A relationship that was already stopped when the page loaded shows the same confirmed state as one stopped here.
+  useEffect(() => {
+    if (knownStopped(contractId)) setStatus('confirmed');
+    const onStopped = (event: Event) => {
+      if ((event as CustomEvent<{ relationshipId?: string }>).detail?.relationshipId === contractId)
+        setStatus('confirmed');
+    };
+    window.addEventListener(RELATIONSHIP_STOPPED, onStopped);
+    return () => window.removeEventListener(RELATIONSHIP_STOPPED, onStopped);
+  }, [contractId]);
 
   async function stop() {
     if (!ready || !contractId) return;
@@ -26,11 +38,7 @@ export function EmergencyStop({ contractId, activeSessionIds }: EmergencyStopPro
       });
       if (response.ok) {
         setStatus('confirmed');
-        window.dispatchEvent(
-          new CustomEvent('waooaw:relationship-stopped', {
-            detail: { relationshipId: contractId },
-          })
-        );
+        announceStopped(contractId, false);
       } else {
         setStatus('failed');
       }

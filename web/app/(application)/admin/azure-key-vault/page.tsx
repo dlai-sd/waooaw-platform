@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AzureKeyVaultSecrets } from '@/components/admin/AzureKeyVaultSecrets';
 import { AzureKeyVaultWriter } from '@/components/admin/AzureKeyVaultWriter';
+import { FounderPage } from '@/components/founder/page-template';
 import { keyVaultAdminEmail, keyVaultTarget } from '@/lib/key-vault-admin';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken } from '@/lib/server-auth';
@@ -13,24 +14,14 @@ export default async function AzureKeyVaultPage() {
   const target = keyVaultTarget();
   if (!target) {
     return (
-      <section className="portal-page" aria-labelledby="key-vault-title">
-        <header className="portal-heading">
-          <p className="eyebrow">Azure administration</p>
-          <h1 id="key-vault-title">Azure Key Vault unavailable</h1>
-          <p>This deployment has no approved Key Vault target.</p>
-        </header>
-      </section>
+      <FounderPage intro="This deployment has no approved Key Vault target." title="Azure Key Vault unavailable" />
     );
   }
   return (
-    <section className="portal-page" aria-labelledby="key-vault-title">
-      <header className="portal-heading">
-        <p className="eyebrow">Azure administration</p>
-        <h1 id="key-vault-title">Azure Key Vault</h1>
-        <p>
-          Add or overwrite a secret, see which secrets exist and when they changed, and show a value when it is needed.
-        </p>
-      </header>
+    <FounderPage
+      intro="Add or overwrite a secret, see which secrets exist and when they changed, and show a value when it is needed."
+      title="Azure Key Vault"
+    >
       <AzureKeyVaultWriter
         adminEmail={keyVaultAdminEmail()}
         clientId={target.clientId}
@@ -39,6 +30,6 @@ export default async function AzureKeyVaultPage() {
         vaultHost={new URL(target.vaultUrl).host}
       />
       <AzureKeyVaultSecrets adminEmail={keyVaultAdminEmail()} clientId={target.clientId} tenantId={target.tenantId} />
-    </section>
+    </FounderPage>
   );
 }

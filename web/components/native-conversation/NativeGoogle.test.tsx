@@ -140,7 +140,7 @@ describe('the invitation to connect our Google page (R067)', () => {
     expect(within(window_).queryByRole('button', { name: /Google|Not now/ })).not.toBeInTheDocument();
     expect(window_).not.toContainElement(screen.getByRole('region', { name: 'Connect our Google page' }));
     expect(
-      screen.getByRole('region', { name: 'Connect our Google page' }).compareDocumentPosition(window_) &
+      window_.compareDocumentPosition(screen.getByRole('region', { name: 'Connect our Google page' })) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });

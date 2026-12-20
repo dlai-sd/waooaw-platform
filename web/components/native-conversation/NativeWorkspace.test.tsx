@@ -207,9 +207,15 @@ describe('the puzzle from a declaration (T9-13)', () => {
 
       width.mockReturnValue(326);
       const narrow = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
-      expect(narrow.container.querySelector('svg.nt-svg.reflow')?.getAttribute('viewBox')).toBe('0 0 360 304');
-      expect(wideBox).not.toBe('0 0 360 304');
-      for (const label of ['Kind of matter', 'Court', 'Client', 'Other side']) {
+      // WC-221 E-01: on a phone the board shows one category at a time, in two columns, with a row of category chips.
+      const phoneBoard = narrow.container.querySelector('svg.nt-svg.reflow');
+      expect(phoneBoard).not.toBeNull();
+      expect(phoneBoard?.getAttribute('viewBox')).not.toBe(wideBox);
+      for (const label of ['Kind of matter', 'Court']) {
+        expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument();
+      }
+      fireEvent.click(narrow.container.querySelectorAll('button.nt-grp')[1] as HTMLElement);
+      for (const label of ['Client', 'Other side']) {
         expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument();
       }
     } finally {
@@ -287,7 +293,7 @@ describe('the puzzle from a declaration (T9-13)', () => {
     expect(screen.getByText('Pointing at: Court')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /approve|confirm|submit|send/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stop pointing' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: /Court/ }), { key: 'Escape' });
     expect(currentPointTarget()).toBeNull();
   });
 });
@@ -351,5 +357,194 @@ describe('reduced motion and languages', () => {
     unmount();
     render(<NativeWorkspace initial={answer([puzzle()])} locale="mr" relationshipId="r-1" />);
     expect(screen.getAllByRole('tab')[0]).not.toHaveTextContent('Get to know our business');
+  });
+});
+
+describe('the jigsaw first (WC-221 J-01, J-02, J-06, J-07, A-05)', () => {
+  const tile = (name: RegExp) => screen.getByRole('button', { name });
+
+  it('puts the board at the top: no breadcrumb, a title that is read but not drawn, and what I can see now below the board', () => {
+    const sources = [{ sourceId: 'site', label: 'Our website', state: 'NOT_READ' }];
+    const { container } = render(
+      <NativeWorkspace initial={answer([puzzle()], {}, { sources })} locale="en" relationshipId="r-1" />
+    );
+
+    expect(container.querySelector('.nt-canvas.nt-boardfirst')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'My agents' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to our relationship' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Our professional at work' })).toHaveClass('visually-hidden');
+    const panel = screen.getByRole('tabpanel');
+    const strip = screen.getByRole('heading', { name: 'What I can see now' });
+    expect(panel.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the breadcrumb and the drawn title out of the way before the first tile exists too', () => {
+    render(<NativeWorkspace initial={answer([])} locale="en" relationshipId="r-1" />);
+
+    expect(screen.queryByRole('link', { name: 'My agents' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to our relationship' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Our professional at work' })).toHaveClass('visually-hidden');
+  });
+
+  it('points without drawing a bar above the board, and carries the tile label and state for the composer chip', () => {
+    const { container } = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    fireEvent.keyDown(tile(/Client/), { key: 'Enter' });
+
+    expect(currentPointTarget()).toEqual({ outputId: '0001', targetId: 'client', label: 'Client', state: 'SEEN' });
+    expect(container.querySelector('.nt-pnt')).toBeNull();
+    expect(screen.getByText('Pointing at: Client')).toHaveClass('visually-hidden');
+  });
+
+  it('keeps the state in the pointing current when a reply changes the tile', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+    fireEvent.keyDown(tile(/Client/), { key: 'Enter' });
+    expect(currentPointTarget()?.state).toBe('SEEN');
+
+    const next = puzzle(
+      {
+        pieces: [
+          piece('kind', 'matter', 'Kind of matter', 'CONFIRMED', 'Tenancy dispute'),
+          piece('court', 'matter', 'Court', 'ASKING'),
+          piece('client', 'people', 'Client', 'CONFIRMED', 'A landlord'),
+          piece('other', 'people', 'Other side', 'WAIT'),
+        ],
+      },
+      '0002'
+    );
+    act(() => publishOutputDeclared({ declaration: next, fallback: [] }));
+
+    expect(currentPointTarget()).toEqual({ outputId: '0001', targetId: 'client', label: 'Client', state: 'CONFIRMED' });
+  });
+
+  it('draws a found tile as a review (light orange, "review me") and a confirmed tile as green, each with a watermark', () => {
+    const { container } = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    const found = container.querySelector('[data-piece="client"]') as Element;
+    expect(found).toHaveClass('seen');
+    expect(found.querySelector('.nt-rev')).not.toBeNull();
+    expect(found).toHaveAttribute('aria-label', expect.stringMatching(/Client: Please check\. A landlord\. review me/));
+    expect(found.querySelector('.nt-pfs')).toHaveTextContent('Please check');
+    const confirmed = container.querySelector('[data-piece="kind"]') as Element;
+    expect(confirmed).toHaveClass('ok');
+    expect(confirmed.querySelector('.nt-rev')).toBeNull();
+    const marks = container.querySelectorAll('.nt-pc .nt-wm');
+    expect(marks).toHaveLength(4);
+    for (const mark of Array.from(marks)) expect(mark).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('says the business is understood when every needed tile is confirmed, with no motion under reduced motion', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    const next = puzzle(
+      {
+        pieces: [
+          piece('kind', 'matter', 'Kind of matter', 'CONFIRMED', 'Tenancy dispute'),
+          piece('court', 'matter', 'Court', 'CONFIRMED', 'The rent court'),
+          piece('client', 'people', 'Client', 'CONFIRMED', 'A landlord'),
+          piece('other', 'people', 'Other side', 'CONFIRMED', 'A tenant'),
+        ],
+        progress: { inPlace: 4, total: 4, neededDone: 4, neededOf: 4 },
+        recent: { landed: [], found: [], completed: [] },
+      },
+      '0002'
+    );
+    act(() => publishOutputDeclared({ declaration: next, fallback: [] }));
+
+    expect(screen.getByText('✓ Our business, understood')).toBeInTheDocument();
+    expect(document.querySelector('.nt-pc.fly, .nt-pc.snap')).toBeNull();
+  });
+
+  it('has one Tab stop for the whole board, moves it with the arrows and lets go with Escape', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    const stops = () => screen.getAllByRole('button', { name: /Kind of matter|Court|Client|Other side/ });
+    expect(stops().filter((item) => item.getAttribute('tabindex') === '0')).toHaveLength(1);
+    expect(tile(/Kind of matter/)).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(tile(/Kind of matter/), { key: 'ArrowRight' });
+    expect(tile(/Court/)).toHaveAttribute('tabindex', '0');
+    expect(tile(/Kind of matter/)).toHaveAttribute('tabindex', '-1');
+    expect(stops().filter((item) => item.getAttribute('tabindex') === '0')).toHaveLength(1);
+
+    fireEvent.keyDown(tile(/Court/), { key: 'Enter' });
+    expect(currentPointTarget()).toMatchObject({ targetId: 'court', state: 'ASK' });
+    fireEvent.keyDown(tile(/Court/), { key: 'Escape' });
+    expect(currentPointTarget()).toBeNull();
+  });
+
+  it('writes one thought line while I think, not two', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    act(() => publishConversationActivity('sent'));
+
+    expect(screen.getAllByText(/thinking about what this tells me/i)).toHaveLength(1);
+    expect(document.querySelector('.nt-wrap.thinking .nt-brain')).not.toBeNull();
+    act(() => publishConversationActivity('done'));
+    expect(document.querySelector('.nt-brain')).toBeNull();
+  });
+
+  describe('on a phone', () => {
+    const observed = global.ResizeObserver;
+    beforeEach(() => {
+      class Watch {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          this.callback();
+        }
+        unobserve() {}
+        disconnect() {}
+      }
+      global.ResizeObserver = Watch as never;
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 340 });
+    });
+    afterEach(() => {
+      global.ResizeObserver = observed;
+      Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
+    });
+
+    it('shows one group of tiles at a time, with the group of a pointed tile in view', () => {
+      render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+      expect(screen.getByRole('group', { name: 'Groups of pieces' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Our matter/ })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.queryByRole('button', { name: /Client/ })).not.toBeInTheDocument();
+      expect(tile(/Court/)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Our people/ }));
+      expect(tile(/Client/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Court/ })).not.toBeInTheDocument();
+
+      act(() => setPointTarget({ outputId: '0001', targetId: 'court', label: 'Court' }));
+      expect(tile(/Court/)).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: /Our matter/ })).toHaveAttribute('aria-pressed', 'true');
+    });
+  });
+});
+
+describe('Emergency Stop in plain words (WC-221 G-20, G-21, G-22)', () => {
+  it('says the work is stopped, who can restart it, and reads the trial as paused', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" stopped />);
+
+    expect(screen.getByText('Work is stopped')).toBeInTheDocument();
+    expect(screen.getByText('Work is stopped. Nothing runs until you restart it.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ask us to restart it' })).toHaveAttribute(
+      'href',
+      'mailto:customersupport@dlaisd.com'
+    );
+    expect(screen.getByText('Free trial · paused')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/STOPPED_EMERGENCY|_[A-Z]+_/);
+  });
+
+  it('says it in Marathi', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="mr" relationshipId="r-1" stopped />);
+
+    expect(screen.getByText('काम थांबवले आहे')).toBeInTheDocument();
+  });
+
+  it('shows no stopped line for a running trial', () => {
+    render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+
+    expect(screen.queryByText('Work is stopped')).not.toBeInTheDocument();
   });
 });

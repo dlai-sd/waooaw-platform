@@ -41,7 +41,8 @@
       "MATCHED": {"en": "Matches what is public"},
       "CONFLICT": {"en": "Does not match what is public"},
       "CONNECTED": {"en": "Our Google page, connected"},
-      "REGISTRATION": {"en": "From our registration"}
+      "REGISTRATION": {"en": "From our registration"},
+      "CONFIRMED": {"en": "We confirmed this"}
     },
     "categories": [
       {"categoryId": "BUSINESS", "labelKey": "puzzle.cat.business", "label": {"en": "Our business"}, "optional": false, "hueIndex": 1},

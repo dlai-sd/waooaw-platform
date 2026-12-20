@@ -853,14 +853,14 @@
   },
   {
    "path": "src/professional-runtime/runtime_switches.py",
-   "sha": "fdaf9e62c5b68eb7",
-   "lines": 231,
+   "sha": "599561f6935ad51c",
+   "lines": 246,
    "symbols": [
-    "def switch_is_on:62",
-    "def acceptable:71",
-    "class RuntimeSwitches:78",
-    "class EnvironmentOverlay:112",
-    "class PlatformSwitchesClient:137"
+    "def switch_is_on:63",
+    "def acceptable:72",
+    "class RuntimeSwitches:79",
+    "class EnvironmentOverlay:127",
+    "class PlatformSwitchesClient:152"
    ]
   },
   {
@@ -3233,6 +3233,34 @@
     "def test_t3_15_raw_text_never_outlives_the_cache_and_the_trial_retention_caps_every_entry:756",
     "def test_r058_no_rule_stores_a_body_or_a_fact_without_evidence_and_the_sql_guard_exists:771",
     "def test_t3_15_the_delivered_places_adapter_keeps_its_facts_and_the_rules_layer_is_the_only_filter_before_a_write:789"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc221_mandate_digest_vectors.py",
+   "sha": "94574fe6c9e088db",
+   "lines": 73,
+   "symbols": [
+    "def _load:22",
+    "def _request:26",
+    "def _vectors:41",
+    "def test_print_vector_digests:45",
+    "def test_runtime_digest_equals_the_shared_expected_digest:53",
+    "def test_vectors_cover_the_characters_the_defect_was_about:60",
+    "def test_the_digest_ignores_only_the_digest_field:66"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc221_switch_logging.py",
+   "sha": "19c85026ebb9eab9",
+   "lines": 95,
+   "symbols": [
+    "class _Clock:14",
+    "class _CredentialError:22",
+    "def _failing:26",
+    "def _warnings:33",
+    "def test_steady_failure_is_logged_once_then_once_per_interval:41",
+    "def test_changed_failure_is_logged_at_once:57",
+    "def test_recovery_then_a_new_failure_is_logged_again:76"
    ]
   },
   {

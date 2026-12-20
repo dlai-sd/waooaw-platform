@@ -410,6 +410,111 @@ public sealed class ConversationRuntimeEventIngestionTests
         Assert.False(await worker.ProcessOneAsync(CancellationToken.None));
     }
 
+    [Fact]
+    public async Task WorkerClosesAnExecutionTheRuntimeKeepsAnsweringUnknown()
+    {
+        var context = await CreateAsync();
+        var source = new FailingSource(
+            Enumerable
+                .Range(0, ConversationRuntimeEventWorker.MaximumUnknownExecutionAnswers)
+                .Select(_ => UnknownFailure())
+        );
+        var scope = new WhatsAppTenantExecutionScope(new RuntimeGate(context.Source.TenantId), TimeProvider.System);
+        var worker = NewWorker(context, source, scope);
+        using var tenant = scope.Begin();
+
+        for (var attempt = 1; attempt < ConversationRuntimeEventWorker.MaximumUnknownExecutionAnswers; attempt++)
+        {
+            Assert.True(await worker.ProcessOneAsync(CancellationToken.None));
+            await using var open = context.Conversations.CreateDbContext();
+            Assert.False((await open.Executions.SingleAsync()).RuntimeTerminal);
+            await MakeDueAsync(context);
+        }
+        Assert.True(await worker.ProcessOneAsync(CancellationToken.None));
+
+        await using var closed = context.Conversations.CreateDbContext();
+        var execution = await closed.Executions.SingleAsync();
+        Assert.True(execution.RuntimeTerminal);
+        Assert.Equal("FAILED", execution.ProcessingState);
+        Assert.Equal("PARTIAL_FAILURE", execution.CompletionReason);
+        var message = await closed.Messages.SingleAsync();
+        Assert.Equal("FAILED", message.ProcessingState);
+        Assert.Contains(
+            await closed.OperationalSignals.ToListAsync(),
+            row => row.Code == ConversationRuntimeEventWorker.ExecutionUnknownSignal
+        );
+        Assert.False(await worker.ProcessOneAsync(CancellationToken.None));
+        Assert.Equal(ConversationRuntimeEventWorker.MaximumUnknownExecutionAnswers, source.Calls);
+    }
+
+    [Fact]
+    public async Task OtherFailuresBreakTheRunOfUnknownAnswers()
+    {
+        var context = await CreateAsync();
+        var failures = Enumerable
+            .Range(0, ConversationRuntimeEventWorker.MaximumUnknownExecutionAnswers - 1)
+            .Select(_ => UnknownFailure())
+            .Append(new ConversationExecutionUnavailableException())
+            .Concat(
+                Enumerable
+                    .Range(0, ConversationRuntimeEventWorker.MaximumUnknownExecutionAnswers - 1)
+                    .Select(_ => UnknownFailure())
+            )
+            .ToList();
+        var source = new FailingSource(failures);
+        var scope = new WhatsAppTenantExecutionScope(new RuntimeGate(context.Source.TenantId), TimeProvider.System);
+        var worker = NewWorker(context, source, scope);
+        using var tenant = scope.Begin();
+
+        for (var step = 0; step < failures.Count; step++)
+        {
+            Assert.True(await worker.ProcessOneAsync(CancellationToken.None));
+            await MakeDueAsync(context);
+        }
+
+        await using var verify = context.Conversations.CreateDbContext();
+        Assert.False((await verify.Executions.SingleAsync()).RuntimeTerminal);
+        Assert.DoesNotContain(
+            await verify.OperationalSignals.ToListAsync(),
+            row => row.Code == ConversationRuntimeEventWorker.ExecutionUnknownSignal
+        );
+    }
+
+    private static ConversationExecutionUnavailableException UnknownFailure() =>
+        new(ConversationRefusalReason.ExecutionUnknown);
+
+    private static async Task MakeDueAsync(Context context)
+    {
+        await using var db = context.Conversations.CreateDbContext();
+        var execution = await db.Executions.SingleAsync();
+        execution.RuntimeNextAttemptAt = null;
+        await db.SaveChangesAsync();
+    }
+
+    private static ConversationRuntimeEventWorker NewWorker(
+        Context context, IConversationExecutionEventSource source, WhatsAppTenantExecutionScope scope) =>
+        new(context.Conversations, context.Ingestion, source, scope,
+            Options.Create(new Wc120ConversationOptions
+            {
+                Environment = "Demo", Enabled = true, RuntimeEventIngestionEnabled = true,
+            }), TimeProvider.System, NullLogger<ConversationRuntimeEventWorker>.Instance);
+
+    private sealed class FailingSource(IEnumerable<Exception> failures) : IConversationExecutionEventSource
+    {
+        private readonly Queue<Exception> _failures = new(failures);
+        public int Calls { get; private set; }
+        public async IAsyncEnumerable<RuntimeExecutionEventV1> ReadEventsAsync(
+            Guid conversationId, Guid messageId, ConversationExecutionCallerV1 caller, Guid idempotencyKey,
+            long afterSequence, [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            Calls += 1;
+            await Task.Yield();
+            if (_failures.Count > 0)
+                throw _failures.Dequeue();
+            yield break;
+        }
+    }
+
     private sealed class RecordingSource(IReadOnlyList<RuntimeExecutionEventV1> events)
         : IConversationExecutionEventSource
     {

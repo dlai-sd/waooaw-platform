@@ -37,7 +37,7 @@ export async function RegisterView({
     if (identity.kind === 'ready') redirect(returnTo);
     if (identity.kind === 'registration-required') {
       return (
-        <section className="auth-view identity-view">
+        <section className="auth-view identity-view registration-view">
           <RegistrationFlow locale={locale} messages={messages} returnTo={returnTo} />
         </section>
       );

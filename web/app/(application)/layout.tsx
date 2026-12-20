@@ -23,6 +23,7 @@ import './workbench-panel.css';
 import './workbench-experience.css';
 import '../skins.css';
 import '../layout-parts.css';
+import '../founder-pages.css';
 
 export default async function ApplicationLayout({ children }: { children: ReactNode }) {
   const accessToken = await getServerAccessToken();

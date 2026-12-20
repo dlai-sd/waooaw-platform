@@ -12,6 +12,7 @@ import { getProfessionalDisclosure } from '@/lib/api/professionals';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { logServerFailure } from '@/lib/server-failure';
 import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
+import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../../../native-conversation.css';
 import '../../../native-trial.css';
@@ -59,6 +60,7 @@ export default async function NativeConversationPage({ params }: { params: Promi
         locale={locale}
         packages={packages}
         relationshipId={relationshipId}
+        stopped={isStopped(relationship.state)}
         trial={facts}
       />
     </div>

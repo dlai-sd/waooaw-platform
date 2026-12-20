@@ -288,3 +288,36 @@ describe('WC220-R067 connect by asking, the connected piece and our website at s
     expect(offerOnce).not.toMatch(/startGoogleConnect|connect\(/);
   });
 });
+
+describe('WC-221 the tile states, the card and the board follow the theme', () => {
+  const css = readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8');
+  const card = readFileSync(join(root, 'app/(application)/native-card.css'), 'utf8');
+
+  it('defines the review tokens for light and for dark, from delivered tokens only', () => {
+    expect(css).toMatch(/\.nt-canvas\s*\{[^}]*--color-puzzle-review-fill:[^;]*var\(--color-brand-orange\)/);
+    expect(css).toMatch(/:root\[data-theme="dark"\] \.nt-canvas\s*\{[^}]*--color-puzzle-review-fill:/);
+    expect(css).toMatch(/\.nt-pc\.seen \.nt-pcp\s*\{[^}]*fill: var\(--color-puzzle-review-fill\)/);
+    expect(css).toMatch(/\.nt-pc\.ok \.nt-pcp\s*\{[^}]*--color-puzzle-ok/);
+  });
+
+  it('keeps the card on the theme: no navy background in light, the dark mixes only under the dark theme', () => {
+    const base = card.slice(card.indexOf('.nt-offer {'), card.indexOf(':root[data-theme="dark"] .nt-offer'));
+    expect(base).not.toMatch(/--color-puzzle-(?:deep|card)\)/);
+    expect(base).toMatch(/--nt-light: var\(--color-text\)/);
+    expect(card).toMatch(/:root\[data-theme="dark"\] \.nt-offer\s*\{[^}]*--nt-bg-1:/);
+  });
+
+  it('draws no stopped or pointing bar above the board and no breadcrumb at any time', () => {
+    const workspace = readFileSync(join(root, 'components/native-conversation/NativeWorkspace.tsx'), 'utf8');
+    expect(workspace).not.toMatch(/className="nt-pnt"/);
+    expect(workspace).not.toMatch(/className="nt-crumbs"/);
+    expect(workspace).toMatch(/boardFirst \|\| !trialLine \? null : \(\s*<div className="nt-top">/);
+    expect(css).not.toMatch(/\.nt-pnt/);
+  });
+
+  it('respects reduced motion for the tile celebration and the brain', () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.nt-canvas \*/);
+    const board = readFileSync(join(root, 'components/native-conversation/PuzzleBoard.tsx'), 'utf8');
+    expect(board).toMatch(/if \(!motionAllowed\(\)\)/);
+  });
+});

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "wordsVersion": "1.0.0",
+  "description": "Implements: WC-221 rows G-02, G-25 (a customer answers a tile with a yes or a no). Constitutional basis: C-001, C-059, C-101. The words a customer uses to say yes or no about one tile on the board, in English, Hindi and Marathi, as data. They are recognition words, not owner-facing copy. A message is an answer only when every word in it is one of these phrases or a filler word, and it is short; anything else is read as the customer's own value for the tile. Phrases are matched as whole words after the text is lower-cased and the punctuation is dropped. A message that says both a yes and a no is not an answer either way. Shared code reads this file; no answer word is written in code.",
+  "languages": ["en", "hi", "mr"],
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Recognition words only; no owner-facing line is kept here."},
+    "mr": {"status": "UNREVIEWED", "note": "Recognition words only; no owner-facing line is kept here."}
+  },
+  "maximumWords": 8,
+  "affirmative": {
+    "en": [
+      "yes", "yeah", "yep", "yup", "ya", "ok", "okay", "correct", "right", "true", "exactly", "absolutely", "of course", "perfect",
+      "fine", "good", "agreed", "confirmed", "confirm", "that is right", "that is correct", "that's right", "that's correct",
+      "it is right", "it is correct", "this is right", "this is correct", "looks right", "looks correct", "looks good", "sounds right"
+    ],
+    "hi": [
+      "haan", "han", "haa", "हाँ", "हां", "हा", "जी", "जी हाँ", "जी हां", "ji", "ji haan", "theek", "theek hai", "ठीक", "ठीक है",
+      "sahi", "sahi hai", "सही", "सही है", "bilkul", "बिल्कुल", "एकदम सही", "ekdam sahi", "यही", "यही है", "ये सही है", "यह सही है"
+    ],
+    "mr": [
+      "ho", "hoy", "हो", "होय", "barobar", "बरोबर", "बरोबर आहे", "हो बरोबर", "हो बरोबर आहे", "ठीक आहे", "अगदी बरोबर", "अगदी", "नक्की",
+      "बरं", "बरं आहे", "agdi barobar", "barobar aahe"
+    ]
+  },
+  "negative": {
+    "en": [
+      "no", "nope", "nah", "not", "wrong", "incorrect", "not ours", "not right", "not correct", "not true", "not exactly", "not really",
+      "that is wrong", "that is not right", "that is not correct", "that's wrong", "that's not right", "it is wrong", "this is wrong",
+      "no thanks", "no thank you"
+    ],
+    "hi": [
+      "nahi", "nahin", "nahi hai", "nahin hai", "नहीं", "नही", "नहीं है", "नही है", "नहीं जी", "ना", "galat", "गलत", "ग़लत", "गलत है",
+      "सही नहीं", "सही नही", "sahi nahi", "sahi nahin", "ठीक नहीं", "theek nahi", "हमारा नहीं", "hamara nahi"
+    ],
+    "mr": [
+      "nahi", "nako", "नाही", "नको", "नाहीये", "naahi", "चुकीचे", "चुकीचं", "चूक", "चुकले", "chukiche", "बरोबर नाही", "बरोबर नाहीये",
+      "barobar nahi", "आमचे नाही", "आमचं नाही", "amche nahi"
+    ]
+  },
+  "filler": {
+    "en": [
+      "it", "is", "are", "was", "that", "this", "thats", "its", "the", "all", "so", "very", "much", "thanks", "thank", "you", "please",
+      "sir", "madam", "maam", "dear", "we", "our", "ours", "place", "there", "here", "indeed", "only", "just", "one", "same", "too",
+      "and", "now", "been", "have", "has", "a"
+    ],
+    "hi": [
+      "है", "हैं", "ये", "यह", "हम", "हमारा", "हमारी", "हमारे", "जगह", "धन्यवाद", "शुक्रिया", "जी", "तो", "bas", "बस", "hai", "hamara", "hamari", "yeh", "ye"
+    ],
+    "mr": [
+      "आहे", "आहेत", "हे", "हा", "आम्ही", "आमचं", "आमचे", "आमची", "आपण", "जागा", "ठिकाण", "धन्यवाद", "तर", "aahe", "amcha", "amchi", "dhanyavad"
+    ]
+  }
+}

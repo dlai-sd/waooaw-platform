@@ -26,6 +26,7 @@ from .puzzle import (
     build_puzzle_declaration,
     completed_categories,
     connected_values,
+    empty_state,
     load_induction_pack,
     normalised_states,
     plain_text,
@@ -96,12 +97,77 @@ class _Checks:
         self.skip_maximum = int(document["skip"]["maximumLength"])
         self.skip = [re.compile(p, flags) for p in document["skip"]["patterns"]]
         self.place = dict(document["freeText"]["place"])
+        self.place_generic = frozenset(
+            word.lower() for words in self.place.get("genericWords", {}).values() for word in words if isinstance(word, str)
+        )
         self.replies = dict(document["replies"])
 
 
 @lru_cache(maxsize=1)
 def load_checks() -> _Checks:
     return _Checks(_load_json("understanding-checks.v1.json"))
+
+
+def _reply_tokens(text: str) -> list[str]:
+    """The words of a message for matching a yes or a no: lower-cased, apostrophes dropped, punctuation and the danda left out."""
+    lowered = unicodedata.normalize("NFC", text).lower().replace("'", "").replace("\u2019", "")
+    return re.findall(r"[a-z0-9\u0900-\u0963\u0966-\u097f]+", lowered)
+
+
+class _Answers:
+    def __init__(self, document: Mapping[str, Any]) -> None:
+        def phrases(group: str) -> list[str]:
+            joined = {" ".join(_reply_tokens(phrase)) for words in document[group].values() for phrase in words}
+            return sorted(joined - {""}, key=len, reverse=True)
+
+        self.affirmative = phrases("affirmative")
+        self.negative = phrases("negative")
+        self.filler = frozenset(token for words in document["filler"].values() for word in words for token in _reply_tokens(word))
+        self.maximum_words = int(document["maximumWords"])
+
+
+@lru_cache(maxsize=1)
+def load_answers() -> _Answers:
+    return _Answers(_load_json("confirm-words.v1.json"))
+
+
+def _strip_phrases(text: str, phrases: Sequence[str]) -> tuple[str, int]:
+    hits = 0
+    for phrase in phrases:
+        text, count = re.subn(r"(?<!\S)" + re.escape(phrase) + r"(?!\S)", " ", text)
+        hits += count
+    return " ".join(text.split()), hits
+
+
+def reply_word(message: str) -> str | None:
+    """YES or NO when the whole message is only a yes or a no (with a few filler words), UNSURE when it says both, otherwise None.
+    The words are data in confirm-words.v1.json (English, Hindi, Marathi). Any message with a word of its own is not an answer: it is a value."""
+    answers = load_answers()
+    tokens = _reply_tokens(message if isinstance(message, str) else "")
+    if not tokens or len(tokens) > answers.maximum_words:
+        return None
+    rest, no_hits = _strip_phrases(" ".join(tokens), answers.negative)
+    rest, yes_hits = _strip_phrases(rest, answers.affirmative)
+    if not (no_hits or yes_hits) or any(token not in answers.filler for token in rest.split()):
+        return None
+    return "UNSURE" if no_hits and yes_hits else "NO" if no_hits else "YES"
+
+
+def _place_words(value: str) -> list[str]:
+    return re.findall(rf"[{_LETTER}]+", value.lower())
+
+
+def _only_generic(value: str) -> bool:
+    """A 'place' made only of general words (neighbourhood, area, city, nearby and their Hindi and Marathi forms) names nothing."""
+    words = _place_words(value)
+    generic = load_checks().place_generic
+    return bool(words) and all(word in generic for word in words)
+
+
+def _place_score(value: str) -> tuple[int, int, int]:
+    """The most specific candidate wins: more words that name something, then an area and a city, then the longer text."""
+    generic = load_checks().place_generic
+    return sum(1 for word in _place_words(value) if word not in generic), 1 if "," in value else 0, len(value)
 
 
 def to_ascii_digits(text: str) -> str:
@@ -201,7 +267,7 @@ def run_check(name: str, value: str) -> dict[str, Any]:
         letters = len(re.findall(r"[A-Za-z\u0900-\u097F]", text))
         if len(text) > config["maxLength"] or letters < config["minimumLetters"]:
             return _failed(name, "NOT_A_PLACE")
-        if not checks.patterns[name].fullmatch(text) or any(p.search(text) for p in checks.place_forbidden):
+        if not checks.patterns[name].fullmatch(text) or any(p.search(text) for p in checks.place_forbidden) or _only_generic(text):
             return _failed(name, "NOT_A_PLACE")
         return _passed(name)
     raise ValueError("DMA_UNDERSTANDING_CHECK_UNKNOWN")
@@ -358,12 +424,18 @@ def _place_pattern() -> re.Pattern[str]:
     return re.compile(rf"(?<![{_LETTER}])(?:{introducers})[ \t]+(?P<value>{head}{tail})", re.IGNORECASE)
 
 
-def _read_place(digits: str, start: int, end: int) -> tuple[str, int, int] | None:
-    """A place the customer's words seem to name: what follows 'in', 'at' or 'near', cut at an end word. Only a guess, so the caller marks it INFERRED."""
+def _read_places(digits: str, start: int, end: int) -> list[tuple[str, int, int]]:
+    """The places the customer's words seem to name: what follows 'in', 'at' or 'near', cut at an end word. Only guesses, so the caller marks the
+    best one INFERRED. A candidate made only of general words ('in neighbourhood', 'around the city') is not a place and is left out."""
     config = load_checks().place
     ends = {word.lower() for word in config["endWords"]}
     refused = {word.lower() for word in config["notPlaceFirstWords"]}
+    refused_before = {word.lower() for word in config.get("notPlacePrecededBy", [])}
+    places: list[tuple[str, int, int]] = []
     for found in _place_pattern().finditer(digits, start, end):
+        # 'expertise is in bridal makeup' or 'interested in hair': the words before the introducer say the next words name a skill, not a place.
+        if refused_before.intersection(_place_words(digits[start : found.start()])[-3:]):
+            continue
         value_start = found.start("value")
         kept_end = value_start
         kept = 0
@@ -376,10 +448,11 @@ def _read_place(digits: str, start: int, end: int) -> tuple[str, int, int] | Non
         if kept == 0:
             continue
         value = digits[value_start:kept_end].strip(" ,")
-        if len(value) < 2:
+        if len(value) < 2 or _only_generic(value):
             continue
-        return (value.title() if value == value.lower() and value.isascii() else value), found.start(), value_start + len(digits[value_start:kept_end].rstrip(" ,"))
-    return None
+        shown = value.title() if value == value.lower() and value.isascii() else value
+        places.append((shown, found.start(), value_start + len(digits[value_start:kept_end].rstrip(" ,"))))
+    return places
 
 
 def _read_kind(pack: Mapping[str, Any], digits: str, start: int, end: int) -> tuple[str, str, int, int] | None:
@@ -497,15 +570,18 @@ class FallbackReader:
                     add(pointed["pieceId"], text[start:end], "STATED", 0.5, start, end)
         elif not pointed:
             place_piece = load_checks().place["pieceId"]
+            places: list[tuple[str, int, int, int]] = []
             for index, (start, end) in enumerate(sentences):
                 kind = _read_kind(pack, digits, start, end)
                 if kind and kind[0] in pieces and pieces[kind[0]]["shape"] is None:
                     add(kind[0], kind[1], "INFERRED", 0.4, kind[2], kind[3])
                     claimed.add(index)
-                place = _read_place(digits, start, end) if place_piece in pieces and place_piece not in facts else None
-                if place and pieces[place_piece]["shape"] == "place":
-                    add(place_piece, place[0], "INFERRED", 0.4, place[1], place[2])
-                    claimed.add(index)
+                if place_piece in pieces and place_piece not in facts and pieces[place_piece]["shape"] == "place":
+                    places += [(*candidate, index) for candidate in _read_places(digits, start, end)]
+            if places:
+                value, place_start, place_end, place_index = max(places, key=lambda candidate: _place_score(candidate[0]))
+                add(place_piece, value, "INFERRED", 0.4, place_start, place_end)
+                claimed.add(place_index)
             routes = [(route["pieceId"], [re.compile(k, re.IGNORECASE) for k in route["keywords"]]) for route in induction.get("routing", [])]
             for index, (start, end) in enumerate(sentences):
                 segment = digits[start:end]
@@ -632,6 +708,67 @@ def _next_question(pack: Mapping[str, Any], states: dict[str, dict[str, Any]]) -
     return {"pieceId": piece["pieceId"], "reasonKey": reason_key, "skippable": bool(piece["optional"])}
 
 
+def _answer_tile(piece: Mapping[str, Any], states: dict[str, dict[str, Any]], answer: str, text: str, turn_id: str) -> dict[str, Any]:
+    """A bare yes or no about one pointed tile (WC-221 G-02, G-25). The words are never the tile's value.
+
+    A yes on a tile the agent only found (SEEN) confirms it: CONFIRMED, basis STATED, the value and its evidence unchanged. A no clears whatever
+    the tile held (nothing wrong stays) and asks again. A yes on a tile already told or confirmed changes nothing. With no value on the tile,
+    a yes or a no only asks for words; a no on an optional tile leaves it out."""
+    piece_id = piece["pieceId"]
+    state = states[piece_id]
+    reference = f"{turn_id}:answer"[:64]
+    held = bool(state["value"]) and state["state"] in ("SEEN", "TOLD", "CHECK", "CONFIRMED")
+    again = {"pieceId": piece_id, "reasonKey": "ask.reason." + piece_id, "skippable": bool(piece["optional"])}
+    done: dict[str, Any] = {"result": "NEEDS_WORDS", "landed": [], "learning": [], "accepted": [], "facts": [], "question": None}
+    if answer == "UNSURE":
+        done.update(result="UNSURE", question=again)
+    elif answer == "YES" and held and state["state"] == "SEEN":
+        evidence = state["evidenceRef"] or reference
+        state.update(state="CONFIRMED", basis="STATED", evidenceRef=evidence, sourceKey="CONFIRMED", pending=None, asked=False)
+        quote = _clip(text.strip(), MAX_QUOTE)
+        start = len(text) - len(text.lstrip())
+        done.update(
+            result="CONFIRMED",
+            landed=[piece_id],
+            accepted=[{"pieceId": piece_id, "status": "STATED", "state": "CONFIRMED", "evidenceRef": evidence}],
+            facts=[
+                {
+                    "pieceId": piece_id,
+                    "value": state["value"],
+                    "status": "STATED",
+                    "confidence": 0.9,
+                    "evidence": {"quote": quote, "span": [start, start + len(quote)], "sourceRef": None},
+                    "checks": [],
+                    "conflictsWith": None,
+                }
+            ],
+        )
+    elif answer == "YES" and held and state["state"] != "CHECK":
+        done.update(result="ALREADY")
+    elif answer == "NO" and held:
+        done["learning"].append(
+            {
+                "signal": "CORRECTION",
+                "pieceId": piece_id,
+                "turnId": turn_id,
+                "previousEvidenceRef": state["evidenceRef"],
+                "evidenceRef": reference,
+                "previousBasis": state["basis"],
+            }
+        )
+        state.update(empty_state())
+        state["state"] = "ASKING"
+        done.update(result="CLEARED", question=again)
+    elif answer == "NO" and piece["optional"] and state["state"] in ("WAIT", "ASKING", "MISSING"):
+        state.update(state="MISSING", asked=True)
+        done.update(result="SKIPPED")
+    else:
+        if state["state"] == "WAIT":
+            state.update(state="ASKING", asked=False)
+        done.update(question=again)
+    return done
+
+
 def understand_turn(
     pack: Mapping[str, Any],
     message: str,
@@ -654,6 +791,8 @@ def understand_turn(
     pieces = {piece["pieceId"]: piece for piece in induction["pieces"]}
     states = normalised_states(pack, piece_states)
     fresh = all(state["state"] == "WAIT" for state in states.values())
+    # What the agent would have asked after the last turn; the same question again must say why (G-05).
+    previous_question = _next_question(pack, copy.deepcopy(states))
     from_registration = _place_registered(pieces, states, registered or {})
     before = copy.deepcopy(states)
     pointed = pointed_piece_id if pointed_piece_id in pieces else None
@@ -693,6 +832,33 @@ def understand_turn(
     def wait(reason: str) -> dict[str, Any]:
         question = {"pieceId": pointed, "reasonKey": "ask.again", "skippable": False}
         return _with_result(finish("WAIT", reason, pieceStates=before, nextQuestion=question), [])
+
+    # G-02, G-25: a bare yes or no about a pointed tile answers that tile; it is never read as the tile's value.
+    answer = reply_word(safe) if pointed and not usable else None
+    if answer is not None and pointed:
+        holds_value = bool(states[pointed]["value"]) and states[pointed]["state"] in ("SEEN", "TOLD", "CHECK", "CONFIRMED")
+        skipping = 0 < len(text.strip()) <= load_checks().skip_maximum and any(pattern.search(text) for pattern in load_checks().skip)
+        if holds_value or not skipping:
+            done = _answer_tile(pieces[pointed], states, answer, text, turn_id)
+            completed_now = sorted(completed_categories(pack, states) - completed_categories(pack, before))
+            return _with_result(
+                finish(
+                    "UNDERSTOOD",
+                    None,
+                    pieceStates=states,
+                    accepted=done["accepted"],
+                    learning=done["learning"],
+                    recent={
+                        "landed": list(dict.fromkeys([*from_registration, *done["landed"]])),
+                        "found": [],
+                        "completed": completed_now,
+                    },
+                    nextQuestion=done["question"] or _next_question(pack, states),
+                    answered={"pieceId": pointed, "answer": answer, "result": done["result"]},
+                    previousPieceId=previous_question["pieceId"] if previous_question else None,
+                ),
+                done["facts"],
+            )
 
     raw: Mapping[str, Any] = {"schemaVersion": RESULT_SCHEMA_VERSION, "facts": []}
     if safe.strip() or usable:
@@ -746,6 +912,8 @@ def understand_turn(
         reason: str | None = None
         if status != "UNCLEAR" and not value:
             status, reason = "UNCLEAR", "NO_VALUE"
+        elif status not in ("UNCLEAR", "OBSERVED") and reply_word(value) is not None:
+            status, reason = "UNCLEAR", "NOT_A_VALUE"
         elif status != "UNCLEAR":
             checks = shape_checks(piece, value, pack)
             failed = [check for check in checks if not check["ok"]]
@@ -910,6 +1078,7 @@ def understand_turn(
         learning=learning,
         recent={"landed": list(dict.fromkeys([*from_registration, *landed])), "found": list(dict.fromkeys(found)), "completed": completed},
         nextQuestion=_next_question(pack, states),
+        previousPieceId=previous_question["pieceId"] if previous_question else None,
     )
     facts = [
         {
@@ -1019,6 +1188,7 @@ __all__ = [
     "UnderstandingInvalid",
     "confirmed_requirement_refs",
     "find_injections",
+    "reply_word",
     "run_check",
     "run_payload_turn",
     "understand_turn",

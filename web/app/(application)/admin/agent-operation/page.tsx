@@ -3,6 +3,7 @@
 
 import { redirect } from 'next/navigation';
 import { AgentOperationSettings, type OperationSettings } from '@/components/founder/AgentOperationSettings';
+import { FounderPage } from '@/components/founder/page-template';
 import { StateView } from '@/components/system/StateView';
 import { operationMessages } from '@/lib/operation-i18n';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
@@ -42,16 +43,11 @@ export default async function AgentOperationAdminPage() {
   }
   const copy = operationMessages('en');
   return (
-    <section aria-labelledby="agent-operation-title" className="portal-page">
-      <header className="portal-heading">
-        <p className="eyebrow">Founder</p>
-        <h1 id="agent-operation-title">{copy.settingsTitle}</h1>
-        <p>
-          Set how many conversations each package includes (the default is 1,000), which connectors customers may use,
-          and where posts may be published. Only the Founder can change these, and saving needs a fresh strong sign-in.
-        </p>
-      </header>
+    <FounderPage
+      intro="Set how many conversations each package includes (the default is 1,000), which connectors customers may use, and where posts may be published. Only the Founder can change these, and saving needs a fresh strong sign-in."
+      title={copy.settingsTitle}
+    >
       <AgentOperationSettings copy={copy} initial={settings} />
-    </section>
+    </FounderPage>
   );
 }

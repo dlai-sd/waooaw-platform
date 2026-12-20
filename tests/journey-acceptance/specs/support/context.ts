@@ -22,7 +22,8 @@ export interface Profile {
   synthetic: { max_open_relationships: number };
 }
 
-export type Label = "A" | "B";
+/** A and B are the two customers every run provisions; C is the synthetic Founder, present only when run-state names it (see support/founder.ts). */
+export type Label = "A" | "B" | "C";
 
 interface RunState {
   runId: string;

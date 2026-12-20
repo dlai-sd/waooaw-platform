@@ -1,0 +1,421 @@
+/* WC-221 rows S-02, J-04, G-06 (docking), G-13, G-17 (phone sheet), J-02 (pointing chip), K-01 (hint), C-03 (failed sends), G-12, A-08.
+   The right-hand conversation (and the Guide) sits in the visible area: the pane header is pinned, the message list is the only
+   scroll area, and the composer is pinned at the bottom. On a phone it is a bottom sheet above the bottom navigation.
+   Colours and spacing come from the existing tokens only. Rules here beat the older dock rules by selector weight, not by order. */
+
+/* ---- The composer: one text box, the microphone and Send; the rest is a chip, a menu or a line of words ---- */
+.persistent-conversation .conversation-composer {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2, .5rem);
+  padding: var(--space-2, .5rem) var(--space-3, .75rem) calc(var(--space-2, .5rem) + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  background: var(--surface);
+}
+.persistent-conversation .conversation-composer > :where(output, .composer-chips, .composer-quick, .wb-above-composer) {
+  order: 0;
+  flex: 1 0 100%;
+  min-inline-size: 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer textarea {
+  order: 1;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: var(--touch-target, 44px);
+  max-block-size: 9rem;
+  padding: .6rem .8rem;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--color-surface-subtle);
+  line-height: 1.4;
+  resize: none;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .composer-commands {
+  display: contents;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .composer-commands > span {
+  order: 4;
+  flex: 1 0 100%;
+  color: var(--muted);
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .mic-command,
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .composer-skill {
+  order: 2;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .cancel-command {
+  order: 4;
+  min-block-size: var(--touch-target, 44px);
+  padding: 0 var(--space-3, .75rem);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .send-command {
+  order: 3;
+  flex: none;
+  inline-size: var(--touch-target, 44px);
+  block-size: var(--touch-target, 44px);
+  min-block-size: var(--touch-target, 44px);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--blue);
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-composer .send-command:disabled {
+  color: var(--muted);
+  background: var(--color-surface-strong);
+}
+.persistent-conversation .conversation-composer .composer-notice {
+  display: block;
+  padding: var(--space-2, .5rem) var(--space-3, .75rem);
+  border-radius: var(--radius-m, .5rem);
+  border-inline-start: 4px solid var(--orange);
+  color: var(--ink);
+  background: var(--color-surface-subtle);
+}
+.persistent-conversation .conversation-composer .composer-notice[data-kind="stopped"] {
+  border-inline-start-color: var(--color-error);
+}
+.persistent-conversation .conversation-composer .composer-notice small {
+  display: block;
+  color: var(--muted);
+}
+
+/* The skill choice lives behind one small button; the select and its two labels open above the composer. */
+.composer-skill {
+  position: relative;
+  flex: none;
+}
+.composer-skill-button,
+.composer-chip-remove {
+  min-inline-size: var(--touch-target, 44px);
+  min-block-size: var(--touch-target, 44px);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.composer-skill-button:hover,
+.composer-skill-button[aria-expanded="true"],
+.composer-chip-remove:hover {
+  color: var(--ink);
+  background: var(--color-surface-subtle);
+}
+.composer-skill-button[data-needs-choice="true"] {
+  color: var(--orange);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+.composer-skill-button:focus-visible,
+.composer-chip-remove:focus-visible,
+.composer-quick button:focus-visible,
+.conversation-error-action:focus-visible {
+  outline: var(--focus-ring, 3px solid var(--color-focus));
+  outline-offset: 2px;
+}
+.composer-skill-menu {
+  position: absolute;
+  z-index: 5;
+  inset-block-end: calc(100% + var(--space-2, .5rem));
+  inset-inline-end: 0;
+  display: none;
+  gap: var(--space-1, .25rem);
+  min-inline-size: min(16rem, 80vw);
+  padding: var(--space-3, .75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m, .5rem);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.composer-skill[data-open="true"] .composer-skill-menu {
+  display: grid;
+}
+.composer-skill-menu select {
+  min-block-size: var(--touch-target, 44px);
+  max-inline-size: 100%;
+}
+
+/* The pointed tile, as a removable chip in the composer, and the two quick answers for a tile that waits for the customer. */
+.composer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, .5rem);
+}
+.composer-chip {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: var(--touch-target, 44px);
+  padding-inline-start: var(--space-3, .75rem);
+  border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--line));
+  border-radius: 999px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+}
+.composer-chip-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, .5rem);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.composer-quick button {
+  min-block-size: var(--touch-target, 44px);
+  padding: 0 var(--space-4, 1rem);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--color-bubble);
+  cursor: pointer;
+}
+.composer-quick button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* A sent message keeps the tile it pointed at; a failed send says what happened and what can be done. */
+.conversation-message .message-pointing {
+  display: block;
+  margin-block-end: var(--space-1, .25rem);
+  color: var(--muted);
+}
+.conversation-message .check-note {
+  margin: var(--space-2, .5rem) 0 0;
+  color: var(--muted);
+}
+.conversation-message .check-note[data-kind="error"],
+.conversation-message .check-note[data-kind="again"] {
+  color: var(--color-error);
+}
+.conversation-error-action {
+  min-block-size: var(--touch-target, 44px);
+  padding: 0 var(--space-3, .75rem);
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.composer-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---- The pane: header pinned, list scrolls, composer pinned (conversation and Guide) ---- */
+.persistent-conversation:not([data-variant="workbench"])[data-open="true"] {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) > .conversation-close {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 0;
+  inset-inline-end: var(--space-1, .25rem);
+  min-inline-size: var(--touch-target, 44px);
+  min-block-size: var(--touch-target, 44px);
+  margin: 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-experience {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-heading {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  padding: var(--space-2, .5rem) calc(var(--touch-target, 44px) + var(--space-2, .5rem)) var(--space-2, .5rem)
+    var(--space-3, .75rem);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-heading h2 {
+  margin: 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) .load-older {
+  flex: none;
+  margin: var(--space-2, .5rem) var(--space-3, .75rem) 0;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-timeline {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3, .75rem);
+  border: 0;
+  background: transparent;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-empty {
+  min-block-size: 6rem;
+}
+.persistent-conversation:not([data-variant="workbench"]) .conversation-error {
+  flex: none;
+  margin: 0;
+  padding: var(--space-2, .5rem) var(--space-3, .75rem);
+}
+
+.persistent-conversation .portal-guide {
+  block-size: 100%;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, .5rem);
+  padding: 0;
+  overflow: hidden;
+}
+.persistent-conversation .portal-guide > :where(.scope-disclosure, .guide-starters, .conversation-error) {
+  flex: none;
+  margin: 0;
+  padding-inline: var(--space-3, .75rem);
+}
+.persistent-conversation .portal-guide header {
+  flex: none;
+  align-items: center;
+  padding: var(--space-2, .5rem) calc(var(--touch-target, 44px) + var(--space-2, .5rem)) var(--space-2, .5rem)
+    var(--space-3, .75rem);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+.persistent-conversation .portal-guide .portal-guide-timeline {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--space-3, .75rem);
+}
+.persistent-conversation .portal-guide form {
+  flex: none;
+  padding: 0 var(--space-3, .75rem) calc(var(--space-2, .5rem) + env(safe-area-inset-bottom, 0px));
+}
+.persistent-conversation .portal-guide textarea {
+  min-block-size: var(--touch-target, 44px);
+  max-block-size: 8rem;
+  overflow-y: auto;
+  resize: none;
+}
+.persistent-conversation .portal-guide .guide-starters button {
+  min-block-size: var(--touch-target, 44px);
+}
+
+/* ---- Desktop: docked to the visible area, never taller than the window under the application header ---- */
+@media (min-width: 900px) {
+  .app-shell-customer:not([data-dock="bottom"]) .persistent-conversation {
+    inline-size: var(--guide-width, max(320px, 40vw));
+  }
+  .app-shell-customer:not([data-dock="bottom"]) .persistent-conversation[data-open="true"] {
+    position: sticky;
+    inset-block-start: var(--topbar-height, 0px);
+    align-self: start;
+    block-size: calc(100dvh - var(--topbar-height, 0px));
+    max-block-size: calc(100dvh - var(--topbar-height, 0px));
+  }
+  /* A-08: on the workspace page the column is held from the first paint, so the board does not move when the panel opens. */
+  .app-shell-customer:not([data-voice="guide"]):not([data-dock="bottom"]):has(
+      .persistent-conversation[data-reserve="true"]
+    ) {
+    grid-template-columns: var(--nav-width) minmax(480px, 1fr) auto;
+  }
+  .app-shell-customer:not([data-voice="guide"]):not([data-dock="bottom"])
+    .persistent-conversation[data-reserve="true"][data-open="false"] {
+    display: block;
+    block-size: calc(100dvh - var(--topbar-height, 0px));
+  }
+}
+
+/* ---- Phone: the conversation is a bottom sheet; collapsed it is a bar above the bottom navigation ---- */
+@media (max-width: 899px) {
+  .app-shell-customer .conversation-launcher[data-surface] {
+    inset-inline: 0;
+    inset-block-end: var(--bottom-nav-height, 72px);
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: calc(var(--touch-target, 44px) + var(--space-1, .25rem));
+    justify-content: space-between;
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
+    z-index: 31;
+  }
+  /* The bar and the bottom navigation take their own room, so no page content is ever under them. */
+  .app-shell-customer:not([data-voice="guide"]):has(.persistent-conversation) {
+    padding-block-end: calc(var(--bottom-nav-height, 72px) + var(--touch-target, 44px) + var(--space-1, .25rem));
+  }
+  .app-shell-customer .persistent-conversation[data-open="true"] {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: auto;
+    inset-block-end: var(--dock-keyboard, 0px);
+    inline-size: 100% !important;
+    min-inline-size: 0;
+    max-inline-size: none !important;
+    block-size: min(85dvh, var(--dock-visible-height, 85dvh));
+    max-block-size: 85dvh;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+    border-start-start-radius: var(--radius-l, .75rem);
+    border-start-end-radius: var(--radius-l, .75rem);
+    box-shadow: var(--shadow);
+  }
+  .persistent-conversation:not([data-variant="workbench"]) .conversation-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+  .persistent-conversation:not([data-variant="workbench"]) .conversation-timeline,
+  .persistent-conversation .conversation-composer {
+    inline-size: 100%;
+  }
+  /* The page behind does not scroll while the sheet is open. */
+  html:has(.app-shell-customer:not([data-voice="guide"]) .persistent-conversation[data-open="true"]),
+  body:has(.app-shell-customer:not([data-voice="guide"]) .persistent-conversation[data-open="true"]) {
+    overflow: hidden;
+  }
+  /* The floating Guide sits above the conversation bar, not over it (the bar was unreachable until the Guide was dismissed). */
+  .app-shell-customer:has(.conversation-launcher[data-surface]) :where(.guide-strip, .guide-restore) {
+    inset-block-end: calc(
+      var(--bottom-nav-height, 72px) +
+      var(--touch-target, 44px) +
+      var(--space-1, .25rem) +
+      var(--space-3, .75rem)
+    );
+  }
+  /* The sheet is fixed, so it is no column: the page keeps the whole width (an older rule left it a 0px first column, and the page vanished). */
+  .app-shell-customer.app-shell-customer:has(.persistent-conversation[data-open="true"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .app-shell-customer .persistent-conversation[data-open="true"]:not([data-reduce-motion="true"]) {
+    animation: conversation-sheet-in .18s ease-out;
+  }
+  @keyframes conversation-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-5, 1.5rem));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

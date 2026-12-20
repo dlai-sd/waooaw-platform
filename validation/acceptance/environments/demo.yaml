@@ -36,6 +36,10 @@ journeys:
   - slice-6-agent-operation-dma-journey
   - slice-7-social-connections
   - slice-8-ai-native-trial
+# WC-221: S45 and S57 of slice-8-ai-native-trial need a third synthetic customer, labelled C, as the Founder. The run's own provisioner makes A and B
+# only; C comes from scripts/run_demo_synthetic_customer.sh create with three customers, and its account must be listed in the Demo Business
+# Platform setting PlatformAccess:Founders (owner: Founder, a live Demo change recorded in the forward-fix ledger and removed afterwards).
+# Without C those steps report BLOCKED-BY-FLAG. S53 and S54 need customer B to be fresh (never registered, never used).
 synthetic:
   customers_per_run: 2
   max_open_relationships: 20

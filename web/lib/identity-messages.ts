@@ -64,6 +64,12 @@ const en = {
   duplicateLogIn: 'Log in',
   whatsappNumberTaken:
     'This WhatsApp number already belongs to a WAOOAW account, so no code was sent. Use a different number, or log in with that account.',
+  nameRequired: 'Enter your name.',
+  businessNameRequired: 'Enter your business name.',
+  businessDomainRequired: 'Enter your type of business.',
+  websiteInvalid: 'Enter a web address such as example.com or https://example.com, or leave this empty.',
+  reviewTitle: 'Check your details',
+  reviewEdit: 'Edit',
 } as const;
 
 export type IdentityMessages = { [Key in keyof typeof en]: string };
@@ -94,6 +100,12 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateLogIn: 'लॉग इन करें',
     whatsappNumberTaken:
       'यह WhatsApp नंबर पहले से एक WAOOAW खाते से जुड़ा है, इसलिए कोई कोड नहीं भेजा गया। दूसरा नंबर इस्तेमाल करें, या उसी खाते से लॉग इन करें।',
+    nameRequired: 'अपना नाम दर्ज करें।',
+    businessNameRequired: 'अपने व्यवसाय का नाम दर्ज करें।',
+    businessDomainRequired: 'अपने व्यवसाय का प्रकार दर्ज करें।',
+    websiteInvalid: 'वेब पता example.com या https://example.com जैसा दर्ज करें, या इसे खाली छोड़ दें।',
+    reviewTitle: 'अपना विवरण जाँचें',
+    reviewEdit: 'बदलें',
   },
   mr: {
     whatsappVerificationNotSent:
@@ -120,6 +132,12 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateLogIn: 'लॉग इन करा',
     whatsappNumberTaken:
       'हा WhatsApp क्रमांक आधीपासून एका WAOOAW खात्याशी जोडलेला आहे, म्हणून कोणताही कोड पाठवला गेला नाही. दुसरा क्रमांक वापरा, किंवा त्याच खात्याने लॉग इन करा.',
+    nameRequired: 'तुमचे नाव टाका.',
+    businessNameRequired: 'तुमच्या व्यवसायाचे नाव टाका.',
+    businessDomainRequired: 'तुमच्या व्यवसायाचा प्रकार टाका.',
+    websiteInvalid: 'वेब पत्ता example.com किंवा https://example.com असा टाका, किंवा हे रिकामे ठेवा.',
+    reviewTitle: 'तुमचा तपशील तपासा',
+    reviewEdit: 'बदला',
   },
   ta: {
     title: 'உங்கள் WAOOAW கணக்கை உருவாக்குங்கள்',

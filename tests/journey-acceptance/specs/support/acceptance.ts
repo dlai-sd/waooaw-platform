@@ -7,7 +7,7 @@ import { planStep } from "../../lib/plan.ts";
 import { BlockedByFlag, NotCovered, executeStep, readOutcomes, recordOutcome } from "../../lib/step.ts";
 import type { StepResult } from "../../lib/step.ts";
 import { getRun } from "./context.ts";
-import type { Label, Run } from "./context.ts";
+import type { Run } from "./context.ts";
 import { completeRegistration, dismissWelcome, sandboxNumberFor, signIn } from "./ui.ts";
 
 export interface StepContext {
@@ -15,7 +15,7 @@ export interface StepContext {
   step: PlanStep;
   browser: Browser;
   /** A signed-in page for the synthetic customer; provisioning problems are reported as a blocked step, not a failure. */
-  customer(label: Label): Promise<{ page: Page; context: BrowserContext }>;
+  customer(label: "A" | "B"): Promise<{ page: Page; context: BrowserContext }>;
   /** A page with no session, for what an anonymous visitor sees. */
   visitor(): Promise<Page>;
 }
@@ -23,6 +23,8 @@ export interface StepContext {
 export interface StepMeta {
   covers: string[];
   retries?: number;
+  /** A step that sends many real messages needs more than the default 240 seconds. */
+  timeoutMs?: number;
 }
 
 /** The step needs earlier state; if that step did not pass, this one reports NOT-COVERED rather than guessing. */
@@ -37,6 +39,9 @@ export function acceptanceStep(stepId: string, meta: StepMeta, body: (context: S
   // A step that belongs to another journey is skipped, so one spec tree serves every journey plan.
   const declare = getRun().plan.steps.some((candidate) => candidate.id === stepId) ? test : test.skip;
   declare(`${stepId} covers ${meta.covers.join(", ")}`, async ({ browser }) => {
+    if (meta.timeoutMs !== undefined) {
+      test.setTimeout(meta.timeoutMs);
+    }
     const run = getRun();
     const step = planStep(run.plan, stepId);
     const opened: BrowserContext[] = [];

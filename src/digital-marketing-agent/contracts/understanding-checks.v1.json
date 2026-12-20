@@ -66,17 +66,65 @@
     "description": "Words only: the fallback reader's guess at a place from free text, used when no model reads the message. A place is what follows an introducer, up to a few words and one comma part, cut at an end word. It is only ever INFERRED, never confirmed; a phrase that starts with a word in notPlaceFirstWords (a period, an article) is not a place. A business kind is read only from the words a domain pack declares in induction.freeText.kind.",
     "place": {
       "pieceId": "where",
-      "introducers": ["in", "at", "near", "around"],
+      "introducers": ["in", "at", "near", "around", "based in", "located in", "am from", "are from", "come from", "comes from"],
       "maximumWords": 4,
       "maximumTrailingWords": 3,
+      "notPlacePrecededBy": ["expertise", "specialise", "specialize", "specialises", "specializes", "specialising", "specializing", "specialist", "specialty", "speciality", "skilled", "expert", "experts", "experienced", "experience", "interested", "interest", "believe", "believes", "trained", "certified", "strong", "good", "excel", "excels", "versed", "proficient", "passion"],
       "endWords": ["and", "with", "since", "for", "but", "so", "because", "which", "where", "who", "we", "i", "my", "our", "is", "are", "have", "has", "do", "does", "from", "to", "on", "as", "also", "every", "each", "per", "mostly", "only", "just", "now", "currently"],
-      "notPlaceFirstWords": ["a", "an", "the", "my", "our", "your", "this", "that", "these", "those", "last", "next", "every", "each", "one", "two", "three", "month", "months", "week", "weeks", "year", "years", "day", "days", "hour", "hours", "time", "general", "total", "order", "person", "fact", "case", "need", "touch", "love", "trouble", "way", "future", "past", "total"]
+      "notPlaceFirstWords": ["a", "an", "the", "my", "our", "your", "this", "that", "these", "those", "last", "next", "every", "each", "one", "two", "three", "month", "months", "week", "weeks", "year", "years", "day", "days", "hour", "hours", "time", "general", "total", "order", "person", "fact", "case", "need", "touch", "love", "trouble", "way", "future", "past", "total"],
+      "genericWords": {
+        "en": ["neighbourhood", "neighbourhoods", "neighborhood", "neighborhoods", "area", "areas", "city", "cities", "town", "towns", "locality", "localities", "nearby", "vicinity", "surroundings", "region", "location", "local", "locally", "place", "places", "the", "a", "an", "our", "my", "your", "this", "that", "same", "of", "and"],
+        "hi": ["इलाका", "इलाके", "इलाकों", "क्षेत्र", "शहर", "मोहल्ला", "मोहल्ले", "आसपास", "आस", "पास", "पड़ोस", "नजदीक", "नज़दीक", "स्थानीय", "लोकेलिटी", "एरिया", "सिटी", "टाउन", "जगह", "हमारे", "हमारा", "के", "का", "की"],
+        "mr": ["परिसर", "भाग", "शहर", "गाव", "गावात", "मोहल्ला", "आसपास", "जवळ", "जवळपास", "स्थानिक", "एरिया", "सिटी", "टाउन", "विभाग", "ठिकाण", "जागा", "आमच्या", "आमचा", "आमची", "च्या", "चा", "ची"]
+      }
     }
   },
   "replies": {
     "description": "Words only: how a turn with no model reflects what was read. Never a claim of readiness; a guess is said to be a guess.",
     "nothingRead": ["I could not read anything I can be sure of from that yet.", "I still do not know anything about your business for sure."],
-    "nothingNew": "That matches what I already have, so nothing changed.",
+    "nothingNew": [
+      "Thank you, I already had {items}, so nothing changed.",
+      "That matches what I already have for {items}, so nothing changed.",
+      "I have {items} on our board the same way, so nothing changed."
+    ],
+    "nothingNewPlain": [
+      "I already had that, so nothing changed.",
+      "That matches what I already have, so nothing changed.",
+      "That is already on our board, so nothing changed."
+    ],
+    "stillNeed": [
+      "I am asking again because {reason}.",
+      "I still need this one, because {reason}."
+    ],
+    "stillNeedPlain": [
+      "I still need this one to finish our picture.",
+      "I am asking again because this one is still empty."
+    ],
+    "answerConfirmed": [
+      "Thank you, that is confirmed. {Label}: {value}.",
+      "Good, we have this in place now. {Label}: {value}.",
+      "Thank you, I have kept it as it is. {Label}: {value}."
+    ],
+    "answerCleared": [
+      "Thank you for telling me. I have taken that off our board, so nothing wrong stays. Now waiting: {label}.",
+      "Understood, that was not right, so I have removed it. Now waiting: {label}."
+    ],
+    "answerAlready": [
+      "{Label} is already on our board that way, so nothing changed.",
+      "Thank you, we already had {label} in place, so nothing changed."
+    ],
+    "answerNeedsWords": [
+      "A yes or a no does not tell me what to write down for {label}.",
+      "I need a few words from you for {label}, not just a yes or a no."
+    ],
+    "answerUnsure": [
+      "I could not tell if that was a yes or a no for {label}.",
+      "That sounded like both a yes and a no for {label}, so I changed nothing."
+    ],
+    "answerSkipped": [
+      "That is fine, we can leave {label} out for now.",
+      "No problem, I will leave {label} for later."
+    ],
     "nothingReadKnown": ["I could not read anything new I can be sure of from that yet.", "I have nothing new to add from that for sure yet."],
     "picked": "From your words I picked up: {items}. These are only my guesses until you confirm them on the board.",
     "told": "You told me: {items}.",

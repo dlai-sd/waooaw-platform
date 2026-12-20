@@ -95,10 +95,10 @@
     },
     "skills": "Here's what the Digital Marketing Professional can do:\n• Know your customers: works out who they are and what they want\n• Study your market: sees how you compare with others nearby\n• Plan your content: builds a calendar of posts and keeps it going\n\nYou approve the important steps and can stop it at any time.",
     "pricingPointer": "You can see pricing and trial details on the portal before you decide anything: {url}",
-    "menuPrompt": "I can show a sample first month, explain what it can do, or help you start a 7-day trial. What would you like?",
+    "menuPrompt": "I can show a sample first month, explain what it can do, or help you start a 14-day trial. What would you like?",
     "samplePlanLabel": "See a sample plan",
     "whatCanItDoLabel": "What can it do?",
-    "startTrialLabel": "Start a 7-day trial",
+    "startTrialLabel": "Start a 14-day trial",
     "otherProfessionalsLabel": "Other professionals"
   },
   "professionals": {
@@ -107,7 +107,7 @@
     "footer": "Reply *1–4* — or type *Help*",
     "retry": "Please reply with a number from 1 to 4, or type *Help*.",
     "comingSoon": "*{label}* is coming soon. Please pick another professional below.",
-    "interview": "You can interview your {label} Professional on the portal before you decide anything: {url}\n\nReply *2* to try it free for 7 days, or *menu* to see the professionals again.",
+    "interview": "You can interview your {label} Professional on the portal before you decide anything: {url}\n\nReply *2* to try it free for 14 days, or *menu* to see the professionals again.",
     "hire": "You can hire your {label} Professional on the portal, where you see its scope and limits before you commit: {url}\n\nReply *menu* to see the professionals again.",
     "callback": "Call-backs aren't available on WhatsApp yet. The portal is the quickest way to reach us: {url}\n\nReply *menu* to see the professionals again.",
     "cardRetry": "Please reply with 1, 2, 3 or 4, or type *menu* to see the professionals again.",
@@ -117,7 +117,7 @@
         "emoji": "📣",
         "label": "Digital Marketing",
         "available": true,
-        "card": "*Digital Marketing Professional* ✅\n\nPlans campaigns, runs SEO and social, manages ad spend — and reports back with evidence.\n\nWhat next?\n*1* — Interview this agent\n*2* — Try it free for 7 days\n*3* — Hire it\n*4* — Get a call back\n\nReply *1–4*"
+        "card": "*Digital Marketing Professional* ✅\n\nPlans campaigns, runs SEO and social, manages ad spend — and reports back with evidence.\n\nWhat next?\n*1* — Interview this agent\n*2* — Try it free for 14 days\n*3* — Hire it\n*4* — Get a call back\n\nReply *1–4*"
       },
       { "code": "agriculture_advisory", "emoji": "🌾", "label": "Agriculture Advisory", "available": false },
       { "code": "trading_markets", "emoji": "📈", "label": "Trading & Markets", "available": false },
@@ -128,7 +128,7 @@
     "text": "WAOOAW is also preparing professionals for farming advice, share-market research and private tutoring. All three are coming soon"
   },
   "handoff": {
-    "text": "Wonderful! 🚀 You can start your 7-day trial here. I've saved what you told me, so there's less to type. If you like, send your name and email in one message and I'll add them. That's completely optional.",
+    "text": "Wonderful! 🚀 You can start your 14-day trial here. I've saved what you told me, so there's less to type. If you like, send your name and email in one message and I'll add them. That's completely optional.",
     "linkLabel": "Start my trial",
     "contactThanks": "Thanks, I've added that. Your trial link is above whenever you're ready.",
     "reminder": "Your trial link is above whenever you're ready. Is there anything else you'd like to know?"

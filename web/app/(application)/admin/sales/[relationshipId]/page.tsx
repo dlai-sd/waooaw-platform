@@ -1,9 +1,10 @@
-// Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R011
+// Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R011, WC186-R013
+// Implements: work-contracts/WC-221-ai-native-trial-recovery.md F-07
 // Constitutional basis: C-023, C-049, C-059, C-063, C-088
 
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { FounderPageFrame } from '@/components/admin/money/FounderPageFrame';
+import { SalesAndMoneyFrame } from '@/components/admin/money/SalesAndMoneyFrame';
 import { SaleDetail } from '@/components/admin/sales/SaleDetail';
 import type { HireDetail } from '@/lib/api/founder';
 import { founderRead, requireFounderPage } from '@/lib/api/founder-server';
@@ -17,9 +18,9 @@ export default async function SalePage({ params }: Props) {
   const detail = await founderRead<HireDetail>(accessToken, `sales/${relationshipId}`);
   if (!detail.ok && detail.status === 404) notFound();
   return (
-    <FounderPageFrame current="/admin/sales" intro="One hire, its invoices and its events." title="Hire">
+    <SalesAndMoneyFrame current="sales" intro="One hire, its invoices and its events." title="Hire">
       <p>
-        <Link className="secondary-link" href="/admin/sales">
+        <Link className="secondary-link" href="/admin/sales-and-money">
           Back to all hires
         </Link>
       </p>
@@ -31,6 +32,6 @@ export default async function SalePage({ params }: Props) {
           shortly.
         </p>
       )}
-    </FounderPageFrame>
+    </SalesAndMoneyFrame>
   );
 }

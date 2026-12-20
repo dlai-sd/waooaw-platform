@@ -6,6 +6,8 @@ import {
   declaredSurfaceId,
   FIXED_SURFACES,
   founderMenu,
+  founderMenuGroups,
+  landingFor,
   LEGACY_TOOL_SURFACE,
   operationsMenu,
   platformMenu,
@@ -38,8 +40,16 @@ describe('the global menu', () => {
     ]);
   });
 
-  it('leaves My Agents and the Marketplace out of a Founder session', () => {
-    expect(platformMenu(labels, { founder: true }).map((link) => link.href)).toEqual(['/alerts', '/settings']);
+  it('leaves My Agents, the Marketplace and Settings out of a Founder session', () => {
+    expect(platformMenu(labels, { founder: true }).map((link) => link.href)).toEqual(['/alerts']);
+  });
+
+  it('leaves Settings out of a staff account that is not a customer, and keeps Alerts', () => {
+    expect(platformMenu(labels, { staffOnly: true }).map((link) => link.href)).toEqual([
+      '/professionals/mine',
+      '/marketplace',
+      '/alerts',
+    ]);
   });
 
   it('puts staff tools in their own group, only for the grants held and in a fixed order', () => {
@@ -56,8 +66,7 @@ describe('the global menu', () => {
     ).toEqual([
       'operations',
       'pricing',
-      'sales',
-      'money',
+      'sales-money',
       'providers',
       'agent-operation',
       'professionals',
@@ -78,13 +87,50 @@ describe('the global menu', () => {
     expect(new Set(tools.map((link) => link.label)).size).toBe(tools.length);
   });
 
-  it('keeps the Founder shell to its own links', () => {
-    expect(founderMenu('Founder home').map((link) => link.href)).toEqual([
+  it('arranges one Founder menu in groups, with every page once', () => {
+    const groups = founderMenuGroups('Founder home');
+    expect(groups.map((group) => group.title)).toEqual([
+      'Overview',
+      'People and access',
+      'Customers and money',
+      'Pricing and offers',
+      'Agents and providers',
+      'Platform',
+    ]);
+    const hrefs = founderMenu('Founder home').map((link) => link.href);
+    expect(hrefs).toEqual([
       '/founder',
       '/founder/access',
-      '/founder/switches',
+      '/admin/sales-and-money',
       '/founder/trials',
+      '/admin/pricing',
+      '/admin/professionals',
+      '/admin/agent-operation',
+      '/admin/providers',
+      '/founder/switches',
+      '/admin/operations',
+      '/admin/azure-key-vault',
     ]);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    // The old tab-bar pages are tabs now, never menu entries of their own.
+    for (const gone of ['/admin/sales', '/admin/money', '/admin/pricing/packages']) expect(hrefs).not.toContain(gone);
+  });
+
+  it('leaves the Key Vault out of the Founder menu when this deployment has none', () => {
+    const hrefs = founderMenu('Founder home', { showKeyVaultAdmin: false }).map((link) => link.href);
+    expect(hrefs).not.toContain('/admin/azure-key-vault');
+    expect(hrefs).toContain('/admin/operations');
+  });
+
+  it('lands a Founder on Founder home, a staff account that is not a customer on Operations, and a customer at home', () => {
+    expect(landingFor({ founder: true, administrator: true }, { registeredCustomer: false })).toBe('/founder');
+    expect(landingFor({ founder: true, administrator: true }, { registeredCustomer: true })).toBe('/founder');
+    expect(landingFor({ founder: false, administrator: true }, { registeredCustomer: false })).toBe(
+      '/admin/operations'
+    );
+    expect(landingFor({ founder: false, administrator: true }, { registeredCustomer: true })).toBe('/home');
+    expect(landingFor({ founder: false, administrator: false }, { registeredCustomer: false })).toBe('/home');
+    expect(landingFor({ founder: false, administrator: false })).toBe('/home');
   });
 
   it('lists Staff access once for a Founder, in the Founder group and not in the staff tools', () => {

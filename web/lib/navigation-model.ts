@@ -19,6 +19,11 @@ export type MenuIcon =
 
 export type MenuLink = { id: string; href: string; label: string; icon: MenuIcon };
 
+export const FOUNDER_HOME_HREF = '/founder';
+export const STAFF_HOME_HREF = '/admin/operations';
+export const CUSTOMER_HOME_HREF = '/home';
+export const SALES_AND_MONEY_HREF = '/admin/sales-and-money';
+
 export type PlatformLabels = { myAgents: string; marketplace: string; alerts: string; settings: string };
 
 export type GrantFlags = {
@@ -32,8 +37,12 @@ export type GrantFlags = {
 };
 
 // The global menu is the same for every customer and every agent: platform concerns only, never a staff link.
-// A Founder session has no agents to hire or open, so My Agents and the Marketplace are left out of it.
-export function platformMenu(labels: PlatformLabels, options: { founder?: boolean } = {}): MenuLink[] {
+// A Founder session has no agents to hire or open, so My Agents and the Marketplace are left out of it. A Founder or a
+// staff account that is not a customer has no customer settings, so Settings is left out of theirs too.
+export function platformMenu(
+  labels: PlatformLabels,
+  options: { founder?: boolean; staffOnly?: boolean } = {}
+): MenuLink[] {
   return [
     ...(options.founder
       ? []
@@ -42,7 +51,9 @@ export function platformMenu(labels: PlatformLabels, options: { founder?: boolea
           { id: 'marketplace', href: '/marketplace', label: labels.marketplace, icon: 'marketplace' as const },
         ]),
     { id: 'alerts', href: '/alerts', label: labels.alerts, icon: 'alerts' },
-    { id: 'settings', href: '/settings', label: labels.settings, icon: 'settings' },
+    ...(options.founder || options.staffOnly
+      ? []
+      : [{ id: 'settings', href: '/settings', label: labels.settings, icon: 'settings' as const }]),
   ];
 }
 
@@ -57,8 +68,7 @@ export function operationsMenu(flags: GrantFlags): MenuLink[] {
       : []),
     ...(flags.showProviderAdmin
       ? [
-          { id: 'sales', href: '/admin/sales', label: 'Sales', icon: 'sales' as const },
-          { id: 'money', href: '/admin/money', label: 'Money', icon: 'money' as const },
+          { id: 'sales-money', href: SALES_AND_MONEY_HREF, label: 'Sales and money', icon: 'money' as const },
           { id: 'providers', href: '/admin/providers', label: 'Providers', icon: 'providers' as const },
           {
             id: 'agent-operation',
@@ -83,13 +93,71 @@ export function operationsMenu(flags: GrantFlags): MenuLink[] {
   ];
 }
 
-export function founderMenu(founderHome: string): MenuLink[] {
+export type MenuGroup = { id: string; title: string; links: MenuLink[] };
+
+// One Founder menu, in one order, with a heading for each group. A page appears once; the pages that used to be a
+// tab bar of their own (Sales, Money, Packages) are tabs of Sales and money and of Pricing.
+export function founderMenuGroups(founderHome: string, options: { showKeyVaultAdmin?: boolean } = {}): MenuGroup[] {
+  const showKeyVault = options.showKeyVaultAdmin ?? true;
   return [
-    { id: 'founder', href: '/founder', label: founderHome, icon: 'founder' },
-    { id: 'access', href: '/founder/access', label: 'Staff access', icon: 'access' },
-    { id: 'switches', href: '/founder/switches', label: 'Feature switches', icon: 'settings' },
-    { id: 'trials', href: '/founder/trials', label: 'Trial economics', icon: 'money' },
+    {
+      id: 'overview',
+      title: 'Overview',
+      links: [{ id: 'founder', href: FOUNDER_HOME_HREF, label: founderHome, icon: 'founder' }],
+    },
+    {
+      id: 'people',
+      title: 'People and access',
+      links: [{ id: 'access', href: '/founder/access', label: 'Staff access', icon: 'access' }],
+    },
+    {
+      id: 'customers',
+      title: 'Customers and money',
+      links: [
+        { id: 'sales-money', href: SALES_AND_MONEY_HREF, label: 'Sales and money', icon: 'money' },
+        { id: 'trials', href: '/founder/trials', label: 'Trial economics', icon: 'sales' },
+      ],
+    },
+    {
+      id: 'pricing',
+      title: 'Pricing and offers',
+      links: [{ id: 'pricing', href: '/admin/pricing', label: 'Pricing', icon: 'pricing' }],
+    },
+    {
+      id: 'agents',
+      title: 'Agents and providers',
+      links: [
+        { id: 'professionals', href: '/admin/professionals', label: 'Professionals', icon: 'professionals' },
+        { id: 'agent-operation', href: '/admin/agent-operation', label: 'Agent operation', icon: 'agent-operation' },
+        { id: 'providers', href: '/admin/providers', label: 'Providers', icon: 'providers' },
+      ],
+    },
+    {
+      id: 'platform',
+      title: 'Platform',
+      links: [
+        { id: 'switches', href: '/founder/switches', label: 'Feature switches', icon: 'settings' },
+        { id: 'operations', href: '/admin/operations', label: 'Operations', icon: 'operations' },
+        ...(showKeyVault
+          ? [{ id: 'vault', href: '/admin/azure-key-vault', label: 'Azure Key Vault', icon: 'vault' as const }]
+          : []),
+      ],
+    },
   ];
+}
+
+export function founderMenu(founderHome: string, options: { showKeyVaultAdmin?: boolean } = {}): MenuLink[] {
+  return founderMenuGroups(founderHome, options).flatMap((group) => group.links);
+}
+
+type AccessSummary = { founder: boolean; administrator: boolean };
+
+// Where a person lands after signing in when nothing more specific was asked for: the Founder on Founder home, a staff
+// account that is not a customer on Operations, everyone else on the customer start page.
+export function landingFor(access: AccessSummary, options: { registeredCustomer?: boolean } = {}): string {
+  if (access.founder) return FOUNDER_HOME_HREF;
+  if (access.administrator && options.registeredCustomer === false) return STAFF_HOME_HREF;
+  return CUSTOMER_HOME_HREF;
 }
 
 // The context menu of a chosen agent: the same platform surfaces, in the same order and words, for every agent.

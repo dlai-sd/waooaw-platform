@@ -7,6 +7,7 @@ import RelationshipPage from '@/app/(application)/relationships/[relationshipId]
 import { getEmploymentWorkspace } from '@/lib/api/employment-workspace';
 import { getCustomerEngagementProgress } from '@/lib/api/customer-engagement';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
+import { getWorkspaceOutputs } from '@/lib/api/native-outputs';
 import { getRelationshipWorkspaceViews } from '@/lib/api/relationship-workspace';
 import {
   getContractJourney,
@@ -39,6 +40,7 @@ jest.mock('@/lib/api/relationship-workspace', () => ({ getRelationshipWorkspaceV
 jest.mock('@/lib/api/employment-workspace', () => ({ getEmploymentWorkspace: jest.fn() }));
 jest.mock('@/lib/api/customer-engagement', () => ({ getCustomerEngagementProgress: jest.fn() }));
 jest.mock('@/lib/api/professionals', () => ({ getProfessionalDisclosure: jest.fn() }));
+jest.mock('@/lib/api/native-outputs', () => ({ getWorkspaceOutputs: jest.fn() }));
 jest.mock('@/components/workbench/WorkbenchShell', () => ({
   WorkbenchShell: (props: { relationshipId: string; handoffToken?: string; copy: { title: string } }) => (
     <output data-testid="workbench">{`${props.relationshipId}|${props.handoffToken ?? 'none'}|${props.copy.title}`}</output>
@@ -213,5 +215,33 @@ describe('relationship page', () => {
     render(await RelationshipPage({ params }));
 
     expect(screen.getByTestId('hire-progress')).toHaveTextContent('CONTRACT_PENDING_ACCEPTANCE|your agent|0|false');
+  });
+});
+
+describe('relationship page for a trial on the AI native conversation (WC-221 G-23, G-24)', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const nativeAnswer = { switchOn: true, outputs: [{ componentKind: 'PUZZLE' }] } as never;
+  const trialItem = { relationshipId, professionalDisplayName: 'Pro', acquisitionMode: 'TRIAL' };
+
+  it.each(['TRIAL_ACTIVE', 'STOPPED_EMERGENCY'])('sends a %s trial to the jigsaw workspace', async (state) => {
+    arrange(state, { state: 'available', snapshot: {} as never });
+    resolved(listEmploymentRelationships, { items: [trialItem] });
+    jest.mocked(getWorkspaceOutputs).mockResolvedValue(nativeAnswer);
+
+    await expect(RelationshipPage({ params })).rejects.toThrow(`redirect:/relationships/${relationshipId}/native`);
+  });
+
+  it('keeps the older page for a trial whose agent has no AI native conversation, and for a hire', async () => {
+    arrange('TRIAL_ACTIVE', { state: 'available', snapshot: {} as never });
+    resolved(listEmploymentRelationships, { items: [trialItem] });
+    jest.mocked(getWorkspaceOutputs).mockResolvedValue(null);
+    render(await RelationshipPage({ params }));
+    expect(screen.getByTestId('workbench')).toBeInTheDocument();
+
+    arrange('ACTIVE', { state: 'available', snapshot: {} as never });
+    resolved(listEmploymentRelationships, { items: [{ ...trialItem, acquisitionMode: 'HIRE' }] });
+    jest.mocked(getWorkspaceOutputs).mockResolvedValue(nativeAnswer);
+    render(await RelationshipPage({ params }));
+    expect(screen.getAllByTestId('workbench')).toHaveLength(2);
   });
 });

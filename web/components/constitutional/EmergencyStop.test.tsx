@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { announceStopped } from '@/lib/relationship-stopped';
 import { EmergencyStop } from './EmergencyStop';
 
 describe('EmergencyStop', () => {
@@ -21,6 +22,16 @@ describe('EmergencyStop', () => {
     expect(stopped).toHaveBeenCalledTimes(1);
     expect((stopped.mock.calls[0][0] as CustomEvent).detail).toEqual({ relationshipId: 'contract-1' });
     window.removeEventListener('waooaw:relationship-stopped', stopped);
+  });
+
+  it('shows a relationship that was already stopped when the page loaded as stopped, before or after it mounts', async () => {
+    announceStopped('contract-9');
+    render(<EmergencyStop contractId="contract-9" activeSessionIds={[]} />);
+    expect(await screen.findByRole('button', { name: 'Emergency Stop confirmed' })).toBeDisabled();
+
+    render(<EmergencyStop contractId="contract-10" activeSessionIds={[]} />);
+    act(() => announceStopped('contract-10'));
+    expect(await screen.findAllByRole('button', { name: 'Emergency Stop confirmed' })).toHaveLength(2);
   });
 
   it('lets the runtime halt all known sessions when only contract scope is known', async () => {

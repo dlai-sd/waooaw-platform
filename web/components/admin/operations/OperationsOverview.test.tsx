@@ -68,7 +68,7 @@ describe('operations overview tiles', () => {
 });
 
 describe('operations overview charts', () => {
-  it('draws a bar per delivery and per kind of open work, with accessible names', () => {
+  it('draws a bar per delivery, and no second picture of the numbers the tiles already show', () => {
     render(
       <OperationsOverview
         overview={{
@@ -84,8 +84,8 @@ describe('operations overview charts', () => {
     const deliveries = screen.getByRole('img', { name: /^Urgent alert deliveries, last 24 hours\./ });
     expect(deliveries.querySelectorAll('.ops-chart-bar')).toHaveLength(2);
     expect(deliveries).toHaveAccessibleName(/Largest: operator page · emitted, 7\./);
-    const work = screen.getByRole('img', { name: /^Open work, by kind\./ });
-    expect(work.querySelectorAll('.ops-chart-bar')).toHaveLength(3);
+    expect(screen.queryByRole('img', { name: /^Open work, by kind\./ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
   });
 
   it('says so instead of drawing an empty chart when there are no deliveries', () => {

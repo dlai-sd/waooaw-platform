@@ -47,6 +47,7 @@ function workbenchSlots(relationshipId = 'relationship-one'): PanelSlots {
 describe('PersistentConversationDock', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     global.fetch = jest.fn().mockResolvedValue({ ok: true } as Response);
     mockUsePathname.mockReturnValue('/marketplace');
     Object.defineProperty(window, 'PointerEvent', { configurable: true, value: MouseEvent });
@@ -308,6 +309,7 @@ describe('PersistentConversationDock', () => {
 describe('the top-bar conversation button (WC202-R003)', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     global.fetch = jest.fn().mockResolvedValue({ ok: true } as Response);
     mockUsePathname.mockReturnValue('/marketplace');
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1000 });
@@ -331,5 +333,74 @@ describe('the top-bar conversation button (WC202-R003)', () => {
     expect(dock).toHaveAttribute('data-open', 'false');
     expect(states).toEqual([true, false]);
     window.removeEventListener(conversationStateEvent, listener);
+  });
+});
+
+describe('the workspace page opens the conversation by default (WC-221 G-12, C-06, A-08)', () => {
+  const desktop = (matches: boolean) => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true } as Response);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1200 });
+    mockUsePathname.mockReturnValue('/relationships/relationship-one/native');
+  });
+
+  it('opens by default on a desktop screen, and tells the top-bar button', () => {
+    desktop(true);
+    const states: boolean[] = [];
+    const listener = (event: Event) => states.push((event as CustomEvent<boolean>).detail);
+    window.addEventListener(conversationStateEvent, listener);
+    render(<PersistentConversationDock />);
+
+    expect(document.getElementById('persistent-conversation')).toHaveAttribute('data-open', 'true');
+    expect(document.getElementById('persistent-conversation')).not.toHaveAttribute('data-reserve');
+    expect(states).toEqual([true]);
+    window.removeEventListener(conversationStateEvent, listener);
+  });
+
+  it('stays closed on a phone until the customer opens it', () => {
+    desktop(false);
+    render(<PersistentConversationDock />);
+
+    expect(document.getElementById('persistent-conversation')).toHaveAttribute('data-open', 'false');
+  });
+
+  it("remembers the customer's own choice for the session, even on the workspace page", () => {
+    desktop(true);
+    const first = render(<PersistentConversationDock />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close conversation' }));
+    expect(sessionStorage.getItem('waooaw:conversation-choice')).toBe('closed');
+    first.unmount();
+
+    render(<PersistentConversationDock />);
+
+    expect(document.getElementById('persistent-conversation')).toHaveAttribute('data-open', 'false');
+  });
+
+  it('follows the visible height on a phone, so the composer stays above the keyboard', () => {
+    desktop(false);
+    const listeners: Record<string, () => void> = {};
+    const viewport = {
+      height: 400,
+      offsetTop: 0,
+      addEventListener: (name: string, listener: () => void) => {
+        listeners[name] = listener;
+      },
+      removeEventListener: jest.fn(),
+    };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 700 });
+    mockUsePathname.mockReturnValue('/marketplace');
+    render(<PersistentConversationDock />);
+    fireEvent.click(screen.getByRole('button', { name: /Ask about professionals/ }));
+
+    const dock = document.getElementById('persistent-conversation') as HTMLElement;
+    expect(dock.style.getPropertyValue('--dock-visible-height')).toBe('400px');
+    expect(dock.style.getPropertyValue('--dock-keyboard')).toBe('300px');
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
   });
 });

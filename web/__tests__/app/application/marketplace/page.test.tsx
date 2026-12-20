@@ -8,6 +8,7 @@ import { browseMarketplaceProfessionals } from '@/lib/api/professionals';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getServerAccessToken } from '@/lib/server-auth';
+import { resolvePlatformAccess } from '@/lib/platform-access-server';
 
 jest.mock('@/lib/api/professionals', () => ({ browseMarketplaceProfessionals: jest.fn() }));
 jest.mock('@/lib/api/relationships', () => ({ listEmploymentRelationships: jest.fn() }));
@@ -17,6 +18,7 @@ jest.mock('@/lib/api/native-packages', () => ({ listAgentPackages: jest.fn() }))
 jest.mock('@/lib/api/native-outputs', () => ({ nativeUiOn: jest.fn() }));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn() }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
+jest.mock('@/lib/platform-access-server', () => ({ resolvePlatformAccess: jest.fn() }));
 
 const quote = {
   packageCode: 'STARTER',
@@ -58,6 +60,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready' } as never);
   jest.mocked(listEmploymentRelationships).mockResolvedValue({ items: [] } as never);
+  jest.mocked(resolvePlatformAccess).mockResolvedValue({ administrator: false, founder: false } as never);
   jest.mocked(getRequestI18n).mockResolvedValue({
     locale: 'en',
     messages: { returnHome: 'Return home' },
@@ -256,6 +259,20 @@ it('asks an unregistered customer to register and never looks up a price they ca
     'href',
     '/register?returnTo=%2Fmarketplace'
   );
+});
+
+it('tells a Founder or staff account that customer pages are for customers, and offers no registration (WC-221 F-12)', async () => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('founder-access-token');
+  jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'registration-required' } as never);
+  jest.mocked(resolvePlatformAccess).mockResolvedValue({ administrator: true, founder: true } as never);
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(listing as never);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(screen.getByText(/This is a Founder account\. Customer pages are for customers\./)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Open Founder home' })).toHaveAttribute('href', '/founder');
+  expect(screen.queryByRole('link', { name: 'Complete registration' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Create your account/)).not.toBeInTheDocument();
 });
 
 describe('the Founder switch carried by the Marketplace answer (journey step J0)', () => {

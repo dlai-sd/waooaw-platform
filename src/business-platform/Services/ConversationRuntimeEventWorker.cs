@@ -17,6 +17,16 @@ public sealed class ConversationRuntimeEventWorker(
     ConversationRuntimeWorkScope? runtimeScope = null
 )
 {
+    // WC-221 C-04: consecutive "the runtime does not know this execution" answers after which the execution is closed.
+    internal const int MaximumUnknownExecutionAnswers = 5;
+    internal const string ExecutionUnknownSignal = "RUNTIME_EXECUTION_UNKNOWN";
+
+    // Process-local count: a restart only restarts the count, so closing stays bounded.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<
+        Guid,
+        int
+    > UnknownAnswers = new();
+
     public async Task<bool> ProcessOneAsync(CancellationToken cancellationToken)
     {
         if (!options.Value.Enabled || !options.Value.RuntimeEventIngestionEnabled)
@@ -50,6 +60,7 @@ public sealed class ConversationRuntimeEventWorker(
             return false;
         execution.RuntimeNextAttemptAt = now.AddSeconds(45);
         await db.SaveChangesAsync(cancellationToken);
+        var unknown = false;
         try
         {
             var origin = await ingestion.GetSourceAsync(
@@ -94,6 +105,12 @@ public sealed class ConversationRuntimeEventWorker(
                 cancellationToken
             );
         }
+        catch (ConversationExecutionUnavailableException failure)
+            when (failure.Reason == ConversationRefusalReason.ExecutionUnknown)
+        {
+            unknown = true;
+            await CountUnknownAnswerAsync(db, tenantId, execution, cancellationToken);
+        }
         catch (Exception failure)
             when (failure
                     is ConversationExecutionUnavailableException
@@ -113,6 +130,8 @@ public sealed class ConversationRuntimeEventWorker(
                 cancellationToken
             );
         }
+        if (!unknown)
+            UnknownAnswers.TryRemove(execution.ExecutionId, out _);
         return true;
 
         void RequireAuthority()
@@ -132,6 +151,53 @@ public sealed class ConversationRuntimeEventWorker(
                 pending.TenantId == row.TenantId && pending.ExecutionId == row.ExecutionId
             )
         );
+
+    private async Task CountUnknownAnswerAsync(
+        ConversationStoreDbContext db,
+        Guid tenantId,
+        ConversationExecution execution,
+        CancellationToken cancellationToken
+    )
+    {
+        var answers = UnknownAnswers.AddOrUpdate(execution.ExecutionId, 1, (_, count) => count + 1);
+        if (answers < MaximumUnknownExecutionAnswers)
+        {
+            logger.LogWarning(
+                "Runtime does not know this execution. Answers={Answers} Maximum={Maximum}",
+                answers,
+                MaximumUnknownExecutionAnswers
+            );
+            await SignalAsync(
+                db,
+                tenantId,
+                "RUNTIME_EVENT_RECONCILIATION_REQUIRED",
+                cancellationToken
+            );
+            return;
+        }
+
+        UnknownAnswers.TryRemove(execution.ExecutionId, out _);
+        var now = clock.GetUtcNow();
+        var input = await db.Messages.SingleOrDefaultAsync(
+            row => row.TenantId == tenantId && row.MessageId == execution.MessageId,
+            cancellationToken
+        );
+        // The stored completion reasons are a closed set; PARTIAL_FAILURE is the one a FAILED execution carries.
+        execution.RuntimeTerminal = true;
+        execution.ProcessingState = "FAILED";
+        execution.Partial = false;
+        execution.CompletionReason = "PARTIAL_FAILURE";
+        execution.UpdatedAt = now;
+        if (input is not null)
+        {
+            input.ProcessingState = "FAILED";
+            input.Partial = false;
+            input.CompletionReason = "PARTIAL_FAILURE";
+            input.CompletedAt = now;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        await SignalAsync(db, tenantId, ExecutionUnknownSignal, cancellationToken);
+    }
 
     private async Task SignalAsync(
         ConversationStoreDbContext db,

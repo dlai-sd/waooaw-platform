@@ -569,6 +569,15 @@ public sealed class ConversationController : ControllerBase
                 "Conversation execution is stopped.",
                 correlationId
             ),
+            ConversationExecutionUnavailableException
+            {
+                Reason: ConversationRefusalReason.RuntimeRefused
+            } => ConversationProblem(
+                StatusCodes.Status409Conflict,
+                "CONVERSATION_REQUEST_REFUSED",
+                "We could not send this message. Please change it a little or try again later.",
+                correlationId
+            ),
             ConversationExecutionUnavailableException or OperationalMandateUnavailableException =>
                 ConversationProblem(
                     StatusCodes.Status503ServiceUnavailable,
