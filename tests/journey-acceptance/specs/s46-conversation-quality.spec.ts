@@ -182,7 +182,9 @@ acceptanceStep("S48", { covers: ["WC220-R063", "WC220-R061"], timeoutMs: 900_000
   await openConversationPanel(page);
   const desktop = {
     // The board reflows to the narrower column beside the dock and can need a few pixels more; the dock itself must add nothing.
-    pageDoesNotGrowBecauseOfDock: open.documentHeight <= closed.documentHeight + 12,
+    // The page's own content (the board and its footer, now with the trial line) may need more than the window at the narrower column; the dock
+    // itself is measured by where it ends, so the allowance here is for that content and not for the dock.
+    pageDoesNotGrowBecauseOfDock: open.documentHeight <= closed.documentHeight + 60,
     composerInsideViewport: open.composerBottom !== undefined && open.composerBottom <= open.viewport + 1,
     paneHeaderVisible: open.headingTop !== undefined && open.headingTop >= -1 && (open.headingBottom ?? 0) > 0,
     dockEndsInsideViewport: open.dockBottom !== undefined && open.dockBottom <= open.viewport + 1,

@@ -11,10 +11,12 @@ public sealed record ViewAsRefusal(int Status, string Code);
 /// <param name="Membership">The viewed customer's membership when the request is served as that customer.</param>
 /// <param name="Refusal">Set when the request asked for a view and must be refused.</param>
 /// <param name="Ticket">The view the request is served under.</param>
+/// <param name="Principal">The viewed customer's identity for this request, in place of the Founder's (see <see cref="ViewAsPrincipal"/>).</param>
 public sealed record ViewAsDecision(
     CustomerWorkspaceMembership? Membership,
     ViewAsRefusal? Refusal,
-    ViewAsTicket? Ticket
+    ViewAsTicket? Ticket,
+    ClaimsPrincipal? Principal = null
 )
 {
     /// <summary>The request carried no view header: it is the caller's own, as before.</summary>
@@ -148,10 +150,10 @@ public sealed class FounderViewAsGate(
         if (RouteBlocked(context.Request.Path))
             return Refuse("VIEW_AS_ROUTE_NOT_AVAILABLE", viewed: ticket);
 
-        CustomerWorkspaceMembership? membership;
+        ViewedCustomer? viewedCustomer;
         try
         {
-            membership = await resolver.ResolveAsync(
+            viewedCustomer = await resolver.ResolveAsync(
                 context.User,
                 ticket.RegistrationId,
                 cancellationToken
@@ -163,8 +165,9 @@ public sealed class FounderViewAsGate(
             logger.LogWarning(exception, "The viewed customer could not be resolved for a view.");
             return Refuse("VIEW_AS_UNAVAILABLE", 503, ticket);
         }
-        if (membership is null)
+        if (viewedCustomer is null)
             return Refuse("VIEW_AS_CUSTOMER_UNAVAILABLE", 403, ticket);
+        var membership = viewedCustomer.Membership;
 
         // A view that cannot be audited is not served.
         if (
@@ -185,7 +188,12 @@ public sealed class FounderViewAsGate(
         context.Items[ItemKey] = ticket;
         context.Response.Headers[FounderViewAsSwitch.ModeHeaderName] =
             FounderViewAsSwitch.ReadOnlyMode;
-        return new ViewAsDecision(membership, null, ticket);
+        return new ViewAsDecision(
+            membership,
+            null,
+            ticket,
+            ViewAsPrincipal.For(context.User, viewedCustomer)
+        );
     }
 
     /// <summary>Writes one audit record; false when it could not be written.</summary>

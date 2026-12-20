@@ -154,6 +154,9 @@ public sealed class CustomerMembershipMiddleware(
                 await ProblemAsync(context, refusal.Status, refusal.Code);
                 return;
             }
+            // From here the request is the viewed customer's: the Founder's subject, email and roles are not read as customer data.
+            if (view.Principal is not null)
+                context.User = view.Principal;
             if (route.RequiresMembership)
             {
                 Guid? selectedMembershipId = null;

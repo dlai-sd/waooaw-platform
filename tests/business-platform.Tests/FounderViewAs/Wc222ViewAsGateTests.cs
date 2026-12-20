@@ -38,11 +38,15 @@ internal sealed class FakeViewAsResolver : IViewAsCustomerResolver
 {
     public CustomerWorkspaceMembership? Membership { get; set; }
 
+    public string ActorIssuer { get; set; } = "https://idp.example/realms/waooaw";
+
+    public string ActorSubject { get; set; } = "customer-actor-subject-9";
+
     public Exception? Throws { get; set; }
 
     public List<Guid> Asked { get; } = [];
 
-    public Task<CustomerWorkspaceMembership?> ResolveAsync(
+    public Task<ViewedCustomer?> ResolveAsync(
         ClaimsPrincipal founder,
         Guid registrationId,
         CancellationToken cancellationToken
@@ -51,7 +55,9 @@ internal sealed class FakeViewAsResolver : IViewAsCustomerResolver
         Asked.Add(registrationId);
         if (Throws is not null)
             throw Throws;
-        return Task.FromResult(Membership);
+        return Task.FromResult<ViewedCustomer?>(
+            Membership is null ? null : new ViewedCustomer(Membership, ActorIssuer, ActorSubject)
+        );
     }
 }
 
