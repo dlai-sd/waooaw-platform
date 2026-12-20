@@ -1,6 +1,8 @@
 // Implements: work-contracts/WC-219-inbox-channels-environments-and-skills.md (Founder runtime switches: the closed catalogue, package F)
-// Constitutional basis: C-023, C-059, C-063, FD-24
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
+// Constitutional basis: C-001, C-023, C-059, C-063, FD-24
 
+using Waooaw.BusinessPlatform.Services.FounderViewAs;
 using Waooaw.BusinessPlatform.Services.TrialEndHire;
 
 namespace Waooaw.BusinessPlatform.Services.FounderSwitches;
@@ -298,6 +300,14 @@ public static class FounderSwitchCatalogue
                 Safety,
                 Bp,
                 [TrialEndHireSwitches.BoardKey],
+                live: true
+            ),
+            Flag(
+                FounderViewAsSwitch.Key,
+                "The Founder may view the customer pages as one chosen customer sees them: read only, for 15 minutes, every request recorded, the customer is not told",
+                Safety,
+                Bp,
+                [FounderViewAsSwitch.ConfigurationKey],
                 live: true
             ),
             Flag(

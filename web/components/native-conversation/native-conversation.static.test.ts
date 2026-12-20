@@ -1,5 +1,7 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.5, §6.6 (WC220-R063, WC220-R064)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
 // Constitutional basis: C-001, C-059, C-101
+// Constitutional basis: C-059, C-063, C-101
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,8 +30,7 @@ const newFiles = [
   join(root, 'lib/api/founder-trials.ts'),
   // Wave 8A: the public-observation notice, the registration reasons, the Google invitation and the read status.
   join(root, 'app/native-notice.css'),
-  join(root, 'components/acquisition/PublicNoticeStep.tsx'),
-  join(root, 'components/acquisition/TrialStartWithNotice.tsx'),
+  join(root, 'components/acquisition/TrialStart.tsx'),
   join(root, 'lib/public-notice.ts'),
   join(root, 'lib/sha256.ts'),
   join(root, 'lib/registration-why-copy.ts'),

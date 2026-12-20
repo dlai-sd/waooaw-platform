@@ -1,6 +1,8 @@
 # Implements: architecture/reference/components/professional-runtime.md
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
+# Constitutional basis: C-001, C-059, C-101
 # constitutional_basis: C-025 (PAAS exclusive), C-001 (Emergency Stop ≤250ms),
 #   C-059, C-063, ADR-015 (Temporal), ADR-018 (Emergency Stop signal)
 
@@ -174,12 +176,20 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.air_transcription_client = HttpAirTranscriptionClient(air_base_url, air_secret, air_client)
     employment_air_base_url = os.getenv("AIR_EMPLOYMENT_BASE_URL")
     workload_credentials = os.getenv("WAOOAW_WORKLOAD_CREDENTIALS")
+    credential_holder = getattr(application.state, "workload_credentials", None)
     if employment_air_base_url and workload_credentials:
         employment_air_gateway = EmploymentAirGateway.from_credentials(
             employment_air_base_url,
             Path(workload_credentials),
         )
         application.state.employment_air_gateway = employment_air_gateway
+    elif employment_air_base_url and credential_holder is not None:
+        # WC222-R001: with Key Vault credentials (no folder) the gateway signs from the holder's current snapshot at every call.
+        try:
+            employment_air_gateway = EmploymentAirGateway.from_holder(employment_air_base_url, credential_holder)
+            application.state.employment_air_gateway = employment_air_gateway
+        except Exception:
+            logger.error("Employment AI Runtime gateway not built from the credential holder", exc_info=True)
     application.state.trial_induction_client = None
     trial_induction_client: AdapterTrialInductionClient | None = None
     dma_adapter_base_url = os.getenv("DMA_ADAPTER_BASE_URL")
@@ -210,7 +220,6 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     # With a credentials folder the client is fixed at start; with Key Vault credentials (no folder) it reads the holder's current snapshot at
     # every poll, so a rotated credential is used without a restart (WC-220 D2).
     switches_client: PlatformSwitchesClient | None = None
-    credential_holder = getattr(application.state, "workload_credentials", None)
     if bp_base_url and workload_credentials:
         switches_client = PlatformSwitchesClient.from_credentials(bp_base_url, Path(workload_credentials))
     elif bp_base_url and credential_holder is not None and credential_holder.refreshable:
@@ -238,6 +247,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         observation_handler=getattr(application.state, "observation_tool_handler", None),
         llm_handler=getattr(application.state, "llm_tool_handler", None),
         air_gateway=getattr(application.state, "employment_air_gateway", None),
+        holder=credential_holder if not workload_credentials else None,
     )
     # The handler the hook assembled for trial reads (None without a configured fetch worker); exposed so the same chain is the one that is tested.
     application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)

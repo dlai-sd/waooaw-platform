@@ -1,3 +1,6 @@
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
+// Constitutional basis: C-059, C-063, C-101
+
 import { render, screen } from '@testing-library/react';
 import BillingPage from '@/app/(application)/billing/page';
 import { overview } from '@/components/billing/billing-test-data';
@@ -12,6 +15,9 @@ jest.mock('next/navigation', () => ({
 }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
 jest.mock('@/lib/api/billing', () => ({ getBillingOverview: jest.fn() }));
+jest.mock('@/lib/i18n-server', () => ({
+  getRequestI18n: jest.fn().mockResolvedValue({ locale: 'en', messages: {} }),
+}));
 
 describe('Billing page', () => {
   beforeEach(() => jest.clearAllMocks());

@@ -108,6 +108,26 @@ const SEVEN_DAYS = /\b(7|seven)[- ]days?\b/iu;
 const FOURTEEN_DAYS = /\b(14|fourteen)[- ]days?\b/iu;
 const UNKNOWN_ROUTE = "/no-such-page";
 
+/** The page's visible HTML without its script blocks, found by scanning for the tags (an end tag may carry spaces: `</script >`). */
+function withoutScripts(html: string): string {
+  const lower = html.toLowerCase();
+  let kept = "";
+  let at = 0;
+  for (;;) {
+    const open = lower.indexOf("<script", at);
+    if (open < 0) {
+      return kept + html.slice(at);
+    }
+    kept += html.slice(at, open);
+    const close = lower.indexOf("</script", open);
+    const end = close < 0 ? -1 : lower.indexOf(">", close);
+    if (end < 0) {
+      return kept;
+    }
+    at = end + 1;
+  }
+}
+
 // N17: what the public pages promise is true and reachable: a 14 day trial (never 7), navigation links that answer, a missing page that says
 // so, and one tab title for each page.
 acceptanceStep("S56", { covers: ["WC220-R009", "WC220-R064"], timeoutMs: 300_000 }, async ({ run, visitor }) => {
@@ -127,7 +147,7 @@ acceptanceStep("S56", { covers: ["WC220-R009", "WC220-R064"], timeoutMs: 300_000
     answers.push(`${href} ${status}`);
     notOk += status === 200 ? 0 : 1;
   }
-  const raw = (await (await page.request.get("/", { failOnStatusCode: false })).text()).replace(/<script[\s\S]*?<\/script>/giu, "");
+  const raw = withoutScripts((await (await page.request.get("/", { failOnStatusCode: false })).text()));
   const unknown = await page.goto(UNKNOWN_ROUTE);
   const unknownText = await page.locator("body").innerText();
   const unknownStatus = (await page.request.get(UNKNOWN_ROUTE, { failOnStatusCode: false })).status();
@@ -151,9 +171,9 @@ acceptanceStep("S56", { covers: ["WC220-R009", "WC220-R064"], timeoutMs: 300_000
         ),
         reading(
           "W2",
-          { serverHtmlStates14DayNot7: true, everyNavigationLinkAnswers200: true },
-          { serverHtmlStates14DayNot7: FOURTEEN_DAYS.test(raw) && !SEVEN_DAYS.test(raw), everyNavigationLinkAnswers200: notOk === 0 && answers.length > 0 },
-          `HTTP answers: ${answers.join(", ")}; ${UNKNOWN_ROUTE} answered ${unknown?.status() ?? "nothing"} to the browser and ${unknownStatus} to a plain request (the 404 status is deferred, WC-221 A-10: the root loading screen streams the page, so the status is already 200)`,
+          { serverHtmlStates14DayNot7: true, everyNavigationLinkAnswers200: true, missingPageAnswers404: true },
+          { serverHtmlStates14DayNot7: FOURTEEN_DAYS.test(raw) && !SEVEN_DAYS.test(raw), everyNavigationLinkAnswers200: notOk === 0 && answers.length > 0, missingPageAnswers404: unknown?.status() === 404 && unknownStatus === 404 },
+          `HTTP answers: ${answers.join(", ")}; ${UNKNOWN_ROUTE} answered ${unknown?.status() ?? "nothing"} to the browser and ${unknownStatus} to a plain request (WC-222 R004: a route list built at release answers a real 404)`,
         ),
       ],
     },

@@ -1,10 +1,15 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R010
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-026, C-059, C-063
+// Constitutional basis: C-059, C-063, C-101
 
 import ConnectionsPage from '@/app/(application)/connections/page';
 import { render, screen } from '@testing-library/react';
 
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn().mockResolvedValue('access-token') }));
+jest.mock('@/lib/i18n-server', () => ({
+  getRequestI18n: jest.fn().mockResolvedValue({ locale: 'en', messages: {} }),
+}));
 jest.mock('@/lib/platform-access-server', () => ({
   resolvePlatformAccess: jest.fn().mockResolvedValue({ administrator: false, founder: false }),
 }));

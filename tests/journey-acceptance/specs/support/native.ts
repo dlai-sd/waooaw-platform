@@ -82,7 +82,12 @@ export async function relationshipOf(page: Page, run: Run, seed = true): Promise
     }
     return known;
   }
-  const relationship = (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
+  let relationship = await existingRelationshipId(page);
+  if (relationship === undefined) {
+    const handoff = await startTrial(page, run.agent.offer);
+    relationship = handoff.relationshipId;
+    run.setValue("startConsent", JSON.stringify(handoff.consent));
+  }
   run.setValue("relationshipId", relationship);
   if (seed) {
     await seedBoard(run, page, relationship);

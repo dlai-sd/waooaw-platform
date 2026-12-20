@@ -2,6 +2,7 @@
 
 # Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.1 to §6.7, §6.13 (WC220-R016, R019, R020, R052, R053, R054)
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.1, §6.7 (WC220-R017, R018)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004
 # Constitutional basis: C-001, C-059, C-101
 #
 # The model proposes in a closed schema and this code disposes. Nothing here names an agent, a domain or a skill: the declaration, the
@@ -11,6 +12,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import time
 import uuid
@@ -40,6 +42,8 @@ from trial_ports import (
 )
 from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
 
+logger = logging.getLogger(__name__)
+
 EVENT_TYPE = "planner.turn"
 SCHEMA_VERSION = "1.0"
 FORBIDDEN_RECORD_KEYS = frozenset({"text", "message", "completion", "prompt"})
@@ -56,6 +60,14 @@ NOT_BUILT_LINE_KEY = "read.not_built.line"
 # The planner state key of what the last read of a kind of source came to (`source_state:site`, `:google`, `:youtube`, `:nearby`): a state, a date
 # and a closed reason, never a fact value. The Business Platform reads these to tell the owner's board which sources were read.
 SOURCE_STATE_PREFIX = "source_state:"
+# WC222-R004: an address the owner gave that a read showed cannot be used, by the agent's three words. Only the owner's own refs are checked, and
+# only a reason that is the address's own (a site that refused the reader or answered not found, a robots rule, a site too slow) counts: a worker that
+# is down or a host we paced ourselves says nothing about the address. Kept bounded; a later good read of the same address removes it.
+ADDRESS_CHECKS_KEY = "address_checks"
+REFS_KEY = "observation_refs"
+MAXIMUM_ADDRESS_CHECKS = 6
+ADDRESS_STATUS_BY_REASON = {"BLOCKED_BY_SITE": "NOT_READABLE", "ROBOTS": "NOT_READABLE", "TIMEOUT": "UNREACHABLE"}
+NOT_FOUND_HTTP_STATUSES = frozenset({404, 410})
 _READ_LINES = {
     UNREAD_LINE_KEY: "I could not read that one, so I have not guessed anything about it.",
     NOT_BUILT_LINE_KEY: "I can only look at Instagram through your own connection, and that is not ready yet.",
@@ -837,6 +849,7 @@ class TurnPlanner:
         if label is None:
             return
         reason = getattr(reading, "reason", None)
+        self._note_address(wake.relationship_id, step, reading)
         if reading.refused is None:
             dates = [fact.observed_at for fact in reading.facts if fact.observed_at]
             record: dict[str, Any] = {"state": "READ", "asOf": max(dates) if dates else wake.now.isoformat(), "reason": None}
@@ -845,6 +858,43 @@ class TurnPlanner:
         else:
             return
         self._facts.put(wake.relationship_id, SOURCE_STATE_PREFIX + label, record)
+
+    def _note_address(self, relationship: str, step: ProposedStep, reading: Any) -> None:
+        """Keep the address check of one read of an address the owner gave (the pieces' refs), in the agent's words NOT_FOUND, UNREACHABLE or
+        NOT_READABLE; a read that went well clears an earlier check of the same address. It never raises: the board line above is the delivered path."""
+        target = str(step.target)
+        try:
+            refs = self._facts.get(relationship, REFS_KEY)
+            piece = next((name for name, ref in refs.items() if ref == target), None) if isinstance(refs, dict) else None
+            if piece is None or not target.startswith("https://"):
+                return
+            status: str | None
+            if reading.refused is None:
+                code = next((fact.value for fact in reading.facts if fact.key == "http_status"), None)
+                status = (
+                    "NOT_FOUND"
+                    if isinstance(code, int) and not isinstance(code, bool) and code in NOT_FOUND_HTTP_STATUSES
+                    else None
+                )
+                if status is None and not any(fact.key == "http_status" for fact in reading.facts):
+                    return
+            else:
+                status = ADDRESS_STATUS_BY_REASON.get(str(getattr(reading, "reason", None)))
+                if status is None:
+                    return
+            known = self._facts.get(relationship, ADDRESS_CHECKS_KEY)
+            kept = [
+                entry
+                for entry in (known if isinstance(known, list) else [])
+                if isinstance(entry, dict) and not (entry.get("pieceId") == piece and entry.get("address") == target)
+            ]
+            if status is not None:
+                kept.append({"pieceId": str(piece), "address": target[:200], "status": status})
+            kept = kept[-MAXIMUM_ADDRESS_CHECKS:]
+            if kept != (known if isinstance(known, list) else []):
+                self._facts.put(relationship, ADDRESS_CHECKS_KEY, kept)
+        except Exception:
+            logger.warning("Address check not kept: the read itself stands", exc_info=True)
 
     def _say_unread(self, reason: str | None, wake: Wake, result: RunResult | None) -> None:
         """One plain line to the owner when a source could not be read; nothing is guessed in its place. A missing connection says nothing."""

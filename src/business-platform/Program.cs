@@ -3,7 +3,8 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-08
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-13
 // Implements: work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md WC198-R002
-// constitutional_basis: C-005, C-023, C-026, C-059
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
+// constitutional_basis: C-001, C-005, C-023, C-026, C-059, C-063
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
@@ -1160,6 +1161,9 @@ Waooaw.BusinessPlatform.Services.Wc219WRegistration.AddWc219Wiring(
 Waooaw.BusinessPlatform.Services.FounderSwitches.Wc219FRegistration.AddWc219FounderSwitches(
     builder.Services,
     builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.FounderViewAs.FounderViewAsRegistration.AddFounderViewAs(
+    builder.Services
 );
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();

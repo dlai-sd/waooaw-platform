@@ -1,11 +1,14 @@
 'use client';
 
 // Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R003
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-023, C-049, C-059
+// Constitutional basis: C-059, C-063, C-101
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { fillPage, pageCopy } from '@/lib/page-i18n';
 import styles from './billing.module.css';
 
 interface Props {
@@ -13,6 +16,7 @@ interface Props {
   agentName: string;
   skillsChosen: number;
   contractAccepted: boolean;
+  locale?: string;
 }
 
 const COMPLETING = new Set(['CONTRACT_ACCEPTED_PENDING_PAYMENT', 'ACTIVATION_PENDING']);
@@ -20,7 +24,8 @@ const REFRESH_MILLISECONDS = 5000;
 const REFRESH_LIMIT = 36;
 
 /** After payment: what is happening and what is still needed, in plain words, never a blank page. */
-export function HireProgress({ state, agentName, skillsChosen, contractAccepted }: Props) {
+export function HireProgress({ state, agentName, skillsChosen, contractAccepted, locale }: Props) {
+  const text = pageCopy(locale);
   const router = useRouter();
   const completing = COMPLETING.has(state);
   const [waited, setWaited] = useState(0);
@@ -36,37 +41,33 @@ export function HireProgress({ state, agentName, skillsChosen, contractAccepted 
 
   const accepted = contractAccepted || completing;
   const slow = completing && waited >= REFRESH_LIMIT;
+  const agent = { agent: agentName };
   const lead =
     state === 'ACTIVATION_PENDING'
-      ? `We are completing your Hire. Your payment is received and ${agentName}'s workspace is being prepared. This usually takes about a minute, and this page updates by itself.`
+      ? fillPage(text.hireLeadActivation, agent)
       : state === 'CONTRACT_ACCEPTED_PENDING_PAYMENT'
-        ? `We are completing your Hire. Your agreement is accepted and we are starting ${agentName}. If you have already paid, you do not need to pay again.`
-        : `Your Hire of ${agentName} needs the steps below before it can start.`;
+        ? fillPage(text.hireLeadAccepted, agent)
+        : fillPage(text.hireLeadNeeds, agent);
   return (
     <section aria-labelledby="hire-state-title" className={styles.card} data-hire-state={state}>
-      <h2 id="hire-state-title">{completing ? 'We are completing your Hire' : `Setting up ${agentName}`}</h2>
+      <h2 id="hire-state-title">{completing ? text.hireCompletingTitle : fillPage(text.hireSettingUp, agent)}</h2>
       <output>{lead}</output>
-      {slow ? (
-        <p role="alert">
-          This is taking longer than usual. Your payment is safe and you do not need to pay again. Please refresh this
-          page in a few minutes.
-        </p>
-      ) : null}
-      <h3>What is still needed</h3>
+      {slow ? <p role="alert">{text.hireSlow}</p> : null}
+      <h3>{text.hireStillNeeded}</h3>
       <ol className={styles.notes}>
         <li data-done={skillsChosen > 0}>
           {skillsChosen > 0
-            ? `Skills: you chose ${skillsChosen} ${skillsChosen === 1 ? 'skill' : 'skills'} for ${agentName}.`
-            : `Skills: choose what ${agentName} should do for you.`}
+            ? fillPage(text.hireSkillsChosen, {
+                agent: agentName,
+                count: skillsChosen,
+                skillWord: skillsChosen === 1 ? text.hireSkillOne : text.hireSkillMany,
+              })
+            : fillPage(text.hireSkillsChoose, agent)}
         </li>
-        <li data-done={accepted}>
-          {accepted
-            ? 'Employment agreement: accepted.'
-            : 'Employment agreement: read it and accept it so we can start the work.'}
-        </li>
+        <li data-done={accepted}>{accepted ? text.hireAgreementAccepted : text.hireAgreementNeeded}</li>
         <li data-done={false}>
-          Connections: when you are ready, <Link href="/connections">connect your Facebook Page</Link> so {agentName}{' '}
-          can publish what you approve.
+          {text.hireConnectionsLead} <Link href="/connections">{text.hireConnectionsLink}</Link>{' '}
+          {fillPage(text.hireConnectionsTail, agent)}
         </li>
       </ol>
     </section>

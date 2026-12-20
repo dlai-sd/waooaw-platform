@@ -1,4 +1,5 @@
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.5 to §6.9 (WC220-R018, WC220-R048, WC220-R052)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Constitutional basis: C-001, C-059, C-101
 """The trial spend port: estimate, reserve, release, remaining and tranche_open over the billing endpoints.
 
@@ -28,12 +29,15 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from holder_client_support import SigningIdentity, signing_identity, verify_peer
+from runtime_workload_credentials import CredentialError, CredentialHolder
 from spend_client import ACTOR_SOURCE, _digest
 from trial_ports import CapReached
 from trial_ports import Reservation as PortReservation
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 PURPOSE = "TRIAL_SPEND"
+BILLING_ENGINE = "billing-engine"
 SWITCH = "TRIAL_SPEND_ENABLED"
 
 RESERVED = "RESERVED"
@@ -186,17 +190,29 @@ class TrialSpendClient:
         self,
         base_url: str,
         client: httpx.Client,
-        issuer_uri: str,
-        key_id: str,
-        audience: str,
-        private_key: DelegationPrivateKey,
+        issuer_uri: str | None = None,
+        key_id: str | None = None,
+        audience: str | None = None,
+        private_key: DelegationPrivateKey | None = None,
+        *,
+        identity: Callable[[], SigningIdentity] | None = None,
     ) -> None:
+        """Either the fixed identity (a credentials folder) or `identity`, read at every call so a rotated Key Vault snapshot is used at once."""
         self._base_url = base_url.rstrip("/")
         self._client = client
-        self._issuer_uri = issuer_uri
-        self._key_id = key_id
-        self._audience = audience
-        self._private_key = private_key
+        self._identity: Callable[[], SigningIdentity]
+        if identity is not None:
+            self._identity = identity
+        elif issuer_uri is None or key_id is None or audience is None or private_key is None:
+            raise ValueError("a spend client needs a fixed identity or an identity source")
+        else:
+            fixed = SigningIdentity(issuer_uri, key_id, audience, private_key)
+            self._identity = lambda: fixed
+
+    @classmethod
+    def from_holder(cls, base_url: str, client: httpx.Client, holder: CredentialHolder) -> TrialSpendClient:
+        """The Key Vault form: the signing key, the billing audience and the peer to expect come from the holder's current snapshot at each call."""
+        return cls(base_url, client, identity=lambda: signing_identity(holder, BILLING_ENGINE))
 
     @classmethod
     def from_credentials(cls, base_url: str, credentials: Path) -> TrialSpendClient:
@@ -226,12 +242,17 @@ class TrialSpendClient:
         subject_reference: str | None = None,
     ) -> httpx.Response:
         key_text = str(key)
+        try:
+            identity = self._identity()
+        except CredentialError as error:
+            # Callers treat an unreachable billing as "no", so a credential that is not usable is the same answer.
+            raise httpx.TransportError("workload credential unavailable") from error
         now = int(time.time())
         context = DelegatedContext(
             schema_version="1.0",
-            key_id=self._key_id,
-            issuer_uri=self._issuer_uri,
-            target_audience=self._audience,
+            key_id=identity.key_id,
+            issuer_uri=identity.issuer_uri,
+            target_audience=identity.audience,
             method="POST",
             route=route,
             operation=operation,
@@ -253,16 +274,21 @@ class TrialSpendClient:
             envelope_id=str(uuid4()),
             correlation_id=key_text,
         )
-        return self._client.post(
+        response = self._client.post(
             f"{self._base_url}{path}",
             content=json.dumps(body, separators=(",", ":"), sort_keys=True).encode(),
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
+                "Authorization": f"Bearer {sign_delegated_context(context, identity.private_key)}",
                 "Idempotency-Key": key_text,
                 "X-Correlation-ID": key_text,
             },
         )
+        try:
+            verify_peer(response, identity.peer_uri)
+        except ValueError as error:
+            raise httpx.TransportError("billing peer identity mismatch") from error
+        return response
 
     def close(self) -> None:
         self._client.close()

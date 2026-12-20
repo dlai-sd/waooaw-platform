@@ -68,6 +68,23 @@ describe('SectionTabs', () => {
     fireEvent.keyDown(screen.getByRole('tab', { name: /Section two/ }), { key: 'ArrowUp' });
     expect(screen.getByRole('tab', { name: /Section one/ })).toHaveFocus();
   });
+
+  it('marks five or more automatic sections as side tabs from the first paint, so measuring the width later moves nothing (WC-222 R006)', () => {
+    const many: Section[] = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, label: id, content: <p>{id}</p> }));
+    const { container, rerender } = render(
+      <SectionTabs idPrefix="m" label="Sections" layout="auto" pickerLabel="Section" sections={many} />
+    );
+    expect(container.querySelector('.section-tabs-host > .section-tabs')?.getAttribute('data-presume-left')).toBe(
+      'true'
+    );
+
+    rerender(<SectionTabs idPrefix="m" label="Sections" layout="top" pickerLabel="Section" sections={many} />);
+    expect(container.querySelector('.section-tabs')?.hasAttribute('data-presume-left')).toBe(false);
+    rerender(
+      <SectionTabs idPrefix="m" label="Sections" layout="auto" pickerLabel="Section" sections={many.slice(0, 3)} />
+    );
+    expect(container.querySelector('.section-tabs')?.hasAttribute('data-presume-left')).toBe(false);
+  });
 });
 
 describe('chooseLayout', () => {

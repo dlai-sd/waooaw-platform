@@ -1,6 +1,8 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C6-05
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-001, C-059, ADR-051
+// Constitutional basis: C-059, C-063, C-101
 
 import { redirect } from 'next/navigation';
 import { RelationshipWorkspace } from '@/components/relationships/RelationshipWorkspace';
@@ -21,6 +23,7 @@ import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
 import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { pageCopy } from '@/lib/page-i18n';
 import { getWorkbench } from '@/lib/api/workbench';
 import { getOperationFrame } from '@/lib/api/operation';
 import { workbenchMessages } from '@/lib/workbench-i18n';
@@ -84,11 +87,13 @@ export default async function RelationshipPage({
       />
     );
     if (!hireStates.has(relationship.state)) return preActivation;
+    const { locale: hireLocale } = await getRequestI18n();
     return (
       <>
         <HireProgress
-          agentName={summary?.professionalDisplayName ?? 'your agent'}
+          agentName={summary?.professionalDisplayName ?? pageCopy(hireLocale).hireYourAgent}
           contractAccepted={contractJourney?.acceptanceState === 'ACCEPTED'}
+          locale={hireLocale}
           skillsChosen={(evaluation.skills ?? []).filter((skill) => enabledSkillStates.has(skill.status)).length}
           state={relationship.state}
         />

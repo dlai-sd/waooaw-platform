@@ -20,6 +20,8 @@ COPY --from=dependencies /install/packages /usr/local
 COPY --chown=waooaw:waooaw src/professional-runtime/ .
 # WC-220 6A: the agent's planner and trial tool data the generic planner reads (TRIAL_PLANNER_DATA_DIR overrides the location).
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/planner-declaration.v1.json src/digital-marketing-agent/contracts/trial-tools.v1.json src/digital-marketing-agent/contracts/tool-declarations.v1.json src/digital-marketing-agent/contracts/trial-spend-rates.v1.json ./agent-data/dma/
+# WC222-R001: the induction pieces of each domain pack, so the free-text reader knows which pieces it may place facts on.
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/domain-packs/general_local_business.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/dental_clinic.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/beauty_artist.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/restaurant.induction.v1.json ./agent-data/dma/domain-packs/
 USER waooaw
 RUN python -c "import main"
 EXPOSE 5003 5443
