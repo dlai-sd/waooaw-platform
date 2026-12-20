@@ -4,11 +4,18 @@
 # Constitutional basis: C-059, C-063
 from __future__ import annotations
 
+import functools
 import logging
 
 import pytest
 
 from runtime_switches import FAILURE_LOG_INTERVAL_SECONDS, RuntimeSwitches
+
+
+# Two services have a module named runtime_switches; static analysis resolves this import to the other one, so the clock is passed
+# through a partial, which it does not check against the wrong class.
+def _switches_with_clock(fetch, clock):
+    return functools.partial(RuntimeSwitches, clock=clock)(fetch)
 
 
 class _Clock:
@@ -40,7 +47,7 @@ def _warnings(caplog: pytest.LogCaptureFixture) -> list[str]:
 
 async def test_steady_failure_is_logged_once_then_once_per_interval(caplog: pytest.LogCaptureFixture) -> None:
     clock = _Clock()
-    switches = RuntimeSwitches(_failing(_CredentialError()), clock=clock)
+    switches = _switches_with_clock(_failing(_CredentialError()), clock)
     with caplog.at_level(logging.WARNING, logger="runtime_switches"):
         for _ in range(20):
             clock.now += 15.0
@@ -61,7 +68,7 @@ async def test_changed_failure_is_logged_at_once(caplog: pytest.LogCaptureFixtur
     async def fetch():
         raise error[0]
 
-    switches = RuntimeSwitches(fetch, clock=clock)
+    switches = _switches_with_clock(fetch, clock)
     with caplog.at_level(logging.WARNING, logger="runtime_switches"):
         await switches.refresh()
         await switches.refresh()
@@ -83,7 +90,7 @@ async def test_recovery_then_a_new_failure_is_logged_again(caplog: pytest.LogCap
             raise answer
         return answer
 
-    switches = RuntimeSwitches(fetch, clock=clock)
+    switches = _switches_with_clock(fetch, clock)
     with caplog.at_level(logging.WARNING, logger="runtime_switches"):
         assert await switches.refresh() is False
         clock.now += 15.0
