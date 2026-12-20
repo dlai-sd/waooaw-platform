@@ -81,4 +81,37 @@
 
 ## Evidence
 
-To be filled after the Docker pass and the Demo run.
+### Docker pass (one, after all four streams)
+
+| Suite | Result |
+|---|---|
+| Web: biome, `tsc`, `next lint`, jest (311 suites, 2997 tests) | passed |
+| Business Platform .NET (7190 tests, with view-as identity and reader pass tests) | passed |
+| Professional Runtime pytest | 1449 passed, 11 skipped, 1 xfail |
+| Digital marketing agent pytest | 1277 passed, 1 failed (the same failure on `main`) |
+| Static preflight, acceptance static gates, requirement ledger (9 requirements) | passed |
+
+### Demo forward fix and the pack (2026-12-20)
+
+Images `wc222-…` of web, Business Platform, Professional Runtime and the agent adapter were started locally and probed (`/api/health/live`, `/`, `/no-such-page` 404) before they were deployed. Live-only changes: Business Platform `FounderViewAs__Enabled=true`, `TrialEndHire__Enabled=true`, `PlatformAccess__Founders__1__Email` (synthetic Founder, removed after the run); billing engine `TRIAL_END_HIRE_ENABLED=true`.
+
+| Step | Verdict | Note |
+|---|---|---|
+| S40 to S50, S52 to S54, S56 to S59, S61 | PASS | S56 and S61: unknown pages answer a real 404; S58: Settings no longer shifts; S59: consent is in the terms, no separate screen, the record is sent |
+| S41 trial chips | PASS | after the billing setting `TRIAL_END_HIRE_ENABLED` was set (found by the pack: days left were null) |
+| S60 view as customer | PASS | banner, read-only, a change refused (403), Exit view ends it; a customer cannot open the picker |
+| S51 confirm and clear | FAIL | WC-221 R2-19, unchanged |
+| S55 Marathi | FAIL | 74 to 90 percent Devanagari (was 30 to 75); accessibility clean in light and dark; the English components still listed in the pull request |
+
+Demo logs for the run: 0 MANDATE_INVALID, 0 deadlocks (40P01), 0 duplicate keys; view-as audit: 4 started, 160 viewed requests, 6 refused writes; one background-worker host stop at a revision shutdown (WC-221 R2-13).
+
+### Found by the pack in this contract
+
+| ID | Finding | Status |
+|---|---|---|
+| W2-01 | View as served the customer routes with the Founder's token subject, so identity routes answered 404 ("couldn't load your workspace preferences") | FIXED: the viewed customer's identity is substituted per request in the membership middleware |
+| W2-02 | Billing engine setting `TRIAL_END_HIRE_ENABLED` was off, so `daysLeft` was null and the chips could not show | FIXED on Demo (live-only); must be made durable in the Demo environment settings |
+| W2-03 | The model path is not live: the reader prompt layer is not published and the billing reservation proof is not wired | OPEN (stream M note) |
+| W2-04 | No candidate source for the top-three choice (place search returns names only) | OPEN: tool gap for the Founder |
+| W2-05 | A declined value is forgotten once its tile is filled and cleared again | OPEN: needs a `declined` list in the piece state |
+| W2-06 | Hire shows the consent sentence but sends no record | OPEN: platform contract unchanged |

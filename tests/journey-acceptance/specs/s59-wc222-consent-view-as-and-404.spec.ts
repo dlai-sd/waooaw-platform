@@ -69,7 +69,10 @@ acceptanceStep("S60", { covers: ["WC222-R002"], timeoutMs: 300_000 }, async ({ b
       }
     }
     await page.screenshot({ path: `${run.out}/s60-viewing.png` }).catch(() => undefined);
-    const refused = await page.request.post("/api/identity/settings", { data: {}, failOnStatusCode: false });
+    const refused = await page.request.put("/api/identity/workspace-layout", {
+      data: { expectedVersion: 0, navigationVisibility: "VISIBLE", progressVisibility: "VISIBLE", conversationWidthPercent: 50 },
+      failOnStatusCode: false,
+    });
     const during = (await (await page.request.get("/api/view-as", { failOnStatusCode: false })).json().catch(() => ({}))) as { viewing?: boolean };
 
     await page.getByRole("button", { name: /^Exit view$/u }).first().click();
@@ -103,7 +106,7 @@ acceptanceStep("S60", { covers: ["WC222-R002"], timeoutMs: 300_000 }, async ({ b
             "W2",
             { aChangeWhileViewingIsRefused: true, viewingWhileOn: true, notViewingAfterExit: true },
             { aChangeWhileViewingIsRefused: refused.status() === 403, viewingWhileOn: during.viewing === true, notViewingAfterExit: after.viewing === false },
-            `a POST while viewing answered HTTP ${refused.status()}; the view state read ${String(during.viewing)} while viewing and ${String(after.viewing)} after Exit view`,
+            `a change (PUT workspace layout) while viewing answered HTTP ${refused.status()}; the view state read ${String(during.viewing)} while viewing and ${String(after.viewing)} after Exit view`,
           ),
         ],
       },

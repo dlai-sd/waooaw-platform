@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-222
 contract_path: work-contracts/WC-222-ai-native-completion.md
-contract_digest: f14f90610029acd830734a008a151a97e9754d513616c9b3b3a4dbd6ffc971d0
+contract_digest: 3abedf8c60becb53a4f9a703ab7af15de60e1f17831578fca38d3d579183ea78
 implementation_scope: true
 result: PLANNED
 requirements:

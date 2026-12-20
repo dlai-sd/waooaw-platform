@@ -333,7 +333,7 @@
   },
   {
    "path": "src/business-platform/Controllers/FounderViewAsController.cs",
-   "sha": "23137cb24d5b057d",
+   "sha": "141d162e8057e7c5",
    "lines": 162,
    "symbols": [
     "record StartViewAsRequest:12",
@@ -937,8 +937,8 @@
   },
   {
    "path": "src/business-platform/Infrastructure/CustomerMembershipMiddleware.cs",
-   "sha": "50ba6d28a8575b73",
-   "lines": 369,
+   "sha": "f4cd30e94f6968f1",
+   "lines": 372,
    "symbols": [
     "class CustomerIdentityRouteAttribute:17",
     "class StaffIdentityRouteAttribute:38",
@@ -3077,21 +3077,30 @@
   },
   {
    "path": "src/business-platform/Services/FounderViewAs/FounderViewAsGate.cs",
-   "sha": "ccd7b0d9de4ba9b6",
-   "lines": 206,
+   "sha": "a5c530419bd70dc6",
+   "lines": 214,
    "symbols": [
     "record ViewAsRefusal:8",
-    "record ViewAsDecision:14",
-    "class FounderViewAsGate:30"
+    "record ViewAsDecision:15",
+    "class FounderViewAsGate:32"
    ]
   },
   {
    "path": "src/business-platform/Services/FounderViewAs/FounderViewAsMembershipResolver.cs",
-   "sha": "53d2f917d3433e95",
-   "lines": 83,
+   "sha": "ad3e74ccb2ebdbac",
+   "lines": 91,
    "symbols": [
-    "interface IViewAsCustomerResolver:11",
-    "class IdentityViewAsCustomerResolver:26"
+    "record ViewedCustomer:11",
+    "interface IViewAsCustomerResolver:18",
+    "class IdentityViewAsCustomerResolver:33"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderViewAs/FounderViewAsPrincipal.cs",
+   "sha": "1ed8b898c8831860",
+   "lines": 67,
+   "symbols": [
+    "class ViewAsPrincipal:17"
    ]
   },
   {
@@ -7986,15 +7995,23 @@
   },
   {
    "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsGateTests.cs",
-   "sha": "e53de7c5612f340b",
-   "lines": 382,
+   "sha": "05a3ba48a23a6712",
+   "lines": 388,
    "symbols": [
     "class ViewAsClock:15",
     "class CapturingViewAsAudit:22",
     "class FakeViewAsResolver:36",
-    "class Wc222ViewAsRig:59",
-    "class Wc222ViewAsGateTests:150",
-    "class Wc222ViewAsGateKit:377"
+    "class Wc222ViewAsRig:65",
+    "class Wc222ViewAsGateTests:156",
+    "class Wc222ViewAsGateKit:383"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsIdentityTests.cs",
+   "sha": "5acb7fa829b85d30",
+   "lines": 132,
+   "symbols": [
+    "class Wc222ViewAsIdentityTests:11"
    ]
   },
   {
