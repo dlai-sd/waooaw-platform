@@ -278,6 +278,7 @@ class AdapterTrialInductionClient:
         registered_business: dict[str, str] | None = None,
         planner_context: dict[str, Any] | None = None,
         reader_result: dict[str, Any] | None = None,
+        language: str | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
@@ -304,6 +305,8 @@ class AdapterTrialInductionClient:
             # WC223-R002, R003: the reading is the agent's UnderstandingResult, which carries the concerns the model raised and the piece a bare
             # reply answered beside the facts; it is forwarded whole and the agent checks it.
             ("readerResult", reader_result),
+            # WC223-R005: the owner's language, so the agent speaks Hindi and Marathi to a Hindi or Marathi owner; the agent falls back to English.
+            ("language", language),
         ):
             if value is not None:
                 payload[name] = value

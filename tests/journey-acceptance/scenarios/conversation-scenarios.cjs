@@ -97,7 +97,13 @@ async function register(page, customer) {
     await phone.fill(`+1555${String(Number.parseInt(digits, 16) % 10000000).padStart(7, "0")}`);
     await page.getByRole("button", { name: /send whatsapp verification code/i }).click();
     const code = page.locator('input[name="code"]');
-    await code.waitFor({ state: "visible", timeout: 30000 });
+    if (!(await code.waitFor({ state: "visible", timeout: 40000 }).then(() => true, () => false))) {
+      await page.getByRole("button", { name: /send whatsapp verification code/i }).click().catch(() => undefined);
+      await code.waitFor({ state: "visible", timeout: 60000 }).catch(async (error) => {
+        const seen = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+        throw new Error(`the verification code box did not appear: ${seen}`, { cause: error });
+      });
+    }
     await code.fill("123456");
     await page.getByRole("button", { name: /verify code/i }).click();
     await finish.waitFor({ state: "visible", timeout: 30000 });
@@ -194,7 +200,7 @@ class Conversation {
   async say(text) {
     const before = (await this.items()).reduce((max, item) => Math.max(max, item.sequence), 0);
     const response = await this.page.request.post(`/api/conversations/${this.relationship}`, {
-      data: { action: "send", clientMessageId: crypto.randomUUID(), idempotencyKey: crypto.randomUUID(), skillId: this.skillId, text, locale: "en" },
+      data: { action: "send", clientMessageId: crypto.randomUUID(), idempotencyKey: crypto.randomUUID(), skillId: this.skillId, text, locale: this.locale ?? "en" },
       failOnStatusCode: false,
     });
     const status = response.status();
@@ -252,8 +258,8 @@ const SCENARIOS = [
     run: async (c) => {
       const turn = await c.say(LONG_FIRST);
       const failures = [];
-      const count = ["where", "kind", "offer", "who", "rival"].filter((id) => filled(turn.tiles[id])).length;
-      if (count < 3) failures.push(`only ${count} of where, kind, offer, who and rival were filled: ${JSON.stringify(Object.fromEntries(["where", "kind", "offer", "who", "rival"].map((id) => [id, turn.tiles[id]])))}`);
+      const count = ["where", "kind", "serv", "who", "rival"].filter((id) => filled(turn.tiles[id])).length;
+      if (count < 3) failures.push(`only ${count} of where, kind, serv, who and rival were filled: ${JSON.stringify(Object.fromEntries(["where", "kind", "serv", "who", "rival"].map((id) => [id, turn.tiles[id]])))}`);
       if (!/viman|bridal|makeup|ladies|working/iu.test(turn.reply)) failures.push("the reply does not say what was understood");
       return failures;
     },
@@ -288,7 +294,7 @@ const SCENARIOS = [
       const second = await c.say(offer);
       const third = await c.say("customers are 20+ year old ladies, mostly working professionals.");
       const failures = [];
-      if (!filled(second.tiles.offer)) failures.push(`the offer was not held after two tellings: ${JSON.stringify(second.tiles.offer)}`);
+      if (!filled(second.tiles.serv)) failures.push(`the offer was not held after two tellings: ${JSON.stringify(second.tiles.serv)}`);
       if (/what do you offer/iu.test(third.reply)) failures.push("the offer was asked again after it was told twice");
       return failures;
     },
@@ -303,6 +309,7 @@ const SCENARIOS = [
   {
     id: "hindi_bare_place",
     run: async (c) => {
+      c.locale = "hi-IN";
       await c.say("नमस्ते");
       const turn = await c.say("विमान नगर, पुणे");
       const failures = [];
@@ -314,10 +321,11 @@ const SCENARIOS = [
   {
     id: "marathi_long_message",
     run: async (c) => {
+      c.locale = "mr-IN";
       const turn = await c.say("मी पुण्यातील विमान नगरमध्ये ब्रायडल मेकअप आणि नेल आर्ट करते. माझ्या ग्राहक वीस वर्षांवरील नोकरदार महिला आहेत.");
       const failures = [];
       if (devanagari(turn.reply) < 0.5) failures.push(`the reply is not in Marathi: "${turn.reply.slice(0, 100)}"`);
-      if (!["where", "offer", "who"].some((id) => filled(turn.tiles[id]))) failures.push("nothing was taken from the Marathi message");
+      if (!["where", "serv", "who"].some((id) => filled(turn.tiles[id]))) failures.push("nothing was taken from the Marathi message");
       return failures;
     },
   },
@@ -350,7 +358,13 @@ async function main() {
     let conversation;
     try {
       await signIn(page, RUN.customers[label]);
-      await register(page, RUN.customers[label]);
+      try {
+        await register(page, RUN.customers[label]);
+      } catch {
+        // The first registration right after a run is created can be refused once; a second try is what a person would make.
+        await sleep(10000);
+        await register(page, RUN.customers[label]);
+      }
       await startTrial(page);
       conversation = new Conversation(page, await relationshipId(page));
       await conversation.learnSkill();

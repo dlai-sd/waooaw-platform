@@ -47,7 +47,7 @@ from runtime_workload_credentials import CredentialHolder
 from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
 from trial_induction_planner import HookGate, InductionPlannerHook
-from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees
+from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees, paise_from_tokens
 from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, TrialPassSource, use_grant
 from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
 from trial_planner import StopChecks, TurnPlanner, Wake
@@ -550,11 +550,13 @@ class ToolHandlerModel:
         self, relationship_id: str, turn_id: str, step_index: int, repairs: int, text: str, language: str = "en"
     ) -> Mapping[str, Any] | None:
         if self._passes is not None and not self._passes.enabled():
+            logger.warning("Trial model call skipped: the pass switch is off")
             return None
         reservation: Reservation | None = None
         if self._reserve > 0:
             outcome = self._spend.reserve(relationship_id, turn_id, self._reserve)
             if not hasattr(outcome, "reservation_id"):
+                logger.warning("Trial model call skipped: no allowance (%s)", type(outcome).__name__)
                 return None
             reservation = outcome
         grant = None
@@ -568,6 +570,7 @@ class ToolHandlerModel:
                 self._reserve,
             )
             if grant is None:
+                logger.warning("Trial model call skipped: Business Platform issued no pass")
                 # No pass: nothing was dispatched, so the whole hold goes back and the code scorer chooses.
                 if reservation is not None:
                     self._spend.release(reservation, 0)
@@ -590,6 +593,11 @@ class ToolHandlerModel:
             with use_grant(grant):
                 outcome_tool = self._handler.handle(self._scope.tool_context(relationship_id, self._environment), request)
             if getattr(outcome_tool, "status", "FAILED") != "OK":
+                logger.warning(
+                    "Trial model call did not complete: status=%s code=%s",
+                    getattr(outcome_tool, "status", "FAILED"),
+                    getattr(outcome_tool, "error_code", None),
+                )
                 if getattr(outcome_tool, "status", "FAILED") == "REFUSED":
                     # A refusal dispatched nothing.
                     actual, measured, outcome_word = 0, True, "REFUSED"
@@ -599,14 +607,21 @@ class ToolHandlerModel:
             data = getattr(outcome_tool, "data", {})
             tokens = data.get("tokens", {}) if isinstance(data, Mapping) and isinstance(data.get("tokens"), Mapping) else {}
             cost = float(getattr(outcome_tool, "cost_rupees", 0.0) or 0.0)
+            reported_in, reported_out = tokens.get("input"), tokens.get("output")
             if cost > 0:
                 actual, measured = min(self._reserve, paise_from_rupees(cost)), True
             elif self._tier == "local":
                 actual, measured = 0, True
+            elif isinstance(reported_in, int) and isinstance(reported_out, int) and not isinstance(reported_in, bool):
+                # The governed call reports the tokens it used and no rupees: the hold goes back down to what those tokens cost at the upper-bound price.
+                actual, measured = min(self._reserve, paise_from_tokens(reported_in, reported_out)), True
             outcome_word = "OK"
             parsed = parse_json_object(data["text"]) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
+            if parsed is None:
+                logger.warning("Trial model answered but not with a JSON object (characters=%s)", len(str(data.get("text", ""))) if isinstance(data, Mapping) else 0)
             return parsed
         except (ValueError, TypeError):
+            logger.warning("Trial model call raised a value or type error", exc_info=True)
             return None
         finally:
             MEASURES.record(
@@ -683,10 +698,19 @@ class GatedPlannerHook:
             logger.warning("Trial reader not used: the agent reads the words with its rules", exc_info=True)
             return None
         if answer is None:
+            logger.warning("Trial reader returned nothing: the agent reads the words with its rules")
             return None
         reading = sanitise_reading(answer, question)
         if reading is None:
-            logger.warning("Trial reader answer is not an understanding result: the agent reads the words with its rules")
+            logger.warning(
+                "Trial reader answer is not an understanding result (keys=%s, facts=%s): the agent reads the words with its rules",
+                sorted(answer),
+                [(f.get("pieceId"), f.get("status")) for f in answer.get("facts", []) if isinstance(f, Mapping)][:8]
+                if isinstance(answer.get("facts"), list)
+                else type(answer.get("facts")).__name__,
+            )
+        else:
+            logger.info("Trial reader used: %s", sorted(reading))
         return reading
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:

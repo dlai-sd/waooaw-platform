@@ -70,6 +70,14 @@ def test_the_init_file_publishes_exactly_the_text_of_both_layer_files_and_follow
     assert lint_sql(INIT.name, sql) == [] and update_rule_findings(INIT.name, sql) == []
 
 
+def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold() -> None:
+    from trial_measure import paise_from_tokens
+
+    assert paise_from_tokens(1000, 300) == 100
+    assert paise_from_tokens(0, 0) == 0
+    assert paise_from_tokens(6000, 1500) == 540
+
+
 def test_a_whole_number_float_is_signed_as_the_integer_business_platform_hashes() -> None:
     from owner_notifications import canonical_numbers
 
@@ -198,8 +206,10 @@ async def test_the_concerns_and_the_answered_piece_reach_the_agent_inside_the_re
             customer_text="Viman Nagar, Mumbai",
             piece_states={},
             reader_result=READING,
+            language="mr-IN",
         )
     assert sent[0]["readerResult"] == READING
+    assert sent[0]["language"] == "mr-IN"
 
 
 # -- the hook: every message, any language, never blocking ------------------------------------------------------------------------------
