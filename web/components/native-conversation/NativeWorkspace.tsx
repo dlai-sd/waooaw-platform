@@ -16,6 +16,7 @@ import {
   subscribePointTarget,
 } from '@/lib/conversation-events';
 import { siteConfig } from '@/config/site';
+import { announceStopped } from '@/lib/relationship-stopped';
 import { fillCopy, nativeCopy, type NativeCopy } from '@/lib/native-conversation/copy';
 import {
   type OutputsResponse,
@@ -244,6 +245,10 @@ export function NativeWorkspace({
     setActiveTab(active === 'induct' ? 'INDUCT' : active === 'goals' ? 'GOALS' : 'OPERATIONS');
   }, [active]);
   useEffect(() => () => setActiveTab(null), []);
+  // A relationship that is already stopped when the page loads tells the header stop control and the conversation, so neither offers a stop or a send.
+  useEffect(() => {
+    if (stopped) announceStopped(relationshipId);
+  }, [stopped, relationshipId]);
   useEffect(
     () => () => {
       window.clearTimeout(refreshTimer.current);

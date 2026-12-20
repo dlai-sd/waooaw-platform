@@ -168,6 +168,29 @@ Forward-fix ledger for this contract (live-only changes on Demo; reverted or mad
 | `PlatformAccess__Founders__1__Email` on `ca-demo-business-platform` (revision 0000304), set to the synthetic Founder `acc-s12206527-c@synthetic.waooaw.test` | Option A, Founder decision 2026-12-20: test the Founder screens as a Founder against real data | Remove the setting (new revision, old one deactivated) when the Founder walk ends; delete the synthetic users |
 | Synthetic customer B (`acc-s12206527-b`) left in the emergency-stopped state | Evidence for G-20 to G-22; a stopped relationship cannot be unstopped by the pack today | Delete the customer with `scripts/run_demo_synthetic_customer.sh delete --all` when the iteration ends |
 
+### Found by the pack run on the WC-221 build (Demo, 2026-12-20; runs s1220bcaa, s1220bb83, s12209fa8)
+
+The first run of the new pack on Demo gave 16 of 19 steps FAIL for one shared cause, a test-helper gap, not the product. Reading the verdict file, not the ticks, found it. Status: **FIXED** here, or **DEFERRED** with the reason.
+
+| ID | Sev | Class | Finding (evidence) | Status |
+|---|---|---|---|---|
+| R2-01 | H | harness | Every step waited 90 s and failed: after "Confirm free 14-day trial" the new "Before I read anything" notice must be answered ("Read our public pages"); the helper never clicked it. | FIXED: `startTrial` answers the notice. |
+| R2-02 | M | harness | A new trial has no board until the first note, so S40 to S42 reported NOT-COVERED ("declares no puzzle"); the base check read a `catalogue` field the platform never returns. | FIXED: S40 to S43 run before the first note (switch check only); later steps seed one note. |
+| R2-03 | M | harness | S40 expected a 960 px card with four tiles; the card is as wide as its row (1040 px) and draws one tile per stage the agent declares (three for this agent). | FIXED: the claim measures the row and 3 to 4 tiles. |
+| R2-04 | H | product | New trial, before the first tile: breadcrumb "My agents / Back to our relationship", the drawn title and the old header still sat above the board area. | FIXED: breadcrumb removed, title read but not drawn, at all times. |
+| R2-05 | H | product | After the desktop dock was open, a narrow window (390 px, tablet turned) gave the page 0 px width: an older rule made the shell grid `0px 1fr` and the page fell into the 0 px column. S48 and S49 timed out on it. Reproduced by script, fixed by one rule. | FIXED: single column while the sheet is open (`conversation-dock.css`). |
+| R2-06 | M | product | axe `scrollable-region-focusable`: the conversation timeline scrolls but cannot take focus (S55, light and dark). | FIXED: the timeline takes focus. |
+| R2-07 | M | product | Feature switches is 1.75 screens tall at 12 a page (goal 1.6). | FIXED: 8 a page. |
+| R2-08 | H | product | "my expertise is in bridal makeup, hair style and nail art" became the tile "Where we are" (confirmed by a typed yes). The longer phrase after "in" beat the real place. | FIXED: words such as expertise, specialise, skilled, interested before "in" mean a skill, not a place. "from <place>" is still only asked, not guessed (noise risk). |
+| R2-09 | M | product | After the customer says no to Name, the next turn proposes the registered name again ("From when you registered, I already have our name"). A rejected tile should stay rejected for the conversation. | DEFERRED: needs a per-conversation "declined" memory in the agent state (new schema field); proposed for the next wave. |
+| R2-10 | M | product | Settings page: layout shift 0.124 (limit 0.1), deterministic: the content jumps up 61 px at about 320 ms after load (`section-tabs-panels`). Other pages are under 0.01. | DEFERRED: the moving block is not yet identified; needs a performance trace. |
+| R2-11 | M | product | Marathi: Alerts 22 percent, Marketplace 53 percent and My agents 65 percent Devanagari. The Alerts page strings are literal English in the page. | DEFERRED: needs native-speaker wording for the customer pages (already a carried-over gap, G-04). |
+| R2-12 | L | product | `/billing` has the generic site title, not its own. | DEFERRED: add the route to the page registry. |
+| R2-13 | M | robustness | Business Platform: a transient Npgsql "Exception while reading from stream" in the conversation event worker stops the whole host (`BackgroundServiceExceptionBehavior` is StopHost) when its revision is shut down mid-poll (06:55 UTC). | DEFERRED: catch and retry in the worker; to be checked against stream A's change. |
+| R2-14 | L | product | The Founder is shown the customer first-run panel "Make it yours" on first sign-in. | DEFERRED: Founder decision (staff first-run). |
+| R2-15 | L | governance | HTTP 404 status for unknown pages (A-10): the root loading screen streams the page, so the status is 200 before any page runs; a catch-all route plus `generateMetadata` did not change it. | DEFERRED: needs the route list in middleware or removal of the root loading screen. The "page not found" text and the Blog link are fixed. |
+| R2-16 | L | harness | The synthetic Founder switch `trial_end_hire_enabled` is off on Demo, so S41 reports BLOCKED-BY-FLAG with the switch name (owner: Founder). | Reported as is. |
+
 ### Carried over from WC-220 (known gaps, already recorded in PR #732)
 
 | ID | Sev | Class | Finding | Proposed direction |

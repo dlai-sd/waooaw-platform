@@ -204,7 +204,7 @@ acceptanceStep("S54", { covers: ["WC220-R054", "WC220-R015"], timeoutMs: 480_000
   const saysStopped = (text: string) => /work is stopped/iu.test(text);
   const contradiction = /days? left[^\n]*\bactive\b|\bactive\b[^\n]*days? left/iu.test(relationshipPage.text);
   await page.screenshot({ path: `${run.out}/s54-stopped-workspace.png` }).catch(() => undefined);
-  const state = pick((await run.platform(page, `/api/relationships/${relationship}/workbench/`)).json, ["lifecycleState", "state", "status"]);
+  const state = pick((await run.platform(page, `/api/relationships/${relationship}/workbench/`)).json, ["phase", "lifecycleState", "state", "status"]);
   return {
     reached: "L5",
     readings: {
