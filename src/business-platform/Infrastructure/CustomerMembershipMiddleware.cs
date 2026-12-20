@@ -1,5 +1,6 @@
 // Implements: architecture/reference/product/wc085-identity-architecture-decision.md First Slice Defaults
-// constitutional_basis: C-023, C-026, C-059
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
+// constitutional_basis: C-001, C-023, C-026, C-059, C-063
 
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.FounderViewAs;
 
 namespace Waooaw.BusinessPlatform.Infrastructure;
 
@@ -146,6 +148,12 @@ public sealed class CustomerMembershipMiddleware(
             var journey =
                 context.RequestServices.GetRequiredService<CustomerIdentityJourneyService>();
             journey.ValidateActor(context.User);
+            var view = await EvaluateViewAsAsync(context);
+            if (view.Refusal is { } refusal)
+            {
+                await ProblemAsync(context, refusal.Status, refusal.Code);
+                return;
+            }
             if (route.RequiresMembership)
             {
                 Guid? selectedMembershipId = null;
@@ -164,11 +172,13 @@ public sealed class CustomerMembershipMiddleware(
                         throw new IdentityActionDeniedException("IDENTITY_ACTION_DENIED");
                     selectedMembershipId = parsedMembershipId;
                 }
-                var membership = await journey.ResolveAsync(
-                    context.User,
-                    selectedMembershipId,
-                    context.RequestAborted
-                );
+                var membership =
+                    view.Membership
+                    ?? await journey.ResolveAsync(
+                        context.User,
+                        selectedMembershipId,
+                        context.RequestAborted
+                    );
                 CheckHeader(context, "x-tenant-id", membership.TenantId);
                 CheckHeader(context, "x-account-id", membership.AccountId);
                 var authenticatedAt = TokenTime(context, "auth_time");
@@ -189,11 +199,9 @@ public sealed class CustomerMembershipMiddleware(
             {
                 try
                 {
-                    var membership = await journey.ResolveAsync(
-                        context.User,
-                        null,
-                        context.RequestAborted
-                    );
+                    var membership =
+                        view.Membership
+                        ?? await journey.ResolveAsync(context.User, null, context.RequestAborted);
                     context.Items[MembershipItem] = membership;
                     context.Items[AuthenticationTimeItem] = TokenTime(context, "auth_time");
                 }
@@ -255,6 +263,7 @@ public sealed class CustomerMembershipMiddleware(
             context.Items.Remove(JourneyItem);
             context.Items.Remove(MembershipItem);
             context.Items.Remove(AuthenticationTimeItem);
+            context.Items.Remove(FounderViewAsGate.ItemKey);
             context.Items.Remove(TenantIsolationMiddleware.TenantIdItemKey);
         }
     }
@@ -277,6 +286,16 @@ public sealed class CustomerMembershipMiddleware(
             logger.LogWarning(SessionDecision, "membership-inactive");
         else if (error == CustomerWorkspaceError.MembershipRequired)
             logger.LogInformation(SessionDecision, "no-binding");
+    }
+
+    // A request that carries the Founder view header is served as the viewed customer or refused (WC222-R002); never as the caller.
+    private static async Task<ViewAsDecision> EvaluateViewAsAsync(HttpContext context)
+    {
+        if (!context.Request.Headers.ContainsKey(FounderViewAsSwitch.HeaderName))
+            return ViewAsDecision.NotRequested;
+        if (context.RequestServices?.GetService<FounderViewAsGate>() is not { } gate)
+            return new ViewAsDecision(null, new ViewAsRefusal(403, "VIEW_AS_DISABLED"), null);
+        return await gate.EvaluateAsync(context, context.RequestAborted);
     }
 
     private async Task ContinueCustomerJourneyAsync(HttpContext context)

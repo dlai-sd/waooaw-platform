@@ -216,6 +216,8 @@ export interface TrialHandoff {
   relationshipId: string;
   /** The raw Set-Cookie header of the confirmation, kept to check the one-use My Agents handoff cookie. */
   setCookie: string;
+  /** WC222-R003: what the start showed and sent: the terms sentence, whether a separate permission screen appeared, and whether the consent record went with the start. */
+  consent: { termsText: string; separateScreenShown: boolean; recordSent: boolean };
 }
 
 /** Every relationship id My Agents lists for this customer. */
@@ -243,24 +245,22 @@ export async function existingRelationshipId(page: Page): Promise<string | undef
 export async function startTrial(page: Page, offer: RegExp): Promise<TrialHandoff> {
   await openProfessionalDisclosure(page, offer);
   await page.getByRole("button", { name: /review free .*trial/i }).click();
+  const termsText = ((await page.locator("label").filter({ has: page.getByRole("checkbox") }).first().innerText().catch(() => "")) ?? "").replace(/\s+/gu, " ").trim();
   await acceptTerms(page);
   const confirmation = page.waitForResponse((response) => response.url().includes("/api/acquisition/continue") && response.request().method() === "POST", {
     timeout: 90_000,
   });
   await page.getByRole("button", { name: /confirm free .*trial/i }).click();
-  // WC220-R008: the notice about what will be read comes after Confirm, and its choice is what starts the trial. The journeys agree to it
-  // (the agent then reads the public pages); the notice does not appear when the customer has no website step or the flag is off.
-  const readPublicPages = page.getByRole("button", { name: /read our public pages/i });
-  if (await appears(readPublicPages, 15_000)) {
-    await readPublicPages.click();
-  }
   const answer = await confirmation;
+  // WC222-R003: reading public pages is agreed in the terms; no separate permission screen is shown, and the same consent record goes with the start.
+  const separateScreenShown = (await page.getByRole("button", { name: /read our public pages|^not yet$/i }).count()) > 0;
+  const recordSent = /"publicNotice"\s*:\s*\{/u.test(answer.request().postData() ?? "");
   const body = (await answer.json().catch(() => ({}))) as { relationshipId?: string };
   if (body.relationshipId === undefined) {
     throw new Error(`the trial confirmation did not return a relationship (HTTP ${answer.status()})`);
   }
   await page.waitForURL((url) => url.pathname.startsWith("/professionals/mine"), { timeout: 90_000, waitUntil: "commit" });
-  return { relationshipId: body.relationshipId.toLowerCase(), setCookie: (await answer.allHeaders())["set-cookie"] ?? "" };
+  return { relationshipId: body.relationshipId.toLowerCase(), setCookie: (await answer.allHeaders())["set-cookie"] ?? "", consent: { termsText, separateScreenShown, recordSent } };
 }
 
 /** Collects Razorpay order and checkout identifiers from the application's own JSON responses (never from the provider page). */

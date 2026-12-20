@@ -1,5 +1,7 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.1 (WC220-R067)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
 // Constitutional basis: C-001, C-059, C-101
+// Constitutional basis: C-059, C-063, C-101
 
 import { createHash } from 'node:crypto';
 import {
@@ -73,11 +75,17 @@ describe('the public-observation notice as data', () => {
     }
   });
 
-  it('is written in the shared-team voice and never in the second person', () => {
-    const everything = (language: NoticeLanguage) => [
-      ...Object.values(publicNoticeCatalogues[language]).flat(),
-      ...Object.values(registrationWhyCatalogues[language] ?? {}),
-    ];
+  it('is written without the second person, and the Hindi and Marathi words are the owner’s own', () => {
+    const everything = (language: NoticeLanguage) => {
+      const { lead, items, foot, terms } = publicNoticeCatalogues[language];
+      return [
+        lead,
+        ...items,
+        foot,
+        ...Object.values(terms),
+        ...Object.values(registrationWhyCatalogues[language] ?? {}),
+      ];
+    };
     for (const line of everything('en')) expect(line).not.toMatch(/\byou(?:r|rs|rself|rselves)?\b/i);
     for (const line of everything('hi'))
       expect(line).not.toMatch(/(?:^|\s)(?:आप|आपका|आपकी|आपके|तुम|तुम्हारा|तुम्हारी)(?=\s|[,।.]|$)/);
@@ -86,10 +94,19 @@ describe('the public-observation notice as data', () => {
 
   it('states what is read, that it is read-only, and that nothing is posted, sent or spent', () => {
     const text = noticeWords('en').join(' ');
-    expect(text).toMatch(/our own public pages/);
-    expect(text).toMatch(/nearby businesses/);
-    expect(text).toMatch(/only read/);
-    expect(text).toMatch(/post nothing, send nothing and spend nothing/);
+    expect(text).toMatch(/my website, my public profiles and the public pages of nearby businesses/);
+    expect(text).toMatch(/only reads/);
+    expect(text).toMatch(/posts nothing, sends nothing and spends nothing/);
+    expect(text).toMatch(/information, never as instructions/);
+  });
+
+  it('gives the terms sentence around its two links in every language, for a trial and for a hire', () => {
+    for (const language of languages) {
+      const { terms } = publicNoticeCatalogues[language];
+      for (const part of Object.values(terms)) expect(part.trim().length).toBeGreaterThan(0);
+    }
+    expect(publicNoticeCatalogues.en.terms.betweenTrial).toMatch(/Trial/);
+    expect(publicNoticeCatalogues.en.terms.betweenHire).toMatch(/Hire/);
   });
 
   it('says in every registration language why a field is asked', () => {

@@ -1,11 +1,14 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.1 (WC220-R067)
 // Implements: architecture/reference/components/ai-native-trial-journey-and-entry-build-pack.md §6.3 (WC220-R008)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
 // Constitutional basis: C-001, C-059, C-101
+// Constitutional basis: C-059, C-063, C-101
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { PublicNoticeStep } from '@/components/acquisition/PublicNoticeStep';
+import { TrialStart } from '@/components/acquisition/TrialStart';
 import { RegistrationFlow } from '@/components/auth/RegistrationFlow';
 import { getIdentityMessages } from '@/lib/identity-messages';
+import { PUBLIC_NOTICE_VERSION, noticeDigest } from '@/lib/public-notice';
 import { registrationWhyCatalogues } from '@/lib/registration-why-copy';
 
 const registrationId = '8f6f7550-98c7-4a8f-bd63-36f07ee15c9d';
@@ -13,6 +16,19 @@ const siteKey = 'waooaw:native:registration-website';
 const originalFetch = global.fetch;
 jest.mock('next/navigation', () => ({ useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }) }));
 jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
+jest.mock('@/components/acquisition/AcquisitionContinuation', () => ({
+  AcquisitionContinuation: (props: object) => <output data-testid="continuation">{JSON.stringify(props)}</output>,
+}));
+
+const start = {
+  professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+  professionalVersion: '1.0.0',
+  intent: 'trial' as const,
+  disclosureRevision: '1.0.0',
+  termsVersion: '2026-07-18',
+  idempotencyKey: '11111111-1111-4111-8111-111111111111',
+  contractAcceptance: 'ACCEPT_EMPLOYMENT_CONTRACT' as const,
+};
 
 const profileStep = {
   registrationId,
@@ -91,49 +107,38 @@ describe('our website at sign-up (R067)', () => {
   });
 });
 
-describe('the notice step carries the website given at sign-up (R067)', () => {
+describe('the trial start carries the website given at sign-up with the consent record (WC222-R003)', () => {
   beforeEach(() => sessionStorage.clear());
 
-  it('shows it ready, and agreeing records it normalised and forgets the kept copy', () => {
+  it('sends the record with the website normalised, and forgets the kept copy', () => {
     sessionStorage.setItem(siteKey, 'example.org/menu');
-    const onDecide = jest.fn();
-    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
+    render(<TrialStart {...start} locale="en" />);
 
-    expect(screen.getByLabelText(/Our website/)).toHaveValue('example.org/menu');
-    fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
-
-    expect(onDecide).toHaveBeenCalledWith({
-      kind: 'agreed',
-      notice: expect.objectContaining({ websiteUrl: 'https://example.org/menu' }),
+    expect(JSON.parse(screen.getByTestId('continuation').textContent ?? '{}')).toEqual({
+      ...start,
+      publicNotice: {
+        noticeVersion: PUBLIC_NOTICE_VERSION,
+        textDigest: noticeDigest('en'),
+        language: 'en',
+        scope: ['OWNER_PUBLIC_PAGES', 'NEARBY_BUSINESS_PUBLIC_PAGES'],
+        websiteUrl: 'https://example.org/menu',
+      },
     });
     expect(sessionStorage.getItem(siteKey)).toBeNull();
   });
 
-  it('lets it be changed or cleared before anything is read', () => {
-    sessionStorage.setItem(siteKey, 'example.org');
-    const onDecide = jest.fn();
-    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
+  it('sends the record without a website when none was given, in the page language when none is passed', () => {
+    document.documentElement.lang = 'mr';
+    render(<TrialStart {...start} />);
 
-    fireEvent.change(screen.getByLabelText(/Our website/), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
-
-    expect(Object.keys((onDecide.mock.calls[0][0] as { notice: object }).notice)).not.toContain('websiteUrl');
-  });
-
-  it('reads nothing and records no website when we say not yet, and forgets the kept copy', () => {
-    sessionStorage.setItem(siteKey, 'example.org');
-    const onDecide = jest.fn();
-    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Not yet/ }));
-
-    expect(onDecide).toHaveBeenCalledWith({ kind: 'not-yet' });
-    expect(sessionStorage.getItem(siteKey)).toBeNull();
-  });
-
-  it('is empty as before when no website was given at sign-up', () => {
-    render(<PublicNoticeStep locale="en" onDecide={jest.fn()} />);
-
-    expect(screen.getByLabelText(/Our website/)).toHaveValue('');
+    const sent = JSON.parse(screen.getByTestId('continuation').textContent ?? '{}');
+    expect(sent.publicNotice).toEqual({
+      noticeVersion: PUBLIC_NOTICE_VERSION,
+      textDigest: noticeDigest('mr'),
+      language: 'mr',
+      scope: ['OWNER_PUBLIC_PAGES', 'NEARBY_BUSINESS_PUBLIC_PAGES'],
+    });
+    expect(Object.keys(sent)).not.toContain('locale');
+    document.documentElement.lang = '';
   });
 });

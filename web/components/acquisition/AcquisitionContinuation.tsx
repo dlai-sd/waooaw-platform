@@ -1,7 +1,9 @@
 'use client';
 
 // Implements: WC-096 §4.3 Marketplace And Disclosure
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
 // Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import { CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -21,7 +23,7 @@ export type AcquisitionContinuationProps = {
   packageCode?: string;
   quoteVersion?: string;
   fromTrialId?: string;
-  // The public-observation notice the owner agreed to at the start of a trial (WC220-R008); absent when the owner chose "Not yet".
+  // The consent record of the terms checkbox, sent with a trial start (WC222-R003); absent only when a start is made without it.
   publicNotice?: PublicNoticePayload;
 };
 

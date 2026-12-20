@@ -1,4 +1,5 @@
 // Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.5 and architecture/reference/components/ai-native-trial-trial-pass-proposal.md (WC220-R016, R018, R067)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 // Constitutional basis: C-001, C-023, C-059, C-063, C-101
 
 using System.Security.Cryptography;
@@ -190,6 +191,18 @@ public sealed class TrialModelPassService(
     public const string LayerName = "skill_trial_planner";
     public const int LayerVersion = 1;
     public const string LayerPin = "skill_trial_planner@1";
+
+    // WC222-R001: the one other layer a pass may name is the read-only free-text reader's. Each pin carries its own name and version; any other pin is refused.
+    public const string ReaderLayerName = "skill_trial_reader";
+    public const int ReaderLayerVersion = 1;
+    public const string ReaderLayerPin = "skill_trial_reader@1";
+
+    private static readonly IReadOnlyDictionary<string, (string Name, int Version)> AllowedLayers =
+        new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
+        {
+            [LayerPin] = (LayerName, LayerVersion),
+            [ReaderLayerPin] = (ReaderLayerName, ReaderLayerVersion),
+        };
     public const string GovernedAction = "llm.complete";
     public const string Purpose = "TRIAL_PLANNER_THINKING";
     public const string Kind = "SKILL_COMPLETION";
@@ -201,7 +214,7 @@ public sealed class TrialModelPassService(
     {
         if (!options.Enabled)
             throw new TrialModelPassException(TrialModelPassCodes.Off);
-        if (request.Layer != LayerPin)
+        if (!AllowedLayers.TryGetValue(request.Layer, out var wanted))
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
@@ -243,7 +256,7 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.NotTrial);
 
         var layer =
-            await layers.FindAsync(LayerName, LayerVersion, ct)
+            await layers.FindAsync(wanted.Name, wanted.Version, ct)
             ?? throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         if (layer.Status != "PUBLISHED")
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
@@ -264,7 +277,7 @@ public sealed class TrialModelPassService(
             $"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}"
         );
         var expires = now + options.Lifetime;
-        var mandate = Build(request, parent.Mandate, layer, passId, expires, now);
+        var mandate = Build(request, parent.Mandate, layer, passId, expires, now, wanted);
         var record = new TrialModelPassRecord(
             passId,
             request.TenantId,
@@ -315,7 +328,9 @@ public sealed class TrialModelPassService(
         if (
             Text(operation, "kind") != Kind
             || Text(operation, "governedAction") != GovernedAction
-            || Text(terms, "layer") != LayerPin
+            || Text(terms, "layer") is not { } pin
+            || !AllowedLayers.TryGetValue(pin, out var named)
+            || Text(operation?["promptPolicy"] as JsonObject, "ref") != named.Name
             || presented["permittedActions"] is not JsonArray { Count: 1 } actions
             || actions[0]?.GetValue<string>() != GovernedAction
         )
@@ -344,7 +359,8 @@ public sealed class TrialModelPassService(
         PromptLayer layer,
         Guid passId,
         DateTimeOffset expires,
-        DateTimeOffset now
+        DateTimeOffset now,
+        (string Name, int Version) wanted
     )
     {
         var mandate = (JsonObject)parent.DeepClone();
@@ -356,7 +372,7 @@ public sealed class TrialModelPassService(
         mandate["operationalPurpose"] = Purpose;
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
-        mandate["promptVersion"] = LayerVersion.ToString();
+        mandate["promptVersion"] = wanted.Version.ToString();
         mandate["promptDigest"] = layer.TextDigest;
         mandate["deadline"] = expires.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         mandate["billingReservationRef"] = request.ReservationId.ToString("D");
@@ -368,8 +384,8 @@ public sealed class TrialModelPassService(
             ["outputSchemaDigest"] = Text(mandate, "outputSchemaDigest"),
             ["promptPolicy"] = new JsonObject
             {
-                ["ref"] = LayerName,
-                ["version"] = LayerVersion.ToString(),
+                ["ref"] = wanted.Name,
+                ["version"] = wanted.Version.ToString(),
                 ["digest"] = layer.TextDigest,
             },
             ["modelPolicy"] = new JsonObject
@@ -381,7 +397,7 @@ public sealed class TrialModelPassService(
         };
         mandate["trialPass"] = new JsonObject
         {
-            ["layer"] = LayerPin,
+            ["layer"] = request.Layer,
             ["turnId"] = request.TurnId,
             ["reservationId"] = request.ReservationId.ToString("D"),
             ["ceilingPaise"] = request.ReservedPaise,

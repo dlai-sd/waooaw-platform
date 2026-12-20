@@ -4,7 +4,8 @@ import { correlateFailureBody, readServerResponse, logServerFailure } from '@/li
 // Implements: architecture/reference/components/identity-boundary.md §7 Canonical Public API
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R013, WC105-R017
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R004
-// Constitutional basis: C-026 (Tenant Isolation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
+// Constitutional basis: C-026 (Tenant Isolation), C-059 (Implementation Traceability), C-063 (Data Minimisation), C-001
 
 import { randomUUID } from 'node:crypto';
 import { cache } from 'react';
@@ -16,6 +17,11 @@ import type { CustomerProfileV1 } from '@/lib/api/generated/models/CustomerProfi
 import type { CustomerSettingsV1 } from '@/lib/api/generated/models/CustomerSettingsV1';
 import type { WorkspaceLayoutPreferencesV1 } from '@/lib/api/generated/models/WorkspaceLayoutPreferencesV1';
 import { Configuration, ResponseError } from '@/lib/api/generated/runtime';
+import { installViewAsFetch } from '@/lib/view-as-server';
+
+// Every customer page reads its identity first, so this is where the Founder's view of a customer is wired into the server's calls to
+// the Business Platform (once per process; WC222-R002).
+installViewAsFetch();
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 

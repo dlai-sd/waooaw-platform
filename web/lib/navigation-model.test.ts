@@ -103,6 +103,7 @@ describe('the global menu', () => {
       '/founder/access',
       '/admin/sales-and-money',
       '/founder/trials',
+      '/founder/view-as',
       '/admin/pricing',
       '/admin/professionals',
       '/admin/agent-operation',

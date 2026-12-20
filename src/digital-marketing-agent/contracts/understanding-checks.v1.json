@@ -144,6 +144,90 @@
     "askFallback": "Could you tell me about this one: {label}?",
     "askWrappers": ["{ask}", "Next, {askLower}"]
   },
+  "addressChoice": {
+    "description": "Implements: work-contracts/WC-222-ai-native-completion.md WC222-R008 (the top-three choice) and WC222-R004 (an address that cannot be read is said so plainly). Constitutional basis: C-001, C-059, C-101. Payload keys read by the adapter, at the top level or inside `planner`: `candidates` (pieceId to a list of {label, url, source, evidence}; evidence is a list of tags such as NAME_MATCH, PLACE_MATCH, KIND_MATCH, VERIFIED, ACTIVE, either as text or as {kind}) and `addressChecks` (a list of {address, status} with an optional pieceId, from the observation result for an address the customer gave). `readerResult.choice` ({pieceId, pick}, pick 1 to 3 or none) may carry the model's reading of the customer's answer; the rules here are the fallback. Nothing is ever chosen without the customer saying so.",
+    "maximumOptions": 3,
+    "maximumWords": 6,
+    "unreadableStatuses": ["NOT_FOUND", "UNREACHABLE", "NOT_READABLE"],
+    "evidenceWeights": {"NAME_MATCH": 4, "PLACE_MATCH": 3, "KIND_MATCH": 2, "VERIFIED": 2, "ACTIVE": 1},
+    "evidenceTags": {
+      "NAME_MATCH": ["NAME_MATCH", "NAME", "NAME_MATCHES", "EXACT_NAME"],
+      "PLACE_MATCH": ["PLACE_MATCH", "PLACE", "CITY_MATCH", "AREA_MATCH", "LOCATION_MATCH"],
+      "KIND_MATCH": ["KIND_MATCH", "KIND", "CATEGORY_MATCH", "CATEGORY"],
+      "VERIFIED": ["VERIFIED", "VERIFICATION", "VERIFIED_BADGE"],
+      "ACTIVE": ["ACTIVE", "ACTIVITY", "RECENT_ACTIVITY", "RECENTLY_ACTIVE"]
+    },
+    "answers": {
+      "description": "Recognition words for a short answer to the choice: the number of an option, or none of these. A bare no also means none of these. Matched as whole words after the text is lower-cased and the punctuation is dropped.",
+      "1": {
+        "en": ["1", "one", "first", "1st"],
+        "hi": ["एक", "ek", "पहला", "पहली", "pehla", "pehli", "pahla"],
+        "mr": ["एक", "ek", "पहिला", "पहिली", "pahila", "pahili"]
+      },
+      "2": {
+        "en": ["2", "two", "second", "2nd"],
+        "hi": ["दो", "do", "दूसरा", "दूसरी", "dusra", "doosra", "dusri"],
+        "mr": ["दोन", "don", "दुसरा", "दुसरी", "dusra", "dusri"]
+      },
+      "3": {
+        "en": ["3", "three", "third", "3rd"],
+        "hi": ["तीन", "teen", "तीसरा", "तीसरी", "teesra", "teesri"],
+        "mr": ["तीन", "teen", "तिसरा", "तिसरी", "tisra", "tisri"]
+      },
+      "none": {
+        "en": ["none", "none of these", "none of them", "none of the above", "neither", "not any"],
+        "hi": ["कोई नहीं", "कोई भी नहीं", "इनमें से कोई नहीं", "koi nahi", "koi nahin", "inme se koi nahi"],
+        "mr": ["कोणतेही नाही", "कोणताच नाही", "यापैकी कोणतेही नाही", "यापैकी नाही", "konihi nahi", "kontehi nahi"]
+      },
+      "filler": {
+        "en": ["number", "option", "the", "is", "it", "please", "this", "that", "no", "ok", "okay", "page", "one", "and", "or"],
+        "hi": ["number", "नंबर", "वाला", "वाली", "wala", "wali", "जी", "ji", "please", "कृपया", "है", "hai", "और", "aur", "या"],
+        "mr": ["number", "नंबर", "क्रमांक", "वाला", "वाली", "जी", "ji", "कृपया", "आहे", "aahe", "आणि", "किंवा", "kiwa"]
+      }
+    },
+    "reasons": {
+      "NAME_MATCH": {"en": "the name matches", "hi": "नाम मिलता है", "mr": "नाव जुळते"},
+      "PLACE_MATCH": {"en": "it is in your area", "hi": "यह आपके इलाके में है", "mr": "ते तुमच्या परिसरात आहे"},
+      "KIND_MATCH": {"en": "it is the same kind of business", "hi": "यह उसी तरह का व्यवसाय है", "mr": "तो तोच व्यवसाय प्रकार आहे"},
+      "VERIFIED": {"en": "it is verified", "hi": "यह सत्यापित है", "mr": "ते सत्यापित आहे"},
+      "ACTIVE": {"en": "it posted recently", "hi": "इस पर हाल ही में पोस्ट हुआ है", "mr": "यावर अलीकडे पोस्ट झाले आहे"},
+      "NONE": {"en": "it is one of the pages I found", "hi": "यह मिले हुए पेजों में से एक है", "mr": "हे सापडलेल्या पेजेसपैकी एक आहे"}
+    },
+    "reasonJoiner": {"en": " and ", "hi": " और ", "mr": " आणि "},
+    "replies": {
+      "description": "Words only, in English, Hindi and Marathi. {options} is the numbered list of at most three pages, one line each with its reason.",
+      "option": {
+        "en": ["{n}) {name} ({source}): {reason}."],
+        "hi": ["{n}) {name} ({source}): {reason}।"],
+        "mr": ["{n}) {name} ({source}): {reason}."]
+      },
+      "ask": {
+        "en": ["I found more than one {label} page that could be yours: {options} Which one is yours? Say the number, or say none of these."],
+        "hi": ["मुझे {label} पर एक से ज़्यादा पेज मिले जो आपके हो सकते हैं: {options} इनमें से आपका कौन सा है? नंबर बताइए, या कहिए कि इनमें से कोई नहीं।"],
+        "mr": ["मला {label} वर एकापेक्षा जास्त पेज सापडले जे तुमचे असू शकतात: {options} यापैकी तुमचे कोणते? क्रमांक सांगा, किंवा यापैकी कोणतेही नाही असे सांगा."]
+      },
+      "unclear": {
+        "en": ["I could not tell which one you meant."],
+        "hi": ["यह साफ़ नहीं हुआ कि आपका मतलब कौन सा है।"],
+        "mr": ["तुम्हाला कोणते म्हणायचे आहे ते स्पष्ट झाले नाही."]
+      },
+      "chosen": {
+        "en": ["Thank you, I have put {value} on our board for {label}.", "Good, {value} is now on our board for {label}."],
+        "hi": ["धन्यवाद, {label} के लिए {value} हमारे बोर्ड पर रख दिया गया है।", "ठीक है, {label} के लिए {value} अब हमारे बोर्ड पर है।"],
+        "mr": ["धन्यवाद, {label} साठी {value} आपल्या बोर्डवर ठेवले आहे.", "ठीक आहे, {label} साठी {value} आता आपल्या बोर्डवर आहे."]
+      },
+      "none": {
+        "en": ["Understood, I will not use any of those. Could you send me the link to your {label} page?", "That is fine, none of those will be used. Could you send me the link to your {label} page?"],
+        "hi": ["ठीक है, इनमें से किसी का भी उपयोग नहीं किया जाएगा। क्या आप अपने {label} पेज का लिंक भेज सकते हैं?", "कोई बात नहीं, इनमें से कोई नहीं लिया जाएगा। क्या आप अपने {label} पेज का लिंक भेज सकते हैं?"],
+        "mr": ["ठीक आहे, यापैकी कोणतेही वापरले जाणार नाही. तुम्ही तुमच्या {label} पेजची लिंक पाठवू शकता का?", "समजले, यापैकी कोणतेही घेतले जाणार नाही. तुम्ही तुमच्या {label} पेजची लिंक पाठवू शकता का?"]
+      },
+      "unreadable": {
+        "en": ["I could not find {address}, so I cannot use it. Could you send the correct one?", "I could not find {address}, so I will not use it. Could you send me the correct address?"],
+        "hi": ["मुझे {address} नहीं मिला, इसलिए इसका उपयोग नहीं किया जा सकता। क्या आप सही पता भेज सकते हैं?", "{address} नहीं मिला, इसलिए इसे नहीं लिया जाएगा। क्या आप सही पता भेज सकते हैं?"],
+        "mr": ["{address} सापडले नाही, त्यामुळे ते वापरता येणार नाही. तुम्ही बरोबर पत्ता पाठवू शकता का?", "{address} सापडले नाही, म्हणून ते घेतले जाणार नाही. तुम्ही मला बरोबर पत्ता पाठवू शकता का?"]
+      }
+    }
+  },
   "skip": {
     "maximumLength": 60,
     "patterns": [

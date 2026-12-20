@@ -1,20 +1,24 @@
 """PR side of owner notifications: declare what happened to Business Platform, which classifies it; never a class or channel."""
 
 # Implements: architecture/reference/components/dma-group-n-owner-notifications-build-pack.md §6, §8 (WC213-R058)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Constitutional basis: C-023, C-049, C-059, C-063, ADR-046
+# Constitutional basis: C-001, C-059, C-101
 
 from __future__ import annotations
 
 import hashlib
 import json
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
 
+from holder_client_support import SigningIdentity, verify_peer
+from runtime_workload_credentials import CredentialError
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 ALERT_ROUTE = "/internal/v1/alerts/declare"
@@ -77,20 +81,26 @@ class SignedBusinessPlatformPost:
         *,
         base_url: str,
         client: httpx.AsyncClient,
-        issuer_uri: str,
-        key_id: str,
-        audience: str,
-        private_key: DelegationPrivateKey,
         route: str,
         operation: str,
         purpose: str,
+        issuer_uri: str | None = None,
+        key_id: str | None = None,
+        audience: str | None = None,
+        private_key: DelegationPrivateKey | None = None,
+        identity: Callable[[], SigningIdentity] | None = None,
     ) -> None:
+        """Either the fixed identity (a credentials folder) or `identity`, read at every call so a rotated Key Vault snapshot is used at once."""
         self._base_url = base_url.rstrip("/")
         self._client = client
-        self._issuer_uri = issuer_uri
-        self._key_id = key_id
-        self._audience = audience
-        self._private_key = private_key
+        self._identity: Callable[[], SigningIdentity]
+        if identity is not None:
+            self._identity = identity
+        elif issuer_uri is None or key_id is None or audience is None or private_key is None:
+            raise ValueError("a signed post needs a fixed identity or an identity source")
+        else:
+            fixed = SigningIdentity(issuer_uri, key_id, audience, private_key)
+            self._identity = lambda: fixed
         self._route = route
         self._operation = operation
         self._purpose = purpose
@@ -103,12 +113,16 @@ class SignedBusinessPlatformPost:
         canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False, ensure_ascii=False).encode(
             "utf-8"
         )
+        try:
+            identity = self._identity()
+        except CredentialError as error:
+            raise BusinessPlatformCallError("workload_credential_unavailable") from error
         now = int(time.time())
         context = DelegatedContext(
             schema_version="1.0",
-            key_id=self._key_id,
-            issuer_uri=self._issuer_uri,
-            target_audience=self._audience,
+            key_id=identity.key_id,
+            issuer_uri=identity.issuer_uri,
+            target_audience=identity.audience,
             method="POST",
             route=self._route,
             operation=self._operation,
@@ -136,13 +150,17 @@ class SignedBusinessPlatformPost:
                 content=canonical,
                 headers={
                     "Content-Type": "application/json",
-                    "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
+                    "Authorization": f"Bearer {sign_delegated_context(context, identity.private_key)}",
                     "Idempotency-Key": key,
                     "X-Correlation-Id": key,
                 },
             )
         except httpx.HTTPError as error:
             raise BusinessPlatformCallError("business_platform_unreachable") from error
+        try:
+            verify_peer(response, identity.peer_uri)
+        except ValueError as error:
+            raise BusinessPlatformCallError("business_platform_peer_mismatch") from error
         body = _json_object(response)
         if response.status_code >= 400:
             code = body.get("code")

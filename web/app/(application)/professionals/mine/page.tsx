@@ -1,6 +1,8 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R006
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import { ArrowRight, Bot, Store } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +10,7 @@ import type { ReactNode } from 'react';
 import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { type PageCopy, fillPage, pageCopy } from '@/lib/page-i18n';
 import type { CustomerPortalDestinationV1 } from '@/lib/api/generated/models/CustomerPortalDestinationV1';
 import { getCustomerProfile, getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
@@ -48,8 +51,8 @@ function resumeHref(destination: CustomerPortalDestinationV1): string {
   return routes[destination.surface] ?? '/home';
 }
 
-function SetupNextStep({ goalKnown, state }: { goalKnown: boolean; state: SetupState }) {
-  const step = setupNextStep(state, goalKnown);
+function SetupNextStep({ goalKnown, state, text }: { goalKnown: boolean; state: SetupState; text: PageCopy }) {
+  const step = setupNextStep(state, goalKnown, text);
   if (!step) return null;
   return (
     <>
@@ -142,14 +145,15 @@ function EmptyMyAgentsWorkspace({ copy, founder }: { copy: NativeCopy; founder: 
 
 export default async function MyProfessionalsPage() {
   const [{ locale, messages }, accessToken] = await Promise.all([getRequestI18n(), getServerAccessToken()]);
+  const text = pageCopy(locale);
   if (!accessToken)
     return (
       <StateView
         actionHref="/login"
-        actionLabel="Sign in"
+        actionLabel={text.signIn}
         kind="error"
-        title="My Agents unavailable"
-        description="Sign in again to view your employed professionals."
+        title={text.myAgentsUnavailable}
+        description={text.myAgentsSignInAgain}
       />
     );
   try {
@@ -177,9 +181,9 @@ export default async function MyProfessionalsPage() {
     return (
       <section className="portal-page" aria-labelledby="my-experts-title">
         <header className="portal-heading">
-          <p className="eyebrow">Your team</p>
+          <p className="eyebrow">{text.myAgentsEyebrow}</p>
           <h1 id="my-experts-title">{messages.myExperts}</h1>
-          <p>Review setup, current work, evidence and the next decision for each agent.</p>
+          <p>{text.myAgentsIntro}</p>
         </header>
         <MyAgentsSelection />
         <ul className="agent-dashboard">
@@ -207,13 +211,13 @@ export default async function MyProfessionalsPage() {
               ) : null}
               <LegacyPanel hidden={Boolean(native[index])}>
                 {item.endsAt ? (
-                  <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
+                  <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date(), text)}</p>
                 ) : null}
                 <div className="portal-item-heading">
                   <Bot aria-hidden="true" size={22} />
                   <h2>{item.professionalDisplayName}</h2>
                   <span className="status-label">
-                    {commercialStatus(item.commercialState, item.commercialStateUntil) ??
+                    {commercialStatus(item.commercialState, item.commercialStateUntil, text) ??
                       customerWord(item.trialStatus ?? item.lifecycleState, copy)}
                   </span>
                 </div>
@@ -223,57 +227,68 @@ export default async function MyProfessionalsPage() {
                   </output>
                 ) : null}
                 <p className="agent-mode" data-mode={item.acquisitionMode ?? 'UNKNOWN'}>
-                  <span>Engagement mode</span>
-                  <strong>{item.acquisitionMode ? `${item.acquisitionMode} MODE` : 'MODE NOT RECORDED'}</strong>
+                  <span>{text.myAgentsEngagement}</span>
+                  <strong>
+                    {item.acquisitionMode
+                      ? fillPage(text.myAgentsModeTemplate, {
+                          mode: item.acquisitionMode === 'TRIAL' ? text.myAgentsModeTrial : text.myAgentsModeHire,
+                        })
+                      : text.myAgentsModeUnknown}
+                  </strong>
                 </p>
-                {versionLabel(item.professionalVersion) ? (
-                  <p className="agent-version">{versionLabel(item.professionalVersion)}</p>
+                {versionLabel(item.professionalVersion, text) ? (
+                  <p className="agent-version">{versionLabel(item.professionalVersion, text)}</p>
                 ) : null}
                 <dl className="agent-facts">
                   <div>
-                    <dt>Setup</dt>
+                    <dt>{text.myAgentsSetup}</dt>
                     <dd>
-                      {setupLabel(item.configurationState, item.enabledSkillCount)}
-                      <SetupNextStep goalKnown={Boolean(item.currentGoalSummary)} state={item.configurationState} />
+                      {setupLabel(item.configurationState, item.enabledSkillCount, text)}
+                      <SetupNextStep
+                        goalKnown={Boolean(item.currentGoalSummary)}
+                        state={item.configurationState}
+                        text={text}
+                      />
                     </dd>
                   </div>
                   <div>
-                    <dt>Skills</dt>
+                    <dt>{text.myAgentsSkills}</dt>
                     <dd>
                       {item.enabledSkillCount + item.pendingSkillCount === 0
-                        ? 'Skills are added as you set up your first goal.'
-                        : `${item.enabledSkillCount} enabled · ${item.pendingSkillCount} pending`}
+                        ? text.myAgentsSkillsNone
+                        : fillPage(text.myAgentsSkillsCount, {
+                            enabled: item.enabledSkillCount,
+                            pending: item.pendingSkillCount,
+                          })}
                     </dd>
                   </div>
                   <div>
-                    <dt>Goal</dt>
-                    <dd>
-                      {item.currentGoalSummary ??
-                        'No goal yet. Open the conversation and tell your agent what you want.'}
-                    </dd>
+                    <dt>{text.myAgentsGoal}</dt>
+                    <dd>{item.currentGoalSummary ?? text.myAgentsGoalNone}</dd>
                   </div>
                   <div>
-                    <dt>Work</dt>
+                    <dt>{text.myAgentsWork}</dt>
                     <dd data-live={item.currentWorkSummary ? 'true' : undefined}>
-                      {item.currentWorkSummary ?? 'No current work reported.'}
+                      {item.currentWorkSummary ?? text.myAgentsWorkNone}
                     </dd>
                   </div>
                   <div>
-                    <dt>Performance</dt>
+                    <dt>{text.myAgentsPerformance}</dt>
                     <dd>{item.performanceSummary}</dd>
                   </div>
                   <div>
-                    <dt>Billing</dt>
+                    <dt>{text.myAgentsBilling}</dt>
                     <dd>{item.billingSummary}</dd>
                   </div>
                 </dl>
                 {item.blockerSummary ? <p className="portal-error">{withoutCodes(item.blockerSummary, copy)}</p> : null}
                 <footer>
                   <span>
-                    {customerWord(item.availabilityState, copy)} · confirmed{' '}
-                    {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(
-                      item.lastAuthoritativelyConfirmedAt
-                    )}
+                    {customerWord(item.availabilityState, copy)} · {text.myAgentsConfirmed}{' '}
+                    {new Intl.DateTimeFormat(text.dateLocale === 'en-GB' ? 'en' : text.dateLocale, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }).format(item.lastAuthoritativelyConfirmedAt)}
                   </span>
                   <OpenAgentLink href={resumeHref(item.resumeTarget)} label={item.nextActionLabel} />
                 </footer>
@@ -293,8 +308,9 @@ export default async function MyProfessionalsPage() {
         correlationId={failure.correlationId}
         kind="error"
         reasonCode={failure.reasonCode}
-        title="My Agents unavailable"
-        description="Your authoritative relationship list could not be retrieved."
+        referenceLabel={text.reference}
+        title={text.myAgentsUnavailable}
+        description={text.myAgentsFailedBody}
       />
     );
   }

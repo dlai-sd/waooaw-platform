@@ -1,6 +1,8 @@
 """The planner's hook on the trial induction turn: the stop check before the turn, the declined-ask memory, and one record after it."""
 
 # Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.4, §6.5, §6.7, §6.13 (WC220-R016, R020, R052, R054)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R008
 # Constitutional basis: C-001, C-059, C-101
 #
 # Additive and behind the Founder switch: when no hook is configured or the switch is off, the delivered induction turn runs unchanged (WC220-R056).
@@ -74,6 +76,8 @@ MAXIMUM_CONTEXT_CHARACTERS = 3400
 MAXIMUM_OBSERVED_FACTS = 12
 EVIDENCE_KEY = "observed_evidence_refs"
 MAXIMUM_EVIDENCE_REFS = 24
+ADDRESS_CHECKS_KEY = "address_checks"
+ADDRESS_CHECK_STATUSES = frozenset({"NOT_FOUND", "UNREACHABLE", "NOT_READABLE"})
 
 
 def _moment(value: Any) -> datetime | None:
@@ -200,6 +204,18 @@ class InductionPlannerHook:
             language=language,
         )
         result = self._runner(wake) if self._runner is not None else None
+        checks = self._facts.get(relationship_id, ADDRESS_CHECKS_KEY)
+        address_checks = [
+            {"pieceId": entry["pieceId"], "address": entry["address"], "status": entry["status"]}
+            for entry in (checks if isinstance(checks, list) else [])
+            if isinstance(entry, dict)
+            and isinstance(entry.get("pieceId"), str)
+            and isinstance(entry.get("address"), str)
+            and entry.get("status") in ADDRESS_CHECK_STATUSES
+        ]
+        if address_checks:
+            # The agent says plainly that these cannot be read and never stores them as facts (WC222-R004).
+            context["addressChecks"] = address_checks
         if result is None:
             return
         context["observedFacts"] = [

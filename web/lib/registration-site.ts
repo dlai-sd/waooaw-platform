@@ -1,11 +1,13 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.1 (WC220-R067)
 // Implements: architecture/reference/components/ai-native-trial-journey-and-entry-build-pack.md §6.3 (WC220-R008)
 // Constitutional basis: C-001, C-059, C-101
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
+// Constitutional basis: C-059, C-063, C-101
 'use client';
 
-// Our website, optionally given at sign-up so the notice step can show it ready. The identity registration does not carry a website, so
-// it is kept in this browser session only and never sent to the registration: it reaches the platform only if we agree to the
-// public-observation notice, which is where it is shown, can be changed and is recorded. A new session starts without it.
+// Our website, optionally given at sign-up so the trial start can carry it. The identity registration does not carry a website, so
+// it is kept in this browser session only and never sent to the registration: it reaches the platform only with the consent record
+// of the trial terms checkbox, which is where it is recorded. A new session starts without it.
 const siteKey = 'waooaw:native:registration-website';
 const MOST_CHARACTERS = 300;
 
@@ -15,7 +17,7 @@ export function rememberOurWebsite(raw: string): void {
     if (value) window.sessionStorage.setItem(siteKey, value);
     else window.sessionStorage.removeItem(siteKey);
   } catch {
-    // Without storage the notice step simply asks for it there.
+    // Without storage the agent simply asks for it in the conversation.
   }
 }
 

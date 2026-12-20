@@ -16,7 +16,7 @@ export function providerClassFromPath(pathname: string): OidcProviderClass | und
 }
 
 const founderConsoleReturn =
-  /^\/(?:admin\/(?:providers|operations|agent-operation|professionals|azure-key-vault|sales|sales-and-money(?:\/money)?|money|pricing(?:\/[A-Za-z0-9-]+){0,3})|access|founder(?:\/(?:access|switches|trials))?)$/;
+  /^\/(?:admin\/(?:providers|operations|agent-operation|professionals|azure-key-vault|sales|sales-and-money(?:\/money)?|money|pricing(?:\/[A-Za-z0-9-]+){0,3})|access|founder(?:\/(?:access|switches|trials|view-as))?)$/;
 
 export function normalizeOidcCallback(
   callbackUrl: string,

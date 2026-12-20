@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 180,
-   "digest": "acec80f9c668c222",
+   "files": 182,
+   "digest": "597127f5ffc541a1",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 499,
-   "digest": "338f3575e38365ac",
+   "files": 505,
+   "digest": "c17383abb1fc335f",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 980,
-   "digest": "20645100a7701f39",
+   "files": 990,
+   "digest": "46390b3093452962",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

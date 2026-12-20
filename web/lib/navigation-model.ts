@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R001, WC171-R002, WC171-R004
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
 // Constitutional basis: C-001, C-042, C-059, C-063
 
 export type MenuIcon =
@@ -116,6 +117,7 @@ export function founderMenuGroups(founderHome: string, options: { showKeyVaultAd
       links: [
         { id: 'sales-money', href: SALES_AND_MONEY_HREF, label: 'Sales and money', icon: 'money' },
         { id: 'trials', href: '/founder/trials', label: 'Trial economics', icon: 'sales' },
+        { id: 'view-as', href: '/founder/view-as', label: 'View as customer', icon: 'founder' },
       ],
     },
     {
