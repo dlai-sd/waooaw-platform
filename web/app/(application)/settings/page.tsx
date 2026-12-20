@@ -1,3 +1,6 @@
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
+// Constitutional basis: C-059, C-063, C-101
+
 import { logServerFailure } from '@/lib/server-failure';
 import { Bell, Globe2, Link2, MoonStar, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +11,7 @@ import { LookAndFeelPanel } from '@/components/shell/SkinControls';
 import { SectionTabs } from '@/components/system/SectionTabs';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { pageCopy, plainCode } from '@/lib/page-i18n';
 import { getRequestAppearance } from '@/lib/skin-server';
 import { getCustomerSettings, getIdentitySession } from '@/lib/api/identity';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
@@ -15,15 +19,16 @@ import { getServerAccessToken, getServerSessionToken } from '@/lib/server-auth';
 import { listSessions } from '@/lib/web-session-store';
 
 export default async function SettingsPage() {
-  const [{ messages }, accessToken] = await Promise.all([getRequestI18n(), getServerAccessToken()]);
+  const [{ locale, messages }, accessToken] = await Promise.all([getRequestI18n(), getServerAccessToken()]);
+  const text = pageCopy(locale);
   if (!accessToken) {
     return (
       <StateView
         actionHref="/login"
-        actionLabel="Sign in"
+        actionLabel={text.signIn}
         kind="error"
-        title="Settings unavailable"
-        description="Sign in again to view your server-owned preferences."
+        title={text.settingsUnavailable}
+        description={text.settingsSignInAgain}
       />
     );
   }
@@ -35,20 +40,20 @@ export default async function SettingsPage() {
         return (
           <StateView
             actionHref="/home"
-            actionLabel="Go to home"
+            actionLabel={text.settingsGoHome}
             kind="empty"
-            title="Staff account"
-            description="This sign-in is a staff account, so it has no customer settings. Language and theme remain in the header, and staff tools are in the menu."
+            title={text.settingsStaffTitle}
+            description={text.settingsStaffBody}
           />
         );
       }
       return (
         <StateView
           actionHref="/marketplace"
-          actionLabel="Browse Marketplace"
+          actionLabel={text.browseMarketplace}
           kind="empty"
-          title="Customer settings will appear here"
-          description="Your look, layout, language and theme are in My look and feel, at the bottom of the left menu. Notification and organization settings begin once you have registered and started a Trial or Hire."
+          title={text.settingsRegisterTitle}
+          description={text.settingsRegisterBody}
         />
       );
     }
@@ -101,31 +106,31 @@ export default async function SettingsPage() {
                   <div className="settings-grid">
                     <section>
                       <Globe2 aria-hidden="true" />
-                      <h2>Language and time</h2>
+                      <h2>{text.settingsLanguageTime}</h2>
                       <dl className="detail-list">
                         <div>
-                          <dt>Language</dt>
+                          <dt>{text.settingsLanguage}</dt>
                           <dd>{settings.locale}</dd>
                         </div>
                         <div>
-                          <dt>Timestamps</dt>
-                          <dd>{settings.timestampVisibility.toLowerCase()}</dd>
+                          <dt>{text.settingsTimestamps}</dt>
+                          <dd>{plainCode(text, settings.timestampVisibility)}</dd>
                         </div>
                       </dl>
                     </section>
                     <section>
                       <MoonStar aria-hidden="true" />
-                      <h2>Appearance</h2>
+                      <h2>{text.settingsAppearance}</h2>
                       <p>
-                        Theme preference: <strong>{settings.theme.toLowerCase()}</strong>
+                        {text.settingsThemePreference} <strong>{plainCode(text, settings.theme)}</strong>
                       </p>
                     </section>
                     <section className="settings-wide">
                       <Bell aria-hidden="true" />
-                      <h2>Notifications</h2>
-                      <p>Choose where each kind of message reaches you in the form above, then press Save settings.</p>
+                      <h2>{text.settingsNotifications}</h2>
+                      <p>{text.settingsNotificationsBody}</p>
                       <p>
-                        <Link href="/alerts">Choose which alerts reach your phone</Link>
+                        <Link href="/alerts">{text.settingsAlertsLink}</Link>
                       </p>
                     </section>
                   </div>
@@ -139,10 +144,9 @@ export default async function SettingsPage() {
                 <div className="settings-grid">
                   <section className="settings-wide">
                     <Link2 aria-hidden="true" />
-                    <h2>Connected accounts</h2>
+                    <h2>{text.settingsConnected}</h2>
                     <p>
-                      The accounts your agents work through are managed under each agent.{' '}
-                      <Link href="/connections">See all connected accounts</Link>
+                      {text.settingsConnectedBody} <Link href="/connections">{text.settingsSeeConnected}</Link>
                     </p>
                   </section>
                 </div>
@@ -155,15 +159,15 @@ export default async function SettingsPage() {
                 <div className="settings-grid">
                   <section className="settings-wide">
                     <ShieldCheck aria-hidden="true" />
-                    <h2>Security actions</h2>
+                    <h2>{text.settingsSecurityActions}</h2>
                     {settings.availableSecurityActions?.length ? (
                       <ul className="compact-list">
                         {settings.availableSecurityActions.map((action) => (
-                          <li key={action}>{action.replaceAll('_', ' ').toLowerCase()}</li>
+                          <li key={action}>{plainCode(text, action)}</li>
                         ))}
                       </ul>
                     ) : (
-                      <p>No account security action is currently available.</p>
+                      <p>{text.settingsNoSecurity}</p>
                     )}
                   </section>
                   <SessionManager initialSessions={sessions} />
@@ -191,8 +195,8 @@ export default async function SettingsPage() {
         actionLabel={messages.returnHome}
         back
         kind="error"
-        title="Settings unavailable"
-        description="Current preferences could not be retrieved. Browser defaults are not presented as saved settings."
+        title={text.settingsUnavailable}
+        description={text.settingsFailedBody}
       />
     );
   }

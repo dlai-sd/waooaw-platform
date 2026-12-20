@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-221-ai-native-trial-recovery.md S-07, A-01
-// Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
+// Constitutional basis: C-001, C-042 (Vocabulary Mandate), C-059 (Implementation Traceability), C-063
 
 export type PageMeta = { title: string; description: string };
 export type PageRegistryEntry = PageMeta & { route: string };
@@ -39,6 +40,11 @@ export const pageRegistry: readonly PageRegistryEntry[] = [
     description: 'Turn features on or off. Every change is recorded.',
   },
   { route: '/founder/trials', title: 'Trial economics', description: 'What trials cost and what they bring in.' },
+  {
+    route: '/founder/view-as',
+    title: 'View as customer',
+    description: 'See what one customer sees. Read only, 15 minutes.',
+  },
   {
     route: '/admin/sales-and-money',
     title: 'Sales and money',

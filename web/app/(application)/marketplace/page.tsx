@@ -1,15 +1,18 @@
 // Implements: work-contracts/WC-097-marketplace-acquisition-experience.md A01-A03
 // Implements: work-contracts/WC-169-paid-hire-and-connected-accounts.md WC169-R021
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003, WC222-R005
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import { ArrowRight, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { AcquisitionContinuation } from '@/components/acquisition/AcquisitionContinuation';
 import { DisclosureContinuation } from '@/components/acquisition/DisclosureContinuation';
-import { TrialStartWithNotice } from '@/components/acquisition/TrialStartWithNotice';
+import { TrialStart } from '@/components/acquisition/TrialStart';
 import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { pageCopy } from '@/lib/page-i18n';
 import { type HireQuoteResult, resolveHireQuote } from '@/lib/api/hire-quote';
 import { getCustomerProfile, getIdentitySession } from '@/lib/api/identity';
 import { listAgentPackages } from '@/lib/api/native-packages';
@@ -86,15 +89,16 @@ async function organizationNameOf(accessToken: string): Promise<string | undefin
 
 export default async function MarketplacePage({ searchParams }: MarketplacePageProps) {
   const { locale, messages } = await getRequestI18n();
+  const text = pageCopy(locale);
   const [accessToken, filters] = await Promise.all([getServerAccessToken(), searchParams]);
   if (!accessToken) {
     return (
       <StateView
         actionHref="/login"
-        actionLabel="Sign in"
+        actionLabel={text.signIn}
         kind="error"
-        title="Marketplace unavailable"
-        description="Sign in again to browse available professionals."
+        title={text.marketplaceUnavailable}
+        description={text.marketplaceSignInAgain}
       />
     );
   }
@@ -106,9 +110,9 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     filters.disclosureRevision &&
     filters.termsVersion &&
     filters.idempotencyKey ? (
-      // WC220-R008: coming back from registration, a trial shows the public-observation notice before it starts.
+      // WC222-R003: coming back from registration, the terms were accepted already; a trial starts with the consent record.
       filters.intent === 'trial' ? (
-        <TrialStartWithNotice
+        <TrialStart
           contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
           couponCode={filters.couponCode}
           disclosureRevision={filters.disclosureRevision}
@@ -171,18 +175,18 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     return (
       <section className="portal-page" aria-labelledby="marketplace-title">
         <header className="portal-heading marketplace-heading">
-          <p className="eyebrow">Find a professional</p>
+          <p className="eyebrow">{text.marketplaceEyebrow}</p>
           <h1 id="marketplace-title">{portalMessages[locale].marketplace}</h1>
-          <p>Choose a professional whose skills and approach fit the outcome you want.</p>
+          <p>{text.marketplaceIntro}</p>
         </header>
         {continuation}
         {page.items.length === 0 ? (
           <StateView
             actionHref="/marketplace"
-            actionLabel="Clear filters"
+            actionLabel={text.marketplaceClearFilters}
             kind="empty"
-            title="No professionals found"
-            description="No published professional currently matches these filters."
+            title={text.marketplaceNoneTitle}
+            description={text.marketplaceNoneBody}
           />
         ) : (
           <ul className="marketplace-grid">
@@ -237,18 +241,18 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                           <Sparkles aria-hidden="true" size={22} />
                         </span>
                         <div>
-                          <p className="eyebrow">Growth professional</p>
+                          <p className="eyebrow">{text.marketplaceGrowth}</p>
                           <h2>{professional.displayName}</h2>
                         </div>
                         <span className={notOpenYet ? 'offer-available offer-unavailable' : 'offer-available'}>
                           <span aria-hidden="true" />
-                          {notOpenYet ? 'Not open yet' : 'Available now'}
+                          {notOpenYet ? text.marketplaceNotOpen : text.marketplaceAvailableNow}
                         </span>
                       </header>
                       {professional.suitability?.[0] ? (
                         <p className="offer-promise">{professional.suitability[0]}</p>
                       ) : null}
-                      <ul className="offer-capabilities" aria-label="Included capabilities">
+                      <ul className="offer-capabilities" aria-label={text.marketplaceCapabilities}>
                         {professional.capabilitySignals.map((capability) => (
                           <li key={capability}>{capability}</li>
                         ))}
@@ -256,23 +260,25 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                       <div className="offer-commercial">
                         {quote ? (
                           <p>
-                            <span>From</span>
+                            <span>{text.marketplaceFrom}</span>
                             <strong>
                               {new Intl.NumberFormat(locale, {
                                 style: 'currency',
                                 currency: quote.currency,
                               }).format(quote.grossAmountInrPaise / 100)}
                             </strong>
-                            <span>/ {quote.cadence.toLowerCase()}</span>
-                            <small>Monthly price including GST. Final terms are shown before you accept.</small>
+                            <span>
+                              / {quote.cadence === 'MONTHLY' ? text.marketplacePerMonth : quote.cadence.toLowerCase()}
+                            </span>
+                            <small>{text.marketplaceMonthlyNote}</small>
                           </p>
                         ) : founderAccount ? null : hireOffered && registrationRequired ? (
-                          <p>Complete registration to see the price</p>
+                          <p>{text.marketplaceRegisterForPrice}</p>
                         ) : hireOffered ? (
                           <p>
                             {quoted.kind === 'unavailable'
-                              ? 'Price cannot be shown right now'
-                              : 'Hire opens once the monthly price is set up'}
+                              ? text.marketplacePriceUnavailable
+                              : text.marketplaceHireNotSet}
                           </p>
                         ) : null}
                         {professional.trialTerms ? (
@@ -334,8 +340,9 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
         correlationId={failure.correlationId}
         kind="error"
         reasonCode={failure.reasonCode}
-        title="Marketplace unavailable"
-        description="Published professional offers could not be retrieved. Eligibility and pricing are not estimated in the browser."
+        referenceLabel={text.reference}
+        title={text.marketplaceUnavailable}
+        description={text.marketplaceFailedBody}
       />
     );
   }

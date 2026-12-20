@@ -2,6 +2,7 @@
 
 # Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.4 to §6.13 (WC220-R011, R016, R019 to R021, R023, R025, R049, R052 to R054)
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.5 to §6.9 (WC220-R018)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Constitutional basis: C-001, C-023, C-059, C-063, C-101, ADR-046
 #
 # Nothing here is on until the Founder switches ai_native_trial_ui and trial_planner_enabled are exactly "true"; the spend and the observation have
@@ -14,12 +15,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Awaitable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -28,7 +31,11 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from holder_client_support import HotReloadClientTls, holder_async_client, holder_sync_client, signing_identity
 from owner_notifications import (
+    ALERT_OPERATION,
+    ALERT_PURPOSE,
+    ALERT_ROUTE,
     NUDGE,
     BusinessPlatformCallError,
     OwnerNotificationClient,
@@ -36,7 +43,8 @@ from owner_notifications import (
     alert_transport,
 )
 from planner_declaration import PlannerDeclaration
-from runtime_switches import switch_is_on
+from runtime_switches import BUSINESS_PLATFORM, switch_is_on
+from runtime_workload_credentials import CredentialHolder
 from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
 from trial_induction_planner import HookGate, InductionPlannerHook
@@ -521,6 +529,20 @@ class ToolHandlerModel:
         relationship_id = str(context.get("relationshipId", ""))
         step_index = int(context.get("stepIndex", 0))
         turn_id = f"model:{context.get('runId', '')}:{step_index}:{len(reasons)}"
+        text = json.dumps({"context": context, "refused": reasons}, sort_keys=True)
+        return self._complete(relationship_id, turn_id, step_index, len(reasons), text)
+
+    def read_words(self, relationship_id: str, turn_id: str, text: str, language: str = "en") -> Mapping[str, Any] | None:
+        """One governed model call over free text under this model's own layer, reservation and pass: the JSON object it answered, or None (the
+        switch is off, no allowance, no pass, a timeout, or an answer that is not a JSON object). The caller then uses its rules."""
+        try:
+            return self._complete(relationship_id, turn_id, 0, 0, text, language)
+        except TimeoutError:
+            return None
+
+    def _complete(
+        self, relationship_id: str, turn_id: str, step_index: int, repairs: int, text: str, language: str = "en"
+    ) -> Mapping[str, Any] | None:
         if self._passes is not None and not self._passes.enabled():
             return None
         reservation: Reservation | None = None
@@ -535,7 +557,7 @@ class ToolHandlerModel:
                 relationship_id,
                 turn_id,
                 step_index,
-                len(reasons),
+                repairs,
                 reservation.reservation_id if reservation is not None else "",
                 self._reserve,
             )
@@ -555,7 +577,7 @@ class ToolHandlerModel:
                 "args": {
                     "promptLayers": {"L4": self._layer},
                     "tier": self._tier,
-                    "input": {"text": json.dumps({"context": context, "refused": reasons}, sort_keys=True), "language": "en"},
+                    "input": {"text": text, "language": language},
                 },
                 "costClass": "model_" + self._tier,
             }
@@ -609,10 +631,56 @@ class GatedPlannerHook:
         environ: Mapping[str, str],
         declaration: PlannerDeclaration,
         observation_handler: Any | None = None,
+        reader: ToolHandlerModel | None = None,
+        data_directory: Path | None = None,
     ) -> None:
         self._hook, self._switches, self._environ, self._declaration = hook, switches, environ, declaration
         self.observation_handler = observation_handler
+        self._reader = reader
+        self._data_directory = data_directory
         self._active: set[str] = set()
+
+    def read_words(
+        self,
+        relationship_id: str,
+        owner_text: str | None,
+        *,
+        execution_ref: str,
+        pointed_piece_id: str | None = None,
+        piece_states: Mapping[str, Any] | None = None,
+        language: str = "en",
+        business_type: str | None = None,
+    ) -> Mapping[str, Any] | None:
+        """The model's reading of the owner's free text as an UnderstandingResult, for the agent to check and place; None means the agent reads the
+        words with its rules. Only after before_turn bound this turn (the planner is on), and only inside the trial's allowance and under a
+        Business Platform pass. It never raises into the conversation path."""
+        if self._reader is None or relationship_id not in self._active or not (owner_text and owner_text.strip()):
+            return None
+        try:
+            answer = self._reader.read_words(
+                relationship_id,
+                f"reader:{execution_ref}",
+                json.dumps(
+                    {
+                        "message": owner_text,
+                        "pointedPieceId": pointed_piece_id,
+                        "pieceStates": dict(piece_states or {}),
+                        "pieces": piece_catalogue(self._data_directory, business_type),
+                    },
+                    sort_keys=True,
+                    ensure_ascii=False,
+                ),
+                language.split("-")[0] or "en",
+            )
+        except Exception:
+            logger.warning("Trial reader not used: the agent reads the words with its rules", exc_info=True)
+            return None
+        if answer is None:
+            return None
+        if not plausible_reading(answer):
+            logger.warning("Trial reader answer is not an understanding result: the agent reads the words with its rules")
+            return None
+        return answer
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
@@ -695,8 +763,26 @@ def spend_rates(environ: Mapping[str, str], directory: Path | None = None) -> di
 
 
 def _bp_post(
-    base_url: str, client: httpx.AsyncClient, credentials: Path, route: tuple[str, str, str]
+    base_url: str,
+    client: httpx.AsyncClient,
+    credentials: Path | None,
+    route: tuple[str, str, str],
+    holder: CredentialHolder | None = None,
 ) -> SignedBusinessPlatformPost:
+    """The signed post of one route: from the credentials folder when there is one, otherwise from the Key Vault credential holder, whose
+    current snapshot is read at every call (so a rotated credential needs no restart)."""
+    path, operation, purpose = route
+    if credentials is None:
+        if holder is None:
+            raise ValueError("no workload credentials")
+        return SignedBusinessPlatformPost(
+            base_url=base_url,
+            client=client,
+            route=path,
+            operation=operation,
+            purpose=purpose,
+            identity=lambda: signing_identity(holder, BUSINESS_PLATFORM),
+        )
     manifest = json.loads((credentials / "manifest.json").read_text(encoding="utf-8"))
     caller, target = manifest["workloads"]["professional-runtime"], manifest["workloads"]["business-platform"]
     key = load_pem_private_key(
@@ -704,7 +790,6 @@ def _bp_post(
     )
     if not isinstance(key, (ec.EllipticCurvePrivateKey, ed25519.Ed25519PrivateKey)):
         raise ValueError("PR delegation key must be ECDSA or Ed25519")
-    path, operation, purpose = route
     return SignedBusinessPlatformPost(
         base_url=base_url,
         client=client,
@@ -732,10 +817,14 @@ def build_trial_planner_hook(
     observation_handler: Any | None = None,
     llm_handler: Any | None = None,
     air_gateway: Any | None = None,
+    holder: CredentialHolder | None = None,
 ) -> GatedPlannerHook | None:
     """Builds the planner hook with its real adapters, or None when something it cannot do without is missing (Business Platform, the workload
-    credentials or the agent's data). The hook it returns does nothing until the Founder switches are exactly "true"."""
-    if not bp_base_url or credentials is None:
+    credentials or the agent's data). The hook it returns does nothing until the Founder switches are exactly "true".
+
+    The workload credentials are the folder when there is one, otherwise the Key Vault credential holder (WC222-R001): each signed call, the
+    billing call and the AI Runtime call then read the holder's current verified snapshot, so a rotated credential is used without a restart."""
+    if not bp_base_url or (credentials is None and holder is None):
         logger.info("Trial planner not built: Business Platform or the workload credentials are not configured")
         return None
     try:
@@ -743,34 +832,53 @@ def build_trial_planner_hook(
     except (OSError, ValueError, KeyError) as error:
         logger.error("Trial planner not built: the agent data is missing or invalid (%s)", type(error).__name__)
         return None
-    http = httpx.AsyncClient(
-        verify=str(credentials / "trust" / "ca-bundle.pem"),
-        cert=(
-            str(credentials / "workloads" / "professional-runtime" / "tls-cert.pem"),
-            str(credentials / "workloads" / "professional-runtime" / "tls-key.pem"),
-        ),
-        timeout=15.0,
-    )
+    tls: HotReloadClientTls | None = None
+    if credentials is not None:
+        http = httpx.AsyncClient(
+            verify=str(credentials / "trust" / "ca-bundle.pem"),
+            cert=(
+                str(credentials / "workloads" / "professional-runtime" / "tls-cert.pem"),
+                str(credentials / "workloads" / "professional-runtime" / "tls-key.pem"),
+            ),
+            timeout=15.0,
+        )
+    elif holder is not None:
+        try:
+            tls = HotReloadClientTls(holder)
+        except (
+            Exception
+        ) as error:  # fail closed: whatever the holder cannot give, there is no planner and the delivered turn runs
+            logger.error("Trial planner not built: the client certificate cannot be held (%s)", type(error).__name__)
+            return None
+        http = holder_async_client(tls)
+    else:
+        return None
     bridge, scope = AsyncBridge(loop), TenantScope()
     client = BpPlannerClient(
         bridge,
         scope,
-        state=_bp_post(bp_base_url, http, credentials, STATE_ROUTE),
-        cancel=_bp_post(bp_base_url, http, credentials, CANCEL_ROUTE),
-        ledger=_bp_post(bp_base_url, http, credentials, LEDGER_ROUTE),
+        state=_bp_post(bp_base_url, http, credentials, STATE_ROUTE, holder),
+        cancel=_bp_post(bp_base_url, http, credentials, CANCEL_ROUTE, holder),
+        ledger=_bp_post(bp_base_url, http, credentials, LEDGER_ROUTE, holder),
     )
     facts = BpFactsPort(client)
     events = TrialEvents(facts)
     store = RelationshipTrajectoryStore(client)
     timeline = BpTimelinePort(store)
     stop = BpStopPort(client, scope, switches, environ, gateway)
-    chase = BpChasePort(OwnerNotificationClient(alert_transport_for(bp_base_url, http, credentials)), client, scope, bridge)
-    spend = GatedSpend(_real_spend(billing_base_url, credentials, environ, scope, events, data_directory), switches, environ)
-    routes = _observation_routes(bp_base_url, http, credentials, bridge, scope)
+    chase = BpChasePort(
+        OwnerNotificationClient(alert_transport_for(bp_base_url, http, credentials, holder)), client, scope, bridge
+    )
+    spend = GatedSpend(
+        _real_spend(billing_base_url, credentials, environ, scope, events, data_directory, holder=holder, tls=tls),
+        switches,
+        environ,
+    )
+    routes = _observation_routes(bp_base_url, http, credentials, bridge, scope, holder)
     if observation_handler is None:
         observation_handler = _trial_observation_handler(facts, environ, environment, switches, routes)
     observation = GatedObservation(_real_observation(observation_handler, facts, scope, stop, environment), switches, environ)
-    passes = _pass_source(declaration, bp_base_url, http, credentials, bridge, scope, switches, environ)
+    passes = _pass_source(declaration, bp_base_url, http, credentials, bridge, scope, switches, environ, holder=holder)
     if llm_handler is None and air_gateway is not None:
         # The delivered llm.complete handler, over a generation port that sends the planner's input to AI Runtime under the trial pass in force.
         from tool_handlers.inference import InferenceToolHandler
@@ -779,6 +887,9 @@ def build_trial_planner_hook(
             TrialPassGeneration(air_gateway, bridge, scope.turn), ReservedEstimate(), lambda context, refs: [], enabled=True
         )
     model = _model(declaration, llm_handler, spend, scope, environment, passes)
+    reader = _reader(
+        declaration, environ, llm_handler, spend, scope, environment, bp_base_url, http, credentials, bridge, switches, holder
+    )
     skills = sorted({capability.skill_id for capability in declaration.capabilities.values()})
     planner = TurnPlanner(
         declaration,
@@ -810,7 +921,15 @@ def build_trial_planner_hook(
         ledger=BpLedgerRead(client, skills),
         events=events,
     )
-    return GatedPlannerHook(hook, switches, environ, declaration, observation_handler=observation_handler)
+    return GatedPlannerHook(
+        hook,
+        switches,
+        environ,
+        declaration,
+        observation_handler=observation_handler,
+        reader=reader,
+        data_directory=data_directory,
+    )
 
 
 def _signed_call(post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: TenantScope, with_tenant: bool) -> Any:
@@ -830,12 +949,18 @@ def _signed_call(post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: T
 
 
 def _observation_routes(
-    bp_base_url: str, http: httpx.AsyncClient, credentials: Path, bridge: AsyncBridge, scope: TenantScope
+    bp_base_url: str,
+    http: httpx.AsyncClient,
+    credentials: Path | None,
+    bridge: AsyncBridge,
+    scope: TenantScope,
+    holder: CredentialHolder | None = None,
 ) -> BpObservationRoutes | None:
     """The owner's own Google page, a public place and a public channel, read in Business Platform over one signed route. Built only when the
     route's signing material is there; the route itself answers as if it did not exist until the Founder switches are on."""
     try:
-        return BpObservationRoutes(_signed_call(_bp_post(bp_base_url, http, credentials, OBSERVATION_ROUTE), bridge, scope, True))
+        post = _bp_post(bp_base_url, http, credentials, OBSERVATION_ROUTE, holder)
+        return BpObservationRoutes(_signed_call(post, bridge, scope, True))
     except Exception as error:
         logger.error("Trial observation route not built (%s)", type(error).__name__)
         return None
@@ -845,17 +970,20 @@ def _pass_source(
     declaration: PlannerDeclaration,
     bp_base_url: str,
     http: httpx.AsyncClient,
-    credentials: Path,
+    credentials: Path | None,
     bridge: AsyncBridge,
     scope: TenantScope,
     switches: object,
     environ: Mapping[str, str],
+    holder: CredentialHolder | None = None,
+    layer: str | None = None,
 ) -> TrialPassSource | None:
-    layer = declaration.section("model").get("promptLayer")
+    """The one-turn pass source over the mint route, for the planner's own prompt layer or the `layer` given (the reader's)."""
+    layer = layer or declaration.section("model").get("promptLayer")
     if not isinstance(layer, str):
         return None
     try:
-        post = _bp_post(bp_base_url, http, credentials, MINT_ROUTE)
+        post = _bp_post(bp_base_url, http, credentials, MINT_ROUTE, holder)
     except Exception as error:
         logger.error("Trial pass route not built (%s)", type(error).__name__)
         return None
@@ -899,7 +1027,20 @@ def _trial_observation_handler(
         return None
 
 
-def alert_transport_for(base_url: str, http: httpx.AsyncClient, credentials: Path) -> SignedBusinessPlatformPost:
+def alert_transport_for(
+    base_url: str, http: httpx.AsyncClient, credentials: Path | None, holder: CredentialHolder | None = None
+) -> SignedBusinessPlatformPost:
+    if credentials is None:
+        if holder is None:
+            raise ValueError("no workload credentials")
+        return SignedBusinessPlatformPost(
+            base_url=base_url,
+            client=http,
+            route=ALERT_ROUTE,
+            operation=ALERT_OPERATION,
+            purpose=ALERT_PURPOSE,
+            identity=lambda: signing_identity(holder, BUSINESS_PLATFORM),
+        )
     manifest = json.loads((credentials / "manifest.json").read_text(encoding="utf-8"))
     caller, target = manifest["workloads"]["professional-runtime"], manifest["workloads"]["business-platform"]
     key = load_pem_private_key(
@@ -919,18 +1060,27 @@ def alert_transport_for(base_url: str, http: httpx.AsyncClient, credentials: Pat
 
 def _real_spend(
     billing_base_url: str | None,
-    credentials: Path,
+    credentials: Path | None,
     environ: Mapping[str, str],
     scope: TenantScope,
     events: TrialEvents,
     directory: Path | None = None,
+    *,
+    holder: CredentialHolder | None = None,
+    tls: HotReloadClientTls | None = None,
 ) -> Any | None:
-    """TrialSpendPort over the billing trial-spend routes, with the Founder's rates. No billing address means no spend port: nothing is reserved."""
+    """TrialSpendPort over the billing trial-spend routes, with the Founder's rates. No billing address means no spend port: nothing is reserved.
+    With no credentials folder the billing client signs from the holder's current snapshot and presents its hot-reloaded client certificate."""
     if not billing_base_url:
         return None
     from trial_spend import TrialSpend, TrialSpendClient, TrialSpendPort, open_tranche
 
-    client = TrialSpendClient.from_credentials(billing_base_url, credentials)
+    if credentials is not None:
+        client = TrialSpendClient.from_credentials(billing_base_url, credentials)
+    elif holder is not None:
+        client = TrialSpendClient.from_holder(billing_base_url, holder_sync_client(tls or HotReloadClientTls(holder)), holder)
+    else:
+        return None
     return TrialSpendPort(
         TrialSpend(client, spend_rates(environ, directory), enabled=True),
         scope.tenant_for,
@@ -987,6 +1137,98 @@ def _model(
     )
 
 
+READER_ALLOWED_KEYS = frozenset(
+    {"schemaVersion", "facts", "turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion", "choice"}
+)
+# The reader's own prompt layer: the only other layer the Business Platform pass is minted for. It stays behind the Founder switches.
+DEFAULT_READER_LAYER = "skill_trial_reader@1"
+GENERAL_DOMAIN = "general_local_business"
+MAXIMUM_PIECES = 30
+
+
+def plausible_reading(answer: Mapping[str, Any]) -> bool:
+    """A light shape check before the agent sees the model's answer: the agent's own check is the authority, but an answer that is plainly not an
+    UnderstandingResult must not turn the turn into a wait, so it is dropped here and the rules read the words. An answer that read nothing and
+    answered no choice is dropped too: the agent's rules then still get their chance at the words."""
+    facts = answer.get("facts")
+    return (
+        isinstance(answer.get("schemaVersion"), str)
+        and set(answer) <= READER_ALLOWED_KEYS
+        and isinstance(facts, list)
+        and all(
+            isinstance(fact, Mapping) and isinstance(fact.get("pieceId"), str) and isinstance(fact.get("status"), str)
+            for fact in facts
+        )
+        and (bool(facts) or isinstance(answer.get("choice"), Mapping))
+    )
+
+
+@lru_cache(maxsize=16)
+def _pieces_of(directory: str, domain: str) -> tuple[tuple[str, str], ...]:
+    try:
+        document = json.loads((Path(directory) / "domain-packs" / f"{domain}.induction.v1.json").read_text(encoding="utf-8"))
+        listed = document["induction"]["pieces"]
+        return tuple(
+            (str(piece["pieceId"])[:32], str(piece.get("label", {}).get("en", ""))[:60]) for piece in listed[:MAXIMUM_PIECES]
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return ()
+
+
+def piece_catalogue(directory: Path | None, business_type: str | None) -> list[dict[str, str]]:
+    """The pieces the reader may place facts on: those of the business type's own induction pack, else of the general pack, as `pieceId` and
+    English `label`. Read from the agent's data (no pack, no catalogue: the reader then knows only the piece states it is given)."""
+    if directory is None:
+        return []
+    slug = re.sub(r"[^a-z0-9]+", "_", (business_type or "").lower()).strip("_")
+    pieces = (_pieces_of(str(directory), slug) if slug else ()) or _pieces_of(str(directory), GENERAL_DOMAIN)
+    return [{"pieceId": piece_id, "label": label} for piece_id, label in pieces]
+
+
+def reader_settings(declaration: PlannerDeclaration, environ: Mapping[str, str]) -> tuple[str, str, int] | None:
+    """(prompt layer, tier, reserved paise) of the free-text reader, or None when no paise are reserved. The layer is the reader's own
+    (`skill_trial_reader@1`) unless TRIAL_READER_PROMPT_LAYER or the declaration's optional `reader` section names another; the tier and the reserve
+    default to the planner's own. The call itself still needs the Founder switches, a spend reservation and a Business Platform pass."""
+    section, model = declaration.section("reader"), declaration.section("model")
+    layer = environ.get("TRIAL_READER_PROMPT_LAYER") or section.get("promptLayer") or DEFAULT_READER_LAYER
+    if not isinstance(layer, str) or not layer.strip():
+        return None
+    tier = str(environ.get("TRIAL_READER_TIER") or section.get("tier") or model.get("tier", "local"))
+    try:
+        reserve = int(environ.get("TRIAL_READER_RESERVE_PAISE") or section.get("reservePaise") or model.get("reservePaise", 0))
+    except (TypeError, ValueError):
+        return None
+    return (layer.strip(), tier, reserve) if reserve > 0 else None
+
+
+def _reader(
+    declaration: PlannerDeclaration,
+    environ: Mapping[str, str],
+    handler: Any | None,
+    spend: Any,
+    scope: TenantScope,
+    environment: str,
+    bp_base_url: str,
+    http: httpx.AsyncClient,
+    credentials: Path | None,
+    bridge: AsyncBridge,
+    switches: object,
+    holder: CredentialHolder | None,
+) -> ToolHandlerModel | None:
+    """The model that reads the owner's free text: the same governed `llm.complete`, spend reservation and Business Platform pass as the planner,
+    under the reader's own prompt layer. No layer, no handler or no pass route means no reader, and the rules read the words."""
+    settings = reader_settings(declaration, environ)
+    if settings is None or handler is None:
+        return None
+    layer, tier, reserve = settings
+    passes = _pass_source(
+        declaration, bp_base_url, http, credentials, bridge, scope, switches, environ, holder=holder, layer=layer
+    )
+    if passes is None:
+        return None
+    return ToolHandlerModel(handler, spend, scope, environment, layer=layer, tier=tier, reserve_paise=reserve, passes=passes)
+
+
 __all__ = [
     "AsyncBridge",
     "BoundTurn",
@@ -1008,5 +1250,7 @@ __all__ = [
     "TrialEvents",
     "build_trial_planner_hook",
     "load_agent_data",
+    "plausible_reading",
+    "reader_settings",
     "spend_rates",
 ]

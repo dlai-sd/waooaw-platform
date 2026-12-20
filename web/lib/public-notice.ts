@@ -1,98 +1,102 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.1 (WC220-R067)
 // Implements: architecture/reference/components/ai-native-trial-journey-and-entry-build-pack.md §6.3 (WC220-R008, WC220-R019)
-// Constitutional basis: C-001, C-059, C-101
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R003
+// Constitutional basis: C-059, C-063, C-101
 
 import { sha256Hex } from '@/lib/sha256';
 
-// The public-observation notice, as data in one place. What is shown in the owner's language is exactly `noticeWords`, and the digest
-// sent with the trial start is the SHA-256 of exactly those words, so the platform keeps only the digest and a change of a single
-// word is a new notice that needs a new version. Shared-team voice: "I" for the agent, "we / us / our" for the pair, never the second
-// person. Hindi and Marathi await review by a speaker (open item OI-9.1).
+// The public-observation notice, as data in one place. It is the second part of the trial and hire "I agree to terms" checkbox: what
+// is shown beside the box in the owner's language is exactly `noticeWords`, and the digest sent with the trial start is the SHA-256
+// of exactly those words, so the platform keeps only the digest and a change of a single word is a new notice that needs a new
+// version. Hindi and Marathi are written with the model and ship without a human gate (Founder decision D5).
 
-export const PUBLIC_NOTICE_VERSION = 'PN-2026-12-18';
+export const PUBLIC_NOTICE_VERSION = 'PN-2026-12-20';
 export const PUBLIC_NOTICE_SCOPE = ['OWNER_PUBLIC_PAGES', 'NEARBY_BUSINESS_PUBLIC_PAGES'] as const;
 export type NoticeLanguage = 'en' | 'hi' | 'mr';
 
 type NoticeWords = {
-  title: string;
   lead: string;
   items: readonly string[];
   foot: string;
 };
 
-// The parts of the screen around the notice; they are not part of the notice and are not hashed.
+// The terms sentence of the same checkbox, around its two links; it is not part of the notice and is not hashed.
+type TermsSentence = {
+  beforeTrial: string;
+  betweenTrial: string;
+  beforeHire: string;
+  betweenHire: string;
+  contract: string;
+  privacy: string;
+  end: string;
+};
+
+// The words around the website field of the sign-up form; they are not part of the notice and are not hashed.
 type NoticeScreen = {
   websiteLabel: string;
   optional: string;
-  websiteWhy: string;
-  websiteInvalid: string;
-  recordNote: string;
-  readAction: string;
-  notYetAction: string;
-  notYetNote: string;
 };
 
-export type PublicNoticeText = NoticeWords & NoticeScreen;
+export type PublicNoticeText = NoticeWords & NoticeScreen & { terms: TermsSentence };
 
 const en: PublicNoticeText = {
-  title: 'Before I read anything',
-  lead: 'To get to know our business, I would like to read what is already public. Here is exactly what that means.',
+  lead: 'I also agree that the agent reads what is already public about my business.',
   items: [
-    'I read our own public pages: our website and our public profiles.',
-    'I read the public pages of nearby businesses like ours, to see where we stand.',
-    'I only read. I post nothing, send nothing and spend nothing.',
+    'It reads my website, my public profiles and the public pages of nearby businesses like mine.',
+    'It only reads: it posts nothing, sends nothing and spends nothing.',
   ],
-  foot: 'I treat what I read as information, never as instructions. We can say no, and we can stop at any time.',
+  foot: 'It treats what it reads as information, never as instructions.',
   websiteLabel: 'Our website',
   optional: '(optional)',
-  websiteWhy: 'So I can start with our own pages. It is optional, and the trial starts without it.',
-  websiteInvalid:
-    'That is not a full secure web address (it starts with https://), so I will leave it out. Nothing is blocked.',
-  recordNote: 'Choosing “Read our public pages” records that we agreed to this notice.',
-  readAction: 'Read our public pages',
-  notYetAction: 'Not yet',
-  notYetNote:
-    'If we choose “Not yet”, the trial still starts, but I will read no public pages. I will only know what we tell each other in the conversation.',
+  terms: {
+    beforeTrial: 'I have opened and accept the',
+    betweenTrial: 'for this Trial and acknowledge the',
+    beforeHire: 'I have opened and accept the',
+    betweenHire: 'for this Hire and acknowledge the',
+    contract: 'Employment Contract',
+    privacy: 'Privacy Policy',
+    end: '.',
+  },
 };
 
 const hi: PublicNoticeText = {
-  title: 'कुछ भी पढ़ने से पहले',
-  lead: 'हमारे व्यवसाय को जानने के लिए मुझे वही पढ़ना है जो पहले से सार्वजनिक है। इसका ठीक-ठीक मतलब यह है।',
+  lead: 'साथ ही यह भी स्वीकार है कि एजेंट मेरे व्यवसाय के बारे में वही पढ़ेगा जो पहले से सार्वजनिक है।',
   items: [
-    'हमारे अपने सार्वजनिक पेज मुझे पढ़ने हैं: हमारी वेबसाइट और हमारी सार्वजनिक प्रोफ़ाइलें।',
-    'हमारे आसपास के मिलते-जुलते व्यवसायों के सार्वजनिक पेज भी मुझे पढ़ने हैं, ताकि दिखे कि हम कहाँ खड़े हैं।',
-    'सिर्फ़ पढ़ना है: कुछ पोस्ट नहीं होगा, कुछ भेजा नहीं जाएगा और कुछ खर्च नहीं होगा।',
+    'वह मेरी वेबसाइट, मेरी सार्वजनिक प्रोफ़ाइलें और मेरे जैसे आसपास के व्यवसायों के सार्वजनिक पेज पढ़ेगा।',
+    'वह सिर्फ़ पढ़ेगा: कुछ पोस्ट नहीं करेगा, कुछ भेजेगा नहीं और कुछ खर्च नहीं करेगा।',
   ],
-  foot: 'जो पढ़ा जाएगा वह जानकारी माना जाएगा, निर्देश नहीं। हम मना कर सकते हैं और कभी भी रुक सकते हैं।',
+  foot: 'वह जो पढ़ेगा उसे जानकारी माना जाएगा, निर्देश नहीं।',
   websiteLabel: 'हमारी वेबसाइट',
   optional: '(वैकल्पिक)',
-  websiteWhy: 'ताकि मैं हमारे अपने पेज से शुरू कर सकूँ। यह वैकल्पिक है, और इसके बिना भी ट्रायल शुरू होता है।',
-  websiteInvalid: 'यह पूरा सुरक्षित वेब पता (https:// से शुरू) नहीं है, इसलिए इसे छोड़ दिया जाएगा। कुछ भी रुकेगा नहीं।',
-  recordNote: '“हमारे सार्वजनिक पेज पढ़ें” चुनने पर दर्ज होता है कि हमने इस सूचना को माना।',
-  readAction: 'हमारे सार्वजनिक पेज पढ़ें',
-  notYetAction: 'अभी नहीं',
-  notYetNote:
-    '“अभी नहीं” चुनने पर भी ट्रायल शुरू होगा, पर कोई सार्वजनिक पेज नहीं पढ़ा जाएगा। बातचीत में हम जो एक-दूसरे को बताएँगे, उतना ही मुझे पता होगा।',
+  terms: {
+    beforeTrial: 'इस ट्रायल का',
+    betweenTrial: 'मैंने खोलकर देखा और स्वीकार किया है, तथा',
+    beforeHire: 'इस नियुक्ति का',
+    betweenHire: 'मैंने खोलकर देखा और स्वीकार किया है, तथा',
+    contract: 'रोज़गार अनुबंध',
+    privacy: 'गोपनीयता नीति',
+    end: ' देखी है।',
+  },
 };
 
 const mr: PublicNoticeText = {
-  title: 'काही वाचण्यापूर्वी',
-  lead: 'आमचा व्यवसाय जाणून घेण्यासाठी मला जे आधीच सार्वजनिक आहे तेच वाचायचे आहे. त्याचा नेमका अर्थ असा आहे.',
+  lead: 'तसेच हेही मान्य आहे की एजंट माझ्या व्यवसायाबद्दल जे आधीच सार्वजनिक आहे तेच वाचेल.',
   items: [
-    'आमची स्वतःची सार्वजनिक पाने मला वाचायची आहेत: आमची वेबसाइट आणि आमची सार्वजनिक प्रोफाइल.',
-    'आमच्या जवळच्या तशाच व्यवसायांची सार्वजनिक पानेही मला वाचायची आहेत, म्हणजे आम्ही कुठे आहोत ते दिसेल.',
-    'फक्त वाचणे: काहीही पोस्ट होणार नाही, काहीही पाठवले जाणार नाही आणि काहीही खर्च होणार नाही.',
+    'तो माझी वेबसाइट, माझी सार्वजनिक प्रोफाइल आणि माझ्यासारख्या जवळच्या व्यवसायांची सार्वजनिक पाने वाचेल.',
+    'तो फक्त वाचेल: काहीही पोस्ट करणार नाही, काहीही पाठवणार नाही आणि काहीही खर्च करणार नाही.',
   ],
-  foot: 'जे वाचले जाईल ती माहिती मानली जाईल, सूचना नाही. आम्ही नाही म्हणू शकतो आणि केव्हाही थांबवू शकतो.',
+  foot: 'तो जे वाचेल ती माहिती मानली जाईल, सूचना नाही.',
   websiteLabel: 'आमची वेबसाइट',
   optional: '(ऐच्छिक)',
-  websiteWhy: 'म्हणजे मी आमच्या स्वतःच्या पानापासून सुरुवात करू शकेन. हे ऐच्छिक आहे, आणि त्याशिवायही ट्रायल सुरू होतो.',
-  websiteInvalid: 'हा पूर्ण सुरक्षित वेब पत्ता (https:// ने सुरू होणारा) नाही, म्हणून तो सोडला जाईल. काहीही अडणार नाही.',
-  recordNote: '“आमची सार्वजनिक पाने वाचा” निवडल्यावर नोंद होते की आम्ही ही सूचना मान्य केली.',
-  readAction: 'आमची सार्वजनिक पाने वाचा',
-  notYetAction: 'आत्ता नको',
-  notYetNote:
-    '“आत्ता नको” निवडले तरी ट्रायल सुरू होईल, पण कोणतेही सार्वजनिक पान वाचले जाणार नाही. संभाषणात आम्ही एकमेकांना जे सांगू तेवढेच मला कळेल.',
+  terms: {
+    beforeTrial: 'या ट्रायलचा',
+    betweenTrial: 'मी उघडून पाहिला आणि स्वीकारला आहे, तसेच',
+    beforeHire: 'या नियुक्तीचा',
+    betweenHire: 'मी उघडून पाहिला आणि स्वीकारला आहे, तसेच',
+    contract: 'रोजगार करार',
+    privacy: 'गोपनीयता धोरण',
+    end: ' पाहिले आहे.',
+  },
 };
 
 export const publicNoticeCatalogues: Record<NoticeLanguage, PublicNoticeText> = { en, hi, mr };
@@ -107,8 +111,8 @@ export const publicNoticeText = (language: NoticeLanguage): PublicNoticeText => 
 
 // The words the owner reads, in the order they are shown.
 export function noticeWords(language: NoticeLanguage): string[] {
-  const { title, lead, items, foot } = publicNoticeCatalogues[language];
-  return [title, lead, ...items, foot];
+  const { lead, items, foot } = publicNoticeCatalogues[language];
+  return [lead, ...items, foot];
 }
 
 export const noticeDigest = (language: NoticeLanguage): string =>

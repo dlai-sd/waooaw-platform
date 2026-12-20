@@ -1,0 +1,97 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-222
+contract_path: work-contracts/WC-222-ai-native-completion.md
+contract_digest: 3abedf8c60becb53a4f9a703ab7af15de60e1f17831578fca38d3d579183ea78
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC222-R001
+  source: WC-222 Canonical Requirement Index, R001 (decision D1; WC-221 W-03, W-04)
+  observable_outcome: The model reads the customer's words and chooses the agent's next question in the trial; the runtime builds its planner clients from the Key Vault credential holder; a failed or exhausted model call falls back to the rules and never blocks a reply
+  component_owner: Platform IT Expert (Office 10) for the Professional Runtime and the Business Platform trial pass
+  evidence_class: Unit tests of the holder path, the reader call and the pass mint; Demo logs
+  test_path_or_plan: tests/professional-runtime/test_wc222_holder_trial_clients.py, test_wc222_address_checks.py; tests/business-platform.Tests/Conversation/Wc222ReaderPassTests.cs
+  initial_state: new
+  dependencies: WC-221 merged; the reader prompt layer published and the billing reservation proof wired before a model call can mint on Demo
+  completion_rule: The tests pass; on Demo the model path stays off until the layer is published, and the contract records that state
+  residual_risk: No model call is made on Demo until the layer is published and the reservation proof is wired
+- requirement_id: WC222-R002
+  source: WC-222 Canonical Requirement Index, R002 (decision D2; WC-221 F-04)
+  observable_outcome: A Founder can view the customer pages as one chosen customer sees them, read only, behind a Founder switch that is off by default, with a banner and an Exit view button, and every start, end, request and refusal is audited
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Unit tests of the gate, the ticket and the audit; web tests; Demo synthetic step S60
+  test_path_or_plan: tests/business-platform.Tests/FounderViewAs; web/lib/view-as*.test.ts and components tests; step S60
+  initial_state: new
+  dependencies: The Founder switch founder_view_as_enabled on in Demo
+  completion_rule: The tests pass and S60 passes on Demo with the synthetic Founder; the audit records are read from the Demo logs
+  residual_risk: A customer route that reads the caller from token claims would show the Founder's data; none found in the routes sampled
+- requirement_id: WC222-R003
+  source: WC-222 Canonical Requirement Index, R003 (decision D3)
+  observable_outcome: The trial and hire terms checkbox states that the agent reads the owner's public pages; the separate notice screen is gone; the same consent record is sent with the start
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Web tests; Demo synthetic step S59
+  test_path_or_plan: web/components/acquisition tests and public-notice tests; step S59
+  initial_state: new
+  dependencies: none
+  completion_rule: The web tests pass and S59 passes on a fresh synthetic customer on Demo
+  residual_risk: A hire shows the consent sentence but sends no record because the platform contract is unchanged
+- requirement_id: WC222-R004
+  source: WC-222 Canonical Requirement Index, R004 (decision D4; WC-221 R2-15)
+  observable_outcome: An address the customer gives is checked before it is used and one that cannot be found or read is refused in plain words; an unknown address in our own application answers HTTP 404 from a route list built at release
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent and web unit tests; Demo synthetic step S61
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc222_address_choice.py; web/__tests__/app/known-routes.test.ts and unknown-route-middleware.test.ts; step S61
+  initial_state: new
+  dependencies: R001 for the address checks the runtime forwards
+  completion_rule: The tests pass and S61 passes on Demo; address checks reach the agent only when the observation reader supplies them
+  residual_risk: An unknown address with a file extension is not given a 404 by the middleware
+- requirement_id: WC222-R005
+  source: WC-222 Canonical Requirement Index, R005 (decision D5; WC-221 R2-11)
+  observable_outcome: Every customer page shows complete Hindi and Marathi wording, written by the office with the model, with no English left except names
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Web tests over the wording tables and the page sources; Demo synthetic step S55
+  test_path_or_plan: web/lib/page-i18n.test.ts; step S55
+  initial_state: expected-fail
+  dependencies: none
+  completion_rule: The tests pass and S55 reports the Marathi share on Demo; the components still in English are listed in the pull request
+  residual_risk: Several billing and workspace components are still English
+- requirement_id: WC222-R006
+  source: WC-222 Canonical Requirement Index, R006 (decision D6; WC-221 R2-10)
+  observable_outcome: The Settings page shifts less than 0.1 while it loads
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Web test; Demo synthetic step S58
+  test_path_or_plan: web/components/system/SectionTabs.test.tsx; step S58
+  initial_state: expected-fail
+  dependencies: none
+  completion_rule: S58 reports the Settings shift under 0.1 on Demo
+  residual_risk: Other pages with five or more tabs rely on the same container query
+- requirement_id: WC222-R007
+  source: WC-222 Canonical Requirement Index, R007 (decision D7; WC-221 R2-09)
+  observable_outcome: A tile or suggestion the customer rejected is remembered for the conversation and is not proposed again from the same source unless the customer says it again
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent unit tests
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc222_declined_memory.py
+  initial_state: new
+  dependencies: none
+  completion_rule: The agent tests pass
+  residual_risk: A declined value is forgotten once its tile is filled and cleared again; the platform change needed is a declined list in the piece state
+- requirement_id: WC222-R008
+  source: WC-222 Canonical Requirement Index, R008 (decision D7)
+  observable_outcome: When a business name matches several pages or listings the agent asks the customer to choose one of its top three, with none of these, and records the choice or the refusals
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent unit tests
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc222_address_choice.py
+  initial_state: new
+  dependencies: A source of candidates; the runtime has none today (place search returns names only)
+  completion_rule: The agent tests pass; the tool gap for an online search source is recorded for the Founder
+  residual_risk: No candidates reach the agent on Demo until a search source exists
+- requirement_id: WC222-R009
+  source: WC-222 Canonical Requirement Index, R009 (decision D2; WC-221 S41)
+  observable_outcome: The synthetic pack covers R002, R003 and R004 and walks the Founder view with the synthetic Founder, and the Founder switch trial_end_hire_enabled is on in Demo so the trial chips can be measured
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Acceptance static gates; Demo run of slice 8
+  test_path_or_plan: scripts/acceptance_static_gates.py check; scripts/run_acceptance_with_synthetic_customers.sh slice-8-ai-native-trial desktop
+  initial_state: new
+  dependencies: R002 to R004
+  completion_rule: The static gates pass and the Demo verdicts are recorded as they are
+  residual_risk: The workflow customer-journey-acceptance.yaml has no slice-8 option; a process-control change is the Founder's

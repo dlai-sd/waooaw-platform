@@ -1,5 +1,7 @@
 # Implements: work-contracts/WC-220-ai-native-trial.md (D2: Business Platform clients built from the Key Vault credential holder)
+# Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Constitutional basis: C-059, C-063, C-083
+# Constitutional basis: C-001, C-059, C-101
 """What an outbound workload client needs from the credential holder instead of a credentials folder.
 
 In Key Vault mode there is no folder: the verified snapshot carries the signing key, the client certificate chain, the trust roots and the
@@ -101,6 +103,16 @@ class HotReloadClientTls:
             with suppress(FileNotFoundError):
                 Path(name).unlink()
         logger.info("client_tls certificate_loaded serial_digest=%s", snapshot.serial_digest)
+
+
+def holder_async_client(tls: HotReloadClientTls, timeout: float = 15.0) -> httpx.AsyncClient:
+    """An async client on the hot-reloaded context: no redirects, no proxy from the environment."""
+    return httpx.AsyncClient(verify=tls.context, timeout=timeout, follow_redirects=False, trust_env=False)
+
+
+def holder_sync_client(tls: HotReloadClientTls, timeout: float = 15.0) -> httpx.Client:
+    """The synchronous twin, for the billing client that is called from worker threads."""
+    return httpx.Client(verify=tls.context, timeout=timeout, follow_redirects=False, trust_env=False)
 
 
 def verify_peer(response: httpx.Response, expected_peer: str | None) -> None:

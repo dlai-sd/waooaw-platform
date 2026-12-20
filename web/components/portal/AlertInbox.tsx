@@ -1,13 +1,14 @@
 'use client';
 
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R007
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
 // Constitutional basis: C-001, C-042, C-049, C-059, C-063
+// Constitutional basis: C-059, C-063, C-101
 
 import { BellRing, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  alertControlsCopy as copy,
   alertHref,
   listCategories,
   listInbox,
@@ -16,11 +17,36 @@ import {
   type Categories,
   type InboxAlert,
 } from '@/lib/alert-controls-client';
+import { type PageCopy, pageCopy, plainCode } from '@/lib/page-i18n';
 
 type Agent = { id: string; name: string };
 type Props = { agents?: Agent[]; relationshipId?: string; showControls?: boolean; locale?: string };
 
-const humanize = (value: string) => value.replaceAll('_', ' ').toLowerCase();
+// The words of the inbox in the owner's language.
+const alertWords = (text: PageCopy) => ({
+  filterLabel: text.alertsFilterLabel,
+  allAgents: text.alertsAllAgents,
+  empty: text.alertsEmpty,
+  loading: text.alertsLoading,
+  loadFailed: text.alertsLoadFailed,
+  retry: text.tryAgain,
+  snooze: text.alertsSnooze,
+  snoozed: text.alertsSnoozed,
+  acknowledge: text.alertsAcknowledge,
+  open: text.alertsOpen,
+  cannotMute: text.alertsCannotMute,
+  mutedSection: text.alertsMutedSection,
+  mutedHelp: text.alertsMutedHelp,
+  floorNote: text.alertsFloorNote,
+  failed: text.alertsChangeFailed,
+  classes: {
+    FLOOR: text.alertClassFloor,
+    ACTION_REQUIRED: text.alertClassActionRequired,
+    AT_RISK: text.alertClassAtRisk,
+    INFORMATION: text.alertClassInformation,
+    OPERATIONS: text.alertClassOperations,
+  } as Record<string, string>,
+});
 
 // A customer can switch off the phone messages of any kind of alert that is allowed to be switched off: the ones that
 // exist in the inbox plus the ones already switched off. Floor categories are never offered.
@@ -55,6 +81,9 @@ async function acknowledge(alert: InboxAlert): Promise<boolean> {
 }
 
 export function AlertInbox({ agents, relationshipId, showControls = false, locale = 'en' }: Props) {
+  const text = pageCopy(locale);
+  const copy = alertWords(text);
+  const humanize = (value: string) => plainCode(text, value);
   const [filter, setFilter] = useState<string | undefined>(relationshipId);
   const [alerts, setAlerts] = useState<InboxAlert[] | null>(null);
   const [categories, setCategories] = useState<Categories | null>(null);

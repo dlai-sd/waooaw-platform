@@ -149,8 +149,8 @@ def test_link1_a_page_a_signed_in_visitor_reaches_starts_the_trial_through_the_n
         "web/app/(application)/marketplace/page.tsx",
         "web/components/acquisition/DisclosureContinuation.tsx",
     ]
-    assert any("TrialStartWithNotice" in read(page) for page in pages), (
-        "TrialStartWithNotice is not rendered by a page: the trial start never shows or sends the notice"
+    assert any("TrialStart" in read(page) for page in pages), (
+        "TrialStart is not rendered by a page: the trial start never sends the public-pages consent record"
     )
 
 

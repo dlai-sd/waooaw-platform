@@ -1,10 +1,15 @@
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Route and Layout Ownership
 // Implements: work-contracts/WC-078-public-acquisition-experience-plan.md §Public Information Architecture
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R004
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
+// Constitutional basis: C-059, C-063, C-101
 import { NextResponse, type NextRequest } from 'next/server';
 import { listPublishedArticles } from '@/config/blogs';
 import { listPublicProfessionals } from '@/config/professionals';
 import { contentSecurityPolicy, workingPapersContentSecurityPolicy } from '@/lib/content-security-policy';
+import { getMessages } from '@/lib/i18n';
+import { isKnownRoute, isPassThroughPath } from '@/lib/known-routes';
+import { resolveLocale } from '@/lib/preferences';
 import { safeReturnTarget } from '@/lib/safe-return';
 import { serverSessionMode } from '@/lib/server-session-mode';
 
@@ -56,6 +61,15 @@ function secure(response: NextResponse, nonce: string, request: NextRequest): Ne
   return response;
 }
 
+// An address that is no page of ours answers a real 404 with the application's own not-found wording, in the owner's language.
+function notFoundResponse(request: NextRequest): NextResponse {
+  const words = getMessages(resolveLocale(request.cookies.get('waooaw-locale')?.value));
+  return new NextResponse(`${words.pageNotFound}\n${words.pageNotFoundDescription}`, {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
+
 export default async function middleware(request: NextRequest) {
   const nonce = crypto.randomUUID();
   const [, family, slug, extra] = request.nextUrl.pathname.split('/');
@@ -89,6 +103,9 @@ export default async function middleware(request: NextRequest) {
       );
     return secure(publicResponse(request, nonce), nonce, request);
   }
+  // WC222-R004: the root loading screen and the @authModal catch-all stream a 200 first, so an unknown address is refused here.
+  if (!isPassThroughPath(request.nextUrl.pathname) && !isKnownRoute(request.nextUrl.pathname))
+    return secure(notFoundResponse(request), nonce, request);
   if (protectedFamilies.has(family)) {
     const mode = serverSessionMode();
     const hasSession =

@@ -55,8 +55,10 @@ export async function applyLook(page: Page, change: Partial<Look>): Promise<void
   if (change.theme !== undefined) {
     await page.locator('select[name="theme"]').selectOption(change.theme);
   }
-  await page.getByRole("button", { name: /save settings/i }).click();
-  await page.getByText(/settings saved/i).first().waitFor({ state: "visible", timeout: 30_000 });
+  // The page is in the customer's own language, so the button and the confirmation are found by what they do, not by their English words.
+  const saved = page.waitForResponse((response) => response.url().includes("/api/identity/settings") && ["PUT", "PATCH", "POST"].includes(response.request().method()), { timeout: 30_000 });
+  await page.locator('form:has(select[name="locale"]) button[type="submit"]').first().click();
+  await saved;
   await page.reload();
   await settle(page);
 }

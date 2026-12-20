@@ -8,7 +8,10 @@
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R003, WC202-R006
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R006
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
+// Implements: work-contracts/WC-222-ai-native-completion.md WC222-R002
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
+// Constitutional basis: C-059, C-063, C-101
 
 import {
   Activity,
@@ -43,6 +46,7 @@ import type { IdentitySession } from '@/lib/api/generated/models/IdentitySession
 import type { WorkspaceLayoutPreferencesV1 } from '@/lib/api/generated/models/WorkspaceLayoutPreferencesV1';
 import type { Messages } from '@/lib/i18n';
 import { portalMessages } from '@/lib/portal-i18n';
+import { pageCopy } from '@/lib/page-i18n';
 import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenuGroups, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
@@ -58,6 +62,7 @@ import { LayoutToggles } from './LayoutToggles';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
 import { LookAndFeelMenu } from './SkinControls';
 import { ModelPicker } from './ModelPicker';
+import { ViewAsBanner } from './ViewAsBanner';
 import { WorkbenchTools } from './WorkbenchTools';
 
 export interface ShellAppearance {
@@ -127,6 +132,7 @@ export function ProtectedAppShell({
   workspaceLayout?: WorkspaceLayoutPreferencesV1;
 }) {
   const pathname = usePathname();
+  const words = pageCopy(locale);
   // WC197-R003: hidden until the customer opens it. The stored VISIBLE is only the server default (nothing writes it),
   // so the choice that counts is the one this browser saved when the customer last opened or hid the navigation.
   const [navigationExpanded, setNavigationExpanded] = useState(false);
@@ -230,37 +236,37 @@ export function ProtectedAppShell({
   // The Founder shell has the same account drawer, with the same sign-out; Profile and Billing are customer pages.
   const accountControl = (
     <details className="account-drawer" ref={accountDrawer}>
-      <summary className="icon-command" aria-label="Account" ref={accountToggle}>
+      <summary className="icon-command" aria-label={words.shellAccount} ref={accountToggle}>
         <CircleUserRound aria-hidden="true" size={20} />
       </summary>
       <div>
-        <p className="section-label">Account</p>
+        <p className="section-label">{words.shellAccount}</p>
         {variant === 'customer' ? (
           <>
             {identitySession ? (
               <p className="account-assurance">
                 <ShieldCheck aria-hidden="true" size={17} />
-                Account security: {portal.verified}
+                {words.shellAccountSecurity} {portal.verified}
               </p>
             ) : null}
             <Link aria-current={isCurrent('/profile') ? 'page' : undefined} href="/profile" onClick={closeAccountMenu}>
               <UserRound aria-hidden="true" size={18} />
-              Profile
+              {words.shellProfile}
             </Link>
             <Link aria-current={isCurrent('/billing') ? 'page' : undefined} href="/billing" onClick={closeAccountMenu}>
               <CreditCard aria-hidden="true" size={18} />
-              Billing
+              {words.shellBilling}
             </Link>
             {showAccess && !founderSession ? (
               <Link aria-current={isCurrent('/access') ? 'page' : undefined} href="/access" onClick={closeAccountMenu}>
                 <UserCheck aria-hidden="true" size={18} />
-                Staff access
+                {words.shellStaffAccess}
               </Link>
             ) : null}
           </>
         ) : null}
-        <AccountSwitchCommand label="Switch account" />
-        <SignOutCommand label="Sign out" />
+        <AccountSwitchCommand label={words.shellSwitchAccount} />
+        <SignOutCommand label={words.shellSignOut} />
       </div>
     </details>
   );
@@ -292,7 +298,7 @@ export function ProtectedAppShell({
           <button
             aria-controls="customer-navigation"
             aria-expanded="true"
-            aria-label="Collapse navigation"
+            aria-label={words.shellCollapse}
             className="icon-command navigation-toggle"
             onClick={toggleNavigation}
             ref={navigationHide}
@@ -302,7 +308,7 @@ export function ProtectedAppShell({
           </button>
         ) : null}
       </div>
-      <nav aria-label={founderMenuShown ? 'Platform' : messages.customerNavigation}>{renderLinks(links)}</nav>
+      <nav aria-label={founderMenuShown ? words.shellPlatform : messages.customerNavigation}>{renderLinks(links)}</nav>
       {founderGroups.length > 0 ? (
         <nav aria-label={messages.founderNavigation} className="operations-navigation founder-navigation">
           {founderGroups.map((group) => (
@@ -314,8 +320,8 @@ export function ProtectedAppShell({
         </nav>
       ) : null}
       {operationsLinks.length > 0 ? (
-        <nav aria-label="Operations" className="operations-navigation">
-          <p className="section-label">Operations</p>
+        <nav aria-label={words.shellOperations} className="operations-navigation">
+          <p className="section-label">{words.shellOperations}</p>
           {renderLinks(operationsLinks)}
         </nav>
       ) : null}
@@ -340,7 +346,7 @@ export function ProtectedAppShell({
     <button
       aria-controls="customer-navigation"
       aria-expanded="false"
-      aria-label="Expand navigation"
+      aria-label={words.shellExpand}
       className="icon-command navigation-opener"
       onClick={toggleNavigation}
       ref={navigationOpener}
@@ -372,7 +378,7 @@ export function ProtectedAppShell({
             type="button"
           >
             <Menu aria-hidden="true" size={21} />
-            <span>Menu</span>
+            <span>{words.shellMenu}</span>
           </button>
         </>
       ) : (
@@ -401,7 +407,7 @@ export function ProtectedAppShell({
             type="button"
           >
             <Menu aria-hidden="true" size={21} />
-            <span>Menu</span>
+            <span>{words.shellMenu}</span>
           </button>
         </>
       )}
@@ -450,6 +456,7 @@ export function ProtectedAppShell({
           variant={variant}
         >
           {appearance ? <AppearanceSync messages={messages} /> : null}
+          {variant === 'customer' && founderSession ? <ViewAsBanner /> : null}
           <DocumentTitle title={documentTitleFor(pathname ?? '')} />
           {appearance ? <GuideStrip messages={messages} /> : null}
           {children}
