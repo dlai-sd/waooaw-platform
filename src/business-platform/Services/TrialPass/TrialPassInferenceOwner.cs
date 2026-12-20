@@ -128,7 +128,11 @@ public sealed class ConstitutionalTrialPassEvidence(
                 caller.TenantId,
                 caller.RelationshipId,
                 request.OperationalMandate.ProfessionalType,
-                action.Replace("CONVERSATION_MODEL_", "TRIAL_MODEL_PASS_", StringComparison.Ordinal),
+                action.Replace(
+                    "CONVERSATION_MODEL_",
+                    "TRIAL_MODEL_PASS_",
+                    StringComparison.Ordinal
+                ),
                 correlation,
                 parameters,
                 request.OperationalMandate.DecisionSpaceRevision,
@@ -225,9 +229,10 @@ public sealed class TrialPassInferenceOwner(
             );
         // AI Runtime admits a dispatch only inside thirty seconds of the permit, like the governed owner's own permit; the pass itself lives longer.
         var now = clock.GetUtcNow();
-        var permitExpires = grant.Record.ExpiresAt < now.AddSeconds(25)
-            ? grant.Record.ExpiresAt
-            : now.AddSeconds(25);
+        var permitExpires =
+            grant.Record.ExpiresAt < now.AddSeconds(25)
+                ? grant.Record.ExpiresAt
+                : now.AddSeconds(25);
         return new ConversationInferencePermitV1(
             grant.Record.PassId,
             grant.Record.ReservationId,

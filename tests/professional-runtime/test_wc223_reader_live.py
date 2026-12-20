@@ -82,7 +82,10 @@ def test_a_whole_number_float_is_signed_as_the_integer_business_platform_hashes(
     from owner_notifications import canonical_numbers
 
     body = {"value": 1.0, "nested": [{"weight": 2.0, "share": 0.5}], "text": "x"}
-    assert json.dumps(canonical_numbers(body), sort_keys=True, separators=(",", ":")) == '{"nested":[{"share":0.5,"weight":2}],"text":"x","value":1}'
+    assert (
+        json.dumps(canonical_numbers(body), sort_keys=True, separators=(",", ":"))
+        == '{"nested":[{"share":0.5,"weight":2}],"text":"x","value":1}'
+    )
     assert canonical_numbers(True) is True
 
 

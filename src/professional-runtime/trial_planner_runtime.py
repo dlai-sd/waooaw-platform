@@ -618,7 +618,10 @@ class ToolHandlerModel:
             outcome_word = "OK"
             parsed = parse_json_object(data["text"]) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
             if parsed is None:
-                logger.warning("Trial model answered but not with a JSON object (characters=%s)", len(str(data.get("text", ""))) if isinstance(data, Mapping) else 0)
+                logger.warning(
+                    "Trial model answered but not with a JSON object (characters=%s)",
+                    len(str(data.get("text", ""))) if isinstance(data, Mapping) else 0,
+                )
             return parsed
         except (ValueError, TypeError):
             logger.warning("Trial model call raised a value or type error", exc_info=True)

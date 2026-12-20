@@ -43,7 +43,10 @@ def paise_from_tokens(input_tokens: int, output_tokens: int) -> int:
     """What a call really used, priced at the rates file's conservative upper bound and rounded up, for a call that reports tokens but no cost."""
     return max(
         0,
-        -(-(max(0, input_tokens) * INPUT_PAISE_PER_MILLION_TOKENS + max(0, output_tokens) * OUTPUT_PAISE_PER_MILLION_TOKENS) // 1_000_000),
+        -(
+            -(max(0, input_tokens) * INPUT_PAISE_PER_MILLION_TOKENS + max(0, output_tokens) * OUTPUT_PAISE_PER_MILLION_TOKENS)
+            // 1_000_000
+        ),
     )
 
 
