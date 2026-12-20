@@ -7,11 +7,18 @@ using Waooaw.BusinessPlatform.Infrastructure;
 
 namespace Waooaw.BusinessPlatform.Services.FounderViewAs;
 
+/// <summary>The viewed customer: the membership and the sign-in identity (issuer and subject) the identity routes key on.</summary>
+public sealed record ViewedCustomer(
+    CustomerWorkspaceMembership Membership,
+    string ActorIssuer,
+    string ActorSubject
+);
+
 /// <summary>Finds the workspace membership of the customer a Founder chose, so a request can be served as that customer.</summary>
 public interface IViewAsCustomerResolver
 {
-    /// <summary>The viewed customer's active membership, or null when the registration is not a registered, active customer.</summary>
-    Task<CustomerWorkspaceMembership?> ResolveAsync(
+    /// <summary>The viewed customer, or null when the registration is not a registered, active customer.</summary>
+    Task<ViewedCustomer?> ResolveAsync(
         ClaimsPrincipal founder,
         Guid registrationId,
         CancellationToken cancellationToken
@@ -36,7 +43,7 @@ public sealed class IdentityViewAsCustomerResolver(
         public string? State { get; set; }
     }
 
-    public async Task<CustomerWorkspaceMembership?> ResolveAsync(
+    public async Task<ViewedCustomer?> ResolveAsync(
         ClaimsPrincipal founder,
         Guid registrationId,
         CancellationToken cancellationToken
@@ -63,11 +70,12 @@ public sealed class IdentityViewAsCustomerResolver(
         );
         try
         {
-            return await provisioning.ResolveAsync(
+            var membership = await provisioning.ResolveAsync(
                 new VerifiedCustomerActor(actor.ActorIssuer, actor.ActorSubject),
                 null,
                 cancellationToken
             );
+            return new ViewedCustomer(membership, actor.ActorIssuer, actor.ActorSubject);
         }
         catch (CustomerWorkspaceException exception)
             when (exception.Error

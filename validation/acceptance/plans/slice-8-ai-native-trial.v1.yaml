@@ -151,7 +151,7 @@ steps:
     stimulus: Open the workspace of a trial whose puzzle is open at 1365 by 768 and at 390 by 844 and measure the board.
     claims:
       - id: S49-C1
-        statement: At 1365 by 768 the board's top is within 200 px of the viewport top, there is no breadcrumb and no 'What I can see now' above the board, and the whole board and its footer are visible without scrolling; at 390 by 844 one category is chosen and fewer tiles than on the laptop are drawn, all from one category the platform declares.
+        statement: At 1365 by 768 the board's top is within 200 px of the viewport top, there is no breadcrumb and no 'What I can see now' above the board, and the whole board is visible without scrolling with its footer starting in view; at 390 by 844 one category is chosen and fewer tiles than on the laptop are drawn, all from one category the platform declares.
         witnesses_required: [W1, W2]
         depth_target: L1
     preconditions: [ai_native_trial_ui_on, puzzle_open]

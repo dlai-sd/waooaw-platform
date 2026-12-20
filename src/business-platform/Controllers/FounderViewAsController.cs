@@ -70,7 +70,7 @@ public sealed class FounderViewAsController(
                 $"{Prefix}_REQUEST_INVALID",
                 "Send the registration of the customer to view."
             );
-        CustomerWorkspaceMembership? membership;
+        ViewedCustomer? membership;
         try
         {
             membership = await resolver.ResolveAsync(
@@ -99,7 +99,7 @@ public sealed class FounderViewAsController(
                 ViewAsAuditRecord.Started,
                 founder,
                 request.RegistrationId,
-                membership.AccountId,
+                membership.Membership.AccountId,
                 Request.Method,
                 ViewAsAuditRecord.RouteOf(Request.Path),
                 ViewAsAuditRecord.Allowed,
