@@ -1053,7 +1053,14 @@ export function ConversationExperience({
           Load earlier messages
         </button>
       ) : null}
-      <div className="conversation-timeline" aria-busy={loading} aria-label="Conversation timeline" ref={timelineRef}>
+      <div
+        className="conversation-timeline"
+        aria-busy={loading}
+        aria-label="Conversation timeline"
+        ref={timelineRef}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard (WCAG 2.1.1)
+        tabIndex={0}
+      >
         {loading ? (
           <p className="conversation-empty">
             <LoaderCircle aria-hidden="true" className="spin" /> Loading conversation…

@@ -66,9 +66,10 @@
     "description": "Words only: the fallback reader's guess at a place from free text, used when no model reads the message. A place is what follows an introducer, up to a few words and one comma part, cut at an end word. It is only ever INFERRED, never confirmed; a phrase that starts with a word in notPlaceFirstWords (a period, an article) is not a place. A business kind is read only from the words a domain pack declares in induction.freeText.kind.",
     "place": {
       "pieceId": "where",
-      "introducers": ["in", "at", "near", "around"],
+      "introducers": ["in", "at", "near", "around", "based in", "located in", "am from", "are from", "come from", "comes from"],
       "maximumWords": 4,
       "maximumTrailingWords": 3,
+      "notPlacePrecededBy": ["expertise", "specialise", "specialize", "specialises", "specializes", "specialising", "specializing", "specialist", "specialty", "speciality", "skilled", "expert", "experts", "experienced", "experience", "interested", "interest", "believe", "believes", "trained", "certified", "strong", "good", "excel", "excels", "versed", "proficient", "passion"],
       "endWords": ["and", "with", "since", "for", "but", "so", "because", "which", "where", "who", "we", "i", "my", "our", "is", "are", "have", "has", "do", "does", "from", "to", "on", "as", "also", "every", "each", "per", "mostly", "only", "just", "now", "currently"],
       "notPlaceFirstWords": ["a", "an", "the", "my", "our", "your", "this", "that", "these", "those", "last", "next", "every", "each", "one", "two", "three", "month", "months", "week", "weeks", "year", "years", "day", "days", "hour", "hours", "time", "general", "total", "order", "person", "fact", "case", "need", "touch", "love", "trouble", "way", "future", "past", "total"],
       "genericWords": {

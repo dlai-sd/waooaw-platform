@@ -10,7 +10,7 @@ import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import { openConversationPanel } from "./support/dock.ts";
 import { INTERNAL_CODE } from "./support/measure.ts";
-import { openNativePage, readOutputs, requireNativeUi } from "./support/native.ts";
+import { openNativePage, readOutputs, requireNativeSwitch } from "./support/native.ts";
 import { existingRelationshipId, settle, signIn, startTrial, syntheticMobile } from "./support/ui.ts";
 
 const LAPTOP = { width: 1365, height: 768 };
@@ -169,7 +169,7 @@ acceptanceStep("S54", { covers: ["WC220-R054", "WC220-R015"], timeoutMs: 480_000
     relationship = (await startTrial(page, run.agent.offer)).relationshipId;
     run.setValue("relationshipIdB", relationship);
   }
-  requireNativeUi(await readOutputs(run, page, relationship));
+  requireNativeSwitch(await readOutputs(run, page, relationship));
   await openNativePage(page, relationship);
   const stop = page.getByRole("button", { name: /stop all agent work now/i });
   await stop.waitFor({ state: "visible", timeout: 30_000 });

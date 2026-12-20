@@ -430,8 +430,12 @@ def _read_places(digits: str, start: int, end: int) -> list[tuple[str, int, int]
     config = load_checks().place
     ends = {word.lower() for word in config["endWords"]}
     refused = {word.lower() for word in config["notPlaceFirstWords"]}
+    refused_before = {word.lower() for word in config.get("notPlacePrecededBy", [])}
     places: list[tuple[str, int, int]] = []
     for found in _place_pattern().finditer(digits, start, end):
+        # 'expertise is in bridal makeup' or 'interested in hair': the words before the introducer say the next words name a skill, not a place.
+        if refused_before.intersection(_place_words(digits[start : found.start()])[-3:]):
+            continue
         value_start = found.start("value")
         kept_end = value_start
         kept = 0

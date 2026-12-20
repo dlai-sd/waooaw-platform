@@ -59,7 +59,7 @@ acceptanceStep("S55", { covers: ["WC220-R006", "WC220-R063"], timeoutMs: 1_200_0
       await page.goto(path);
       await settle(page);
       await page.waitForTimeout(2_000);
-      const share = devanagariShare(await page.locator("body").innerText());
+      const share = devanagariShare(await page.locator("main").first().innerText());
       lowest = Math.min(lowest, share.percent);
       shares.push(`${path.replace(/[0-9a-f-]{36}/u, "{id}")} ${share.percent}% of ${share.lines}`);
     }

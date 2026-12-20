@@ -397,35 +397,36 @@ describe('founder switches screen', () => {
     serve({ list: { status: 200, body: { environment: 'demo', switches: many } } });
     render(await FounderSwitchesPage({ searchParams: Promise.resolve({ switch: 'dma_skill_27_enabled' }) }));
 
-    await screen.findByText('Page 3 of 3');
+    await screen.findByText('Page 4 of 4');
     const detail = within(screen.getByRole('complementary', { name: 'Selected switch' }));
     expect(detail.getByRole('heading', { level: 3, name: 'Skill 27' })).toBeVisible();
   });
 
-  it('wc221_fs_02 pages the grid twelve at a time with buttons, and filters by search and group', async () => {
+  it('wc221_fs_02 pages the grid eight at a time with buttons, and filters by search and group', async () => {
     const many = Array.from({ length: 30 }, (_, index) =>
       sw({
         key: `dma_item_${String(index).padStart(2, '0')}_enabled`,
         title: `Item ${index}`,
-        group: index < 20 ? 'Skills' : 'Pictures',
+        group: index < 24 ? 'Skills' : 'Pictures',
       })
     );
     serve({ list: { status: 200, body: { environment: 'demo', switches: many } } });
     render(<FounderSwitches />);
 
-    await screen.findByText('Page 1 of 3');
+    await screen.findByText('Page 1 of 4');
     const cards = () => within(screen.getByRole('list', { name: 'Switches' })).getAllByRole('button');
-    expect(cards()).toHaveLength(12);
+    expect(cards()).toHaveLength(8);
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    expect(await screen.findByText('Page 2 of 3')).toBeVisible();
+    expect(await screen.findByText('Page 2 of 4')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(cards()).toHaveLength(6);
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Group' }), { target: { value: 'Pictures' } });
-    expect(cards()).toHaveLength(10);
-    expect(screen.getByText('10 of 30 switches')).toBeVisible();
+    expect(cards()).toHaveLength(6);
+    expect(screen.getByText('6 of 30 switches')).toBeVisible();
     expect(screen.queryByRole('navigation', { name: 'Switch pages' })).toBeNull();
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Group' }), { target: { value: '' } });

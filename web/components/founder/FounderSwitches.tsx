@@ -30,7 +30,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 type Remote = { status: 'loading' } | { status: 'loaded'; data: SwitchList } | { status: 'failed' };
 type Draft = { item: FounderSwitch; method: 'PUT' | 'DELETE'; value: string; requestId: string };
 
-const SWITCHES_PER_PAGE = 12;
+const SWITCHES_PER_PAGE = 8;
 
 const base = '/api/platform/switches';
 const pendingKey = 'switches.change';

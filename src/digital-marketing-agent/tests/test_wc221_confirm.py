@@ -165,6 +165,20 @@ def test_the_most_specific_place_in_a_message_is_the_one_guessed() -> None:
     assert out["pieceStates"]["where"]["state"] == "SEEN" and out["pieceStates"]["where"]["value"] == "Baner, Pune"
 
 
+def test_a_skill_after_the_word_in_is_not_taken_for_a_place() -> None:
+    # Found on Demo (WC-221 run s1220bb83): the services list after "expertise is in" became the tile "Where we are".
+    out = turn(
+        "i am beauty artist from viman nagar, pune. my expertise is in bridal makeup, hair style and nail art. "
+        "Our customer are 20+ age ladies.",
+        {},
+        number=0,
+    )
+
+    where = out["pieceStates"].get("where", {})
+    assert "makeup" not in (where.get("value") or "").lower()
+    assert where.get("state") != "SEEN"
+
+
 def test_two_messages_do_not_get_the_same_reply_and_a_repeated_question_says_why() -> None:
     first = turn("We run a bridal studio in Viman Nagar, Pune.", {}, number=0)
     second = turn("thank you very much", first["pieceStates"], number=1)

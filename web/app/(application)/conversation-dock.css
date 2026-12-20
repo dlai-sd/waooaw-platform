@@ -390,6 +390,10 @@
   body:has(.app-shell-customer:not([data-voice="guide"]) .persistent-conversation[data-open="true"]) {
     overflow: hidden;
   }
+  /* The sheet is fixed, so it is no column: the page keeps the whole width (an older rule left it a 0px first column, and the page vanished). */
+  .app-shell-customer.app-shell-customer:has(.persistent-conversation[data-open="true"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   .app-shell-customer .persistent-conversation[data-open="true"]:not([data-reduce-motion="true"]) {
