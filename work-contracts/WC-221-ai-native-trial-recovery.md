@@ -67,6 +67,35 @@ C-01 test matrix (fresh customers, POST status of each send): passes `viman naga
 | F-03 | S2 | P | Founder screens do not all use the standard, tokenised CSS. | Move every Founder page to the shared tokens and components; add a static test that forbids raw colours and one-off spacing in Founder pages. |
 | F-04 | S3 | P | The Founder cannot reach the customer view to see what a customer sees. | A "view as customer" entry for the Founder using a synthetic customer, Demo only. |
 
+### Application shell and pages (Founder-reported 2026-12-20)
+
+| ID | Sev | Class | What the Founder sees | Proposed fix |
+|---|---|---|---|---|
+| S-01 | S2 | P | A Founder who signs in lands on the Marketplace, although the Founder menu no longer lists Marketplace or My agents. | The Founder's default page is Founder home (`/founder`); the sign-in redirect and the "home" link follow the role. A test fixes the landing page per role. |
+| S-02 | S2 | P | The conversation dock grows at the bottom beyond the visible area (customer and Guide). | Dock the panel to the visible height (viewport minus the application header): the message list scrolls inside, the composer stays pinned, nothing grows the page. |
+| S-03 | S3 | P | The Founder menu has a Settings entry that opens "Staff account ... no customer settings". | Remove Settings from the Founder and staff menus. |
+| S-04 | S3 | P | Alerts for the Founder says "No alerts yet. Relationship decisions and activity will appear here after you try or hire a WAOOAW AI Agent." | Founder and staff get their own alert wording and content (approvals waiting, ceilings reached, failed deployments), or the entry is removed when there is nothing to show. |
+| S-05 | S2 | P | The Founder pages Founder home, Staff access, Feature switches and Trial economics do not follow the standard CSS. | Part of F-03: shared shell, tokens and components, and a static test. |
+| S-06 | S3 | P | The Guide help banner takes the top of the page and pushes the content down. | Make the Guide a floating, dismissible card that does not take layout space. |
+| S-07 | S2 | P | Every page starts with an eyebrow, a large title, a description and a separator line, which wastes the top of the page (My agents: "Your team / My Agents / Review setup, current work, evidence and the next decision for each agent."; Marketplace: "Find a professional / Marketplace / Choose a professional whose skills and approach fit the outcome you want." and a repeated "Digital Marketing Professional" heading). | Move the title and a one-line description into the application's top frame after the logo; descriptions are at most 60 characters; remove the in-page title block and separator. A page registry holds each title and description and a static test enforces the 60 character limit. |
+| S-08 | S3 | P | The customer's Guide panel on My agents shows a page scrollbar, a panel scrollbar and a text-box scrollbar together. It answers "How can I interview an agent before I hire one?" with the same "I can take you to My Agents" and an "Open My Agents" button while the customer is already on My Agents. | One scroll area per panel; the Guide answers the question asked, offers a link only when it leads somewhere new, and does not repeat an answer. |
+| K-01 | S1 | P | Enter does not send and Alt+Enter or Shift+Enter does not add a line. The live hint says "Enter sends only with the Send button." Copilot, ChatGPT and our wireframe send on Enter. | Enter sends; Shift+Enter and Alt+Enter add a line; no send while an input method editor is composing (Hindi, Marathi); the hint line is updated. Applies to the conversation and the Guide. Pack steps cover all three keys. |
+
+### Jigsaw and conversation together (the "orchestra"; Founder-reported 2026-12-20)
+
+The jigsaw and the conversation are one instrument. Today they play separately. The wireframe is the score: `architecture/reference/ux/prototypes/ai-native-trial/board.js` and `board.css` (`onPoint`, `setPointing`, `addMe` with the "Pointing at" label, `pzThink`/`PZ_BRAIN`, `fly`, `snap`, `found`, the toast).
+
+| ID | Sev | Class | What the Founder sees | Proposed fix |
+|---|---|---|---|---|
+| J-01 | S1 | P | On the workspace page a breadcrumb, a title "Our professional at work" and "What I can see now" (four "not read yet" lines) sit above the board and push the jigsaw down. | When a puzzle exists, hide those blocks and keep the jigsaw at the top of the page, where it stays; the facts move into the board's own footer or the top frame. |
+| J-02 | S2 | P | Choosing a tile adds a "Pointing at: Name" bar above the board, which moves the board. | Show the pointed tile as a removable chip in the composer (as in the wireframe), with a placeholder that says what to tell about that tile, and no extra row above the board. |
+| J-03 | S2 | P | The selected tile is not reflected in the conversation. | The message the customer sends carries a "Pointing at: Name" tag with the tile's context (as the wireframe's `addMe` does), and the agent's reply names the tile. |
+| J-04 | S1 | P | The conversation pane on the right has an outer scroll and an inner scroll, and the composer carries a skill picker and two labels that take space. | One inner scroll for messages; the composer is compact (the skill picker moves into a menu), pinned at the bottom. Part of S-02. |
+| J-05 | S1 | P | The board does not show what the agent is doing with the customer's words. | After a send, a thinking animation (the wireframe's brain) shows on the board while the agent reads and looks for other facts that fit other tiles. |
+| J-06 | S1 | P | Tiles do not show the agent's findings as the wireframe does. | Tile colours carry meaning: **light orange with a "review me" icon** for what the agent found and the customer has not confirmed; **green** for information the customer confirmed, with a celebration and the tile flying in and snapping into place; the other states as the wireframe. A short caption names each state for accessibility. |
+| J-07 | S3 | P | Tiles show text only. | A light watermark icon on each tile that fits it (Facebook, Instagram, YouTube, Google, WhatsApp, website, and a neutral icon for the rest), from the tile's declared kind and not from the business type; contrast stays AA. |
+| J-08 | S1 | P | The rhythm is missing: pointing, telling, thinking, finding, confirming and celebrating are not one flow. | A written choreography in the contract, one step in the synthetic pack for each beat: point a tile; tell; thinking; orange tiles appear with "review me"; confirm in a chip or on the tile; green with a celebration and a flying tile; the next question names the next tile. The beats have to play in this order and the pack asserts the order. |
+
 ### Carried over from WC-220 (known gaps, already recorded in PR #732)
 
 | ID | Sev | Class | Finding | Proposed direction |
@@ -80,7 +109,7 @@ C-01 test matrix (fresh customers, POST status of each send): passes `viman naga
 ## Strategy (to be completed when collection ends)
 
 1. Finish collection: one synthetic walk of every new customer screen at desktop and phone width, and one walk of every Founder page (blocked until H-02 gives the pack a Founder session).
-2. Group the register by shared files: the conversation save path (C-01 to C-03, C-05), the stuck execution (C-04), the Founder shell (F-01 to F-04), the synthetic pack (H-01 to H-05) and the carried gaps (W-01 to W-05).
+2. Group the register by shared files so each file is changed once: **conversation save path** (C-01 to C-03, C-05); **stuck execution** (C-04); **application shell and page header** (S-01 to S-07, F-01 to F-03: one shell, one page registry, one token set, so the Founder pages and the customer pages are fixed together); **docking, scrolling and the Guide** (S-02, S-06, S-08, J-04: one layout change); **keyboard** (K-01: one composer component used by the conversation and the Guide); **jigsaw and conversation choreography** (J-01 to J-08: the board, the pointing chip, the message tag, the thinking animation, the tile states and watermarks, built together because they share the board component and its tests); **synthetic pack** (H-01 to H-05, plus one step for every row above); **carried gaps** (W-01 to W-05).
 3. Ask the Founder to authorize implementation for the session, with the grouped plan and the cost of each group.
 4. Implement all groups, run one Docker pass, one forward-fix deployment, one synthetic run, one retrospective pull request.
 
