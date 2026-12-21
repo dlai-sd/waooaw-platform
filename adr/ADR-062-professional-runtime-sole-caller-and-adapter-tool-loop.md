@@ -1,9 +1,9 @@
 # ADR-062 — Professional Runtime Is The Only Caller Of The Digital Marketing Adapter; DMA Asks Through A Tool Loop (REQ-01)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (Group A build pack, REQ-01; the Founder accepted the recommendation as FD-1 on 2026-12-10)  
 **Extends:** ADR-049 (adapter transport and isolation), ADR-059 (employment channel trust boundary)  
 **Amends:** ADR-049 "Version Negotiation", "Deadlines" and "Streaming" (additive minor 1.1, one new route, one new state); ADR-059 section A.5 (the Professional Runtime leg is not widened)  

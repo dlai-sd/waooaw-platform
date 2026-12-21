@@ -1,9 +1,9 @@
 # ADR-067 — Consent And Policy Checks Before Approval, With The Constitutional Engine Final At Execution (REQ-06)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (pack I; REQ-06; Founder decisions FD-17, FD-18, FD-19)  
 **Extends:** ADR-042 (CE.ValidateAction as the gateway's constitutional gate), ADR-040 (decision-consequence map)  
 **Relates to:** ADR-031 and C-079 (fail-safe halt), ADR-062, ADR-065, ADR-068, ADR-061 (content safety is separate and authoritative for media)  

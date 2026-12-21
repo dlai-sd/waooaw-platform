@@ -1,9 +1,9 @@
 # ADR-071 — Closed Vocabularies Of The DMA Mesh: Proposal Kinds (`AgentProposable`) And Stable Skill Identifiers (Follow-Up To REQ-03; Amends ADR-064)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-036 (Skills are constitutional units)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (skill packs, waves 1 to 7; gaps WG3-3, WG4-1, WG5-5, WG5-9, WG7-4, WG7-11; batch 3 requests 3 and 4)  
 **Amends:** ADR-064 section 2 (the skill block gains `catalogueCodes`, `prerequisites`, `proposalTypes`, scheme-qualified `legacyAliases`); closes the "closed proposal vocabulary" of WC174-R033 as a governed list  
 **Relates to:** ADR-043, ADR-062, ADR-063, ADR-067, ADR-068, ADR-069, ADR-070; FD-3, FD-4, FD-23; REQ-12  

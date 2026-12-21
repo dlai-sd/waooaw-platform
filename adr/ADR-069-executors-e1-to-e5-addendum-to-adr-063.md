@@ -1,9 +1,9 @@
 # ADR-069 — Executors E1 To E5 (Google Profile, Email, Ads And Boost, Booking And Payment, Replies And Messages): Addendum 1 To ADR-063 (Effect Classes, One Execution Action Type, Sandbox Guard, Interfaces Per Family, Safe-Direction Halts, Booking Storage)
 
-**Status:** PROPOSED - Founder acceptance required (decision 6 is severable: the Founder may accept the ADR without it)  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211). Decision 6 is severable and was not separately confirmed, so decision 6 remains PROPOSED.  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21; decision 6 not separately confirmed), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (executors pack; XD-1, XD-3, XD-4, XD-5, D-ADS-3, D-BKP-3; batch 3 request 2)  
 **Extends:** ADR-063 section 4 (a new executor whose effect is spend, a message to a contact or a deletion needs an addendum); ADR-063 section 6 (custody, interface rule)  
 **Relies on, does not amend:** ADR-031 and C-079 (fail-safe halt; the Emergency Stop local-halt precedent), ADR-066, ADR-067, ADR-068  

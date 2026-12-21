@@ -1,9 +1,9 @@
 # ADR-063 — Platform Tool Gateway For The DMA Mesh: Where Observation, Media And Executors Run, The Kill Switch, And Custody (REQ-02)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (packs C, E, G, H; REQ-02; Founder decisions FD-10, FD-11, FD-12)  
 **Extends / Amends:** ADR-042 (adds provider kinds, observation source policy and the Business Platform executor path; the library form is unchanged); ADR-021 (records a bounded, reviewed exception to its custody rule)  
 **Relates to:** ADR-014, ADR-043, ADR-044, ADR-046, ADR-061, ADR-062, ADR-066; the customer-connection custody decision of 2026-11-26; DMA publication contract invariants 3, 5, 6  
