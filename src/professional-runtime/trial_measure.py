@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import threading
 from collections import deque
 from collections.abc import Iterable
@@ -42,20 +43,27 @@ def paise_from_rupees(rupees: float) -> int:
     return max(0, int((Decimal(str(rupees)) * 100).to_integral_value(rounding=ROUND_CEILING)))
 
 
-# The upper-bound price of trial-spend-rates.v1.json (reference model: 4.0 USD in and 20.0 USD out per million tokens, 100 INR per USD).
+# The upper-bound price of trial-spend-rates.v1.json (reference model: 4.0 USD in and 20.0 USD out per million tokens, 100 INR per USD). It is used only
+# when no rate is configured; with TRIAL_MODEL_*_PAISE_PER_MILLION set (the same values the Business Platform binding uses, from one Terraform
+# variable) a call is charged what the configured model really costs.
 INPUT_PAISE_PER_MILLION_TOKENS = 40_000
 OUTPUT_PAISE_PER_MILLION_TOKENS = 200_000
 
 
+def _configured_rate(name: str, fallback: int) -> int:
+    try:
+        value = int(os.environ.get(name, ""))
+    except ValueError:
+        return fallback
+    return value if value > 0 else fallback
+
+
 def paise_from_tokens(input_tokens: int, output_tokens: int) -> int:
-    """What a call really used, priced at the rates file's conservative upper bound and rounded up, for a call that reports tokens but no cost."""
-    return max(
-        0,
-        -(
-            -(max(0, input_tokens) * INPUT_PAISE_PER_MILLION_TOKENS + max(0, output_tokens) * OUTPUT_PAISE_PER_MILLION_TOKENS)
-            // 1_000_000
-        ),
-    )
+    """What a call really used, priced at the configured model rates (else the rates file's conservative upper bound) and rounded up, for a call that
+    reports tokens but no cost."""
+    input_rate = _configured_rate("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", INPUT_PAISE_PER_MILLION_TOKENS)
+    output_rate = _configured_rate("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", OUTPUT_PAISE_PER_MILLION_TOKENS)
+    return max(0, -(-(max(0, input_tokens) * input_rate + max(0, output_tokens) * output_rate) // 1_000_000))
 
 
 @dataclass(frozen=True)

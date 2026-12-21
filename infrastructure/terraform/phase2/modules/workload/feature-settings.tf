@@ -469,6 +469,11 @@ locals {
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.
       var.feature_settings.dma_schedule_time_zone == null ? {} : { Scheduler__TimeZone = var.feature_settings.dma_schedule_time_zone },
+      # The same rates Business Platform binds from trial_model, so trial model calls are charged at one price; none when no provider is stated.
+      var.feature_settings.trial_model.provider == "" ? {} : {
+        TRIAL_MODEL_INPUT_PAISE_PER_MILLION  = tostring(var.feature_settings.trial_model.input_paise_per_million)
+        TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION = tostring(var.feature_settings.trial_model.output_paise_per_million)
+      },
     )
     "ai-runtime" = merge({
       DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)

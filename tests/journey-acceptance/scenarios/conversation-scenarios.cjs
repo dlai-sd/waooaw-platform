@@ -115,7 +115,17 @@ async function register(page, customer) {
 async function startTrial(page) {
   await page.goto("/marketplace");
   await page.waitForLoadState("domcontentloaded");
-  await page.getByRole("button", { name: /review free .*trial/i }).first().waitFor({ timeout: 45000 });
+  // A customer who has chosen nothing is offered a first-visit welcome sheet that makes the page behind it inert; a person skips it.
+  const skip = page.locator("dialog.edit-surface").getByRole("button", { name: /skip for now/i }).last();
+  if (await skip.waitFor({ state: "visible", timeout: 8000 }).then(() => true, () => false)) {
+    await skip.click();
+    await page.waitForTimeout(1500);
+  }
+  const trialButton = page.getByRole("button", { name: /review free .*trial/i }).first();
+  if (!(await trialButton.waitFor({ timeout: 45000 }).then(() => true, () => false))) {
+    const seen = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
+    throw new Error(`the Review free trial button never appeared on ${new URL(page.url()).pathname}: ${seen}`);
+  }
   await page.getByRole("button", { name: /review free .*trial/i }).first().click();
   await page.getByRole("checkbox").first().check();
   await page.getByRole("button", { name: /confirm free .*trial/i }).first().click();
@@ -337,6 +347,47 @@ const SCENARIOS = [
       return !filled(turn.tiles.where) && !/\?/u.test(turn.reply) ? ["a typo place was neither taken nor clarified"] : [];
     },
   },
+  {
+    id: "does_not_ask_what_was_just_told",
+    run: async (c) => {
+      await c.say("hi");
+      const turn = await c.say("i am a beauty artist doing bridal makeup and nail art in viman nagar, pune");
+      const failures = [];
+      for (const [piece, asked] of [["where", /where we are|which area|which city/iu], ["serv", /what we offer|what do you offer/iu], ["kind", /our kind of business|kind of business/iu]]) {
+        if (filled(turn.tiles[piece]) && asked.test(turn.reply)) failures.push(`${piece} was told in the message but asked for again: "${turn.reply.slice(0, 100)}"`);
+      }
+      if (!filled(turn.tiles.where) && !filled(turn.tiles.serv)) failures.push("neither the place nor the services were taken from the message");
+      return failures;
+    },
+  },
+  {
+    id: "long_conversation_stays_in_allowance",
+    run: async (c) => {
+      const said = [
+        "hi",
+        LONG_FIRST,
+        "yes that is right",
+        "we have been running for 6 years and have a small team of 3",
+        "bridal makeup starts at 15000 and nail art at 1500",
+        "customers choose us for hygiene and branded products",
+        "we are on instagram as roopstudio_pune",
+        "our whatsapp number is on the instagram page",
+        "mostly weekend and wedding season bookings",
+        "we also do saree draping for parties",
+        "no we do not have a website",
+        "mainly word of mouth and instagram reels",
+      ];
+      let turn;
+      const failures = [];
+      for (const text of said) {
+        turn = await c.say(text);
+        if (/i have paused here|nothing more will happen/iu.test(turn.reply)) failures.push(`the conversation stopped on "${text.slice(0, 40)}": "${turn.reply.slice(0, 80)}"`);
+      }
+      const held = Object.values(turn.tiles).filter(filled).length;
+      if (held < 6) failures.push(`only ${held} tiles held after ${said.length} messages`);
+      return failures;
+    },
+  },
 ];
 
 async function main() {
@@ -355,15 +406,25 @@ async function main() {
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1365, height: 900 } });
     const page = await context.newPage();
     page.setDefaultTimeout(45000);
+    // The failing calls of this customer's run (status and path only), so a refused sign-up names its cause instead of a page text.
+    const trail = [];
+    page.on("response", async (response) => {
+      if (response.status() < 400) return;
+      const code = await response.json().then((body) => body?.code ?? body?.title ?? "", () => "").catch(() => "");
+      trail.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname} ${String(code).slice(0, 60)}`.trim());
+    });
     let conversation;
     try {
       await signIn(page, RUN.customers[label]);
-      try {
-        await register(page, RUN.customers[label]);
-      } catch {
-        // The first registration right after a run is created can be refused once; a second try is what a person would make.
-        await sleep(10000);
-        await register(page, RUN.customers[label]);
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          await register(page, RUN.customers[label]);
+          break;
+        } catch (error) {
+          if (attempt >= 3) throw new Error(`${String(error).slice(0, 160)} | failing calls: ${[...new Set(trail)].slice(-6).join("; ") || "none seen"}`, { cause: error });
+          // A person whose sign-up failed waits a little and tries again.
+          await sleep(20000 * attempt);
+        }
       }
       await startTrial(page);
       conversation = new Conversation(page, await relationshipId(page));

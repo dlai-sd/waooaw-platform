@@ -17,6 +17,9 @@ public enum SwitchNeedKind
 
     /// <summary>Another switch that must already be on (or chosen).</summary>
     Switch,
+
+    /// <summary>A platform setting that must be complete for this environment, read from the live configuration (never a secret).</summary>
+    Setting,
 }
 
 /// <param name="Text">The plain-language need.</param>
@@ -195,6 +198,18 @@ public static class FounderSwitchCatalogue
     private static SwitchNeedDefinition After(string key, string text) =>
         new(text, true, SwitchNeedKind.Switch, key);
 
+    /// <summary>WC223: the trial's model provider, model and prices must be set before the model pass can be switched on, so a new environment never
+    /// has a switch that is on and a path that silently does nothing.</summary>
+    public const string TrialModelSettingsTarget = "trial_model";
+
+    private static SwitchNeedDefinition TrialModelSettings() =>
+        new(
+            "The trial's model settings (provider, model and prices) are set for this environment.",
+            true,
+            SwitchNeedKind.Setting,
+            TrialModelSettingsTarget
+        );
+
     private static IReadOnlyList<SwitchDefinition> Build()
     {
         const string sandbox =
@@ -259,7 +274,10 @@ public static class FounderSwitchCatalogue
                 Safety,
                 BpPr,
                 [TrialPlannerSwitches.ModelPassKey],
-                [After(TrialPlannerSwitches.Planner, "The trial planner is on.")],
+                [
+                    After(TrialPlannerSwitches.Planner, "The trial planner is on."),
+                    TrialModelSettings(),
+                ],
                 live: true
             ),
             Flag(

@@ -181,6 +181,14 @@ run "the_defaults_carry_no_trial_model_setting_and_the_spend_cap_is_off" {
 
   assert {
     condition = alltrue([
+      for service, settings in local.feature_settings_runtime :
+      !contains(keys(settings), "TRIAL_MODEL_INPUT_PAISE_PER_MILLION") && !contains(keys(settings), "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    ])
+    error_message = "With no trial model stated, no service may carry the trial model rates."
+  }
+
+  assert {
+    condition = alltrue([
       for key in ["TrialModelPass__ProviderName", "TrialModelPass__Model", "TrialModelPass__Tier", "TrialModelPass__InputPaisePerMillion", "TrialModelPass__OutputPaisePerMillion"] :
       !contains(keys(local.feature_settings_runtime["business-platform"]), key)
     ])
@@ -239,6 +247,25 @@ run "the_stated_trial_values_reach_the_right_apps" {
       !contains(keys(local.feature_settings_runtime[service]), "TrialModelPass__Model")
     ])
     error_message = "Only Business Platform is given the trial model settings."
+  }
+
+  assert {
+    condition = alltrue([
+      for service in ["business-platform", "billing-engine", "ai-runtime", "constitutional-engine", "web"] :
+      !contains(keys(local.feature_settings_runtime[service]), "TRIAL_MODEL_INPUT_PAISE_PER_MILLION") &&
+      !contains(keys(local.feature_settings_runtime[service]), "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    ])
+    error_message = "Only Professional Runtime is given the trial model rates."
+  }
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_INPUT_PAISE_PER_MILLION"] == "2600" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION"] == "21200" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_INPUT_PAISE_PER_MILLION"] == local.feature_settings_runtime["business-platform"]["TrialModelPass__InputPaisePerMillion"] &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION"] == local.feature_settings_runtime["business-platform"]["TrialModelPass__OutputPaisePerMillion"]
+    )
+    error_message = "Professional Runtime must charge at the same rates as the Business Platform binding."
   }
 
   assert {

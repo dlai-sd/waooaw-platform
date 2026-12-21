@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.TrialPass;
 
 namespace Waooaw.BusinessPlatform.Services.FounderSwitches;
 
@@ -308,6 +309,11 @@ public sealed class FounderSwitchService(
                         ? found.Value
                         : BaseValue(other)
                 );
+            else if (
+                need.Kind == SwitchNeedKind.Setting
+                && need.Target == FounderSwitchCatalogue.TrialModelSettingsTarget
+            )
+                met = TrialPassInferenceOptions.From(configuration).Complete;
             views.Add(new SwitchNeedView(need.Text, need.Hard, met));
         }
 

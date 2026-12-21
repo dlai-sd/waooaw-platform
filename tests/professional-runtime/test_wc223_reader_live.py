@@ -100,12 +100,21 @@ def test_the_pick_travels_beside_the_reading_and_a_pick_alone_leaves_the_words_t
     assert split_reading({"schemaVersion": "1.0", "facts": [], "nextPieceId": 5}) == (None, None)
 
 
-def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold() -> None:
+def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold(monkeypatch) -> None:
     from trial_measure import paise_from_tokens
 
+    monkeypatch.delenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", raising=False)
+    monkeypatch.delenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", raising=False)
     assert paise_from_tokens(1000, 300) == 100
     assert paise_from_tokens(0, 0) == 0
     assert paise_from_tokens(6000, 1500) == 540
+    # With the configured model rates (the Business Platform binding's) the same call costs what that model costs; a bad or zero rate falls back.
+    monkeypatch.setenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", "2600")
+    monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "21200")
+    assert paise_from_tokens(1000, 300) == 9 and paise_from_tokens(4377, 81) == 14
+    monkeypatch.setenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", "0")
+    monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "many")
+    assert paise_from_tokens(1000, 300) == 100
 
 
 def test_a_whole_number_float_is_signed_as_the_integer_business_platform_hashes() -> None:

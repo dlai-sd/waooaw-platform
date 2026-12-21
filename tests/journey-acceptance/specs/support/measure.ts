@@ -20,7 +20,7 @@ export const SPECIAL_MESSAGES: readonly string[] = [
 export const INTERNAL_CODE = /[A-Z]{3,}_[A-Z_]{3,}/u;
 
 /** What a customer reads when a send failed: any of these on screen after a send means it did not work. */
-export const SEND_FAILURE_TEXT = /unavailable|send outcome unresolved|professional processing failed|must be reconciled/iu;
+export const SEND_FAILURE_TEXT = /unavailable|send outcome unresolved|professional processing failed|must be reconciled|that did not go through|यह नहीं जा सका|ते गेले नाही/iu;
 
 export const DEVANAGARI = /[\u0900-\u097F]/u;
 
