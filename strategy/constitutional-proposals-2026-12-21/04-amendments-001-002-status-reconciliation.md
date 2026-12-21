@@ -1,6 +1,6 @@
 # Reconciliation of the Status of Amendments 001 and 002
 
-**Status:** CLOSED by the Founder on 2026-12-21. Finding kept as the record of why. The Founder does not recall a ratification in July 2026 and decided: "Agree, but ratify them now without waiting for the Analyst" and "dont leave things pending/waiting". Both amendments are therefore ratified as of 2026-12-21 (outcome B below, ratified immediately). The record is on branch `ib/224/amendments-001-002-ratification-record` (commit `47991a22`: both headers, both footers and one `INSTITUTION-REGISTRY.md` row; the amendment text is unchanged) and is not yet on `main`.
+**Status:** CLOSED by the Founder on 2026-12-21. Finding kept as the record of why. The Founder does not recall a ratification in July 2026 and decided: "Agree, but ratify them now without waiting for the Analyst" and "dont leave things pending/waiting". Both amendments are therefore ratified as of 2026-12-21 (outcome B below, ratified immediately). The record is in PR #741 (open, not merged): both headers, both footers and one `INSTITUTION-REGISTRY.md` row; the amendment text is unchanged. The same closure was applied to WIOM, GEOM (base text) and AVD-001 on the Founder's decision (see [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md)).
 **Date:** 2026-12-21
 **Prepared by:** Chief Enterprise Architect (Office 04), under the Founder's drafting authorisation of 2026-12-21
 **Decision owner:** Founder

@@ -14,6 +14,7 @@
 | 3 | Amendment: Article XI against purge and erasure | [03](03-amendment-proposal-article-xi-and-erasure.md) | Draft; needs the Analyst's and a legal review |
 | 4 | Status of Amendments 001 and 002 against the evidence | [04](04-amendments-001-002-status-reconciliation.md) | Finding; needs the Founder's own statement |
 | 5 | Independent Analyst review recommendation | section 3 below | Recommendation |
+| 7 | A-001 test of Amendments 001 and 002; check of WIOM, GEOM and AVD-001 | [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md) | Finding; the Founder closed it on 2026-12-21 |
 | 6 | Decision register for ADR-069 decision 6 and ADR-070 | section 4 below | Register |
 
 Order I recommend the Founder reads them: 04 first (it decides whether everything else rests on ratified text), then 01, then 03 and 02.
@@ -25,7 +26,7 @@ Order I recommend the Founder reads them: 04 first (it decides whether everythin
 | Calendar approval rule (second version) | **Decided** | Proposal section 8 row 7; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4; [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
 | Hybrid package model | **Decided** as a product architecture rule; kept out of the Resolution (principle 7 unchanged) | Proposal section 8 row 5; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4 |
 | `PublishSandboxOnly` restriction in Rule F | **Confirmed** as part of the authority decision; Rule F stays unusable until ratified | [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
-| Status of Amendments 001 and 002 | **Decided (Founder, 2026-12-21):** ratified now; the July 2026 record is superseded | [04](04-amendments-001-002-status-reconciliation.md); record on branch `ib/224/amendments-001-002-ratification-record` (`47991a22`) |
+| Status of Amendments 001 and 002, WIOM, GEOM (base text), AVD-001 | **Decided (Founder, 2026-12-21):** all five ratified now; the July 2026 records are superseded; Amendment 002 effective on ratification (A-001 90-day rule not treated as triggered) | [04](04-amendments-001-002-status-reconciliation.md), [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md); record in PR #741 (open, not merged) |
 | Constitutional package | **Drafting authorised** (not ratification, not implementation) | This package |
 | Milestone B | Not authorised; the test business is the one input needed | `strategy/FOUNDER-PROPOSAL-2026-12-21-wc224-milestone-b-proposed-decisions.md` (PR #740) |
 
