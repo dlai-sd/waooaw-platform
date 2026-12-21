@@ -37,6 +37,9 @@ from trial_ports import ChasePort, FactsPort, LedgerReadPort, ObservedFact, Time
 
 logger = logging.getLogger(__name__)
 LAST_ASK_KEY = "last_ask"
+ASK_COUNT_PREFIX = "ask_count:"
+# The third time the same question has been asked without an answer it is set aside (the owner can still raise it).
+MAXIMUM_UNANSWERED_ASKS = 3
 _SPACES = re.compile(r"\s+")
 
 
@@ -301,6 +304,16 @@ class InductionPlannerHook:
         if ask_id not in known:
             self._facts.put(relationship_id, "declined_asks", [*known, ask_id])
 
+    def _count_ask(self, relationship_id: str, ask_id: str) -> None:
+        """WC223-R004: an ask that has been put to the owner this many times is still unanswered (an answered ask is not asked again), so it is set
+        aside like a skipped one instead of coming round again. The owner can still raise it."""
+        key = f"{ASK_COUNT_PREFIX}{ask_id}"
+        stored = self._facts.get(relationship_id, key)
+        count = (stored if isinstance(stored, int) and not isinstance(stored, bool) else 0) + 1
+        self._facts.put(relationship_id, key, count)
+        if count >= MAXIMUM_UNANSWERED_ASKS:
+            self.decline(relationship_id, ask_id)
+
     def _remember_skip(self, relationship_id: str, owner_text: str | None) -> None:
         last = self._facts.get(relationship_id, LAST_ASK_KEY)
         if not isinstance(last, str) or not owner_text:
@@ -336,6 +349,7 @@ class InductionPlannerHook:
                 "textDigest": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(),
             }
             self._facts.put(relationship_id, LAST_ASK_KEY, question["askId"])
+            self._count_ask(relationship_id, str(question["askId"]))
         record = {
             "schemaVersion": SCHEMA_VERSION,
             "eventType": EVENT_TYPE,

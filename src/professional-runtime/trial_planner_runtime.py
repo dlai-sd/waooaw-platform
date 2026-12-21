@@ -53,6 +53,7 @@ from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, 
 from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
 from trial_planner import StopChecks, TurnPlanner, Wake
 from trial_reader import (
+    TRUST_EMPTY_VERDICT_WORDS,
     parse_json_object,
     piece_catalogue,
     plausible_reading,
@@ -704,7 +705,7 @@ class GatedPlannerHook:
         if answer is None:
             logger.warning("Trial reader returned nothing: the agent reads the words with its rules")
             return None
-        reading = sanitise_reading(answer, question, known_pieces)
+        reading = sanitise_reading(answer, question, known_pieces, len(owner_text.split()) > TRUST_EMPTY_VERDICT_WORDS)
         if reading is None:
             logger.warning(
                 "Trial reader answer is not an understanding result (keys=%s, facts=%s): the agent reads the words with its rules",

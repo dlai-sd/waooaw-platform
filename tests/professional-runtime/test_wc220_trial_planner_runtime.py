@@ -709,6 +709,26 @@ def test_a_skip_is_remembered_as_a_declined_ask_through_the_durable_facts() -> N
     assert stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is True
 
 
+def test_an_ask_put_to_the_owner_three_times_without_an_answer_is_set_aside_so_she_is_never_looped() -> None:
+    stack = Stack()
+    hook, _ = hook_for(stack)
+    ask = {"nextQuestion": {"askId": "ask_a", "skippable": True, "text": "t"}}
+    other = {"nextQuestion": {"askId": "ask_b", "skippable": True, "text": "t"}}
+    # The same question comes round alternating with another one: it is the count, not the neighbour, that sets it aside.
+    for run, turn in enumerate((ask, other, ask, other)):
+        hook.after_turn(RELATIONSHIP, f"loop-{run}", turn, NOW)
+    gate = hook.before_turn(RELATIONSHIP, "mostly weekends", mandate=mandate(), execution_ref="loop-next", now=NOW)
+    assert gate.planner_context is not None and gate.planner_context["declinedAsks"] == []
+    assert stack.facts.get(RELATIONSHIP, "ask_count:ask_a") == 2 and stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is None
+    hook.after_turn(RELATIONSHIP, "loop-4", ask, NOW)
+    gate = hook.before_turn(RELATIONSHIP, "mostly weekends", mandate=mandate(), execution_ref="loop-next2", now=NOW)
+    assert gate.planner_context is not None and gate.planner_context["declinedAsks"] == ["ask_a"]
+    assert stack.facts.get(RELATIONSHIP, "ask_count:ask_a") == 3 and stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is True
+    # A replayed turn counts once.
+    hook.after_turn(RELATIONSHIP, "loop-4", ask, NOW)
+    assert stack.facts.get(RELATIONSHIP, "ask_count:ask_a") == 3
+
+
 def test_the_gated_hook_is_the_delivered_turn_until_the_switch_is_on_and_stops_within_one_turn_when_it_goes_off() -> None:
     stack = Stack(switches={})
     inner, declaration = hook_for(stack)

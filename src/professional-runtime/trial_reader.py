@@ -39,6 +39,10 @@ MAXIMUM_KNOWN_VALUE = 80
 # The agent reads at most this many characters of the owner's message (trial_induction.MAXIMUM_CUSTOMER_TEXT_CHARACTERS), so the model reads the same
 # words and every quote it returns can be found in what the agent holds.
 MAXIMUM_READER_MESSAGE_CHARACTERS = 2000
+# A message of more than this many words is read by the model alone: if the model says nothing in it fits a piece, the rules do not put it on the tile
+# that was just asked about. A shorter reply ("Pune") still gets the rules as a second chance.
+TRUST_EMPTY_VERDICT_WORDS = 3
+TRUSTED_EMPTY = "trustedEmpty"
 _DOMAIN = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 _MAXIMUM_EXTENDS_DEPTH = 3
 
@@ -126,10 +130,11 @@ def _choice(value: Any) -> dict[str, Any] | None:
     return None
 
 
-def plausible_reading(answer: Mapping[str, Any]) -> bool:
+def plausible_reading(answer: Mapping[str, Any], allow_empty: bool = False) -> bool:
     """A light shape check before the agent sees the model's answer: the agent's own check is the authority, but an answer that is plainly not an
     UnderstandingResult must not turn the turn into a wait, so it is dropped here and the rules read the words. An answer that read nothing, answered
-    no choice, raised no concern and answered no piece is dropped too: the agent's rules then still get their chance at the words."""
+    no choice, raised no concern and answered no piece is dropped too, so the rules still get their chance at a very short reply, unless the caller
+    trusts the model's "nothing here fits" (`allow_empty`, for a message of several words)."""
     facts = answer.get("facts")
     return (
         isinstance(answer.get("schemaVersion"), str)
@@ -140,7 +145,8 @@ def plausible_reading(answer: Mapping[str, Any]) -> bool:
             for fact in facts
         )
         and (
-            bool(facts)
+            allow_empty
+            or bool(facts)
             or isinstance(answer.get("choice"), Mapping)
             or bool(clean_concerns(answer.get("concerns")))
             or _text(answer.get("answeredPieceId"), MAXIMUM_PIECE_ID) is not None
@@ -150,7 +156,10 @@ def plausible_reading(answer: Mapping[str, Any]) -> bool:
 
 
 def sanitise_reading(
-    answer: Mapping[str, Any], expected_piece: str | None = None, known_pieces: frozenset[str] | None = None
+    answer: Mapping[str, Any],
+    expected_piece: str | None = None,
+    known_pieces: frozenset[str] | None = None,
+    trust_empty: bool = False,
 ) -> dict[str, Any] | None:
     """The model's answer rebuilt as the closed result the agent accepts, with the three additions beside it, or None when it is not a reading at all.
 
@@ -158,7 +167,7 @@ def sanitise_reading(
     only when it is the piece the owner was just asked about (`expected_piece`): the runtime knows that, so the model cannot move a bare reply onto
     another piece. `nextPieceId` (the piece the model thinks is worth asking next) is kept only when it is one of the pieces the model was given
     (`known_pieces`); the agent still decides whether that piece may be asked. The caller moves it out of the result before the agent reads it."""
-    if not plausible_reading(answer):
+    if not plausible_reading(answer, trust_empty):
         return None
     reading: dict[str, Any] = {"schemaVersion": "1.0", "facts": []}
     for entry in answer["facts"][:MAXIMUM_FACTS]:
@@ -181,18 +190,25 @@ def sanitise_reading(
     upcoming = _text(answer.get("nextPieceId"), MAXIMUM_PIECE_ID)
     if upcoming is not None and known_pieces is not None and upcoming in known_pieces:
         reading["nextPieceId"] = upcoming
-    if not (reading["facts"] or "choice" in reading or "concerns" in reading or "answeredPieceId" in reading or "nextPieceId" in reading):
+    read_something = bool(reading["facts"]) or any(key in reading for key in ("choice", "concerns", "answeredPieceId"))
+    if not (read_something or "nextPieceId" in reading or trust_empty):
         return None
+    if trust_empty and not read_something:
+        # The model read a message of several words and said none of it fits a piece and it answers nothing just asked. That is its verdict: the caller
+        # passes it on so the agent does not put the whole message on the tile it asked about. `split_reading` removes the marker.
+        reading[TRUSTED_EMPTY] = True
     return reading
 
 
 def split_reading(reading: Mapping[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
-    """(the reader result the agent's closed reader may take, the model's pick of the next piece). The pick never travels inside the result; a reading
-    that carries only the pick yields no result, so the agent's rules still read the words."""
+    """(the reader result the agent's closed reader may take, the model's pick of the next piece). The pick never travels inside the result. A reading
+    that carries only the pick yields no result, so the agent's rules still read a very short reply; a reading that carries the model's trusted
+    "nothing here fits" is passed on as it is, so the rules do not overrule the model."""
     result = dict(reading)
     preferred = result.pop("nextPieceId", None)
+    trusted = bool(result.pop(TRUSTED_EMPTY, False))
     carries_reading = bool(result.get("facts")) or any(key in result for key in ("choice", "concerns", "answeredPieceId"))
-    return (result if carries_reading else None), (preferred if isinstance(preferred, str) else None)
+    return (result if carries_reading or trusted else None), (preferred if isinstance(preferred, str) else None)
 
 
 def known_values(piece_states: Mapping[str, Any] | None) -> tuple[dict[str, str], dict[str, str]]:
@@ -295,4 +311,6 @@ __all__ = [
     "reader_input",
     "sanitise_reading",
     "split_reading",
+    "TRUST_EMPTY_VERDICT_WORDS",
+    "TRUSTED_EMPTY",
 ]

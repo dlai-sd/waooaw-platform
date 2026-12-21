@@ -32,6 +32,7 @@ from trial_reader import (
     piece_catalogue,
     reader_input,
     sanitise_reading,
+    split_reading,
 )
 from wc124_init_chain_lint import lint_sql, update_rule_findings
 
@@ -206,6 +207,22 @@ def test_a_reading_that_read_nothing_and_flagged_nothing_is_dropped() -> None:
     assert sanitise_reading({"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None}, "where") is None
     only_a_concern = sanitise_reading({"schemaVersion": "1.0", "facts": [], "concerns": [CONCERN]}, None)
     assert only_a_concern == {"schemaVersion": "1.0", "facts": [], "concerns": [CONCERN]}
+
+
+def test_the_models_nothing_here_fits_on_a_longer_message_is_its_verdict_and_is_passed_on() -> None:
+    nothing = {"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None, "nextPieceId": "serv"}
+    known = frozenset({"serv"})
+    # A short reply keeps the rules as a second chance: nothing is trusted.
+    assert sanitise_reading(nothing, "why", known, trust_empty=False) == {"schemaVersion": "1.0", "facts": [], "nextPieceId": "serv"}
+    assert split_reading(sanitise_reading(nothing, "why", known, trust_empty=False)) == (None, "serv")
+    # A message of several words: the model's verdict goes to the agent, so the whole message is not put on the tile just asked about.
+    trusted = sanitise_reading(nothing, "why", known, trust_empty=True)
+    assert trusted is not None and trusted["trustedEmpty"] is True
+    result, hint = split_reading(trusted)
+    assert result == {"schemaVersion": "1.0", "facts": []} and hint == "serv"
+    # A malformed answer is still not a verdict.
+    assert sanitise_reading({"schemaVersion": "1.0", "facts": "none"}, "why", known, trust_empty=True) is None
+    assert sanitise_reading({"facts": []}, "why", known, trust_empty=True) is None
 
 
 def test_the_models_pick_of_the_next_piece_is_kept_only_when_it_is_a_piece_it_was_given() -> None:
