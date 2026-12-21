@@ -1,6 +1,6 @@
 # Proposal (awaiting the Founder's decision B): Prospective Scope for Amendment 002's Derivation Permission
 
-**Status:** PROPOSED. **Nothing in this file changes Amendment 002 or any constitutional text.** The Founder decided on 2026-12-21 that Amendment 002 is effective on ratification. This file records the Analyst's advice on the consequence of that decision and the smallest correction. It takes effect only if the Founder approves it in writing, and any edit to a constitutional chapter needs the Founder's authorisation.
+**Status:** PROPOSED, **approved by the Founder as Decision B on 2026-12-21** ("Approve as the Founder's Decision B (still a proposal; the edit to Amendment 002 is a separate step)"). The approval covers the policy direction and wording of revision 2 below. **Nothing in this file changes Amendment 002 or any constitutional text, and Amendment 002 stays effective today.** The edit to the Amendment 002 header, the customer notice and any enforcement are separate steps that need the Founder's express authorisation. The Founder decided on 2026-12-21 that Amendment 002 is effective on ratification. This file records the Analyst's advice on the consequence of that decision and the corrections. Any edit to a constitutional chapter needs the Founder's authorisation.
 **Date:** 2026-12-21
 **Prepared by:** Chief Enterprise Architect (Office 04)
 **Source:** `reviews/R-2026-12-21-constitutional-analyst-package-review.md`, Q6 (advisory)
@@ -29,6 +29,6 @@ A second point: Amendment 002's purge clause (A002.3) is now effective while Art
 | Audit history and proof records | The integrity and evidentiary value of approval, authority, stop and audit records must be preserved. This does not independently exempt customer information contained in those records from an applicable legal erasure obligation. The treatment of such information, including any legally required redaction or other controlled treatment that preserves audit integrity, remains subject to the Article XI reconciliation (draft 03). Earlier records are superseded, not silently rewritten |
 | Customer-owned data, derived knowledge, audit ledger | The three-ledger distinction is preserved unchanged |
 
-## 4. Decision requested
+## 4. Decision
 
-Approve, amend or decline corrections 1 to 3 (and optionally 4). If approved, the edit to Amendment 002 and the notice are made in a separate, Founder-authorised change. If declined, this file stays on record as the Analyst's advice and the Founder's reason.
+**Decided (Founder, 2026-12-21):** revision 2 approved as Decision B, as a proposal. Next, each needing the Founder's express authorisation: the edit to the Amendment 002 header (correction 2), the customer notice (correction 3), and the engineering controls (disable derivation for earlier engagements until written acceptance is recorded; quarantine). Correction 4 is optional and was not decided.

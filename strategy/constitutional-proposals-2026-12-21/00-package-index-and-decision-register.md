@@ -16,7 +16,7 @@
 | 5 | Independent Analyst review | `reviews/R-2026-12-21-constitutional-analyst-package-review.md` | Done 2026-12-21 (advisory); corrections applied to 01, 02, 03 (revision 2) |
 | 6 | Decision register for ADR-069 decision 6 and ADR-070 | section 4 below | Register |
 | 7 | A-001 test of Amendments 001 and 002; check of WIOM, GEOM and AVD-001 | [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md) | Finding; the Founder closed it on 2026-12-21 |
-| 8 | Prospective scope for Amendment 002's derivation permission | [06](06-amendment-002-prospective-scope-proposal.md) | Proposal; **awaiting the Founder's decision B**; changes no constitutional text |
+| 8 | Prospective scope for Amendment 002's derivation permission | [06](06-amendment-002-prospective-scope-proposal.md) | Proposal; **approved by the Founder as Decision B (2026-12-21)**; changes no constitutional text; the header edit and notice await separate authorisation |
 
 Order I recommend the Founder reads them: 04 first (it decides whether everything else rests on ratified text), then 01, then 03 and 02.
 
@@ -68,4 +68,4 @@ Ratification wording for customers; the 90-day disclosure text; any Work Contrac
 4. Route A or B for Article XI (the Analyst advises Route A), and whether to commission the legal review.
 5. Whether Rule F proceeds now or waits until standing authority has a first customer need.
 6. ADR-069 decision 6 and ADR-070.
-7. Decision B: the prospective scope for Amendment 002 ([06](06-amendment-002-prospective-scope-proposal.md)).
+7. ~~Decision B~~ Approved 2026-12-21 as a proposal ([06](06-amendment-002-prospective-scope-proposal.md)). Still open: authorise the Amendment 002 header edit, the customer notice and the engineering controls.
