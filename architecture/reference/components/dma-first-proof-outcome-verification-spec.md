@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Status | **DRAFT FOR FOUNDER REVIEW. FORMAL APPROVAL WITHHELD.** Not authority to implement. C-059 requires this section to be approved before any `src/` code cites it. |
-| Revision | 2, 2026-12-21: incorporates the Founder's review decision of the same date (milestone boundary, target field identity, observation version fields, `CONFLICTING` wording, evidence distinctions, normalisation, observation deadline, host skill, definition of "publicly visible") |
+| Revision | 3, 2026-12-21: revision 2 incorporated the Founder's review decision of the same date (milestone boundary, target field identity, observation version fields, `CONFLICTING` wording, evidence distinctions, normalisation, observation deadline, host skill, definition of "publicly visible"); revision 3 separates the reusable ledger mechanics from the erasure operations of WC-213 (section 9) |
 | Prepared by | Chief Enterprise Architect (Office 04) |
 | Governs | `work-contracts/WC-224-first-dma-skill-outcome-proof.md` (DRAFT). Milestone A requirements cite this file as `Implements: architecture/reference/components/dma-first-proof-outcome-verification-spec.md §N`. |
 | Host skill | **P7 `WEBSITE_DEVELOPMENT`** hosts the website-first correction workflow [D]. Skill 1b is not the host for this proof. The outcome-verification logic is owned by the packet, is reusable, and must not be hard-wired into P7. |
@@ -149,11 +149,11 @@ The chain per experiment is: `baseline observation`, `proposed content (model ou
 | Milestone | What this specification requires |
 |---|---|
 | **A** | Define and validate the **evidence model, the event shapes, the deterministic verdict logic and synthetic replay scenarios**, in memory. **No live WC-213 ledger write is required, and none is made.** The unverified WC-213 runtime is not pulled into Milestone A. |
-| **C** | Integrate with the existing WC-213 Customer Evidence Ledger mechanism, and prove **append-only recording and replay**, subject to the runtime and constitutional dependency checks below. |
+| **C** | Integrate with the existing WC-213 Customer Evidence Ledger mechanism **limited to append-only event recording and replay** (the reusable mechanics, including the applicable parts of WC213-R043), subject to the runtime and constitutional dependency checks below. |
 
 Corrections append a superseding entry and never rewrite or remove one (Article XI). This specification defines no deletion, purge or erasure behaviour.
 
-**Constitutional dependency (not resolved here).** WC213-R036 (erasure never rewrites a ledger row, appends a deletion record) and WC213-R045 (erasure removes context and ledger rows) disagree, and R045 conflicts with Article XI. Other removal behaviours exist in merged work: WC213-R035 and R044 (purges) and WC174-R011 (the customer can correct or remove a fact). All are to be assessed under the same dependency. Milestone C must not silently inherit any of them; a conflict that affects implementation is escalated to the Founder. [R]
+**Constitutional dependency (not resolved here).** WC213-R036 appends a deletion record on erasure and WC213-R045 removes context and ledger rows; R045 conflicts with Article XI, and the erasure semantics of R036 are part of the same unresolved dependency. Other removal behaviours exist in merged work: WC213-R035 and R044 (purges) and WC174-R011 (the customer can correct or remove a fact). All are assessed under the same dependency. **Milestone C reuses only the append-only recording and replay mechanics. It does not invoke, implement, inherit or test the deletion-record operation of R036, or any of R035, R044, R045 or WC174-R011's removal.** A correction appends a superseding evidence entry and never erases or rewrites earlier evidence. If the existing WC-213 implementation cannot provide append-only recording without invoking unresolved removal behaviour, Milestone C stops and returns to the Founder. This is a boundary clarification, not a resolution of the constitutional question. [R]
 
 ## 10. Deterministic content validation
 

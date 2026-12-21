@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-224
 contract_path: work-contracts/WC-224-first-dma-skill-outcome-proof.md
-contract_digest: 6f2d1ab43d0f0cbd2dc2f27281edb567ca995c948a467ec76a60dee74288da3d
+contract_digest: 8f38fc117ea7b6340edf64cae5e7c36d7eeeef69eac13e7c2283e063128b5144
 implementation_scope: true
 result: PLANNED
 
@@ -187,14 +187,14 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC224-R022
-    source: WC-224 Canonical Requirement Index, R022 (Milestone C; specification section 9; Founder review decision A)
+    source: WC-224 Canonical Requirement Index, R022 (Milestone C; specification section 9; Founder review decision A and the R036 correction)
     observable_outcome: >-
-      Integration with the existing WC-213 Customer Evidence Ledger mechanism. The evidence chain is recorded append-only and the recorded chain replays correctly, after the WC-213 runtime and flags are confirmed working and the constitutional dependency is checked. A correction appends a superseding entry. No deletion, purge or erasure behaviour is implemented or inherited.
-    test_path_or_plan: Append-only recording and replay tests against the WC-213 mechanism; a runtime and flag check; a check that no removal behaviour is invoked
+      Integration with the existing WC-213 Customer Evidence Ledger mechanism, limited to append-only event recording and replay. The evidence chain is recorded append-only and the recorded chain replays correctly, after the WC-213 runtime and flags are confirmed working and the constitutional dependency is checked. A correction appends a superseding evidence entry and never erases or rewrites earlier evidence. The deletion-record operation of WC213-R036 and the removal behaviours of WC213-R035, R044, R045 and WC174-R011 are not invoked, implemented, inherited or tested. If the WC-213 implementation cannot provide append-only recording without invoking them, Milestone C stops and returns to the Founder.
+    test_path_or_plan: Append-only recording and replay tests against the WC-213 mechanism; a runtime and flag check; a check that no erasure, purge or deletion-record code path is invoked or tested
     initial_state: blocked
-    dependencies: Confirmation that the WC-213 runtime works with its flags; the constitutional dependency on WC213-R035, R036, R044, R045 and WC174-R011 checked and escalated if it affects implementation
-    completion_rule: Append-only recording and replay proved against the WC-213 mechanism with the dependency checked
-    residual_risk: WC213-R045 conflicts with WC213-R036 and with Article XI and is marked PASS in a merged ledger
+    dependencies: Confirmation that the WC-213 runtime works with its flags and can record append-only without invoking removal behaviour; the constitutional dependency on WC213-R035, R036 (deletion-record operation), R044, R045 and WC174-R011 recorded and escalated if it affects implementation; WC213-R043 (applicable parts) and R029 as patterns
+    completion_rule: Append-only recording and replay proved against the WC-213 mechanism without invoking any unresolved removal behaviour, with the dependency checked
+    residual_risk: WC213-R045 conflicts with Article XI and is marked PASS in a merged ledger, and the erasure semantics of R036, R035 and R044 are unresolved with it; the mechanism may not separate append-only recording from them, in which case Milestone C stops
 
   - <<: *defaults
     requirement_id: WC224-R023

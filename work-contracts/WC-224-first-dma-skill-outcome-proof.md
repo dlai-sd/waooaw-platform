@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Authoring office | Chief Enterprise Architect (Office 04), 2026-12-21 (revision 2) |
+| Authoring office | Chief Enterprise Architect (Office 04), 2026-12-21 (revision 3) |
 | Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract and approval of its specification |
 | Founder assignment | Drafting authorised, 2026-12-21: "I give the go-ahead for WC-224 and its specification section to be prepared as DRAFT documents." Revision 2 incorporates the Founder's review decision of the same date. |
@@ -25,6 +25,8 @@
 | Constitutional track | Runs separately. Rule F (standing delegated authority) and the erasure reconciliation are **excluded** and proceed through their own amendments. WC-224 neither uses nor changes them and is not held up by them. |
 | Comparison with existing contracts | Preliminary, in "Inputs". Still to be re-confirmed against each requirement's complete row when the ledger is bound. |
 | Not claimed | That the employed-professional model, or the Digital Marketing Professional, is proven. Milestones A to C establish one verified skill-level outcome only. |
+| Approval state (Founder, 2026-12-21) | Placement under `ROADMAP.md` section 8 **approved**. This contract (revision 3) and the specification: **approval withheld**. The requirement ledger: validator pass acknowledged, substantive review pending. **Milestones A, B and C are not authorised**, nor are source code, fixtures, tests, a platform-state refresh, a pull request or a deployment. |
+| For implementation planning | Milestone A proves deterministic behaviour on synthetic observations. It cannot establish that the live website observation mechanism is available or legally usable; that remains a Milestone B dependency (the fetch worker WC212-R111 and the terms-of-use decision). |
 | Not authorised by this document | Source code, fixtures, tests, ledger integration, platform-state refresh, a pull request or a deployment. |
 
 ## What the Founder wants the customer to experience
@@ -40,7 +42,7 @@ An owner is told, in their own words, about one factual thing on their public we
 3. **Milestone A:** the evidence model, the event shapes, the deterministic verdict logic and synthetic replay scenarios, **in memory, with no live WC-213 ledger write** (section 9).
 4. Fixtures that respect declared source capability, with the eighteen failure scenarios (section 11).
 5. **Milestone B:** one real, Founder-authorised business with a real website and the full approval-to-public-verification chain, hosted by P7.
-6. **Milestone C:** integration with the existing WC-213 Customer Evidence Ledger mechanism (append-only recording and replay, subject to the runtime and constitutional dependency checks) and expert validation by rubric.
+6. **Milestone C:** integration with the existing WC-213 Customer Evidence Ledger mechanism, **limited to append-only event recording and replay** (the reusable ledger mechanics), subject to the runtime and constitutional dependency checks, and expert validation by rubric. The deletion-record and other removal operations of WC-213 are not part of it.
 
 **First target.** One factual or business-description gap on the genuine test business's website, unless the Founder changes it. The agent finds the gap unprompted; a gap of another kind is recorded as a finding only. A future session must not widen it into a full website audit, an SEO campaign or several corrections. [D]
 
@@ -49,7 +51,7 @@ An owner is told, in their own words, about one factual thing on their public we
 | Excluded | Why |
 |---|---|
 | Rule F and any exercise of standing delegated authority; the existing AI-native confirmation requirement and `PublishSandboxOnly` stay unchanged | Awaits its own constitutional amendment |
-| Ledger retention, purge or erasure; any implementation that inherits WC213-R045 or the other removal behaviours | Unresolved constitutional dependency (below) |
+| Ledger retention, purge or erasure; any implementation that invokes, inherits or tests WC213-R035, the deletion-record operation of WC213-R036, WC213-R044, WC213-R045 or the removal behaviour of WC174-R011 | Unresolved constitutional dependency (below) |
 | Any live WC-213 ledger write in Milestone A | The WC-213 runtime is unverified; it belongs to Milestone C |
 | Any production Google, Meta or other channel integration; Google OAuth; live Google listings; use of the Google capability notes (non-operative research) | Google is out of scope; primary documentation must be attached and verified first |
 | A website executor or any autonomous publication | None is admitted (WC218-R230); the owner applies the change |
@@ -58,7 +60,9 @@ An owner is told, in their own words, about one factual thing on their public we
 | Other agents; a generalised packet framework; packet-standard redesign; hard-wiring the verification logic into P7 | The first DMA proof comes before generalisation |
 | Changes to the Constitution or amendments, ADRs or the ADR index, `ROADMAP.md`, or any existing Work Contract or its ledger | Out of this contract's authority |
 
-**Constitutional dependency recorded, not resolved.** WC213-R036 says an erasure never rewrites a ledger row and appends a deletion record; WC213-R045 says erasure removes context and ledger rows. Both are marked PASS in a merged ledger. The Constitution (Article XI) says no evidence in any ledger may be retroactively modified or deleted. Other removal behaviours exist in merged work: WC213-R035 and R044 (purges) and WC174-R011 (the customer can correct or remove a fact). Milestone C's ledger work must not silently inherit any of them. If the conflict affects implementation it is escalated to the Founder, not interpreted away.
+**Constitutional dependency recorded, not resolved.** WC213-R036 appends a deletion record on erasure, and WC213-R045 removes context and ledger rows; both are marked PASS in a merged ledger. The Constitution (Article XI) says no evidence in any ledger may be retroactively modified or deleted. Other removal behaviours exist in merged work: WC213-R035 and R044 (purges) and WC174-R011 (the customer can correct or remove a fact). **The erasure semantics of WC213-R036 are themselves part of this unresolved dependency, together with R035, R044 and R045.** This is a boundary clarification, not an attempt to resolve the constitutional question.
+
+**What Milestone C may and may not take from WC-213.** It may reuse the append-only event recording and replay mechanics (including the applicable parts of R043). It does **not** invoke, implement, inherit or test the deletion-record operation in R036, or any of R035, R044, R045 or WC174-R011's removal. A correction to WC-224 evidence appends a superseding evidence entry; it never erases or rewrites earlier evidence. If the existing WC-213 implementation cannot provide append-only recording without invoking unresolved removal behaviour, Milestone C stops and returns to the Founder.
 
 ## Inputs
 
@@ -97,13 +101,13 @@ An owner is told, in their own words, about one factual thing on their public we
 |---|---|---|
 | R027 `context.read` per relationship with provenance and retention; R028 provenance required; R029 Said and Observed side by side; R033 owner corrections win | reuse | Customer-scoped context; the owner's words and the observation both kept |
 | R030 and R040 the platform writes observed facts and results; the agent cannot; an `AGENT_STATED` value never reconciles | reuse | The verdict and the outcome are platform-written |
-| R036 an erasure never rewrites a ledger row; it appends a deletion record | reuse (append-only) | Milestone C ledger |
+| R036 an erasure never rewrites a ledger row; it appends a deletion record | **exclude (the erasure operation)** | R036 is an erasure operation, not a generic append-only rule. Its deletion-record semantics are part of the unresolved constitutional dependency and are not invoked, inherited or tested. The "never rewrites a ledger row" principle is followed directly from Article XI, not through R036. |
 | R034 another relationship's context cannot be read | depend | Isolation per relationship |
-| R043 replay and reorder resolve to one logical result by `eventId` and `sequence` | reuse (pattern) | Repeated observations must not double-count |
+| R043 replay and reorder resolve to one logical result by `eventId` and `sequence` | reuse (applicable parts, as a pattern) | Repeated observations must not double-count; the append-only replay mechanics for Milestone C |
 | R061 a stopped relationship receives no composed message or routing decision | reuse | Emergency Stop behaviour |
 | R064 withdraw moves `PROPOSED` to `SUPERSEDED`; R067 a DMA proposal is a suggestion item that creates no artifact until the owner approves a version | reuse | The approval path |
 | R065 only the owner or a named delegate approves | depend; **note** | Result FOUNDER_RESERVED: tenant isolation is tested; the owner-or-delegate check cannot be proved from code and the Founder accepted this on 2026-12-10 |
-| R035 and R044 purges; **R045 erasure removes context and ledger rows** (all PASS) | **conflict / exclude** | Conflict with R036 and with Article XI; excluded and escalated if they affect implementation |
+| R035 and R044 purges; **R036 deletion-record operation; R045 erasure removes context and ledger rows** (all PASS) | **conflict / exclude** | R045 conflicts with Article XI; the erasure semantics of R036, R035 and R044 are unresolved with it. All are excluded and escalated if they affect implementation. |
 | State | caveat | Merged (#720) per `PROJECT_STATE.md`; flags `dma_context_read_enabled` and `dma_improvement_ledger_enabled` default off. The runtime and flags are unverified, which is why ledger integration is Milestone C. |
 
 **WC-214 (first-release skills; skill 1b is not the host).**
@@ -150,7 +154,7 @@ An owner is told, in their own words, about one factual thing on their public we
 | F1 | **Resolved by the Founder:** P7 hosts the website-first correction. WC218-R221 and R224 are the basis. Skill 1b is not the host. | The ledger check must not silently move the proof back to skill 1b. The verification logic stays packet-owned. |
 | F2 | No row in WC-174, 213, 214, 217 or 218 covers an independent comparison of approved against published content, outcome verdicts, or source-capability declarations. The nearest are the WC-217 exact-content digest and `RECONCILING` patterns. | This contract adds that part and reuses the rest. |
 | F3 | The existing skill-1b day-7 replay returns fields the real Places source is reported not to provide. | Recorded as a finding (R002); the existing fixture is not edited. |
-| F4 | Removal behaviours (WC213-R035, R036, R044, R045; WC174-R011) conflict with, or are not reconciled with, Article XI; R045 is marked PASS. | Excluded and escalated if they affect implementation. |
+| F4 | Removal behaviours (WC213-R035, the deletion-record operation of R036, R044, R045; WC174-R011) conflict with, or are not reconciled with, Article XI; R045 is marked PASS. | Excluded and escalated if they affect implementation; Milestone C stops if append-only recording cannot be had without invoking them. |
 | F5 | WC-213's flags default off and its runtime is unverified. | Ledger integration moves to Milestone C and depends on confirming the mechanism works. |
 | F6 | P7's `PREPARE_SITE_CHANGES` needs a domain and hosting control fact or a brand kit (R229). | The test business must satisfy it before Milestone B. |
 | F7 | P7 emits a `PREDICTION` range (R223). | Not outcome evidence; labelled and excluded from the proof. |
@@ -183,7 +187,7 @@ Every normative obligation has one stable ID. Milestone tags: **A** evidence mod
 | WC224-R019 | B | **BLOCKED until WC212-R111, the terms-of-use decision and a nominated test business:** on one genuine, eligible, Founder-controlled business with a real website, hosted by P7, the chain runs end to end: gap found, owner approves exact text, owner applies it, WAOOAW re-reads the anonymous rendered public page, and the verdict is recorded | WC174-R011; WC218-R221 |
 | WC224-R020 | B | The verification observation is made by WAOOAW from outside the owner's session, under conditions comparable to the baseline | |
 | WC224-R021 | C | A marketing expert rates the judgement and recommendation against a rubric; the rating is recorded separately from the outcome verdict and neither substitutes for the other | |
-| WC224-R022 | C | **Integration with the existing WC-213 Customer Evidence Ledger mechanism:** the evidence chain is recorded append-only and the recorded chain replays correctly, after the WC-213 runtime and flags are confirmed working and the constitutional dependency is checked; a correction appends a superseding entry; no deletion, purge or erasure behaviour is implemented or inherited | WC213-R036, R043 |
+| WC224-R022 | C | **Integration with the existing WC-213 Customer Evidence Ledger mechanism, limited to append-only event recording and replay:** the evidence chain is recorded append-only and the recorded chain replays correctly, after the WC-213 runtime and flags are confirmed working and the constitutional dependency is checked; a correction appends a superseding evidence entry and never erases or rewrites earlier evidence; the deletion-record operation of WC213-R036 and the removal behaviours of WC213-R035, R044, R045 and WC174-R011 are not invoked, implemented, inherited or tested; if the WC-213 implementation cannot provide append-only recording without invoking them, Milestone C stops and returns to the Founder | WC213-R043 (applicable parts); WC213-R029 (pattern) |
 | WC224-R023 | C | An owner correction or rejection is recorded as a learning signal and changes the next draft | WC213-R033 |
 | WC224-R024 | X | P7's website audit finds the gap by observation before asking; it asks only what it cannot observe; a gap outside the bounded first-target kind is recorded as a finding and not corrected | WC218-R219, R220 |
 | WC224-R025 | X | The first target stays one factual or business-description gap on the website; no operation widens it to an audit, an SEO campaign or several corrections | |
@@ -221,7 +225,7 @@ Every normative obligation has one stable ID. Milestone tags: **A** evidence mod
 
 **Milestone A done when:** every Milestone A requirement has a passing executable test in the repository Docker runners at the exact head recorded in the pull request body; the evidence model, event shapes, verdict logic and synthetic replay run **in memory with no live WC-213 ledger write**; the specification is approved; the requirement ledger is validated; the author review (code, tests, security, compatibility, failure handling, rollback) is complete and bound to the head commit; no excluded behaviour exists; and the handoff to the Founder is made.
 
-**Milestone B done when:** its dependencies are cleared by the Founder, the P7 readiness gate is met, the chain runs on the genuine business, and the verdict and observation records exist. **Milestone C done when:** the WC-213 ledger integration is proved append-only and replayable (after the runtime, flags and constitutional dependency are checked) and the expert rating is recorded. Milestones A, B and C are separately identifiable and separately accepted. None of them is the proof of the employed-professional model.
+**Milestone B done when:** its dependencies are cleared by the Founder, the P7 readiness gate is met, the chain runs on the genuine business, and the verdict and observation records exist. **Milestone C done when:** the WC-213 ledger integration is proved append-only and replayable without invoking the deletion-record operation or any other unresolved removal behaviour (after the runtime, flags and constitutional dependency are checked) and the expert rating is recorded. Milestones A, B and C are separately identifiable and separately accepted. None of them is the proof of the employed-professional model.
 
 **Five independent proofs before the first proof is called successful.** Expertise (a marketing expert rates it sound against a rubric); Governance (no unapproved action or prohibited claim can pass); Execution (approval and owner-executed action are separately evidenced); Outcome (the public page reflects the approved change, independently observed); Learning (the ledger holds the full chain and supports replay).
 
@@ -230,7 +234,7 @@ Every normative obligation has one stable ID. Milestone tags: **A** evidence mod
 Stop and report to the Founder if any of the following occurs.
 
 - Any requirement would need standing delegated authority, an executor, a publication, a channel integration, or a change to tool declarations.
-- Milestone A would need a live WC-213 ledger write; or Milestone C's ledger work would implement or depend on retention, purge or erasure, inherit WC213-R045 or another removal behaviour, or the WC-213 mechanism does not work in the runtime.
+- Milestone A would need a live WC-213 ledger write; or Milestone C's ledger work would implement, invoke, inherit or test the deletion-record operation of WC213-R036 or any of R035, R044, R045 or WC174-R011's removal; or the WC-213 mechanism cannot provide append-only recording without invoking unresolved removal behaviour; or it does not work in the runtime. Milestone C stops and returns to the Founder.
 - A fixture would return a field its declared source cannot provide, or a version field would have to be invented to satisfy a schema.
 - The target field cannot be identified consistently between baseline and verification.
 - The first target would widen beyond one factual or business-description gap on the website, or the proof would move away from P7 without the Founder's decision.
