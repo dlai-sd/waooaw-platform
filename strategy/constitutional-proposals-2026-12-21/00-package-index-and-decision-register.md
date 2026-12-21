@@ -13,9 +13,10 @@
 | 2 | Amendment: Rule F, bounded delegated authority | [02](02-amendment-proposal-rule-f-delegated-authority.md) | Draft; not usable until ratified |
 | 3 | Amendment: Article XI against purge and erasure | [03](03-amendment-proposal-article-xi-and-erasure.md) | Draft; needs the Analyst's and a legal review |
 | 4 | Status of Amendments 001 and 002 against the evidence | [04](04-amendments-001-002-status-reconciliation.md) | Finding; closed by the Founder on 2026-12-21 |
-| 5 | Independent Analyst review recommendation | section 3 below | Recommendation |
+| 5 | Independent Analyst review | `reviews/R-2026-12-21-constitutional-analyst-package-review.md` | Done 2026-12-21 (advisory); corrections applied to 01, 02, 03 (revision 2) |
 | 6 | Decision register for ADR-069 decision 6 and ADR-070 | section 4 below | Register |
 | 7 | A-001 test of Amendments 001 and 002; check of WIOM, GEOM and AVD-001 | [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md) | Finding; the Founder closed it on 2026-12-21 |
+| 8 | Prospective scope for Amendment 002's derivation permission | [06](06-amendment-002-prospective-scope-proposal.md) | Proposal; **awaiting the Founder's decision B**; changes no constitutional text |
 
 Order I recommend the Founder reads them: 04 first (it decides whether everything else rests on ratified text), then 01, then 03 and 02.
 
@@ -63,7 +64,8 @@ Ratification wording for customers; the 90-day disclosure text; any Work Contrac
 
 1. ~~Whether 04's outcome is A or B~~ Closed 2026-12-21: ratified now (see section 2).
 2. Adopt, amend or decline the Resolution draft [01]; confirm its number.
-3. Whether to run the Analyst review (section 3).
-4. Route A or B for Article XI, and whether to commission the legal review.
+3. ~~Whether to run the Analyst review~~ Done 2026-12-21; its advice is applied to drafts 01, 02 and 03.
+4. Route A or B for Article XI (the Analyst advises Route A), and whether to commission the legal review.
 5. Whether Rule F proceeds now or waits until standing authority has a first customer need.
 6. ADR-069 decision 6 and ADR-070.
+7. Decision B: the prospective scope for Amendment 002 ([06](06-amendment-002-prospective-scope-proposal.md)).
