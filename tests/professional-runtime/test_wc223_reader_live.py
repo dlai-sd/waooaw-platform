@@ -213,7 +213,11 @@ def test_the_models_nothing_here_fits_on_a_longer_message_is_its_verdict_and_is_
     nothing = {"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None, "nextPieceId": "serv"}
     known = frozenset({"serv"})
     # A short reply keeps the rules as a second chance: nothing is trusted.
-    assert sanitise_reading(nothing, "why", known, trust_empty=False) == {"schemaVersion": "1.0", "facts": [], "nextPieceId": "serv"}
+    assert sanitise_reading(nothing, "why", known, trust_empty=False) == {
+        "schemaVersion": "1.0",
+        "facts": [],
+        "nextPieceId": "serv",
+    }
     assert split_reading(sanitise_reading(nothing, "why", known, trust_empty=False)) == (None, "serv")
     # A message of several words: the model's verdict goes to the agent, so the whole message is not put on the tile just asked about.
     trusted = sanitise_reading(nothing, "why", known, trust_empty=True)
@@ -229,7 +233,11 @@ def test_the_models_pick_of_the_next_piece_is_kept_only_when_it_is_a_piece_it_wa
     known = frozenset({"where", "serv", "fee"})
     quiet = {"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None}
     # A pick on its own is a usable reading (a plain "hi" still lets the model choose a better first question).
-    assert sanitise_reading({**quiet, "nextPieceId": "serv"}, None, known) == {"schemaVersion": "1.0", "facts": [], "nextPieceId": "serv"}
+    assert sanitise_reading({**quiet, "nextPieceId": "serv"}, None, known) == {
+        "schemaVersion": "1.0",
+        "facts": [],
+        "nextPieceId": "serv",
+    }
     assert sanitise_reading({**READING, "nextPieceId": "fee"}, "where", known)["nextPieceId"] == "fee"
     # A piece it was not given, a non-string, or no list of pieces at all is not kept, and with nothing else read the answer is dropped.
     assert sanitise_reading({**quiet, "nextPieceId": "made_up"}, None, known) is None

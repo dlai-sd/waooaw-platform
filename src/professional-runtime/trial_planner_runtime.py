@@ -687,7 +687,9 @@ class GatedPlannerHook:
         timeout = reader_timeout(self._environ)
         deadline = time.monotonic() + timeout
         pieces = piece_catalogue(self._data_directory, business_type)
-        known_pieces = frozenset(piece["pieceId"] for piece in pieces) | frozenset(str(piece_id) for piece_id in (piece_states or {}))
+        known_pieces = frozenset(piece["pieceId"] for piece in pieces) | frozenset(
+            str(piece_id) for piece_id in (piece_states or {})
+        )
         try:
             text, question = reader_input(owner_text, language_code, pointed_piece_id, piece_states, pieces)
 
