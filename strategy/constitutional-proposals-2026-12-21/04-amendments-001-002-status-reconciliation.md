@@ -1,6 +1,6 @@
 # Reconciliation of the Status of Amendments 001 and 002
 
-**Status:** PROPOSED. This is a finding and a recommended correction. It changes no constitutional file and ratifies nothing.
+**Status:** CLOSED by the Founder on 2026-12-21. Finding kept as the record of why. The Founder does not recall a ratification in July 2026 and decided: "Agree, but ratify them now without waiting for the Analyst" and "dont leave things pending/waiting". Both amendments are therefore ratified as of 2026-12-21 (outcome B below, ratified immediately). The record is on branch `ib/224/amendments-001-002-ratification-record` (commit `47991a22`: both headers, both footers and one `INSTITUTION-REGISTRY.md` row; the amendment text is unchanged) and is not yet on `main`.
 **Date:** 2026-12-21
 **Prepared by:** Chief Enterprise Architect (Office 04), under the Founder's drafting authorisation of 2026-12-21
 **Decision owner:** Founder
@@ -51,6 +51,8 @@ Whichever applies, three actions follow:
 2. The footer text is corrected only by an edit the Founder authorises, because these are constitutional chapters.
 3. The GOAL-001 Phase 5 block is corrected to match its own table, as housekeeping.
 
-## 5. Until the Founder acts
+## 5. Founder's decision, and one point to keep in view
 
-The package treats the status of A001 and A002 as **unresolved**. It neither declares them ratified nor unratified until the Founder confirms his own act. Every AI-office record says ratified; none is primary evidence. The Resolution, Rule F and erasure proposals cite the amendments' clauses as the text on file and carry this caveat; outcome B would delay any reliance on them.
+The Founder ratified both amendments on 2026-12-21, so the Resolution, Rule F and erasure proposals may cite their clauses as ratified text once the record reaches `main`.
+
+One point is recorded, not decided: the A-001 procedure (disclosure, 90-day wait, prospective only, 90-day termination window) applies to an amendment that reduces rights, alters a Constitutional Floor or expands platform commercial authority. Each amendment states that it "extends, does not modify" Article IX or Article VI, and Amendment 002 states that Customer Evidence Ledger ownership and immutability are unchanged. On those statements the procedure is not triggered, but neither the Analyst nor I tested that. The Analyst's later review of the Article XI and Rule F drafts can include it.

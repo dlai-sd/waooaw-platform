@@ -25,7 +25,7 @@ Order I recommend the Founder reads them: 04 first (it decides whether everythin
 | Calendar approval rule (second version) | **Decided** | Proposal section 8 row 7; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4; [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
 | Hybrid package model | **Decided** as a product architecture rule; kept out of the Resolution (principle 7 unchanged) | Proposal section 8 row 5; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4 |
 | `PublishSandboxOnly` restriction in Rule F | **Confirmed** as part of the authority decision; Rule F stays unusable until ratified | [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
-| Status of Amendments 001 and 002 | **Unresolved** until the Founder confirms his own act; neither ratified nor unratified is declared | [04](04-amendments-001-002-status-reconciliation.md) |
+| Status of Amendments 001 and 002 | **Decided (Founder, 2026-12-21):** ratified now; the July 2026 record is superseded | [04](04-amendments-001-002-status-reconciliation.md); record on branch `ib/224/amendments-001-002-ratification-record` (`47991a22`) |
 | Constitutional package | **Drafting authorised** (not ratification, not implementation) | This package |
 | Milestone B | Not authorised; the test business is the one input needed | `strategy/FOUNDER-PROPOSAL-2026-12-21-wc224-milestone-b-proposed-decisions.md` (PR #740) |
 
@@ -60,7 +60,7 @@ Ratification wording for customers; the 90-day disclosure text; any Work Contrac
 
 ## 6. Open Founder decisions after this package
 
-1. Whether 04's outcome is A or B (did you ratify Amendments 001 and 002 on 2026-07-27?).
+1. ~~Whether 04's outcome is A or B~~ Closed 2026-12-21: ratified now (see section 2).
 2. Adopt, amend or decline the Resolution draft [01]; confirm its number.
 3. Whether to run the Analyst review (section 3).
 4. Route A or B for Article XI, and whether to commission the legal review.

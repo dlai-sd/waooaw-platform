@@ -25,7 +25,7 @@ Recommended by the Analyst (Q3): a **Founder Resolution** (precedent: FR-001, `C
 |---|---|
 | Rule F, delegated authority | [02](02-amendment-proposal-rule-f-delegated-authority.md): separate amendment. Not usable until ratified |
 | Article XI (no deletion) against purge and erasure | [03](03-amendment-proposal-article-xi-and-erasure.md): separate amendment |
-| Whether Amendments 001 and 002 are ratified | [04](04-amendments-001-002-status-reconciliation.md). This Resolution cites them as the text on file, with their ratification status unresolved, and is subject to that finding |
+| Whether Amendments 001 and 002 are ratified | [04](04-amendments-001-002-status-reconciliation.md). Ratified by the Founder on 2026-12-21; this Resolution cites them as ratified text |
 
 ## 3. Proposed operative text
 
