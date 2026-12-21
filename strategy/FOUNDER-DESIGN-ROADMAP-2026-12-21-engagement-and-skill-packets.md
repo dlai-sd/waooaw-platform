@@ -1,9 +1,9 @@
-# Founder Design Roadmap: Outcome-Proven Skill Packets
+# Founder Design Roadmap: The Employed Digital Professional and Its Skill Packets
 
 **Status:** PROPOSED for Founder review. Not a Work Contract, not an ADR, not a specification, not implementation authority. No change to `ROADMAP.md`.
-**Date:** 2026-12-21
+**Date:** 2026-12-21 (revision 2: adds the engagement model after the Founder's challenge "I still don't see how this will deliver value ... remembering context from earlier conversations and continue to deliver value")
 **Prepared by:** Chief Enterprise Architect (Office 04), recording the Founder's brainstorming session of 2026-12-21
-**Constitutional companion:** [`FOUNDER-PROPOSAL-2026-12-21-outcome-proven-digital-professionals.md`](FOUNDER-PROPOSAL-2026-12-21-outcome-proven-digital-professionals.md) (enduring principles; this file is the engineering direction that follows from them)
+**Constitutional companion:** [`FOUNDER-PROPOSAL-2026-12-21-continuously-valuable-digital-professionals.md`](FOUNDER-PROPOSAL-2026-12-21-continuously-valuable-digital-professionals.md) (enduring principles; this file is the engineering direction that follows from them)
 **Related paper:** [`WAOOAW-EXPERTISE-PLATFORM-business-paper-v2-2026-12-21.md`](WAOOAW-EXPERTISE-PLATFORM-business-paper-v2-2026-12-21.md) (ground work, not an authored position of the Founder)
 
 ## How to read this file
@@ -25,6 +25,17 @@ Every statement carries its evidence class. The next session must not blur them.
 
 **What the gap is, in the Founder's words:** current WAOOAW "lacks AI-native domain-specific intelligence" that the customer receives "in terms of completed tasks for them". [D]
 
+**The Founder's second challenge (2026-12-21), which reframes the first proof.** The skill-packet proof alone does not show how value reaches customers "with different domain and remembering context from earlier conversations and continue to deliver value on it". The Founder's example, for Digital Marketing under a Starter package: [D]
+
+| Phase | What happens |
+|---|---|
+| First 10 minutes | Induct: the agent learns the business through a jigsaw puzzle of 20+ pieces. |
+| Next 25 minutes | From that understanding and the hired package, create a goal and a supporting strategic plan. |
+| Remaining month | Keep delivering through small skills. A theme creator makes a master theme and sub-themes per post; a narrator writes the screenplay and dialogue per post; a video creator adapts the content to each platform's own character (YouTube, LinkedIn and Instagram differ); approval skills work with the customer to a schedule and chase; the post is published; a performance skill fetches metrics, plans improvement and gives status when asked. |
+| Beyond content | This is one track (content creation and publishing). SEO and other digital-marketing activities are further tracks of the same professional. |
+
+The Starter figures in that example (8 posts, 2 ad boosts, 1 campaign, profile and catalogue arrangement) are **illustrative**, not an approved commercial specification (see section 2A and the open items).
+
 **What the repository shows, per agent.** [R]
 
 | Agent | State |
@@ -38,7 +49,7 @@ Every statement carries its evidence class. The next session must not blur them.
 
 ## 2. Product definition: the Skill Packet
 
-**The product is the Skill Packet, not the conversation engine.** A packet is specialised judgement, governed action and proof of outcome. Customers pay for a task completed through that packet. [D]
+**The skill packet is the unit of reusable professional capability. The product the customer buys is the employed Digital Professional, and the customer experiences cumulative value in the sustained engagement (section 2A).** Customers pay for work completed through specialised judgement, governed action and evidence. Revision 1 of this record said "the product is the Skill Packet"; that was too narrow and is superseded. [D]
 
 **What DMA skills already are.** [R]
 
@@ -55,6 +66,76 @@ Every statement carries its evidence class. The next session must not blur them.
 **Three dimensions of expertise, one packet.** Business expertise (what the business needs), channel expertise (how to improve presence on a particular channel) and execution expertise (how to get the change made and prove it) are capabilities within one professional's packet, never three agents or three products. [D]
 
 **Product principle.** WAOOAW never sells "Google optimisation", "website optimisation" or "Instagram optimisation". It sells business outcomes delivered through whichever channels fit. [D]
+
+## 2A. The employed professional: the engagement architecture
+
+**Layers.** [D] The skill packet sits inside a larger structure. Constitutional governance, trust controls, customer authority and audit apply across every layer.
+
+```
+Customer interaction        conversation, approval, instructions, status
+        |
+Persistent Professional Context     business understanding, relationship history, strategy, work, evidence, performance
+        |
+Professional planning and orchestration   package capacity, goals, strategic plan, workstream priorities, scheduling
+        |
+Workstreams   (continuous areas of work: content and publishing, SEO, business presence and reputation,
+               advertising and campaigns, marketing intelligence)
+        |
+Skill packets   specialised judgement, governed action, evidence of completion
+        |
+Tools, channels, external platforms   content generation, video, websites, social platforms, analytics
+
+Feedback loop: execution and performance continuously update the Persistent Professional Context,
+which informs the next planning decision and the next skill.
+```
+
+**Four concepts, kept distinct.** [D]
+
+| Concept | Meaning |
+|---|---|
+| Professional engagement | The ongoing relationship: business understanding, history, package, expectations, decisions, commitments |
+| Goals and strategic plan | What the professional is trying to achieve, why, by when, within the package. Versioned; the customer approves changes. |
+| Workstreams | Continuous areas of work. Eight monthly posts are eight coordinated deliverables inside one approved strategy, not eight unrelated pieces. |
+| Skill packets | Reusable specialised capabilities that perform activities within workstreams. Every skill inherits the relevant business and strategic context; the video creator never starts from a blank prompt. |
+
+**Persistent Professional Context.** [D] More than a transcript store. Structured, versioned and evidence-backed; each fact states its source, time, and whether the customer confirmed it or the professional inferred it. A new conversation retrieves the relevant current context, not thousands of messages. A customer correction updates the authoritative record and informs future skills. The model may change; the context and the relationship must not disappear.
+
+| Memory | Holds |
+|---|---|
+| Business | Identity, services, location, customers, competitors, brand personality, facts |
+| Relationship | Conversations, preferences, corrections, decisions, commitments, approvals |
+| Strategic | Goals, objectives, approved plans, priorities, milestones, package entitlements |
+| Operational | Active workstreams, tasks, assets, themes, calendars, revisions, pending approvals |
+| Performance | Published work, observations, metrics, outcomes, earlier recommendations, lessons |
+
+**The induction is understanding, not a questionnaire.** [D] The 20+ pieces build a business understanding profile: what we know and how, what the customer confirmed, what we inferred, what is unknown, what needs investigation. Ten minutes must establish enough understanding to **begin planning**, not complete every piece; the picture keeps improving through the engagement. The professional observes public evidence first and asks only what it cannot observe.
+
+**Platform flavour is expertise.** [D] Instagram, YouTube and LinkedIn do not receive one creative at different sizes. Each channel has its own character and audience expectation, which the content workstream must know.
+
+**What already exists in the repository (reuse before designing).** [R]
+
+| Layer in the picture | Repository record | State and caveat |
+|---|---|---|
+| Three-phase journey (induct, goal setting, operations), calendar, docked conversation | `ROADMAP.md` section 10; `work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md` (AO-M1) | The Founder's own model of 2026-11-26. `SPRINT-REGISTRY.md` shows WC-174 **groomed, build not authorised**. `PROJECT_STATE.md` records later customer-journey chunks (WC-176) as implemented on a branch; I did not verify how much of WC-174 is built. |
+| Persistent Professional Context | `work-contracts/WC-213-owner-memory-and-loop.md`: `context.read` (facts, profile, goals, connections, approved offers, brand) per relationship with provenance and retention; Said and Observed stored side by side; row-security isolation; erasure; improvement ledger | Merged as #720 per `PROJECT_STATE.md`; flags `dma_context_read_enabled` and `dma_improvement_ledger_enabled` default **off**. I did not check the code or the flags in Demo. |
+| Planning and orchestration | `src/digital-marketing-agent/contracts/planner-declaration.v1.json`, `planning-contract.v1.json`, `goal-ladder.v1.json`; ADR-072 (the shared planner); WC-216 rules and scheduler | Present. The planning contract supports three goal types and forbids publication, provider mutation, advertising spend and lead contact as planning side effects. |
+| Workstreams | `src/digital-marketing-agent/contracts/tracks.v1.json` | **Not the same vocabulary.** It defines four tracks covering 12 skills: Digital Footprint, Online Reputation, Lead Generation, Customer Acquisition. The picture's five workstreams (content, SEO, presence, advertising, marketing intelligence) are not that list. Reconcile before inventing a third vocabulary. |
+| Skill packets | 41 skills and 130 operations (`ai-native/scorecard.v1.jsonl`), including the Founder's named skills: `CAMPAIGN_THEME_ENGINE`, `SCREENPLAY_AND_NARRATION`, `STORYBOARD_AND_PREVIEW`, `VISUAL_AND_VIDEO_CONTENT`, `SOCIAL_CONTENT_CREATION_AND_PUBLISHING`, `CAMPAIGN_MANAGER`, `MARKETING_PERFORMANCE_AND_IMPROVEMENT` | Present. Outcome proof is the missing part (section 7). |
+| Package governance | `architecture/reference/billing/dma-bundle-definitions.md` | **Gap.** Starter is defined as resource rations per 30 days: 80 mid-tier model calls, 0 frontier calls, 0 video clips, 5 images, 30 WhatsApp windows, and a ₹2,000 minimum ad-spend wallet. It is not "8 posts, 2 ad boosts, 1 campaign". A deliverable-based package would need a Founder decision and a mapping to the cost floors (C-089). |
+| Constitutional ledgers | `constitution/AMENDMENT-002-DERIVED-KNOWLEDGE.md`; Article VI (Three-Ledger Model) | Define where a professional's accumulated understanding may live. Persistent context must conform. |
+
+**Why the first proof is still the first step, and what it is now.** The persistent-context and planning layers are largely specified or delivered; what no record shows is that **any** skill completes a customer's real task and proves it. Without that, continuity carries unproven work forward. The first proof is therefore the first thin slice through the loop, not the product. It must prove one skill packet completing and verifying one task (sections 7 to 9). The loop closure, in which a verified or unverified result changes the next plan, is a later milestone (section 9, Milestone D), separately authorised.
+
+**How the engagement generalises.** [D] The operating model is shared; the subject, the expertise, the workstreams and the evidence differ.
+
+| Professional | Persistent context holds | Continuing value |
+|---|---|---|
+| Digital Marketing | Business, brand, customers, channels, campaigns | Marketing strategy, content, publishing, optimisation |
+| Agriculture | Farm, soil, crops, location, season | Crop advice, monitoring, interventions, seasonal recommendations |
+| Tutor | The child's learning level and history, goals, guardian permissions | Lessons, exercises, assessments, personalised improvement |
+| Trading | Investor profile, risk boundaries, preferences, market context | Research, risk analysis, monitoring, authorised advisory output |
+
+The tutor must remember what the child has learned and not restart the programme each time; agriculture must remember the farm's crop history and the current season. This generalisation is a direction, not an authorisation.
 
 ## 3. Expertise architecture
 
@@ -176,6 +257,7 @@ An expert rating proves judgement quality. External re-observation proves task c
 | **A. Packet logic** | The source contract; fixtures that respect declared source capability; the deterministic verdict logic; the comparison contract; failure scenarios. Channel-independent. Website fixtures first, with Google as a capability declaration only. | Any live channel integration, Google OAuth, a generic observation framework, packet-architecture redesign |
 | **B. Real external proof** | The full approval-to-public-verification chain on one genuine, Founder-authorised business, website first | Other channels; any business-impact claim |
 | **C. Expert validation and ledger** | A marketing expert validates the judgement; the outcome chain is recorded and replayable | Generalisation |
+| **D. Loop closure** (proposed, separately authorised, not part of WC-224 as scoped) | A verified, unverified or conflicting outcome is written to the engagement context and a later planning decision demonstrably reads it, so the next plan or priority changes | Other agents; business-impact claims |
 
 **Milestone A failure scenarios (none of the unverified ones may score an outcome).** Approved but never executed; owner claims paste but the page is unchanged; publication or cache pending; provider rejects or modifies the content; an unrelated change elsewhere; approved content appears exactly. Add the observation-context-mismatch case (INDETERMINATE).
 
@@ -217,7 +299,7 @@ An owner-authorised API response is not proof of what an unauthenticated custome
 | 5 | Founder reviews and approves them | Pending |
 | 6 | Implementation authorisation, limited to Milestone A | **Not authorised** |
 
-**Deviation sentence (for the Founder).** Step 0 differs from the roadmap because the roadmap proves DMA by iteration milestones, not by a measured customer outcome per skill; without it the AI-native claim stays unmeasured.
+**Deviation sentence (for the Founder).** Step 0 differs from the roadmap because the roadmap proves DMA by iteration milestones, not by a measured customer outcome per skill; without it the AI-native claim stays unmeasured. **Open for the Founder:** `ROADMAP.md` section 10 already holds the engagement journey as WC-174 (AO-M1), groomed with the build not authorised, and includes results and read-back steps. The Founder should say whether the first proof is a deviation, or a story to be added to WC-174 or a later contract. I have not decided that.
 
 **Recommended WC-224 conditions.** [P]
 
@@ -247,6 +329,11 @@ Later, once WC-224 is approved: "Authorize Milestone A under its approved Work C
 | `ROADMAP.md` last updated 2026-11-26, while WC-212 to WC-223 were Founder-authorised per session since | The roadmap may need a Founder-approved refresh |
 | Genuine, eligible Founder test business with a real website | Milestone B cannot start without it |
 | Places-versus-description assumption | Verify against Google's own field list |
+| Workstreams (five in the picture) versus `tracks.v1.json` (four tracks, 12 skills) and the goal ladder | One vocabulary; do not invent a third |
+| Package expressed as deliverables (the Founder's illustrative 8 posts, 2 boosts, 1 campaign) versus the committed resource rations in `dma-bundle-definitions.md` | Package governance and cost floors (C-089) need a Founder decision and a mapping |
+| How much of WC-174 (modes, calendar, docked conversation) is built, and whether the WC-213 flags are on in Demo | Decides how much continuity can be shown today; not verified by me |
+| Conformance of persistent context with Article VI and Amendment 002 (I read only the opening of Amendment 002) | Customer data ownership, isolation, retention (the 90-day Trial default is a Founder decision, D6) and erasure |
+| Whether the first proof is a deviation or a story inside WC-174 | Determines the governance route |
 
 ## 12. Future evolution (nothing here is authorised)
 
@@ -272,6 +359,9 @@ The pattern may extend to the other agents after Milestones A, B and C. Each wou
 | Approval, execution and verification are distinct evidence | An approved proposal is not proof the action happened; owner-pasted is not autonomous | A single state machine; scoring on approval | Skill 1b has the owner approve and paste (`skill-1b-day-2-fixes-and-owner-tasks.json`); no website executor exists (WC218-R230) | The separation and the verdict table |
 | The score is not the proof | The 28-point movement is a WAOOAW-calculated weighted checklist | Using the checklist score as the primary outcome | `setup-checklist.v1.json` weights | Only VERIFIED earns an outcome score |
 | Governance applies to our own engineering | A document, a draft or a reviewer's recommendation does not authorise implementation | Starting Milestone A on a reviewer's support | `constitution/BOOTSTRAP.md` implementation gate; ROADMAP section 8 | The three-permission separation |
+| The product is the employed professional, not the skill | The customer experiences cumulative value across an ongoing engagement; a proven skill with no memory or plan restarts each time. The Founder's challenge of 2026-12-21 | Revision 1's "the product is the Skill Packet" and a skill-only proof as the whole story | The Founder's three-phase example; the same model already sits in `ROADMAP.md` section 10 (WC-174, 2026-11-26) | The engagement model and its persistent context |
+| Persistent context is reused, not redesigned | WC-213 already specifies per-relationship context with provenance, Said and Observed, isolation and erasure | A new memory store designed beside it | `work-contracts/WC-213-owner-memory-and-loop.md` WC213-R027 to R045 | Reuse before replacement |
+| Do not mix constitutional principle with engineering direction | Principles endure; engineering paths change | One merged document | Amendment and Founder-proposal conventions in `constitution/` and `strategy/` | The two-file separation |
 
 ## 14. Design continuity and non-negotiable constraints (instructions to every later session)
 
@@ -289,14 +379,18 @@ Every Platform IT Expert, Solution Architect, Enterprise Architect or Genesis se
 10. Never name a skill, or define a skill's identity, after a channel.
 11. State the evidence limit of every provider (what it can and cannot establish) before building on it.
 12. When this record and the repository disagree, report the disagreement to the Founder; do not resolve it silently.
+13. Treat the product as the employed professional with persistent context, a versioned plan and workstreams. Never reduce a task to "make one skill or one conversation better" without stating how it serves the engagement.
+14. Reuse the Founder's recorded engagement model (`ROADMAP.md` section 10, WC-174) and the persistent-context contract (WC-213) before proposing any new journey, memory or planning structure.
+15. Never let a skill start from a blank prompt: it inherits the relevant engagement context, and its outcome is written back to it.
+16. Never state a package allowance as a deliverable count unless the Founder has approved that package definition.
 
 ## 15. Status
 
 | Item | Status |
 |---|---|
-| This design direction | Accepted in conversation as the design approach (2026-12-21); not ratified |
-| Constitutional proposal | PROPOSED |
-| ROADMAP deviation | Awaiting the Founder's written decision |
+| This design direction | Accepted in conversation as the design approach (2026-12-21); the engagement model is the Founder's own (2026-11-26 and 2026-12-21); not ratified |
+| Constitutional proposal | PROPOSED (revision 2) |
+| ROADMAP deviation or WC-174 story | Awaiting the Founder's decision |
 | WC-224 and its specification | Not drafted; awaiting authorisation |
 | Source code, fixtures, implementation | Not authorised |
 | Broader platform generalisation | Out of scope |
