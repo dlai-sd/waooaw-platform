@@ -56,6 +56,22 @@ Each is a recommendation for a narrow first proof, not a production architecture
 
 Fetch-worker spend; authentication or security approval; terms-of-use approval; any Demo deployment; writing or running the proof-lane observer or driver; contacting the test business; a pull request, push or platform-state refresh for Milestone B work from this record (the docs-only pull request that carries this record was separately approved by the Founder on 2026-12-21); any change to production code; any change to WC-224, its specification or its ledger.
 
-## 7. How this record is used
+## 7. Gate 4 candidates (Founder, 2026-12-21)
+
+The Founder confirmed he controls both businesses and their websites. This is a proposal that the Founder accepted in conversation ("ok done"); it does not authorise Milestone B, contact with either business, or running the proof.
+
+| | `dlaisd.com` (rehearsal) | `yashus.in` (proof of record) |
+|---|---|---|
+| Business | DLAI Satellite Data (OPC) Pvt Ltd, a single-page crop-insight site | Yashus Digital Marketing Pvt Ltd, a Pune digital marketing agency, WordPress |
+| Editor | The Founder (owner, approver and editor) | To be named by the Founder (the person at Yashus who already edits the WordPress site) |
+| `robots.txt` | None (404 on 2026-12-21), so no automated-access limit is stated | Blocks only admin, author, search and product-tag paths; public pages open |
+| Open items | How the page is edited; the host; the host's terms; the `domain_hosting_control` fact; a brand kit | The host; the host's terms; the editor's name; the `domain_hosting_control` fact; a brand kit |
+| Caution | The Founder is owner, approver and editor, so it looks self-run; avoid the changing figures ("Data updated: 2 weeks ago", crop percentages) as the target | It is a marketing agency, not a typical small-shop customer |
+
+Rules for both: the professional finds its own gap, and a human-supplied gap is not a substitute; the owner or editor makes the change; no credential is shared with WAOOAW; WAOOAW verifies as an anonymous visitor. Only the public home pages were read, once, to judge suitability; no proof was run and no one was contacted.
+
+`cp.demo.waooaw.com` (the WAOOAW portal) was considered and set aside as the proof target: it is WAOOAW's own product, a change to it is a code deployment rather than an owner edit, observing it would grade WAOOAW with WAOOAW's own evidence (Amendment A-003), and Demo is stopped daily (it returned 404 at 16:37 UTC). It may later serve to test the observer without being claimed as a customer outcome.
+
+## 8. How this record is used
 
 The Founder may adopt, amend or decline it. If adopted, it becomes the reference for a later, separate Milestone B authorisation, which will name its own scope. Adopting this record does not authorise Milestone B.
