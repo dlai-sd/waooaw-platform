@@ -133,10 +133,21 @@ which informs the next planning decision and the next skill.
 | Planning and orchestration | `src/digital-marketing-agent/contracts/planner-declaration.v1.json`, `planning-contract.v1.json`, `goal-ladder.v1.json`; ADR-072 (the shared planner); WC-216 rules and scheduler | Present. The planning contract supports three goal types and forbids publication, provider mutation, advertising spend and lead contact as planning side effects. |
 | Workstreams | `src/digital-marketing-agent/contracts/tracks.v1.json` | **Not the same concept, and not a technical grouping.** The file defines four **tracks**: Digital Footprint, Online Reputation, Lead Generation, Customer Acquisition. Per its own description, the owner reads the track label, which is the profile dimension name; each track lists its skills, a minimum viable set, what it needs to act and what it needs to watch, with levels ACTING, WATCHING and OFF, and it feeds the trial goal calculator (WC-220). So a track is a customer-facing goal dimension that lists skills directly. The picture's five **workstreams** (content and publishing, SEO, business presence and reputation, advertising and campaigns, marketing intelligence) are an unmodelled concept: the professional's continuing areas of responsibility. Keep both; do not force one into the other, and do not fix their order in a chain until the Solution Architect has reconciled them. The review's proposed chain "goal, workstream, track, skill, evidence" puts tracks below workstreams, which the data does not support. |
 | Skill packets | 41 skills and 130 operations (`ai-native/scorecard.v1.jsonl`), including the Founder's named skills: `CAMPAIGN_THEME_ENGINE`, `SCREENPLAY_AND_NARRATION`, `STORYBOARD_AND_PREVIEW`, `VISUAL_AND_VIDEO_CONTENT`, `SOCIAL_CONTENT_CREATION_AND_PUBLISHING`, `CAMPAIGN_MANAGER`, `MARKETING_PERFORMANCE_AND_IMPROVEMENT` | Present. Outcome proof is the missing part (section 7). |
-| Package governance | `architecture/reference/billing/dma-bundle-definitions.md` | **Gap.** Starter is defined as resource rations per 30 days: 80 mid-tier model calls, 0 frontier calls, 0 video clips, 5 images, 30 WhatsApp windows, and a ₹2,000 minimum ad-spend wallet. It is not "8 posts, 2 ad boosts, 1 campaign". A deliverable-based package would need a Founder decision and a mapping to the cost floors (C-089). **Design review recommendation [P], not a decision:** a hybrid. Customer-facing, the package states what the professional commits to (workstreams included, delivery frequency and scope, approval and execution responsibilities, expected service level); internally, resource quotas (model calls, images, messaging, infrastructure) remain the cost controls. Keep today's resource definition as the authoritative implementation; do not turn the illustrative 8 posts, 2 boosts and 1 campaign into commitments until each deliverable has a cost floor. Note the ₹2,000 minimum ad wallet is already labelled "Customer-funded" in that table; the confusion to clear is that it shares a number with the Starter price (about ₹2,000 a month including GST, Founder decision 2026-11-20), and that WC-219 added a closed wallet. The customer-facing copy in section 3 of the file already avoids model-call counts but still counts resources (conversations, graphics, decisions), not service commitments. |
+| Package governance | `architecture/reference/billing/dma-bundle-definitions.md` | **Gap.** Starter is defined as resource rations per 30 days: 80 mid-tier model calls, 0 frontier calls, 0 video clips, 5 images, 30 WhatsApp windows, and a ₹2,000 minimum ad-spend wallet. It is not "8 posts, 2 ad boosts, 1 campaign". A deliverable-based package would need a Founder decision and a mapping to the cost floors (C-089). **Design review recommendation [P], not a decision:** a hybrid. Customer-facing, the package states what the professional commits to (workstreams included, delivery frequency and scope, approval and execution responsibilities, expected service level); internally, resource quotas (model calls, images, messaging, infrastructure) remain the cost controls. Keep today's resource definition as the authoritative implementation; do not turn the illustrative 8 posts, 2 boosts and 1 campaign into commitments until each deliverable has a cost floor. **Define three separate things and never collapse them into one number:** the customer entitlement (service, frequency, deliverables purchased), the internal resource budget (model calls, images, infrastructure, execution capacity), and third-party expenditure (the advertising wallet, platform charges, other customer-funded costs). Note the ₹2,000 minimum ad wallet is already labelled "Customer-funded" in that table; the confusion to clear is that it shares a number with the Starter price (about ₹2,000 a month including GST, Founder decision 2026-11-20), and that WC-219 added a closed wallet. The customer-facing copy in section 3 of the file already avoids model-call counts but still counts resources (conversations, graphics, decisions), not service commitments. |
 | Constitutional ledgers | `constitution/AMENDMENT-002-DERIVED-KNOWLEDGE.md`; Article VI (Three-Ledger Model) | Define where a professional's accumulated understanding may live. Persistent context must conform. |
 
 **Memory is one context with logical views, not five systems.** [P] The five kinds share identity, provenance, timestamps, relationship isolation and a correction mechanism. WC-213 stays the foundation unless code inspection shows otherwise. Its `context.read` covers business and strategic facts (facts, profile, goals, connections, approved offers, brand); the operational and performance memory (assets, themes, calendars, pending approvals, metrics, lessons) appear to sit in other stores (ledger, calendar, proposals), which I have not verified. A merged specification with flags default-off is not evidence of working memory. **Acceptance test:** a correction made in one conversation is visible in a skill's output two weeks later, in a new conversation, and after the underlying model is switched.
+
+**Memory needs a lifecycle, not only five categories.** [P] The five views share four properties:
+
+| Property | Why |
+|---|---|
+| Freshness | An old address or service price must not be treated as current |
+| Conflict resolution | A customer's statement and an external observation may disagree (WC-213 already stores Said and Observed side by side) |
+| Supersession | A corrected preference replaces the applicable old one without destroying history |
+| Permission and retention | Not every fact may be kept or reused for ever (WC-213 specifies retention and erasure) |
+
+I verified only the WC-213 specification for conflict, retention and erasure; freshness and supersession are unverified. **Continuity is not memory:** a Digital Professional must not merely remember its customer. It must keep an evolving, evidence-backed understanding of the customer, act consistently with the latest approved strategy, and use the results of its earlier work to decide what deserves attention next. The customer should never be asked to repeat information the professional already holds and knows to be current; the professional may ask for confirmation where information is stale, contradictory or materially important.
 
 **Engagement identity.** [P] Every skill invocation carries the customer relationship, the current approved plan version and the context version it read, so a skill never behaves like a context-free tool, and a model change does not lose them. WC-213 already scopes `context.read` to one relationship (WC213-R034); whether a plan version exists to carry is unverified.
 
@@ -170,7 +181,7 @@ The tutor must remember what the child has learned and not restart the programme
 
 ## 4. Customer interaction
 
-Investigate, judge, explain, recommend, obtain approval, deliver, then prove. In AI-native terms (`standards/AI-NATIVE-STANDARD.md`): observe before asking (rule 3), the agent decides the next step (rule 2), act inside the Decision Space (rule 6), improve from outcomes (rule 7). The customer's only steps are to talk, consent and approve.
+Investigate, judge, explain, recommend, obtain approval, deliver, then prove. In AI-native terms (`standards/AI-NATIVE-STANDARD.md`): observe before asking (rule 3), the agent decides the next step (rule 2), act inside the Decision Space (rule 6), improve from outcomes (rule 7). The customer should not need to carry out technical investigation or coordinate the professional's work. Customer involvement depends on the authorised execution mode: where execution is owner-operated, the professional gives clear instructions and records the customer's execution evidence.
 
 **Channel choice is specialised judgement, not technical routing.** The agent chooses a channel from evidence and explains why; the owner approves. It considers five tests: which channels exist; where this business reaches its customers; where the most meaningful observable gap is; whether WAOOAW can legitimately help correct it; whether the result can be verified independently. It must not choose a channel merely because it is technically accessible. Example: an artist whose enquiries arrive through Instagram and who has no website needs a different intervention from one whose enquiries arrive through a website and Google. [D]
 
@@ -198,15 +209,15 @@ The packet owns the relationship between the three and keeps the full chain in t
 |---|---|
 | Affirmative evidence that execution never occurred | NOT_VERIFIED |
 | Provider definitively rejects the change | NOT_VERIFIED |
-| Owner claims execution, no authoritative result available | INDETERMINATE |
-| Publication pending (until the observation deadline) | INDETERMINATE |
+| Owner claims execution; the page still shows the original; publication status unknown | INDETERMINATE |
+| Approved content pending publication or moderation (until the observation deadline) | INDETERMINATE |
 | Observation conditions not comparable to the baseline | INDETERMINATE |
-| Different content in the **target field being changed** | CONFLICTING |
+| The currently published target field is **affirmatively confirmed** to contain content that equals neither the original nor the approved text (published rewrite) | CONFLICTING |
 | Another actor changed the target field | CONFLICTING |
 | A change to an unrelated field | No effect on the verdict |
 | Observed content equals the approved content at the observation time | VERIFIED |
 
-An observation deadline is defined per experiment. After a terminal rejection the packet may record NOT_VERIFIED. A stale cache never becomes CONFLICTING or NOT_VERIFIED on its own.
+The distinction is between an uncertain observation and an established conflicting published state. Content that still equals the original is never CONFLICTING; it is INDETERMINATE until evidence settles it. An observation deadline is defined per experiment. After a terminal rejection the packet may record NOT_VERIFIED. A stale cache never becomes CONFLICTING or NOT_VERIFIED on its own. **Open:** whether a deadline that passes with the original still shown and no provider rejection converts INDETERMINATE to NOT_VERIFIED, or stays INDETERMINATE with "deadline elapsed" recorded. Either way it can never be VERIFIED or earn an outcome score; the specification must decide.
 
 **Comparison contract.** The approved text is the reference and stays exactly as approved. The observed text is stored exactly as read. Only an explicitly listed normalisation (Unicode form, harmless whitespace) is applied before comparison. Fuzzy or semantic matching never awards VERIFIED. The original text must differ from the approved text, otherwise an outcome could be claimed that the packet did not cause.
 
@@ -236,7 +247,7 @@ The strongest verification target for the first experiment is an anonymous, exte
 
 **Packet mode.** Human-executed, externally verified. The owner applies the change by hand; WAOOAW does not execute it and must never present it as autonomous.
 
-**The first experiment, in full.** [D] One genuine, eligible, Founder-controlled business with a real website. One actual content gap. One approved correction. The agent:
+**The first experiment, in full.** [D] **First target (explicit):** one factual or business-description gap on the genuine test business's website, unless the Founder changes the target. One genuine, eligible, Founder-controlled business with a real website. One approved correction. A future session must not widen it into a full website audit, an SEO campaign or several content improvements, even though skill 1b makes them available. One tension to hold: the agent must find the gap unprompted (step 1 below), but a gap it finds outside this bounded kind (a factual or business-description gap on the website) is out of scope for the first proof and is recorded as a finding only. The agent:
 
 1. identifies the gap without being told where to look;
 2. explains why it matters;
@@ -248,6 +259,17 @@ The strongest verification target for the first experiment is an anonymous, exte
 8. the evidence is recorded against the packet.
 
 ## 8. Proof boundaries
+
+**Milestones A, B and C establish the first verified skill-level outcome. They do not establish that the complete employed-professional experience has been proven.** A successful website-description packet does not prove that induction remembers the business, that the professional builds a strategic plan from the hired package, that workstreams coordinate several skills, that context survives conversations over several weeks, or that performance changes later planning (Milestone D tests only the last in part). A session must never announce that DMA is "proven" because one isolated skill passed. The employed-professional journey remains a separate proof obligation under WC-174 and the later engagement-loop work.
+
+| Employed-professional element | Proved by | State |
+|---|---|---|
+| Induction remembers the business | WC-174 and WC-213, with the cross-conversation test | Not proved |
+| A strategic plan from the hired package | WC-174 goal setting | Not proved |
+| Workstreams coordinate several skills | Engagement-loop work, not yet defined | Not proved |
+| Context survives weeks and a model switch | WC-213 runtime verification | Not proved |
+| Performance changes later planning | Milestone D | Not proved |
+| One skill completes and verifies a real task | Milestones A, B, C | Not proved (first proof, not yet authorised) |
 
 | Level | What it proves | Claimable at Step 0 |
 |---|---|---|
@@ -275,7 +297,7 @@ An expert rating proves judgement quality. External re-observation proves task c
 | **C. Expert validation and ledger** | A marketing expert validates the judgement; the outcome chain is recorded and replayable | Generalisation |
 | **D. Loop closure** (proposed, separately authorised, not part of WC-224 as scoped) | A verified, unverified or conflicting outcome is written to the engagement context and a later planning decision demonstrably reads it, so the next plan or priority changes | Other agents; business-impact claims |
 
-**Milestone A failure scenarios (none of the unverified ones may score an outcome).** Approved but never executed; owner claims paste but the page is unchanged; publication or cache pending; provider rejects or modifies the content; an unrelated change elsewhere; approved content appears exactly. Add the observation-context-mismatch case (INDETERMINATE).
+**Milestone A failure scenarios (none of the unverified ones may score an outcome).** Approved but never executed (NOT_VERIFIED); owner claims paste but the page still shows the original (INDETERMINATE); publication or moderation pending (INDETERMINATE); provider definitively rejects the content (NOT_VERIFIED); provider or another actor publishes a rewrite (CONFLICTING); an unrelated change elsewhere (no effect); approved content appears exactly (VERIFIED). Add the observation-context-mismatch case (INDETERMINATE).
 
 **Milestone B dependencies.**
 
@@ -308,14 +330,14 @@ An owner-authorised API response is not proof of what an unauthenticated custome
 
 | Step | Required | State on 2026-12-21 |
 |---|---|---|
-| 1 | Read the whole `ROADMAP.md` and establish alignment | Done: no listed Work Contract covers Step 0; it is a deviation under section 8 of `ROADMAP.md` |
+| 1 | Read the whole `ROADMAP.md` and establish alignment | Done. **No existing Work Contract has yet been confirmed to cover the complete first-proof scope.** I compared WC-174 only (it does not cover independent comparison of approved against published content, verdicts or source-capability declarations). I did not compare WC-214 (skill 1b), WC-213, WC-217 or WC-218. WC-174 is the existing engagement-model anchor. The Founder decides whether the proof is a child story under WC-174, a separately governed Work Contract, or a roadmap deviation, after the scope comparison is complete. It is not declared a deviation before that. |
 | 2 | Check C-059 and Work Contract conventions | Done: next free number WC-224 (WC-168 to WC-173 reserved); the template needs a requirement ledger bound to the contract digest and validated in Docker, and an AI-native conformance table |
 | 3 | Founder written approval of the deviation, recorded in `ROADMAP.md` section 6 and the Work Contract | **Not given** |
 | 4 | Draft WC-224 and its specification section, as DRAFT | **Not authorised** |
 | 5 | Founder reviews and approves them | Pending |
 | 6 | Implementation authorisation, limited to Milestone A | **Not authorised** |
 
-**Deviation sentence (for the Founder).** Step 0 differs from the roadmap because the roadmap proves DMA by iteration milestones, not by a measured customer outcome per skill; without it the AI-native claim stays unmeasured. **Open for the Founder: where the first proof is recorded.** The design review recommends a child story under WC-174. I compared scope against `work-contracts/WC-174-requirements.yaml` (36 requirements): it covers the modes, the calendar, themes and content on the calendar, publishing and reconciliation with a Demo read-back to a tester account, measurement and alerts, and a second fixture agent. **No requirement covers an independent comparison of approved against published content, verdicts, source-capability declarations, or website or Google verification.** So the first proof is an addition to WC-174's scope, not already inside it. Two consequences: (1) WC-174's ledger is bound to its contract digest, so a new story changes the contract, and `ROADMAP.md` section 8 treats a scope change as a deviation, so Founder written approval is still needed, only recorded in a different place; (2) WC-174's build is not authorised, so a child story would wait on, and couple a narrow proof to, a 36-requirement contract. My recommendation: a small separate contract (WC-224) that states "relates to WC-174" and does not depend on WC-174's build. The Founder decides. I have not decided it.
+**Deviation sentence (only if the Founder chooses the deviation route).** Step 0 differs from the roadmap because the roadmap proves DMA by iteration milestones, not by a measured customer outcome per skill; without it the AI-native claim stays unmeasured. **Open for the Founder: where the first proof is recorded.** The design review recommends a child story under WC-174. I compared scope against `work-contracts/WC-174-requirements.yaml` (36 requirements): it covers the modes, the calendar, themes and content on the calendar, publishing and reconciliation with a Demo read-back to a tester account, measurement and alerts, and a second fixture agent. **No requirement covers an independent comparison of approved against published content, verdicts, source-capability declarations, or website or Google verification.** So the first proof is an addition to WC-174's scope, not already inside it. Two consequences: (1) WC-174's ledger is bound to its contract digest, so a new story changes the contract, and `ROADMAP.md` section 8 treats a scope change as a deviation, so Founder written approval is still needed, only recorded in a different place; (2) WC-174's build is not authorised, so a child story would wait on, and couple a narrow proof to, a 36-requirement contract. My recommendation: a small separate contract (WC-224) that states "relates to WC-174" and does not depend on WC-174's build. The Founder decides. I have not decided it.
 
 **Recommended WC-224 conditions.** [P]
 
@@ -341,7 +363,9 @@ Later, once WC-224 is approved: "Authorize Milestone A under its approved Work C
 | Observation deadline per experiment | Separates INDETERMINATE from NOT_VERIFIED |
 | Source for Google description rules (750 characters; no URLs, HTML or promotional pricing) | Unverified; must be cited before encoding |
 | `getExtended` atomic `profile` metadata versus `profile.description` | A contract test must show whether pending, rejected and Google-modified text can be separated |
-| ADR-064 status ("PROPOSED" header versus "accepted" in the WC-212 ledger) | Which record controls |
+| ADR-062 to ADR-069 and ADR-071 status | **`adr/ADR-INDEX.md` records every one of them as "PROPOSED - Founder acceptance required"; only ADR-072 is ACCEPTED (Founder, 2026-12-17).** The ADR-064 file header says the same. Only the WC-212 ledger says "recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10)". The ADR record and the ledger conflict. ADR-064 and ADR-071 cannot be treated as accepted foundations until the Founder confirms; an ADR cannot be self-accepted (C-031). A session must not extend them before this is settled. |
+| Terminal handling of INDETERMINATE after the observation deadline | NOT_VERIFIED, or INDETERMINATE with "deadline elapsed"; never VERIFIED |
+| Standing delegated authority (the constitutional proposal, rule F) versus AI-native rule 6 (an explicit confirmation turn naming the exact item for anything irreversible, costly or customer-facing) and the unlifted `PublishSandboxOnly` | Standing authority must not relax the Decision Space; approving an exact calendar may itself be the confirmation, but this needs the Founder's design decision |
 | `ROADMAP.md` last updated 2026-11-26, while WC-212 to WC-223 were Founder-authorised per session since | The roadmap may need a Founder-approved refresh |
 | Genuine, eligible Founder test business with a real website | Milestone B cannot start without it |
 | Places-versus-description assumption | Verify against Google's own field list |
@@ -400,6 +424,9 @@ Every Platform IT Expert, Solution Architect, Enterprise Architect or Genesis se
 14. Reuse the Founder's recorded engagement model (`ROADMAP.md` section 10, WC-174) and the persistent-context contract (WC-213) before proposing any new journey, memory or planning structure.
 15. Never let a skill start from a blank prompt: it inherits the relevant engagement context, and its outcome is written back to it.
 16. Never state a package allowance as a deliverable count unless the Founder has approved that package definition.
+17. Never announce that the employed-professional model, or DMA, is "proven" because one isolated skill passed (section 8).
+18. Do not extend ADR-064 or ADR-071 as accepted foundations until the Founder resolves their recorded status (section 11).
+19. Never widen the first proof beyond one factual or business-description gap on the test business's website without the Founder's decision.
 
 ## 15. Status
 
