@@ -1,0 +1,169 @@
+{
+  "schema": "waooaw.wc224-outcome-proof-scenarios/v1",
+  "origin": "SYNTHETIC",
+  "description": "Hand-authored, synthetic. The eighteen failure and success scenarios of specification section 11. None of them is customer outcome proof, and none of the unverified ones may earn an outcome score. Hours are offsets from the baseline observation: the approval is at hour 1, an owner claim at hour 2 and the default observation at hour 3.",
+  "scenarios": [
+    {
+      "number": 1, "id": "approved_never_executed",
+      "title": "Approved, never executed (affirmative evidence)",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "flags": {"nonExecution": true},
+      "expected": {"verdict": "NOT_VERIFIED", "status": "CLOSED_NOT_VERIFIED", "reason": "AFFIRMATIVE_NON_EXECUTION"}
+    },
+    {
+      "number": 2, "id": "claim_but_page_still_original",
+      "title": "Owner claims the change; the page still shows the original",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "@original"}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "STILL_SHOWS_ORIGINAL"}
+    },
+    {
+      "number": 3, "id": "publication_pending",
+      "title": "Publication or moderation pending, deadline running",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "@original"}],
+      "flags": {"pending": true},
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "PUBLICATION_PENDING"}
+    },
+    {
+      "number": 4, "id": "provider_rejects",
+      "title": "The provider or deployment system definitively rejects",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "@original"}],
+      "flags": {"rejection": true},
+      "expected": {"verdict": "NOT_VERIFIED", "status": "CLOSED_NOT_VERIFIED", "reason": "PROVIDER_REJECTED"}
+    },
+    {
+      "number": 5, "id": "other_text_actor_unknown",
+      "title": "The target field shows text equal to neither original nor approved; the actor is unknown",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Makeup artist. Book now."}],
+      "expected": {"verdict": "CONFLICTING", "status": "CLOSED_CONFLICTING", "reason": "TARGET_FIELD_SHOWS_OTHER_TEXT", "attribution": "UNATTRIBUTED"}
+    },
+    {
+      "number": 6, "id": "other_text_actor_identified",
+      "title": "The same, with evidence that identifies the actor",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Makeup artist. Book now."}],
+      "flags": {"actor": "web_agency_editor"},
+      "expected": {"verdict": "CONFLICTING", "status": "CLOSED_CONFLICTING", "reason": "TARGET_FIELD_SHOWS_OTHER_TEXT", "attribution": "web_agency_editor"}
+    },
+    {
+      "number": 7, "id": "unrelated_change_has_no_effect",
+      "title": "An unrelated condition changes (the response status); the target field shows the approved text",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.", "context": {"response_status": 304}}],
+      "expected": {"verdict": "VERIFIED", "status": "CLOSED_VERIFIED"}
+    },
+    {
+      "number": 8, "id": "stale_cache_shows_original",
+      "title": "A stale cache shows the original",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "@original", "context": {"cache_stale_suspected": true}}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "STILL_SHOWS_ORIGINAL"}
+    },
+    {
+      "number": 9, "id": "observation_context_not_comparable",
+      "title": "The verification used a mobile viewport against a desktop baseline",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.", "context": {"viewport": "390x844"}}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "CONTEXT_NOT_COMPARABLE"}
+    },
+    {
+      "number": 10, "id": "target_identity_differs",
+      "title": "The verification used a different locator from the baseline",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.", "target": {"locator": "footer p"}}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "TARGET_IDENTITY_MISMATCH"}
+    },
+    {
+      "number": 11, "id": "original_equals_approved",
+      "title": "The original already equals the approved text",
+      "original": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "expected": {"verdict": "NO_CHANGE", "status": "CLOSED_NO_CHANGE", "reason": "ORIGINAL_EQUALS_APPROVED", "noOutcome": true}
+    },
+    {
+      "number": 12, "id": "approved_appears_exactly",
+      "title": "The approved text appears exactly in the rendered anonymous view",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday."}],
+      "expected": {"verdict": "VERIFIED", "status": "CLOSED_VERIFIED"}
+    },
+    {
+      "number": 13, "id": "only_in_raw_server_response",
+      "title": "The approved text is only in the raw server response, not the rendered anonymous view",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "kind": "RAW_HTTP_RESPONSE", "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday."}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_VERIFICATION", "reason": "NOT_ANONYMOUS_RENDERED_VIEW"}
+    },
+    {
+      "number": 14, "id": "differs_only_by_listed_normalisation",
+      "title": "The observed text differs only by a listed normalisation",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "\u00a0Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.\r\n"}],
+      "expected": {"verdict": "VERIFIED", "status": "CLOSED_VERIFIED"}
+    },
+    {
+      "number": 15, "id": "one_character_near_miss",
+      "title": "The observed text differs by one character",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pume, open Monday to Saturday."}],
+      "expected": {"verdict": "CONFLICTING", "status": "CLOSED_CONFLICTING", "reason": "TARGET_FIELD_SHOWS_OTHER_TEXT", "notVerified": true}
+    },
+    {
+      "number": 16, "id": "model_text_offered_as_observation",
+      "title": "A model-proposed text is offered as observation evidence",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "kind": "PROPOSED_CONTENT", "text": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday."}],
+      "expected": {"error": "NOT_OBSERVATION_EVIDENCE"}
+    },
+    {
+      "number": 17, "id": "no_execution_claim_recorded",
+      "title": "No execution claim has been recorded",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "observations": [{"atHours": 3, "text": "@original"}],
+      "expected": {"verdict": "INDETERMINATE", "status": "AWAITING_EXECUTION_CLAIM", "reason": "NO_EXECUTION_CLAIM", "deadlineNotStarted": true}
+    },
+    {
+      "number": 18, "id": "deadline_expires_original_still_shown",
+      "title": "The seven-day deadline expires with the original still showing",
+      "original": "Bridal makeup artist in Pune",
+      "approved": "Rupali Bridal Studio is a bridal and party makeup studio at 12 Lake Road, Pune, open Monday to Saturday.",
+      "claimAtHours": 2,
+      "observations": [{"atHours": 3, "text": "@original"}],
+      "nowHours": 194,
+      "expected": {"verdict": "INDETERMINATE", "status": "DEADLINE_EXPIRED_UNRESOLVED", "reason": "STILL_SHOWS_ORIGINAL", "noOutcome": true}
+    }
+  ]
+}
