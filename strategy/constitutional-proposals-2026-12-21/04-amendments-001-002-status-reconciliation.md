@@ -53,4 +53,4 @@ Whichever applies, three actions follow:
 
 ## 5. Until the Founder acts
 
-The package treats A001 and A002 as ratified, because every record says so, and flags that the primary evidence is missing. The Resolution, Rule F and erasure proposals do not depend on a different answer, except that outcome B would delay any reliance on them.
+The package treats the status of A001 and A002 as **unresolved**. It neither declares them ratified nor unratified until the Founder confirms his own act. Every AI-office record says ratified; none is primary evidence. The Resolution, Rule F and erasure proposals cite the amendments' clauses as the text on file and carry this caveat; outcome B would delay any reliance on them.

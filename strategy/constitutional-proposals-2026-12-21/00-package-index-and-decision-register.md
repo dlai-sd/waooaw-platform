@@ -23,7 +23,9 @@ Order I recommend the Founder reads them: 04 first (it decides whether everythin
 | Decision | State | Recorded in |
 |---|---|---|
 | Calendar approval rule (second version) | **Decided** | Proposal section 8 row 7; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4; [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
-| Hybrid package model | **Decided** | Proposal section 8 row 5; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4 |
+| Hybrid package model | **Decided** as a product architecture rule; kept out of the Resolution (principle 7 unchanged) | Proposal section 8 row 5; design roadmap section 13; [01](01-founder-resolution-principles-1-8-rules-A-E.md) section 4 |
+| `PublishSandboxOnly` restriction in Rule F | **Confirmed** as part of the authority decision; Rule F stays unusable until ratified | [02](02-amendment-proposal-rule-f-delegated-authority.md) section 2 |
+| Status of Amendments 001 and 002 | **Unresolved** until the Founder confirms his own act; neither ratified nor unratified is declared | [04](04-amendments-001-002-status-reconciliation.md) |
 | Constitutional package | **Drafting authorised** (not ratification, not implementation) | This package |
 | Milestone B | Not authorised; the test business is the one input needed | `strategy/FOUNDER-PROPOSAL-2026-12-21-wc224-milestone-b-proposed-decisions.md` (PR #740) |
 
@@ -36,7 +38,7 @@ The Analyst advises. It does not ratify, and the Founder's decision and the cons
 | Point | Recommendation |
 |---|---|
 | Whether | Yes, once, after the Founder reads 04. A first review (`reviews/R-2026-12-21-constitutional-analyst-article-vi-review.md`) checked the earlier proposal; this one reviews the drafted instruments |
-| Questions | (1) Does draft [03](03-amendment-proposal-article-xi-and-erasure.md) preserve the Floor's purpose, and is its line between customer content and constitutional evidence right? (2) Is Route A (amendment) better than Route B (interpretation)? (3) Does the Resolution [01](01-founder-resolution-principles-1-8-rules-A-E.md) stay a restatement, or does any sentence change an obligation, particularly principle 7's package layers and rules B and E? (4) Does [02](02-amendment-proposal-rule-f-delegated-authority.md) meet the Floors on override, cessation and non-waiver? (5) Does the Founder's calendar rule need an amendment, or is it per-act confirmation of a named item? (6) Does either amendment trigger the A-001 procedure? |
+| Questions | (1) Does draft [03](03-amendment-proposal-article-xi-and-erasure.md) preserve the Floor's purpose, and is its line between customer content and constitutional evidence right? (2) Is Route A (amendment) better than Route B (interpretation)? (3) Does the Resolution [01](01-founder-resolution-principles-1-8-rules-A-E.md) stay a restatement, or does any sentence change an obligation, particularly rules B and E? (4) Does [02](02-amendment-proposal-rule-f-delegated-authority.md) meet the Floors on override, cessation and non-waiver? (5) Does the Founder's calendar rule need an amendment, or is it per-act confirmation of a named item? (6) Does either amendment trigger the A-001 procedure? |
 | Not asked | Whether to ratify; any ruling on applicable law (a legal review is separate) |
 | Open items the Analyst could not verify last time | C-001, C-048 and C-060 are not in `CONSTITUTION.md`. They must be located, or the references corrected, before any reliance |
 | Form | One written review file, advisory; the Founder authorises the run, as before |

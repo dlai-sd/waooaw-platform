@@ -26,7 +26,7 @@ Consequences for this draft:
 
 1. **That rule is not standing authority.** An approved calendar item is per-act confirmation of a named item. It does not relax confirmation; it satisfies it. It needs no constitutional amendment on its face. The Analyst should confirm that reading (see [00](00-package-index-and-decision-register.md)).
 2. **Rule F stays separate.** A standing authority is a grant that suspends per-act confirmation for a class of actions. It cannot be inferred from a calendar approval.
-3. **A standing authority never relaxes exact-item confirmation, and never overrides `PublishSandboxOnly`** (the sandbox guard `PublishSandboxOnly`, extended to other executors by ADR-069, which keeps publication in the sandbox until it is lifted). This restriction accompanied the version the Founder adopted and is carried into the text below. It is flagged so the Founder can confirm it was meant as part of his decision.
+3. **A standing authority never relaxes exact-item confirmation, and never overrides `PublishSandboxOnly`** (the sandbox guard `PublishSandboxOnly`, extended to other executors by ADR-069, which keeps publication in the sandbox until it is lifted). This restriction accompanied the version the Founder adopted. **Confirmed by the Founder, 2026-12-21:** it was part of the authority decision. It stays in this proposal, and Rule F remains unusable unless and until ratified.
 
 ## 3. Proposed text (draft for the Founder to amend)
 

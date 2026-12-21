@@ -5,7 +5,7 @@
 **Prepared by:** Chief Enterprise Architect (Office 04), under the Founder's drafting authorisation of 2026-12-21
 **Decision owner:** Founder
 **Number:** to be assigned by the Founder. Resolutions are cited as `FR-00n` in the repository, and the numbering has been used in more than one place; the Founder confirms the next number when issuing.
-**Source:** the wording is that of `strategy/FOUNDER-PROPOSAL-2026-12-21-continuously-valuable-digital-professionals.md` revision 3, which already incorporates the Constitutional Analyst's corrections (`reviews/R-2026-12-21-constitutional-analyst-article-vi-review.md`). The full reasoning stays in that file and the companion design roadmap. **One addition**: principle 7's second sentence (the three package layers) records the Founder's decision of 2026-12-21 and was not in revision 3. The Founder may drop it from the Resolution and keep it only as a product rule.
+**Source:** the wording is that of `strategy/FOUNDER-PROPOSAL-2026-12-21-continuously-valuable-digital-professionals.md` revision 3, which already incorporates the Constitutional Analyst's corrections (`reviews/R-2026-12-21-constitutional-analyst-article-vi-review.md`). The full reasoning stays in that file and the companion design roadmap. Principle 7 is unchanged from revision 3: the Founder decided on 2026-12-21 that the three-layer package model is a product architecture rule, not a constitutional principle, so it is kept out of the Resolution.
 
 ## 1. Vehicle and class
 
@@ -25,7 +25,7 @@ Recommended by the Analyst (Q3): a **Founder Resolution** (precedent: FR-001, `C
 |---|---|
 | Rule F, delegated authority | [02](02-amendment-proposal-rule-f-delegated-authority.md): separate amendment. Not usable until ratified |
 | Article XI (no deletion) against purge and erasure | [03](03-amendment-proposal-article-xi-and-erasure.md): separate amendment |
-| Whether Amendments 001 and 002 are ratified | [04](04-amendments-001-002-status-reconciliation.md). This Resolution cites them as ratified, because every record says so, and is subject to that finding |
+| Whether Amendments 001 and 002 are ratified | [04](04-amendments-001-002-status-reconciliation.md). This Resolution cites them as the text on file, with their ratification status unresolved, and is subject to that finding |
 
 ## 3. Proposed operative text
 
@@ -42,7 +42,7 @@ Recommended by the Analyst (Q3): a **Founder Resolution** (precedent: FR-001, `C
 > 4. **Specialised execution.** Workstreams are delivered through reusable skill packets: specialised judgement, governed action and evidence of completion.
 > 5. **Context continuity.** Every conversation and every skill inherits the relevant, current engagement context. The customer is not asked to repeat what the professional already holds and knows to be current; the professional may ask for confirmation where information is stale, contradictory or materially important. A correction appends a superseding entry to the Customer Evidence Ledger and marks the earlier entry superseded; it never rewrites or removes the earlier entry (Article XI). Removal on termination or purge follows rule B, and any deletion is itself recorded.
 > 6. **Performance learning.** Completed work and observed results change future decisions, plans and priorities. Evidence informs recommendations; it never silently changes customer-approved strategy, brand identity, spending limits or professional authority. A change to an approved commitment follows the approval process, and a change to a creative identity requires the customer's explicit acknowledgement that the profile is revised (Amendment A-005). Results in the performance memory are written from platform-observed or independently verifiable sources, never by the professional that benefits from them (Article VII; Amendment A-003). Lessons specific to one customer stay in that customer's ledger; only anonymised lessons meeting Amendment 002 A002.2 may enter the Professional Experience Ledger.
-> 7. **Package governance.** The hired package bounds what the professional may promise, schedule and deliver. The package has three separate layers: the customer entitlement, the internal resource budget, and third-party expenditure (see section 4).
+> 7. **Package governance.** The hired package bounds what the professional may promise, schedule and deliver.
 > 8. **Constitutional accountability.** Customer consent, approval, authority, audit and evidence stay enforceable across every layer. Recommendation, approval and execution are separate acts with separate evidence.
 >
 > **Rules**
@@ -65,7 +65,7 @@ Recommended by the Analyst (Q3): a **Founder Resolution** (precedent: FR-001, `C
 | Decision | Founder's words | Effect |
 |---|---|---|
 | Calendar approval rule | "Adopt the second version." A customer-approved calendar item counts as per-item confirmation when it identifies the exact content and approved version, the channel and destination, and the publication timing; it applies only to that item and version; replacement, material creative change, different destination, additional expenditure or an unrelated action requires its own approval | Product and governance standard. It is not standing authority (see [02](02-amendment-proposal-rule-f-delegated-authority.md)). The Analyst is asked to confirm that it needs no amendment |
-| Hybrid package model | "Adopt the three-part commercial model": customer entitlement; internal resource budget; third-party expenditure, separately disclosed and authorised. "It does not automatically approve particular prices, Starter quantities, advertising budgets or spending permissions." | Product architecture rule. Principle 7 refers to it. Prices, Starter quantities and ad budgets remain separate commercial decisions |
+| Hybrid package model | "Adopt the three-part commercial model": customer entitlement; internal resource budget; third-party expenditure, separately disclosed and authorised. "It does not automatically approve particular prices, Starter quantities, advertising budgets or spending permissions." | Product architecture rule, kept out of the Resolution (Founder, 2026-12-21: a product rule is not by itself a constitutional principle). Prices, Starter quantities and ad budgets remain separate commercial decisions |
 
 ## 5. What this does not do
 
