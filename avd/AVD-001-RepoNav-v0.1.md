@@ -1,7 +1,7 @@
 # AVD-001 — Engineering Intelligence (RepoNav)
 # Agent Vision Document **v1.0 — RATIFIED**
 
-**Status:** RATIFIED \u2014 Founder approved 2026-07-27
+**Status:** RATIFIED \u2014 Founder ratified 2026-12-21 (written decision in conversation: "Ratify all three now, same way as the amendments"). An earlier entry says "Founder approved 2026-07-27"; it was written by an AI office, no primary record was found and the Founder does not recall it, so it is superseded. The text is unchanged.
 **Ratified by:** Yogesh Khandge (Founder)
 **Institution:** Engineering Intelligence (RepoNav) \u2014 **INST-014** \u2014 CHARTERED
 **Constitutional basis:** AMENDMENT-001 (B2B Customer Rights) \u00b7 AMENDMENT-002 (Derived Knowledge Principle) \u00b7 WIOM \u00b7 GEOM
@@ -317,6 +317,8 @@ Because trust should be earned incrementally. RepoNav doesn't get to autonomousl
 ---
 
 ## What Must Happen Before v1.0 Ratification
+
+*Historical, kept as written. Items 1 and 2 (the two constitutional amendments) are now ratified by the Founder (2026-12-21). The file is still named v0.1 although its header says v1.0; the name was not changed.*
 
 **Constitutional Amendments required (T-01, T-03):**
 1. **Article IX amendment:** Define how the Bill of Rights applies to organizational customers (B2B context). Who is the "Customer" when the customer is a company?

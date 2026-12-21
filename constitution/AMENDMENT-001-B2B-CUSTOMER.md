@@ -5,6 +5,7 @@
 **Ratified by:** Yogesh Khandge (Founder)
 **Ratification date:** 2026-12-21 (recorded from the Founder's written decision in conversation: "Agree, but ratify them now without waiting for the Analyst"; "dont leave things pending/waiting")
 **Earlier record:** an entry dated 2026-07-27 (GOAL-001 Phase 5) says this amendment was ratified. It was written by an AI office, no primary record of the Founder's act was found, and the Founder does not recall it. It is superseded by the ratification above. Nothing in this amendment's text changed.
+**A-001 procedure:** this amendment extends Article IX and reduces no right (A001.6); it is effective on ratification and is not treated as triggering the 90-day rule. Its purge clause (A001.4) and Article XI are reconciled separately (a draft amendment is proposed, not ratified).
 **Proposed by:** Constitutional Analyst (INST-002) — GOAL-001 Phase 5 (2026-07-27)
 **Triggered by:** RepoNav AVD onboarding — Tension T-01
 **Constitutional basis:** CONSTITUTION.md Article IX (Bill of Rights) · Article I (WAOOAW as constitutional operating system for autonomous digital professionals)
