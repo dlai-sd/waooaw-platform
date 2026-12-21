@@ -302,6 +302,8 @@ __all__ = [
     "MAXIMUM_READER_MESSAGE_CHARACTERS",
     "READER_ALLOWED_KEYS",
     "READER_EXTRA_KEYS",
+    "TRUSTED_EMPTY",
+    "TRUST_EMPTY_VERDICT_WORDS",
     "clean_concerns",
     "known_values",
     "open_question",
@@ -311,6 +313,4 @@ __all__ = [
     "reader_input",
     "sanitise_reading",
     "split_reading",
-    "TRUST_EMPTY_VERDICT_WORDS",
-    "TRUSTED_EMPTY",
 ]

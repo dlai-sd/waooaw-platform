@@ -123,7 +123,7 @@ async function startTrial(page) {
   }
   const trialButton = page.getByRole("button", { name: /review free .*trial/i }).first();
   if (!(await trialButton.waitFor({ timeout: 45000 }).then(() => true, () => false))) {
-    const seen = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
+    const seen = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 900);
     throw new Error(`the Review free trial button never appeared on ${new URL(page.url()).pathname}: ${seen}`);
   }
   await page.getByRole("button", { name: /review free .*trial/i }).first().click();
@@ -353,8 +353,10 @@ const SCENARIOS = [
       await c.say("hi");
       const turn = await c.say("i am a beauty artist doing bridal makeup and nail art in viman nagar, pune");
       const failures = [];
+      // Repeating back what was told is the acknowledgement; only the rest of the reply can ask.
+      const asking = turn.reply.split(/(?<=[.!?])\s+/u).filter((sentence) => !/^(you told me|from your words i picked up|thank you, i have kept)/iu.test(sentence)).join(" ");
       for (const [piece, asked] of [["where", /where we are|which area|which city/iu], ["serv", /what we offer|what do you offer/iu], ["kind", /our kind of business|kind of business/iu]]) {
-        if (filled(turn.tiles[piece]) && asked.test(turn.reply)) failures.push(`${piece} was told in the message but asked for again: "${turn.reply.slice(0, 100)}"`);
+        if (filled(turn.tiles[piece]) && asked.test(asking)) failures.push(`${piece} was told in the message but asked for again: "${asking.slice(0, 100)}"`);
       }
       if (!filled(turn.tiles.where) && !filled(turn.tiles.serv)) failures.push("neither the place nor the services were taken from the message");
       return failures;
@@ -432,7 +434,7 @@ async function main() {
       const failures = [...(await scenario.run(conversation)), ...everyReply(conversation)];
       results.push({ id: scenario.id, customer: label, verdict: failures.length === 0 ? "PASS" : "FAIL", failures, turns: conversation.replies });
     } catch (error) {
-      results.push({ id: scenario.id, customer: label, verdict: "ERROR", failures: [String(error).slice(0, 300)], turns: conversation ? conversation.replies : [] });
+      results.push({ id: scenario.id, customer: label, verdict: "ERROR", failures: [`${String(error).slice(0, 700)} | failing calls: ${[...new Set(trail)].slice(-8).join("; ") || "none seen"}`], turns: conversation ? conversation.replies : [] });
     } finally {
       await context.close();
     }
