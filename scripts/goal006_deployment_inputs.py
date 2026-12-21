@@ -119,7 +119,7 @@ class TrialModel:
     """The trial model pass's provider, model, tier and token rates; all of it or none of it, mirroring the Terraform variable."""
 
     PROVIDERS = ("sarvam", "openai", "anthropic", "google")
-    FIELDS = {"provider", "model", "tier", "input_paise_per_million", "output_paise_per_million"}
+    FIELDS = frozenset({"provider", "model", "tier", "input_paise_per_million", "output_paise_per_million"})
     MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
     TIER = re.compile(r"[A-Z][A-Z0-9_]{0,15}")
 

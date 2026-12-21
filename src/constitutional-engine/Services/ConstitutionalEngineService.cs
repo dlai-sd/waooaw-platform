@@ -54,6 +54,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
             is "CONVERSATION_EXECUTION"
                 or "CONVERSATION_MODEL_RESERVATION"
                 or TrialModelPassReservationAction;
+
     private const int CsamDetectedMaxContentBytes = 2048;
 
     private static readonly string[] CsamDetectedKeys =
@@ -534,8 +535,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
         {
             throw;
         }
-        catch (System.Text.Json.JsonException ex)
-            when (IsStopFencedAction(req.ActionType))
+        catch (System.Text.Json.JsonException ex) when (IsStopFencedAction(req.ActionType))
         {
             _logger.LogWarning(
                 ex,
