@@ -10,7 +10,7 @@
 
 | Item | State |
 |---|---|
-| Milestone A | Authorised by the Founder (2026-12-21) and implemented on its own branch; its review and any pull request are a separate decision |
+| Milestone A | Authorised by the Founder (2026-12-21), implemented and merged as PR #739 (`c40fe8f2`, 2026-12-21) |
 | Milestone B | **Blocked and not authorised** |
 | Milestone C | Not authorised |
 | Fetch-worker spend, authentication approval, terms-of-use approval, Demo deployment, running the live proof | **Not granted** |
@@ -54,7 +54,7 @@ Each is a recommendation for a narrow first proof, not a production architecture
 
 ## 6. Explicitly unauthorised
 
-Fetch-worker spend; authentication or security approval; terms-of-use approval; any Demo deployment; writing or running the proof-lane observer or driver; contacting the test business; a pull request, push or platform-state refresh for any milestone from this record; any change to production code; any change to WC-224, its specification or its ledger.
+Fetch-worker spend; authentication or security approval; terms-of-use approval; any Demo deployment; writing or running the proof-lane observer or driver; contacting the test business; a pull request, push or platform-state refresh for Milestone B work from this record (the docs-only pull request that carries this record was separately approved by the Founder on 2026-12-21); any change to production code; any change to WC-224, its specification or its ledger.
 
 ## 7. How this record is used
 
