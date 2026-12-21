@@ -18,7 +18,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-21: WC-224 delivered (PR #741 merged as 83c27b255b)
+Version:              v1.45.0 — state as of 2026-12-21: WC-224 delivered (PR #742 merged as dad5d99d3b)
 Epoch:                1 — Foundation
 Constitutional Claims: 98 ratified (gaps at C-087/C-092/C-093) | ADRs: 72
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
@@ -43,7 +43,7 @@ generates production-grade code, reviews its own PR, merges, and advances to the
 
 ```
 Last sprint:     WC-224 — First DMA Skill Outcome Proof: one owner-approved website correction, independently verified
-Sprint status:   DONE — 2026-12-21 · PR #741 merged as 83c27b255b
+Sprint status:   DONE — 2026-12-21 · PR #742 merged as dad5d99d3b
 Next work:       constitution/PROJECT_STATE.md → Next Authorized Action · Production apply/activation prohibited
 Sprint registry: SPRINT-REGISTRY.md
 ```
