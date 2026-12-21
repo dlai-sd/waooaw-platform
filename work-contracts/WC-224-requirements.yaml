@@ -1,0 +1,390 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-224
+contract_path: work-contracts/WC-224-first-dma-skill-outcome-proof.md
+contract_digest: 65edbaadbc273a1875920a13dc18cb9d05bbb605b906d7b8a61bba41f47e14b9
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10, INST-010)
+  evidence_class: Executable tests in the repository Docker runners (DMA agent and Professional Runtime suites), synthetic replays labelled as such, and the author review bound to the exact head
+  initial_state: new
+  dependencies: Founder approval of the specification and authorization of this contract; no live channel capability is assumed
+  completion_rule: The requirement is complete only when its stated observable outcome and requirement-specific completion rule are satisfied at the recorded implementation head. Milestone-specific restrictions and gates remain controlling.
+  residual_risk: Synthetic evidence proves the logic only and never customer value; Level 2 business impact is not claimed
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC224-R001
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+    source: WC-224 Canonical Requirement Index, R001 (specification section 5; Founder review decision C)
+    observable_outcome: >-
+      Every observation record carries the actual provider, adapterVersion, the renderer where rendered, field, sourceClass, visibilityClass, observedAt, observationId, the target identity and the observation context. apiVersion is required only when the source is an API and is never invented for a website observation. The observation contract states which version fields apply to which source. A record missing an applicable field is refused.
+    test_path_or_plan: Schema tests for the observation record with website and API fixtures; a test that a website record without apiVersion is accepted and an API record without it is refused
+
+  - <<: *defaults
+    requirement_id: WC224-R002
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+    source: WC-224 Canonical Requirement Index, R002 (specification sections 5 and 12; finding F3)
+    observable_outcome: >-
+      A source-capability check rejects any fixture or adapter result containing a field its declared capability does not list. The existing skill-1b day-7 recheck fixture facts from google.place_public are evaluated by the check and the result is recorded as a finding without editing that fixture.
+    test_path_or_plan: Capability-declaration tests with one valid and one invalid fixture; a recorded finding for the existing fixture; no edit to any existing fixture
+    dependencies: Founder approval of the specification; WC214-R002 as built; Google capability notes remain non-operative research
+    residual_risk: The Places capability finding is a secondary-source claim not yet verified against Google's own field list
+
+  - <<: *defaults
+    requirement_id: WC224-R003
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+    source: WC-224 Canonical Requirement Index, R003 (specification section 3; Founder review decision E)
+    observable_outcome: >-
+      Four evidence kinds are typed and mapped to the experiment, namely the professional's proposed content (model output), the owner's execution claim, the server response (raw HTTP) and the rendered anonymous customer-facing view. A model-generated proposal is refused as observation evidence. A verdict cannot be produced from a model output or an owner claim alone. Only the rendered anonymous view can support VERIFIED.
+    test_path_or_plan: Typed-evidence tests including a model proposal offered as observation (refused), a raw-response-only observation (not VERIFIED) and an owner-claim-only case (not VERIFIED)
+
+  - <<: *defaults
+    requirement_id: WC224-R004
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+    source: WC-224 Canonical Requirement Index, R004 (specification section 3)
+    observable_outcome: >-
+      The original, approved and published texts are stored exactly. The approved text is fixed by digest at approval and a later change is a new approval.
+    test_path_or_plan: Digest-binding tests; a changed approved text produces a new approval and not an edit
+    dependencies: Founder approval of the specification; WC174-R017 and WC217-R032 as patterns
+
+  - <<: *defaults
+    requirement_id: WC224-R005
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R005 (specification section 7)
+    observable_outcome: >-
+      If the original equals the approved text the packet records NO_CHANGE and no outcome is eligible.
+    test_path_or_plan: Test with equal original and approved text; no outcome and no score
+
+  - <<: *defaults
+    requirement_id: WC224-R006
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_compare.py
+    source: WC-224 Canonical Requirement Index, R006 (specification section 7; Founder decision on normalisation)
+    observable_outcome: >-
+      The comparison applies only the Founder-approved normalisation (Unicode NFC; CRLF and CR converted to LF; leading and trailing Unicode White_Space removed at the field boundaries) and nothing else. NFKC, case folding, internal-whitespace collapsing, fuzzy matching and semantic matching are absent. One-character, case, internal-whitespace and punctuation differences are not VERIFIED.
+    test_path_or_plan: Table-driven comparison tests covering each permitted normalisation and each forbidden one; a static check that no fuzzy or semantic matcher is imported
+
+  - <<: *defaults
+    requirement_id: WC224-R007
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+    source: WC-224 Canonical Requirement Index, R007 (specification section 5)
+    observable_outcome: >-
+      The observation context is complete. Baseline and verification observations with non-comparable contexts yield INDETERMINATE. No cache-bypass condition is forced, and relevant cache conditions are recorded.
+    test_path_or_plan: Context-comparability tests with differing browser, viewport, session and cache conditions
+
+  - <<: *defaults
+    requirement_id: WC224-R008
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R008 (specification section 8)
+    observable_outcome: >-
+      Each row of the verdict table has a test, including that an unchanged original is never CONFLICTING, a stale cache never becomes CONFLICTING or NOT_VERIFIED alone, an unrelated-field change has no effect, and content present only in the raw server response is not VERIFIED.
+    test_path_or_plan: One test per verdict row plus the four named negatives
+    dependencies: Founder approval of the specification; WC217-R034 as a pattern
+
+  - <<: *defaults
+    requirement_id: WC224-R009
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+    source: WC-224 Canonical Requirement Index, R009 (specification section 8)
+    observable_outcome: >-
+      Only VERIFIED produces an outcome score. The checklist and site-health scores are labelled WAOOAW-calculated diagnostics and never appear as the outcome.
+    test_path_or_plan: Tests that every non-VERIFIED verdict yields no outcome score and that diagnostics carry the diagnostic label
+    dependencies: Founder approval of the specification; WC218-R232 as built
+
+  - <<: *defaults
+    requirement_id: WC224-R010
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R010 (specification section 8; Founder decision on the deadline)
+    observable_outcome: >-
+      The observation deadline is seven calendar days from the owner's recorded execution claim and has not started without a claim. Expiry leaves the verdict unchanged and sets the experiment status to deadline expired, unresolved. It never yields VERIFIED or an outcome score.
+    test_path_or_plan: Clock-controlled tests for no claim, a claim, day seven and expiry
+
+  - <<: *defaults
+    requirement_id: WC224-R011
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+      - src/digital-marketing-agent/tests/fixtures/wc224/outcome-proof-scenarios.v1.json
+    source: WC-224 Canonical Requirement Index, R011 (specification section 11)
+    observable_outcome: >-
+      The eighteen failure scenarios replay with the expected result and none of the unverified ones yields an outcome score.
+    test_path_or_plan: A replay set of eighteen synthetic scenarios, each labelled synthetic
+
+  - <<: *defaults
+    requirement_id: WC224-R012
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+    source: WC-224 Canonical Requirement Index, R012 (specification section 8)
+    observable_outcome: >-
+      A VERIFIED record carries its observation time and never states or implies the content remains true afterwards.
+    test_path_or_plan: Tests on the VERIFIED record shape and on the owner-facing wording
+
+  - <<: *defaults
+    requirement_id: WC224-R013
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+      - src/digital-marketing-agent/contracts/prompt-layers/outcome_proof.wording.json
+    source: WC-224 Canonical Requirement Index, R013 (specification section 2)
+    observable_outcome: >-
+      The packet's mode is human-executed. The owner is given clear instructions in their own language (the vocabulary linter passes), the owner's execution claim is recorded as a claim with its time, and no output or record presents the change as autonomous or as executed by WAOOAW.
+    test_path_or_plan: Owner-message tests with the vocabulary linter; a test that no record states WAOOAW executed the change
+    dependencies: Founder approval of the specification; WC218-R221 and R225 as built
+
+  - <<: *defaults
+    requirement_id: WC224-R014
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R014 (specification section 10)
+    observable_outcome: >-
+      Channel content rules are validated in code with their source cited. No Google description rule is encoded unless this ledger cites Google's own page for it.
+    test_path_or_plan: Tests that each encoded rule carries a source citation; a test that no unsourced Google rule exists
+    dependencies: Founder approval of the specification; WC218-R227 as built; Google description rules are unverified
+
+  - <<: *defaults
+    requirement_id: WC224-R015
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R015 (specification section 9; Founder review decision A)
+    observable_outcome: >-
+      The evidence chain (baseline observation, proposed content, approved action, execution claim, re-observation, verdict with attribution, experiment status) has defined event shapes validated in memory by the deterministic logic and synthetic replay. No live WC-213 ledger write is required or made in Milestone A.
+    test_path_or_plan: In-memory chain tests and replay; a test asserting no ledger client is called in Milestone A
+    residual_risk: The WC-213 runtime and flags are unverified, which is why the live ledger moves to Milestone C
+
+  - <<: *defaults
+    requirement_id: WC224-R016
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R016 (specification sections 3 and 11)
+    observable_outcome: >-
+      Every fixture is labelled synthetic. No record, report or scorecard treats a synthetic result as customer outcome proof.
+    test_path_or_plan: Fixture-label tests; a test that scorecard and report code reject unlabelled or synthetic outcome claims
+
+  - <<: *defaults
+    requirement_id: WC224-R017
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R017 (scope exclusions)
+    observable_outcome: >-
+      No channel integration, standing-authority path, executor call, publication or change to tool declarations is introduced. A test asserts the packet declares only the existing observation, ledger, context and policy tools.
+    test_path_or_plan: Tool-declaration test against the existing declarations; a static check for the absence of executor and publication calls
+    dependencies: Founder approval of the specification; WC218-R218 as built
+
+  - <<: *defaults
+    requirement_id: WC224-R018
+    source: WC-224 Canonical Requirement Index, R018 (specification section 6; Founder definition of publicly visible)
+    observable_outcome: >-
+      The website observation contract implements the Founder-approved definition of publicly visible (clean anonymous browser session; ordinary public URL; no authentication, owner credentials, editor session or private preview; present in the browser-rendered page; the same extraction method and comparable browser, viewport and session conditions; otherwise INDETERMINATE).
+    test_path_or_plan: Contract tests of the website observation record against the definition, with positive and negative cases; the live run belongs to Milestone B
+    initial_state: blocked
+    dependencies: Founder approval of the specification; the fetch worker (WC212-R111) and its terms-of-use decision for the live run
+    residual_risk: JavaScript-rendered content, caching and fetched-HTML-versus-visible differences are only proved on the live run
+
+  - <<: *defaults
+    requirement_id: WC224-R019
+    source: WC-224 Canonical Requirement Index, R019 (Milestone B)
+    observable_outcome: >-
+      BLOCKED until WC212-R111, the terms-of-use decision and a nominated test business. On one genuine, eligible, Founder-controlled business with a real website, hosted by P7, the chain runs end to end: the gap is found, the owner approves exact text, the owner applies it, WAOOAW re-reads the anonymous rendered public page, and the verdict is recorded.
+    test_path_or_plan: A Founder-authorised live run on the nominated business, with the observation and verdict records kept as evidence
+    initial_state: blocked
+    dependencies: WC212-R111 (Founder spend and the authentication decision); the terms-of-use decision for site.audit; a nominated genuine eligible business; a Founder-authorised Demo deployment
+    completion_rule: The observation and verdict records exist for the live run and the Founder accepts them
+    residual_risk: The first live attempt may end INDETERMINATE or NOT_VERIFIED, which is valid architectural evidence and must be recorded as such
+
+  - <<: *defaults
+    requirement_id: WC224-R020
+    source: WC-224 Canonical Requirement Index, R020 (Milestone B)
+    observable_outcome: >-
+      The verification observation is made by WAOOAW from outside the owner's session, under conditions comparable to the baseline.
+    test_path_or_plan: Evidence that the verification observation used a clean anonymous session with the recorded context
+    initial_state: blocked
+    dependencies: R019 and its dependencies
+    completion_rule: The live verification record shows an anonymous session and comparable conditions
+
+  - <<: *defaults
+    requirement_id: WC224-R021
+    source: WC-224 Canonical Requirement Index, R021 (Milestone C)
+    observable_outcome: >-
+      A marketing expert rates the judgement and recommendation against a rubric. The rating is recorded separately from the outcome verdict and neither substitutes for the other.
+    test_path_or_plan: A rubric and a recorded expert rating for the live run
+    initial_state: blocked
+    dependencies: An expert is named by the Founder; R019
+    completion_rule: The rubric rating is recorded and the Founder accepts it
+    residual_risk: Expert rating proves judgement quality and does not prove task completion
+
+  - <<: *defaults
+    requirement_id: WC224-R022
+    source: WC-224 Canonical Requirement Index, R022 (Milestone C; specification section 9; Founder review decision A and the R036 correction)
+    observable_outcome: >-
+      Integration with the existing WC-213 Customer Evidence Ledger mechanism, limited to append-only event recording and replay. The evidence chain is recorded append-only and the recorded chain replays correctly, after the WC-213 runtime and flags are confirmed working and the constitutional dependency is checked. A correction appends a superseding evidence entry and never erases or rewrites earlier evidence. The deletion-record operation of WC213-R036 and the removal behaviours of WC213-R035, R044, R045 and WC174-R011 are not invoked, implemented, inherited or tested. If the WC-213 implementation cannot provide append-only recording without invoking them, Milestone C stops and returns to the Founder.
+    test_path_or_plan: Append-only recording and replay tests against the WC-213 mechanism; a runtime and flag check; a check that no erasure, purge or deletion-record code path is invoked or tested
+    initial_state: blocked
+    dependencies: Confirmation that the WC-213 runtime works with its flags and can record append-only without invoking removal behaviour; the constitutional dependency on WC213-R035, R036 (deletion-record operation), R044, R045 and WC174-R011 recorded and escalated if it affects implementation; WC213-R043 (applicable parts) and R029 as patterns
+    completion_rule: Append-only recording and replay proved against the WC-213 mechanism without invoking any unresolved removal behaviour, with the dependency checked
+    residual_risk: WC213-R045 conflicts with Article XI and is marked PASS in a merged ledger, and the erasure semantics of R036, R035 and R044 are unresolved with it; the mechanism may not separate append-only recording from them, in which case Milestone C stops
+
+  - <<: *defaults
+    requirement_id: WC224-R023
+    source: WC-224 Canonical Requirement Index, R023 (Milestone C)
+    observable_outcome: >-
+      An owner correction or rejection is recorded as a learning signal and changes the next draft.
+    test_path_or_plan: A test that a rejected draft and an owner edit alter the next draft; recorded through the ledger integration of R022
+    initial_state: blocked
+    dependencies: R022; WC213-R033 as built
+    completion_rule: The signal is recorded and the next draft differs, shown by a test
+
+  - <<: *defaults
+    requirement_id: WC224-R024
+    note: Milestone A shows P7 observing the owner's site before it asks, and a gap outside the first-target kind recorded as a finding only, on synthetic replays (test_wc224_guards.py). The live gap finding on a genuine business is Milestone B, so the row stays PLANNED.
+    source: WC-224 Canonical Requirement Index, R024 (scope; AI-native rules 2 and 3; Founder host decision)
+    observable_outcome: >-
+      P7's website audit finds the gap by observation before asking and asks only what it cannot observe. A gap outside the bounded first-target kind is recorded as a finding and not corrected.
+    test_path_or_plan: Replay tests that observation precedes any question and that an out-of-kind gap is only a finding
+    dependencies: Founder approval of the specification; WC218-R219 and R220 as built
+
+  - <<: *defaults
+    requirement_id: WC224-R025
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R025 (scope)
+    observable_outcome: >-
+      The first target stays one factual or business-description gap on the website. No operation widens it to an audit, an SEO campaign or several corrections.
+    test_path_or_plan: A test that the packet accepts one target and refuses a second correction in the same experiment
+
+  - <<: *defaults
+    requirement_id: WC224-R026
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R026 (proof boundary)
+    observable_outcome: >-
+      No report, message or record claims customer discovery, enquiry, engagement or conversion impact, or that the employed-professional model or DMA is proven.
+    test_path_or_plan: A test and a text scan of owner-facing output and reports for impact and proven-model claims
+
+  - <<: *defaults
+    requirement_id: WC224-R027
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R027 (scope exclusion)
+    observable_outcome: >-
+      Milestone D (loop closure) is not implemented and no code path depends on it.
+    test_path_or_plan: A static check that nothing reads a verdict to change a later plan
+
+  - <<: *defaults
+    requirement_id: WC224-R028
+    note: Milestone A reuses P7, the WC-174 approval of an exact version and the owner message, and adds no store or planner (test_wc224_guards.py). The WC-213 context and ledger reuse is Milestone C, so the row stays PLANNED.
+    source: WC-224 Canonical Requirement Index, R028 (AI-native rule 1; Founder host decision)
+    observable_outcome: >-
+      The proof reuses P7 WEBSITE_DEVELOPMENT and its change package, the WC-174 approval of an exact version, and in Milestone C the WC-213 context and ledger. No new ledger store, planner or rival observation path is introduced.
+    test_path_or_plan: A review checklist of reuse against the comparison table and a test that no new store or planner module is added
+    dependencies: Founder approval of the specification; the preliminary comparison re-confirmed against full rows when this ledger is bound
+    residual_risk: The comparison is preliminary and several rows were read by outcome, result and note only
+
+  - <<: *defaults
+    requirement_id: WC224-R029
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+      - src/digital-marketing-agent/contracts/prompt-layers/outcome_proof.wording.json
+    source: WC-224 Canonical Requirement Index, R029 (AI-native rule 9)
+    observable_outcome: >-
+      The owner is told plainly, in their own words, what was verified and when. An unverified result is said to be unverified, never softened into success.
+    test_path_or_plan: Owner-message tests for each verdict with the vocabulary linter
+
+  - <<: *defaults
+    requirement_id: WC224-R030
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R030 (AI-native rule 10)
+    observable_outcome: >-
+      The constitutional shell holds and a test exercises it. Observed page content is untrusted input and never enters a prompt layer or instruction (injection control). A stopped relationship receives no further proposal or instruction (Emergency Stop). The credit guard and step limits apply.
+    test_path_or_plan: An injection test with hostile page text, a stopped-relationship test and credit and step limit tests
+    dependencies: Founder approval of the specification; WC213-R061 as built
+
+  - <<: *defaults
+    requirement_id: WC224-R031
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_evidence_and_observation.py
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+    source: WC-224 Canonical Requirement Index, R031 (specification section 4; Founder review decision B)
+    observable_outcome: >-
+      The target field identity (page URL, stable locator, field meaning, extraction method and its version) is recorded before a baseline is accepted. The same identity and extraction method are used for the later observation. If the target cannot be identified consistently the comparison is INDETERMINATE, never an approximate match.
+    test_path_or_plan: Tests for a missing identity, a changed locator and a changed extraction method, each yielding INDETERMINATE
+    dependencies: Founder approval of the specification; whether the P7 change package target can carry the locator and extraction method is open
+
+  - <<: *defaults
+    requirement_id: WC224-R032
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_verdict.py
+      - src/digital-marketing-agent/tests/test_wc224_chain_and_replay.py
+    source: WC-224 Canonical Requirement Index, R032 (specification section 8; Founder review decision D)
+    observable_outcome: >-
+      A CONFLICTING verdict records only the observed mismatch of a valid, comparable observation. An attribution field is UNATTRIBUTED unless evidence identifies the actor, and a mismatch alone never attributes a change to anyone.
+    test_path_or_plan: Tests for a mismatch with unknown actor (UNATTRIBUTED) and with identifying evidence (attributed)
+
+  - <<: *defaults
+    requirement_id: WC224-R033
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R033 (Founder host decision)
+    observable_outcome: >-
+      The verdict and evidence logic is packet-owned and reusable with no P7-specific code in it. P7 supplies the proposal and change package only.
+    test_path_or_plan: A dependency check that the verdict module imports nothing from P7 and a second synthetic host exercising it
+
+  - <<: *defaults
+    requirement_id: WC224-R034
+    source: WC-224 Canonical Requirement Index, R034 (Milestone B; finding F6)
+    observable_outcome: >-
+      The test business satisfies the P7 readiness gate (a domain and hosting control fact, or a brand kit) before PREPARE_SITE_CHANGES is invoked. A NOT_READY result is not worked around.
+    test_path_or_plan: Evidence that the readiness facts exist for the test business and that a NOT_READY case is respected
+    initial_state: blocked
+    dependencies: A nominated test business; WC218-R229 as built
+    completion_rule: The readiness facts are recorded for the nominated business
+
+  - <<: *defaults
+    requirement_id: WC224-R035
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc224_guards.py
+    source: WC-224 Canonical Requirement Index, R035 (finding F7)
+    observable_outcome: >-
+      P7's PREDICTION output (WC218-R223) is never used, displayed or reported as outcome evidence. Any display of it is labelled a prediction.
+    test_path_or_plan: A test that no verdict or outcome record reads a PREDICTION and that any display carries the prediction label
+    dependencies: Founder approval of the specification; WC218-R223 as built

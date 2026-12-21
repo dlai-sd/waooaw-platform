@@ -1,9 +1,9 @@
 # ADR-065 — A Second Governed Inference Operation Kind, `SKILL_COMPLETION` (REQ-11; ADR-029 Amendment 3)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (pack D; REQ-11; the Founder approved the kind as FD-14 on 2026-12-10)  
 **Amends:** ADR-029 as **Amendment 3** (decisions 1 to 5 and Amendment 2 are unchanged); changes a WC-134 candidate contract (the operation kinds the conversation-inference chain admits)  
 **Relates to:** ADR-034, ADR-042, ADR-062, ADR-064, ADR-066, ADR-067; C-078  

@@ -1,9 +1,9 @@
 # ADR-068 — Contact Book, Lead Case, Customer Context And Improvement Ledger: One Business Platform Aggregate Per Relationship, No Cross-Customer Pooling (REQ-07)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (packs J, B, L; REQ-07; Founder decisions FD-20, FD-21, FD-22)  
 **Depends on (soft):** ADR-057 (**PROPOSED**, not accepted) for the relationship key and isolation invariants; see decision 2  
 **Relates to:** ADR-003 (tenant authority), ADR-044 (proof/payload split), ADR-051, ADR-052, ADR-053, ADR-062, ADR-067; C-034, C-048, C-049, C-056(5), C-063  

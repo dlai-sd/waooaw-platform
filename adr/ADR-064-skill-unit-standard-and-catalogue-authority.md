@@ -1,9 +1,9 @@
 # ADR-064 — Skill Unit Standard For The DMA And Catalogue Authority: The Adapter Manifest Is The Source, The Business Platform Table Is The Admitted Copy (REQ-03)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (packs A, D; REQ-03; Founder decisions FD-13, FD-14)  
 **Amends:** ADR-043 sections 1 (definition), 2 (catalogue), 5 (versioning); supplements ADR-035 (employment contract `skills[]` is unchanged)  
 **Relates to:** ADR-051, ADR-059 section B (manifest source and binding), ADR-062, ADR-065, ADR-067  

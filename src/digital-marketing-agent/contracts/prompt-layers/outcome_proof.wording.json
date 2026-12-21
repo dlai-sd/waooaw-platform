@@ -1,0 +1,15 @@
+{
+  "description": "Draft owner-facing wording for the codes of the outcome proof (WC-224). The packet returns codes only; the conversation layer composes the words. English only here: other languages go through the platform's existing translation path. The wording never says WAOOAW made the change, never promises a result and never claims an effect on enquiries.",
+  "packetId": "OUTCOME_PROOF",
+  "decision": "2026-12-21, WC-224 Milestone A, specification section 2 (human-executed mode) and section 8 (verdicts)",
+  "wording": {
+    "outcome.apply_by_hand": "Here are the exact words I prepared for your website. Please put them on the page yourself, or ask the person who looks after your website, and then tell me once it is done.",
+    "outcome.verified": "I looked at your public page the way a visitor sees it, and the words you approved are showing. I have noted the time I looked.",
+    "outcome.not_showing_yet": "I looked at your public page and the words you approved are not showing yet. I cannot confirm your change for now, and I will look again.",
+    "outcome.shows_other_text": "I looked at your public page and it shows different words from the ones you approved. I have not confirmed your change.",
+    "outcome.not_verified": "I could not confirm your change. The words you approved are not on your public page.",
+    "outcome.no_change_needed": "The words on your page already match the ones I prepared, so there is nothing to change.",
+    "outcome.cannot_confirm_yet": "I cannot confirm this yet, and I will tell you the reason.",
+    "outcome.deadline_passed_unconfirmed": "A week has passed since you told me the change was done, and I still cannot confirm it. I will keep it open and I will not count it as done."
+  }
+}

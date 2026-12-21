@@ -1,9 +1,9 @@
 # ADR-066 — Credit Guard On The Billing Engine Offering-Usage Chain And The Spend Chain (REQ-04)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-21 (confirmed in conversation; the analysis was delegated to the office on 2026-12-10, WC-211)  
 **Date:** 2026-12-10  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-21), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-211 (pack M; REQ-04; Founder decisions FD-15, FD-16)  
 **Extends / Amends:** ADR-034 (sections 2.1 reservations and 4 Thread Catalog: adds `estimate`, `balance`, `EXPIRED`, the ladder and the unit list); ADR-024 (the unit-priced top-up packs and the DMA unit table are no longer offered prices)  
 **Relates to:** ADR-026 (Ad Spend Wallet), ADR-042, ADR-062, ADR-065; WC-170 spend chain; C-043, C-051, C-088 to C-091  
