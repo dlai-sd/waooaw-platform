@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-223
 contract_path: work-contracts/WC-223-ai-native-conversation-live.md
-contract_digest: ec37e1553ba4f6d07250c2d7565f0cf034820288872a0c6a7e9734b1551b5c90
+contract_digest: 2d596ec4015143e098c9e96c9d81fffcbac793c884162c5c8824883861eb9298
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -13,8 +13,8 @@ requirements:
   test_path_or_plan: tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs; tests/professional-runtime/test_wc223_reader_live.py and test_wc220_trial_eyes_and_pass.py; tests/billing-engine/test_wc223_reservation_proof.py and test_workload_credentials.py; scripts/run_conversation_scenarios.sh
   initial_state: new
   dependencies: Demo settings and Founder switches named in the contract evidence; the platform's Google provider key
-  completion_rule: The tests pass and eight of nine scripted conversations pass on Demo with the model reading (recorded in the contract evidence)
-  residual_risk: The billing proof's ops token is a live-only plain value on Demo; the next formal deployment resets it and the path falls back to the rules until a signed proof route or a shared vault secret is delivered. Model-step evidence uses TRIAL_MODEL_PASS_ action names because the engine's private inference listener is not deployed on Demo, so the engine's per-call Conversation Stop fence does not apply to the trial's model step
+  completion_rule: The tests pass and the scripted conversations pass on Demo with the model reading (recorded in the contract evidence)
+  residual_risk: The billing proof is now the signed route (R008) and the engine's stop fence applies to the model step (R009); the Demo model settings are durable in Terraform and demo.json (R011) but their first formal deployment has not been seen, so the ledger rows must be re-checked after it
 - requirement_id: WC223-R002
   source: WC-223 Canonical Requirement Index, R002 (Founder review of the live conversation)
   observable_outcome: The model reads each message, including a long first message, a bare reply to the pending question, Hindi and Marathi, and the agent answers in the customer's language; a plain reply to the pending question fills that tile even without the model
@@ -24,7 +24,7 @@ requirements:
   initial_state: new
   dependencies: R001
   completion_rule: The tests pass and the four scenarios pass on Demo
-  residual_risk: The planner's own choice of the next question still uses the code scorer (one xfail kept); only the reading is the model's
+  residual_risk: The model's choice of the next question is a hint the agent validates (R010); the agent's rules score still decides when the model has no pick or the pick is not askable
 - requirement_id: WC223-R003
   source: WC-223 Canonical Requirement Index, R003 (Founder expectation)
   observable_outcome: The agent checks each detail against evidence and flags only an exception, meaning a place that does not match, a name that differs from the registration, an ambiguity or an unverifiable detail
@@ -33,8 +33,8 @@ requirements:
   test_path_or_plan: src/digital-marketing-agent/tests/test_wc223_conversation.py; conversation-scenarios.cjs
   initial_state: new
   dependencies: R001, R002
-  completion_rule: The tests pass; wrong_city passes on Demo ("Viman Nagar is in Pune, not Mumbai"); name_differs passed in three Demo runs
-  residual_risk: name_differs failed in the last two runs only at registration (the Demo sign-up refused a fourth registration in a short time); the top-three choice has no candidate source and is not exercised on Demo
+  completion_rule: The tests pass; wrong_city and name_differs pass on Demo on fresh customers
+  residual_risk: The top-three choice has no candidate source and is not exercised on Demo
 - requirement_id: WC223-R004
   source: WC-223 Canonical Requirement Index, R004 (WC-222 R007)
   observable_outcome: A repeated answer is never asked for again; a rejected suggestion is remembered for the conversation
@@ -54,7 +54,7 @@ requirements:
   initial_state: new
   dependencies: none
   completion_rule: The web tests pass
-  residual_risk: The message-failed and message-details classes have no CSS rules yet; the slice-8 acceptance pack steps that read the old labels were not re-run
+  residual_risk: The message-failed and message-details classes have no CSS rules yet; no slice-8 step reads the removed labels (checked), and the pack was re-run on Demo (contract evidence)
 - requirement_id: WC223-R006
   source: WC-223 Canonical Requirement Index, R006 (Founder review)
   observable_outcome: The failed send "Send outcome unresolved, Professional processing failed" is traced to its cause and fixed
@@ -69,9 +69,69 @@ requirements:
   source: WC-223 Canonical Requirement Index, R007 (Founder instruction)
   observable_outcome: Synthetic customers hold scripted conversations over the APIs and each scenario checks the tiles the agent holds, that nothing is repeated and that only the real exception is flagged
   component_owner: Platform IT Expert (Office 10)
-  evidence_class: The nine-scenario harness run on Demo
+  evidence_class: The eleven-scenario harness run on Demo
   test_path_or_plan: scripts/run_conversation_scenarios.sh; tests/journey-acceptance/scenarios/conversation-scenarios.cjs
   initial_state: new
   dependencies: R001 to R004
   completion_rule: The harness runs and its verdicts are recorded as they are
-  residual_risk: Nine scenarios cover the Founder's examples, not every variation; a fourth registration in a short time can be refused on Demo
+  residual_risk: long_conversation_stays_in_allowance fails on one check, an unanswered question that comes back later is worded identically (the agent knows only the previous question); several sets of four customers run at once exhaust Demo's pooled database connections, so at most two run in parallel; a customer is sometimes shown no trial button, cause not proven (the harness now records the failing calls)
+- requirement_id: WC223-R008
+  source: WC-223 Canonical Requirement Index, R008 (Founder, 2026-12-21)
+  observable_outcome: The billing proof is a signed private route, not a shared ops token, so a formal deployment cannot silently turn the model path off
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Billing and Business Platform unit tests; the workload-identity grant test; Demo signed proof calls
+  test_path_or_plan: tests/billing-engine/test_wc223_reservation_proof.py; tests/business-platform.Tests/TrialPass/Wc223ReservationProofTests.cs; tests/constitutional/test_adr046_pki_bootstrap.py
+  initial_state: new
+  dependencies: R001
+  completion_rule: The tests pass, the grant is in the registry and the private OpenAPI, and the signed proof answers 200 on Demo
+  residual_risk: The grant reaches workloads only through the trust bundle the leaf job republishes after the registry changes; a formal deployment must publish it before the images are used
+- requirement_id: WC223-R009
+  source: WC-223 Canonical Requirement Index, R009 (Founder, 2026-12-21)
+  observable_outcome: The trial's model step is covered by the engine's Emergency Stop fence and contract match
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Constitutional engine service tests; Business Platform evidence mapping
+  test_path_or_plan: tests/constitutional-engine.Tests/Services/ServiceBoundaryTests.cs
+  initial_state: new
+  dependencies: R001
+  completion_rule: The tests pass
+  residual_risk: Only the TRIAL_MODEL_PASS_RESERVATION action is fenced; the engine's private inference listener is still not deployed on Demo
+- requirement_id: WC223-R010
+  source: WC-223 Canonical Requirement Index, R010 (Founder, 2026-12-21)
+  observable_outcome: The model chooses the next question, the agent keeps it only when the piece is still askable, and an unanswered question keeps priority
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Agent and runtime unit tests; Demo logs of the model's pick
+  test_path_or_plan: src/digital-marketing-agent/tests/test_wc223_conversation.py; tests/professional-runtime/test_wc223_reader_live.py; skill_trial_reader.v2.l4.md and its database file
+  initial_state: new
+  dependencies: R002
+  completion_rule: The tests pass and the Demo logs show the pick used
+  residual_risk: The reader layer v1 stays published for rollback; layers are append-only
+- requirement_id: WC223-R011
+  source: WC-223 Canonical Requirement Index, R011 (Founder, 2026-12-21)
+  observable_outcome: The Demo model, its prices and the spend cap are carried by Terraform and demo.json, one price source feeds the charge, and the Founder cannot switch the model pass on without the model settings
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Terraform gate tests; pipeline settings tests; Business Platform switch test
+  test_path_or_plan: infrastructure/terraform/phase2/modules/workload/tests/feature_settings.tftest.hcl; tests/pipeline/test_wc212_dma_settings.py; tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs
+  initial_state: new
+  dependencies: R001
+  completion_rule: The tests pass; the values are verified on Demo after the first formal deployment
+  residual_risk: UAT and Prod carry no trial_model by default, the provider key and model must be chosen and the Founder switches set per environment; the one dma_ setting in demo.json is a recorded Founder authorisation
+- requirement_id: WC223-R012
+  source: WC-223 Canonical Requirement Index, R012 (Founder, 2026-12-21)
+  observable_outcome: A message with content the catalogue has no tile for is not forced onto the asked tile, and an ask that stays unanswered is set aside after three asks
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Runtime unit tests; Demo scenario long_conversation
+  test_path_or_plan: tests/professional-runtime/test_wc223_reader_live.py; tests/professional-runtime/test_wc220_trial_planner_runtime.py
+  initial_state: new
+  dependencies: R002
+  completion_rule: The tests pass; the scenario shows price and Instagram placed correctly and no endless loop
+  residual_risk: Off-catalogue content such as years in business is sometimes put on the nearest tile
+- requirement_id: WC223-R013
+  source: WC-223 Canonical Requirement Index, R013 (Founder, 2026-12-21)
+  observable_outcome: The cost and speed of every model step are measured in Demo logs, and the charge uses the confirmed prices
+  component_owner: Platform IT Expert (Office 10)
+  evidence_class: Demo logs of trial.measure; unit tests
+  test_path_or_plan: src/professional-runtime/trial_measure.py; tests/professional-runtime/test_wc223_reader_live.py
+  initial_state: new
+  dependencies: R011
+  completion_rule: The log lines exist and the measured figures are in the contract evidence
+  residual_risk: The prices are the Founder's confirmed Demo choice, not a provider invoice; Demo concurrency and the database pool sizes for UAT and Prod are not load-tested

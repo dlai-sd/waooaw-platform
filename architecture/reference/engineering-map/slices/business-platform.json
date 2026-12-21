@@ -3012,29 +3012,29 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "111b318c0c29be78",
-   "lines": 743,
+   "sha": "6dea189cde1aac82",
+   "lines": 761,
    "symbols": [
     "enum SwitchNeedKind:9",
-    "record SwitchNeedDefinition:26",
-    "record SwitchDefinition:34",
-    "class FounderSwitchCatalogue:75"
+    "record SwitchNeedDefinition:29",
+    "record SwitchDefinition:37",
+    "class FounderSwitchCatalogue:78"
    ]
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchService.cs",
-   "sha": "fc35d467d35d911c",
-   "lines": 355,
+   "sha": "c40388058eea9359",
+   "lines": 361,
    "symbols": [
-    "interface ISwitchNeedsProbe:10",
-    "class UnreadableSwitchNeedsProbe:16",
-    "class ProviderRegistrySwitchNeedsProbe:21",
-    "record SwitchNeedView:39",
-    "record SwitchView:41",
-    "record SwitchListView:60",
-    "enum SwitchSetStatus:62",
-    "record SwitchSetResult:76",
-    "class FounderSwitchService:89"
+    "interface ISwitchNeedsProbe:11",
+    "class UnreadableSwitchNeedsProbe:17",
+    "class ProviderRegistrySwitchNeedsProbe:22",
+    "record SwitchNeedView:40",
+    "record SwitchView:42",
+    "record SwitchListView:61",
+    "enum SwitchSetStatus:63",
+    "record SwitchSetResult:77",
+    "class FounderSwitchService:90"
    ]
   },
   {
@@ -5659,8 +5659,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "825517b6f4a8aad9",
-   "lines": 762,
+   "sha": "8b892c7c2981ae29",
+   "lines": 767,
    "symbols": [
     "class TrialModelPassException:14",
     "class TrialModelPassCodes:19",
@@ -5677,7 +5677,7 @@
     "class UnconfiguredTrialReservationProof:157",
     "interface ITrialModelPassStore:166",
     "class TrialModelPassService:213",
-    "class InMemoryTrialModelPassStore:657"
+    "class InMemoryTrialModelPassStore:662"
    ]
   },
   {
@@ -5690,8 +5690,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs",
-   "sha": "9b5b467b51324e9e",
-   "lines": 525,
+   "sha": "b7eb9e4a7670ba37",
+   "lines": 530,
    "symbols": [
     "interface ITrialPassInferenceOwner:14",
     "record TrialPassInferenceOptions:21",
@@ -5699,19 +5699,19 @@
     "interface ITrialPassProviders:80",
     "interface ITrialPassEvidence:93",
     "class ConstitutionalTrialPassEvidence:104",
-    "class TrialPassInferenceOwner:147"
+    "class TrialPassInferenceOwner:151"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "7f35c85bbfb9ccd2",
-   "lines": 360,
+   "sha": "eb0357184dacd6a8",
+   "lines": 421,
    "symbols": [
-    "class PostgresTrialModelPassStore:13",
-    "class PostgresTrialPassParents:196",
-    "class HttpTrialReservationProof:239",
-    "class PromptLayerStoreTrialPassLayers:289",
-    "class TrialPassRegistration:295"
+    "class PostgresTrialModelPassStore:16",
+    "class PostgresTrialPassParents:199",
+    "class SignedTrialReservationProof:242",
+    "class PromptLayerStoreTrialPassLayers:341",
+    "class TrialPassRegistration:347"
    ]
   },
   {
@@ -7980,8 +7980,8 @@
   },
   {
    "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs",
-   "sha": "2baa26b31983591f",
-   "lines": 653,
+   "sha": "72a8404e3a498660",
+   "lines": 691,
    "symbols": [
     "class FounderSwitchApiTests:14"
    ]
@@ -9735,26 +9735,26 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc222ReaderPassTests.cs",
-   "sha": "9177f4d48fcac080",
-   "lines": 233,
+   "sha": "a9896dc1ffa596ce",
+   "lines": 259,
    "symbols": [
     "class Wc222ReaderPassTests:12"
    ]
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs",
-   "sha": "99c56d037e0bd4ef",
-   "lines": 823,
+   "sha": "7b2f4ae9bf2cbdaa",
+   "lines": 821,
    "symbols": [
     "class Wc223InferencePassTests:20"
    ]
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc223ReservationProofTests.cs",
-   "sha": "ac915f70468d9ea4",
-   "lines": 129,
+   "sha": "026f5c0fd90976a4",
+   "lines": 197,
    "symbols": [
-    "class Wc223ReservationProofTests:14"
+    "class Wc223ReservationProofTests:16"
    ]
   },
   {

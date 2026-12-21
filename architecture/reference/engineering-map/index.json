@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 184,
-   "digest": "eb6b181ebefb73cf",
+   "digest": "43454384fc6e3aa5",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 508,
-   "digest": "bf038d84720763bc",
+   "digest": "c606d99702fd5b67",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 212,
-   "digest": "dbc2f089b41da051",
+   "digest": "30b60c849d21a41f",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 998,
-   "digest": "2c5244c32404c810",
+   "digest": "6a15cb49a36a3630",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -81,7 +81,7 @@
   },
   "constitutional-engine": {
    "files": 45,
-   "digest": "5ce2f33ce518e786",
+   "digest": "fd171a0a8db702ee",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 204,
-   "digest": "03dd1f8533b4f084",
+   "files": 205,
+   "digest": "d645cc8c3ca9f793",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "d51dfe91193a4552",
+   "digest": "33bb0b8bdeb31254",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"
