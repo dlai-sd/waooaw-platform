@@ -123,7 +123,7 @@ None of these blocks the first proof (WC-224 as scoped), which is owner-executed
 | 1 | Accept, amend or decline this direction as the institution's design direction | Open |
 | 2 | Ratification vehicle | Recommended in section 6; Founder decides |
 | 3 | Adopt the companion roadmap as the Founder Design Roadmap every office reads | Open |
-| 4 | Where the first proof is recorded | Dedicated WC-224 linked to WC-174, proceeding in parallel with the amendments, DRAFT only (drafting authorised 2026-12-21) |
+| 4 | Where the first proof is recorded | **Decided (Founder, 2026-12-21):** a new dedicated WC-224 linked to WC-174, recorded as a roadmap deviation under section 8 (governance placement only); proceeding in parallel with the amendments, DRAFT only |
 | 5 | Package definition (hybrid recommended: customer-facing service commitments, internal resource quotas; three separate quantities: customer entitlement, internal resource budget, third-party expenditure) | Open |
 | 6 | Interpretation of Article XI against purge and erasure: interpretation or amendment | Open |
 | 7 | Whether the calendar approval counts as item-specific confirmation | Open |
