@@ -175,3 +175,297 @@ run "an_unknown_payment_mode_is_refused" {
 
   expect_failures = [var.feature_settings]
 }
+
+run "the_defaults_carry_no_trial_model_setting_and_the_spend_cap_is_off" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for service, settings in local.feature_settings_runtime :
+      !contains(keys(settings), "TRIAL_MODEL_INPUT_PAISE_PER_MILLION") && !contains(keys(settings), "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    ])
+    error_message = "With no trial model stated, no service may carry the trial model rates."
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["TrialModelPass__ProviderName", "TrialModelPass__Model", "TrialModelPass__Tier", "TrialModelPass__InputPaisePerMillion", "TrialModelPass__OutputPaisePerMillion"] :
+      !contains(keys(local.feature_settings_runtime["business-platform"]), key)
+    ])
+    error_message = "With no trial model stated, no TrialModelPass model setting may reach Business Platform."
+  }
+
+  assert {
+    condition     = local.feature_settings_runtime["billing-engine"]["TRIAL_SPEND_CAP_ENABLED"] == "false"
+    error_message = "The trial spend cap must be off unless a setting turns it on."
+  }
+
+  assert {
+    condition     = local.feature_settings_runtime["professional-runtime"]["TRIAL_READER_TIMEOUT_SECONDS"] == "12"
+    error_message = "The trial reader timeout defaults to 12 seconds."
+  }
+
+  assert {
+    condition     = local.feature_settings_runtime["ai-runtime"]["DMA_SKILL_COMPLETION_ENABLED"] == "false"
+    error_message = "The AI runtime reads DMA_SKILL_COMPLETION_ENABLED and it is off by default."
+  }
+}
+
+run "the_stated_trial_values_reach_the_right_apps" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "google"
+        model                    = "gemini-flash-lite-latest"
+        tier                     = "MID"
+        input_paise_per_million  = 2600
+        output_paise_per_million = 21200
+      }
+      trial_spend_cap_enabled      = true
+      trial_reader_timeout_seconds = 15
+      dma_skill_completion_enabled = true
+    }
+  }
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__ProviderName"] == "google" &&
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__Model"] == "gemini-flash-lite-latest" &&
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__Tier"] == "MID" &&
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__InputPaisePerMillion"] == "2600" &&
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__OutputPaisePerMillion"] == "21200" &&
+      local.feature_settings_runtime["business-platform"]["TrialModelPass__Enabled"] == "false"
+    )
+    error_message = "The trial model settings must reach Business Platform and must not turn the model pass on by themselves."
+  }
+
+  assert {
+    condition = alltrue([
+      for service in ["professional-runtime", "billing-engine", "ai-runtime", "constitutional-engine", "web"] :
+      !contains(keys(local.feature_settings_runtime[service]), "TrialModelPass__Model")
+    ])
+    error_message = "Only Business Platform is given the trial model settings."
+  }
+
+  assert {
+    condition = alltrue([
+      for service in ["business-platform", "billing-engine", "ai-runtime", "constitutional-engine", "web"] :
+      !contains(keys(local.feature_settings_runtime[service]), "TRIAL_MODEL_INPUT_PAISE_PER_MILLION") &&
+      !contains(keys(local.feature_settings_runtime[service]), "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    ])
+    error_message = "Only Professional Runtime is given the trial model rates."
+  }
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_INPUT_PAISE_PER_MILLION"] == "2600" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION"] == "21200" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_INPUT_PAISE_PER_MILLION"] == local.feature_settings_runtime["business-platform"]["TrialModelPass__InputPaisePerMillion"] &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION"] == local.feature_settings_runtime["business-platform"]["TrialModelPass__OutputPaisePerMillion"]
+    )
+    error_message = "Professional Runtime must charge at the same rates as the Business Platform binding."
+  }
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["billing-engine"]["TRIAL_SPEND_CAP_ENABLED"] == "true" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_READER_TIMEOUT_SECONDS"] == "15" &&
+      local.feature_settings_runtime["ai-runtime"]["DMA_SKILL_COMPLETION_ENABLED"] == "true"
+    )
+    error_message = "The spend cap reaches the billing engine, the reader timeout the Professional Runtime and the skill completion switch the AI runtime."
+  }
+
+  assert {
+    condition = (
+      local.wid_service_environment["professional-runtime"]["WBE_SPEND_BASE_URL"] == "https://ca-uat-billing-engine:5444" &&
+      local.wid_service_environment["professional-runtime"]["AIR_EMPLOYMENT_BASE_URL"] == "https://ca-uat-ai-runtime:5444"
+    )
+    error_message = "Professional Runtime reaches the billing engine and the AI runtime on their private mutual-TLS listeners for its own environment."
+  }
+}
+
+run "the_professional_runtime_peer_addresses_follow_the_environment_and_stay_with_it" {
+  command = plan
+
+  assert {
+    condition = (
+      local.wid_service_environment["professional-runtime"]["WBE_SPEND_BASE_URL"] == "https://ca-uat-billing-engine:5444" &&
+      local.wid_service_environment["professional-runtime"]["AIR_EMPLOYMENT_BASE_URL"] == "https://ca-uat-ai-runtime:5444"
+    )
+    error_message = "The peer addresses must name the environment's own apps."
+  }
+
+  assert {
+    condition = alltrue([
+      for service in ["business-platform", "billing-engine", "ai-runtime", "domain-adapter-dma"] :
+      !contains(keys(local.wid_service_environment[service]), "WBE_SPEND_BASE_URL") && !contains(keys(local.wid_service_environment[service]), "AIR_EMPLOYMENT_BASE_URL")
+    ])
+    error_message = "Only Professional Runtime is given the spend and employment addresses."
+  }
+}
+
+run "production_defaults_carry_no_trial_model_setting_and_keep_the_cap_off" {
+  command = plan
+
+  variables {
+    environment          = "prod"
+    pr_min_replicas      = 2
+    ce_min_replicas      = 1
+    auth_abuse_redis_url = "rediss://redis.example.internal:6380/0"
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["TrialModelPass__ProviderName", "TrialModelPass__Model", "TrialModelPass__Tier", "TrialModelPass__InputPaisePerMillion", "TrialModelPass__OutputPaisePerMillion"] :
+      !contains(keys(local.feature_settings_runtime["business-platform"]), key)
+    ])
+    error_message = "Production must carry no trial model setting until one is stated."
+  }
+
+  assert {
+    condition     = local.feature_settings_runtime["billing-engine"]["TRIAL_SPEND_CAP_ENABLED"] == "false"
+    error_message = "Production keeps the trial spend cap off until one is stated."
+  }
+}
+
+run "no_service_is_given_an_ops_token_setting" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "google"
+        model                    = "gemini-flash-lite-latest"
+        tier                     = "MID"
+        input_paise_per_million  = 2600
+        output_paise_per_million = 21200
+      }
+      trial_spend_cap_enabled = true
+    }
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for service, settings in local.feature_settings_runtime : [for key in keys(settings) : !can(regex("(?i)ops.?auth.?token|ops.?token", key))]
+    ]))
+    error_message = "No feature setting may carry a shared operations token."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for service, settings in local.wid_service_environment : [for key in keys(settings) : !can(regex("(?i)ops.?auth.?token|ops.?token", key))]
+    ]))
+    error_message = "No workload setting may carry a shared operations token."
+  }
+}
+
+run "an_unknown_trial_model_provider_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "mystery"
+        model                    = "gemini-flash-lite-latest"
+        input_paise_per_million  = 2600
+        output_paise_per_million = 21200
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_malformed_trial_model_name_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "google"
+        model                    = "-bad model"
+        input_paise_per_million  = 2600
+        output_paise_per_million = 21200
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_negative_trial_model_rate_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "google"
+        model                    = "gemini-flash-lite-latest"
+        input_paise_per_million  = -1
+        output_paise_per_million = 21200
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_trial_model_provider_without_a_rate_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                = "google"
+        model                   = "gemini-flash-lite-latest"
+        input_paise_per_million = 2600
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_trial_model_provider_without_a_model_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        provider                 = "google"
+        input_paise_per_million  = 2600
+        output_paise_per_million = 21200
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_trial_model_without_a_provider_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_model = {
+        model = "gemini-flash-lite-latest"
+      }
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "a_trial_reader_timeout_outside_one_to_twenty_is_refused" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      trial_reader_timeout_seconds = 21
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}

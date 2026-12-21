@@ -42,6 +42,19 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
 
     // CE-3 (ADR-061, C-061): the one reportable-class event this service records and acts on.
     private const string CsamDetectedAction = "CSAM_DETECTED";
+
+    /// <summary>
+    /// WC223: the trial's model step is recorded under this name when the engine's private inference listener is not deployed (Key Vault credentials).
+    /// It is stop-fenced exactly like CONVERSATION_MODEL_RESERVATION, so a stopped trial never reaches the model.
+    /// </summary>
+    internal const string TrialModelPassReservationAction = "TRIAL_MODEL_PASS_RESERVATION";
+
+    internal static bool IsStopFencedAction(string actionType) =>
+        actionType
+            is "CONVERSATION_EXECUTION"
+                or "CONVERSATION_MODEL_RESERVATION"
+                or TrialModelPassReservationAction;
+
     private const int CsamDetectedMaxContentBytes = 2048;
 
     private static readonly string[] CsamDetectedKeys =
@@ -364,7 +377,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
         try
         {
             var evalCtx = EvaluationContext.FromRequest(req, rawTenantId);
-            if (req.ActionType is "CONVERSATION_EXECUTION" or "CONVERSATION_MODEL_RESERVATION")
+            if (IsStopFencedAction(req.ActionType))
             {
                 if (
                     _emergencyStopDbContextFactory is null
@@ -393,7 +406,9 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
                         )
                     );
                 if (
-                    req.ActionType == "CONVERSATION_MODEL_RESERVATION"
+                    req.ActionType
+                        is "CONVERSATION_MODEL_RESERVATION"
+                            or TrialModelPassReservationAction
                     && req.ContractId != relationshipId.ToString("D")
                 )
                     throw new RpcException(
@@ -520,8 +535,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
         {
             throw;
         }
-        catch (System.Text.Json.JsonException ex)
-            when (req.ActionType is "CONVERSATION_EXECUTION" or "CONVERSATION_MODEL_RESERVATION")
+        catch (System.Text.Json.JsonException ex) when (IsStopFencedAction(req.ActionType))
         {
             _logger.LogWarning(
                 ex,

@@ -204,6 +204,44 @@ public sealed class FounderSwitchApiTests
     }
 
     [Fact]
+    public async Task wc223_the_model_pass_cannot_be_switched_on_until_the_environments_model_settings_are_complete()
+    {
+        var rig = new SwitchRig(
+            settings: new Dictionary<string, string?> { ["TrialPlanner:Enabled"] = "true" }
+        );
+        var controller = rig.Founder();
+
+        var unmet = await controller.SetAsync(
+            "trial_model_pass_enabled",
+            SwitchRig.Change("true", acknowledge: true),
+            default
+        );
+        Assert.Equal(409, SwitchRig.StatusOf(unmet));
+        Assert.Equal("needs_not_met", SwitchRig.CodeOf(unmet));
+        var needs = SwitchRig.BodyOf(unmet).GetProperty("needs").EnumerateArray().ToArray();
+        Assert.Contains(
+            needs,
+            need => need.GetProperty("text").GetString()!.Contains("model settings")
+        );
+        Assert.Empty(rig.Memory.Events);
+
+        var complete = new SwitchRig(
+            settings: new Dictionary<string, string?>
+            {
+                ["TrialPlanner:Enabled"] = "true",
+                ["TrialModelPass:ProviderName"] = "google",
+                ["TrialModelPass:Model"] = "gemini-flash-lite-latest",
+                ["TrialModelPass:InputPaisePerMillion"] = "2600",
+                ["TrialModelPass:OutputPaisePerMillion"] = "21200",
+            }
+        );
+        var met = await complete
+            .Founder()
+            .SetAsync("trial_model_pass_enabled", SwitchRig.Change("true"), default);
+        Assert.Equal(200, SwitchRig.StatusOf(met));
+    }
+
+    [Fact]
     public async Task wc219_fs_05_a_hard_need_that_is_unmet_refuses_with_the_list_until_the_credential_is_connected()
     {
         var rig = new SwitchRig();

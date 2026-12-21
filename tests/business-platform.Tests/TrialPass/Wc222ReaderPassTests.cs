@@ -114,6 +114,32 @@ public sealed class Wc222ReaderPassTests
         );
 
     [Fact]
+    public async Task TheReaderLayerVersion2IsAcceptedForItsOwnPinAndAnyOtherVersionIsRefused()
+    {
+        var issued = await Service(
+                1000,
+                "skill_trial_planner@1",
+                "skill_trial_reader@1",
+                "skill_trial_reader@2"
+            )
+            .MintAsync(Request(TrialModelPassService.ReaderLayerPin2), default);
+
+        Assert.Equal("2", issued.Mandate["promptVersion"]!.GetValue<string>());
+        Assert.Equal(
+            TrialModelPassService.ReaderLayerPin2,
+            issued.Mandate["trialPass"]!["layer"]!.GetValue<string>()
+        );
+        var unknown = await Assert.ThrowsAsync<TrialModelPassException>(
+            () => Service().MintAsync(Request("skill_trial_reader@3"), default)
+        );
+        Assert.Equal(TrialModelPassCodes.LayerUnknown, unknown.Code);
+        // Version 2 not yet published (the database update has not run): no pass, so the rules read the words.
+        await Assert.ThrowsAsync<TrialModelPassException>(
+            () => Service().MintAsync(Request(TrialModelPassService.ReaderLayerPin2), default)
+        );
+    }
+
+    [Fact]
     public async Task TheReaderPassNamesTheReadersLayerOnlyAndKeepsTheSameScopeAndCeiling()
     {
         var issued = await Service()

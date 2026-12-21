@@ -108,6 +108,7 @@ route_grants:
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/marketplace/agents/{agentType}/versions/{agentVersion}/packages", operation: wbeListForSalePackages, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/trial-spend/reserve", operation: wbeReserveTrialSpend, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/trial-spend/remaining", operation: wbeGetTrialSpend, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/trial-spend/proof", operation: wbeGetTrialSpendProof, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/wallet/reservations/settle", operation: wbeSettleWalletReservation, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/wallet/reservations/release", operation: wbeReleaseWalletReservation, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/component-units/consume", operation: applyRelationshipComponentUnit, contract_major: 1 }

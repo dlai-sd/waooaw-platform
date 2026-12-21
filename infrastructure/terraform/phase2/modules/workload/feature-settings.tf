@@ -106,6 +106,20 @@ variable "feature_settings" {
     # WC-220 (R061): the AI Native trial screen. Off by default; the Founder switch of the same name overlays it live, and the runtime reads the
     # environment value only until its first poll of Business Platform answers.
     ai_native_trial_ui = optional(bool, false)
+    # The trial model pass's provider, model, tier and token rates (paise per million tokens). The default is off-safe: no provider, no model and
+    # zero rates, and then no TrialModelPass model setting reaches any app. An environment states all of it or none of it; UAT and Production
+    # state none until the Founder authorizes a value in a pull request.
+    trial_model = optional(object({
+      provider                 = optional(string, "")
+      model                    = optional(string, "")
+      tier                     = optional(string, "")
+      input_paise_per_million  = optional(number, 0)
+      output_paise_per_million = optional(number, 0)
+    }), {})
+    # The trial spend cap the billing engine enforces; off by default, on for Demo only until the Founder authorizes it elsewhere.
+    trial_spend_cap_enabled = optional(bool, false)
+    # Seconds the Professional Runtime waits on a trial page reader; 1 to 20.
+    trial_reader_timeout_seconds = optional(number, 12)
   })
   default = {}
 
@@ -261,6 +275,37 @@ variable "feature_settings" {
     )
     error_message = "publication_asset_store_url must be an https container address, publication_capability_rules_file a plain file path and booking_payment_link_scope a plain scope name."
   }
+
+  validation {
+    condition = (
+      contains(["", "sarvam", "openai", "anthropic", "google"], var.feature_settings.trial_model.provider) &&
+      (var.feature_settings.trial_model.model == "" || can(regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", var.feature_settings.trial_model.model))) &&
+      (var.feature_settings.trial_model.tier == "" || can(regex("^[A-Z][A-Z0-9_]{0,15}$", var.feature_settings.trial_model.tier))) &&
+      var.feature_settings.trial_model.input_paise_per_million >= 0 &&
+      var.feature_settings.trial_model.output_paise_per_million >= 0 &&
+      var.feature_settings.trial_model.input_paise_per_million == floor(var.feature_settings.trial_model.input_paise_per_million) &&
+      var.feature_settings.trial_model.output_paise_per_million == floor(var.feature_settings.trial_model.output_paise_per_million)
+    )
+    error_message = "trial_model.provider must be empty or one of sarvam, openai, anthropic or google; model must be empty or a plain model name; tier must be empty or UPPER_SNAKE; both rates must be whole numbers of at least 0."
+  }
+
+  validation {
+    condition = (
+      var.feature_settings.trial_model.provider == "" ?
+      (var.feature_settings.trial_model.model == "" && var.feature_settings.trial_model.tier == "" && var.feature_settings.trial_model.input_paise_per_million == 0 && var.feature_settings.trial_model.output_paise_per_million == 0) :
+      (var.feature_settings.trial_model.model != "" && var.feature_settings.trial_model.input_paise_per_million > 0 && var.feature_settings.trial_model.output_paise_per_million > 0)
+    )
+    error_message = "trial_model states all of it or none of it: with a provider, the model and both rates must be above 0; without one, every field stays empty or 0."
+  }
+
+  validation {
+    condition = (
+      var.feature_settings.trial_reader_timeout_seconds >= 1 &&
+      var.feature_settings.trial_reader_timeout_seconds <= 20 &&
+      var.feature_settings.trial_reader_timeout_seconds == floor(var.feature_settings.trial_reader_timeout_seconds)
+    )
+    error_message = "trial_reader_timeout_seconds must be a whole number from 1 to 20."
+  }
 }
 
 variable "platform_access" {
@@ -355,6 +400,16 @@ locals {
       var.feature_settings.publication_asset_store_url == null ? {} : { Publication__AssetStoreUrl = var.feature_settings.publication_asset_store_url },
       var.feature_settings.publication_capability_rules_file == null ? {} : { Publication__CapabilityRulesFile = var.feature_settings.publication_capability_rules_file },
       var.feature_settings.booking_payment_link_scope == null ? {} : { BookingExecutor__PaymentLinkScope = var.feature_settings.booking_payment_link_scope },
+      # Emitted only when a provider is stated, so an environment that states none carries no model setting at all.
+      var.feature_settings.trial_model.provider == "" ? {} : merge(
+        {
+          TrialModelPass__ProviderName          = var.feature_settings.trial_model.provider
+          TrialModelPass__Model                 = var.feature_settings.trial_model.model
+          TrialModelPass__InputPaisePerMillion  = tostring(var.feature_settings.trial_model.input_paise_per_million)
+          TrialModelPass__OutputPaisePerMillion = tostring(var.feature_settings.trial_model.output_paise_per_million)
+        },
+        var.feature_settings.trial_model.tier == "" ? {} : { TrialModelPass__Tier = var.feature_settings.trial_model.tier }
+      ),
       merge([
         for index, founder in var.platform_access.founders : merge(
           { "PlatformAccess__Founders__${index}__Email" = founder.email },
@@ -380,6 +435,7 @@ locals {
       PAYMENT_CONFIRMATION_MODE      = var.feature_settings.payment_confirmation_mode
       DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
       DMA_RESERVATION_EXPIRY_ENABLED = tostring(var.feature_settings.dma_reservation_expiry_enabled)
+      TRIAL_SPEND_CAP_ENABLED        = tostring(var.feature_settings.trial_spend_cap_enabled)
     }
     # WC-212 (pack A, C, D, F, K, E, O): the DMA mesh switches Professional Runtime reads. Lists and the quiet window are
     # passed as JSON or plain text; a value that is absent means off.
@@ -408,10 +464,16 @@ locals {
       TRIAL_OBSERVATION_ENABLED      = tostring(var.feature_settings.trial_observation_enabled)
       TRIAL_MODEL_PASS_ENABLED       = tostring(var.feature_settings.trial_model_pass_enabled)
       AI_NATIVE_TRIAL_UI             = tostring(var.feature_settings.ai_native_trial_ui)
+      TRIAL_READER_TIMEOUT_SECONDS   = tostring(var.feature_settings.trial_reader_timeout_seconds)
       },
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.
       var.feature_settings.dma_schedule_time_zone == null ? {} : { Scheduler__TimeZone = var.feature_settings.dma_schedule_time_zone },
+      # The same rates Business Platform binds from trial_model, so trial model calls are charged at one price; none when no provider is stated.
+      var.feature_settings.trial_model.provider == "" ? {} : {
+        TRIAL_MODEL_INPUT_PAISE_PER_MILLION  = tostring(var.feature_settings.trial_model.input_paise_per_million)
+        TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION = tostring(var.feature_settings.trial_model.output_paise_per_million)
+      },
     )
     "ai-runtime" = merge({
       DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)

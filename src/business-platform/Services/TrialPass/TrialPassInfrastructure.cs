@@ -3,6 +3,9 @@
 // Constitutional basis: C-001, C-023, C-059, C-063, C-078, C-101
 
 using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Npgsql;
@@ -232,13 +235,34 @@ public sealed class PostgresTrialPassParents(string connectionString) : ITrialPa
 }
 
 /// <summary>
-/// Asks the billing engine, over its named HTTP client (the one that carries the operations token), whether the reservation exists on this tenant's and
-/// relationship's trial account, is still held, and what it holds. Fail closed: any error, any answer but 200, any mismatch or a hold that is not
-/// positive is no reservation.
+/// Asks the billing engine, over its private mutual-TLS listener with a signed delegated context (no shared token), whether the reservation exists on
+/// this tenant's and relationship's trial account, is still held, and what it holds. Fail closed: any error, any answer but 200, any mismatch or a hold
+/// that is not positive is no reservation.
 /// </summary>
-public sealed class HttpTrialReservationProof(IHttpClientFactory httpClientFactory)
-    : ITrialReservationProof
+public sealed class SignedTrialReservationProof(
+    HttpClient client,
+    Func<DelegatedRequestContext, string, string, string, string> sign
+) : ITrialReservationProof
 {
+    public const string Route = "/internal/v1/relationships/{relationshipId}/trial-spend/proof";
+    public const string Operation = "wbeGetTrialSpendProof";
+
+    public static SignedTrialReservationProof For(WorkloadIdentityClient identity, Uri billing) =>
+        new(
+            identity.CreateClient(billing, "billing-engine"),
+            (context, route, operation, digest) =>
+                identity.Sign(
+                    context,
+                    identity.GetAudience("billing-engine"),
+                    "POST",
+                    route,
+                    operation,
+                    1,
+                    digest,
+                    DateTimeOffset.UtcNow
+                )
+        );
+
     public async Task<long?> HeldPaiseAsync(
         Guid tenantId,
         Guid relationshipId,
@@ -248,11 +272,39 @@ public sealed class HttpTrialReservationProof(IHttpClientFactory httpClientFacto
     {
         try
         {
-            var client = httpClientFactory.CreateClient("WBE");
-            using var response = await client.GetAsync(
-                $"/trial/reservation-proof?tenant_id={tenantId:D}&relationship_id={relationshipId:D}&reservation_id={reservationId:D}",
-                ct
+            // The exact bytes billing hashes: its compact, key-sorted JSON of the one member.
+            var bytes = Encoding.UTF8.GetBytes($"{{\"reservationId\":\"{reservationId:D}\"}}");
+            var key = Guid.NewGuid().ToString("D");
+            var context = new DelegatedRequestContext(
+                "business-platform",
+                "PLATFORM",
+                tenantId.ToString("D"),
+                relationshipId.ToString("D"),
+                "TRIAL_RESERVATION_PROOF",
+                reservationId.ToString("D"),
+                key,
+                key,
+                new Dictionary<string, string>(),
+                key
             );
+            var token = sign(
+                context,
+                Route,
+                Operation,
+                Convert.ToHexStringLower(SHA256.HashData(bytes))
+            );
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                Route.Replace("{relationshipId}", relationshipId.ToString("D"))
+            )
+            {
+                Content = new ByteArrayContent(bytes),
+            };
+            request.Content.Headers.ContentType = new("application/json");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Add("X-Correlation-ID", key);
+            request.Headers.Add("Idempotency-Key", key);
+            using var response = await client.SendAsync(request, ct);
             if (response.StatusCode != HttpStatusCode.OK)
                 return null;
             using var document = await JsonDocument.ParseAsync(
@@ -312,10 +364,19 @@ public static class TrialPassRegistration
         services.AddSingleton<ITrialPassLayers>(provider => new PromptLayerStoreTrialPassLayers(
             provider.GetRequiredService<IPromptLayerStore>()
         ));
-        // Billing answers "does this reservation exist and what does it hold"; a caller's word is never enough.
-        services.AddSingleton<ITrialReservationProof>(provider => new HttpTrialReservationProof(
-            provider.GetRequiredService<IHttpClientFactory>()
-        ));
+        // Billing answers "does this reservation exist and what does it hold"; a caller's word is never enough. The ask is signed with this workload's
+        // own identity over the private listener: there is no shared token. Without that identity or an https address, no pass can be minted.
+        services.AddSingleton<ITrialReservationProof>(provider =>
+            provider.GetService<WorkloadIdentityClient>() is { } identity
+            && Uri.TryCreate(
+                configuration["BillingEngine:RelationshipWorkspaceBaseUrl"],
+                UriKind.Absolute,
+                out var billing
+            )
+            && billing.Scheme == Uri.UriSchemeHttps
+                ? SignedTrialReservationProof.For(identity, billing)
+                : new UnconfiguredTrialReservationProof()
+        );
         services.AddSingleton<Func<TrialModelPassOptions>>(() =>
             TrialModelPassOptions.From(configuration)
         );

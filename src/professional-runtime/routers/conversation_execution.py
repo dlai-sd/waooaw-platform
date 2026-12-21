@@ -57,6 +57,7 @@ from workflows.conversation_execution_workflow import (
 from workload_identity import DelegatedContext
 from workload_identity import ServiceAuthError
 from relationship_workspace import authorize_service_request
+from trial_reader import split_reading
 from trial_induction import (
     AdapterTrialInductionClient,
     TrialInductionError,
@@ -701,7 +702,12 @@ async def _dispatch_trial_induction(
                 logger.warning("Trial reader unavailable: the agent reads the words with its rules", exc_info=True)
                 reading = None
             if reading is not None:
-                new_call["reader_result"] = dict(reading)
+                # The model's pick of the next piece to ask is a hint beside the reading, never inside what the agent's closed reader accepts.
+                result, preferred = split_reading(reading)
+                if preferred is not None:
+                    new_call["preferred_piece_id"] = preferred
+                if result is not None:
+                    new_call["reader_result"] = result
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,

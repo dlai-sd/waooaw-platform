@@ -279,6 +279,7 @@ class AdapterTrialInductionClient:
         planner_context: dict[str, Any] | None = None,
         reader_result: dict[str, Any] | None = None,
         language: str | None = None,
+        preferred_piece_id: str | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
@@ -307,6 +308,8 @@ class AdapterTrialInductionClient:
             ("readerResult", reader_result),
             # WC223-R005: the owner's language, so the agent speaks Hindi and Marathi to a Hindi or Marathi owner; the agent falls back to English.
             ("language", language),
+            # WC223-R002: the piece the model would ask about next; the agent follows it only when that piece is still askable.
+            ("preferredPieceId", preferred_piece_id),
         ):
             if value is not None:
                 payload[name] = value

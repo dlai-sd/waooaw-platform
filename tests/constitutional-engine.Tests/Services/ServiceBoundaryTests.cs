@@ -231,6 +231,7 @@ public sealed class ServiceBoundaryTests
     [Theory]
     [InlineData("CONVERSATION_EXECUTION")]
     [InlineData("CONVERSATION_MODEL_RESERVATION")]
+    [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
     public async Task ValidateAction_RejectsMalformedConversationParameters(string actionType)
     {
         var service = Service(
@@ -289,8 +290,12 @@ public sealed class ServiceBoundaryTests
         error.Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
     }
 
-    [Fact]
-    public async Task ValidateAction_RequiresReservationContractToMatchRelationship()
+    [Theory]
+    [InlineData("CONVERSATION_MODEL_RESERVATION")]
+    [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
+    public async Task ValidateAction_RequiresReservationContractToMatchRelationship(
+        string actionType
+    )
     {
         var relationship = Guid.NewGuid();
         var service = Service(
@@ -298,7 +303,7 @@ public sealed class ServiceBoundaryTests
         );
         var act = () =>
             service.ValidateAction(
-                ConversationRequest("CONVERSATION_MODEL_RESERVATION", Guid.NewGuid(), relationship),
+                ConversationRequest(actionType, Guid.NewGuid(), relationship),
                 FakeServerCallContext.Create(Guid.NewGuid().ToString("D"))
             );
 
@@ -309,6 +314,7 @@ public sealed class ServiceBoundaryTests
     [Theory]
     [InlineData("CONVERSATION_EXECUTION")]
     [InlineData("CONVERSATION_MODEL_RESERVATION")]
+    [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
     public async Task ValidateAction_AllowsConversationWhenStopIsInactive(string actionType)
     {
         var relationship = Guid.NewGuid();

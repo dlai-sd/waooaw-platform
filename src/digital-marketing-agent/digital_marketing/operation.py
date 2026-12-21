@@ -670,7 +670,14 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         planner_view = picture_view(
             pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
         )
-        next_question = planner_question(planner_view, question["pieceId"] if question else None, language)
+        preferred = payload.get("preferredPieceId")
+        next_question = planner_question(
+            planner_view,
+            question["pieceId"] if question else None,
+            language,
+            preferred if isinstance(preferred, str) and len(preferred) <= 32 else None,
+            previous_piece if isinstance(previous_piece, str) and not outcome.get("answered") else None,
+        )
         if next_question is not None and words_said:
             asked_again = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
             if asked_again is not None and not outcome.get("answered") and previous_piece == next_question["pieceId"] and any(

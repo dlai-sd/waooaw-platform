@@ -115,6 +115,38 @@ class PatternString:
         return f"a string matching {self.pattern.pattern}"
 
 
+class TrialModel:
+    """The trial model pass's provider, model, tier and token rates; all of it or none of it, mirroring the Terraform variable."""
+
+    PROVIDERS = ("sarvam", "openai", "anthropic", "google")
+    FIELDS = frozenset({"provider", "model", "tier", "input_paise_per_million", "output_paise_per_million"})
+    MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+    TIER = re.compile(r"[A-Z][A-Z0-9_]{0,15}")
+
+    def valid(self, value: Any) -> bool:
+        if not isinstance(value, Mapping) or set(value) - self.FIELDS:
+            return False
+        provider, model, tier = value.get("provider", ""), value.get("model", ""), value.get("tier", "")
+        rates = [value.get("input_paise_per_million", 0), value.get("output_paise_per_million", 0)]
+        if not all(isinstance(item, str) for item in (provider, model, tier)):
+            return False
+        if not all(isinstance(rate, int) and not isinstance(rate, bool) and rate >= 0 for rate in rates):
+            return False
+        if provider not in ("", *self.PROVIDERS):
+            return False
+        if (model and self.MODEL.fullmatch(model) is None) or (tier and self.TIER.fullmatch(tier) is None):
+            return False
+        if provider == "":
+            return not model and not tier and rates == [0, 0]
+        return bool(model) and all(rate > 0 for rate in rates)
+
+    def expected(self) -> str:
+        return (
+            "an object of provider (" + ", ".join(self.PROVIDERS) + "), model, tier and whole-number input_paise_per_million "
+            "and output_paise_per_million; with a provider the model and both rates must be above 0, without one all stay empty or 0"
+        )
+
+
 # WC212-R003: the DMA mesh switches. Observation sources are the verified set only (pack C section 4, GC-R013); a skill
 # identifier is the stable UPPER_SNAKE id of ADR-071 B. Every key is off, empty or its launch default until the Founder
 # authorizes a value for an environment in a pull request (settings policy S5 and S8).
@@ -216,6 +248,11 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "trial_spend_enabled": bool,
     "trial_observation_enabled": bool,
     "trial_model_pass_enabled": bool,
+    # The trial model pass's provider, model, tier and rates (paise per million tokens): off-safe when absent, and a Demo value needs the
+    # Founder's authorization. The spend cap is off when absent; the reader timeout is the seconds the runtime waits on a page reader.
+    "trial_model": TrialModel(),
+    "trial_spend_cap_enabled": bool,
+    "trial_reader_timeout_seconds": BoundedInt(1, 20),
     # WC-220 (R061): the AI Native trial screen; the Founder switch of the same name overlays it live.
     "ai_native_trial_ui": bool,
 }
@@ -257,7 +294,7 @@ def feature_settings_inputs(configuration: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("feature_settings fields are closed: " + ", ".join(sorted(FEATURE_SETTING_TYPES)))
         for name, value in settings.items():
             allowed = FEATURE_SETTING_TYPES[name]
-            if isinstance(allowed, (BoundedInt, WordList, PatternList, PatternString)):
+            if isinstance(allowed, (BoundedInt, WordList, PatternList, PatternString, TrialModel)):
                 valid, expected = allowed.valid(value), allowed.expected()
             else:
                 if allowed is bool:

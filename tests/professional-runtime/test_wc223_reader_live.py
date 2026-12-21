@@ -32,6 +32,7 @@ from trial_reader import (
     piece_catalogue,
     reader_input,
     sanitise_reading,
+    split_reading,
 )
 from wc124_init_chain_lint import lint_sql, update_rule_findings
 
@@ -39,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "src/digital-marketing-agent/contracts"
 LAYERS = DATA / "prompt-layers"
 INIT = ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc223-01-trial-prompt-layers.sql"
+INIT_V2 = ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc223-03-trial-reader-layer-v2.sql"
 RELATIONSHIP = "b1f0c9a2-0000-4000-8000-0000000000a1"
 TENANT = "7d0c1b6e-0000-4000-8000-000000000001"
 
@@ -70,12 +72,50 @@ def test_the_init_file_publishes_exactly_the_text_of_both_layer_files_and_follow
     assert lint_sql(INIT.name, sql) == [] and update_rule_findings(INIT.name, sql) == []
 
 
-def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold() -> None:
+def test_the_version_2_init_file_publishes_exactly_the_text_of_its_layer_file_and_keeps_version_1() -> None:
+    sql = INIT_V2.read_text(encoding="utf-8")
+    assert sql.startswith("-- wc177-apply: update\n")
+    assert not re.search(r"^\s*(BEGIN|COMMIT)\b", sql, re.M | re.I)
+    texts = re.findall(r"\$layer_text\$(.*?)\$layer_text\$", sql, re.S)
+    assert texts == [(LAYERS / "skill_trial_reader.v2.l4.md").read_text(encoding="utf-8").rstrip("\n")]
+    assert "'skill_trial_reader', 2" in sql and "'PUBLISHED'" in sql and "ON CONFLICT (name, version) DO NOTHING" in sql
+    assert lint_sql(INIT_V2.name, sql) == [] and update_rule_findings(INIT_V2.name, sql) == []
+    # Version 1 is never edited: its file still names version 1 and does not mention the new key as an instruction.
+    version_1 = (LAYERS / "skill_trial_reader.l4.md").read_text(encoding="utf-8")
+    assert version_1.startswith("# skill_trial_reader@1") and "nextPieceId" not in version_1
+
+
+def test_the_version_2_layer_asks_for_the_next_piece_the_runtime_validates() -> None:
+    text = (LAYERS / "skill_trial_reader.v2.l4.md").read_text(encoding="utf-8")
+    assert '"nextPieceId": "<listed id or null>"' in text and "## NEXT PIECE" in text
+    assert "state in `pieceStates` is `WAIT`" in text and "the platform decides whether that piece may be asked" in text
+
+
+def test_the_pick_travels_beside_the_reading_and_a_pick_alone_leaves_the_words_to_the_rules() -> None:
+    from trial_reader import split_reading
+
+    with_both = split_reading({**READING, "nextPieceId": "fee"})
+    assert with_both[1] == "fee" and "nextPieceId" not in with_both[0] and with_both[0]["facts"] == READING["facts"]
+    assert split_reading({"schemaVersion": "1.0", "facts": [], "nextPieceId": "serv"}) == (None, "serv")
+    assert split_reading(READING) == (dict(READING), None)
+    assert split_reading({"schemaVersion": "1.0", "facts": [], "nextPieceId": 5}) == (None, None)
+
+
+def test_a_call_that_reports_tokens_and_no_rupees_is_charged_what_those_tokens_cost_not_the_whole_hold(monkeypatch) -> None:
     from trial_measure import paise_from_tokens
 
+    monkeypatch.delenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", raising=False)
+    monkeypatch.delenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", raising=False)
     assert paise_from_tokens(1000, 300) == 100
     assert paise_from_tokens(0, 0) == 0
     assert paise_from_tokens(6000, 1500) == 540
+    # With the configured model rates (the Business Platform binding's) the same call costs what that model costs; a bad or zero rate falls back.
+    monkeypatch.setenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", "2600")
+    monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "21200")
+    assert paise_from_tokens(1000, 300) == 9 and paise_from_tokens(4377, 81) == 14
+    monkeypatch.setenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", "0")
+    monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "many")
+    assert paise_from_tokens(1000, 300) == 100
 
 
 def test_a_whole_number_float_is_signed_as_the_integer_business_platform_hashes() -> None:
@@ -169,6 +209,43 @@ def test_a_reading_that_read_nothing_and_flagged_nothing_is_dropped() -> None:
     assert only_a_concern == {"schemaVersion": "1.0", "facts": [], "concerns": [CONCERN]}
 
 
+def test_the_models_nothing_here_fits_on_a_longer_message_is_its_verdict_and_is_passed_on() -> None:
+    nothing = {"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None, "nextPieceId": "serv"}
+    known = frozenset({"serv"})
+    # A short reply keeps the rules as a second chance: nothing is trusted.
+    assert sanitise_reading(nothing, "why", known, trust_empty=False) == {
+        "schemaVersion": "1.0",
+        "facts": [],
+        "nextPieceId": "serv",
+    }
+    assert split_reading(sanitise_reading(nothing, "why", known, trust_empty=False)) == (None, "serv")
+    # A message of several words: the model's verdict goes to the agent, so the whole message is not put on the tile just asked about.
+    trusted = sanitise_reading(nothing, "why", known, trust_empty=True)
+    assert trusted is not None and trusted["trustedEmpty"] is True
+    result, hint = split_reading(trusted)
+    assert result == {"schemaVersion": "1.0", "facts": []} and hint == "serv"
+    # A malformed answer is still not a verdict.
+    assert sanitise_reading({"schemaVersion": "1.0", "facts": "none"}, "why", known, trust_empty=True) is None
+    assert sanitise_reading({"facts": []}, "why", known, trust_empty=True) is None
+
+
+def test_the_models_pick_of_the_next_piece_is_kept_only_when_it_is_a_piece_it_was_given() -> None:
+    known = frozenset({"where", "serv", "fee"})
+    quiet = {"schemaVersion": "1.0", "facts": [], "concerns": [], "answeredPieceId": None}
+    # A pick on its own is a usable reading (a plain "hi" still lets the model choose a better first question).
+    assert sanitise_reading({**quiet, "nextPieceId": "serv"}, None, known) == {
+        "schemaVersion": "1.0",
+        "facts": [],
+        "nextPieceId": "serv",
+    }
+    assert sanitise_reading({**READING, "nextPieceId": "fee"}, "where", known)["nextPieceId"] == "fee"
+    # A piece it was not given, a non-string, or no list of pieces at all is not kept, and with nothing else read the answer is dropped.
+    assert sanitise_reading({**quiet, "nextPieceId": "made_up"}, None, known) is None
+    assert sanitise_reading({**quiet, "nextPieceId": 7}, None, known) is None
+    assert sanitise_reading({**quiet, "nextPieceId": "serv"}, None) is None
+    assert "nextPieceId" not in (sanitise_reading({**READING, "nextPieceId": "made_up"}, "where", known) or {})
+
+
 def _mandate() -> SimpleNamespace:
     return SimpleNamespace(
         tenant_id=TENANT,
@@ -210,9 +287,11 @@ async def test_the_concerns_and_the_answered_piece_reach_the_agent_inside_the_re
             piece_states={},
             reader_result=READING,
             language="mr-IN",
+            preferred_piece_id="fee",
         )
     assert sent[0]["readerResult"] == READING
     assert sent[0]["language"] == "mr-IN"
+    assert sent[0]["preferredPieceId"] == "fee" and "nextPieceId" not in sent[0]["readerResult"]
 
 
 # -- the hook: every message, any language, never blocking ------------------------------------------------------------------------------
