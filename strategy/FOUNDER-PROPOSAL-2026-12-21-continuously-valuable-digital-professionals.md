@@ -6,7 +6,7 @@
 **Prepared by:** Chief Enterprise Architect (Office 04), from the Founder's brainstorming session of 2026-12-21
 **Decision owner:** Founder (Yogesh Khandge)
 **Companion record:** [`FOUNDER-DESIGN-ROADMAP-2026-12-21-engagement-and-skill-packets.md`](FOUNDER-DESIGN-ROADMAP-2026-12-21-engagement-and-skill-packets.md) (the reasoning, the repository mapping, the first proof and the sequencing)
-**Ratification path (Founder's choice):** a new numbered amendment file beside `AMENDMENT-001` and `AMENDMENT-002`, or a Genesis design-direction entry. Until then this file is a proposal that every office reads and none may treat as law.
+**Ratification path (Founder's choice):** a Founder Resolution (recommended), a constitutional amendment (only for a binding obligation), or a Genesis version (Class 1, immutable; heaviest). See decision 2. Until then this file is a proposal that every office reads and none may treat as law.
 
 ## 1. Why this exists
 
@@ -18,6 +18,8 @@ This file holds the enduring principles only. The companion roadmap holds the de
 
 **A Digital Professional is employed, not prompted. It serves a customer over an ongoing engagement, remembers what it has learned, plans and delivers within the hired package, and proves what it has done.**
 
+**A customer employs a Digital Professional, not a collection of skills.** The professional continuously understands the customer's business, remembers the relationship, maintains an approved strategic direction, coordinates workstreams, invokes specialised skills, obtains the necessary customer authority, completes work, and uses evidence of results to improve later decisions. Skills are capabilities; workstreams organise responsibilities; persistent context provides continuity; planning coordinates the work; constitutional governance defines what it may and may not do. No implementation may reduce the professional to a stateless conversation, an isolated skill invocation or a collection of disconnected automations.
+
 ### 2.1 Engagement principles
 
 | # | Principle | Direction |
@@ -27,7 +29,7 @@ This file holds the enduring principles only. The companion roadmap holds the de
 | 3 | **Strategic responsibility** | The professional turns that understanding and the hired package into goals, a versioned plan and coordinated workstreams, and decides what needs attention next. It does not wait to be instructed. |
 | 4 | **Specialised execution** | Workstreams are delivered through reusable skill packets: specialised judgement, governed action and evidence of completion. |
 | 5 | **Context continuity** | Every conversation and every skill inherits the relevant, current engagement context. The customer never explains the business again. A correction updates the authoritative record and informs every later skill. |
-| 6 | **Performance learning** | Completed work and observed results change future decisions, plans and priorities. The loop is: execution and performance update the context, which informs the next plan and the next skill. |
+| 6 | **Performance learning** | Completed work and observed results change future decisions, plans and priorities. The loop is: execution and performance update the context, which informs the next plan and the next skill. Evidence informs recommendations; it never silently changes customer-approved strategy, brand identity, spending limits or professional authority. Any change to an approved commitment follows the approval process. |
 | 7 | **Package governance** | The hired package bounds what the professional may promise, schedule and deliver. |
 | 8 | **Constitutional accountability** | Customer consent, approval, authority, audit and evidence stay enforceable across every layer. Recommendation, approval and execution are separate acts with separate evidence. |
 
@@ -82,8 +84,9 @@ This direction extends delivered and groomed work. It does not replace it, and a
 | # | Decision |
 |---|---|
 | 1 | Accept, amend or decline this direction as the institution's design direction. |
-| 2 | Choose the ratification vehicle (amendment file or Genesis entry). |
+| 2 | Choose the ratification vehicle. Options: a Founder Resolution (my recommendation, with this file as history), an amendment (only for a binding obligation), or a Genesis version. **Genesis is Class 1, immutable unless superseded by a new Genesis version, so it is the heaviest vehicle, not the lightest.** |
 | 3 | Adopt the companion roadmap as the Founder Design Roadmap every office reads before proposing implementation. |
-| 4 | Say whether the first proof is a deviation from the roadmap or a story inside WC-174 (see the roadmap, section 10). |
+| 4 | Say where the first proof is recorded: a small separate contract that relates to WC-174 (my recommendation; WC-174 has no requirement for independent verification of approved against published content), or a story added to WC-174. Either route needs your written approval of the scope change (`ROADMAP.md` section 8). |
+| 5 | Package definition: the design review recommends a hybrid (customer-facing service commitments, internal resource quotas); decide that and when deliverable commitments may replace today's resource definition. |
 
 No office may change a Class 1 or Class 2 document to carry this direction. The Founder decides how it enters the record.
