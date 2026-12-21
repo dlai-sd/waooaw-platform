@@ -10,7 +10,7 @@ requirement_defaults: &defaults
   evidence_class: Executable tests in the repository Docker runners (DMA agent and Professional Runtime suites), synthetic replays labelled as such, and the author review bound to the exact head
   initial_state: new
   dependencies: Founder approval of the specification and authorization of this contract; no live channel capability is assumed
-  completion_rule: The named tests pass at the exact head recorded in the pull request body in the Docker runners; Milestone A makes no live WC-213 ledger write
+  completion_rule: The requirement is complete only when its stated observable outcome and requirement-specific completion rule are satisfied at the recorded implementation head. Milestone-specific restrictions and gates remain controlling.
   residual_risk: Synthetic evidence proves the logic only and never customer value; Level 2 business impact is not claimed
   result: PLANNED
 
