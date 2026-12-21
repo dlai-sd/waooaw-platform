@@ -81,7 +81,7 @@
   },
   "constitutional-engine": {
    "files": 45,
-   "digest": "fd171a0a8db702ee",
+   "digest": "e282948a735f3887",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"

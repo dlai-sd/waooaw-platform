@@ -185,7 +185,7 @@
   },
   {
    "path": "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
-   "sha": "c082df0c166c4310",
+   "sha": "370b3f730202def7",
    "lines": 1551,
    "symbols": [
     "class ConstitutionalEngineService:30"
