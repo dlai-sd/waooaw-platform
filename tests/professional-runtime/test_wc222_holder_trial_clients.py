@@ -358,7 +358,7 @@ def test_the_hook_passes_a_plausible_reading_and_otherwise_leaves_the_words_to_t
 def test_the_reader_defaults_to_its_own_layer_and_needs_paise() -> None:
     declaration, _ = load_agent_data(DATA)
     default = reader_settings(declaration, {})
-    assert default is not None and default[0] == "skill_trial_reader@1" and default[2] > 0
+    assert default is not None and default[0] == "skill_trial_reader@2" and default[2] > 0
     layer = {"TRIAL_READER_PROMPT_LAYER": "skill_understanding_reader@1"}
     configured = reader_settings(declaration, layer)
     assert configured is not None and configured[0] == "skill_understanding_reader@1"

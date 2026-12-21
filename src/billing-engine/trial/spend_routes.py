@@ -1,4 +1,5 @@
 # Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.5, §6.6, §6.9 (WC220-R018)
+# Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
 # Constitutional basis: C-001, C-059, C-063, C-101
 """Private trial-spend routes, over the same mTLS and delegated-context path as the wallet routes.
 
@@ -17,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from config import Settings
 from database import get_session_factory
+from trial.reservation_proof import reservation_proof
 from trial.spend_cap import (
     CAP_REACHED,
     NO_GRANT,
@@ -34,6 +36,8 @@ RESERVE_ROUTE = "/internal/v1/relationships/{relationshipId}/trial-spend/reserve
 RESERVE_OPERATION = "wbeReserveTrialSpend"
 REMAINING_ROUTE = "/internal/v1/relationships/{relationshipId}/trial-spend/remaining"
 REMAINING_OPERATION = "wbeGetTrialSpend"
+PROOF_ROUTE = "/internal/v1/relationships/{relationshipId}/trial-spend/proof"
+PROOF_OPERATION = "wbeGetTrialSpendProof"
 _TRANCHE = Literal["T1", "T2", "T3", "T4"]
 _TYPED_REFUSALS = frozenset({CAP_REACHED, TRANCHE_NOT_RELEASED, NO_GRANT})
 
@@ -54,6 +58,10 @@ class TrialSpendReserveRequest(_Strict):
 
 class TrialSpendRemainingRequest(_Strict):
     tranche: _TRANCHE
+
+
+class TrialSpendProofRequest(_Strict):
+    reservation_id: uuid.UUID = Field(alias="reservationId")
 
 
 def _enabled() -> Settings:
@@ -138,6 +146,31 @@ async def reserve_trial_spend(
         "replayed": receipt.replayed,
         "spend": snapshot,
     }
+
+
+@router.post("/{relationship_id}/trial-spend/proof")
+async def trial_spend_proof(
+    relationship_id: uuid.UUID,
+    body: TrialSpendProofRequest,
+    request: Request,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+) -> dict[str, object]:
+    """WC223-R001: whether this reservation really is held on the relationship's own TRIAL account, asked by the Business Platform before it mints
+    a trial model pass. The tenant is the one the signed context names; another tenant's or relationship's reservation is a 404."""
+    _enabled()
+    tenant = _tenant(
+        request,
+        PROOF_ROUTE,
+        PROOF_OPERATION,
+        relationship_id,
+        body.model_dump(by_alias=True, mode="json", exclude_none=True),
+        idempotency_key,
+    )
+    async with get_session_factory()() as session:
+        proof = await reservation_proof(session, tenant, relationship_id, body.reservation_id)
+    if proof is None:
+        raise HTTPException(status_code=404, detail={"code": "TRIAL_RESERVATION_NOT_FOUND"})
+    return proof
 
 
 @router.post("/{relationship_id}/trial-spend/remaining")

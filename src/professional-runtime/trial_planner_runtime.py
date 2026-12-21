@@ -48,6 +48,7 @@ from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
 from trial_induction_planner import HookGate, InductionPlannerHook
 from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees, paise_from_tokens
+from trial_measure import logger as measure_logger
 from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, TrialPassSource, use_grant
 from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
 from trial_planner import StopChecks, TurnPlanner, Wake
@@ -684,10 +685,10 @@ class GatedPlannerHook:
         language_code = (language or "en").split("-")[0].lower() or "en"
         timeout = reader_timeout(self._environ)
         deadline = time.monotonic() + timeout
+        pieces = piece_catalogue(self._data_directory, business_type)
+        known_pieces = frozenset(piece["pieceId"] for piece in pieces) | frozenset(str(piece_id) for piece_id in (piece_states or {}))
         try:
-            text, question = reader_input(
-                owner_text, language_code, pointed_piece_id, piece_states, piece_catalogue(self._data_directory, business_type)
-            )
+            text, question = reader_input(owner_text, language_code, pointed_piece_id, piece_states, pieces)
 
             def ask() -> Mapping[str, Any] | None:
                 # A call that waited in the queue past its deadline is never made: the owner's reply has gone on without it.
@@ -703,7 +704,7 @@ class GatedPlannerHook:
         if answer is None:
             logger.warning("Trial reader returned nothing: the agent reads the words with its rules")
             return None
-        reading = sanitise_reading(answer, question)
+        reading = sanitise_reading(answer, question, known_pieces)
         if reading is None:
             logger.warning(
                 "Trial reader answer is not an understanding result (keys=%s, facts=%s): the agent reads the words with its rules",
@@ -713,7 +714,7 @@ class GatedPlannerHook:
                 else type(answer.get("facts")).__name__,
             )
         else:
-            logger.info("Trial reader used: %s", sorted(reading))
+            measure_logger.info("trial.reader used keys=%s next=%s", sorted(reading), reading.get("nextPieceId"))
         return reading
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
@@ -1180,7 +1181,7 @@ def _model(
 
 
 # The reader's own prompt layer: the only other layer the Business Platform pass is minted for. It stays behind the Founder switches.
-DEFAULT_READER_LAYER = "skill_trial_reader@1"
+DEFAULT_READER_LAYER = "skill_trial_reader@2"
 # How long the owner's reply waits for the model; after it the agent's rules read the words and the late call settles on its own.
 DEFAULT_READER_TIMEOUT_SECONDS = 8.0
 _READER_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="trial-reader")
@@ -1199,7 +1200,7 @@ def reader_timeout(environ: Mapping[str, str]) -> float:
 
 def reader_settings(declaration: PlannerDeclaration, environ: Mapping[str, str]) -> tuple[str, str, int] | None:
     """(prompt layer, tier, reserved paise) of the free-text reader, or None when no paise are reserved. The layer is the reader's own
-    (`skill_trial_reader@1`) unless TRIAL_READER_PROMPT_LAYER or the declaration's optional `reader` section names another; the tier and the reserve
+    (`skill_trial_reader@2`) unless TRIAL_READER_PROMPT_LAYER or the declaration's optional `reader` section names another; the tier and the reserve
     default to the planner's own. The call itself still needs the Founder switches, a spend reservation and a Business Platform pass."""
     section, model = declaration.section("reader"), declaration.section("model")
     layer = environ.get("TRIAL_READER_PROMPT_LAYER") or section.get("promptLayer") or DEFAULT_READER_LAYER

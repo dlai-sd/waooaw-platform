@@ -14,6 +14,16 @@
     "trial_observation_enabled": false,
     "trial_spend_enabled": false,
     "trial_model_pass_enabled": false,
+    "trial_model": {
+      "provider": "google",
+      "model": "gemini-flash-lite-latest",
+      "tier": "MID",
+      "input_paise_per_million": 2600,
+      "output_paise_per_million": 21200
+    },
+    "trial_spend_cap_enabled": true,
+    "trial_reader_timeout_seconds": 12,
+    "dma_skill_completion_enabled": true,
     "graph_api_version": "v27.0"
   },
   "safe_fetch_worker": {

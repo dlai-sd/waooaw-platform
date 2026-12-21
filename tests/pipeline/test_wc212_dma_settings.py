@@ -132,18 +132,61 @@ def test_no_key_is_enabled_by_the_machinery_itself() -> None:
     """Demo, UAT and Production carry no DMA value until the Founder authorizes one in a pull request.
 
     WC-213 adds the one required non-DMA key, graph_api_version, to every environment (Founder direction 2026-12-10).
+    The one exception is Demo's dma_skill_completion_enabled, authorised by the Founder on 2026-12-21 ("Terraform ... what was reason for you -
+    waiting on me?"): the AI Runtime reads DMA_SKILL_COMPLETION_ENABLED from its environment only, so without it a release turns the model path off.
     """
-    for environment in ("demo", "uat", "prod"):
-        settings = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())
-        assert not [key for key in settings.get("feature_settings", {}) if key.startswith("dma_")], environment
     for environment in ("uat", "prod"):
         settings = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())
+        assert not [key for key in settings.get("feature_settings", {}) if key.startswith("dma_")], environment
         assert settings == {"feature_settings": {"graph_api_version": settings["feature_settings"]["graph_api_version"]}}
-    demo = json.loads((ROOT / "infrastructure/platform-settings/demo.json").read_text())
-    assert not [key for key in demo.get("feature_settings", {}) if key.startswith("dma_")]
     for environment in ENVIRONMENT_ROOTS:
         variables = (ROOT / f"infrastructure/terraform/phase2/environments/{environment}/workload/variables.tf").read_text()
         assert re.search(r'variable "feature_settings" \{[^}]*type\s+= any', variables, re.DOTALL), environment
+
+
+def test_demo_turns_on_only_the_founder_authorised_dma_key() -> None:
+    demo = json.loads((ROOT / "infrastructure/platform-settings/demo.json").read_text())["feature_settings"]
+    assert {key: value for key, value in demo.items() if key.startswith("dma_")} == {"dma_skill_completion_enabled": True}
+    for environment in ("uat", "prod"):
+        committed = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())["feature_settings"]
+        assert "dma_skill_completion_enabled" not in committed and not [key for key in committed if key.startswith("dma_")]
+
+
+@pytest.mark.parametrize(
+    "trial_model",
+    [
+        {"provider": "google", "model": "gemini-flash-lite-latest", "tier": "MID", "input_paise_per_million": 2600, "output_paise_per_million": 21200},
+        {},
+    ],
+)
+def test_trial_model_accepts_a_complete_value_or_none(trial_model: dict[str, Any]) -> None:
+    assert feature_settings_inputs({"feature_settings": {"trial_model": trial_model}})["feature_settings"]["trial_model"] == trial_model
+
+
+@pytest.mark.parametrize(
+    "trial_model",
+    [
+        {"provider": "mystery", "model": "m", "input_paise_per_million": 1, "output_paise_per_million": 1},
+        {"provider": "google", "model": "-bad model", "input_paise_per_million": 1, "output_paise_per_million": 1},
+        {"provider": "google", "model": "m", "input_paise_per_million": 0, "output_paise_per_million": 1},
+        {"provider": "google", "model": "m", "input_paise_per_million": -1, "output_paise_per_million": 1},
+        {"provider": "google", "model": "m", "input_paise_per_million": 1.5, "output_paise_per_million": 1},
+        {"provider": "google", "input_paise_per_million": 1, "output_paise_per_million": 1},
+        {"model": "m"},
+        {"provider": "google", "model": "m", "input_paise_per_million": 1, "output_paise_per_million": 1, "extra": "x"},
+        "google",
+    ],
+)
+def test_trial_model_refuses_partial_or_malformed_values(trial_model: Any) -> None:
+    with pytest.raises(ValueError, match="trial_model"):
+        feature_settings_inputs({"feature_settings": {"trial_model": trial_model}})
+
+
+@pytest.mark.parametrize("seconds", [0, 21, True, "12"])
+def test_trial_reader_timeout_stays_within_one_to_twenty(seconds: Any) -> None:
+    with pytest.raises(ValueError, match="trial_reader_timeout_seconds"):
+        feature_settings_inputs({"feature_settings": {"trial_reader_timeout_seconds": seconds}})
+    assert feature_settings_inputs({"feature_settings": {"trial_reader_timeout_seconds": 20}})
 
 
 def test_media_uploads_stay_off_in_production() -> None:

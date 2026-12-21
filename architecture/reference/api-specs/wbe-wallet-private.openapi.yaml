@@ -228,6 +228,34 @@ paths:
         "404": { $ref: "#/components/responses/Refused" }
         "409": { $ref: "#/components/responses/Refused" }
 
+  /internal/v1/relationships/{relationshipId}/trial-spend/proof:
+    post:
+      tags: [Wallet Private]
+      operationId: wbeGetTrialSpendProof
+      x-internal: true
+      summary: Whether a trial spend reservation is held on this relationship's own trial account (WC223-R001)
+      description: |
+        Asked by the Business Platform before it mints a one-turn trial model pass, so a pass never rests on the caller's word.
+        The tenant is the one the signed context names. A reservation on another tenant's or relationship's account, or an unknown one,
+        is a 404. Answers 404 until the trial spend cap is switched on.
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrialSpendProofRequestV1" }
+      responses:
+        "200":
+          description: The reservation, its state and what it holds
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrialSpendProofV1" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Refused" }
+
   /internal/v1/relationships/{relationshipId}/component-units/consume:
     post:
       tags: [Wallet Private]
@@ -568,6 +596,26 @@ components:
       required: [tranche]
       properties:
         tranche: { type: string, enum: [T1, T2, T3, T4] }
+
+    TrialSpendProofRequestV1:
+      type: object
+      additionalProperties: false
+      required: [reservationId]
+      properties:
+        reservationId: { type: string, format: uuid }
+
+    TrialSpendProofV1:
+      type: object
+      additionalProperties: false
+      required: [reservationId, tenantId, relationshipId, state, held, heldPaise, expiresAt]
+      properties:
+        reservationId: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        relationshipId: { type: string, format: uuid }
+        state: { type: string }
+        held: { type: boolean }
+        heldPaise: { type: integer, format: int64, minimum: 0 }
+        expiresAt: { type: string, format: date-time }
 
     TrialSpendV1:
       type: object

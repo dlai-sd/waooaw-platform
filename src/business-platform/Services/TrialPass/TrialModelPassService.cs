@@ -231,11 +231,16 @@ public sealed class TrialModelPassService(
     public const int ReaderLayerVersion = 1;
     public const string ReaderLayerPin = "skill_trial_reader@1";
 
+    // WC223-R002: version 2 adds the model's pick of the next piece to ask. Version 1 stays accepted so a rollback is a setting change.
+    public const int ReaderLayerVersion2 = 2;
+    public const string ReaderLayerPin2 = "skill_trial_reader@2";
+
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> AllowedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
         {
             [LayerPin] = (LayerName, LayerVersion),
             [ReaderLayerPin] = (ReaderLayerName, ReaderLayerVersion),
+            [ReaderLayerPin2] = (ReaderLayerName, ReaderLayerVersion2),
         };
     public const string GovernedAction = "llm.complete";
     public const string Purpose = "TRIAL_PLANNER_THINKING";

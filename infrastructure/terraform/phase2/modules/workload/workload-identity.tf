@@ -132,6 +132,9 @@ locals {
       # The Founder switches poll (and later the other Business Platform clients) go to Business Platform's private mutual-TLS listener, the
       # one the AI runtime uses; the plain service name serves no /internal/v1 route. The TLS identity is checked by workload URI.
       BP_REAL_WORK_BASE_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"
+      # The trial spend call to the billing engine and the employment call to the AI runtime, each on the callee's private mutual-TLS listener.
+      WBE_SPEND_BASE_URL      = "https://ca-${var.environment}-billing-engine:${local.wid_private_listeners["billing-engine"]}"
+      AIR_EMPLOYMENT_BASE_URL = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"
       } : {}, workload == "domain-adapter-dma" ? {
       DMA_PRIVATE_PORT = tostring(local.wid_private_listeners["agent-runtime-adapter-digital-marketing"])
     } : {})

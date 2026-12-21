@@ -22,7 +22,7 @@ from typing import Any
 FACT_STATUSES = frozenset({"STATED", "INFERRED", "OBSERVED", "UNCLEAR", "CONFLICT"})
 UNROUTED_REASONS = frozenset({"NO_PIECE", "AMBIGUOUS_PIECE", "ALREADY_HAVE_VALUE", "NOT_PUBLIC_PIECE", "NOT_SKIPPABLE"})
 CONCERN_KINDS = frozenset({"CONFLICT", "UNVERIFIABLE", "AMBIGUOUS"})
-READER_EXTRA_KEYS = ("concerns", "answeredPieceId")
+READER_EXTRA_KEYS = ("concerns", "answeredPieceId", "nextPieceId")
 READER_ALLOWED_KEYS = frozenset(
     {"schemaVersion", "facts", "turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion", "choice", *READER_EXTRA_KEYS}
 )
@@ -144,16 +144,20 @@ def plausible_reading(answer: Mapping[str, Any]) -> bool:
             or isinstance(answer.get("choice"), Mapping)
             or bool(clean_concerns(answer.get("concerns")))
             or _text(answer.get("answeredPieceId"), MAXIMUM_PIECE_ID) is not None
+            or _text(answer.get("nextPieceId"), MAXIMUM_PIECE_ID) is not None
         )
     )
 
 
-def sanitise_reading(answer: Mapping[str, Any], expected_piece: str | None = None) -> dict[str, Any] | None:
-    """The model's answer rebuilt as the closed result the agent accepts, with the two additions beside it, or None when it is not a reading at all.
+def sanitise_reading(
+    answer: Mapping[str, Any], expected_piece: str | None = None, known_pieces: frozenset[str] | None = None
+) -> dict[str, Any] | None:
+    """The model's answer rebuilt as the closed result the agent accepts, with the three additions beside it, or None when it is not a reading at all.
 
     Only the keys the agent's contract names are kept, each bounded; an entry that does not fit is dropped, never repaired. `answeredPieceId` is kept
     only when it is the piece the owner was just asked about (`expected_piece`): the runtime knows that, so the model cannot move a bare reply onto
-    another piece."""
+    another piece. `nextPieceId` (the piece the model thinks is worth asking next) is kept only when it is one of the pieces the model was given
+    (`known_pieces`); the agent still decides whether that piece may be asked. The caller moves it out of the result before the agent reads it."""
     if not plausible_reading(answer):
         return None
     reading: dict[str, Any] = {"schemaVersion": "1.0", "facts": []}
@@ -174,9 +178,21 @@ def sanitise_reading(answer: Mapping[str, Any], expected_piece: str | None = Non
     answered = _text(answer.get("answeredPieceId"), MAXIMUM_PIECE_ID)
     if answered is not None and answered == expected_piece:
         reading["answeredPieceId"] = answered
-    if not (reading["facts"] or "choice" in reading or "concerns" in reading or "answeredPieceId" in reading):
+    upcoming = _text(answer.get("nextPieceId"), MAXIMUM_PIECE_ID)
+    if upcoming is not None and known_pieces is not None and upcoming in known_pieces:
+        reading["nextPieceId"] = upcoming
+    if not (reading["facts"] or "choice" in reading or "concerns" in reading or "answeredPieceId" in reading or "nextPieceId" in reading):
         return None
     return reading
+
+
+def split_reading(reading: Mapping[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    """(the reader result the agent's closed reader may take, the model's pick of the next piece). The pick never travels inside the result; a reading
+    that carries only the pick yields no result, so the agent's rules still read the words."""
+    result = dict(reading)
+    preferred = result.pop("nextPieceId", None)
+    carries_reading = bool(result.get("facts")) or any(key in result for key in ("choice", "concerns", "answeredPieceId"))
+    return (result if carries_reading else None), (preferred if isinstance(preferred, str) else None)
 
 
 def known_values(piece_states: Mapping[str, Any] | None) -> tuple[dict[str, str], dict[str, str]]:
@@ -278,4 +294,5 @@ __all__ = [
     "plausible_reading",
     "reader_input",
     "sanitise_reading",
+    "split_reading",
 ]

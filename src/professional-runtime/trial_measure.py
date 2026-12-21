@@ -21,6 +21,14 @@ from decimal import ROUND_CEILING, Decimal
 from typing import Any
 
 logger = logging.getLogger("trial.measure")
+# Measurements are how the Founder replaces assumed prices with real ones. The runtime configures no INFO output, so without its own handler every
+# measurement was silently dropped; this logger writes to stderr (the container log) at INFO and no further.
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
 
 KIND_MODEL = "model"
 KIND_OBSERVE = "observe"

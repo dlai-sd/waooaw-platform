@@ -224,3 +224,39 @@ def test_a_services_list_is_kept_item_by_item_and_never_cut_in_the_middle_of_a_w
     assert len(value) <= 240 and not value.endswith("…") and f"{value[0].lower()}{value[1:]}, " in long
 
     assert _clip_words("alpha beta gamma delta", 12) == "alpha beta…"
+
+
+def planner_turn(text: str = "hi", **extra: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "operation": "INDUCTION_TURN",
+        "domain": "beauty_artist",
+        "engagementMode": "TRIAL",
+        "answeredTurns": 2,
+        "customerText": text,
+        "pieceStates": {},
+        "registeredBusiness": REGISTERED,
+        "planner": {"enabled": True},
+        **extra,
+    }
+    return induction_turn(payload)
+
+
+def test_the_agent_asks_the_piece_the_model_prefers_only_when_that_piece_is_still_askable() -> None:
+    assert planner_turn()["nextQuestion"]["pieceId"] == "who"
+    # Askable pieces: the model's pick is followed.
+    assert planner_turn(preferredPieceId="fee")["nextQuestion"]["pieceId"] == "fee"
+    assert planner_turn(preferredPieceId="rival")["nextQuestion"]["pieceId"] == "rival"
+    # A piece the agent can read from public information, one that does not exist, or a malformed pick never becomes the question.
+    for unaskable in ("ig", "site", "zzz", "x" * 40, 7, None, ""):
+        assert planner_turn(preferredPieceId=unaskable)["nextQuestion"]["pieceId"] == "who", unaskable
+
+
+def test_the_models_preference_never_replaces_a_question_the_customer_has_not_answered_and_a_declined_piece_stays_declined() -> None:
+    pending = planner_turn(askedPieceId="who", preferredPieceId="fee")
+    assert pending["nextQuestion"]["pieceId"] == "who"
+    fee = planner_turn(preferredPieceId="fee")["nextQuestion"]["askId"]
+    declined = planner_turn(preferredPieceId="fee", planner={"enabled": True, "declinedAsks": [fee]})
+    assert declined["nextQuestion"]["pieceId"] != "fee"
+    # With the planner off the preference is ignored altogether.
+    off = planner_turn(planner={"enabled": False})["nextQuestion"]["pieceId"]
+    assert planner_turn(preferredPieceId="fee", planner={"enabled": False})["nextQuestion"]["pieceId"] == off

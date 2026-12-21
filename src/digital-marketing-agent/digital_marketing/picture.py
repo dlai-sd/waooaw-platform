@@ -227,10 +227,25 @@ def observations_from_facts(pack: Mapping[str, Any], facts: Any) -> list[dict[st
     return entries
 
 
-def planner_question(view: Mapping[str, Any], current_piece_id: str | None, language: str = "en") -> dict[str, Any] | None:
-    """The one question of an induction turn when the planner is on: the question already chosen if it is still an ask (it gains the card),
-    otherwise the best remaining ask; None when nothing is left to ask. A declined or observable piece is never the question."""
-    ask = next((a for a in view["asks"] if a["pieceId"] == current_piece_id), None) or next_ask(view)
+def planner_question(
+    view: Mapping[str, Any],
+    current_piece_id: str | None,
+    language: str = "en",
+    preferred_piece_id: str | None = None,
+    pending_piece_id: str | None = None,
+) -> dict[str, Any] | None:
+    """The one question of an induction turn when the planner is on: the question already chosen if it is still an ask (it gains the card), otherwise
+    the best remaining ask; None when nothing is left to ask. A declined or observable piece is never the question.
+
+    With the model's preference (`preferred_piece_id`): a question the owner has not yet answered (`pending_piece_id`) is kept; otherwise the preferred
+    piece is asked when it is still an ask; otherwise the choice above applies. Without a preference nothing changes."""
+
+    def ask_for(piece_id: str | None) -> dict[str, Any] | None:
+        return next((a for a in view["asks"] if piece_id is not None and a["pieceId"] == piece_id), None)
+
+    ask = ask_for(current_piece_id) or next_ask(view)
+    if preferred_piece_id is not None:
+        ask = ask_for(pending_piece_id) or ask_for(preferred_piece_id) or ask
     if ask is None:
         return None
     card = ask_card(ask, language)
