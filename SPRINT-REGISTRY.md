@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-21 · **Version:** 1.45.0 · **Work Contracts:** 215 Work Contracts recorded · 154 with merged-PR evidence · 61 without
+**Last Updated:** 2026-12-21 · **Version:** 1.45.0 · **Work Contracts:** 215 Work Contracts recorded · 155 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | none recorded |
+| WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #739 |
 | WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | **IN IMPLEMENTATION.** Branch `ib/223/forward-fix-durable`, from `main` after PR #737 (retrospective forward-fix, Founde | none recorded |
 | WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. | #736 |
 | WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized im | #734 |
@@ -229,9 +229,9 @@ whole Work Contract is complete).
 | WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723 |
 | WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #722 |
 | WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723, #722, #721 |
-| WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #721, #720 |
+| WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #739, #721, #720 |
 | WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #719, #718 |
-| WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
+| WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #739, #717 |
 | WC-210 | DMA Mesh Build Packs, Batch 1: Groups A, F, D, H, K, N | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-209 | Solution Architecture Section On The DMA Working Papers Hub | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-208 | DMA Mesh Promotion Into Reference Architecture And ADR Requests | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #716 |
@@ -268,7 +268,7 @@ whole Work Contract is complete).
 | WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW | #664, #662, #661, #660 |
 | WC-176 | Registration, Trial, Hire And Customer Pages To Full Extent | GROOMED, AWAITING FOUNDER REVIEW OF SCOPE AND THE SIX FOUNDER DECISIONS | #663, #658 |
 | WC-175 | Demo Registration, Trial, Hire And Founder Screen Defects | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #659, #657, #656, #655 |
-| WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #717, #687, #650, #649 |
+| WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #739, #717, #687, #650, #649 |
 | WC-172 | Safe To Charge Real Customers (Roadmap Iteration 5, Milestone M5) - GROOMED | **BUILT (application stories of Epics L, T and M and the code parts of U and G), pending the single Docker validation pa | #651, #648, #647, #645 |
 | WC-171 | Agent Navigation, Alerts And Oversight (Roadmap Iteration 4, Milestone M4) - GROOMED | **BUILT, pending the single Docker validation pass and Founder review.** The Founder authorized the build in the session | #648, #645 |
 | WC-170 | Agent Execution Instructions | accepted when the Founder merges the WC-170 grooming pull request. | #717, #645, #643, #640 |
