@@ -12,10 +12,10 @@
 | 1 | Founder Resolution: principles 1 to 8 and rules A to E | [01](01-founder-resolution-principles-1-8-rules-A-E.md) | Draft for the Founder |
 | 2 | Amendment: Rule F, bounded delegated authority | [02](02-amendment-proposal-rule-f-delegated-authority.md) | Draft; not usable until ratified |
 | 3 | Amendment: Article XI against purge and erasure | [03](03-amendment-proposal-article-xi-and-erasure.md) | Draft; needs the Analyst's and a legal review |
-| 4 | Status of Amendments 001 and 002 against the evidence | [04](04-amendments-001-002-status-reconciliation.md) | Finding; needs the Founder's own statement |
+| 4 | Status of Amendments 001 and 002 against the evidence | [04](04-amendments-001-002-status-reconciliation.md) | Finding; closed by the Founder on 2026-12-21 |
 | 5 | Independent Analyst review recommendation | section 3 below | Recommendation |
-| 7 | A-001 test of Amendments 001 and 002; check of WIOM, GEOM and AVD-001 | [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md) | Finding; the Founder closed it on 2026-12-21 |
 | 6 | Decision register for ADR-069 decision 6 and ADR-070 | section 4 below | Register |
+| 7 | A-001 test of Amendments 001 and 002; check of WIOM, GEOM and AVD-001 | [05](05-a001-procedure-test-and-wiom-geom-avd001-check.md) | Finding; the Founder closed it on 2026-12-21 |
 
 Order I recommend the Founder reads them: 04 first (it decides whether everything else rests on ratified text), then 01, then 03 and 02.
 
