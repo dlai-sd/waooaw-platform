@@ -3,7 +3,8 @@
 **Classification:** Constitutional Amendment — extends CONSTITUTION.md Article VI
 **Status:** RATIFIED
 **Ratified by:** Yogesh Khandge (Founder)
-**Ratification date:** 2026-07-27
+**Ratification date:** 2026-12-21 (recorded from the Founder's written decision in conversation: "Agree, but ratify them now without waiting for the Analyst"; "dont leave things pending/waiting")
+**Earlier record:** an entry dated 2026-07-27 (GOAL-001 Phase 5) says this amendment was ratified. It was written by an AI office, no primary record of the Founder's act was found, and the Founder does not recall it. It is superseded by the ratification above. Nothing in this amendment's text changed.
 **Proposed by:** Constitutional Analyst (INST-002) — GOAL-001 Phase 5 (2026-07-27)
 **Triggered by:** RepoNav AVD onboarding — Tension T-03
 **Constitutional basis:** CONSTITUTION.md Article VI (Three-Ledger Model) · Article VII (Doctrine of Institutional Independence) · Article II (First Law — trust through evidence)
@@ -123,5 +124,4 @@ With this amendment ratified:
 ---
 
 *Proposed by Constitutional Analyst (INST-002) — GOAL-001 Phase 5*
-*Pending Founder ratification. Not governing until ratified.*
-*Upon ratification, this document becomes a constitutional chapter and its content governs all knowledge-deriving Digital Professionals.*
+*Ratified by the Founder on 2026-12-21 (see the header). This document is a constitutional chapter and its content governs all knowledge-deriving Digital Professionals.*

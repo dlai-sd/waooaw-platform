@@ -412,6 +412,7 @@ Readiness Declaration changes its status to OPERATIONAL.
 | 2026-07-27 | INST-014 (Engineering Intelligence — RepoNav) chartered — Stage W-2 | Founder ratification via AVD-001-v1.0 — GOAL-001 Phase 5 | Business Architect (INST-003) |
 | 2026-08-14 | INST-015 (Quality Assurance and Test Engineering) chartered — Stage W-2 | FA-050 — AVD-002 v1.0 after R-134/R-135/R-136 | Founder (INST-001) |
 | 2026-10-06 | Reconciled operating-method references and obsolete agent auto-approval/merge language only; no Decision Space, Offering Scope, status, or Code of Conduct change | WC-106 Founder instruction — specification authority only | Enterprise Architect (INST-004) |
+| 2026-12-21 | AMENDMENT-001 and AMENDMENT-002 ratified by the Founder; the 2026-07-27 entries above are superseded (written by an AI office; no primary record found; the Founder does not recall them) | Founder written decision in conversation, 2026-12-21: "Agree, but ratify them now without waiting for the Analyst" | Chief Enterprise Architect (Office 04) |
 
 ---
 
