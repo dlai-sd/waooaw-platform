@@ -113,7 +113,7 @@ None of these blocks the first proof (WC-224 as scoped), which is owner-executed
 | 3 | Amendments 001 and 002 carry `Status: RATIFIED` in the header and "Pending Founder ratification. Not governing until ratified." in the footer. The actual ratification events must be established and the status made consistent. |
 | 4 | C-001, C-048 and C-060 are not in the Constitution text and were not verified by the Analyst. |
 | 5 | Standing delegated authority against the AI-native rule 6 (explicit confirmation naming the exact item for customer-facing acts) and the unlifted `PublishSandboxOnly`. |
-| 6 | Whether an approved, versioned calendar naming exact content, channels, destinations and permitted timing counts as item-specific confirmation. Founder decision; until then standing authority cannot bypass the confirmation gate. |
+| 6 | Whether an approved, versioned calendar naming exact content, channels, destinations and permitted timing counts as item-specific confirmation. **Decided (Founder, 2026-12-21): yes, for the exact item and version only.** Standing authority still cannot bypass the confirmation gate. |
 | 7 | The two amendment-numbering series (the A-00n amendments inside `CONSTITUTION.md` and the separate `AMENDMENT-00n` files) make "Amendment 002" ambiguous; cite by file and clause. |
 
 ## 8. Decisions requested of the Founder
@@ -124,8 +124,8 @@ None of these blocks the first proof (WC-224 as scoped), which is owner-executed
 | 2 | Ratification vehicle | Recommended in section 6; Founder decides |
 | 3 | Adopt the companion roadmap as the Founder Design Roadmap every office reads | Open |
 | 4 | Where the first proof is recorded | **Decided (Founder, 2026-12-21):** a new dedicated WC-224 linked to WC-174, recorded as a roadmap deviation under section 8 (governance placement only); proceeding in parallel with the amendments, DRAFT only |
-| 5 | Package definition (hybrid recommended: customer-facing service commitments, internal resource quotas; three separate quantities: customer entitlement, internal resource budget, third-party expenditure) | Open |
+| 5 | Package definition (hybrid recommended: customer-facing service commitments, internal resource quotas; three separate quantities: customer entitlement, internal resource budget, third-party expenditure) | **Decided (Founder, 2026-12-21):** hybrid three-part model adopted. It approves no price, Starter quantity, advertising budget or spending permission |
 | 6 | Interpretation of Article XI against purge and erasure: interpretation or amendment | Open |
-| 7 | Whether the calendar approval counts as item-specific confirmation | Open |
+| 7 | Whether the calendar approval counts as item-specific confirmation | **Decided (Founder, 2026-12-21):** yes, for the exact item and version, channel and destination, and timing only; see the roadmap decision log |
 
 No office may change a Class 1 or Class 2 document to carry this direction. The Founder decides how it enters the record.
