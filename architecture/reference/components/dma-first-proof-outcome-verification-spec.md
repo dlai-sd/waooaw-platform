@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **DRAFT FOR FOUNDER REVIEW. FORMAL APPROVAL WITHHELD.** Not authority to implement. C-059 requires this section to be approved before any `src/` code cites it. |
+| Status | **APPROVED BY THE FOUNDER FOR MILESTONE A, 2026-12-21** ("Milestone A authorisation - approved"; C-059 satisfied for Milestone A code). Sections that serve Milestones B and C (the live website observation contract, ledger integration) are approved as design direction only and need their own authorisation before any code cites them. |
 | Revision | 3, 2026-12-21: revision 2 incorporated the Founder's review decision of the same date (milestone boundary, target field identity, observation version fields, `CONFLICTING` wording, evidence distinctions, normalisation, observation deadline, host skill, definition of "publicly visible"); revision 3 separates the reusable ledger mechanics from the erasure operations of WC-213 (section 9) |
 | Prepared by | Chief Enterprise Architect (Office 04) |
 | Governs | `work-contracts/WC-224-first-dma-skill-outcome-proof.md` (DRAFT). Milestone A requirements cite this file as `Implements: architecture/reference/components/dma-first-proof-outcome-verification-spec.md §N`. |

@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Authoring office | Chief Enterprise Architect (Office 04), 2026-12-21 (revision 3) |
-| Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** |
+| Status | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21). Milestones B and C are NOT authorized.** The contract is otherwise a draft; formal approval of B and C is withheld. |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract and approval of its specification |
 | Founder assignment | Drafting authorised, 2026-12-21: "I give the go-ahead for WC-224 and its specification section to be prepared as DRAFT documents." Revision 2 incorporates the Founder's review decision of the same date. |
 | Placement | **Approved by the Founder, 2026-12-21:** a new, dedicated Work Contract linked to WC-174, recorded as a roadmap deviation under `ROADMAP.md` section 8. The approval is for the governance placement only. It does not authorise implementation and makes no other roadmap change. |
@@ -25,9 +25,9 @@
 | Constitutional track | Runs separately. Rule F (standing delegated authority) and the erasure reconciliation are **excluded** and proceed through their own amendments. WC-224 neither uses nor changes them and is not held up by them. |
 | Comparison with existing contracts | Preliminary, in "Inputs". Still to be re-confirmed against each requirement's complete row when the ledger is bound. |
 | Not claimed | That the employed-professional model, or the Digital Marketing Professional, is proven. Milestones A to C establish one verified skill-level outcome only. |
-| Approval state (Founder, 2026-12-21) | Placement under `ROADMAP.md` section 8 **approved**. This contract (revision 3) and the specification: **approval withheld**. The requirement ledger: validator pass acknowledged, substantive review pending. **Milestones A, B and C are not authorised**, nor are source code, fixtures, tests, a platform-state refresh, a pull request or a deployment. |
+| Approval state (Founder, 2026-12-21) | Placement under `ROADMAP.md` section 8 **approved**. **Milestone A authorized** ("Milestone A authorisation - approved", 2026-12-21) under this contract and the specification, within the scope and exclusions above. **Milestones B and C: not authorized.** Not authorized in any milestone: a platform-state refresh, a pull request or a deployment, each of which needs the Founder's separate say-so. |
 | For implementation planning | Milestone A proves deterministic behaviour on synthetic observations. It cannot establish that the live website observation mechanism is available or legally usable; that remains a Milestone B dependency (the fetch worker WC212-R111 and the terms-of-use decision). |
-| Not authorised by this document | Source code, fixtures, tests, ledger integration, platform-state refresh, a pull request or a deployment. |
+| Not authorised by this document | Anything outside Milestone A: Milestones B and C (including ledger integration), a platform-state refresh, a pull request or a deployment. Milestone A source code, tests and synthetic fixtures are authorised. |
 
 ## What the Founder wants the customer to experience
 
@@ -243,8 +243,8 @@ Stop and report to the Founder if any of the following occurs.
 - The specification is not approved, the ledger does not validate, or the head moves after author review.
 - A constitutional question arises that this contract's exclusions do not settle.
 
-## Authorisation wording (a proposed future authorisation, not an operative instruction)
+## Authorisation (operative for Milestone A only)
 
 > Authorize Milestone A under its approved Work Contract and specification, limited to the evidence model, event shapes, deterministic verdict logic, source-capability validation and synthetic replay fixtures, in memory with no live ledger write. No Google integration, no changes to other agents, no generalised packet framework, no standing delegated authority, no retention, purge or erasure behaviour, and no expansion beyond the approved scope.
 
-This document is a draft. It grants no authority.
+Given by the Founder on 2026-12-21. Milestones B and C remain unauthorized and need their own authorisation.

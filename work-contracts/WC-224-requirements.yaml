@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-224
 contract_path: work-contracts/WC-224-first-dma-skill-outcome-proof.md
-contract_digest: 8f38fc117ea7b6340edf64cae5e7c36d7eeeef69eac13e7c2283e063128b5144
+contract_digest: 65edbaadbc273a1875920a13dc18cb9d05bbb605b906d7b8a61bba41f47e14b9
 implementation_scope: true
 result: PLANNED
 
