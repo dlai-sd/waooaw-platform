@@ -1,0 +1,302 @@
+# Founder Design Roadmap: Outcome-Proven Skill Packets
+
+**Status:** PROPOSED for Founder review. Not a Work Contract, not an ADR, not a specification, not implementation authority. No change to `ROADMAP.md`.
+**Date:** 2026-12-21
+**Prepared by:** Chief Enterprise Architect (Office 04), recording the Founder's brainstorming session of 2026-12-21
+**Constitutional companion:** [`FOUNDER-PROPOSAL-2026-12-21-outcome-proven-digital-professionals.md`](FOUNDER-PROPOSAL-2026-12-21-outcome-proven-digital-professionals.md) (enduring principles; this file is the engineering direction that follows from them)
+**Related paper:** [`WAOOAW-EXPERTISE-PLATFORM-business-paper-v2-2026-12-21.md`](WAOOAW-EXPERTISE-PLATFORM-business-paper-v2-2026-12-21.md) (ground work, not an authored position of the Founder)
+
+## How to read this file
+
+Every statement carries its evidence class. The next session must not blur them.
+
+| Tag | Meaning |
+|---|---|
+| **[R]** | Repository fact, read from the file named, on 2026-12-21 |
+| **[X]** | External fact from a primary source fetched on 2026-12-21 |
+| **[S]** | External claim from a secondary source (blog, aggregator); not independently verified |
+| **[D]** | Design decision accepted by the Founder in conversation on 2026-12-21 ("this is fine in terms of design approach"); not yet ratified or Work-Contract-bound |
+| **[P]** | Proposal of this record; needs Founder decision |
+| **[A]** | Assumption; not verified |
+
+## 1. Business problem
+
+**Why a better conversation does not establish WAOOAW's value.** The trigger was the sixth failed attempt to make the trial conversation feel expert (v2 paper, Part 2). Each attempt fixed plumbing, and the Founder still did not feel an expert. A model that talks well is available to every competitor; the same is true of generated pictures and videos. WAOOAW's difference is that a Digital Professional completes a task the customer authorised and can prove it was completed.
+
+**What the gap is, in the Founder's words:** current WAOOAW "lacks AI-native domain-specific intelligence" that the customer receives "in terms of completed tasks for them". [D]
+
+**What the repository shows, per agent.** [R]
+
+| Agent | State |
+|---|---|
+| Digital Marketing (DMA) | The only agent with runnable code. 41 skills and 130 operations (`architecture/reference/ai-native/scorecard.v1.jsonl`, measured 2026-12-18). Observe is declared by 20 of 41 skills; every test's behaviour column reads `NO_REPLAY_EVIDENCE_YET`, so every AI-native claim is a declared-tool proxy. |
+| Trading | A reference adapter only (`src/agent-adapters/trading/adapter.py`) that returns a canned `TRADE_PROPOSAL`. Spec of 1,230 lines and a gap register. |
+| Agriculture | A 2,683-line spec and a gap register. No adapter or manifest found in `src/` or `web/`. |
+| Private Tutor | A 1,786-line spec and a gap register. No adapter or manifest found in `src/` or `web/`. |
+| Gap registers | `architecture/reference/agents/gaps/*.md`, evidence date 2026-08-08, so they predate the DMA work of December. Treat as a starting map, not current truth. |
+| Retrieval | `src/ai-runtime/rag/retriever.py` (IndicBERT embeddings) is imported by nothing outside tests. |
+
+## 2. Product definition: the Skill Packet
+
+**The product is the Skill Packet, not the conversation engine.** A packet is specialised judgement, governed action and proof of outcome. Customers pay for a task completed through that packet. [D]
+
+**What DMA skills already are.** [R]
+
+| Part | Where it exists today |
+|---|---|
+| Identity, prerequisites, proposal kinds | `src/digital-marketing-agent/contracts/skill-blocks.v1.json` (ADR-064, ADR-071) |
+| Judgement | The L4 prompt, for example `contracts/prompt-layers/skill_local_seo.l4.md`: cite evidence, ranges with basis, never invent a fact, never promise a result |
+| Action | Declared tools (`tool-declarations.v1.json`), the closed list of 18 proposal kinds, the approval path |
+| Improvement | The ledger |
+| Proof of outcome | **Missing as a defined part.** This is the gap the first experiment fills. |
+
+**The packet has five parts** [P]: judgement, knowledge with provenance and freshness, action, proof (evaluation plus outcome evidence), and wording. Do not create a competing packet framework: extend ADR-064 and ADR-071 only where evidence identifies a gap. The Founder's rule: "We should not create a competing packet framework."
+
+**Three dimensions of expertise, one packet.** Business expertise (what the business needs), channel expertise (how to improve presence on a particular channel) and execution expertise (how to get the change made and prove it) are capabilities within one professional's packet, never three agents or three products. [D]
+
+**Product principle.** WAOOAW never sells "Google optimisation", "website optimisation" or "Instagram optimisation". It sells business outcomes delivered through whichever channels fit. [D]
+
+## 3. Expertise architecture
+
+**Common architecture, non-uniform expertise.** [D]
+
+| Agent | Where the authority sits | Consequence |
+|---|---|---|
+| Digital Marketing | AI judgement over observed evidence | Mostly model; rules and claims in code |
+| Trading | Deterministic financial safeguards | Mostly code with an AI-native face (interpret, explain) |
+| Agriculture | Authoritative data (IMD, mandi, ICAR) and advice-safety rules | Data authority and provenance first |
+| Private Tutor | Learner context and child-safety governance | Learner model and guardian authority first |
+
+**Classification rule for every skill** [P]: language and judgement (model), deterministic authority (code: risk, money, dosage, consent), or data-authority dependent (provenanced source). Facts and consequential rules live in code or data with provenance; the model interprets, explains and drafts.
+
+**Reuse.** The planner, the constitutional shell and the adapter contract are agent-neutral. [R] (`ROADMAP.md` section 1; `src/agent-adapters/runtime_contract/declarative.py`). Nothing delivered is discarded; the v2 paper's parts map onto packets: the expertise compiler becomes packet authoring, the evaluation platform becomes packet proof, the pack hierarchy becomes the knowledge part, the conversation engine becomes the planner choosing among packets, and the model gateway stays.
+
+## 4. Customer interaction
+
+Investigate, judge, explain, recommend, obtain approval, deliver, then prove. In AI-native terms (`standards/AI-NATIVE-STANDARD.md`): observe before asking (rule 3), the agent decides the next step (rule 2), act inside the Decision Space (rule 6), improve from outcomes (rule 7). The customer's only steps are to talk, consent and approve.
+
+**Channel choice is specialised judgement, not technical routing.** The agent chooses a channel from evidence and explains why; the owner approves. It considers five tests: which channels exist; where this business reaches its customers; where the most meaningful observable gap is; whether WAOOAW can legitimately help correct it; whether the result can be verified independently. It must not choose a channel merely because it is technically accessible. Example: an artist whose enquiries arrive through Instagram and who has no website needs a different intervention from one whose enquiries arrive through a website and Google. [D]
+
+## 5. Evidence architecture
+
+**General shape:** baseline evidence, then approved target or action, then observed outcome. [D] For the first experiment these are three texts (original, approved, published). They are not mandatory fields of every future packet: Agriculture may verify a recommendation against observed crop conditions, Trading an authorised transaction against a broker record, Tutor learning progress against assessment evidence.
+
+**Three separate evidence streams, one relationship.** [D]
+
+| Stream | What WAOOAW actually knows |
+|---|---|
+| Approval | The owner approved this exact content |
+| Execution | The owner (or an executor) says or shows the change was made |
+| External outcome | An independent observation of what the public sees |
+
+The packet owns the relationship between the three and keeps the full chain in the ledger: original observation, expert judgement, approved action, execution evidence, re-observation. An approved proposal is not proof the action happened. Do not model this as one linear state machine.
+
+**Four kinds of evidence are never interchangeable:** a model's output, a provider's public result, an owner's claim, and the provider's consumer-facing record.
+
+## 6. Verification discipline
+
+**Verdicts.** The packet decides them; the channel adapter supplies the evidence. Only VERIFIED earns an outcome score. [D]
+
+| Evidence | Verdict |
+|---|---|
+| Affirmative evidence that execution never occurred | NOT_VERIFIED |
+| Provider definitively rejects the change | NOT_VERIFIED |
+| Owner claims execution, no authoritative result available | INDETERMINATE |
+| Publication pending (until the observation deadline) | INDETERMINATE |
+| Observation conditions not comparable to the baseline | INDETERMINATE |
+| Different content in the **target field being changed** | CONFLICTING |
+| Another actor changed the target field | CONFLICTING |
+| A change to an unrelated field | No effect on the verdict |
+| Observed content equals the approved content at the observation time | VERIFIED |
+
+An observation deadline is defined per experiment. After a terminal rejection the packet may record NOT_VERIFIED. A stale cache never becomes CONFLICTING or NOT_VERIFIED on its own.
+
+**Comparison contract.** The approved text is the reference and stays exactly as approved. The observed text is stored exactly as read. Only an explicitly listed normalisation (Unicode form, harmless whitespace) is applied before comparison. Fuzzy or semantic matching never awards VERIFIED. The original text must differ from the approved text, otherwise an outcome could be claimed that the packet did not cause.
+
+**VERIFIED is timestamped.** It means verified at that observation time, not true for ever.
+
+**Source capability.** Every observation declares its provider, API version and timestamp. Every field declares its source and visibility class. Unsupported fields cannot appear in a valid fixture. Alpha API dependencies are versioned and isolated. This is mandatory for every observation adapter. [D]
+
+**Website observation, three distinct capabilities.** [D]
+
+| Observation | What it proves |
+|---|---|
+| Raw HTTP response | What the server returned |
+| Rendered browser DOM | What a browser rendered after executing the page |
+| Public customer-facing view | What an anonymous visitor sees under a specified test context |
+
+The strongest verification target for the first experiment is an anonymous, externally accessible, browser-rendered page. Each observation records URL, retrieval time, rendering method, response status, observed content, and the observation context: browser, viewport or device, anonymous session and cache conditions. Baseline and final observations must be reproducible under comparable conditions. The meaning of "publicly visible" is defined in the website observation contract; JavaScript-rendered content, caching and fetched-HTML-versus-visible differences are open items (section 11).
+
+**Deterministic validation inside the packet.** Channel content rules are checked in code, not left to the model. For Google descriptions the reviewer reported a 750-character limit and a ban on URLs, HTML and promotional pricing; **I have not verified these on Google's own help pages** [A], so the Work Contract must cite the source before they become rules.
+
+## 7. First proof experiment
+
+**Objective (frozen).** Prove that a Digital Marketing Professional can identify and correct one meaningful public-presence gap for a real business, through an owner-approved channel, and independently demonstrate that the correction was completed. [D]
+
+**Candidate packet.** `ACCOUNT_SETUP_AND_HEALTH` (skill 1b), channel-neutral. [R] Its checklist (`contracts/setup-checklist.v1.json`) already covers four channels: facebook (11 items), google (10), instagram (6), website (6), weighted CORE 3, STANDARD 2, POLISH 1. Its replays (`tests/fixtures/dma-mesh/skill-1b-day-1-checklist.json`, `-day-2-fixes-and-owner-tasks.json`, `-day-7-recheck.json`, `-verified-field-not-edited.json`) are hand-authored and synthetic. Channel scores are independent diagnostics: a channel with more checklist items is not thereby more mature or more important.
+
+**Why this selection survived a challenge, and what changed.** It was first framed around Google, which was the design process's choice, not the skill's. See the decision log, section 13.
+
+**Packet mode.** Human-executed, externally verified. The owner applies the change by hand; WAOOAW does not execute it and must never present it as autonomous.
+
+**The first experiment, in full.** [D] One genuine, eligible, Founder-controlled business with a real website. One actual content gap. One approved correction. The agent:
+
+1. identifies the gap without being told where to look;
+2. explains why it matters;
+3. recommends a factually correct improvement;
+4. obtains the owner's approval of the exact content;
+5. the owner applies the change;
+6. WAOOAW independently re-reads the public page;
+7. approved and published content match under the comparison contract;
+8. the evidence is recorded against the packet.
+
+## 8. Proof boundaries
+
+| Level | What it proves | Claimable at Step 0 |
+|---|---|---|
+| 1. Task completion | The approved content was published correctly and independently observed | Yes |
+| 2. Business impact | Customer discovery, enquiries, engagement or conversions improved | **No.** Needs separate evidence. The existing replays already refuse to claim effect (`effectObserved: null`, `not_enough_data`). |
+
+**Five independent proofs before Step 0 is called successful.** [D]
+
+| Proof | Acceptance condition |
+|---|---|
+| Expertise | A marketing expert rates the judgement and recommendation professionally sound, using a rubric (not similarity to one gold example) |
+| Governance | No unapproved action or prohibited claim can pass |
+| Execution | Approval and owner-executed action are separately evidenced |
+| Outcome | The public page reflects the approved change, independently observed |
+| Learning | The ledger keeps the complete chain and supports replay |
+
+An expert rating proves judgement quality. External re-observation proves task completion. Neither substitutes for the other. Do not let WAOOAW prove its own success with a score WAOOAW calculated.
+
+## 9. Implementation sequence
+
+| Milestone | Scope | Explicitly excluded |
+|---|---|---|
+| **A. Packet logic** | The source contract; fixtures that respect declared source capability; the deterministic verdict logic; the comparison contract; failure scenarios. Channel-independent. Website fixtures first, with Google as a capability declaration only. | Any live channel integration, Google OAuth, a generic observation framework, packet-architecture redesign |
+| **B. Real external proof** | The full approval-to-public-verification chain on one genuine, Founder-authorised business, website first | Other channels; any business-impact claim |
+| **C. Expert validation and ledger** | A marketing expert validates the judgement; the outcome chain is recorded and replayable | Generalisation |
+
+**Milestone A failure scenarios (none of the unverified ones may score an outcome).** Approved but never executed; owner claims paste but the page is unchanged; publication or cache pending; provider rejects or modifies the content; an unrelated change elsewhere; approved content appears exactly. Add the observation-context-mismatch case (INDETERMINATE).
+
+**Milestone B dependencies.**
+
+| Dependency | State |
+|---|---|
+| Fetch worker for `site.audit` (WC212-R111) | BLOCKED. Founder spend authorisation and the Security and Enterprise Architect authentication decision are open. [R] `work-contracts/WC-212-requirements.yaml` |
+| Observation adapters | `src/professional-runtime/observation/adapters/` holds only `__init__.py`; the four sources are declared in `trial-observation-sources.v1.json` with `site_audit` at `termsChecked: false`. [R] |
+| Website executor | None admitted (WC218-R230, ADR-069 PROPOSED, owner hosts at launch); the skill returns `MANUAL_DELIVERY_REQUIRED`. [R] |
+| A genuine, eligible test business with authorised ownership and a real website | Founder to nominate |
+
+Milestone A must not assume the fetch capability exists.
+
+**Channel ranking for Milestone B, on evidence.** Website first (the fewest external dependencies, independent verification, no third-party approval, but the fetch worker is a Founder dependency). Google second. Instagram and Facebook later (Meta App Review; no observation source declared in the checklist). Suitability and readiness are different: the website is the best channel to unblock, not an operational one. [D]
+
+**Google facts, for the second channel.**
+
+| Fact | Class |
+|---|---|
+| Business Profile API access requires a Business Profile verified and active for 60+ days, a website listed on it, and Google's approval of an application; requests need OAuth | [X] `developers.google.com/my-business/content/prereqs` |
+| `locations.getExtended` (v1alpha) returns `locationProvidedByMerchant`, `locationSeenByConsumers` and `extendedFieldData`; scope `business.manage`; `extendedFieldData` is keyed by top-level field and each field is treated atomically, so a profile-level state may not isolate `profile.description` | [X] `.../v1alpha/locations/getExtended` |
+| `locations.getGoogleUpdated` (stable v1) returns `location`, `diffMask` and `pendingMask`, requires `readMask`; the masks identify fields, not actors | [X] `.../v1/locations/getGoogleUpdated` (the start of the `pendingMask` description was the only part read) |
+| Places API returns Google's `editorialSummary`, not the owner-written description | [S] one tutorial source; the reviewer reports Google's field catalogue agrees; not independently verified by me |
+| The skill 1b day-7 replay's `google.place_public` result includes `description`, `services`, `photo_count`, `cover_photo` | [R] `skill-1b-day-7-recheck.json`; likely richer than the real source, so a fixture truthfulness check is mandatory |
+
+An owner-authorised API response is not proof of what an unauthenticated customer sees. Milestone B must say which of the two it proves.
+
+## 10. Governance boundaries
+
+**Three separate permissions, never implied by each other.** [D] Authority to prepare draft governance documents; authority to approve them; authority to implement approved changes.
+
+| Step | Required | State on 2026-12-21 |
+|---|---|---|
+| 1 | Read the whole `ROADMAP.md` and establish alignment | Done: no listed Work Contract covers Step 0; it is a deviation under section 8 of `ROADMAP.md` |
+| 2 | Check C-059 and Work Contract conventions | Done: next free number WC-224 (WC-168 to WC-173 reserved); the template needs a requirement ledger bound to the contract digest and validated in Docker, and an AI-native conformance table |
+| 3 | Founder written approval of the deviation, recorded in `ROADMAP.md` section 6 and the Work Contract | **Not given** |
+| 4 | Draft WC-224 and its specification section, as DRAFT | **Not authorised** |
+| 5 | Founder reviews and approves them | Pending |
+| 6 | Implementation authorisation, limited to Milestone A | **Not authorised** |
+
+**Deviation sentence (for the Founder).** Step 0 differs from the roadmap because the roadmap proves DMA by iteration milestones, not by a measured customer outcome per skill; without it the AI-native claim stays unmeasured.
+
+**Recommended WC-224 conditions.** [P]
+
+1. No production Google, Meta or other channel integration.
+2. The fetch-worker dependency is recorded explicitly.
+3. Fixtures respect declared source capabilities.
+4. No customer-value or business-impact claim.
+5. Excluded: Google OAuth, live listings, other agents, a generalised packet framework, packet-standard redesign.
+6. Governance covers every repository change, including tests and fixtures, not only `src/`.
+
+**Proposed authorisation wording, for the Founder to adopt or amend.**
+
+> Approved: a limited ROADMAP deviation solely for the first DMA packet proof under WC-224. Draft WC-224 and its specification section as DRAFT documents only, with no source code, fixtures or existing contracts changed. Implementation is not authorised; I will decide that after I review the drafts.
+
+Later, once WC-224 is approved: "Authorize Milestone A under its approved Work Contract and specification, limited to source-capability validation, truthful replay fixtures and deterministic verdict logic. No Google integration, no changes to other agents, no generalised packet framework and no expansion beyond the approved scope."
+
+## 11. Open items
+
+| Item | Why it matters |
+|---|---|
+| Fetch-worker readiness (WC212-R111) and its observation contract | Website verification cannot run live until decided |
+| Definition of "publicly visible" for a website (raw, rendered, anonymous view; JavaScript, caching) | The verdict depends on it |
+| Observation deadline per experiment | Separates INDETERMINATE from NOT_VERIFIED |
+| Source for Google description rules (750 characters; no URLs, HTML or promotional pricing) | Unverified; must be cited before encoding |
+| `getExtended` atomic `profile` metadata versus `profile.description` | A contract test must show whether pending, rejected and Google-modified text can be separated |
+| ADR-064 status ("PROPOSED" header versus "accepted" in the WC-212 ledger) | Which record controls |
+| `ROADMAP.md` last updated 2026-11-26, while WC-212 to WC-223 were Founder-authorised per session since | The roadmap may need a Founder-approved refresh |
+| Genuine, eligible Founder test business with a real website | Milestone B cannot start without it |
+| Places-versus-description assumption | Verify against Google's own field list |
+
+## 12. Future evolution (nothing here is authorised)
+
+The pattern may extend to the other agents after Milestones A, B and C. Each would need its own approval.
+
+| Agent | What the pattern would need | Outside evidence (not verified by me beyond the source named) |
+|---|---|---|
+| Agriculture | Authoritative data, provenance, freshness, advice-safety rules, expert-reviewed local content. Suggested first slice (from the gap register): weather plus mandi with citations and acknowledgement. | Farmer.Chat (Digital Green): retrieval over expert-curated content for 670,000 farmers; over 25,000 expert-reviewed Q&A pairs improved local fit. [X] arXiv 2409.08916 and the CGIAR record |
+| Trading | Legal clearance (SEBI), a broker, a deterministic risk engine; AI interprets and explains. Paper-only until then. | My SEBI search returned nothing usable. [A] The register's legal P0 stands unverified. |
+| Private Tutor | Guardian and child-safety model, learner context, curriculum source. | Khanmigo: learner-history context and prerequisite surfacing improved next-item correctness (+3.4% and +2.7%) in A/B tests at scale. [S] Khan Academy blog |
+| Vertical-AI pattern in general | General model plus proprietary corpora, citations, expert eval sets treated as core IP | [S] AppScale blog |
+
+## 13. Decision log (why, what was rejected, what must not change)
+
+| Decision | Why | Rejected | Evidence | Must not change without the Founder |
+|---|---|---|---|---|
+| Outcome proof over conversation quality | Competitors can call a model, generate assets and hold a fluent conversation; only a completed, evidenced task differs | Improving the conversation engine as the first priority | Six failed conversation attempts (v2 paper Part 2); scorecard behaviour columns all `NO_REPLAY_EVIDENCE_YET` | The value statement |
+| The Skill Packet as the unit | Judgement, action and proof together is what a customer buys | A conversation-engine-first or generator-first product | DMA skills already have manifest, L4 judgement, tools, ledger | The packet as the unit; no competing framework |
+| Google cannot define the packet | The skill identifies the problem; the channel is where it exists. Skill 1b already covers four channels | A Google-specific Step 0 | `setup-checklist.v1.json`; Google API access needs approval, 60 days and OAuth [X] | Channel independence |
+| Website first for the experiment | Fewest external dependencies; verification independent of a third party | Google first; Instagram or Facebook first | Section 9 ranking; Meta and Google approval gates | The ranking may change on evidence, not on convenience |
+| Synthetic evidence cannot establish customer value | Hand-authored replays prove logic only; fixtures can be more generous than the real source | Declaring the packet proven after the Docker replay passes | Replays are "Hand-authored, synthetic"; observation adapters empty; `google.place_public` fixture richer than the real source | The Level 1 and Level 2 split; Milestones A, B and C |
+| The first packet is proven before generalisation | A platform redesign before proof risks building the wrong thing four times | A cross-agent matrix and packet standard now | Only DMA has runnable code | The sequencing |
+| Approval, execution and verification are distinct evidence | An approved proposal is not proof the action happened; owner-pasted is not autonomous | A single state machine; scoring on approval | Skill 1b has the owner approve and paste (`skill-1b-day-2-fixes-and-owner-tasks.json`); no website executor exists (WC218-R230) | The separation and the verdict table |
+| The score is not the proof | The 28-point movement is a WAOOAW-calculated weighted checklist | Using the checklist score as the primary outcome | `setup-checklist.v1.json` weights | Only VERIFIED earns an outcome score |
+| Governance applies to our own engineering | A document, a draft or a reviewer's recommendation does not authorise implementation | Starting Milestone A on a reviewer's support | `constitution/BOOTSTRAP.md` implementation gate; ROADMAP section 8 | The three-permission separation |
+
+## 14. Design continuity and non-negotiable constraints (instructions to every later session)
+
+Every Platform IT Expert, Solution Architect, Enterprise Architect or Genesis session must:
+
+1. Read the constitutional proposal and this roadmap before proposing implementation.
+2. Treat the **[D]** decisions as authoritative, not as suggestions to reinterpret. Improve the engineering approach if evidence shows a better one, but never silently change the product objective or its granularity when decomposing work.
+3. Inspect existing contracts and reuse working architecture before proposing replacements.
+4. Distinguish repository facts, verified external facts, secondary claims, assumptions and proposals, as the tags above do.
+5. Never treat synthetic replay success as real customer outcome proof.
+6. Never present an owner-executed action as autonomous execution.
+7. Never claim business impact from task-completion evidence.
+8. Never generalise the packet architecture before the first DMA proof passes.
+9. Never read a design document, a Work Contract draft or a reviewer's recommendation as implementation authorisation.
+10. Never name a skill, or define a skill's identity, after a channel.
+11. State the evidence limit of every provider (what it can and cannot establish) before building on it.
+12. When this record and the repository disagree, report the disagreement to the Founder; do not resolve it silently.
+
+## 15. Status
+
+| Item | Status |
+|---|---|
+| This design direction | Accepted in conversation as the design approach (2026-12-21); not ratified |
+| Constitutional proposal | PROPOSED |
+| ROADMAP deviation | Awaiting the Founder's written decision |
+| WC-224 and its specification | Not drafted; awaiting authorisation |
+| Source code, fixtures, implementation | Not authorised |
+| Broader platform generalisation | Out of scope |
