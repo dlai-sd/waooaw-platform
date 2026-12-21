@@ -3,11 +3,12 @@
 **Classification:** Constitutional Chapter
 **Status:** RATIFIED
 **Ratified by:** Yogesh Khandge (Founder)
-**Ratification date:** 2026-07-27
+**Ratification date:** 2026-12-21 (base text; recorded from the Founder's written decision in conversation: "Ratify all three now, same way as the amendments")
+**Earlier record:** an entry dated 2026-07-27 (GOAL-001 Phase 1) says the base text was ratified. It was written by an AI office, no primary record of the Founder's act on the base text was found, and the Founder does not recall it. It is superseded by the ratification above. The Founder's own later amendments below (2026-08-08 and 2026-08-12) stand as recorded. The text is unchanged.
 **Produced by:** Constitutional Review Board — Session GOAL-001 Phase 1 (2026-07-27)
 **Constitutional Basis:** CONSTITUTION.md Articles II, III, VI, VII, VIII
 **Goal Reference:** GOAL-001 — Semantic Brain Transformation
-**Depends on:** WIOM (ratified 2026-07-27)
+**Depends on:** WIOM (ratified; see its header)
 **Amended:** 2026-08-08 — Founder authorized `Classification Record`, `Acknowledgement Record`, `Authorization Record`, and `Acceptance Record` as valid G-10 record types
 **Amended:** 2026-08-12 — Founder ratified the R-095-reviewed Goal Orchestrator operating-model vNext materiality and Contribution Envelope rule
 **Amended:** 2026-08-12 — Founder ratified WC-070 vNext quality-preserving cost controls after R-100 confirmation; baseline `bc98213`

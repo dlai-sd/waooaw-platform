@@ -3,7 +3,8 @@
 **Classification:** Constitutional Chapter
 **Status:** RATIFIED
 **Ratified by:** Yogesh Khandge (Founder)
-**Ratification date:** 2026-07-27
+**Ratification date:** 2026-12-21 (recorded from the Founder's written decision in conversation: "Ratify all three now, same way as the amendments")
+**Earlier record:** an entry dated 2026-07-27 (GOAL-001 Phase 1) says this chapter was ratified. It was written by an AI office, no primary record of the Founder's act was found, and the Founder does not recall it. It is superseded by the ratification above. The text is unchanged.
 **Produced by:** Constitutional Review Board — Session GOAL-001 Phase 1 (2026-07-27)
 **Constitutional Basis:** CONSTITUTION.md Articles I, IV, VII, VIII
 **Goal Reference:** GOAL-001 — Semantic Brain Transformation
