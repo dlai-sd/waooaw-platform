@@ -2,6 +2,8 @@
 
 **Authorised for pull requests B, A and C; pull request D is authorised now and E and F follow in order after their predecessors merge (ADR-073 and ADR-074 accepted by the Founder, 2026-12-22). The consolidated direction of 2026-12-22 is `professional-intelligence-ef-architectural-direction.md`. No deployment, live observation or real-world action is authorised.**
 
+**Pull requests A, D, E and F: build from [professional-intelligence-implementation-handover.md](professional-intelligence-implementation-handover.md) (2026-12-22), which carries the verified corrections V1 to V8, the batch plan, requirement ownership and escalation boundaries.**
+
 ## 1. Record Control
 
 | Field | Value |
