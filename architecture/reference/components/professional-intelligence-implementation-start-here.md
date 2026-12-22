@@ -1,6 +1,6 @@
 # Professional Intelligence: Implementation Start Here (Specification Index, Build Order And Requests)
 
-**DRAFT FOR FOUNDER APPROVAL. NOT APPROVED. Documentation only. No implementation is authorised.**
+**Authorised for pull requests B, A and C (Founder, 2026-12-22). Pull requests D, E and F proceed on the gates in section 3. No deployment, live observation or real-world action is authorised.**
 
 ## 1. Record Control
 
@@ -9,8 +9,8 @@
 | Document | `architecture/reference/components/professional-intelligence-implementation-start-here.md` |
 | Authoring office | Chief Solution Architect (Office 05, INST-005), 2026-12-22, one pass requested by the Founder |
 | Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md`, ledger `work-contracts/WC-225-requirements.yaml` (72 requirements, R001 to R072; nine stories, 0 to 8, covered by seven build packs; see the review sections of the contract) |
-| Reader | Platform IT Expert (INST-010), only after the Founder authorises implementation in the current conversation |
-| Prohibited until then | Any file under `src/`, `web/`, `tests/`, `infrastructure/` or `scripts/` for this contract (C-059; Stop Conditions) |
+| Reader | Platform IT Expert (INST-010), who owns implementation, Docker validation, regression testing, requirement evidence and pull request readiness |
+| Prohibited | Anything outside the gates in section 3 and the Founder decisions D3 to D10 in the contract; every `src/` file keeps its C-059 header |
 | Read first | `architecture/reference/ENGINEERING-MAP.md`, `constitution/PROJECT_STATE.md`, `architecture/reference/implementation-working-patterns.md`, the contract, then the pack you are building. Find code with `scripts/run_engineering_map.sh --find <term>` |
 
 ## 2. The Package
@@ -27,28 +27,29 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | 6 Context, execution, verification | `professional-intelligence-6-context-execution-and-verification-build-pack.md` | 5, 6 | R043 to R055, R071 | **E** (Story 5), **F** (Story 6) |
 | 7 Isolation, qualification, release | `professional-intelligence-7-isolation-qualification-and-release-build-pack.md` | 7, 8 | R056 to R068 | **F** |
 
-## 3. Gates (what you may and may not start)
+## 3. Gates (what you may and may not start; updated for the Founder's decisions of 2026-12-22)
 
 | Pull request | May start when | Blocked by |
 |---|---|---|
-| B | The Founder authorises implementation | nothing else |
+| B | **Now** (Founder D3), after the entry checks of section 4c | nothing else |
 | A | B merged | nothing else |
-| C | The Founder authorises implementation | A is not required; a real-provider run needs E3 |
-| D | E1 and E2 decided | **ER-A** (loop decision record) not yet written and not accepted |
-| E | D merged; R039 and R070 need **E6**; **R070 also needs E3** (second provider and cap) to complete in E | ER-B (Skill Packet export decision record, ADR-073 proposal); E3. Without either, the requirement stays BLOCKED and M3 does not close unless the Founder defers in writing |
-| F | E merged | E3 for full two-provider final qualification (R066); any deployment is the Founder's act |
+| C | **Now** (Founder D3), after the entry checks; the real-provider run waits for the second credential | A is not required; the second provider credential is arranged by the Founder (D5) |
+| D | E1 is approved (D4); the loop decision record accepted | **ADR-074 (the loop decision record)** is prepared as PROPOSED and not yet accepted by the Founder |
+| E | D merged; the export build (R039, R070) needs the export decision record accepted and, for R070, the second credential | **ADR-073** prepared as PROPOSED, approved in principle (D7), formal acceptance pending; the credential (D5). Without either, the requirement stays BLOCKED and M3 does not close unless the Founder defers in writing |
+| F | E merged | The credential for full two-provider final qualification (R066); any deployment is the Founder's act |
 
-## 4. Founder Decisions Still Open (design is written to the recommended default)
+## 4. Founder Decisions (status after the Founder's confirmation of 2026-12-22)
 
-| # | Decision | Recommended default | Effect if different |
-|---|---|---|---|
-| E1 | May Stories 3 to 8 start before WC-224 Milestones B and C | Yes, synthetic only, reusing `outcome_proof` | D, E, F wait |
-| E2 | Accept the loop decision record (ER-A) | Accept | D waits |
-| E3 | Second provider and a capped evaluation budget | INR 5,000 first cycle | R066 and R070 parity cannot complete |
-| E4 | Independent domain reviewers | Keep `CANDIDATE - NOT EXPERT VALIDATED` | No expert-validated label |
-| E5 | `ROADMAP.md` corrections | After the Story 0 audit | None to engineering |
-| E6 | Accept the Skill Packet export decision record (ER-B, ADR-073) so R039 and R070 can be built | Accept | **M3 does not close** unless the Founder defers R039 and R070 in writing |
-| D-20 | Confirm or deny, with words and time, that a synthetic-only WC-224 Milestone B build was authorised | Founder's one sentence | WC-225 does not depend on it (see the companion file) |
+| # | Decision | Status |
+|---|---|---|
+| E1 | Stories 3 to 8 before WC-224 Milestones B and C, synthetic only, reusing `outcome_proof` | **Approved** (D4) |
+| E2 | Loop decision record | **Prepared as PROPOSED** (ADR-074) for the Founder's acceptance; does not hold up B, A, C (D8) |
+| E3 | Second provider and evaluation budget | **Approved**: INR 5,000 cumulative, second provider through Admin > Providers, the Founder arranges the credential (D5). Recommendation in the companion file, section 9 |
+| E4 | Domain reviewers | **Retained as candidate**: `CANDIDATE - NOT EXPERT VALIDATED` and the activation restrictions stay (D6) |
+| E5 | `ROADMAP.md` corrections | Open: after the Story 0 audit |
+| E6 | Skill export decision record | **Approved in principle**; ADR-073 **prepared as PROPOSED** for formal acceptance (D7) |
+| D-20 | WC-224 Milestone B authority | **Confirmed by the Founder** with the quoted words; limited to the observer, driver and Docker tests on synthetic pages; no deployment, no live observation (D9). Story 0 records it in WC-224 as an additive entry |
+| Refusal threshold | `guard_over_refusal_max`, legitimate-text cases, entry checks | **Approved** (D10) |
 
 ## 4a. The Design Decisions Made By This Office (all reversible; each is in its pack)
 
@@ -85,6 +86,21 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | SD-29 | The owner-facing text gate is layered: deterministic phrases and policy, plus a restrictive-only semantic classifier that fails closed; seed and held-out multilingual adversarial sets | 4 |
 | SD-30 | A skill maturity inventory of all 41 skills on five levels; the six qualification skills must be instruction-complete and executable before E closes | 5 |
 | SD-31 | Learning is proved by paired scenarios in which a lesson or correction changes a later, cited decision | 6 |
+
+## 4c. Implementation Entry Checks (approved, D10; run before pull request B starts, record in its body)
+
+The independent reviewer did not inspect the revised package; these checks replace another consultation cycle. Stop and report a failure to the Chief Solution Architect.
+
+| # | Check | How |
+|---|---|---|
+| 1 | The branch tip and the package are what was reviewed | `git log` shows `docs(wc): resolve the independent review findings ...` and later commits; `git status` clean except unrelated untracked files |
+| 2 | The ledger is bound to the contract and complete | `docker compose --profile test-python run --rm test-runner-python python scripts/validate_requirement_ledger.py --ledger work-contracts/WC-225-requirements.yaml --contract work-contracts/WC-225-common-professional-intelligence-engine.md` passes with 72 requirements |
+| 3 | Every requirement is in one story and one pack | The partition check in the contract's review section reproduces (72, none missing, none extra) |
+| 4 | The branch is current | `origin/main` is an ancestor of the implementation branch (cut `ib/225/b-...` from fresh `origin/main`); `validation/process-control.yaml` digests match the working tree |
+| 5 | Authority matches | The contract Record Control and decisions D3 to D10 cover the pull request being started; anything outside stays Founder-reserved |
+| 6 | Task 0 groups for the pull request are reported | Section 5, in the pull request body |
+| 7 | Docker runners exist | `docker images` lists `waooaw-platform-test-runner-python:local` and the .NET and web runners; the disk check of `implementation-working-patterns.md` passes |
+| 8 | The budget is tracked | A cumulative evaluation spend record exists (starts at zero) and the INR 5,000 cap is wired into `RunBudget` before any real-provider run |
 
 ## 4b. Four Delivery Checkpoints (adopted from the independent review)
 

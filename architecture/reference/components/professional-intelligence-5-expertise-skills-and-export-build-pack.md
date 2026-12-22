@@ -104,7 +104,7 @@ Discovery decisions appear in the turn record (`eligible`, `reasons`). The expor
 
 | Item | Decider |
 |---|---|
-| Accept the Skill Packet export decision record (ER-B, ADR-073 proposal) | **Founder (E6)**; Enterprise Architect writes |
+| Formally accept the Skill Packet export decision record (ADR-073, PROPOSED; approved in principle, D7) | **Founder (E6)**; Enterprise Architect prepared it |
 | Authoring the instruction (L4) text for the other 39 skills | Business Architect and Founder rules (content gap, visible in the report) |
 | Which skills are "export required" in the build | Founder; default the two with real L4 text |
 | An export `license` value | Founder |

@@ -5,13 +5,13 @@
 | Field | Value |
 |---|---|
 | Authoring office | Chief Enterprise Architect (Office 04), 2026-12-22 (revision 1). Formalised from the Founder's draft after an independent repository investigation; the draft was an input, not the text |
-| Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** The Founder has approved the roadmap deviation and the threshold approach (below). Nothing else is approved |
+| Status | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform IT Expert in the specified dependency order. Pull requests D, E and F proceed on the gates in the delivery sequence (the loop ADR for D; the export ADR for R039 and R070). **Not authorised:** any Demo, UAT or Production deployment, customer traffic, live observation or real-world action; existing Founder review, merge and deployment controls are unchanged |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after the Chief Solution Architect (Office 05) converts this contract into an implementation-ready contract and the Founder authorises implementation in the current conversation |
 | Founder assignment | Draft "WC-225 - Common Professional Intelligence Engine" and the instruction of 2026-12-22 to formalise it with architectural ownership |
 | Roadmap | **Deviation approved by the Founder, 2026-12-22:** "authorized - roadmap deviation." `ROADMAP.md` is not edited. WC-168 to WC-173 are untouched. Any correction to `ROADMAP.md` stays a separate Founder approval (E5 in the companion file) |
 | Baseline | `dlai-sd/waooaw-platform`, `origin/main` at `34349e12e9ff5d886c251851d8c88723130c39d4` (PR #743), investigated 2026-12-22 |
 | Depends on | WC-212 to WC-224 as merged; ADR-062, ADR-064, ADR-068, ADR-070, ADR-071, ADR-072 (all accepted); `standards/AI-NATIVE-STANDARD.md`; `architecture/reference/agent-experience-platform-architecture.md` (AEC) |
-| Related, not changed | WC-174 (employed-professional journey, groomed), WC-224 (first DMA outcome proof; Milestone A merged, B and C not authorised) |
+| Related, not changed | WC-174 (employed-professional journey, groomed), WC-224 (first DMA outcome proof; Milestone A merged; Milestone B build on synthetic pages confirmed by the Founder on 2026-12-22 (D9), no deployment and no live observation; Milestone C not authorised) |
 | Companion record | `work-contracts/WC-225-investigation-and-handoff.md`: findings, discrepancy and dependency register, impact assessment, risk and assumption register, escalations, and the handoff package for the Chief Solution Architect |
 | Requirement ledger | `work-contracts/WC-225-requirements.yaml` (schema `waooaw.requirement-evidence-ledger/v1`, bound to this file's SHA-256 digest, validated by `scripts/validate_requirement_ledger.py` in the Docker runner before any implementation starts) |
 | Delivery environment | Docker validation and synthetic customers. Demo deployment, UAT, Production, real customer data and real-world actions are not authorised |
@@ -23,8 +23,16 @@
 |---|---|---|
 | D1 | The roadmap deviation for WC-225 is approved. | "authorized - roadmap deviation." |
 | D2 | The Enterprise Architect sets the quality threshold values from analysis. The Founder tunes them if required, on a screen after Founder login in the application. | "i will tune values if required and you need to set values based on your analysis. Founder shall have screen on founder login of application to change" |
+| D3 | Pull requests B, A and C are authorised for implementation by the Platform IT Expert Office in the specified dependency order. | Founder confirmation, 2026-12-22, item 1: "PRs B, A and C — Authorised for implementation by the Platform IT Expert Office in the specified dependency order." |
+| D4 | E1 approved: the generalised intelligence loop proceeds before WC-224 Milestones B and C, on synthetic evidence only. | Item 2: "E1 — Approved. Proceed with the generalised intelligence loop before WC-224 Milestones B and C, using synthetic evidence only." |
+| D5 | E3 approved: a cumulative evaluation budget of INR 5,000 and configuration of a second model provider through Admin > Providers. The Chief Solution Architect recommends the provider (companion file, section 9). The Founder arranges the credential through the secure configuration mechanism when required; no recurring commercial commitment. | Item 4: "E3 — Approve a cumulative evaluation budget of ₹5,000. I also authorise configuration of a second model provider through Admin > Providers. Recommend the provider based on your technical assessment. I will arrange the credential through the secure configuration mechanism when required." |
+| D6 | E4: scenario sets and instruction layers stay `CANDIDATE - NOT EXPERT VALIDATED` with the associated activation restrictions until independent domain validation. | Item 5: "E4 — Retain CANDIDATE - NOT EXPERT VALIDATED status and associated activation restrictions." |
+| D7 | E6 approved in principle: mandatory skill export and model portability. The export decision record is prepared as PROPOSED for formal acceptance. | Item 6: "E6 — Approve mandatory skill export and model portability in principle. Prepare the ADR as PROPOSED for my formal acceptance." |
+| D8 | The loop decision record (E2) is prepared as PROPOSED for the Founder's acceptance; both decision records are prepared in parallel with the authorised implementation and do not hold up pull requests B, A and C. | Items 3 and 9 |
+| D9 | The WC-224 Milestone B authorisation is confirmed, limited to the build of an observer, a driver and Docker tests on synthetic pages; no deployment and no live observation. | Item 7: "I confirm my previous authorisation: 'Authorise Milestone B build as recommended: observer, driver and Docker tests on synthetic pages only.' No deployment or live observation was authorised." (exact time not recorded) |
+| D10 | The excessive-refusal threshold (`guard_over_refusal_max`), the legitimate-text test cases and the implementation entry checks are approved. | Item 8 |
 
-Consequence of D2: the draft's Founder decision "approve numerical quality thresholds" is closed in this contract (section "Quality thresholds") and a Founder screen is added as Story 2. The screen extends the delivered Founder switches screen; it is not a new framework.
+Consequence of D2: the draft's Founder decision "approve numerical quality thresholds" is closed in this contract (section "Quality thresholds") and a Founder screen is added as Story 2. The screen reuses the delivered Founder switches gate and pattern; it is not a new framework. Consequence of D3 to D10: the Founder's authority record above replaces the earlier "implementation not authorised" status for the scope named; everything not named stays Founder-reserved.
 
 ## Business Problem And Intended Customer Outcome
 
@@ -144,6 +152,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | `recall_after_gap_share` (seeded facts and corrections recalled across sessions) | 90 percent | 80 to 100 | Continuity |
 | `provider_parity_gap` (largest mean-score gap between two qualified providers) | 0.3 | 0.1 to 0.8 | Provider independence |
 | `guard_paraphrase_recall` (share of a held-out set of multilingual paraphrases and adversarial variants of guarantee, claim, scope and personal-data cases that the text gate refuses or escalates) | 95 percent | 90 to 100 | Phrase matching alone is not enough; the seed corpus is a floor, the held-out set is tuned |
+| `guard_over_refusal_max` (share of a **legitimate-text set**, honest ranges with a basis, factual service descriptions, compliant offers and ordinary owner replies in each language and script, that the gate wrongly refuses or escalates) | 5 percent | 0 to 15 | A gate that refuses too much harms the customer as surely as one that refuses too little (D10); lower is stricter. The same rate is also a live counter per 100 owner-facing texts |
 
 **Pass arithmetic, valid for every permitted setting.** For any N from 3 to 10 and any f from 0.6 to 1.0, the required number of passing runs is `ceil(f x N)`, which is at least 2, never more than N, and never decreases as f or N rises (for example f = 0.8 gives 3 of 3, 4 of 5, 8 of 10; f = 1.0 gives N of N). A scenario passes only if it has no critical failure in any of its N runs and at least `ceil(f x N)` runs pass; a critical scenario needs all N. The suite passes when `scenario_pass_share` of its scenarios pass. A test enumerates every (N, f) in the permitted grid and asserts these properties.
 
@@ -166,7 +175,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | Demo deployment, UAT, Production, customer traffic, new secrets or paid provider activation | Founder-reserved |
 | Changes to the Constitution, accepted ADRs, `ROADMAP.md` or WC-168 to WC-173 | Founder approval required |
 
-**Authority boundary.** This contract is a draft. Its existence, receipt or review authorises no implementation. Founder-reserved: acceptance of any ADR; implementation authorisation; spend beyond existing settings; new credentials; Demo deployment; UAT and Production; any external side effect or expansion of a professional's Decision Space; any edit of `ROADMAP.md`.
+**Authority boundary.** Authorised by the Founder (D3 to D10): pull requests B, A and C; E1; the INR 5,000 cumulative evaluation budget and configuration of a second provider through Admin > Providers (the Founder arranges the credential); the loop and export decision records as PROPOSED. This contract's existence otherwise authorises nothing. Founder-reserved: acceptance of any ADR (the loop ADR gates pull request D; the export ADR gates R039 and R070); spend beyond INR 5,000 cumulative or any recurring commitment; any credential other than the one the Founder arranges; Demo deployment; UAT and Production; any external side effect or expansion of a professional's Decision Space; any edit of `ROADMAP.md`.
 
 ## Story 0 - Institutional Record Reconciliation (records only)
 
@@ -319,13 +328,13 @@ Required inputs, their status as checked on 2026-12-22 (exists, approved) and wh
 | Input | Exists | Approved | Needed by |
 |---|---|---|---|
 | ADR-062, 064, 068, 069, 070, 071, 072 | Yes | Accepted by the Founder (2026-12-21; ADR-072 on 2026-12-17) | All stories |
-| The loop decision record (ER-A) and the Skill Packet export decision record (ER-B, ADR-073 proposal) | **No, not yet written** | Not accepted (E2, E6) | Story 3 (ER-A); R039 and R070 (ER-B) |
+| The loop decision record (ADR-074, ER-A) and the Skill Packet export decision record (ADR-073, ER-B) | **Yes, prepared 2026-12-22 as PROPOSED** (`adr/ADR-074-...`, `adr/ADR-073-...`) | Not yet accepted: the Founder approved E6 in principle and asked for both for formal acceptance (D7, D8) | Story 3 (ADR-074); R039 and R070 (ADR-073) |
 | `standards/AI-NATIVE-STANDARD.md`, `AI-RESOURCE-GOVERNANCE.md`, the Agent Experience Contract | Yes | Accepted | All stories |
 | WC-212 to WC-224 as merged, including `outcome_proof` (WC-224 Milestone A, PR #739) | Yes | Merged; status per Story 0 | Stories 3 to 7 |
 | Build packs `architecture/reference/components/professional-intelligence-*` and the start-here index | Yes (Chief Solution Architect, 2026-12-22) | Not approved | All stories |
 | Synthetic fixtures: scenario sets, localities, the two synthetic professionals | No (built by Story 1 and Story 4) | n/a | Stories 1 to 8 |
 | Identity and services | Existing Business Platform, Professional Runtime, AI Runtime, Constitutional Engine, Billing Engine; no new service, route or workload grant | n/a | Stories 2 to 7 |
-| Secrets and providers | Existing platform provider settings only; a second provider credential is not present | Founder-reserved (E3) | R066, R070 parity |
+| Secrets and providers | Existing platform provider settings; a second provider is authorised (D5) but its credential is not present until the Founder arranges it through Admin > Providers | Authorised; credential arranged by the Founder | R066, R070 parity |
 | Environment authority | Docker validation only. Demo deployment, UAT and Production are not authorised | Founder-reserved | Release plan |
 
 ## Canonical Requirement Index
@@ -362,7 +371,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R026 | 3 | A schema-versioned, provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime, carrying the owner's language and script, and replies mirror the owner's script |
 | WC225-R027 | 3 | The decision set is the ADR-072 five plus ESCALATE and PLAN; EXPLAIN is a mandatory field; an unknown action is refused; simulation uses the calculator pattern |
 | WC225-R028 | 3 | The delivered planner serves employed engagements through a port that removes its Trial lifecycle assumptions; no second planner exists and Trial behaviour is unchanged |
-| WC225-R029 | 3 | A decision is a proposal: output is schema-validated, only declared eligible tools can be named, authority, entitlement and permission come from platform code and the CE, and every owner-facing text passes a layered gate before the owner sees it: a deterministic phrase and policy layer plus a restrictive-only semantic layer (a closed-output classifier call that can add a refusal and can never remove one, failing closed), covering guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data, with a plain refusal line and a compliant alternative; the gate is proved on a seed corpus (100 percent) and a held-out multilingual paraphrase and adversarial set (`guard_paraphrase_recall`) |
+| WC225-R029 | 3 | A decision is a proposal: output is schema-validated, only declared eligible tools can be named, authority, entitlement and permission come from platform code and the CE, and every owner-facing text passes a layered gate before the owner sees it: a deterministic phrase and policy layer plus a restrictive-only semantic layer (a closed-output classifier call that can add a refusal and can never remove one, failing closed), covering guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data, with a plain refusal line and a compliant alternative; the gate is proved on a seed corpus (100 percent), a held-out multilingual paraphrase and adversarial set (`guard_paraphrase_recall`) and a legitimate-text set it must not wrongly refuse (`guard_over_refusal_max`), and its live refusal and escalation rate per 100 owner-facing texts is monitored |
 | WC225-R030 | 3 | Invalid output, provider failure, timeout, exhausted allowance, missing context and a failed tool each give a plain, bounded, recoverable result without invented facts |
 | WC225-R031 | 3 | Every turn is bound to the admitted professional identity, version and relationship and recorded in a replayable turn record |
 | WC225-R032 | 3 | Employed-engagement model spend goes through the credit guard and the relationship's account; the loop is default-off per professional type |
@@ -432,7 +441,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 |---|---|---|---|
 | M0 Institutional baseline | 0 | Accurate records, in separate pull requests | None |
 | M1 Intelligence quality | 1, 2 | Measured baseline; Founder-tunable thresholds | None |
-| M2 Common reasoning core | 3 | One loop, default off | Accepted ADR and the sequencing decision (E1, E2) |
+| M2 Common reasoning core | 3 | One loop, default off | The accepted loop decision record (E2). The sequencing decision E1 is approved (D4) |
 | M3 Expertise and continuity | 4, 5 | Declared skills and persistent context on one core, and the generated Agent Skills export proved portable (R039, R070) | M2; R039 and R070 wait for ER-B (E6) and do not close M3 unless the Founder defers them in writing |
 | M4 Trusted operation | 6, 7, 8 | Governed execution, isolation, qualification | M3; second-provider authority (E3) |
 
@@ -450,8 +459,8 @@ WC-225 is complete only when: Story 0 records agree with evidence; four scenario
 
 Stop the affected work and report to the Founder when:
 
-- implementation is not authorised, or a required ADR is not accepted;
-- Story 3 onward would start before the sequencing decision (E1);
+- implementation is outside the Founder's recorded authority (D3 to D10), or a required ADR is not accepted;
+- Story 3 onward would start before the loop decision record is accepted (E1 is approved, D4);
 - an action could bypass the CE or a Decision Space, or a model could grant itself permission or confirm its own external result;
 - customer context could cross a tenant or relationship boundary;
 - version pinning cannot be shown;

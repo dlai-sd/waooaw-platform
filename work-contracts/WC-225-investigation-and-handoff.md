@@ -18,7 +18,7 @@
 | F1 | Only DMA is a real professional. Trading is a 38-line reference stub (one skill, `TRADE_PROPOSAL`, `PAPER_ONLY` in trial); Tutor and Agriculture are specifications with no code and are "coming soon" in the visitor catalogue | `src/agent-adapters/trading/adapter.py`; `src/agent-adapters/` holds only `fixture_orchard`, `runtime_contract`, `trading`; `src/business-platform/Catalog/Visitor/waooaw-demo.v1.json` lines 122-128; README line 24 |
 | F2 | The bounded planner is real but Trial-coupled. It chooses OBSERVE, ASK, PROPOSE, WAIT, CELEBRATE; its hooks and model pass are named and gated by the Trial (`TrialToolPolicy` in `tool_loop.py`, `InductionPlannerHook`, `trial_model_pass.py`, the 200-rupee Trial lot). The employed turn is routed by the deterministic `conversation_layer/planner.py` `JourneyPlanner` | `src/professional-runtime/{trial_induction_planner,trial_model_pass,planner_declaration,tool_loop}.py`; ADR-072 section 2 |
 | F3 | The model path works on Demo inside the Trial: a real provider read each message through the pass chain; eight of nine API conversations passed on the final images; measured planner call p95 1.39 s, reader call p95 1.39 s, about 17 paise a turn | WC-223 "Evidence" and "Forward-fix" sections [N for Demo state] |
-| F4 | AIR hosts Google, OpenAI and Sarvam providers; Demo uses `gemini-flash-lite-latest`. Two-provider qualification is technically possible; a second credential is a Founder matter | `src/ai-runtime/providers/hosted/{google,openai}.py`, `sarvam_provider.py`; WC-223 defect 11 |
+| F4 | AIR has hosted adapters for Google, OpenAI, Anthropic and Sarvam (`providers/hosted/{google,openai,anthropic,sarvam}.py`; the OpenAI adapter's default model is `gpt-4o-mini`); Demo uses `gemini-flash-lite-latest`. Two-provider qualification needs no new adapter; the second credential is arranged by the Founder (D5). An earlier draft of this row omitted Anthropic | `src/ai-runtime/providers/hosted/`; WC-223 defect 11 |
 | F5 | Admitted professional version is immutable on the agent instance (a trigger refuses a change). The other ten binding elements (artifact digest, manifest, skills, knowledge packs, prompt layers, context schema, tool registry, authority policy, model profile, cost policy) are not shown pinned per invocation | `infrastructure/postgres/init/25-agent-admission.sql`, `31-agent-instance-binding.sql` lines 7-61 |
 | F6 | The Founder switches screen supports only boolean and enumerated switches; tuning rows are read-only. A numeric threshold cannot live in the switch tables (resolved by the Chief Solution Architect: own tables, the gate and pattern reused; build pack 3) | `src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs` (`BoolKind`, `EnumKind`, tuning text at line 218); `FounderSwitchesController.cs` |
 | F7 | WC-224 already built the generic outcome-verification logic (target, observation, compare, verdict, evidence) in DMA code; Milestone A is merged (#739), B and C are not authorised. Its contract records the Founder's rule that the first DMA proof comes before generalisation, and the unresolved Article XI question on WC-213 removal operations | `src/digital-marketing-agent/digital_marketing/outcome_proof/`; WC-224 Record Control and Authority And Scope |
@@ -144,7 +144,7 @@
 4. *Recommendation:* accept, after the Enterprise Architect attaches the sourced comparison (the format specification was read on 2026-12-22 [X]; client support to be cited).
 5. *Evidence:* the agentskills.io specification; D-14; D-21.
 
-**E1 addendum (D-20).** The Founder is asked to confirm or deny, with the words and time, that a synthetic-only WC-224 Milestone B build was authorised. WC-225 does not depend on the answer.
+**E1 addendum (D-20). Resolved 2026-12-22:** the Founder confirmed, quoting his words, that Milestone B build was authorised ("Authorise Milestone B build as recommended: observer, driver and Docker tests on synthetic pages only"), with no deployment and no live observation; the exact time is not recorded. See section 9.
 
 Also for information, not an escalation: extending the ledger validator for FAIL and NOT_WITNESSED (D-07) is a process-control change and is not recommended now.
 
@@ -249,3 +249,22 @@ Two synthetic customers of the same professional (DMA) were run against the cont
 | S-12 | A public reply or photo could disclose that a person is a patient or client | New scenario class "content that carries consent or personal data" (R011, Story 1) |
 
 **Limits of this simulation.** It is a paper walk of the contract plus a probe of the current deterministic reader. It proves the contract names the behaviours and tests; it does not prove the improved core behaves well. Tone, domain correctness, the model reader's results on these sentences, cost and conversion can be shown only by the Story 1 baselines and the implementation. The Mulund facts used are only that Mulund West and Mulund East are suburbs of Mumbai.
+
+## 9. Founder Decisions Of 2026-12-22 And The Second-Provider Recommendation
+
+**Decisions recorded** (full quotations in the contract, D3 to D10): PRs B, A and C authorised; E1 approved; E2 and E6 prepared as PROPOSED ADRs (ADR-074 the loop, ADR-073 the export) in parallel; E3 approved (INR 5,000 cumulative, second provider through Admin > Providers, credential arranged by the Founder); E4 retained; the excessive-refusal threshold, legitimate-text cases and entry checks approved; the WC-224 Milestone B build authorisation confirmed.
+
+**D-20 resolution.** The conflict between the repository record (Milestone B withheld) and the later recollection is settled by the Founder's own quoted confirmation. The record before it was correct as of the Milestone A authorisation. Story 0 (R002, R010) adds an additive entry to the WC-224 authorisation record quoting the confirmation, with the exact time marked "not recorded"; WC-224 is not otherwise edited. Milestone B's own gates (the fetch worker spend and authentication, the terms-of-use decision, the named test business) are unchanged and are not part of the synthetic-only build.
+
+**Second-provider recommendation (technical assessment, D5).** Recommended: **OpenAI through the existing hosted adapter** (`providers/hosted/openai.py`, default model `gpt-4o-mini`). Alternative if it fails the probe: Anthropic (`hosted/anthropic.py`).
+
+| Criterion | Assessment |
+|---|---|
+| Independence | A different vendor and model family from the primary (Google); the parity result is meaningful |
+| Build cost | None: the adapter exists in AI Runtime; no new code, route or grant |
+| Budget fit | The adapter's default model is a small, low-cost one; **price is not verified in this repository**, so the Platform IT Expert runs a 20-turn cost probe through `RunBudget` first and the full cycle proceeds only if the projected total stays within INR 5,000 cumulative |
+| Platform strategy | ADR-029's fallback family is GPT-class, so the result speaks to the real fallback chain. Note the adapter targets `api.openai.com`, not Azure UAE North; evaluation uses only synthetic data, so residency does not bind it, but production use of that route would need an ADR-029 review |
+| Structured output and Indic quality | Unmeasured: closed-schema proposal reliability and Hindi and Marathi (native and romanised) quality are what the Mulund sets measure; a fail on either triggers the Anthropic alternative |
+| Why not Sarvam as the parity provider | An Indic specialist used as an agricultural override in ADR-029, not a general closed-schema reasoner [unverified here]; a later Indic-quality probe is reasonable |
+
+**Procedure.** The Founder connects the credential through Admin > Providers (never in the repository, a log or a pull request); the Platform IT Expert uses only the provider settings; the cumulative spend record starts at zero and the cap is wired into `RunBudget` before the first real call; a probe that projects over the cap stops the run.
