@@ -1,6 +1,6 @@
 # Professional Intelligence Build Pack 7: Version Binding, Isolation, Reliability, Operability, Qualification And Release (Stories 7 and 8)
 
-**DRAFT FOR FOUNDER REVIEW. Documentation only. No implementation is authorised.**
+**Authorised for implementation in pull request F after pull request E is merged. Direction of 2026-12-22: `professional-intelligence-ef-architectural-direction.md` controls where it differs from this pack, in particular the staged INR 5,000 evaluation plan. No deployment, live observation or real-world action is authorised.**
 
 ## 1. Record Control
 
@@ -10,7 +10,7 @@
 | Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
 | Requirements | Story 7: WC225-R056 to R063. Story 8: WC225-R064 to R068 |
 | Reader | Platform IT Expert (INST-010), after Founder authorisation |
-| Gate | Packs 4 to 6. **E3** for the second-provider run. Any deployment is the Founder's separate act |
+| Gate | Packs 4 to 6 (pull request E merged). The live second-provider run needs the Founder's credential (D12) and stays inside the INR 5,000 cumulative cap (D13); all deterministic work in this pull request is not blocked by it. Any deployment is the Founder's separate act |
 | Pull request | **F** |
 
 ## 2. Purpose
@@ -81,7 +81,7 @@ Prove that improving one professional cannot disturb another or its customers, t
 
 ### 6.2 Provider qualification (R066)
 
-At least two providers (Google and OpenAI through AIR) on Condition C-F (the final checkpoint) and, for the parity check, on the six qualification skills of R072; spend within existing settings and the Founder's cap (E3); the run environment supplies keys; nothing is committed. A second-provider credential that is not already configured stops the run (Founder-reserved).
+At least two providers (Google and OpenAI through AIR) on Condition C-F (the final checkpoint) and, for the parity check, on the six qualification skills of R072; spend within existing settings and the Founder's cap (E3); the run environment supplies keys; nothing is committed. A second-provider credential that is not already configured stops the **live** run only (Founder-reserved, D12); the deterministic matrix and every other row proceed, and the live rows are reported `BLOCKED` with that reason, never omitted. Spend follows the staged plan of the direction record, section 5.
 
 ### 6.3 Three qualifications, reported separately (R067; independent review IR-12)
 
@@ -127,7 +127,7 @@ Every report and the package use three names and never merge them. **Core qualif
 |---|---|
 | Whether `admission_content_digest` covers the AEC, tool registry and domain blocks | Platform IT Expert confirms in task 0; if not, SD-24 adds their digests to the record |
 | Catalogue schema fit for a non-service component | Platform IT Expert (fallback stated in SD-27) |
-| Second-provider credential and cap | Founder (E3) |
+| Second-provider credential and cap | Founder arranges the credential before the live run (D12); cap INR 5,000 cumulative, unchanged (D13) |
 | Demo deployment of any of this | Founder |
 
 ## 11. Review Notes

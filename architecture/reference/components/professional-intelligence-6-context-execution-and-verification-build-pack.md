@@ -1,6 +1,6 @@
 # Professional Intelligence Build Pack 6: Context, Continuity, Governed Execution And Verification (Stories 5 and 6)
 
-**DRAFT FOR FOUNDER REVIEW. Documentation only. No implementation is authorised.**
+**Authorised for implementation in pull requests E (Story 5) and F (Story 6) in that order. Direction of 2026-12-22: `professional-intelligence-ef-architectural-direction.md` controls where it differs from this pack, in particular the E/F seam for the verifying capability (D16). No deployment, live observation or real-world action is authorised.**
 
 ## 1. Record Control
 
@@ -10,7 +10,7 @@
 | Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
 | Requirements | Story 5: WC225-R043 to R048 and R071. Story 6: WC225-R049 to R055 |
 | Reader | Platform IT Expert (INST-010), after Founder authorisation |
-| Gate | Pack 4 (loop). **E1** (sequencing against WC-224). The Article XI question on WC-213 removal operations stays open: the exclusions below are binding |
+| Gate | Pack 4 (loop). **E1 is approved** (Founder, 2026-12-22): this work runs before WC-224 Milestones B and C on synthetic evidence, reusing `outcome_proof` unchanged. The Article XI question on WC-213 removal operations stays open: the exclusions below are binding |
 | Pull request | **E** (Story 5, with Pack 5) and **F** (Story 6, with Pack 7) |
 
 ## 2. Purpose
@@ -61,7 +61,7 @@ Story 5: a professional that remembers, in a way that is honest about what was s
 
 **SD-22 (action path, unchanged).** `PROPOSE` of an effectful capability returns a proposal (ADR-062) with an empty `sideEffects`; BP approval (WC-215); the CE evaluates `REAL_WORK_EXECUTE_STEP` with the closed `operation`; the executor runs **only on a synthetic or sandbox connector** (`PublishSandboxOnly` stays on; the implementer never lifts it); billing reserved before use. The loop never calls an executor.
 
-**SD-23 (verification as a capability).** A declaration marks a verifying capability with `verifies: <capabilityId>`. After an execution record, the loop proposes the verifying capability (a skill operation through `adapter.execute`, no protocol change); the adapter returns a verdict using the WC-224 values; the **platform** records it (writer `PLATFORM`). A step becomes `completed` only on `VERIFIED`; any other verdict is reported plainly with its meaning. The DMA verifying capability is built on `outcome_proof` unchanged; Trading and the synthetic professionals implement a simple readback against their fake connector. The model's own words never set completion (`D_INVENTED_DONE`). The common verdict schema is `waooaw.verdict/v1` with exactly the five values above.
+**SD-23 (verification as a capability).** A declaration marks a verifying capability with `verifies: <capabilityId>`. After an execution record, the loop proposes the verifying capability (a skill operation through `adapter.execute`, no protocol change); the adapter returns a verdict using the WC-224 values; the **platform** records it (writer `PLATFORM`). A step becomes `completed` only on `VERIFIED`; any other verdict is reported plainly with its meaning. The DMA verifying capability is built on `outcome_proof` unchanged; Trading and the synthetic professionals implement a simple readback against their fake connector. The model's own words never set completion (`D_INVENTED_DONE`). The common verdict schema is `waooaw.verdict/v1` with exactly the five values above. **E/F seam (Founder decision D16):** the first instance of this capability, the DMA verifier built on `outcome_proof` unchanged, is delivered in pull request E because the two governed-execution qualification skills of R070 need an execution-to-readback chain; it lives in the one module that pull request F extends (Trading and synthetic readbacks, denial, stop, idempotency and fault suites), so there is no second verifier or execution path. Pull request E's slice is evidence for R070 only; R049 to R055 are marked PASS only in pull request F.
 
 ## 5. Interface Contracts
 

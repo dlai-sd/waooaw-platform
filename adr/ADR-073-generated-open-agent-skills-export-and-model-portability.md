@@ -1,9 +1,9 @@
 # ADR-073 — Generated Open Agent Skills Export And Model Portability Of Skill Packets (WC-225; Extends ADR-064, ADR-071)
 
-**Status:** PROPOSED — prepared by the Chief Enterprise Architect for the Founder's formal acceptance. The Founder approved the principle on 2026-12-22 ("E6 — Approve mandatory skill export and model portability in principle. Prepare the ADR as PROPOSED for my formal acceptance."). Nothing in this record is accepted until the Founder accepts it. Implementation of the export (WC-225 R039 and R070) waits for acceptance; pull requests B, A and C do not.  
+**Status:** ACCEPTED - Founder, 2026-12-22: "ADR-073 and ADR-074 are accepted. Record their formal acceptance through the established institutional process." Earlier history: prepared as PROPOSED by the Chief Enterprise Architect; the Founder approved the principle on 2026-12-22 ("E6 — Approve mandatory skill export and model portability in principle. Prepare the ADR as PROPOSED for my formal acceptance."). Implementation of the export (WC-225 R039 and R070) may proceed in pull request E once pull request D is merged; the Founder's clarifications of 2026-12-22 are in the Acceptance Record at the end of this record.  
 **Date:** 2026-12-22  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-041 (tool authorisation); C-049 (honest limitation); C-059 (implementation traceability); C-101 (AI-Native Operation)  
-**Deciders:** Yogesh Khandge (Founder, acceptance reserved); Chief Enterprise Architect (INST-004, author)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-22); Chief Enterprise Architect (INST-004, author)  
 **Work Contract:** WC-225 (R039, R040, R070, R072); Founder decisions D7 (2026-12-22)  
 **Extends:** ADR-064 (the manifest stays the only authoring source; this adds a generated, read-only export), ADR-071 (closed identifiers and vocabularies are untouched)  
 **Relates to:** ADR-062, ADR-065 (model profile is a sealed, separate artefact), ADR-072; `architecture/reference/agent-experience-platform-architecture.md` (AEC)  
@@ -89,3 +89,11 @@ Publishing the export to any marketplace or third-party registry; certifying any
 ## Tests And Gates
 
 Specified in WC-225 build pack 5: exporter determinism, specification validation, no `allowed-tools`, no provider names, drift against the committed index, maturity inventory gate, the two-provider parity proof, a reference progressive-disclosure loader test, and a secret scan of the export.
+
+## Acceptance Record (2026-12-22)
+
+Accepted by the Founder without change to the decision above. The Founder's directions that bind its implementation, resolved by the Chief Enterprise Architect under the delegated authority of the same date (detail in `architecture/reference/components/professional-intelligence-ef-architectural-direction.md`):
+
+1. **Structure and competence are separate.** Every one of the 41 DMA skills must export and validate (a hard gate in pull request E, not only for skills marked "export required"). A valid export is never evidence of instruction completeness or competence; the maturity inventory reports each skill's actual level.
+2. **Existing instructions are reused.** The export body is the skill's existing L4 layer in the repository (about 45 drafts exist, not 2); a new layer is authored only where none exists or an objective check fails. No second manually edited skill library is created.
+3. **The live second-provider run waits for the credential; nothing else does.** Deterministic exporter, validator, drift, loader and scripted-model parity work proceeds without it. R070 is never deferred or downgraded: its live two-provider row stays open and is reported as such until the Founder-arranged credential is used within the INR 5,000 cumulative cap.
