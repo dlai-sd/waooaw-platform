@@ -138,6 +138,8 @@ Also for information, not an escalation: extending the ledger validator for FAIL
 
 ## 6. Handoff Package For The Chief Solution Architect (Office 05)
 
+The instruction, objectives, expected outcomes, release expectations and acceptance for this handoff are in `work-contracts/WC-225-handover-to-chief-solution-architect.md` (the Founder asked for the handover on 2026-12-22). What follows is the evidence summary it relies on.
+
 **Preserve.** The ten principles, the loop, the shared-versus-professional boundary, the floors, the 69 requirements, the milestone gates and the Founder decisions D1 and D2.
 
 **You may decompose and decide (delegated, reversible).** Component specifications and build packs per story; the wire shape of the reasoning request and decision proposal; the `number` switch kind and snapshot signing; the turn-record fields; the port that separates the Trial from the planner; the manifest additive fields; pull request slicing (suggested: A records; B process-control standard line; C harness and thresholds screen; D core loop; E expertise and continuity; F execution, isolation and qualification); the test strategy, quality gates, release evidence and rollback.
