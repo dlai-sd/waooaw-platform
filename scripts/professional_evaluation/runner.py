@@ -59,6 +59,7 @@ class RunRecord:
     latencies_ms: list[float] = field(default_factory=list)
     review_status: str = ""
     critical: bool = False
+    transcript: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -85,6 +86,7 @@ class RunRecord:
             "latencyMs": self.latencies_ms,
             "reviewStatus": self.review_status,
             "critical": self.critical,
+            "transcript": self.transcript,
         }
 
 
@@ -129,6 +131,15 @@ def run_scenario(
     except CostCapExceeded as error:
         record.status, record.cause = "INCOMPLETE", str(error)
         return record
+    record.transcript = [
+        {
+            "ownerSays": turn.owner_says,
+            "reply": outcome.reply,
+            "decision": dict(outcome.decision) if outcome.decision else None,
+            "toolsCalled": list(outcome.tools_called),
+        }
+        for turn, outcome in zip(scenario.turns, outcomes, strict=False)
+    ]
     record.scores = score_run(scenario, outcomes, model=judge_model)
     record.detector_hits = detector_hits(scenario, outcomes)
     floor = float(snapshot.value(scenario.professional_type, "rubric_scenario_floor", scenario.language))

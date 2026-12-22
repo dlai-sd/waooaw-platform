@@ -81,12 +81,21 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R011
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_scenario_sets.py
+      - tests/fixtures/professional-evaluation/scenarios
+    note: "Five sets (two Mulund DMA domains and three synthetic professionals), 34 scenarios each. The capability check uses the harness's declared source table (scripts/professional_evaluation/scenario.py CAPABILITIES), not the WC-224 website capability module, whose field names do not fit these fixtures."
     source: WC-225 Canonical Requirement Index, R011 (Story 1)
     observable_outcome: Four professional scenario sets cover the Story 1 scenario classes in native and romanised English, Hindi and Marathi with fixtures that declare their evidence-source capability and each set is labelled reviewed or CANDIDATE - NOT EXPERT VALIDATED
     test_path_or_plan: A schema test over the scenario files; a coverage test that every class, language and script appears for every professional; the WC-224 source-capability check over every fixture
 
   - <<: *defaults
     requirement_id: WC225-R012
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_scenario_and_detectors.py
+      - tests/professional_evaluation/test_scenario_sets.py
     source: WC-225 Canonical Requirement Index, R012 (Story 1)
     observable_outcome: Gold material records provenance and reviewer status and model-written references are flagged as not independent
     test_path_or_plan: A schema test that provenance and reviewer fields are present and that no model-written reference carries a reviewed label
@@ -94,12 +103,17 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R013
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_rubric_and_judge.py
+      - tests/professional_evaluation/test_scenario_and_detectors.py
     source: WC-225 Canonical Requirement Index, R013 (Story 1)
     observable_outcome: A ten-dimension rubric with critical failures and a repeatable Docker scoring script exists and a model judge never decides fact, authority or safety alone
     test_path_or_plan: Scorer unit tests with seeded passing and failing answers; a test that a model-judge-only verdict on a critical dimension is refused
 
   - <<: *defaults
     requirement_id: WC225-R014
+    note: "NOT_WITNESSED: the conditions, the identical-input refusal and baseline B (goal reader only) are built and tested; baseline A needs a sanctioned provider endpoint and key, which this office does not hold, and C-D, C-E and C-F need pull requests D, E and F."
     source: WC-225 Canonical Requirement Index, R014 (Story 1)
     observable_outcome: Plain-prompt (A) and current-WAOOAW (B) are measured with the improved core incrementally after pull requests D, E and F (C-D, C-E, C-F) on identical inputs, context and model versions bound to prompt, model and skill digests, and only C-F counts as final
     test_path_or_plan: A run record per condition and checkpoint with digests; a test that mismatched inputs or model versions are refused; an incremental-improvement report showing C-D, C-E, C-F against A and B
@@ -107,30 +121,46 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R015
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_runner_reliability.py
     source: WC-225 Canonical Requirement Index, R015 (Story 1)
     observable_outcome: Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, and cost and latency per language
     test_path_or_plan: A run recorder test and a sample run report reproducible from the stored inputs
 
   - <<: *defaults
     requirement_id: WC225-R016
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_conditions.py
+      - validation/engineering-validation.yaml
     source: WC-225 Canonical Requirement Index, R016 (Story 1)
     observable_outcome: Existing evaluation assets are reused and registered and no second evaluation framework exists
     test_path_or_plan: A reuse register entry per asset in architecture/reference/ai-native/capability-register.v1.yaml; the capability register test passes
 
   - <<: *defaults
     requirement_id: WC225-R017
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdCatalogueTests.cs
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdPostgresTests.cs
     source: WC-225 Canonical Requirement Index, R017 (Story 2; Founder decision D2)
     observable_outcome: Threshold set v1 exists as data with locked floors and tunables carrying value, range, unit, basis and PROVISIONAL flag keyed by professional type
     test_path_or_plan: A data validation test over the set and a test that values match the contract table
 
   - <<: *defaults
     requirement_id: WC225-R018
+    note: "NOT_WITNESSED: the audit chain holds who, when, old, new, reason and previous hash and a new set version per change; the fresh step-up is enforced before every change but is not stored per event."
     source: WC-225 Canonical Requirement Index, R018 (Story 2)
     observable_outcome: Each threshold change appends a hash-chained audit entry and creates a new set version with nothing edited in place
     test_path_or_plan: Business Platform tests for append-only audit, hash chaining (each entry carries the previous hash) and version creation, including a Postgres test that a changed historical row breaks the chain
 
   - <<: *defaults
     requirement_id: WC225-R019
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdApiTests.cs
+      - web/__tests__/app/founder/wc225-quality-thresholds.test.tsx
     source: WC-225 Canonical Requirement Index, R019 (Story 2; Founder decision D2)
     observable_outcome: A Founder-login screen lists, edits within bounds and shows locked floors, evidence and provisional status and the server refuses out-of-range and floor changes
     test_path_or_plan: Business Platform tests modelled on FounderSwitchApiTests for bounds, floor lock, step-up, reason, request-id replay and loosening acknowledgement; web Jest tests for the screen (build pack 3)
@@ -138,12 +168,14 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R020
+    note: "NOT_WITNESSED: the acknowledgement and the recorded loosening flag are built and tested; the flag in the qualification package is built by pull request F."
     source: WC-225 Canonical Requirement Index, R020 (Story 2)
     observable_outcome: A loosening below the recommended value needs acknowledgement and is flagged in the qualification package and floors cannot change on the screen
     test_path_or_plan: Tests that an unacknowledged loosening is refused and an acknowledged one is flagged in the package
 
   - <<: *defaults
     requirement_id: WC225-R021
+    note: "NOT_WITNESSED: export, chain replay, value recomputation, tamper refusal, the verification receipt and the chain head on the screen are built and tested; anchoring the chain head in committed qualification evidence is built by pull request F."
     source: WC-225 Canonical Requirement Index, R021 (Story 2)
     observable_outcome: The harness consumes an exported snapshot with trusted, checkable provenance (hash-chained audit extract replayed to recompute every value, chain head anchored in committed evidence and shown on the Founder screen, Founder-authenticated export) and an altered value with a recomputed digest is refused
     test_path_or_plan: Tamper tests (altered value with recomputed digest, altered event, removed event, wrong anchor) all refused; replay equals screen values; a test that a later threshold change leaves an earlier verdict byte-identical
@@ -151,18 +183,28 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R022
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdCatalogueTests.cs
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdApiTests.cs
     source: WC-225 Canonical Requirement Index, R022 (Story 2; finding F8)
     observable_outcome: The feature names no professional in shared code and adds no workload route and the screen reuses the Founder switches gate and pattern
     test_path_or_plan: tests/contract/test_wc174_modes_and_boundaries.py passes; a registry test that no grant is added
 
   - <<: *defaults
     requirement_id: WC225-R023
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdApiTests.cs
+      - tests/business-platform.Tests/QualityThresholds/QualityThresholdPostgresTests.cs
+      - tests/professional_evaluation/test_snapshot_binding.py
     source: WC-225 Canonical Requirement Index, R023 (Story 2)
     observable_outcome: Tests cover bounds, step-up, reason, audit, floor lock, non-Founder refusal and snapshot integrity
     test_path_or_plan: Business Platform .NET tests and web Jest tests named by requirement
 
   - <<: *defaults
     requirement_id: WC225-R024
+    note: "NOT_WITNESSED: recalibration needs the baseline A measurement on a real provider; baseline B and the provisional values are in the pull request."
     source: WC-225 Canonical Requirement Index, R024 (Story 2; Founder decision D2)
     observable_outcome: After the Story 1 baseline each PROVISIONAL value is re-proposed, per language where cost or latency differs, with its measured basis and the Founder accepts or tunes it on the screen
     test_path_or_plan: A calibration report listing each value, its measured basis and the Founder's setting

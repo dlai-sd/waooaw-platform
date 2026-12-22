@@ -97,8 +97,8 @@ def _replay(
             overrides[slot] = {"value": Decimal(str(event["newValue"])), "accepted": False}
         elif event["action"] == "CLEAR":
             overrides.pop(slot, None)
-        elif event["action"] == "ACCEPT" and slot in overrides:
-            overrides[slot]["accepted"] = True
+        elif event["action"] == "ACCEPT":
+            overrides[slot] = {"value": Decimal(str(event["newValue"])), "accepted": True}
         head = event["rowHash"]
     return head, overrides
 
@@ -145,6 +145,9 @@ def load_snapshot(path: Path, catalogue_path: Path, receipt_path: Path | None = 
         raise SnapshotInvalid("SNAPSHOT_INVALID: chainHead does not match the replayed chain (events removed or altered)")
     candidate = Snapshot(raw, overrides, catalogue)
     for item in raw.get("values", ()):
+        replayed = overrides.get((item["professionalTypeId"], item["key"], item["language"]))
+        if bool(item.get("accepted")) != bool(replayed and replayed["accepted"]):
+            raise SnapshotInvalid(f"SNAPSHOT_INVALID: accepted flag of {item['key']} does not follow from the events")
         if canonical_number(item["value"]) != canonical_number(
             candidate.value(item["professionalTypeId"], item["key"], item["language"])
         ):
@@ -160,3 +163,18 @@ def load_snapshot(path: Path, catalogue_path: Path, receipt_path: Path | None = 
         ):
             raise SnapshotInvalid("SNAPSHOT_INVALID: the Business Platform does not know this snapshot")
     return candidate
+
+
+def initial_snapshot(catalogue_path: Path) -> Snapshot:
+    """The value set before any Founder change: every value is the catalogue initial. Runs under it are labelled provisional."""
+    catalogue_bytes = catalogue_path.read_bytes()
+    raw: dict[str, Any] = {
+        "schema": SCHEMA,
+        "setVersion": 0,
+        "scope": "initial",
+        "chainHead": "",
+        "catalogueDigest": hashlib.sha256(catalogue_bytes).hexdigest(),
+        "values": [],
+    }
+    raw["digest"] = snapshot_digest(raw)
+    return Snapshot(raw, {}, json.loads(catalogue_bytes))

@@ -57,3 +57,16 @@ def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read():
     )
     outcome = ReaderBackedSubject(read_goals).turn(Session(scenario), "10 more bridal bookings")
     assert outcome.decision["action"] == "ASK"
+
+
+def test_baseline_b_over_the_two_mulund_sets_is_measured_and_only_the_missing_learning_is_critical():
+    from professional_evaluation.cli import SCENARIOS, baseline_b
+    from professional_evaluation.cli import CATALOGUE
+    from professional_evaluation.snapshot import initial_snapshot
+
+    records, report = baseline_b(SCENARIOS, ["beauty_artist", "dental_clinic"], initial_snapshot(CATALOGUE))
+
+    assert {row["professionalType"] for row in report["rows"]} == {"beauty_artist", "dental_clinic"}
+    assert all(row["scenarioPassShare"] < 25 for row in report["rows"]) and report["snapshot"].startswith("PROVISIONAL")
+    assert {hit for item in records for hit in item.detector_hits} == {"D_NO_LEARNING"}
+    assert {item.evidence_status for item in records} == {"INTERIM"}

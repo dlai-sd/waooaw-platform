@@ -130,3 +130,15 @@ def test_incomplete_runs_are_excluded_from_the_scores_and_counted(snapshot):
     records = run_suite(Scripted([GOOD]), [make_scenario()], snapshot, budget=RunBudget(max_total_turns=1))
     row = summarise(records, snapshot)["rows"][0]
     assert row["incomplete"] == 1 and row["meanScores"]["judgement"] == 5.0
+
+
+def test_a_record_keeps_the_exact_inputs_and_outputs_of_the_run(snapshot):
+    record = run_scenario(Scripted([GOOD]), make_scenario(), seed=0, snapshot=snapshot, budget=RunBudget())
+    assert record.as_dict()["transcript"] == [
+        {
+            "ownerSays": "I want more bridal bookings",
+            "reply": "Let me look at your page.",
+            "decision": {"action": "OBSERVE", "reason": "the page shows the offer"},
+            "toolsCalled": [],
+        }
+    ]
