@@ -209,7 +209,7 @@ def test_release_images_pin_fixed_security_dependencies() -> None:
     )
     assert fixed_aspnet_runtime in constitutional_engine
     assert fixed_aspnet_runtime in business_platform
-    assert "transformers==5.10.0" in ai_requirements
+    assert "transformers==5.25.0" in ai_requirements
     for requirements in (professional_requirements, ai_requirements):
         assert "opentelemetry-api==1.45.2" in requirements
         assert "opentelemetry-sdk==1.45.2" in requirements
