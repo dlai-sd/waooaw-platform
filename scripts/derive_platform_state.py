@@ -37,6 +37,7 @@ STATUS_ROW = re.compile(
     r"^(?:\|\s*Status\s*\|\s*(.+?)\s*\|\s*|\*\*Status:\*\*\s*(.+?)\s*|[-*]\s*Status:\s*(.+?)\s*)$",
     re.MULTILINE | re.IGNORECASE,
 )
+EVIDENCE_STATUS_ROW = re.compile(r"^\|\s*Evidence status\s*\|\s*(.+?)\s*\|\s*$", re.MULTILINE | re.IGNORECASE)
 MAXIMUM_STATUS_LENGTH = 120
 
 
@@ -57,7 +58,8 @@ def work_contracts(root: Path) -> dict[int, dict[str, str]]:
                 chosen, title = path, heading.group(2).strip()
                 break
         text = chosen.read_text(encoding="utf-8")
-        status_match = STATUS_ROW.search(text)
+        # An evidence-supported row wins; the original Status text stays in the contract untouched.
+        status_match = EVIDENCE_STATUS_ROW.search(text) or STATUS_ROW.search(text)
         status = next((group for group in status_match.groups() if group), "UNRECORDED") if status_match else "UNRECORDED"
         status = re.split(r"(?<=[A-Za-z0-9)])\.\s", status, maxsplit=1)[0]
         records[number] = {
