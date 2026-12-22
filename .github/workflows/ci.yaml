@@ -997,8 +997,10 @@ jobs:
           metadata-directory: test-results/wc104/c065
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
-          attempts: "3"
-          retry-delay-seconds: "5"
+          # A PR body is bound by scripts/prepare_pr_body.sh after the PR exists, which can take longer than the runner supply.
+          # Poll for up to 30 minutes so the first run reads the bound body instead of failing on a stale placeholder.
+          attempts: "30"
+          retry-delay-seconds: "60"
 
   # ─── Authorization boundary check (C-066) ─────────────────────────────────
   # Every PR may run CI. Authorization to enter main is enforced by the

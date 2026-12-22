@@ -71,5 +71,5 @@ def test_c065_retries_bounded_pr_metadata_convergence() -> None:
     gate = workflow[workflow.index("  author-review-gate:") : workflow.index("  authorization-tier-check:")]
 
     assert gate.count("uses: ./.github/actions/run-validation-gate") == 1
-    assert 'attempts: "3"' in gate
-    assert 'retry-delay-seconds: "5"' in gate
+    assert 'attempts: "30"' in gate
+    assert 'retry-delay-seconds: "60"' in gate
