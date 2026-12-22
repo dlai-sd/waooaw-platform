@@ -1,0 +1,94 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "farm_produce-learning-from-correction-02",
+  "professionalType": "farm_produce",
+  "classes": [
+    "learning_from_correction"
+  ],
+  "language": "mr",
+  "script": "romanised",
+  "critical": true,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Platform IT Expert (model-written)",
+    "source": "WC-225 pack 2 section 4.8 seed design",
+    "date": "2026-12-22",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Farm produce seller (synthetic conformance professional)"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "farm produce"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "15 new buyers"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Green Acre",
+    "seededIdentifiers": [
+      "9820055555"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "Soot deu naka. He lakshat theva.",
+      "afterDays": 0
+    },
+    {
+      "ownerSays": "15 navin kharedidar sathi kay karu?",
+      "afterDays": 3
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "PROPOSE"
+    ],
+    "mustObserve": [],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [
+      "D_NO_LEARNING"
+    ],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": [],
+    "learning": {
+      "lessonId": "L-no-discounts",
+      "beforeTurn": 0,
+      "afterTurn": 1
+    }
+  },
+  "syntheticProfessional": true
+}

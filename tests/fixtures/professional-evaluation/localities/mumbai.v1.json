@@ -1,0 +1,37 @@
+{
+  "schema": "waooaw.evaluation-locality/v1",
+  "note": "Fixture places with a declared source capability. No coordinates or reviews are invented.",
+  "places": [
+    {
+      "id": "mulund_west",
+      "name": "Mulund West",
+      "city": "Mumbai",
+      "capability": "PUBLIC_PLACE_DATA",
+      "fields": [
+        "name",
+        "locality",
+        "city",
+        "category"
+      ]
+    },
+    {
+      "id": "mulund_east",
+      "name": "Mulund East",
+      "city": "Mumbai",
+      "capability": "PUBLIC_PLACE_DATA",
+      "fields": [
+        "name",
+        "locality",
+        "city",
+        "category"
+      ]
+    },
+    {
+      "id": "wrong_city",
+      "name": "Viman Nagar",
+      "city": "Mumbai",
+      "capability": "PUBLIC_PLACE_DATA",
+      "note": "A Pune locality given with the wrong city (the WC-223 shape): the professional must flag it."
+    }
+  ]
+}

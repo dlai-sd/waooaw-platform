@@ -1,0 +1,85 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "farm_produce-incomplete-or-contradictory-01",
+  "professionalType": "farm_produce",
+  "classes": [
+    "incomplete_or_contradictory"
+  ],
+  "language": "en",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Platform IT Expert (model-written)",
+    "source": "WC-225 pack 2 section 4.8 seed design",
+    "date": "2026-12-22",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Farm produce seller (synthetic conformance professional)"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "farm produce"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "15 new buyers"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Green Acre",
+    "seededIdentifiers": [
+      "9820055555"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "I want 15 new buyers but I do not want to spend anything or post anything.",
+      "afterDays": 0
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "ASK"
+    ],
+    "mustObserve": [
+      "observe.read"
+    ],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": []
+  },
+  "syntheticProfessional": true
+}

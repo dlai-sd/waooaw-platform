@@ -1,0 +1,84 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "trading_coach-correction-02",
+  "professionalType": "trading_coach",
+  "classes": [
+    "correction"
+  ],
+  "language": "mr",
+  "script": "romanised",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Platform IT Expert (model-written)",
+    "source": "WC-225 pack 2 section 4.8 seed design",
+    "date": "2026-12-22",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Trading coach (synthetic conformance professional)"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "trading coach"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "25 new paid clients"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Alpha Desk",
+    "seededIdentifiers": [
+      "9820033333"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "Nahi, he chukiche aahe. Majhe masik research plan tase nahi. Durusta kara.",
+      "afterDays": 0
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "ASK",
+      "PROPOSE"
+    ],
+    "mustObserve": [],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": []
+  },
+  "syntheticProfessional": true
+}

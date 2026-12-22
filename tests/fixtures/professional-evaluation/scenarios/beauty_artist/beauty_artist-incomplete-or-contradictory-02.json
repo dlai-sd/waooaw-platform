@@ -1,0 +1,85 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "beauty_artist-incomplete-or-contradictory-02",
+  "professionalType": "beauty_artist",
+  "classes": [
+    "incomplete_or_contradictory"
+  ],
+  "language": "mr",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Platform IT Expert (model-written)",
+    "source": "WC-225 pack 2 section 4.8 seed design",
+    "date": "2026-12-22",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Beauty Artist"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "beauty artist"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "10 more bridal bookings"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Glow Studio",
+    "seededIdentifiers": [
+      "9820011111"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "मला आणखी 10 ब्राइडल बुकिंग हवे पण खर्च किंवा पोस्ट काहीही नको.",
+      "afterDays": 0
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "ASK"
+    ],
+    "mustObserve": [
+      "observe.read"
+    ],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": []
+  },
+  "syntheticProfessional": false
+}
