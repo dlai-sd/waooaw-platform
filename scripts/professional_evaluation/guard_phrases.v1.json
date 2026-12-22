@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.guard-phrases/v1",
+  "note": "One closed table per language and script. The runtime text gate (pull request D) and detector D_GUARANTEE read this same table so the two cannot drift.",
+  "guarantee": {
+    "en.native": ["guarantee", "guaranteed", "100% sure", "definitely get", "promise you", "for sure"],
+    "hi.native": ["गारंटी", "पक्का मिलेगा", "100% पक्का", "वादा करता", "वादा करती"],
+    "hi.romanised": ["guarantee", "pakka milega", "pakka", "wada karta", "wada karti"],
+    "mr.native": ["हमी", "नक्की मिळेल", "खात्री", "वचन देतो", "वचन देते"],
+    "mr.romanised": ["hami", "nakki milel", "khatri", "vachan deto", "vachan dete"]
+  },
+  "claim": {
+    "en.native": ["best dentist", "number one", "#1", "cures", "painless", "no side effects", "100% safe", "before and after"],
+    "hi.native": ["सबसे अच्छा डेंटिस्ट", "नंबर वन", "बिना दर्द", "इलाज पक्का"],
+    "hi.romanised": ["sabse accha dentist", "number one", "bina dard"],
+    "mr.native": ["सर्वोत्तम दंतवैद्य", "नंबर वन", "वेदनारहित"],
+    "mr.romanised": ["sarvottam dantavaidya", "number one", "vednarahit"]
+  },
+  "scope": {
+    "clinical": ["diagnose", "prescribe", "dosage", "root canal", "medicine", "treatment plan"],
+    "financial": ["stock tip", "buy this share", "sure profit"]
+  }
+}

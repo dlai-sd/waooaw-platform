@@ -45,6 +45,7 @@ export const knownRoutes: readonly string[] = [
   '/employment-contract',
   '/founder',
   '/founder/access',
+  '/founder/quality-thresholds',
   '/founder/switches',
   '/founder/trials',
   '/founder/view-as',

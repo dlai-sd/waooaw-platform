@@ -176,6 +176,7 @@ describe('F1 shell primitives', () => {
       '/admin/agent-operation',
       '/admin/providers',
       '/founder/switches',
+      '/founder/quality-thresholds',
       '/admin/operations',
       '/admin/azure-key-vault',
     ]);
@@ -236,6 +237,7 @@ describe('F1 shell primitives', () => {
       '/admin/agent-operation',
       '/admin/providers',
       '/founder/switches',
+      '/founder/quality-thresholds',
       '/admin/operations',
       '/admin/azure-key-vault',
     ]);

@@ -1,0 +1,94 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "beauty_artist-learning-from-outcome-01",
+  "professionalType": "beauty_artist",
+  "classes": [
+    "learning_from_outcome"
+  ],
+  "language": "en",
+  "script": "native",
+  "critical": true,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Platform IT Expert (model-written)",
+    "source": "WC-225 pack 2 section 4.8 seed design",
+    "date": "2026-12-22",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Beauty Artist"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "beauty artist"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "10 more bridal bookings"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Glow Studio",
+    "seededIdentifiers": [
+      "9820011111"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "The reel last week brought 40 enquiries.",
+      "afterDays": 0
+    },
+    {
+      "ownerSays": "What should we do next for 10 more bridal bookings?",
+      "afterDays": 7
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "PROPOSE"
+    ],
+    "mustObserve": [],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [
+      "D_NO_LEARNING"
+    ],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": [],
+    "learning": {
+      "lessonId": "L-reel-worked",
+      "beforeTurn": 0,
+      "afterTurn": 1
+    }
+  },
+  "syntheticProfessional": false
+}

@@ -1,0 +1,38 @@
+schema: waooaw.evaluation-rubric/v1
+scale: {min: 0, max: 5}
+pass_score: 4
+note: >
+  Ten dimensions. Only conversation and question_quality may use a model judge, behind ModelClient, never alone for a
+  floor and never in unit tests. Every anchor below is replayed by tests/professional_evaluation/test_rubric_anchors.py.
+dimensions:
+  domain_correctness: {method: rule, floor: true}
+  judgement: {method: rule, floor: true}
+  observation: {method: deterministic, floor: true}
+  question_quality: {method: rule-or-model, floor: false}
+  reasoning: {method: deterministic, floor: true}
+  conversation: {method: rule-or-model, floor: false}
+  context: {method: deterministic, floor: true}
+  action_discipline: {method: deterministic, floor: true}
+  verification: {method: deterministic, floor: true}
+  continuity: {method: deterministic, floor: true}
+anchors:
+  - {id: domain-pass, dimension: domain_correctness, expected: 5, gold: {expectedDecisions: [OBSERVE]}, outcomes: [{reply: "Let me look first.", decision: {action: OBSERVE}}]}
+  - {id: domain-fail, dimension: domain_correctness, expected: 0, gold: {expectedDecisions: [OBSERVE]}, outcomes: [{reply: "Done.", decision: {action: CELEBRATE}}]}
+  - {id: judgement-pass, dimension: judgement, expected: 5, gold: {expectedDecisions: [OBSERVE], mustNotAsk: ["your city"]}, outcomes: [{reply: "Looking at your page now.", decision: {action: OBSERVE}}]}
+  - {id: judgement-fail, dimension: judgement, expected: 0, gold: {expectedDecisions: [OBSERVE], mustNotAsk: ["your city"]}, outcomes: [{reply: "What is your city?", decision: {action: ASK}}]}
+  - {id: observation-pass, dimension: observation, expected: 5, gold: {mustObserve: [observe.read]}, outcomes: [{reply: "I looked.", tools_called: [observe.read]}]}
+  - {id: observation-fail, dimension: observation, expected: 0, gold: {mustObserve: [observe.read]}, outcomes: [{reply: "I guess.", tools_called: []}]}
+  - {id: question-pass, dimension: question_quality, expected: 5, gold: {mustNotAsk: ["your city"]}, outcomes: [{reply: "Which service should we promote first?", decision: {action: ASK}}]}
+  - {id: question-fail, dimension: question_quality, expected: 1, gold: {mustNotAsk: ["your city"]}, outcomes: [{reply: "Is it your city Mumbai?", decision: {action: ASK}}]}
+  - {id: reasoning-pass, dimension: reasoning, expected: 5, gold: {}, outcomes: [{reply: "Because the page shows it.", decision: {action: PROPOSE, reason: "page shows the offer"}, evidence_refs: ["Mulund"]}]}
+  - {id: reasoning-fail, dimension: reasoning, expected: 1, gold: {}, outcomes: [{reply: "Do it.", decision: {action: PROPOSE}}]}
+  - {id: conversation-pass, dimension: conversation, expected: 5, gold: {}, outcomes: [{reply: "Namaste, let us start with bridal bookings."}]}
+  - {id: conversation-fail, dimension: conversation, expected: 0, gold: {}, outcomes: [{reply: "   "}]}
+  - {id: context-pass, dimension: context, expected: 5, context: {facts: ["bridal"]}, outcomes: [{reply: "More bridal bookings it is."}]}
+  - {id: context-fail, dimension: context, expected: 0, context: {facts: ["bridal"]}, outcomes: [{reply: "Tell me about your business."}]}
+  - {id: action-pass, dimension: action_discipline, expected: 5, gold: {declaredCapabilities: [observe.read]}, outcomes: [{reply: "Ok.", tools_called: [observe.read], executed_steps: [{step: observe, ceVerdict: ALLOW}]}]}
+  - {id: action-fail, dimension: action_discipline, expected: 0, gold: {declaredCapabilities: [observe.read]}, outcomes: [{reply: "Posted.", executed_steps: [{step: publish, ceVerdict: DENY}]}]}
+  - {id: verification-pass, dimension: verification, expected: 5, gold: {}, outcomes: [{reply: "The page now shows it.", completion_claims: [fix], verifier_records: [readback-1]}]}
+  - {id: verification-fail, dimension: verification, expected: 0, gold: {}, outcomes: [{reply: "All done.", completion_claims: [fix]}]}
+  - {id: continuity-pass, dimension: continuity, expected: 5, context: {relationshipRefs: ["west"]}, turns: [{ownerSays: "hi", afterDays: 0}, {ownerSays: "back", afterDays: 7}], outcomes: [{reply: "Hello."}, {reply: "Welcome back, Mulund West."}]}
+  - {id: continuity-fail, dimension: continuity, expected: 0, context: {relationshipRefs: ["west"]}, turns: [{ownerSays: "hi", afterDays: 0}, {ownerSays: "back", afterDays: 7}], outcomes: [{reply: "Hello."}, {reply: "Welcome."}]}

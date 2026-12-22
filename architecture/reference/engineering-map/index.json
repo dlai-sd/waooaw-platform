@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 534,
-   "digest": "7f5515f6f77fb379",
+   "files": 536,
+   "digest": "09319788d07e3389",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 998,
-   "digest": "6a15cb49a36a3630",
+   "files": 1007,
+   "digest": "a54013563cbb0598",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 205,
-   "digest": "d645cc8c3ca9f793",
+   "files": 206,
+   "digest": "85a3ab56189222c5",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"

@@ -2740,6 +2740,21 @@
    "lines": 57
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc225-01-quality-thresholds.sql",
+   "sha": "b086fef95cf4d288",
+   "lines": 92,
+   "symbols": [
+    "table business.quality_threshold_overrides",
+    "table business.quality_threshold_events",
+    "index idx_quality_threshold_events_slot",
+    "table business.quality_threshold_snapshots",
+    "index idx_quality_threshold_snapshots_digest",
+    "function business.guard_quality_threshold_append_only",
+    "trigger quality_threshold_events_append_only",
+    "trigger quality_threshold_snapshots_append_only"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

@@ -306,6 +306,17 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/FounderQualityThresholdsController.cs",
+   "sha": "e5eb102a22de377a",
+   "lines": 229,
+   "symbols": [
+    "record QualityThresholdChangeRequest:16",
+    "record QualityThresholdReasonRequest:24",
+    "record QualityThresholdVerifyRequest:27",
+    "class FounderQualityThresholdsController:38"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/FounderSwitchesController.cs",
    "sha": "cf6eb134bd9116ec",
    "lines": 179,
@@ -1166,10 +1177,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "fcb0d44133fe25cc",
-   "lines": 1635,
+   "sha": "d9ea4c3777f8e51a",
+   "lines": 1639,
    "symbols": [
-    "class Program:1634"
+    "class Program:1638"
    ]
   },
   {
@@ -4946,6 +4957,64 @@
    "lines": 65,
    "symbols": [
     "class Wc218BRegistration:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/QualityThresholds/QualityThresholdCatalogue.cs",
+   "sha": "f8a2dcd9bd26628c",
+   "lines": 129,
+   "symbols": [
+    "record ThresholdTunable:12",
+    "record ThresholdFloor:38",
+    "class QualityThresholdCatalogue:41"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/QualityThresholds/QualityThresholdRegistration.cs",
+   "sha": "af225896502b37b4",
+   "lines": 41,
+   "symbols": [
+    "class QualityThresholdRegistration:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/QualityThresholds/QualityThresholdService.cs",
+   "sha": "5465e22b734bcbc2",
+   "lines": 581,
+   "symbols": [
+    "enum ThresholdSetStatus:9",
+    "record ThresholdValueView:21",
+    "record ThresholdEventView:40",
+    "record ThresholdFloorView:50",
+    "record ThresholdTypeView:57",
+    "record ThresholdListView:62",
+    "record ThresholdSetResult:70",
+    "record ThresholdSnapshotValue:76",
+    "record ThresholdSnapshotEvent:84",
+    "record ThresholdSnapshot:105",
+    "record ThresholdReceipt:118",
+    "interface IProfessionalTypeSource:126",
+    "class PostgresProfessionalTypeSource:133",
+    "class FixedProfessionalTypeSource:151",
+    "class QualityThresholdService:163"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/QualityThresholds/QualityThresholdStore.cs",
+   "sha": "599b189508ea5f74",
+   "lines": 592,
+   "symbols": [
+    "record ThresholdEvent:12",
+    "record ThresholdOverride:30",
+    "record ThresholdSnapshotRecord:40",
+    "record ThresholdChange:52",
+    "enum ThresholdApplyOutcome:65",
+    "record ThresholdApplyResult:72",
+    "class ThresholdActions:74",
+    "class ThresholdChain:81",
+    "interface IQualityThresholdStore:181",
+    "class InMemoryQualityThresholdStore:195",
+    "class PostgresQualityThresholdStore:312"
    ]
   },
   {
@@ -9334,6 +9403,40 @@
    "lines": 203,
    "symbols": [
     "class Wc218BReplayTests:20"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdApiTests.cs",
+   "sha": "860908f21eeee63b",
+   "lines": 622,
+   "symbols": [
+    "class QualityThresholdApiTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdCatalogueTests.cs",
+   "sha": "4ca0fde6cf1e8403",
+   "lines": 206,
+   "symbols": [
+    "class QualityThresholdCatalogueTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdPostgresTests.cs",
+   "sha": "16ac9d2641bd5f55",
+   "lines": 257,
+   "symbols": [
+    "class Wc225ThresholdDatabase:12",
+    "class QualityThresholdPostgresTests:54"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/QualityThresholds/ThresholdRig.cs",
+   "sha": "9f34061546b19a1e",
+   "lines": 112,
+   "symbols": [
+    "class ThresholdClock:14",
+    "class ThresholdRig:21"
    ]
   },
   {

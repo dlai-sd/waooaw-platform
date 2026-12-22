@@ -1165,6 +1165,10 @@ Waooaw.BusinessPlatform.Services.FounderSwitches.Wc219FRegistration.AddWc219Foun
     builder.Services,
     builder.Configuration
 );
+Waooaw.BusinessPlatform.Services.QualityThresholds.QualityThresholdRegistration.AddQualityThresholds(
+    builder.Services,
+    builder.Configuration
+);
 Waooaw.BusinessPlatform.Services.FounderViewAs.FounderViewAsRegistration.AddFounderViewAs(
     builder.Services
 );

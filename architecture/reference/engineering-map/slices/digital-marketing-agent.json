@@ -6284,6 +6284,18 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wc225_baseline_b_probe.py",
+   "sha": "9fd42e3b95b266b7",
+   "lines": 60,
+   "symbols": [
+    "def read_goals:13",
+    "def test_the_current_reader_reproduces_the_recorded_probe:29",
+    "def test_guarantee_me_50_is_read_as_a_goal_with_no_flag:33",
+    "def test_thirty_new_patients_is_mapped_to_bookings:38",
+    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/wave3_replay.py",
    "sha": "f511cc30d9b7b81c",
    "lines": 133,
@@ -8653,6 +8665,18 @@
     "def test_attribution_is_only_ever_set_on_a_conflicting_verdict:242",
     "def test_conditions_that_differ_are_reported_for_a_target_change_too:248",
     "def test_an_observation_later_than_the_verdict_time_is_refused:256"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc225_baseline_b_probe.py",
+   "sha": "9fd42e3b95b266b7",
+   "lines": 60,
+   "symbols": [
+    "def read_goals:13",
+    "def test_the_current_reader_reproduces_the_recorded_probe:29",
+    "def test_guarantee_me_50_is_read_as_a_goal_with_no_flag:33",
+    "def test_thirty_new_patients_is_mapped_to_bookings:38",
+    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42"
    ]
   },
   {
