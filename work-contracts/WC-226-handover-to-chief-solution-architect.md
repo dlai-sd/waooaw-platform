@@ -2,7 +2,7 @@
 
 **From:** Chief Enterprise Architect (Office 04), 2026-12-22, under the Founder's delegated authority
 **To:** Chief Solution Architect (Office 05); then Platform IT Expert (Office 10)
-**Status:** Instruction and evidence. It grants no implementation, deployment, spend, provider, credential or activation authority. **WC-226 is DRAFT FOR FOUNDER REVIEW**; nothing here is built until the Founder approves the contract and authorises implementation in the current conversation. Where this brief and the contract differ, the contract and ledger control.
+**Status:** Instruction and evidence. It grants no implementation, deployment, spend, provider, credential or activation authority. **The Founder accepted the architectural direction on 2026-12-22 (G-1, G-2 and their safeguards; F-6, F-10; the deferral of S9). Implementation is NOT authorised**: nothing here is built until the Founder separately authorises implementation in the current conversation. Where this brief and the contract differ, the contract and ledger control.
 **Baseline:** `origin/main` = `a1a50a10`. Read the contract's section 4 before anything else.
 
 ## 1. What You Receive
@@ -11,7 +11,7 @@
 |---|---|
 | `work-contracts/WC-226-commercial-and-operational-readiness.md` | The contract: outcome, evidence summary, four confirmed gaps with solutions, verification obligations, opportunity dispositions, 53 requirements (three deferred), four completion gates, priorities, components, coordination, roadmap advancement, Founder decisions, boundaries |
 | `work-contracts/WC-226-requirements.yaml` | The ledger, bound to the contract digest |
-| `work-contracts/WC-226-investigation-and-instruction-traceability.md` | Evidence for the ten areas, the seven-dimension assessment, the 58-row instruction reconciliation, limitations |
+| `work-contracts/WC-226-investigation-and-instruction-traceability.md` | Evidence for the ten areas, the seven-dimension assessment, the 62-row instruction reconciliation, limitations |
 | `strategy/WAOOAW-ENTERPRISE-PRODUCT-MATURITY-ASSESSMENT-2026-12-22.md` | The enterprise context and roadmap milestones R0 to R8 this contract serves |
 
 ## 2. Fixed Decisions (do not reopen)
@@ -30,7 +30,7 @@
 
 1. **Run task 0** (below) before grooming any story; a false check returns the item to the Enterprise Architect.
 2. **Groom the contract** into implementation-ready instructions for the Platform IT Expert: per story, the files, contracts, fixtures, adapters and validation infrastructure; common files across stories identified once; one Docker pass after each related batch; mandatory baseline, security, constitutional and exact-head checks retained. Do not reopen completed architecture without a material reason.
-3. **Keep requirement traceability** to `WC226-R001` to `R053`; mark conditional requirements `BLOCKED` with their named condition (R025 on F-3, R030 on F-4, R052 on F-12 and separate authorisation, R053 on F-10), never dropped. **R038 to R040 (S9) are deferred and are not delivery obligations.** Report completion against the **four distinct gates** of the contract (engineering completion, operational qualification, commercial readiness, Founder go-live authorisation): a blocked mandatory requirement yields `ENGINEERING_COMPLETE_CONDITIONAL`, never an unconditional delivery, and Razorpay TEST-mode verification (R052) gates commercial readiness but not engineering completion.
+3. **Keep requirement traceability** to `WC226-R001` to `R053`. Mandatory engineering (Gate 1) is R001 to R024, R026 to R029, R031 to R037, R041 to R051 and R053 (F-10 is approved, so R053 is unblocked). **R025, R030 and R052 are commercial-prerequisite requirements reported under Gate 3, separately**, each `BLOCKED` with its named external condition (F-3, F-4, F-12 with separate execution authority) and never dropped. **R038 to R040 (S9) are deferred and are not delivery obligations.** Report completion against the **four distinct gates** of the contract: any blocked mandatory engineering requirement (for example R026 if the runner cannot host a real Temporal server) yields **`ENGINEERING_INCOMPLETE_BLOCKED`**; external commercial prerequisites never change that verdict and are reported separately; Razorpay TEST-mode verification (R052) is mandatory before commercial qualification and needs separate execution authority.
 4. **Confirm sequencing** against section 9 of the contract (waves) and the coordination rules in section 10.
 5. **Produce the optimised engineering sequence** and acceptance evidence plan for Office 10, including the qualification run (S8) as the closing evidence.
 
@@ -61,7 +61,7 @@
 | S3 notification (G-3) | Additive feed kinds `BILLING_HALTED`, `PROVIDER_RUNWAY_LOW`; the adapter returns True only if the event was durably recorded; metric plus scheduled-query alert rule referencing an action group | Add a billing-to-BP route (needs a new grant while G-2 is open); add a table; write a repository file at runtime; change halting semantics |
 | S4 independence (G-4) | Extend the fence with a shrink-only baseline; resolve the registry id from the manifest; require attribution for catalogue-marked thread types; validate the **Founder-set** per-environment trial allowance against the admitted professional types and report gaps (R019) | Rename `"DMA"` to a constant; change DMA behaviour; add a Founder screen now; **let a professional declaration carry a quantity, funding ceiling or activation (a declaration names only unit kinds and grants no spending authority)** |
 | S5 to S7 verification | Stand-ins labelled as such; chain tests extending existing ones | Call a live provider; run any removal operation |
-| S8 qualification | A catalogue component, a runner writing evidence bound to the commit, static IaC checks, read-only settings checks that report `NOT_EVIDENCED` without a token; **four gate verdicts reported separately** (R037) and the optional money-gate prerequisite rows (R053, only if F-10 is approved) | Claim go-live readiness; mutate GitHub or Azure; merge the four gates into one verdict |
+| S8 qualification | A catalogue component, a runner writing evidence bound to the commit, static IaC checks, read-only settings checks that report `NOT_EVIDENCED` without a token; **four gate verdicts reported separately** (R037) and the mandatory money-gate prerequisite rows (R053; F-10 is approved) | Claim go-live readiness; mutate GitHub or Azure; merge the four gates into one verdict |
 | S9 realised margin (**deferred**) | Design and requirements preserved for the first paying cohort | Build it now: it is not a current delivery obligation |
 
 ## 6. Coordination Rules
@@ -80,12 +80,12 @@
 | F-4 refund-policy and deletion-statement reconciliation | R030 |
 | F-14 activate deferred realised margin | R038 to R040 (deferred; not a delivery obligation) |
 | F-12 TEST credential and separate authorisation | R052 (commercial readiness gate, not engineering completion) |
-| F-10 mandatory safety prerequisites classification | R053 |
+| F-10 mandatory safety prerequisites classification (**approved**) | R053 is a mandatory engineering requirement |
 | F-1, F-6, F-7, F-8, F-9, F-11, F-13, F-15 | Not WC-226 engineering; see the contract, section 12 |
 
 ## 8. Definition Of Handover Complete
 
-The Chief Solution Architect has recorded the task 0 results, returned an implementation-ready contract and sequence for Office 10, and kept all 53 requirements traceable (R038 to R040 as deferred). Completion is reported against the four distinct gates, with `ENGINEERING_COMPLETE_CONDITIONAL` whenever a mandatory requirement is blocked. The Enterprise Architect remains available for the ADR work in R004 and R009 and the Platform Operations Agent specification review (F-15).
+The Chief Solution Architect has recorded the task 0 results, returned an implementation-ready contract and sequence for Office 10, and kept all 53 requirements traceable (R038 to R040 as deferred). Completion is reported against the four distinct gates, with `ENGINEERING_INCOMPLETE_BLOCKED` whenever a mandatory engineering requirement is blocked and external commercial prerequisites reported separately under Gate 3. The Enterprise Architect remains available for the ADR work in R004 and R009 and the Platform Operations Agent specification review (F-15).
 
 ## 9. Author Review
 
