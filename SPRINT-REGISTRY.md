@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #748, #749, #747, #744, #746 |
+| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #750, #748, #749, #747, #744, #746 |
 | WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #744, #743, #742, #741, #740, #739 |
 | WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | **IN IMPLEMENTATION.** Branch `ib/223/forward-fix-durable`, from `main` after PR #737 (retrospective forward-fix, Founde | none recorded |
 | WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. | #736 |
