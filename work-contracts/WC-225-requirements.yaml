@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-225
 contract_path: work-contracts/WC-225-common-professional-intelligence-engine.md
-contract_digest: 275a3d24fb34c006172dd08966164389e8c9f27bd116ac1b098b715074f2235d
+contract_digest: 9d918285954c1ce63b856c6291191e732d2e03862cbb850e05a251777c22af46
 implementation_scope: true
 result: PLANNED
 

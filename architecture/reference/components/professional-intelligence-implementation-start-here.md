@@ -36,7 +36,7 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | C | **Now** (Founder D3), after the entry checks; the real-provider run waits for the second credential | A is not required; the second provider credential is arranged by the Founder (D5) |
 | D | E1 approved (D4); ADR-074 **accepted (Founder, 2026-12-22)**; C merged (it supplies the C-D measurement) | nothing else; the entry checks of section 4c apply |
 | E | D merged; ADR-073 **accepted (Founder, 2026-12-22)** | nothing blocks deterministic work; only R070's live two-provider row needs the Founder's credential (D12) and stays BLOCKED, never deferred, until it is used; M3 does not close without it unless the Founder defers it in writing |
-| F | E merged | The credential for full two-provider final qualification (R066); any deployment is the Founder's act. F may be developed stacked on E while E awaits the credential, but never merges before E |
+| F | E merged | The credential for full two-provider final qualification (R066); any deployment is the Founder's act. F starts only after E merges and is never developed stacked on E |
 
 ## 4. Founder Decisions (status after the Founder's confirmation of 2026-12-22)
 
