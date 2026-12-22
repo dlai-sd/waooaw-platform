@@ -20,7 +20,7 @@ Read only: the start-here index, this handover, `constitution/PROJECT_STATE.md`,
 |---|---|---|---|
 | B | Merged (#748) | None | R001 to R010 evidence status mechanism only |
 | C | Merged (#749): `scripts/professional_evaluation/`, thresholds service and screen, baseline command, `SpendLedger` (cap `CAP_PAISE = 500_000`) | R014, R018, R020, R021, R024 are `PLANNED` with `NOT_WITNESSED` notes. R014 and R024 need the live baseline A (Founder credential); R018 needs the per-event step-up record; R020 and R021 need F's qualification package | R011 to R013, R015 to R017, R019, R022, R023 are `PASS` |
-| A | Not started | Records and reconciliation, including the generated "WC-225 delivered" lines (direction S-9) | R001 to R010 (still `PLANNED`) |
+| **A** | Not started; **may start as soon as this handover merges** (B is merged) | Records and reconciliation, including the generated "WC-225 delivered" lines (direction S-9); ownership in section 6A | R001 to R010 (still `PLANNED`) |
 | **D** | **Not started.** `src/professional-runtime/intelligence/` does not exist | Everything in Pack 4 | R025 to R034, R069 (11) |
 | **E** | Not started | Packs 5 and 6 (Story 5) | R035 to R048, R070 to R072 (17) |
 | **F** | Not started | Pack 6 (Story 6) and Pack 7 | R049 to R068 (20) |
@@ -62,7 +62,7 @@ Accounting rule: E's use is evidence for R070 only; R049 to R055 pass only in F.
 
 ### 5.1 Sequence (fixed by AD-1) and economy
 
-D, then E, then F: three independent pull requests, each cut from fresh `origin/main` after its predecessor merges, never stacked. That is the minimum the accepted direction allows. Savings come from inside each pull request: all stories of a pull request are analysed up front (section 6), related edits are made once, and Docker runs once per slice after each batch, not per story. Pull request A (records, R001 to R010) has no code dependency: **fold it into D as batch D0 if A edits no process-control source** (`validation/process-control.yaml` digests); if it does, it stays one separate record-only pull request. No other intermediate pull request, grooming pass or progress report is authorised.
+D, then E, then F: three independent pull requests, each cut from fresh `origin/main` after its predecessor merges, never stacked. That is the minimum the accepted direction allows. Savings come from inside each pull request: all stories of a pull request are analysed up front (section 6), related edits are made once, and Docker runs once per slice after each batch, not per story. Pull request A (records, R001 to R010) is **not folded into D and is not deferred behind it**. Read-only entry checks (section 6A) show it edits no digest-bound process-control source, depends on nothing in D, E or F, and must correct the generated "WC-225 delivered" status that is misleading today; it therefore starts immediately after this handover merges, in parallel with D, as one documentation-only pull request. D, E and F do not wait for it and it does not wait for them. No other intermediate pull request, grooming pass or progress report is authorised.
 
 ### 5.2 Files touched by more than one pull request (design once, append only)
 
@@ -83,7 +83,7 @@ Each pull request runs: **task 0 (read-only)**, then batches. Within a batch, wr
 
 | PR | Batch | Contents | Docker passes (one each) |
 |---|---|---|---|
-| D | D0 | Task 0 groups 1 and 5; budget stages, complete-identity cache, interim N, committed spend ledger at zero (V6); (A records if folded) | `tests/professional_evaluation`; ledger validator |
+| D | D0 | Task 0 groups 1 and 5; budget stages, complete-identity cache, interim N, spend ledger opened per section 7 (V6) | `tests/professional_evaluation`; ledger validator |
 | D | D1 | `intelligence/` package: engagement policy and Trial wrapper, schema v2, text gate (both layers, seed, held-out and legitimate sets), request builder, script mirroring, turn record, employed model port, loop factory, declaration 1.1 | professional-runtime slice (includes the whole existing Trial planner suite unchanged); contract slice |
 | D | D2 | Business Platform: mint and verify by `engagementKind`, employed reservation proof (V3), dispatch envelope `reasoningReservation`, switch rows and settings keys; AIR generalised verify and leak test | .NET gate (90 percent line, 80 percent branch); ai-runtime slice |
 | D | D3 | Fitness rows, C-D deterministic scenarios on scripted models, ledger | evaluation slice; map and state refresh |
@@ -98,14 +98,21 @@ Each pull request runs: **task 0 (read-only)**, then batches. Within a batch, wr
 
 ## 6. Requirement Ownership And Acceptance (D, E, F)
 
-`Closes` is the ledger result the Platform IT Expert may record at the pull request head. `BLOCKED` rows name their only open item; none is dropped or downgraded.
+**Acceptance rule (Founder instruction of 2026-12-22; the contract's observable outcomes and oracles are unchanged).** A ledger row is `PASS` only when its **complete** observable outcome is met by evidence of the status that outcome requires. Two things are recorded separately, in the row's `note` and in the pull request body:
+
+- **Implementation complete** (class M, mechanism): the code, contract and deterministic tests exist and pass at the head. Where the whole outcome is a mechanism, the row is `PASS`.
+- **Behaviourally qualified** (class Q): the outcome states measured model behaviour, a threshold, parity, a maturity level reached in the final run, or the final candidate. Deterministic, scripted-model or `INTERIM` evidence is recorded in the note as "implemented at `<head>`; qualification pending" and the row stays `PLANNED`, or `BLOCKED` where a live run or credential is the only open item. It becomes `PASS` only on `FINAL` evidence: C-F on the pull request F head with a `FULL` binding, and live where the outcome says two providers.
+
+Class Q rows: R029 (held-out recall and over-refusal thresholds), R042, R045, R056 (the `FULL` and refused-as-final parts), R064, R065, R066, R068, R070, R071, R072, and the inherited R014 and R024. Every other row is class M. `BLOCKED` rows name their only open item; none is dropped, downgraded to an evaluation or reported as passed.
+
+`Closes with` is what the Platform IT Expert may record at the pull request head.
 
 | Requirement | PR / batch | Closes with | Acceptance oracle |
 |---|---|---|---|
 | R025 | D1 | `PASS` | Trace in the body: Trial-specific and reusable parts named; the three coupled places are those of Pack 4 section 3 |
 | R026, R027 | D1 | `PASS` | `test_wc225_decision_schema.py`: v1 and v2, closed keys, EXPLAIN required, `ESCALATE` closed set, SIMULATE only through the calculator |
 | R028 | D1 | `PASS` | Whole existing Trial planner suite unchanged and green; one planner |
-| R029, R030 | D1 | `PASS` | `test_wc225_text_guards.py`, `test_wc225_semantic_guard.py`, `test_wc225_failures.py` (six rows); seed 100 percent; legitimate set within `guard_over_refusal_max` |
+| R029, R030 | D1 | R030 `PASS` (class M). R029 mechanism implemented; `PASS` only on `FINAL` evidence of the thresholds | `test_wc225_text_guards.py`, `test_wc225_semantic_guard.py`, `test_wc225_failures.py` (six rows); seed 100 percent; legitimate set within `guard_over_refusal_max`; held-out recall against `guard_paraphrase_recall` measured at C-F |
 | R031 | D1 (shape), F2 (`FULL`) | D `PASS` for replay; binding completes in F | `test_wc225_turn_record_replay.py` |
 | R032 | D2 | `PASS` | Employed mint through the credit guard; loop off by default; no grant added |
 | R033 | D1 | `PASS` | `test_wc174_modes_and_boundaries.py`; four synthetic declarations on one loop |
@@ -115,35 +122,73 @@ Each pull request runs: **task 0 (read-only)**, then batches. Within a batch, wr
 | R036, R037 | E2 | `PASS` | `test_wc225_discovery.py`, `test_wc225_composition.py` |
 | R039, R040 | E3 | `PASS` | 41 of 41 export and validate (`MISSING_DESCRIPTION` fails the build); determinism; no provider name; no `allowed-tools`; drift test |
 | R041 | E2 | `PASS` | `test_wc225_mcp_no_authority.py` |
-| R042 | E3 | `PASS` | Four-professional selection proof on one engine; Tutor and Agriculture labelled synthetic |
-| R043 to R046, R048 | E2 | `PASS` | `test_wc225_context_flags.py` (both states), `test_wc225_fact_classes.py`, `test_wc225_continuity.py`, `test_wc225_replan_proposal.py`, extension fixtures |
+| R042 | E3 | Mechanism implemented; `PLANNED` until C-F `FINAL` | Four-professional selection proof on one engine; Tutor and Agriculture labelled synthetic |
+| R043, R044, R046, R048 | E2 | `PASS` (class M) | `test_wc225_context_flags.py` (both states), `test_wc225_fact_classes.py`, `test_wc225_replan_proposal.py`, extension fixtures |
+| R045 | E2 | Mechanism implemented; `PLANNED` until measured against the recall threshold on `FINAL` evidence | `test_wc225_continuity.py`, `recall_after_gap_share` |
 | R047 | E2 | `PASS` | `test_wc225_no_removal_ops.py` static guard; scope test; corrections append |
-| R070 | E3 | **`BLOCKED`**: live two-provider row, until the Founder's credential is used. Deterministic proof recorded `PASS` in the note | Six qualification skills, scripted parity, valid exports, progressive loading; execution skills run decision to readback on synthetic connectors through the section 4 seam |
-| R071 | E2 (behaviour), D (slots only) | `PASS` | `test_wc225_learning_pairs.py`, `test_wc225_learned_from_gate.py`, `test_wc225_lessons_scope.py` |
-| R072 | E1, E3 | `PASS` for the six at `INSTRUCTION_COMPLETE` and `EXECUTABLE`; `BEHAVIOURALLY_QUALIFIED` only in F | `test_wc225_skill_maturity.py`; inventory committed; "exports valid: 41/41" and the level distribution printed on separate lines |
+| R070 | E3 | **`BLOCKED`**: live two-provider row, until the Founder's credential is used. Deterministic proof is stated as "implemented", never as `PASS`, in the note | Six qualification skills, scripted parity, valid exports, progressive loading; execution skills run decision to readback on synthetic connectors through the section 4 seam |
+| R071 | E2 (behaviour), D (slots only) | Mechanism implemented; `PLANNED` until the paired scenarios pass on `FINAL` model evidence | `test_wc225_learning_pairs.py`, `test_wc225_learned_from_gate.py`, `test_wc225_lessons_scope.py` |
+| R072 | E1, E3 (gate), F3 (final) | `PLANNED` through E with the E gate recorded in the note; `PASS` only when the six are `BEHAVIOURALLY_QUALIFIED` in the final run | `test_wc225_skill_maturity.py`; inventory committed; "exports valid: 41/41" and the level distribution printed on separate lines; `INSTRUCTION_COMPLETE` and `EXECUTABLE` are never reported as qualified |
 | R049 to R055 | F2 | `PASS` | `test_wc225_denials.py` per type, `test_wc225_verifier_capability.py`, `test_wc225_idempotent_replay.py`, `test_wc225_stop_during_workflow.py`; no live side effect; Trading no order path |
-| R056, R057 | F1 | `PASS` | `Wc225BindingPinsTests`, `Wc225UpgradeActTests` |
-| R058, R064 | F2, F3 | `PASS` | Eight change-class suites; shared-change gate selects the matrix |
+| R056 | F1 | Mechanism implemented (binding per element, completeness flag); `PASS` only when `qualify.py` has refused `INTERIM` and `ADMISSION_ONLY` evidence as final and the final run carries `FULL` | `Wc225BindingPinsTests`, completeness-flag test, `test_qualify_matrix.py` |
+| R057 | F1 | `PASS` (class M) | `Wc225UpgradeActTests` |
+| R058 | F2 | `PASS` (class M) | Eight change-class suites; every shared change triggers the full regression |
+| R064 | F3 | `PLANNED` until a matrix run bound to the F head with a `FULL` binding exists; then `PASS` | Matrix run record; shared-change gate test; final qualification refused otherwise |
 | R059, R063 | F2 | `PASS` | `Wc225IsolationTests`, `test_wc225_competing_customers.py`, `test_wc225_pause_isolation.py` |
 | R060, R061 | F2 | `PASS` | Twelve faults; rollback restores the previous admitted artifact; migrations additive |
 | R062 | F1, F2 | `PASS` | `Wc225TurnTraceTests` (ten answers), `test_wc225_telemetry_no_pii.py` |
-| R065, R068 | F3 | `PASS` for deterministic matrix and package | `test_qualify_matrix.py`; incremental table A, B, C-D, C-E, C-F |
+| R065, R068 | F3 | Mechanism implemented; `PLANNED` (or `BLOCKED` where a live row is the only open item) until the final C-F run on the F head with a `FULL` binding is attached; then `PASS` | `test_qualify_matrix.py`; incremental table A, B, C-D, C-E, C-F; package completeness check and delight-moment replay |
 | R066 | F3 | **`BLOCKED`**: live provider qualification until credential and cap | `test_provider_parity.py` deterministic |
 | R067 | F3 | `PASS` | Three reports never merged; wording check refuses merged claims |
-| R014, R024 | Founder credential (D/E/F live stages) | `BLOCKED` until baseline A runs | Section 7 |
-| R018, R020, R021 | F3 | `PASS` | Per-event step-up stored; loosening flag and chain head anchored in the package |
+| R014, R024 | Founder credential (D/E/F live stages) | `BLOCKED` until baseline A runs live; R024 recalibrates thresholds from it | Section 7 |
+| R018, R020, R021 | F3 | `PASS` (class M) | Per-event step-up stored; loosening flag and chain head anchored in the package |
 
-Any other state is a defect: `FAIL` and `NOT_WITNESSED` are written as `BLOCKED` or `PLANNED` with a note (ledger enum has neither).
+Any other state is a defect: `FAIL` and `NOT_WITNESSED` are written as `BLOCKED` or `PLANNED` with a note (ledger enum has neither). All 72 requirement ids stay in the ledger unchanged; none is merged, renamed or dropped. Section 6A assigns R001 to R010, so D, E, F and A together account for R001 to R072 with C's delivered rows, and the Platform IT Expert refreshes the ledger digest check (`validate_requirement_ledger.py` reports 72) after every ledger edit.
+
+## 6A. Pull Request A: Placement Resolved And R001 To R010 Assigned
+
+**Read-only entry checks (performed 2026-12-22 on `a1a50a10`).**
+
+| Check | Result |
+|---|---|
+| Does A edit a digest-bound source in `validation/process-control.yaml`? | No. The generator change (`derive_platform_state.py`, SD-1) and the evidence-status row were delivered by B (`f060ee86`, #748). A uses `scripts/run_platform_state_refresh.sh` only, which does not edit a source |
+| Is B merged? | Yes |
+| Does A depend on D, E or F? | No |
+| Is R008 a source edit? | Not necessarily. `standards/AI-NATIVE-STANDARD.md` already cites ADR-072 as accepted (line 4, commit `fc92dc4f`). Its line 6 says the standard takes effect "only through the process-control pull request of WC-220 story 0B", which may be stale. A confirms with the manifest: if the existing text satisfies R008's outcome (cites ADR-072 accepted, no normative change) the row closes with that evidence and no edit; if a text correction is needed it is the **only** digest-bound edit and goes in a separate Founder-merged process-control pull request with `verify_process_control.py --refresh` in Docker, never inside A |
+| Does A edit `ROADMAP.md`? | No. R009 is a table of stale statements with proposed corrections; `git diff` must show `ROADMAP.md` untouched (E5 stays the Founder's) |
+
+**Placement:** A is its own documentation-only pull request, started immediately after this handover merges, in parallel with D. This closes the misleading "WC-225 delivered" generated state (direction S-9) without waiting for D, E or F.
+
+| Requirement | Owner (batch) | Work | Closes with |
+|---|---|---|---|
+| R001 | A | Recorded baseline block: exact `origin/main` commit and delivery ledger | `PASS` (class M) |
+| R002 | A | Six-dimension status table for WC-212 to WC-224 from each contract's own evidence; no row is PASS only because a PR merged | `PASS` |
+| R003 | A | Additive `Evidence status` and status notes for WC-212 to WC-219 and WC-221 to WC-223; original text kept | `PASS` |
+| R004 | A | Per-requirement results for the WC-220 to WC-223 ledgers from verified evidence, failures as `BLOCKED` or `PLANNED` with a note | `PASS` when every changed ledger validates and every row cites evidence |
+| R005 | A | Delivery ledger stays generated; PR attribution recorded as rule-derived; the draft's PR #743 claim corrected | `PASS` |
+| R006 | A | README, PROJECT_STATE, AGENT-ENTRY and registry agree through the generator; the generator must not mark WC-225 delivered while its ledger result is `PLANNED` or a PR of its sequence is open or unstarted | `PASS` |
+| R007 | A | README autonomous-merging text states the Founder review and merge control; before and after diff in the body | `PASS` |
+| R008 | A (check) or separate process-control PR | As the table above | `PASS` on evidence or on the separate merged PR; `BLOCKED` until then |
+| R009 | A | Table of stale `ROADMAP.md` statements with evidence and proposed corrections | `PASS`; edit stays Founder-reserved |
+| R010 | A | WC-224 sequencing rule and WC-213 removal-operation boundary recorded as inherited constraints (verify they already appear in the contract Stop Conditions and Scope; add only if missing, without changing intent) | `PASS` |
 
 ## 7. Evaluation Budget Wiring (INR 5,000 cumulative, unchanged)
 
 Deterministic work never waits for a credential; only a live run does. Before any live call, D0 makes these true and tests them in `tests/professional_evaluation`:
 
 1. `budget.py` gains the stage allocations of the direction record section 5 (probe 250, baselines 700, C-D 500, C-E 750, parity 1,000, C-F 1,500, reserve 300), a hard halt at 120 percent of a stage, reserve draws logged, and `costPaise` per run.
-2. A committed spend ledger starts at zero and a missing or malformed ledger refuses a live run (already enforced by `SpendLedger`).
+2. **Opening balance (Founder instruction: INR 5,000 is the cumulative ceiling, not a fresh allocation).** Before the ledger is initialised, D0 confirms all prior WC-225 evaluation expenditure and records it as the ledger's first entry. Read-only evidence on `a1a50a10`: no spend ledger file exists in the repository; PR #749 states baseline A was not run and no provider key was held, and no C-D, C-E or C-F run is possible before D, E and F; no run record carries a `costPaise`. The repository therefore shows **INR 0 recorded**, but provider consoles are outside the repository, so D0 must (a) re-run the search of PR bodies, run records and `test-results/` and cite it, and (b) obtain the Founder's written statement of any real-provider evaluation spend already incurred for WC-225 (including any earlier Trial-planner or visitor-simulation runs the Founder counts against this programme). The ledger opens with that confirmed amount as a dated entry, never silently at zero; the remaining cap is INR 5,000 minus that amount, and the stage table is rescaled proportionally, never extended. A missing confirmation refuses the live run and never the deterministic work.
 3. A cache keyed by the **complete identity** of the direction record (scenario version and digest, input, prompt, model and provider, seed, threshold snapshot digest and chain head, implementation binding); a cache hit records `cacheHit` and the key digest; C-D, C-E and C-F results are never reused across candidates; an `INTERIM` result is never final.
 4. Interim screening `max(1, ceil(N/3))` applies only to C-D and C-E; baselines and C-F run the full `runs_per_scenario`.
 5. If the stage 0 probe projects over INR 5,000, stop and report; never reduce final-stage N.
+
+## 7A. The `quality-scripts` Fallback (SD-27): Conditions
+
+The `professional-evaluation` catalogue component is preferred. The fallback of running the matrix inside the existing `quality-scripts` gate is permitted **only if all three hold, each proved by a test in the F pull request**, and the choice is recorded in the body: (1) **change-scope selection is equivalent**: a change to any path that would have selected `professional-evaluation`, or to a component that would have listed it in `reverse_dependencies` (professional-runtime, ai-runtime, billing-engine, constitutional-engine, business-platform, the DMA adapter), still selects the gate, shown by `test_qualification_change_scope.py` cases for each; (2) **cross-professional regression is preserved**: the gate still runs all four professionals' deterministic matrix and the eight change-class suites on every such change, never a subset; (3) **exact-head evidence is preserved**: the run record binds to the exact candidate commit and is accepted by the same qualification path. Failing any one, stop (S4). The catalogue contract is never weakened.
+
+## 7B. Coordination With WC-226
+
+WC-226 (commercial and operational readiness, draft in open PR #752, implementation not authorised) will touch workload identity (the trust-bundle headroom gap G-2 and the `registry.yaml` grants), billing (halt notification, G-3), the deployment workflows (emergency halt, G-1) and validation infrastructure. **WC-225 does not depend on any WC-226 implementation and introduces no workload grant.** Consequences for the build: the employed mint, reservation and verify use existing grants only (V3, Stop S1); if a design appears to need a grant, the answer is a Stop, not a wait for WC-226; WC-225 edits to `validation/engineering-validation.yaml`, the Founder switch catalogue and deployment inputs are additive and are rebased onto whatever main holds at the time, never resolved by overwriting another contract's change; no WC-225 pull request edits `infrastructure/workload-identity/registry.yaml`, the deployment workflows or billing halting semantics. The Platform IT Expert reports in each pull request body whether main changed any of those files since the handover.
 
 ## 8. Escalation Boundaries
 
@@ -155,8 +200,10 @@ Deterministic work never waits for a credential; only a live run does. Before an
 
 ## 9. Standing Constraints (unchanged, restated for the build)
 
+Retained without change: the complete 72-requirement ledger (R001 to R072) and the contract digest binding; every accepted Founder-tunable threshold and the threshold snapshot rule; the five skill maturity levels, with `INSTRUCTION_COMPLETE`, `EXECUTABLE`, `PORTABLE` and `BEHAVIOURALLY_QUALIFIED` never equated and structure (41 of 41 exports valid) never equated with competence; the three separate qualifications (core, expertise, customer activation); the Article XI boundary; and every existing authority restriction.
+
 Docker only; no new internal route or grant; no professional named in shared platform code; every switch default off with no environment value; `PublishSandboxOnly` never lifted; no credential in code, result or log; Trading paper only; Tutor and Agriculture synthetic and never customer-ready; regulated claims `UNVERIFIED` until a reviewer is named; commit subjects end `(WC-225)`; the Copilot trailer is present; never `--no-verify`; never merge; never `git add -A` while scratch files are in `test-results/`.
 
 ## 10. Author Review
 
-Re-read against the Founder's seven instructions, the direction record, the ledger (72 ids; D 11, E 17, F 20, A 10, C 14 reconciled) and the repository. Findings repaired in this handover: V1 to V8. Residual limits: the Business Platform `workstreams` kind (V1) and the employed reservation proof (V3) are verified by code reading only and are confirmed by task 0 in the build; provider prices stay unverified until the stage 0 probe; whether A touches a process-control source is decided when A is built. No requirement, threshold, floor, Founder decision, ADR or the contract was changed.
+Re-read against the Founder's seven instructions, the six refinements of 2026-12-22, the direction record, the ledger (72 ids; A 10, C 14, D 11, E 17, F 20 reconciled) and the repository. Findings repaired in this handover: V1 to V8, plus the refinements (A placed and assigned in 6A; class M and class Q acceptance in section 6; prior spend confirmed before the ledger opens in section 7; fallback conditions in 7A; WC-226 coordination in 7B). Residual limits: the Business Platform `workstreams` kind (V1) and the employed reservation proof (V3) are verified by code reading only and are confirmed by task 0 in the build; provider prices stay unverified until the stage 0 probe; provider-console spend is outside the repository and needs the Founder's statement; whether R008 needs a text edit is decided by A's check. No requirement, threshold, floor, Founder decision, ADR or the contract was changed.
