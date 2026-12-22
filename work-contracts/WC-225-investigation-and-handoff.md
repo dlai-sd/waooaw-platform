@@ -1,0 +1,171 @@
+# WC-225 Investigation, Discrepancy Register And Handoff Package
+
+## Record Control
+
+| Field | Value |
+|---|---|
+| Authoring office | Chief Enterprise Architect (Office 04), 2026-12-22 |
+| Belongs to | `work-contracts/WC-225-common-professional-intelligence-engine.md` (the Work Contract controls; this file records evidence and the handoff) |
+| Baseline | `origin/main` `34349e12e9ff5d886c251851d8c88723130c39d4`; working branch `ib/225/common-professional-intelligence-engine` |
+| Authority | Founder instruction of 2026-12-22; roadmap deviation approved the same day. Grants no implementation, deployment or spend authority |
+| Method | Read the draft, then the repository: Work Contracts WC-212 to WC-224 and their ledgers, the generated delivery ledger, merged PR titles (`gh pr list`), ADR-072 and the ADR index, the AI-Native Standard, README, ROADMAP, PROJECT_STATE, the Engineering Map, and source files named below. Labels: [R] repository fact read by this office; [N] not verified by this office |
+| Not done by this office | No test suite, Demo readback, CI inspection or deployment was run; this is a documents-only contract. Statements about Demo state come from Work Contract prose and are [N] |
+
+## 1. Investigation Findings
+
+| # | Finding | Evidence |
+|---|---|---|
+| F1 | Only DMA is a real professional. Trading is a 38-line reference stub (one skill, `TRADE_PROPOSAL`, `PAPER_ONLY` in trial); Tutor and Agriculture are specifications with no code and are "coming soon" in the visitor catalogue | `src/agent-adapters/trading/adapter.py`; `src/agent-adapters/` holds only `fixture_orchard`, `runtime_contract`, `trading`; `src/business-platform/Catalog/Visitor/waooaw-demo.v1.json` lines 122-128; README line 24 |
+| F2 | The bounded planner is real but Trial-coupled. It chooses OBSERVE, ASK, PROPOSE, WAIT, CELEBRATE; its hooks and model pass are named and gated by the Trial (`TrialToolPolicy` in `tool_loop.py`, `InductionPlannerHook`, `trial_model_pass.py`, the 200-rupee Trial lot). The employed turn is routed by the deterministic `conversation_layer/planner.py` `JourneyPlanner` | `src/professional-runtime/{trial_induction_planner,trial_model_pass,planner_declaration,tool_loop}.py`; ADR-072 section 2 |
+| F3 | The model path works on Demo inside the Trial: a real provider read each message through the pass chain; eight of nine API conversations passed on the final images; measured planner call p95 1.39 s, reader call p95 1.39 s, about 17 paise a turn | WC-223 "Evidence" and "Forward-fix" sections [N for Demo state] |
+| F4 | AIR hosts Google, OpenAI and Sarvam providers; Demo uses `gemini-flash-lite-latest`. Two-provider qualification is technically possible; a second credential is a Founder matter | `src/ai-runtime/providers/hosted/{google,openai}.py`, `sarvam_provider.py`; WC-223 defect 11 |
+| F5 | Admitted professional version is immutable on the agent instance (a trigger refuses a change). The other ten binding elements (artifact digest, manifest, skills, knowledge packs, prompt layers, context schema, tool registry, authority policy, model profile, cost policy) are not shown pinned per invocation | `infrastructure/postgres/init/25-agent-admission.sql`, `31-agent-instance-binding.sql` lines 7-61 |
+| F6 | The Founder switches screen supports only boolean and enumerated switches; tuning rows are read-only. A numeric threshold needs a new `number` kind | `src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs` (`BoolKind`, `EnumKind`, tuning text at line 218); `FounderSwitchesController.cs` |
+| F7 | WC-224 already built the generic outcome-verification logic (target, observation, compare, verdict, evidence) in DMA code; Milestone A is merged (#739), B and C are not authorised. Its contract records the Founder's rule that the first DMA proof comes before generalisation, and the unresolved Article XI question on WC-213 removal operations | `src/digital-marketing-agent/digital_marketing/outcome_proof/`; WC-224 Record Control and Authority And Scope |
+| F8 | The workload-identity grant secret is within a few bytes of its 4 KiB headroom; the next internal route grant needs a more compact format first | PROJECT_STATE "Founder gates still open"; `implementation-working-patterns.md` slips list |
+| F9 | `validation/process-control.yaml` (revision 21) lists `standards/AI-NATIVE-STANDARD.md` and `scripts/validate_requirement_ledger.py` among digest-bound sources. Editing either is a process-control change. All declared digests match the working tree today | `validation/process-control.yaml`; verified by `sha256sum` |
+| F10 | Existing evaluation assets: AI-native scorecard and fitness manifest, ratchet, journey-acceptance harness and `conversation-scenarios.cjs`, replay fixtures `tests/fixtures/dma-mesh/`, Beauty Artist persona and walkthroughs. There is no cross-professional quality rubric or baseline | `architecture/reference/ai-native/`; `tests/journey-acceptance/`; `scripts/visitor_simulation/personas.yaml` |
+| F11 | The draft's PR #743 claim is wrong: #743 is "chore(agents): add the architect's founder-interaction and intelligence-engine skills" and declares no Work Contract | `gh pr view 743` |
+
+## 2. Discrepancy And Dependency Register
+
+| ID | Competing evidence | Impact | Resolution or decision |
+|---|---|---|---|
+| D-01 | WC-212 to WC-219 headers read "DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED"; the delivery ledger records merged PRs #719 to #726 and their ledgers hold 1,013 PASS rows | The generated registry and any reader see "not authorised" for delivered work | R003: additive status note per contract; original text kept |
+| D-02 | The same ledgers also hold 25 PLANNED, 15 BLOCKED and 2 FOUNDER_RESERVED rows (my count of row results, top-level result excluded) | "Merged" is not "complete"; a reader may overstate delivery | R002: one status per dimension; residual rows listed per contract; nothing promoted |
+| D-03 | WC-220 header says grooming only; WC-221 "awaiting Founder review (#734)"; WC-222 "stacked on #734"; WC-223 "in implementation, branch ib/223/forward-fix-durable". The delivery ledger lists merged PRs for them (WC-220: #727, #729 to #733; WC-221: #734; WC-222: #736; WC-223: #737 and #738, which the generated ledger lists with no Work Contract) | Four contracts carry pre-merge status text | R003 |
+| D-04 | The draft says PR #743 declares WC-224; #743 declares none. The generated ledger attributes #740 to #742 to WC-224 from commit text, though #741 records ratification of Amendments 001 and 002, WIOM, GEOM and AVD-001 and #742 records unratified constitutional proposals. The ledger was generated before #743 merged | PR attribution is textual, not authority | R005: keep the ledger generated; record the attribution rule; correct the draft's claim here |
+| D-05 | The WC-220 to WC-223 ledgers (68, 16, 9 and 13 rows) are all `initial_state: new` with top-level PLANNED and no row result; the contracts' evidence prose records real outcomes (WC-223: ten scenarios PASS, one FAIL; slice-8 pack 16 PASS, 4 BLOCKED-BY-FLAG, 2 FAIL including S51 and the Marathi page under the 80 percent line) | The draft's "stale WC-223" is confirmed and also applies to WC-220 to WC-222 | R004: per-row results from verified evidence only; failures kept as BLOCKED or PLANNED with a note |
+| D-06 | WC-220 to WC-223 prose says proven on Demo with live-only changes (a hand-updated registry secret, settings reset by a formal deployment) and "first formal deployment carrying these settings: not proven" | "Deployed" and "durable" differ | [N] this office did not read Demo back (no deployment authority); status dimensions "deployed" and "verified" stay unclaimed in R002 unless the contract's own evidence supports them |
+| D-07 | The draft requires the ledger to preserve FAIL and NOT_WITNESSED; the validator accepts only PLANNED, PASS, BLOCKED, FOUNDER_RESERVED and NOT_APPLICABLE | The draft's requirement cannot be met as written | Use BLOCKED or PLANNED with a `note` beginning `FAIL:` or `NOT_WITNESSED:`. Extending the validator is a process-control change, not recommended now |
+| D-08 | The AI-Native Standard header cites "ADR-072 (proposed)"; ADR-072 is ACCEPTED (Founder, 2026-12-17) | Stale authority reference | R008, as its own process-control pull request (digest in the manifest) |
+| D-09 | The draft treats four professionals as available for the core; only DMA is real (F1) | A "four professionals proven" claim would be untrue | Synthetic conformance professionals for Trading, Tutor and Agriculture; reported as not customer-ready |
+| D-10 | README section 5.6 says the institution builds itself with "no per-task approvals", "without ... reviewing a single PR"; every office instruction and Founder practice requires Founder review and merge | The README misdescribes the control | R007: correct the wording in a pull request the Founder reviews |
+| D-11 | `ROADMAP.md` "Last updated 2026-11-26"; iteration rows 2 to 5 carry statuses of 2026-11-25; the sprint registry shows WC-168 "IMPLEMENTATION_AUTHORIZED" and WC-169 "IN PROGRESS" beside merged PRs #640 to #654; whether milestones M1 to M5 were met is not established by merge evidence | Progress record may be stale | R009: list claims with evidence; edit nothing; E5 |
+| D-12 | WC-224 records "the first DMA proof comes before generalisation" [D] and excludes "a generalised packet framework"; WC-225 generalises across professionals; WC-224 Milestone B needs the fetch worker (WC212-R111), a genuine business and Founder gates | WC-225 Story 3 onward could contradict a Founder rule | E1; Stories 0 to 2 do not conflict |
+| D-13 | ADR-072 closes the planner action set at five; the draft lists eight (adds EXPLAIN, SIMULATE, PLAN, ESCALATE) | An unmanaged vocabulary change | ESCALATE and PLAN added; EXPLAIN is a field; SIMULATE is a tool pattern; amendment by new ADR (ER-A, E2) |
+| D-14 | ADR-073 ("Skill Packet", proposed) is named in my own skill files and the draft's lineage but no ADR file or index row exists | A dependency on a decision that is not filed | Not a dependency; export is evaluated only (R039); ER-B |
+| D-15 | WC-213 removal operations (R035, R036, R044, R045) and WC174-R011 are marked PASS in merged work; Constitution Article XI forbids retroactive modification or deletion of ledger evidence | Story 5 could inherit an unresolved constitutional question | Same exclusion as WC-224 (R047); constitutional track (ER-C) |
+| D-16 | WC-213 runtime flags and what is wired are unverified (WC-224 states so) | Reuse could assume a capability that is off | R043: qualify by test before reuse |
+| D-17 | The draft proposes new internal routes implicitly (threshold read, loop); F8 forbids a new grant until a compact format exists | Stories 2 and 3 could stall | Story 2 uses an exported signed snapshot; any new internal route is a stop condition; ER-D |
+| D-18 | The draft says the Founder will approve thresholds; the Founder decided the architect sets them and the Founder tunes on a screen (D2) | Closed | Section "Quality Thresholds" and Story 2 |
+| D-19 | The constitutional track (#741 ratified; #742 unratified proposals including standing delegated authority "Rule F") runs separately | WC-225 must not rely on unratified text | WC-225 neither uses nor changes Rule F; a Decision Space expansion stays Founder-reserved |
+
+## 3. Architecture And Governance Impact Assessment
+
+| Area | Impact | Control |
+|---|---|---|
+| Constitutional Engine | None to its code. More callers (employed loop) | Every governed action still evaluated; denial suites per professional |
+| Business Platform | A `number` switch kind, threshold store and audit, a Founder web screen; reads of version binding | Staff identity route, step-up, append-only audit, no workload route |
+| Professional Runtime | The loop, port over Trial lifecycle, skill discovery and composition, turn record | Default-off per professional type; Trial regression suites unchanged |
+| AI Runtime | None to code; more requests and a second provider in evaluation | Signed pass chain unchanged; spend through the credit guard |
+| Billing Engine | Employed-loop model spend is reserved and metered | Existing credit guard; no pricing change |
+| Web Application | One Founder screen | Extends `/founder/switches`; no customer screen change |
+| ADR-062 | Unchanged | Tool catalogue untouched |
+| ADR-064, ADR-071 | Additive manifest fields only; identifiers closed | New identifiers via the ADR-071 process |
+| ADR-068 | Reused as is | No removal operation touched |
+| ADR-069 | Reused as is | One action type; closed operation |
+| ADR-070 | Router and journey planner kept | The loop does not replace them |
+| ADR-072 | Amended additively (ESCALATE, PLAN, employed use) | New ADR, Founder acceptance (E2) |
+| Constitution | Article XI, C-001, C-031, C-048, C-049, C-101 engaged; no amendment sought | Removal operations excluded; ADR before architecture change; Emergency Stop fenced |
+| Commercial | Cost per employed turn bounded by `turn_cost_paise_mean`; no price change | WBE reservation; Founder can tune the threshold |
+| Customer | None until a per-professional default-off switch is enabled by the Founder | Separate Founder decision |
+| Operations | New switch keys, new telemetry fields, a runbook | Closed key list (`goal006_deployment_inputs.py`); no environment value in UAT or Production |
+
+## 4. Risk, Assumption And Unresolved-Decision Register
+
+| ID | Risk | L / I | Mitigation | Owner |
+|---|---|---|---|---|
+| K-01 | Extracting the Trial lifecycle from the planner breaks the live Trial | M / H | Port with the Trial as first implementation; Trial suites unchanged and mandatory | Platform IT Expert |
+| K-02 | Provider variance makes results unstable | H / M | Five runs, pass-across-runs, parity threshold, two providers | Platform IT Expert |
+| K-03 | Gold sets without domain experts look validated | M / H | Label `CANDIDATE - NOT EXPERT VALIDATED`; activation floor | Founder (E4) |
+| K-04 | Collision with WC-224 sequencing | M / H | E1; reuse `outcome_proof`; no second verifier | Founder |
+| K-05 | Evaluation cost grows beyond estimate | M / M | Cap (E3); per-run cost recorded; threshold on cost | Founder |
+| K-06 | Shared change disturbs another professional | M / H | Blast-radius matrix; full regression on shared change | Solution Architect |
+| K-07 | PII or secrets in telemetry | L / H | Leak test; existing scrubber | Platform IT Expert |
+| K-08 | 4 KiB grant headroom blocks a needed route | M / M | No new route; stop condition; ER-D | Platform IT Expert |
+| K-09 | Founder loosens a threshold to pass a release | M / M | Floors locked; loosening flagged; result bound to its snapshot | Founder |
+| K-10 | Synthetic Tutor and Agriculture mistaken for real professionals | M / H | Labels in manifest, reports and package; R067 | Chief Enterprise Architect |
+| K-11 | Records correction overreaches (PASS by merge) | M / M | R002 rules; failures retained | Platform IT Expert |
+
+| ID | Assumption [A] | Check |
+|---|---|---|
+| A-01 | Demo state in WC-220 to WC-223 prose is accurate | Not verified here; Story 0 uses the contract's own evidence |
+| A-02 | Provisional thresholds are reasonable starting points | Recalibrated at R024 from the baseline |
+| A-03 | A signed exported snapshot is acceptable evidence of the threshold set | Solution Architect to confirm the signing method |
+| A-04 | The Trial planner can sit behind a port without behaviour change | R028 tests; K-01 |
+| A-05 | Existing authorised provider settings (Google) suffice for the first baseline | E3 covers a second provider |
+| A-06 | Tutor and Agriculture conformance professionals need only declarations and fake tools | Confirm in decomposition |
+
+## 5. Escalations To The Founder (Founder-reserved only)
+
+**E1 - Sequencing against WC-224.**
+1. *Decision:* may WC-225 Stories 3 to 8 (generalised loop) start before WC-224 Milestone B and C complete, given WC-224's rule "the first DMA proof comes before generalisation"?
+2. *Alternatives:* (a) wait for Milestone B and C; (b) run Stories 0 to 2 now and Stories 3 to 8 on synthetic evidence in parallel, reusing WC-224 verification logic; (c) merge the two programmes.
+3. *Consequences:* (a) safest; the intelligence programme waits on fetch-worker spend, a real business and Founder gates that have no date. (b) earlier core, no real-outcome proof, a risk of rework if Milestone B finds a gap. (c) violates the Founder's WC-224 scope rule.
+4. *Recommendation:* (b). WC-225 reuses `outcome_proof` and does not duplicate it; Milestone B and C remain separately authorised.
+5. *Evidence:* F7, D-12; Milestone A merged (#739); Milestone B depends on WC212-R111.
+
+**E2 - Acceptance of the Professional Intelligence Loop decision record (ER-A).**
+1. *Decision:* accept a new ADR that amends ADR-072 additively (ESCALATE, PLAN, employed use of the planner) before Story 3 code.
+2. *Alternatives:* accept; amend ADR-072 in place; keep five actions and push escalation into PROPOSE.
+3. *Consequences:* accept: closed vocabulary stays governed, Story 3 can start. In place: rewrites an accepted record. Keep five: ESCALATE is not a distinct safe outcome for guardians and farmers.
+4. *Recommendation:* accept the new ADR once the architect's sourced option comparison is attached (prepared in the Story 3 specification, R034).
+5. *Evidence:* F2, D-13; C-031.
+
+**E3 - Second provider and evaluation spend.**
+1. *Decision:* authorise a capped evaluation budget and, if needed, a second provider credential.
+2. *Alternatives:* Google only (no provider-independence proof); Google plus OpenAI.
+3. *Consequences:* Google only leaves R066 unmet. Two providers: about 7,200 turns at 17 to 40 paise is roughly INR 1,200 to 2,900 for baselines A to C on the primary provider, plus about INR 400 to 1,000 for the second provider on C [A: 120 scenarios, 5 runs, three conditions, four turns each].
+4. *Recommendation:* a cap of INR 5,000 for the first full cycle, within the existing Founder spend rules.
+5. *Evidence:* F3, F4.
+
+**E4 - Domain reviewers.**
+1. *Decision:* when and whether to engage independent practitioners for beauty or marketing, trading, tutoring and agriculture.
+2. *Alternatives:* engage now; keep candidate labels and engage before any activation.
+3. *Consequences:* engaging now costs money and time; candidate labels let engineering proceed but block activation by the floor.
+4. *Recommendation:* keep candidate labels now; name reviewers before any professional's activation gate.
+5. *Evidence:* K-03; the draft's own rule.
+
+**E5 - Corrections to `ROADMAP.md`.**
+1. *Decision:* approve a single correction pass to roadmap status lines and "Last updated", leaving WC-168 to WC-173 numbering and order unchanged.
+2. *Alternatives:* leave as is; correct after the Story 0 audit (R009).
+3. *Consequences:* a stale roadmap misleads; a correction without the audit could assert unproven milestones.
+4. *Recommendation:* wait for the R009 audit table, then approve exact edits.
+5. *Evidence:* D-11; `ROADMAP.md` sections 5, 8 and 9.
+
+Also for information, not an escalation: extending the ledger validator for FAIL and NOT_WITNESSED (D-07) is a process-control change and is not recommended now.
+
+## 6. Handoff Package For The Chief Solution Architect (Office 05)
+
+**Preserve.** The ten principles, the loop, the shared-versus-professional boundary, the floors, the 68 requirements, the milestone gates and the Founder decisions D1 and D2.
+
+**You may decompose and decide (delegated, reversible).** Component specifications and build packs per story; the wire shape of the reasoning request and decision proposal; the `number` switch kind and snapshot signing; the turn-record fields; the port that separates the Trial from the planner; the manifest additive fields; pull request slicing (suggested: A records; B process-control standard line; C harness and thresholds screen; D core loop; E expertise and continuity; F execution, isolation and qualification); the test strategy, quality gates, release evidence and rollback.
+
+**Prohibited or owner-decided.** Acceptance of any ADR; implementation, deployment and spend authority; a new internal workload route before a compact grant format; any removal operation of WC-213; activation of any professional; edits to `ROADMAP.md`; any live side effect; a second planner, memory store, skill standard or gateway.
+
+**Requests to the Enterprise Architect.** ER-A the Professional Intelligence Loop ADR (E2); ER-B the Skill Packet export decision (ADR-073 proposal, deferred); ER-C the Article XI reconciliation for WC-213 removal operations (constitutional track, recorded not resolved); ER-D a compact workload grant format (an engineering dependency before any new internal route).
+
+**Sequence.** M0, M1 now; M2 after E1 and E2; M3 after M2; M4 after M3 and E3.
+
+**Known constraints.** Platform code names no professional (`tests/contract/test_wc174_modes_and_boundaries.py`); the DMA image copies only `runtime_contract`, `digital_marketing`, `contracts`, and the Professional Runtime image has neither `runtime_contract` nor `jsonschema` (rules are duplicated with a test keeping them equal); each Python slice runs in its own invocation; init-chain SQL rules; internal routes need a registry grant; `PROJECT_STATE.md` stays under 200 lines and generated values are never typed.
+
+**Test-strategy inputs.** Docker slice commands in `ENGINEERING-MAP.md` section 2; ledger validator; `scripts/run_python_test_gate.sh`-style gates per `validation/engineering-validation.yaml`; .NET command with 90 percent line and 80 percent branch gate; web Jest for the Founder screen; journey-acceptance harness; new fitness-manifest entries for the floors, the generic-platform rule, the version-binding record and the blast-radius matrix; read the verdict file (`results.jsonl`), not the Playwright ticks.
+
+**First reads for the decomposition.** The contract; this file; `architecture/reference/ENGINEERING-MAP.md`; `src/professional-runtime/{tool_loop,planner_declaration,trial_induction_planner,trial_model_pass}.py`; `src/business-platform/Services/FounderSwitches/`; `src/digital-marketing-agent/digital_marketing/outcome_proof/`; ADR-072.
+
+## 7. Author Review (Chief Enterprise Architect, 2026-12-22)
+
+Re-read the contract, this file and the ledger against the Founder's instruction (sections 1 to 10), the draft and the Enterprise Architect card quality gate (capability trace, ADR coverage, fitness checks, failure modes, no unapproved design decision).
+
+| # | Finding | Repair |
+|---|---|---|
+| 1 | The first text said the employed model "does not remember a strategy"; WC-213 does hold memory | Reworded to what the code shows: deterministic routing, model used for interpretation and skill completion |
+| 2 | Draft requirement to keep FAIL and NOT_WITNESSED cannot be met by the validator enum | Recorded as D-07 with the note-field rule; no validator change proposed |
+| 3 | AI-Native Standard correction looked like a simple edit but its digest is bound in the process-control manifest | Moved to its own process-control pull request (R008, D-08) |
+| 4 | Ledger counts could include the top-level result | Counted row results only; stated the method in D-02 |
+| 5 | A cross-reference pointed to the wrong section; the Beauty Artist asset was named loosely; D-03 was vague about PR numbers | Corrected in both files |
+| 6 | Demo state and CI were not read by this office | Marked [N] throughout; no deployed or verified claim made |
+| 7 | Numeric thresholds had no measured basis for Tutor and Agriculture | Marked PROVISIONAL with a calibration requirement (R024); Founder tunes on the screen |
+
+Checks run: the ledger validator in the Docker runner (68 requirements, conformance rows). Not run: any test suite, Demo readback, CI, deployment (documents only). Unresolved after review: E1 to E5 are Founder decisions; D-06 and D-11 cannot be settled without Demo and milestone evidence. Author review is self-verification, not approval. The head moves if any file here changes, which invalidates this review.

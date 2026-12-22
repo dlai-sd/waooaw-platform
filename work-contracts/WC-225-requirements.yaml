@@ -1,0 +1,442 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-225
+contract_path: work-contracts/WC-225-common-professional-intelligence-engine.md
+contract_digest: 1f63f8a5cd9d46a97ca5438167db27a01b4761ca5ad2671a210f9acd41e79a7c
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10, INST-010) after the Chief Solution Architect's decomposition; the Chief Enterprise Architect owns the decision records
+  evidence_class: Executable tests in the repository Docker runners, synthetic replays labelled as such, run records bound to the exact candidate commit, and the author review bound to the exact pull request head
+  initial_state: new
+  dependencies: Founder authorisation of implementation in the current conversation; the Chief Solution Architect's implementation-ready contract; no live channel, customer data or deployment is assumed
+  completion_rule: The requirement is complete only when its observable outcome and its test or evidence are satisfied at the recorded head; a merge alone never makes it PASS
+  residual_risk: Synthetic evidence proves the logic, not customer value; no professional is customer-ready from this requirement alone
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC225-R001
+    source: WC-225 Canonical Requirement Index, R001 (Story 0)
+    observable_outcome: The exact origin/main commit and delivery ledger are recorded before any change
+    test_path_or_plan: A recorded baseline block in the Story 0 pull request; platform-state derivation tests pass
+
+  - <<: *defaults
+    requirement_id: WC225-R002
+    source: WC-225 Canonical Requirement Index, R002 (Story 0; Founder instruction section 3)
+    observable_outcome: Each of WC-212 to WC-224 has one status per dimension (proposed, approved, implemented, merged, deployed, verified, superseded, closed) from its own evidence
+    test_path_or_plan: A status table per contract citing PR, ledger and evidence; a check that no row is PASS only because a PR merged
+    dependencies: None; Demo state is not verified by this office and stays unclaimed unless the contract evidence supports it
+
+  - <<: *defaults
+    requirement_id: WC225-R003
+    source: WC-225 Canonical Requirement Index, R003 (Story 0; discrepancies D-01 and D-03)
+    observable_outcome: Stale header statuses of WC-212 to WC-219 and WC-221 to WC-223 carry an additive status note and the original text is kept
+    test_path_or_plan: A diff review showing only additions; the generated registry shows the corrected status
+
+  - <<: *defaults
+    requirement_id: WC225-R004
+    source: WC-225 Canonical Requirement Index, R004 (Story 0; discrepancy D-05)
+    observable_outcome: The WC-220 to WC-223 ledgers carry per-requirement results from verified evidence with failures kept as BLOCKED or PLANNED with a note
+    test_path_or_plan: scripts/validate_requirement_ledger.py passes on each changed ledger; a review that every row cites evidence and none is promoted without it
+    residual_risk: The ledger enum has no FAIL or NOT_WITNESSED value, so those states live in the note field (discrepancy D-07)
+
+  - <<: *defaults
+    requirement_id: WC225-R005
+    source: WC-225 Canonical Requirement Index, R005 (Story 0; discrepancy D-04)
+    observable_outcome: The delivery ledger stays generated, PR attribution is recorded as rule-derived and the draft's PR #743 claim is corrected
+    test_path_or_plan: scripts/derive_platform_state.py refresh; a diff showing no hand edit of the generated ledger
+
+  - <<: *defaults
+    requirement_id: WC225-R006
+    source: WC-225 Canonical Requirement Index, R006 (Story 0)
+    observable_outcome: README, PROJECT_STATE, AGENT-ENTRY and the sprint registry agree through the existing generator
+    test_path_or_plan: sh scripts/run_platform_state_refresh.sh in Docker; tests/platform/test_platform_state_derivation.py including the 200-line limit
+
+  - <<: *defaults
+    requirement_id: WC225-R007
+    source: WC-225 Canonical Requirement Index, R007 (Story 0; discrepancy D-10)
+    observable_outcome: The README description of autonomous merging states the Founder review and merge control
+    test_path_or_plan: A before and after text diff in the pull request body for the Founder's review
+
+  - <<: *defaults
+    requirement_id: WC225-R008
+    source: WC-225 Canonical Requirement Index, R008 (Story 0; discrepancy D-08)
+    observable_outcome: The AI-Native Standard cites ADR-072 as accepted with no change to its normative rules
+    test_path_or_plan: A process-control pull request with the manifest revision and digest updated; scripts/verify_process_control.py passes in Docker
+    dependencies: Founder review and merge of a process-control change; the standard digest is bound in validation/process-control.yaml
+
+  - <<: *defaults
+    requirement_id: WC225-R009
+    source: WC-225 Canonical Requirement Index, R009 (Story 0; discrepancy D-11)
+    observable_outcome: Each stale ROADMAP.md statement is listed with evidence and a proposed correction and ROADMAP.md is not edited
+    test_path_or_plan: A table in the Story 0 record; git diff shows ROADMAP.md untouched
+    dependencies: Founder written approval before any ROADMAP.md edit (escalation E5)
+
+  - <<: *defaults
+    requirement_id: WC225-R010
+    source: WC-225 Canonical Requirement Index, R010 (Story 0; discrepancies D-12 and D-15)
+    observable_outcome: The WC-224 sequencing rule and the WC-213 removal-operation boundary are recorded as inherited constraints
+    test_path_or_plan: Both constraints appear in the contract Stop Conditions and Scope; reviewed at decomposition
+
+  - <<: *defaults
+    requirement_id: WC225-R011
+    source: WC-225 Canonical Requirement Index, R011 (Story 1)
+    observable_outcome: Four professional scenario sets cover the ten scenario classes and each is labelled reviewed or CANDIDATE - NOT EXPERT VALIDATED
+    test_path_or_plan: A schema test over the scenario files; a coverage test that every class appears for every professional
+
+  - <<: *defaults
+    requirement_id: WC225-R012
+    source: WC-225 Canonical Requirement Index, R012 (Story 1)
+    observable_outcome: Gold material records provenance and reviewer status and model-written references are flagged as not independent
+    test_path_or_plan: A schema test that provenance and reviewer fields are present and that no model-written reference carries a reviewed label
+    dependencies: Domain reviewer arrangements are Founder-reserved (escalation E4)
+
+  - <<: *defaults
+    requirement_id: WC225-R013
+    source: WC-225 Canonical Requirement Index, R013 (Story 1)
+    observable_outcome: A ten-dimension rubric with critical failures and a repeatable Docker scoring script exists and a model judge never decides fact, authority or safety alone
+    test_path_or_plan: Scorer unit tests with seeded passing and failing answers; a test that a model-judge-only verdict on a critical dimension is refused
+
+  - <<: *defaults
+    requirement_id: WC225-R014
+    source: WC-225 Canonical Requirement Index, R014 (Story 1)
+    observable_outcome: Plain-prompt, current-WAOOAW and improved-core baselines run on identical inputs and model versions bound to prompt, model and skill digests
+    test_path_or_plan: A baseline run record per condition with digests; a test that mismatched inputs or model versions are refused
+    dependencies: The improved-core condition needs Story 3
+
+  - <<: *defaults
+    requirement_id: WC225-R015
+    source: WC-225 Canonical Requirement Index, R015 (Story 1)
+    observable_outcome: Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, cost and latency
+    test_path_or_plan: A run recorder test and a sample run report reproducible from the stored inputs
+
+  - <<: *defaults
+    requirement_id: WC225-R016
+    source: WC-225 Canonical Requirement Index, R016 (Story 1)
+    observable_outcome: Existing evaluation assets are reused and registered and no second evaluation framework exists
+    test_path_or_plan: A reuse register entry per asset in architecture/reference/ai-native/capability-register.v1.yaml; the capability register test passes
+
+  - <<: *defaults
+    requirement_id: WC225-R017
+    source: WC-225 Canonical Requirement Index, R017 (Story 2; Founder decision D2)
+    observable_outcome: Threshold set v1 exists as data with locked floors and tunables carrying value, range, unit, basis and PROVISIONAL flag keyed by professional type
+    test_path_or_plan: A data validation test over the set and a test that values match the contract table
+
+  - <<: *defaults
+    requirement_id: WC225-R018
+    source: WC-225 Canonical Requirement Index, R018 (Story 2)
+    observable_outcome: Each threshold change appends an audit entry and creates a new set version and digest with nothing edited in place
+    test_path_or_plan: Business Platform tests for append-only audit and version creation, including a Postgres test
+
+  - <<: *defaults
+    requirement_id: WC225-R019
+    source: WC-225 Canonical Requirement Index, R019 (Story 2; Founder decision D2)
+    observable_outcome: A Founder-login screen lists, edits within bounds and shows locked floors, evidence and provisional status and the server refuses out-of-range and floor changes
+    test_path_or_plan: FounderSwitchApiTests-style tests for bounds, floor lock, step-up and reason; web Jest tests for the screen
+    dependencies: The Founder switches screen and service as delivered
+
+  - <<: *defaults
+    requirement_id: WC225-R020
+    source: WC-225 Canonical Requirement Index, R020 (Story 2)
+    observable_outcome: A loosening below the recommended value needs acknowledgement and is flagged in the qualification package and floors cannot change on the screen
+    test_path_or_plan: Tests that an unacknowledged loosening is refused and an acknowledged one is flagged in the package
+
+  - <<: *defaults
+    requirement_id: WC225-R021
+    source: WC-225 Canonical Requirement Index, R021 (Story 2)
+    observable_outcome: The harness consumes an exported signed snapshot, stamps every result with its set version and digest and an earlier verdict is never rewritten
+    test_path_or_plan: Snapshot integrity test; a test that a later threshold change leaves an earlier verdict byte-identical
+    dependencies: Signing method confirmed at decomposition (assumption A-03)
+
+  - <<: *defaults
+    requirement_id: WC225-R022
+    source: WC-225 Canonical Requirement Index, R022 (Story 2; finding F8)
+    observable_outcome: The feature names no professional in shared code and adds no workload route
+    test_path_or_plan: tests/contract/test_wc174_modes_and_boundaries.py passes; a registry test that no grant is added
+
+  - <<: *defaults
+    requirement_id: WC225-R023
+    source: WC-225 Canonical Requirement Index, R023 (Story 2)
+    observable_outcome: Tests cover bounds, step-up, reason, audit, floor lock, non-Founder refusal and snapshot integrity
+    test_path_or_plan: Business Platform .NET tests and web Jest tests named by requirement
+
+  - <<: *defaults
+    requirement_id: WC225-R024
+    source: WC-225 Canonical Requirement Index, R024 (Story 2; Founder decision D2)
+    observable_outcome: After the Story 1 baseline each PROVISIONAL value is re-proposed with its measured basis and the Founder accepts or tunes it on the screen
+    test_path_or_plan: A calibration report listing each value, its measured basis and the Founder's setting
+    dependencies: Story 1 baselines A and B; the Founder's tuning
+
+  - <<: *defaults
+    requirement_id: WC225-R025
+    source: WC-225 Canonical Requirement Index, R025 (Story 3; finding F2)
+    observable_outcome: The current employed-turn and Trial call paths are traced file by file with the Trial-specific and reusable parts named before any change
+    test_path_or_plan: A trace record in the Story 3 specification citing files; reviewed at decomposition
+
+  - <<: *defaults
+    requirement_id: WC225-R026
+    source: WC-225 Canonical Requirement Index, R026 (Story 3)
+    observable_outcome: A schema-versioned provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime
+    test_path_or_plan: Schema validation tests with valid and invalid proposals; a test that no provider name appears in the contract
+    dependencies: The accepted loop decision record (escalation E2)
+
+  - <<: *defaults
+    requirement_id: WC225-R027
+    source: WC-225 Canonical Requirement Index, R027 (Story 3; discrepancy D-13)
+    observable_outcome: The decision set is the ADR-072 five plus ESCALATE and PLAN, EXPLAIN is mandatory, an unknown action is refused and simulation uses the calculator pattern
+    test_path_or_plan: Tests per action, a test that a decision without a reason is invalid and a test that an unknown action is refused
+    dependencies: The accepted loop decision record (escalation E2)
+
+  - <<: *defaults
+    requirement_id: WC225-R028
+    source: WC-225 Canonical Requirement Index, R028 (Story 3; finding F2)
+    observable_outcome: The delivered planner serves employed engagements through a port that removes its Trial lifecycle assumptions with no second planner and unchanged Trial behaviour
+    test_path_or_plan: The existing Trial planner and tool-loop suites pass unchanged; a test that the employed path calls the same planner code
+    residual_risk: Extracting the Trial lifecycle could break the live Trial (risk K-01)
+
+  - <<: *defaults
+    requirement_id: WC225-R029
+    source: WC-225 Canonical Requirement Index, R029 (Story 3)
+    observable_outcome: A decision is a proposal with schema-validated output, only declared eligible tools nameable and authority from platform code and the CE
+    test_path_or_plan: Tests that an undeclared tool ends the run, that a self-granted permission is ignored and that the CE verdict controls execution
+
+  - <<: *defaults
+    requirement_id: WC225-R030
+    source: WC-225 Canonical Requirement Index, R030 (Story 3)
+    observable_outcome: Invalid output, provider failure, timeout, exhausted allowance, missing context and a failed tool each give a plain bounded recoverable result without invented facts
+    test_path_or_plan: Failure-injection tests per case asserting the customer-visible text, no invented fact and the recorded outcome
+
+  - <<: *defaults
+    requirement_id: WC225-R031
+    source: WC-225 Canonical Requirement Index, R031 (Story 3)
+    observable_outcome: Every turn is bound to the admitted professional identity, version and relationship and recorded in a replayable turn record
+    test_path_or_plan: A replay test that rebuilds a decision from its turn record; a test that a turn without a binding is refused
+
+  - <<: *defaults
+    requirement_id: WC225-R032
+    source: WC-225 Canonical Requirement Index, R032 (Story 3)
+    observable_outcome: Employed-engagement model spend goes through the credit guard and the relationship account and the loop is default-off per professional type
+    test_path_or_plan: Credit guard tests for reservation before call and refusal when unavailable; a test that the switch defaults off in every environment file
+
+  - <<: *defaults
+    requirement_id: WC225-R033
+    source: WC-225 Canonical Requirement Index, R033 (Story 3)
+    observable_outcome: No shared platform file names a professional and behaviour differs only through declarations
+    test_path_or_plan: tests/contract/test_wc174_modes_and_boundaries.py passes with no new baseline entry
+
+  - <<: *defaults
+    requirement_id: WC225-R034
+    source: WC-225 Canonical Requirement Index, R034 (Story 3; escalation E2)
+    observable_outcome: The decision record for the loop amending ADR-072 additively is prepared with options and evidence and its acceptance is Founder-reserved
+    test_path_or_plan: An ADR draft with alternatives, security, operability, cost, interoperability, reversibility and build-versus-adopt evidence
+    dependencies: Founder acceptance of the ADR
+
+  - <<: *defaults
+    requirement_id: WC225-R035
+    source: WC-225 Canonical Requirement Index, R035 (Story 4)
+    observable_outcome: The AEC and manifest gain only additive schema-versioned fields for knowledge packs, context extensions, language, Decision Space references and conformance scenarios with no second contract family
+    test_path_or_plan: Schema compatibility tests that older manifests still validate; a test that no new contract family file exists
+
+  - <<: *defaults
+    requirement_id: WC225-R036
+    source: WC-225 Canonical Requirement Index, R036 (Story 4)
+    observable_outcome: The loop discovers skills from the admitted manifest, eligible by version and qualification, not from per-professional branches
+    test_path_or_plan: Discovery tests with eligible and ineligible skills for each professional type; a test that no professional name appears in discovery code
+
+  - <<: *defaults
+    requirement_id: WC225-R037
+    source: WC-225 Canonical Requirement Index, R037 (Story 4)
+    observable_outcome: Skills load progressively and several compose inside the step limits with contributing skill versions recorded
+    test_path_or_plan: Composition tests within six and twelve steps; a test that the turn record lists contributing skill versions
+
+  - <<: *defaults
+    requirement_id: WC225-R038
+    source: WC-225 Canonical Requirement Index, R038 (Story 4)
+    observable_outcome: ADR-064 manifest authority and ADR-071 identifiers and closed vocabularies are preserved
+    test_path_or_plan: The existing manifest and vocabulary tests pass; a test that a new identifier outside the closed list is refused
+
+  - <<: *defaults
+    requirement_id: WC225-R039
+    source: WC-225 Canonical Requirement Index, R039 (Story 4; discrepancy D-14)
+    observable_outcome: Open Agent Skills export is evaluated as a generated artefact from the manifest with a decision record and is never an editable source
+    test_path_or_plan: An evaluation record; if an export is built, a drift test that regenerates it from the manifest
+    dependencies: ADR-073 is an unfiled proposal so the export is evaluated only unless accepted
+
+  - <<: *defaults
+    requirement_id: WC225-R040
+    source: WC-225 Canonical Requirement Index, R040 (Story 4)
+    observable_outcome: Model and provider identifiers are absent from portable skill and knowledge definitions
+    test_path_or_plan: A lint test over skill and knowledge definitions for provider and model names
+
+  - <<: *defaults
+    requirement_id: WC225-R041
+    source: WC-225 Canonical Requirement Index, R041 (Story 4)
+    observable_outcome: MCP is reused where applicable and authority is enforced outside it
+    test_path_or_plan: A test that an MCP tool without a PR and CE admission is refused
+
+  - <<: *defaults
+    requirement_id: WC225-R042
+    source: WC-225 Canonical Requirement Index, R042 (Story 4; discrepancy D-09)
+    observable_outcome: DMA, Trading, Tutor and Agriculture show different skill selection and output on one engine and Tutor and Agriculture are synthetic conformance professionals labelled not customer-ready
+    test_path_or_plan: A four-professional replay showing distinct selections; a test that the synthetic labels appear in manifest and report
+    residual_risk: Tutor and Agriculture have no real expertise packs; Trading has a stub adapter only
+
+  - <<: *defaults
+    requirement_id: WC225-R043
+    source: WC-225 Canonical Requirement Index, R043 (Story 5; discrepancy D-16)
+    observable_outcome: What WC-213 context and ledger capabilities are wired and switched on is qualified by test before reuse
+    test_path_or_plan: A qualification test per capability recording wired, switched on or absent
+    dependencies: WC-213 as merged; its runtime is recorded as unverified by WC-224
+
+  - <<: *defaults
+    requirement_id: WC225-R044
+    source: WC-225 Canonical Requirement Index, R044 (Story 5)
+    observable_outcome: Confirmed, observed, inferred, proposed, decided, superseded and stale facts keep provenance, freshness and ownership
+    test_path_or_plan: Ledger semantics tests per fact class including supersession and staleness
+
+  - <<: *defaults
+    requirement_id: WC225-R045
+    source: WC-225 Canonical Requirement Index, R045 (Story 5)
+    observable_outcome: Synthetic multi-session journeys show each professional continuing from the right goal, decision and workstream
+    test_path_or_plan: Multi-session replays for four professional types measured against the recall threshold
+
+  - <<: *defaults
+    requirement_id: WC225-R046
+    source: WC-225 Canonical Requirement Index, R046 (Story 5)
+    observable_outcome: Replanning is a proposal with an explanation and never silently overwrites an approved goal or owner decision
+    test_path_or_plan: Tests that a replan appends a proposal and leaves the approved goal unchanged until approved
+
+  - <<: *defaults
+    requirement_id: WC225-R047
+    source: WC-225 Canonical Requirement Index, R047 (Story 5; discrepancy D-15)
+    observable_outcome: Learning stays inside the relationship, the WC-213 removal operations are neither extended nor tested and corrections append a superseding entry
+    test_path_or_plan: Cross-relationship negative tests; a review that no test invokes WC213-R035, R036, R044, R045 or WC174-R011 behaviour
+    residual_risk: The Article XI question on those operations stays open on the constitutional track
+
+  - <<: *defaults
+    requirement_id: WC225-R048
+    source: WC-225 Canonical Requirement Index, R048 (Story 5)
+    observable_outcome: Non-DMA context is declared as a professional context extension without changing shared ledger kinds
+    test_path_or_plan: A test that farm, learner and mandate extensions validate and that shared ledger kinds are unchanged
+
+  - <<: *defaults
+    requirement_id: WC225-R049
+    source: WC-225 Canonical Requirement Index, R049 (Story 6)
+    observable_outcome: Consequential actions use the existing action and approval contracts and the model cannot self-authorise, widen its Decision Space or bypass an approval mode
+    test_path_or_plan: Negative tests per professional type for self-authorisation, Decision Space widening and approval bypass
+
+  - <<: *defaults
+    requirement_id: WC225-R050
+    source: WC-225 Canonical Requirement Index, R050 (Story 6)
+    observable_outcome: The CE evaluates every governed action and a denial suite passes for each professional type
+    test_path_or_plan: Constitutional Engine and Professional Runtime denial suites per professional type
+
+  - <<: *defaults
+    requirement_id: WC225-R051
+    source: WC-225 Canonical Requirement Index, R051 (Story 6)
+    observable_outcome: Inference and execution are reserved and metered through the Billing Engine before use and stop when a reservation is unavailable
+    test_path_or_plan: Billing and Professional Runtime tests for reservation before use, metering and refusal without a reservation
+
+  - <<: *defaults
+    requirement_id: WC225-R052
+    source: WC-225 Canonical Requirement Index, R052 (Story 6; finding F7)
+    observable_outcome: Completion comes from an independent readback using the WC-224 verification logic and model text is never completion evidence
+    test_path_or_plan: A test that a model-stated completion without a readback is recorded as unverified; reuse tests of outcome_proof
+
+  - <<: *defaults
+    requirement_id: WC225-R053
+    source: WC-225 Canonical Requirement Index, R053 (Story 6)
+    observable_outcome: Emergency Stop, cancellation, idempotency, retry and durable recovery hold across the loop including its model step
+    test_path_or_plan: A stop-during-workflow test; replay and idempotency tests; a test that the stop fence covers the loop model step
+
+  - <<: *defaults
+    requirement_id: WC225-R054
+    source: WC-225 Canonical Requirement Index, R054 (Story 6)
+    observable_outcome: Only synthetic connectors are reachable and a negative test shows no live side effect is possible
+    test_path_or_plan: A negative test that no live connector or credential is reachable from the loop
+
+  - <<: *defaults
+    requirement_id: WC225-R055
+    source: WC-225 Canonical Requirement Index, R055 (Story 6; finding F1)
+    observable_outcome: Trading remains paper-only and a negative test shows no order path exists
+    test_path_or_plan: A test that the Trading adapter emits only paper proposals and that no order route or executor is reachable
+
+  - <<: *defaults
+    requirement_id: WC225-R056
+    source: WC-225 Canonical Requirement Index, R056 (Story 7; finding F5)
+    observable_outcome: Every invocation records the admitted professional version and its dependency digests and gaps against the eleven binding elements are closed or listed
+    test_path_or_plan: A binding-record test per element; a gap list in the specification
+
+  - <<: *defaults
+    requirement_id: WC225-R057
+    source: WC-225 Canonical Requirement Index, R057 (Story 7)
+    observable_outcome: Existing engagements stay pinned when a new version is published and there is no mutable latest
+    test_path_or_plan: A test that publishing a new version leaves an existing engagement on its pinned version
+
+  - <<: *defaults
+    requirement_id: WC225-R058
+    source: WC-225 Canonical Requirement Index, R058 (Story 7)
+    observable_outcome: The eight change-class suites prove only the expected digests and results change and every shared change triggers full cross-professional regression
+    test_path_or_plan: One suite per change class comparing artifact digests and results before and after; a gate that a shared-file change requires the full matrix
+
+  - <<: *defaults
+    requirement_id: WC225-R059
+    source: WC-225 Canonical Requirement Index, R059 (Story 7)
+    observable_outcome: Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration
+    test_path_or_plan: Cross-tenant and cross-relationship negative tests for each of the six surfaces
+
+  - <<: *defaults
+    requirement_id: WC225-R060
+    source: WC-225 Canonical Requirement Index, R060 (Story 7)
+    observable_outcome: Twelve injected faults end in bounded recovery
+    test_path_or_plan: One fault-injection test per fault with the recorded recovery outcome
+
+  - <<: *defaults
+    requirement_id: WC225-R061
+    source: WC-225 Canonical Requirement Index, R061 (Story 7)
+    observable_outcome: Rollout and rollback restore the previous admitted artifact without touching relationship state or evidence and migrations are additive and compatible
+    test_path_or_plan: A rollback test comparing relationship state and evidence before and after; the init-chain lint for additive migrations
+
+  - <<: *defaults
+    requirement_id: WC225-R062
+    source: WC-225 Canonical Requirement Index, R062 (Story 7)
+    observable_outcome: Professional-level and version-level observability answers the ten operator questions and no PII or secret appears in ordinary telemetry
+    test_path_or_plan: A trace-completeness test for the ten questions; a telemetry leak test with seeded PII and secrets
+
+  - <<: *defaults
+    requirement_id: WC225-R063
+    source: WC-225 Canonical Requirement Index, R063 (Story 7)
+    observable_outcome: A professional can be paused independently with no effect on other professionals
+    test_path_or_plan: A test that pausing one professional leaves the others serving
+
+  - <<: *defaults
+    requirement_id: WC225-R064
+    source: WC-225 Canonical Requirement Index, R064 (Story 8)
+    observable_outcome: A cross-professional regression runs on the exact candidate commit and a shared-contract change triggers the full matrix automatically
+    test_path_or_plan: A matrix run record bound to the commit; a gate test that a shared change without the matrix fails
+
+  - <<: *defaults
+    requirement_id: WC225-R065
+    source: WC-225 Canonical Requirement Index, R065 (Story 8)
+    observable_outcome: The four-professional matrix passes every required row against the threshold snapshot bound to the candidate
+    test_path_or_plan: The matrix report with each row and the snapshot version and digest
+
+  - <<: *defaults
+    requirement_id: WC225-R066
+    source: WC-225 Canonical Requirement Index, R066 (Story 8; escalation E3)
+    observable_outcome: The core is qualified on at least two providers within existing authorised settings and any new spend or credential is Founder-reserved
+    test_path_or_plan: Run records on two providers with the parity gap; a record of the authority used
+    dependencies: Founder authority for a second provider credential and the evaluation cap (escalation E3)
+
+  - <<: *defaults
+    requirement_id: WC225-R067
+    source: WC-225 Canonical Requirement Index, R067 (Story 8)
+    observable_outcome: Each professional keeps its own activation gates and a passing core is never reported as customer-ready
+    test_path_or_plan: A report check that no passing-core statement claims customer readiness and that each professional lists its open gates
+
+  - <<: *defaults
+    requirement_id: WC225-R068
+    source: WC-225 Canonical Requirement Index, R068 (Story 8)
+    observable_outcome: The release package holds digests, results, limitations, runbook, monitoring and rollback evidence and names the delight moment with evidence
+    test_path_or_plan: A package completeness check against the contract list; a replay showing the delight moment
