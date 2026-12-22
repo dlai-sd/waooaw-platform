@@ -2,7 +2,7 @@
 
 **From:** Chief Enterprise Architect (Office 04), 2026-12-22, at the Founder's instruction
 **To:** Chief Solution Architect (Office 05)
-**Status:** Instruction and evidence. It grants no implementation, deployment, spend or ADR-acceptance authority. The Founder alone grants those.
+**Status:** Instruction and evidence. It grants no implementation, deployment, spend or ADR-acceptance authority. The Founder alone grants those. **Fulfilled and superseded in part (2026-12-22):** the Chief Solution Architect's package (seven build packs for nine stories and the start-here index) now controls design detail; where this brief and the packs differ, the packs and the contract control.
 **Where the work lives:** the tip of branch `ib/225/common-professional-intelligence-engine` in this repository (contract and ledger as committed in `0202c91f`, then this handover), built on `origin/main` `34349e12`. No pull request is open and nothing is pushed. Start from that branch; the Founder decides when it becomes a pull request.
 
 ## 1. Read This First (three minutes)
@@ -11,7 +11,7 @@ The Founder wants WAOOAW's employed Digital Professionals to behave as AI-native
 
 | You receive | File |
 |---|---|
-| The Work Contract (9 stories, 69 requirements, floors, tunable thresholds, stop conditions) | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
+| The Work Contract (9 stories, 72 requirements, floors, tunable thresholds, stop conditions) | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
 | The requirement ledger (bound to the contract's SHA-256 digest; passes the Docker validator) | `work-contracts/WC-225-requirements.yaml` |
 | Investigation findings F1 to F11, discrepancy register D-01 to D-19, impact assessment, risk register, escalations E1 to E5, handoff notes, author review, and the Mulund simulation (S-01 to S-12) | `work-contracts/WC-225-investigation-and-handoff.md` |
 | This instruction | `work-contracts/WC-225-handover-to-chief-solution-architect.md` |
@@ -54,7 +54,7 @@ Stories 0 to 2 (records, evaluation harness, thresholds screen) have **no gate**
 
 1. **The implementation-ready contract.** Follow the WC-220 precedent: append a "Chief Solution Architect Review" section to `work-contracts/WC-225-common-professional-intelligence-engine.md`, recording each finding and each repair. You may reword, split or add requirements only to make them decomposable; record each change, **preserve the business intent, the ten principles, the floors, the thresholds, the milestone gates and the Founder decisions, and introduce no Founder-reserved decision**. After any change re-bind the ledger digest and pass the Docker validator.
 2. **Build packs and an index**, one per component group, in `architecture/reference/components/`, plus a "start here" index for the Platform IT Expert in the style of `ai-native-trial-implementation-start-here.md`. Each pack carries: purpose, requirements traced, what exists today (verified paths), what is new, field-level interface contracts, failure modes, observability, security and privacy, test plan with fixture names, build order, gates, open items with deciders, review notes.
-3. **Interface and data contracts** the contract leaves to you: the reasoning request and decision-proposal schema (provider-neutral, versioned); the `number` switch kind, its audit and the signed threshold snapshot; the replayable turn record; the version-binding record against the eleven binding elements; the port that separates the Trial from the planner; the additive manifest and AEC fields (including regulated-domain constraints); the evaluation scenario, run-record and scoring schemas; the blast-radius matrix runner.
+3. **Interface and data contracts** the contract leaves to you: the reasoning request and decision-proposal schema (provider-neutral, versioned); the threshold store and snapshot with replayable provenance and its audit; the replayable turn record; the version-binding record against the eleven binding elements; the port that separates the Trial from the planner; the additive manifest and AEC fields (including regulated-domain constraints); the evaluation scenario, run-record and scoring schemas; the blast-radius matrix runner.
 4. **A test strategy and quality-gate plan**: Docker commands per slice, coverage and static gates, the fitness-manifest and capability-register entries to add, the exact-candidate evidence binding, the repeated-run and per-language measurement rules, and where the Founder thresholds snapshot enters qualification.
 5. **A release and CI/CD plan** (section 7).
 6. **A dependency-ordered Work Component plan** with pull-request slicing (suggested: A records; B process-control standard line; C harness and thresholds screen; D core loop; E expertise and continuity; F execution, isolation and qualification), each with an acceptance oracle, prerequisites, exclusions, rollout, rollback and stops.
@@ -96,7 +96,7 @@ These are the repository's actual controls; your release plan cites them and add
 ## 8. Constraints And Known Traps
 
 - Platform code (`src/business-platform`, `src/professional-runtime`) must not name an agent; `tests/contract/test_wc174_modes_and_boundaries.py` fails otherwise.
-- No new internal workload route until a compact grant format exists: the grant secret is within a few bytes of its 4 KiB headroom (D-17). Story 2 therefore uses an exported signed snapshot.
+- No new internal workload route until a compact grant format exists: the grant secret is within a few bytes of its 4 KiB headroom (D-17). Story 2 therefore uses an exported snapshot with replayable provenance and no workload route.
 - Editing `standards/AI-NATIVE-STANDARD.md` or `scripts/validate_requirement_ledger.py` is a process-control change (their digests are in `validation/process-control.yaml`).
 - The DMA image copies only `runtime_contract`, `digital_marketing`, `contracts`; the Professional Runtime image has no `runtime_contract` or `jsonschema`, so shared rules are duplicated with a test keeping them equal.
 - The ledger enum has no FAIL or NOT_WITNESSED; use BLOCKED or PLANNED with a note.

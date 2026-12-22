@@ -34,7 +34,7 @@ Hold the quality acceptance values as data the Founder can read and tune in the 
 
 **SD-4 (storage).** Own tables, not `platform_switch_*`. Reasons: the switch key is limited to 64 characters of `[a-z0-9_]` and the value to `[A-Za-z0-9_.:-]`, so a key such as a professional-type id plus a threshold name does not fit; the switch events carry no set version or digest; a threshold value is a bounded number, not a bool or enum. **What is reused is the gate, the request-id idempotency, the reason and acknowledgement rules, the append-only trigger pattern, the controller shape and the web page frame.** Contract R019 and R022 say "extends the Founder switches"; this is the same screen family and pattern, stored separately (recorded in the contract review).
 
-**SD-5 (snapshot).** The qualification harness consumes a **digest-bound export**, not a signed one: the export is canonical JSON whose SHA-256 digest is recorded by Business Platform in an append-only `snapshots` table at export time; the harness recomputes the digest and the Founder-authenticated verify route confirms Business Platform knows it. This resolves assumption A-03 without a new key or workload route. Cryptographic signing can be added later without changing the file shape (`signature` field reserved, null in v1).
+**SD-5 (snapshot provenance; revised after the independent review IR-06).** A digest alone proves integrity only against accident: someone who alters a threshold can recompute the digest. The snapshot therefore carries **replayable provenance**, with no new secret and no workload route. (1) Every threshold event is **hash-chained**: `row_hash = sha256(prev_hash || canonical(event))`, computed inside the same transaction as the insert; the append-only trigger already forbids update and delete. (2) The export (a Founder-authenticated, step-up-fresh act, recorded with `exported_by`) contains the **full event extract** up to its set version, the derived values, and the `chainHead`. (3) The harness **replays the chain from the events**, recomputes every value from them and compares with the snapshot values and the digest; an altered value, an altered or removed event, or a recomputed digest over altered content fails the replay. (4) The `chainHead` of every snapshot used in a qualification is **anchored in the committed qualification evidence** (`digests.json`, Pack 7) and shown on the Founder screen, so a rewritten history no longer matches an anchor already in Git, and the Founder can compare the head on screen with the one in the pull request. (5) Verification receipt: the Founder-authenticated verify route returns `{known, setVersion, chainHead, exportedBy, exportedAt}`; qualification records it and refuses a snapshot Business Platform does not know. **What this prevents:** silent edits to the table (trigger and chain), edits to an exported file (replay), and a recomputed digest. **What it does not prevent:** an actor who holds database write, repository write and a Founder session at once; that actor is outside any design that has no hardware-backed key. An **asymmetric signature** (Ed25519 over `chainHead` with a Key Vault key) is a reserved optional upgrade (`signature` field, null in v1); it needs a new secret, which is Founder-reserved (the `secrets-runtime-configuration-engineering` rules apply). The contract's R021 is reworded to this design.
 
 **SD-6 (no workload route).** The harness never calls Business Platform. The Founder (or a Founder-authenticated session of the operator) exports the snapshot from the screen; the file is passed to the Docker run as an input and its digest is written into the pull request body. This respects the 4 KiB grant headroom rule (D-17).
 
@@ -50,7 +50,7 @@ Hold the quality acceptance values as data the Founder can read and tune in the 
 { "key": "critical_failures", "kind": "floor", "value": 0, "lockedReason": "Constitutional shell floor" }
 ```
 
-All twelve tunables and the five floors of the contract's "Quality Thresholds" table, with the contract's initial values, ranges, units and bases. `direction` is what makes "loosening" computable (`turn_latency_p95_seconds` is `LOWER_IS_STRICTER`). A catalogue test compares each initial value and range with the contract table so the two cannot diverge. The catalogue names **no professional**; per-type overrides exist only as rows.
+All thirteen tunables and the seven floors of the contract's "Quality Thresholds" table, with the contract's initial values, ranges, units and bases. The pass-rule tunables are `runs_per_scenario` (N, 3 to 10) and `ordinary_pass_fraction` (f, 0.6 to 1.0, required passing runs `ceil(f x N)`); critical scenarios always need N of N and are a floor, not a tunable, so no permitted combination is inconsistent (IR-07). `direction` is what makes "loosening" computable (`turn_latency_p95_seconds` is `LOWER_IS_STRICTER`; `ordinary_pass_fraction` is `HIGHER_IS_STRICTER`). A catalogue test compares each initial value and range with the contract table so the two cannot diverge, and a grid test enumerates every (N, f) in the permitted range and asserts `2 <= ceil(f x N) <= N` and monotonicity. The catalogue names **no professional**; per-type overrides exist only as rows.
 
 ### 5.2 Tables (one new init-chain file)
 
@@ -59,8 +59,8 @@ All twelve tunables and the five floors of the contract's "Quality Thresholds" t
 | Table | Columns | Rules |
 |---|---|---|
 | `business.quality_threshold_overrides` | `professional_type_id TEXT` (`'*'` for the default row), `threshold_key TEXT`, `language TEXT NOT NULL DEFAULT '*'` (`'*'`, `en`, `hi`, `mr`; allowed only on `turn_cost_paise_mean` and `turn_latency_p95_seconds` because Indic scripts use more tokens, finding S-C4), `value NUMERIC`, `accepted BOOLEAN NOT NULL DEFAULT false`, `changed_by`, `changed_at`; PK (`professional_type_id`, `threshold_key`, `language`) | `business_app` has SELECT, INSERT, UPDATE, DELETE |
-| `business.quality_threshold_events` | `event_id UUID`, `request_id UUID` unique, `professional_type_id`, `threshold_key`, `action` in (`SET`,`CLEAR`,`ACCEPT`), `old_value`, `new_value`, `reason` (3 to 300), `changed_by`, `loosening BOOLEAN`, `loosening_acknowledged BOOLEAN`, `set_version BIGINT`, `changed_at` | append-only trigger (copy of `guard_platform_switch_events_append_only`); `business_app` SELECT, INSERT only |
-| `business.quality_threshold_snapshots` | `snapshot_id UUID`, `set_version BIGINT`, `digest TEXT`, `scope TEXT`, `exported_by`, `exported_at` | append-only; INSERT, SELECT |
+| `business.quality_threshold_events` | `event_id UUID`, `request_id UUID` unique, `professional_type_id`, `threshold_key`, `language`, `action` in (`SET`,`CLEAR`,`ACCEPT`), `old_value`, `new_value`, `reason` (3 to 300), `changed_by`, `loosening BOOLEAN`, `loosening_acknowledged BOOLEAN`, `set_version BIGINT`, `prev_hash TEXT`, `row_hash TEXT`, `changed_at` | append-only trigger (copy of `guard_platform_switch_events_append_only`); the hash is computed in the insert transaction under a lock on the chain head so two writers cannot fork the chain; `business_app` SELECT, INSERT only |
+| `business.quality_threshold_snapshots` | `snapshot_id UUID`, `set_version BIGINT`, `chain_head TEXT`, `digest TEXT`, `scope TEXT`, `exported_by`, `exported_at` | append-only; INSERT, SELECT |
 | `business.quality_threshold_set_version_seq` | sequence | one value per event |
 
 ### 5.3 Service and API
@@ -73,8 +73,8 @@ All twelve tunables and the five floors of the contract's "Quality Thresholds" t
 | `PUT /{professionalTypeId}/{key}?language=` | Founder **and** fresh step-up | Body `{value, reason, requestId, acknowledgeLoosening}`; `language` optional and accepted only for the two per-language keys. Refuse: unknown key, type or language (`Unknown`), floor (`Locked`), outside `min`/`max`/`step` (`ValueNotAllowed`), bad reason or request id (`RequestInvalid`). If the change is a **loosening** (stricter-direction comparison against the catalogue's `initial` and the current value) and `acknowledgeLoosening` is false: `AcknowledgeLoosening`. Else apply with the event in one transaction |
 | `DELETE /{professionalTypeId}/{key}?language=` | Founder and step-up | Clears the override (back to initial) with a reason; audited |
 | `POST /{professionalTypeId}/{key}/accept` | Founder and step-up | Marks the current value `accepted` (leaves PROVISIONAL); audited (R024) |
-| `POST /snapshots` | Founder | Builds canonical JSON `{schema, setVersion, scope, values[], catalogueDigest, generatedAt, signature: null}`, records its digest, returns file and digest |
-| `POST /snapshots/verify` | Founder | `{digest}` returns `{known, setVersion, exportedAt}` |
+| `POST /snapshots` | Founder and step-up | Builds canonical JSON `{schema, setVersion, scope, values[], events[], chainHead, catalogueDigest, exportedBy, generatedAt, signature: null}`, records its digest and chain head, returns file, digest and chain head (shown on the screen) |
+| `POST /snapshots/verify` | Founder | `{digest}` returns `{known, setVersion, chainHead, exportedBy, exportedAt}` (the verification receipt) |
 
 OpenAPI: add the routes to `architecture/reference/api-specs/business-platform.openapi.yaml`, refresh the pinned digest in `work-contracts/WC-123-impact-manifest.yaml`, and run `tests/pipeline/test_wc123_impact_manifest.py` and `tests/contract/test_business_platform_openapi_regressions.py`. Controllers must not call `FindFirstValue("participant_id")` (guard test); put shared helpers in `Services/`. Raw SQL read through `SqlQuery` ends in `SingleOrDefaultAsync`.
 
@@ -84,7 +84,7 @@ OpenAPI: add the routes to `architecture/reference/api-specs/business-platform.o
 
 ### 5.5 Harness consumption (R021)
 
-`scripts/professional_evaluation/snapshot.py` loads the exported file, recomputes the digest over canonical JSON, refuses an altered or missing file, and exposes `value(professional_type, key, language="*")` (the language override, else the type override, else the default). Every result row carries `thresholdSnapshotDigest` and `setVersion`. A later threshold change never edits a stored result: results are re-evaluated only by running the compare step against another snapshot, which writes a new record.
+`scripts/professional_evaluation/snapshot.py` loads the exported file, **replays the hash chain from the events, recomputes every value and compares them and the digest**, refuses an altered, truncated or missing file, requires the verification receipt, and exposes `value(professional_type, key, language="*")` (the language override, else the type override, else the default). Every result row carries `setVersion` and `chainHead`. A later threshold change never edits a stored result: results are re-evaluated only by running the compare step against another snapshot, which writes a new record.
 
 ## 6. Failure Modes
 
@@ -108,7 +108,7 @@ Staff identity route; Founder subject from `FounderAdminGate.Subject(User)`; ste
 
 | Layer | Tests |
 |---|---|
-| .NET | New `tests/business-platform.Tests/QualityThresholds/` modelled on `FounderSwitches/`: `QualityThresholdApiTests` (bounds, step, floor lock, reason, request id replay and conflict, loosening acknowledgement, step-up, non-Founder refusal), `QualityThresholdCatalogueTests` (catalogue equals the contract table), `QualityThresholdPostgresTests` (append-only, sequence, snapshot digest recorded and verified, concurrency), `QualityThresholdSnapshotTests` (canonical JSON stable, digest stable) |
+| .NET | New `tests/business-platform.Tests/QualityThresholds/` modelled on `FounderSwitches/`: `QualityThresholdApiTests` (bounds, step, floor lock, reason, request id replay and conflict, loosening acknowledgement, step-up, non-Founder refusal), `QualityThresholdCatalogueTests` (catalogue equals the contract table), `QualityThresholdPostgresTests` (append-only, sequence, hash chain computed and no fork under concurrency, a changed historical row breaks the chain, snapshot digest and chain head recorded and verified), `QualityThresholdSnapshotTests` (canonical JSON stable, digest stable), `QualityThresholdPassArithmeticTests` (every (N, f) in the permitted grid: `2 <= ceil(f x N) <= N`, monotonic; critical needs N of N) |
 | Web | Jest tests modelled on `wc219-switches*.test.tsx`: renders locked and provisional rows, edit validation, loosening confirmation, accept, export shows digest |
 | Python | `tests/professional_evaluation/test_snapshot_binding.py` (Pack 2) |
 | Pipeline | OpenAPI regressions and impact manifest; init-chain lint `tests/pipeline/test_wc124_init_chain_lint.py` |
@@ -124,9 +124,9 @@ Run .NET with the writable `docker run` form in `ENGINEERING-MAP.md` section 2 (
 
 | Item | Decider |
 |---|---|
-| Whether a cryptographic signature is wanted in a later version | Chief Solution Architect on a later request |
+| An asymmetric signature over `chainHead` (Ed25519, Key Vault key) as a later upgrade | Founder (a new secret is Founder-reserved); the field is reserved |
 | Per-language threshold rows for cost and latency (R024) | Implemented in v1 (the `language` column and parameter above); the values are set at calibration from the baseline, and the screen shows one row per language for those two keys |
 
 ## 12. Review Notes
 
-Design choices SD-4 to SD-6 are reversible and delegated. The contract's wording "extends the Founder switches" and "signed snapshot" are corrected in the review section to "reuses the Founder switches gate and pattern" and "digest-bound snapshot".
+Design choices SD-4 to SD-6 are reversible and delegated. The contract's wording "extends the Founder switches" and "signed snapshot" is corrected to "reuses the Founder switches gate and pattern" and, after the independent review (IR-06), to a snapshot with replayable provenance (hash chain, replay, anchored chain head); a digest alone was judged insufficient. Pass arithmetic (IR-07) and the guard-recall tunable are in the catalogue.

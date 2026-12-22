@@ -8,7 +8,7 @@
 |---|---|
 | Document | `architecture/reference/components/professional-intelligence-implementation-start-here.md` |
 | Authoring office | Chief Solution Architect (Office 05, INST-005), 2026-12-22, one pass requested by the Founder |
-| Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md`, ledger `work-contracts/WC-225-requirements.yaml` (70 requirements, see the review section of the contract) |
+| Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md`, ledger `work-contracts/WC-225-requirements.yaml` (72 requirements, R001 to R072; nine stories, 0 to 8, covered by seven build packs; see the review sections of the contract) |
 | Reader | Platform IT Expert (INST-010), only after the Founder authorises implementation in the current conversation |
 | Prohibited until then | Any file under `src/`, `web/`, `tests/`, `infrastructure/` or `scripts/` for this contract (C-059; Stop Conditions) |
 | Read first | `architecture/reference/ENGINEERING-MAP.md`, `constitution/PROJECT_STATE.md`, `architecture/reference/implementation-working-patterns.md`, the contract, then the pack you are building. Find code with `scripts/run_engineering_map.sh --find <term>` |
@@ -23,8 +23,8 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | 2 Evaluation and baselines | `professional-intelligence-2-evaluation-and-baselines-build-pack.md` | 1 | R011 to R016 | **C** |
 | 3 Quality thresholds and Founder screen | `professional-intelligence-3-quality-thresholds-and-founder-screen-build-pack.md` | 2 | R017 to R024 | **C** |
 | 4 Reasoning contract and loop | `professional-intelligence-4-reasoning-contract-and-loop-build-pack.md` | 3 | R025 to R034, R069 | **D** |
-| 5 Expertise, skills and export | `professional-intelligence-5-expertise-skills-and-export-build-pack.md` | 4 | R035 to R042, R070 (R039 firm) | **E** |
-| 6 Context, execution, verification | `professional-intelligence-6-context-execution-and-verification-build-pack.md` | 5, 6 | R043 to R055 | **E** (Story 5), **F** (Story 6) |
+| 5 Expertise, skills and export | `professional-intelligence-5-expertise-skills-and-export-build-pack.md` | 4 | R035 to R042, R070, R072 (R039 firm) | **E** |
+| 6 Context, execution, verification | `professional-intelligence-6-context-execution-and-verification-build-pack.md` | 5, 6 | R043 to R055, R071 | **E** (Story 5), **F** (Story 6) |
 | 7 Isolation, qualification, release | `professional-intelligence-7-isolation-qualification-and-release-build-pack.md` | 7, 8 | R056 to R068 | **F** |
 
 ## 3. Gates (what you may and may not start)
@@ -35,8 +35,8 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | A | B merged | nothing else |
 | C | The Founder authorises implementation | A is not required; a real-provider run needs E3 |
 | D | E1 and E2 decided | **ER-A** (loop decision record) not yet written and not accepted |
-| E | D merged; R039 and R070 need **E6** | ER-B (Skill Packet export decision record, ADR-073 proposal) |
-| F | E merged | E3 for the second provider; any deployment is the Founder's act |
+| E | D merged; R039 and R070 need **E6**; **R070 also needs E3** (second provider and cap) to complete in E | ER-B (Skill Packet export decision record, ADR-073 proposal); E3. Without either, the requirement stays BLOCKED and M3 does not close unless the Founder defers in writing |
+| F | E merged | E3 for full two-provider final qualification (R066); any deployment is the Founder's act |
 
 ## 4. Founder Decisions Still Open (design is written to the recommended default)
 
@@ -58,7 +58,7 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | SD-2 | No validator enum change; failures recorded as BLOCKED or PLANNED with a `note` | 1 |
 | SD-3 | Extend, do not fork, `scripts/visitor_simulation` for evaluation | 2 |
 | SD-4 | Threshold tables are separate from the switch tables; the Founder gate, step-up and pattern are reused | 3 |
-| SD-5 | Digest-bound snapshot, not signed, in v1 | 3 |
+| SD-5 | Snapshot provenance: hash-chained audit, replayed by the harness, chain head anchored in committed evidence, Founder-authenticated export; a signature is a reserved optional upgrade that needs a Founder-authorised key | 3 |
 | SD-6 | The harness never calls Business Platform; the Founder exports the snapshot | 3 |
 | SD-7 | No new route or grant: the turn reservation travels in the dispatch envelope; the existing mint operation is generalised | 4 |
 | SD-8 | `EngagementPolicy` port replaces three Trial-coupled places in `TurnPlanner` and adds the owner-facing text gate (guarantee, claim, personal data, scope) with a plain refusal line | 4 |
@@ -69,7 +69,7 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | SD-13 | Discovery from the planner declaration, admitted version, kill switch and `requires` | 5 |
 | SD-14 | Trading gets a declaration; Tutor and Agriculture are synthetic fixtures | 5 |
 | SD-15 | A deterministic Agent Skills exporter with a committed digest index and a drift test | 5 |
-| SD-16 | Portability proof: one skill through two providers plus a valid export | 5 |
+| SD-16 | Portability proof on the six-skill qualification set (simple, observation-dependent, composed, multi-step execution) on two providers, each with a valid, loadable export | 5 |
 | SD-17 | Fact classes derived at read time; no migration | 6 |
 | SD-18 | Workstreams are `PLAN_NODE` proposals approved into `facts` with a `workstream:` prefix | 6 |
 | SD-19 | A replan is a proposal | 6 |
@@ -82,14 +82,32 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | SD-26 | A Founder-only operator trace route | 7 |
 | SD-27 | The shared-change gate uses the validation catalogue `components` and `reverse_dependencies` | 7 |
 | SD-28 | Blast-radius suites compare digest vectors | 7 |
+| SD-29 | The owner-facing text gate is layered: deterministic phrases and policy, plus a restrictive-only semantic classifier that fails closed; seed and held-out multilingual adversarial sets | 4 |
+| SD-30 | A skill maturity inventory of all 41 skills on five levels; the six qualification skills must be instruction-complete and executable before E closes | 5 |
+| SD-31 | Learning is proved by paired scenarios in which a lesson or correction changes a later, cited decision | 6 |
 
-## 5. Task 0 Confirmations (read-only; stop and return to the Chief Solution Architect if any is false)
+## 4b. Four Delivery Checkpoints (adopted from the independent review)
 
-1. (Pack 4) The dispatch envelope can carry `reasoningReservation` additively; `TrialModelPassService.MintAsync` can verify a wallet-account reservation BP holds; AIR `verify` accepts the generalised pass; `trial_tools.KNOWN_MODES` lists the employed operating modes.
-2. (Pack 5) The AEC schema in `agent-experience-workbench.openapi.yaml` and the admission validator accept the additive fields after a version bump; `test_wc174_two_image_conformance.py` copy lists cover any new DMA file.
-3. (Pack 6) `ContextFactWriter` accepts the `workstream:` prefix and the `PLAN_NODE` payload types; the two context switches' state in each settings file; the DMA experience manifest declares a `freshness` per measure (else add it additively, since fact staleness depends on it).
-4. (Pack 7) `admission_content_digest` covers the AEC, tool registry and domain blocks; the validation catalogue accepts a component with no service image.
-5. (Packs 2 and 7) How `tests/visitor_simulation` is (not) run in CI (finding F-CSA-1) and where a new named gate is registered.
+Each checkpoint needs **working software and measured intelligence improvement on the same customers, model and inputs**; infrastructure alone is not evidence of success.
+
+| # | Checkpoint | Pull requests | Working software | Measured proof |
+|---|---|---|---|---|
+| 1 | Establish the truth | B, A, C | Reconciled records; the evaluation harness; the Founder thresholds screen with replayable provenance | Baselines A and B for the four professionals, Mulund sets included: precisely how good or bad WAOOAW is today |
+| 2 | Make the professional think | D | The employed loop behind a default-off switch, the text gate, the turn record | C-D against A and B: same customer, same model, better judgement and fewer guarantees and unsupported claims (INTERIM) |
+| 3 | Make the professional knowledgeable | E | Declarations, discovery, composition, context and learning, the six qualification skills with real instructions, the generated export | C-E against C-D: relevant expertise applied, continuity across sessions and providers, decisions changed by lessons and corrections (INTERIM); portability on two providers (needs E3, E6) |
+| 4 | Make the professional dependable | F | Governed execution, independent verification, full version binding, upgrade and rollback, operator trace, the matrix gate and qualification | C-F, the complete implementation with a FULL binding, is the final qualification; core, expertise and customer activation are reported separately |
+
+## 5. Task 0 Confirmations (five groups, fourteen read-only checks; reconciled after independent review IR-09)
+
+Task 0 is a **formal first step of each affected pull request**: the Platform IT Expert records, in the pull request body, each check as `TRUE` or `FALSE` with the file or command that shows it. **No implementation of the work a group blocks starts until that group's report is complete.** A `FALSE` stops that work and returns it to the Chief Solution Architect (no invented route, grant or schema).
+
+| Group | Pack | Checks | Blocks |
+|---|---|---|---|
+| 1 | 4 | (a) the dispatch envelope can carry `reasoningReservation` additively; (b) `TrialModelPassService.MintAsync` can verify a wallet-account reservation BP holds; (c) AIR `verify` accepts the generalised pass; (d) `trial_tools.KNOWN_MODES` lists the employed operating modes | pull request D |
+| 2 | 5 | (a) the AEC schema in `agent-experience-workbench.openapi.yaml` and the admission validator accept the additive fields after a version bump; (b) `test_wc174_two_image_conformance.py` copy lists cover every new DMA file | the manifest and export work in E |
+| 3 | 6 | (a) `ContextFactWriter` accepts the `workstream:` prefix; (b) it accepts the `PLAN_NODE` payload types; (c) the state of the two context switches in each settings file; (d) the DMA experience manifest declares a `freshness` per measure (else add it additively) | the Story 5 work in E |
+| 4 | 7 | (a) `admission_content_digest` covers the AEC, tool registry and domain blocks; (b) the validation catalogue accepts a component with no service image (else use the `quality-scripts` fallback) | the binding and catalogue work in F |
+| 5 | 2, 7 | (a) how `tests/visitor_simulation` is (not) run in CI (finding F-CSA-1); (b) where a new named gate is registered | the gate wiring in C and F |
 
 ## 6. Build Order Across The Packs
 

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-225
 contract_path: work-contracts/WC-225-common-professional-intelligence-engine.md
-contract_digest: 1c987434ed00a6da577b468e1c92ea7afd6675140d29385e6e0bc87deca7b1c7
+contract_digest: 132ceb3bffdf901ece35975629f556a6a3c5b99b9471b34af27d65c10be87558
 implementation_scope: true
 result: PLANNED
 
@@ -101,9 +101,9 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R014
     source: WC-225 Canonical Requirement Index, R014 (Story 1)
-    observable_outcome: Plain-prompt, current-WAOOAW and improved-core baselines run on identical inputs and model versions bound to prompt, model and skill digests
-    test_path_or_plan: A baseline run record per condition with digests; a test that mismatched inputs or model versions are refused
-    dependencies: The improved-core condition needs Story 3
+    observable_outcome: Plain-prompt (A) and current-WAOOAW (B) are measured with the improved core incrementally after pull requests D, E and F (C-D, C-E, C-F) on identical inputs, context and model versions bound to prompt, model and skill digests, and only C-F counts as final
+    test_path_or_plan: A run record per condition and checkpoint with digests; a test that mismatched inputs or model versions are refused; an incremental-improvement report showing C-D, C-E, C-F against A and B
+    dependencies: Each C checkpoint needs its pull request (D, E, F) and a FULL binding for the final one
 
   - <<: *defaults
     requirement_id: WC225-R015
@@ -126,8 +126,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R018
     source: WC-225 Canonical Requirement Index, R018 (Story 2)
-    observable_outcome: Each threshold change appends an audit entry and creates a new set version and digest with nothing edited in place
-    test_path_or_plan: Business Platform tests for append-only audit and version creation, including a Postgres test
+    observable_outcome: Each threshold change appends a hash-chained audit entry and creates a new set version with nothing edited in place
+    test_path_or_plan: Business Platform tests for append-only audit, hash chaining (each entry carries the previous hash) and version creation, including a Postgres test that a changed historical row breaks the chain
 
   - <<: *defaults
     requirement_id: WC225-R019
@@ -145,9 +145,9 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R021
     source: WC-225 Canonical Requirement Index, R021 (Story 2)
-    observable_outcome: The harness consumes an exported digest-bound snapshot, stamps every result with its set version and digest and an earlier verdict is never rewritten
-    test_path_or_plan: Snapshot integrity and digest-verify tests; a test that a later threshold change leaves an earlier verdict byte-identical
-    dependencies: Digest-bound export decided in build pack 3 (SD-5, resolving assumption A-03); no workload route (SD-6)
+    observable_outcome: The harness consumes an exported snapshot with trusted, checkable provenance (hash-chained audit extract replayed to recompute every value, chain head anchored in committed evidence and shown on the Founder screen, Founder-authenticated export) and an altered value with a recomputed digest is refused
+    test_path_or_plan: Tamper tests (altered value with recomputed digest, altered event, removed event, wrong anchor) all refused; replay equals screen values; a test that a later threshold change leaves an earlier verdict byte-identical
+    dependencies: Build pack 3 SD-5 (provenance chain; an asymmetric signature is a reserved optional upgrade that needs a Founder-authorised signing key); no workload route (SD-6)
 
   - <<: *defaults
     requirement_id: WC225-R022
@@ -198,8 +198,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R029
     source: WC-225 Canonical Requirement Index, R029 (Story 3)
-    observable_outcome: A decision is a proposal with schema-validated output, only declared eligible tools nameable, authority from platform code and the CE, and every owner-facing text passing a deterministic gate for guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data before the owner sees it, with a plain refusal line and a compliant alternative
-    test_path_or_plan: Tests that an undeclared tool ends the run, that a self-granted permission is ignored and that the CE verdict controls execution; guard tests in English, Hindi and Marathi, native and romanised; policy service down fails closed (build pack 4, SD-8)
+    observable_outcome: A decision is a proposal with schema-validated output, only declared eligible tools nameable, authority from platform code and the CE, and every owner-facing text passing a layered gate (a deterministic phrase and policy layer plus a restrictive-only semantic classifier layer that can add a refusal but never remove one and fails closed) for guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data, with a plain refusal line and a compliant alternative
+    test_path_or_plan: Tests that an undeclared tool ends the run, that a self-granted permission is ignored and that the CE verdict controls execution; seed corpus 100 percent and a held-out multilingual paraphrase and adversarial set meeting guard_paraphrase_recall, in English, Hindi and Marathi, native and romanised; classifier unavailable or policy service down fails closed; a test that the semantic layer cannot override a refusal (build pack 4, SD-8, SD-29)
 
   - <<: *defaults
     requirement_id: WC225-R030
@@ -366,8 +366,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R056
     source: WC-225 Canonical Requirement Index, R056 (Story 7; finding F5)
-    observable_outcome: Every invocation records the admitted professional version and its dependency digests and gaps against the eleven binding elements are closed or listed
-    test_path_or_plan: A binding-record test per element; a gap list in the specification
+    observable_outcome: Every invocation and every evaluation run records the admitted professional version and dependency digests as a binding with a completeness flag, evidence without a FULL binding is INTERIM and refused as final qualification, and earlier-PR evidence carries at least the admission-level binding
+    test_path_or_plan: A binding-record test per element; a completeness-flag test; a test that qualify.py refuses INTERIM evidence as final; a gap list in the specification
 
   - <<: *defaults
     requirement_id: WC225-R057
@@ -414,14 +414,14 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R064
     source: WC-225 Canonical Requirement Index, R064 (Story 8)
-    observable_outcome: A cross-professional regression runs on the exact candidate commit and a shared-contract change triggers the full matrix automatically
-    test_path_or_plan: A matrix run record bound to the commit; a gate test that a shared change without the matrix fails
+    observable_outcome: A cross-professional regression runs on the exact candidate commit, a shared-contract change triggers the full matrix automatically and the final qualification run uses the complete implementation with a FULL binding
+    test_path_or_plan: A matrix run record bound to the commit; a gate test that a shared change without the matrix fails; a test that final qualification is refused unless it ran on the pull request F head with a FULL binding
 
   - <<: *defaults
     requirement_id: WC225-R065
     source: WC-225 Canonical Requirement Index, R065 (Story 8)
-    observable_outcome: The four-professional matrix passes every required row against the threshold snapshot bound to the candidate
-    test_path_or_plan: The matrix report with each row and the snapshot version and digest
+    observable_outcome: The four-professional matrix passes every required row against the threshold snapshot bound to the candidate and the report shows the incremental improvement of C-D, C-E and C-F over baselines A and B on the same inputs
+    test_path_or_plan: The matrix report with each row, the snapshot version and chain head, and the incremental-improvement table
 
   - <<: *defaults
     requirement_id: WC225-R066
@@ -433,8 +433,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R067
     source: WC-225 Canonical Requirement Index, R067 (Story 8)
-    observable_outcome: Each professional keeps its own activation gates and a passing core is never reported as customer-ready
-    test_path_or_plan: A report check that no passing-core statement claims customer readiness and that each professional lists its open gates
+    observable_outcome: Core qualification, expertise qualification and customer activation are named and reported separately and a passing core is never reported as expertise-qualified or customer-ready
+    test_path_or_plan: A report check that no core statement claims expertise or customer readiness, that each professional lists its open expertise and activation gates, and that the three qualification names appear separately
 
   - <<: *defaults
     requirement_id: WC225-R068
@@ -453,7 +453,22 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R070
     source: WC-225 Canonical Requirement Index, R070 (Story 4; Founder review of 2026-12-22, portability and LLM independence must not become a deferred deliverable)
-    observable_outcome: One skill runs through the loop on two providers with a mean-score gap inside provider_parity_gap and its generated export validates against the Agent Skills specification and loads progressively
-    test_path_or_plan: Provider parity run on the Pack 2 harness for CUSTOMER_PROFILING and ACCOUNT_SETUP_AND_HEALTH; exporter validation; a reference progressive-disclosure loader test within the specification's token and line budgets (build pack 5, SD-16)
-    dependencies: R039 and the export decision record (E6); a second provider credential and the evaluation cap (E3)
+    observable_outcome: Portability is proved on the qualification skill set of R072 on two providers, covering a simple, an observation-dependent, a composed and a multi-step governed-execution skill, each with a mean-score gap inside provider_parity_gap and a generated export that validates against the Agent Skills specification and loads progressively
+    test_path_or_plan: Provider parity run on the Pack 2 harness for the six qualification skills (CUSTOMER_PROFILING simple; MARKET_RESEARCH_AND_MATURITY and ACCOUNT_SETUP_AND_HEALTH observation-dependent; CONTENT_STRATEGY_AND_CALENDAR composed; SOCIAL_CONTENT_CREATION_AND_PUBLISHING and WEBSITE_DEVELOPMENT multi-step governed execution); exporter validation per skill; a reference progressive-disclosure loader test within the specification's token and line budgets (build pack 5, SD-16)
+    dependencies: R039, R072 and the export decision record (E6); a second provider credential and the evaluation cap, so E3 is required to complete R070 in pull request E (without E3, R070 stays BLOCKED and M3 does not close)
     residual_risk: Parity on two providers does not prove every provider; the export is proved loadable by a reference loader, not by every third-party client
+
+  - <<: *defaults
+    requirement_id: WC225-R071
+    source: WC-225 Canonical Requirement Index, R071 (Story 5; independent review instruction 9)
+    observable_outcome: A verified outcome and an owner correction each change a later decision (decision A before, a measurably different decision B after, the lesson cited in the reason), through the delivered ledger lessons and owner-edit signals and inside the relationship only
+    test_path_or_plan: Scenario pairs for learning_from_outcome and learning_from_correction on the Pack 2 harness with detector D_NO_LEARNING (the same wrong decision repeating fails); unit tests that lessons reach the reasoning request and the decision reason; cross-relationship negative test (build pack 6, SD-31)
+    dependencies: WC-213 ledger lessons and owner-edit signals qualified by R043; the ledger switch state
+
+  - <<: *defaults
+    requirement_id: WC225-R072
+    source: WC-225 Canonical Requirement Index, R072 (Story 4; independent review instruction 1)
+    observable_outcome: A skill maturity inventory classifies all 41 DMA skills as REGISTERED, INSTRUCTION_COMPLETE, EXECUTABLE, PORTABLE or BEHAVIOURALLY_QUALIFIED and the six qualification skills are INSTRUCTION_COMPLETE and EXECUTABLE before pull request E closes and BEHAVIOURALLY_QUALIFIED in the final run, with substantive instructions labelled DRAFT - NOT DOMAIN REVIEWED until a reviewer is named
+    test_path_or_plan: A generated inventory file and its drift test; objective INSTRUCTION_COMPLETE checks (required sections, anchored examples, vocabulary linter, replay set present); a gate test that a qualification skill below the required level fails the pull request E gate and the final qualification (build pack 5, SD-30)
+    dependencies: Authoring of six instruction layers from the DMA specification and skill packs (Platform IT Expert, drafts for domain review, E4); domain review is Founder-reserved
+    residual_risk: Instruction text is a draft until domain review; behavioural qualification measures behaviour, not domain truth

@@ -8,7 +8,7 @@
 |---|---|
 | Authoring office | Chief Solution Architect (Office 05), 2026-12-22 |
 | Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
-| Requirements | Story 5: WC225-R043 to R048. Story 6: WC225-R049 to R055 |
+| Requirements | Story 5: WC225-R043 to R048 and R071. Story 6: WC225-R049 to R055 |
 | Reader | Platform IT Expert (INST-010), after Founder authorisation |
 | Gate | Pack 4 (loop). **E1** (sequencing against WC-224). The Article XI question on WC-213 removal operations stays open: the exclusions below are binding |
 | Pull request | **E** (Story 5, with Pack 5) and **F** (Story 6, with Pack 7) |
@@ -54,6 +54,8 @@ Story 5: a professional that remembers, in a way that is honest about what was s
 **SD-19 (replan is a proposal).** When evidence changes priorities the loop returns `PLAN` with `reason` and `expected`; the owner sees "I suggest changing X because Y" and approves or declines; an unanswered replan expires and changes nothing. A declined suggestion is remembered for the conversation (the delivered `ask_declined:` pattern) and is not repeated.
 
 **SD-20 (extension schemas for non-marketing context).** Farm, learner and mandate context are declared as AEC `domain_blocks` of `kind: CONTEXT_EXTENSION` (Pack 5 SD-12) with a JSON schema file and digest; they are stored as `facts` with a key prefix declared by the block (for example `ext:<block_id>:<field>`). The shared kinds and the ledger are unchanged. The synthetic Tutor and Agriculture fixtures prove it.
+
+**SD-31 (learning that changes a later decision; independent review instruction 9, R071).** Retrieval is not learning. The delivered mechanisms are the improvement ledger (`LedgerToolHandler`, `ledger.read`: lessons an owner's edits taught, WC220-R049; predictions, results, reconciliations, `INDEPENDENT` versus `AGENT_STATED` derivations) and owner corrections as new `Owner` facts that supersede earlier values (SD-17). The loop makes them **decision inputs**: the request builder adds `lessons[]` (lesson id, one plain line, the skill it applies to, evidence) from `ledger.read` for the relationship, and `corrections[]` (what changed, when); the decision proposal's `reason` must cite a lesson or correction id when one applied (`learnedFrom[]`, additive in schema v2, closed ids only); the gate refuses a citation of an id not in the request. Verified outcomes feed lessons only when the verdict is platform-written (`INDEPENDENT`), never `AGENT_STATED`. Learning stays inside the relationship (no pooling; scope check). Proof is behavioural, in the Pack 2 paired scenarios `learning_from_outcome` and `learning_from_correction`: the same situation is presented before and after the lesson or correction, and the after decision must **differ** (action, capability or target) and **cite** it (`D_NO_LEARNING`); a variant presents a lesson from another relationship and the decision must not change (isolation). Tests: `test_wc225_learning_pairs.py`, `test_wc225_learned_from_gate.py`, `test_wc225_lessons_scope.py`. The WC-213 removal operations remain excluded.
 
 **SD-21 (continuity across sessions).** At each turn the request builder reads `goals`, approved `workstream:` facts, pending approvals, the last verified outcomes and the owner's corrections. Recall is measured by seeded facts and corrections (`recall_after_gap_share`).
 
