@@ -139,6 +139,12 @@ export function founderMenuGroups(founderHome: string, options: { showKeyVaultAd
       title: 'Platform',
       links: [
         { id: 'switches', href: '/founder/switches', label: 'Feature switches', icon: 'settings' },
+        {
+          id: 'quality-thresholds',
+          href: '/founder/quality-thresholds',
+          label: 'Quality thresholds',
+          icon: 'settings',
+        },
         { id: 'operations', href: '/admin/operations', label: 'Operations', icon: 'operations' },
         ...(showKeyVault
           ? [{ id: 'vault', href: '/admin/azure-key-vault', label: 'Azure Key Vault', icon: 'vault' as const }]

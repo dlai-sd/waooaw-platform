@@ -39,6 +39,11 @@ export const pageRegistry: readonly PageRegistryEntry[] = [
     title: 'Feature switches',
     description: 'Turn features on or off. Every change is recorded.',
   },
+  {
+    route: '/founder/quality-thresholds',
+    title: 'Quality thresholds',
+    description: 'How good a professional must be. Every change is recorded.',
+  },
   { route: '/founder/trials', title: 'Trial economics', description: 'What trials cost and what they bring in.' },
   {
     route: '/founder/view-as',

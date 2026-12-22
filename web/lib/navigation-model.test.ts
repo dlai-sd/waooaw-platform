@@ -109,6 +109,7 @@ describe('the global menu', () => {
       '/admin/agent-operation',
       '/admin/providers',
       '/founder/switches',
+      '/founder/quality-thresholds',
       '/admin/operations',
       '/admin/azure-key-vault',
     ]);
