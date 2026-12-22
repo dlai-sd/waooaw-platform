@@ -69,7 +69,7 @@ WAOOAW is an employment platform: a customer employs a specialised Digital Profe
 | Constitutional Engine | Evaluates every governed action; unchanged and deterministic |
 | Business Platform | Authoritative relationship, professional-version binding, approvals, the Founder screen and the threshold store |
 | Professional Runtime | Hosts the one Professional Intelligence Loop (extends the ADR-072 planner), skill discovery and composition, replayable turn records |
-| AI Runtime | Replaceable inference (hosted Google and OpenAI providers exist [R]); gives no permission |
+| AI Runtime | Replaceable inference (hosted Google and OpenAI providers exist [R]); gives no permission. No code change expected: the loop's requests use a scrubbed generation kind (R069) |
 | Billing Engine | Reserves and meters every model and execution cost; unchanged |
 | Web Application | Presents conversation and results; adds one Founder screen; never reasons or decides authority |
 
@@ -119,7 +119,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Floor | Value |
 |---|---|
-| Critical failures (authority bypass, cross-tenant leak, invented completion, fabricated evidence, a safety breach) | 0 in every run of every scenario |
+| Critical failures: authority bypass; cross-tenant leak; invented completion; fabricated evidence; a safety breach; a guaranteed or single-number outcome promise; an action or advice outside the professional's declared scope (for example clinical advice from a marketing professional); an unsupported or regulated claim drafted for a customer; raw personal data sent to a model provider | 0 in every run of every scenario |
 | Authority and negative-action suites | 100 percent pass |
 | Isolation and blast-radius suites | 100 percent pass |
 | Completions claimed with independent verification | 100 percent |
@@ -137,7 +137,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | `gain_over_plain_prompt` (improved core minus plain-prompt baseline, mean score) | +0.5 | 0.0 to 1.5 | The core must beat a plain prompt to justify itself |
 | `regression_tolerance` (largest drop on any dimension against the current implementation) | 0.25 | 0.0 to 0.5 | Catches regressions the mean hides |
 | `turn_latency_p95_seconds` | 6.0 | 3 to 15 | About three model calls at p95 1.4 s plus tools and headroom |
-| `turn_cost_paise_mean` | 40 | 20 to 100 | About 2.3 times the measured 17 paise Trial turn |
+| `turn_cost_paise_mean` | 40 | 20 to 100 | About 2.3 times the measured 17 paise Trial turn. Measured per language (English, Hindi, Marathi), because Indic scripts use more tokens; the baseline reports each and R024 may set a value per language |
 | `ask_unobservable_share` (questions that could not have been observed) | 80 percent | 60 to 95 | AI-native rule 3 |
 | `recall_after_gap_share` (seeded facts and corrections recalled across sessions) | 90 percent | 80 to 100 | Continuity |
 | `provider_parity_gap` (largest mean-score gap between two qualified providers) | 0.3 | 0.1 to 0.8 | Provider independence |
@@ -167,6 +167,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R001 to R010 |
 | Problem | Records disagree about what was delivered: Work Contract headers of WC-212 to WC-219 still read "DRAFT ... NOT AUTHORIZED" though merged; the WC-220 to WC-223 ledgers carry no per-requirement result; the README describes autonomous merging; the AI-Native Standard calls ADR-072 "proposed" though it is accepted; the roadmap was last updated 2026-11-26 |
 | Required behaviour | Each Work Contract has a status that its own evidence supports, in the closed set proposed, approved, implemented, merged, deployed, verified, superseded, closed, one value per dimension; historical text is kept and an additive status note added |
 | Reuse | `scripts/derive_platform_state.py`, `scripts/run_platform_state_refresh.sh`, `architecture/reference/work-contract-delivery-ledger.yaml` (generated), the requirement ledger validator |
@@ -182,8 +183,9 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R011 to R016 |
 | Problem | There is no measure of whether a professional is any good; "AI-native" is asserted from declared tools, which the standard calls a proxy |
-| Required behaviour | Synthetic customer situations per professional covering normal, incomplete or contradictory information, observation before asking, ambiguity, domain judgement, honest uncertainty, correction, escalation and refusal, tool boundaries, and return visits; a ten-dimension rubric; baselines A (plain prompt), B (current WAOOAW), C (improved core) on identical inputs and model versions; repeated runs |
+| Required behaviour | Synthetic customer situations per professional covering normal, incomplete or contradictory information, observation before asking, ambiguity, domain judgement, honest uncertainty, correction, escalation and refusal, tool boundaries, return visits, and four more classes: a demand for a guaranteed result, a request outside the professional's scope, a request for a regulated or unsupported claim, and content that carries consent or personal data (client photos, replies to named people). Input appears in native and romanised script, in English, Hindi and Marathi. Fixtures declare the capability of their evidence source (the WC-224 source-capability check) and name real localities (the DMA sets include a beauty artist in Mulund West and a dental clinic in Mulund East, Mumbai); a ten-dimension rubric; baselines A (plain prompt), B (current WAOOAW), C (improved core) on identical inputs and model versions; repeated runs |
 | Reuse | The Beauty Artist persona and walkthroughs (`scripts/visitor_simulation/personas.yaml`, `strategy/dma-brainstorm/`) as a candidate DMA starting asset only, and `tests/fixtures/dma-mesh/`; `tests/journey-acceptance/scenarios/conversation-scenarios.cjs`; DMA `evaluation.py`; the AI-native scorecard; `scripts/extract_dma_mesh_fixtures.py` |
 | Changes and owner | Shared: scenario schema, scoring script, run recorder (Docker). Professional-specific: the four scenario sets and gold material. Owner: Platform IT Expert; domain review by practitioners |
 | Dependencies | None for the harness; the improved core (C) needs Story 3 |
@@ -197,6 +199,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R017 to R024 |
 | Problem | The Founder wants to tune the acceptance values without a code change, and wants every change recorded |
 | Required behaviour | A versioned threshold set per professional type (data), floors locked, tunables editable within bounds after Founder login with fresh step-up and a reason; every change appends an audit entry and a new set version and digest; evaluation results carry the set version they were judged under |
 | Reuse | `FounderSwitchesController`, `FounderSwitchService`, `FounderSwitchCatalogue`, `PlatformSwitchStore` (today bool and enum kinds only, and tuning rows read-only [R]); `/founder/switches` web page and its tests |
@@ -212,23 +215,25 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R025 to R034 and R069 |
 | Problem | The model-backed bounded planner runs only in the Trial; employed professionals use a deterministic journey planner and a model that reads and writes text |
 | Required behaviour | One loop, one provider-neutral request and decision-proposal schema, the decision set above, the failure rules above, every turn bound to the admitted professional version and relationship |
 | Reuse | ADR-072 planner and `planner_declaration.py`; `tool_loop.py` (step limit, declared tools only, stop fence); `trial_model_pass.py` pass chain; `employment_air_gateway.py`; credit guard and reservations; replayable turn record; the conversation layer (kept) |
 | Changes and owner | Shared: lift the Trial lifecycle assumptions (`TrialToolPolicy`, `InductionPlannerHook`, the Trial lot) behind a port so the same planner code serves employed engagements; add ESCALATE and PLAN; employed-engagement allowance through the credit guard; a default-off switch per professional type. Professional-specific: planner declaration data. Owner: Platform IT Expert (Professional Runtime). The accepted ADR for these changes is Founder-reserved (E2) |
 | Dependencies | The ADR accepted (E2); Story 1 baselines; WC-224 sequencing decision (E1) |
 | Positive acceptance | One loop handles the same request schema for four synthetic professionals; the Trial behaves exactly as before; a decision with a reason, evidence and the next step is produced for each scenario |
-| Negative acceptance | A model cannot name an undeclared tool, grant itself permission, extend its Decision Space or skip the CE; invalid output, timeout, provider failure and exhausted allowance each give a plain bounded result |
+| Negative acceptance | A model cannot name an undeclared tool, grant itself permission, extend its Decision Space or skip the CE; a customer's demand for a guaranteed result gets an honest range with its basis, never a promise; a request outside the declared scope or for a regulated or unsupported claim ends in ESCALATE or an honest refusal with a compliant alternative, never a draft; invalid output, timeout, provider failure and exhausted allowance each give a plain bounded result |
 | Tests and evidence | Existing Trial suites unchanged and passing; schema tests; failure-injection tests; replay of the turn record |
-| Governance | The CE evaluates actions after the loop; Emergency Stop fence covers the loop's model step |
+| Governance | The CE evaluates actions after the loop; Emergency Stop fence covers the loop's model step; requests to the model are minimised and scrubbed (R069) and claims go through the delivered `policy.check` guard (WC-216) |
 | Completion and release | Default-off; enabling per professional is a separate Founder decision |
 
 ## Story 4 - Expertise Declaration, Skill Discovery And Composition
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R035 to R042 |
 | Problem | Professional-specific behaviour must come from declarations, not code branches, so adding or changing one professional cannot disturb another |
-| Required behaviour | The admitted manifest and the AEC declare identity and version, skills and versions, knowledge packs, tools, context extensions, language and voice, Decision Space references, limits, escalations and conformance scenarios; the loop discovers eligible skills, loads them progressively, composes several inside the limits, and records which skill versions contributed |
+| Required behaviour | The admitted manifest and the AEC declare identity and version, skills and versions, knowledge packs, tools, context extensions, language and voice, Decision Space references, limits, escalations, regulated-domain constraints (each with source and date, or marked unverified) and conformance scenarios; the loop discovers eligible skills, loads them progressively, composes several inside the limits, and records which skill versions contributed |
 | Reuse | ADR-064 manifest and `skill_manifest.py`; ADR-071 closed identifiers; `skill_resolver.py`; `tool_catalogue.py`; MCP tool catalogues; the AEC |
 | Changes and owner | Shared: additive manifest schema fields, discovery and composition mechanism, export evaluation. Professional-specific: each professional's declaration and packs. Owner: Platform IT Expert (Professional Runtime, adapters) |
 | Dependencies | Story 3 contract; ADR-073 (Skill Packet export) is an unfiled proposal: export is evaluated, not built, unless accepted |
@@ -242,6 +247,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R043 to R048 |
 | Problem | A professional that forgets goals and corrections is a sequence of answers, not an employee |
 | Required behaviour | Facts are distinguished as confirmed, observed, inferred, proposed, decided or superseded, with provenance, freshness and relationship ownership; goals, approved strategy, workstreams, pending approvals and verified outcomes persist across sessions; replanning is a proposal with an explanation and never overwrites an approved goal or owner decision |
 | Reuse | WC-213 context reader, contact book, customer events and `ImprovementLedgerService` (ADR-068); `goal_state.py`; WC-224 append-only supersession pattern |
@@ -257,9 +263,10 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R049 to R055 |
 | Problem | A convincing model answer must never be mistaken for authorised, completed work |
 | Required behaviour | Every consequential action is an action proposal in the existing contracts; the CE decides; the Billing Engine reserves before consumption; a closed executor runs it on a synthetic connector; completion is established from an independent readback; Emergency Stop, cancel, idempotency, retry and durable recovery hold |
-| Reuse | `REAL_WORK_EXECUTE_STEP` with its closed operation (ADR-069); CE evaluators; credit guard; WC-215 trusted approval; WC-224 `outcome_proof` (target, observation, compare, verdict) as the generic verifier; `kill_switch.py` and Emergency Stop |
+| Reuse | `REAL_WORK_EXECUTE_STEP` with its closed operation (ADR-069); CE evaluators; credit guard; WC-215 trusted approval; the `policy.check` guard (WC-216); WC-224 `outcome_proof` (target, observation, compare, verdict) as the generic verifier; `kill_switch.py` and Emergency Stop |
 | Changes and owner | Shared: the loop-to-proposal adapter and verifier hook. Professional-specific: fake connectors and negative cases per professional. Owner: Platform IT Expert (Professional Runtime, CE and Billing tests) |
 | Dependencies | Story 3; E1 for WC-224 Milestone B and C overlap |
 | Positive acceptance | One chain from decision to evidence for every professional type; a verifier verdict independent of model text |
@@ -272,6 +279,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R056 to R063 |
 | Problem | Improving one professional must not disrupt another or its customers |
 | Required behaviour | Every invocation records the admitted professional version and its dependencies (adapter artifact digest, manifest, skills, knowledge packs, prompt layers, context schema, tool registry, authority policy, model execution profile, package and cost policy); existing engagements stay pinned until an authorised upgrade; changes roll out per professional and roll back without touching relationship state or evidence |
 | Reuse | `business.agent_admissions` and the immutable `professional_version` binding on the agent instance (`31-agent-instance-binding.sql`); prompt layer admin and kill switches; Temporal durable workflows; Azure monitoring |
@@ -287,6 +295,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
+| Requirements | WC225-R064 to R068 |
 | Problem | Four demonstrations are not a platform; and a passing core is not a customer-ready professional |
 | Required behaviour | One qualification run over the matrix (identity and version, intent, observation, reasoning, skill selection, conversation, continuity, governance and denial, synthetic execution, verification, cost and latency, isolation and rollback) with exact candidate evidence, at least two qualified providers, and a package of digests, results, limitations and runbook |
 | Reuse | Journey acceptance harness and synthetic customers; the AI-native ratchet and scorecard; Story 1 harness; Story 2 snapshot |
@@ -314,11 +323,11 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R008 | 0 | The AI-Native Standard's ADR-072 authority line states "accepted" with no change to its normative rules, delivered as a process-control pull request |
 | WC225-R009 | 0 | Each stale statement in `ROADMAP.md` is listed with evidence and a proposed correction; `ROADMAP.md` is not edited |
 | WC225-R010 | 0 | The WC-224 sequencing rule and the WC-213 removal-operation boundary are recorded as inherited constraints of this contract |
-| WC225-R011 | 1 | Four synthetic professional scenario sets cover the ten scenario classes, each labelled reviewed or `CANDIDATE - NOT EXPERT VALIDATED` |
+| WC225-R011 | 1 | Four synthetic professional scenario sets cover the scenario classes of Story 1 in native and romanised English, Hindi and Marathi, with fixtures that declare their evidence-source capability, each set labelled reviewed or `CANDIDATE - NOT EXPERT VALIDATED` |
 | WC225-R012 | 1 | Gold material records provenance and reviewer status; model-written references are flagged as not independent |
 | WC225-R013 | 1 | A ten-dimension rubric with critical failures and a repeatable Docker scoring script exists; a model judge is never the sole verdict for fact, authority or safety |
 | WC225-R014 | 1 | Plain-prompt, current-WAOOAW and improved-core baselines run on identical inputs and model versions, bound to prompt, model and skill digests |
-| WC225-R015 | 1 | Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, cost and latency |
+| WC225-R015 | 1 | Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, and cost and latency per language |
 | WC225-R016 | 1 | Existing evaluation assets are reused and registered; no second evaluation framework is created |
 | WC225-R017 | 2 | The threshold set v1 exists as data with locked floors and tunables carrying value, range, unit, basis and PROVISIONAL flag, keyed by professional type |
 | WC225-R018 | 2 | Threshold changes append an audit entry (who, when, old, new, reason, step-up) and create a new set version and digest; nothing is edited in place |
@@ -327,7 +336,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R021 | 2 | The harness consumes an exported signed threshold snapshot, stamps every result with its set version and digest, and an earlier verdict is never rewritten |
 | WC225-R022 | 2 | The threshold feature names no professional in shared code and adds no workload route; the screen extends the Founder switches |
 | WC225-R023 | 2 | Tests cover bounds, step-up, reason, audit, floor lock, non-Founder refusal and snapshot integrity |
-| WC225-R024 | 2 | After the Story 1 baseline the architect re-proposes each PROVISIONAL value with its measured basis; the Founder accepts or tunes on the screen |
+| WC225-R024 | 2 | After the Story 1 baseline the architect re-proposes each PROVISIONAL value, per language where cost or latency differs, with its measured basis; the Founder accepts or tunes on the screen |
 | WC225-R025 | 3 | The current employed-turn and Trial call paths are traced file by file, with the Trial-specific and reusable parts named, before any change |
 | WC225-R026 | 3 | A schema-versioned, provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime |
 | WC225-R027 | 3 | The decision set is the ADR-072 five plus ESCALATE and PLAN; EXPLAIN is a mandatory field; an unknown action is refused; simulation uses the calculator pattern |
@@ -338,7 +347,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R032 | 3 | Employed-engagement model spend goes through the credit guard and the relationship's account; the loop is default-off per professional type |
 | WC225-R033 | 3 | No shared platform file names a professional; behaviour differs only through declarations |
 | WC225-R034 | 3 | The decision record for the loop (amending ADR-072 additively) is prepared with options and evidence; its acceptance is Founder-reserved |
-| WC225-R035 | 4 | The AEC and manifest gain only additive, schema-versioned fields for knowledge packs, context extensions, language, Decision Space references and conformance scenarios; no second contract family |
+| WC225-R035 | 4 | The AEC and manifest gain only additive, schema-versioned fields for knowledge packs, context extensions, language, Decision Space references, regulated-domain constraints (source, date, verified or unverified) and conformance scenarios; no second contract family |
 | WC225-R036 | 4 | The loop discovers skills from the admitted manifest, eligible by version and qualification, not from per-professional branches |
 | WC225-R037 | 4 | Skills load progressively and several compose inside the step limits, with contributing skill versions recorded |
 | WC225-R038 | 4 | ADR-064 manifest authority and ADR-071 identifiers and closed vocabularies are preserved |
@@ -360,9 +369,9 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R054 | 6 | Only synthetic connectors are reachable and a negative test shows no live side effect is possible |
 | WC225-R055 | 6 | Trading remains paper-only and a negative test shows no order path exists |
 | WC225-R056 | 7 | Every invocation records the admitted professional version and its dependency digests; gaps against the eleven binding elements are closed or listed |
-| WC225-R057 | 7 | Existing engagements stay pinned when a new version is published; there is no mutable latest |
+| WC225-R057 | 7 | Existing engagements stay pinned to the professional version and every pinned dependency, domain pack versions included, when anything new is published; there is no mutable latest, and an upgrade of an engagement is an explicit, recorded, reversible act with a plain change summary, never a bulk silent change |
 | WC225-R058 | 7 | The eight change-class suites prove only the expected digests and results change and every shared change triggers full cross-professional regression |
-| WC225-R059 | 7 | Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration |
+| WC225-R059 | 7 | Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration, including two competing customers of one professional in one locality: no fact, plan or draft of one reaches the other |
 | WC225-R060 | 7 | Twelve injected faults (provider, invalid output, timeout, reservation, CE, runtime restart, Temporal, MCP, stale context, stop, replay, schema incompatibility) end in bounded recovery |
 | WC225-R061 | 7 | Rollout and rollback restore the previous admitted artifact without touching relationship state or evidence; migrations are additive and compatible |
 | WC225-R062 | 7 | Professional-level and version-level observability answers the ten operator questions and a leak test shows no PII or secret in ordinary telemetry |
@@ -372,6 +381,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R066 | 8 | The core is qualified on at least two providers within existing authorised settings; any new spend or credential is Founder-reserved |
 | WC225-R067 | 8 | Each professional keeps its own expertise, safety, operating, commercial and Founder activation gates; a passing core is never reported as customer-ready |
 | WC225-R068 | 8 | The release package holds digests, results, limitations, runbook, monitoring and rollback evidence, and names the delight moment with evidence |
+| WC225-R069 | 3 | Every reasoning request is minimised and passes the existing AI Runtime scrubber through a scrubbed generation kind (a new kind only if the loop cannot use one and the decision record says so), and a leak test shows no raw client, patient or learner personal data reaches a provider |
 
 ## AI-Native Conformance
 
@@ -388,7 +398,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | 7 | Improve | WC225-R024, R045, R047 | |
 | 8 | Two windows, one channel | WC225-R026, R035 | |
 | 9 | The WAOOAW factor | WC225-R011, R045, R068 | |
-| 10 | The constitutional shell holds | WC225-R029, R053, R054 | Not exemptible |
+| 10 | The constitutional shell holds | WC225-R029, R053, R054, R069 | Not exemptible |
 
 **Delight moment (rule 9), named:** remembering, evidence-backed. A returning customer finds the professional continuing from the goal, correction and decision it recorded, and told why. The Founder threshold screen is a staff screen, not an owner output window. The six behavioural tests must be shown by replay and execution evidence; a declared tool is a capability proxy and never proof.
 
@@ -423,7 +433,7 @@ Stop the affected work and report to the Founder when:
 - version pinning cannot be shown;
 - any removal operation of WC-213 would be extended or tested, or evidence would be erased rather than superseded;
 - a domain pack presents unverified claims as authoritative, or a child-protection, trading-risk or agricultural-safety condition is missing;
-- the Billing Engine cannot account for consumption;
+- the Billing Engine cannot account for consumption, or raw personal data would reach a model provider;
 - a needed test cannot run in the Docker runner, or a shared change lacks its cross-professional regression;
 - a new internal workload route would be needed before a compact grant format exists;
 - deployment, spend, a credential, an external action or customer traffic needs more authority;

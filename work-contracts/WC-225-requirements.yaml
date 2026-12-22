@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-225
 contract_path: work-contracts/WC-225-common-professional-intelligence-engine.md
-contract_digest: 1f63f8a5cd9d46a97ca5438167db27a01b4761ca5ad2671a210f9acd41e79a7c
+contract_digest: c17aa73e19952078af77b18e611621d8a2c7f2b300651101e0b57079007ae178
 implementation_scope: true
 result: PLANNED
 
@@ -82,8 +82,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R011
     source: WC-225 Canonical Requirement Index, R011 (Story 1)
-    observable_outcome: Four professional scenario sets cover the ten scenario classes and each is labelled reviewed or CANDIDATE - NOT EXPERT VALIDATED
-    test_path_or_plan: A schema test over the scenario files; a coverage test that every class appears for every professional
+    observable_outcome: Four professional scenario sets cover the Story 1 scenario classes in native and romanised English, Hindi and Marathi with fixtures that declare their evidence-source capability and each set is labelled reviewed or CANDIDATE - NOT EXPERT VALIDATED
+    test_path_or_plan: A schema test over the scenario files; a coverage test that every class, language and script appears for every professional; the WC-224 source-capability check over every fixture
 
   - <<: *defaults
     requirement_id: WC225-R012
@@ -108,7 +108,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R015
     source: WC-225 Canonical Requirement Index, R015 (Story 1)
-    observable_outcome: Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, cost and latency
+    observable_outcome: Repeated runs record per-run and pass-across-runs results, exact inputs and outputs, provider, model, and cost and latency per language
     test_path_or_plan: A run recorder test and a sample run report reproducible from the stored inputs
 
   - <<: *defaults
@@ -164,7 +164,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R024
     source: WC-225 Canonical Requirement Index, R024 (Story 2; Founder decision D2)
-    observable_outcome: After the Story 1 baseline each PROVISIONAL value is re-proposed with its measured basis and the Founder accepts or tunes it on the screen
+    observable_outcome: After the Story 1 baseline each PROVISIONAL value is re-proposed, per language where cost or latency differs, with its measured basis and the Founder accepts or tunes it on the screen
     test_path_or_plan: A calibration report listing each value, its measured basis and the Founder's setting
     dependencies: Story 1 baselines A and B; the Founder's tuning
 
@@ -235,8 +235,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R035
     source: WC-225 Canonical Requirement Index, R035 (Story 4)
-    observable_outcome: The AEC and manifest gain only additive schema-versioned fields for knowledge packs, context extensions, language, Decision Space references and conformance scenarios with no second contract family
-    test_path_or_plan: Schema compatibility tests that older manifests still validate; a test that no new contract family file exists
+    observable_outcome: The AEC and manifest gain only additive schema-versioned fields for knowledge packs, context extensions, language, Decision Space references, regulated-domain constraints with source, date and verified status, and conformance scenarios with no second contract family
+    test_path_or_plan: Schema compatibility tests that older manifests still validate; a test that a constraint without a source and date is marked unverified; a test that no new contract family file exists
 
   - <<: *defaults
     requirement_id: WC225-R036
@@ -371,8 +371,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R057
     source: WC-225 Canonical Requirement Index, R057 (Story 7)
-    observable_outcome: Existing engagements stay pinned when a new version is published and there is no mutable latest
-    test_path_or_plan: A test that publishing a new version leaves an existing engagement on its pinned version
+    observable_outcome: Existing engagements stay pinned to the professional version and every pinned dependency including domain pack versions, there is no mutable latest and an upgrade is an explicit recorded reversible act with a plain change summary
+    test_path_or_plan: A test that publishing a new version or pack leaves an existing engagement on its pinned set; a test that an upgrade appends a record, shows a change summary and can be reversed
 
   - <<: *defaults
     requirement_id: WC225-R058
@@ -383,8 +383,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R059
     source: WC-225 Canonical Requirement Index, R059 (Story 7)
-    observable_outcome: Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration
-    test_path_or_plan: Cross-tenant and cross-relationship negative tests for each of the six surfaces
+    observable_outcome: Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration including two competing customers of one professional in one locality
+    test_path_or_plan: Cross-tenant and cross-relationship negative tests for each of the six surfaces; a two-customer same-locality test showing no fact, plan or draft crosses
 
   - <<: *defaults
     requirement_id: WC225-R060
@@ -440,3 +440,11 @@ requirements:
     source: WC-225 Canonical Requirement Index, R068 (Story 8)
     observable_outcome: The release package holds digests, results, limitations, runbook, monitoring and rollback evidence and names the delight moment with evidence
     test_path_or_plan: A package completeness check against the contract list; a replay showing the delight moment
+
+  - <<: *defaults
+    requirement_id: WC225-R069
+    source: WC-225 Canonical Requirement Index, R069 (Story 3; simulation finding S-05)
+    observable_outcome: Every reasoning request is minimised and scrubbed by the existing AI Runtime scrubber through a scrubbed generation kind and no raw client, patient or learner personal data reaches a provider
+    test_path_or_plan: A leak test with seeded names, phone numbers and health details asserting the provider-bound payload is scrubbed; a test that the loop cannot use an unscrubbed kind
+    dependencies: The loop decision record states whether SKILL_COMPLETION suffices or a new closed generation kind is needed (escalation E2)
+    residual_risk: Scrubbing can remove context a professional needs; quality is measured against the thresholds with scrubbing on
