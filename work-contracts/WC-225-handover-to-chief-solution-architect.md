@@ -3,7 +3,7 @@
 **From:** Chief Enterprise Architect (Office 04), 2026-12-22, at the Founder's instruction
 **To:** Chief Solution Architect (Office 05)
 **Status:** Instruction and evidence. It grants no implementation, deployment, spend or ADR-acceptance authority. The Founder alone grants those.
-**Where the work lives:** branch `ib/225/common-professional-intelligence-engine` in this repository, commit `0202c91fccdf324525d7bae89d012d403bcffa2d` (built on `origin/main` `34349e12`). No pull request is open and nothing is pushed. Start from that branch; the Founder decides when it becomes a pull request.
+**Where the work lives:** the tip of branch `ib/225/common-professional-intelligence-engine` in this repository (contract and ledger as committed in `0202c91f`, then this handover), built on `origin/main` `34349e12`. No pull request is open and nothing is pushed. Start from that branch; the Founder decides when it becomes a pull request.
 
 ## 1. Read This First (three minutes)
 
