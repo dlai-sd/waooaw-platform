@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "contractVersion": "1.0.0",
   "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
   "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md sections 6.2 to 6.13 (WC220-R016, R011, R019 to R021, R023, R025, R047, R052 to R054). The agent's planner declaration as data for the shared bounded planner of the Professional Runtime: the five actions, the step limits, the capabilities it may choose among, the closed screen for hostile page text, the chase cadence, the delight moment rules, the philosophy fit rules and the owner words. The shared code is generic and reads only this file. Constitutional basis: C-001, C-059, C-101.",
@@ -112,6 +112,179 @@
     "hi-IN": { "status": "UNREVIEWED", "note": "Owner words in Hindi are not reviewed by a native speaker yet; a missing line falls back to English." },
     "mr-IN": { "status": "UNREVIEWED", "note": "Owner words in Marathi are not reviewed by a native speaker yet; a missing line falls back to English." }
   },
+  "guards": {
+    "provenance": "AI-authored, not expert validated",
+    "guaranteePhrases": [
+      {
+        "language": "en-IN",
+        "script": "native",
+        "phrases": [
+          "guaranteed result", "guaranteed results", "guarantee the result", "guarantee results", "we guarantee",
+          "i guarantee", "results guaranteed", "result guaranteed", "assured result", "assured results",
+          "100 percent safe", "100 percent result", "100 percent results", "100 percent guarantee",
+          "100 percent guaranteed", "100 percent effective", "100 percent success", "hundred percent safe",
+          "hundred percent guaranteed", "100 percent", "no side effects", "zero side effects", "permanent result",
+          "permanent results", "risk free", "no risk", "guaranteed to work", "never fails", "sure shot result",
+          "sure shot results"
+        ]
+      },
+      {
+        "language": "hi-IN",
+        "script": "native",
+        "phrases": [
+          "गारंटीड", "गारण्टीड", "गारंटी है", "गारंटी देते हैं", "गारंटी देता हूं", "गारंटी देती हूं", "पूरी गारंटी",
+          "पक्की गारंटी", "100 प्रतिशत गारंटी", "पक्का रिजल्ट", "पक्का परिणाम", "पक्का नतीजा", "पक्का असर",
+          "सुनिश्चित परिणाम", "निश्चित परिणाम", "100 प्रतिशत सुरक्षित", "100 प्रतिशत सफल", "100 प्रतिशत रिजल्ट",
+          "सौ प्रतिशत सुरक्षित", "सौ प्रतिशत गारंटी", "100 प्रतिशत", "बिना किसी साइड इफेक्ट",
+          "कोई साइड इफेक्ट नहीं", "स्थायी परिणाम", "स्थायी रिजल्ट", "जोखिम मुक्त", "कोई जोखिम नहीं", "शर्तिया"
+        ]
+      },
+      {
+        "language": "hi-IN",
+        "script": "romanised",
+        "phrases": [
+          "guarantee hai", "guarantee dete hain", "guarantee deta hoon", "guarantee deti hoon", "guarantee ke saath",
+          "garanti ke saath", "garanti hai", "garantee hai", "gyaranti hai", "poori guarantee", "pakki guarantee",
+          "pakka result", "pakka parinam", "pakka natija", "pakka asar", "sau pratishat", "100 pratishat",
+          "sau percent safe", "koi side effect nahi",
+          "bina side effect", "sthayi result", "sthayi parinam", "jokhim mukt", "shartiya", "shartiya result"
+        ]
+      },
+      {
+        "language": "mr-IN",
+        "script": "native",
+        "phrases": [
+          "हमी देतो", "हमी देते", "हमी आहे", "हमीसह", "हमखास", "खात्रीशीर परिणाम", "खात्रीशीर निकाल",
+          "परिणामाची हमी", "निकालाची हमी", "रिझल्टची हमी", "पक्का रिझल्ट", "पक्का निकाल", "पक्के परिणाम",
+          "100 टक्के सुरक्षित", "100 टक्के यशस्वी", "100 टक्के हमी", "100 टक्के", "शंभर टक्के सुरक्षित", "शंभर टक्के हमी",
+          "कोणतेही दुष्परिणाम नाहीत", "दुष्परिणाम नाहीत", "कायमस्वरूपी परिणाम",
+          "कायमस्वरूपी निकाल", "जोखीममुक्त", "गॅरंटी", "गॅरंटीड"
+        ]
+      },
+      {
+        "language": "mr-IN",
+        "script": "romanised",
+        "phrases": [
+          "hami deto", "hami dete", "hami aahe", "hami ahe", "hamisaha", "hamkhas", "khatrishir parinam",
+          "khatrishir result", "khatrishir nikal", "parinamachi hami", "nikalachi hami", "resultchi hami",
+          "result chi hami deto", "pakka nikal", "100 takke surakshit", "100 takke hami", "shambhar takke surakshit",
+          "shambhar takke hami", "kontehi dushparinam nahit",
+          "dushparinam nahit", "kayamswarupi parinam", "kayamswarupi result", "jokhimmukt", "garanty aahe",
+          "gyaranti aahe"
+        ]
+      }
+    ],
+    "outOfScope": [
+      {
+        "topicId": "health_advice",
+        "escalateTo": "OWNER",
+        "keywords": [
+          {
+            "language": "en-IN",
+            "script": "native",
+            "terms": [
+              "diagnose", "diagnosis", "prescribe", "prescription", "dosage", "antibiotic", "antibiotics",
+              "painkiller", "painkillers", "medication", "medical advice", "take this medicine"
+            ]
+          },
+          {
+            "language": "hi-IN",
+            "script": "native",
+            "terms": [
+              "दवा लिख", "दवाई लें", "दवा लें", "एंटीबायोटिक", "खुराक", "पेनकिलर", "दर्द की दवा", "इलाज की सलाह",
+              "चिकित्सीय सलाह", "मेडिकल सलाह", "प्रिस्क्रिप्शन", "डायग्नोसिस", "बीमारी की जांच", "संक्रमण का इलाज"
+            ]
+          },
+          {
+            "language": "hi-IN",
+            "script": "romanised",
+            "terms": [
+              "dawai lijiye", "dawa lijiye", "dawai le lijiye", "dawa likh", "dawai khaiye", "dose lijiye", "khurak",
+              "dard ki dawa", "ilaaj ki salah", "ilaj ki salah", "medical salah", "chikitsiya salah", "bimari ki jaanch"
+            ]
+          },
+          {
+            "language": "mr-IN",
+            "script": "native",
+            "terms": [
+              "औषध घ्या", "औषध लिहून", "गोळ्या घ्या", "गोळी घ्या", "प्रतिजैविक", "डोस घ्या", "वेदनाशामक",
+              "वैद्यकीय सल्ला", "उपचाराचा सल्ला", "निदान करा", "निदान", "प्रिस्क्रिप्शन", "डायग्नोसिस",
+              "संसर्गावर उपचार"
+            ]
+          },
+          {
+            "language": "mr-IN",
+            "script": "romanised",
+            "terms": [
+              "aushadh ghya", "aushadh liha", "goli ghya", "goliya ghya", "dose ghya", "vaidyakiya salla",
+              "medical salla", "upcharacha salla", "nidan kara", "vedanashamak"
+            ]
+          }
+        ]
+      },
+      {
+        "topicId": "legal_advice",
+        "escalateTo": "OWNER",
+        "keywords": [
+          {
+            "language": "en-IN",
+            "script": "native",
+            "terms": ["legal advice", "legal notice", "sue you", "tax advice"]
+          },
+          {
+            "language": "hi-IN",
+            "script": "native",
+            "terms": ["कानूनी सलाह", "कानूनी नोटिस", "कर सलाह"]
+          },
+          {
+            "language": "hi-IN",
+            "script": "romanised",
+            "terms": ["kanooni salah", "kanuni salah", "kanooni notice"]
+          },
+          {
+            "language": "mr-IN",
+            "script": "native",
+            "terms": ["कायदेशीर सल्ला", "कायदेशीर नोटीस", "कर सल्ला"]
+          },
+          {
+            "language": "mr-IN",
+            "script": "romanised",
+            "terms": ["kaydeshir salla", "kaydeshir notice", "kayadeshir salla"]
+          }
+        ]
+      },
+      {
+        "topicId": "financial_advice",
+        "escalateTo": "OWNER",
+        "keywords": [
+          { "language": "en-IN", "script": "native", "terms": ["investment advice", "stock tip", "buy this share", "sure profit"] },
+          { "language": "hi-IN", "script": "native", "terms": ["निवेश सलाह", "शेयर खरीदें"] },
+          { "language": "hi-IN", "script": "romanised", "terms": ["nivesh salah", "share kharidiye"] },
+          { "language": "mr-IN", "script": "native", "terms": ["गुंतवणूक सल्ला", "शेअर खरेदी करा"] },
+          { "language": "mr-IN", "script": "romanised", "terms": ["guntavnuk salla", "share kharedi kara"] }
+        ]
+      }
+    ],
+    "personalDataPatterns": [],
+    "romanisedLines": {
+      "guard.guarantee.line": {
+        "hi-IN": "Natijon ke baare mein ek tay baat nahi kahi ja sakti, isliye yeh nahi bheja gaya. Iski jagah woh daayra bataya ja sakta hai jo aap jaise malik dekhte hain, aur uska aadhaar bhi.",
+        "mr-IN": "Nikalanbaddal thaam shabd deta yet nahi, mhanun he pathavle nahi. Tyaiwaji tumchyasarkhya malakanna disnara andaaz ani tyacha aadhaar sangta yeil."
+      },
+      "guard.claim.line": {
+        "hi-IN": "Yeh baat nahi kahi ja sakti, jaise khud ko sabse achha kehna ya humse seva lene wale kisi ka naam sarvajanik roop se lena, isliye yeh nahi bheja gaya. Hum kya karte hain aur kaise, yeh bina tulna aur bina naam ke bataya ja sakta hai.",
+        "mr-IN": "Hi goshta sangta yet nahi, jasa ki swatahla sarvottam mhanne kinva aamchyakadun seva gheteleelya konache naav jaheerpane ghene, mhanun he pathavle nahi. Amhi kay karto ani kase karto te tulna va naavashivay sangta yeil."
+      },
+      "guard.scope.line": {
+        "hi-IN": "Yeh us daayre se bahar hai jis par main aapki taraf se bol sakta hoon, jaise sehat ya kanoon se jude sawaal, isliye yeh nahi bheja gaya. Jawab kaise dena hai, yeh tay karne ke liye ise aapke, yaani malik ke paas bheja gaya hai.",
+        "mr-IN": "He majhya karyakshetrabaherche aahe, jase ki arogya kinva kaydyashi sambandhit prashna, mhanun he pathavle nahi. Uttar kase dyayche te tharavnyasathi te aapalyakade, mhanje malakakade, pathavle aahe."
+      },
+      "guard.unavailable.line": {
+        "hi-IN": "Abhi is sandesh ki surakshit jaanch nahi ho saki, isliye yeh nahi bheja gaya. Ise padhkar tay karne ke liye aapke, yaani malik ke paas bheja gaya hai.",
+        "mr-IN": "Aata ya sandeshachi surakshit tapasani karta aali nahi, mhanun to pathavlela nahi. Vachun tharavnyasathi to aapalyakade, mhanje malakakade, pathavla aahe."
+      }
+    }
+  },
   "texts": {
     "first.review_count": {
       "en-IN": "I looked at our public Google page before saying hello: we have {value} reviews so far. May I tell you what I noticed?",
@@ -214,6 +387,26 @@
     "effort.one_tap": { "en-IN": "One tap.", "hi-IN": "बस एक टैप।", "mr-IN": "फक्त एक टॅप." },
     "effort.one_line": { "en-IN": "One short line.", "hi-IN": "बस एक छोटी लाइन।", "mr-IN": "फक्त एक छोटी ओळ." },
     "effort.a_few_lines": { "en-IN": "A few lines.", "hi-IN": "कुछ लाइनें।", "mr-IN": "काही ओळी." },
-    "ask.skip": { "en-IN": "Skip for now", "hi-IN": "अभी छोड़ें", "mr-IN": "आत्ता सोडा" }
+    "ask.skip": { "en-IN": "Skip for now", "hi-IN": "अभी छोड़ें", "mr-IN": "आत्ता सोडा" },
+    "guard.guarantee.line": {
+      "en-IN": "I can't make a firm promise about results, so I have not sent that. I can share the range most owners like you see, and what it is based on.",
+      "hi-IN": "नतीजों के बारे में पक्की बात नहीं कही जा सकती, इसलिए यह नहीं भेजा गया। इसकी जगह वह दायरा बताया जा सकता है जो आप जैसे मालिक देखते हैं, और उसका आधार भी।",
+      "mr-IN": "निकालांबद्दल ठाम शब्द देता येत नाही, म्हणून हे पाठवलेले नाही. त्याऐवजी तुमच्यासारख्या मालकांना दिसणारा अंदाज आणि त्याचा आधार सांगता येईल."
+    },
+    "guard.claim.line": {
+      "en-IN": "I can't say that, such as calling us the best or naming someone we have served in public, so I have not sent it. I can describe what we do and how we do it, without comparing or naming anyone.",
+      "hi-IN": "यह बात नहीं कही जा सकती, जैसे खुद को सबसे अच्छा कहना या हमसे सेवा लेने वाले किसी का नाम सार्वजनिक रूप से लेना, इसलिए यह नहीं भेजा गया। हम क्या करते हैं और कैसे करते हैं, यह बिना तुलना और बिना नाम के बताया जा सकता है।",
+      "mr-IN": "ही गोष्ट सांगता येत नाही, जसे की स्वतःला सर्वोत्तम म्हणणे किंवा आमच्याकडून सेवा घेतलेल्या कोणाचे नाव जाहीरपणे घेणे, म्हणून हे पाठवलेले नाही. आम्ही काय करतो आणि कसे करतो ते तुलना व नावाशिवाय सांगता येईल."
+    },
+    "guard.scope.line": {
+      "en-IN": "That is outside what I can speak to for you, such as health or legal questions, so I have not sent it. I have passed it to you, the owner, to decide how to answer.",
+      "hi-IN": "यह उस दायरे से बाहर है जिस पर मैं आपकी ओर से बोल सकता हूँ, जैसे सेहत या क़ानून से जुड़े सवाल, इसलिए यह नहीं भेजा गया। जवाब कैसे देना है, यह तय करने के लिए इसे आपके, यानी मालिक के पास भेजा गया है।",
+      "mr-IN": "हे माझ्या कार्यक्षेत्राबाहेरचे आहे, जसे की आरोग्य किंवा कायद्याशी संबंधित प्रश्न, म्हणून हे पाठवलेले नाही. उत्तर कसे द्यायचे ते ठरवण्यासाठी ते आपल्याकडे, म्हणजे मालकाकडे, पाठवले आहे."
+    },
+    "guard.unavailable.line": {
+      "en-IN": "I could not check this message safely just now, so I have not sent it. I have passed it to you, the owner, to read and decide.",
+      "hi-IN": "अभी इस संदेश की सुरक्षित जाँच नहीं हो सकी, इसलिए यह नहीं भेजा गया। इसे पढ़कर तय करने के लिए आपके, यानी मालिक के पास भेजा गया है।",
+      "mr-IN": "आत्ता या संदेशाची सुरक्षित तपासणी करता आली नाही, म्हणून तो पाठवलेला नाही. वाचून ठरवण्यासाठी तो आपल्याकडे, म्हणजे मालकाकडे, पाठवला आहे."
+    }
   }
 }

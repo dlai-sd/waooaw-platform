@@ -592,6 +592,18 @@ def canonical_openapi() -> dict[str, Any]:
                                 "businessType": {"type": "string", "minLength": 1, "maxLength": 100},
                             },
                         },
+                        "reasoningReservation": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "description": "WC-225. The turn reasoning allowance reserved at dispatch; absent means the professional loop is off for the turn.",
+                            "required": ["id", "paise", "expiresAt"],
+                            "properties": {
+                                "id": {"type": "string", "format": "uuid"},
+                                "paise": {"type": "integer", "minimum": 1},
+                                "expiresAt": {"type": "string", "format": "date-time"},
+                                "executionRef": {"type": "string", "format": "uuid"},
+                            },
+                        },
                     },
                 },
                 "ProfessionalExecutionEventType": {

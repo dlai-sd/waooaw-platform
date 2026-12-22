@@ -50,6 +50,7 @@ variable "feature_settings" {
     dma_media_uploads_enabled         = optional(bool, false)
     dma_inbox_enabled                 = optional(bool, false)
     dma_conversation_layer_enabled    = optional(bool, false)
+    dma_professional_loop_enabled     = optional(bool, false)
     dma_languages                     = optional(list(string), ["en-IN"])
     # WC-216 (WC216-R043): caps, window, gap and retry delay are the launch settings above. The business's time zone has no default:
     # with dma_scheduler_enabled on, a missing one stops the Professional Runtime at start-up and names it. dma_daily_cap_google is the
@@ -400,6 +401,8 @@ locals {
       var.feature_settings.publication_asset_store_url == null ? {} : { Publication__AssetStoreUrl = var.feature_settings.publication_asset_store_url },
       var.feature_settings.publication_capability_rules_file == null ? {} : { Publication__CapabilityRulesFile = var.feature_settings.publication_capability_rules_file },
       var.feature_settings.booking_payment_link_scope == null ? {} : { BookingExecutor__PaymentLinkScope = var.feature_settings.booking_payment_link_scope },
+      # WC-225 (R032): the common intelligence loop switch of the DMA type; the key is the professional type, so the shared code names no professional.
+      { ProfessionalLoop__DIGITAL_MARKETING_LOCAL_SERVICE__Enabled = tostring(var.feature_settings.dma_professional_loop_enabled) },
       # Emitted only when a provider is stated, so an environment that states none carries no model setting at all.
       var.feature_settings.trial_model.provider == "" ? {} : merge(
         {
@@ -459,6 +462,7 @@ locals {
       DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
       DMA_LANGUAGES                  = jsonencode(var.feature_settings.dma_languages)
+      DMA_PROFESSIONAL_LOOP_ENABLED  = tostring(var.feature_settings.dma_professional_loop_enabled)
       TRIAL_PLANNER_ENABLED          = tostring(var.feature_settings.trial_planner_enabled)
       TRIAL_SPEND_ENABLED            = tostring(var.feature_settings.trial_spend_enabled)
       TRIAL_OBSERVATION_ENABLED      = tostring(var.feature_settings.trial_observation_enabled)

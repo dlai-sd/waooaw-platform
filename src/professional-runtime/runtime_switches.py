@@ -51,6 +51,7 @@ SWITCH_ENVIRONMENT: Final[dict[str, tuple[str, ...]]] = {
     "trial_spend_enabled": ("TRIAL_SPEND_ENABLED",),
     "trial_observation_enabled": ("TRIAL_OBSERVATION_ENABLED",),
     "trial_model_pass_enabled": ("TRIAL_MODEL_PASS_ENABLED",),
+    "dma_professional_loop_enabled": ("DMA_PROFESSIONAL_LOOP_ENABLED",),
 }
 CLOSED_WORDS: Final[dict[str, tuple[str, ...]]] = {
     "dma_media_image_vendor": ("NONE", "GEMINI_IMAGE"),

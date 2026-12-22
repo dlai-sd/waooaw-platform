@@ -1,0 +1,18 @@
+{
+  "capPaise": 500000,
+  "entries": [],
+  "openingBalance": "PENDING_FOUNDER_CONFIRMATION",
+  "repositoryEvidence": {
+    "recordedPaise": 0,
+    "searched": [
+      "test-results/ (all run records: no costPaise value)",
+      "committed professional-evaluation run records (none carry costPaise)",
+      "no earlier spend ledger file existed in the repository",
+      "PR #749: baseline A was not run and no provider key was held"
+    ],
+    "searchedOn": "2026-12-22",
+    "limit": "provider consoles are outside the repository; the Founder's written statement of prior spend is still required"
+  },
+  "schema": "waooaw.evaluation-spend-ledger/v1",
+  "spentPaise": 0
+}

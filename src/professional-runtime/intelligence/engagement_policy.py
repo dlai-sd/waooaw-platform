@@ -1,0 +1,160 @@
+"""The engagement policy port: the three places the shared planner knew the Trial, and the two checks that make speaking to a customer safe."""
+
+# Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §4 SD-8
+# Constitutional basis: C-059 (Implementation Traceability)
+#
+# `TrialEngagementPolicy` carries today's Trial code unchanged (mode, trial-safe capability and tool checks, stop priority) and returns no text
+# reasons. `EmployedEngagementPolicy` admits only an active bounded relationship, declared capabilities and declared tools, and runs the text gate
+# on every owner-facing `text` and `reason` before the owner sees it. A gate that cannot answer fails closed.
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable, Collection, Sequence
+from datetime import timezone
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+from planner_declaration import Capability
+from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
+
+if TYPE_CHECKING:  # pragma: no cover
+    from trial_planner import ProposedStep, Wake
+
+logger = logging.getLogger(__name__)
+
+EMPLOYED_MODE = "ACTIVE_BOUNDED"
+TEXT_REASONS = frozenset(
+    {"GUARANTEE_PROMISE", "CLAIM_NOT_ALLOWED", "PUBLIC_PERSONAL_DATA", "SCOPE_EXCEEDED", "TEXT_GATE_UNAVAILABLE"}
+)
+TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
+TRIAL_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
+EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_EMPLOYED")
+
+
+@runtime_checkable
+class EngagementPolicy(Protocol):
+    def mode_reason(self, wake: Wake) -> str | None:
+        """A closed refusal word when the relationship's mode does not admit this engagement, else None."""
+
+    def capability_reasons(self, capability: Capability) -> list[str]:
+        """Tool and safety eligibility of one declared capability; empty when it may run."""
+
+    def stop_priority(self) -> tuple[str, ...]:
+        """What a refused step becomes: a wait turn carrying the first of these found among the refusals."""
+
+    def text_reasons(self, step: ProposedStep, language: str, script: str) -> list[str]:
+        """Reasons an owner-facing text or reason may not be shown; empty when it may."""
+
+    def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
+        """One plain line with a compliant alternative for a refused text; None when there is nothing to say."""
+
+
+class TrialEngagementPolicy:
+    """Today's Trial behaviour, moved unchanged out of the admission gate."""
+
+    proposal_schema = 1
+
+    def __init__(self, trial_tools: TrialToolSet) -> None:
+        self._trial_tools = trial_tools
+
+    def mode_reason(self, wake: Wake) -> str | None:
+        if wake.mode not in KNOWN_MODES:
+            return "MODE_UNKNOWN"
+        if wake.mode != TRIAL_MODE:
+            return "MODE_NOT_TRIAL"
+        if wake.trial_expires_at is None:
+            return "MODE_UNKNOWN"
+        expires = wake.trial_expires_at if wake.trial_expires_at.tzinfo else wake.trial_expires_at.replace(tzinfo=timezone.utc)
+        return "TRIAL_EXPIRED" if wake.now >= expires else None
+
+    def capability_reasons(self, capability: Capability) -> list[str]:
+        reasons: list[str] = []
+        if not capability.trial_safe:
+            reasons.append("CAPABILITY_NOT_TRIAL_SAFE")
+        if any(not self._trial_tools.allows(tool) for tool in capability.tools):
+            reasons.append("TOOL_NOT_TRIAL_SAFE")
+        return reasons
+
+    def stop_priority(self) -> tuple[str, ...]:
+        return TRIAL_STOP_PRIORITY
+
+    def text_reasons(self, step: ProposedStep, language: str, script: str) -> list[str]:
+        return []
+
+    def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
+        return None
+
+    def escalates(self, reasons: Sequence[str]) -> bool:
+        return False
+
+
+class EmployedEngagementPolicy:
+    """An active, bounded relationship: the capability is in the admitted declaration (the gate looked it up), its tools are declared for this
+    professional, its skill is eligible, and the owner-facing words pass the text gate."""
+
+    proposal_schema = 2
+
+    def __init__(
+        self,
+        text_gate: Any,
+        *,
+        declared_tools: Collection[str] | None = None,
+        skill_eligible: Callable[[Capability], bool] | None = None,
+    ) -> None:
+        self._gate = text_gate
+        self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
+        self._skill_eligible = skill_eligible
+
+    def mode_reason(self, wake: Wake) -> str | None:
+        if wake.mode not in KNOWN_MODES:
+            return "MODE_UNKNOWN"
+        return None if wake.mode == EMPLOYED_MODE else "MODE_NOT_EMPLOYED"
+
+    def capability_reasons(self, capability: Capability) -> list[str]:
+        reasons: list[str] = []
+        if self._declared_tools is not None and any(tool not in self._declared_tools for tool in capability.tools):
+            reasons.append("TOOL_NOT_DECLARED")
+        if self._skill_eligible is not None and not self._skill_eligible(capability):
+            reasons.append("SKILL_INELIGIBLE")
+        return reasons
+
+    def stop_priority(self) -> tuple[str, ...]:
+        return EMPLOYED_STOP_PRIORITY
+
+    def text_reasons(self, step: ProposedStep, language: str, script: str) -> list[str]:
+        found: set[str] = set()
+        for text in (step.text, step.reason):
+            if not text:
+                continue
+            try:
+                found.update(str(reason) for reason in self._gate.reasons(text, language, script))
+            except Exception:
+                logger.warning("Text gate raised: the text is refused", exc_info=True)
+                found.add(TEXT_GATE_UNAVAILABLE)
+        return sorted(found)
+
+    def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
+        try:
+            line: str | None = self._gate.refusal_line(reasons, language, script)
+            return line
+        except Exception:
+            logger.warning("Text gate could not word the refusal", exc_info=True)
+            return None
+
+    def escalates(self, reasons: Sequence[str]) -> bool:
+        try:
+            return bool(self._gate.escalates(reasons))
+        except Exception:
+            return True
+
+
+__all__ = [
+    "EMPLOYED_MODE",
+    "EMPLOYED_STOP_PRIORITY",
+    "TEXT_GATE_UNAVAILABLE",
+    "TEXT_REASONS",
+    "TRIAL_STOP_PRIORITY",
+    "EmployedEngagementPolicy",
+    "EngagementPolicy",
+    "TrialEngagementPolicy",
+]

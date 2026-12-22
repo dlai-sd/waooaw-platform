@@ -6,12 +6,13 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Moq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Moq;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AiNativeTrial;
+using Waooaw.BusinessPlatform.Services.TrialPass;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests.Conversation;
@@ -29,24 +30,52 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var gateway = CreateGateway(request =>
         {
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal($"/api/v1/internal/conversations/{source.ConversationId:D}/executions/{source.ExecutionId:D}/reconcile",
-                request.RequestUri!.AbsolutePath);
+            Assert.Equal(
+                $"/api/v1/internal/conversations/{source.ConversationId:D}/executions/{source.ExecutionId:D}/reconcile",
+                request.RequestUri!.AbsolutePath
+            );
             using var envelope = ReadEnvelope(request);
             var context = envelope.RootElement;
-            Assert.Equal("reconcileConversationExecutionInternal", context.GetProperty("operation").GetString());
-            Assert.Equal("READ_EXISTING_RUNTIME_RESULT", context.GetProperty("purpose").GetString());
-            Assert.Equal(permission.RequesterId.ToString("D"), context.GetProperty("actor_subject").GetString());
-            Assert.NotEqual(source.OriginalActorId.ToString("D"), context.GetProperty("actor_subject").GetString());
+            Assert.Equal(
+                "reconcileConversationExecutionInternal",
+                context.GetProperty("operation").GetString()
+            );
+            Assert.Equal(
+                "READ_EXISTING_RUNTIME_RESULT",
+                context.GetProperty("purpose").GetString()
+            );
+            Assert.Equal(
+                permission.RequesterId.ToString("D"),
+                context.GetProperty("actor_subject").GetString()
+            );
+            Assert.NotEqual(
+                source.OriginalActorId.ToString("D"),
+                context.GetProperty("actor_subject").GetString()
+            );
             Assert.Equal(permission.Role, context.GetProperty("effective_role").GetString());
-            Assert.Equal(permission.AuthorityId.ToString("D"), context.GetProperty("command_id").GetString());
+            Assert.Equal(
+                permission.AuthorityId.ToString("D"),
+                context.GetProperty("command_id").GetString()
+            );
             var versions = context.GetProperty("expected_versions");
-            Assert.Equal(permission.SourceDigest, versions.GetProperty("source_digest").GetString());
+            Assert.Equal(
+                permission.SourceDigest,
+                versions.GetProperty("source_digest").GetString()
+            );
             Assert.Equal("4", versions.GetProperty("after_sequence").GetString());
             Assert.Equal("9", versions.GetProperty("projection_version").GetString());
-            using var body = JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult());
+            using var body = JsonDocument.Parse(
+                request.Content!.ReadAsStringAsync().GetAwaiter().GetResult()
+            );
             Assert.Equal(7, body.RootElement.EnumerateObject().Count());
-            Assert.Equal(source.OriginalMessageId.ToString("D"), body.RootElement.GetProperty("originalMessageId").GetString());
-            Assert.Equal(permission.AuthorityId.ToString("D"), body.RootElement.GetProperty("reconciliationAuthorityId").GetString());
+            Assert.Equal(
+                source.OriginalMessageId.ToString("D"),
+                body.RootElement.GetProperty("originalMessageId").GetString()
+            );
+            Assert.Equal(
+                permission.AuthorityId.ToString("D"),
+                body.RootElement.GetProperty("reconciliationAuthorityId").GetString()
+            );
             return UnknownRecovery(source, permission);
         });
         var result = await gateway.ReadTerminalAsync(source, permission, 4, CancellationToken.None);
@@ -60,17 +89,32 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var (source, permission) = RecoveryContext();
         using var unloaded = WorkloadIdentityClient.CreateReloadable(
-            new WorkloadCredentialSettings("business-platform", "waooaw.test"));
+            new WorkloadCredentialSettings("business-platform", "waooaw.test")
+        );
         var factory = new Mock<IHttpClientFactory>(MockBehavior.Strict);
         var gateway = new HttpConversationExecutionGateway(factory.Object, unloaded);
         var caller = new ConversationExecutionCallerV1(
-            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "OWNER", "ce-decision:test", Guid.NewGuid());
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "OWNER",
+            "ce-decision:test",
+            Guid.NewGuid()
+        );
 
         await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
-            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None));
+            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None)
+        );
         await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
             gateway.CancelAsync(
-                Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), caller, Guid.NewGuid(), CancellationToken.None));
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                caller,
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
         factory.VerifyNoOtherCalls();
     }
 
@@ -81,7 +125,8 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var factory = new Mock<IHttpClientFactory>(MockBehavior.Strict);
         var gateway = new HttpConversationExecutionGateway(factory.Object);
         await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
-            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None));
+            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None)
+        );
         factory.VerifyNoOtherCalls();
     }
 
@@ -90,12 +135,17 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     [InlineData(HttpStatusCode.Conflict, typeof(ConversationStateConflictException))]
     [InlineData(HttpStatusCode.Unauthorized, typeof(ConversationNotAccessibleException))]
     [InlineData(HttpStatusCode.NotFound, typeof(ConversationNotAccessibleException))]
-    [InlineData(HttpStatusCode.ServiceUnavailable, typeof(ConversationExecutionUnavailableException))]
+    [InlineData(
+        HttpStatusCode.ServiceUnavailable,
+        typeof(ConversationExecutionUnavailableException)
+    )]
     public async Task RecoveryPreservesOwnerFailureMeaning(HttpStatusCode status, Type expected)
     {
         var (source, permission) = RecoveryContext();
         var gateway = CreateGateway(_ => new HttpResponseMessage(status));
-        var failure = await Record.ExceptionAsync(() => gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() =>
+            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None)
+        );
         Assert.NotNull(failure);
         Assert.Equal(expected, failure.GetType());
     }
@@ -106,10 +156,15 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var (source, permission) = RecoveryContext();
         var gateway = CreateGateway(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(new string('x', 4_194_305), Encoding.UTF8, "application/json"),
+            Content = new StringContent(
+                new string('x', 4_194_305),
+                Encoding.UTF8,
+                "application/json"
+            ),
         });
         await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
-            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None));
+            gateway.ReadTerminalAsync(source, permission, 0, CancellationToken.None)
+        );
     }
 
     [Fact]
@@ -126,7 +181,8 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         using var outer = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var elapsed = System.Diagnostics.Stopwatch.StartNew();
         await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
-            gateway.ReadTerminalAsync(source, permission, 0, outer.Token));
+            gateway.ReadTerminalAsync(source, permission, 0, outer.Token)
+        );
         Assert.True(elapsed.Elapsed >= TimeSpan.FromMilliseconds(100));
         Assert.False(outer.IsCancellationRequested);
     }
@@ -144,31 +200,70 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         });
         using var outer = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            gateway.ReadTerminalAsync(source, permission, 0, outer.Token));
+            gateway.ReadTerminalAsync(source, permission, 0, outer.Token)
+        );
     }
 
-    private static (ConversationOriginalSourceV1, ConversationReconciliationAuthority) RecoveryContext(TimeSpan? lifetime = null)
+    private static (
+        ConversationOriginalSourceV1,
+        ConversationReconciliationAuthority
+    ) RecoveryContext(TimeSpan? lifetime = null)
     {
         var original = Mandate();
-        var source = new ConversationOriginalSourceV1("1.0", original.TenantId, original.RelationshipId,
-            ConversationId, ExecutionId(original), MessageId, original.ActorId, original.MandateId, original.MandateDigest);
+        var source = new ConversationOriginalSourceV1(
+            "1.0",
+            original.TenantId,
+            original.RelationshipId,
+            ConversationId,
+            ExecutionId(original),
+            MessageId,
+            original.ActorId,
+            original.MandateId,
+            original.MandateDigest
+        );
         var now = DateTimeOffset.UtcNow;
-        return (source, new ConversationReconciliationAuthority
-        {
-            AuthorityId = Guid.NewGuid(), TenantId = source.TenantId, RelationshipId = source.RelationshipId,
-            RequesterId = Guid.NewGuid(), Role = "OWNER", AccountId = Guid.NewGuid(), MembershipId = Guid.NewGuid(),
-            Issuer = "synthetic-identity", EvidenceId = Guid.NewGuid(), DecisionSpaceVersion = 1,
-            IdempotencyKey = Guid.NewGuid(), SourceDigest = ConversationReconciliationBinding.Digest(source),
-            CreatedAt = now, ExpiresAt = now.Add(lifetime ?? TimeSpan.FromMinutes(5)), ExpectedProjectionVersion = 9,
-        });
+        return (
+            source,
+            new ConversationReconciliationAuthority
+            {
+                AuthorityId = Guid.NewGuid(),
+                TenantId = source.TenantId,
+                RelationshipId = source.RelationshipId,
+                RequesterId = Guid.NewGuid(),
+                Role = "OWNER",
+                AccountId = Guid.NewGuid(),
+                MembershipId = Guid.NewGuid(),
+                Issuer = "synthetic-identity",
+                EvidenceId = Guid.NewGuid(),
+                DecisionSpaceVersion = 1,
+                IdempotencyKey = Guid.NewGuid(),
+                SourceDigest = ConversationReconciliationBinding.Digest(source),
+                CreatedAt = now,
+                ExpiresAt = now.Add(lifetime ?? TimeSpan.FromMinutes(5)),
+                ExpectedProjectionVersion = 9,
+            }
+        );
     }
 
-    private static HttpResponseMessage UnknownRecovery(ConversationOriginalSourceV1 source, ConversationReconciliationAuthority permission) =>
+    private static HttpResponseMessage UnknownRecovery(
+        ConversationOriginalSourceV1 source,
+        ConversationReconciliationAuthority permission
+    ) =>
         new(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new RuntimeReconciliationResultV1("1.0", source.ConversationId,
-                source.ExecutionId, source.OriginalMessageId, permission.SourceDigest, permission.AuthorityId,
-                "UNKNOWN", [], "OPERATOR_RECONCILIATION_REQUIRED")),
+            Content = JsonContent.Create(
+                new RuntimeReconciliationResultV1(
+                    "1.0",
+                    source.ConversationId,
+                    source.ExecutionId,
+                    source.OriginalMessageId,
+                    permission.SourceDigest,
+                    permission.AuthorityId,
+                    "UNKNOWN",
+                    [],
+                    "OPERATOR_RECONCILIATION_REQUIRED"
+                )
+            ),
         };
 
     [Fact]
@@ -214,32 +309,77 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var mandate = Mandate();
         var runtimeId = ExecutionId(mandate);
         var caller = new ConversationExecutionCallerV1(
-            mandate.TenantId, mandate.RelationshipId, mandate.ActorId, mandate.ActorRole,
-            mandate.ConstitutionalDecisionRef, runtimeId);
+            mandate.TenantId,
+            mandate.RelationshipId,
+            mandate.ActorId,
+            mandate.ActorRole,
+            mandate.ConstitutionalDecisionRef,
+            runtimeId
+        );
         var gateway = CreateGateway(request =>
         {
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal(
                 $"/api/v1/internal/conversations/{ConversationId:D}/executions/{runtimeId:D}/stream",
-                request.RequestUri!.AbsolutePath);
+                request.RequestUri!.AbsolutePath
+            );
             using var envelope = ReadEnvelope(request);
             var signed = envelope.RootElement;
             var expectedCursor = afterSequence == 0 ? "" : $"{runtimeId:D}:{afterSequence}";
-            Assert.Equal("streamConversationExecution", signed.GetProperty("operation").GetString());
-            Assert.Equal(mandate.TenantId.ToString("D"), signed.GetProperty("tenant_id").GetString());
-            Assert.Equal(mandate.ActorId.ToString("D"), signed.GetProperty("actor_subject").GetString());
+            Assert.Equal(
+                "streamConversationExecution",
+                signed.GetProperty("operation").GetString()
+            );
+            Assert.Equal(
+                mandate.TenantId.ToString("D"),
+                signed.GetProperty("tenant_id").GetString()
+            );
+            Assert.Equal(
+                mandate.ActorId.ToString("D"),
+                signed.GetProperty("actor_subject").GetString()
+            );
             Assert.Equal(runtimeId.ToString("D"), signed.GetProperty("command_id").GetString());
-            Assert.Equal(mandate.IdempotencyIdentity.ToString("D"), signed.GetProperty("idempotency_key").GetString());
-            Assert.Equal(MessageId.ToString("D"), signed.GetProperty("expected_versions").GetProperty("message").GetString());
-            Assert.Equal(expectedCursor, signed.GetProperty("expected_versions").GetProperty("cursor").GetString());
-            Assert.Equal(expectedCursor, request.Headers.TryGetValues("Last-Event-ID", out var values)
-                ? values.Single() : "");
-            return EventStream(RuntimeFrame(runtimeId, afterSequence + 1, "execution.completed",
-                new { state = "COMPLETED", partial = false, completionReason = "COMPLETE" }));
+            Assert.Equal(
+                mandate.IdempotencyIdentity.ToString("D"),
+                signed.GetProperty("idempotency_key").GetString()
+            );
+            Assert.Equal(
+                MessageId.ToString("D"),
+                signed.GetProperty("expected_versions").GetProperty("message").GetString()
+            );
+            Assert.Equal(
+                expectedCursor,
+                signed.GetProperty("expected_versions").GetProperty("cursor").GetString()
+            );
+            Assert.Equal(
+                expectedCursor,
+                request.Headers.TryGetValues("Last-Event-ID", out var values) ? values.Single() : ""
+            );
+            return EventStream(
+                RuntimeFrame(
+                    runtimeId,
+                    afterSequence + 1,
+                    "execution.completed",
+                    new
+                    {
+                        state = "COMPLETED",
+                        partial = false,
+                        completionReason = "COMPLETE",
+                    }
+                )
+            );
         });
         var events = new List<RuntimeExecutionEventV1>();
-        await foreach (var value in gateway.ReadEventsAsync(
-            ConversationId, MessageId, caller, mandate.IdempotencyIdentity, afterSequence, CancellationToken.None))
+        await foreach (
+            var value in gateway.ReadEventsAsync(
+                ConversationId,
+                MessageId,
+                caller,
+                mandate.IdempotencyIdentity,
+                afterSequence,
+                CancellationToken.None
+            )
+        )
             events.Add(value);
         Assert.Single(events);
         Assert.Equal(afterSequence + 1, events[0].Sequence);
@@ -251,11 +391,34 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var mandate = Mandate();
         var runtimeId = ExecutionId(mandate);
-        var gateway = CreateGateway(_ => EventStream(
-            RuntimeFrame(runtimeId, 1, "execution.accepted", new { serverTime = DateTimeOffset.UtcNow })
-            + RuntimeFrame(runtimeId, 1, "heartbeat", new { serverTime = DateTimeOffset.UtcNow }, durable: false)
-            + RuntimeFrame(runtimeId, 2, "execution.completed",
-                new { state = "COMPLETED", partial = false, completionReason = "COMPLETE" })));
+        var gateway = CreateGateway(_ =>
+            EventStream(
+                RuntimeFrame(
+                    runtimeId,
+                    1,
+                    "execution.accepted",
+                    new { serverTime = DateTimeOffset.UtcNow }
+                )
+                    + RuntimeFrame(
+                        runtimeId,
+                        1,
+                        "heartbeat",
+                        new { serverTime = DateTimeOffset.UtcNow },
+                        durable: false
+                    )
+                    + RuntimeFrame(
+                        runtimeId,
+                        2,
+                        "execution.completed",
+                        new
+                        {
+                            state = "COMPLETED",
+                            partial = false,
+                            completionReason = "COMPLETE",
+                        }
+                    )
+            )
+        );
         var events = await ReadAllRuntimeEvents(gateway, mandate);
         Assert.Equal(new long[] { 1, 2 }, events.Select(value => value.Sequence));
     }
@@ -273,12 +436,27 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var mandate = Mandate();
         var runtimeId = ExecutionId(mandate);
-        var frame = RuntimeFrame(runtimeId, defect == "gap" ? 2 : 1, "execution.completed",
-            new { state = "COMPLETED", partial = false, completionReason = "COMPLETE" });
+        var frame = RuntimeFrame(
+            runtimeId,
+            defect == "gap" ? 2 : 1,
+            "execution.completed",
+            new
+            {
+                state = "COMPLETED",
+                partial = false,
+                completionReason = "COMPLETE",
+            }
+        );
         frame = defect switch
         {
-            "foreign-message" => frame.Replace(MessageId.ToString("D"), Guid.NewGuid().ToString("D")),
-            "duplicate-property" => frame.Replace("\"schemaVersion\":\"1.0\"", "\"schemaVersion\":\"1.0\",\"SchemaVersion\":\"1.0\""),
+            "foreign-message" => frame.Replace(
+                MessageId.ToString("D"),
+                Guid.NewGuid().ToString("D")
+            ),
+            "duplicate-property" => frame.Replace(
+                "\"schemaVersion\":\"1.0\"",
+                "\"schemaVersion\":\"1.0\",\"SchemaVersion\":\"1.0\""
+            ),
             "wrong-frame-id" => "id: wrong\n" + frame,
             "wrong-type" => frame.Replace("event: execution.completed", "event: card.proposed"),
             "invalid-terminal" => frame.Replace("\"partial\":false", "\"partial\":\"false\""),
@@ -287,7 +465,9 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
             _ => frame,
         };
         var gateway = CreateGateway(_ => EventStream(frame));
-        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() => ReadAllRuntimeEvents(gateway, mandate));
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            ReadAllRuntimeEvents(gateway, mandate)
+        );
     }
 
     [Theory]
@@ -298,11 +478,17 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var gateway = CreateGateway(_ => new HttpResponseMessage(status));
         if (status == HttpStatusCode.Locked)
-            await Assert.ThrowsAsync<ConversationStoppedException>(() => ReadAllRuntimeEvents(gateway, Mandate()));
+            await Assert.ThrowsAsync<ConversationStoppedException>(() =>
+                ReadAllRuntimeEvents(gateway, Mandate())
+            );
         else if (status == HttpStatusCode.Gone)
-            await Assert.ThrowsAsync<ConversationCursorExpiredException>(() => ReadAllRuntimeEvents(gateway, Mandate()));
+            await Assert.ThrowsAsync<ConversationCursorExpiredException>(() =>
+                ReadAllRuntimeEvents(gateway, Mandate())
+            );
         else
-            await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() => ReadAllRuntimeEvents(gateway, Mandate()));
+            await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+                ReadAllRuntimeEvents(gateway, Mandate())
+            );
     }
 
     [Fact]
@@ -310,59 +496,136 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var mandate = Mandate();
         var runtimeId = ExecutionId(mandate);
-        var gateway = CreateGateway(_ => EventStream(RuntimeFrame(runtimeId, 1, "execution.accepted",
-            new { serverTime = DateTimeOffset.UtcNow })));
-        var caller = new ConversationExecutionCallerV1(mandate.TenantId, mandate.RelationshipId,
-            mandate.ActorId, mandate.ActorRole, mandate.ConstitutionalDecisionRef, runtimeId);
-        await using var stream = gateway.ReadEventsAsync(
-            ConversationId, MessageId, caller, mandate.IdempotencyIdentity, 0, CancellationToken.None).GetAsyncEnumerator();
+        var gateway = CreateGateway(_ =>
+            EventStream(
+                RuntimeFrame(
+                    runtimeId,
+                    1,
+                    "execution.accepted",
+                    new { serverTime = DateTimeOffset.UtcNow }
+                )
+            )
+        );
+        var caller = new ConversationExecutionCallerV1(
+            mandate.TenantId,
+            mandate.RelationshipId,
+            mandate.ActorId,
+            mandate.ActorRole,
+            mandate.ConstitutionalDecisionRef,
+            runtimeId
+        );
+        await using var stream = gateway
+            .ReadEventsAsync(
+                ConversationId,
+                MessageId,
+                caller,
+                mandate.IdempotencyIdentity,
+                0,
+                CancellationToken.None
+            )
+            .GetAsyncEnumerator();
         Assert.True(await stream.MoveNextAsync());
         Assert.Equal(1, stream.Current.Sequence);
-        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() => stream.MoveNextAsync().AsTask());
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            stream.MoveNextAsync().AsTask()
+        );
     }
 
     [Fact]
     public async Task RuntimeStreamPreservesCallerCancellationWhileWaitingForBody()
     {
         var mandate = Mandate();
-        var caller = new ConversationExecutionCallerV1(mandate.TenantId, mandate.RelationshipId,
-            mandate.ActorId, mandate.ActorRole, mandate.ConstitutionalDecisionRef, ExecutionId(mandate));
+        var caller = new ConversationExecutionCallerV1(
+            mandate.TenantId,
+            mandate.RelationshipId,
+            mandate.ActorId,
+            mandate.ActorRole,
+            mandate.ConstitutionalDecisionRef,
+            ExecutionId(mandate)
+        );
         using var cancelled = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
         var gateway = CreateGateway(_ =>
         {
             var content = new StreamContent(new StalledBodyStream());
-            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/event-stream");
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "text/event-stream"
+            );
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
         });
-        await using var stream = gateway.ReadEventsAsync(
-            ConversationId, MessageId, caller, mandate.IdempotencyIdentity, 0, cancelled.Token).GetAsyncEnumerator();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stream.MoveNextAsync().AsTask());
+        await using var stream = gateway
+            .ReadEventsAsync(
+                ConversationId,
+                MessageId,
+                caller,
+                mandate.IdempotencyIdentity,
+                0,
+                cancelled.Token
+            )
+            .GetAsyncEnumerator();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            stream.MoveNextAsync().AsTask()
+        );
         Assert.True(cancelled.IsCancellationRequested);
     }
 
-    private static string RuntimeFrame(Guid runtimeId, long sequence, string eventType, object data, bool durable = true)
+    private static string RuntimeFrame(
+        Guid runtimeId,
+        long sequence,
+        string eventType,
+        object data,
+        bool durable = true
+    )
     {
         var id = $"{runtimeId:D}:{sequence}";
-        return (durable ? $"id: {id}\n" : "") + $"event: {eventType}\ndata: "
-            + JsonSerializer.Serialize(new
-            {
-                schemaVersion = "1.0", eventId = id, eventType,
-                conversationId = ConversationId, executionId = runtimeId, messageId = MessageId,
-                sequence, occurredAt = DateTimeOffset.UtcNow, data,
-            }) + "\n\n";
+        return (durable ? $"id: {id}\n" : "")
+            + $"event: {eventType}\ndata: "
+            + JsonSerializer.Serialize(
+                new
+                {
+                    schemaVersion = "1.0",
+                    eventId = id,
+                    eventType,
+                    conversationId = ConversationId,
+                    executionId = runtimeId,
+                    messageId = MessageId,
+                    sequence,
+                    occurredAt = DateTimeOffset.UtcNow,
+                    data,
+                }
+            )
+            + "\n\n";
     }
 
     private static HttpResponseMessage EventStream(string frames) =>
-        new(HttpStatusCode.OK) { Content = new StringContent(frames, Encoding.UTF8, "text/event-stream") };
+        new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(frames, Encoding.UTF8, "text/event-stream"),
+        };
 
     private static async Task<List<RuntimeExecutionEventV1>> ReadAllRuntimeEvents(
-        HttpConversationExecutionGateway gateway, OperationalMandateV1 mandate)
+        HttpConversationExecutionGateway gateway,
+        OperationalMandateV1 mandate
+    )
     {
         var result = new List<RuntimeExecutionEventV1>();
-        var caller = new ConversationExecutionCallerV1(mandate.TenantId, mandate.RelationshipId,
-            mandate.ActorId, mandate.ActorRole, mandate.ConstitutionalDecisionRef, ExecutionId(mandate));
-        await foreach (var value in gateway.ReadEventsAsync(
-            ConversationId, MessageId, caller, mandate.IdempotencyIdentity, 0, CancellationToken.None))
+        var caller = new ConversationExecutionCallerV1(
+            mandate.TenantId,
+            mandate.RelationshipId,
+            mandate.ActorId,
+            mandate.ActorRole,
+            mandate.ConstitutionalDecisionRef,
+            ExecutionId(mandate)
+        );
+        await foreach (
+            var value in gateway.ReadEventsAsync(
+                ConversationId,
+                MessageId,
+                caller,
+                mandate.IdempotencyIdentity,
+                0,
+                CancellationToken.None
+            )
+        )
             result.Add(value);
         return result;
     }
@@ -440,6 +703,202 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         Assert.False(half.TryGetProperty("businessType", out _));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheEnvelopeCarriesTheReasoningReservationOnlyWhileTheProfessionalLoopSwitchIsOn(
+        bool switchOn
+    )
+    {
+        var mandate = Mandate();
+        string? body = null;
+        var client = new HttpClient(
+            new StubHandler(request =>
+            {
+                body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                return Acknowledgement();
+            })
+        )
+        {
+            BaseAddress = new Uri("https://professional-runtime/"),
+        };
+        var factory = new Mock<IHttpClientFactory>();
+        factory
+            .Setup(value => value.CreateClient("ConversationProfessionalRuntime"))
+            .Returns(client);
+        var reservationId = Guid.NewGuid();
+        var billing = new Mock<IAuthenticatedOfferingUsageGateway>();
+        billing
+            .Setup(value =>
+                value.ReserveAsync(
+                    It.IsAny<OfferingUsageIdentity>(),
+                    It.IsAny<long>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(
+                new OfferingUsageReceipt(
+                    reservationId,
+                    "RESERVED",
+                    1,
+                    300,
+                    360,
+                    "thread",
+                    Guid.NewGuid(),
+                    "1",
+                    false
+                )
+            );
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [ProfessionalLoopSwitches.KeyFor(mandate.ProfessionalType)] = switchOn
+                        ? "true"
+                        : "false",
+                }
+            )
+            .Build();
+        var reservations = new BillingReasoningReservations(
+            billing.Object,
+            new InMemoryReasoningReservationLedger(TimeProvider.System),
+            configuration,
+            TimeProvider.System
+        );
+        var gateway = new HttpConversationExecutionGateway(
+            factory.Object,
+            _identity,
+            null,
+            null,
+            configuration,
+            null,
+            null,
+            null,
+            reservations
+        );
+
+        await Start(gateway, mandate);
+
+        using var document = JsonDocument.Parse(body!);
+        if (switchOn)
+        {
+            var carried = document.RootElement.GetProperty("reasoningReservation");
+            Assert.Equal(reservationId, carried.GetProperty("id").GetGuid());
+            Assert.Equal(360, carried.GetProperty("paise").GetInt64());
+            Assert.True(carried.TryGetProperty("expiresAt", out _));
+            Assert.Equal(ExecutionId(mandate), carried.GetProperty("executionRef").GetGuid());
+        }
+        else
+        {
+            Assert.False(document.RootElement.TryGetProperty("reasoningReservation", out _));
+            billing.Verify(
+                value =>
+                    value.ReserveAsync(
+                        It.IsAny<OfferingUsageIdentity>(),
+                        It.IsAny<long>(),
+                        It.IsAny<CancellationToken>()
+                    ),
+                Times.Never
+            );
+        }
+    }
+
+    [Fact]
+    public async Task AnAllowanceReservedForADispatchThatFailsIsGivenBack()
+    {
+        var mandate = Mandate();
+        var client = new HttpClient(
+            new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError))
+        )
+        {
+            BaseAddress = new Uri("https://professional-runtime/"),
+        };
+        var factory = new Mock<IHttpClientFactory>();
+        factory
+            .Setup(value => value.CreateClient("ConversationProfessionalRuntime"))
+            .Returns(client);
+        var held = new OfferingUsageReceipt(
+            Guid.NewGuid(),
+            "RESERVED",
+            1,
+            300,
+            360,
+            "thread",
+            Guid.NewGuid(),
+            "1",
+            false
+        );
+        var billing = new Mock<IAuthenticatedOfferingUsageGateway>();
+        billing
+            .Setup(value =>
+                value.ReserveAsync(
+                    It.IsAny<OfferingUsageIdentity>(),
+                    It.IsAny<long>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(held);
+        billing
+            .Setup(value =>
+                value.ReconcileAsync(
+                    It.IsAny<OfferingUsageIdentity>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(held);
+        billing
+            .Setup(value =>
+                value.ReleaseAsync(
+                    It.IsAny<OfferingUsageIdentity>(),
+                    held.ReservationId,
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(held with { State = "RELEASED" });
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [ProfessionalLoopSwitches.KeyFor(mandate.ProfessionalType)] = "true",
+                }
+            )
+            .Build();
+        var reservations = new BillingReasoningReservations(
+            billing.Object,
+            new InMemoryReasoningReservationLedger(TimeProvider.System),
+            configuration,
+            TimeProvider.System
+        );
+        var gateway = new HttpConversationExecutionGateway(
+            factory.Object,
+            _identity,
+            null,
+            null,
+            configuration,
+            null,
+            null,
+            null,
+            reservations
+        );
+
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            Start(gateway, mandate)
+        );
+
+        billing.Verify(
+            value =>
+                value.ReleaseAsync(
+                    It.IsAny<OfferingUsageIdentity>(),
+                    held.ReservationId,
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+    }
+
     private async Task<JsonElement> StartedInductionContext(
         bool switchOn,
         IRegisteredBusinessReader reader
@@ -462,7 +921,12 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
                     ContentJson = JsonSerializer.Serialize(
                         new[]
                         {
-                            new ConversationTextBlockV1("1.0", "TEXT", "i am a beauty artist", "en"),
+                            new ConversationTextBlockV1(
+                                "1.0",
+                                "TEXT",
+                                "i am a beauty artist",
+                                "en"
+                            ),
                         },
                         new JsonSerializerOptions(JsonSerializerDefaults.Web)
                     ),
@@ -508,10 +972,13 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         return document.RootElement.GetProperty("inductionContext").Clone();
     }
 
-    private sealed class FakeRegisteredBusiness(RegisteredBusiness? result) : IRegisteredBusinessReader
+    private sealed class FakeRegisteredBusiness(RegisteredBusiness? result)
+        : IRegisteredBusinessReader
     {
-        public Task<RegisteredBusiness?> ReadAsync(Guid messageId, CancellationToken cancellationToken) =>
-            Task.FromResult(result);
+        public Task<RegisteredBusiness?> ReadAsync(
+            Guid messageId,
+            CancellationToken cancellationToken
+        ) => Task.FromResult(result);
     }
 
     private sealed class StoreFactory(DbContextOptions<ConversationStoreDbContext> options)
@@ -660,9 +1127,7 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
                 ["partial"] = failure == "partial",
                 ["replayed"] = failure == "accepted-replayed",
                 ["acceptedAt"] =
-                    failure == "accepted-at"
-                        ? "0001-01-01T00:00:00Z"
-                        : "2026-11-07T00:00:00Z",
+                    failure == "accepted-at" ? "0001-01-01T00:00:00Z" : "2026-11-07T00:00:00Z",
                 ["updatedAt"] =
                     failure == "updated-before-accepted"
                         ? "2026-11-06T00:00:00Z"
@@ -796,12 +1261,10 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var mandate = Mandate();
         var caller = Caller(mandate) with
         {
-            RuntimeExecutionId =
-                defect == "execution" ? Guid.Empty : ExecutionId(mandate),
+            RuntimeExecutionId = defect == "execution" ? Guid.Empty : ExecutionId(mandate),
             ActorId = defect == "actor" ? Guid.Empty : mandate.ActorId,
             TenantId = defect == "tenant" ? Guid.Empty : mandate.TenantId,
-            RelationshipId =
-                defect == "relationship" ? Guid.Empty : mandate.RelationshipId,
+            RelationshipId = defect == "relationship" ? Guid.Empty : mandate.RelationshipId,
             ActorRole = defect == "role" ? " " : mandate.ActorRole,
             ConstitutionalDecisionRef =
                 defect == "decision" ? " " : mandate.ConstitutionalDecisionRef,
@@ -832,26 +1295,24 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var mandate = Mandate();
         var updatedAt = DateTimeOffset.Parse("2026-11-07T00:00:01Z");
-        var gateway = CreateGateway(_ =>
-            new HttpResponseMessage(HttpStatusCode.Accepted)
-            {
-                Content = JsonContent.Create(
-                    new
-                    {
-                        schemaVersion = "1.0",
-                        executionId = ExecutionId(mandate),
-                        conversationId = ConversationId,
-                        messageId = MessageId,
-                        state = "CANCELLED",
-                        partial = false,
-                        replayed = false,
-                        acceptedAt = "2026-11-07T00:00:00Z",
-                        updatedAt,
-                        completionReason = "CANCELLED",
-                    }
-                ),
-            }
-        );
+        var gateway = CreateGateway(_ => new HttpResponseMessage(HttpStatusCode.Accepted)
+        {
+            Content = JsonContent.Create(
+                new
+                {
+                    schemaVersion = "1.0",
+                    executionId = ExecutionId(mandate),
+                    conversationId = ConversationId,
+                    messageId = MessageId,
+                    state = "CANCELLED",
+                    partial = false,
+                    replayed = false,
+                    acceptedAt = "2026-11-07T00:00:00Z",
+                    updatedAt,
+                    completionReason = "CANCELLED",
+                }
+            ),
+        });
 
         var result = await gateway.CancelAsync(
             ConversationId,
@@ -1120,31 +1581,27 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         var sources = BatchSources();
         var prepared = HttpConversationExecutionGateway.PrepareBatchExecution(batchId, sources);
         HttpRequestMessage? captured = null;
-        var gateway = CreateGateway(
-            request =>
+        var gateway = CreateGateway(request =>
+        {
+            captured = request;
+            return new HttpResponseMessage(replayed ? HttpStatusCode.OK : HttpStatusCode.Accepted)
             {
-                captured = request;
-                return new HttpResponseMessage(
-                    replayed ? HttpStatusCode.OK : HttpStatusCode.Accepted
-                )
-                {
-                    Content = JsonContent.Create(
-                        new
-                        {
-                            schemaVersion = "1.0",
-                            batchId,
-                            executionId = runtimeExecutionId,
-                            conversationId = ConversationId,
-                            sourceListDigest = prepared.SourceListDigest,
-                            requestDigest = prepared.RequestDigest,
-                            state = "ACCEPTED",
-                            replayed,
-                            acceptedAt = "2026-11-07T00:00:00Z",
-                        }
-                    ),
-                };
-            }
-        );
+                Content = JsonContent.Create(
+                    new
+                    {
+                        schemaVersion = "1.0",
+                        batchId,
+                        executionId = runtimeExecutionId,
+                        conversationId = ConversationId,
+                        sourceListDigest = prepared.SourceListDigest,
+                        requestDigest = prepared.RequestDigest,
+                        state = "ACCEPTED",
+                        replayed,
+                        acceptedAt = "2026-11-07T00:00:00Z",
+                    }
+                ),
+            };
+        });
 
         var receipt = await gateway.StartBatchAsync(
             ConversationId,
@@ -1169,20 +1626,17 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     [InlineData(HttpStatusCode.BadGateway, "unavailable")]
     [InlineData(HttpStatusCode.Accepted, "mismatch")]
     [InlineData(HttpStatusCode.Accepted, "invalid-json")]
-    public async Task BatchStartFailsClosedForRuntimeFailures(
-        HttpStatusCode status,
-        string failure
-    )
+    public async Task BatchStartFailsClosedForRuntimeFailures(HttpStatusCode status, string failure)
     {
         var batchId = Guid.NewGuid();
         var runtimeExecutionId = Guid.NewGuid();
         var sources = BatchSources();
         var prepared = HttpConversationExecutionGateway.PrepareBatchExecution(batchId, sources);
-        var gateway = CreateGateway(
-            _ =>
-                new(status)
-                {
-                    Content = failure == "invalid-json"
+        var gateway = CreateGateway(_ =>
+            new(status)
+            {
+                Content =
+                    failure == "invalid-json"
                         ? new StringContent("{invalid", Encoding.UTF8, "application/json")
                         : JsonContent.Create(
                             new
@@ -1198,7 +1652,7 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
                                 acceptedAt = "2026-11-07T00:00:00Z",
                             }
                         ),
-                }
+            }
         );
         Task Act() =>
             gateway.StartBatchAsync(
@@ -1220,26 +1674,19 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     public async Task BatchStartRejectsMissingIdentityAndInvalidSourceCount()
     {
         var sources = BatchSources();
-        var gateway = new HttpConversationExecutionGateway(
-            Mock.Of<IHttpClientFactory>()
+        var gateway = new HttpConversationExecutionGateway(Mock.Of<IHttpClientFactory>());
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            gateway.StartBatchAsync(
+                ConversationId,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                sources[0].OperationalMandate.RelationshipId,
+                sources,
+                CancellationToken.None
+            )
         );
-        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(
-            () =>
-                gateway.StartBatchAsync(
-                    ConversationId,
-                    Guid.NewGuid(),
-                    Guid.NewGuid(),
-                    sources[0].OperationalMandate.RelationshipId,
-                    sources,
-                    CancellationToken.None
-                )
-        );
-        Assert.Throws<ConversationStateConflictException>(
-            () =>
-                HttpConversationExecutionGateway.PrepareBatchExecution(
-                    Guid.NewGuid(),
-                    [sources[0]]
-                )
+        Assert.Throws<ConversationStateConflictException>(() =>
+            HttpConversationExecutionGateway.PrepareBatchExecution(Guid.NewGuid(), [sources[0]])
         );
     }
 

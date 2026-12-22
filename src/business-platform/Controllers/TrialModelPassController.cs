@@ -49,6 +49,8 @@ public sealed class TrialModelPassController(
             "reservationId",
             "reservedPaise",
             "layer",
+            "engagementKind",
+            "executionRef",
         ],
         StringComparer.Ordinal
     );
@@ -81,7 +83,11 @@ public sealed class TrialModelPassController(
                     Text(body, "toolRequestId", 36),
                     GuidOf(body, "reservationId"),
                     Long(body, "reservedPaise"),
-                    Text(body, "layer", 64)
+                    Text(body, "layer", 64),
+                    body.TryGetProperty("engagementKind", out _)
+                        ? Text(body, "engagementKind", 16)
+                        : TrialModelPassService.TrialKind,
+                    body.TryGetProperty("executionRef", out _) ? GuidOf(body, "executionRef") : null
                 );
                 var issued = await service.MintAsync(request, ct);
                 return Ok(

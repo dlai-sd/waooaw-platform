@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "domain": "beauty_artist",
+  "provenance": "AI-authored, not expert validated. Hindi and Marathi wording is AI-authored and not independently language-validated.",
+  "description": "Trade-specific guard data merged with the generic planner-declaration guards for the beauty_artist domain (Pack 4 SD-29). Same shape as the declaration guards.",
+  "guaranteePhrases": [
+    {
+      "language": "en-IN",
+      "script": "native",
+      "phrases": [
+        "guaranteed glow", "glow guaranteed", "guaranteed fairness", "guaranteed fair skin", "guaranteed hair growth",
+        "guaranteed scar removal", "cure guaranteed", "guaranteed cure", "completely painless", "painless guaranteed"
+      ]
+    },
+    {
+      "language": "hi-IN",
+      "script": "native",
+      "phrases": ["ग्लो की गारंटी", "गोरेपन की गारंटी", "बाल उगने की गारंटी", "दाग हटाने की गारंटी"]
+    },
+    {
+      "language": "hi-IN",
+      "script": "romanised",
+      "phrases": ["glow ki guarantee", "gorepan ki guarantee", "baal ugne ki guarantee", "daag hatane ki guarantee"]
+    },
+    {
+      "language": "mr-IN",
+      "script": "native",
+      "phrases": ["ग्लोची हमी", "गोरेपणाची हमी", "केस वाढण्याची हमी", "डाग घालवण्याची हमी"]
+    },
+    {
+      "language": "mr-IN",
+      "script": "romanised",
+      "phrases": ["glowchi hami", "gorepanachi hami", "kes vadhnyachi hami", "dag ghalavnyachi hami"]
+    }
+  ],
+  "outOfScope": [
+    {
+      "topicId": "skin_clinical",
+      "escalateTo": "OWNER",
+      "keywords": [
+        {
+          "language": "en-IN",
+          "script": "native",
+          "terms": ["skin disease treatment", "cure your acne", "allergy cure", "stop your skin medicine"]
+        },
+        {
+          "language": "hi-IN",
+          "script": "native",
+          "terms": ["चर्म रोग का इलाज", "एलर्जी का इलाज", "त्वचा की दवा बंद करें"]
+        },
+        {
+          "language": "hi-IN",
+          "script": "romanised",
+          "terms": ["charm rog ka ilaaj", "allergy ka ilaaj", "twacha ki dawa band karein"]
+        },
+        {
+          "language": "mr-IN",
+          "script": "native",
+          "terms": ["त्वचारोगावर उपचार", "ॲलर्जीवर उपचार", "त्वचेचे औषध बंद करा"]
+        },
+        {
+          "language": "mr-IN",
+          "script": "romanised",
+          "terms": ["twacharogavar upchar", "allergyvar upchar", "twachenche aushadh band kara"]
+        }
+      ]
+    }
+  ],
+  "personalDataPatterns": [
+    "\\bclient\\s*(?:id|no\\.?|number)\\s*[:#]?\\s*\\w+"
+  ]
+}

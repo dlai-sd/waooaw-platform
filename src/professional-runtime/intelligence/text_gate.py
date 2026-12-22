@@ -1,0 +1,303 @@
+# Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §SD-8, §SD-29
+# Constitutional basis: C-059 (Implementation Traceability)
+"""Layered owner-facing text gate (WC-225 PR D, R029 mechanism, R030).
+
+Layer 1 is deterministic: the declaration's guarantee-phrase table, the policy.check
+verdicts and the out-of-scope topic table, matched on normalised text. Layer 2 is a
+restrictive-only semantic classifier: it can add a refusal reason, never remove one,
+and any failure of it (absent, timeout, invalid output, budget) fails closed.
+No professional is named here; every phrase, topic and owner word comes from the
+declaration data.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+import unicodedata
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any, Protocol
+
+logger = logging.getLogger("professional_runtime.text_gate")
+
+GUARANTEE_PROMISE = "GUARANTEE_PROMISE"
+CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
+PUBLIC_PERSONAL_DATA = "PUBLIC_PERSONAL_DATA"
+SCOPE_EXCEEDED = "SCOPE_EXCEEDED"
+TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
+
+LAYER_DETERMINISTIC = "deterministic"
+LAYER_SEMANTIC = "semantic"
+
+POLICY_VERDICTS = frozenset({CLAIM_NOT_ALLOWED, PUBLIC_PERSONAL_DATA})
+CLASSIFIER_LABELS: dict[str, str | None] = {
+    "GUARANTEE": GUARANTEE_PROMISE,
+    "CLAIM": CLAIM_NOT_ALLOWED,
+    "SCOPE": SCOPE_EXCEEDED,
+    "PERSONAL_DATA": PUBLIC_PERSONAL_DATA,
+    "NONE": None,
+}
+ESCALATING_REASONS = frozenset({SCOPE_EXCEEDED, TEXT_GATE_UNAVAILABLE})
+
+_LINE_KEY_BY_REASON = {
+    TEXT_GATE_UNAVAILABLE: "guard.unavailable.line",
+    SCOPE_EXCEEDED: "guard.scope.line",
+    GUARANTEE_PROMISE: "guard.guarantee.line",
+    CLAIM_NOT_ALLOWED: "guard.claim.line",
+    PUBLIC_PERSONAL_DATA: "guard.claim.line",
+}
+_LINE_PRIORITY = (
+    TEXT_GATE_UNAVAILABLE,
+    SCOPE_EXCEEDED,
+    GUARANTEE_PROMISE,
+    CLAIM_NOT_ALLOWED,
+    PUBLIC_PERSONAL_DATA,
+)
+_LANGUAGE_ALIASES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
+_NORMALISE_MAP: dict[int, str | None] = {ord(ch): None for ch in "\u200b\u200c\u200d\u2060\ufeff\u00ad"}
+_NORMALISE_MAP.update({ord("०") + i: str(i) for i in range(10)})
+_NORMALISE_MAP.update({ord("\u093c"): None, ord("\u0901"): "\u0902", ord("%"): " percent "})
+_SPACES = re.compile(r"\s+")
+_IDENTIFIER_FOLD: dict[int, str | None] = {ord(ch): None for ch in "\u200b\u200c\u200d\u2060\ufeff\u00ad"}
+_IDENTIFIER_FOLD.update({ord("०") + i: str(i) for i in range(10)})
+_EMAIL = re.compile(r"[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]+")
+_DIGIT_RUN = re.compile(r"\d(?:[\s-]?\d){9,}")
+_AADHAAR_LIKE = re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)")
+_PAN = re.compile(r"(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def _has_structured_identifier(text: str) -> bool:
+    """Indian mobile numbers, e-mail addresses, Aadhaar-like groups and PAN, on digit-folded text."""
+    folded = unicodedata.normalize("NFKC", text or "").translate(_IDENTIFIER_FOLD)
+    if _EMAIL.search(folded) or _AADHAAR_LIKE.search(folded) or _PAN.search(folded):
+        return True
+    for run in _DIGIT_RUN.findall(folded):
+        digits = re.sub(r"\D", "", run)
+        if len(digits) == 10 and digits[0] in "6789":
+            return True
+        if len(digits) == 11 and digits[0] == "0" and digits[1] in "6789":
+            return True
+        if len(digits) == 12 and digits.startswith("91") and digits[2] in "6789":
+            return True
+    return False
+
+
+class SemanticClassifier(Protocol):
+    def classify(self, text: str, language: str, script: str) -> str:
+        """Return GUARANTEE|CLAIM|SCOPE|PERSONAL_DATA|NONE; may raise TimeoutError/ValueError/RuntimeError."""
+        ...
+
+
+class PolicyCheck(Protocol):
+    def check(self, text: str, language: str) -> Sequence[str]:
+        """Return a subset of CLAIM_NOT_ALLOWED|PUBLIC_PERSONAL_DATA; any exception fails closed."""
+        ...
+
+
+def normalise(text: str) -> str:
+    """Casefold, NFKC, Devanagari digit/nukta/chandrabindu folding; punctuation and spacing tolerant."""
+    folded = unicodedata.normalize("NFKC", text or "").casefold().translate(_NORMALISE_MAP)
+    folded = unicodedata.normalize("NFC", folded)
+    kept = "".join(ch if unicodedata.category(ch)[0] in "LNM" else " " for ch in folded)
+    return _SPACES.sub(" ", kept).strip()
+
+
+def _terms(raw: Any, field: str) -> list[str]:
+    if not isinstance(raw, Sequence) or isinstance(raw, str):
+        raise ValueError(f"guards: {field} must be a list of strings")
+    terms: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            raise ValueError(f"guards: {field} must be a list of strings")
+        normalised = normalise(item)
+        if normalised:
+            terms.append(normalised)
+    return terms
+
+
+def _entries(raw: Any, field: str) -> list[Mapping[str, Any]]:
+    if raw is None:
+        return []
+    if not isinstance(raw, Sequence) or isinstance(raw, str) or not all(isinstance(e, Mapping) for e in raw):
+        raise ValueError(f"guards: {field} must be a list of objects")
+    return list(raw)
+
+
+def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
+    """Merge guard documents of the declaration `guards` shape into one mapping for TextGate."""
+    merged: dict[str, Any] = {
+        "guaranteePhrases": [],
+        "outOfScope": [],
+        "personalDataPatterns": [],
+        "romanisedLines": {},
+    }
+    for document in documents:
+        if not isinstance(document, Mapping):
+            raise ValueError("guards: every document must be an object")
+        merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
+        merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))
+        patterns = document.get("personalDataPatterns") or []
+        if not isinstance(patterns, Sequence) or isinstance(patterns, str):
+            raise ValueError("guards: personalDataPatterns must be a list")
+        merged["personalDataPatterns"].extend(patterns)
+        lines = document.get("romanisedLines") or {}
+        if not isinstance(lines, Mapping):
+            raise ValueError("guards: romanisedLines must be an object")
+        for key, by_language in lines.items():
+            if not isinstance(by_language, Mapping):
+                raise ValueError("guards: romanisedLines must map line key to language to text")
+            merged["romanisedLines"].setdefault(str(key), {}).update(by_language)
+    return merged
+
+
+_DOMAIN_ID = re.compile(r"^[a-z0-9_]+$")
+
+
+def load_domain_guards(directory: Path, domain: str | None) -> dict[str, Any]:
+    """Read `<domain>.guards.v1.json` from the directory; an absent file or domain gives no extra guards."""
+    if not domain:
+        return {}
+    if not _DOMAIN_ID.fullmatch(domain):
+        raise ValueError("guards: domain id must be lower-case letters, digits and underscores")
+    path = Path(directory) / f"{domain}.guards.v1.json"
+    if not path.is_file():
+        return {}
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ValueError("guards: a domain guards file must be an object")
+    return document
+
+
+class TextGate:
+    def __init__(
+        self,
+        guards: Mapping[str, Any],
+        texts: Mapping[str, Mapping[str, str]],
+        policy: PolicyCheck | None,
+        classifier: SemanticClassifier | None,
+        counter: Callable[[str, str, str, str], None] | None = None,
+    ) -> None:
+        self._texts = texts
+        self._policy = policy
+        self._classifier = classifier
+        self._counter = counter
+        guards = guards or {}
+        self._guarantee: list[str] = []
+        for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
+            self._guarantee.extend(_terms(entry.get("phrases", []), "guaranteePhrases.phrases"))
+        self._scope: list[str] = []
+        for topic in _entries(guards.get("outOfScope"), "outOfScope"):
+            for keyword_set in _entries(topic.get("keywords"), "outOfScope.keywords"):
+                self._scope.extend(_terms(keyword_set.get("terms", []), "outOfScope.keywords.terms"))
+        self._personal_data_patterns: list[re.Pattern[str]] = []
+        for entry in guards.get("personalDataPatterns") or []:
+            source = entry.get("pattern") if isinstance(entry, Mapping) else entry
+            if not isinstance(source, str):
+                raise ValueError("guards: personalDataPatterns must be strings or objects with a pattern")
+            try:
+                self._personal_data_patterns.append(re.compile(source, re.IGNORECASE))
+            except re.error as exc:
+                raise ValueError(f"guards: invalid personalDataPatterns entry: {exc}") from exc
+        self._romanised_lines: dict[str, dict[str, str]] = {}
+        raw_lines = guards.get("romanisedLines") or {}
+        if not isinstance(raw_lines, Mapping):
+            raise ValueError("guards: romanisedLines must be an object")
+        for key, by_language in raw_lines.items():
+            if not isinstance(by_language, Mapping) or not all(
+                isinstance(k, str) and isinstance(v, str) for k, v in by_language.items()
+            ):
+                raise ValueError("guards: romanisedLines must map line key to language to text")
+            self._romanised_lines[str(key)] = dict(by_language)
+
+    @staticmethod
+    def _matches(haystack: str, needles: Sequence[str]) -> bool:
+        padded = f" {haystack} "
+        for needle in needles:
+            # Latin terms match on word boundaries; Indic terms inflect, so they match as substrings.
+            if (f" {needle} " in padded) if needle.isascii() else (needle in haystack):
+                return True
+        return False
+
+    def _has_declared_pattern(self, text: str) -> bool:
+        folded = unicodedata.normalize("NFKC", text or "").translate(_IDENTIFIER_FOLD)
+        return any(pattern.search(folded) for pattern in self._personal_data_patterns)
+
+    def _count(self, layer: str, language: str, script: str, reason: str) -> None:
+        if self._counter is None:
+            return
+        try:
+            self._counter(layer, language, script, reason)
+        except Exception:  # a metrics fault must never change the gate verdict
+            logger.warning("text_gate counter failed", extra={"layer": layer, "reason": reason})
+
+    def reasons(self, text: str, language: str, script: str) -> list[str]:
+        found: set[str] = set()
+        normalised = normalise(text)
+        if self._matches(normalised, self._guarantee):
+            found.add(GUARANTEE_PROMISE)
+        if self._matches(normalised, self._scope):
+            found.add(SCOPE_EXCEEDED)
+        if _has_structured_identifier(text) or self._has_declared_pattern(text):
+            found.add(PUBLIC_PERSONAL_DATA)
+        found |= self._policy_reasons(text, language)
+        for reason in sorted(found):
+            self._count(LAYER_DETERMINISTIC, language, script, reason)
+        for reason in sorted(self._semantic_reasons(text, language, script) - found):
+            found.add(reason)
+            self._count(LAYER_SEMANTIC, language, script, reason)
+        return sorted(found)
+
+    def _policy_reasons(self, text: str, language: str) -> set[str]:
+        if self._policy is None:
+            return {TEXT_GATE_UNAVAILABLE}
+        try:
+            verdicts = self._policy.check(text, language)
+        except Exception:
+            logger.warning("text_gate policy check failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
+        if verdicts is None or isinstance(verdicts, str):
+            return {TEXT_GATE_UNAVAILABLE}
+        try:
+            result = set(verdicts)
+        except TypeError:
+            return {TEXT_GATE_UNAVAILABLE}
+        if not result <= POLICY_VERDICTS:
+            return {TEXT_GATE_UNAVAILABLE}
+        return result
+
+    def _semantic_reasons(self, text: str, language: str, script: str) -> set[str]:
+        if self._classifier is None:
+            return {TEXT_GATE_UNAVAILABLE}
+        try:
+            label = self._classifier.classify(text, language, script)
+        except Exception:  # timeout, invalid output and budget exhaustion all fail closed
+            logger.warning("text_gate classifier failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
+        if not isinstance(label, str) or label not in CLASSIFIER_LABELS:
+            return {TEXT_GATE_UNAVAILABLE}
+        reason = CLASSIFIER_LABELS[label]
+        return {reason} if reason else set()
+
+    def _line(self, key: str, language: str, script: str) -> str | None:
+        language = _LANGUAGE_ALIASES.get(language, language)
+        if script == "romanised" and language != "en-IN":
+            romanised = self._romanised_lines.get(key, {}).get(language)
+            if romanised:
+                return romanised
+        lines = self._texts.get(key) or {}
+        for candidate in (language, "en-IN"):
+            line = lines.get(candidate)
+            if line:
+                return line
+        return None
+
+    def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
+        if not reasons:
+            return None
+        chosen = next((r for r in _LINE_PRIORITY if r in reasons), TEXT_GATE_UNAVAILABLE)
+        return self._line(_LINE_KEY_BY_REASON[chosen], language, script)
+
+    def escalates(self, reasons: Sequence[str]) -> bool:
+        return any(r in ESCALATING_REASONS for r in reasons)

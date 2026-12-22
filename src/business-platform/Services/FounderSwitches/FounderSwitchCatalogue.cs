@@ -4,6 +4,7 @@
 
 using Waooaw.BusinessPlatform.Services.FounderViewAs;
 using Waooaw.BusinessPlatform.Services.TrialEndHire;
+using Waooaw.BusinessPlatform.Services.TrialPass;
 
 namespace Waooaw.BusinessPlatform.Services.FounderSwitches;
 
@@ -334,6 +335,20 @@ public static class FounderSwitchCatalogue
                 Skills,
                 BpPr,
                 ["SkillEngine:ContextReadEnabled"]
+            ),
+            Flag(
+                "dma_professional_loop_enabled",
+                "The professional reasons turn by turn in the owner conversation (the common intelligence loop), inside one reserved allowance per turn",
+                Skills,
+                BpPr,
+                [ProfessionalLoopSwitches.KeyFor("DIGITAL_MARKETING_LOCAL_SERVICE")],
+                [
+                    After(
+                        "dma_conversation_layer_enabled",
+                        "Skills can answer in the owner conversation."
+                    ),
+                ],
+                live: true
             ),
             Flag(
                 "dma_improvement_ledger_enabled",

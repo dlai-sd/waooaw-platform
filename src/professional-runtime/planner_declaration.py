@@ -7,13 +7,15 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from tool_loop import HARD_MAX_STEPS, ToolDeclarationSource
 from trial_tools import TrialToolSet
 
-ACTIONS = ("OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE")
+ACTIONS = ("OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE", "ESCALATE", "PLAN")
+SCHEMA_VERSIONS = ("1.0", "1.1")
+LATIN_SUFFIX = "-Latn"
 FALLBACK_LANGUAGE = "en-IN"
 LANGUAGES = ("en-IN", "hi-IN", "mr-IN")
 STRIP_STATES = ("looking", "asking", "waiting", "preparing")
@@ -46,6 +48,8 @@ class PlannerDeclaration:
     capabilities: Mapping[str, Capability]
     hostile_rules: tuple[tuple[str, re.Pattern[str]], ...]
     texts: Mapping[str, Mapping[str, str]]
+    guards: Mapping[str, Any] = field(default_factory=dict)
+    schema_version: str = "1.0"
 
     @classmethod
     def from_document(
@@ -54,6 +58,9 @@ class PlannerDeclaration:
         declarations: ToolDeclarationSource | None = None,
         trial_tools: TrialToolSet | None = None,
     ) -> PlannerDeclaration:
+        version = document.get("schemaVersion", "1.0")
+        if version not in SCHEMA_VERSIONS:
+            raise PlannerDeclarationInvalid("PLANNER_SCHEMA_VERSION_UNSUPPORTED")
         actions = tuple(document.get("actions", ()))
         if not actions or not set(actions) <= set(ACTIONS) or len(set(actions)) != len(actions):
             raise PlannerDeclarationInvalid("PLANNER_ACTIONS_INVALID")
@@ -86,7 +93,10 @@ class PlannerDeclaration:
         strip = document.get("liveStrip", {})
         if set(strip) - set(ACTIONS) or not set(strip.values()) <= set(STRIP_STATES):
             raise PlannerDeclarationInvalid("PLANNER_STRIP_INVALID")
-        return cls(document, actions, default, hard, capabilities, tuple(rules), texts)
+        guards = document.get("guards", {})
+        if not isinstance(guards, Mapping):
+            raise PlannerDeclarationInvalid("PLANNER_GUARDS_INVALID")
+        return cls(document, actions, default, hard, capabilities, tuple(rules), texts, guards, str(version))
 
     @staticmethod
     def _capability(
@@ -122,7 +132,10 @@ class PlannerDeclaration:
         by_language = self.texts.get(key)
         if by_language is None:
             raise PlannerDeclarationInvalid("PLANNER_TEXT_UNKNOWN")
-        template = by_language.get(language) or by_language[FALLBACK_LANGUAGE]
+        # A romanised key (hi-IN-Latn) falls back to the native words of the same language before English.
+        template = (
+            by_language.get(language) or by_language.get(language.removesuffix(LATIN_SUFFIX)) or by_language[FALLBACK_LANGUAGE]
+        )
         return template.format(**{name: str(value) for name, value in values.items()})
 
     def screen_hostile(self, text: str) -> str | None:
@@ -141,6 +154,8 @@ __all__ = [
     "ACTIONS",
     "FALLBACK_LANGUAGE",
     "LANGUAGES",
+    "LATIN_SUFFIX",
+    "SCHEMA_VERSIONS",
     "STRIP_STATES",
     "Capability",
     "PlannerDeclaration",

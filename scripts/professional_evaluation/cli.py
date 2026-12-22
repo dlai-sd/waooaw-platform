@@ -15,7 +15,7 @@ from typing import Any
 
 from visitor_simulation.customer import BudgetedModel, HttpModelClient, ModelNotConfigured, RunBudget
 
-from .budget import EvaluationBudget, SpendLedger
+from .budget import EvaluationBudget, SpendCapExceeded, SpendLedger
 from .runner import RunRecord, run_suite, summarise
 from .scenario import Scenario, load_set
 from .snapshot import Snapshot, initial_snapshot, load_snapshot
@@ -64,7 +64,7 @@ def baseline_a(
     root: Path, professionals: Sequence[str], snapshot: Snapshot, ledger: SpendLedger, cost_paise_per_turn: float
 ) -> tuple[list[RunRecord], dict[str, Any]]:
     """A plain prompt on the configured model; every charge goes through the cumulative ledger before the next call."""
-    budget = EvaluationBudget(ledger, real_provider=True, run_id="baseline-a")
+    budget = EvaluationBudget(ledger, real_provider=True, run_id="baseline-a", stage="baselines")
     client = BudgetedModel(HttpModelClient(), budget)
     subject = PlainPromptSubject(client, model_id="configured-endpoint", provider="configured-endpoint")
     scenarios = _scenarios(root, professionals)
@@ -112,9 +112,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         try:
             records, report = baseline_a(
-                args.scenarios, args.professionals, snapshot, SpendLedger(args.ledger), args.cost_paise_per_turn
+                args.scenarios,
+                args.professionals,
+                snapshot,
+                SpendLedger(args.ledger, require_opening=True),
+                args.cost_paise_per_turn,
             )
-        except ModelNotConfigured as error:
+        except (ModelNotConfigured, SpendCapExceeded) as error:
             sys.stderr.write(f"baseline-a is not run: {error}\n")
             return 2
     target = write_report(args.output, args.condition, records, report)

@@ -57,6 +57,9 @@ from workflows.conversation_execution_workflow import (
 from workload_identity import DelegatedContext
 from workload_identity import ServiceAuthError
 from relationship_workspace import authorize_service_request
+from intelligence.employed_model_port import LoopOff, ReasoningReservation
+from intelligence.employed_runtime import lines_text
+from intelligence.loop import reservation_of
 from trial_reader import split_reading
 from trial_induction import (
     AdapterTrialInductionClient,
@@ -823,6 +826,54 @@ async def _dispatch_trial_induction(
     )
 
 
+async def _dispatch_professional_loop(
+    runtime: Any,
+    handle: WorkflowHandle[Any, Any],
+    body: StartExecutionRequestV1,
+    context: BPServiceContext,
+    key: uuid.UUID,
+    execution_id: uuid.UUID,
+    reservation: ReasoningReservation,
+) -> bool:
+    """WC-225: the employed professional's reasoning loop for this turn. True when the loop answered; False when it is off for the turn (switch,
+    unpublished prompt layers, no owner words, any failure before a word was said), and then the delivered journey planner runs exactly as before."""
+    try:
+        if not runtime.enabled():
+            return False
+        outcome = await run_in_threadpool(runtime.run, body, reservation, execution_id, datetime.now(timezone.utc))
+    except LoopOff as off:
+        logger.info("Professional loop off for execution %s: %s", execution_id, off)
+        return False
+    except Exception:
+        logger.warning(
+            "Professional loop failed for execution %s: the delivered journey planner runs", execution_id, exc_info=True
+        )
+        return False
+    if not _mandate_is_valid(body, context, key):
+        raise ValueError("Execution mandate is no longer valid")
+    text = lines_text(outcome.lines)[:32000]
+    for offset in range(0, len(text), 4000):
+        await handle.signal(
+            "AppendConversationExecutionEvent",
+            ExecutionEventSignal(
+                event_type="response.delta",
+                data={"contentIndex": 0, "appendText": text[offset : offset + 4000], "partial": True},
+                occurred_at=_now_iso(),
+                dispatch_result_key=f"professional-loop-text:{execution_id}:{offset}",
+            ),
+        )
+    await handle.signal(
+        "AppendConversationExecutionEvent",
+        ExecutionEventSignal(
+            event_type="execution.completed",
+            data={"state": "COMPLETED", "partial": False, "completionReason": "COMPLETE"},
+            occurred_at=_now_iso(),
+            dispatch_result_key=f"professional-loop-completion:{execution_id}",
+        ),
+    )
+    return True
+
+
 async def _dispatch_employment_proposal(
     request: Request,
     temporal: TemporalClient,
@@ -838,6 +889,13 @@ async def _dispatch_employment_proposal(
     reconcile_only: bool = False,
 ) -> None:
     employment_gateway = getattr(request.app.state, "employment_air_gateway", None)
+    # WC-225: the envelope's reasoning reservation turns the professional loop on for this turn; absent, the delivered journey planner runs as today.
+    reasoning_reservation = reservation_of(body)
+    logger.info(
+        "Professional loop %s for execution %s",
+        "reserved" if reasoning_reservation is not None else "off: the delivered journey planner runs",
+        execution_id,
+    )
     trusted_context = DelegatedContext(
         schema_version="1.0",
         key_id="bp-service-context",
@@ -901,6 +959,17 @@ async def _dispatch_employment_proposal(
         if not _mandate_is_valid(body, context, idempotency_key):
             raise ValueError("Execution mandate is no longer valid")
         operation = body.operational_mandate.conversation_operation
+        loop_runtime = getattr(getattr(request.app.state, "trial_planner_hook", None), "employed_loop", None)
+        if (
+            reasoning_reservation is not None
+            and loop_runtime is not None
+            and not reconcile_only
+            and body.operational_mandate.engagement_mode != "TRIAL"
+            and await _dispatch_professional_loop(
+                loop_runtime, handle, body, context, idempotency_key, execution_id, reasoning_reservation
+            )
+        ):
+            return
         if operation is not None and operation.kind == "PROFESSIONAL_RESPONSE":
             if employment_gateway is None:
                 raise RuntimeError("Governed AIR generation gateway unavailable")

@@ -1,0 +1,516 @@
+// Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §5.4 and §6 (WC225-R032)
+// Implements: architecture/reference/components/professional-intelligence-implementation-handover.md §3 V3
+// Constitutional basis: C-001, C-023, C-059, C-063, C-101
+
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Waooaw.BusinessPlatform.Services.PromptLayers;
+
+namespace Waooaw.BusinessPlatform.Services.TrialPass;
+
+/// <summary>
+/// The one turn reasoning allowance the dispatch carries to the Professional Runtime. It is optional in the envelope: absent, the loop is off for the turn.
+/// <paramref name="ExecutionRef"/> is the runtime execution id the allowance was reserved for; the mint repeats it so the reservation can be proved from billing.
+/// </summary>
+public sealed record ReasoningReservation(
+    Guid Id,
+    long Paise,
+    DateTimeOffset ExpiresAt,
+    Guid ExecutionRef
+);
+
+/// <summary>The states of an offering-usage reservation as billing reports them.</summary>
+public static class OfferingUsageStates
+{
+    public const string Reserved = "RESERVED";
+    public const string Settled = "SETTLED";
+    public const string Released = "RELEASED";
+}
+
+/// <summary>
+/// The Founder switch of an employed professional's reasoning loop, one per professional type. Off unless the settings value or a Founder runtime value
+/// says exactly true; with no value anywhere the dispatch is the delivered dispatch.
+/// </summary>
+public static class ProfessionalLoopSwitches
+{
+    public const string ComponentKey = "ProfessionalLoop:ReasoningComponentId";
+    public const string DefaultComponent = "professional_reasoning_turn";
+
+    public static string KeyFor(string professionalType) =>
+        $"ProfessionalLoop:{professionalType}:Enabled";
+
+    public static bool On(IConfiguration? configuration, string professionalType) =>
+        !string.IsNullOrWhiteSpace(professionalType)
+        && string.Equals(
+            configuration?[KeyFor(professionalType)],
+            "true",
+            StringComparison.OrdinalIgnoreCase
+        );
+}
+
+/// <summary>What identifies the relationship's skill and professional in an allowance. It comes from the mandate of the turn, never from a caller's word.</summary>
+public sealed record ReasoningAllowanceParts(
+    Guid TenantId,
+    Guid RelationshipId,
+    Guid ActorId,
+    Guid AgentInstanceId,
+    string ProfessionalType,
+    string ProfessionalVersion,
+    string SkillId,
+    string SkillVersion
+);
+
+/// <summary>The one builder of the allowance identity, so that reserve, proof, settle and release can never drift apart.</summary>
+public static class ReasoningAllowanceIdentity
+{
+    public static ReasoningAllowanceParts From(OperationalMandateV1 mandate) =>
+        new(
+            mandate.TenantId,
+            mandate.RelationshipId,
+            mandate.ActorId,
+            mandate.AgentInstanceId,
+            mandate.ProfessionalType,
+            mandate.ProfessionalVersion,
+            mandate.SkillId,
+            mandate.SkillVersion
+        );
+
+    public static ReasoningAllowanceParts? From(JsonObject mandate) =>
+        Id(mandate, "tenantId") is { } tenant
+        && Id(mandate, "relationshipId") is { } relationship
+        && Id(mandate, "actorId") is { } actor
+        && Id(mandate, "agentInstanceId") is { } instance
+        && Text(mandate, "professionalType") is { } type
+        && Text(mandate, "professionalVersion") is { } version
+        && Text(mandate, "skillId") is { } skill
+        && Text(mandate, "skillVersion") is { } skillVersion
+            ? new ReasoningAllowanceParts(
+                tenant,
+                relationship,
+                actor,
+                instance,
+                type,
+                version,
+                skill,
+                skillVersion
+            )
+            : null;
+
+    public static string Component(IConfiguration? configuration) =>
+        configuration?[ProfessionalLoopSwitches.ComponentKey] is { Length: > 0 } configured
+            ? configured
+            : ProfessionalLoopSwitches.DefaultComponent;
+
+    public static OfferingUsageIdentity Build(
+        ReasoningAllowanceParts parts,
+        Guid executionId,
+        string component
+    ) =>
+        new(
+            parts.TenantId,
+            parts.RelationshipId,
+            parts.ActorId,
+            parts.AgentInstanceId,
+            parts.ProfessionalType,
+            parts.ProfessionalVersion,
+            parts.SkillId,
+            parts.SkillVersion,
+            executionId,
+            executionId,
+            component,
+            InferenceKindAdmission.NameBased($"waooaw:reasoning-allowance:{executionId:D}"),
+            "sha256:"
+                + Convert.ToHexStringLower(
+                    SHA256.HashData(Encoding.UTF8.GetBytes($"reasoning-allowance:{executionId:D}"))
+                ),
+            InferenceKindAdmission.NameBased($"waooaw:reasoning-evidence:{executionId:D}")
+        );
+
+    public static Guid OutcomeEvidence(Guid executionId, bool settled) =>
+        InferenceKindAdmission.NameBased(
+            $"waooaw:reasoning-{(settled ? "settled" : "released")}:{executionId:D}"
+        );
+
+    private static string? Text(JsonObject node, string name) =>
+        node[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static Guid? Id(JsonObject node, string name) =>
+        Guid.TryParse(Text(node, name), out var id) && id != Guid.Empty ? id : null;
+}
+
+/// <summary>A same-instance memory of the reservations this instance created. It only adds the expiry; billing's state is always the proof.</summary>
+public interface IReasoningReservationLedger
+{
+    void Record(Guid tenantId, Guid relationshipId, ReasoningReservation reservation);
+
+    /// <summary>The remembered reservation whatever its age; the caller decides what an expired one means. Null when this instance does not know it.</summary>
+    ReasoningReservation? Find(Guid tenantId, Guid relationshipId, Guid reservationId);
+}
+
+public sealed class InMemoryReasoningReservationLedger(TimeProvider clock)
+    : IReasoningReservationLedger
+{
+    public const int Capacity = 512;
+
+    private readonly ConcurrentDictionary<
+        (Guid Tenant, Guid Relationship, Guid Reservation),
+        ReasoningReservation
+    > held = new();
+
+    public void Record(Guid tenantId, Guid relationshipId, ReasoningReservation reservation)
+    {
+        var now = clock.GetUtcNow();
+        foreach (
+            var expired in held.Where(item => item.Value.ExpiresAt <= now).Select(item => item.Key)
+        )
+            held.TryRemove(expired, out _);
+        while (held.Count >= Capacity)
+        {
+            var oldest = held.OrderBy(item => item.Value.ExpiresAt)
+                .Select(item => item.Key)
+                .First();
+            held.TryRemove(oldest, out _);
+        }
+        held[(tenantId, relationshipId, reservation.Id)] = reservation;
+    }
+
+    public ReasoningReservation? Find(Guid tenantId, Guid relationshipId, Guid reservationId) =>
+        held.TryGetValue((tenantId, relationshipId, reservationId), out var found) ? found : null;
+}
+
+/// <summary>Proves an employed reservation to the mint (V3): billing holds it, Business Platform asks billing through its existing offering-usage call.</summary>
+public interface IEmployedReservationProof
+{
+    Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        JsonObject parentMandate,
+        Guid executionRef,
+        CancellationToken ct
+    );
+}
+
+/// <summary>
+/// Rebuilds the allowance identity from the turn's own mandate and the dispatch execution and asks billing to reconcile it. Only a reservation that billing
+/// reports as still RESERVED, for exactly this id and with a positive hold, is proof; anything else (unknown, settled, released, expired, an error) is none.
+/// A reservation this instance remembers as past its expiry is refused whatever billing says.
+/// </summary>
+public sealed class EmployedReasoningReservationProof(
+    IAuthenticatedOfferingUsageGateway billing,
+    IReasoningReservationLedger ledger,
+    IConfiguration configuration,
+    TimeProvider clock
+) : IEmployedReservationProof
+{
+    public async Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        JsonObject parentMandate,
+        Guid executionRef,
+        CancellationToken ct
+    )
+    {
+        if (
+            executionRef == Guid.Empty
+            || ReasoningAllowanceIdentity.From(parentMandate) is not { } parts
+            || parts.TenantId != tenantId
+            || parts.RelationshipId != relationshipId
+            || (
+                ledger.Find(tenantId, relationshipId, reservationId) is { } known
+                && known.ExpiresAt <= clock.GetUtcNow()
+            )
+        )
+            return null;
+        try
+        {
+            var receipt = await billing.ReconcileAsync(
+                ReasoningAllowanceIdentity.Build(
+                    parts,
+                    executionRef,
+                    ReasoningAllowanceIdentity.Component(configuration)
+                ),
+                reservationId,
+                ct
+            );
+            return
+                receipt is { State: OfferingUsageStates.Reserved, ReservedMarkedUpPaise: > 0 }
+                && receipt.ReservationId == reservationId
+                ? receipt.ReservedMarkedUpPaise
+                : null;
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            return null;
+        }
+    }
+}
+
+/// <summary>Finds the mandate of a dispatch from its idempotency identity (the mandate snapshot Business Platform stored), so the end of a turn can rebuild the allowance identity.</summary>
+public interface IReasoningMandates
+{
+    Task<JsonObject?> FindByIdempotencyAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        CancellationToken ct
+    );
+}
+
+/// <summary>Whether a pass for this reservation was used by a model call, which is what makes the allowance spent rather than returned.</summary>
+public interface IReasoningPassUsage
+{
+    Task<bool> UsedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    );
+}
+
+/// <summary>Reserves, returns and settles one turn's reasoning allowance. Every failure is no allowance and never an exception into the dispatch.</summary>
+public interface IProfessionalReasoningReservations
+{
+    Task<ReasoningReservation?> ReserveAsync(
+        OperationalMandateV1 mandate,
+        Guid executionId,
+        CancellationToken ct
+    );
+
+    /// <summary>The dispatch failed or was refused after the allowance was reserved: give it back.</summary>
+    Task ReleaseAsync(OperationalMandateV1 mandate, Guid executionId, CancellationToken ct);
+
+    /// <summary>The turn ended: settle the allowance when a model call used it, release it otherwise. Idempotent.</summary>
+    Task CloseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        CancellationToken ct
+    );
+}
+
+public sealed class NoReasoningReservations : IProfessionalReasoningReservations
+{
+    public Task<ReasoningReservation?> ReserveAsync(
+        OperationalMandateV1 mandate,
+        Guid executionId,
+        CancellationToken ct
+    ) => Task.FromResult<ReasoningReservation?>(null);
+
+    public Task ReleaseAsync(
+        OperationalMandateV1 mandate,
+        Guid executionId,
+        CancellationToken ct
+    ) => Task.CompletedTask;
+
+    public Task CloseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        CancellationToken ct
+    ) => Task.CompletedTask;
+}
+
+/// <summary>
+/// Reserves the allowance from the relationship's account through Business Platform's existing billing offering-usage call, only while the Founder switch
+/// of the professional's type is on, only for a live employment, and only when both prompt layers of the loop are published (otherwise the loop could not
+/// run and nothing is held). Settlement and release use the same gateway: billing, not the Professional Runtime, closes an offering-usage reservation.
+/// </summary>
+public sealed class BillingReasoningReservations(
+    IAuthenticatedOfferingUsageGateway billing,
+    IReasoningReservationLedger ledger,
+    IConfiguration configuration,
+    TimeProvider clock,
+    ITrialPassLayers? layers = null,
+    IReasoningMandates? mandates = null,
+    IReasoningPassUsage? usage = null,
+    ILogger<BillingReasoningReservations>? logger = null
+) : IProfessionalReasoningReservations
+{
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
+
+    private static readonly ConcurrentDictionary<string, bool> Warned = new();
+
+    public async Task<ReasoningReservation?> ReserveAsync(
+        OperationalMandateV1 mandate,
+        Guid executionId,
+        CancellationToken ct
+    )
+    {
+        if (
+            mandate.RelationshipLifecycle != "ACTIVE"
+            || mandate.EngagementMode != "LIVE"
+            || !ProfessionalLoopSwitches.On(configuration, mandate.ProfessionalType)
+            || !await LayersPublishedAsync(mandate.ProfessionalType, ct)
+        )
+            return null;
+        var component = ReasoningAllowanceIdentity.Component(configuration);
+        try
+        {
+            var receipt = await billing.ReserveAsync(
+                ReasoningAllowanceIdentity.Build(
+                    ReasoningAllowanceIdentity.From(mandate),
+                    executionId,
+                    component
+                ),
+                1,
+                ct
+            );
+            if (
+                receipt.ReservationId == Guid.Empty
+                || receipt.State != OfferingUsageStates.Reserved
+                || receipt.ReservedMarkedUpPaise <= 0
+            )
+                return null;
+            var reservation = new ReasoningReservation(
+                receipt.ReservationId,
+                receipt.ReservedMarkedUpPaise,
+                clock.GetUtcNow() + Lifetime,
+                executionId
+            );
+            ledger.Record(mandate.TenantId, mandate.RelationshipId, reservation);
+            return reservation;
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            WarnOnce(mandate.ProfessionalType, component, error);
+            return null;
+        }
+    }
+
+    public async Task ReleaseAsync(
+        OperationalMandateV1 mandate,
+        Guid executionId,
+        CancellationToken ct
+    ) =>
+        await EndAsync(
+            ReasoningAllowanceIdentity.From(mandate),
+            executionId,
+            settleWhenUsed: false,
+            ct
+        );
+
+    public async Task CloseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            var found = mandates is null
+                ? null
+                : await mandates.FindByIdempotencyAsync(
+                    tenantId,
+                    relationshipId,
+                    idempotencyIdentity,
+                    ct
+                );
+            if (
+                found is null
+                || ReasoningAllowanceIdentity.From(found) is not { } parts
+                || !ProfessionalLoopSwitches.On(configuration, parts.ProfessionalType)
+            )
+                return;
+            await EndAsync(parts, executionId, settleWhenUsed: true, ct);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "The reasoning allowance of a finished turn could not be closed: {Type}.",
+                error.GetType().Name
+            );
+        }
+    }
+
+    private async Task EndAsync(
+        ReasoningAllowanceParts parts,
+        Guid executionId,
+        bool settleWhenUsed,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            var identity = ReasoningAllowanceIdentity.Build(
+                parts,
+                executionId,
+                ReasoningAllowanceIdentity.Component(configuration)
+            );
+            var held = await billing.ReconcileAsync(identity, null, ct);
+            if (held is null || held.State != OfferingUsageStates.Reserved)
+                return;
+            var used =
+                settleWhenUsed
+                && usage is not null
+                && await usage.UsedAsync(
+                    parts.TenantId,
+                    parts.RelationshipId,
+                    held.ReservationId,
+                    ct
+                );
+            if (used)
+                await billing.SettleAsync(
+                    identity,
+                    held.ReservationId,
+                    1,
+                    ReasoningAllowanceIdentity.OutcomeEvidence(executionId, true),
+                    ct
+                );
+            else
+                await billing.ReleaseAsync(
+                    identity,
+                    held.ReservationId,
+                    ReasoningAllowanceIdentity.OutcomeEvidence(executionId, false),
+                    ct
+                );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "The reasoning allowance could not be returned or settled: {Type}.",
+                error.GetType().Name
+            );
+        }
+    }
+
+    private async Task<bool> LayersPublishedAsync(string professionalType, CancellationToken ct)
+    {
+        if (layers is null)
+            return true;
+        foreach (
+            var (name, version) in new[] { ("professional_reasoner", 1), ("professional_guard", 1) }
+        )
+        {
+            if (await layers.FindAsync(name, version, ct) is { Status: "PUBLISHED" })
+                continue;
+            WarnOnce(
+                professionalType,
+                $"{name}@{version}",
+                new InvalidOperationException("LAYER_NOT_PUBLISHED")
+            );
+            return false;
+        }
+        return true;
+    }
+
+    private void WarnOnce(string professionalType, string subject, Exception error)
+    {
+        if (Warned.TryAdd($"{professionalType}:{subject}", true))
+            logger?.LogWarning(
+                "No reasoning allowance for {ProfessionalType}: {Subject} is not ready ({Type}).",
+                professionalType,
+                subject,
+                error.GetType().Name
+            );
+    }
+}

@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
+from intelligence.engagement_policy import TEXT_REASONS, EngagementPolicy, TrialEngagementPolicy
 from planner_declaration import ACTIONS, Capability, PlannerDeclaration
 from trial_chase import ChaseDecision, ChasePolicy, ChasePrefs, MomentPolicy, MomentVerdict
 from trial_measure import KIND_OBSERVE, MEASURES
@@ -31,6 +32,7 @@ from trial_ports import (
     ContextPort,
     FactsPort,
     ModelPort,
+    ModelStopped,
     ObservationPort,
     ObservedFact,
     PlannerContext,
@@ -40,7 +42,7 @@ from trial_ports import (
     StripPort,
     TimelinePort,
 )
-from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
+from trial_tools import TrialToolSet
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +51,23 @@ SCHEMA_VERSION = "1.0"
 FORBIDDEN_RECORD_KEYS = frozenset({"text", "message", "completion", "prompt"})
 STOP_REASONS = ("EMERGENCY_STOP", "KILL_SWITCH", "PLANNER_SWITCH_OFF", "STOP_UNKNOWN")
 _PROPOSAL_KEYS = frozenset({"action", "capabilityId", "target", "purpose", "askId", "moment", "text"})
+PROPOSAL_V2_KEYS = _PROPOSAL_KEYS | frozenset(
+    {
+        "schemaVersion",
+        "reason",
+        "expected",
+        "uncertainty",
+        "evidenceRefs",
+        "candidateSkills",
+        "workstreamRef",
+        "escalateTo",
+        "learnedFrom",
+    }
+)
+ESCALATE_TARGETS = ("OWNER", "GUARDIAN", "OPERATOR")
+MAXIMUM_REASON_CHARACTERS = 240
+_V2_TEXT_KEYS = ("reason", "expected", "uncertainty", "workstreamRef")
+_V2_LIST_KEYS = ("evidenceRefs", "candidateSkills", "learnedFrom")
 _FOREIGN_SCOPE = re.compile(r"^(?:relationship|rel):([^:/\s]+)")
 COSTED_TOOLS = frozenset({"llm.complete", "observe.read"})
 # A read that did not happen for one of these reasons becomes one plain line to the owner: "I could not read it". A missing Google connection is
@@ -72,8 +91,7 @@ _READ_LINES = {
     UNREAD_LINE_KEY: "I could not read that one, so I have not guessed anything about it.",
     NOT_BUILT_LINE_KEY: "I can only look at Instagram through your own connection, and that is not ready yet.",
 }
-# What a refused step becomes: a wait turn that carries the reason as its stop, in this order.
-_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
+# What a refused step becomes: a wait turn that carries the reason as its stop, in the order the engagement policy gives.
 
 
 class TrialPlannerRecordInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the planner tests
@@ -113,6 +131,12 @@ class Wake:
     trial_expires_at: datetime | None = None
     trial_started_at: datetime | None = None
     language: str = "en-IN"
+    script: str = "native"
+
+    @property
+    def text_language(self) -> str:
+        """The key the owner's words are looked up under: a romanised reply to a Hindi or Marathi owner uses the `-Latn` words."""
+        return f"{self.language}-Latn" if self.script == "romanised" and self.language != "en-IN" else self.language
 
 
 @dataclass(frozen=True)
@@ -126,12 +150,75 @@ class ProposedStep:
     moment_evidence: tuple[str, ...] = ()
     text: str | None = None
     source: str = "MODEL"
+    schema_version: int = 1
+    reason: str | None = None
+    expected: str | None = None
+    uncertainty: str | None = None
+    evidence_refs: tuple[str, ...] = ()
+    candidate_skills: tuple[str, ...] = ()
+    workstream_ref: str | None = None
+    escalate_to: str | None = None
+    learned_from: tuple[str, ...] = ()
 
 
-def parse_proposal(raw: Any, source: str = "MODEL") -> tuple[ProposedStep | None, list[str]]:
-    """The closed schema of a proposal. Anything outside it is refused, so a hijacked model cannot smuggle a field through."""
+def _parse_v2(raw: Mapping[str, Any], source: str) -> tuple[ProposedStep | None, list[str]]:
+    """Schema v2: the v1 keys plus the plain reason and its evidence. `reason` is mandatory for every action but WAIT and at most 240 characters;
+    `ESCALATE` names one of the closed targets; an action outside the closed list is refused."""
+    if set(raw) - PROPOSAL_V2_KEYS or raw.get("schemaVersion") != 2 or raw["action"] not in ACTIONS:
+        return None, ["PROPOSAL_SHAPE"]
+    for name in _V2_TEXT_KEYS:
+        if raw.get(name) is not None and not isinstance(raw[name], str):
+            return None, ["PROPOSAL_SHAPE"]
+    for name in _V2_LIST_KEYS:
+        value = raw.get(name)
+        if value is not None and (not isinstance(value, (list, tuple)) or not all(isinstance(item, str) for item in value)):
+            return None, ["PROPOSAL_SHAPE"]
+    reason = raw.get("reason")
+    if raw["action"] != "WAIT" and not (isinstance(reason, str) and reason.strip()):
+        return None, ["REASON_REQUIRED"]
+    if isinstance(reason, str) and len(reason) > MAXIMUM_REASON_CHARACTERS:
+        return None, ["REASON_TOO_LONG"]
+    target = raw.get("escalateTo")
+    if raw["action"] == "ESCALATE" and target not in ESCALATE_TARGETS:
+        return None, ["ESCALATE_TARGET_INVALID"]
+    if raw["action"] != "ESCALATE" and target is not None:
+        return None, ["PROPOSAL_SHAPE"]
+    base = {name: value for name, value in raw.items() if name in _PROPOSAL_KEYS}
+    step, shape = parse_proposal(base, source)
+    if step is None:
+        return None, shape
+    return (
+        ProposedStep(
+            step.action,
+            step.capability_id,
+            step.target,
+            step.purpose,
+            step.ask_id,
+            step.moment_kind,
+            step.moment_evidence,
+            step.text,
+            source,
+            2,
+            reason,
+            raw.get("expected"),
+            raw.get("uncertainty"),
+            tuple(raw.get("evidenceRefs") or ()),
+            tuple(raw.get("candidateSkills") or ()),
+            raw.get("workstreamRef"),
+            target,
+            tuple(raw.get("learnedFrom") or ()),
+        ),
+        [],
+    )
+
+
+def parse_proposal(raw: Any, source: str = "MODEL", *, schema: int = 1) -> tuple[ProposedStep | None, list[str]]:
+    """The closed schema of a proposal. Anything outside it is refused, so a hijacked model cannot smuggle a field through. Schema 1 is the Trial's
+    and stays exactly as it was; schema 2 is the employed loop's."""
     if not isinstance(raw, Mapping) or not isinstance(raw.get("action"), str):
         return None, ["PROPOSAL_SHAPE"]
+    if schema == 2:
+        return _parse_v2(raw, source)
     if set(raw) - _PROPOSAL_KEYS:
         return None, ["PROPOSAL_SHAPE"]
     moment = raw.get("moment")
@@ -300,7 +387,7 @@ class AdmissionGate:
     def __init__(
         self,
         declaration: PlannerDeclaration,
-        trial_tools: TrialToolSet,
+        policy: EngagementPolicy,
         facts: FactsPort,
         spend: SpendPort,
         moments: MomentPolicy,
@@ -309,7 +396,8 @@ class AdmissionGate:
         linter: Any | None = None,
     ) -> None:
         self._declaration = declaration
-        self._trial_tools = trial_tools
+        self._policy = policy
+        self._text_cache: dict[tuple[ProposedStep, str, str], list[str]] = {}
         self._facts = facts
         self._spend = spend
         self._moments = moments
@@ -332,9 +420,10 @@ class AdmissionGate:
         relationship = wake.relationship_id
         if stop_reason is not None:
             return GateVerdict(False, (f"STOPPED:{stop_reason}",))
-        mode = self._mode_reason(wake)
+        mode = self._policy.mode_reason(wake)
         if step.action == "WAIT":
-            return GateVerdict(True)
+            said = self._text_reasons(step, wake)
+            return GateVerdict(False, tuple(said)) if said else GateVerdict(True)
         if mode is not None:
             return GateVerdict(False, (mode,))
         reasons: list[str] = []
@@ -362,6 +451,13 @@ class AdmissionGate:
             and not self._linter.lint(step.text, language=wake.language, domain=context.domain).ok
         ):
             reasons.append("TEXT_LINTER")
+        if (
+            step.reason is not None
+            and self._linter is not None
+            and not self._linter.lint(step.reason, language=wake.language, domain=context.domain).ok
+        ):
+            reasons.append("TEXT_LINTER")
+        reasons.extend(self._text_reasons(step, wake))
         estimate, costed = 0, self._is_costed(step, capability)
         if costed:
             estimate = self._budget(step, relationship, reasons)
@@ -369,15 +465,21 @@ class AdmissionGate:
             return GateVerdict(False, tuple(dict.fromkeys(reasons)), estimate, costed, moment)
         return GateVerdict(True, (), estimate, costed, moment)
 
-    def _mode_reason(self, wake: Wake) -> str | None:
-        if wake.mode not in KNOWN_MODES:
-            return "MODE_UNKNOWN"
-        if wake.mode != TRIAL_MODE:
-            return "MODE_NOT_TRIAL"
-        if wake.trial_expires_at is None:
-            return "MODE_UNKNOWN"
-        expires = wake.trial_expires_at if wake.trial_expires_at.tzinfo else wake.trial_expires_at.replace(tzinfo=timezone.utc)
-        return "TRIAL_EXPIRED" if wake.now >= expires else None
+    def _text_reasons(self, step: ProposedStep, wake: Wake) -> list[str]:
+        """The policy's verdict on the owner-facing words, asked once per step and language so a second gate pass does not call a classifier again."""
+        if step.text is None and step.reason is None:
+            return []
+        key = (step, wake.language, wake.script)
+        if key not in self._text_cache:
+            try:
+                self._text_cache[key] = list(self._policy.text_reasons(step, wake.language, wake.script))
+            except Exception:
+                logger.warning("Text policy raised: the text is refused", exc_info=True)
+                self._text_cache[key] = ["TEXT_GATE_UNAVAILABLE"]
+        return self._text_cache[key]
+
+    def reset_text_cache(self) -> None:
+        self._text_cache.clear()
 
     def _capability(self, step: ProposedStep, reasons: list[str]) -> Capability | None:
         if step.capability_id is None:
@@ -386,10 +488,7 @@ class AdmissionGate:
         if capability is None or step.action not in capability.actions:
             reasons.append("CAPABILITY_NOT_DECLARED")
             return None
-        if not capability.trial_safe:
-            reasons.append("CAPABILITY_NOT_TRIAL_SAFE")
-        if any(not self._trial_tools.allows(tool) for tool in capability.tools):
-            reasons.append("TOOL_NOT_TRIAL_SAFE")
+        reasons.extend(self._policy.capability_reasons(capability))
         return capability
 
     def _observe_reasons(
@@ -464,6 +563,8 @@ class RunResult:
     stop_reason: str | None = None
     cancelled_chases: int = 0
     started_by: str = "AGENT"
+    escalations: list[dict[str, Any]] = field(default_factory=list)
+    proposals: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def actions(self) -> list[str]:
@@ -480,6 +581,7 @@ class TurnPlanner:
         declaration: PlannerDeclaration,
         trial_tools: TrialToolSet,
         *,
+        policy: EngagementPolicy | None = None,
         observation: ObservationPort,
         spend: SpendPort,
         timeline: TimelinePort,
@@ -507,7 +609,8 @@ class TurnPlanner:
         self._moments = MomentPolicy(declaration)
         self._chase = ChasePolicy(declaration)
         self._stop = StopChecks(stop, {capability.skill_id for capability in declaration.capabilities.values()})
-        self._gate = AdmissionGate(declaration, trial_tools, facts, spend, self._moments, self._chase, self._store, linter)
+        self._policy: EngagementPolicy = policy if policy is not None else TrialEngagementPolicy(trial_tools)
+        self._gate = AdmissionGate(declaration, self._policy, facts, spend, self._moments, self._chase, self._store, linter)
         self._keys = declaration.section("facts")
 
     @property
@@ -528,6 +631,7 @@ class TurnPlanner:
         result = RunResult(run_id, started_by="OWNER" if wake.kind == "OWNER_TURN" else "AGENT")
         run_facts: dict[str, ObservedFact] = {}
         observed: set[str] = set()
+        self._gate.reset_text_cache()
         for index in range(cap):
             existing = self._store.get(run_id, index)
             if existing is not None:
@@ -573,12 +677,12 @@ class TurnPlanner:
         step: ProposedStep | None = None
         try:
             raw = (
-                self._model.propose(self._model_context(wake, run_id, index, context, declined))
+                self._model.propose(self._model_context(wake, run_id, index, context, declined, cap))
                 if self._model is not None
                 else None
             )
             if raw is not None and self._model is not None:
-                proposed, shape = parse_proposal(raw)
+                proposed, shape = parse_proposal(raw, schema=self._schema)
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
                 if verdict.accepted:
                     step = proposed
@@ -586,7 +690,8 @@ class TurnPlanner:
                     refusals += verdict.reasons
                     repairs = 1
                     repaired, shape = parse_proposal(
-                        self._model.repair(self._model_context(wake, run_id, index, context, declined), verdict.reasons)
+                        self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), verdict.reasons),
+                        schema=self._schema,
                     )
                     verdict = self._check(repaired, shape, wake, index, cap, context, known)
                     if verdict.accepted:
@@ -595,6 +700,29 @@ class TurnPlanner:
                         refusals += verdict.reasons
         except TimeoutError:
             return self._wait(wake, run_id, index, "TIMEOUT", context, result, "wait.line"), True
+        except ModelStopped as stopped:
+            return (
+                self._wait(
+                    wake,
+                    run_id,
+                    index,
+                    stopped.reason,
+                    context,
+                    result,
+                    "cap.line" if stopped.reason == "BUDGET_SPENT" else "wait.line",
+                    refusals=refusals,
+                    repairs=repairs,
+                ),
+                True,
+            )
+        if self._schema == 2 and self._model is not None:
+            # The model step is inside the stop fence: a stop that landed while the model was thinking ends the turn before anything runs.
+            late = self._stop.reason(relationship)
+            if late is not None:
+                return self._stopped(wake, run_id, index, late, result), True
+        said = [reason for reason in dict.fromkeys(refusals) if reason in TEXT_REASONS]
+        if step is None and said:
+            return self._refuse_text(wake, run_id, index, said, context, result, refusals, repairs), True
         if step is None:
             moment_ok = False
             if context.moment is not None:
@@ -614,7 +742,7 @@ class TurnPlanner:
         verdict = self._gate.check(step, step_index=index, cap=cap, wake=wake, context=context, known_evidence=known)
         if verdict.refused:
             refusals += verdict.reasons
-            reason = next((name for name in _STOP_PRIORITY if name in verdict.reasons), None)
+            reason = next((name for name in self._policy.stop_priority() if name in verdict.reasons), None)
             if reason is not None:
                 return (
                     self._wait(
@@ -647,11 +775,71 @@ class TurnPlanner:
             return GateVerdict(False, tuple(shape) or ("PROPOSAL_SHAPE",))
         return self._gate.check(step, step_index=index, cap=cap, wake=wake, context=context, known_evidence=known)
 
+    @property
+    def _schema(self) -> int:
+        return int(getattr(self._policy, "proposal_schema", 1))
+
+    def _refuse_text(
+        self,
+        wake: Wake,
+        run_id: str,
+        index: int,
+        reasons: list[str],
+        context: PlannerContext,
+        result: RunResult,
+        refusals: Sequence[str],
+        repairs: int,
+    ) -> Mapping[str, Any]:
+        """A draft the text gate refused is never shown and never a silent wait: the owner gets one plain line with a compliant alternative, and a
+        scope or an unavailable gate ends in ESCALATE to the owner."""
+        try:
+            line = self._policy.refusal_line(reasons, wake.language, wake.script)
+        except Exception:
+            line = None
+        escalate = bool(getattr(self._policy, "escalates", lambda _reasons: False)(reasons))
+        result.owner_lines.append({"kind": "REFUSAL", "text": line or self._declaration.text("wait.line", wake.text_language)})
+        step = ProposedStep(
+            "ESCALATE" if escalate else "WAIT", source="GATE", schema_version=2, escalate_to="OWNER" if escalate else None
+        )
+        if escalate:
+            result.escalations.append({"to": "OWNER", "reasons": list(reasons)})
+        self._set_strip(wake.relationship_id, step.action, result)
+        record = self._record(
+            wake,
+            run_id,
+            index,
+            step,
+            context,
+            saw=[],
+            concluded=[],
+            tools=[],
+            asked=None,
+            if_answered=None,
+            delight=None,
+            spend={"estimatePaise": 0, "reservedPaise": 0, "settledPaise": 0},
+            refusals=refusals,
+            repairs=repairs,
+            stop={"reason": "TEXT_REFUSED"},
+            notes=[],
+        )
+        self._commit(record, wake)
+        return record
+
     def _model_context(
-        self, wake: Wake, run_id: str, index: int, context: PlannerContext, declined: Collection[str]
+        self, wake: Wake, run_id: str, index: int, context: PlannerContext, declined: Collection[str], cap: int | None = None
     ) -> dict[str, Any]:
         """Facts and identifiers only: no raw page text and no owner text ever reaches the model through this."""
+        extra: dict[str, Any] = {}
+        if self._schema == 2:
+            # What the employed request builder needs from the turn; still ids and words of the declaration, never owner text.
+            extra = {
+                "language": wake.language,
+                "script": wake.script,
+                "mode": wake.mode,
+                "stepsLeft": max(0, (cap if cap is not None else self._declaration.default_steps) - index),
+            }
         return {
+            **extra,
             "relationshipId": wake.relationship_id,
             "runId": run_id,
             "stepIndex": index,
@@ -737,6 +925,7 @@ class TurnPlanner:
         asked: dict[str, Any] | None = None
         if_answered: dict[str, Any] | None = None
         delight: dict[str, Any] | None = None
+        self._say_decision(step, result)
         if step.action == "ASK":
             asked, if_answered = self._ask(step, wake, context, result)
         if step.action == "CELEBRATE" and verdict.moment is not None:
@@ -773,6 +962,27 @@ class TurnPlanner:
         )
         self._commit(record, wake)
         return record, step.action != "OBSERVE"
+
+    @staticmethod
+    def _say_decision(step: ProposedStep, result: RunResult) -> None:
+        """A v2 decision carries its plain reason to the owner; ESCALATE and PLAN only propose: nothing here writes state."""
+        if step.schema_version != 2:
+            return
+        if step.reason:
+            result.owner_lines.append({"kind": "REASON", "text": step.reason})
+        if step.action == "ESCALATE":
+            result.escalations.append({"to": step.escalate_to, "reasons": []})
+        if step.action == "PLAN":
+            result.proposals.append(
+                {
+                    "kind": "PLAN_NODE",
+                    "workstreamRef": step.workstream_ref,
+                    "capabilityId": step.capability_id,
+                    "purpose": step.purpose,
+                    "candidateSkills": list(step.candidate_skills),
+                    "evidenceRefs": list(step.evidence_refs),
+                }
+            )
 
     def _read(
         self,
@@ -906,7 +1116,7 @@ class TurnPlanner:
         ):
             return
         try:
-            text = self._declaration.text(key, wake.language)
+            text = self._declaration.text(key, getattr(wake, "text_language", wake.language))
         except Exception:
             text = _READ_LINES[key]
         result.owner_lines.append({"kind": "UNREAD", "key": key, "text": text})
@@ -935,10 +1145,10 @@ class TurnPlanner:
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         ask = next(candidate for candidate in context.asks if candidate.ask_id == step.ask_id)
         words = {
-            "reason": self._declaration.text(ask.reason_key, wake.language, label=ask.label),
-            "unlocks": self._declaration.text(ask.unlocks_key, wake.language),
-            "effort": self._declaration.text(ask.effort_key, wake.language),
-            "skip": self._declaration.text(str(self._declaration.section("ask").get("skipKey", "ask.skip")), wake.language),
+            "reason": self._declaration.text(ask.reason_key, wake.text_language, label=ask.label),
+            "unlocks": self._declaration.text(ask.unlocks_key, wake.text_language),
+            "effort": self._declaration.text(ask.effort_key, wake.text_language),
+            "skip": self._declaration.text(str(self._declaration.section("ask").get("skipKey", "ask.skip")), wake.text_language),
         }
         result.ask_card = {"askId": ask.ask_id, "skippable": True, **words}
         digest = "sha256:" + hashlib.sha256("\n".join(words.values()).encode("utf-8")).hexdigest()
@@ -969,7 +1179,7 @@ class TurnPlanner:
         """A timeout, a failure or the cap records a wait turn and never a guess; the owner sees one plain line."""
         self._set_strip(wake.relationship_id, "WAIT", result)
         result.owner_lines.append(
-            {"kind": "CAP" if reason == "BUDGET_SPENT" else "WAIT", "text": self._declaration.text(line_key, wake.language)}
+            {"kind": "CAP" if reason == "BUDGET_SPENT" else "WAIT", "text": self._declaration.text(line_key, wake.text_language)}
         )
         record = self._record(
             wake,
@@ -1060,6 +1270,25 @@ class TurnPlanner:
             "stop": stop,
             "outputFallback": False,
             "linterFallback": "TEXT_LINTER" in refusals,
+            **self._decision(step),
+        }
+
+    @staticmethod
+    def _decision(step: ProposedStep) -> dict[str, Any]:
+        """The v2 decision as identifiers and digests only: the reason and the words are never kept in a record."""
+        if step.schema_version != 2:
+            return {}
+        words = "\n".join(part for part in (step.reason, step.expected, step.uncertainty) if part)
+        return {
+            "decision": {
+                "schemaVersion": 2,
+                "reasonDigest": "sha256:" + hashlib.sha256(words.encode("utf-8")).hexdigest() if words else None,
+                "escalateTo": step.escalate_to,
+                "evidenceRefs": list(step.evidence_refs),
+                "candidateSkills": list(step.candidate_skills),
+                "workstreamRef": step.workstream_ref,
+                "learnedFrom": list(step.learned_from),
+            }
         }
 
     def _commit(self, record: Mapping[str, Any], wake: Wake) -> None:
@@ -1120,6 +1349,7 @@ def assert_no_text_keys(value: Any) -> None:
 
 
 __all__ = [
+    "ESCALATE_TARGETS",
     "STOP_REASONS",
     "AdmissionGate",
     "CapabilityExecutor",

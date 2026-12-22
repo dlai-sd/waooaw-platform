@@ -271,6 +271,24 @@ class InductionContextV1(AliasModel):
         return result
 
 
+class ReasoningReservationV1(AliasModel):
+    """WC-225: the turn reasoning allowance Business Platform reserved at dispatch. Present means the professional loop may run for the turn."""
+
+    id: uuid.UUID
+    paise: int = Field(ge=1)
+    expires_at: AwareDatetime = Field(alias="expiresAt")
+    # The runtime execution the allowance was reserved for; the mint repeats it so Business Platform can prove the reservation.
+    execution_ref: uuid.UUID | None = Field(default=None, alias="executionRef")
+
+    @model_serializer(mode="wrap")
+    def serialize_reservation(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        result = cast(dict[str, Any], handler(self))
+        if self.execution_ref is None:
+            result.pop("executionRef", None)
+            result.pop("execution_ref", None)
+        return result
+
+
 class StartExecutionRequestV1(AliasModel):
     schema_version: Literal["1.0"] = Field(alias="schemaVersion")
     message_id: uuid.UUID = Field(alias="messageId")
@@ -280,6 +298,16 @@ class StartExecutionRequestV1(AliasModel):
     content: ExecutionTextV1
     active_goal_context_id: uuid.UUID | None = Field(default=None, alias="activeGoalContextId")
     induction_context: InductionContextV1 | None = Field(default=None, alias="inductionContext")
+    reasoning_reservation: ReasoningReservationV1 | None = Field(default=None, alias="reasoningReservation")
+
+    @model_serializer(mode="wrap")
+    def serialize_request(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # An absent reservation leaves the canonical form, so a request without it keeps the digest it always had.
+        result = cast(dict[str, Any], handler(self))
+        if self.reasoning_reservation is None:
+            result.pop("reasoningReservation", None)
+            result.pop("reasoning_reservation", None)
+        return result
 
 
 class BatchExecutionSourceV1(AliasModel):

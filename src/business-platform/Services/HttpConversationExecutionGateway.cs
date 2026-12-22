@@ -1,5 +1,6 @@
 // Implements: architecture/reference/components/conversation-core.md §4 Internal PR Execution Contract
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
+// Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §5.4 (WC225-R032)
 // constitutional_basis: C-005, C-023, C-026, C-059, C-063, C-079
 
 using System.Net.Http.Headers;
@@ -34,7 +35,8 @@ public sealed partial class HttpConversationExecutionGateway(
     IConfiguration? configuration = null,
     PackageCatalogService? packageCatalog = null,
     ConversationalEmploymentService? employment = null,
-    AiNativeTrial.IRegisteredBusinessReader? registeredBusiness = null
+    AiNativeTrial.IRegisteredBusinessReader? registeredBusiness = null,
+    TrialPass.IProfessionalReasoningReservations? reasoningReservations = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -205,7 +207,11 @@ public sealed partial class HttpConversationExecutionGateway(
         string Locale,
         OperationalMandateV1 OperationalMandate,
         ExecutionText Content,
-        InductionContext? InductionContext = null
+        InductionContext? InductionContext = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            TrialPass.ReasoningReservation? ReasoningReservation = null
     );
 
     // WC197-R009: how many questions the customer has really answered, so a Trial reply moves on only when an answer was given.
@@ -536,7 +542,15 @@ public sealed partial class HttpConversationExecutionGateway(
                 messageId,
                 operationalMandate,
                 cancellationToken
-            )
+            ),
+            // WC225-R032: present only while the professional's loop switch is on and billing holds the allowance; absent, the envelope is the delivered one.
+            reasoningReservations is null
+                ? null
+                : await reasoningReservations.ReserveAsync(
+                    operationalMandate,
+                    runtimeExecutionId,
+                    cancellationToken
+                )
         );
         var canonicalBody = AgentAdmissionCanonicalizer.Canonicalize(
             JsonSerializer.SerializeToElement(
@@ -544,33 +558,46 @@ public sealed partial class HttpConversationExecutionGateway(
                 new JsonSerializerOptions(JsonSerializerDefaults.Web)
             )
         );
-        request.Content = new StringContent(canonicalBody, Encoding.UTF8, "application/json");
-        SignRequest(
-            request,
-            new ConversationExecutionCallerV1(
-                operationalMandate.TenantId,
-                operationalMandate.RelationshipId,
-                operationalMandate.ActorId,
-                operationalMandate.ActorRole,
-                operationalMandate.ConstitutionalDecisionRef,
-                runtimeExecutionId
-            ),
-            conversationId,
-            messageId,
-            executionId,
-            idempotencyKey,
-            "/api/v1/internal/conversations/{conversationId}/executions",
-            "startConversationExecution",
-            AgentAdmissionCanonicalizer.Digest(canonicalBody)["sha256:".Length..]
-        );
-        await SendCommandAsync(
-            request,
-            runtimeExecutionId,
-            conversationId,
-            messageId,
-            cancelling: false,
-            cancellationToken
-        );
+        try
+        {
+            request.Content = new StringContent(canonicalBody, Encoding.UTF8, "application/json");
+            SignRequest(
+                request,
+                new ConversationExecutionCallerV1(
+                    operationalMandate.TenantId,
+                    operationalMandate.RelationshipId,
+                    operationalMandate.ActorId,
+                    operationalMandate.ActorRole,
+                    operationalMandate.ConstitutionalDecisionRef,
+                    runtimeExecutionId
+                ),
+                conversationId,
+                messageId,
+                executionId,
+                idempotencyKey,
+                "/api/v1/internal/conversations/{conversationId}/executions",
+                "startConversationExecution",
+                AgentAdmissionCanonicalizer.Digest(canonicalBody)["sha256:".Length..]
+            );
+            await SendCommandAsync(
+                request,
+                runtimeExecutionId,
+                conversationId,
+                messageId,
+                cancelling: false,
+                cancellationToken
+            );
+        }
+        catch when (body.ReasoningReservation is not null && reasoningReservations is not null)
+        {
+            // A dispatch that failed or was refused after the allowance was reserved gives the allowance back; the release never hides the failure.
+            await reasoningReservations.ReleaseAsync(
+                operationalMandate,
+                runtimeExecutionId,
+                CancellationToken.None
+            );
+            throw;
+        }
     }
 
     public async Task<BatchExecutionReceipt> StartBatchAsync(

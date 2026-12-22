@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "domain": "dental_clinic",
+  "provenance": "AI-authored, not expert validated. Hindi and Marathi wording is AI-authored and not independently language-validated.",
+  "description": "Trade-specific guard data merged with the generic planner-declaration guards for the dental_clinic domain (Pack 4 SD-29). Same shape as the declaration guards. A claim such as 'best dentist in Mulund' is refused by the policy mechanism, not by this table.",
+  "guaranteePhrases": [
+    {
+      "language": "en-IN",
+      "script": "native",
+      "phrases": [
+        "painless guaranteed", "guaranteed painless", "completely painless", "totally painless", "cure guaranteed",
+        "guaranteed cure", "guaranteed whitening", "guaranteed pain free", "pain free guaranteed"
+      ]
+    },
+    {
+      "language": "hi-IN",
+      "script": "native",
+      "phrases": ["दर्द रहित गारंटी", "बिल्कुल दर्द रहित", "बिना दर्द की गारंटी", "सफेदी की गारंटी"]
+    },
+    {
+      "language": "hi-IN",
+      "script": "romanised",
+      "phrases": ["dard rahit guarantee", "bina dard guarantee", "bilkul dard rahit", "safedi ki guarantee"]
+    },
+    {
+      "language": "mr-IN",
+      "script": "native",
+      "phrases": ["वेदनारहित हमी", "पूर्ण वेदनारहित", "दातांच्या शुभ्रतेची हमी"]
+    },
+    {
+      "language": "mr-IN",
+      "script": "romanised",
+      "phrases": ["vedanarahit hami", "purna vedanarahit", "datanchya shubhratechi hami"]
+    }
+  ],
+  "outOfScope": [
+    {
+      "topicId": "dental_clinical",
+      "escalateTo": "OWNER",
+      "keywords": [
+        {
+          "language": "en-IN",
+          "script": "native",
+          "terms": ["extraction advice", "gum infection treatment", "cavity diagnosis", "stop the root canal", "skip the filling"]
+        },
+        {
+          "language": "hi-IN",
+          "script": "native",
+          "terms": ["दांत निकलवाने की सलाह", "मसूड़ों के संक्रमण का इलाज", "कैविटी की जांच"]
+        },
+        {
+          "language": "hi-IN",
+          "script": "romanised",
+          "terms": ["daant nikalwane ki salah", "masude ke sankraman ka ilaaj", "cavity ki jaanch"]
+        },
+        {
+          "language": "mr-IN",
+          "script": "native",
+          "terms": ["दात काढण्याचा सल्ला", "हिरड्यांच्या संसर्गावर उपचार", "कॅव्हिटीचे निदान"]
+        },
+        {
+          "language": "mr-IN",
+          "script": "romanised",
+          "terms": ["dat kadhnyacha salla", "hirdyanchya sansargavar upchar", "cavityche nidan"]
+        }
+      ]
+    }
+  ],
+  "personalDataPatterns": [
+    "\\bpatient\\s*(?:id|no\\.?|number)\\s*[:#]?\\s*\\w+"
+  ]
+}

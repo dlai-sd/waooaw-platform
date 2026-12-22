@@ -1,6 +1,7 @@
 // Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.5 and architecture/reference/components/ai-native-trial-trial-pass-proposal.md (WC220-R016, R018, R067)
 // Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 // Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+// Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §3 SD-8 (WC225-R032)
 // Constitutional basis: C-001, C-023, C-059, C-063, C-078, C-101
 
 using System.Security.Cryptography;
@@ -24,6 +25,7 @@ public static class TrialModelPassCodes
     public const string LayerUnknown = "TRIAL_PASS_LAYER_UNKNOWN";
     public const string ParentUnknown = "TRIAL_PASS_PARENT_UNKNOWN";
     public const string NotTrial = "TRIAL_PASS_NOT_TRIAL";
+    public const string NotEmployed = "TRIAL_PASS_NOT_EMPLOYED";
     public const string Stopped = "TRIAL_PASS_STOPPED";
     public const string ReservationUnproven = "TRIAL_PASS_RESERVATION_UNPROVEN";
     public const string CeilingAboveReservation = "TRIAL_PASS_CEILING_ABOVE_RESERVATION";
@@ -73,7 +75,9 @@ public sealed record TrialModelPassRequest(
     string ToolRequestId,
     Guid ReservationId,
     long ReservedPaise,
-    string Layer
+    string Layer,
+    string EngagementKind = TrialModelPassService.TrialKind,
+    Guid? ExecutionRef = null
 );
 
 public sealed record TrialModelPassRecord(
@@ -216,7 +220,8 @@ public sealed class TrialModelPassService(
     ITrialPassLayers layers,
     ITrialReservationProof reservations,
     ITrialModelPassStore store,
-    TimeProvider clock
+    TimeProvider clock,
+    IEmployedReservationProof? employedReservations = null
 )
 {
     // Read on every call, so a Founder switch turned off stops the next mint or check.
@@ -242,6 +247,25 @@ public sealed class TrialModelPassService(
             [ReaderLayerPin] = (ReaderLayerName, ReaderLayerVersion),
             [ReaderLayerPin2] = (ReaderLayerName, ReaderLayerVersion2),
         };
+
+    // WC225-R032: an employed professional's reasoning loop is the same pass under the same scrubbed kind, with its own two prompt layers and purpose.
+    public const string TrialKind = "TRIAL";
+    public const string EmployedKind = "EMPLOYED";
+    public const string ReasonerLayerPin = "professional_reasoner@1";
+    public const string GuardLayerPin = "professional_guard@1";
+    public const string EmployedPurpose = "PROFESSIONAL_REASONING";
+
+    private static readonly IReadOnlyDictionary<string, (string Name, int Version)> EmployedLayers =
+        new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
+        {
+            [ReasonerLayerPin] = ("professional_reasoner", 1),
+            [GuardLayerPin] = ("professional_guard", 1),
+        };
+
+    private static IReadOnlyDictionary<string, (string Name, int Version)> LayersFor(
+        bool employed
+    ) => employed ? EmployedLayers : AllowedLayers;
+
     public const string GovernedAction = "llm.complete";
     public const string Purpose = "TRIAL_PLANNER_THINKING";
     public const string Kind = "SKILL_COMPLETION";
@@ -253,7 +277,10 @@ public sealed class TrialModelPassService(
     {
         if (!options.Enabled)
             throw new TrialModelPassException(TrialModelPassCodes.Off);
-        if (!AllowedLayers.TryGetValue(request.Layer, out var wanted))
+        if (request.EngagementKind is not (TrialKind or EmployedKind))
+            throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
+        var employed = request.EngagementKind == EmployedKind;
+        if (!LayersFor(employed).TryGetValue(request.Layer, out var wanted))
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
@@ -289,10 +316,12 @@ public sealed class TrialModelPassService(
         if (parent.RelationshipStopped || parent.Mandate["stopped"]?.GetValue<bool>() != false)
             throw new TrialModelPassException(TrialModelPassCodes.Stopped);
         if (
-            Text(parent.Mandate, "relationshipLifecycle") != "TRIAL_ACTIVE"
-            || Text(parent.Mandate, "engagementMode") != "TRIAL"
+            Text(parent.Mandate, "relationshipLifecycle") != LifecycleFor(employed)
+            || Text(parent.Mandate, "engagementMode") != ModeFor(employed)
         )
-            throw new TrialModelPassException(TrialModelPassCodes.NotTrial);
+            throw new TrialModelPassException(
+                employed ? TrialModelPassCodes.NotEmployed : TrialModelPassCodes.NotTrial
+            );
 
         var layer =
             await layers.FindAsync(wanted.Name, wanted.Version, ct)
@@ -301,12 +330,8 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
 
         var held =
-            await reservations.HeldPaiseAsync(
-                request.TenantId,
-                request.RelationshipId,
-                request.ReservationId,
-                ct
-            ) ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
+            await HeldAsync(request, parent, employed, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
         if (request.ReservedPaise > held)
             throw new TrialModelPassException(TrialModelPassCodes.CeilingAboveReservation);
         if (request.ReservedPaise > options.MaximumCeilingPaise)
@@ -316,7 +341,7 @@ public sealed class TrialModelPassService(
             $"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}"
         );
         var expires = now + options.Lifetime;
-        var mandate = Build(request, parent.Mandate, layer, passId, expires, now, wanted);
+        var mandate = Build(request, parent.Mandate, layer, passId, expires, now, wanted, employed);
         var record = new TrialModelPassRecord(
             passId,
             request.TenantId,
@@ -368,7 +393,12 @@ public sealed class TrialModelPassService(
             Text(operation, "kind") != Kind
             || Text(operation, "governedAction") != GovernedAction
             || Text(terms, "layer") is not { } pin
-            || !AllowedLayers.TryGetValue(pin, out var named)
+            || !LayersFor(Text(terms, "engagementKind") == EmployedKind)
+                .TryGetValue(pin, out var named)
+            || (
+                Text(terms, "engagementKind") == EmployedKind
+                && Text(presented, "operationalPurpose") != EmployedPurpose
+            )
             || Text(operation?["promptPolicy"] as JsonObject, "ref") != named.Name
             || presented["permittedActions"] is not JsonArray { Count: 1 } actions
             || actions[0]?.GetValue<string>() != GovernedAction
@@ -466,10 +496,12 @@ public sealed class TrialModelPassService(
             || Text(stored, "tenantId") != tenantId.ToString("D")
             || Text(stored, "relationshipId") != relationshipId.ToString("D")
             || Text(stored, "mandateId") != passId.ToString("D")
-            || Text(stored, "relationshipLifecycle") != "TRIAL_ACTIVE"
-            || Text(stored, "engagementMode") != "TRIAL"
             || stored["stopped"]?.GetValue<bool>() != false
             || stored["trialPass"] is not JsonObject terms
+            || Text(stored, "relationshipLifecycle")
+                != LifecycleFor(Text(terms, "engagementKind") == EmployedKind)
+            || Text(stored, "engagementMode")
+                != ModeFor(Text(terms, "engagementKind") == EmployedKind)
             || terms["ceilingPaise"]?.GetValue<long>() != record.CeilingPaise
             || Text(terms, "reservationId") != record.ReservationId.ToString("D")
         )
@@ -481,7 +513,12 @@ public sealed class TrialModelPassService(
             Text(operation, "kind") != Kind
             || Text(operation, "governedAction") != GovernedAction
             || Text(terms, "layer") is not { } pin
-            || !AllowedLayers.TryGetValue(pin, out var named)
+            || !LayersFor(Text(terms, "engagementKind") == EmployedKind)
+                .TryGetValue(pin, out var named)
+            || (
+                Text(terms, "engagementKind") == EmployedKind
+                && Text(stored, "operationalPurpose") != EmployedPurpose
+            )
             || Text(policy, "ref") != named.Name
             || Text(policy, "version") != named.Version.ToString()
             || Text(model, "ref") != ModelPolicyRef
@@ -540,6 +577,36 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.Replayed);
     }
 
+    private static string LifecycleFor(bool employed) => employed ? "ACTIVE" : "TRIAL_ACTIVE";
+
+    private async Task<long?> HeldAsync(
+        TrialModelPassRequest request,
+        TrialPassParent parent,
+        bool employed,
+        CancellationToken ct
+    )
+    {
+        if (!employed)
+            return await reservations.HeldPaiseAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ReservationId,
+                ct
+            );
+        return employedReservations is null || request.ExecutionRef is not { } executionRef
+            ? null
+            : await employedReservations.HeldPaiseAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ReservationId,
+                parent.Mandate,
+                executionRef,
+                ct
+            );
+    }
+
+    private static string ModeFor(bool employed) => employed ? "LIVE" : "TRIAL";
+
     private static TrialModelPassIssued Issued(TrialModelPassRecord record) =>
         new(
             record.PassId,
@@ -555,7 +622,8 @@ public sealed class TrialModelPassService(
         Guid passId,
         DateTimeOffset expires,
         DateTimeOffset now,
-        (string Name, int Version) wanted
+        (string Name, int Version) wanted,
+        bool employed
     )
     {
         var mandate = (JsonObject)parent.DeepClone();
@@ -564,7 +632,7 @@ public sealed class TrialModelPassService(
         );
         mandate["mandateId"] = passId.ToString("D");
         mandate["idempotencyIdentity"] = identity.ToString("D");
-        mandate["operationalPurpose"] = Purpose;
+        mandate["operationalPurpose"] = employed ? EmployedPurpose : Purpose;
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
         mandate["promptVersion"] = wanted.Version.ToString();
@@ -591,7 +659,7 @@ public sealed class TrialModelPassService(
                 ["digest"] = Digest("trial-planner-model@1"),
             },
         };
-        mandate["trialPass"] = new JsonObject
+        var terms = new JsonObject
         {
             ["layer"] = request.Layer,
             ["turnId"] = request.TurnId,
@@ -601,6 +669,10 @@ public sealed class TrialModelPassService(
             ["parentMandateDigest"] = request.ParentMandateDigest,
             ["issuedAt"] = now.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
         };
+        // Only an employed pass names its kind, so a trial pass keeps exactly the digest it always had.
+        if (employed)
+            terms["engagementKind"] = EmployedKind;
+        mandate["trialPass"] = terms;
         mandate["mandateDigest"] = string.Empty;
         mandate["mandateDigest"] = DigestOf(mandate);
         return mandate;
