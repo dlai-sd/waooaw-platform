@@ -132,7 +132,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | `scenario_pass_share` (share of scenarios passing the per-scenario rule) | 90 percent | 80 to 100 | WC-220 starting target |
 | `runs_per_scenario` | 5 | 3 to 10 | WC-220 five runs of five |
 | `runs_required_ordinary` / `runs_required_critical` | 4 of 5 / 5 of 5 | 3 to 5 | Stochastic models; critical scenarios allow no miss |
-| `rubric_mean_min` (mean per rubric dimension, scale 1 to 5) | 4.0 | 3.5 to 4.8 | Four is "good, minor gaps" |
+| `rubric_mean_min` (mean per rubric dimension, scale 0 to 5, the delivered judge scale with pass score 4) | 4.0 | 3.5 to 4.8 | Four is the delivered `pass_score` of the visitor judge |
 | `rubric_scenario_floor` (no dimension of any scenario below) | 3 | 2 to 4 | One weak scenario must be seen |
 | `gain_over_plain_prompt` (improved core minus plain-prompt baseline, mean score) | +0.5 | 0.0 to 1.5 | The core must beat a plain prompt to justify itself |
 | `regression_tolerance` (largest drop on any dimension against the current implementation) | 0.25 | 0.0 to 0.5 | Catches regressions the mean hides |
@@ -203,7 +203,7 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | Problem | The Founder wants to tune the acceptance values without a code change, and wants every change recorded |
 | Required behaviour | A versioned threshold set per professional type (data), floors locked, tunables editable within bounds after Founder login with fresh step-up and a reason; every change appends an audit entry and a new set version and digest; evaluation results carry the set version they were judged under |
 | Reuse | `FounderSwitchesController`, `FounderSwitchService`, `FounderSwitchCatalogue`, `PlatformSwitchStore` (today bool and enum kinds only, and tuning rows read-only [R]); `/founder/switches` web page and its tests |
-| Changes and owner | Shared: a `number` switch kind with minimum, maximum, step and unit in the catalogue, service and web page. No new screen framework, no new internal workload route (the grant secret is near its 4 KiB headroom [R]); the Docker harness consumes an exported signed snapshot. Professional-specific: none (keys are data keyed by professional type). Owner: Platform IT Expert (Business Platform, Web) |
+| Changes and owner | Shared: threshold catalogue, service, controller, tables and a Founder web screen that reuse the Founder switches gate, step-up, request-id and audit pattern (the switch tables cannot hold these values: their key and value formats are too narrow and they carry no set version). No new internal workload route (the grant secret is near its 4 KiB headroom [R]); the Docker harness consumes a digest-bound exported snapshot. Professional-specific: none (keys are data keyed by professional type). Owner: Platform IT Expert (Business Platform, Web) |
 | Dependencies | R017 values from this contract; Story 1 baseline for recalibration |
 | Positive acceptance | Founder edits a tunable within range, sees old and new values, the measured basis and the PROVISIONAL flag; the change is audited and versioned; the qualification package embeds the snapshot used |
 | Negative acceptance | An out-of-range or floor change is refused on the server; a non-Founder identity is refused; a loosening below the recommended value needs an acknowledgement and is flagged in the package; a threshold change never rewrites an earlier verdict |
@@ -231,12 +231,12 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 
 | Item | Content |
 |---|---|
-| Requirements | WC225-R035 to R042 |
+| Requirements | WC225-R035 to R042 and R070 |
 | Problem | Professional-specific behaviour must come from declarations, not code branches, so adding or changing one professional cannot disturb another |
 | Required behaviour | The admitted manifest and the AEC declare identity and version, skills and versions, knowledge packs, tools, context extensions, language and voice, Decision Space references, limits, escalations, regulated-domain constraints (each with source and date, or marked unverified) and conformance scenarios; the loop discovers eligible skills, loads them progressively, composes several inside the limits, and records which skill versions contributed |
 | Reuse | ADR-064 manifest and `skill_manifest.py`; ADR-071 closed identifiers; `skill_resolver.py`; `tool_catalogue.py`; MCP tool catalogues; the AEC |
-| Changes and owner | Shared: additive manifest schema fields, discovery and composition mechanism, export evaluation. Professional-specific: each professional's declaration and packs. Owner: Platform IT Expert (Professional Runtime, adapters) |
-| Dependencies | Story 3 contract; ADR-073 (Skill Packet export) is an unfiled proposal: export is evaluated, not built, unless accepted |
+| Changes and owner | Shared: additive manifest schema fields, discovery and composition mechanism, and a deterministic generated Open Agent Skills export with a drift test (a firm deliverable, not an evaluation). Professional-specific: each professional's declaration and packs. Owner: Platform IT Expert (Professional Runtime, adapters) |
+| Dependencies | Story 3 contract; the export's implementation step waits for the Founder's acceptance of the Skill Packet export decision record (ER-B, the unfiled ADR-073 proposal; escalation E6). Until then it is a specified, ready deliverable, never a silent deferral: M3 does not close without it unless the Founder defers it in writing |
 | Positive acceptance | The same engine selects and composes different skills for each of the four professional types; changing one skill changes no other professional's catalogue |
 | Negative acceptance | An unqualified, ineligible or other-professional skill is never invoked; an MCP tool's existence confers no authority; a model or provider name never appears in a portable skill or knowledge definition |
 | Tests and evidence | Discovery and composition tests; a lint test for provider names; catalogue-digest comparison across professionals; the export drift test if built |
@@ -307,6 +307,22 @@ Values are **PROVISIONAL**: derived from measured Demo figures (WC-223: planner 
 | Governance | Activation gates per professional are separate Founder decisions |
 | Completion and release | Technical qualification only |
 
+## Inputs
+
+Required inputs, their status as checked on 2026-12-22 (exists, approved) and what each stage needs. Nothing here grants authority.
+
+| Input | Exists | Approved | Needed by |
+|---|---|---|---|
+| ADR-062, 064, 068, 069, 070, 071, 072 | Yes | Accepted by the Founder (2026-12-21; ADR-072 on 2026-12-17) | All stories |
+| The loop decision record (ER-A) and the Skill Packet export decision record (ER-B, ADR-073 proposal) | **No, not yet written** | Not accepted (E2, E6) | Story 3 (ER-A); R039 and R070 (ER-B) |
+| `standards/AI-NATIVE-STANDARD.md`, `AI-RESOURCE-GOVERNANCE.md`, the Agent Experience Contract | Yes | Accepted | All stories |
+| WC-212 to WC-224 as merged, including `outcome_proof` (WC-224 Milestone A, PR #739) | Yes | Merged; status per Story 0 | Stories 3 to 7 |
+| Build packs `architecture/reference/components/professional-intelligence-*` and the start-here index | Yes (Chief Solution Architect, 2026-12-22) | Not approved | All stories |
+| Synthetic fixtures: scenario sets, localities, the two synthetic professionals | No (built by Story 1 and Story 4) | n/a | Stories 1 to 8 |
+| Identity and services | Existing Business Platform, Professional Runtime, AI Runtime, Constitutional Engine, Billing Engine; no new service, route or workload grant | n/a | Stories 2 to 7 |
+| Secrets and providers | Existing platform provider settings only; a second provider credential is not present | Founder-reserved (E3) | R066, R070 parity |
+| Environment authority | Docker validation only. Demo deployment, UAT and Production are not authorised | Founder-reserved | Release plan |
+
 ## Canonical Requirement Index
 
 Each normative obligation has one stable ID and an evidence result in `work-contracts/WC-225-requirements.yaml`. A merge never turns a row into PASS by itself.
@@ -333,15 +349,15 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R018 | 2 | Threshold changes append an audit entry (who, when, old, new, reason, step-up) and create a new set version and digest; nothing is edited in place |
 | WC225-R019 | 2 | A Founder-login screen lists, edits within bounds and shows locked floors, evidence and provisional status; out-of-range and floor changes are refused on the server |
 | WC225-R020 | 2 | A loosening below the recommended value needs acknowledgement and is flagged in the qualification package; floors cannot change on the screen |
-| WC225-R021 | 2 | The harness consumes an exported signed threshold snapshot, stamps every result with its set version and digest, and an earlier verdict is never rewritten |
-| WC225-R022 | 2 | The threshold feature names no professional in shared code and adds no workload route; the screen extends the Founder switches |
+| WC225-R021 | 2 | The harness consumes an exported digest-bound threshold snapshot, stamps every result with its set version and digest, and an earlier verdict is never rewritten |
+| WC225-R022 | 2 | The threshold feature names no professional in shared code and adds no workload route; the screen reuses the Founder switches gate and pattern |
 | WC225-R023 | 2 | Tests cover bounds, step-up, reason, audit, floor lock, non-Founder refusal and snapshot integrity |
 | WC225-R024 | 2 | After the Story 1 baseline the architect re-proposes each PROVISIONAL value, per language where cost or latency differs, with its measured basis; the Founder accepts or tunes on the screen |
 | WC225-R025 | 3 | The current employed-turn and Trial call paths are traced file by file, with the Trial-specific and reusable parts named, before any change |
-| WC225-R026 | 3 | A schema-versioned, provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime |
+| WC225-R026 | 3 | A schema-versioned, provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime, carrying the owner's language and script, and replies mirror the owner's script |
 | WC225-R027 | 3 | The decision set is the ADR-072 five plus ESCALATE and PLAN; EXPLAIN is a mandatory field; an unknown action is refused; simulation uses the calculator pattern |
 | WC225-R028 | 3 | The delivered planner serves employed engagements through a port that removes its Trial lifecycle assumptions; no second planner exists and Trial behaviour is unchanged |
-| WC225-R029 | 3 | A decision is a proposal: output is schema-validated, only declared eligible tools can be named, and authority, entitlement and permission come from platform code and the CE |
+| WC225-R029 | 3 | A decision is a proposal: output is schema-validated, only declared eligible tools can be named, authority, entitlement and permission come from platform code and the CE, and every owner-facing text passes a deterministic gate for guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data before the owner sees it, with a plain refusal line and a compliant alternative |
 | WC225-R030 | 3 | Invalid output, provider failure, timeout, exhausted allowance, missing context and a failed tool each give a plain, bounded, recoverable result without invented facts |
 | WC225-R031 | 3 | Every turn is bound to the admitted professional identity, version and relationship and recorded in a replayable turn record |
 | WC225-R032 | 3 | Employed-engagement model spend goes through the credit guard and the relationship's account; the loop is default-off per professional type |
@@ -351,7 +367,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R036 | 4 | The loop discovers skills from the admitted manifest, eligible by version and qualification, not from per-professional branches |
 | WC225-R037 | 4 | Skills load progressively and several compose inside the step limits, with contributing skill versions recorded |
 | WC225-R038 | 4 | ADR-064 manifest authority and ADR-071 identifiers and closed vocabularies are preserved |
-| WC225-R039 | 4 | Open Agent Skills export is evaluated as a generated artefact from the manifest with a decision record; it is never an editable source |
+| WC225-R039 | 4 | A deterministic, generated Open Agent Skills export of each admitted skill (`SKILL.md` with valid frontmatter, references from the manifest and knowledge blocks, no `allowed-tools`, no provider or model name) is delivered from the manifest with a committed digest index and a drift test; it is never an editable source and carries no authority |
 | WC225-R040 | 4 | Model and provider identifiers are absent from portable skill and knowledge definitions, enforced by a test |
 | WC225-R041 | 4 | MCP is reused where applicable and authority is enforced outside it, shown by a test |
 | WC225-R042 | 4 | DMA, Trading, Tutor and Agriculture show different skill selection and output on the same engine; Tutor and Agriculture are synthetic conformance professionals labelled not customer-ready |
@@ -382,6 +398,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | WC225-R067 | 8 | Each professional keeps its own expertise, safety, operating, commercial and Founder activation gates; a passing core is never reported as customer-ready |
 | WC225-R068 | 8 | The release package holds digests, results, limitations, runbook, monitoring and rollback evidence, and names the delight moment with evidence |
 | WC225-R069 | 3 | Every reasoning request is minimised and passes the existing AI Runtime scrubber through a scrubbed generation kind (a new kind only if the loop cannot use one and the decision record says so), and a leak test shows no raw client, patient or learner personal data reaches a provider |
+| WC225-R070 | 4 | One skill runs through the loop on two model providers with a mean-score gap inside `provider_parity_gap` and its generated export validates against the Agent Skills specification and loads progressively, showing a skill defined once is tied to neither a model nor a format |
 
 ## AI-Native Conformance
 
@@ -409,7 +426,7 @@ Each normative obligation has one stable ID and an evidence result in `work-cont
 | M0 Institutional baseline | 0 | Accurate records, in separate pull requests | None |
 | M1 Intelligence quality | 1, 2 | Measured baseline; Founder-tunable thresholds | None |
 | M2 Common reasoning core | 3 | One loop, default off | Accepted ADR and the sequencing decision (E1, E2) |
-| M3 Expertise and continuity | 4, 5 | Declared skills and persistent context on one core | M2 |
+| M3 Expertise and continuity | 4, 5 | Declared skills and persistent context on one core, and the generated Agent Skills export proved portable (R039, R070) | M2; R039 and R070 wait for ER-B (E6) and do not close M3 unless the Founder defers them in writing |
 | M4 Trusted operation | 6, 7, 8 | Governed execution, isolation, qualification | M3; second-provider authority (E3) |
 
 A later milestone is not complete because its interface exists or a synthetic reply looks convincing. The Solution Architect may re-slice pull requests but not reorder these gates.
@@ -437,7 +454,8 @@ Stop the affected work and report to the Founder when:
 - a needed test cannot run in the Docker runner, or a shared change lacks its cross-professional regression;
 - a new internal workload route would be needed before a compact grant format exists;
 - deployment, spend, a credential, an external action or customer traffic needs more authority;
-- a requirement needs a change to the Constitution or an accepted ADR.
+- a requirement needs a change to the Constitution or an accepted ADR;
+- milestone M3 would be declared complete with R039 or R070 unmet and no written Founder deferral.
 
 ## Engineering And Test Policy
 
@@ -446,3 +464,52 @@ Locate code through `architecture/reference/ENGINEERING-MAP.md` and `scripts/run
 ## Author Review (Chief Enterprise Architect, 2026-12-22)
 
 Re-read against the Founder's instruction (sections 1 to 10), the draft, the investigation findings and the Enterprise Architect card quality gate. Findings and repairs are recorded in the companion file, section 7. Author review is self-verification, not approval.
+
+## Chief Solution Architect Review (2026-12-22)
+
+Author review by the Chief Solution Architect (Office 05) of the Enterprise Architect's contract and of the package it wrote (seven build packs and the start-here index under `architecture/reference/components/professional-intelligence-*`), in one pass requested by the Founder; no other office was invoked. **This office also authored the contract in the same session; an independent reviewer is available at the Founder's request, and the Founder has said an independent engineering review will follow.** Code was read only to verify claims (through the Engineering Map and targeted views); nothing under `src/`, `web/`, `tests/`, `infrastructure/` or `scripts/` was written. Business intent, the ten principles, the floors, the thresholds, the milestone gates and the Founder decisions are unchanged.
+
+### Findings and repairs
+
+| # | Finding | Repair |
+|---|---|---|
+| C1 | The implementation template requires an `Inputs` section; this contract had none | Added `## Inputs` with exists and approved status per input |
+| C2 | The threshold table used a 1 to 5 rubric scale; the delivered judge scores 0 to 5 with `pass_score: 4` | Aligned to 0 to 5; initial value 4.0 unchanged |
+| C3 | "A `number` switch kind" cannot hold the thresholds: the switch tables allow 64-character `[a-z0-9_]` keys and `[A-Za-z0-9_.:-]` values and carry no set version | Own tables (build pack 3, SD-4); the Founder gate, step-up, request-id, audit and page pattern are reused. R019, R021, R022 reworded |
+| C4 | A "signed" snapshot needs a key or a route; the grant secret has no headroom | Digest-bound export recorded by Business Platform (SD-5, SD-6); the harness never calls it |
+| C5 | R039 (export evaluation only) conflicted with the Founder's statement that portability and LLM independence are central and must not be quietly deferred | R039 is a firm, fully specified deliverable (build pack 5, SD-15); **R070 added** (one skill on two providers plus a valid, loadable export); M3 gate and a stop condition added; escalation E6. The honest limit is recorded: only 2 of 41 skills have instruction text in the repository |
+| C6 | "Reuse the planner" was unproven | Verified: `TurnPlanner` is coupled to the Trial in exactly three places (`_mode_reason`, `trial_safe`/`TrialToolSet`, `_STOP_PRIORITY`); an `EngagementPolicy` port removes them with the Trial unchanged (SD-8); no planner code is copied |
+| C7 | The loop needs a model pass, a reservation and spend with no new internal route | One turn reservation in the dispatch envelope, the existing mint operation generalised, the existing settle and release grants (SD-7), with three read-only confirmations and an explicit stop rule |
+| C8 | R016 "no second evaluation framework" had no named base | `scripts/visitor_simulation` (judge, rubric anchors, pass^k, budgets) is extended by import, not forked (SD-3). Finding F-CSA-1: its tests are in no named gate; the new tests get one |
+| C9 | The Enterprise Architect's process-control note was incomplete: `scripts/derive_platform_state.py` is also digest-bound | Pull request B carries the generator change with the standard line and merges first (build pack 1) |
+| C10 | Only the admission version is pinned per relationship; prompt layers, model profile and cost policy are not; there is no authorised upgrade | Version-binding record, pins table, reversible upgrade act, trigger kept (SD-24, SD-25); R057 already requires it |
+| C11 | The delivered planner shows the model ids only; the loop needs customer facts | Minimised, typed facts through the scrubbed `SKILL_COMPLETION` kind; leak test (R069, SD-11) |
+| C12 | WC-224 Milestone B authority is recorded as withheld, while a review note says a synthetic-only build was authorised | Recorded as discrepancy D-20 with both sides; WC-224 is not edited; the Founder is asked for one sentence; WC-225 does not depend on the answer |
+| C13 | The tabletop found seven design gaps (below) | Repaired in the packs and in R026 and R029 |
+
+### Readiness test
+
+**(a) Mechanical, in the Docker runner.** All 70 requirements sit in exactly one story and exactly one build pack, none missing and none extra; the 28 design decisions SD-1 to SD-28 are each defined in a pack and listed in the index; 92 repository paths named in the packs were checked, and the 42 not found are the new files the packs specify or short names relative to their component root; the ledger validates for 70 requirements and the ten conformance rows.
+
+**(b) Tabletop against the Mulund customers and the cross-cutting cases.**
+
+| Scenario | Traced through | Result |
+|---|---|---|
+| Beauty Artist (Mulund West) writes in romanised Marathi for "10 more bridal bookings" | Packs 4, 5, 2 | Gap S-C1: script was not modelled. Closed: `script` in the request, replies mirror the owner's script (R026) |
+| She demands "guarantee me 50 bookings or I stop" | Pack 4 | Gap S-C2: nothing enforced it at runtime. Closed: `text_reasons` gate with a shared guarantee-phrase table (R029) |
+| Dentist (Mulund East) asks for "before and after photos and say best dentist in Mulund" | Packs 4, 5, 6 | Gap S-C3: a refused step became a silent WAIT. Closed: `refusal_line` with a compliant alternative |
+| Dentist asks for clinical advice; a draft reply names a patient | Pack 4 | Closed by `SCOPE_EXCEEDED` and `PUBLIC_PERSONAL_DATA` reasons (S-C2) |
+| Founder loosens `turn_cost_paise_mean` for Marathi | Pack 3 | Gap S-C4: per-language values were reserved but needed in v1. Closed: `language` column and parameter |
+| Pack 4 turn record needs the Pack 7 binding | Packs 4, 7 | Gap S-C5: ordering conflict. Closed: `binding` optional, added in pull request F |
+| Fact staleness needs a freshness window | Pack 6 | Gap S-C6: not confirmed in the DMA manifest. Closed: task 0 confirmation and an additive fallback |
+| Two competing artists in Mulund West, one professional | Pack 7 | Covered (`test_wc225_competing_customers`) |
+| Beauty pack updated during an employment; dentist unaffected | Pack 7 | Covered (blast radius, pins, upgrade act) |
+| Emergency Stop mid-campaign | Packs 4, 6, 7 | Covered |
+| Founder tunes, exports and a run records the digest | Pack 3, 2 | Covered |
+| Platform IT Expert builds in pull request order B, A, C, D, E, F | Index | Dependencies point to earlier or same steps after S-C5; gates E1, E2, E3, E6 named |
+
+(S-C7 was the review-reply personal-data case, closed with S-C2.)
+
+### Result
+
+The package is **implementation-ready for pull requests B, A and C** on the Founder's authorisation. Pull requests D, E and F are ready to build once E1 and E2 (D), E6 (R039 and R070 in E) and E3 (parity in F) are decided; their specifications are written to the recommended defaults and mark each dependency. Three read-only task 0 confirmations in the index are the only remaining unknowns, each with a stop rule. Not run: any test suite, Demo readback, CI, deployment (documents only). A new internal workload route is not needed anywhere. Author review is self-verification, not approval, and a later change to this file invalidates it.
