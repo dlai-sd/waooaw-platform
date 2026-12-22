@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-222
 contract_path: work-contracts/WC-222-ai-native-completion.md
-contract_digest: 3abedf8c60becb53a4f9a703ab7af15de60e1f17831578fca38d3d579183ea78
+contract_digest: 0fb8f2be93f14742cdc1ba7cb7089c39b07436c9e3113ea83741e7de461559a7
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -15,6 +15,8 @@ requirements:
   dependencies: WC-221 merged; the reader prompt layer published and the billing reservation proof wired before a model call can mint on Demo
   completion_rule: The tests pass; on Demo the model path stays off until the layer is published, and the contract records that state
   residual_risk: No model call is made on Demo until the layer is published and the reservation proof is wired
+  result: BLOCKED
+  note: "NOT_WITNESSED: the model path is not live on Demo, the reader prompt layer is not published and the billing reservation proof is not wired (W2-03 OPEN); the holder, reader and pass tests passed in the Docker pass only"
 - requirement_id: WC222-R002
   source: WC-222 Canonical Requirement Index, R002 (decision D2; WC-221 F-04)
   observable_outcome: A Founder can view the customer pages as one chosen customer sees them, read only, behind a Founder switch that is off by default, with a banner and an Exit view button, and every start, end, request and refusal is audited
@@ -25,6 +27,10 @@ requirements:
   dependencies: The Founder switch founder_view_as_enabled on in Demo
   completion_rule: The tests pass and S60 passes on Demo with the synthetic Founder; the audit records are read from the Demo logs
   residual_risk: A customer route that reads the caller from token claims would show the Founder's data; none found in the routes sampled
+  result: PASS
+  evidence_refs:
+  - "tests/business-platform.Tests/FounderViewAs/Wc222ViewAsGateTests.cs; Wc222ViewAsIdentityTests.cs; Wc222ViewAsTicketAndSwitchTests.cs; Wc222ViewAsControllerTests.cs; web/lib/view-as.test.ts; web/lib/view-as-server.test.ts"
+  - "work-contracts/WC-222-ai-native-completion.md Evidence: Docker pass table, pack table S60 PASS (banner, read-only, change refused 403, Exit view), Demo logs view-as audit 4 started, 160 viewed requests, 6 refused writes; PR #736, fix 32f1a5f8"
 - requirement_id: WC222-R003
   source: WC-222 Canonical Requirement Index, R003 (decision D3)
   observable_outcome: The trial and hire terms checkbox states that the agent reads the owner's public pages; the separate notice screen is gone; the same consent record is sent with the start
@@ -35,6 +41,10 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and S59 passes on a fresh synthetic customer on Demo
   residual_risk: A hire shows the consent sentence but sends no record because the platform contract is unchanged
+  result: PASS
+  evidence_refs:
+  - "web/components/acquisition/AcquisitionContinuation.test.tsx; web/components/acquisition/DisclosureContinuation.test.tsx; web/lib/public-notice.test.ts"
+  - "work-contracts/WC-222-ai-native-completion.md Evidence: Docker pass table and pack table S59 PASS (consent in the terms, no separate screen, the record is sent); hire sends no record (W2-06 OPEN) and is outside this row's trial start; PR #736"
 - requirement_id: WC222-R004
   source: WC-222 Canonical Requirement Index, R004 (decision D4; WC-221 R2-15)
   observable_outcome: An address the customer gives is checked before it is used and one that cannot be found or read is refused in plain words; an unknown address in our own application answers HTTP 404 from a route list built at release
@@ -45,6 +55,10 @@ requirements:
   dependencies: R001 for the address checks the runtime forwards
   completion_rule: The tests pass and S61 passes on Demo; address checks reach the agent only when the observation reader supplies them
   residual_risk: An unknown address with a file extension is not given a 404 by the middleware
+  result: PASS
+  evidence_refs:
+  - "src/digital-marketing-agent/tests/test_wc222_address_choice.py; tests/professional-runtime/test_wc222_address_checks.py; web/lib/known-routes.test.ts; web/__tests__/app/unknown-route-middleware.test.ts"
+  - "work-contracts/WC-222-ai-native-completion.md Evidence: Docker pass table and pack table S56 and S61 PASS (unknown pages answer a real 404); PR #736"
 - requirement_id: WC222-R005
   source: WC-222 Canonical Requirement Index, R005 (decision D5; WC-221 R2-11)
   observable_outcome: Every customer page shows complete Hindi and Marathi wording, written by the office with the model, with no English left except names
@@ -55,6 +69,8 @@ requirements:
   dependencies: none
   completion_rule: The tests pass and S55 reports the Marathi share on Demo; the components still in English are listed in the pull request
   residual_risk: Several billing and workspace components are still English
+  result: BLOCKED
+  note: "FAIL: pack step S55 Marathi 74 to 90 percent Devanagari, below the line, recorded in the WC-222 Evidence pack table"
 - requirement_id: WC222-R006
   source: WC-222 Canonical Requirement Index, R006 (decision D6; WC-221 R2-10)
   observable_outcome: The Settings page shifts less than 0.1 while it loads
@@ -65,6 +81,10 @@ requirements:
   dependencies: none
   completion_rule: S58 reports the Settings shift under 0.1 on Demo
   residual_risk: Other pages with five or more tabs rely on the same container query
+  result: PASS
+  evidence_refs:
+  - "web/components/system/SectionTabs.test.tsx"
+  - "work-contracts/WC-222-ai-native-completion.md Evidence: Docker pass table and pack table S58 PASS (Settings no longer shifts); PR #736"
 - requirement_id: WC222-R007
   source: WC-222 Canonical Requirement Index, R007 (decision D7; WC-221 R2-09)
   observable_outcome: A tile or suggestion the customer rejected is remembered for the conversation and is not proposed again from the same source unless the customer says it again
@@ -75,6 +95,8 @@ requirements:
   dependencies: none
   completion_rule: The agent tests pass
   residual_risk: A declined value is forgotten once its tile is filled and cleared again; the platform change needed is a declined list in the piece state
+  result: BLOCKED
+  note: "FAIL: a declined value is forgotten once its tile is filled and cleared again (W2-05 OPEN in the WC-222 register)"
 - requirement_id: WC222-R008
   source: WC-222 Canonical Requirement Index, R008 (decision D7)
   observable_outcome: When a business name matches several pages or listings the agent asks the customer to choose one of its top three, with none of these, and records the choice or the refusals
@@ -85,6 +107,8 @@ requirements:
   dependencies: A source of candidates; the runtime has none today (place search returns names only)
   completion_rule: The agent tests pass; the tool gap for an online search source is recorded for the Founder
   residual_risk: No candidates reach the agent on Demo until a search source exists
+  result: BLOCKED
+  note: "NOT_WITNESSED: no candidate source for the top-three choice (W2-04 OPEN, tool gap for the Founder); the mechanism tests passed but no top-three run is recorded"
 - requirement_id: WC222-R009
   source: WC-222 Canonical Requirement Index, R009 (decision D2; WC-221 S41)
   observable_outcome: The synthetic pack covers R002, R003 and R004 and walks the Founder view with the synthetic Founder, and the Founder switch trial_end_hire_enabled is on in Demo so the trial chips can be measured
@@ -95,3 +119,7 @@ requirements:
   dependencies: R002 to R004
   completion_rule: The static gates pass and the Demo verdicts are recorded as they are
   residual_risk: The workflow customer-journey-acceptance.yaml has no slice-8 option; a process-control change is the Founder's
+  result: PASS
+  evidence_refs:
+  - "scripts/acceptance_static_gates.py"
+  - "work-contracts/WC-222-ai-native-completion.md Evidence: Docker pass table (static preflight and acceptance gates passed) and pack table S41 and S59 to S61 PASS; the Founder switch was set live-only and is not yet durable (W2-02); PR #736"

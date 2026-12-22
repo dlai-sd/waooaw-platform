@@ -18,14 +18,14 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-22: WC-226 delivered (PR #752 merged as 501c58eb78)
+Version:              v1.45.0 — state as of 2026-12-22: WC-211 delivered (PR #739 merged as c40fe8f28a)
 Epoch:                1 — Foundation
 Constitutional Claims: 98 ratified (gaps at C-087/C-092/C-093) | ADRs: 74
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
 Internal Agents:      5 — Platform IT Expert (16 active + 1 proposed skill, §2.4 Pipeline-First Rule) · Steward Assistant · Self-Improvement Analyst ·
                           Platform Operations · RepoNav (AVD-001 v1.0 RATIFIED — INST-014)
 Gates:                G5 CLEAR
-Phase:                IMPLEMENTATION — latest delivered WC-226
+Phase:                IMPLEMENTATION — latest delivered WC-211 · in progress WC-226 (+13 earlier)
 Infrastructure:       Azure live — waooaw-dev-kv (Key Vault) · OIDC auth · Sprint Dashboard: Issue #7
 Monitoring:           Sprint Dashboard: github.com/dlai-sd/waooaw-platform/issues/7
 Web:                  Next.js App Router — WC-078 public acquisition + WC-077 identity foundations merged
@@ -42,8 +42,8 @@ The platform has entered full autonomous implementation. The Autonomous Sprint A
 generates production-grade code, reviews its own PR, merges, and advances to the next sprint — without human intervention.
 
 ```
-Last sprint:     WC-226 — Commercial And Operational Readiness For Paying Customers
-Sprint status:   DONE — 2026-12-22 · PR #752 merged as 501c58eb78
+Last sprint:     WC-211 — DMA Mesh Decision Record And Build Packs, Batch 2
+Sprint status:   DONE — 2026-12-21 · PR #739 merged as c40fe8f28a
 Next work:       constitution/PROJECT_STATE.md → Next Authorized Action · Production apply/activation prohibited
 Sprint registry: SPRINT-REGISTRY.md
 ```
@@ -390,11 +390,11 @@ institutional/    WAOOAW IP — aggregate intelligence, not customer data.
 
 ### 5.6 Autonomous Execution Engine
 
-WAOOAW builds its own platform the same way it serves its customers — through autonomous AI agents operating under constitutional governance. There is no human developer, no dedicated engineering team, and no per-task approvals from the founders. Every two hours, a GitHub automation wakes up, reads a work plan (called a Work Contract), picks the next task, writes the code, opens a pull request for review, and updates a progress log. The founders are notified only at milestones that matter — gate closures, constitutional changes, or when the automation encounters a genuine blocker it cannot resolve on its own.
+WAOOAW builds its own platform the same way it serves its customers — through AI agents operating under constitutional governance. Agents author the work, but the Founder reviews and merges every pull request: no agent merges its own work, and nothing reaches `main` without that Founder decision. When the autonomous pipeline is enabled, a GitHub automation wakes up every two hours, reads a work plan (called a Work Contract), picks the next task, writes the code, opens a pull request for review, and updates a progress log. The founders are notified at milestones that matter — gate closures, constitutional changes, or when the automation encounters a genuine blocker it cannot resolve on its own.
 
-The process is governed by the same constitutional rules the platform enforces for customer agents. Every code file must declare which specification it implements and which constitutional principle it upholds. Every commit must reference the backlog item that authorised it. No code can be merged without passing a set of Constitutional Compliance Tests — automated checks that verify the platform cannot accidentally violate its own principles such as Evidence First or Emergency Stop. The review of each pull request is performed by the same Platform IT Expert agent wearing a different hat, using a separate identity so that no agent can approve its own work. The founders retain one absolute control: a single flag in a text file (`AUTONOMOUS_HALT: true`) that, if set by any of the three stewards, stops all autonomous execution immediately.
+The process is governed by the same constitutional rules the platform enforces for customer agents. Every code file must declare which specification it implements and which constitutional principle it upholds. Every commit must reference the backlog item that authorised it. No code can be merged without passing a set of Constitutional Compliance Tests — automated checks that verify the platform cannot accidentally violate its own principles such as Evidence First or Emergency Stop. The review of each pull request is performed by the Founder, who alone merges it; agents perform author review of their own work but never approve or merge it. The founders retain one absolute control: a single flag in a text file (`AUTONOMOUS_HALT: true`) that, if set by any of the three stewards, stops all autonomous execution immediately.
 
-The practical result is that a founder can authorise a sprint on a Monday morning and return to a merged, tested, deployed feature by Wednesday — without writing a single line of code, reviewing a single PR, or attending a single meeting. The institution builds itself. The constitution ensures it builds itself correctly.
+The practical result is that a founder can authorise a sprint and then spend their time on one thing only: reviewing and merging the pull requests the agents propose, without writing a line of code. Deployment is a separate Founder act. The constitution ensures the institution builds itself correctly.
 
 **Self-healing capability (operational from 2026-07-27):** When the autonomous runner encounters a compiler error it has never seen before, the Monitor Agent automatically generates a fix handler using a cheap AI model (Haiku, ~$0.001), validates and tests it, commits it to the repository, and uses it from the very next run. The platform repairs its own diagnostic intelligence without any human intervention.
 

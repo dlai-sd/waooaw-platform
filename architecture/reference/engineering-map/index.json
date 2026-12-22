@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 536,
-   "digest": "09319788d07e3389",
+   "digest": "109cbce19836467d",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 1007,
-   "digest": "a54013563cbb0598",
+   "digest": "ccc3cc632d6a4c2f",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

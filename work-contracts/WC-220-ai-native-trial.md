@@ -5,6 +5,7 @@
 | Field | Value |
 |---|---|
 | Authoring office | Chief Enterprise Architect (Office 04), 2026-12-17 |
+| Evidence status | Merged (#727, #729-#733); 4 of 68 requirements PASS; Demo and approvals not witnessed; open |
 | Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` file is written by this contract's grooming) |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract and Founder approval of the story 0 specifications |
 | Founder assignment | Current conversation, 2026-12-17: "Any registered customer get to do trial mode which does business evaluation and proposes plan. Hiring based on package, Goal settings on paid package is and operation is done after customer pays. Trial is our oppertunity to engage with customer and compelle them for hiring with best worldclass results." |
@@ -17,6 +18,19 @@
 | Parallel with | None |
 | Brainstorm record | The decisions below were taken in the Founder and Chief Enterprise Architect brainstorm of 2026-12-17; this contract is the durable record |
 | Story 0 specifications | Chief Solution Architect (Office 05), 2026-12-17: the index `architecture/reference/components/ai-native-trial-implementation-start-here.md` and eight build packs beside it (`ai-native-trial-*-build-pack.md`). **DRAFT FOR FOUNDER APPROVAL - NOT APPROVED.** The institutional review of them is done only if the Founder requests it |
+
+### Status note (2026-12-22, Platform IT Expert, WC-225 Story 0)
+
+The Status row below is the text written at authoring time and is kept. Evidence-supported status by dimension:
+
+| Dimension | Value | Evidence |
+|---|---|---|
+| Authority | APPROVED (roadmap deviation 2026-12-17; implementation for the session, D12 2026-12-18) | Roadmap row above: "Approved: WC-220, AI-native Trial, as a deviation from the roadmap."; D12: "yes and then you are authorized to implement". Story 0 specifications, ADR-072 and the standard are not recorded as approved |
+| Implementation | PARTIAL | Work merged for the waves of D12 to D15; Demo wiring declared but off by default, trial pass not end to end (PR #730 body) |
+| Merge | MERGED (#727, #729, #730, #731, #732, #733) | `architecture/reference/work-contract-delivery-ledger.yaml` |
+| Deployment | NOT_WITNESSED | #732 names Demo container revisions from a forward-fix session; no successful run id or read-back for this contract is named; #731 records a failed run 50435194039 |
+| Verification | PARTIAL (R037, R042, R044, R045) | Pipeline tests re-run in Docker at 1529cc8b: 157 passed, 6 xpassed, 1 failed (stale platform-state digest, unrelated). Wave suites in #730 are not mapped to rows |
+| Closure | OPEN | 64 of 68 rows PLANNED or BLOCKED in `work-contracts/WC-220-requirements.yaml` |
 
 ## Founder Decisions Recorded (2026-12-17)
 

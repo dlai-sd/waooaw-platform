@@ -5,10 +5,24 @@
 | Field | Value |
 |---|---|
 | Authoring office | Platform IT Expert (Office 10, INST-010), 2026-12-20 |
+| Evidence status | MERGED (#737, #738) by commit titles, PARTIAL: 7 of 13 PASS, 1 BLOCKED, 5 PLANNED; closure open |
 | Status | **IN IMPLEMENTATION.** Branch `ib/223/forward-fix-durable`, from `main` after PR #737 (retrospective forward-fix, Founder: "ummh, please do this time ... go beyond obvious and look for completeness and correctness ... to promote demo image to uat and later to prod"). |
 | Founder assignment | "fuck with ai native claim and implement it" (2026-12-20, after reviewing a live conversation on Demo, the fifth attempt). |
 | Roadmap | Not an item of `ROADMAP.md`. `ROADMAP.md` and WC-168 to WC-173 are not edited. |
 | Depends on | WC-222 merged and deployed (PR #736) |
+
+### Status note (2026-12-22, Platform IT Expert, WC-225 Story 0)
+
+The Status row below is the text written at authoring time and is kept. Evidence-supported status by dimension:
+
+| Dimension | Value | Evidence |
+|---|---|---|
+| Authority | APPROVED (the model-path fix and the durable forward fix) | Founder assignment "implement it" (2026-12-20); Deviation record "keep the current release on Demo while this is fixed"; Status row "please do this time" (2026-12-21). No other authorisation is claimed. |
+| Implementation | PARTIAL | R001, R002, R006, R007, R009, R012 and R013 are built and pass. The top-three choice has no candidate source, and a non-consecutive re-ask is worded identically (R004). |
+| Merge | MERGED (#737, #738) | Titles name "wc-223" ("make the AI-native conversation live on Demo", "durable ai-native forward-fix"), merged 2026-12-20 23:32 UTC and 2026-12-21 08:14 UTC. `architecture/reference/work-contract-delivery-ledger.yaml` carries no WC-223 attribution, and the Status row still reads "IN IMPLEMENTATION". Decision needed: attribute #737 and #738 to WC-223. |
+| Deployment | DEPLOYED (Demo forward fix, read-back: logged model-step tokens and timings) | Evidence section, Measured on Demo. No run id is named. The first formal deployment carrying these settings is NOT_WITNESSED; UAT and Prod: NOT_WITNESSED. |
+| Verification | PARTIAL | 7 of 13 ledger rows PASS; R004 BLOCKED (one scenario check failed); R003, R005, R008, R010 and R011 PLANNED (NOT_WITNESSED). See `WC-223-requirements.yaml`. |
+| Closure | OPEN | The Deviation record closes only when a synthetic customer holds a real conversation on Demo with only exceptions asked; one scenario check still fails. |
 
 ## Deviation record (written approval)
 

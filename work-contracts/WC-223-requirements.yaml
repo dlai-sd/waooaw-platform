@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-223
 contract_path: work-contracts/WC-223-ai-native-conversation-live.md
-contract_digest: 2d596ec4015143e098c9e96c9d81fffcbac793c884162c5c8824883861eb9298
+contract_digest: b4cf394431da531753ae28ac9408d7188df8e9eed66f1afdc418cc5d9e5027df
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -15,6 +15,10 @@ requirements:
   dependencies: Demo settings and Founder switches named in the contract evidence; the platform's Google provider key
   completion_rule: The tests pass and the scripted conversations pass on Demo with the model reading (recorded in the contract evidence)
   residual_risk: The billing proof is now the signed route (R008) and the engine's stop fence applies to the model step (R009); the Demo model settings are durable in Terraform and demo.json (R011) but their first formal deployment has not been seen, so the ledger rows must be re-checked after it
+  result: PASS
+  evidence_refs:
+  - "tests/business-platform.Tests/TrialPass/Wc223InferencePassTests.cs; tests/professional-runtime/test_wc223_reader_live.py; tests/billing-engine/test_wc223_reservation_proof.py; scripts/run_conversation_scenarios.sh"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: What is live on Demo and proven, Tests (Docker) and Forward-fix 2026-12-21 scenario results; PRs #737 and #738, commit bbe59505"
 - requirement_id: WC223-R002
   source: WC-223 Canonical Requirement Index, R002 (Founder review of the live conversation)
   observable_outcome: The model reads each message, including a long first message, a bare reply to the pending question, Hindi and Marathi, and the agent answers in the customer's language; a plain reply to the pending question fills that tile even without the model
@@ -25,6 +29,10 @@ requirements:
   dependencies: R001
   completion_rule: The tests pass and the four scenarios pass on Demo
   residual_risk: The model's choice of the next question is a hint the agent validates (R010); the agent's rules score still decides when the model has no pick or the pick is not askable
+  result: PASS
+  evidence_refs:
+  - "src/digital-marketing-agent/tests/test_wc223_conversation.py; tests/professional-runtime/test_wc223_reader_live.py; tests/journey-acceptance/scenarios/conversation-scenarios.cjs"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: scenarios bare_reply, long_first_message, hindi_bare_place, marathi_long_message PASS on Demo; PRs #737 and #738, commit bbe59505"
 - requirement_id: WC223-R003
   source: WC-223 Canonical Requirement Index, R003 (Founder expectation)
   observable_outcome: The agent checks each detail against evidence and flags only an exception, meaning a place that does not match, a name that differs from the registration, an ambiguity or an unverifiable detail
@@ -35,6 +43,8 @@ requirements:
   dependencies: R001, R002
   completion_rule: The tests pass; wrong_city and name_differs pass on Demo on fresh customers
   residual_risk: The top-three choice has no candidate source and is not exercised on Demo
+  result: PLANNED
+  note: "NOT_WITNESSED: wrong_city and name_differs pass, but the top-three choice is not proven (no candidate source, Not proven section)"
 - requirement_id: WC223-R004
   source: WC-223 Canonical Requirement Index, R004 (WC-222 R007)
   observable_outcome: A repeated answer is never asked for again; a rejected suggestion is remembered for the conversation
@@ -45,6 +55,8 @@ requirements:
   dependencies: R002
   completion_rule: The tests pass and the scenario passes on Demo
   residual_risk: A declined value is forgotten once its tile is filled and cleared again; the platform change needed is a declined list in the piece state
+  result: BLOCKED
+  note: "FAIL: one check, a non-consecutive re-ask worded identically (scenario long_conversation_stays_in_allowance, Forward-fix 2026-12-21 section)"
 - requirement_id: WC223-R005
   source: WC-223 Canonical Requirement Index, R005 (Founder review)
   observable_outcome: The customer conversation shows no technical labels; a failed send shows one plain sentence in English, Hindi and Marathi and a working Try again button
@@ -55,6 +67,8 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass
   residual_risk: The message-failed and message-details classes have no CSS rules yet; no slice-8 step reads the removed labels (checked), and the pack was re-run on Demo (contract evidence)
+  result: PLANNED
+  note: "NOT_WITNESSED: the contract records no web test result for this row; the Demo observation of no labels and a Try again button names no run id"
 - requirement_id: WC223-R006
   source: WC-223 Canonical Requirement Index, R006 (Founder review)
   observable_outcome: The failed send "Send outcome unresolved, Professional processing failed" is traced to its cause and fixed
@@ -65,6 +79,10 @@ requirements:
   dependencies: none
   completion_rule: The test passes and the trace is recorded in the contract evidence
   residual_risk: The cause (the Temporal worker's start failure stopping the host) is removed; the Temporal start failure during secret sync itself is not
+  result: PASS
+  evidence_refs:
+  - "tests/business-platform.Tests/Wc223SupervisedHostedServiceTests.cs"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: Failed send trace (restarts 15:17 to 15:27 UTC, StopHost crash loop, worker now supervised) and Tests (Business Platform 7216 passed); PRs #737 and #738"
 - requirement_id: WC223-R007
   source: WC-223 Canonical Requirement Index, R007 (Founder instruction)
   observable_outcome: Synthetic customers hold scripted conversations over the APIs and each scenario checks the tiles the agent holds, that nothing is repeated and that only the real exception is flagged
@@ -75,6 +93,10 @@ requirements:
   dependencies: R001 to R004
   completion_rule: The harness runs and its verdicts are recorded as they are
   residual_risk: long_conversation_stays_in_allowance fails on one check, an unanswered question that comes back later is worded identically (the agent knows only the previous question); several sets of four customers run at once exhaust Demo's pooled database connections, so at most two run in parallel; a customer is sometimes shown no trial button, cause not proven (the harness now records the failing calls)
+  result: PASS
+  evidence_refs:
+  - "scripts/run_conversation_scenarios.sh; tests/journey-acceptance/scenarios/conversation-scenarios.cjs"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: scenario verdicts recorded as they are (10 PASS, long_conversation_stays_in_allowance FAIL on one check); PRs #737 and #738"
 - requirement_id: WC223-R008
   source: WC-223 Canonical Requirement Index, R008 (Founder, 2026-12-21)
   observable_outcome: The billing proof is a signed private route, not a shared ops token, so a formal deployment cannot silently turn the model path off
@@ -85,6 +107,8 @@ requirements:
   dependencies: R001
   completion_rule: The tests pass, the grant is in the registry and the private OpenAPI, and the signed proof answers 200 on Demo
   residual_risk: The grant reaches workloads only through the trust bundle the leaf job republishes after the registry changes; a formal deployment must publish it before the images are used
+  result: PLANNED
+  note: "NOT_WITNESSED: tests passed, but the first formal deployment carrying the signed proof is not proven and the registry secret was updated by hand"
 - requirement_id: WC223-R009
   source: WC-223 Canonical Requirement Index, R009 (Founder, 2026-12-21)
   observable_outcome: The trial's model step is covered by the engine's Emergency Stop fence and contract match
@@ -95,6 +119,10 @@ requirements:
   dependencies: R001
   completion_rule: The tests pass
   residual_risk: Only the TRIAL_MODEL_PASS_RESERVATION action is fenced; the engine's private inference listener is still not deployed on Demo
+  result: PASS
+  evidence_refs:
+  - "tests/constitutional-engine.Tests/Services/ServiceBoundaryTests.cs"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: Forward-fix 2026-12-21 (R009 changed) and Tests (Constitutional Engine 366 passed); PR #738, commit bbe59505"
 - requirement_id: WC223-R010
   source: WC-223 Canonical Requirement Index, R010 (Founder, 2026-12-21)
   observable_outcome: The model chooses the next question, the agent keeps it only when the piece is still askable, and an unanswered question keeps priority
@@ -105,6 +133,8 @@ requirements:
   dependencies: R002
   completion_rule: The tests pass and the Demo logs show the pick used
   residual_risk: The reader layer v1 stays published for rollback; layers are append-only
+  result: PLANNED
+  note: "NOT_WITNESSED: tests passed, but no Demo log read-back shows the model's pick used"
 - requirement_id: WC223-R011
   source: WC-223 Canonical Requirement Index, R011 (Founder, 2026-12-21)
   observable_outcome: The Demo model, its prices and the spend cap are carried by Terraform and demo.json, one price source feeds the charge, and the Founder cannot switch the model pass on without the model settings
@@ -115,6 +145,8 @@ requirements:
   dependencies: R001
   completion_rule: The tests pass; the values are verified on Demo after the first formal deployment
   residual_risk: UAT and Prod carry no trial_model by default, the provider key and model must be chosen and the Founder switches set per environment; the one dma_ setting in demo.json is a recorded Founder authorisation
+  result: PLANNED
+  note: "NOT_WITNESSED: the values are to be verified on Demo after the first formal deployment, which the contract records as not proven"
 - requirement_id: WC223-R012
   source: WC-223 Canonical Requirement Index, R012 (Founder, 2026-12-21)
   observable_outcome: A message with content the catalogue has no tile for is not forced onto the asked tile, and an ask that stays unanswered is set aside after three asks
@@ -125,6 +157,10 @@ requirements:
   dependencies: R002
   completion_rule: The tests pass; the scenario shows price and Instagram placed correctly and no endless loop
   residual_risk: Off-catalogue content such as years in business is sometimes put on the nearest tile
+  result: PASS
+  evidence_refs:
+  - "tests/professional-runtime/test_wc223_reader_live.py; tests/professional-runtime/test_wc220_trial_planner_runtime.py"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: Forward-fix 2026-12-21 (price, Instagram, competitors, place and services on the right tiles, no question repeated more than three times) and Tests (Professional Runtime 1478 passed); PR #738"
 - requirement_id: WC223-R013
   source: WC-223 Canonical Requirement Index, R013 (Founder, 2026-12-21)
   observable_outcome: The cost and speed of every model step are measured in Demo logs, and the charge uses the confirmed prices
@@ -135,3 +171,7 @@ requirements:
   dependencies: R011
   completion_rule: The log lines exist and the measured figures are in the contract evidence
   residual_risk: The prices are the Founder's confirmed Demo choice, not a provider invoice; Demo concurrency and the database pool sizes for UAT and Prod are not load-tested
+  result: PASS
+  evidence_refs:
+  - "src/professional-runtime/trial_measure.py; tests/professional-runtime/test_wc223_reader_live.py"
+  - "work-contracts/WC-223-ai-native-conversation-live.md Evidence: Forward-fix 2026-12-21 Measured on Demo (planner median 1.05 s, reader median 1.17 s, about 17 paise a turn at the confirmed prices); PR #738"

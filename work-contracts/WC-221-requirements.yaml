@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-221
 contract_path: work-contracts/WC-221-ai-native-trial-recovery.md
-contract_digest: 680635737cdfcba586c1807e5115588ee92d7f900892e534c81c6a4e641d4fd8
+contract_digest: ede1c5ce5b97f545d9bb80e931c8b58eff70696cab57489a59d444ddfa2e5dd3
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -15,6 +15,10 @@ requirements:
   dependencies: WC-220 merged
   completion_rule: Both suites pass on all 18 vectors and S46 passes on Demo with nine special-character messages
   residual_risk: A character class not in the vectors could still differ; the vectors are the place to add it
+  result: PASS
+  evidence_refs:
+  - "tests/business-platform.Tests/Conversation/Wc221MandateDigestTests.cs; tests/professional-runtime/test_wc221_mandate_digest_vectors.py; tests/fixtures/mandate-digest-vectors.json"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table (passed) and pack table S46 PASS, run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R002
   source: WC-221 Canonical Requirement Index, R002 (register C-03, C-04)
   observable_outcome: A refused or unknown execution is closed and never retried, and a runtime refusal reaches the customer as one plain sentence
@@ -25,6 +29,10 @@ requirements:
   dependencies: R001
   completion_rule: The .NET and web tests pass and the problem code CONVERSATION_REQUEST_REFUSED is in the OpenAPI enum
   residual_risk: Five unknown answers is a chosen limit and may need tuning
+  result: PASS
+  evidence_refs:
+  - "tests/business-platform.Tests/Conversation/ConversationServiceTests.cs; web/lib/conversation/problem.test.ts"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table (web and Business Platform suites passed); PR #734 merge 2b59d22e"
 - requirement_id: WC221-R003
   source: WC-221 Canonical Requirement Index, R003 (register K-01, G-11, G-14)
   observable_outcome: Enter sends, Shift+Enter and Alt+Enter add a line, and Enter during text composition does not send, in the conversation and in the Guide
@@ -35,6 +43,10 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and S47 passes on Demo
   residual_risk: Other input methods (voice) are not covered here
+  result: PASS
+  evidence_refs:
+  - "web/components/conversation/ConversationExperience.test.tsx; web/components/conversation/PortalGuideExperience.test.tsx; web/components/conversation/composer-keys.ts"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S47 PASS, run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R004
   source: WC-221 Canonical Requirement Index, R004 (register S-01, S-03, S-04, S-07, F-12, A-01)
   observable_outcome: Every signed-in page shows its title and a description of at most 60 characters in the top frame; each role lands on a page it may use; Settings and Alerts show nothing that belongs to the other role
@@ -45,6 +57,10 @@ requirements:
   dependencies: none
   completion_rule: Every route in the registry has a title and a description of at most 60 characters and S57 passes on Demo
   residual_risk: A new route added without a registry entry falls back to the older heading
+  result: PASS
+  evidence_refs:
+  - "web/lib/page-registry.test.ts"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S45 and S57 PASS, run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R005
   source: WC-221 Canonical Requirement Index, R005 (register F-01 to F-12; F-04 deferred)
   observable_outcome: The Founder menu is in logical groups with no page listed twice; Founder pages use one template on shared tokens; Feature switches is a paginated master and detail grid; Sales and Money is one page
@@ -55,6 +71,10 @@ requirements:
   dependencies: R004
   completion_rule: The web tests pass and S57 passes on Demo; F-04 (view as customer) stays recorded as deferred
   residual_risk: Switches taller than 1.6 screens on a very small window
+  result: PASS
+  evidence_refs:
+  - "web/__tests__/app/founder/founder-tokens.test.ts; web/__tests__/app/founder/wc219-switches.test.tsx"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S45 and S57 PASS (menu in groups, switches grid with search, filter and paging), run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R006
   source: WC-221 Canonical Requirement Index, R006 (register S-02, S-06, S-08, G-06, G-12, G-13, G-17, J-04)
   observable_outcome: The conversation is docked beside the page or is a bottom sheet on a phone, never taller than the window, with the composer always in view; the Guide floats and covers nothing that must be pressed
@@ -65,6 +85,10 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and S48 passes on Demo at 1365 x 768 and 390 x 844
   residual_risk: Very short windows (under 600 px high) are not measured
+  result: PASS
+  evidence_refs:
+  - "web/components/conversation/PersistentConversationDock.test.tsx; web/components/conversation/conversation-dock.static.test.ts"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S48 PASS after the R2-05, R2-18 and R2-21 fixes; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R007
   source: WC-221 Canonical Requirement Index, R007 (register J-01 to J-04, E-01, G-07 to G-09)
   observable_outcome: The board comes first on the workspace page with no breadcrumb and no title block above it; pointing at a tile shows in the composer and in the sent message; on a phone the board shows one category at a time
@@ -75,6 +99,10 @@ requirements:
   dependencies: R006
   completion_rule: The web tests pass and S49 and S50 pass on Demo
   residual_risk: Boards with more than 22 tiles are not measured
+  result: PASS
+  evidence_refs:
+  - "web/components/native-conversation/NativeWorkspace.test.tsx"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S49 and S50 PASS, run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R008
   source: WC-221 Canonical Requirement Index, R008 (register J-06 to J-08, G-02, G-03, G-10, G-25)
   observable_outcome: A tile the agent found is orange with a review mark, one the customer confirms is green with a short celebration, and a tile carries a watermark; a typed or chip yes confirms with the value unchanged and a no clears it
@@ -85,6 +113,10 @@ requirements:
   dependencies: R007
   completion_rule: The agent tests pass and S52 passes on Demo; S51 is recorded as failing on Demo with its cause (register R2-19)
   residual_risk: A later finding can show a confirmed tile as found again (R2-19, deferred)
+  result: BLOCKED
+  note: "FAIL: pack step S51 (confirm and clear) failed, recorded as R2-19 deferred in the WC-221 Evidence pack table; S52 tile looks passed"
+  evidence_refs:
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: pack table S51 FAIL, S52 PASS, run s12209fa8"
 - requirement_id: WC221-R009
   source: WC-221 Canonical Requirement Index, R009 (register G-05, G-15, G-18, R2-08)
   observable_outcome: The agent proposes only what it can read; a skill described after "expertise is in" is never taken for a place; replies vary and a repeated question says why
@@ -95,6 +127,10 @@ requirements:
   dependencies: none
   completion_rule: The agent tests pass; the one known failing test on main is unchanged
   residual_risk: A place written as "from X" is asked, not guessed, to avoid noise
+  result: PASS
+  evidence_refs:
+  - "src/digital-marketing-agent/tests/test_wc221_confirm.py"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table (agent pytest 1253 passed, the one failure is the same on main and is not this test); PR #734 merge 2b59d22e"
 - requirement_id: WC221-R010
   source: WC-221 Canonical Requirement Index, R010 (register G-01, A-09)
   observable_outcome: Registration fits the window with its action row always reachable, validates each field where it is typed, and lists what was entered before it is sent
@@ -105,6 +141,10 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and S53 passes on Demo at 1365 x 768 and 1366 x 700
   residual_risk: Other browsers than Chromium are not measured
+  result: PASS
+  evidence_refs:
+  - "web/components/auth/RegistrationFlow.test.tsx; web/components/auth/RegistrationDialogFit.test.tsx"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S53 PASS, run s12209fa8; PR #734 merge 2b59d22e"
 - requirement_id: WC221-R011
   source: WC-221 Canonical Requirement Index, R011 (register P-07, A-10)
   observable_outcome: Public pages state the 14-day trial and their navigation links answer; the unknown-page text is plain
@@ -115,6 +155,10 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and S56 passes on Demo; the HTTP 404 status of unknown pages is deferred (register R2-15)
   residual_risk: Unknown pages answer HTTP 200 until R2-15 is done
+  result: PASS
+  evidence_refs:
+  - "web/config/site.test.ts"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table and pack table S56 PASS (the 404 status is deferred as R2-15 and is not part of this row); PR #734 merge 2b59d22e"
 - requirement_id: WC221-R012
   source: WC-221 Canonical Requirement Index, R012 (register G-20, G-21, G-22, R2-17)
   observable_outcome: After Emergency Stop every page says plainly that work is stopped and how to restart it, shows no internal code, and the header stop control reads as stopped, including after a reload
@@ -125,6 +169,8 @@ requirements:
   dependencies: none
   completion_rule: The web tests pass and the stop control reads "Emergency Stop confirmed" after a reload on Demo
   residual_risk: A customer-facing restart action does not exist; the page offers a mail link
+  result: BLOCKED
+  note: "FAIL: pack step S54 (Emergency Stop wording) failed in run s12209fa8; the fix (R2-17) was checked by hand and the step was not re-run"
 - requirement_id: WC221-R013
   source: WC-221 Canonical Requirement Index, R013 (register H-01 to H-05)
   observable_outcome: The synthetic pack covers the new customer pages and the Founder pages (steps S46 to S58), judges each send by its own platform answer, and reports BLOCKED-BY-FLAG and NOT-COVERED honestly
@@ -135,6 +181,10 @@ requirements:
   dependencies: R001 to R012
   completion_rule: The static gates pass and the Demo verdicts are recorded as they are in the contract Evidence section
   residual_risk: The workflow customer-journey-acceptance.yaml has no slice-8 option; a process-control change is the Founder's
+  result: PASS
+  evidence_refs:
+  - "scripts/acceptance_static_gates.py"
+  - "work-contracts/WC-221-ai-native-trial-recovery.md Evidence: Docker pass table (acceptance static gate passed) and pack table with BLOCKED-BY-FLAG and FAIL reported as they are, run s12209fa8"
 - requirement_id: WC221-R014
   source: WC-221 Canonical Requirement Index, R014 (register R-01, R-02)
   observable_outcome: Repeated identical log lines (rate limit, token validation, switch polling) are cut to one line so a real fault can be seen
@@ -145,6 +195,8 @@ requirements:
   dependencies: none
   completion_rule: The tests pass and the Demo logs show no repeated line per poll
   residual_risk: A transient database error in the event worker still stops the host (register R2-13, deferred)
+  result: PLANNED
+  note: "NOT_WITNESSED: the contract records no Log Analytics read-back after deployment for the repeated log lines"
 - requirement_id: WC221-R015
   source: WC-221 Canonical Requirement Index, R015 (register L-01)
   observable_outcome: The new customer surfaces carry complete Hindi and Marathi wording
@@ -155,6 +207,8 @@ requirements:
   dependencies: none
   completion_rule: The copy tables are complete in en, hi and mr; S55 is recorded as failing on Demo for Alerts, Marketplace and My agents (register R2-11, deferred)
   residual_risk: Pages outside the trial surfaces still have English text in Marathi
+  result: BLOCKED
+  note: "FAIL: pack step S55 Marathi share 30 to 75 percent, recorded as R2-11 deferred in the WC-221 Evidence pack table"
 - requirement_id: WC221-R016
   source: WC-221 Canonical Requirement Index, R016 (register A-05, A-07, A-08, R2-05, R2-06)
   observable_outcome: The new pages have no accessibility violations in light and dark, scrolling regions can take focus, and layout shift stays under 0.1 on the workspace page
@@ -165,3 +219,5 @@ requirements:
   dependencies: R006, R007
   completion_rule: axe reports no violation in light and dark; the Settings page shift of 0.126 is recorded as deferred (register R2-10)
   residual_risk: Settings still shifts above 0.1
+  result: PLANNED
+  note: "NOT_WITNESSED: accessibility is recorded clean but S58 failed (Settings 0.126) and the workspace shift 0.047 is only in this ledger, not in the contract evidence"

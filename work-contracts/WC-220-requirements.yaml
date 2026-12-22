@@ -1,11 +1,13 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 525bb36b12ac97a29e2f1fb545f373734c000d36f23da7ef0ccee0f4feb5929a
+contract_digest: 0087977c569ed5f3e8e7072d19623004be25ab95e7dc4c482aa97ee57d39fc08
 implementation_scope: true
 result: PLANNED
 requirements:
 - requirement_id: WC220-R001
+  result: BLOCKED
+  note: "NOT_WITNESSED: Founder approval of the standard is not recorded in the document or the contract (proposed 2026-12-17)"
   source: WC-220 Canonical Requirement Index, R001 (Story 0; D6)
   observable_outcome: One short AI-native standard exists with the definition, six tests, quality gate, constitutional shell and a pass or fail check per skill and per customer touchpoint, marked proposed until the Founder approves
   component_owner: Chief Enterprise Architect (Office 04)
@@ -16,6 +18,8 @@ requirements:
   completion_rule: The Founder's approval is recorded in the document; until then it is a proposal
   residual_risk: The standard may change on Founder review
 - requirement_id: WC220-R002
+  result: BLOCKED
+  note: "NOT_WITNESSED: Founder approval of ADR-072 is not recorded; the contract still lists it as proposed"
   source: WC-220 Canonical Requirement Index, R002 (Story 0; D7)
   observable_outcome: One decision record proposes the bounded planner with skills as governed capabilities, lists the alternatives, the OWASP agentic controls, limits, build-versus-adopt evidence and the reversal path
   component_owner: Chief Enterprise Architect (Office 04)
@@ -26,6 +30,8 @@ requirements:
   completion_rule: The record is approved by the Founder before any planner code is written
   residual_risk: Industry references come from web results and must be verified against primary sources
 - requirement_id: WC220-R003
+  result: BLOCKED
+  note: "NOT_WITNESSED: FR-5 and FR-6 Founder approval of the benchmark sources record is not recorded; D14 supersedes the calculator method for the trial"
   source: WC-220 Canonical Requirement Index, R003 (Story 0; FR-5, FR-6)
   observable_outcome: One decision record chooses the calculator method and lists every benchmark source with source, date, cost, licence and consent need; no pooled-data use without written consent
   component_owner: Chief Enterprise Architect (Office 04)
@@ -36,6 +42,8 @@ requirements:
   completion_rule: The Founder approves the record and the source list
   residual_risk: Source costs and licences are unknown until checked
 - requirement_id: WC220-R004
+  result: BLOCKED
+  note: "NOT_WITNESSED: the Story 0 specifications are recorded as DRAFT FOR FOUNDER APPROVAL - NOT APPROVED; no approval is recorded"
   source: WC-220 Canonical Requirement Index, R004 (Story 0)
   observable_outcome: The trial journey, output window and component catalogue, domain pack format and trial economics exist as specification sections under architecture/reference, with the component specifications, wire contracts and build packs, and are approved before any src file for this contract
   component_owner: Chief Solution Architect (Office 05), with the Chief Enterprise Architect (Office 04) for the journey and economics sections
@@ -46,6 +54,8 @@ requirements:
   completion_rule: Founder approval recorded for each specification section
   residual_risk: Specifications may need revision after the first pilots
 - requirement_id: WC220-R005
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R005 (Journey J0)
   observable_outcome: The public DMA card shows the three phases, four stage names, plain promise and honest limits, with no result, percentage or guarantee (the trial length and plain limits may be stated)
   component_owner: Platform IT Expert (INST-010)
@@ -56,6 +66,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body
   residual_risk: Copy needs Founder wording review
 - requirement_id: WC220-R006
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R006 (Journey J0; FR-11)
   observable_outcome: The card has the agreed look, passes keyboard, screen-reader, reduced-motion, phone, WCAG 2.1 AA contrast and focus and 44 px target checks, and has English, Hindi and Marathi copy
   component_owner: Platform IT Expert (INST-010)
@@ -66,6 +78,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Translations need native review
 - requirement_id: WC220-R007
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R007 (Journey J1; D5)
   observable_outcome: A signed-out visitor pressing Start our free trial is routed through registration and returned to the card with the start offered; no trial exists before registration completes
   component_owner: Platform IT Expert (INST-010)
@@ -76,6 +90,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: No Founder approval gate exists on the trial start path (verified); the billing profile gate guards paid hire only, so an open trial needs only registration
 - requirement_id: WC220-R008
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R008 (Journey J1)
   observable_outcome: Registration asks only for identity, business name, city and an optional website, explains each field, never blocks on an optional field, never asks for a password to another service, and records the public-observation notice before DMA reads anything
   component_owner: Platform IT Expert (INST-010)
@@ -86,6 +102,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: Fewer fields may reduce early evidence for the first picture
 - requirement_id: WC220-R009
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R009 (Journey J2; D2)
   observable_outcome: A trial starts through the delivered acquisition and billing trial start with the agent trial policy duration, once per verified customer identity (identity binding in ENFORCE mode), and the agent trial disclosure carries a model budget in paise, with the plain limits shown in words
   component_owner: Platform IT Expert (INST-010)
@@ -96,6 +114,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Identity binding may not stop determined repeat trials (a new verified mobile is a new identity); abuse limits are FR-10
 - requirement_id: WC220-R010
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R010 (Journey J2)
   observable_outcome: At trial start the card transforms into the business workspace with the orb, domain look and words, and a general look that says so for an unknown domain
   component_owner: Platform IT Expert (INST-010)
@@ -106,6 +126,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Visual quality needs Founder review on Demo
 - requirement_id: WC220-R011
+  result: PLANNED
+  note: "NOT_WITNESSED: Founder-reserved decision not recorded; no named test with a recorded passing result"
   source: WC-220 Canonical Requirement Index, R011 (Journey J2; FR-3)
   observable_outcome: DMA speaks first about something it observed in the language the owner uses or chooses, a live strip shows what it is doing, and turns DMA starts do not use the chat allowance
   component_owner: Platform IT Expert (INST-010)
@@ -116,6 +138,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head after the Founder approves the allowance change
   residual_risk: Cost of uncounted turns is bounded only by the credit guard
 - requirement_id: WC220-R012
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R012 (Journey J3; D7)
   observable_outcome: The output window draws only catalogue components (13 kinds) declared as data on the delivered closed block mechanism, each with source, date, why-fit line and a why pointer, in three languages, with a plain-card fallback
   component_owner: Platform IT Expert (INST-010)
@@ -126,6 +150,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The catalogue may miss an output type; the fallback card covers it
 - requirement_id: WC220-R013
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R013 (Journey J3; D7)
   observable_outcome: The output window has no action buttons; pointing attaches context; direct moves are echoed as conversation turns; quick answers are chips, with batch chips
   component_owner: Platform IT Expert (INST-010)
@@ -136,6 +162,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Weekly approval speed must be measured on pilots
 - requirement_id: WC220-R014
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R014 (Journey voice)
   observable_outcome: A vocabulary linter, with rules held as agent data, blocks the banned terms from owner-facing outputs and DMA turns (a term the owner used may be echoed), adapts to domain and language, and has a failing fixture per term
   component_owner: Platform IT Expert (INST-010)
@@ -146,6 +174,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Translated terms need a per-language list
 - requirement_id: WC220-R015
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R015 (Journey J2; D4)
   observable_outcome: Trial runs in TRIAL_ADVISORY with no publishing, sending, spending or external action; connecting is optional, read-only and consented; unavailable things say so
   component_owner: Platform IT Expert (INST-010)
@@ -156,6 +186,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: A new executor added later must be denied in trial by default
 - requirement_id: WC220-R016
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R016 (Journey J3; D7)
   observable_outcome: One bounded planner picks observe, ask, propose, wait or celebrate each turn, uses only declared tools, stops at 6 steps by default and 12 at most, and records a replayable trajectory per turn
   component_owner: Platform IT Expert (INST-010)
@@ -166,6 +198,8 @@ requirements:
   completion_rule: The named tests and replays pass at the recorded head
   residual_risk: Planner behaviour varies between runs; consistency is measured by R038
 - requirement_id: WC220-R017
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R017 (Journey J2; trial rules)
   observable_outcome: The DMA declares the trial-safe tool set as data, including the goal calculator once it exists; the delivered DMA tool path allows only declared trial-safe tools in the trial mode, fails closed when mode or expiry is unknown, and every other tool is denied in trial
   component_owner: Platform IT Expert (INST-010)
@@ -176,6 +210,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The set may need adjustment after measuring cost; the legacy session executor denial is not on the delivered path, so the check is new code
 - requirement_id: WC220-R018
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R018 (Journey J2; D2)
   observable_outcome: Per-trial spend is capped at 200 rupees by reservations against a bounded trial grant lot with the credit guard estimate as pre-flight, released in engagement tranches, shown as still learning at the cap, and recorded as acquisition cost
   component_owner: Platform IT Expert (INST-010)
@@ -186,6 +222,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Real unit costs may differ from the working-paper placeholders (R039)
 - requirement_id: WC220-R019
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R019 (Journey J3; OWASP agentic controls)
   observable_outcome: Page text is treated as data, pages are read only after the public-observation notice is recorded, hostile-page fixtures are refused, competitors are proposed with a reason and confirmed by the owner, and no pooled customer data is used
   component_owner: Platform IT Expert (INST-010)
@@ -196,6 +234,8 @@ requirements:
   completion_rule: Every hostile fixture is refused at the recorded head
   residual_risk: New injection techniques appear; fixtures must be extended over time
 - requirement_id: WC220-R020
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R020 (Journey J3)
   observable_outcome: The picture is confirmed by exception, asks carry reason, unlock, effort and skip, declined asks are never repeated, and the not-ready and no-goal-before-confirmation rules hold
   component_owner: Platform IT Expert (INST-010)
@@ -206,6 +246,8 @@ requirements:
   completion_rule: The named tests and replays pass at the recorded head
   residual_risk: Owners may confirm without reading; cross-checks against evidence are included in the tests
 - requirement_id: WC220-R021
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R021 (Journey J3)
   observable_outcome: The philosophy line is inferred, confirmed, provisional until confirmed, used as a fit check on outputs, and never creates a claim
   component_owner: Platform IT Expert (INST-010)
@@ -216,6 +258,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: A model judging fit may be wrong; owner edits are the correction signal
 - requirement_id: WC220-R022
+  result: PLANNED
+  note: "NOT_WITNESSED: Founder-reserved pack approval (FR-7) not recorded; no named test with a recorded passing result"
   source: WC-220 Canonical Requirement Index, R022 (Journey J2; FR-1)
   observable_outcome: Each launch domain has a Founder-approved domain pack (domain layer plus season calendar, service-area rule, priors and channel order) with source and date
   component_owner: Chief Enterprise Architect (Office 04)
@@ -226,6 +270,8 @@ requirements:
   completion_rule: The Founder approves each pack and the tests pass at the recorded head
   residual_risk: Counsel review of health-adjacent claims may delay the dental pack
 - requirement_id: WC220-R023
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R023 (Journey J3, J5; D3)
   observable_outcome: Chasing follows the alert policy with portal first, one digest ask a day for 48 hours then weekly, quiet hours, mute and snooze, and WhatsApp only when the owner turns it on
   component_owner: Platform IT Expert (INST-010)
@@ -236,6 +282,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The monthly counted allowance may limit chasing for very responsive owners
 - requirement_id: WC220-R024
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R024 (Journey J3)
   observable_outcome: Two meters show how well DMA knows the business and how likely the goal is in words, with the number kept internally
   component_owner: Platform IT Expert (INST-010)
@@ -246,6 +294,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Word bands need calibration against outcomes
 - requirement_id: WC220-R025
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R025 (Journey J3; D6)
   observable_outcome: Delight moments appear only with evidence, scaled, capped at one large a day, in the domain flavour, never during a complaint, and can be dialled down
   component_owner: Platform IT Expert (INST-010)
@@ -256,6 +306,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Tone is subjective; owner mute rate is watched on pilots
 - requirement_id: WC220-R026
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R026 (Journey J4; Amendment A3; D14)
   observable_outcome: The goal judgement tells the owner in words how realistic a goal looks and why, never a single number and never from a statistical model or past-data regression, by a reasoning step that reads what can be seen today with fit, evidence-tied reasons, correctable assumptions, what would change the fit and first steps, guarded by deterministic checks and a second over-claim check, reachable only through the tool loop and trial-safe, and never leaving the owner at a dead end
   component_owner: Platform IT Expert (INST-010)
@@ -266,6 +318,8 @@ requirements:
   completion_rule: The named tests and replays pass at the recorded head
   residual_risk: Ranges are uncalibrated until pilots (R039)
 - requirement_id: WC220-R027
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R027 (Journey J4; FR-8)
   observable_outcome: Each published package shows the same method within its counted units, higher packages are never inflated, and the view says ranges are still being calibrated
   component_owner: Platform IT Expert (INST-010)
@@ -276,6 +330,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Showing package ranges before calibration could be read as a promise; the notice mitigates it
 - requirement_id: WC220-R028
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R028 (Journey J4)
   observable_outcome: A goal ladder picks the offered goal, the composer produces three or four hidden-skill tracks, each Acting, Watching or Off by counted units, and out-of-plan items are said once
   component_owner: Platform IT Expert (INST-010)
@@ -286,6 +342,8 @@ requirements:
   completion_rule: The named tests and replays pass at the recorded head
   residual_risk: Minimum viable sets per track need Founder confirmation
 - requirement_id: WC220-R029
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R029 (Journey J4; D4)
   observable_outcome: The Our 90 days output shows the goal line, tracks, range in words, needs and a monthly season curve, is labelled a proposal and locks nothing in trial
   component_owner: Platform IT Expert (INST-010)
@@ -296,6 +354,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Season factors depend on the approved domain packs
 - requirement_id: WC220-R030
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R030 (Journey J4)
   observable_outcome: First-week previews appear as previews only, are never published, do not consume a package unit, stay inside the trial budget and pass the claims and fit checks
   component_owner: Platform IT Expert (INST-010)
@@ -306,6 +366,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Preview quality may not match paid output; it is labelled a preview
 - requirement_id: WC220-R031
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R031 (Journey J5, J6)
   observable_outcome: Days left and end date come from the billing owner status, DMA stops new work at expiry, an alert says so and a one-step way to hire is shown
   component_owner: Platform IT Expert (INST-010)
@@ -316,6 +378,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Clock and time-zone edge cases at expiry are covered by fixtures
 - requirement_id: WC220-R032
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R032 (Journey J6)
   observable_outcome: A what-we-did-together story appears around day 10 and at the end, evidence-backed, with no countdown pressure, hidden limit or dark pattern
   component_owner: Platform IT Expert (INST-010)
@@ -326,6 +390,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head and the Founder accepts the copy
   residual_risk: What counts as pressure is partly a judgement; the Founder reviews the copy
 - requirement_id: WC220-R033
+  result: PLANNED
+  note: "NOT_WITNESSED: Founder-reserved decision not recorded; no named test with a recorded passing result"
   source: WC-220 Canonical Requirement Index, R033 (Journey J6; D4; FR-4)
   observable_outcome: Hire uses the delivered hire acquisition linked to the trial and the paid activation with the conversion wired in, the subscription and hire start on the payment provider's confirmation time recorded as the hire start date, and any conversion price offer is disclosed exactly as the billing rule computes it
   component_owner: Platform IT Expert (INST-010)
@@ -336,6 +402,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head after the Founder settles the offer
   residual_risk: The billing rule cites C-090 whose text is price protection; wording must not misstate it
 - requirement_id: WC220-R034
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R034 (Journey J7; D4)
   observable_outcome: After payment the owner confirms the plan as the first locked goals, Operations opens, and DMA continues from the trial picture and previews carried over by reference into the hire relationship, without re-asking
   component_owner: Platform IT Expert (INST-010)
@@ -346,6 +414,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Carry-over assumes the owner's facts have not gone stale; a refresh rule applies
 - requirement_id: WC220-R035
+  result: PLANNED
+  note: "NOT_WITNESSED: Founder-reserved decision not recorded; no named test with a recorded passing result"
   source: WC-220 Canonical Requirement Index, R035 (Journey J8; FR-2)
   observable_outcome: With no hire, the picture and previews are kept for the retention period, the owner can return and hire later as a normal hire linked to the retained trial, and nothing is charged or committed in trial
   component_owner: Platform IT Expert (INST-010)
@@ -356,6 +426,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head after the Founder sets the period
   residual_risk: Data-protection rules for retained business data need counsel confirmation
 - requirement_id: WC220-R036
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R036 (D2)
   observable_outcome: A Founder board shows cost per trial, spend by tranche, the daily ceiling and its use, conversion, cost per hire and payback by domain and path, and shows no agency money, credentials or per-customer ad spend
   component_owner: Platform IT Expert (INST-010)
@@ -366,6 +438,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Conversion figures are meaningless before enough trials exist
 - requirement_id: WC220-R037
+  result: PASS
+  evidence_refs: [tests/pipeline/test_ai_native_scorecard.py, "Docker run 2026-12-22 at origin/main 1529cc8b: 157 passed (see WC-220 Status note)", "PR #730 body (tests/pipeline run)"]
   source: WC-220 Canonical Requirement Index, R037 (D6)
   observable_outcome: An AI-native scorecard reports each skill against the six tests as a monthly trend, using the declared-tool proxy for observe, infer and improve and naming explain, simulate and act as not measured until replay evidence exists
   component_owner: Platform IT Expert (INST-010)
@@ -376,6 +450,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: A declared-tool proxy does not prove behaviour; replay tests replace it over time
 - requirement_id: WC220-R038
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R038 (Journey paths)
   observable_outcome: Golden journeys replay the ten paths for each launch domain with hostile-page and contradictory-owner fixtures, and 90 percent pass on five of five runs
   component_owner: Platform IT Expert (INST-010)
@@ -386,6 +462,8 @@ requirements:
   completion_rule: The replay set passes at the recorded head at the starting target
   residual_risk: The starting target is provisional and is set on pilots
 - requirement_id: WC220-R039
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R039 (Known gaps; FR-9)
   observable_outcome: Every stated range and the later outcome are logged, a calibration report exists with no calibration claim before pilots, and measured unit costs replace the placeholders
   component_owner: Platform IT Expert (INST-010)
@@ -396,6 +474,8 @@ requirements:
   completion_rule: The tests pass at the recorded head and the report records measured costs
   residual_risk: Calibration needs real pilot outcomes that do not yet exist
 - requirement_id: WC220-R040
+  result: PLANNED
+  note: "NOT_WITNESSED: PR #730 records no Demo deployment and no synthetic customer run; no OUT/results.jsonl verdict is named"
   source: WC-220 Canonical Requirement Index, R040 (Journey J0 to J7)
   observable_outcome: A synthetic customer completes registration, trial start, conversation and output, the proposed plan, hire and the first locked goals in Docker and then on Demo, with real verdicts in the results file
   component_owner: Platform IT Expert (INST-010)
@@ -406,6 +486,8 @@ requirements:
   completion_rule: Every step verdict is PASS in OUT/results.jsonl at the recorded head, first in Docker and then on Demo
   residual_risk: Demo deployment and provider limits outside the platform can delay the Demo run
 - requirement_id: WC220-R041
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R041 (Baseline; D8; FR-12)
   observable_outcome: A Work Contract that touches a customer touchpoint or an agent skill and lacks the AI-Native Conformance section naming each of the ten rules or an exemption with a reason fails ledger validation
   component_owner: Platform IT Expert (INST-010)
@@ -416,6 +498,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: Deciding which contracts touch a touchpoint needs a clear marker; an unmarked contract could slip through
 - requirement_id: WC220-R042
+  result: PASS
+  evidence_refs: [tests/pipeline/test_ai_native_ratchet.py, tests/pipeline/test_ai_native_scorecard.py, "Docker run 2026-12-22 at origin/main 1529cc8b: 157 passed (see WC-220 Status note)"]
   source: WC-220 Canonical Requirement Index, R042 (Baseline; D8)
   observable_outcome: A CI gate fails a pull request for an undeclared tool, a fall in the AI-native coverage proxy below its baseline, a customer-facing string failing the vocabulary linter, an output component outside the catalogue or with an action button, or a new skill without needed declarations or a recorded exemption
   component_owner: Platform IT Expert (INST-010)
@@ -426,6 +510,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head and the gate is a required CI check
   residual_risk: A proxy gate can be satisfied without real AI-native behaviour; replay tests are added as they exist
 - requirement_id: WC220-R043
+  result: PLANNED
+  note: "NOT_WITNESSED: head-binding tests pass in tests/pipeline/test_prepare_pr_body.py but the failing-ratchet-blocks-PASS case is not shown, and one test in that file fails at 1529cc8b (stale platform-state digest)"
   source: WC-220 Canonical Requirement Index, R043 (Baseline; D8; FR-12)
   observable_outcome: The pull request template and preparation script carry an AI-Native Conformance line bound to the exact head commit and set to PASS only when the ratchet and the conformance section pass
   component_owner: Platform IT Expert (INST-010)
@@ -436,6 +522,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: The preparation script is a process-control source; its digest and the manifest revision change together
 - requirement_id: WC220-R044
+  result: PASS
+  evidence_refs: [tests/pipeline/test_ai_native_fitness_manifest.py, "Docker run 2026-12-22 at origin/main 1529cc8b: 157 passed (see WC-220 Status note)"]
   source: WC-220 Canonical Requirement Index, R044 (Baseline rule 10; Enterprise Architect card)
   observable_outcome: The architecture fitness checks are listed in one manifest, each mapped to the test that enforces it, the manifest ships in story 0B and every later story adds the entries for what it builds
   component_owner: Platform IT Expert (INST-010)
@@ -446,6 +534,8 @@ requirements:
   completion_rule: The manifest test passes at the recorded head
   residual_risk: The list must grow as the architecture grows
 - requirement_id: WC220-R045
+  result: PASS
+  evidence_refs: [tests/pipeline/test_ai_native_capability_register.py, "Docker run 2026-12-22 at origin/main 1529cc8b: 157 passed (see WC-220 Status note)"]
   source: WC-220 Canonical Requirement Index, R045 (Baseline rule 1)
   observable_outcome: A machine-readable register of delivered capabilities exists, new capabilities cite the entry they extend or state why none fits, and the engineering map is regenerated
   component_owner: Platform IT Expert (INST-010)
@@ -456,6 +546,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The register can go stale unless the gate checks it on every pull request
 - requirement_id: WC220-R046
+  result: PLANNED
+  note: "NOT_WITNESSED: tests/pipeline/test_ai_native_references.py card and instruction cases are xpass until the digest-bound process-control pull request (FR-12) lands"
   source: WC-220 Canonical Requirement Index, R046 (Baseline; D8; FR-12)
   observable_outcome: The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section
   component_owner: Platform IT Expert (INST-010)
@@ -466,6 +558,8 @@ requirements:
   completion_rule: The named test passes at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: Instruction files are process-control sources; their digests and the manifest revision change together
 - requirement_id: WC220-R047
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R047 (Baseline architecture; ROADMAP section 10)
   observable_outcome: No agent name, DMA-only endpoint, table or screen exists in the shared platform for this work; a declaration-only fixture agent renders the same two-window workspace from its manifest with no change to shared code
   component_owner: Platform IT Expert (INST-010)
@@ -476,6 +570,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Track names and goal rungs are marketing-specific; they must stay in the DMA manifest and never leak into shared code
 - requirement_id: WC220-R048
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R048 (Journey J1, J2; D2; FR-10)
   observable_outcome: A Founder-set daily platform-wide trial spend ceiling (India-time day) and a Founder pause switch hold for new starts only; a started trial is never cut; at the ceiling or pause new trials are queued in order with an honest message and never refused silently, and the ceiling and its use appear on the Founder board
   component_owner: Platform IT Expert (INST-010)
@@ -486,6 +582,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The ceiling value is the Founder's; a queue can delay a motivated visitor
 - requirement_id: WC220-R049
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R049 (Baseline rule 7; D6)
   observable_outcome: Turn outcomes and owner edits to previews are recorded in the improvement ledger and read by the next planner turn, the owner sees What I learned in plain words, and an owner edit changes the next draft
   component_owner: Platform IT Expert (INST-010)
@@ -496,6 +594,8 @@ requirements:
   completion_rule: The named replay passes at the recorded head
   residual_risk: Learning from one edit may overfit; edits are weighted and shown for the owner to confirm
 - requirement_id: WC220-R050
+  result: BLOCKED
+  note: "NOT_WITNESSED: Founder approval of the ADR-072 amendments is not recorded"
   source: WC-220 Canonical Requirement Index, R050 (Chief Solution Architect review; D2, D7)
   observable_outcome: One decision record amends ADR-059 C.2, C.5 and C.6 and the trial demonstration rule so a trial advisory relationship may run the evaluation planner with trial-safe read tools and bounded model spend, and decides whether the goal calculator is a tenth tool of the closed catalogue
   component_owner: Chief Enterprise Architect (Office 04)
@@ -506,6 +606,8 @@ requirements:
   completion_rule: The Founder approves the record before any planner, trial tool or trial spend code is written
   residual_risk: Without it ADR-059 forbids a tool, a model call and a paid capability in a trial
 - requirement_id: WC220-R051
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R051 (Chief Solution Architect review; I2; C-049)
   observable_outcome: A payment confirmed on or before the trial end converts the trial whenever the call arrives, a payment confirmed after the end is a normal hire with no trial offer, the payment reference makes both idempotent, and the hire step is not offered while the billing profile cannot activate a subscription
   component_owner: Platform IT Expert (INST-010)
@@ -516,6 +618,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The exact provider confirmation field must be verified against the provider's documentation before building
 - requirement_id: WC220-R052
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R052 (Chief Solution Architect review; D7)
   observable_outcome: A planner turn replayed after a crash writes one record and reserves spend once, and a model or tool timeout records a wait turn and never a guess
   component_owner: Platform IT Expert (INST-010)
@@ -526,6 +630,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Two overlapping wake-ups depend on the per-relationship run lock being correct
 - requirement_id: WC220-R053
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R053 (Chief Solution Architect review; WC214-R026; FR-6)
   observable_outcome: Observed third-party public content is stored only as derived facts with source and date, raw page text expires with the observation cache and the trial retention, and no pooled customer data is read
   component_owner: Platform IT Expert (INST-010)
@@ -536,6 +642,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Data-protection rules for third-party public data need counsel confirmation (FR-7)
 - requirement_id: WC220-R054
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R054 (Baseline rule 10; C-001)
   observable_outcome: An Emergency Stop, a skill kill switch or the Founder trial planner switch on a trial relationship stops the planner and cancels queued chases within one turn, and the owner sees one plain line
   component_owner: Platform IT Expert (INST-010)
@@ -546,6 +654,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: An in-flight read finishes before the stop is seen; trial has no external effect so this is bounded
 - requirement_id: WC220-R055
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R055 (Chief Solution Architect review; D2)
   observable_outcome: Each journey step J0 to J8 emits a bounded funnel event with no personal data and no business text, the first three in story 1 and each later step in its own story
   component_owner: Platform IT Expert (INST-010)
@@ -556,6 +666,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Events are consent-gated, so counts understate visitors who decline analytics
 - requirement_id: WC220-R056
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R056 (Chief Solution Architect review; D8)
   observable_outcome: Every story ships behind a Founder switch that is off by default and restores the previous behaviour when off
   component_owner: Platform IT Expert (INST-010)
@@ -566,6 +678,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: A story that changes shared behaviour may not be perfectly switchable; the exception is named in its pull request
 - requirement_id: WC220-R057
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R057 (Chief Solution Architect review; D4; I1; FR-15)
   observable_outcome: The hire setup of a trial-originated hire keeps the proposed goal as proposed until the post-payment confirmation turn, while skills, Decision Space and contract proceed as delivered
   component_owner: Platform IT Expert (INST-010)
@@ -576,6 +690,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The mandate resolver may require a verified goal before operations, in which case operations open only after the confirmation turn
 - requirement_id: WC220-R058
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R058 (Benchmark sources record; ADR-072 decision 3)
   observable_outcome: Observed third-party content is stored only as its terms allow; for Google Places only the place identifier and a retrieved-at time are persisted as evidence references, and every stored observation names its source rule with an unknown source live only
   component_owner: Platform IT Expert (INST-010)
@@ -586,6 +702,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Source terms change; the source rules live in data and are reviewed when a vendor changes its policy
 - requirement_id: WC220-R059
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R059 (Amendment A1; D12; R056)
   observable_outcome: The portal offers two conversation entries on an agent relationship, the delivered one labelled AI enabled - Conversation unchanged and a new AI Native Conversation that opens the trial workspace, the new one only while the Founder switch is on and the agent declares the puzzle component
   component_owner: Platform IT Expert (INST-010), Web
@@ -596,6 +714,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: The relationship page layout may change; the entry stays a sibling of the delivered command
 - requirement_id: WC220-R060
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R060 (Amendment A1; D4, D12)
   observable_outcome: The trial workspace has three freely switchable tabs, the third opens only when induction is approved and goals are confirmed, shows the profile in trial and the delivered operation views after hire, and every tab state comes from server facts
   component_owner: Platform IT Expert (INST-010), Web and Business Platform
@@ -606,6 +726,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: Hire-time operation views differ by agent; the delivered views are reused unchanged
 - requirement_id: WC220-R061
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R061 (Amendment A1; R012, R013, R047)
   observable_outcome: The induction puzzle is a PUZZLE output component declared as data and drawn by shared code with no action buttons, with the first-hello box, the ribbon cut, piece states matching server facts, the attentive piece, the flying answer, the thinking brain and found pieces, and reduced motion respected
   component_owner: Platform IT Expert (INST-010), Web, Professional Runtime and DMA
@@ -616,6 +738,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Motion quality depends on devices; the declaration carries all facts so a plain rendering is always complete
 - requirement_id: WC220-R062
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R062 (Amendment A1; R016, R019, R020, R052)
   observable_outcome: Each customer message is understood by one reader that returns facts with value, evidence quote, basis and checks; facts without a quote are dropped; owner-only stated facts confirm at once, publicly checkable ones stay told until observed, inferences are seen; pointing routes first; failures record a wait turn and never guess; injected instructions are refused; trial no longer confirms by counting turns
   component_owner: Platform IT Expert (INST-010), DMA
@@ -626,6 +750,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Model cost per message is not yet measured (OI-9.2); the deterministic fallback reader keeps the journey working without a model
 - requirement_id: WC220-R063
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R063 (Amendment A1; R006)
   observable_outcome: The new web surfaces use the delivered design tokens, skins and layout framework with no colour literal, with new tokens derived in globals.css in light and dark, and WCAG 2.1 AA, 44 px targets, keyboard operation and reduced motion hold
   component_owner: Platform IT Expert (INST-010), Web
@@ -636,6 +762,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: Wireframe colours are approximated by derived tokens; the Founder reviews on Demo
 - requirement_id: WC220-R064
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R064 (Amendment A1; D12; R027)
   observable_outcome: Package names, prices, inclusions and capacities on the cards and in the recommendation come from the pricing source entered by the Founder, no price, capacity or enquiry number is written into a page, and a goal is never promised
   component_owner: Platform IT Expert (INST-010), Web and Business Platform
@@ -646,6 +774,8 @@ requirements:
   completion_rule: The named test passes at the recorded head
   residual_risk: The three packages must be entered in pricing admin by the Founder before the cards show them
 - requirement_id: WC220-R065
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R065 (Amendment A2; D13; R033, R051)
   observable_outcome: The payment confirmation that starts a hire is configured per environment, provider confirmation in production and a labelled simulated confirmation in Demo and lower with the payment workflow running and no money moving, the hire records the mode, hire_paid is emitted for either, and a simulated confirmation is refused in production
   component_owner: Platform IT Expert (INST-010), Billing Engine and Business Platform
@@ -656,6 +786,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The provider's confirmation time is verified against its documentation (recorded in the build pack) but not against a live provider
 - requirement_id: WC220-R066
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R066 (Amendment A2; D13; R003, R022, R058)
   observable_outcome: Benchmark values in a domain pack come only from free reliable sources recorded with source, date and licence, unverified values stay unknown, and the customer is told in one short line that a figure is typical for businesses like theirs and worth checking
   component_owner: Platform IT Expert (INST-010), DMA domain pack
@@ -666,6 +798,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Free sources are national or regional, not local; the pack says so and the Founder may replace a value with a sourced local one
 - requirement_id: WC220-R067
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; no journey trace is recorded; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R067 (Amendment A4; D15; R015, R019, R058)
   observable_outcome: The agent reads and searches the internet for the customer's business through the safe-fetch worker with polite pacing, caching, per-source limits and a plain could-not-read when blocked, and offers the customer's own read-only Google connection with a what-I-will-see line in the first hello and the goals tab, never requiring it, the public-only path staying complete, the notice recorded at registration before any read, and connected facts kept only as their source rule allows
   component_owner: Platform IT Expert (INST-010), Web, Business Platform and Professional Runtime
@@ -676,6 +810,8 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: The worker and the Google approval are environment steps; on Demo test accounts are used
 - requirement_id: WC220-R068
+  result: PLANNED
+  note: "NOT_WITNESSED: no named test path with a recorded passing result for this row; PR #730 suite totals are not mapped to it"
   source: WC-220 Canonical Requirement Index, R068 (Amendment A4; D15; R018, R036, R039)
   observable_outcome: Every planner call and observation read logs its measured paise against the reservation, a Founder-reviewed report replaces the assumed rates and cap shares with measured ones, a package delivery cost is entered by the Founder beside its price in the pricing source, and trial payback is computed from the price net of delivery cost and the measured acquisition cost with simulated hires kept apart
   component_owner: Platform IT Expert (INST-010), Billing Engine and Business Platform

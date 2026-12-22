@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-216
 contract_path: work-contracts/WC-216-rules-and-scheduler.md
-contract_digest: 01b719b442ab5718850161ce6a6fee30250acfe914f2ad128f4dbada49cb686f
+contract_digest: d75b36875dc0b6a49cba11471ffa0e5288f42b8ad84d3529ac5e2517449afbda
 implementation_scope: true
 result: PLANNED
 requirements:

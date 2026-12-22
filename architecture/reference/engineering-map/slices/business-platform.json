@@ -4961,7 +4961,7 @@
   },
   {
    "path": "src/business-platform/Services/QualityThresholds/QualityThresholdCatalogue.cs",
-   "sha": "f8a2dcd9bd26628c",
+   "sha": "cc6f78280c76a1d3",
    "lines": 129,
    "symbols": [
     "record ThresholdTunable:12",
