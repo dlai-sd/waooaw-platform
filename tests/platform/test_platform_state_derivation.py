@@ -98,6 +98,21 @@ def test_work_contract_status_formats_and_duplicate_ids(tmp_path: Path) -> None:
     assert (records[204]["title"], records[204]["file"]) == ("Crosswalk", "WC-204-a-crosswalk.md")
 
 
+def test_an_evidence_status_row_wins_over_the_original_status_row(tmp_path: Path) -> None:
+    both = "# WC-205 - Both\n\n| Evidence status | MERGED (PR 1); deployment NOT_WITNESSED |\n| Status | DRAFT. Not authorised |\n"
+    original_first = "# WC-206 - Late\n\n| Status | DRAFT |\n| Evidence status | MERGED (PR 2) |\n"
+    write(tmp_path, "work-contracts/WC-205-both.md", both)
+    write(tmp_path, "work-contracts/WC-206-late.md", original_first)
+    write(tmp_path, "work-contracts/WC-207-only.md", "# WC-207 - Only\n\n| Status | OPEN |\n")
+
+    records = work_contracts(tmp_path)
+
+    assert records[205]["status"] == "MERGED (PR 1); deployment NOT_WITNESSED"
+    assert records[206]["status"] == "MERGED (PR 2)"
+    assert records[207]["status"] == "OPEN"
+    assert "DRAFT" in (tmp_path / "work-contracts/WC-205-both.md").read_text(encoding="utf-8")
+
+
 def test_proposed_claims_and_missing_numbers_are_gaps(tmp_path: Path) -> None:
     write(tmp_path, "knowledge/claims/C-001.md", "Claim ID: C-001\nStatus:          RATIFIED — 2026-07-24\n")
     write(tmp_path, "knowledge/claims/C-002.md", "Claim ID: C-002\nStatus:          PROPOSED — 2026-07-29\n")
