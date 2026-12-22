@@ -9,9 +9,9 @@
 
 | File | Purpose |
 |---|---|
-| `work-contracts/WC-226-commercial-and-operational-readiness.md` | The contract: outcome, evidence summary, four confirmed gaps with solutions, verification obligations, opportunity dispositions, 40 requirements, priorities, components, coordination, roadmap advancement, Founder decisions, boundaries |
+| `work-contracts/WC-226-commercial-and-operational-readiness.md` | The contract: outcome, evidence summary, four confirmed gaps with solutions, verification obligations, opportunity dispositions, 53 requirements (three deferred), four completion gates, priorities, components, coordination, roadmap advancement, Founder decisions, boundaries |
 | `work-contracts/WC-226-requirements.yaml` | The ledger, bound to the contract digest |
-| `work-contracts/WC-226-investigation-and-instruction-traceability.md` | Evidence for the ten areas, the seven-dimension assessment, the 49-row instruction reconciliation, limitations |
+| `work-contracts/WC-226-investigation-and-instruction-traceability.md` | Evidence for the ten areas, the seven-dimension assessment, the 58-row instruction reconciliation, limitations |
 | `strategy/WAOOAW-ENTERPRISE-PRODUCT-MATURITY-ASSESSMENT-2026-12-22.md` | The enterprise context and roadmap milestones R0 to R8 this contract serves |
 
 ## 2. Fixed Decisions (do not reopen)
@@ -22,13 +22,15 @@
 - The halting semantics of C-004 are unchanged by G-3.
 - Existing artefacts are reused as they are: the real-money gate (`payment/money_gate.py`), the Founder go-live checklist (`go_live_checklist`, `GoLiveChecklist.tsx`), the lifecycle web controls (`LifecycleActions.tsx`), the money-event feed and `FounderAlertService`, the validation catalogue, the generic-platform fence.
 - WC-172 and WC-192 are historical and are not recreated.
-- **No live payment, provider call, deployment, Production action, customer traffic, spend or credential use is authorised.** Anything needing one is a Founder or external item, not a WC-226 task.
+- **No live payment, provider call, deployment, Production action, customer traffic, spend or credential use is authorised.** Anything needing one is a Founder or external item, not a WC-226 task. A Razorpay TEST-mode run (R052) needs the Founder's credential and a separate authorisation and moves no real money.
+- **Spending authority stays with the Founder.** No professional declaration may grant a quantity, funding ceiling or activation (R019).
+- **Environment protection is proportionate.** Demo and UAT keep the existing automated verification and acceptance flow with no added reviewers; a protected Production environment is proportionate when Production is first authorised (F-6).
 
 ## 3. What You Must Do
 
 1. **Run task 0** (below) before grooming any story; a false check returns the item to the Enterprise Architect.
 2. **Groom the contract** into implementation-ready instructions for the Platform IT Expert: per story, the files, contracts, fixtures, adapters and validation infrastructure; common files across stories identified once; one Docker pass after each related batch; mandatory baseline, security, constitutional and exact-head checks retained. Do not reopen completed architecture without a material reason.
-3. **Keep requirement traceability** to `WC226-R001` to `R040`; mark conditional requirements `BLOCKED` with their named condition (R025 on F-3, R030 on F-4), never dropped.
+3. **Keep requirement traceability** to `WC226-R001` to `R053`; mark conditional requirements `BLOCKED` with their named condition (R025 on F-3, R030 on F-4, R052 on F-12 and separate authorisation, R053 on F-10), never dropped. **R038 to R040 (S9) are deferred and are not delivery obligations.** Report completion against the **four distinct gates** of the contract (engineering completion, operational qualification, commercial readiness, Founder go-live authorisation): a blocked mandatory requirement yields `ENGINEERING_COMPLETE_CONDITIONAL`, never an unconditional delivery, and Razorpay TEST-mode verification (R052) gates commercial readiness but not engineering completion.
 4. **Confirm sequencing** against section 9 of the contract (waves) and the coordination rules in section 10.
 5. **Produce the optimised engineering sequence** and acceptance evidence plan for Office 10, including the qualification run (S8) as the closing evidence.
 
@@ -47,18 +49,20 @@
 | 9 | The Docker runner can host a real Temporal test server for R026; if not, state the limit and keep R026 `BLOCKED` | S6 |
 | 10 | The validation catalogue contract accepts a non-service component, else use the `quality-scripts` fallback and say so | S8 |
 | 11 | Whether WC-225's synthetic Tutor and Agriculture fixtures exist at the time of S4, to reference rather than duplicate | S4 |
+| 12 | The workflow token can read repository variables by API at run time and the read is fast enough to repeat before each mutating step; list every workflow with a cloud login, apply or release publish step | S1 |
+| 13 | The issuer can publish a policy manifest and per-target policy secrets additively, and each of the five readers can load a per-target policy with a fail-closed default and a reader flag for rollback | S2 |
 
 ## 5. Engineering Boundaries And Designs To Follow
 
 | Story | Follow | Do not |
 |---|---|---|
-| S1 halt (G-1) | Repository variable `WAOOAW_EMERGENCY_HALT`; first job `halt-gate` that every mutating job `needs`; Founder-only dispatch to set and clear with a mandatory reason and audit entry | Read runtime state from CI; add an input that skips the gate; let the workflow enable anything |
-| S2 headroom (G-2) | Per-target policy secrets (`wid-policy-<service>`) per the review's option B, after the Founder chooses (F-5); ADR-046 amendment first | Add a live route; relax the test |
+| S1 halt (G-1) | Repository variable `WAOOAW_EMERGENCY_HALT` holding `{haltId, reason, actor, at}`; first job `halt-gate` plus a live re-check before each mutating step (R041); fail closed on an unreadable state (R042); best-effort cancellation of queued and in-progress runs recorded (R043); clear needs `haltId`, reason and cause reference, then a fresh plan (R044); the enumerated mutating workflows all carry the gate (R045); Founder-only set and clear dispatch | Read runtime state from CI; add an input that skips the gate; let the workflow enable anything; **claim protection beyond the mechanism**: an executing step completes, out-of-band changes and runtime activity are not covered |
+| S2 headroom (G-2) | Option B retained: per-target policy secrets (`wid-policy-<service>`) with a policy manifest carrying version and rule digest (R046), atomic rotation (R047), fail closed (R048), three-phase shadow migration (R049), rollback by reader flag (R050) and exact authority preservation (R051), after the Founder chooses (F-5); ADR-046 amendment first | Add a live route; relax the test; fall back to a permissive rule or the old list once migrated |
 | S3 notification (G-3) | Additive feed kinds `BILLING_HALTED`, `PROVIDER_RUNWAY_LOW`; the adapter returns True only if the event was durably recorded; metric plus scheduled-query alert rule referencing an action group | Add a billing-to-BP route (needs a new grant while G-2 is open); add a table; write a repository file at runtime; change halting semantics |
-| S4 independence (G-4) | Extend the fence with a shrink-only baseline; resolve the registry id from the manifest; require attribution for catalogue-marked thread types; source trial allowance from the manifest | Rename `"DMA"` to a constant; change DMA behaviour; add a Founder screen now |
+| S4 independence (G-4) | Extend the fence with a shrink-only baseline; resolve the registry id from the manifest; require attribution for catalogue-marked thread types; validate the **Founder-set** per-environment trial allowance against the admitted professional types and report gaps (R019) | Rename `"DMA"` to a constant; change DMA behaviour; add a Founder screen now; **let a professional declaration carry a quantity, funding ceiling or activation (a declaration names only unit kinds and grants no spending authority)** |
 | S5 to S7 verification | Stand-ins labelled as such; chain tests extending existing ones | Call a live provider; run any removal operation |
-| S8 qualification | A catalogue component, a runner writing evidence bound to the commit, static IaC checks, read-only settings checks that report `NOT_EVIDENCED` without a token | Claim go-live readiness; mutate GitHub or Azure |
-| S9 realised margin (optional) | Read-only model over invoices and `platform_cost_ledger`; show beside the modelled margin; alert through the S3 path | Start before the Founder schedules it (F-14) |
+| S8 qualification | A catalogue component, a runner writing evidence bound to the commit, static IaC checks, read-only settings checks that report `NOT_EVIDENCED` without a token; **four gate verdicts reported separately** (R037) and the optional money-gate prerequisite rows (R053, only if F-10 is approved) | Claim go-live readiness; mutate GitHub or Azure; merge the four gates into one verdict |
+| S9 realised margin (**deferred**) | Design and requirements preserved for the first paying cohort | Build it now: it is not a current delivery obligation |
 
 ## 6. Coordination Rules
 
@@ -74,12 +78,14 @@
 | F-5 trust-bundle direction | R006 to R009 |
 | F-3 tax professional determination | R025 |
 | F-4 refund-policy and deletion-statement reconciliation | R030 |
-| F-14 schedule realised margin | R038 to R040 |
-| F-1, F-6, F-7, F-8, F-9, F-10, F-11, F-12, F-13, F-15 | Not WC-226 engineering; see the contract, section 12 |
+| F-14 activate deferred realised margin | R038 to R040 (deferred; not a delivery obligation) |
+| F-12 TEST credential and separate authorisation | R052 (commercial readiness gate, not engineering completion) |
+| F-10 mandatory safety prerequisites classification | R053 |
+| F-1, F-6, F-7, F-8, F-9, F-11, F-13, F-15 | Not WC-226 engineering; see the contract, section 12 |
 
 ## 8. Definition Of Handover Complete
 
-The Chief Solution Architect has recorded the task 0 results, returned an implementation-ready contract and sequence for Office 10, and kept all 40 requirements traceable. The Enterprise Architect remains available for the ADR work in R004 and R009 and the Platform Operations Agent specification review (F-15).
+The Chief Solution Architect has recorded the task 0 results, returned an implementation-ready contract and sequence for Office 10, and kept all 53 requirements traceable (R038 to R040 as deferred). Completion is reported against the four distinct gates, with `ENGINEERING_COMPLETE_CONDITIONAL` whenever a mandatory requirement is blocked. The Enterprise Architect remains available for the ADR work in R004 and R009 and the Platform Operations Agent specification review (F-15).
 
 ## 9. Author Review
 

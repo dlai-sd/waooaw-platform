@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-226
 contract_path: work-contracts/WC-226-commercial-and-operational-readiness.md
-contract_digest: 371b8a2c099482642fba17a4cb136aced4a675574ee1fc8d7e5a7e794c573ee6
+contract_digest: 15b7a1236b8a1f562d94d0936191c8cc59017db4fb8b699d1f3aab5d720bed72
 implementation_scope: true
 result: PLANNED
 
@@ -152,9 +152,9 @@ requirements:
   - <<: *defaults
     requirement_id: WC226-R019
     source: WC-226 section 4 G-4; infrastructure/terraform/phase2/modules/workload/main.tf TRIAL_FREE_UNITS
-    observable_outcome: The per-professional trial allowance is sourced from the manifest or billing profile, a missing entry still refuses with TRIAL_CONFIG_MISSING, and Demo and UAT behave as today
-    test_path_or_plan: Billing trial tests for DMA, a synthetic professional and an undeclared professional
-    residual_risk: Production values remain a Founder decision (F-13) until built
+    observable_outcome: Founder-controlled commercial allowances, funding ceilings and environment-specific activation are preserved, a professional declaration names only allowance unit kinds and grants no quantity, ceiling or activation, and the Founder-set trial allowance is validated against the admitted professional types with TRIAL_CONFIG_MISSING still refusing when none is set
+    test_path_or_plan: Billing trial tests for DMA, a synthetic professional and an undeclared professional; a test that a declaration carrying a quantity or ceiling is ignored or refused; the qualification report of any admitted type without a Founder-set allowance in a trial-enabled environment
+    residual_risk: Production values remain a Founder decision (F-13); no declaration may grant spending authority
 
   - <<: *defaults
     requirement_id: WC226-R020
@@ -288,31 +288,140 @@ requirements:
   - <<: *defaults
     requirement_id: WC226-R037
     source: WC-226 section 6 O-2; WC225 three-qualification principle
-    observable_outcome: The qualification refuses wording that claims readiness for live payments and separates engineering qualification, configuration readiness and the open Founder go-live decision
-    test_path_or_plan: Text-check test over the report generator
+    observable_outcome: The qualification refuses wording that claims readiness for live payments and states four distinct gates (engineering completion, operational qualification, commercial readiness, Founder go-live authorisation) each with its own verdict, where the Founder go-live gate always reads NOT_AUTHORISED_BY_THIS_REPORT
+    test_path_or_plan: Text-check test over the report generator and a schema test that the four gate verdicts are separate fields
     dependencies: R034
     residual_risk: None
 
   - <<: *defaults
     requirement_id: WC226-R038
-    source: WC-226 section 6 O-4 (optional); src/billing-engine/pricing_admin.py
-    observable_outcome: A read-only realised margin model per package and relationship-month computes revenue from invoices and measured cost from platform_cost_ledger against the cost floor with sample size and freshness
-    test_path_or_plan: Postgres-backed test with seeded invoices and cost ledger rows
-    dependencies: F-14 scheduling decision
+    source: WC-226 section 6 O-4 (deferred); src/billing-engine/pricing_admin.py
+    observable_outcome: DEFERRED until the first paying cohort and not a current delivery obligation. A read-only realised margin model per package and relationship-month computes revenue from invoices and measured cost from platform_cost_ledger against the cost floor with sample size and freshness
+    test_path_or_plan: When scheduled, a Postgres-backed test with seeded invoices and cost ledger rows
+    dependencies: DEFERRED. The first paying cohort and the Founder's scheduling decision F-14
+    initial_state: blocked
     residual_risk: No real data until paying customers exist
 
   - <<: *defaults
     requirement_id: WC226-R039
-    source: WC-226 section 6 O-4 (optional)
-    observable_outcome: The realised margin is shown beside the modelled margin on the existing Founder margin dashboard, Founder-only, ids only, with an empty-data state
-    test_path_or_plan: Web component and route tests
-    dependencies: R038
+    source: WC-226 section 6 O-4 (deferred)
+    observable_outcome: DEFERRED with R038 and not a current delivery obligation. The realised margin is shown beside the modelled margin on the existing Founder margin dashboard, Founder-only, ids only, with an empty-data state
+    test_path_or_plan: When scheduled, web component and route tests
+    dependencies: DEFERRED with R038
+    initial_state: blocked
     residual_risk: None
 
   - <<: *defaults
     requirement_id: WC226-R040
-    source: WC-226 section 6 O-4 (optional); WC-226 R010 event path
-    observable_outcome: A realised-margin floor breach raises exactly one MARGIN_BELOW_FLOOR_REALISED event and Founder alert, idempotently
-    test_path_or_plan: Billing and Business Platform tests mirroring R010
-    dependencies: R010, R038
+    source: WC-226 section 6 O-4 (deferred); WC-226 R010 event path
+    observable_outcome: DEFERRED with R038 and not a current delivery obligation. A realised-margin floor breach raises exactly one MARGIN_BELOW_FLOOR_REALISED event and Founder alert, idempotently
+    test_path_or_plan: When scheduled, billing and Business Platform tests mirroring R010
+    dependencies: DEFERRED with R038; R010
+    initial_state: blocked
     residual_risk: Threshold tuning is a Founder matter
+
+  - <<: *defaults
+    requirement_id: WC226-R041
+    source: WC-226 section 4 G-1 freshness; Founder final-review correction 1
+    observable_outcome: The halt gate reads the current halt state at run time at the start of every mutating job and immediately before each mutating step, never a snapshot taken at trigger time, and the design states the maximum staleness
+    test_path_or_plan: Static workflow test that each position performs a live read; a model of staleness measured against one step
+    dependencies: R001
+    residual_risk: Staleness is bounded by one step, not zero
+
+  - <<: *defaults
+    requirement_id: WC226-R042
+    source: WC-226 section 4 G-1 failure to read; Founder final-review correction 1
+    observable_outcome: If the halt state cannot be read the gate fails closed with HALT_STATE_UNREADABLE and no step proceeds, with no override input
+    test_path_or_plan: Tests simulating unreadable, malformed and timed-out reads
+    dependencies: R001
+    residual_risk: A GitHub API outage blocks deployment by design
+
+  - <<: *defaults
+    requirement_id: WC226-R043
+    source: WC-226 section 4 G-1 in-flight and job boundaries; Founder final-review correction 1
+    observable_outcome: Mutating work is split so each mutation is preceded by a check, setting a halt requests best-effort cancellation of queued and in-progress deployment runs and records them, and the documentation states that an executing step completes and cancellation can leave partial state
+    test_path_or_plan: Static test of step structure; wording test of the documentation; test that the halt dispatch records the targeted runs
+    dependencies: R001, R002
+    residual_risk: A running apply is not interrupted
+
+  - <<: *defaults
+    requirement_id: WC226-R044
+    source: WC-226 section 4 G-1 auditable recovery; Founder final-review correction 1
+    observable_outcome: Clearing a halt requires the haltId, a reason and a cause reference, is recorded in the halt-log issue and run record, and the first deployment after a clear starts from a fresh plan with any plan approved before the halt refused
+    test_path_or_plan: Tests of the refusal without the three fields, the audit entries and the stale-plan refusal
+    dependencies: R002
+    residual_risk: Audit relies on GitHub issue comments and run records
+
+  - <<: *defaults
+    requirement_id: WC226-R045
+    source: WC-226 section 4 G-1 scope; Founder final-review correction 1
+    observable_outcome: Every workflow with a cloud login, apply or release publish step carries the gate, enumerated by a static test, and the design states that out-of-band changes and runtime activity are not covered
+    test_path_or_plan: Static test enumerating mutating workflows; wording test of the design statement
+    dependencies: R001
+    residual_risk: Out-of-band changes by a person with cloud access are not prevented
+
+  - <<: *defaults
+    requirement_id: WC226-R046
+    source: WC-226 section 4 G-2 policy-version consistency; Founder final-review correction 2
+    observable_outcome: The shared bundle carries a policy manifest with the expected version and rule digest per target and a service accepts calls only when its loaded policy matches
+    test_path_or_plan: Tests with matching, mismatched version and mismatched digest policies
+    dependencies: R006, F-5
+    residual_risk: A new coordination point between issuer and readers
+
+  - <<: *defaults
+    requirement_id: WC226-R047
+    source: WC-226 section 4 G-2 rotation; Founder final-review correction 2
+    observable_outcome: Policy secrets rotate atomically per target, the new version is published before the manifest points to it and the previous version is kept until readers confirm, with no call refused during a correct rotation
+    test_path_or_plan: Rotation mid-flight test over six renewals
+    dependencies: R046
+    residual_risk: Reader confirmation timing
+
+  - <<: *defaults
+    requirement_id: WC226-R048
+    source: WC-226 section 4 G-2 fail closed; Founder final-review correction 2
+    observable_outcome: A missing, unreadable, stale, malformed or mismatched policy secret denies every governed route for that target with a named reason and never falls back to a permissive rule or the old shared list once migrated
+    test_path_or_plan: One test per failure mode asserting denial and the reason
+    dependencies: R046
+    residual_risk: A policy outage denies service by design
+
+  - <<: *defaults
+    requirement_id: WC226-R049
+    source: WC-226 section 4 G-2 migration; Founder final-review correction 2
+    observable_outcome: Migration runs in three independently deployable phases with shadow comparison, publishing policy secrets beside the shared list, switching readers per service, then removing rules from the shared bundle, with the exact-expansion equivalence test passing at each phase
+    test_path_or_plan: Equivalence test per phase; shadow comparison test
+    dependencies: R046, R048
+    residual_risk: No deployment is authorised by this contract
+
+  - <<: *defaults
+    requirement_id: WC226-R050
+    source: WC-226 section 4 G-2 rollback; Founder final-review correction 2
+    observable_outcome: A service returns to the shared list by a reader flag without reissuing anything at every phase before the last, and the shared list is kept until the final phase is signed off
+    test_path_or_plan: Rollback test per phase
+    dependencies: R049
+    residual_risk: The flag itself must be fail-safe
+
+  - <<: *defaults
+    requirement_id: WC226-R051
+    source: WC-226 section 4 G-2 authority preservation; Founder final-review correction 2
+    observable_outcome: The set of authorised caller, target, method, route, operation and contract_major grants is identical before and after, an unlisted caller is refused, a tampered policy is rejected and one service's policy cannot be used by another
+    test_path_or_plan: Exact-expansion test plus three negative tests
+    dependencies: R006, R046
+    residual_risk: None
+
+  - <<: *defaults
+    requirement_id: WC226-R052
+    source: WC-226 section 5 V-9; Founder final-review correction 4
+    observable_outcome: When the Founder supplies a TEST credential and separately authorises the run, a Razorpay TEST-mode round trip covers order, capture, webhook signature, refund and credit note and is recorded as commercial-readiness evidence, without blocking offline engineering completion and moving no real money
+    test_path_or_plan: A TEST-mode run recorded in the qualification evidence; BLOCKED with the reason until the credential and authorisation exist
+    dependencies: F-12 TEST credential and separate Founder authorisation
+    initial_state: blocked
+    residual_risk: Commercial readiness stays open until recorded
+
+  - <<: *defaults
+    requirement_id: WC226-R053
+    source: WC-226 section 12 F-10; Founder final-review correction 8
+    observable_outcome: If the Founder approves F-10, the go-live checklist separates mandatory safety prerequisites from Founder confirmations and a not-met mandatory row refuses turning real money on, with decision D6 payment behaviour once live unchanged
+    test_path_or_plan: Tests for each mandatory row and for the unchanged D6 behaviour
+    dependencies: F-10 Founder decision
+    initial_state: blocked
+    residual_risk: A mis-classified row; the classification is reviewed with the Founder
