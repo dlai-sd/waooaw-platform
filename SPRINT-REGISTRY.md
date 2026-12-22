@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-22 · **Version:** 1.45.0 · **Work Contracts:** 217 Work Contracts recorded · 157 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-23 · **Version:** 1.45.0 · **Work Contracts:** 217 Work Contracts recorded · 158 with merged-PR evidence · 59 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -219,9 +219,9 @@ whole Work Contract is complete).
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
 | WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 (IN PROGRESS: ledger rows open) |
-| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
+| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #754, #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
 | WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #744, #743, #742, #741, #740, #739 (IN PROGRESS: ledger rows open) |
-| WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | MERGED (#737, #738) by commit titles, PARTIAL: 7 of 13 PASS, 1 BLOCKED, 5 PLANNED; closure open | none recorded |
+| WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | MERGED (#737, #738) by commit titles, PARTIAL: 7 of 13 PASS, 1 BLOCKED, 5 PLANNED; closure open | #754 (IN PROGRESS: ledger rows open) |
 | WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | MERGED (#736); implementation PARTIAL: 5 of 9 PASS, 4 BLOCKED; model path not live; closure open | #736 (IN PROGRESS: ledger rows open) |
 | WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | MERGED (#734); implementation PARTIAL: 11 of 16 PASS, 3 BLOCKED, 2 PLANNED, closure open | #734 (IN PROGRESS: ledger rows open) |
 | WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | Merged (#727, #729-#733); 4 of 68 requirements PASS; Demo and approvals not witnessed; open | #733, #732, #731, #730, #729, #727 (IN PROGRESS: ledger rows open) |
@@ -232,7 +232,7 @@ whole Work Contract is complete).
 | WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | Authority APPROVED in part; Implementation PARTIAL (PR #722); Verification PARTIAL; deployment not witnessed | #722 (IN PROGRESS: ledger rows open) |
 | WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | Authority APPROVED in part; Implementation PARTIAL (PRs #721, #722, #723); Verification PARTIAL; deployment not witnesse | #723, #722, #721 (IN PROGRESS: ledger rows open) |
 | WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | Authority APPROVED in part; Implementation PARTIAL (PRs #720, #721); Verification PARTIAL; deployment not witnessed | #739, #721, #720 (IN PROGRESS: ledger rows open) |
-| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | Authority APPROVED in part; Implementation PARTIAL (PRs #719, #718); Verification PARTIAL; deployment not witnessed | #719, #718 (IN PROGRESS: ledger rows open) |
+| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | Authority APPROVED in part; Implementation PARTIAL (PRs #719, #718); Verification PARTIAL; deployment not witnessed | #754, #719, #718 (IN PROGRESS: ledger rows open) |
 | WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #739, #717 |
 | WC-210 | DMA Mesh Build Packs, Batch 1: Groups A, F, D, H, K, N | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-209 | Solution Architecture Section On The DMA Working Papers Hub | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |

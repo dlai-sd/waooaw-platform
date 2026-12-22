@@ -355,6 +355,16 @@
    "lines": 42
   },
   {
+   "path": "src/digital-marketing-agent/contracts/domain-guards/beauty_artist.guards.v1.json",
+   "sha": "763307832882777f",
+   "lines": 73
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/domain-guards/dental_clinic.guards.v1.json",
+   "sha": "e71fb1b7d80d29af",
+   "lines": 73
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/domain-packs/beauty_artist.benchmarks.v1.json",
    "sha": "44a9db27c2ab82bb",
    "lines": 17
@@ -461,8 +471,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/planner-declaration.v1.json",
-   "sha": "4997b2d77315960f",
-   "lines": 220
+   "sha": "358f437022229373",
+   "lines": 413
   },
   {
    "path": "src/digital-marketing-agent/contracts/planning-contract.v1.json",
