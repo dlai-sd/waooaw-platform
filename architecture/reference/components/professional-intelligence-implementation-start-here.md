@@ -1,6 +1,6 @@
 # Professional Intelligence: Implementation Start Here (Specification Index, Build Order And Requests)
 
-**Authorised for pull requests B, A and C (Founder, 2026-12-22). Pull requests D, E and F proceed on the gates in section 3. No deployment, live observation or real-world action is authorised.**
+**Authorised for pull requests B, A and C; pull request D is authorised now and E and F follow in order after their predecessors merge (ADR-073 and ADR-074 accepted by the Founder, 2026-12-22). The consolidated direction of 2026-12-22 is `professional-intelligence-ef-architectural-direction.md`. No deployment, live observation or real-world action is authorised.**
 
 ## 1. Record Control
 
@@ -34,20 +34,20 @@ Seven build packs and this index. Each pack has: purpose, requirements traced, w
 | B | **Now** (Founder D3), after the entry checks of section 4c | nothing else |
 | A | B merged | nothing else |
 | C | **Now** (Founder D3), after the entry checks; the real-provider run waits for the second credential | A is not required; the second provider credential is arranged by the Founder (D5) |
-| D | E1 is approved (D4); the loop decision record accepted | **ADR-074 (the loop decision record)** is prepared as PROPOSED and not yet accepted by the Founder |
-| E | D merged; the export build (R039, R070) needs the export decision record accepted and, for R070, the second credential | **ADR-073** prepared as PROPOSED, approved in principle (D7), formal acceptance pending; the credential (D5). Without either, the requirement stays BLOCKED and M3 does not close unless the Founder defers in writing |
-| F | E merged | The credential for full two-provider final qualification (R066); any deployment is the Founder's act |
+| D | E1 approved (D4); ADR-074 **accepted (Founder, 2026-12-22)**; C merged (it supplies the C-D measurement) | nothing else; the entry checks of section 4c apply |
+| E | D merged; ADR-073 **accepted (Founder, 2026-12-22)** | nothing blocks deterministic work; only R070's live two-provider row needs the Founder's credential (D12) and stays BLOCKED, never deferred, until it is used; M3 does not close without it unless the Founder defers it in writing |
+| F | E merged | The credential for full two-provider final qualification (R066); any deployment is the Founder's act. F starts only after E merges and is never developed stacked on E |
 
 ## 4. Founder Decisions (status after the Founder's confirmation of 2026-12-22)
 
 | # | Decision | Status |
 |---|---|---|
 | E1 | Stories 3 to 8 before WC-224 Milestones B and C, synthetic only, reusing `outcome_proof` | **Approved** (D4) |
-| E2 | Loop decision record | **Prepared as PROPOSED** (ADR-074) for the Founder's acceptance; does not hold up B, A, C (D8) |
-| E3 | Second provider and evaluation budget | **Approved**: INR 5,000 cumulative, second provider through Admin > Providers, the Founder arranges the credential (D5). Recommendation in the companion file, section 9 |
+| E2 | Loop decision record | **Accepted** (Founder, 2026-12-22; ADR-074) |
+| E3 | Second provider and evaluation budget | **Approved**: INR 5,000 cumulative, unchanged (D13); the Founder arranges the credential before the live-provider qualification and deterministic work is not blocked (D12). Staged spend plan: direction record, section 5 |
 | E4 | Domain reviewers | **Retained as candidate**: `CANDIDATE - NOT EXPERT VALIDATED` and the activation restrictions stay (D6) |
 | E5 | `ROADMAP.md` corrections | Open: after the Story 0 audit |
-| E6 | Skill export decision record | **Approved in principle**; ADR-073 **prepared as PROPOSED** for formal acceptance (D7) |
+| E6 | Skill export decision record | **Accepted** (Founder, 2026-12-22; ADR-073) |
 | D-20 | WC-224 Milestone B authority | **Confirmed by the Founder** with the quoted words; limited to the observer, driver and Docker tests on synthetic pages; no deployment, no live observation (D9). Story 0 records it in WC-224 as an additive entry |
 | Refusal threshold | `guard_over_refusal_max`, legitimate-text cases, entry checks | **Approved** (D10) |
 

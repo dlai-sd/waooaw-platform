@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-225
 contract_path: work-contracts/WC-225-common-professional-intelligence-engine.md
-contract_digest: 352da0bd33af444775b19aeec1e07f50ac61c719188398a6ce658f9ba42c03bc
+contract_digest: 9d918285954c1ce63b856c6291191e732d2e03862cbb850e05a251777c22af46
 implementation_scope: true
 result: PLANNED
 
@@ -303,8 +303,8 @@ requirements:
     source: WC-225 Canonical Requirement Index, R039 (Story 4; discrepancy D-14)
     observable_outcome: A deterministic generated Open Agent Skills export of each admitted skill with valid frontmatter, references from the manifest and knowledge blocks, no allowed-tools and no provider or model name is delivered with a committed digest index and a drift test, never an editable source and carrying no authority
     test_path_or_plan: Exporter determinism test (two runs byte-identical); specification validator tests; drift test against the committed index; no-authority and no-provider-name tests (build pack 5, SD-15)
-    dependencies: Formal Founder acceptance of the Skill Packet export decision record (ADR-073, prepared as PROPOSED; approved in principle, D7); milestone M3 does not close without it unless the Founder defers it in writing
-    residual_risk: Only 2 of 41 skills have instruction text in the repository; the rest export with a manifest-generated body, counted in the report
+    dependencies: The export decision record ADR-073, accepted by the Founder on 2026-12-22 (D11); pull request D merged. No requirement text changes. R039 is the hard gate that all 41 skills export and validate, and that gate never stands in for instruction completeness or competence (R072)
+    residual_risk: The repository holds about 45 short L4 drafts that mostly fail the objective INSTRUCTION_COMPLETE checks; the rest export with a manifest-generated body, counted in the report
 
   - <<: *defaults
     requirement_id: WC225-R040
@@ -470,7 +470,7 @@ requirements:
     source: WC-225 Canonical Requirement Index, R066 (Story 8; escalation E3)
     observable_outcome: The core is qualified on at least two providers within existing authorised settings and any new spend or credential is Founder-reserved
     test_path_or_plan: Run records on two providers with the parity gap; a record of the authority used
-    dependencies: Authorised by the Founder (D5) with an INR 5,000 cumulative evaluation budget and a second provider through Admin > Providers; the Founder arranges the credential when required, and the requirement stays BLOCKED until it exists
+    dependencies: Authorised by the Founder (D5, D12, D13) with an INR 5,000 cumulative evaluation budget and a second provider through Admin > Providers; the Founder arranges the credential before the required live-provider qualification. Only the live two-provider rows wait for it; deterministic work is not blocked, and the live row stays BLOCKED, never deferred, until the credential exists
 
   - <<: *defaults
     requirement_id: WC225-R067
@@ -497,7 +497,7 @@ requirements:
     source: WC-225 Canonical Requirement Index, R070 (Story 4; Founder review of 2026-12-22, portability and LLM independence must not become a deferred deliverable)
     observable_outcome: Portability is proved on the qualification skill set of R072 on two providers, covering a simple, an observation-dependent, a composed and a multi-step governed-execution skill, each with a mean-score gap inside provider_parity_gap and a generated export that validates against the Agent Skills specification and loads progressively
     test_path_or_plan: Provider parity run on the Pack 2 harness for the six qualification skills (CUSTOMER_PROFILING simple; MARKET_RESEARCH_AND_MATURITY and ACCOUNT_SETUP_AND_HEALTH observation-dependent; CONTENT_STRATEGY_AND_CALENDAR composed; SOCIAL_CONTENT_CREATION_AND_PUBLISHING and WEBSITE_DEVELOPMENT multi-step governed execution); exporter validation per skill; a reference progressive-disclosure loader test within the specification's token and line budgets (build pack 5, SD-16)
-    dependencies: R039, R072 and the export decision record (ADR-073, approved in principle, formal acceptance pending); the second provider credential the Founder arranges (D5, INR 5,000 cumulative), so the credential is required to complete R070 in pull request E (without it R070 stays BLOCKED and M3 does not close)
+    dependencies: R039, R072 and ADR-073 (accepted 2026-12-22, D11); the execution-to-verification slice for the two governed-execution qualification skills uses the existing synthetic action path and the WC-224 outcome_proof verifier as the first instance of the common verifying capability (D16); the second provider credential the Founder arranges before the live run (D5, D12, INR 5,000 cumulative). Deterministic portability work proceeds without it; the live two-provider row stays BLOCKED, never deferred, until the credential is used, and M3 does not close without it unless the Founder defers it in writing
     residual_risk: Parity on two providers does not prove every provider; the export is proved loadable by a reference loader, not by every third-party client
 
   - <<: *defaults

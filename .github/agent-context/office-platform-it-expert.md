@@ -99,6 +99,10 @@ own PR, access or mutate a provider without exact authority, or invoke another i
    lifecycle evidence automatically, so the second bind costs seconds. Do not pass evidence-file flags by hand,
    do not run the lifecycle gate yourself, and use `--no-reuse` only to disprove a stale reuse. `.githooks/pre-push`
    refuses a push whose open PR body is not bound to the pushed head; never bypass it with `--no-verify`.
+   **C-065 first-run rule.** C-065 reads the PR body at its first run and a run cannot be re-run without Founder
+   rights. After `gh pr create`, run `prepare_pr_body.sh --update-pr N` at once (before any other push), never push or
+   edit another PR at the same time (the `wc104-runner-supply-*` concurrency groups cancel waiting jobs). CI waits up
+   to 30 minutes for the bound body, so do not add a commit only to force a fresh run.
    When adding or changing a test, gate or pre-check node, follow the
    [CI Validation Speed Policy](../../standards/CI-VALIDATION-SPEED-POLICY.md) rules table.
 8. In Codespaces, use the preconfigured `/.codespaces/bin/gitcredential_github.sh` helper for author

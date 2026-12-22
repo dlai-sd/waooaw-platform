@@ -566,8 +566,8 @@ def test_c065_ci_retries_catalog_gate_without_duplicate_command_or_runner_mappin
     assert set(job["needs"]) == {"runner-supply", "validation-plan"}
     assert len(gate_steps) == 1
     assert all(step["with"]["gate-id"] == "author-review-gate" for step in gate_steps)
-    assert gate_steps[0]["with"]["attempts"] == "3"
-    assert gate_steps[0]["with"]["retry-delay-seconds"] == "5"
+    assert gate_steps[0]["with"]["attempts"] == "30"
+    assert gate_steps[0]["with"]["retry-delay-seconds"] == "60"
     assert '"runner-id"' not in rendered
     assert "python scripts/validate_author_review.py" not in rendered
     assert "python scripts/validate_runtime_lifecycle_evidence.py" not in rendered

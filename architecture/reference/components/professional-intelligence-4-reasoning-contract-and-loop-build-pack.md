@@ -1,6 +1,6 @@
 # Professional Intelligence Build Pack 4: The Common Reasoning Contract And Loop (Story 3, R069)
 
-**DRAFT FOR FOUNDER REVIEW. Documentation only. No implementation is authorised.**
+**Authorised for implementation in pull request D (ADR-074 accepted by the Founder, 2026-12-22; E1 approved; pull request C, which supplies the C-D measurement, is merged). Direction of 2026-12-22: `professional-intelligence-ef-architectural-direction.md` controls where it differs from this pack. No deployment, live observation or real-world action is authorised.**
 
 ## 1. Record Control
 
@@ -10,7 +10,7 @@
 | Work Contract | `work-contracts/WC-225-common-professional-intelligence-engine.md` |
 | Requirements | WC225-R025 to R034 and R069 |
 | Reader | Platform IT Expert (INST-010), after Founder authorisation |
-| Gate | **E1 is approved** (Founder, 2026-12-22). **ADR-074** (the loop decision record, ER-A) is prepared as PROPOSED and waits for the Founder's acceptance. This pack is written to it. Nothing here is built before ADR-074 is accepted; pull requests B, A and C do not wait |
+| Gate | **E1 is approved** (Founder, 2026-12-22). **ADR-074** (the loop decision record, ER-A) is **accepted** (Founder, 2026-12-22). This pack is built to it. Pull request D may start now; the entry checks of the index apply. Pull request D ships only the learning slots (`lessons[]`, `corrections[]`, `learnedFrom[]`); the learning behaviour R071 belongs to pull request E |
 | Pull request | **D** |
 
 ## 2. Purpose
@@ -121,7 +121,7 @@ New fitness entries (`fitness-manifest.v1.yaml`): `FIT-LOOP-PROPOSAL-ONLY`, `FIT
 
 | Item | Decider |
 |---|---|
-| The loop decision record (ADR-074, PROPOSED), including whether `SKILL_COMPLETION` suffices or a new scrubbed kind is needed (the ADR decides the default: it suffices, subject to task 0 group 1) | Enterprise Architect prepared it; **Founder accepts (E2)** |
+| The loop decision record (ADR-074), including whether `SKILL_COMPLETION` suffices or a new scrubbed kind is needed (the ADR decides the default: it suffices, subject to task 0 group 1) | **Resolved: accepted by the Founder, 2026-12-22** |
 | Sequencing against WC-224 | Founder (E1) |
 | The enumeration of employed operating modes (`KNOWN_MODES`) | Platform IT Expert confirms in task 0 |
 

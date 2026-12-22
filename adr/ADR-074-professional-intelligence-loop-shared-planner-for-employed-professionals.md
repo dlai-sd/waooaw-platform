@@ -1,9 +1,9 @@
 # ADR-074 — The Professional Intelligence Loop: One Shared Planner For Employed Professionals, ESCALATE And PLAN, And A Layered Text Gate (WC-225; Amends ADR-072, Relates To ADR-070)
 
-**Status:** PROPOSED — prepared by the Chief Enterprise Architect for the Founder's acceptance (Founder, 2026-12-22: "E2 — Prepare the loop ADR as PROPOSED for my acceptance."). Nothing here is accepted until the Founder accepts it. Pull request D (the loop) waits for acceptance; pull requests B, A and C do not (Founder decision D8).  
+**Status:** ACCEPTED - Founder, 2026-12-22: "ADR-073 and ADR-074 are accepted. Record their formal acceptance through the established institutional process." Earlier history: prepared as PROPOSED by the Chief Enterprise Architect (Founder, 2026-12-22: "E2 — Prepare the loop ADR as PROPOSED for my acceptance."). Pull request D (the loop) may proceed on the remaining gates of the build packs; the Acceptance Record at the end of this record states the clarifications.  
 **Date:** 2026-12-22  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-001 (human override and Emergency Stop); C-041 (tool authorisation); C-048 (non-exploitation); C-049 (honest limitation); C-059 (implementation traceability); C-101 (AI-Native Operation)  
-**Deciders:** Yogesh Khandge (Founder, acceptance reserved); Chief Enterprise Architect (INST-004, author); the Chief Solution Architect's specification is `architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md`  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-22); Chief Enterprise Architect (INST-004, author); the Chief Solution Architect's specification is `architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md`  
 **Work Contract:** WC-225 (R025 to R034, R069, R071); Founder decisions D3, D4, D8, D10 (2026-12-22)  
 **Amends:** ADR-072 section 2 (the shared bounded planner: two additive actions, an engagement policy port, employed use, proposal schema v2), additively  
 **Relates to:** ADR-062 (tool loop; proposals only), ADR-065 (`SKILL_COMPLETION`, scrubbed, sealed layers), ADR-066 (credit guard), ADR-069 (one CE action type), ADR-070 (the conversation layer and journey planner are kept), ADR-071 (closed vocabularies)
@@ -92,3 +92,11 @@ No new service, route or grant; no second planner; no generic multi-agent framew
 ## Tests And Gates
 
 Specified in WC-225 build pack 4: Trial suites unchanged; schema v1 and v2; text-gate suites on seed, held-out and legitimate-text sets in English, Hindi and Marathi, native and romanised; failure injection; PII minimisation; stop fence; replay of the turn record; the four-professional loop test; condition C-D on the evaluation harness.
+
+## Acceptance Record (2026-12-22)
+
+Accepted by the Founder without change to the decision above. Clarifications resolved by the Chief Enterprise Architect under the Founder's delegated authority of the same date (detail in `architecture/reference/components/professional-intelligence-ef-architectural-direction.md`):
+
+1. **Requirement ownership.** This decision covers R025 to R034 and R069 (pull request D). The header's mention of R071 means only the **slots** that pull request D ships: `lessons[]` and `corrections[]` in the reasoning request and `learnedFrom[]` in proposal schema v2, empty-capable and closed-id. The behaviour and proof of learning (R071) are delivered and verified in pull request E (build pack 6, SD-31); D claims no learning outcome.
+2. **Evaluation spend.** The loop is evaluated deterministically with scripted models at every merge. Live-provider runs stay inside the INR 5,000 cumulative cap under the staged plan in the direction record; no loop code decides spend.
+3. **Learning stays relationship-scoped.** Nothing here adds cross-customer learning, autonomous retraining or a memory right; the WC-213 removal operations remain excluded.
