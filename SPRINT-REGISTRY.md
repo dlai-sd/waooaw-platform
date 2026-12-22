@@ -218,132 +218,132 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 |
-| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #751, #750, #748, #749, #747, #744, #746 |
-| WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #744, #743, #742, #741, #740, #739 |
-| WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | **IN IMPLEMENTATION.** Branch `ib/223/forward-fix-durable`, from `main` after PR #737 (retrospective forward-fix, Founde | none recorded |
-| WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. | #736 |
-| WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized im | #734 |
-| WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` | #733, #732, #731, #730, #729, #727 |
-| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #718 |
-| WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #725 |
-| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #725, #724, #718 |
-| WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723 |
-| WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #722 |
-| WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723, #722, #721 |
-| WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #739, #721, #720 |
-| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #719, #718 |
+| WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 (IN PROGRESS: ledger rows open) |
+| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
+| WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #744, #743, #742, #741, #740, #739 (IN PROGRESS: ledger rows open) |
+| WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | MERGED (#737, #738) by commit titles, PARTIAL: 7 of 13 PASS, 1 BLOCKED, 5 PLANNED; closure open | none recorded |
+| WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | MERGED (#736); implementation PARTIAL: 5 of 9 PASS, 4 BLOCKED; model path not live; closure open | #736 (IN PROGRESS: ledger rows open) |
+| WC-221 | AI-Native Trial Recovery: Defects, Enhancements and Founder Screens | MERGED (#734); implementation PARTIAL: 11 of 16 PASS, 3 BLOCKED, 2 PLANNED, closure open | #734 (IN PROGRESS: ledger rows open) |
+| WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | Merged (#727, #729-#733); 4 of 68 requirements PASS; Demo and approvals not witnessed; open | #733, #732, #731, #730, #729, #727 (IN PROGRESS: ledger rows open) |
+| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | Authority APPROVED in part; Implementation PARTIAL (PRs #718, #726); Verification PARTIAL; deployment not witnessed | #726, #718 (IN PROGRESS: ledger rows open) |
+| WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | Authority APPROVED in part; Implementation PARTIAL (PRs #725, #726); Verification PARTIAL; deployment not witnessed | #726, #725 (IN PROGRESS: ledger rows open) |
+| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | Authority APPROVED in part; Implementation PARTIAL (PRs #718, #724, #725); Verification PARTIAL; deployment not witnesse | #725, #724, #718 (IN PROGRESS: ledger rows open) |
+| WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | Authority APPROVED in part; Implementation PARTIAL (PR #723); Verification PARTIAL; deployment not witnessed | #723 (IN PROGRESS: ledger rows open) |
+| WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | Authority APPROVED in part; Implementation PARTIAL (PR #722); Verification PARTIAL; deployment not witnessed | #722 (IN PROGRESS: ledger rows open) |
+| WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | Authority APPROVED in part; Implementation PARTIAL (PRs #721, #722, #723); Verification PARTIAL; deployment not witnesse | #723, #722, #721 (IN PROGRESS: ledger rows open) |
+| WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | Authority APPROVED in part; Implementation PARTIAL (PRs #720, #721); Verification PARTIAL; deployment not witnessed | #739, #721, #720 (IN PROGRESS: ledger rows open) |
+| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | Authority APPROVED in part; Implementation PARTIAL (PRs #719, #718); Verification PARTIAL; deployment not witnessed | #719, #718 (IN PROGRESS: ledger rows open) |
 | WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #739, #717 |
 | WC-210 | DMA Mesh Build Packs, Batch 1: Groups A, F, D, H, K, N | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-209 | Solution Architecture Section On The DMA Working Papers Hub | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-208 | DMA Mesh Promotion Into Reference Architecture And ADR Requests | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #716 |
-| WC-207 | DMA Working Papers On The Public Blog | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-10)**, limited to the stories in Authority An | #715 |
+| WC-207 | DMA Working Papers On The Public Blog | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-10)**, limited to the stories in Authority An | #715 (IN PROGRESS: ledger rows open) |
 | WC-206 | Digital Marketing Agent Brainstorm Record And Handover To The Chief Solution Architect | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #714 |
-| WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #713, #712 |
-| WC-204 | Fixes From The Demo Synthetic Customer Walk, And Landing Page Polish | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #711, #709 |
-| WC-203 | Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #710, #709, #708 |
-| WC-202 | Portal Layout Choices, Shared Edit Surface And Written Guide | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #708 |
-| WC-201 | Portal Layout System: One Look For Every Signed-In Person | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #707 |
-| WC-200 | Customer Portal Skins And Customer Palette | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-07)**, limited to the customer portal after s | #706 |
-| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #705, #704, #703, #702, #701, #700 |
-| WC-198 | Founder Models Registry And Customer Model Picker | **IN BUILD in the same pull request as WC-197, on the Founder's direction of 2026-12-05 ("Models contract and wiring goe | #700, #698 |
-| WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | #705, #700, #699, #698 |
-| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #700, #697, #696, #695, #694, #693, #691, #690, #689 |
-| WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #700, #694, #687 |
-| WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |
+| WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #713, #712 (IN PROGRESS: ledger rows open) |
+| WC-204 | Fixes From The Demo Synthetic Customer Walk, And Landing Page Polish | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #711, #709 (IN PROGRESS: ledger rows open) |
+| WC-203 | Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #710, #709, #708 (IN PROGRESS: ledger rows open) |
+| WC-202 | Portal Layout Choices, Shared Edit Surface And Written Guide | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #708 (IN PROGRESS: ledger rows open) |
+| WC-201 | Portal Layout System: One Look For Every Signed-In Person | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #707 (IN PROGRESS: ledger rows open) |
+| WC-200 | Customer Portal Skins And Customer Palette | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-07)**, limited to the customer portal after s | #706 (IN PROGRESS: ledger rows open) |
+| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #705, #704, #703, #702, #701, #700 (IN PROGRESS: ledger rows open) |
+| WC-198 | Founder Models Registry And Customer Model Picker | **IN BUILD in the same pull request as WC-197, on the Founder's direction of 2026-12-05 ("Models contract and wiring goe | #700, #698 (IN PROGRESS: ledger rows open) |
+| WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | #705, #700, #699, #698 (IN PROGRESS: ledger rows open) |
+| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #700, #697, #696, #695, #694, #693, #691, #690, #689 (IN PROGRESS: ledger rows open) |
+| WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #700, #694, #687 (IN PROGRESS: ledger rows open) |
+| WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 (IN PROGRESS: ledger rows open) |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
 | WC-192 | Relinked Customer Restore And Account Close | BUILT and tested in Docker together (restore); account close NOT built, see Open Questions; the live proof is a Founder- | none recorded |
 | WC-191 | Professional Reply Evidence Recorded By The Constitutional Engine | BUILT and tested in Docker together; the live proof is a Founder-started deployment followed by one Trial message on Dem | none recorded |
 | WC-190 | Returning Customers, Secret Visibility And Demo Revisit Checks | BUILT and tested in Docker together; the live proof is a Founder-started deployment followed by the Demo revisit walk (s | none recorded |
 | WC-189 | Release Qualification Must Not Fail On An Unpinned Transitive Dependency | BUILT and tested in Docker; no live step is needed (test runner only) | none recorded |
-| WC-188 | Demo Walk 4 - Defects After The WC-187 Deployment, Start/Stop Image Source And Test Script Drift | DRAFT FOR FOUNDER REVIEW | #694 |
-| WC-187 | Live Hire walk on Demo, forward fixes | IN PROGRESS | #679 |
-| WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | #678 |
-| WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 |
-| WC-184 | A Static Miss Must Cost Seconds, Not A Precheck Run | BUILT and tested in Docker; no live step is needed (a process change) | #677, #675 |
-| WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #677, #676, #675 |
-| WC-182 | Demo Walk 3: Defects After The WC-181 Deployment | IN PROGRESS | #732, #675 |
-| WC-181 | Demo Trial Walk 2: Defects After The WC-180 Deployment | OPEN | #671 |
+| WC-188 | Demo Walk 4 - Defects After The WC-187 Deployment, Start/Stop Image Source And Test Script Drift | DRAFT FOR FOUNDER REVIEW | #694 (IN PROGRESS: ledger rows open) |
+| WC-187 | Live Hire walk on Demo, forward fixes | IN PROGRESS | #679 (IN PROGRESS: ledger rows open) |
+| WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | #678 (IN PROGRESS: ledger rows open) |
+| WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 (IN PROGRESS: ledger rows open) |
+| WC-184 | A Static Miss Must Cost Seconds, Not A Precheck Run | BUILT and tested in Docker; no live step is needed (a process change) | #677, #675 (IN PROGRESS: ledger rows open) |
+| WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #677, #676, #675 (IN PROGRESS: ledger rows open) |
+| WC-182 | Demo Walk 3: Defects After The WC-181 Deployment | IN PROGRESS | #732, #675 (IN PROGRESS: ledger rows open) |
+| WC-181 | Demo Trial Walk 2: Defects After The WC-180 Deployment | OPEN | #671 (IN PROGRESS: ledger rows open) |
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |
-| WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 |
-| WC-178 | Demo Live Journey Defects Found By Synthetic Customers | OPEN | #666, #665 |
-| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW | #664, #662, #661, #660 |
-| WC-176 | Registration, Trial, Hire And Customer Pages To Full Extent | GROOMED, AWAITING FOUNDER REVIEW OF SCOPE AND THE SIX FOUNDER DECISIONS | #663, #658 |
-| WC-175 | Demo Registration, Trial, Hire And Founder Screen Defects | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #659, #657, #656, #655 |
-| WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #739, #717, #687, #650, #649 |
-| WC-172 | Safe To Charge Real Customers (Roadmap Iteration 5, Milestone M5) - GROOMED | **BUILT (application stories of Epics L, T and M and the code parts of U and G), pending the single Docker validation pa | #651, #648, #647, #645 |
-| WC-171 | Agent Navigation, Alerts And Oversight (Roadmap Iteration 4, Milestone M4) - GROOMED | **BUILT, pending the single Docker validation pass and Founder review.** The Founder authorized the build in the session | #648, #645 |
-| WC-170 | Agent Execution Instructions | accepted when the Founder merges the WC-170 grooming pull request. | #717, #645, #643, #640 |
-| WC-169 | Paid Hire And Connected Accounts (Roadmap Iteration 2, Milestone M2) | IN PROGRESS (documents and database grants) | #645, #642, #641, #640 |
-| WC-168 | Operator Console Works On Demo (Roadmap Iteration 1, Milestone M1) | IMPLEMENTATION_AUTHORIZED | #654, #640 |
-| WC-167 | Acceptance Demo Readiness (Founder Admin, Connections, Pricing And Enablement) | IMPLEMENTATION_AUTHORIZED | #640, #638, #637, #636, #635 |
-| WC-166 | Foundation Plan Identity On A Cache Miss | IMPLEMENTATION_AUTHORIZED | #634 |
-| WC-165 | Acceptance Secret Seeding And Demo Enablement | IMPLEMENTATION_AUTHORIZED | #631 |
-| WC-164 | Dedicated Acceptance Key Vault | IMPLEMENTATION_AUTHORIZED | #630 |
-| WC-163 | Acceptance Coverage, Telemetry Witness And Closed Boundaries | IMPLEMENTATION_AUTHORIZED | #629 |
-| WC-162 | Customer Journey Acceptance Slice 2: Publish | IMPLEMENTATION_AUTHORIZED | #628 |
-| WC-160 | Customer Journey Acceptance Slice 1 Content | IMPLEMENTATION_AUTHORIZED | #627 |
-| WC-159 | Synthetic Acceptance Tenant Support | IMPLEMENTATION_AUTHORIZED | #693, #637 |
-| WC-158 | Customer Journey Acceptance Harness Core | IMPLEMENTATION_AUTHORIZED | #627 |
+| WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 (IN PROGRESS: ledger rows open) |
+| WC-178 | Demo Live Journey Defects Found By Synthetic Customers | OPEN | #666, #665 (IN PROGRESS: ledger rows open) |
+| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW | #664, #662, #661, #660 (IN PROGRESS: ledger rows open) |
+| WC-176 | Registration, Trial, Hire And Customer Pages To Full Extent | GROOMED, AWAITING FOUNDER REVIEW OF SCOPE AND THE SIX FOUNDER DECISIONS | #663, #658 (IN PROGRESS: ledger rows open) |
+| WC-175 | Demo Registration, Trial, Hire And Founder Screen Defects | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #659, #657, #656, #655 (IN PROGRESS: ledger rows open) |
+| WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #739, #717, #687, #650, #649 (IN PROGRESS: ledger rows open) |
+| WC-172 | Safe To Charge Real Customers (Roadmap Iteration 5, Milestone M5) - GROOMED | **BUILT (application stories of Epics L, T and M and the code parts of U and G), pending the single Docker validation pa | #651, #648, #647, #645 (IN PROGRESS: ledger rows open) |
+| WC-171 | Agent Navigation, Alerts And Oversight (Roadmap Iteration 4, Milestone M4) - GROOMED | **BUILT, pending the single Docker validation pass and Founder review.** The Founder authorized the build in the session | #648, #645 (IN PROGRESS: ledger rows open) |
+| WC-170 | Agent Execution Instructions | accepted when the Founder merges the WC-170 grooming pull request. | #717, #645, #643, #640 (IN PROGRESS: ledger rows open) |
+| WC-169 | Paid Hire And Connected Accounts (Roadmap Iteration 2, Milestone M2) | IN PROGRESS (documents and database grants) | #645, #642, #641, #640 (IN PROGRESS: ledger rows open) |
+| WC-168 | Operator Console Works On Demo (Roadmap Iteration 1, Milestone M1) | IMPLEMENTATION_AUTHORIZED | #654, #640 (IN PROGRESS: ledger rows open) |
+| WC-167 | Acceptance Demo Readiness (Founder Admin, Connections, Pricing And Enablement) | IMPLEMENTATION_AUTHORIZED | #640, #638, #637, #636, #635 (IN PROGRESS: ledger rows open) |
+| WC-166 | Foundation Plan Identity On A Cache Miss | IMPLEMENTATION_AUTHORIZED | #634 (IN PROGRESS: ledger rows open) |
+| WC-165 | Acceptance Secret Seeding And Demo Enablement | IMPLEMENTATION_AUTHORIZED | #631 (IN PROGRESS: ledger rows open) |
+| WC-164 | Dedicated Acceptance Key Vault | IMPLEMENTATION_AUTHORIZED | #630 (IN PROGRESS: ledger rows open) |
+| WC-163 | Acceptance Coverage, Telemetry Witness And Closed Boundaries | IMPLEMENTATION_AUTHORIZED | #629 (IN PROGRESS: ledger rows open) |
+| WC-162 | Customer Journey Acceptance Slice 2: Publish | IMPLEMENTATION_AUTHORIZED | #628 (IN PROGRESS: ledger rows open) |
+| WC-160 | Customer Journey Acceptance Slice 1 Content | IMPLEMENTATION_AUTHORIZED | #627 (IN PROGRESS: ledger rows open) |
+| WC-159 | Synthetic Acceptance Tenant Support | IMPLEMENTATION_AUTHORIZED | #693, #637 (IN PROGRESS: ledger rows open) |
+| WC-158 | Customer Journey Acceptance Harness Core | IMPLEMENTATION_AUTHORIZED | #627 (IN PROGRESS: ledger rows open) |
 | WC-157 | Customer Journey Acceptance Architecture | DRAFT FOR FOUNDER REVIEW - ARCHITECTURE ONLY - IMPLEMENTATION NOT AUTHORIZED | #626 |
-| WC-156 | Validation Runner Image Pull Retry | IN PROGRESS | #625 |
-| WC-155 | Release Qualification Lane Scope Defect | IN PROGRESS | #624 |
-| WC-154 | Exact-Head Evidence Reuse And Compulsory PR Preparation Path | IN PROGRESS | #623 |
-| WC-153 | Owner-Link Probe Identity And Warm Private Listeners | IN PROGRESS | #622 |
-| WC-152 | Platform State And Process-Control Currency | IMPLEMENTED - FOUNDER REVIEW PENDING | #621 |
-| WC-151 | WID Leaf Issuer Root-Key Read Defect | IN PROGRESS | #620 |
-| WC-150 | Private Listener Start-Up Defect And Start-Up Guard | IN PROGRESS | #619 |
-| WC-149 | Paid Provider Consumption And Customer Account Connection | IN PROGRESS | #700, #635, #618 |
-| WC-148 | Founder Provider And Credential Registry Screen | IN PROGRESS | #617 |
-| WC-147 | Cloud Workload Credential Issuance For Demo, UAT And Production | IMPLEMENTED - FOUNDER REVIEW PENDING | #616 |
-| WC-146 | Demo Deployment Time Reduction, Phase 3 | IMPLEMENTED - FOUNDER REVIEW PENDING | #613 |
-| WC-145 | CI Image Layer Cache Reuse | IMPLEMENTED - FOUNDER REVIEW PENDING | #611 |
-| WC-144 | Founder Pricing Screen Defects And Honest Unavailable State | IMPLEMENTED - FOUNDER REVIEW PENDING | #614 |
-| WC-143 | Reuse Of An Unchanged WC-124 Database Authority Chain | IMPLEMENTED - FOUNDER REVIEW PENDING | #612 |
-| WC-142 | Demo Deployment Time Reduction, Phase 2 | IMPLEMENTED - FOUNDER REVIEW PENDING | #610 |
-| WC-141 | Digest-Gated Reuse Of PR Validation On Merge To Main | SCOPED - implementation not started | #609 |
-| WC-140 | Demo Deployment Time Reduction | IMPLEMENTED - FOUNDER REVIEW PENDING | #608 |
-| WC-139 | CI Speed Policy Enforcement And Routing | IMPLEMENTED - FOUNDER REVIEW PENDING | #607 |
-| WC-138 | CI Validation Speed-Up | IMPLEMENTED - FOUNDER REVIEW PENDING | #606 |
-| WC-137 | Platform Access And Environment Feature Settings | IMPLEMENTED - FOUNDER REVIEW PENDING | #605 |
-| WC-136 | Common Agent Workbench, Spend Accounts And Pricing Engine | IMPLEMENTED - FOUNDER REVIEW PENDING; EXACT-HEAD CI QUALIFICATION OPEN (WC136-R045) | #604, #603 |
-| WC-135 | Visitor Conversation, Lead Capture And Simulated Customers | IMPLEMENTED AND DEPLOYED TO DEMO - RETROSPECTIVE PR FOR FOUNDER REVIEW (see Implementation And Evidence Record) | #602, #601 |
-| WC-134 | Durable Batching, Offering Metering And Shared Spend Work Component | IMPLEMENTATION WORK COMPONENT; NOT A COMPLETION, PR, DEPLOYMENT OR LIVE-ACCEPTANCE CLAIM | #717, #652, #641, #600, #599, #597, #595, #594, #593, #592, #591, #590, #589 |
-| WC-133 | WhatsApp-First Registration And Web Registration Repair | IMPLEMENTATION AUTHORIZED; REPOSITORY REGRESSIONS VALIDATED; PR GATES AND LIVE ACCEPTANCE PENDING | #588, #587, #586, #585, #584, #583, #582, #581, #580, #579, #578, #577 |
-| WC-132 | Clean Sign-Out, Deploy-Window Safety And Azure Runtime Noise | LOCALLY QUALIFIED - session-authorized implementation complete; exact-head PR | #573, #572, #571 |
-| WC-131 | Install Pinned Azure CLI Extensions On The Deploy Runner | LOCALLY QUALIFIED - Founder review/merge pending. | #570 |
-| WC-130 | Verify Release Images From The Environment ACR | LOCALLY QUALIFIED AND LIVE DRY-RUN PASSED - Founder review/merge pending. | #569 |
-| WC-129 | Refresh Keycloak Replicas After Demo Realm Import | LOCALLY QUALIFIED, DEMO SIGN-IN RESTORED LIVE - Founder review/merge pending. | #568 |
-| WC-128 | Runner-Stack ACR For Broker And Cleanup Control Images | LOCALLY QUALIFIED, LIVE-DEPLOYED TO DEMO RUNNER STACK - Founder review/merge pending. | #567 |
-| WC-127 | ACR Image Mirror And Image Home Choice | LOCALLY QUALIFIED AND LIVE-PROBED - exact-head PR preparation and Founder review/merge pending. | #566 |
-| WC-126 | Safe Web Server Failure Logging | LOCALLY QUALIFIED - exact-head PR preparation and Founder review/merge pending. | #604, #565 |
-| WC-125 | AI Office Cost And Effectiveness Analysis | GOVERNANCE IMPLEMENTATION IN PROGRESS — NOT UNIVERSAL RUNTIME ENFORCEMENT | #548 |
-| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #695, #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 |
-| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #733, #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 |
-| WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 |
-| WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 |
-| WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #697, #641, #577, #576, #575, #574, #501, #500 |
-| WC-119 | Authentication Session Account-Switch Recovery | IMPLEMENTATION AUTHORIZED - SOURCE, TESTS, AND UNMERGED PR | #497 |
-| WC-118 | DMA Packages C/D/E Paid Demand, Search, Lifecycle, And Advanced Capabilities | CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION, DEPLOYMENT, PROVIDER CONNECTION, EXTERNAL ACTION, CUSTOMER TRAFFIC, AND A | #496, #495 |
-| WC-117 | DMA Packages B1/B2 Content Production, Social Publication, And Measurement | FOUNDER ACCEPTED - CURRENT-SESSION IMPLEMENTATION AUTHORIZED 2026-10-09 - DEPLOYMENT, PROVIDER CONNECTION, PUBLICATION, | #494, #493 |
+| WC-156 | Validation Runner Image Pull Retry | IN PROGRESS | #625 (IN PROGRESS: ledger rows open) |
+| WC-155 | Release Qualification Lane Scope Defect | IN PROGRESS | #624 (IN PROGRESS: ledger rows open) |
+| WC-154 | Exact-Head Evidence Reuse And Compulsory PR Preparation Path | IN PROGRESS | #623 (IN PROGRESS: ledger rows open) |
+| WC-153 | Owner-Link Probe Identity And Warm Private Listeners | IN PROGRESS | #622 (IN PROGRESS: ledger rows open) |
+| WC-152 | Platform State And Process-Control Currency | IMPLEMENTED - FOUNDER REVIEW PENDING | #621 (IN PROGRESS: ledger rows open) |
+| WC-151 | WID Leaf Issuer Root-Key Read Defect | IN PROGRESS | #620 (IN PROGRESS: ledger rows open) |
+| WC-150 | Private Listener Start-Up Defect And Start-Up Guard | IN PROGRESS | #619 (IN PROGRESS: ledger rows open) |
+| WC-149 | Paid Provider Consumption And Customer Account Connection | IN PROGRESS | #700, #635, #618 (IN PROGRESS: ledger rows open) |
+| WC-148 | Founder Provider And Credential Registry Screen | IN PROGRESS | #617 (IN PROGRESS: ledger rows open) |
+| WC-147 | Cloud Workload Credential Issuance For Demo, UAT And Production | IMPLEMENTED - FOUNDER REVIEW PENDING | #616 (IN PROGRESS: ledger rows open) |
+| WC-146 | Demo Deployment Time Reduction, Phase 3 | IMPLEMENTED - FOUNDER REVIEW PENDING | #613 (IN PROGRESS: ledger rows open) |
+| WC-145 | CI Image Layer Cache Reuse | IMPLEMENTED - FOUNDER REVIEW PENDING | #611 (IN PROGRESS: ledger rows open) |
+| WC-144 | Founder Pricing Screen Defects And Honest Unavailable State | IMPLEMENTED - FOUNDER REVIEW PENDING | #614 (IN PROGRESS: ledger rows open) |
+| WC-143 | Reuse Of An Unchanged WC-124 Database Authority Chain | IMPLEMENTED - FOUNDER REVIEW PENDING | #612 (IN PROGRESS: ledger rows open) |
+| WC-142 | Demo Deployment Time Reduction, Phase 2 | IMPLEMENTED - FOUNDER REVIEW PENDING | #610 (IN PROGRESS: ledger rows open) |
+| WC-141 | Digest-Gated Reuse Of PR Validation On Merge To Main | SCOPED - implementation not started | #609 (IN PROGRESS: ledger rows open) |
+| WC-140 | Demo Deployment Time Reduction | IMPLEMENTED - FOUNDER REVIEW PENDING | #608 (IN PROGRESS: ledger rows open) |
+| WC-139 | CI Speed Policy Enforcement And Routing | IMPLEMENTED - FOUNDER REVIEW PENDING | #607 (IN PROGRESS: ledger rows open) |
+| WC-138 | CI Validation Speed-Up | IMPLEMENTED - FOUNDER REVIEW PENDING | #606 (IN PROGRESS: ledger rows open) |
+| WC-137 | Platform Access And Environment Feature Settings | IMPLEMENTED - FOUNDER REVIEW PENDING | #605 (IN PROGRESS: ledger rows open) |
+| WC-136 | Common Agent Workbench, Spend Accounts And Pricing Engine | IMPLEMENTED - FOUNDER REVIEW PENDING; EXACT-HEAD CI QUALIFICATION OPEN (WC136-R045) | #604, #603 (IN PROGRESS: ledger rows open) |
+| WC-135 | Visitor Conversation, Lead Capture And Simulated Customers | IMPLEMENTED AND DEPLOYED TO DEMO - RETROSPECTIVE PR FOR FOUNDER REVIEW (see Implementation And Evidence Record) | #602, #601 (IN PROGRESS: ledger rows open) |
+| WC-134 | Durable Batching, Offering Metering And Shared Spend Work Component | IMPLEMENTATION WORK COMPONENT; NOT A COMPLETION, PR, DEPLOYMENT OR LIVE-ACCEPTANCE CLAIM | #717, #652, #641, #600, #599, #597, #595, #594, #593, #592, #591, #590, #589 (IN PROGRESS: ledger rows open) |
+| WC-133 | WhatsApp-First Registration And Web Registration Repair | IMPLEMENTATION AUTHORIZED; REPOSITORY REGRESSIONS VALIDATED; PR GATES AND LIVE ACCEPTANCE PENDING | #588, #587, #586, #585, #584, #583, #582, #581, #580, #579, #578, #577 (IN PROGRESS: ledger rows open) |
+| WC-132 | Clean Sign-Out, Deploy-Window Safety And Azure Runtime Noise | LOCALLY QUALIFIED - session-authorized implementation complete; exact-head PR | #573, #572, #571 (IN PROGRESS: ledger rows open) |
+| WC-131 | Install Pinned Azure CLI Extensions On The Deploy Runner | LOCALLY QUALIFIED - Founder review/merge pending. | #570 (IN PROGRESS: ledger rows open) |
+| WC-130 | Verify Release Images From The Environment ACR | LOCALLY QUALIFIED AND LIVE DRY-RUN PASSED - Founder review/merge pending. | #569 (IN PROGRESS: ledger rows open) |
+| WC-129 | Refresh Keycloak Replicas After Demo Realm Import | LOCALLY QUALIFIED, DEMO SIGN-IN RESTORED LIVE - Founder review/merge pending. | #568 (IN PROGRESS: ledger rows open) |
+| WC-128 | Runner-Stack ACR For Broker And Cleanup Control Images | LOCALLY QUALIFIED, LIVE-DEPLOYED TO DEMO RUNNER STACK - Founder review/merge pending. | #567 (IN PROGRESS: ledger rows open) |
+| WC-127 | ACR Image Mirror And Image Home Choice | LOCALLY QUALIFIED AND LIVE-PROBED - exact-head PR preparation and Founder review/merge pending. | #566 (IN PROGRESS: ledger rows open) |
+| WC-126 | Safe Web Server Failure Logging | LOCALLY QUALIFIED - exact-head PR preparation and Founder review/merge pending. | #604, #565 (IN PROGRESS: ledger rows open) |
+| WC-125 | AI Office Cost And Effectiveness Analysis | GOVERNANCE IMPLEMENTATION IN PROGRESS — NOT UNIVERSAL RUNTIME ENFORCEMENT | #548 (IN PROGRESS: ledger rows open) |
+| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #695, #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 (IN PROGRESS: ledger rows open) |
+| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #733, #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 (IN PROGRESS: ledger rows open) |
+| WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 (IN PROGRESS: ledger rows open) |
+| WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 (IN PROGRESS: ledger rows open) |
+| WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #697, #641, #577, #576, #575, #574, #501, #500 (IN PROGRESS: ledger rows open) |
+| WC-119 | Authentication Session Account-Switch Recovery | IMPLEMENTATION AUTHORIZED - SOURCE, TESTS, AND UNMERGED PR | #497 (IN PROGRESS: ledger rows open) |
+| WC-118 | DMA Packages C/D/E Paid Demand, Search, Lifecycle, And Advanced Capabilities | CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION, DEPLOYMENT, PROVIDER CONNECTION, EXTERNAL ACTION, CUSTOMER TRAFFIC, AND A | #496, #495 (IN PROGRESS: ledger rows open) |
+| WC-117 | DMA Packages B1/B2 Content Production, Social Publication, And Measurement | FOUNDER ACCEPTED - CURRENT-SESSION IMPLEMENTATION AUTHORIZED 2026-10-09 - DEPLOYMENT, PROVIDER CONNECTION, PUBLICATION, | #494, #493 (IN PROGRESS: ledger rows open) |
 | WC-116 | DMA Package A Employment Conformance Implementation | FOUNDER ACCEPTED - CURRENT-SESSION IMPLEMENTATION AUTHORIZED 2026-10-09 - ACTIVATION UNAUTHORIZED | none recorded |
-| WC-115 | Conversational Employment Protocol Implementation | FOUNDER-AUTHORIZED FOR IMPLEMENTATION - PROTOCOL ACTIVATION AND DEPLOYMENT UNAUTHORIZED | #489, #488, #487 |
+| WC-115 | Conversational Employment Protocol Implementation | FOUNDER-AUTHORIZED FOR IMPLEMENTATION - PROTOCOL ACTIVATION AND DEPLOYMENT UNAUTHORIZED | #489, #488, #487 (IN PROGRESS: ledger rows open) |
 | WC-114 | Conversational Employment Solution Contract | FOUNDER-ACCEPTED CANDIDATE 2 - IMPLEMENTATION AUTHORIZED UNDER WC-115 - PROTOCOL ACTIVATION UNAUTHORIZED | #488, #486 |
 | WC-113 | Conversational Employment Workspace And Agent Conformance | EA PACKAGE PASS - FOUNDER REVIEW PENDING - IMPLEMENTATION AND AGENT-PROTOCOL ACTIVATION UNAUTHORIZED | #488, #486, #485 |
-| WC-112 | Customer Access And Agent Acquisition Integrity | DRAFT EVOLVING WORK CONTRACT - FROZEN COMPONENT IMPLEMENTATION AUTHORIZED 2026-10-06 - DOWNSTREAM CONFLICTED REQUIREMENT | #484 |
-| WC-111 | WC-111-autonomous-office-capability-upgrade | DONE - specification upgrade and author review complete | #483 |
-| WC-110 | Product Validation Qualification Repair | IMPLEMENTATION AUTHORIZED - CUSTOMER SCENARIOS PARKED | #481, #482 |
-| WC-109 | Agentic Validation Control Plane Implementation And Pilot | AUTHORIZED - IMPLEMENTATION IN PROGRESS - HOSTED SELF-PILOT PENDING | #481, #482 |
+| WC-112 | Customer Access And Agent Acquisition Integrity | DRAFT EVOLVING WORK CONTRACT - FROZEN COMPONENT IMPLEMENTATION AUTHORIZED 2026-10-06 - DOWNSTREAM CONFLICTED REQUIREMENT | #484 (IN PROGRESS: ledger rows open) |
+| WC-111 | WC-111-autonomous-office-capability-upgrade | DONE - specification upgrade and author review complete | #483 (IN PROGRESS: ledger rows open) |
+| WC-110 | Product Validation Qualification Repair | IMPLEMENTATION AUTHORIZED - CUSTOMER SCENARIOS PARKED | #481, #482 (IN PROGRESS: ledger rows open) |
+| WC-109 | Agentic Validation Control Plane Implementation And Pilot | AUTHORIZED - IMPLEMENTATION IN PROGRESS - HOSTED SELF-PILOT PENDING | #481, #482 (IN PROGRESS: ledger rows open) |
 | WC-108 | Agentic Validation Operating Model | ARCHITECTURE AND GOVERNANCE DOCUMENTATION PASS COMPLETE - IMPLEMENTATION NOT AUTHORIZED | none recorded |
-| WC-107 | Fundamental Customer Journey Integrity | IMPLEMENTATION AUTHORIZED - NOT YET QUALIFIED | #629, #479 |
-| WC-106 | Unified Docker Build And Test Process | IMPLEMENTATION AUTHORIZED - UNMERGED PR ONLY | #478, #476 |
-| WC-105 | Authentication, Guide, Session, And Landing Defect Repair | IMPLEMENTATION AUTHORIZED - LOCAL SOURCE, TESTS, PREVIEW, AND UNMERGED PR | #475, #474, #473, #472, #471, #470 |
-| WC-104 | End-to-End Docker Runner Supply And Cache Reuse | IMPLEMENTATION AUTHORIZED | #468, #467, #464, #462, #461 |
-| WC-103 | Multi-Tenant Authentication Journeys | IMPLEMENTATION LOCALLY QUALIFIED - EXTERNAL ACCEPTANCE DEFERRED | #469, #465, #459 |
-| WC-102 | Docker-Only Validation Control Plane | ACCEPTED BY FOUNDER - IMPLEMENTATION AUTHORIZED 2026-09-19 | #456 |
+| WC-107 | Fundamental Customer Journey Integrity | IMPLEMENTATION AUTHORIZED - NOT YET QUALIFIED | #629, #479 (IN PROGRESS: ledger rows open) |
+| WC-106 | Unified Docker Build And Test Process | IMPLEMENTATION AUTHORIZED - UNMERGED PR ONLY | #478, #476 (IN PROGRESS: ledger rows open) |
+| WC-105 | Authentication, Guide, Session, And Landing Defect Repair | IMPLEMENTATION AUTHORIZED - LOCAL SOURCE, TESTS, PREVIEW, AND UNMERGED PR | #475, #474, #473, #472, #471, #470 (IN PROGRESS: ledger rows open) |
+| WC-104 | End-to-End Docker Runner Supply And Cache Reuse | IMPLEMENTATION AUTHORIZED | #468, #467, #464, #462, #461 (IN PROGRESS: ledger rows open) |
+| WC-103 | Multi-Tenant Authentication Journeys | IMPLEMENTATION LOCALLY QUALIFIED - EXTERNAL ACCEPTANCE DEFERRED | #469, #465, #459 (IN PROGRESS: ledger rows open) |
+| WC-102 | Docker-Only Validation Control Plane | ACCEPTED BY FOUNDER - IMPLEMENTATION AUTHORIZED 2026-09-19 | #456 (IN PROGRESS: ledger rows open) |
 | WC-101 | Docker-Only Validation Architecture | DONE - FOUNDER ACCEPTED 2026-09-19 | #456 |
-| WC-100 | Engineering Validation Efficiency | IMPLEMENTATION AUTHORIZED - Founder instruction in the 2026-09-18 continuous working conversation | #544, #543, #542, #541, #540, #539, #538, #537, #451, #450, #449 |
-| WC-099 | Demo Customer Journey And Application Shell Remediation | ITERATION 2 IMPLEMENTATION AUTHORIZED - LOCAL ENGINEERING QUALIFIED | #454, #453, #452, #448, #447 |
+| WC-100 | Engineering Validation Efficiency | IMPLEMENTATION AUTHORIZED - Founder instruction in the 2026-09-18 continuous working conversation | #544, #543, #542, #541, #540, #539, #538, #537, #451, #450, #449 (IN PROGRESS: ledger rows open) |
+| WC-099 | Demo Customer Journey And Application Shell Remediation | ITERATION 2 IMPLEMENTATION AUTHORIZED - LOCAL ENGINEERING QUALIFIED | #454, #453, #452, #448, #447 (IN PROGRESS: ledger rows open) |
 | WC-098 | Customer Registration Readiness | IMPLEMENTATION AUTHORIZED - SOURCE, TESTS, EVIDENCE, AND UNMERGED PR | #445 |
 | WC-097 | Marketplace Acquisition Experience | IMPLEMENTATION AUTHORIZED - ENGINEERING QUALIFIED | #444, #443 |
 | WC-096 | Conversational Customer Portal | ENGINEERING QUALIFIED - FOUNDER REVIEW AND MERGE PENDING | #442, #441 |

@@ -50,6 +50,8 @@ def render_work_contract_index(facts: dict) -> str:
             continue
         record = facts["work_contracts"][number]
         merged = ", ".join(f"#{entry['pr']}" for entry in facts["delivered"].get(number, [])) or "none recorded"
+        if number in facts.get("open_ledgers", {}):
+            merged += " (IN PROGRESS: ledger rows open)"
         rows.append(f"| {record['id']} | {_cell(record['title'])} | {_cell(record['status'])} | {merged} |")
     rows.append(INDEX_END)
     return "\n".join(rows)
@@ -73,6 +75,11 @@ def _render_updates(registry: dict, facts: dict) -> dict[Path, list[tuple[str, s
     latest_delivery = (
         "merged " + ", ".join(f"PR #{entry['pr']}" for entry in latest_prs) if latest_prs else "no merged PR recorded"
     )
+    if int(latest["id"][3:]) in facts["open_ledgers"]:
+        latest_delivery = f"IN PROGRESS, ledger rows open; {latest_delivery}"
+    in_progress = facts["in_progress"]
+    progress = f" · in progress {in_progress[0]}" + (f" (+{len(in_progress) - 1} earlier)" if len(in_progress) > 1 else "")
+    progress = progress if in_progress else ""
     registry_summary = (
         f"{counts['recorded']} Work Contracts recorded · {counts['with_merged_pr_evidence']} with merged-PR evidence"
         f" · {counts['without_merged_pr_evidence']} without"
@@ -87,7 +94,10 @@ def _render_updates(registry: dict, facts: dict) -> dict[Path, list[tuple[str, s
                 f"Constitutional Claims: {ratified} ratified (gaps at {gaps}) | ADRs: {counts['adrs']}",
             ),
             (r"^Gates:\s+.*$", f"Gates:                {state['gate']}"),
-            (r"^Phase:\s+.*$", f"Phase:                {state['phase']} — latest delivered {implementation['work_contract']}"),
+            (
+                r"^Phase:\s+.*$",
+                f"Phase:                {state['phase']} — latest delivered {implementation['work_contract']}{progress}",
+            ),
             (
                 r"^CCT inventory:\s+.*$",
                 f"CCT inventory:        {ccts['institutional']} institutionally declared · {counts['ccts_catalogued']} centrally catalogued · {unified}",

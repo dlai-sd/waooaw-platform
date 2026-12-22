@@ -5,6 +5,7 @@
 | Field | Value |
 |---|---|
 | Authoring office | Chief Solution Architect (Office 05, INST-005), 2026-12-10 |
+| Evidence status | Authority APPROVED in part; Implementation PARTIAL (PRs #718, #724, #725); Verification PARTIAL; deployment not witnessed |
 | Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract |
 | Objective | Approved content is published on the owner's accounts once, with a receipt, and the owner can stop it; the skills that need a connected channel go live |
@@ -16,6 +17,19 @@
 | Roadmap | Not an item of `ROADMAP.md`; the Founder approved the deviation for the DMA mesh work (WC-208). `ROADMAP.md` is not edited |
 | Decision | `architecture/reference/components/dma-mesh-sequencing-analysis-and-decision.md` (engine first) |
 | Handover | `strategy/dma-brainstorm/HANDOVER-TO-PLATFORM-IT-EXPERT.md` |
+
+### Status note (2026-12-22, Platform IT Expert, WC-225 Story 0)
+
+The Status row below is the text written at authoring time and is kept. Evidence-supported status by dimension:
+
+| Dimension | Value | Evidence |
+|---|---|---|
+| Authority | APPROVED (roadmap deviation for the DMA mesh work, WC-208, only) | Record Control Roadmap row; no current-session authorisation of this contract found in the repo |
+| Implementation | PARTIAL | Ledger rows: 192 PASS, 3 PLANNED, 5 BLOCKED |
+| Merge | MERGED (PRs #718, #724, #725) | Delivery ledger; attribution is rule-derived from commit and branch text, not proof of completion |
+| Deployment | NOT_WITNESSED | Contract depends on WC-215 and WC-216 deployed on Demo; no deployment run or read-back is named |
+| Verification | PARTIAL | 192 of 200 ledger rows PASS; the rest are open or blocked |
+| Closure | OPEN | Open rows remain; nothing supersedes this contract |
 
 ## Execution Instructions (Founder, 2026-12-10)
 

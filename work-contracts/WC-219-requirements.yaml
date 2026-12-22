@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-219
 contract_path: work-contracts/WC-219-inbox-channels-environments-and-skills.md
-contract_digest: c7fed4497e3d1ceb87072c9abd49e1b60086c5cd7efbd5d36daf0691bf1d8c8e
+contract_digest: 39ffe2ccb13ea2666c7452d67e9682b711b947351c682d1cc55ca5a83357c45e
 implementation_scope: true
 result: PLANNED
 requirements:

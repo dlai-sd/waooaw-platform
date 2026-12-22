@@ -41,9 +41,9 @@ AUTONOMOUS_HALT: false
 
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
-Last update: 2026-12-22 — WC-226 Commercial And Operational Readiness For Paying Customers delivered
-Latest completed sprint: WC-226 — Commercial And Operational Readiness For Paying Customers (PR #752 merged as 501c58eb78)
-Latest recorded Work Contract: WC-226 — Commercial And Operational Readiness For Paying Customers (merged PR #752)
+Last update: 2026-12-22 — WC-211 DMA Mesh Decision Record And Build Packs, Batch 2 delivered
+Latest completed sprint: WC-211 — DMA Mesh Decision Record And Build Packs, Batch 2 (PR #739 merged as c40fe8f28a)
+Latest recorded Work Contract: WC-226 — Commercial And Operational Readiness For Paying Customers (IN PROGRESS, ledger rows open; merged PR #752)
 Constitutional Claims: 98 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 74 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)

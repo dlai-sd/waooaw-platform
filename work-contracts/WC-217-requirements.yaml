@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-217
 contract_path: work-contracts/WC-217-publishing-hands-and-skills.md
-contract_digest: 65cd2ae1ce0c33d0cc8395c85a01162be5e02bb64758f4c787c1a0a2c031440e
+contract_digest: c1dbca05be83eb54cde2aa174ace53e4aa339a929065930c7e906a92fbae867a
 implementation_scope: true
 result: PLANNED
 requirements:

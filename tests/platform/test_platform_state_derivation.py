@@ -99,7 +99,9 @@ def test_work_contract_status_formats_and_duplicate_ids(tmp_path: Path) -> None:
 
 
 def test_an_evidence_status_row_wins_over_the_original_status_row(tmp_path: Path) -> None:
-    both = "# WC-205 - Both\n\n| Evidence status | MERGED (PR 1); deployment NOT_WITNESSED |\n| Status | DRAFT. Not authorised |\n"
+    both = (
+        "# WC-205 - Both\n\n| Evidence status | MERGED (PR 1); deployment NOT_WITNESSED |\n| Status | DRAFT. Not authorised |\n"
+    )
     original_first = "# WC-206 - Late\n\n| Status | DRAFT |\n| Evidence status | MERGED (PR 2) |\n"
     write(tmp_path, "work-contracts/WC-205-both.md", both)
     write(tmp_path, "work-contracts/WC-206-late.md", original_first)
@@ -160,3 +162,73 @@ def test_every_adr_file_has_an_index_row() -> None:
     missing = sorted(number for number in numbers if f"| **{number}** |" not in index)
 
     assert missing == []
+
+
+def _contract_with_ledger(root: Path, number: int, result: str, rows: list[str | None]) -> None:
+    write(root, f"work-contracts/WC-{number}-contract.md", f"# WC-{number} - Contract {number}\n\n| Status | OPEN |\n")
+    if result == "none":
+        return
+    body = "".join(
+        f"  - requirement_id: WC{number}-R{index:03d}\n" + (f"    result: {row}\n" if row else "")
+        for index, row in enumerate(rows, start=1)
+    )
+    write(root, f"work-contracts/WC-{number}-requirements.yaml", f"result: {result}\nrequirements:\n{body}")
+
+
+def _release_fixture(root: Path, ledger_entries: list[dict]) -> None:
+    write(root, "VERSION", "1.0.0\n")
+    write(root, "tests/constitutional/README.md", "")
+    write(root, "architecture/reference/work-contract-delivery-ledger.yaml", render_ledger(ledger_entries))
+
+
+def test_a_merged_pull_request_with_a_planned_ledger_is_in_progress_not_delivered(tmp_path: Path) -> None:
+    _contract_with_ledger(tmp_path, 300, "none", [])
+    _contract_with_ledger(tmp_path, 301, "PLANNED", ["PASS", None])
+    entries = [
+        {"pr": 11, "merge": "bbbbbbbbbb", "date": "2026-12-02", "wc": ["WC-301"]},
+        {"pr": 10, "merge": "aaaaaaaaaa", "date": "2026-12-01", "wc": ["WC-300"]},
+    ]
+    _release_fixture(tmp_path, entries)
+
+    facts = derive(tmp_path)
+
+    assert facts["latest_completed_implementation"]["work_contract"] == "WC-300"
+    assert facts["release_date"] == "2026-12-01"
+    assert facts["in_progress"] == ["WC-301"]
+    assert "| #11 (IN PROGRESS: ledger rows open) |" in render_work_contract_index(facts)
+
+
+def test_the_same_contract_with_an_all_pass_ledger_is_delivered(tmp_path: Path) -> None:
+    _contract_with_ledger(tmp_path, 300, "none", [])
+    _contract_with_ledger(tmp_path, 301, "PASS", ["PASS", "PASS"])
+    entries = [
+        {"pr": 11, "merge": "bbbbbbbbbb", "date": "2026-12-02", "wc": ["WC-301"]},
+        {"pr": 10, "merge": "aaaaaaaaaa", "date": "2026-12-01", "wc": ["WC-300"]},
+    ]
+    _release_fixture(tmp_path, entries)
+
+    facts = derive(tmp_path)
+
+    assert facts["latest_completed_implementation"]["work_contract"] == "WC-301"
+    assert facts["in_progress"] == []
+
+
+@pytest.mark.parametrize("row_results", [["PASS", "BLOCKED"], ["PASS", None]])
+def test_a_blocked_or_unrecorded_row_keeps_a_contract_open(tmp_path: Path, row_results: list[str | None]) -> None:
+    _contract_with_ledger(tmp_path, 302, "PASS", row_results)
+    _release_fixture(tmp_path, [{"pr": 12, "merge": "cccccccccc", "date": "2026-12-03", "wc": ["WC-302"]}])
+
+    facts = derive(tmp_path)
+
+    assert facts["latest_completed_implementation"] is None
+    assert facts["in_progress"] == ["WC-302"]
+
+
+def test_a_contract_without_a_ledger_is_delivered_as_before(tmp_path: Path) -> None:
+    _contract_with_ledger(tmp_path, 303, "none", [])
+    _release_fixture(tmp_path, [{"pr": 13, "merge": "dddddddddd", "date": "2026-12-04", "wc": ["WC-303"]}])
+
+    facts = derive(tmp_path)
+
+    assert facts["latest_completed_implementation"]["work_contract"] == "WC-303"
+    assert facts["in_progress"] == []
