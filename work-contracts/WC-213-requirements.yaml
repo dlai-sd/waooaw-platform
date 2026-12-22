@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-213
 contract_path: work-contracts/WC-213-owner-memory-and-loop.md
-contract_digest: 88f6095160a9e36de239dd32549792761ff6e8dfa513ea34bbcf8729823f9627
+contract_digest: 4ba1cdc2d44f16a47516773f45d3c19883950d4e0f08f29c27f06440d2f492ee
 implementation_scope: true
 result: PLANNED
 requirements:

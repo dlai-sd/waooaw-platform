@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-215
 contract_path: work-contracts/WC-215-trusted-approval-for-publishing.md
-contract_digest: e2c561326b1224296e4deaf9b38e0ed2b70fd5c0c4c553edfa076c3bb4bbf982
+contract_digest: fa3828e0bb11de265ae23e29209e5da66bb6da31a48048dffffacdcfe3baf0b0
 implementation_scope: true
 result: PLANNED
 requirements:

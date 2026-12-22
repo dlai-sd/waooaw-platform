@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-218
 contract_path: work-contracts/WC-218-pictures-ads-and-skills.md
-contract_digest: 4fd0afc63855a4de08217c8f060c5413047e9d7aba029d8ba18d7257e705f5ad
+contract_digest: cf68daf612391d0ff6a80e93fa1809e5d202cf2dd7359901b8deb3ff7ba59c62
 implementation_scope: true
 result: PLANNED
 requirements:

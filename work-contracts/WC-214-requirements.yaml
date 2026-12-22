@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-214
 contract_path: work-contracts/WC-214-first-release-skills.md
-contract_digest: abc11bdc07aee73bd28f6e1c740eac43b3f547eb3a7ae34755078c3ea3f271b8
+contract_digest: b7e6fe9cf007a706cc67b4e14b93322f946bb7f0efcccf3a4d490f07e67d0f84
 implementation_scope: true
 result: PLANNED
 requirements:

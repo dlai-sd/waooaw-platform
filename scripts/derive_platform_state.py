@@ -162,6 +162,25 @@ def merged_pull_requests(root: Path, ref: str) -> list[dict[str, Any]]:
     return list(entries.values())
 
 
+COMPLETE_LEDGER_RESULTS = {"PASS", "NOT_APPLICABLE"}
+OPEN_ROW_RESULTS = {"PLANNED", "BLOCKED"}
+
+
+def ledger_is_complete(root: Path, number: int) -> bool | None:
+    """True or False from the sibling requirement ledger; None when the contract has no ledger.
+
+    A row with no recorded result is PLANNED, so a merged pull request never completes a contract.
+    """
+    path = root / "work-contracts" / f"WC-{number:03d}-requirements.yaml"
+    if not path.is_file():
+        return None
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    rows = document.get("requirements") or []
+    if document.get("result") not in COMPLETE_LEDGER_RESULTS:
+        return False
+    return all(str(row.get("result", "PLANNED")) not in OPEN_ROW_RESULTS for row in rows)
+
+
 def derive(root: Path = REPO_ROOT) -> dict[str, Any]:
     contracts = work_contracts(root)
     ledger = load_ledger(root)
@@ -171,20 +190,28 @@ def derive(root: Path = REPO_ROOT) -> dict[str, Any]:
             delivered.setdefault(int(reference[3:]), []).append(entry)
     recorded = len(contracts)
     with_evidence = sum(1 for number in contracts if number in delivered)
-    latest_delivery = next((entry for entry in ledger if entry["wc"]), None)
     latest_contract = max(contracts) if contracts else None
+    completeness = {number: ledger_is_complete(root, number) for number in delivered}
+    open_ledger = sorted((number for number, complete in completeness.items() if complete is False), reverse=True)
     implementation = None
-    if latest_delivery:
-        number = max(int(reference[3:]) for reference in latest_delivery["wc"])
-        implementation = {
-            "work_contract": f"WC-{number:03d}",
-            "title": contracts.get(number, {}).get("title", "title unrecorded"),
-            "evidence": f"PR #{latest_delivery['pr']} merged as {latest_delivery['merge']}",
-        }
+    completed_delivery = None
+    for entry in ledger:
+        numbers = [int(reference[3:]) for reference in entry["wc"] if completeness.get(int(reference[3:])) is not False]
+        if numbers:
+            completed_delivery, number = entry, max(numbers)
+            implementation = {
+                "work_contract": f"WC-{number:03d}",
+                "title": contracts.get(number, {}).get("title", "title unrecorded"),
+                "evidence": f"PR #{entry['pr']} merged as {entry['merge']}",
+            }
+            break
+    newer = [number for number in open_ledger if implementation is None or number > int(implementation["work_contract"][3:])]
     return {
         "version": (root / "VERSION").read_text(encoding="utf-8").strip(),
         "as_of": max((entry["date"] for entry in ledger), default="unrecorded"),
-        "release_date": latest_delivery["date"] if latest_delivery else "unrecorded",
+        "release_date": completed_delivery["date"] if completed_delivery else "unrecorded",
+        "in_progress": [f"WC-{number:03d}" for number in newer],
+        "open_ledgers": {number: True for number in open_ledger},
         "latest_completed_implementation": implementation,
         "latest_recorded_contract": contracts.get(latest_contract) if latest_contract else None,
         "work_contracts": contracts,

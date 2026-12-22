@@ -6285,14 +6285,15 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc225_baseline_b_probe.py",
-   "sha": "9fd42e3b95b266b7",
-   "lines": 60,
+   "sha": "937168c1fe87aa6a",
+   "lines": 73,
    "symbols": [
     "def read_goals:13",
     "def test_the_current_reader_reproduces_the_recorded_probe:29",
     "def test_guarantee_me_50_is_read_as_a_goal_with_no_flag:33",
     "def test_thirty_new_patients_is_mapped_to_bookings:38",
-    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42"
+    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42",
+    "def test_baseline_b_over_the_two_mulund_sets_is_measured_and_only_the_missing_learning_is_critical:62"
    ]
   },
   {
@@ -8669,14 +8670,15 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc225_baseline_b_probe.py",
-   "sha": "9fd42e3b95b266b7",
-   "lines": 60,
+   "sha": "937168c1fe87aa6a",
+   "lines": 73,
    "symbols": [
     "def read_goals:13",
     "def test_the_current_reader_reproduces_the_recorded_probe:29",
     "def test_guarantee_me_50_is_read_as_a_goal_with_no_flag:33",
     "def test_thirty_new_patients_is_mapped_to_bookings:38",
-    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42"
+    "def test_condition_b_built_on_the_current_reader_asks_when_nothing_was_read:42",
+    "def test_baseline_b_over_the_two_mulund_sets_is_measured_and_only_the_missing_learning_is_critical:62"
    ]
   },
   {

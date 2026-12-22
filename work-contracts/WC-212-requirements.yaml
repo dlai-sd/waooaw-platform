@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-212
 contract_path: work-contracts/WC-212-skill-engine.md
-contract_digest: f3d0b1683115b1df91f1fb1296fad5d53c8d65a1fd6497f88563f5df07270ade
+contract_digest: 4ea0bb29800f7c5d2b9e7f734322c5a5781b33d7075b586acd0d52f3fae0fc46
 implementation_scope: true
 result: PLANNED
 requirements:

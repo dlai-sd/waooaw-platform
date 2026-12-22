@@ -5,11 +5,25 @@
 | Field | Value |
 |---|---|
 | Authoring office | Platform IT Expert (Office 10, INST-010), 2026-12-20 |
+| Evidence status | MERGED (#736); implementation PARTIAL: 5 of 9 PASS, 4 BLOCKED; model path not live; closure open |
 | Status | **IN IMPLEMENTATION.** Stacked on pull request #734 (WC-221); it is rebased onto `main` when #734 merges. |
 | Founder assignment | Current conversation, 2026-12-20: "ai native means model for everything. so record my decision and proceed", "fix this" (Settings shift), "prepare new work contract and then proceed as instructed earlier, index file for fast release, docker testing after all stories implemented, combining similar stories on some parameter to get better time and cost optimization." |
 | Roadmap | Not an item of `ROADMAP.md` (a follow-up of WC-221 assigned by the Founder in conversation). `ROADMAP.md` and WC-168 to WC-173 are not edited. |
 | Depends on | WC-221 (#734) |
 | Technology stacks | Professional Runtime and DMA adapter (Python), Business Platform (.NET), web (Next.js), synthetic pack (Playwright) |
+
+### Status note (2026-12-22, Platform IT Expert, WC-225 Story 0)
+
+The Status row below is the text written at authoring time and is kept. Evidence-supported status by dimension:
+
+| Dimension | Value | Evidence |
+|---|---|---|
+| Authority | APPROVED (this contract's build and decisions D1 to D7) | Founder assignment: "so record my decision and proceed", "fix this", 2026-12-20. No other authorisation is claimed. |
+| Implementation | PARTIAL | R002, R003, R004, R006 and R009 are built and pass. R001 model path is not live (W2-03), R005 Marathi below the line (S55), R007 (W2-05) and R008 (W2-04) are open. |
+| Merge | MERGED (#736) | Commits bd1a7087, 32f1a5f8 and 3e78b50c in `main`. The Status row still reads "IN IMPLEMENTATION" and "rebased onto `main` when #734 merges". |
+| Deployment | DEPLOYED (Demo, read-back: view-as audit 4 started, 160 viewed requests, 6 refused writes) | Evidence section: forward fix of 2026-12-20 on Demo; no pack run id is named. UAT and Prod: NOT_WITNESSED. |
+| Verification | PARTIAL | 5 of 9 ledger rows PASS; R001, R005, R007 and R008 BLOCKED. See `WC-222-requirements.yaml`. |
+| Closure | OPEN | WC-223 took over the model path (its Deviation record). Decision needed from the Founder: close this contract with R005, R007 and R008 deferred, or keep it open. |
 
 ## Founder decisions recorded (2026-12-20)
 

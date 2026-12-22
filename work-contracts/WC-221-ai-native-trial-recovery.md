@@ -5,11 +5,25 @@
 | Field | Value |
 |---|---|
 | Authoring office | Platform IT Expert (Office 10, INST-010), 2026-12-20 |
+| Evidence status | MERGED (#734); implementation PARTIAL: 11 of 16 PASS, 3 BLOCKED, 2 PLANNED, closure open |
 | Status | **IMPLEMENTED AND PROVEN ON DEMO; AWAITING FOUNDER REVIEW (retrospective pull request #734).** The Founder authorized implementation in the current conversation ("You are authorized to make changes", 2026-12-20). Deferred rows are listed in the register with their reasons. |
 | Founder assignment | Current conversation, 2026-12-20: "We are not able to resolve conversation issue since last 4 deployments, this is shame." Open a new work contract for defects, enhancements and stories; use the engineering map index to save tokens; test new UI components with synthetic customers (not the earlier UI); collect defects, find the root cause, prepare the proposed fix; keep grooming the list and keep the synthetic customer pack up to date with the release; bring the Founder screens into synthetic testing; arrange Founder menus and pages logically on tokenised standard CSS; read Azure logs and traces where needed; run Docker tests once, after everything is complete. |
 | Roadmap | Not an item of `ROADMAP.md` (a recovery of WC-220, deviation approved 2026-12-17). `ROADMAP.md` and WC-168 to WC-173 are not edited. |
 | Depends on | WC-220 merged (PRs #730, #731, #732, #733) |
 | Technology stacks | Web (Next.js), Business Platform (.NET), Professional Runtime and DMA adapter (Python), synthetic customer pack (Playwright, `tests/journey-acceptance`) |
+
+### Status note (2026-12-22, Platform IT Expert, WC-225 Story 0)
+
+The Status row below is the text written at authoring time and is kept. Evidence-supported status by dimension:
+
+| Dimension | Value | Evidence |
+|---|---|---|
+| Authority | APPROVED (implementation of this contract) | Status row: "You are authorized to make changes", Founder, 2026-12-20. No other authorisation is claimed. |
+| Implementation | PARTIAL | Rows R001 to R007, R009 to R011 and R013 are built and pass. R008, R012 and R015 are BLOCKED by recorded failures (S51 R2-19, S54 R2-17, S55 R2-11) and deferred in the register. |
+| Merge | MERGED (#734) | Commit 2b59d22e, "fix(web): wc-221 ai-native trial recovery, retrospective forward fix (#734)". The Status row still reads "AWAITING FOUNDER REVIEW". |
+| Deployment | DEPLOYED (Demo, pack run s12209fa8) | Evidence section: images tagged `wc221-` deployed with `az containerapp update`; pack run `s12209fa8` on Demo. UAT and Prod: NOT_WITNESSED. |
+| Verification | PARTIAL | 11 of 16 ledger rows PASS. R008, R012 and R015 BLOCKED; R014 and R016 PLANNED (NOT_WITNESSED). See `WC-221-requirements.yaml`. |
+| Closure | OPEN | Deferred rows are unresolved. Decision needed from the Founder: accept the deferrals and close, or keep the contract open for the BLOCKED rows. |
 
 ## Operating Rules For This Contract
 

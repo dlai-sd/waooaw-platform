@@ -17,12 +17,18 @@ requirement_defaults: &defaults
 requirements:
   - <<: *defaults
     requirement_id: WC225-R001
+    result: PASS
+    evidence_refs:
+      - work-contracts/WC-225-story-0-record.md
     source: WC-225 Canonical Requirement Index, R001 (Story 0)
     observable_outcome: The exact origin/main commit and delivery ledger are recorded before any change
     test_path_or_plan: A recorded baseline block in the Story 0 pull request; platform-state derivation tests pass
 
   - <<: *defaults
     requirement_id: WC225-R002
+    result: PASS
+    evidence_refs:
+      - work-contracts/WC-225-story-0-record.md
     source: WC-225 Canonical Requirement Index, R002 (Story 0; Founder instruction section 3)
     observable_outcome: Each of WC-212 to WC-224 has one status per dimension (proposed, approved, implemented, merged, deployed, verified, superseded, closed) from its own evidence
     test_path_or_plan: A status table per contract citing PR, ledger and evidence; a check that no row is PASS only because a PR merged
@@ -30,12 +36,26 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R003
+    result: PASS
+    evidence_refs:
+      - work-contracts/WC-212-skill-engine.md
+      - work-contracts/WC-220-ai-native-trial.md
+      - work-contracts/WC-223-ai-native-conversation-live.md
+      - tests/platform/test_platform_state_derivation.py
+    note: "Evidence status row and Status note added to WC-212 to WC-223 (WC-220 included); original Status text kept."
     source: WC-225 Canonical Requirement Index, R003 (Story 0; discrepancies D-01 and D-03)
     observable_outcome: Stale header statuses of WC-212 to WC-219 and WC-221 to WC-223 carry an additive status note and the original text is kept
     test_path_or_plan: A diff review showing only additions; the generated registry shows the corrected status
 
   - <<: *defaults
     requirement_id: WC225-R004
+    result: PASS
+    evidence_refs:
+      - work-contracts/WC-220-requirements.yaml
+      - work-contracts/WC-221-requirements.yaml
+      - work-contracts/WC-222-requirements.yaml
+      - work-contracts/WC-223-requirements.yaml
+    note: "Results recorded from verified evidence; rows not shown passing stay PLANNED or BLOCKED with a FAIL or NOT_WITNESSED note. WC-220: 4 PASS, 5 BLOCKED, 59 PLANNED."
     source: WC-225 Canonical Requirement Index, R004 (Story 0; discrepancy D-05)
     observable_outcome: The WC-220 to WC-223 ledgers carry per-requirement results from verified evidence with failures kept as BLOCKED or PLANNED with a note
     test_path_or_plan: scripts/validate_requirement_ledger.py passes on each changed ledger; a review that every row cites evidence and none is promoted without it
@@ -43,24 +63,41 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R005
+    result: PASS
+    evidence_refs:
+      - architecture/reference/work-contract-delivery-ledger.yaml
+      - work-contracts/WC-225-story-0-record.md
     source: WC-225 Canonical Requirement Index, R005 (Story 0; discrepancy D-04)
     observable_outcome: The delivery ledger stays generated, PR attribution is recorded as rule-derived and the draft's PR #743 claim is corrected
     test_path_or_plan: scripts/derive_platform_state.py refresh; a diff showing no hand edit of the generated ledger
 
   - <<: *defaults
     requirement_id: WC225-R006
+    result: PASS
+    evidence_refs:
+      - scripts/derive_platform_state.py
+      - tests/platform/test_platform_state_derivation.py
+      - validation/process-control.yaml
     source: WC-225 Canonical Requirement Index, R006 (Story 0)
     observable_outcome: README, PROJECT_STATE, AGENT-ENTRY and the sprint registry agree through the existing generator
     test_path_or_plan: sh scripts/run_platform_state_refresh.sh in Docker; tests/platform/test_platform_state_derivation.py including the 200-line limit
 
   - <<: *defaults
     requirement_id: WC225-R007
+    result: PASS
+    evidence_refs:
+      - README.md
     source: WC-225 Canonical Requirement Index, R007 (Story 0; discrepancy D-10)
     observable_outcome: The README description of autonomous merging states the Founder review and merge control
     test_path_or_plan: A before and after text diff in the pull request body for the Founder's review
 
   - <<: *defaults
     requirement_id: WC225-R008
+    result: PASS
+    evidence_refs:
+      - standards/AI-NATIVE-STANDARD.md
+      - validation/process-control.yaml
+    note: "The standard already cites ADR-072 as accepted (commit fc92dc4f); no text edit, digest unchanged."
     source: WC-225 Canonical Requirement Index, R008 (Story 0; discrepancy D-08)
     observable_outcome: The AI-Native Standard cites ADR-072 as accepted with no change to its normative rules
     test_path_or_plan: A process-control pull request with the manifest revision and digest updated; scripts/verify_process_control.py passes in Docker
@@ -68,6 +105,10 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R009
+    result: PASS
+    evidence_refs:
+      - work-contracts/WC-225-story-0-record.md
+    note: "ROADMAP.md untouched; the edit stays the Founder's (E5)."
     source: WC-225 Canonical Requirement Index, R009 (Story 0; discrepancy D-11)
     observable_outcome: Each stale ROADMAP.md statement is listed with evidence and a proposed correction and ROADMAP.md is not edited
     test_path_or_plan: A table in the Story 0 record; git diff shows ROADMAP.md untouched
@@ -75,6 +116,9 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R010
+    result: PASS
+    evidence_refs:
+      - tests/pipeline/test_wc225_inherited_constraints.py
     source: WC-225 Canonical Requirement Index, R010 (Story 0; discrepancies D-12 and D-15)
     observable_outcome: The WC-224 sequencing rule and the WC-213 removal-operation boundary are recorded as inherited constraints
     test_path_or_plan: Both constraints appear in the contract Stop Conditions and Scope; reviewed at decomposition
