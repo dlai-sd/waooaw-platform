@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance fixture: UNVERIFIED, structure only, never admitted to a customer catalogue.",
+  "title": "tutor_learner CONTEXT_EXTENSION block (SYNTHETIC, UNVERIFIED)",
+  "type": "object",
+  "additionalProperties": false,
+  "x-blockId": "tutor_learner",
+  "x-factKeyPattern": "ext.tutor_learner.<field>",
+  "properties": {
+    "grade_level": { "type": "string", "minLength": 1, "maxLength": 40, "x-factKey": "ext.tutor_learner.grade_level" },
+    "weak_topic": { "type": "string", "minLength": 1, "maxLength": 80, "x-factKey": "ext.tutor_learner.weak_topic" }
+  }
+}

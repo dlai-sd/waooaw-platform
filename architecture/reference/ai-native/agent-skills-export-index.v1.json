@@ -1,0 +1,336 @@
+{
+  "instructionLayerAbsentCount": 3,
+  "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+  "schema": "waooaw.agent-skills-export-index/v1",
+  "skillCount": 41,
+  "skills": [
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "account-setup-and-health",
+      "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "skillMdSha256": "56019f52ec0f4ef3426f485059bfd492e19186b322d1d57c27e6de7046d4151b",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "advanced-creative-optimization",
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "skillMdSha256": "4384d4ab3677cd1334b0bdf0d5ee5d0ab59a9522795eb0b0f0e1af3b1a658e98",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "agency-operations",
+      "skillId": "AGENCY_OPERATIONS",
+      "skillMdSha256": "f6f3350e7781db60430565ac3a3b02861a6501243181c8ecf3e59c6f6af3283e",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "availability-and-travel-planner",
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "skillMdSha256": "20e4e54ef25458bec30a859ae3f5054e619c9d5442d6dfa5eaab9faa91ce84d9",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "booking-payment-and-catalogue",
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "skillMdSha256": "d683eb741f9d1f56bbfd7d25c02362a48d51758e7d62353747b8f9b3e634bb5a",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "brand-identity-kit",
+      "skillId": "BRAND_IDENTITY_KIT",
+      "skillMdSha256": "5606adadc6ba37977c96555f6565439f59970d87598c3df7b5e25c85bc85561d",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "campaign-manager",
+      "skillId": "CAMPAIGN_MANAGER",
+      "skillMdSha256": "6c8fdb1265907840d28a89ec3d768575f97501bcfe2bc6ed7a27c135fd71b83b",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "campaign-theme-engine",
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "skillMdSha256": "43f31195a7b1aa969f4ea63be4898f133b00b25e63c3fca95ebcad0ff9020272",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "ABSENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "competitive-intelligence",
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "skillMdSha256": "b4f4f038fae77492a68604b8e586499a97bf4b7016b40a21bbde7e9ca48e3fbc",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "content-strategy-and-calendar",
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "skillMdSha256": "de9552f4cb0f975a3f22a3c9d29f46e291289225ca0628c9fd30cfd300cc732f",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "conversion-optimisation",
+      "skillId": "CONVERSION_OPTIMISATION",
+      "skillMdSha256": "374e4c08e852be98b00b43881b4a8751364f377a9e0ca6df2c9c3725523a9d62",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "creator-ugc-and-referral",
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillMdSha256": "fe743cd3095ce71be4b8bd6a8f816d1ad6fa62db6a3ebe8cdcc89703bb2ab5f3",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "crisis-communications",
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "skillMdSha256": "06092cf33c092204bbfb6f14785423b936187e055fe42c815c45075badb339c1",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "customer-lifecycle",
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "skillMdSha256": "c817b08bd94dab19aeb1a07b95a75803a51c6f35643d8d14791a378e6a8248e3",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "customer-profiling",
+      "skillId": "CUSTOMER_PROFILING",
+      "skillMdSha256": "361391bd4f42af262a91bb798c7f38bd76b0f4d4c7aa5ae890f26667081514f0",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "email-marketing",
+      "skillId": "EMAIL_MARKETING",
+      "skillMdSha256": "1eae4822805a8b5940332980ae043c00c5bf139c46d6e59de277211aa39e6c9b",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "feedback-and-referral",
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "skillMdSha256": "53748d2753474ff9320c216f5bd142461419e7c9aa0d6fd9d589babb2df8589f",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "first-party-audience-activation",
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "skillMdSha256": "f46274c7d7e584e883aa4540685bd7e7c3b7517688e5436c76551b133e37974c",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "generative-engine-optimisation",
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "skillMdSha256": "9e1e3e988a21d78c4ede01916a5d51c2c3a6a730a0834ca3d7351b4bf4184e0b",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "google-business-profile",
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillMdSha256": "31897a80308a1a15fa5153477c767449d5929db5fedf13db62458fb402788b23",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "lead-management",
+      "skillId": "LEAD_MANAGEMENT",
+      "skillMdSha256": "285fc5eda8b6e6d37abab52a461c74bcb58c2ae01735263c74a7f9f93feae0cc",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "listings-and-citations",
+      "skillId": "LISTINGS_AND_CITATIONS",
+      "skillMdSha256": "44ed84c14753e6e6490051aa7ffa241351de377dea6274e9c4cc7322b695a9b8",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "local-lead-sources",
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "skillMdSha256": "a9c10c9d5950cf60ff71c64050f3ccffb02a8cd955e9b8d5b5fdec6531027e7c",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "market-research-and-maturity",
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillMdSha256": "3c2b590f697921fc863bc62ef7b5233b3bc656a541ceaf23ab69595320d3a162",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "marketing-performance-and-improvement",
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "skillMdSha256": "b96cd470ea308b2bab8fc53f05f7d1cdf3de0776c481f5848a84bf10bf5258c5",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "multi-location-operations",
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "skillMdSha256": "51041e6118c110b8cecc898b3a94c79da8d8c35d02c6827e7a44ba3342c83ca3",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "offer-and-pricing-advisor",
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillMdSha256": "4c4585e0be2146ca5b32a60368dd25c3ef8fb41d95c109439a82959fe30568b8",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "paid-media-management",
+      "skillId": "PAID_MEDIA_MANAGEMENT",
+      "skillMdSha256": "d3de2ae495e1f2d21017533e88b9f4db9a4e62e171279562bdb7d2eecb2a0178",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "ABSENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "presence-builder",
+      "skillId": "PRESENCE_BUILDER",
+      "skillMdSha256": "1ffa39e446f9d889c87329633cfa2fb3db4cf41baa994ffbe77c663efe94b5aa",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "ABSENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "presence-repair",
+      "skillId": "PRESENCE_REPAIR",
+      "skillMdSha256": "441ea77a7e5fc027eef9a83008c5d46fd8e6988685c34b33f66bcea1ef29eb9a",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "print-and-offline-collateral",
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "skillMdSha256": "265e1baee83b02a37b541ca2e6ef922eda1e33d37593e02c662a9af9c4829aa1",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "quarterly-strategy-review",
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "skillMdSha256": "6d37ab92320bbc89b4b1c9fdbf2c17395e746892c9c43f5544fc0774a83d6c74",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "reputation-and-response",
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "skillMdSha256": "4d8002f384eec5b6f1aef9f6fb0d372275d291c707001c1b30c9a66366d02498",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "revenue-attribution",
+      "skillId": "REVENUE_ATTRIBUTION",
+      "skillMdSha256": "11133f65d2034ed25769d94e7e979475c1a00608189e9b826007982e459ab3e8",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "screenplay-and-narration",
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "skillMdSha256": "2fd21c0627f8f63b5bea53a30788bc9fb0f95db90aea2505316b97e553ed3c3a",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "search-discoverability",
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "skillMdSha256": "d440e1a626f61ecc9a90a1c6d5d8596130df8c09b8f46df3b63fcae936daa1a3",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "social-content-creation-and-publishing",
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillMdSha256": "3680041fa230c4006db93c1c774529039b295784848cb9e9848b364229351978",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "storyboard-and-preview",
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "skillMdSha256": "a1373e1890b4fe0ec121dd6482965d70c8c48101498737501328c16ea8ce81ba",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "visual-and-video-content",
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "skillMdSha256": "b403767a3e96dffe023c0894760cdacf3c0e7e3419627e2f52f4c08d07272c76",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "website-development",
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "skillMdSha256": "3ed41e2c2e7b4f8944938ad50e24dde50d56eb18a17d6f9c71083c73f5698182",
+      "skillVersion": "1.0.0"
+    },
+    {
+      "instructionLayer": "PRESENT",
+      "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+      "name": "whatsapp-business-engagement",
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "skillMdSha256": "6bb4c7c7652bfca8c924d84e2642899b78ad02061cd16d4f4220bb6676719985",
+      "skillVersion": "1.0.0"
+    }
+  ]
+}

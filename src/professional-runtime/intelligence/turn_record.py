@@ -61,6 +61,7 @@ RECORD_KEYS = frozenset(
         "corrections",
         "learnedFrom",
         "verdict",
+        "discovery",
     }
 )
 
@@ -92,6 +93,7 @@ def build_turn_record(
     corrections: Sequence[Mapping[str, Any]] = (),
     learned_from: Sequence[str] = (),
     verdict: Mapping[str, Any] | None = None,
+    discovery: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """The turn record of one planner step. The planner record already holds ids and enumerations only; this adds the binding, the digests of the
     request and the proposal, and the model route."""
@@ -131,6 +133,7 @@ def build_turn_record(
         "corrections": [dict(item) for item in corrections],
         "learnedFrom": list(learned_from),
         "verdict": dict(verdict) if verdict is not None else None,
+        "discovery": [dict(item) for item in discovery],
     }
     assert set(record) == RECORD_KEYS
     assert_no_text_keys(record)

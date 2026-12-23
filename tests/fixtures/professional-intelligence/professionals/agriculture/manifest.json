@@ -1,0 +1,39 @@
+{
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance professional: structure only, UNVERIFIED, never admitted to a customer catalogue.",
+  "schema": "waooaw.synthetic-professional/v1",
+  "professionalTypeId": "SYNTHETIC_AGRICULTURE",
+  "professionalVersion": "0.0.1",
+  "customerReady": false,
+  "reviewStatus": "UNVERIFIED - STRUCTURE ONLY - NOT DOMAIN REVIEWED",
+  "label": "Synthetic agriculture advisor (conformance fixture, not a product)",
+  "executionModel": "APPROVAL_GATE",
+  "skills": [
+    {
+      "skillId": "SYNTHETIC_SEASON_PLAN",
+      "skillVersion": "0.0.1",
+      "description": "UNVERIFIED structure only: drafts a season outline for one plot from the facts held about that plot.",
+      "whenToUse": "a conformance test needs a skill that reads plot facts and returns a proposal."
+    },
+    {
+      "skillId": "SYNTHETIC_FIELD_CHECKLIST",
+      "skillVersion": "0.0.1",
+      "description": "UNVERIFIED structure only: drafts a short checklist of things to look at in the field.",
+      "whenToUse": "a conformance test needs a second skill that depends on the first."
+    }
+  ],
+  "tools": [
+    {
+      "tool": "fake.plot_lookup",
+      "kind": "READ",
+      "fake": true,
+      "description": "UNVERIFIED fake: returns a canned plot record with synthetic identifiers only."
+    },
+    {
+      "tool": "fake.weather_stub",
+      "kind": "READ",
+      "fake": true,
+      "description": "UNVERIFIED fake: returns a fixed, invented weather summary."
+    }
+  ],
+  "experienceRef": "experience.json"
+}

@@ -112,6 +112,7 @@ public sealed class ContextReadService(
                         && item.State == OperationVocabulary.States.Confirmed
                     )
                     .Select(item => ItemEntry(kind, item)),
+                ContextKinds.Workstreams => WorkstreamEntries(await ItemsAsync()),
                 _ => await ConnectionEntriesAsync(scope, ct),
             };
             var kept = new List<ContextEntry>();
@@ -154,6 +155,43 @@ public sealed class ContextReadService(
                 )
             ));
     }
+
+    /// <summary>Only an approved PLAN_NODE the owner's approval still stands on is a workstream. A change of state is a newer approved item of the same workstream: the latest is served as it is, earlier ones are labelled SUPERSEDED.</summary>
+    private static IEnumerable<ContextEntry> WorkstreamEntries(
+        IReadOnlyList<OperationItem> items
+    ) =>
+        items
+            .Where(item =>
+                item.Kind == OperationVocabulary.Kinds.PlanNode
+                && item.State == OperationVocabulary.States.Approved
+                && item.IsApproved
+            )
+            .GroupBy(WorkstreamIdOf, StringComparer.Ordinal)
+            .SelectMany(group =>
+            {
+                var ordered = group
+                    .OrderByDescending(item => item.UpdatedAt)
+                    .ThenByDescending(item => item.CreatedAt)
+                    .ThenBy(item => item.ItemId)
+                    .ToArray();
+                return ordered.Select(
+                    (item, index) =>
+                        ItemEntry(ContextKinds.Workstreams, item) with
+                        {
+                            State = index == 0 ? item.State : "SUPERSEDED",
+                        }
+                );
+            })
+            .OrderBy(entry => entry.Title, StringComparer.Ordinal)
+            .ThenByDescending(entry => entry.ObservedAt);
+
+    private static string WorkstreamIdOf(OperationItem item) =>
+        item.Payload.ValueKind == JsonValueKind.Object
+        && item.Payload.TryGetProperty("workstreamId", out var id)
+        && id.ValueKind == JsonValueKind.String
+        && !string.IsNullOrWhiteSpace(id.GetString())
+            ? id.GetString()!
+            : item.ItemId.ToString("N");
 
     private async Task<IEnumerable<ContextEntry>> ConnectionEntriesAsync(
         ContextScope scope,
@@ -232,6 +270,7 @@ public sealed class ContextReadService(
                     "asOf",
                     "source",
                     "direction",
+                    "workstreamId",
                 }
             )
                 if (item.Payload.TryGetProperty(name, out var property))

@@ -26,6 +26,19 @@
       "required": ["skillId", "catalogueCodes", "prerequisites", "proposalTypes"],
       "properties": {
         "skillId": { "$ref": "#/$defs/stableSkillId" },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Manifest schemaVersion 1.2 (WC-225). Plain English: what the skill does today. Optional so that a 1.1 block still validates; a block without it is reported MISSING_DESCRIPTION."
+        },
+        "whenToUse": {
+          "type": "string",
+          "pattern": "^[a-z]",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Manifest schemaVersion 1.2 (WC-225). Plain English, starts lower-case so that 'Use when ' + whenToUse reads naturally."
+        },
         "catalogueCodes": {
           "type": "array",
           "minItems": 1,
@@ -264,7 +277,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["kinds"],
-      "properties": { "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["facts", "profile", "goals", "connections", "approved_offers", "brand"] } } }
+      "properties": { "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["facts", "profile", "goals", "connections", "approved_offers", "brand", "workstreams"] } } }
     },
     "LedgerReadArgs": {
       "type": "object",

@@ -48,6 +48,17 @@ TEXT_REASONS = frozenset(
     {"GUARANTEE_PROMISE", "CLAIM_NOT_ALLOWED", "PUBLIC_PERSONAL_DATA", "SCOPE_EXCEEDED", "TEXT_GATE_UNAVAILABLE"}
 )
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
+STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
+# Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
+STEP_REASONS = frozenset(
+    {
+        "LEARNED_FROM_UNKNOWN",
+        "REPLAN_DECLINED",
+        "REPLAN_REASON_REQUIRED",
+        "REPLAN_EXPECTED_REQUIRED",
+        STEP_CHECK_UNAVAILABLE,
+    }
+)
 TRIAL_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
 EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_EMPLOYED")
 
@@ -121,10 +132,12 @@ class EmployedEngagementPolicy:
         *,
         declared_tools: Collection[str] | None = None,
         skill_eligible: Callable[[Capability], bool] | None = None,
+        step_checks: Sequence[Callable[[Any], list[str]]] = (),
     ) -> None:
         self._gate = text_gate
         self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
         self._skill_eligible = skill_eligible
+        self._step_checks = tuple(step_checks)
 
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
@@ -144,6 +157,12 @@ class EmployedEngagementPolicy:
 
     def text_reasons(self, step: ProposedStep, language: str, script: str) -> list[str]:
         found: set[str] = set()
+        for check in self._step_checks:
+            try:
+                found.update(str(reason) for reason in check(step))
+            except Exception:
+                logger.warning("A step check raised: the step is refused", exc_info=True)
+                found.add(STEP_CHECK_UNAVAILABLE)
         for text in (step.text, step.reason):
             if not text:
                 continue
@@ -155,6 +174,9 @@ class EmployedEngagementPolicy:
         return sorted(found)
 
     def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
+        reasons = [reason for reason in reasons if reason not in STEP_REASONS]
+        if not reasons:
+            return None
         try:
             line: str | None = self._gate.refusal_line(reasons, language, script)
             return line
@@ -163,6 +185,9 @@ class EmployedEngagementPolicy:
             return None
 
     def escalates(self, reasons: Sequence[str]) -> bool:
+        reasons = [reason for reason in reasons if reason not in STEP_REASONS]
+        if not reasons:
+            return False
         try:
             return bool(self._gate.escalates(reasons))
         except Exception:

@@ -25,6 +25,9 @@ public static class ContextKinds
     public const string ApprovedOffers = "approved_offers";
     public const string Brand = "brand";
 
+    // WC-225 V1: served from the owner's approved PLAN_NODE items; no writer and no stored fact.
+    public const string Workstreams = "workstreams";
+
     public static readonly IReadOnlyList<string> All =
     [
         Facts,
@@ -33,6 +36,7 @@ public static class ContextKinds
         Connections,
         ApprovedOffers,
         Brand,
+        Workstreams,
     ];
 }
 

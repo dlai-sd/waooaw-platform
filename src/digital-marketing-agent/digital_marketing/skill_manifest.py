@@ -2,6 +2,7 @@
 
 # Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §4.7 (the skill block fields)
 # Implements: adr/ADR-071-closed-vocabularies-proposal-kinds-and-stable-skill-ids.md section B
+# Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-12
 # Constitutional basis: C-041, C-049, C-059
 
 from __future__ import annotations
@@ -28,8 +29,13 @@ PROPOSAL_KINDS = frozenset(
         "LEAD_TRANSITION", "CONTACT_FACT",
     }
 )  # fmt: skip
-BLOCK_FIELDS = frozenset({"skillId", "catalogueCodes", "legacyAliases", "prerequisites", "proposalTypes"})
+BLOCK_FIELDS = frozenset(
+    {"skillId", "catalogueCodes", "legacyAliases", "prerequisites", "proposalTypes", "description", "whenToUse"}
+)
 REQUIRED_BLOCK_FIELDS = ("skillId", "catalogueCodes", "prerequisites", "proposalTypes")
+DESCRIPTION_FIELDS = ("description", "whenToUse")
+DESCRIPTION_MAX = 400
+MISSING_DESCRIPTION = "MISSING_DESCRIPTION"
 
 
 class ManifestError(ValueError):
@@ -60,6 +66,8 @@ class SkillBlock:
     any_of: tuple[tuple[str, ...], ...]
     proposal_types: tuple[ProposalType, ...]
     legacy_aliases: tuple[str, ...]
+    description: str | None = None
+    when_to_use: str | None = None
 
     def declares(self, kind: str, payload_type: str) -> bool:
         return any(item.kind == kind and item.payload_type == payload_type for item in self.proposal_types)
@@ -164,7 +172,30 @@ def parse_skill_block(raw: Mapping[str, Any]) -> SkillBlock:
         len({(item.kind, item.payload_type) for item in proposal_types}) == len(proposal_types),
         "SKILL_BLOCK_INVALID", f"{skill_id}: a payload type is declared once per kind",
     )  # fmt: skip
-    return SkillBlock(skill_id, tuple(codes), needs, any_of, tuple(proposal_types), tuple(aliases))
+    return SkillBlock(
+        skill_id, tuple(codes), needs, any_of, tuple(proposal_types), tuple(aliases),
+        _description(raw, "description", skill_id), _description(raw, "whenToUse", skill_id),
+    )  # fmt: skip
+
+
+def _description(raw: Mapping[str, Any], name: str, skill_id: str) -> str | None:
+    """Read an optional plain-English field (manifest schemaVersion 1.2); a 1.1 block simply has none."""
+    if name not in raw:
+        return None
+    value = raw[name]
+    _require(isinstance(value, str) and 1 <= len(value) <= DESCRIPTION_MAX, "SKILL_BLOCK_INVALID", f"{skill_id}: {name} length")
+    if name == "whenToUse":
+        _require(value[0].islower(), "SKILL_BLOCK_INVALID", f"{skill_id}: whenToUse must start lower-case")
+    return str(value)
+
+
+def missing_descriptions(manifest: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """Report every skill of a manifest that lacks a description or a whenToUse as (skill id, MISSING_DESCRIPTION)."""
+    return [
+        (str(raw.get("skillId")), MISSING_DESCRIPTION)
+        for raw in manifest.get("skills", [])
+        if any(not isinstance(raw.get(name), str) or not raw[name].strip() for name in DESCRIPTION_FIELDS)
+    ]
 
 
 def build_registry(

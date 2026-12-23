@@ -54,6 +54,7 @@ CONTRACTS = AGENT / "contracts"
 WORDING = json.loads((CONTRACTS / "prompt-layers" / "outcome_proof.wording.json").read_text(encoding="utf-8"))["wording"]
 EXPECTED_MODULES = {
     "__init__", "capability", "chain", "compare", "content_rules", "evidence", "messages", "observation", "scope", "target", "verdict",
+    "verifying",
 }  # fmt: skip
 
 

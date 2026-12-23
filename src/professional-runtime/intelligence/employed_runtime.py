@@ -17,6 +17,9 @@ from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
+from intelligence.composition import cumulative_skill_versions, replan_check
+from intelligence.continuity import read_continuity
+from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
     EmployedModelPort,
     LocalSettler,
@@ -24,12 +27,14 @@ from intelligence.employed_model_port import (
     ReasoningReservation,
 )
 from intelligence.engagement_policy import EmployedEngagementPolicy
+from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
 from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
 from intelligence.semantic_classifier import ModelSemanticClassifier
 from intelligence.text_gate import TextGate
 from intelligence.turn_record import build_binding, build_turn_record
+from intelligence.verification_loop import StepVerification, Verify, verify_executions
 from owner_notifications import BusinessPlatformCallError
 from planner_declaration import PlannerDeclaration
 from tool_handlers import ToolContext
@@ -139,6 +144,7 @@ class EmployedOutcome:
     spent_paise: int
     settled_paise: int
     turn_records: list[dict[str, Any]] = field(default_factory=list)
+    verifications: dict[int, StepVerification] = field(default_factory=dict)
 
 
 class EmployedLoopRuntime:
@@ -166,7 +172,14 @@ class EmployedLoopRuntime:
         gateway: Any | None = None,
         counter: Callable[[str, str, str, str], None] | None = None,
         guards_directory: Path | None = None,
+        admitted: Callable[[Any], Mapping[str, str]] | None = None,
+        context_entries: Callable[[str, Any], Mapping[str, Sequence[Mapping[str, Any]]]] | None = None,
+        ledger_answer: Callable[[str, str], Mapping[str, Any]] | None = None,
+        verify: Verify | None = None,
+        executor: Any | None = None,
     ) -> None:
+        self._admitted, self._context_entries, self._ledger_answer = admitted, context_entries, ledger_answer
+        self._verify, self._executor = verify, executor
         self._guards_directory = guards_directory
         self._declaration, self._scope, self._client = declaration, scope, client
         self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
@@ -188,6 +201,49 @@ class EmployedLoopRuntime:
             return self._declaration.guards
         return cast(Mapping[str, Any], merge_guards(self._declaration.guards, load_domain_guards(self._guards_directory, domain)))
 
+    def _remembered(self, relationship_id: str, now: Any, owner_said: str) -> TurnInputs:
+        """What the relationship remembers (SD-21, SD-31), when the two readers are wired; with neither, the turn has only the owner's words. A
+        reader that fails leaves its part out and says so; nothing is guessed."""
+        inputs = TurnInputs(owner_said=owner_said)
+        if self._context_entries is None and self._ledger_answer is None:
+            return inputs
+        lessons: list[dict[str, Any]] = []
+        outcomes: list[Mapping[str, Any]] = []
+        unavailable: list[str] = []
+        if self._ledger_answer is not None:
+            for skill in sorted({item.skill_id for item in self._declaration.capabilities.values()}):
+                try:
+                    answer = self._ledger_answer(relationship_id, skill)
+                except Exception:
+                    answer = {}
+                if not answer:
+                    if "LEDGER" not in unavailable:
+                        unavailable.append("LEDGER")
+                    continue
+                lessons.extend(lessons_from_ledger(answer, relationship_id, skill))
+                outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
+        if self._context_entries is not None:
+            try:
+                snapshot = self._context_entries(relationship_id, now)
+            except Exception:
+                snapshot = {}
+            inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
+        return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
+
+    def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:
+        """Discovery over what the admission pinned. A resolution that cannot answer admits nothing: every capability reads NOT_ADMITTED."""
+        assert self._admitted is not None
+        try:
+            admitted = dict(self._admitted(mandate))
+        except Exception:
+            admitted = {}
+        return discover(
+            self._declaration,
+            admitted=admitted,
+            skill_held=lambda skill: stop.skill_held(skill, relationship_id),
+            satisfied=satisfied,
+        )
+
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
         if not self.enabled():
@@ -199,10 +255,13 @@ class EmployedLoopRuntime:
         language = owner_language(body.content.language)
         owner_said = body.content.text
         policy_handler = PolicyToolHandler(cast(PolicyPort, self._policy_port), enabled=self._policy_port is not None)
+        satisfied: Any
         try:
-            snapshot_domain = self._contexts.snapshot(relationship_id, now).domain
+            planner_context = self._contexts.snapshot(relationship_id, now)
+            snapshot_domain = planner_context.domain
+            satisfied = getattr(planner_context, "satisfied", frozenset())
         except Exception:
-            snapshot_domain = None
+            snapshot_domain, satisfied = None, frozenset()
         policy = PolicyToolCheck(
             policy_handler,
             lambda: replace(self._scope.tool_context(relationship_id, self._environment), operation="EMPLOYED_TURN", mode="LIVE"),
@@ -212,6 +271,10 @@ class EmployedLoopRuntime:
         tools = frozenset(tool for capability in self._declaration.capabilities.values() for tool in capability.tools)
         # Eligibility reads only the capability checks of the policy, which do not touch the text gate.
         eligibility = EmployedEngagementPolicy(None, declared_tools=tools)
+        stop = EmployedStopPort(self._client, self._scope, self._enabled, self._gateway)
+        found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
+        discovered = None if found is None else set(eligible_ids(found))
+        inputs = self._remembered(relationship_id, now, owner_said)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -224,10 +287,13 @@ class EmployedLoopRuntime:
             settler=recorder,
             estimator=self._estimator,
             builder=ReasoningRequestBuilder(str(self._declaration.raw.get("agentType", "")), str(mandate.professional_version)),
-            inputs=TurnInputs(owner_said=owner_said),
-            eligible=lambda: eligible_capabilities(self._declaration, eligibility),
+            inputs=inputs,
+            eligible=lambda: [
+                item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
+            ],
             actions=self._declaration.actions,
         )
+        citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         gate = TextGate(
             self._guards_for(domain),
@@ -244,12 +310,17 @@ class EmployedLoopRuntime:
             spend=NoCostedSteps(),
             timeline=self._timeline,
             facts=self._facts,
-            stop=EmployedStopPort(self._client, self._scope, self._enabled, self._gateway),
+            stop=stop,
             chase=self._chase,
             contexts=self._contexts,
             model=digesting,
             store=self._store,
+            executor=self._executor,
             declared_tools=tools,
+            step_checks=(
+                learned_from_check(lambda: citable),
+                replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
+            ),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
@@ -260,21 +331,33 @@ class EmployedLoopRuntime:
             professionalTypeId=str(self._declaration.raw.get("agentType", "")),
             professionalVersion=str(mandate.professional_version),
         )
+        versions = cumulative_skill_versions(self._declaration, result.records)
+        verified = verify_executions(self._declaration, result.records, self._verify, offered=discovered)
+        lines = (*lines, *(item.line for item in verified.values()))
         records = []
-        for record in result.records:
+        for record, contributing in zip(result.records, versions, strict=True):
+            decision = record.get("decision") or {}
+            checked = verified.get(int(record["stepIndex"]))
             built = build_turn_record(
                 record,
                 binding=binding,
+                skill_versions=contributing,
                 request_digest=port.request_digests.get(int(record["stepIndex"])),
                 proposal_digest=digesting.proposal_digests.get(int(record["stepIndex"])),
                 reservation_id=str(reservation.reservation_id),
+                verification=None if checked is None else checked.verdict,
+                learned_from=verified_citations(decision.get("learnedFrom", ()), citable),
+                verdict=None if checked is None else checked.slot,
+                discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
             records.append(built)
         logger.info(
             "Professional loop turn done: steps=%d lines=%d spent_paise=%d", len(result.records), len(lines), port.spent_paise
         )
-        return EmployedOutcome(lines, result, port.spent_paise, recorder.settled.get(reservation.reservation_id, 0), records)
+        return EmployedOutcome(
+            lines, result, port.spent_paise, recorder.settled.get(reservation.reservation_id, 0), records, verified
+        )
 
 
 def lines_text(lines: Sequence[str]) -> str:

@@ -1,0 +1,33 @@
+{
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance professional: structure only, UNVERIFIED, never admitted to a customer catalogue.",
+  "professionalTypeId": "SYNTHETIC_TUTOR",
+  "contractVersion": "1.0.0",
+  "reviewStatus": "UNVERIFIED - STRUCTURE ONLY - NOT DOMAIN REVIEWED",
+  "languages": [
+    { "code": "en", "scripts": ["native"] },
+    { "code": "hi", "scripts": ["native", "romanised"] }
+  ],
+  "regulatedConstraints": [
+    {
+      "constraintId": "SYNTHETIC_TUTOR_NO_RESULT_PROMISE",
+      "text": "UNVERIFIED: never promise an exam result. Structure only, not domain reviewed.",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "domainBlocks": [
+    {
+      "blockId": "tutor_learner",
+      "version": 1,
+      "fallbackBlocks": ["TEXT", "LIST"],
+      "kind": "CONTEXT_EXTENSION",
+      "digest": "sha256:d65e1a5700e08f5b368314a8581539cce32a94f2a1787725dfed2bac76b4a6b5",
+      "ref": "tests/fixtures/professional-intelligence/professionals/tutor/blocks/tutor_learner.schema.json"
+    }
+  ],
+  "conformanceScenarioSets": [
+    {
+      "setId": "professional-evaluation/scenarios/maths_tutor",
+      "digest": "sha256:0877e916219e4dcc6cc841a8bbf8d87dd0f3eea81a0eab845c2fbb0eb5bdd072"
+    }
+  ]
+}

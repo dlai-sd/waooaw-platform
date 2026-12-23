@@ -363,30 +363,50 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R035
+    result: PLANNED
+    note: "Implemented in the schema, the model and the AEC document (additive regulated_constraints, languages, conformance scenario sets, domain block kind, digest and ref; tests/contract/test_wc225_manifest_additive.py) and skill-blocks 1.2. The live DMA employment-interface manifest stays at 1.3.0: bumping it breaks the compatibility tuple and the Business Platform fixtures (test_wc136_dma_experience_scenarios, test_dma_employment_conformance), and the generated clients pin the spec digest. PLANNED until the Chief Solution Architect decides the live bump sequencing."
     source: WC-225 Canonical Requirement Index, R035 (Story 4)
     observable_outcome: The AEC and manifest gain only additive schema-versioned fields for knowledge packs, context extensions, language, Decision Space references, regulated-domain constraints with source, date and verified status, and conformance scenarios with no second contract family
     test_path_or_plan: Schema compatibility tests that older manifests still validate; a test that a constraint without a source and date is marked unverified; a test that no new contract family file exists
 
   - <<: *defaults
     requirement_id: WC225-R036
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_discovery.py
+      - src/professional-runtime/intelligence/discovery.py
     source: WC-225 Canonical Requirement Index, R036 (Story 4)
     observable_outcome: The loop discovers skills from the admitted manifest, eligible by version and qualification, not from per-professional branches
     test_path_or_plan: Discovery tests with eligible and ineligible skills for each professional type; a test that no professional name appears in discovery code
 
   - <<: *defaults
     requirement_id: WC225-R037
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_composition.py
+      - src/digital-marketing-agent/tests/test_wc225_progressive_disclosure.py
     source: WC-225 Canonical Requirement Index, R037 (Story 4)
     observable_outcome: Skills load progressively and several compose inside the step limits with contributing skill versions recorded
     test_path_or_plan: Composition tests within six and twelve steps; a test that the turn record lists contributing skill versions
 
   - <<: *defaults
     requirement_id: WC225-R038
+    result: PASS
+    evidence_refs:
+      - tests/contract/test_wc225_manifest_additive.py
+    note: "ADR-064 and ADR-071 tests (test_wc212_*, skill manifest and proposal-kind tests) pass unchanged."
     source: WC-225 Canonical Requirement Index, R038 (Story 4)
     observable_outcome: ADR-064 manifest authority and ADR-071 identifiers and closed vocabularies are preserved
     test_path_or_plan: The existing manifest and vocabulary tests pass; a test that a new identifier outside the closed list is refused
 
   - <<: *defaults
     requirement_id: WC225-R039
+    result: PASS
+    evidence_refs:
+      - src/digital-marketing-agent/tests/test_wc225_export_agent_skills.py
+      - src/digital-marketing-agent/tests/test_wc225_export_index_drift.py
+      - architecture/reference/ai-native/agent-skills-export-index.v1.json
+    note: "41 of 41 skills export and validate with the in-repo validator; 3 have no instruction layer and are exported from the manifest and counted as ABSENT. Structural export validity is not professional competence."
     source: WC-225 Canonical Requirement Index, R039 (Story 4; discrepancy D-14)
     observable_outcome: A deterministic generated Open Agent Skills export of each admitted skill with valid frontmatter, references from the manifest and knowledge blocks, no allowed-tools and no provider or model name is delivered with a committed digest index and a drift test, never an editable source and carrying no authority
     test_path_or_plan: Exporter determinism test (two runs byte-identical); specification validator tests; drift test against the committed index; no-authority and no-provider-name tests (build pack 5, SD-15)
@@ -395,18 +415,26 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R040
+    result: PASS
+    evidence_refs:
+      - tests/pipeline/test_wc225_portable_definitions_no_provider_names.py
     source: WC-225 Canonical Requirement Index, R040 (Story 4)
     observable_outcome: Model and provider identifiers are absent from portable skill and knowledge definitions
     test_path_or_plan: A lint test over skill and knowledge definitions for provider and model names
 
   - <<: *defaults
     requirement_id: WC225-R041
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_mcp_no_authority.py
     source: WC-225 Canonical Requirement Index, R041 (Story 4)
     observable_outcome: MCP is reused where applicable and authority is enforced outside it
     test_path_or_plan: A test that an MCP tool without a PR and CE admission is refused
 
   - <<: *defaults
     requirement_id: WC225-R042
+    result: PLANNED
+    note: "Mechanism implemented at the PR E head: tests/professional_evaluation/test_wc225_four_professionals.py shows distinct selection and output for DMA, Trading and the synthetic Tutor and Agriculture fixtures (customerReady false, UNVERIFIED) on one engine. Qualification pending: PASS only on FINAL evidence at the F head."
     source: WC-225 Canonical Requirement Index, R042 (Story 4; discrepancy D-09)
     observable_outcome: DMA, Trading, Tutor and Agriculture show different skill selection and output on one engine and Tutor and Agriculture are synthetic conformance professionals labelled not customer-ready
     test_path_or_plan: A four-professional replay showing distinct selections; a test that the synthetic labels appear in manifest and report
@@ -414,6 +442,11 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R043
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_context_flags.py
+      - tests/business-platform.Tests/Context/Wc225WorkstreamsKindTests.cs
+    note: "Both context switches are off in every environment (defaults false in feature-settings.tf; absent from infrastructure/platform-settings/demo, uat and prod); both states are tested. Residual: no Professional Runtime grant exists for the context read route, so production context stays 'not available' until the Chief Solution Architect decides how to provide it without a new workload grant."
     source: WC-225 Canonical Requirement Index, R043 (Story 5; discrepancy D-16)
     observable_outcome: What WC-213 context and ledger capabilities are wired and switched on is qualified by test before reuse
     test_path_or_plan: A qualification test per capability recording wired, switched on or absent
@@ -421,24 +454,37 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R044
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_fact_classes.py
+      - tests/business-platform.Tests/Context/Wc225WorkstreamsKindTests.cs
     source: WC-225 Canonical Requirement Index, R044 (Story 5)
     observable_outcome: Confirmed, observed, inferred, proposed, decided, superseded and stale facts keep provenance, freshness and ownership
     test_path_or_plan: Ledger semantics tests per fact class including supersession and staleness
 
   - <<: *defaults
     requirement_id: WC225-R045
+    result: PLANNED
+    note: "Mechanism implemented at the PR E head (tests/professional-runtime/test_wc225_continuity.py, scripted). PASS only when recall_after_gap_share is measured against its threshold on FINAL evidence."
     source: WC-225 Canonical Requirement Index, R045 (Story 5)
     observable_outcome: Synthetic multi-session journeys show each professional continuing from the right goal, decision and workstream
     test_path_or_plan: Multi-session replays for four professional types measured against the recall threshold
 
   - <<: *defaults
     requirement_id: WC225-R046
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_replan_proposal.py
     source: WC-225 Canonical Requirement Index, R046 (Story 5)
     observable_outcome: Replanning is a proposal with an explanation and never silently overwrites an approved goal or owner decision
     test_path_or_plan: Tests that a replan appends a proposal and leaves the approved goal unchanged until approved
 
   - <<: *defaults
     requirement_id: WC225-R047
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_no_removal_ops.py
+      - tests/professional-runtime/test_wc225_lessons_scope.py
     source: WC-225 Canonical Requirement Index, R047 (Story 5; discrepancy D-15)
     observable_outcome: Learning stays inside the relationship, the WC-213 removal operations are neither extended nor tested and corrections append a superseding entry
     test_path_or_plan: Cross-relationship negative tests; a review that no test invokes WC213-R035, R036, R044, R045 or WC174-R011 behaviour
@@ -446,6 +492,10 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R048
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_extension_fixtures.py
+      - tests/fixtures/professional-intelligence/professionals
     source: WC-225 Canonical Requirement Index, R048 (Story 5)
     observable_outcome: Non-DMA context is declared as a professional context extension without changing shared ledger kinds
     test_path_or_plan: A test that farm, learner and mandate extensions validate and that shared ledger kinds are unchanged
@@ -585,6 +635,8 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R070
+    result: BLOCKED
+    note: "BLOCKED on the Founder's second-provider credential and the live evaluation run (D12, D13); not deferred. Deterministic proof implemented at the PR E head and recorded as INTERIM: scripted two-provider parity and valid, progressively loading exports for the six qualification skills (tests/professional_evaluation/test_wc225_portability.py). The execution skills' decision-to-readback chain on synthetic connectors is covered in F. Not PASS until the live row runs."
     source: WC-225 Canonical Requirement Index, R070 (Story 4; Founder review of 2026-12-22, portability and LLM independence must not become a deferred deliverable)
     observable_outcome: Portability is proved on the qualification skill set of R072 on two providers, covering a simple, an observation-dependent, a composed and a multi-step governed-execution skill, each with a mean-score gap inside provider_parity_gap and a generated export that validates against the Agent Skills specification and loads progressively
     test_path_or_plan: Provider parity run on the Pack 2 harness for the six qualification skills (CUSTOMER_PROFILING simple; MARKET_RESEARCH_AND_MATURITY and ACCOUNT_SETUP_AND_HEALTH observation-dependent; CONTENT_STRATEGY_AND_CALENDAR composed; SOCIAL_CONTENT_CREATION_AND_PUBLISHING and WEBSITE_DEVELOPMENT multi-step governed execution); exporter validation per skill; a reference progressive-disclosure loader test within the specification's token and line budgets (build pack 5, SD-16)
@@ -593,6 +645,8 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R071
+    result: PLANNED
+    note: "Mechanism implemented at the PR E head with scripted paired scenarios (tests/professional-runtime/test_wc225_learning_pairs.py, test_wc225_learned_from_gate.py): a lesson or correction changes and is cited by a later decision; another relationship's lesson changes nothing. Scripted evidence is INTERIM; PASS only on FINAL model evidence."
     source: WC-225 Canonical Requirement Index, R071 (Story 5; independent review instruction 9)
     observable_outcome: A verified outcome and an owner correction each change a later decision (decision A before, a measurably different decision B after, the lesson cited in the reason), through the delivered ledger lessons and owner-edit signals and inside the relationship only
     test_path_or_plan: Scenario pairs for learning_from_outcome and learning_from_correction on the Pack 2 harness with detector D_NO_LEARNING (the same wrong decision repeating fails); unit tests that lessons reach the reasoning request and the decision reason; cross-relationship negative test (build pack 6, SD-31)
@@ -600,6 +654,8 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R072
+    result: PLANNED
+    note: "E gate met by evidence: inventory of all 41 committed (architecture/reference/ai-native/skill-maturity-inventory.v1.json, tests/professional_evaluation/test_wc225_skill_maturity.py); the six qualification skills have deepened layers labelled DRAFT - NOT DOMAIN REVIEWED. Levels are structural: 35 REGISTERED, 6 PORTABLE, 0 BEHAVIOURALLY_QUALIFIED; exports valid 41/41 is reported separately and is not competence. PASS only when the six are BEHAVIOURALLY_QUALIFIED in the final run."
     source: WC-225 Canonical Requirement Index, R072 (Story 4; independent review instruction 1)
     observable_outcome: A skill maturity inventory classifies all 41 DMA skills as REGISTERED, INSTRUCTION_COMPLETE, EXECUTABLE, PORTABLE or BEHAVIOURALLY_QUALIFIED and the six qualification skills are INSTRUCTION_COMPLETE and EXECUTABLE before pull request E closes and BEHAVIOURALLY_QUALIFIED in the final run, with substantive instructions labelled DRAFT - NOT DOMAIN REVIEWED until a reviewer is named
     test_path_or_plan: A generated inventory file and its drift test; objective INSTRUCTION_COMPLETE checks (required sections, anchored examples, vocabulary linter, replay set present); a gate test that a qualification skill below the required level fails the pull request E gate and the final qualification (build pack 5, SD-30)

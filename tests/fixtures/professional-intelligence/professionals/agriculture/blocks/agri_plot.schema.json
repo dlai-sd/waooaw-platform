@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance fixture: UNVERIFIED, structure only, never admitted to a customer catalogue.",
+  "title": "agri_plot CONTEXT_EXTENSION block (SYNTHETIC, UNVERIFIED)",
+  "type": "object",
+  "additionalProperties": false,
+  "x-blockId": "agri_plot",
+  "x-factKeyPattern": "ext.agri_plot.<field>",
+  "properties": {
+    "crop": { "type": "string", "minLength": 1, "maxLength": 60, "x-factKey": "ext.agri_plot.crop" },
+    "soil_type": { "type": "string", "minLength": 1, "maxLength": 60, "x-factKey": "ext.agri_plot.soil_type" }
+  }
+}

@@ -1,10 +1,12 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "manifestVersion": "1.0.0",
-  "description": "Identity and planning fields of the skill blocks of the deployable DMA skill units (ADR-064 section 2, ADR-071 B). The manifest is the only authoring source of a skill unit; the Business Platform row is the copy admitted from it. Catalogue codes are labels, never aliases. Prerequisites hold stable ids only. A payload type is declared by name and the digest of its schema file under proposal-payloads/.",
+  "description": "Identity, plain-English description (description, whenToUse) and planning fields of the skill blocks of the deployable DMA skill units (ADR-064 section 2, ADR-071 B). The manifest is the only authoring source of a skill unit; the Business Platform row is the copy admitted from it. Catalogue codes are labels, never aliases. Prerequisites hold stable ids only. A payload type is declared by name and the digest of its schema file under proposal-payloads/.",
   "skills": [
     {
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "description": "Turns an approved campaign theme into a dated content calendar the owner can keep up with, and compares each week with what was expected. It proposes the plan; the owner approves it before anything is scheduled.",
+      "whenToUse": "the owner wants a month of posts planned, or the plan needs to be set up or revised after a theme is approved.",
       "catalogueCodes": [
         "2"
       ],
@@ -70,6 +72,8 @@
     },
     {
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "description": "Writes a complete post, in the owner's language and voice, for each item on the approved calendar. The owner approves the exact words. Publishing goes only through the platform's approved path, and today that path is limited to a test (sandbox) setting.",
+      "whenToUse": "a calendar item needs its post written, or an approved post is ready to go through the platform's publishing step.",
       "catalogueCodes": [
         "4",
         "5"
@@ -120,6 +124,8 @@
     },
     {
       "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "description": "Reads the results that are available and tells the owner in plain words what moved, what may have caused it and what to try next. It uses only evidence it can show and says plainly what it does not know.",
+      "whenToUse": "the owner asks how their marketing is doing, or a monthly review of results is due.",
       "catalogueCodes": [
         "9"
       ],
@@ -170,6 +176,8 @@
     },
     {
       "skillId": "CUSTOMER_PROFILING",
+      "description": "Builds a one-page picture of the business: who it serves, where, how it compares, what is holding enquiries back and a 90-day improvement goal. It reads what is already public first and asks the owner only what is missing; the owner confirms the picture.",
+      "whenToUse": "a new owner is getting to know the platform, or the picture of the business needs to be confirmed or refreshed.",
       "catalogueCodes": [
         "0"
       ],
@@ -217,6 +225,8 @@
     },
     {
       "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "description": "Scores ten dimensions of how well the business shows up and sells online, using only evidence it can point to, and says what to fix first. Where evidence is missing it says so instead of guessing.",
+      "whenToUse": "the owner wants to know where their marketing stands today, or a fresh assessment is needed after something changed.",
       "catalogueCodes": [
         "1"
       ],
@@ -266,6 +276,8 @@
     },
     {
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "description": "Checks that each of the owner's channels, such as social pages and the website, is complete and consistent, lists the gaps, and drafts the setup text for the owner to apply. It does not change any account itself.",
+      "whenToUse": "the owner asks whether their accounts are in good shape, or a channel looks incomplete or out of step with the others.",
       "catalogueCodes": [
         "1b"
       ],
@@ -300,6 +312,8 @@
     },
     {
       "skillId": "COMPETITIVE_INTELLIGENCE",
+      "description": "Compares the business with the three competitors the owner confirmed, using only what could be read about them, and names up to three gaps worth acting on. It does not claim to know a competitor's private figures.",
+      "whenToUse": "the owner asks how they compare with nearby competitors, or wants to know where to stand out.",
       "catalogueCodes": [
         "13"
       ],
@@ -345,6 +359,8 @@
     },
     {
       "skillId": "PRESENCE_BUILDER",
+      "description": "Helps a business with little or no online presence plan complete accounts within about a week, by preparing the steps and the text for each account. The owner opens and applies them; nothing is created automatically.",
+      "whenToUse": "the business has few or no online accounts and the owner wants them set up.",
       "catalogueCodes": [
         "P9"
       ],
@@ -389,6 +405,8 @@
     },
     {
       "skillId": "PRESENCE_REPAIR",
+      "description": "Takes the list of gaps found in the business's online accounts and works through them in order of impact, preparing the fix or the wording for each one. The owner applies the changes.",
+      "whenToUse": "a gap list already exists and the owner wants the gaps closed, most important first.",
       "catalogueCodes": [
         "P10"
       ],
@@ -439,6 +457,8 @@
     },
     {
       "skillId": "CAMPAIGN_THEME_ENGINE",
+      "description": "Proposes one master theme for the next campaign, then weekly themes and post themes under the master theme the owner approved. It proposes; the owner decides.",
+      "whenToUse": "a new campaign or month is being planned and needs a theme before the calendar is built.",
       "catalogueCodes": [
         "TH"
       ],
@@ -479,6 +499,8 @@
     },
     {
       "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "description": "Shapes an offer meant to bring bookings while protecting the owner's margin. It supplies the structure of the offer; every price and figure comes from the owner, and the owner approves the result.",
+      "whenToUse": "the owner wants a promotion, a package or a discount designed.",
       "catalogueCodes": [
         "OFR"
       ],
@@ -514,6 +536,8 @@
     },
     {
       "skillId": "AGENCY_OPERATIONS",
+      "description": "For an agency that serves many clients, describes one client relationship at a time from what the platform holds for that client, so that no client is neglected. It never mixes the records of two clients.",
+      "whenToUse": "an agency owner asks about the state of one of their clients.",
       "catalogueCodes": [
         "18"
       ],
@@ -538,6 +562,8 @@
     },
     {
       "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "description": "Proposes only booking slots that are really free, allowing for travel time, so that the owner is not overbooked. Temporary holds on a slot expire on time.",
+      "whenToUse": "a customer asks for a time, or the owner needs to see which slots can be offered.",
       "catalogueCodes": [
         "AVL"
       ],
@@ -577,6 +603,8 @@
     },
     {
       "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "description": "Prepares the booking requests and the service catalogue so customers can book and pay in advance. Money is meant to stay in the owner's own account, and the owner approves each request.",
+      "whenToUse": "the owner wants customers to book and pay ahead, or the list of services and prices needs setting up.",
       "catalogueCodes": [
         "P8"
       ],
@@ -616,6 +644,8 @@
     },
     {
       "skillId": "CRISIS_COMMUNICATIONS",
+      "description": "Helps the owner decide what to say when something goes wrong, such as a harsh review. It drafts; the owner approves the exact words and posts them by hand. It never posts, sends, deletes, hides or reports anything.",
+      "whenToUse": "the owner faces a complaint, a bad review or a public problem and needs help with the words.",
       "catalogueCodes": [
         "20"
       ],
@@ -660,6 +690,8 @@
     },
     {
       "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "description": "Works on the business's Google listing: a complete listing and a drafted answer for every review, aimed at more calls, more direction requests and a better rating. The owner approves and applies every change.",
+      "whenToUse": "the owner asks about their Google listing, or reviews on it are waiting for an answer.",
       "catalogueCodes": [
         "6"
       ],
@@ -705,6 +737,8 @@
     },
     {
       "skillId": "LISTINGS_AND_CITATIONS",
+      "description": "Compares the owner's confirmed business details with the directory listings that could be read, ranks the mismatches by how much they matter locally, and helps the owner fix them by hand.",
+      "whenToUse": "the owner suspects their name, address or phone number differs across directories.",
       "catalogueCodes": [
         "P4"
       ],
@@ -744,6 +778,8 @@
     },
     {
       "skillId": "MULTI_LOCATION_OPERATIONS",
+      "description": "For a business with several locations, describes each location on its own, from what the owner said and what is public for that place only. One location per statement, so places are never mixed up.",
+      "whenToUse": "the business has more than one location and the owner asks about one of them.",
       "catalogueCodes": [
         "19"
       ],
@@ -793,6 +829,8 @@
     },
     {
       "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "description": "Prepares a three-month review the owner can approve in about fifteen minutes: what moved and why, what the earlier plan got wrong, and three proposed goals with ranges and the owner effort each needs.",
+      "whenToUse": "a quarter has ended and the owner wants to look back and choose goals for the next one.",
       "catalogueCodes": [
         "21"
       ],
@@ -832,6 +870,8 @@
     },
     {
       "skillId": "REVENUE_ATTRIBUTION",
+      "description": "Links bookings to the sources that brought them, as honestly as the evidence allows. It says how confident it is and asks the owner for any count it is missing rather than inventing one.",
+      "whenToUse": "the owner asks which channel brings in bookings or money.",
       "catalogueCodes": [
         "P1"
       ],
@@ -871,6 +911,8 @@
     },
     {
       "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "description": "Plans tests of ad pictures and wording, changing one element at a time inside the spending cap the owner approved, to learn what brings more enquiries per rupee. It proposes tests; it does not spend money on its own.",
+      "whenToUse": "paid ads are already running and the owner wants to improve the creative.",
       "catalogueCodes": [
         "11c"
       ],
@@ -910,6 +952,8 @@
     },
     {
       "skillId": "BRAND_IDENTITY_KIT",
+      "description": "Proposes three brand options from what the owner told us, then template specifications for the one the owner approves, and each month checks new text against the kit. It describes the brand in words; the owner decides.",
+      "whenToUse": "the owner wants a consistent look and voice, or new text should be checked against the approved brand.",
       "catalogueCodes": [
         "BR"
       ],
@@ -949,6 +993,8 @@
     },
     {
       "skillId": "CAMPAIGN_MANAGER",
+      "description": "Plans and tracks a campaign against its goal inside the cap the owner approved: checks readiness, proposes free tests before paid ones, applies the owner's stop rules, hands enquiries on and closes with a report. The owner approves each step.",
+      "whenToUse": "the owner wants a campaign planned or run, or a running campaign needs checking and a closing report.",
       "catalogueCodes": [
         "CMP"
       ],
@@ -1003,6 +1049,8 @@
     },
     {
       "skillId": "CONVERSION_OPTIMISATION",
+      "description": "Looks for ways to turn more visitors into enquiries and proposes one change at a time. It suggests a test only when there is enough traffic to learn anything from it.",
+      "whenToUse": "visitors reach the site or page but few of them enquire.",
       "catalogueCodes": [
         "12"
       ],
@@ -1038,6 +1086,8 @@
     },
     {
       "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "description": "Helps the business get customers to bring customers: proposes ways to work with creators and to use customers' own posts. It always asks for consent, credits the people involved and discloses any reward.",
+      "whenToUse": "the owner wants word of mouth, customer photos or creator partnerships.",
       "catalogueCodes": [
         "P6"
       ],
@@ -1089,6 +1139,8 @@
     },
     {
       "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "description": "Proposes using the owner's own consented customers to find similar new people to reach. It refuses any list that has no recorded consent, and the owner approves before anything is shared.",
+      "whenToUse": "the owner wants to reach people similar to their existing customers and has a customer list with consent on record.",
       "catalogueCodes": [
         "11b"
       ],
@@ -1133,6 +1185,8 @@
     },
     {
       "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "description": "Drafts clear, true facts about the business that an AI assistant can quote, for the owner's own site and listing. It never states anything that is not true of the business, and the owner approves the text.",
+      "whenToUse": "the owner wants the business to be described correctly when people ask an AI assistant.",
       "catalogueCodes": [
         "10b"
       ],
@@ -1167,6 +1221,8 @@
     },
     {
       "skillId": "PAID_MEDIA_MANAGEMENT",
+      "description": "Picks the one post worth boosting, names the areas the owner said they serve, and plans the boost as a share of the cap the owner approved with the owner's stop rule. The ad text is written after the plan, for the owner to approve.",
+      "whenToUse": "the owner wants to put money behind a post or an ad.",
       "catalogueCodes": [
         "11"
       ],
@@ -1217,6 +1273,8 @@
     },
     {
       "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "description": "Prepares print pieces such as flyers and cards that bring traceable enquiries: it uses the brand kit and the approved offer and puts a code word on every piece. The owner receives approved files and decides the quantities.",
+      "whenToUse": "the owner wants a flyer, card or other printed material.",
       "catalogueCodes": [
         "PR"
       ],
@@ -1262,6 +1320,8 @@
     },
     {
       "skillId": "SCREENPLAY_AND_NARRATION",
+      "description": "Writes a 15-second video script in the owner's voice: scenes, on-screen text, narrator lines in the owner's language and a list of footage the owner must film. It produces text only, no video.",
+      "whenToUse": "the owner wants a short video planned and needs the script.",
       "catalogueCodes": [
         "SP"
       ],
@@ -1297,6 +1357,8 @@
     },
     {
       "skillId": "SEARCH_DISCOVERABILITY",
+      "description": "Helps the business show up when people search nearby by drafting or fixing the right pages, always true to the business. The owner or the owner's editor applies the changes.",
+      "whenToUse": "the owner wants to be found by people searching for the business or its services nearby.",
       "catalogueCodes": [
         "10"
       ],
@@ -1332,6 +1394,8 @@
     },
     {
       "skillId": "STORYBOARD_AND_PREVIEW",
+      "description": "Lets the owner see a video idea cheaply before anything expensive is made, by laying out each scene as text first. Previews and the final release request are built by the platform's own tools and checks.",
+      "whenToUse": "a script exists and the owner wants to see the idea scene by scene before approving production.",
       "catalogueCodes": [
         "SB"
       ],
@@ -1376,6 +1440,8 @@
     },
     {
       "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "description": "Plans approved pictures and short videos at the lowest credit cost. It writes only what the owner approved; the platform itself makes, labels, scans and releases every picture.",
+      "whenToUse": "an approved brief needs a picture or short video made.",
       "catalogueCodes": [
         "8"
       ],
@@ -1430,6 +1496,8 @@
     },
     {
       "skillId": "WEBSITE_DEVELOPMENT",
+      "description": "Prepares the audit, the list of changes and the words for a fast, clear site that turns visitors into enquiries, whether the site is fixed, rebuilt or new. The owner or the owner's editor applies them by hand; it never builds, hosts or publishes a site.",
+      "whenToUse": "the owner wants their website reviewed, fixed, rebuilt or created.",
       "catalogueCodes": [
         "P7"
       ],
@@ -1474,6 +1542,8 @@
     },
     {
       "skillId": "CUSTOMER_LIFECYCLE",
+      "description": "Proposes gentle messages to bring past customers back at the right time, one at a time and only to customers who said yes. The owner approves each message.",
+      "whenToUse": "the owner wants regular customers to return, or customers have gone quiet.",
       "catalogueCodes": [
         "16"
       ],
@@ -1531,6 +1601,8 @@
     },
     {
       "skillId": "EMAIL_MARKETING",
+      "description": "Drafts emails aimed at bookings from people who already know the business. It uses only contacts who agreed to hear from the business, keeps one clear call to action, includes an easy way to unsubscribe and follows the campaign theme. The owner approves before any send.",
+      "whenToUse": "the owner wants an email to their own customer list.",
       "catalogueCodes": [
         "15"
       ],
@@ -1575,6 +1647,8 @@
     },
     {
       "skillId": "FEEDBACK_AND_REFERRAL",
+      "description": "Proposes simple ways to learn what customers think and to ask for referrals. Unhappy customers are routed to the owner, and reviews are never filtered unfairly.",
+      "whenToUse": "the owner wants customer opinions or more referrals after a job is done.",
       "catalogueCodes": [
         "B"
       ],
@@ -1619,6 +1693,8 @@
     },
     {
       "skillId": "LEAD_MANAGEMENT",
+      "description": "Drafts answers to customer enquiries from the owner's approved list of facts, asks one clear question at a time, and hands the conversation to the owner when it is unsure. The owner approves what is sent.",
+      "whenToUse": "a new enquiry has arrived and needs a prompt, accurate reply.",
       "catalogueCodes": [
         "7b"
       ],
@@ -1690,6 +1766,8 @@
     },
     {
       "skillId": "LOCAL_LEAD_SOURCES",
+      "description": "Handles enquiries that arrive through local directories: each one is answered quickly and its source is recorded, so the owner can see which directories are worth keeping.",
+      "whenToUse": "an enquiry has come in from a directory or listing site.",
       "catalogueCodes": [
         "LDS"
       ],
@@ -1750,6 +1828,8 @@
     },
     {
       "skillId": "REPUTATION_AND_RESPONSE",
+      "description": "Helps the business earn more and better reviews and drafts fast, kind replies in the owner's voice. The owner approves every reply before it is used.",
+      "whenToUse": "reviews are waiting for an answer, or the owner wants more reviews.",
       "catalogueCodes": [
         "P5"
       ],
@@ -1800,6 +1880,8 @@
     },
     {
       "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "description": "Prepares the set-up of WhatsApp for the business: message templates, booking reminders and, later, one review request. Each is a proposal the owner approves before any message is sent.",
+      "whenToUse": "the owner wants customers to reach the business, or be reached, on WhatsApp.",
       "catalogueCodes": [
         "7"
       ],
