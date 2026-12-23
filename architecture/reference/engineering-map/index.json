@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 184,
-   "digest": "29f0a8c220369c06",
+   "files": 207,
+   "digest": "e096c543d17b6071",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 536,
-   "digest": "109cbce19836467d",
+   "files": 538,
+   "digest": "ae767d01572c76a5",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -25,8 +25,8 @@
    ]
   },
   "ai-runtime": {
-   "files": 85,
-   "digest": "adcdcc97ade2c6b9",
+   "files": 86,
+   "digest": "1da2e163553f74bf",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1007,
-   "digest": "ccc3cc632d6a4c2f",
+   "files": 1010,
+   "digest": "f88431f106e03fda",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "33bb0b8bdeb31254",
+   "digest": "fcf062e7121c0870",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

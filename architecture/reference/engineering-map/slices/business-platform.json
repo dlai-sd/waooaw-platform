@@ -815,8 +815,8 @@
   },
   {
    "path": "src/business-platform/Controllers/TrialModelPassController.cs",
-   "sha": "2c32f067e6c94806",
-   "lines": 230,
+   "sha": "50ee92690902da85",
+   "lines": 236,
    "symbols": [
     "class TrialModelPassController:24"
    ]
@@ -2469,11 +2469,11 @@
   },
   {
    "path": "src/business-platform/Services/ConversationRuntimeEventWorker.cs",
-   "sha": "fe364c75d4077a45",
-   "lines": 288,
+   "sha": "8037dd185c92561f",
+   "lines": 304,
    "symbols": [
     "class ConversationRuntimeEventWorker:8",
-    "class ConversationRuntimeEventHostedService:233"
+    "class ConversationRuntimeEventHostedService:249"
    ]
   },
   {
@@ -3023,13 +3023,13 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "6dea189cde1aac82",
-   "lines": 761,
+   "sha": "e0f259934ea933c5",
+   "lines": 776,
    "symbols": [
-    "enum SwitchNeedKind:9",
-    "record SwitchNeedDefinition:29",
-    "record SwitchDefinition:37",
-    "class FounderSwitchCatalogue:78"
+    "enum SwitchNeedKind:10",
+    "record SwitchNeedDefinition:30",
+    "record SwitchDefinition:38",
+    "class FounderSwitchCatalogue:79"
    ]
   },
   {
@@ -3355,16 +3355,16 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "51e236c3e50b4e2d",
-   "lines": 964,
+   "sha": "4e5cbbe7dccd82bd",
+   "lines": 991,
    "symbols": [
-    "interface IConversationBatchExecutionGateway:16",
-    "class HttpConversationExecutionGateway:28",
-    "record BatchExecutionSource:43",
-    "record BatchStartRequest:57",
-    "record BatchExecutionReceipt:67",
-    "record PreparedBatchExecution:79",
-    "record ExecutionText:139"
+    "interface IConversationBatchExecutionGateway:17",
+    "class HttpConversationExecutionGateway:29",
+    "record BatchExecutionSource:45",
+    "record BatchStartRequest:59",
+    "record BatchExecutionReceipt:69",
+    "record PreparedBatchExecution:81",
+    "record ExecutionText:141"
    ]
   },
   {
@@ -5727,26 +5727,47 @@
    ]
   },
   {
-   "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "8b892c7c2981ae29",
-   "lines": 767,
+   "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
+   "sha": "de7c1fab4b39859c",
+   "lines": 517,
    "symbols": [
-    "class TrialModelPassException:14",
-    "class TrialModelPassCodes:19",
-    "record TrialModelPassOptions:41",
-    "record TrialModelPassRequest:64",
-    "record TrialModelPassRecord:78",
-    "enum TrialPassInferencePhase:99",
-    "record TrialPassInferenceGrant:112",
-    "record TrialModelPassIssued:118",
-    "record TrialPassParent:125",
-    "interface ITrialPassParents:129",
-    "interface ITrialPassLayers:140",
-    "interface ITrialReservationProof:146",
-    "class UnconfiguredTrialReservationProof:157",
-    "interface ITrialModelPassStore:166",
-    "class TrialModelPassService:213",
-    "class InMemoryTrialModelPassStore:662"
+    "record ReasoningReservation:19",
+    "class OfferingUsageStates:27",
+    "class ProfessionalLoopSwitches:38",
+    "record ReasoningAllowanceParts:56",
+    "class ReasoningAllowanceIdentity:68",
+    "interface IReasoningReservationLedger:146",
+    "class InMemoryReasoningReservationLedger:153",
+    "interface IEmployedReservationProof:186",
+    "class EmployedReasoningReservationProof:203",
+    "interface IReasoningMandates:255",
+    "interface IReasoningPassUsage:266",
+    "interface IProfessionalReasoningReservations:277",
+    "class NoReasoningReservations:297",
+    "class BillingReasoningReservations:326"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
+   "sha": "069057419623f112",
+   "lines": 839,
+   "symbols": [
+    "class TrialModelPassException:15",
+    "class TrialModelPassCodes:20",
+    "record TrialModelPassOptions:43",
+    "record TrialModelPassRequest:66",
+    "record TrialModelPassRecord:82",
+    "enum TrialPassInferencePhase:103",
+    "record TrialPassInferenceGrant:116",
+    "record TrialModelPassIssued:122",
+    "record TrialPassParent:129",
+    "interface ITrialPassParents:133",
+    "interface ITrialPassLayers:144",
+    "interface ITrialReservationProof:150",
+    "class UnconfiguredTrialReservationProof:161",
+    "interface ITrialModelPassStore:170",
+    "class TrialModelPassService:217",
+    "class InMemoryTrialModelPassStore:734"
    ]
   },
   {
@@ -5773,14 +5794,16 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "eb0357184dacd6a8",
-   "lines": 421,
+   "sha": "29a7387f17536235",
+   "lines": 521,
    "symbols": [
     "class PostgresTrialModelPassStore:16",
     "class PostgresTrialPassParents:199",
     "class SignedTrialReservationProof:242",
-    "class PromptLayerStoreTrialPassLayers:341",
-    "class TrialPassRegistration:347"
+    "class PostgresReasoningMandates:343",
+    "class PostgresReasoningPassUsage:380",
+    "class PromptLayerStoreTrialPassLayers:411",
+    "class TrialPassRegistration:417"
    ]
   },
   {
@@ -7303,10 +7326,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs",
-   "sha": "915e4aa5677fe8ae",
-   "lines": 1395,
+   "sha": "3b63e5a72c1b9fee",
+   "lines": 1842,
    "symbols": [
-    "class HttpConversationExecutionGatewayTests:18"
+    "class HttpConversationExecutionGatewayTests:19"
    ]
   },
   {
@@ -9026,6 +9049,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Policy/Wc225GuardClaimsThroughPolicyTests.cs",
+   "sha": "267659e2f0470f9e",
+   "lines": 183,
+   "symbols": [
+    "class Wc225GuardClaimsThroughPolicyTests:16"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/PooledPostgres.cs",
    "sha": "96471ca6167d8fe5",
    "lines": 241,
@@ -9858,6 +9889,14 @@
    "lines": 197,
    "symbols": [
     "class Wc223ReservationProofTests:16"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
+   "sha": "ee9384def3e233e2",
+   "lines": 641,
+   "symbols": [
+    "class Wc225EmployedPassTests:12"
    ]
   },
   {

@@ -14,7 +14,8 @@ public sealed class ConversationRuntimeEventWorker(
     IOptions<Wc120ConversationOptions> options,
     TimeProvider clock,
     ILogger<ConversationRuntimeEventWorker> logger,
-    ConversationRuntimeWorkScope? runtimeScope = null
+    ConversationRuntimeWorkScope? runtimeScope = null,
+    TrialPass.IProfessionalReasoningReservations? allowance = null
 )
 {
     // WC-221 C-04: consecutive "the runtime does not know this execution" answers after which the execution is closed.
@@ -81,6 +82,21 @@ public sealed class ConversationRuntimeEventWorker(
             {
                 RequireAuthority();
                 await ingestion.ApplyAsync(origin, value, cancellationToken);
+                if (
+                    allowance is not null
+                    && value.EventType
+                        is "execution.completed"
+                            or "execution.failed"
+                            or "execution.cancelled"
+                            or "execution.stopped"
+                )
+                    await allowance.CloseAsync(
+                        origin.Caller.TenantId,
+                        origin.Caller.RelationshipId,
+                        origin.IdempotencyKey,
+                        origin.Caller.RuntimeExecutionId,
+                        cancellationToken
+                    );
             }
         }
         catch (ConversationStoppedException)

@@ -131,6 +131,15 @@ class ModelPort(Protocol):  # pragma: no cover
     def repair(self, context: Mapping[str, Any], reasons: Sequence[str]) -> Mapping[str, Any] | None: ...
 
 
+class ModelStopped(RuntimeError):  # noqa: N818 - a domain condition name shared with the planner and the employed model port
+    """The model port will make no further call this turn for a closed reason (BUDGET_SPENT, ESTIMATE_UNAVAILABLE): the planner records a wait
+    with that reason and says so in one plain line."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
 class LedgerReadPort(Protocol):  # pragma: no cover
     """The improvement ledger as `ledger.read` serves it: the lessons an owner's edits taught (WC220-R049)."""
 
@@ -206,6 +215,7 @@ __all__ = [
     "FactsPort",
     "LedgerReadPort",
     "ModelPort",
+    "ModelStopped",
     "MomentCandidate",
     "ObservationPort",
     "ObservationResult",

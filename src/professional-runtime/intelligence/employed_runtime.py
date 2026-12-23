@@ -1,0 +1,294 @@
+# Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §4 SD-7, SD-8, SD-10 and SD-29, §5.4
+# Constitutional basis: C-059 (Implementation Traceability)
+"""One employed turn, assembled: the delivered planner with the employed policy, the layered text gate over the existing policy mechanism and the
+employed model port, all inside the turn reservation the dispatch carried.
+
+Nothing here names a professional. Anything that stops the loop before it has said a word (the switch, a missing reservation, an unpublished prompt
+layer, no owner words to give) is `LoopOff`, and the caller runs the delivered journey planner exactly as before.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any, cast
+from uuid import UUID
+
+from intelligence.employed_model_port import (
+    EmployedModelPort,
+    LocalSettler,
+    LoopOff,
+    ReasoningReservation,
+)
+from intelligence.engagement_policy import EmployedEngagementPolicy
+from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
+from intelligence.policy_check_adapter import PolicyToolCheck
+from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
+from intelligence.semantic_classifier import ModelSemanticClassifier
+from intelligence.text_gate import TextGate
+from intelligence.turn_record import build_binding, build_turn_record
+from owner_notifications import BusinessPlatformCallError
+from planner_declaration import PlannerDeclaration
+from tool_handlers import ToolContext
+from tool_handlers.policy import PolicyPort, PolicyToolHandler
+from trial_model_pass import use_grant
+from trial_planner import RunResult
+from trial_ports import CapReached
+
+logger = logging.getLogger(__name__)
+
+LAYER_UNKNOWN = "TRIAL_PASS_LAYER_UNKNOWN"
+EMPLOYED_LIFECYCLE = "ACTIVE"
+LANGUAGES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
+
+
+def owner_language(raw: str | None) -> str:
+    """The loop's language key (`en-IN`, `hi-IN`, `mr-IN`) of the language the conversation message carries."""
+    return LANGUAGES.get((raw or "en").split("-")[0].lower(), "en-IN")
+
+
+class NoCostedSteps:
+    """The planner's SpendPort for an employed turn. The turn's one allowance is the reservation the model port spends inside; a costed tool step
+    has no estimate here, so the planner refuses it (ESTIMATE_UNAVAILABLE) rather than reach for a Trial wallet that is not this account."""
+
+    def estimate(self, step: Any) -> int:
+        raise RuntimeError("no costed tool step in an employed turn")
+
+    def reserve(self, relationship_id: str, turn_id: str, paise: int) -> CapReached:
+        return CapReached(0)
+
+    def release(self, reservation: Any, actual_paise: int) -> None:
+        return None
+
+    def remaining(self, relationship_id: str) -> int:
+        return 0
+
+    def tranche_open(self, relationship_id: str) -> bool:
+        return False
+
+
+class EmployedStopPort:
+    """StopPort of an employed relationship: the mandate's stop flag, the adapter barrier, the signed kill switch and the loop's own switch."""
+
+    def __init__(self, client: Any, scope: Any, enabled: Callable[[], bool], gateway: Any | None = None) -> None:
+        self._client, self._scope, self._enabled, self._gateway = client, scope, enabled, gateway
+
+    def emergency_stop(self, relationship_id: str) -> bool:
+        turn = self._scope.turn(relationship_id)
+        if turn.stopped or turn.lifecycle != EMPLOYED_LIFECYCLE:
+            return True
+        return bool(self._gateway is not None and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id))
+
+    def skill_held(self, skill_id: str, relationship_id: str) -> bool:
+        held = self._client.state("SKILL_HELD", relationship_id, skills=[skill_id]).get("held")
+        if not isinstance(held, bool):
+            raise RuntimeError("KILL_SWITCH_UNKNOWN")
+        return held
+
+    def planner_enabled(self) -> bool:
+        return self._enabled()
+
+
+class BpPolicyPort:
+    """PolicyPort of the delivered policy.check handler over the signed policy route. `call` is (relationship id, body) -> the closed answer."""
+
+    def __init__(self, call: Callable[[str, dict[str, Any]], Mapping[str, Any]]) -> None:
+        self._call = call
+
+    def check(self, context: ToolContext, body: dict[str, Any]) -> dict[str, Any]:
+        payload = {key: value for key, value in body.items() if key != "tenantId"}
+        return dict(self._call(context.relationship_id, payload))
+
+
+class ScopeGeneration:
+    """ReasoningGeneration over the same AIR generation adapter the Trial uses (`TrialPassGeneration`): the grant is put in force for the call."""
+
+    def __init__(self, generation: Any, scope: Any, environment: str) -> None:
+        self._generation, self._scope, self._environment = generation, scope, environment
+
+    def generate(self, grant: Any, text: str, language: str) -> Mapping[str, Any]:
+        context = self._scope.tool_context(grant.relationship_id, self._environment)
+        with use_grant(grant):
+            answer = self._generation.generate(context, {"input": {"text": text, "language": language.split("-")[0].lower()}})
+        return answer if isinstance(answer, Mapping) else {"state": "UNRESOLVED"}
+
+
+def layer_aware_mint(
+    call: Callable[[str, dict[str, Any]], Mapping[str, Any]],
+) -> Callable[[str, dict[str, Any]], Mapping[str, Any]]:
+    """The mint route, with `TRIAL_PASS_LAYER_UNKNOWN` (the employed layers are not published) read as: the loop is off for this turn."""
+
+    def mint(relationship_id: str, body: dict[str, Any]) -> Mapping[str, Any]:
+        try:
+            return call(relationship_id, body)
+        except BusinessPlatformCallError as error:
+            if error.code == LAYER_UNKNOWN:
+                raise LoopOff(LAYER_UNKNOWN) from error
+            raise
+
+    return mint
+
+
+@dataclass
+class EmployedOutcome:
+    lines: tuple[str, ...]
+    result: RunResult
+    spent_paise: int
+    settled_paise: int
+    turn_records: list[dict[str, Any]] = field(default_factory=list)
+
+
+class EmployedLoopRuntime:
+    """Builds and runs one employed turn per call. Holds only the shared ports; nothing about a turn is kept between calls."""
+
+    def __init__(
+        self,
+        *,
+        declaration: PlannerDeclaration,
+        scope: Any,
+        client: Any,
+        facts: Any,
+        timeline: Any,
+        store: Any,
+        chase: Any,
+        observation: Any,
+        contexts: Any,
+        mint: Callable[[str, dict[str, Any]], Mapping[str, Any]],
+        generation: Any,
+        policy_port: Any | None,
+        estimator: Callable[[str], int],
+        enabled: Callable[[], bool],
+        environment: str,
+        domain: str | None = None,
+        gateway: Any | None = None,
+        counter: Callable[[str, str, str, str], None] | None = None,
+        guards_directory: Path | None = None,
+    ) -> None:
+        self._guards_directory = guards_directory
+        self._declaration, self._scope, self._client = declaration, scope, client
+        self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
+        self._observation, self._contexts = observation, contexts
+        self._mint, self._generation = layer_aware_mint(mint), ScopeGeneration(generation, scope, environment)
+        self._policy_port, self._estimator, self._enabled = policy_port, estimator, enabled
+        self._environment, self._domain, self._gateway, self._counter = environment, domain, gateway, counter
+
+    def enabled(self) -> bool:
+        return bool(self._enabled())
+
+    def _guards_for(self, domain: str | None) -> Mapping[str, Any]:
+        """The declaration's generic guards merged with the trade's own guard document, when the text gate offers the helpers and the folder exists."""
+        if self._guards_directory is None:
+            return self._declaration.guards
+        try:
+            from intelligence.text_gate import load_domain_guards, merge_guards
+        except ImportError:
+            return self._declaration.guards
+        return cast(Mapping[str, Any], merge_guards(self._declaration.guards, load_domain_guards(self._guards_directory, domain)))
+
+    def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
+        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
+        if not self.enabled():
+            raise LoopOff("PROFESSIONAL_LOOP_SWITCH_OFF")
+        mandate = body.operational_mandate
+        turn = self._scope.bind(mandate, str(execution_id))
+        relationship_id = turn.relationship_id
+        self._store.for_relationship(relationship_id)
+        language = owner_language(body.content.language)
+        owner_said = body.content.text
+        policy_handler = PolicyToolHandler(cast(PolicyPort, self._policy_port), enabled=self._policy_port is not None)
+        try:
+            snapshot_domain = self._contexts.snapshot(relationship_id, now).domain
+        except Exception:
+            snapshot_domain = None
+        policy = PolicyToolCheck(
+            policy_handler,
+            lambda: replace(self._scope.tool_context(relationship_id, self._environment), operation="EMPLOYED_TURN", mode="LIVE"),
+            domain=self._domain or snapshot_domain,
+        )
+        recorder = LocalSettler()
+        tools = frozenset(tool for capability in self._declaration.capabilities.values() for tool in capability.tools)
+        # Eligibility reads only the capability checks of the policy, which do not touch the text gate.
+        eligibility = EmployedEngagementPolicy(None, declared_tools=tools)
+        port = EmployedModelPort(
+            reservation=reservation,
+            identity={
+                "tenantId": turn.tenant_id,
+                "parentMandateId": turn.mandate_id,
+                "parentMandateDigest": turn.mandate_digest,
+            },
+            mint=self._mint,
+            generation=self._generation,
+            settler=recorder,
+            estimator=self._estimator,
+            builder=ReasoningRequestBuilder(str(self._declaration.raw.get("agentType", "")), str(mandate.professional_version)),
+            inputs=TurnInputs(owner_said=owner_said),
+            eligible=lambda: eligible_capabilities(self._declaration, eligibility),
+            actions=self._declaration.actions,
+        )
+        domain = self._domain or snapshot_domain
+        gate = TextGate(
+            self._guards_for(domain),
+            self._declaration.texts,
+            policy,
+            ModelSemanticClassifier(port),
+            self._counter,
+        )
+        digesting = DigestingModel(port)
+        planner = build_employed_planner(
+            self._declaration,
+            text_gate=gate,
+            observation=self._observation,
+            spend=NoCostedSteps(),
+            timeline=self._timeline,
+            facts=self._facts,
+            stop=EmployedStopPort(self._client, self._scope, self._enabled, self._gateway),
+            chase=self._chase,
+            contexts=self._contexts,
+            model=digesting,
+            store=self._store,
+            declared_tools=tools,
+        )
+        wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+        result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
+        lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
+        if not lines:
+            raise LoopOff("NO_OWNER_WORDS")
+        binding = build_binding(
+            professionalTypeId=str(self._declaration.raw.get("agentType", "")),
+            professionalVersion=str(mandate.professional_version),
+        )
+        records = []
+        for record in result.records:
+            built = build_turn_record(
+                record,
+                binding=binding,
+                request_digest=port.request_digests.get(int(record["stepIndex"])),
+                proposal_digest=digesting.proposal_digests.get(int(record["stepIndex"])),
+                reservation_id=str(reservation.reservation_id),
+            )
+            built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
+            records.append(built)
+        logger.info(
+            "Professional loop turn done: steps=%d lines=%d spent_paise=%d", len(result.records), len(lines), port.spent_paise
+        )
+        return EmployedOutcome(lines, result, port.spent_paise, recorder.settled.get(reservation.reservation_id, 0), records)
+
+
+def lines_text(lines: Sequence[str]) -> str:
+    return "\n\n".join(lines)
+
+
+__all__ = [
+    "BpPolicyPort",
+    "EmployedLoopRuntime",
+    "EmployedOutcome",
+    "EmployedStopPort",
+    "NoCostedSteps",
+    "ScopeGeneration",
+    "layer_aware_mint",
+    "lines_text",
+    "owner_language",
+]

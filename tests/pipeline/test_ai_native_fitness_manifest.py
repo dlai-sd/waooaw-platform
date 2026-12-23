@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ai_native_manifest as manifest_mod  # noqa: E402
 
 CONTRACT = ROOT / "work-contracts/WC-220-ai-native-trial.md"
+WC225_CONTRACT = ROOT / "work-contracts/WC-225-common-professional-intelligence-engine.md"
 
 
 @pytest.fixture(scope="module")
@@ -45,13 +46,16 @@ def document(*checks: dict[str, Any]) -> dict[str, Any]:
 def tree(tmp_path: Path) -> Path:
     tests = tmp_path / "tests"
     tests.mkdir()
-    (tests / "test_present.py").write_text("def test_here():\n    pass\n\n\nclass TestGroup:\n    def test_in_class(self):\n        pass\n", encoding="utf-8")
+    (tests / "test_present.py").write_text(
+        "def test_here():\n    pass\n\n\nclass TestGroup:\n    def test_in_class(self):\n        pass\n", encoding="utf-8"
+    )
     (tests / "PresentTests.cs").write_text("public void TheQuietHoursTest() {}\n", encoding="utf-8")
     return tmp_path
 
 
 def test_manifest_resolves_the_shipped_manifest_is_valid_and_every_active_check_resolves(manifest: dict[str, Any]) -> None:
     known = manifest_mod.contract_requirement_ids(CONTRACT.read_text(encoding="utf-8"))
+    known |= manifest_mod.contract_requirement_ids(WC225_CONTRACT.read_text(encoding="utf-8"))
     assert manifest_mod.validate_manifest(manifest, known) == []
     assert manifest_mod.unresolved_active(manifest, ROOT) == []
 
@@ -69,10 +73,15 @@ def test_manifest_resolves_the_story_0b_checks_are_all_active_and_later_stories_
 def test_manifest_resolves_the_pack_8_checks_for_the_requirements_this_story_builds(manifest: dict[str, Any]) -> None:
     ids = {item["fitnessId"] for item in manifest["checks"]}
     assert {"FIT-VOCABULARY", "FIT-REUSE-CITATION", "FIT-RATCHET", "FIT-COVERAGE-PROXY", "FIT-MANIFEST-RESOLVES"} <= ids
-    assert manifest_mod.uncovered_requirements(manifest, {"WC220-R014", "WC220-R037", "WC220-R042", "WC220-R044", "WC220-R045"}) == []
+    assert (
+        manifest_mod.uncovered_requirements(manifest, {"WC220-R014", "WC220-R037", "WC220-R042", "WC220-R044", "WC220-R045"})
+        == []
+    )
 
 
-def test_manifest_resolves_every_enforced_by_in_the_shipped_manifest_names_a_test_file_with_a_known_suffix(manifest: dict[str, Any]) -> None:
+def test_manifest_resolves_every_enforced_by_in_the_shipped_manifest_names_a_test_file_with_a_known_suffix(
+    manifest: dict[str, Any],
+) -> None:
     for item in manifest["checks"]:
         path = item["enforcedBy"].partition("::")[0]
         assert path.endswith((".py", ".cs", ".ts", ".tsx", ".js")), item["fitnessId"]
@@ -107,7 +116,9 @@ def test_manifest_resolves_fixture_a_planned_entry_with_a_missing_test_is_not_an
 
 
 def test_manifest_planned_fails_a_story_closing_with_a_planned_entry(tree: Path) -> None:
-    planned = document(check("FIT-LATER", "tests/test_later.py", status="PLANNED", story="3"), check("FIT-OK", "tests/test_present.py"))
+    planned = document(
+        check("FIT-LATER", "tests/test_later.py", status="PLANNED", story="3"), check("FIT-OK", "tests/test_present.py")
+    )
     assert manifest_mod.planned_open_for_story(planned, "3") == ["FIT-LATER"]
     assert manifest_mod.planned_open_for_story(planned, "4") == []
 

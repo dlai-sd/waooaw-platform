@@ -339,6 +339,76 @@ public sealed class SignedTrialReservationProof(
     }
 }
 
+/// <summary>Reads the mandate snapshot Business Platform stored for a dispatch, by its idempotency identity. A read only: no schema is added.</summary>
+public sealed class PostgresReasoningMandates(string connectionString) : IReasoningMandates
+{
+    public async Task<JsonObject?> FindByIdempotencyAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using var read = new NpgsqlCommand(
+                "SELECT mandate_json::text FROM business.operational_mandate_snapshots "
+                    + "WHERE tenant_id = @t AND relationship_id = @r AND idempotency_identity = @k",
+                connection,
+                transaction
+            );
+            read.Parameters.AddWithValue("t", tenantId);
+            read.Parameters.AddWithValue("r", relationshipId);
+            read.Parameters.AddWithValue("k", idempotencyIdentity);
+            return
+                await read.ExecuteScalarAsync(ct) is string json
+                && JsonNode.Parse(json) is JsonObject mandate
+                ? mandate
+                : null;
+        }
+    }
+}
+
+/// <summary>Whether a model pass minted for the reservation was used by a generation (a read of the pass table).</summary>
+public sealed class PostgresReasoningPassUsage(string connectionString) : IReasoningPassUsage
+{
+    public async Task<bool> UsedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using var read = new NpgsqlCommand(
+                "SELECT 1 FROM business.trial_model_passes WHERE tenant_id = @t AND relationship_id = @r "
+                    + "AND reservation_id = @k AND state = 'CONSUMED' LIMIT 1",
+                connection,
+                transaction
+            );
+            read.Parameters.AddWithValue("t", tenantId);
+            read.Parameters.AddWithValue("r", relationshipId);
+            read.Parameters.AddWithValue("k", reservationId);
+            return await read.ExecuteScalarAsync(ct) is not null;
+        }
+    }
+}
+
 public sealed class PromptLayerStoreTrialPassLayers(IPromptLayerStore store) : ITrialPassLayers
 {
     public Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct) =>
@@ -398,13 +468,43 @@ public static class TrialPassRegistration
             provider.GetRequiredService<ILogger<TrialPassInferenceOwner>>(),
             provider.GetService<TimeProvider>() ?? TimeProvider.System
         ));
+        services.AddSingleton<IReasoningReservationLedger>(
+            provider => new InMemoryReasoningReservationLedger(
+                provider.GetService<TimeProvider>() ?? TimeProvider.System
+            )
+        );
+        services.AddSingleton<IReasoningMandates>(_ => new PostgresReasoningMandates(connection));
+        services.AddSingleton<IReasoningPassUsage>(_ => new PostgresReasoningPassUsage(connection));
+        // Reserved only while a professional type's loop switch is on and both loop layers are published; without the billing gateway there is no allowance and the envelope is unchanged.
+        services.AddScoped<IProfessionalReasoningReservations>(provider =>
+            provider.GetService<IAuthenticatedOfferingUsageGateway>() is { } billing
+                ? new BillingReasoningReservations(
+                    billing,
+                    provider.GetRequiredService<IReasoningReservationLedger>(),
+                    provider.GetRequiredService<IConfiguration>(),
+                    provider.GetService<TimeProvider>() ?? TimeProvider.System,
+                    provider.GetRequiredService<ITrialPassLayers>(),
+                    provider.GetRequiredService<IReasoningMandates>(),
+                    provider.GetRequiredService<IReasoningPassUsage>(),
+                    provider.GetService<ILogger<BillingReasoningReservations>>()
+                )
+                : new NoReasoningReservations()
+        );
         services.AddSingleton(provider => new TrialModelPassService(
             provider.GetRequiredService<Func<TrialModelPassOptions>>(),
             provider.GetRequiredService<ITrialPassParents>(),
             provider.GetRequiredService<ITrialPassLayers>(),
             provider.GetRequiredService<ITrialReservationProof>(),
             provider.GetRequiredService<ITrialModelPassStore>(),
-            provider.GetRequiredService<TimeProvider>()
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<IAuthenticatedOfferingUsageGateway>() is { } billing
+                ? new EmployedReasoningReservationProof(
+                    billing,
+                    provider.GetRequiredService<IReasoningReservationLedger>(),
+                    provider.GetRequiredService<IConfiguration>(),
+                    provider.GetRequiredService<TimeProvider>()
+                )
+                : null
         ));
         services.AddSingleton(
             provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(

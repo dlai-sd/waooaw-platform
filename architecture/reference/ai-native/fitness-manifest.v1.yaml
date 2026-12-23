@@ -124,3 +124,31 @@ checks:
     enforcedBy: tests/billing-engine/test_trial_cap.py
     story: "3"
     status: PLANNED
+  - fitnessId: FIT-LOOP-PROPOSAL-ONLY
+    rule: 10
+    requirements: [WC225-R026, WC225-R030]
+    statement: The model only proposes; a classifier label adds a refusal and never grants or clears anything
+    enforcedBy: tests/professional-runtime/test_wc225_semantic_guard.py::test_classifier_can_never_grant_or_clear_anything
+    story: "3"
+    status: ACTIVE
+  - fitnessId: FIT-LOOP-REASON-REQUIRED
+    rule: 10
+    requirements: [WC225-R026, WC225-R027]
+    statement: Every decision except WAIT carries a plain reason of at most 240 characters
+    enforcedBy: tests/professional-runtime/test_wc225_decision_schema.py::test_a_wait_may_have_no_reason_and_every_other_action_must_have_one_of_at_most_240_characters
+    story: "3"
+    status: ACTIVE
+  - fitnessId: FIT-LOOP-NO-PII
+    rule: 10
+    requirements: [WC225-R069]
+    statement: No seeded identifier reaches the provider payload, the classifier call, the turn record or a log
+    enforcedBy: tests/professional-runtime/test_wc225_pii_minimisation.py::test_the_captured_provider_payload_and_the_turn_record_carry_none_of_the_seeded_identifiers
+    story: "3"
+    status: ACTIVE
+  - fitnessId: FIT-LOOP-TRIAL-UNCHANGED
+    rule: 10
+    requirements: [WC225-R028]
+    statement: A planner built without an engagement policy behaves as the Trial planner did
+    enforcedBy: tests/professional-runtime/test_wc225_engagement_policy.py::test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged
+    story: "3"
+    status: ACTIVE

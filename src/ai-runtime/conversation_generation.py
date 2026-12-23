@@ -1,5 +1,6 @@
 # Implements: work-contracts/WC-134-batching-offering-and-spend-work-component.md §9.2
 # Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R001
+# Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §3 SD-8 (WC225-R032)
 # Constitutional basis: C-001, C-059, C-063, C-078
 """Agent-bound bounded inference; dispatch claims are never replay permission."""
 
@@ -259,11 +260,17 @@ class GenerationRequest(BaseModel):
             return
         operation = mandate.get("conversationOperation")
         ceiling = terms.get("ceilingPaise") if isinstance(terms, dict) else None
+        # WC225-R032: an employed pass is the same one skill-completion call of a live employment; the kind is named in the pass, never inferred.
+        raw_kind = terms.get("engagementKind", "TRIAL") if isinstance(terms, dict) else None
+        kind = raw_kind if isinstance(raw_kind, str) else None
+        expected = {"TRIAL": ("TRIAL_ACTIVE", "TRIAL"), "EMPLOYED": ("ACTIVE", "LIVE")}.get(kind) if kind else None
         if (
-            not isinstance(operation, dict)
+            expected is None
+            or not isinstance(operation, dict)
             or operation.get("kind") != SKILL_COMPLETION
-            or mandate.get("relationshipLifecycle") != "TRIAL_ACTIVE"
-            or mandate.get("engagementMode") != "TRIAL"
+            or mandate.get("relationshipLifecycle") != expected[0]
+            or mandate.get("engagementMode") != expected[1]
+            or (kind == "EMPLOYED" and mandate.get("operationalPurpose") != "PROFESSIONAL_REASONING")
             or mandate.get("permittedActions") != [operation.get("governedAction")]
             or self.conversation_id is not None
             or self.batch is not None

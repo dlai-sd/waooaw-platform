@@ -144,7 +144,7 @@ def readings(*keys: str) -> dict[str, ObservationResult]:
 
 # --- the declaration is data and the port names are the contract of wave 6B ----------------------------------------------------
 def test_the_declaration_is_valid_against_the_tool_declarations_and_every_capability_is_trial_safe() -> None:
-    assert set(DECLARATION.actions) == set(ACTIONS) == {"OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"}
+    assert set(DECLARATION.actions) == {"OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"} <= set(ACTIONS)
     assert DECLARATION.capabilities and all(capability.trial_safe for capability in DECLARATION.capabilities.values())
     for capability in DECLARATION.capabilities.values():
         assert capability.tools and all(TRIAL_SET.allows(tool) for tool in capability.tools)
@@ -713,7 +713,13 @@ def test_t3_13_the_live_strip_follows_the_planners_current_action() -> None:
     rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"))
     result = rig.run()
     assert result.strip_states == ["looking", "asking"] == rig.strip.states
-    assert [live_strip(DECLARATION, action) for action in ACTIONS] == ["looking", "asking", "preparing", "waiting", "preparing"]
+    assert [live_strip(DECLARATION, action) for action in DECLARATION.actions] == [
+        "looking",
+        "asking",
+        "preparing",
+        "waiting",
+        "preparing",
+    ]
 
 
 def test_t3_13_every_owner_word_in_the_declaration_passes_the_vocabulary_linter_in_each_language() -> None:

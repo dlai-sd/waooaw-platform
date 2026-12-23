@@ -665,6 +665,8 @@ class GatedPlannerHook:
         self._reader = reader
         self._data_directory = data_directory
         self._active: set[str] = set()
+        # WC-225: the employed loop's runtime when the AIR adapter and the mint route exist; the dispatch asks it, and it asks its own switch.
+        self.employed_loop: Any | None = None
 
     def read_words(
         self,
@@ -959,7 +961,7 @@ def build_trial_planner_hook(
         ledger=BpLedgerRead(client, skills),
         events=events,
     )
-    return GatedPlannerHook(
+    gated = GatedPlannerHook(
         hook,
         switches,
         environ,
@@ -967,6 +969,101 @@ def build_trial_planner_hook(
         observation_handler=observation_handler,
         reader=reader,
         data_directory=data_directory,
+    )
+    if air_gateway is not None:
+        gated.employed_loop = _employed_loop(
+            declaration,
+            bp_base_url,
+            http,
+            credentials,
+            bridge,
+            scope,
+            client,
+            facts=facts,
+            timeline=timeline,
+            store=store,
+            chase=chase,
+            observation=observation,
+            contexts=StateContextPort(facts),
+            generation=TrialPassGeneration(air_gateway, bridge, scope.turn),
+            switches=switches,
+            environ=environ,
+            data_directory=data_directory,
+            environment=environment,
+            gateway=gateway,
+            holder=holder,
+        )
+    return gated
+
+
+def _employed_loop(
+    declaration: PlannerDeclaration,
+    bp_base_url: str,
+    http: httpx.AsyncClient,
+    credentials: Path | None,
+    bridge: AsyncBridge,
+    scope: TenantScope,
+    client: BpPlannerClient,
+    *,
+    facts: BpFactsPort,
+    timeline: BpTimelinePort,
+    store: BpTrajectoryStore,
+    chase: BpChasePort,
+    observation: Any,
+    contexts: StateContextPort,
+    generation: Any,
+    switches: object,
+    environ: Mapping[str, str],
+    data_directory: Path,
+    environment: str,
+    gateway: Any | None,
+    holder: CredentialHolder | None,
+) -> Any | None:
+    """The employed loop's runtime over the same signed routes, bridge and AIR adapter as the Trial, or None when its mint route cannot be built.
+    It does nothing until dma_professional_loop_enabled is exactly "true" and the envelope carries a reservation. Without a policy route the text
+    gate has no policy check and fails closed."""
+    from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime
+    from scheduler.gateway import POLICY_CHECK_OPERATION, POLICY_CHECK_PURPOSE, POLICY_CHECK_ROUTE
+
+    try:
+        mint = _signed_call(_bp_post(bp_base_url, http, credentials, MINT_ROUTE, holder), bridge, scope, True)
+    except Exception as error:
+        logger.error("Employed loop not built: the mint route is unavailable (%s)", type(error).__name__)
+        return None
+    policy_port: BpPolicyPort | None
+    try:
+        policy_post = _bp_post(
+            bp_base_url, http, credentials, (POLICY_CHECK_ROUTE, POLICY_CHECK_OPERATION, POLICY_CHECK_PURPOSE), holder
+        )
+        policy_port = BpPolicyPort(_signed_call(policy_post, bridge, scope, False))
+    except Exception as error:
+        logger.error("Employed loop text gate has no policy route: it fails closed (%s)", type(error).__name__)
+        policy_port = None
+    rate = spend_rates(environ, data_directory).get(f"model.{declaration.section('model').get('tier', 'local')}")
+
+    def estimator(_text: str) -> int:
+        if rate is None or rate <= 0:
+            raise ValueError("no rated model call")
+        return rate
+
+    return EmployedLoopRuntime(
+        declaration=declaration,
+        scope=scope,
+        client=client,
+        facts=facts,
+        timeline=timeline,
+        store=store,
+        chase=chase,
+        observation=observation,
+        contexts=contexts,
+        mint=mint,
+        generation=generation,
+        policy_port=policy_port,
+        estimator=estimator,
+        enabled=lambda: switch_is_on(switches, "dma_professional_loop_enabled", environ),
+        environment=environment,
+        gateway=gateway,
+        guards_directory=data_directory / "domain-guards",
     )
 
 

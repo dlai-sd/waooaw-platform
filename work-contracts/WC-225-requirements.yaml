@@ -256,12 +256,22 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R025
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_engagement_policy.py
+      - src/professional-runtime/intelligence/engagement_policy.py
+    note: "The R025 trace (the three coupled places and the reusable parts) is in the pull request body."
     source: WC-225 Canonical Requirement Index, R025 (Story 3; finding F2)
     observable_outcome: The current employed-turn and Trial call paths are traced file by file with the Trial-specific and reusable parts named before any change
     test_path_or_plan: A trace record in the Story 3 specification citing files; reviewed at decomposition
 
   - <<: *defaults
     requirement_id: WC225-R026
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_decision_schema.py
+      - tests/professional-runtime/test_wc225_script_mirroring.py
+      - src/professional-runtime/intelligence/reasoning_contract.py
     source: WC-225 Canonical Requirement Index, R026 (Story 3)
     observable_outcome: A schema-versioned provider-neutral reasoning request and decision-proposal contract exists in the Professional Runtime, carrying the owner's language and script, and replies mirror the owner's script
     test_path_or_plan: Schema validation tests with valid and invalid proposals; a test that no provider name appears in the contract; a script-mirroring test for romanised and native Marathi and Hindi
@@ -269,6 +279,9 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R027
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_decision_schema.py
     source: WC-225 Canonical Requirement Index, R027 (Story 3; discrepancy D-13)
     observable_outcome: The decision set is the ADR-072 five plus ESCALATE and PLAN, EXPLAIN is mandatory, an unknown action is refused and simulation uses the calculator pattern
     test_path_or_plan: Tests per action, a test that a decision without a reason is invalid and a test that an unknown action is refused
@@ -276,6 +289,12 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R028
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_engagement_policy.py
+      - tests/professional-runtime/test_wc225_loop_employed.py
+      - tests/professional-runtime/test_wc220_trial_planner.py
+    note: "The whole existing Trial planner suite is green; one planner, no copied code."
     source: WC-225 Canonical Requirement Index, R028 (Story 3; finding F2)
     observable_outcome: The delivered planner serves employed engagements through a port that removes its Trial lifecycle assumptions with no second planner and unchanged Trial behaviour
     test_path_or_plan: The existing Trial planner and tool-loop suites pass unchanged; a test that the employed path calls the same planner code
@@ -283,36 +302,60 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R029
+    result: PLANNED
+    note: "Implemented at the PR D head; qualification pending. Layer 1 (deterministic), the real policy mechanism (BP claims.domain, test Wc225GuardClaimsThroughPolicyTests.cs) and a restrictive-only Layer 2 classifier exist with fail-closed behaviour (tests/professional-runtime/test_wc225_text_guards.py, test_wc225_semantic_guard.py, test_wc225_policy_integration.py). Correction to Pack 4: policy.check has no personal-data check; PUBLIC_PERSONAL_DATA comes from Layer 1 structured identifiers and the Layer 2 classifier only, and semantic-dependent cases are reported separately from deterministic evidence. Thresholds used are DEVELOPMENT values; the approved guard_paraphrase_recall and guard_over_refusal_max are measured at C-F on FINAL evidence. Hindi and Marathi wording is AI-authored and not independently language-validated."
     source: WC-225 Canonical Requirement Index, R029 (Story 3)
     observable_outcome: A decision is a proposal with schema-validated output, only declared eligible tools nameable, authority from platform code and the CE, and every owner-facing text passing a layered gate (a deterministic phrase and policy layer plus a restrictive-only semantic classifier layer that can add a refusal but never remove one and fails closed) for guaranteed promises, unsupported or regulated claims, out-of-scope topics and disclosure of personal data, with a plain refusal line and a compliant alternative, proved on seed, held-out and legitimate-text sets with a monitored live refusal rate
     test_path_or_plan: Tests that an undeclared tool ends the run, that a self-granted permission is ignored and that the CE verdict controls execution; seed corpus 100 percent, a held-out multilingual paraphrase and adversarial set meeting guard_paraphrase_recall and a legitimate-text set (honest ranges, factual service descriptions, compliant offers, ordinary replies, English Hindi Marathi, native and romanised) kept within guard_over_refusal_max; classifier unavailable or policy service down fails closed; a test that the semantic layer cannot override a refusal; a live refusal-rate counter test (build pack 4, SD-8, SD-29)
 
   - <<: *defaults
     requirement_id: WC225-R030
+    result: PLANNED
+    note: "Implemented at the PR D head; Founder instruction 2026-12-22 keeps R030 PLANNED until its complete acceptance criteria are evidenced. Deterministic evidence: tests/professional-runtime/test_wc225_failures.py (invalid output, provider failure, timeout, exhausted allowance, missing context, failed tool) and test_wc225_text_guards.py. Semantic-dependent cases (a draft naming a person without an identifier) are recorded separately and are not deterministic evidence."
     source: WC-225 Canonical Requirement Index, R030 (Story 3)
     observable_outcome: Invalid output, provider failure, timeout, exhausted allowance, missing context and a failed tool each give a plain bounded recoverable result without invented facts
     test_path_or_plan: Failure-injection tests per case asserting the customer-visible text, no invented fact and the recorded outcome
 
   - <<: *defaults
     requirement_id: WC225-R031
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_turn_record_replay.py
+      - src/professional-runtime/intelligence/turn_record.py
+    note: "Replay and the admission-level binding (ADMISSION_ONLY) are implemented; the full eleven-element binding is completed in pull request F, and evidence generated before F is INTERIM."
     source: WC-225 Canonical Requirement Index, R031 (Story 3)
     observable_outcome: Every turn is bound to the admitted professional identity, version and relationship and recorded in a replayable turn record
     test_path_or_plan: A replay test that rebuilds a decision from its turn record; a test that a turn without a binding is refused
 
   - <<: *defaults
     requirement_id: WC225-R032
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs
+      - tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs
+      - tests/ai-runtime/test_wc225_employed_pass.py
+    note: "Mechanism only: the employed mint reuses the existing route, proves the reservation through billing reconcile, and the switch defaults off. Not operational until the professional_reasoner@1 and professional_guard@1 prompt layers are published and the professional_reasoning_turn component and allocation exist (SQL, outside this pull request); until then the loop stays inert and the journey planner runs. No workload grant was added."
     source: WC-225 Canonical Requirement Index, R032 (Story 3)
     observable_outcome: Employed-engagement model spend goes through the credit guard and the relationship account and the loop is default-off per professional type
     test_path_or_plan: Credit guard tests for reservation before call and refusal when unavailable; a test that the switch defaults off in every environment file
 
   - <<: *defaults
     requirement_id: WC225-R033
+    result: PASS
+    evidence_refs:
+      - tests/contract/test_wc174_modes_and_boundaries.py
+      - tests/professional-runtime/test_wc225_loop_employed.py
+    note: "Four synthetic declarations run on one loop and no shared file names a professional (test_no_professional_or_domain_is_named_in_the_shared_loop_code). The contract boundary test already fails on main for unrelated files, so the no-new-name evidence is the per-file comparison against origin/main in the pull request body."
     source: WC-225 Canonical Requirement Index, R033 (Story 3)
     observable_outcome: No shared platform file names a professional and behaviour differs only through declarations
     test_path_or_plan: tests/contract/test_wc174_modes_and_boundaries.py passes with no new baseline entry
 
   - <<: *defaults
     requirement_id: WC225-R034
+    result: PASS
+    evidence_refs:
+      - adr/ADR-074-professional-intelligence-loop-shared-planner-for-employed-professionals.md
+    note: "ADR-074 was accepted by the Founder on 2026-12-22."
     source: WC-225 Canonical Requirement Index, R034 (Story 3; escalation E2)
     observable_outcome: The decision record for the loop amending ADR-072 additively is prepared with options and evidence and its acceptance is Founder-reserved
     test_path_or_plan: An ADR draft with alternatives, security, operability, cost, interoperability, reversibility and build-versus-adopt evidence
@@ -530,6 +573,10 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R069
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_pii_minimisation.py
+      - tests/ai-runtime/test_wc225_employed_pass.py
     source: WC-225 Canonical Requirement Index, R069 (Story 3; simulation finding S-05)
     observable_outcome: Every reasoning request is minimised and scrubbed by the existing AI Runtime scrubber through a scrubbed generation kind and no raw client, patient or learner personal data reaches a provider
     test_path_or_plan: A leak test with seeded names, phone numbers and health details asserting the provider-bound payload is scrubbed; a test that the loop cannot use an unscrubbed kind

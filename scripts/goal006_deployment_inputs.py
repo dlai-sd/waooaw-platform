@@ -182,6 +182,8 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_media_uploads_enabled": bool,
     "dma_inbox_enabled": bool,
     "dma_conversation_layer_enabled": bool,
+    # WC-225 (R032): the common intelligence loop of the DMA type; off, with no environment value, until the Founder switches it on.
+    "dma_professional_loop_enabled": bool,
     "dma_languages": WordList(DMA_LANGUAGES),
     # WC216-R043: the business's time zone for the publishing quiet window and the day's cap (pack K 15.2). The caps, the window, the gap and the
     # retry delay are the launch settings above; this is the one schedule value with no default, so a Demo value needs the Founder's authorization.
