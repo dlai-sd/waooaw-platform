@@ -7326,7 +7326,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs",
-   "sha": "fc43243eec1e3bff",
+   "sha": "3b63e5a72c1b9fee",
    "lines": 1842,
    "symbols": [
     "class HttpConversationExecutionGatewayTests:19"

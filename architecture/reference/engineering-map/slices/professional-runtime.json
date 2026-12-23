@@ -456,12 +456,14 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "99fd763a26b7597e",
-   "lines": 161,
+   "sha": "4739a41d9e80baf6",
+   "lines": 182,
    "symbols": [
-    "class EngagementPolicy:35",
-    "class TrialEngagementPolicy:52",
-    "class EmployedEngagementPolicy:91"
+    "class Wake:23",
+    "class ProposedStep:36",
+    "class EngagementPolicy:56",
+    "class TrialEngagementPolicy:73",
+    "class EmployedEngagementPolicy:112"
    ]
   },
   {
@@ -479,12 +481,12 @@
   },
   {
    "path": "src/professional-runtime/intelligence/policy_check_adapter.py",
-   "sha": "a7b13f720adf50a3",
-   "lines": 98,
+   "sha": "3d3a472cee85f187",
+   "lines": 95,
    "symbols": [
-    "class PolicyUnavailable:36",
-    "def _claim_failed:40",
-    "class PolicyToolCheck:54"
+    "class PolicyUnavailable:33",
+    "def _claim_failed:37",
+    "class PolicyToolCheck:51"
    ]
   },
   {
@@ -512,7 +514,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/text_gate.py",
-   "sha": "e2cdc9be6e6ff1ad",
+   "sha": "406154c955741b1e",
    "lines": 304,
    "symbols": [
     "def _has_structured_identifier:71",

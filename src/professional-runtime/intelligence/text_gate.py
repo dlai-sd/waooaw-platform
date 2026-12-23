@@ -87,13 +87,13 @@ def _has_structured_identifier(text: str) -> bool:
 class SemanticClassifier(Protocol):
     def classify(self, text: str, language: str, script: str) -> str:
         """Return GUARANTEE|CLAIM|SCOPE|PERSONAL_DATA|NONE; may raise TimeoutError/ValueError/RuntimeError."""
-        ...
+        raise NotImplementedError
 
 
 class PolicyCheck(Protocol):
     def check(self, text: str, language: str) -> Sequence[str]:
         """Return a subset of CLAIM_NOT_ALLOWED|PUBLIC_PERSONAL_DATA; any exception fails closed."""
-        ...
+        raise NotImplementedError
 
 
 def normalise(text: str) -> str:

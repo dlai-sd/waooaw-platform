@@ -18,14 +18,11 @@ classifier, never from here.
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Mapping
 from typing import Any
 
 from tool_handlers import ToolContext, ToolOutcome
 from tool_handlers.policy import ALLOW, ALLOW_WITH_CHANGES, BLOCK, HOLD_FOR_OWNER, HOLD_SYSTEM
-
-logger = logging.getLogger(__name__)
 
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
 CLAIM_PROHIBITED_CODE = "claim_prohibited"

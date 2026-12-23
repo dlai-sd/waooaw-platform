@@ -11,16 +11,37 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Collection, Sequence
-from datetime import timezone
-from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+from datetime import datetime, timezone
+from typing import Any, Protocol, runtime_checkable
 
 from planner_declaration import Capability
 from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
 
-if TYPE_CHECKING:  # pragma: no cover
-    from trial_planner import ProposedStep, Wake
-
 logger = logging.getLogger(__name__)
+
+
+class Wake(Protocol):
+    """What a policy reads of a wake; trial_planner.Wake satisfies it (no import, so no cycle)."""
+
+    @property
+    def mode(self) -> str | None: ...
+
+    @property
+    def now(self) -> datetime: ...
+
+    @property
+    def trial_expires_at(self) -> datetime | None: ...
+
+
+class ProposedStep(Protocol):
+    """What a policy reads of a proposed step; trial_planner.ProposedStep satisfies it."""
+
+    @property
+    def text(self) -> str | None: ...
+
+    @property
+    def reason(self) -> str | None: ...
+
 
 EMPLOYED_MODE = "ACTIVE_BOUNDED"
 TEXT_REASONS = frozenset(

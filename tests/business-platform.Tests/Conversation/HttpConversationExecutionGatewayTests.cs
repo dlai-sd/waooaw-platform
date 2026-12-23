@@ -712,7 +712,7 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     {
         var mandate = Mandate();
         string? body = null;
-        var client = new HttpClient(
+        using var client = new HttpClient(
             new StubHandler(request =>
             {
                 body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
@@ -807,7 +807,7 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
     public async Task AnAllowanceReservedForADispatchThatFailsIsGivenBack()
     {
         var mandate = Mandate();
-        var client = new HttpClient(
+        using var client = new HttpClient(
             new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError))
         )
         {
