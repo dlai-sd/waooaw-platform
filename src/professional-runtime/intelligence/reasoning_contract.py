@@ -18,7 +18,7 @@ from typing import Any
 
 REQUEST_SCHEMA = "waooaw.reasoning-request/v1"
 DECISION_SCHEMA_VERSION = 2
-FACT_KINDS = ("CONFIRMED", "OBSERVED", "INFERRED", "SUPERSEDED", "STALE", "OWNER_SAID")
+FACT_KINDS = ("CONFIRMED", "OBSERVED", "INFERRED", "SUPERSEDED", "STALE", "OWNER_SAID", "SAID", "PROPOSED", "DECIDED")
 FRESHNESS = ("CURRENT", "STALE", "SUPERSEDED")
 SCRIPTS = ("native", "romanised")
 OWNER_SCRIPT_KEY = "owner_script"
@@ -161,6 +161,7 @@ class TurnInputs:
     quiet_hours: str | None = None
     requested_script: str | None = None
     capability_lines: Mapping[str, str] = field(default_factory=dict)
+    unavailable: Sequence[str] = ()
 
 
 class ReasoningRequestBuilder:
@@ -219,7 +220,14 @@ class ReasoningRequestBuilder:
                 for capability in eligible
             ],
             "limits": limits,
-            "policyContext": {"readOnly": True, "notes": [word for word in refused if _REASON_WORD.fullmatch(str(word))]},
+            "policyContext": {
+                "readOnly": True,
+                "notes": [
+                    word
+                    for word in (*refused, *(f"UNAVAILABLE:{name}".upper() for name in inputs.unavailable))
+                    if _REASON_WORD.fullmatch(str(word))
+                ],
+            },
         }
         source = {
             "goals": inputs.goals,

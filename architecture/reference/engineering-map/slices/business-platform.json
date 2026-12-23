@@ -2169,26 +2169,26 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextModels.cs",
-   "sha": "2744ef0e86e8eb7e",
-   "lines": 121,
+   "sha": "1fd50f8945b34b6f",
+   "lines": 125,
    "symbols": [
     "class ContextProvenance:11",
     "class ContextKinds:18",
-    "enum ContextWriter:40",
-    "record ContextFact:48",
-    "record ContextRetention:62",
-    "record ContextEntry:64",
-    "record ContextReadResult:79",
-    "class MemoryScopeDeniedException:86",
-    "class ContextRequestException:88",
-    "interface IScopeDenialLog:95",
-    "class LoggerScopeDenialLog:104"
+    "enum ContextWriter:44",
+    "record ContextFact:52",
+    "record ContextRetention:66",
+    "record ContextEntry:68",
+    "record ContextReadResult:83",
+    "class MemoryScopeDeniedException:90",
+    "class ContextRequestException:92",
+    "interface IScopeDenialLog:99",
+    "class LoggerScopeDenialLog:108"
    ]
   },
   {
    "path": "src/business-platform/Services/Context/ContextReadService.cs",
-   "sha": "f8f87b6edb767c34",
-   "lines": 251,
+   "sha": "a65745203f273931",
+   "lines": 290,
    "symbols": [
     "class ContextCredentialScan:14",
     "class ContextReadService:32"
@@ -7117,6 +7117,14 @@
    "symbols": [
     "class ConstitutionalGrpcCoverageTests:25",
     "class RawConstitutionalServer:730"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Context/Wc225WorkstreamsKindTests.cs",
+   "sha": "4b5e470e54144a63",
+   "lines": 215,
+   "symbols": [
+    "class Wc225WorkstreamsKindTests:13"
    ]
   },
   {

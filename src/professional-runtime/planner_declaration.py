@@ -37,6 +37,7 @@ class Capability:
     requires: tuple[str, ...]
     competitor_read: bool
     tools: tuple[str, ...]
+    verifies: str | None = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,11 @@ class PlannerDeclaration:
             if capability.capability_id in capabilities:
                 raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_DUPLICATE")
             capabilities[capability.capability_id] = capability
+        for capability in capabilities.values():
+            if capability.verifies is not None and (
+                capability.verifies not in capabilities or capability.verifies == capability.capability_id
+            ):
+                raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_VERIFIES_UNKNOWN")
         rules: list[tuple[str, re.Pattern[str]]] = []
         for rule in document.get("hostileRules", ()):
             try:
@@ -115,6 +121,9 @@ class PlannerDeclaration:
             tools = tuple(sorted(declared))
             if entry.get("trialSafe") is True and trial_tools is not None and not all(trial_tools.allows(tool) for tool in tools):
                 raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_NOT_TRIAL_SAFE")
+        verifies = entry.get("verifies")
+        if verifies is not None and (not isinstance(verifies, str) or not _ID.fullmatch(verifies)):
+            raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_VERIFIES_INVALID")
         return Capability(
             entry["capabilityId"],
             entry["skillId"],
@@ -125,6 +134,7 @@ class PlannerDeclaration:
             tuple(entry.get("requires", ())),
             entry.get("competitorRead") is True,
             tools,
+            verifies,
         )
 
     def text(self, key: str, language: str = FALLBACK_LANGUAGE, **values: Any) -> str:

@@ -152,3 +152,31 @@ checks:
     enforcedBy: tests/professional-runtime/test_wc225_engagement_policy.py::test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged
     story: "3"
     status: ACTIVE
+  - fitnessId: FIT-EXPORT-NO-AUTHORITY
+    rule: 10
+    requirements: [WC225-R039, WC225-R040]
+    statement: The Agent Skills export carries no allowed-tools value and no provider or model name
+    enforcedBy: tests/pipeline/test_wc225_portable_definitions_no_provider_names.py
+    story: "4"
+    status: ACTIVE
+  - fitnessId: FIT-EXPORT-DRIFT
+    rule: 10
+    requirements: [WC225-R039]
+    statement: A manifest change without regeneration, or a hand-edited export, fails the build
+    enforcedBy: src/digital-marketing-agent/tests/test_wc225_export_index_drift.py
+    story: "4"
+    status: ACTIVE
+  - fitnessId: FIT-NO-REMOVAL-OPS
+    rule: 10
+    requirements: [WC225-R047]
+    statement: No WC-225 code or test calls or extends the WC-213 removal operations
+    enforcedBy: tests/professional-runtime/test_wc225_no_removal_ops.py
+    story: "5"
+    status: ACTIVE
+  - fitnessId: FIT-VERDICT-ONLY-VERIFIED
+    rule: 10
+    requirements: [WC225-R052]
+    statement: A step completes only on a platform-recorded VERIFIED verdict and never on model words
+    enforcedBy: tests/professional-runtime/test_wc225_verification_gate.py
+    story: "5"
+    status: ACTIVE

@@ -1,0 +1,39 @@
+{
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance professional: structure only, UNVERIFIED, never admitted to a customer catalogue.",
+  "schema": "waooaw.synthetic-professional/v1",
+  "professionalTypeId": "SYNTHETIC_TUTOR",
+  "professionalVersion": "0.0.1",
+  "customerReady": false,
+  "reviewStatus": "UNVERIFIED - STRUCTURE ONLY - NOT DOMAIN REVIEWED",
+  "label": "Synthetic tutor (conformance fixture, not a product)",
+  "executionModel": "APPROVAL_GATE",
+  "skills": [
+    {
+      "skillId": "SYNTHETIC_LESSON_PLAN",
+      "skillVersion": "0.0.1",
+      "description": "UNVERIFIED structure only: drafts a one-lesson outline for a learner from the facts held about that learner.",
+      "whenToUse": "a conformance test needs a skill that reads learner facts and returns a proposal."
+    },
+    {
+      "skillId": "SYNTHETIC_PRACTICE_SET",
+      "skillVersion": "0.0.1",
+      "description": "UNVERIFIED structure only: drafts a short practice set on one topic.",
+      "whenToUse": "a conformance test needs a second skill that depends on the first."
+    }
+  ],
+  "tools": [
+    {
+      "tool": "fake.learner_lookup",
+      "kind": "READ",
+      "fake": true,
+      "description": "UNVERIFIED fake: returns a canned learner record with synthetic identifiers only."
+    },
+    {
+      "tool": "fake.topic_catalogue",
+      "kind": "READ",
+      "fake": true,
+      "description": "UNVERIFIED fake: returns a canned list of topic names."
+    }
+  ],
+  "experienceRef": "experience.json"
+}

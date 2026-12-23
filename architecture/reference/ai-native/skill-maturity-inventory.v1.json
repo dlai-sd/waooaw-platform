@@ -1,0 +1,2391 @@
+{
+  "schema": "waooaw.skill-maturity-inventory/v1",
+  "levelOrder": [
+    "REGISTERED",
+    "INSTRUCTION_COMPLETE",
+    "EXECUTABLE",
+    "PORTABLE",
+    "BEHAVIOURALLY_QUALIFIED"
+  ],
+  "definition": "Structural levels only. No level below BEHAVIOURALLY_QUALIFIED is a competence claim, and export validity is not competence. BEHAVIOURALLY_QUALIFIED is never set by this script.",
+  "checkDefinitions": {
+    "INSTRUCTION_COMPLETE": "sections ROLE, GOAL, EVIDENCE RULES, OPERATIONS, OUTPUT CONTRACT, REFUSALS; at least 3 examples each citing at least 2 ref_ anchors; vocabulary linter passes (inline code and OUTPUT CONTRACT removed); a replay fixture under tests/fixtures/dma-mesh names the skill; a draft title needs the line 'Status: DRAFT - NOT DOMAIN REVIEWED'",
+    "EXECUTABLE": "declared operations are named in the layers' OPERATIONS; declared tools are in the tool catalogue; a test per module runs the skill on replay fakes",
+    "PORTABLE": "scripts/export_agent_skills.py output validates with scripts/agent_skills_validator.py (PENDING_EXPORTER until both exist)"
+  },
+  "baseline": {
+    "recordedAt": "origin/main b2fc92d8, before the WC-225 PR E layer work",
+    "method": "inspection of the layer files; none had the OPERATIONS, OUTPUT CONTRACT, REFUSALS or EXAMPLES sections",
+    "levels": {
+      "REGISTERED": 41,
+      "INSTRUCTION_COMPLETE": 0,
+      "EXECUTABLE": 0,
+      "PORTABLE": 0,
+      "BEHAVIOURALLY_QUALIFIED": 0
+    }
+  },
+  "counts": {
+    "total": 41,
+    "levels": {
+      "REGISTERED": 35,
+      "INSTRUCTION_COMPLETE": 0,
+      "EXECUTABLE": 0,
+      "PORTABLE": 6,
+      "BEHAVIOURALLY_QUALIFIED": 0
+    },
+    "exportsValid": 41
+  },
+  "unmappedSkills": [],
+  "skills": [
+    {
+      "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_account_health"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_account_setup_health",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "CHECK_ACCOUNT_HEALTH",
+            "PROPOSE_SETUP_FIXES"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_creative_optimisation"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_creative_optimisation",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "ASSESS_CREATIVE_TEST_READINESS",
+            "PROPOSE_CREATIVE_ROTATION",
+            "REVIEW_CREATIVE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "ASSESS_CREATIVE_TEST_READINESS",
+            "PROPOSE_CREATIVE_ROTATION",
+            "REVIEW_CREATIVE_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "AGENCY_OPERATIONS",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_agency_operations"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_agency_operations",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_CLIENT_STATUS"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_CLIENT_STATUS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_availability"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_availability_planner",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "CAPTURE_AVAILABILITY",
+            "PROPOSE_SLOTS",
+            "REVIEW_SLOT_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "CAPTURE_AVAILABILITY",
+            "PROPOSE_SLOTS",
+            "REVIEW_SLOT_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_booking_payment"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_booking_payment",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_SERVICE_CATALOGUE",
+            "PLAN_BOOKING_FLOW",
+            "REVIEW_BOOKING_FUNNEL"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_SERVICE_CATALOGUE",
+            "PLAN_BOOKING_FLOW",
+            "REVIEW_BOOKING_FUNNEL"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_brand_kit"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_brand_kit",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_BRAND_TEMPLATES",
+            "CHECK_BRAND_CONSISTENCY",
+            "PROPOSE_BRAND_KIT_OPTIONS"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_BRAND_TEMPLATES",
+            "CHECK_BRAND_CONSISTENCY",
+            "PROPOSE_BRAND_KIT_OPTIONS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_campaign_manager"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_campaign_manager",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_CAMPAIGN_BRIEF",
+            "CHECK_CAMPAIGN_READINESS",
+            "CLOSE_CAMPAIGN",
+            "REVIEW_CAMPAIGN_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_CAMPAIGN_BRIEF",
+            "CHECK_CAMPAIGN_READINESS",
+            "CLOSE_CAMPAIGN",
+            "REVIEW_CAMPAIGN_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_campaign_theme"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_theme_engine",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_THEME_CASCADE",
+            "PROPOSE_MASTER_THEMES",
+            "REVIEW_THEME_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_THEME_CASCADE",
+            "PROPOSE_MASTER_THEMES",
+            "REVIEW_THEME_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_competitive"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_competitive_intelligence",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BASELINE_COMPETITORS",
+            "COMPETITIVE_GAP_REPORT",
+            "PROPOSE_COMPARISON_SET"
+          ],
+          "operationsNotNamedInLayer": [
+            "BASELINE_COMPETITORS",
+            "COMPETITIVE_GAP_REPORT",
+            "PROPOSE_COMPARISON_SET"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_calendar"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_content_calendar",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "PROPOSE_CONTENT_CALENDAR",
+            "REVIEW_CALENDAR_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_conversion"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_conversion_optimisation",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "ASSESS_CONVERSION_PATH",
+            "PROPOSE_CONVERSION_TEST"
+          ],
+          "operationsNotNamedInLayer": [
+            "ASSESS_CONVERSION_PATH",
+            "PROPOSE_CONVERSION_TEST"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_creator_referral"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_community_builder",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DRAFT_CONSENT_WORDING",
+            "IDENTIFY_ADVOCATES",
+            "PLAN_REFERRAL_PROGRAMME",
+            "PROPOSE_CONSENTED_STORY",
+            "REVIEW_REFERRAL_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DRAFT_CONSENT_WORDING",
+            "IDENTIFY_ADVOCATES",
+            "PLAN_REFERRAL_PROGRAMME",
+            "PROPOSE_CONSENTED_STORY",
+            "REVIEW_REFERRAL_RESULTS"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_crisis"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_crisis_communications",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "ASSESS_REPUTATION_EVENT",
+            "BUILD_CRISIS_PLAYBOOK",
+            "TRACK_CRISIS_RECOVERY"
+          ],
+          "operationsNotNamedInLayer": [
+            "ASSESS_REPUTATION_EVENT",
+            "BUILD_CRISIS_PLAYBOOK",
+            "TRACK_CRISIS_RECOVERY"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_lifecycle"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_customer_lifecycle",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PLAN_LIFECYCLE",
+            "PROPOSE_DUE_MESSAGES",
+            "PROPOSE_REACTIVATION",
+            "REVIEW_LIFECYCLE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PLAN_LIFECYCLE",
+            "PROPOSE_DUE_MESSAGES",
+            "PROPOSE_REACTIVATION",
+            "REVIEW_LIFECYCLE_RESULTS"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_profiling"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_customer_profiling",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "FIRST_PICTURE",
+            "INDUCTION_TURN",
+            "PROPOSE_GOALS",
+            "REFRESH_PICTURE"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_email_marketing"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_email_marketing",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "CHECK_EMAIL_READINESS",
+            "PROPOSE_EMAIL_PLAN",
+            "REVIEW_EMAIL_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "CHECK_EMAIL_READINESS",
+            "PROPOSE_EMAIL_PLAN",
+            "REVIEW_EMAIL_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_b_feedback"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_feedback_referral",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PLAN_FEEDBACK_ASK",
+            "PROPOSE_REFERRAL_ASK",
+            "REVIEW_FEEDBACK_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PLAN_FEEDBACK_ASK",
+            "PROPOSE_REFERRAL_ASK",
+            "REVIEW_FEEDBACK_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_audience_match"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_customer_match",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "ASSESS_AUDIENCE_ELIGIBILITY",
+            "PLAN_AUDIENCE_TEST",
+            "REVIEW_AUDIENCE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "ASSESS_AUDIENCE_ELIGIBILITY",
+            "PLAN_AUDIENCE_TEST",
+            "REVIEW_AUDIENCE_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_ai_answers"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_generative_engine_optimisation",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_AI_ANSWER_FACTS",
+            "REPORT_AI_ANSWER_SAMPLE"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_AI_ANSWER_FACTS",
+            "REPORT_AI_ANSWER_SAMPLE"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_google_profile"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_google_profile",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DRAFT_PROFILE_UPDATES",
+            "DRAFT_REVIEW_REPLIES",
+            "DRAFT_REVIEW_REQUEST",
+            "READ_PROFILE_GAPS",
+            "REVIEW_PROFILE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DRAFT_PROFILE_UPDATES",
+            "DRAFT_REVIEW_REPLIES",
+            "DRAFT_REVIEW_REQUEST",
+            "READ_PROFILE_GAPS",
+            "REVIEW_PROFILE_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_lead_management"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_lead_conversation",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 1,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PLAN_FOLLOW_UP",
+            "PREPARE_HANDOVER",
+            "PROPOSE_LEAD_OUTCOME",
+            "REPLY_TO_ENQUIRY",
+            "REVIEW_LEAD_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PLAN_FOLLOW_UP",
+            "PREPARE_HANDOVER",
+            "PROPOSE_LEAD_OUTCOME",
+            "REPLY_TO_ENQUIRY",
+            "REVIEW_LEAD_RESULTS"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "LISTINGS_AND_CITATIONS",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_listings"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_listings_and_citations",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "AUDIT_LISTINGS",
+            "PREPARE_LISTING_CORRECTIONS"
+          ],
+          "operationsNotNamedInLayer": [
+            "AUDIT_LISTINGS",
+            "PREPARE_LISTING_CORRECTIONS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_lead_sources"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_lead_sources",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_SOURCE_REPORT",
+            "PLAN_LEAD_SOURCE_SETUP",
+            "RESPOND_TO_DIRECTORY_LEAD"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_SOURCE_REPORT",
+            "PLAN_LEAD_SOURCE_SETUP",
+            "RESPOND_TO_DIRECTORY_LEAD"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_performance_report"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_performance_analytics",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 1,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_PERFORMANCE_REPORT"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_PERFORMANCE_REPORT"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_market_research"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_market_research_maturity",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "ASSESS_MATURITY",
+            "PUBLIC_ENRICHMENT",
+            "REFRESH_MATURITY"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_multi_location"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_multi_location",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_LOCATION_SCORECARD",
+            "CHECK_LOCATION_FACTS",
+            "REVIEW_LOCATION_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_LOCATION_SCORECARD",
+            "CHECK_LOCATION_FACTS",
+            "REVIEW_LOCATION_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_offer_pricing"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_offer_advisor",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DRAFT_OFFER_TERMS",
+            "PROPOSE_OFFERS",
+            "REVIEW_OFFER_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DRAFT_OFFER_TERMS",
+            "PROPOSE_OFFERS",
+            "REVIEW_OFFER_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "PAID_MEDIA_MANAGEMENT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_paid_media"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_paid_advertising",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PLAN_BOOST",
+            "REVIEW_BOOST_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PLAN_BOOST",
+            "REVIEW_BOOST_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_presence_builder"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_presence_builder",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "GUIDE_SETUP_STEP",
+            "PLAN_PRESENCE",
+            "PREPARE_PRESENCE_KIT"
+          ],
+          "operationsNotNamedInLayer": [
+            "GUIDE_SETUP_STEP",
+            "PLAN_PRESENCE",
+            "PREPARE_PRESENCE_KIT"
+          ],
+          "tools": [
+            "context.read",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_presence_repair"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_presence_repair",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 5,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PREPARE_REPAIR_DRAFTS",
+            "RANK_REPAIR_LIST",
+            "REVIEW_REPAIR_PROGRESS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PREPARE_REPAIR_DRAFTS",
+            "RANK_REPAIR_LIST",
+            "REVIEW_REPAIR_PROGRESS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_print_collateral"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_print_collateral",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DESIGN_PRINT_PIECE",
+            "PREPARE_PRINT_HANDOVER",
+            "PROPOSE_PRINT_PLAN",
+            "REVIEW_PRINT_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DESIGN_PRINT_PIECE",
+            "PREPARE_PRINT_HANDOVER",
+            "PROPOSE_PRINT_PLAN",
+            "REVIEW_PRINT_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_quarterly_review"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_quarterly_strategy_review",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PREPARE_QUARTERLY_REVIEW",
+            "PROPOSE_QUARTER_GOALS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PREPARE_QUARTERLY_REVIEW",
+            "PROPOSE_QUARTER_GOALS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_reputation"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_reputation",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 5,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DRAFT_REVIEW_REPLIES",
+            "PROPOSE_REVIEW_REQUEST",
+            "READ_REVIEWS",
+            "REVIEW_REPUTATION_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DRAFT_REVIEW_REPLIES",
+            "PROPOSE_REVIEW_REQUEST",
+            "READ_REVIEWS",
+            "REVIEW_REPUTATION_RESULTS"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_revenue_attribution"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_revenue_attribution",
+              "exists": true,
+              "missingSections": [
+                "ROLE",
+                "GOAL",
+                "EVIDENCE RULES",
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_SOURCE_TABLE",
+            "PROPOSE_SOURCE_CAPTURE"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_SOURCE_TABLE",
+            "PROPOSE_SOURCE_CAPTURE"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_screenplay"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_screenplay",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "REVIEW_SCRIPT_RESULTS",
+            "REVISE_SCRIPT",
+            "WRITE_REEL_SCRIPT"
+          ],
+          "operationsNotNamedInLayer": [
+            "REVIEW_SCRIPT_RESULTS",
+            "REVISE_SCRIPT",
+            "WRITE_REEL_SCRIPT"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_local_seo"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_local_seo",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 2,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "BUILD_LOCAL_SEO_PLAN",
+            "DRAFT_LOCAL_CONTENT"
+          ],
+          "operationsNotNamedInLayer": [
+            "BUILD_LOCAL_SEO_PLAN",
+            "DRAFT_LOCAL_CONTENT"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_facebook",
+          "skill_instagram"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_facebook_page",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            },
+            {
+              "layer": "skill_instagram_publishing",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 6,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "CHECK_FACEBOOK_PAGE",
+            "CHECK_INSTAGRAM_ACCOUNT",
+            "PROPOSE_FACEBOOK_EVENT",
+            "PROPOSE_FACEBOOK_POSTS",
+            "PROPOSE_INSTAGRAM_POSTS",
+            "PROPOSE_INSTAGRAM_REEL",
+            "REVIEW_INSTAGRAM_RESULTS",
+            "REVIEW_PAGE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_storyboard"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_storyboard",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM",
+                "VOCAB.LIKELIHOOD_NUMBER"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 1,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "DRAW_STORYBOARD_SKETCH",
+            "MAKE_KEYFRAME_PREVIEW",
+            "PREPARE_FINAL_ESTIMATE",
+            "REVIEW_LADDER_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "DRAW_STORYBOARD_SKETCH",
+            "MAKE_KEYFRAME_PREVIEW",
+            "PREPARE_FINAL_ESTIMATE",
+            "REVIEW_LADDER_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_visual_content"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_visual_producer",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PREPARE_ASSET_FOR_USE",
+            "PROPOSE_MEDIA_BRIEF",
+            "RENDER_APPROVED_ITEM",
+            "REVIEW_VISUAL_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [
+            "PREPARE_ASSET_FOR_USE",
+            "PROPOSE_MEDIA_BRIEF",
+            "RENDER_APPROVED_ITEM",
+            "REVIEW_VISUAL_RESULTS"
+          ],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "level": "PORTABLE",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_website"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_website_development",
+              "exists": true,
+              "missingSections": [],
+              "anchoredExamples": 4,
+              "vocabularyLint": [],
+              "statusLine": true
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 4,
+          "complete": true
+        },
+        "executable": {
+          "operations": [
+            "AUDIT_WEBSITE",
+            "PREPARE_SITE_CHANGES",
+            "PROPOSE_LANDING_PAGE",
+            "REVIEW_SITE_RESULTS"
+          ],
+          "operationsNotNamedInLayer": [],
+          "tools": [
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "media.estimate",
+            "media.render",
+            "observe.read",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": true
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "level": "REGISTERED",
+      "checks": {
+        "registered": true,
+        "modules": [
+          "skill_whatsapp_engagement"
+        ],
+        "instruction": {
+          "layers": [
+            {
+              "layer": "skill_whatsapp_engagement",
+              "exists": true,
+              "missingSections": [
+                "OPERATIONS",
+                "OUTPUT CONTRACT",
+                "REFUSALS"
+              ],
+              "anchoredExamples": 0,
+              "vocabularyLint": [
+                "VOCAB.BANNED_TERM"
+              ],
+              "statusLine": false
+            }
+          ],
+          "unmapped": false,
+          "replayFixtures": 3,
+          "complete": false
+        },
+        "executable": {
+          "operations": [
+            "PLAN_WHATSAPP_SETUP",
+            "PROPOSE_REMINDER",
+            "PROPOSE_REVIEW_REQUEST",
+            "REVIEW_WHATSAPP_PERFORMANCE"
+          ],
+          "operationsNotNamedInLayer": [
+            "PLAN_WHATSAPP_SETUP",
+            "PROPOSE_REMINDER",
+            "PROPOSE_REVIEW_REQUEST",
+            "REVIEW_WHATSAPP_PERFORMANCE"
+          ],
+          "tools": [
+            "contact.read",
+            "context.read",
+            "credit.estimate",
+            "ledger.read",
+            "llm.complete",
+            "policy.check"
+          ],
+          "toolsUnresolved": [],
+          "modulesWithoutRunningTest": [],
+          "complete": false
+        },
+        "portable": {
+          "status": "VALID"
+        },
+        "behaviourallyQualified": false
+      }
+    }
+  ]
+}

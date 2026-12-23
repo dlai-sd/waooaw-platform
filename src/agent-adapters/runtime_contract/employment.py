@@ -146,6 +146,33 @@ class ExperienceDomainBlock(EmploymentModel):
     block_id: str = Field(min_length=1, max_length=160)
     version: int = Field(ge=1)
     fallback_blocks: tuple[Literal["TEXT", "CHOICES", "LIST", "LINK"], ...] = Field(min_length=1)
+    kind: Literal["KNOWLEDGE", "CONTEXT_EXTENSION"] | None = None
+    digest: str | None = Field(default=None, pattern=r"^sha256:[0-9a-f]{64}$")
+    ref: str | None = Field(default=None, min_length=1, max_length=240)
+
+
+class ExperienceRegulatedConstraint(EmploymentModel):
+    constraint_id: str = Field(min_length=1, max_length=160)
+    text: str = Field(min_length=1, max_length=1000)
+    source: str | None = Field(default=None, min_length=1, max_length=500)
+    retrieved_on: str | None = Field(default=None, pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+    status: Literal["VERIFIED", "UNVERIFIED"]
+
+    @model_validator(mode="after")
+    def _verified_needs_a_source_and_a_retrieval_date(self) -> ExperienceRegulatedConstraint:
+        if self.status == "VERIFIED" and (self.source is None or self.retrieved_on is None):
+            raise ValueError("a constraint without source and retrievedOn is UNVERIFIED")
+        return self
+
+
+class ExperienceLanguage(EmploymentModel):
+    code: str = Field(pattern=r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
+    scripts: tuple[str, ...] = Field(min_length=1, max_length=4)
+
+
+class ExperienceScenarioSetReference(EmploymentModel):
+    set_id: str = Field(min_length=1, max_length=160)
+    digest: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
 
 
 class ExperienceSelectableDimension(EmploymentModel):
@@ -289,6 +316,9 @@ class ExperienceManifest(EmploymentModel):
     plan_levels: tuple[ExperiencePlanLevel, ...] | None = Field(default=None, max_length=6)
     platforms: tuple[ExperiencePlatform, ...] | None = Field(default=None, max_length=16)
     views: tuple[Literal["MONTH", "WEEK", "PLATFORMS", "STORYBOARD"], ...] | None = Field(default=None, max_length=4)
+    regulated_constraints: tuple[ExperienceRegulatedConstraint, ...] | None = Field(default=None, max_length=64)
+    languages: tuple[ExperienceLanguage, ...] | None = Field(default=None, max_length=16)
+    conformance_scenario_sets: tuple[ExperienceScenarioSetReference, ...] | None = Field(default=None, max_length=32)
 
     @model_validator(mode="after")
     def _modes_are_the_three_fixed_ids_and_declared_ids_are_unique(self) -> ExperienceManifest:

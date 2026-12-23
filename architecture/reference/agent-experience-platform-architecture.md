@@ -200,6 +200,30 @@ experience:
   conformance_scenarios: [...]       # simulated-customer scenario ids
 ```
 
+#### 6.2.1 Additive members, manifest 1.4.0 (WC-225, Professional Intelligence Pack 5 SD-12)
+
+Manifest version `1.4.0` adds optional members under `experience`. Every member is additive: a `1.3.0`
+manifest without them still validates unchanged, and a reader of the schema refuses any other unknown key. In the
+manifest JSON the names are camel case (`domainBlocks`, `regulatedConstraints`, `conformanceScenarioSets`).
+
+```yaml
+experience:
+  domain_blocks: [{block_id, version, fallback, kind, digest, ref}]
+  regulated_constraints: [{constraint_id, text, source, retrieved_on, status}]
+  languages: [{code, scripts: [...]}]          # for example hi with native and romanised
+  conformance_scenario_sets: [{set_id, digest}] # evaluation scenario sets by id and sha256 digest
+```
+
+- `domain_blocks[].kind` is `KNOWLEDGE` (a knowledge pack) or `CONTEXT_EXTENSION` (a block of customer facts
+  written as `ext.<block_id>.<field>`). `digest` is the `sha256:` digest of the file at `ref`. Knowledge packs and
+  context extensions are domain blocks, not a new list.
+- `regulated_constraints[].status` is `VERIFIED` or `UNVERIFIED`. An entry without both `source` and
+  `retrieved_on` is `UNVERIFIED` by validation: the schema refuses `VERIFIED` without them. A consumer shows
+  `UNVERIFIED` text only as a guard, never as authoritative advice.
+- `conformance_scenario_sets` references the evaluation scenario sets (Pack 2) by id and digest; the existing
+  `conformance_scenarios` identifiers are unchanged.
+- Skill blocks (`skill-blocks.v1.json`, schema `1.2`) gain `description` and `whenToUse`, each at most 400
+  characters of plain English; a skill without them is reported `MISSING_DESCRIPTION`.
 ### 6.3 Workbench Projection and common API
 
 One BP read model, `WorkbenchProjection`, replaces the three overlapping projections as the single

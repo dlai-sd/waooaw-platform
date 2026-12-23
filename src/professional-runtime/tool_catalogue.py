@@ -172,7 +172,10 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": True,
-                "items": {"type": "string", "enum": ["facts", "profile", "goals", "connections", "approved_offers", "brand"]},
+                "items": {
+                    "type": "string",
+                    "enum": ["facts", "profile", "goals", "connections", "approved_offers", "brand", "workstreams"],
+                },
             }
         },
     ),

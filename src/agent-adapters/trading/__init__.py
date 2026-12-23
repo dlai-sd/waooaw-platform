@@ -4,5 +4,6 @@
 # Constitutional basis: C-035, C-059, C-071, C-079
 
 from .adapter import create_adapter
+from .declaration import declaration
 
-__all__ = ["create_adapter"]
+__all__ = ["create_adapter", "declaration"]

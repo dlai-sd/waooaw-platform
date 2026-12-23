@@ -20,7 +20,7 @@ import threading
 import time
 from collections.abc import Awaitable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, TypeVar
@@ -1023,6 +1023,14 @@ def _employed_loop(
     It does nothing until dma_professional_loop_enabled is exactly "true" and the envelope carries a reservation. Without a policy route the text
     gate has no policy check and fails closed."""
     from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime
+    from intelligence.wiring import (
+        EMPLOYED_OPERATION,
+        LedgerClientPort,
+        UnservedContextPort,
+        admitted_from_mandate,
+        context_reader,
+        ledger_reader,
+    )
     from scheduler.gateway import POLICY_CHECK_OPERATION, POLICY_CHECK_PURPOSE, POLICY_CHECK_ROUTE
 
     try:
@@ -1046,6 +1054,9 @@ def _employed_loop(
             raise ValueError("no rated model call")
         return rate
 
+    def context_for(relationship_id: str) -> ToolContext:
+        return replace(scope.tool_context(relationship_id, environment), operation=EMPLOYED_OPERATION, mode="LIVE")
+
     return EmployedLoopRuntime(
         declaration=declaration,
         scope=scope,
@@ -1064,6 +1075,9 @@ def _employed_loop(
         environment=environment,
         gateway=gateway,
         guards_directory=data_directory / "domain-guards",
+        admitted=admitted_from_mandate,
+        context_entries=context_reader(UnservedContextPort(), context_for, enabled=True),
+        ledger_answer=ledger_reader(LedgerClientPort(client), context_for, enabled=True),
     )
 
 

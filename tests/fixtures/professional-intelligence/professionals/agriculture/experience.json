@@ -1,0 +1,33 @@
+{
+  "$comment": "Implements: architecture/reference/components/professional-intelligence-5-expertise-skills-and-export-build-pack.md §4 SD-14. Constitutional basis: C-059 (Implementation Traceability). SYNTHETIC conformance professional: structure only, UNVERIFIED, never admitted to a customer catalogue.",
+  "professionalTypeId": "SYNTHETIC_AGRICULTURE",
+  "contractVersion": "1.0.0",
+  "reviewStatus": "UNVERIFIED - STRUCTURE ONLY - NOT DOMAIN REVIEWED",
+  "languages": [
+    { "code": "en", "scripts": ["native"] },
+    { "code": "mr", "scripts": ["native", "romanised"] }
+  ],
+  "regulatedConstraints": [
+    {
+      "constraintId": "SYNTHETIC_AGRI_NO_CHEMICAL_DOSE_ADVICE",
+      "text": "UNVERIFIED: never give a chemical dose. Structure only, not domain reviewed.",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "domainBlocks": [
+    {
+      "blockId": "agri_plot",
+      "version": 1,
+      "fallbackBlocks": ["TEXT", "LIST"],
+      "kind": "CONTEXT_EXTENSION",
+      "digest": "sha256:591656803010556043ff94898e2f672f5c9fcc6b6fe16a223dcf49397385e14f",
+      "ref": "tests/fixtures/professional-intelligence/professionals/agriculture/blocks/agri_plot.schema.json"
+    }
+  ],
+  "conformanceScenarioSets": [
+    {
+      "setId": "professional-evaluation/scenarios/farm_produce",
+      "digest": "sha256:6a0a249149fdbced5c2723ef1e819a367224e9210ef7a2b43eb4900c8fbbd018"
+    }
+  ]
+}
