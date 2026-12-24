@@ -1,0 +1,5 @@
+ Container waooaw-platform-test-runner-python-run-339d2d008ae1 Creating 
+ Container waooaw-platform-test-runner-python-run-339d2d008ae1 Created 
+....................................                                     [100%]Running teardown with pytest sessionfinish...
+
+36 passed in 1.85s

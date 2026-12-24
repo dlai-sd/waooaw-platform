@@ -225,11 +225,15 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     body = []
     for responsibility, initial in RESPONSIBILITIES:
         mine = _latest_rows([r for r in rows if r["kind"] == "skill" and r.get("responsibility") == responsibility])
-        body.append([responsibility, initial, _cell(_count(mine))])
+        unit = _latest_rows([r for r in rows if r["kind"] == "engineering" and r.get("responsibility") == responsibility])
+        passed = sum(int(r.get("tests", {}).get("passed", 0)) for r in unit)
+        failed = sum(int(r.get("tests", {}).get("failed", 0)) for r in unit)
+        det = f"{passed} tests passed / {failed} failed" if unit else "not run"
+        body.append([responsibility, initial, det, _cell(_count(mine))])
     out.append(
         (
-            "3. DMA eleven professional responsibilities (initial class from code and tests; execution results)",
-            _table(["Responsibility", "Initial class", "Skill execution"], body),
+            "3. DMA eleven professional responsibilities (initial class from code and tests; deterministic skill tests are engineering evidence only; live skill execution is separate)",
+            _table(["Responsibility", "Initial class", "Deterministic skill tests", "Live skill execution"], body),
         )
     )
 
