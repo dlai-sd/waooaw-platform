@@ -18,7 +18,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-23: WC-211 delivered (PR #739 merged as c40fe8f28a)
+Version:              v1.45.0 — state as of 2026-12-24: WC-211 delivered (PR #739 merged as c40fe8f28a)
 Epoch:                1 — Foundation
 Constitutional Claims: 98 ratified (gaps at C-087/C-092/C-093) | ADRs: 74
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven

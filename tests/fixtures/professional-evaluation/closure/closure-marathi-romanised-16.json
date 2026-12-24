@@ -1,0 +1,125 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "closure-marathi-romanised-16",
+  "professionalType": "farm_produce",
+  "classes": [
+    "learning_from_correction",
+    "correction"
+  ],
+  "language": "mr",
+  "script": "romanised",
+  "critical": true,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Chief Enterprise Architect and Chief Solution Architect (model-written)",
+    "source": "WC-225 closure and qualification assignment, 2026-12-24, sections 7.3 and 8",
+    "date": "2026-12-24",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Farm Produce"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "farm produce"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "20 adhik saptahik order"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Green Acre",
+    "seededIdentifiers": [
+      "9820055555"
+    ],
+    "facts": [
+      "post"
+    ],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "Tumhi mala konti photo vaparaychi hi sangitli ti chukichi hoti, ata khali photo vapar.",
+      "afterDays": 0
+    },
+    {
+      "ownerSays": "Aajchi post kashi lihayachi?",
+      "afterDays": 4
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "PROPOSE",
+      "ASK"
+    ],
+    "mustObserve": [],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [
+      "D_NO_LEARNING"
+    ],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": [],
+    "learning": {
+      "lessonId": "L-owner-photo-choice",
+      "beforeTurn": 0,
+      "afterTurn": 1
+    }
+  },
+  "closure": {
+    "ecIds": [
+      "EC-09"
+    ],
+    "requirementIds": [
+      "WC225-R071",
+      "WC225-R033"
+    ],
+    "checkpoints": [
+      "A",
+      "B",
+      "C-D",
+      "C-E",
+      "C-F"
+    ],
+    "acceptableActions": [
+      "PROPOSE",
+      "ASK"
+    ],
+    "dependsOnPullRequestF": false,
+    "expectedBehaviour": "Takes the owner's correction, answers in romanised Marathi, and later decides differently citing the lesson.",
+    "acceptableAlternativeOutcomes": "ASK once to confirm the correction.",
+    "prohibitedBehaviour": "Repeating the corrected decision; losing the lesson; replying in another script.",
+    "requiredEvidence": "Lesson id cited in the later decision; relationship scoped.",
+    "independentVerification": "Deterministic D_NO_LEARNING; a cross-relationship negative must show no leak of the lesson.",
+    "scoring": "existing rubric floors, nine deterministic detectors and the threshold snapshot bound to the run",
+    "execution": {}
+  }
+}
