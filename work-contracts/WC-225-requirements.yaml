@@ -545,7 +545,8 @@ requirements:
       - tests/professional-runtime/test_wc225_verifier_capability.py
       - tests/professional-runtime/test_wc225_verification_gate.py
       - src/agent-adapters/trading/verifier.py
-    note: "Completion only on a platform-recorded VERIFIED and never on model words, for the DMA instance over outcome_proof, the Trading paper readback and the synthetic readbacks. Residual: the production adapter gateway is built only when EMPLOYED_ADAPTER_GATEWAY_ENABLED and EMPLOYED_ADAPTERS are configured; unconfigured, every verdict reads INDETERMINATE."
+      - tests/professional-runtime/test_wc225_verification_after_execution.py
+    note: "Independent review F-R01/F-R02 closed: a VERIFIED verdict needs evidence ids and a valid observedAt, and a registered or refused proposal is never an execution, so it is never verified. Completion only on a platform-recorded VERIFIED and never on model words, for the DMA instance over outcome_proof, the Trading paper readback and the synthetic readbacks. Residual: the production adapter gateway is built only when EMPLOYED_ADAPTER_GATEWAY_ENABLED and EMPLOYED_ADAPTERS are configured; unconfigured, every verdict reads INDETERMINATE."
     source: WC-225 Canonical Requirement Index, R052 (Story 6; finding F7)
     observable_outcome: Completion comes from an independent readback using the WC-224 verification logic and model text is never completion evidence
     test_path_or_plan: A test that a model-stated completion without a readback is recorded as unverified; reuse tests of outcome_proof

@@ -171,6 +171,124 @@ public sealed class Wc225SnapshotLedgerAndFreshnessTests
         Assert.Equal(["ls_mine"], snapshot!.Ledger!.Lessons.Select(lesson => lesson.LessonId));
     }
 
+    private static ContextEntry SizedFact(
+        string id,
+        string title,
+        string provenance,
+        string text,
+        DateTimeOffset at
+    ) =>
+        new(
+            id,
+            "facts",
+            title,
+            JsonSerializer.SerializeToElement(new { text }),
+            provenance,
+            "src",
+            null,
+            "RECORDED",
+            at,
+            new ContextRetention(null, "r")
+        );
+
+    private static ContextReadResult Facts(params ContextEntry[] entries) =>
+        new(new Dictionary<string, IReadOnlyList<ContextEntry>> { ["facts"] = entries }, 0);
+
+    [Fact]
+    public void TheSizeBoundCoversTheWholeSnapshotIncludingTheLedger()
+    {
+        var lessons = Enumerable
+            .Range(0, ContextSnapshotBuilder.MaximumLessons)
+            .Select(index => new SnapshotLesson(
+                $"ls_{index}",
+                new string('l', 900),
+                "skill",
+                $"rec_{index}",
+                ResultDerivations.Independent
+            ))
+            .ToArray();
+        var ledger = new SnapshotLedger(lessons, Wc225Kit.Now);
+        var facts = Enumerable
+            .Range(0, 40)
+            .Select(index =>
+                SizedFact(
+                    $"f{index}",
+                    $"k{index:D2}",
+                    ContextProvenance.Said,
+                    new string('v', 300),
+                    Wc225Kit.Now.AddMinutes(-index)
+                )
+            )
+            .ToArray();
+
+        var snapshot = ContextSnapshotBuilder.Bound(Facts(facts), Wc225Kit.Now, ledger);
+
+        Assert.True(snapshot.Truncated);
+        Assert.True(
+            JsonSerializer
+                .SerializeToUtf8Bytes(
+                    snapshot,
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                )
+                .Length <= ContextSnapshotBuilder.MaximumBytes
+        );
+        Assert.NotNull(snapshot.Ledger);
+    }
+
+    [Fact]
+    public void ALedgerThatAloneExceedsTheBoundLosesItsOldestLessonsNotTheBound()
+    {
+        var lessons = Enumerable
+            .Range(0, ContextSnapshotBuilder.MaximumLessons)
+            .Select(index => new SnapshotLesson(
+                $"ls_{index}",
+                new string('l', 2000),
+                "skill",
+                null,
+                ResultDerivations.Independent
+            ))
+            .ToArray();
+
+        var snapshot = ContextSnapshotBuilder.Bound(
+            Facts(),
+            Wc225Kit.Now,
+            new SnapshotLedger(lessons, Wc225Kit.Now)
+        );
+
+        Assert.True(
+            JsonSerializer
+                .SerializeToUtf8Bytes(
+                    snapshot,
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                )
+                .Length <= ContextSnapshotBuilder.MaximumBytes
+        );
+        Assert.Equal("ls_0", snapshot.Ledger!.Lessons[0].LessonId);
+    }
+
+    [Fact]
+    public void ProvenancePrecedenceFollowsSd17OwnerSaidObservedInferred()
+    {
+        var at = Wc225Kit.Now.AddDays(-2);
+        var later = Wc225Kit.Now.AddDays(-1);
+        var snapshot = ContextSnapshotBuilder.Bound(
+            Facts(
+                SizedFact("said", "a", ContextProvenance.Said, "1", at),
+                SizedFact("observed", "a", ContextProvenance.Observed, "2", later),
+                SizedFact("observed-first", "b", ContextProvenance.Observed, "1", at),
+                SizedFact("said-later", "b", ContextProvenance.Said, "2", later),
+                SizedFact("inferred", "c", "INFERRED", "1", at),
+                SizedFact("observed-over", "c", ContextProvenance.Observed, "2", later)
+            ),
+            Wc225Kit.Now
+        );
+
+        var facts = snapshot.Kinds["facts"].ToDictionary(entry => entry.Id);
+        Assert.Equal("RECORDED", facts["said"].State); // a later Observed does not supersede an earlier Said
+        Assert.Equal("SUPERSEDED", facts["observed-first"].State); // a later Said does supersede an earlier Observed
+        Assert.Equal("SUPERSEDED", facts["inferred"].State);
+    }
+
     [Fact]
     public void AnOwnerCorrectionKeepsTheEarlierValueFlaggedAndThePairSurvivesTruncation()
     {

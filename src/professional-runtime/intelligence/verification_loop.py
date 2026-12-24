@@ -60,10 +60,23 @@ class StepVerification:
     slot: Mapping[str, Any]
 
 
+REGISTRATION_TOOL = "proposal.register"
+
+
+def _ran(tools: Any) -> bool:
+    """A tool really ran. Registering a proposal, or a refused call, is not an execution: only the approved real-work path executes."""
+    return any(
+        isinstance(item, Mapping)
+        and item.get("tool") != REGISTRATION_TOOL
+        and not str(item.get("outcome", "")).startswith(("REFUSED", "REGISTERED"))
+        for item in (tools if isinstance(tools, (list, tuple)) else ())
+    )
+
+
 def executed_capability(record: Mapping[str, Any]) -> str | None:
-    """The capability a step really executed: it ran a tool through the executor and was not stopped."""
+    """The capability a step really executed: a non-registration tool ran and the step was not stopped."""
     capability = record.get("capability")
-    if record.get("action") not in EXECUTING_ACTIONS or record.get("stop") is not None or not record.get("toolsCalled"):
+    if record.get("action") not in EXECUTING_ACTIONS or record.get("stop") is not None or not _ran(record.get("toolsCalled")):
         return None
     return str(capability["capabilityId"]) if isinstance(capability, Mapping) and capability.get("capabilityId") else None
 

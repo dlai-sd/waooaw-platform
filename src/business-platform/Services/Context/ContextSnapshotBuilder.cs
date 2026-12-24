@@ -141,11 +141,13 @@ public sealed class ContextSnapshotBuilder(
         }
     }
 
+    /// <summary>SD-17 order: Owner > Said > Observed > Inferred (anything else ranks with Inferred).</summary>
     private static int Rank(string provenance) =>
         provenance switch
         {
-            ContextProvenance.Owner => 3,
-            ContextProvenance.Said or ContextProvenance.Observed => 2,
+            ContextProvenance.Owner => 4,
+            ContextProvenance.Said => 3,
+            ContextProvenance.Observed => 2,
             _ => 1,
         };
 
@@ -182,7 +184,8 @@ public sealed class ContextSnapshotBuilder(
         }
         var truncated = false;
         while (
-            kept.Values.Sum(list => list.Count) > MaximumEntries || Size(kept, now) > MaximumBytes
+            kept.Values.Sum(list => list.Count) > MaximumEntries
+            || Size(kept, now, ledger) > MaximumBytes
         )
         {
             var all = kept.Where(pair => pair.Value.Count > 0)
@@ -191,7 +194,17 @@ public sealed class ContextSnapshotBuilder(
                 )
                 .ToArray();
             if (all.Length == 0)
-                break;
+            {
+                // The bound is on the whole snapshot: with no context left, the oldest lessons go.
+                if (ledger is null || ledger.Lessons.Count == 0)
+                    break;
+                ledger = ledger with
+                {
+                    Lessons = ledger.Lessons.Take(ledger.Lessons.Count - 1).ToArray(),
+                };
+                truncated = true;
+                continue;
+            }
             var oldest = all.Where(item => !paired.Contains(item.Entry.Id))
                 .DefaultIfEmpty(all[0])
                 .OrderBy(item => paired.Contains(item.Entry.Id) ? 1 : 0)
@@ -226,7 +239,11 @@ public sealed class ContextSnapshotBuilder(
         );
     }
 
-    private static int Size(Dictionary<string, List<ContextEntry>> kept, DateTimeOffset now) =>
+    private static int Size(
+        Dictionary<string, List<ContextEntry>> kept,
+        DateTimeOffset now,
+        SnapshotLedger? ledger
+    ) =>
         JsonSerializer
             .SerializeToUtf8Bytes(
                 new ContextSnapshot(
@@ -236,7 +253,9 @@ public sealed class ContextSnapshotBuilder(
                         pair => pair.Key,
                         pair => (IReadOnlyList<ContextEntry>)pair.Value,
                         StringComparer.Ordinal
-                    )
+                    ),
+                    ContextSnapshotBuilder.MaximumAgeSeconds,
+                    ledger
                 ),
                 Web
             )

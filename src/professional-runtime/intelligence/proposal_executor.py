@@ -13,7 +13,6 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 from collections.abc import Sequence
 from typing import Any, Protocol
 from uuid import UUID
@@ -21,8 +20,6 @@ from uuid import UUID
 from intelligence.adapter_call import AdapterCall
 from planner_declaration import PlannerDeclaration
 from trial_planner import StepResult
-
-logger = logging.getLogger(__name__)
 
 REGISTERED = "REGISTERED"
 REFUSED = "REFUSED"

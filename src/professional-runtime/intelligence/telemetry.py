@@ -174,15 +174,17 @@ class ProfessionalMetrics:
         }
 
 
+_LOGGED_ACTIONS = {name: name for name in ("OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE", "ESCALATE", "PLAN")}
+
+
 def log_turn(record: Mapping[str, Any], metrics: ProfessionalMetrics | None = None) -> None:
-    """One log line per turn step: ids and the outcome kind. Never the owner's words, a fact value or a tool argument."""
+    """One log line per turn step: the decision kind and the outcome kind, both from closed sets. The professional type and version are
+    counted in the metrics and shown by the operator trace, never written from the record into a log line."""
     if metrics is not None:
         metrics.observe(record)
     logger.info(
-        "professional turn type=%s version=%s action=%s outcome=%s",
-        label(record.get("typeId")),
-        label(record.get("version")),
-        label(record.get("action")),
+        "professional turn action=%s outcome=%s",
+        _LOGGED_ACTIONS.get(str(record.get("action")), UNKNOWN),
         outcome_kind(record.get("outcome")),
     )
 
