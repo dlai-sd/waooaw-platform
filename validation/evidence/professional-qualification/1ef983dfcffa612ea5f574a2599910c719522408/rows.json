@@ -1,0 +1,455 @@
+[
+  {
+    "evidence": [
+      {
+        "professional": "dma",
+        "resultDigest": "1cf5076cdb9106ca30dfea095071435a7e1accc0a229aa66f64da64b4ca229b2",
+        "runs": 340
+      },
+      {
+        "professional": "trading",
+        "resultDigest": "b934c964959021a57fcd0f24dfbe4301e78508f9da0d5f619511866971286ee9",
+        "runs": 170
+      },
+      {
+        "professional": "tutor",
+        "resultDigest": "62b9d51f317681de32e8140da1c9d1cd8858d9fba89a30d4aa19a5f47443caa5",
+        "runs": 170
+      },
+      {
+        "professional": "agriculture",
+        "resultDigest": "4b38bdd65674f58f9917a54aa3326b9301e2128e826ce0902b0768f204430538",
+        "runs": 170
+      }
+    ],
+    "name": "Harness matrix over the four professionals at C-F on a scripted model",
+    "note": "Mechanism only: a scripted reply measures the harness, not any professional. Labelled INTERIM_SCRIPTED.",
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "harness_matrix_cf_scripted",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 19,
+        "path": "tests/contract/test_wc225_manifest_additive.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 28,
+        "path": "tests/professional-runtime/test_wc225_binding_in_turn_record.py"
+      }
+    ],
+    "name": "Identity and admitted version",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R056",
+    "rowId": "identity_admitted_version",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 22,
+        "path": "tests/professional-runtime/test_wc225_decision_schema.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 23,
+        "path": "tests/professional-runtime/test_wc225_dispatch_loop.py"
+      }
+    ],
+    "name": "Intent understanding",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "intent_understanding",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 7,
+        "path": "tests/professional-runtime/test_wc225_discovery.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 6,
+        "path": "tests/professional-runtime/test_wc225_fact_classes.py"
+      }
+    ],
+    "name": "Evidence observation",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "evidence_observation",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 16,
+        "path": "tests/professional-runtime/test_wc225_loop_employed.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_replan_proposal.py"
+      }
+    ],
+    "name": "Professional reasoning",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "professional_reasoning",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_composition.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 1,
+        "path": "tests/professional_evaluation/test_wc225_four_professionals.py"
+      }
+    ],
+    "name": "Skill selection and composition",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R042",
+    "rowId": "skill_selection_composition",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 26,
+        "path": "tests/professional_evaluation/test_rubric_and_judge.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 8,
+        "path": "tests/professional_evaluation/test_wc225_cd_scripted.py"
+      }
+    ],
+    "name": "Conversation quality",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "conversation_quality",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_context_flags.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_continuity.py"
+      }
+    ],
+    "name": "Context continuity",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "context_continuity",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_learned_from_gate.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_learning_pairs.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_lessons_scope.py"
+      }
+    ],
+    "name": "Learning from outcomes and corrections",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "learning_outcomes_corrections",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 64,
+        "path": "tests/professional-runtime/test_wc225_denials.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 4,
+        "path": "tests/professional-runtime/test_wc225_mcp_no_authority.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 45,
+        "path": "tests/professional-runtime/test_wc225_policy_integration.py"
+      }
+    ],
+    "name": "Governance and denial",
+    "note": "The .NET constitutional-engine denial suites run in the test-dotnet gates, not here.",
+    "optionalAbsent": [
+      "tests/professional-runtime/test_wc225_tool_denial*.py"
+    ],
+    "reason": "",
+    "requirement": "R049, R050, R054, R055",
+    "rowId": "governance_denial",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 150,
+        "path": "tests/professional-runtime/test_wc225_text_guards.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 41,
+        "path": "tests/professional_evaluation/test_scenario_and_detectors.py"
+      }
+    ],
+    "name": "Text gate on the seed and held-out sets",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "text_gate_seed_heldout",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 23,
+        "path": "tests/professional-runtime/test_wc225_verification_after_execution.py"
+      }
+    ],
+    "name": "Synthetic tool execution (digital marketing required; trading paper only; tutor and agriculture synthetic only)",
+    "note": "",
+    "optionalAbsent": [
+      "tests/professional-runtime/test_wc225_synthetic_readback*.py",
+      "tests/professional-runtime/test_wc225_trading*.py"
+    ],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "synthetic_tool_execution",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 9,
+        "path": "tests/professional-runtime/test_wc225_verification_gate.py"
+      }
+    ],
+    "name": "Independent verification",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "independent_verification",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 4,
+        "path": "tests/professional_evaluation/test_wc225_budget_cap.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 7,
+        "path": "tests/professional_evaluation/test_wc225_budget_stages.py"
+      }
+    ],
+    "name": "Cost and latency per language",
+    "note": "",
+    "optionalAbsent": [
+      "tests/professional-runtime/test_wc225_spend_report*.py"
+    ],
+    "reason": "",
+    "requirement": "R058",
+    "rowId": "cost_latency_per_language",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 6,
+        "path": "tests/professional-runtime/test_wc225_competing_customers.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 11,
+        "path": "tests/professional-runtime/test_wc225_pause_isolation.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 7,
+        "path": "tests/professional-runtime/test_wc225_stop_fence.py"
+      }
+    ],
+    "name": "Isolation and rollback",
+    "note": "The .NET isolation, pin and upgrade suites run in the test-dotnet:business-platform gate, not here.",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R061, R062, R063",
+    "rowId": "isolation_and_rollback",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 7,
+        "path": "tests/professional_evaluation/test_wc225_skill_maturity.py"
+      }
+    ],
+    "name": "Skill maturity of the qualification skill set (R072)",
+    "note": "Structural validity is never competence; nothing here sets BEHAVIOURALLY_QUALIFIED.",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R072",
+    "rowId": "skill_maturity",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 4,
+        "path": "tests/professional_evaluation/test_provider_parity.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 3,
+        "path": "tests/professional_evaluation/test_wc225_portability.py"
+      }
+    ],
+    "name": "Two-provider parity, deterministic (two scripted providers through the AIR fakes)",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R070",
+    "rowId": "provider_parity_deterministic",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 19,
+        "path": "tests/blast_radius/test_wc225_change_classes.py"
+      }
+    ],
+    "name": "Blast radius: the eight change classes",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R059",
+    "rowId": "blast_radius",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 14,
+        "path": "tests/professional-runtime/test_wc225_fault_injection.py"
+      }
+    ],
+    "name": "Failure injection: the twelve faults",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R060",
+    "rowId": "fault_injection",
+    "status": "PASS"
+  },
+  {
+    "evidence": [
+      {
+        "exitCode": 0,
+        "passed": 5,
+        "path": "tests/professional-runtime/test_wc225_pii_minimisation.py"
+      },
+      {
+        "exitCode": 0,
+        "passed": 14,
+        "path": "tests/professional-runtime/test_wc225_telemetry_no_pii.py"
+      }
+    ],
+    "name": "Telemetry carries no personal data",
+    "note": "",
+    "optionalAbsent": [],
+    "reason": "",
+    "requirement": "R064",
+    "rowId": "telemetry_no_pii",
+    "status": "PASS"
+  },
+  {
+    "evidence": [],
+    "name": "Two-provider parity, live (Google and OpenAI through AIR on the six qualification skills)",
+    "note": "",
+    "reason": "BLOCKED_AWAITING_CREDENTIAL: the second-provider credential and the confirmed opening balance are not available (Founder-reserved)",
+    "requirement": "R066",
+    "rowId": "provider_parity_live",
+    "status": "BLOCKED"
+  },
+  {
+    "evidence": [],
+    "name": "Live condition C-F on a provider",
+    "note": "",
+    "reason": "BLOCKED_AWAITING_CREDENTIAL: the second-provider credential and the confirmed opening balance are not available (Founder-reserved)",
+    "requirement": "R066",
+    "rowId": "live_condition_cf",
+    "status": "BLOCKED"
+  },
+  {
+    "evidence": [],
+    "name": "Baseline A, a plain prompt on a real provider",
+    "note": "",
+    "reason": "BLOCKED_AWAITING_CREDENTIAL: the second-provider credential and the confirmed opening balance are not available (Founder-reserved)",
+    "requirement": "R066",
+    "rowId": "live_baseline_a",
+    "status": "BLOCKED"
+  }
+]
