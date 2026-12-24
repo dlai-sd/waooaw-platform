@@ -780,6 +780,9 @@ public sealed class EmploymentRelationshipDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         AgentAdmissionModelConfiguration.Configure(modelBuilder);
+        Waooaw.BusinessPlatform.Services.Binding.EmploymentPinModelConfiguration.Configure(
+            modelBuilder
+        );
 
         modelBuilder.Entity<EmploymentRelationship>(entity =>
         {

@@ -23,6 +23,69 @@ public sealed record ReasoningReservation(
     Guid ExecutionRef
 );
 
+/// <summary>
+/// What the Professional Runtime reports at the end of a turn (<c>reasoningSpend</c> of the terminal runtime event): units and estimated paise it used, the
+/// model calls it made and the turn it belongs to. Counts and a reference only; never text.
+/// </summary>
+public sealed record ReasoningSpend(long Units, long EstimatedPaise, int ModelCalls, string TurnRef)
+{
+    public const string Field = "reasoningSpend";
+
+    /// <summary>Absent is <c>Absent</c> (today's behaviour); a present value that is not a well-formed spend is <c>Malformed</c> and is counted, never ignored silently.</summary>
+    public static (ReasoningSpend? Spend, bool Malformed) Read(System.Text.Json.JsonElement data)
+    {
+        if (
+            data.ValueKind != System.Text.Json.JsonValueKind.Object
+            || !data.TryGetProperty(Field, out var node)
+            || node.ValueKind == System.Text.Json.JsonValueKind.Null
+        )
+            return (null, false);
+        if (
+            node.ValueKind != System.Text.Json.JsonValueKind.Object
+            || !Number(node, "units", out var units)
+            || !Number(node, "estimatedPaise", out var paise)
+            || !Number(node, "modelCalls", out var calls)
+            || calls > int.MaxValue
+            || !node.TryGetProperty("turnRef", out var turn)
+            || turn.ValueKind != System.Text.Json.JsonValueKind.String
+            || turn.GetString() is not { Length: > 0 and <= 128 } turnRef
+        )
+            return (null, true);
+        return (new ReasoningSpend(units, paise, (int)calls, turnRef), false);
+    }
+
+    private static bool Number(System.Text.Json.JsonElement node, string name, out long value)
+    {
+        value = 0;
+        return node.TryGetProperty(name, out var raw)
+            && raw.ValueKind == System.Text.Json.JsonValueKind.Number
+            && raw.TryGetInt64(out value)
+            && value >= 0;
+    }
+}
+
+/// <summary>The metering anomalies of reasoning settlement: a spend above the hold, or a spend that could not be read. Counted and logged without any customer data.</summary>
+public static class ReasoningMeteringAnomalies
+{
+    public const string AboveHold = "SPEND_ABOVE_HOLD";
+    public const string Malformed = "SPEND_MALFORMED";
+
+    private static readonly System.Diagnostics.Metrics.Meter Meter = new(
+        "Waooaw.BusinessPlatform.ReasoningMetering"
+    );
+    private static readonly System.Diagnostics.Metrics.Counter<long> Counter =
+        Meter.CreateCounter<long>("reasoning_metering_anomalies");
+    private static long total;
+
+    public static long Total => Interlocked.Read(ref total);
+
+    public static void Record(string code)
+    {
+        Interlocked.Increment(ref total);
+        Counter.Add(1, new KeyValuePair<string, object?>("code", code));
+    }
+}
+
 /// <summary>The states of an offering-usage reservation as billing reports them.</summary>
 public static class OfferingUsageStates
 {
@@ -293,6 +356,16 @@ public interface IProfessionalReasoningReservations
         Guid executionId,
         CancellationToken ct
     );
+
+    /// <summary>The turn ended and reported its spend: settle min(units, held) and release the remainder. Without a reported spend this is <see cref="CloseAsync"/>.</summary>
+    Task CloseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        ReasoningSpend? spend,
+        CancellationToken ct
+    ) => CloseAsync(tenantId, relationshipId, idempotencyIdentity, executionId, ct);
 }
 
 public sealed class NoReasoningReservations : IProfessionalReasoningReservations
@@ -397,11 +470,20 @@ public sealed class BillingReasoningReservations(
             ct
         );
 
+    public Task CloseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        CancellationToken ct
+    ) => CloseAsync(tenantId, relationshipId, idempotencyIdentity, executionId, null, ct);
+
     public async Task CloseAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid idempotencyIdentity,
         Guid executionId,
+        ReasoningSpend? spend,
         CancellationToken ct
     )
     {
@@ -421,7 +503,7 @@ public sealed class BillingReasoningReservations(
                 || !ProfessionalLoopSwitches.On(configuration, parts.ProfessionalType)
             )
                 return;
-            await EndAsync(parts, executionId, settleWhenUsed: true, ct);
+            await EndAsync(parts, executionId, settleWhenUsed: true, ct, spend);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -436,7 +518,8 @@ public sealed class BillingReasoningReservations(
         ReasoningAllowanceParts parts,
         Guid executionId,
         bool settleWhenUsed,
-        CancellationToken ct
+        CancellationToken ct,
+        ReasoningSpend? spend = null
     )
     {
         try
@@ -449,20 +532,41 @@ public sealed class BillingReasoningReservations(
             var held = await billing.ReconcileAsync(identity, null, ct);
             if (held is null || held.State != OfferingUsageStates.Reserved)
                 return;
-            var used =
-                settleWhenUsed
-                && usage is not null
-                && await usage.UsedAsync(
-                    parts.TenantId,
-                    parts.RelationshipId,
-                    held.ReservationId,
-                    ct
-                );
+            // A reported spend decides the units; billing closes the reservation once, so the remainder of the hold is released with the settlement.
+            var actualUnits = 1L;
+            var used = false;
+            if (spend is not null && settleWhenUsed)
+            {
+                var heldUnits = Math.Max(1, held.MaximumUnits);
+                actualUnits = Math.Min(spend.Units, heldUnits);
+                if (spend.Units > heldUnits)
+                {
+                    ReasoningMeteringAnomalies.Record(ReasoningMeteringAnomalies.AboveHold);
+                    logger?.LogWarning(
+                        "Reasoning spend above the hold was clamped. Code={Code} ReportedUnits={Reported} HeldUnits={Held} ModelCalls={Calls}",
+                        ReasoningMeteringAnomalies.AboveHold,
+                        spend.Units,
+                        heldUnits,
+                        spend.ModelCalls
+                    );
+                }
+                used = actualUnits > 0;
+            }
+            else
+                used =
+                    settleWhenUsed
+                    && usage is not null
+                    && await usage.UsedAsync(
+                        parts.TenantId,
+                        parts.RelationshipId,
+                        held.ReservationId,
+                        ct
+                    );
             if (used)
                 await billing.SettleAsync(
                     identity,
                     held.ReservationId,
-                    1,
+                    actualUnits,
                     ReasoningAllowanceIdentity.OutcomeEvidence(executionId, true),
                     ct
                 );

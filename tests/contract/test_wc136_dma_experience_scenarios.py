@@ -81,4 +81,6 @@ def test_c6_06_adapter_contract_declares_the_optional_experience_section() -> No
 
 
 def test_c6_06_compatibility_tuple_pins_the_published_manifest_version() -> None:
-    assert json.loads(TUPLE.read_text(encoding="utf-8"))["manifestVersion"] == _manifest()["manifestVersion"] == "1.3.0"
+    published = _manifest()["manifestVersion"]
+    assert json.loads(TUPLE.read_text(encoding="utf-8"))["manifestVersion"] == published
+    assert published in {"1.3.0", "1.4.0"}

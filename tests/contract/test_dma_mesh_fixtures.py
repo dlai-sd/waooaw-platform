@@ -12,10 +12,10 @@ import pytest
 
 from extract_dma_mesh_fixtures import (
     FIXTURES,
-    HAND_AUTHORED_PREFIX,
     JsLiteralError,
     build_fixture_set,
     check,
+    is_hand_authored,
     parse_js_literal,
 )
 
@@ -28,7 +28,7 @@ MINIMUM_SCENARIO_TEXT = 40
 def test_every_fixture_equals_the_page_data_it_came_from() -> None:
     """WC212-R001: a missing, changed or foreign fixture file fails."""
     assert check(ROOT) == []
-    extracts = [p for p in (ROOT / FIXTURES).rglob("*.json") if not p.name.startswith(HAND_AUTHORED_PREFIX)]
+    extracts = [p for p in (ROOT / FIXTURES).rglob("*.json") if not is_hand_authored(ROOT / FIXTURES, p)]
     assert len(build_fixture_set(ROOT)) == len(extracts)
 
 

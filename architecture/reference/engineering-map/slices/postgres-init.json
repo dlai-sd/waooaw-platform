@@ -2755,6 +2755,33 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc225-02-employment-binding-pins-and-upgrade.sql",
+   "sha": "86cf3e515209cb01",
+   "lines": 261,
+   "symbols": [
+    "table business.employment_relationship_pins",
+    "index idx_employment_relationship_pins_relationship",
+    "table business.employment_relationship_upgrades",
+    "index idx_employment_relationship_upgrades_relationship",
+    "function business.guard_employment_binding_append_only",
+    "trigger employment_relationship_pins_append_only",
+    "trigger employment_relationship_pins_no_truncate",
+    "trigger employment_relationship_upgrades_append_only",
+    "trigger employment_relationship_upgrades_no_truncate",
+    "policy employment_relationship_pins_tenant_isolation",
+    "policy employment_relationship_pins_owner",
+    "policy employment_relationship_upgrades_tenant_isolation",
+    "policy employment_relationship_upgrades_owner",
+    "function business.validate_agent_instance_binding",
+    "function business.upgrade_agent_instance_binding"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc225-03-threshold-stepup-record.sql",
+   "sha": "2d5895a4e6a8d5da",
+   "lines": 30
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

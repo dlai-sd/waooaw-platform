@@ -4,5 +4,5 @@
   "language": "python",
   "library": "urllib3",
   "input": "architecture/reference/api-specs/conversational-employment-domain-adapter.openapi.yaml",
-  "inputSha256": "e3bda7331cba979989b359f254b200e4b026ed52ac846910e9decdf473270371"
+  "inputSha256": "16bc0d5e342d736f1302c788d1d4204fa5f6cc5d271f253f618d596dd9f34fea"
 }

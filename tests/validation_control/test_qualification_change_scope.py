@@ -1,8 +1,17 @@
+from copy import deepcopy
+import json
 from pathlib import Path
 
+import jsonschema
+import pytest
+import yaml
+
+from validation_control.orchestrator import build_execution_plan
 from validation_control.qualification_change_scope import full_scope, scope_for_changes, shell_output
+from validation_policy import classify_paths
 
 ROOT = Path(__file__).resolve().parents[2]
+CATALOG = yaml.safe_load((ROOT / "validation/engineering-validation.yaml").read_text(encoding="utf-8"))
 
 
 def test_pull_request_and_push_runs_choose_release_lanes_with_the_same_selector() -> None:
@@ -119,3 +128,98 @@ def test_documentation_change_skips_expensive_runtime_work() -> None:
     assert scope.mutation_dotnet is False
     assert scope.mutation_python is False
     assert scope.release_lanes == ()
+
+
+# WC-225 SD-27 fallback (handover 7A): the cross-professional matrix runs inside quality:scripts, proved by three conditions.
+SHARED_CHANGES = {
+    "professional-runtime": "src/professional-runtime/intelligence/loop.py",
+    "ai-runtime": "src/ai-runtime/providers/router.py",
+    "trust-layer": "src/trust-layer/provider_port.py",
+    "billing-engine": "src/billing-engine/trial/service.py",
+    "constitutional-engine": "src/constitutional-engine/Services/EvidenceService.cs",
+    "business-platform": "src/business-platform/Controllers/AgentsController.cs",
+    "agent-runtime-adapter-digital-marketing": "src/digital-marketing-agent/contracts/planner-declaration.v1.json",
+    "agent-adapters": "src/agent-adapters/trading/adapter.py",
+    "evaluation-scripts": "scripts/professional_evaluation/qualify.py",
+    "evaluation-tests": "tests/professional_evaluation/test_qualify_matrix.py",
+    "blast-radius-tests": "tests/blast_radius/test_wc225_change_classes.py",
+    "evaluation-fixtures": "tests/fixtures/professional-evaluation/scenarios/beauty_artist/example.json",
+    "synthetic-professional-fixtures": "tests/fixtures/professional-intelligence/professionals/tutor/manifest.json",
+}
+
+
+@pytest.mark.parametrize("path", sorted(SHARED_CHANGES.values()))
+def test_every_shared_component_and_evaluation_path_still_selects_the_matrix_gate(path: str) -> None:
+    # Condition 1: a change that would have selected professional-evaluation, or any component listing it, selects quality:scripts.
+    selection = classify_paths(deepcopy(CATALOG), [path])
+
+    assert "scripts_quality" in selection["selected_prechecks"], path
+    assert CATALOG["prechecks"]["scripts_quality"]["gate"] == "quality:scripts"
+
+
+def test_the_matrix_gate_runs_all_four_professionals_and_the_eight_change_classes_on_every_such_change() -> None:
+    # Condition 2: no subset flag, no per-path branch; the same command runs whatever shared path changed.
+    command = CATALOG["commands"]["quality-scripts"]["shell"]
+    segments = [segment.strip() for segment in command.split("&&")]
+
+    assert "pytest tests/professional_evaluation -q" in segments
+    assert "pytest tests/blast_radius -q" in segments
+    matrix = [s for s in segments if "professional_evaluation/qualify.py" in s]
+    assert len(matrix) == 1 and "--matrix-only" in matrix[0] and "--candidate" in matrix[0]
+    assert not any(" -k " in s or "--deselect" in s for s in segments if "professional_evaluation" in s or "blast_radius" in s)
+
+    from professional_evaluation import qualify
+
+    assert set(qualify.PROFESSIONALS) == {"dma", "trading", "tutor", "agriculture"}
+    assert (ROOT / "tests/blast_radius/test_wc225_change_classes.py").is_file()
+
+
+def test_the_matrix_gate_evidence_binds_to_the_exact_candidate_head() -> None:
+    # Condition 3: the plan node carries the head, is invalidated by the shared paths, and qualify.py refuses any other commit.
+    head = "a" * 40
+    plan = build_execution_plan(
+        deepcopy(CATALOG), ["quality:scripts"], mode="qualification", head_sha=head, run_id="wc225-matrix"
+    )
+    node = plan["nodes"][0]
+
+    assert node["inputs"]["head_sha"] == head
+    assert {"src/professional-runtime/**", "src/business-platform/**", "tests/blast_radius/**"} <= set(
+        node["invalidation_rule"]["changed_paths"]
+    )
+    assert "head_sha" in node["invalidation_rule"]["identity_fields"]
+    assert '--candidate "$(git rev-parse HEAD)"' in CATALOG["commands"]["quality-scripts"]["shell"]
+
+    from professional_evaluation import qualify
+
+    with pytest.raises(qualify.QualificationRefusedError):
+        qualify.bind_candidate("b" * 40, ROOT, head=head)
+
+
+def test_the_professional_evaluation_component_is_not_in_the_catalogue_and_the_contract_is_unchanged() -> None:
+    # The preferred component is rejected by the catalogue contract, so the fallback above is the recorded choice.
+    assert "professional-evaluation" not in CATALOG["components"]
+    schema = json.loads((ROOT / "validation/catalog.schema.json").read_text(encoding="utf-8"))
+    candidate = deepcopy(CATALOG)
+    candidate["components"]["professional-evaluation"] = {
+        "component_id": "professional-evaluation",
+        "paths": ["scripts/professional_evaluation/**", "src/professional-runtime/intelligence/**"],
+        "gates": ["test-python:professional-evaluation"],
+        "reverse_dependencies": [],
+    }
+
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(candidate, schema)
+
+
+def test_a_component_sharing_the_runtime_paths_would_force_the_full_inventory() -> None:
+    candidate = deepcopy(CATALOG)
+    candidate["components"]["professional-evaluation"] = {
+        **candidate["components"]["professional-runtime"],
+        "component_id": "professional-evaluation",
+        "paths": ["scripts/professional_evaluation/**", "src/professional-runtime/intelligence/**"],
+    }
+
+    shared = "src/professional-runtime/intelligence/loop.py"
+    assert classify_paths(deepcopy(CATALOG), [shared])["full"] is False
+    forced = classify_paths(candidate, [shared])
+    assert forced["full"] is True and any("conflicting owners" in reason for reason in forced["reasons"])

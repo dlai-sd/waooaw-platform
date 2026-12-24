@@ -299,6 +299,14 @@
    ]
   },
   {
+   "path": "tests/constitutional-engine.Tests/Evaluators/Wc225ProfessionalDenialTests.cs",
+   "sha": "b3608eecc21247d7",
+   "lines": 358,
+   "symbols": [
+    "class Wc225ProfessionalDenialTests:19"
+   ]
+  },
+  {
    "path": "tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs",
    "sha": "853063412fd6484b",
    "lines": 206,

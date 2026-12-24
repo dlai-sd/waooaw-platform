@@ -3,5 +3,5 @@
   "generatorImage": "openapitools/openapi-generator-cli:v7.17.0",
   "generationInput": "deterministically-bundled",
   "specVersion": "1.0.0",
-  "specSha256": "116ce6fc40e0cacac1423e928b17fac5e744b94e5052b13e8286b1ab8b0c0a18"
+  "specSha256": "8dc4281ccb41065b022d7c19596242fb7e28fb2500e7e1f69acfd699aa70d072"
 }

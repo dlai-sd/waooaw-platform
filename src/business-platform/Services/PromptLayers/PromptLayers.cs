@@ -80,7 +80,11 @@ public static partial class PromptLayerRules
 /// </summary>
 public sealed class PromptComposer(IPromptLayerStore store)
 {
-    public async Task<ComposedPrompt> ComposeAsync(PromptLayerPins pins, CancellationToken ct)
+    public async Task<ComposedPrompt> ComposeAsync(
+        PromptLayerPins pins,
+        CancellationToken ct,
+        bool servePinnedRetired = false
+    )
     {
         var l1 =
             await store.CurrentPublishedAsync("L1", ct)
@@ -93,8 +97,8 @@ public sealed class PromptComposer(IPromptLayerStore store)
             (pins.L1 is not null && pins.L1 != l1.Pin) || (pins.L2 is not null && pins.L2 != l2.Pin)
         )
             throw new PromptLayerException(PromptLayerRules.Unknown);
-        var l3 = await PinnedAsync(pins.L3, "L3", ct);
-        var l4 = await PinnedAsync(pins.L4, "L4", ct);
+        var l3 = await PinnedAsync(pins.L3, "L3", servePinnedRetired, ct);
+        var l4 = await PinnedAsync(pins.L4, "L4", servePinnedRetired, ct);
         var layers = new[] { l1, l2, l3, l4 };
         var text = string.Join("\n\n", layers.Select(layer => layer.Text));
         return new ComposedPrompt(
@@ -124,11 +128,21 @@ public sealed class PromptComposer(IPromptLayerStore store)
         );
     }
 
-    private async Task<PromptLayer> PinnedAsync(string pin, string layer, CancellationToken ct)
+    /// <summary>A retired version is still served to an engagement that pinned it, until that engagement is upgraded (SD-24); never to a new pin.</summary>
+    private async Task<PromptLayer> PinnedAsync(
+        string pin,
+        string layer,
+        bool servePinnedRetired,
+        CancellationToken ct
+    )
     {
         var (name, version) = PromptLayerRules.ParsePin(pin);
         var found = await store.FindAsync(name, version, ct);
-        if (found is null || found.Layer != layer || found.Status != "PUBLISHED")
+        if (
+            found is null
+            || found.Layer != layer
+            || (found.Status != "PUBLISHED" && !(servePinnedRetired && found.Status == "RETIRED"))
+        )
             throw new PromptLayerException(PromptLayerRules.Unknown);
         return found;
     }

@@ -64,6 +64,33 @@ namespace Waooaw.Generated.DomainEmployment.Model
         }
 
         /// <summary>
+        /// WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;.
+        /// </summary>
+        /// <value>WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;.</value>
+        [JsonConverter(typeof(StringEnumConverter))]
+        public enum KindEnum
+        {
+            /// <summary>
+            /// Enum KNOWLEDGE for value: KNOWLEDGE
+            /// </summary>
+            [EnumMember(Value = "KNOWLEDGE")]
+            KNOWLEDGE = 1,
+
+            /// <summary>
+            /// Enum CONTEXTEXTENSION for value: CONTEXT_EXTENSION
+            /// </summary>
+            [EnumMember(Value = "CONTEXT_EXTENSION")]
+            CONTEXTEXTENSION = 2
+        }
+
+
+        /// <summary>
+        /// WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;.
+        /// </summary>
+        /// <value>WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;.</value>
+        [DataMember(Name = "kind", EmitDefaultValue = false)]
+        public KindEnum? Kind { get; set; }
+        /// <summary>
         /// Initializes a new instance of the <see cref="EmploymentExperienceManifestV1DomainBlocksInner" /> class.
         /// </summary>
         [JsonConstructorAttribute]
@@ -74,7 +101,10 @@ namespace Waooaw.Generated.DomainEmployment.Model
         /// <param name="blockId">blockId (required).</param>
         /// <param name="varVersion">varVersion (required).</param>
         /// <param name="fallbackBlocks">fallbackBlocks (required).</param>
-        public EmploymentExperienceManifestV1DomainBlocksInner(string blockId = default, int varVersion = default, List<FallbackBlocksEnum> fallbackBlocks = default)
+        /// <param name="kind">WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;..</param>
+        /// <param name="digest">digest.</param>
+        /// <param name="varRef">varRef.</param>
+        public EmploymentExperienceManifestV1DomainBlocksInner(string blockId = default, int varVersion = default, List<FallbackBlocksEnum> fallbackBlocks = default, KindEnum? kind = default, string digest = default, string varRef = default)
         {
             // to ensure "blockId" is required (not null)
             if (blockId == null)
@@ -89,6 +119,9 @@ namespace Waooaw.Generated.DomainEmployment.Model
                 throw new ArgumentNullException("fallbackBlocks is a required property for EmploymentExperienceManifestV1DomainBlocksInner and cannot be null");
             }
             this.FallbackBlocks = fallbackBlocks;
+            this.Kind = kind;
+            this.Digest = digest;
+            this.Ref = varRef;
         }
 
         /// <summary>
@@ -110,6 +143,18 @@ namespace Waooaw.Generated.DomainEmployment.Model
         public List<EmploymentExperienceManifestV1DomainBlocksInner.FallbackBlocksEnum> FallbackBlocks { get; set; }
 
         /// <summary>
+        /// Gets or Sets Digest
+        /// </summary>
+        [DataMember(Name = "digest", EmitDefaultValue = false)]
+        public string Digest { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Ref
+        /// </summary>
+        [DataMember(Name = "ref", EmitDefaultValue = false)]
+        public string Ref { get; set; }
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -120,6 +165,9 @@ namespace Waooaw.Generated.DomainEmployment.Model
             sb.Append("  BlockId: ").Append(BlockId).Append("\n");
             sb.Append("  VarVersion: ").Append(VarVersion).Append("\n");
             sb.Append("  FallbackBlocks: ").Append(FallbackBlocks).Append("\n");
+            sb.Append("  Kind: ").Append(Kind).Append("\n");
+            sb.Append("  Digest: ").Append(Digest).Append("\n");
+            sb.Append("  Ref: ").Append(Ref).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -156,6 +204,27 @@ namespace Waooaw.Generated.DomainEmployment.Model
             if (this.VarVersion < (int)1)
             {
                 yield return new ValidationResult("Invalid value for VarVersion, must be a value greater than or equal to 1.", new [] { "VarVersion" });
+            }
+
+            if (this.Digest != null) {
+                // Digest (string) pattern
+                Regex regexDigest = new Regex(@"^sha256:[0-9a-f]{64}$", RegexOptions.CultureInvariant);
+                if (!regexDigest.Match(this.Digest).Success)
+                {
+                    yield return new System.ComponentModel.DataAnnotations.ValidationResult("Invalid value for Digest, must match a pattern of " + regexDigest, new [] { "Digest" });
+                }
+            }
+
+            // Ref (string) maxLength
+            if (this.Ref != null && this.Ref.Length > 240)
+            {
+                yield return new ValidationResult("Invalid value for Ref, length must be less than 240.", new [] { "Ref" });
+            }
+
+            // Ref (string) minLength
+            if (this.Ref != null && this.Ref.Length < 1)
+            {
+                yield return new ValidationResult("Invalid value for Ref, length must be greater than 1.", new [] { "Ref" });
             }
 
             yield break;

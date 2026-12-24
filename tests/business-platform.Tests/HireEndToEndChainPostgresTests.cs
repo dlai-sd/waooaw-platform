@@ -335,7 +335,7 @@ internal sealed class HireChainWorld
                         {
                             AgentType = AgentType,
                             AgentVersion = Version,
-                            ManifestVersion = "1.3.0",
+                            ManifestVersion = "1.4.0",
                         },
                     ],
                 }

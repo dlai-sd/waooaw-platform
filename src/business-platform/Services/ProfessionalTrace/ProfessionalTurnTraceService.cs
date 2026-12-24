@@ -1,0 +1,179 @@
+// Implements: architecture/reference/components/professional-intelligence-7-isolation-qualification-and-release-build-pack.md SD-26 (operator turn trace, R059)
+// Constitutional basis: C-059 (Implementation Traceability)
+
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Waooaw.BusinessPlatform.Services.TrialPlanner;
+
+namespace Waooaw.BusinessPlatform.Services.ProfessionalTrace;
+
+/// <summary>The ten answers an operator needs about one professional turn, as identifiers, enumerations and digests only. Nothing the customer wrote is ever part of it.</summary>
+public sealed record ProfessionalTurnTrace(
+    string SchemaVersion,
+    string TurnRef,
+    int Steps,
+    int StepIndex,
+    TraceVersion ProfessionalVersion,
+    TraceAdapter AdapterAndSkillVersions,
+    TraceModelRoute ModelRoute,
+    IReadOnlyList<string> ContextReferences,
+    TraceDecision ProposedDecision,
+    string? CeVerdict,
+    TraceReservation WbeReservationAndMetering,
+    TraceExecution Executed,
+    string? Verification,
+    TraceReason Reason
+);
+
+public sealed record TraceVersion(string? TypeId, string? Version, string? BindingCompleteness);
+
+public sealed record TraceAdapter(
+    string? AdapterDigest,
+    string? ManifestDigest,
+    IReadOnlyList<string> SkillVersions
+);
+
+public sealed record TraceModelRoute(string? Provider, string? Model);
+
+public sealed record TraceDecision(string? Action, string? ProposalDigest, string? RequestDigest);
+
+public sealed record TraceReservation(string? Id, long EstimatePaise, long SettledPaise);
+
+public sealed record TraceExecution(string? Action, IReadOnlyList<string> ToolsCalled);
+
+public sealed record TraceReason(
+    string? Outcome,
+    bool GateAccepted,
+    IReadOnlyList<string> Refusals
+);
+
+/// <summary>
+/// Assembles the trace of one turn from the turn record the Professional Runtime stored through the planner-state route (<c>waooaw.turn-record/v1</c>), for exactly
+/// one tenant and one relationship. Every value is copied only when it has the shape of an identifier, so no free text can ever pass through.
+/// </summary>
+public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore store)
+{
+    public const string Schema = "waooaw.professional-turn-trace/v1";
+    private const int MaximumSteps = 12;
+
+    [GeneratedRegex(@"^[A-Za-z0-9_.:@/=+\-]{1,200}$")]
+    private static partial Regex Identifier();
+
+    public async Task<ProfessionalTurnTrace?> ReadAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid turnRef,
+        CancellationToken ct
+    )
+    {
+        JsonElement? last = null;
+        var steps = 0;
+        var lastIndex = 0;
+        for (var index = 0; index < MaximumSteps; index++)
+        {
+            if (
+                await store.GetTurnAsync(tenantId, relationshipId, turnRef, index, ct)
+                is not { } record
+            )
+                break;
+            last = record;
+            lastIndex = index;
+            steps++;
+        }
+        return last is { } turn ? Assemble(turn, turnRef, steps, lastIndex) : null;
+    }
+
+    private static ProfessionalTurnTrace Assemble(
+        JsonElement turn,
+        Guid turnRef,
+        int steps,
+        int index
+    )
+    {
+        var binding = Child(turn, "binding");
+        var gate = Child(turn, "gate");
+        var route = Child(turn, "modelRoute");
+        var reservation = Child(turn, "reservation");
+        var action = Text(turn, "action");
+        return new ProfessionalTurnTrace(
+            Schema,
+            turnRef.ToString("D"),
+            steps,
+            index,
+            new TraceVersion(
+                Text(turn, "typeId"),
+                Text(turn, "version"),
+                Text(binding, "bindingCompleteness")
+            ),
+            new TraceAdapter(
+                Text(turn, "adapterDigest"),
+                Text(turn, "manifestDigest"),
+                Texts(turn, "skillVersions")
+            ),
+            new TraceModelRoute(Text(route, "provider"), Text(route, "model")),
+            Texts(turn, "saw"),
+            new TraceDecision(action, Text(turn, "proposalDigest"), Text(turn, "requestDigest")),
+            Text(turn, "ceVerdict"),
+            new TraceReservation(
+                Text(reservation, "id"),
+                Number(reservation, "estimatePaise"),
+                Number(reservation, "settledPaise")
+            ),
+            new TraceExecution(action, Texts(turn, "toolsCalled")),
+            Text(turn, "verification"),
+            new TraceReason(
+                Text(turn, "outcome"),
+                gate is { } accepted
+                    && accepted.TryGetProperty("accepted", out var flag)
+                    && flag.ValueKind == JsonValueKind.True,
+                Texts(gate, "refusals")
+            )
+        );
+    }
+
+    private static bool Safe(string text) =>
+        Identifier().IsMatch(text) && !Email().IsMatch(text) && !Phone().IsMatch(text);
+
+    [GeneratedRegex(@"^[^@]+@[^@]+\.[A-Za-z]{2,}$")]
+    private static partial Regex Email();
+
+    [GeneratedRegex(@"^\+?[0-9\-]{8,}$")]
+    private static partial Regex Phone();
+
+    private static JsonElement? Child(JsonElement? node, string name) =>
+        node is { ValueKind: JsonValueKind.Object } parent
+        && parent.TryGetProperty(name, out var child)
+        && child.ValueKind == JsonValueKind.Object
+            ? child
+            : null;
+
+    private static string? Text(JsonElement? node, string name) =>
+        node is { ValueKind: JsonValueKind.Object } parent
+        && parent.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+        && value.GetString() is { } text
+        && Safe(text)
+            ? text
+            : null;
+
+    private static long Number(JsonElement? node, string name) =>
+        node is { ValueKind: JsonValueKind.Object } parent
+        && parent.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt64(out var number)
+            ? number
+            : 0;
+
+    private static IReadOnlyList<string> Texts(JsonElement? node, string name) =>
+        node is { ValueKind: JsonValueKind.Object } parent
+        && parent.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Array
+            ? value
+                .EnumerateArray()
+                .Where(item => item.ValueKind == JsonValueKind.String)
+                .Select(item => item.GetString()!)
+                .Where(Safe)
+                .Take(64)
+                .ToArray()
+            : [];
+}

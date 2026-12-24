@@ -250,6 +250,12 @@ def load_walkthrough(root: Path, page: str) -> dict[str, Any]:
 
 
 HAND_AUTHORED_PREFIX = "skill-"
+# The trial planner replay paths (WC-220) are synthetic and authored by hand: they have no page to come from.
+HAND_AUTHORED_DIRECTORY = "trial"
+
+
+def is_hand_authored(base: Path, path: Path) -> bool:
+    return path.name.startswith(HAND_AUTHORED_PREFIX) or path.relative_to(base).parts[0] == HAND_AUTHORED_DIRECTORY
 
 
 def _render(value: Any) -> str:
@@ -268,7 +274,7 @@ def check(root: Path) -> list[str]:
             problems.append(f"differs from its page: {name}")
     # Skill replay fixtures (skill-*.json) are authored by hand beside the page extracts; only the extracts are checked against the pages.
     on_disk = (
-        {p.relative_to(base).as_posix() for p in base.rglob("*.json") if not p.name.startswith(HAND_AUTHORED_PREFIX)}
+        {p.relative_to(base).as_posix() for p in base.rglob("*.json") if not is_hand_authored(base, p)}
         if base.is_dir()
         else set()
     )
@@ -280,7 +286,7 @@ def write(root: Path) -> int:
     expected = build_fixture_set(root)
     base = root / FIXTURES
     for stale in base.rglob("*.json") if base.is_dir() else []:
-        if not stale.name.startswith(HAND_AUTHORED_PREFIX):
+        if not is_hand_authored(base, stale):
             stale.unlink()
     for name, value in expected.items():
         path = base / name

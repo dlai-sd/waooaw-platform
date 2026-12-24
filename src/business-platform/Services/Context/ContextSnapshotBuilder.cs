@@ -1,0 +1,244 @@
+// Implements: architecture/reference/components/professional-intelligence-6-context-execution-and-verification-build-pack.md §Story 6 (dispatch context snapshot, inherited gap 1)
+// Implements: architecture/reference/components/professional-intelligence-7-isolation-qualification-and-release-build-pack.md SD-24 (dispatch envelope)
+// Constitutional basis: C-059 (Implementation Traceability)
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Waooaw.BusinessPlatform.Services.Ledger;
+using Waooaw.BusinessPlatform.Services.TrialPass;
+
+namespace Waooaw.BusinessPlatform.Services.Context;
+
+/// <summary>
+/// What the dispatch carries of a relationship's context: the same entries the context read serves, for the five kinds the loop uses, and nothing about any other
+/// relationship. <c>Truncated</c> is true when the oldest entries were dropped to keep the envelope within its bound.
+/// </summary>
+public sealed record ContextSnapshot(
+    DateTimeOffset GeneratedAt,
+    bool Truncated,
+    IReadOnlyDictionary<string, IReadOnlyList<ContextEntry>> Kinds,
+    int MaxAgeSeconds = ContextSnapshotBuilder.MaximumAgeSeconds,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        SnapshotLedger? Ledger = null
+);
+
+/// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
+public sealed record SnapshotLedger(
+    IReadOnlyList<SnapshotLesson> Lessons,
+    DateTimeOffset GeneratedAt
+);
+
+public sealed record SnapshotLesson(
+    string LessonId,
+    string Line,
+    string Skill,
+    string? EvidenceRef,
+    string Derivation
+);
+
+public interface IContextSnapshotBuilder
+{
+    /// <summary>Null when the snapshot is not wanted (a switch is off) or cannot be read: the envelope then carries none and the runtime says context is not available.</summary>
+    Task<ContextSnapshot?> BuildAsync(OperationalMandateV1 mandate, CancellationToken ct);
+}
+
+/// <summary>
+/// Builds the snapshot with the Business Platform's own authority over the relationship of the mandate, only while the professional's loop switch and the context
+/// switch (SkillEngine:ContextReadEnabled) are both on. No workload grant is involved: the read is the platform's own and is scoped to the mandate's relationship.
+/// </summary>
+public sealed class ContextSnapshotBuilder(
+    ContextReadService read,
+    IConfiguration configuration,
+    TimeProvider clock,
+    ILogger<ContextSnapshotBuilder>? logger = null,
+    Ledger.ImprovementLedgerService? ledger = null
+) : IContextSnapshotBuilder
+{
+    public const int MaximumEntries = 60;
+    public const int MaximumBytes = 24576;
+    public const int MaximumLessons = 20;
+
+    /// <summary>How long a snapshot may be trusted: the lifetime of the turn's reasoning reservation.</summary>
+    public const int MaximumAgeSeconds = 300;
+
+    public static readonly IReadOnlyList<string> Kinds =
+    [
+        ContextKinds.Facts,
+        ContextKinds.Profile,
+        ContextKinds.Goals,
+        ContextKinds.ApprovedOffers,
+        ContextKinds.Workstreams,
+    ];
+
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+    };
+
+    public async Task<ContextSnapshot?> BuildAsync(
+        OperationalMandateV1 mandate,
+        CancellationToken ct
+    )
+    {
+        if (
+            !ProfessionalLoopSwitches.On(configuration, mandate.ProfessionalType)
+            || !MemorySwitches.On(configuration, MemorySwitches.ContextRead)
+        )
+            return null;
+        try
+        {
+            var scope = new ContextScope(mandate.TenantId, mandate.RelationshipId);
+            var result = await read.ReadAsync(scope, mandate.RelationshipId, Kinds, ct);
+            var now = clock.GetUtcNow();
+            return Bound(result, now, await LessonsAsync(mandate, now, ct));
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "No context snapshot for the dispatch: {Type}.",
+                error.GetType().Name
+            );
+            return null;
+        }
+    }
+
+    /// <summary>Only with the improvement-ledger switch on, only this relationship's lessons that came from a platform-observed result, newest first and bounded. A failed read leaves the section out.</summary>
+    private async Task<SnapshotLedger?> LessonsAsync(
+        OperationalMandateV1 mandate,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (ledger is null || !MemorySwitches.On(configuration, MemorySwitches.ImprovementLedger))
+            return null;
+        try
+        {
+            var lessons = await ledger.IndependentLessonsAsync(
+                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
+                mandate.RelationshipId,
+                MaximumLessons,
+                ct
+            );
+            return new SnapshotLedger(
+                lessons
+                    .Select(lesson => new SnapshotLesson(
+                        lesson.LessonId,
+                        lesson.Text,
+                        lesson.SkillId,
+                        lesson.CreatedFromReconciliationId,
+                        Ledger.ResultDerivations.Independent
+                    ))
+                    .ToArray(),
+                now
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning("No ledger lessons in the snapshot: {Type}.", error.GetType().Name);
+            return null;
+        }
+    }
+
+    private static int Rank(string provenance) =>
+        provenance switch
+        {
+            ContextProvenance.Owner => 3,
+            ContextProvenance.Said or ContextProvenance.Observed => 2,
+            _ => 1,
+        };
+
+    /// <summary>
+    /// An earlier value of a key is flagged SUPERSEDED, and kept, when a later value of equal or higher authority exists (an owner correction over what was said).
+    /// Such a pair is the last thing dropped: oldest unpaired entries go first, and only when nothing else is left does a whole pair go together.
+    /// </summary>
+    public static ContextSnapshot Bound(
+        ContextReadResult result,
+        DateTimeOffset now,
+        SnapshotLedger? ledger = null
+    )
+    {
+        var kept = Kinds.ToDictionary(
+            kind => kind,
+            kind => result.Kinds.TryGetValue(kind, out var entries) ? entries.ToList() : [],
+            StringComparer.Ordinal
+        );
+        var paired = new HashSet<string>(StringComparer.Ordinal);
+        var facts = kept[ContextKinds.Facts];
+        foreach (var group in facts.GroupBy(entry => entry.Title, StringComparer.Ordinal))
+        foreach (var earlier in group.ToArray())
+        {
+            var later = group.FirstOrDefault(other =>
+                other.ObservedAt > earlier.ObservedAt
+                && Rank(other.Provenance) >= Rank(earlier.Provenance)
+                && other.Value.GetRawText() != earlier.Value.GetRawText()
+            );
+            if (later is null)
+                continue;
+            facts[facts.IndexOf(earlier)] = earlier with { State = "SUPERSEDED" };
+            paired.Add(earlier.Id);
+            paired.Add(later.Id);
+        }
+        var truncated = false;
+        while (
+            kept.Values.Sum(list => list.Count) > MaximumEntries || Size(kept, now) > MaximumBytes
+        )
+        {
+            var all = kept.Where(pair => pair.Value.Count > 0)
+                .SelectMany(pair =>
+                    pair.Value.Select(entry => new { Kind = pair.Key, Entry = entry })
+                )
+                .ToArray();
+            if (all.Length == 0)
+                break;
+            var oldest = all.Where(item => !paired.Contains(item.Entry.Id))
+                .DefaultIfEmpty(all[0])
+                .OrderBy(item => paired.Contains(item.Entry.Id) ? 1 : 0)
+                .ThenBy(item => item.Entry.ObservedAt ?? DateTimeOffset.MinValue)
+                .ThenBy(item => item.Entry.Id, StringComparer.Ordinal)
+                .First();
+            if (paired.Contains(oldest.Entry.Id))
+            {
+                oldest = all.Where(item => paired.Contains(item.Entry.Id))
+                    .OrderBy(item => item.Entry.ObservedAt ?? DateTimeOffset.MinValue)
+                    .ThenBy(item => item.Entry.Id, StringComparer.Ordinal)
+                    .First();
+                kept[oldest.Kind]
+                    .RemoveAll(entry =>
+                        entry.Title == oldest.Entry.Title && paired.Contains(entry.Id)
+                    );
+            }
+            else
+                kept[oldest.Kind].Remove(oldest.Entry);
+            truncated = true;
+        }
+        return new ContextSnapshot(
+            now,
+            truncated,
+            kept.ToDictionary(
+                pair => pair.Key,
+                pair => (IReadOnlyList<ContextEntry>)pair.Value,
+                StringComparer.Ordinal
+            ),
+            MaximumAgeSeconds,
+            ledger
+        );
+    }
+
+    private static int Size(Dictionary<string, List<ContextEntry>> kept, DateTimeOffset now) =>
+        JsonSerializer
+            .SerializeToUtf8Bytes(
+                new ContextSnapshot(
+                    now,
+                    false,
+                    kept.ToDictionary(
+                        pair => pair.Key,
+                        pair => (IReadOnlyList<ContextEntry>)pair.Value,
+                        StringComparer.Ordinal
+                    )
+                ),
+                Web
+            )
+            .Length;
+}

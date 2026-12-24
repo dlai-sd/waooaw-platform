@@ -237,7 +237,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'business',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-006',
+        agentRef: 'REQ-IND-006',
       },
       {
         fieldId: 'customers',
@@ -245,7 +245,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'audience',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-007',
+        agentRef: 'REQ-IND-007',
       },
       {
         fieldId: 'domain',
@@ -253,7 +253,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'business',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-005',
+        agentRef: 'REQ-IND-005',
       },
       {
         fieldId: 'website',
@@ -261,7 +261,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'sources',
         required: false,
         sensitive: false,
-        agentRef: 'DMA-IND-009',
+        agentRef: 'REQ-IND-009',
       },
       {
         fieldId: 'frequency',

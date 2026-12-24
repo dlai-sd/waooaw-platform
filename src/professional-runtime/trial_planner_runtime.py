@@ -858,6 +858,8 @@ def build_trial_planner_hook(
     llm_handler: Any | None = None,
     air_gateway: Any | None = None,
     holder: CredentialHolder | None = None,
+    proposal_gateway: Any | None = None,
+    adapter_gateway: Any | None = None,
 ) -> GatedPlannerHook | None:
     """Builds the planner hook with its real adapters, or None when something it cannot do without is missing (Business Platform, the workload
     credentials or the agent's data). The hook it returns does nothing until the Founder switches are exactly "true".
@@ -992,6 +994,10 @@ def build_trial_planner_hook(
             environment=environment,
             gateway=gateway,
             holder=holder,
+            proposal_gateway=proposal_gateway,
+            adapter_gateway=adapter_gateway,
+            billing_base_url=billing_base_url,
+            tls=tls,
         )
     return gated
 
@@ -1018,20 +1024,34 @@ def _employed_loop(
     environment: str,
     gateway: Any | None,
     holder: CredentialHolder | None,
+    proposal_gateway: Any | None = None,
+    adapter_gateway: Any | None = None,
+    billing_base_url: str | None = None,
+    tls: Any | None = None,
 ) -> Any | None:
     """The employed loop's runtime over the same signed routes, bridge and AIR adapter as the Trial, or None when its mint route cannot be built.
     It does nothing until dma_professional_loop_enabled is exactly "true" and the envelope carries a reservation. Without a policy route the text
-    gate has no policy check and fails closed."""
+    gate has no policy check and fails closed.
+
+    Execution has one path only: the planner's executor registers proposals through the delivered proposal applier (owner approval, then the
+    Constitutional Engine's step gate and the sandbox executor, all outside the loop), and the verifier is the declared verifying capability called
+    through the adapter gateway. Without the adapter gateway there is no verifier and no executor: a step is never completed."""
     from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime
     from intelligence.wiring import (
         EMPLOYED_OPERATION,
-        LedgerClientPort,
-        UnservedContextPort,
+        RuntimeKillSwitch,
+        SnapshotContextPort,
+        activation_from_mandate,
+        admitted_from_descriptor,
         admitted_from_mandate,
         context_reader,
-        ledger_reader,
+        executor_factory,
+        verify_factory,
     )
+    from proposal_applier import ProposalApplier
     from scheduler.gateway import POLICY_CHECK_OPERATION, POLICY_CHECK_PURPOSE, POLICY_CHECK_ROUTE
+    from offering_usage_client import estimate_enabled
+    from trial_spend import default_components
 
     try:
         mint = _signed_call(_bp_post(bp_base_url, http, credentials, MINT_ROUTE, holder), bridge, scope, True)
@@ -1057,6 +1077,23 @@ def _employed_loop(
     def context_for(relationship_id: str) -> ToolContext:
         return replace(scope.tool_context(relationship_id, environment), operation=EMPLOYED_OPERATION, mode="LIVE")
 
+    admitted: Any = admitted_from_mandate
+    verify_for = executor_for = None
+    gateway = adapter_gateway if adapter_gateway is not None else gateway
+    credit_hook: Any = None
+    if estimate_enabled(environ) and billing_base_url:
+        credit_hook = _credit_guard(billing_base_url, credentials, holder, tls, scope)
+    if gateway is not None and hasattr(gateway, "resolve_and_verify"):
+        runtime_version = environ.get("PR_RUNTIME_VERSION", "")
+
+        def activation_for(mandate: Any) -> Any:
+            return activation_from_mandate(mandate, runtime_version)
+
+        admitted = admitted_from_descriptor(gateway, environment, activation_for)
+        verify_for = verify_factory(declaration, gateway, environment, activation_for)
+        if proposal_gateway is not None:
+            executor_for = executor_factory(declaration, gateway, environment, activation_for, ProposalApplier(proposal_gateway))
+
     return EmployedLoopRuntime(
         declaration=declaration,
         scope=scope,
@@ -1075,10 +1112,46 @@ def _employed_loop(
         environment=environment,
         gateway=gateway,
         guards_directory=data_directory / "domain-guards",
-        admitted=admitted_from_mandate,
-        context_entries=context_reader(UnservedContextPort(), context_for, enabled=True),
-        ledger_answer=ledger_reader(LedgerClientPort(client), context_for, enabled=True),
+        admitted=admitted,
+        # The context is the snapshot the dispatch envelope carries; without one the runtime says it is not available.
+        context_entries=context_reader(SnapshotContextPort(None), context_for, enabled=True),
+        kill_switch=RuntimeKillSwitch(scope.turn, gateway),
+        verify_for=verify_for,
+        executor_for=executor_for,
+        step_rates=spend_rates(environ, data_directory),
+        step_components=default_components,
+        credit_guard=credit_hook,
+        employed_hold=True,
     )
+
+
+def _credit_guard(
+    billing_base_url: str, credentials: Path | None, holder: CredentialHolder | None, tls: Any | None, scope: TenantScope
+) -> Any | None:
+    """The delivered credit estimate as the employed spend port's guard, over the billing grants the registry holds; None when it cannot be built."""
+    from offering_usage_client import OfferingUsageClient, credit_guard
+
+    try:
+        if credentials is not None:
+            http = httpx.Client(
+                verify=str(credentials / "trust" / "ca-bundle.pem"),
+                cert=(
+                    str(credentials / "workloads" / "professional-runtime" / "tls-cert.pem"),
+                    str(credentials / "workloads" / "professional-runtime" / "tls-key.pem"),
+                ),
+                timeout=15.0,
+            )
+            client = OfferingUsageClient.from_credentials(billing_base_url, http, credentials)
+        elif holder is not None:
+            client = OfferingUsageClient.from_holder(
+                billing_base_url, holder_sync_client(tls or HotReloadClientTls(holder)), holder
+            )
+        else:
+            return None
+    except Exception as error:
+        logger.error("Employed credit estimate not built (%s)", type(error).__name__)
+        return None
+    return credit_guard(client, scope.tenant_for, scope.turn)
 
 
 def _signed_call(post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: TenantScope, with_tenant: bool) -> Any:

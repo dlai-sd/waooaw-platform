@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Binding;
 using Waooaw.BusinessPlatform.Services.Connections;
 
 namespace Waooaw.BusinessPlatform.Services;
@@ -118,13 +119,15 @@ public sealed class EmploymentRelationshipService
     private readonly ILogger<EmploymentRelationshipService> _logger;
     private readonly IPlatformAccountGateway? _platformAccounts;
     private readonly IProviderConnectionPurge? _connectionPurge;
+    private readonly IEmploymentPinWriter? _pinWriter;
 
     public EmploymentRelationshipService(
         IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
         IRelationshipConstitutionalGateway constitutionalGateway,
         ILogger<EmploymentRelationshipService> logger,
         IPlatformAccountGateway? platformAccounts = null,
-        IProviderConnectionPurge? connectionPurge = null
+        IProviderConnectionPurge? connectionPurge = null,
+        IEmploymentPinWriter? pinWriter = null
     )
     {
         _dbFactory = dbFactory;
@@ -132,6 +135,7 @@ public sealed class EmploymentRelationshipService
         _logger = logger;
         _platformAccounts = platformAccounts;
         _connectionPurge = connectionPurge;
+        _pinWriter = pinWriter;
     }
 
     /// <summary>One setup grant per relationship: the key is derived from the relationship, so a replay creates none.</summary>
@@ -423,6 +427,35 @@ public sealed class EmploymentRelationshipService
 
         try
         {
+            if (
+                _pinWriter is not null
+                && professionalAdmissionId.HasValue
+                && string.Equals(acquisitionEvidence?.Intent, "HIRE", StringComparison.Ordinal)
+            )
+            {
+                try
+                {
+                    await _pinWriter.StageHirePinsAsync(
+                        db,
+                        new HirePinContext(
+                            tenantId,
+                            relationshipId,
+                            professionalAdmissionId.Value,
+                            participantId,
+                            acquisitionEvidence!.AcquisitionIntentId,
+                            normalizedProfessionalType,
+                            normalizedProfessionalVersion!
+                        ),
+                        cancellationToken
+                    );
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    // Nothing is staged until every source has answered, so a failed source leaves no pin and the hire proceeds.
+                    _logger.LogWarning(exception, "Hire pins unavailable; none written");
+                }
+            }
+
             await db.SaveChangesAsync(cancellationToken);
             await OpenSetupGrantAsync(relationship, participantId, cancellationToken);
             return new AdmitRelationshipResult(relationship, true);

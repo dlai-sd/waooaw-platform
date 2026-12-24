@@ -48,6 +48,7 @@ from relationship_workspace import configure_relationship_workspace, service_lin
 from relationship_workspace import router as relationship_workspace_router
 from employment_protocol import configure_employment_protocol
 from employment_air_gateway import EmploymentAirGateway
+from adapter_gateway_factory import build_adapter_gateway
 from real_work_gateway import BusinessPlatformRealWorkGateway
 from trial_induction import AdapterTrialInductionClient, workload_uri_from_credentials
 from spend_client import WbeSpendClient
@@ -204,6 +205,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             httpx.AsyncClient(timeout=30.0),
         )
         application.state.trial_induction_client = trial_induction_client
+    # WC-225: the employed turn's adapter execution gateway; None (the delivered behaviour) unless EMPLOYED_ADAPTER_GATEWAY_ENABLED is "true".
+    application.state.adapter_gateway = build_adapter_gateway(os.environ, bearer=air_secret, workload_uri=pr_workload_uri)
     application.state.real_work_gateway = None
     application.state.real_work_spend_client = None
     real_work_gateway: BusinessPlatformRealWorkGateway | None = None
@@ -248,6 +251,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         llm_handler=getattr(application.state, "llm_tool_handler", None),
         air_gateway=getattr(application.state, "employment_air_gateway", None),
         holder=credential_holder if not workload_credentials else None,
+        proposal_gateway=real_work_gateway,
+        adapter_gateway=application.state.adapter_gateway,
     )
     # The handler the hook assembled for trial reads (None without a configured fetch worker); exposed so the same chain is the one that is tested.
     application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)

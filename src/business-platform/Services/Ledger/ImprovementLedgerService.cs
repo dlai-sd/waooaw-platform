@@ -393,6 +393,37 @@ public sealed class ImprovementLedgerService(
         );
     }
 
+    /// <summary>
+    /// The newest lessons of this relationship that came from a reconciliation of a platform-observed (INDEPENDENT) result. A lesson with no
+    /// reconciliation, or one whose result was only agent-stated, is never returned. Nothing is read across relationships.
+    /// </summary>
+    public async Task<IReadOnlyList<LessonRecord>> IndependentLessonsAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        int take,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.lessons");
+        var logical = Logical(await store.ResultsAsync(scope, ct));
+        var independent = (await store.ReconciliationsAsync(scope, ct))
+            .Where(row =>
+                logical.TryGetValue(row.ResultId, out var result)
+                && result.Derivation == ResultDerivations.Independent
+            )
+            .Select(row => row.ReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
+        return (await store.LessonsAsync(scope, ct))
+            .Where(row =>
+                row.CreatedFromReconciliationId is not null
+                && independent.Contains(row.CreatedFromReconciliationId)
+            )
+            .OrderByDescending(row => row.CreatedAt)
+            .ThenBy(row => row.LessonId, StringComparer.Ordinal)
+            .Take(take)
+            .ToArray();
+    }
+
     /// <summary>The change against the owner's baseline, or <c>not_enough_data</c>. Below the minimum days of measured results, or without a baseline, no score exists.</summary>
     public async Task<ImprovementScore> ScoreAsync(
         LedgerScope scope,

@@ -306,9 +306,17 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/FounderProfessionalTurnsController.cs",
+   "sha": "2f8f14212f5205c3",
+   "lines": 68,
+   "symbols": [
+    "class FounderProfessionalTurnsController:20"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/FounderQualityThresholdsController.cs",
-   "sha": "e5eb102a22de377a",
-   "lines": 229,
+   "sha": "4f030957de24feb8",
+   "lines": 239,
    "symbols": [
     "record QualityThresholdChangeRequest:16",
     "record QualityThresholdReasonRequest:24",
@@ -966,8 +974,8 @@
   },
   {
    "path": "src/business-platform/Infrastructure/EmploymentRelationshipDbContext.cs",
-   "sha": "cd03915571afecf4",
-   "lines": 2559,
+   "sha": "84cc5b522ff32105",
+   "lines": 2562,
    "symbols": [
     "enum EmploymentRelationshipState:8",
     "enum RelationshipParticipantRole:23",
@@ -1009,8 +1017,8 @@
     "class ChannelMessageDeduplication:672",
     "class RelationshipEvidenceExport:686",
     "class EmploymentRelationshipDbContext:702",
-    "class RelationshipStateCodec:2487",
-    "class RelationshipRoleCodec:2530"
+    "class RelationshipStateCodec:2490",
+    "class RelationshipRoleCodec:2533"
    ]
   },
   {
@@ -1177,10 +1185,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "d9ea4c3777f8e51a",
-   "lines": 1639,
+   "sha": "f19dc846111ee909",
+   "lines": 1643,
    "symbols": [
-    "class Program:1638"
+    "class Program:1642"
    ]
   },
   {
@@ -1874,6 +1882,77 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Binding/BindingRegistration.cs",
+   "sha": "6fb7f1c1af5ac25a",
+   "lines": 52,
+   "symbols": [
+    "class BindingRegistration:9"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Binding/EmploymentPinWriter.cs",
+   "sha": "cd70365e319e7f35",
+   "lines": 196,
+   "symbols": [
+    "class EmploymentRelationshipPin:8",
+    "class EmploymentPinModelConfiguration:21",
+    "record HirePinContext:48",
+    "interface IHirePinSource:59",
+    "interface IEmploymentPinWriter:67",
+    "class EmploymentPinWriter:80"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Binding/EmploymentUpgradeService.cs",
+   "sha": "84279c0d3239bc67",
+   "lines": 264,
+   "symbols": [
+    "enum UpgradeApprover:8",
+    "class UpgradeRefusedException:14",
+    "record UpgradeRequest:21",
+    "record RollbackRequest:32",
+    "class EmploymentUpgradeOptions:42",
+    "class EmploymentUpgradeService:55"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Binding/HirePinSources.cs",
+   "sha": "06bbd199e86581ae",
+   "lines": 194,
+   "symbols": [
+    "class ContextSchemaPin:18",
+    "class PlatformHirePinSource:34",
+    "class AcquisitionQuoteCostPolicyPinSource:80",
+    "class NoHirePinSource:104",
+    "class ExperienceDomainBlockPinSource:117"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Binding/PostgresEmploymentPinReader.cs",
+   "sha": "01d293ed200bfd46",
+   "lines": 200,
+   "symbols": [
+    "record PinRow:7",
+    "class VersionBindingAssembler:18",
+    "class PostgresEmploymentPinReader:94"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Binding/VersionBinding.cs",
+   "sha": "00850b7ac721bac1",
+   "lines": 103,
+   "symbols": [
+    "record PromptLayerPin:6",
+    "record DomainBlockPin:12",
+    "record ModelProfilePin:18",
+    "record VersionBindingV1:28",
+    "interface IEmploymentPinReader:77",
+    "record PinInput:85",
+    "class PinElements:86",
+    "class PinSources:96"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Booking/ApprovalBookingSecondAct.cs",
    "sha": "f8bd4b0c3a38fc0e",
    "lines": 122,
@@ -2195,6 +2274,18 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
+   "sha": "e56cbfbe755412f2",
+   "lines": 245,
+   "symbols": [
+    "record ContextSnapshot:16",
+    "record SnapshotLedger:28",
+    "record SnapshotLesson:32",
+    "interface IContextSnapshotBuilder:40",
+    "class ContextSnapshotBuilder:51"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Context/ContextStores.cs",
    "sha": "2615023f86017889",
    "lines": 259,
@@ -2205,6 +2296,19 @@
     "class PostgresContextFactStore:107",
     "interface IObservationFactSource:198",
     "class PostgresObservationFactSource:207"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/HeldSkillsReader.cs",
+   "sha": "efa9ed710f70e20f",
+   "lines": 167,
+   "symbols": [
+    "record HeldSkill:11",
+    "interface IHeldSkillCandidates:21",
+    "class AdmittedSkillCandidates:27",
+    "record HeldSkillsResult:98",
+    "interface IHeldSkillsReader:103",
+    "class HeldSkillsReader:110"
    ]
   },
   {
@@ -2237,8 +2341,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "e94c16e5ebbcc3ce",
-   "lines": 46,
+   "sha": "160fd5d6af1ace16",
+   "lines": 50,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -2469,11 +2573,11 @@
   },
   {
    "path": "src/business-platform/Services/ConversationRuntimeEventWorker.cs",
-   "sha": "8037dd185c92561f",
-   "lines": 304,
+   "sha": "08d60cc75a965391",
+   "lines": 318,
    "symbols": [
     "class ConversationRuntimeEventWorker:8",
-    "class ConversationRuntimeEventHostedService:249"
+    "class ConversationRuntimeEventHostedService:263"
    ]
   },
   {
@@ -2938,17 +3042,17 @@
   },
   {
    "path": "src/business-platform/Services/EmploymentRelationshipService.cs",
-   "sha": "bdd5667f7c6687a3",
-   "lines": 1145,
+   "sha": "68c5806a984945cc",
+   "lines": 1178,
    "symbols": [
-    "record AdmitRelationshipResult:14",
-    "record RelationshipAcquisitionEvidence:16",
-    "record EmploymentRelationshipListItem:25",
-    "record EmploymentRelationshipListPage:33",
-    "record EmergencyStopReleaseAuthorization:38",
-    "class IllegalRelationshipTransitionException:48",
-    "class ProfessionalAdmissionBindingException:53",
-    "class EmploymentRelationshipService:58"
+    "record AdmitRelationshipResult:15",
+    "record RelationshipAcquisitionEvidence:17",
+    "record EmploymentRelationshipListItem:26",
+    "record EmploymentRelationshipListPage:34",
+    "record EmergencyStopReleaseAuthorization:39",
+    "class IllegalRelationshipTransitionException:49",
+    "class ProfessionalAdmissionBindingException:54",
+    "class EmploymentRelationshipService:59"
    ]
   },
   {
@@ -3355,16 +3459,16 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "4e5cbbe7dccd82bd",
-   "lines": 991,
+   "sha": "37daaef2f3b556ef",
+   "lines": 1060,
    "symbols": [
     "interface IConversationBatchExecutionGateway:17",
     "class HttpConversationExecutionGateway:29",
-    "record BatchExecutionSource:45",
-    "record BatchStartRequest:59",
-    "record BatchExecutionReceipt:69",
-    "record PreparedBatchExecution:81",
-    "record ExecutionText:141"
+    "record BatchExecutionSource:48",
+    "record BatchStartRequest:62",
+    "record BatchExecutionReceipt:72",
+    "record PreparedBatchExecution:84",
+    "record ExecutionText:144"
    ]
   },
   {
@@ -3722,8 +3826,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
-   "sha": "dc975639f2547944",
-   "lines": 519,
+   "sha": "31a1922cad1643d6",
+   "lines": 550,
    "symbols": [
     "record LedgerOptions:15",
     "interface IGoalBaselineSource:18",
@@ -4561,6 +4665,22 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/ProfessionalTrace/ProfessionalTurnTraceService.cs",
+   "sha": "fc4323648a4f150b",
+   "lines": 180,
+   "symbols": [
+    "record ProfessionalTurnTrace:11",
+    "record TraceVersion:27",
+    "record TraceAdapter:29",
+    "record TraceModelRoute:35",
+    "record TraceDecision:37",
+    "record TraceReservation:39",
+    "record TraceExecution:41",
+    "record TraceReason:43",
+    "class ProfessionalTurnTraceService:54"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/PromptLayers/InferenceKindAdmission.cs",
    "sha": "ff2fe607e282c044",
    "lines": 108,
@@ -4573,8 +4693,8 @@
   },
   {
    "path": "src/business-platform/Services/PromptLayers/PromptLayers.cs",
-   "sha": "bfd5691cfe5cb178",
-   "lines": 185,
+   "sha": "8658cbc654e15514",
+   "lines": 199,
    "symbols": [
     "class PromptLayerException:11",
     "record PromptLayer:15",
@@ -4584,7 +4704,7 @@
     "record ComposedPrompt:47",
     "class PromptLayerRules:49",
     "class PromptComposer:81",
-    "class PromptLayerService:138"
+    "class PromptLayerService:152"
    ]
   },
   {
@@ -4979,42 +5099,43 @@
   },
   {
    "path": "src/business-platform/Services/QualityThresholds/QualityThresholdService.cs",
-   "sha": "5465e22b734bcbc2",
-   "lines": 581,
+   "sha": "97429670dfdd7443",
+   "lines": 623,
    "symbols": [
     "enum ThresholdSetStatus:9",
-    "record ThresholdValueView:21",
-    "record ThresholdEventView:40",
-    "record ThresholdFloorView:50",
-    "record ThresholdTypeView:57",
-    "record ThresholdListView:62",
-    "record ThresholdSetResult:70",
-    "record ThresholdSnapshotValue:76",
-    "record ThresholdSnapshotEvent:84",
-    "record ThresholdSnapshot:105",
-    "record ThresholdReceipt:118",
-    "interface IProfessionalTypeSource:126",
-    "class PostgresProfessionalTypeSource:133",
-    "class FixedProfessionalTypeSource:151",
-    "class QualityThresholdService:163"
+    "record ThresholdStepUp:24",
+    "record ThresholdValueView:48",
+    "record ThresholdEventView:67",
+    "record ThresholdFloorView:77",
+    "record ThresholdTypeView:84",
+    "record ThresholdListView:89",
+    "record ThresholdSetResult:97",
+    "record ThresholdSnapshotValue:103",
+    "record ThresholdSnapshotEvent:111",
+    "record ThresholdSnapshot:134",
+    "record ThresholdReceipt:147",
+    "interface IProfessionalTypeSource:155",
+    "class PostgresProfessionalTypeSource:162",
+    "class FixedProfessionalTypeSource:180",
+    "class QualityThresholdService:192"
    ]
   },
   {
    "path": "src/business-platform/Services/QualityThresholds/QualityThresholdStore.cs",
-   "sha": "599b189508ea5f74",
-   "lines": 592,
+   "sha": "93a0effe8225906d",
+   "lines": 625,
    "symbols": [
     "record ThresholdEvent:12",
-    "record ThresholdOverride:30",
-    "record ThresholdSnapshotRecord:40",
-    "record ThresholdChange:52",
-    "enum ThresholdApplyOutcome:65",
-    "record ThresholdApplyResult:72",
-    "class ThresholdActions:74",
-    "class ThresholdChain:81",
-    "interface IQualityThresholdStore:181",
-    "class InMemoryQualityThresholdStore:195",
-    "class PostgresQualityThresholdStore:312"
+    "record ThresholdOverride:32",
+    "record ThresholdSnapshotRecord:42",
+    "record ThresholdChange:54",
+    "enum ThresholdApplyOutcome:69",
+    "record ThresholdApplyResult:76",
+    "class ThresholdActions:78",
+    "class ThresholdChain:85",
+    "interface IQualityThresholdStore:201",
+    "class InMemoryQualityThresholdStore:215",
+    "class PostgresQualityThresholdStore:336"
    ]
   },
   {
@@ -5728,23 +5849,25 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
-   "sha": "de7c1fab4b39859c",
-   "lines": 517,
+   "sha": "a8b7a08a415d7c35",
+   "lines": 621,
    "symbols": [
     "record ReasoningReservation:19",
-    "class OfferingUsageStates:27",
-    "class ProfessionalLoopSwitches:38",
-    "record ReasoningAllowanceParts:56",
-    "class ReasoningAllowanceIdentity:68",
-    "interface IReasoningReservationLedger:146",
-    "class InMemoryReasoningReservationLedger:153",
-    "interface IEmployedReservationProof:186",
-    "class EmployedReasoningReservationProof:203",
-    "interface IReasoningMandates:255",
-    "interface IReasoningPassUsage:266",
-    "interface IProfessionalReasoningReservations:277",
-    "class NoReasoningReservations:297",
-    "class BillingReasoningReservations:326"
+    "record ReasoningSpend:30",
+    "class ReasoningMeteringAnomalies:68",
+    "class OfferingUsageStates:90",
+    "class ProfessionalLoopSwitches:101",
+    "record ReasoningAllowanceParts:119",
+    "class ReasoningAllowanceIdentity:131",
+    "interface IReasoningReservationLedger:209",
+    "class InMemoryReasoningReservationLedger:216",
+    "interface IEmployedReservationProof:249",
+    "class EmployedReasoningReservationProof:266",
+    "interface IReasoningMandates:318",
+    "interface IReasoningPassUsage:329",
+    "interface IProfessionalReasoningReservations:340",
+    "class NoReasoningReservations:370",
+    "class BillingReasoningReservations:399"
    ]
   },
   {
@@ -6706,7 +6829,7 @@
   },
   {
    "path": "tests/business-platform.Tests/AcquisitionControllerTests.cs",
-   "sha": "6aa259093db96d97",
+   "sha": "08844fc87dd852de",
    "lines": 1587,
    "symbols": [
     "class AcquisitionControllerTests:21"
@@ -7018,6 +7141,22 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs",
+   "sha": "49edb38b18a1b2ee",
+   "lines": 487,
+   "symbols": [
+    "class Wc225BindingPinsTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Binding/Wc225UpgradeActTests.cs",
+   "sha": "6ea13732e4cf6f91",
+   "lines": 442,
+   "symbols": [
+    "class Wc225UpgradeActTests:16"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Booking/BookingBranchTests.cs",
    "sha": "23641cc528f50323",
    "lines": 1153,
@@ -7121,8 +7260,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Context/Wc225WorkstreamsKindTests.cs",
-   "sha": "4b5e470e54144a63",
-   "lines": 215,
+   "sha": "0da45ce58b0bde81",
+   "lines": 208,
    "symbols": [
     "class Wc225WorkstreamsKindTests:13"
    ]
@@ -7334,8 +7473,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs",
-   "sha": "3b63e5a72c1b9fee",
-   "lines": 1842,
+   "sha": "4ce1261a8b9581a7",
+   "lines": 2014,
    "symbols": [
     "class HttpConversationExecutionGatewayTests:19"
    ]
@@ -7407,7 +7546,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/TrialConversationFixture.cs",
-   "sha": "ffe1c9489a1b4454",
+   "sha": "d69b64c11762063e",
    "lines": 240,
    "symbols": [
     "class TrialConversationOptions:14",
@@ -8048,7 +8187,7 @@
   },
   {
    "path": "tests/business-platform.Tests/EmploymentWorkspacePostgresIntegrationTests.cs",
-   "sha": "25b814da6bf01004",
+   "sha": "e8d9551150140af4",
    "lines": 432,
    "symbols": [
     "class EmploymentWorkspacePostgresIntegrationTests:24"
@@ -8224,7 +8363,7 @@
   },
   {
    "path": "tests/business-platform.Tests/HireEndToEndChainPostgresTests.cs",
-   "sha": "465dd383eea3a348",
+   "sha": "d5691e237b864274",
    "lines": 1106,
    "symbols": [
     "class HireChainDatabase:35",
@@ -9462,11 +9601,19 @@
   },
   {
    "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdPostgresTests.cs",
-   "sha": "16ac9d2641bd5f55",
-   "lines": 257,
+   "sha": "6578c256df4f66d9",
+   "lines": 263,
    "symbols": [
     "class Wc225ThresholdDatabase:12",
-    "class QualityThresholdPostgresTests:54"
+    "class QualityThresholdPostgresTests:60"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdStepUpRecordTests.cs",
+   "sha": "50a68adeb172389a",
+   "lines": 303,
+   "symbols": [
+    "class QualityThresholdStepUpRecordTests:11"
    ]
   },
   {
@@ -10330,6 +10477,61 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225ContextSnapshotTests.cs",
+   "sha": "6067e70be293235d",
+   "lines": 100,
+   "symbols": [
+    "class Wc225ContextSnapshotTests:9"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225HeldSkillsTests.cs",
+   "sha": "349388b72ff1cdab",
+   "lines": 144,
+   "symbols": [
+    "class Wc225HeldSkillsTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225IsolationTests.cs",
+   "sha": "7057db278e2c43ed",
+   "lines": 476,
+   "symbols": [
+    "class Wc225Clock:17",
+    "class Wc225SilentDenials:22",
+    "class Wc225TurnStore:34",
+    "class Wc225Billing:89",
+    "class Held:91",
+    "class Wc225Mandates:171",
+    "class Wc225Kit:190",
+    "class Wc225IsolationTests:344"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225SnapshotLedgerAndFreshnessTests.cs",
+   "sha": "c4138cda387f272a",
+   "lines": 262,
+   "symbols": [
+    "class Wc225SnapshotLedgerAndFreshnessTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225SpendSettlementTests.cs",
+   "sha": "3c7e00b34f9b2ca9",
+   "lines": 140,
+   "symbols": [
+    "class Wc225SpendSettlementTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc225TurnTraceTests.cs",
+   "sha": "cfde1789a61ad5d1",
+   "lines": 172,
+   "symbols": [
+    "class Wc225TurnTraceTests:15"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/WhatsAppJourneyServiceTests.cs",
    "sha": "3b2caef474210858",
    "lines": 2412,
@@ -10355,7 +10557,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Workbench/EmploymentWorkspaceBootstrapperTests.cs",
-   "sha": "fa49073a2dd5f493",
+   "sha": "2580e8623b584e08",
    "lines": 543,
    "symbols": [
     "class EmploymentWorkspaceBootstrapperTests:20"

@@ -803,6 +803,178 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         }
     }
 
+    private sealed class FixedSnapshot(
+        Waooaw.BusinessPlatform.Services.Context.ContextSnapshot? snapshot
+    ) : Waooaw.BusinessPlatform.Services.Context.IContextSnapshotBuilder
+    {
+        public Task<Waooaw.BusinessPlatform.Services.Context.ContextSnapshot?> BuildAsync(
+            OperationalMandateV1 mandate,
+            CancellationToken ct
+        ) => Task.FromResult(snapshot);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task TheEnvelopeCarriesTheContextSnapshotOnlyForALoopTurnThatHasOne(
+        bool switchOn,
+        bool hasSnapshot
+    )
+    {
+        var mandate = Mandate();
+        string? body = null;
+        using var client = new HttpClient(
+            new StubHandler(request =>
+            {
+                body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                return Acknowledgement();
+            })
+        )
+        {
+            BaseAddress = new Uri("https://professional-runtime/"),
+        };
+        var factory = new Mock<IHttpClientFactory>();
+        factory
+            .Setup(value => value.CreateClient("ConversationProfessionalRuntime"))
+            .Returns(client);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [ProfessionalLoopSwitches.KeyFor(mandate.ProfessionalType)] = switchOn
+                        ? "true"
+                        : "false",
+                }
+            )
+            .Build();
+        var snapshot = hasSnapshot
+            ? new Waooaw.BusinessPlatform.Services.Context.ContextSnapshot(
+                DateTimeOffset.UnixEpoch,
+                false,
+                new Dictionary<
+                    string,
+                    IReadOnlyList<Waooaw.BusinessPlatform.Services.Context.ContextEntry>
+                >()
+            )
+            : null;
+        var gateway = new HttpConversationExecutionGateway(
+            factory.Object,
+            _identity,
+            null,
+            null,
+            configuration,
+            null,
+            null,
+            null,
+            null,
+            new FixedSnapshot(snapshot)
+        );
+
+        await Start(gateway, mandate);
+
+        using var document = JsonDocument.Parse(body!);
+        Assert.Equal(
+            switchOn && hasSnapshot,
+            document.RootElement.TryGetProperty("contextSnapshot", out _)
+        );
+        Assert.False(document.RootElement.TryGetProperty("binding", out _));
+    }
+
+    private sealed class FixedHeld(Waooaw.BusinessPlatform.Services.Context.HeldSkillsResult result)
+        : Waooaw.BusinessPlatform.Services.Context.IHeldSkillsReader
+    {
+        public Task<Waooaw.BusinessPlatform.Services.Context.HeldSkillsResult> ReadAsync(
+            OperationalMandateV1 mandate,
+            CancellationToken ct
+        ) => Task.FromResult(result);
+    }
+
+    [Theory]
+    [InlineData(true, "held")]
+    [InlineData(true, "unavailable")]
+    [InlineData(false, "held")]
+    public async Task TheEnvelopeCarriesHeldSkillsOrTheUnavailableMarkerOnlyForALoopTurn(
+        bool switchOn,
+        string mode
+    )
+    {
+        var mandate = Mandate();
+        string? body = null;
+        using var client = new HttpClient(
+            new StubHandler(request =>
+            {
+                body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                return Acknowledgement();
+            })
+        )
+        {
+            BaseAddress = new Uri("https://professional-runtime/"),
+        };
+        var factory = new Mock<IHttpClientFactory>();
+        factory
+            .Setup(value => value.CreateClient("ConversationProfessionalRuntime"))
+            .Returns(client);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [ProfessionalLoopSwitches.KeyFor(mandate.ProfessionalType)] = switchOn
+                        ? "true"
+                        : "false",
+                }
+            )
+            .Build();
+        var result =
+            mode == "held"
+                ? new Waooaw.BusinessPlatform.Services.Context.HeldSkillsResult(
+                    [new Waooaw.BusinessPlatform.Services.Context.HeldSkill("SKILL_ONE", "1.0.0")],
+                    false
+                )
+                : new Waooaw.BusinessPlatform.Services.Context.HeldSkillsResult(null, true);
+        var gateway = new HttpConversationExecutionGateway(
+            factory.Object,
+            _identity,
+            null,
+            null,
+            configuration,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            new FixedHeld(result)
+        );
+
+        await Start(gateway, mandate);
+
+        using var document = JsonDocument.Parse(body!);
+        var root = document.RootElement;
+        if (!switchOn)
+        {
+            Assert.False(root.TryGetProperty("heldSkills", out _));
+            Assert.False(root.TryGetProperty("heldSkillsUnavailable", out _));
+        }
+        else if (mode == "held")
+        {
+            Assert.Equal(
+                "SKILL_ONE",
+                root.GetProperty("heldSkills")[0].GetProperty("skillId").GetString()
+            );
+            Assert.Equal(
+                "1.0.0",
+                root.GetProperty("heldSkills")[0].GetProperty("skillVersion").GetString()
+            );
+            Assert.False(root.TryGetProperty("heldSkillsUnavailable", out _));
+        }
+        else
+        {
+            Assert.False(root.TryGetProperty("heldSkills", out _));
+            Assert.True(root.GetProperty("heldSkillsUnavailable").GetBoolean());
+        }
+    }
+
     [Fact]
     public async Task AnAllowanceReservedForADispatchThatFailsIsGivenBack()
     {

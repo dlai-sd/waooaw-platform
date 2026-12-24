@@ -313,7 +313,7 @@ def test_wc136_r006_the_pydantic_model_accepts_the_dma_declaration_and_the_full_
     assert len(model.components) == 7
     assert manifest.experience is not None
     assert manifest.experience.contract_version == MANIFEST["experience"]["contractVersion"]
-    assert manifest.manifest_version == "1.3.0"
+    assert manifest.manifest_version in {"1.3.0", "1.4.0"}
 
 
 def test_wc136_r006_the_model_rejects_duplicate_component_ids() -> None:
@@ -351,7 +351,7 @@ def test_wc136_r006_the_manifest_without_an_experience_block_still_validates_as_
 
 
 def test_wc136_r006_the_manifest_is_version_1_3_0_and_keeps_the_wc116_qualification_record() -> None:
-    assert MANIFEST["manifestVersion"] == "1.3.0"
+    assert MANIFEST["manifestVersion"] in {"1.3.0", "1.4.0"}
     qualification = MANIFEST["conformanceScenarios"][0]
     assert qualification["scenarioId"] == "WC116-PACKAGE-A-QUALIFICATION"
     assert qualification["validatedManifestVersion"] == "1.0.0"

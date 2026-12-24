@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from intelligence.verification_gate import (
+    INDETERMINATE,
+    MEANINGS,
     complete_on_result,
     verdict_slot,
     verifying_capabilities,
@@ -24,6 +26,27 @@ from planner_declaration import PlannerDeclaration
 
 EXECUTING_ACTIONS = frozenset({"PROPOSE", "OBSERVE"})
 Verify = Callable[[Mapping[str, str]], Any]
+FALLBACK_LANGUAGE = "en-IN"
+VERDICT_LINE_KEYS = {
+    "VERIFIED": "verdict.verified.line",
+    "NOT_VERIFIED": "verdict.not_verified.line",
+    "INDETERMINATE": "verdict.indeterminate.line",
+    "CONFLICTING": "verdict.conflicting.line",
+    "NO_CHANGE": "verdict.no_change.line",
+}
+
+
+def verdict_line(declaration: PlannerDeclaration, verdict: str, language: str = FALLBACK_LANGUAGE, script: str = "native") -> str:
+    """The plain line of a verdict in the owner's language and script, from the declaration's own texts (the romanised line from its guards, as the
+    guard lines are). A declaration that holds no such text, or a language it has no line for, falls back to English; never to a guess."""
+    verdict = verdict if verdict in VERDICT_LINE_KEYS else INDETERMINATE
+    key = VERDICT_LINE_KEYS[verdict]
+    if script == "romanised" and language != FALLBACK_LANGUAGE:
+        romanised = (declaration.guards.get("romanisedLines") or {}).get(key, {}).get(language)
+        if romanised:
+            return str(romanised)
+    by_language = declaration.texts.get(key) or {}
+    return str(by_language.get(language) or by_language.get(FALLBACK_LANGUAGE) or MEANINGS[verdict])
 
 
 @dataclass(frozen=True)
@@ -65,9 +88,11 @@ def verify_executions(
     verify: Verify | None,
     *,
     offered: Collection[str] | None = None,
+    language: str = FALLBACK_LANGUAGE,
+    script: str = "native",
 ) -> dict[int, StepVerification]:
     """One verification per executed step that has a declared verifier, by step index. `offered` limits the verifiers to the discovered, eligible
-    ones; a verifier that is not offered, or no `verify` at all, is INDETERMINATE and completes nothing."""
+    ones; a verifier that is not offered, or no `verify` at all, is INDETERMINATE and completes nothing. The verdict line is in the owner's language."""
     found: dict[int, StepVerification] = {}
     for record in records:
         capability_id = executed_capability(record)
@@ -85,9 +110,22 @@ def verify_executions(
         shown = completions[0] if pending is None else completions[pending]
         slot = verdict_slot(results[0] if pending is None else results[pending])
         found[int(record["stepIndex"])] = StepVerification(
-            int(record["stepIndex"]), capability_id, verifiers, pending is None, shown.verdict, shown.line, slot
+            int(record["stepIndex"]),
+            capability_id,
+            verifiers,
+            pending is None,
+            shown.verdict,
+            verdict_line(declaration, shown.verdict, language, script),
+            slot,
         )
     return found
 
 
-__all__ = ["EXECUTING_ACTIONS", "StepVerification", "executed_capability", "verify_executions"]
+__all__ = [
+    "EXECUTING_ACTIONS",
+    "VERDICT_LINE_KEYS",
+    "StepVerification",
+    "executed_capability",
+    "verdict_line",
+    "verify_executions",
+]

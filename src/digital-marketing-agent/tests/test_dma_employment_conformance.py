@@ -124,6 +124,23 @@ def test_manifest_and_induction_are_exact_closed_package_a_contracts() -> None:
         subject.manifest("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0", "2.0.0")
 
 
+def test_an_older_1_3_0_manifest_is_still_served_without_the_additive_members() -> None:
+    subject = semantics(frozenset({"MARKET_RESEARCH_AND_MATURITY"}))
+
+    older = subject.manifest("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0", "1.3.0")
+    current = subject.manifest("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0", "1.4.0")
+
+    assert older.manifest_version == "1.3.0" and current.manifest_version == "1.4.0"
+    assert older.experience is not None and current.experience is not None
+    assert older.experience.regulated_constraints is None and current.experience.regulated_constraints
+    assert [block.block_id for block in older.experience.domain_blocks] == [
+        "MARKETING_MATURITY_SUMMARY",
+        "CONTENT_CALENDAR_PREVIEW",
+    ]
+    assert all(block.kind is None for block in older.experience.domain_blocks)
+    assert subject.induction_requirements(RELATIONSHIP, "1.3.0").manifest_version == "1.3.0"
+
+
 def test_compatibility_tuple_requires_exact_source_and_evidence_identities() -> None:
     result = resolve_compatibility_tuple(
         "a" * 40,
@@ -133,7 +150,7 @@ def test_compatibility_tuple_requires_exact_source_and_evidence_identities() -> 
     assert result["professionalTypeId"] == "DIGITAL_MARKETING_LOCAL_SERVICE"
     assert result["professionalVersion"] == "1.0.0"
     assert result["specificationRevision"] == "3.1"
-    assert result["manifestVersion"] == "1.3.0"
+    assert result["manifestVersion"] in {"1.3.0", "1.4.0"}
     assert result["sourceCommit"] == "a" * 40
     assert result["evidenceDigest"] == "sha256:" + "b" * 64
     with pytest.raises(ValueError, match="DMA_SOURCE_COMMIT_INVALID"):
