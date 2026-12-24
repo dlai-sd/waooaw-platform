@@ -1,0 +1,36 @@
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+  Determining projects to restore...
+  Restored /workspace/src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/Waooaw.Generated.WbeEmployment.csproj (in 1.77 sec).
+  Restored /workspace/src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/Waooaw.Generated.DomainEmployment.csproj (in 1.77 sec).
+  Restored /workspace/src/business-platform/business-platform.csproj (in 1.82 sec).
+  Restored /workspace/tests/business-platform.Tests/business-platform.Tests.csproj (in 1.82 sec).
+  Waooaw.Generated.WbeEmployment -> /workspace/src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/bin/Debug/net9.0/Waooaw.Generated.WbeEmployment.dll
+  Waooaw.Generated.DomainEmployment -> /workspace/src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/bin/Debug/net9.0/Waooaw.Generated.DomainEmployment.dll
+  business-platform -> /workspace/src/business-platform/bin/Debug/net9.0/BusinessPlatform.dll
+  business-platform.Tests -> /workspace/tests/business-platform.Tests/bin/Debug/net9.0/business-platform.Tests.dll
+Test run for /workspace/tests/business-platform.Tests/bin/Debug/net9.0/business-platform.Tests.dll (.NETCoreApp,Version=v9.0)
+VSTest version 17.14.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.20)
+[xUnit.net 00:00:00.83]   Discovering: business-platform.Tests
+[xUnit.net 00:00:01.77]   Discovered:  business-platform.Tests
+[xUnit.net 00:00:01.79]   Starting:    business-platform.Tests
+  Passed Waooaw.BusinessPlatform.Tests.PinnedTemporalTestEnvironmentTests.MissingServerIsDeniedWithoutDownloading [8 ms]
+  Passed Waooaw.BusinessPlatform.Tests.PinnedTemporalTestEnvironmentTests.ModifiedServerIsDeniedWithoutExecution [1 ms]
+  Passed Waooaw.BusinessPlatform.Tests.PinnedTemporalTestEnvironmentTests.RunnerSuppliesTheExactTemporalTestServer [501 ms]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_ChecksStatusExactlyOnce [2 s]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_TrialNotConverted_MarksLapsed [258 ms]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_TrialAlreadyConverted_SkipsLapse [245 ms]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_StatusUnknown_RemainsUnresolved [245 ms]
+[xUnit.net 00:00:05.54]   Finished:    business-platform.Tests
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_AlreadyExpiredTrial_CompletesAndMarksLapsed [252 ms]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_BeforeExpiry_SendsReminderActivity [256 ms]
+  Passed Waooaw.BusinessPlatform.Tests.TrialExpiryWorkflowTests.Workflow_ConversionRace_RemainsBillingOnly [246 ms]
+
+Test Run Successful.
+Total tests: 10
+     Passed: 10
+ Total time: 6.2540 Seconds
+EXIT 0
