@@ -195,6 +195,9 @@ BASELINE = {
     "web/lib/public-home-content.ts",
     # Strategy page family path; fix: neutral family name.
     "web/middleware.ts",
+    # Test fixture requirement refs ('DMA-IND-nnn') pinned by web/lib/workbench/model.test.ts through the declared profile
+    # field mapping; owner: WC-174 owner; fix: read the refs from the declared requirement set, then rename the fixtures.
+    "web/components/operation/operation-test-data.ts",
 }
 
 
