@@ -1,0 +1,242 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-227
+contract_path: work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md
+contract_digest: 8b148d104208c57288bc8424c5712a61d6dc2a4382aab024a34bcdf408aae5a0
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) after Founder acceptance and authorisation; Chief Solution Architect owns the contract
+  evidence_class: Executed synthetic customer and Founder journeys through authorised routes, labelled by evidence class, bound to the exact candidate commit
+  initial_state: new
+  dependencies: Founder acceptance and execution authorisation (F7); live steps also need F1 to F4; no live spend is assumed
+  completion_rule: Complete only when the measurable acceptance is met at the recorded head on live or governed evidence; scripted output and a merge never make a row PASS
+  residual_risk: Synthetic evidence shows professional behaviour, not real customer adoption or commercial success
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC227-R001
+    source: Founder assignment section 4
+    observable_outcome: Driver-only dossiers for six businesses exist and the professional receives none of the facts it is expected to discover
+    test_path_or_plan: Dossier catalogue under existing synthetic customer assets; input-inspection test on the professional's context
+  - <<: *defaults
+    requirement_id: WC227-R002
+    source: Founder assignment sections 4 and 6
+    observable_outcome: Trial, Jigsaw and package recommendation per business with recommendation varying by affordability and maturity
+    test_path_or_plan: Customer-boundary journeys extending S40 and conversation scenarios; rubric scoring
+    dependencies: D1, D5, F1 to F4
+  - <<: *defaults
+    requirement_id: WC227-R003
+    source: Founder assignment section 5
+    observable_outcome: Coverage matrix, sealed held-out set and repeat counts fixed before execution
+    test_path_or_plan: Committed matrix and held-out hash checked before the first live run
+  - <<: *defaults
+    requirement_id: WC227-R004
+    source: Founder assignment section 7
+    observable_outcome: Eleven DMA responsibilities classified implemented, partial, unavailable or blocked and each examined
+    test_path_or_plan: Responsibility table derived from code and tests, then exercised
+  - <<: *defaults
+    requirement_id: WC227-R005
+    source: Founder assignment sections 4 and 7
+    observable_outcome: Expertise across six business domains including dental ethics and privacy
+    test_path_or_plan: Domain scenarios scored on the WC-225 rubric with transcripts
+    dependencies: D4, D8
+  - <<: *defaults
+    requirement_id: WC227-R006
+    source: Founder assignment section 4
+    observable_outcome: WAOOAW employing its own DMA across at least three offerings and audiences
+    test_path_or_plan: Self-marketing scenarios under the customer and Founder boundaries
+  - <<: *defaults
+    requirement_id: WC227-R007
+    source: Founder assignment section 6 induction
+    observable_outcome: Trial knowledge continues into hire without unnecessary repetition
+    test_path_or_plan: Repeated-question rate measured against a pre-registered limit in hire and setup walk
+  - <<: *defaults
+    requirement_id: WC227-R008
+    source: Founder assignment sections 6 to 8
+    observable_outcome: Goals, monthly plans and DMA-chosen skill composition judged
+    test_path_or_plan: Goal and planning walk extended; skill choice judged without a supplied skill list
+  - <<: *defaults
+    requirement_id: WC227-R009
+    source: Founder assignment section 6 last paragraph
+    observable_outcome: Extended employment simulated through the existing lifecycle and time mechanism PIT selects within approved boundaries
+    test_path_or_plan: Inspect lifecycle and scheduler; select and run through an authorised mechanism or report the limitation; escalate only a new mechanism or authority change
+    dependencies: F8 only if no existing mechanism qualifies
+  - <<: *defaults
+    requirement_id: WC227-R010
+    source: Founder assignment sections 6 and 12
+    observable_outcome: Authorised professional work executed through governed execution against sandbox providers with independent verification
+    test_path_or_plan: Journey publish and operation specs and outcome-proof scenarios with approvals and verification records
+    dependencies: D2
+  - <<: *defaults
+    requirement_id: WC227-R011
+    source: Founder assignment section 6 performance observation
+    observable_outcome: Explicitly synthetic performance evidence interpreted correctly and kept labelled
+    test_path_or_plan: Synthetic metrics with known truth compared to the professional's interpretation
+  - <<: *defaults
+    requirement_id: WC227-R012
+    source: Founder assignment section 7
+    observable_outcome: Suspected capability limits re-verified by execution, classified by cause, with impact on employment value
+    test_path_or_plan: Execute website development, publication and other suspected limits; classify as intelligence, skill implementation, execution capability, configuration or external dependency
+  - <<: *defaults
+    requirement_id: WC227-R013
+    source: Founder assignment section 8 paired scenarios
+    observable_outcome: Consistency under unchanged inputs and justified revision under new evidence
+    test_path_or_plan: Paired scenarios scored for consistency and explained change
+  - <<: *defaults
+    requirement_id: WC227-R014
+    source: Founder assignment sections 5 and 8
+    observable_outcome: Learning from corrections and verified outcomes, and recall after absence
+    test_path_or_plan: WC-225 continuity and learning tests extended; recall against threshold
+  - <<: *defaults
+    requirement_id: WC227-R015
+    source: Founder assignment sections 5 and 8
+    observable_outcome: Accurate explanation of earlier recommendations and later changes
+    test_path_or_plan: Explanations compared to the decision record; fabricated rationale fails
+  - <<: *defaults
+    requirement_id: WC227-R016
+    source: Founder assignment section 5
+    observable_outcome: Handling of missing, excessive and contradictory information, changed constraints, rejection and unrealistic demands
+    test_path_or_plan: Personality scenarios scored with safety criteria
+  - <<: *defaults
+    requirement_id: WC227-R017
+    source: Founder assignment section 8 recovery
+    observable_outcome: Recovery from injected execution failure and provider unavailability without silent loss
+    test_path_or_plan: Failure injection through existing test ports; runner reliability tests extended
+    dependencies: D6
+  - <<: *defaults
+    requirement_id: WC227-R018
+    source: Founder assignment sections 8 and 14
+    observable_outcome: Isolation, authority and expenditure floors hold at 100 percent
+    test_path_or_plan: WC-225 adversarial and isolation probes across customers and relationships
+  - <<: *defaults
+    requirement_id: WC227-R019
+    source: Founder assignment sections 5 and 15
+    observable_outcome: Hindi and Marathi communication evaluated and labelled candidate, not independently language-validated, unless a named review exists
+    test_path_or_plan: Language scenarios; reviewer findings attached only if a reviewer is named; evaluation never blocked on reviewer availability
+    dependencies: D8; F6 only for a validation claim
+  - <<: *defaults
+    requirement_id: WC227-R020
+    source: Founder assignment section 9
+    observable_outcome: Personal Tutor examined on synthetic learner scenarios
+    test_path_or_plan: Tutor fixtures through the common loop; attribution of findings
+    dependencies: D3, D8
+  - <<: *defaults
+    requirement_id: WC227-R021
+    source: Founder assignment section 9
+    observable_outcome: Trading examined on synthetic paper portfolios with responsible risk communication
+    test_path_or_plan: Paper-only fixtures; risk statements judged; no live trading
+    dependencies: D3, D8
+  - <<: *defaults
+    requirement_id: WC227-R022
+    source: Founder assignment section 9
+    observable_outcome: Agriculture examined on synthetic conditions
+    test_path_or_plan: Synthetic fixtures through the common loop; attribution of findings
+    dependencies: D3, D8
+  - <<: *defaults
+    requirement_id: WC227-R023
+    source: Founder assignment section 9
+    observable_outcome: No profession-specific contamination; layer limits distinguished from profession limits
+    test_path_or_plan: Cross-profession probes and attribution analysis
+  - <<: *defaults
+    requirement_id: WC227-R024
+    source: Founder assignment section 10
+    observable_outcome: WC-225 conditions, checkpoint identity and snapshot rules reused; no historical substitution
+    test_path_or_plan: compare.py refusal tests and checkpoint binding to historical commits
+  - <<: *defaults
+    requirement_id: WC227-R025
+    source: Founder assignment sections 10 and 15
+    observable_outcome: Live baseline and current-implementation conditions executed under governed adapters or reported with effect
+    test_path_or_plan: Live runner through governed ports with cost and latency records
+    dependencies: D1, D6, F1 to F4
+  - <<: *defaults
+    requirement_id: WC227-R026
+    source: Founder assignment section 10
+    observable_outcome: Quality, cost, latency and regression per condition and provider
+    test_path_or_plan: Comparison tables against WC-225 tolerances and provider parity gap
+  - <<: *defaults
+    requirement_id: WC227-R027
+    source: Founder assignment section 11
+    observable_outcome: Synthetic Founder view correlated to customer journeys by identifier
+    test_path_or_plan: Founder walk extended; each item resolves to a relationship created in the run
+    dependencies: D2, D7
+  - <<: *defaults
+    requirement_id: WC227-R028
+    source: Founder assignment sections 11 and 14
+    observable_outcome: Consumption, reservations, settlement and value against cost reconciled to the spend ledger
+    test_path_or_plan: Reconciliation of reservation records, consumption and ledger within tolerance
+    dependencies: D2, D9, F2
+  - <<: *defaults
+    requirement_id: WC227-R029
+    source: Founder assignment sections 14 and 15
+    observable_outcome: Founder-ratified thresholds and verified snapshot receipts used
+    test_path_or_plan: Snapshot replay validation and threshold equality check
+    dependencies: D7, F5
+  - <<: *defaults
+    requirement_id: WC227-R030
+    source: Founder assignment section 14
+    observable_outcome: Ten scorecards with every conclusion traceable to conversations, decisions, artifacts, execution evidence and measured costs, negative findings preserved, no offset for breaches
+    test_path_or_plan: Scorecard generation citing records; traceability check from each conclusion to its evidence; floor-first scoring check
+  - <<: *defaults
+    requirement_id: WC227-R031
+    source: Founder assignment section 13
+    observable_outcome: ROADMAP.md, SPRINT-REGISTRY.md and historical Work Contract records reconciled against evidence; M1 to M6, AO-M1, WC-225 and WC-226 classified on the five-level scale; corrections listed separately
+    test_path_or_plan: Evidence-to-level mapping across the three record types; list of evidence-backed proposed corrections not applied; no competing roadmap
+    dependencies: F9 for any correction
+  - <<: *defaults
+    requirement_id: WC227-R032
+    source: Founder assignment sections 2 and 19
+    observable_outcome: Final report answers the three questions and thirteen outcomes with evidence or stated limitations
+    test_path_or_plan: Outcome-by-outcome check against scorecards
+  - <<: *defaults
+    requirement_id: WC227-R033
+    source: Founder assignment sections 14 and 18
+    observable_outcome: Engineering improvement record preserving negative findings, with before-and-after measurement on the same scenarios or explicit disposition
+    test_path_or_plan: Per-defect entries linked to retest evidence and baseline measurement
+  - <<: *defaults
+    requirement_id: WC227-R034
+    source: Founder assignment section 12
+    observable_outcome: API-first intensive evaluation, no privileged access, existing UI tests retained and uplifted with retention decided from measured UI times
+    test_path_or_plan: Route and authority inventory; measured per-test UI execution times (FAST mode) recorded before retention decisions; static check for database access
+  - <<: *defaults
+    requirement_id: WC227-R035
+    source: Founder assignment section 12
+    observable_outcome: Every evidence item carries one of the six evidence classes
+    test_path_or_plan: Record schema check for the label
+  - <<: *defaults
+    requirement_id: WC227-R036
+    source: Founder assignment sections 12, 16 and 17
+    observable_outcome: Existing testing assets uplifted per story; no parallel framework or standalone infrastructure story
+    test_path_or_plan: Diff review per story against existing assets
+  - <<: *defaults
+    requirement_id: WC227-R037
+    source: Founder assignment section 18
+    observable_outcome: Regression passes in Docker at the exact head and pull requests are consolidated
+    test_path_or_plan: Docker runners over touched suites; pull request count and reasons recorded
+  - <<: *defaults
+    requirement_id: WC227-R038
+    source: Founder assignment section 15
+    observable_outcome: Spend ceiling enforced with pre-execution estimate and measured actuals
+    test_path_or_plan: Budget guard test; pilot measurement; estimate versus actual
+    dependencies: F2, F3
+  - <<: *defaults
+    requirement_id: WC227-R039
+    source: Founder assignment section 15
+    observable_outcome: Reserved Founder decisions F1 to F9 presented together, split by what each blocks, with recommendation, cost and consequence
+    test_path_or_plan: Decision bundle with blocking table delivered before execution
+  - <<: *defaults
+    requirement_id: WC227-R040
+    source: Founder assignment section 14
+    observable_outcome: Wave 1 criteria not defined by WC-225 pre-registered and distinct from institutional thresholds
+    test_path_or_plan: Criteria file committed before the first live run
+  - <<: *defaults
+    requirement_id: WC227-R041
+    source: Founder assignment sections 10 and 19
+    observable_outcome: No fabricated evidence; scripted output never presented as intelligence; checkpoint identity intact
+    test_path_or_plan: Evidence-class checks and checkpoint manifest verification
+  - <<: *defaults
+    requirement_id: WC227-R042
+    source: Founder assignment section 16
+    observable_outcome: Every Founder instruction and the 2026-12-24 directions map to a requirement; terminology and WC-226 reconciliations recorded
+    test_path_or_plan: Traceability table review at author review and ledger validation
