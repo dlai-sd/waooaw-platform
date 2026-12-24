@@ -378,8 +378,10 @@ def dashboard(rows: Sequence[Mapping[str, Any]], plan: Sequence[Mapping[str, Any
         )
     )
     spend = sum(int(r.get("costPaise", 0)) for r in rows)
+    first_failed = sum(1 for r in _first(rows).values() if r["status"] == "EXECUTED-FAIL")
     note = (
-        f"\n\nModel spend recorded in the register: INR {spend / 100:.2f} against the INR 5,000 guard. Evidence classes counted separately: "
+        f"\n\nFirst attempts that failed and are preserved (counted here even after a passing retest): {first_failed}. "
+        f"Model spend recorded in the register: INR {spend / 100:.2f} against the INR 5,000 guard. Evidence classes counted separately: "
         + ", ".join(f"{k} {v}" for k, v in sorted(Counter(str(r["evidenceClass"]) for r in rows).items()))
         + "."
     )
