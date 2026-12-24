@@ -38,8 +38,9 @@ Each increment ends with the Founder-facing report in the ten dimensions the Fou
 | 1.7 | UI timing measured where an environment allows; otherwise stated as not measured | R034 | per-spec times recorded, or an explicit not-measured note with the missing prerequisite |
 | 1.8 | Historical comparison proportionate check: can an external driver run the unchanged historical implementation at B, C-D, C-E without substituting current behaviour | R024 | recorded determination (current state: not reproducible through the governed chain); proportionate, no further investment unless a cheap faithful path appears |
 | 1.9 | Roadmap, registry and historical record reconciliation by evidence (later merged PRs, Docker results, acceptance reports, deployment records) distinguishing missing implementation, missing verification and stale records | R031 | table per item with evidence level L1 to L5; proposed corrections listed for F9, not applied |
+| 1.10 | Results register and generator in place (section 3A), Phase A deterministic results entered, matrices 1 to 9 generated with PLANNED and BLOCKED cells where live evidence is not yet possible | R030, R033, R041 | `wave1_results.py` regenerates all nine matrices from the register; tests prove it refuses unsupported rows and edits to originals; Phase A counts match the recorded Docker runs |
 
-Gate to Increment 2: 1.1 to 1.5 done; F2, F3 and F4 approved by the Founder.
+Gate to Increment 2: 1.1 to 1.5 and 1.10 done; F2, F3 and F4 approved by the Founder.
 
 ### Increment 2: single-provider live pilot and immediate corrections
 
@@ -52,6 +53,34 @@ Representative journeys across all six businesses, personalities and Hindi, Mara
 ### Increment 4: consolidation
 
 Comparative evaluation (what a plain model, expertise, context, learning, governed execution and in-wave corrections each added, never conflated), economic evaluation, Founder evaluation on the same relationships, ten scorecards, employment value records, engineering improvement record, roadmap assessment, final report answering the three questions and thirteen outcomes. Requirements: R024 to R033, R035 to R042.
+
+## 3A. Testing results deliverable (cumulative, quantitative, maintained from now)
+
+**What the Founder gets.** Nine result matrices, kept current in the same commits as the execution work, from which WAOOAW's intelligence, employment value, reliability and readiness can be judged without repeating the synthetic customer journeys. They are tables of counts and measured values, each row traceable to execution evidence; narrative never substitutes for a number.
+
+**How (reuse, no new application).** One append-only run register, `validation/evidence/wave1/results/execution-register.jsonl`, holds one line per executed or planned test unit. A small generator added to the existing package, `scripts/professional_evaluation/wave1_results.py` (same pattern as `qualify.py` and its table output), reads the register plus the existing evidence it already points to and writes the nine matrices as one Markdown file, `validation/evidence/wave1/results/testing-results.md`. Existing assets stay the source of truth and are referenced, not copied: professional-evaluation records and snapshots, acceptance reports from `run_acceptance_with_synthetic_customers.sh`, Docker test output, spend ledger, readiness reports. No dashboard application, database or parallel reporting framework is created.
+
+**Register line (fields).** `id`, `matrix` (scenario id from the coverage matrix, or a named test), `kind` (journey, intelligence, skill, resilience, profession, economics, defect-retest, roadmap, engineering), `business`, `personality`, `language`, `stage`, `attempt` (1 for the first execution, 2 and above for retests), `supersedes` (the id of the attempt it retests, else empty), `evidenceClass` (one of the six), `status` (PLANNED, EXECUTED-PASS, EXECUTED-FAIL, BLOCKED, NOT EVALUABLE), `verdict` (EVALUATED - PASS, EVALUATED - FAIL, INCOMPLETE - NOT EVALUABLE where an outcome-level verdict applies), `score` (WC-225 rubric dimension scores where applicable), `costPaise`, `latencyMs`, `tokensIn`, `tokensOut`, `evidenceRef` (path and SHA-256 of the transcript, record, trace, report or log), `headSha` (candidate commit), `defectId` (if any), `recordedAt`. A line without an `evidenceRef` is refused by the generator, except PLANNED lines.
+
+**Initial failures and retests stay separate.** An attempt is never edited or removed; a retest is a new line with a higher `attempt` and `supersedes`. The matrices show the first-attempt result and the latest result side by side and count a defect as corrected only when a retest line passes against the same scenario at a later head.
+
+**The nine matrices.**
+
+| # | Matrix | Rows and columns | Source of evidence |
+|---|---|---|---|
+| 1 | End-to-end lifecycle, six businesses | business x stage (discovery, trial, Jigsaw, package, hire, induction, goals, monthly plan, work, performance, learning, review, renewal): planned, executed, passed, failed, blocked, first-attempt and latest result | acceptance and journey reports, conversation transcripts, API call logs |
+| 2 | Intelligence comparison | scenario class x condition (plain LLM A; WAOOAW C-F before Wave 1 corrections; C-F after; second provider when F1 allows; historical B, C-D, C-E shown as INCOMPLETE - NOT EVALUABLE with reason): rubric dimension means, pass share, critical failures, cost, latency | professional-evaluation records, compare output, snapshots |
+| 3 | DMA eleven responsibilities | responsibility x skill: initial class, executed, passed, failed, blocked, external dependency, latest class after execution | skill execution traces, DMA tests, S4 runs |
+| 4 | Personality, language and resilience | personality x language and resilience kind: executed, passed, failed, floor breaches, recovery outcomes, validation label | S1, S2, S5, S6 runs, detector outputs |
+| 5 | Employment value and economics | business: affordable plan share, verified work items, synthetic performance movement, expenditure (provider cost, customer price, allowance used), gaps, renewal justification quality, W1 to W9 criteria | employment value records, reservations and settlement, spend ledger |
+| 6 | Profession independence | profession (DMA, Tutor, Trading paper, Agriculture) x examination: pass share, contamination probes, layer-versus-profession attribution, validation label | S7 runs |
+| 7 | Defect register | defect id: symptom, evidence of first failure, root cause class, correction (commit), retest id, before and after measure, status (open, corrected, dispositioned) | the register lines with `defectId` |
+| 8 | Roadmap capability qualification | M1 to M6, AO-M1, WC-225, WC-226 capability: level L1 to L5 with the evidence reference for each level claimed | register, reconciliation record |
+| 9 | Execution dashboard | per increment and in total: planned, executed, passed, failed, blocked, corrected, retested; spend against the guard; open defects; outcome O1 to O13 states | the register |
+
+**Cadence and ownership.** PIT updates the register as each run completes and regenerates the matrices in the same commit as the run's evidence; each increment report quotes the current counts. Phase A results are entered now, labelled deterministic engineering verification, and counted separately from intelligence evidence (a scripted pass is never an intelligence pass). Matrices that depend on live runs show PLANNED or BLOCKED with the blocking decision until the run exists.
+
+**Controls.** The generator refuses unsupported rows (no evidence reference), refuses a retest that edits the original, and refuses to label a scripted result as genuine model reasoning. A matrix cell with no executed evidence is shown as not evaluated, never as zero failures. The register and matrices are subject to the same evidence-integrity rule as every other Wave 1 evidence (R035, R041) and add no requirement: they are how R030, R032, R033 and R041 are delivered.
 
 ## 4. Defect handling (applies to every increment)
 
@@ -104,3 +133,5 @@ F2 opening spend statement, F3 spend stages, F4 Demo bundle C1 to C7 block only 
 |---|---|---|---|
 | 2026-12-24 | Phase A | E1 single-provider readiness; Wave 1 fixtures; findings recorded | commit `2cdd5be7f`; `validation/evidence/wave1/phase-a-record.md`; 333 of 333 tests |
 | 2026-12-24 | Phase A | PR #760 merged (`e0ec83f53`); F7 effective; this contract written | merge record |
+| 2026-12-24 | Increment 1 | Founder added the testing-results deliverable (section 3A); DMA L3 layer authored (prepared, not applied) | `src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.md`, `infrastructure/postgres/prepared/99zzzzzzzz-wc227-01-dma-l3-layer.sql` |
+| 2026-12-24 | Increment 1 | Results register and generator in place; Phase A deterministic results and defects D-001, D-002 (first failure and retest kept separately) entered; nine matrices generated | `validation/evidence/wave1/results/execution-register.jsonl`, `testing-results.md`, `scripts/professional_evaluation/wave1_results.py`; 349 of 349 evaluation tests |

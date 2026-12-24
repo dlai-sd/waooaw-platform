@@ -1,0 +1,15 @@
+PASS          layer_text_files_equal_prepared_sql: 2 layer text files equal the prepared SQL text
+PASS          catalogue_and_seed_sql_present: the catalogue row SQL and the Demo seeding SQL are present and name the reasoning unit
+PASS          employed_settings_exist_and_default_off: the three employed settings are declared off in Terraform and set off in the Demo settings
+PASS          manifest_tuple_and_manifest_at_1_4_0: the compatibility tuple and the employment interface manifest declare 1.4.0
+FAIL          skill_manifest_declares_l3_layer: none of 2 admitted skill manifests declares an l3Layer (name and version)
+FAIL          spend_ledger_opening_balance_confirmed: the opening balance is PENDING_FOUNDER_CONFIRMATION: the Founder's statement of prior spend is outstanding
+NOT_ATTESTED  second_provider_profile_declared_in_repository: no attested Demo status reports the providers; the second provider, its profile and its credential reference are the Founder's choice (FD-C)
+NOT_ATTESTED  demo_layers_published_with_matching_digests: no attested Demo status was supplied
+NOT_ATTESTED  demo_catalogue_row_active: no attested Demo status was supplied
+NOT_ATTESTED  demo_allocation_unfenced_with_units: no attested Demo status was supplied
+NOT_ATTESTED  demo_two_provider_profiles_and_credentials_resolvable: no attested Demo status was supplied
+NOT_ATTESTED  demo_switches_off: no attested Demo status was supplied
+NOT_ATTESTED  status_carries_no_secret_values: no attested Demo status was supplied
+NOT_ATTESTED  status_bound_to_evaluated_configuration: no attested Demo status was supplied
+FAIL: live run REFUSED {'PASS': 4, 'FAIL': 2, 'NOT_ATTESTED': 8}
