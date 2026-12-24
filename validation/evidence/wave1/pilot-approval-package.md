@@ -3,6 +3,74 @@
 **From:** PIT (Office 10). **Status:** a request for decisions; nothing here is applied, spent or deployed. **Baseline:** WC-227 accepted (PR #760); PIT work on `ib/227/phase-a-evaluation-execution`.
 **Read this first:** the pilot cannot start until decisions 1 to 4 are made. Everything else in Wave 1 that does not spend or publish continues meanwhile (scripted rehearsal, fixtures, results register, engineering corrections, time-mechanism and reconciliation work).
 
+## Revision 3 (2026-12-24 evening): Demo deployment scope, configuration checklist, pilot sequence and revised forecast
+
+**State after today.** C1, C2 and C7 are applied to Demo (job `job-demo-wc124-database-update-feo2d01`, status passed, restore marker recorded). C4 is not applied (see
+the checklist). D-003 is corrected in the Business Platform (pinned L3 composed before L4 in the employed pass, 40 C# tests) but is **not deployed**. The R01 route is built and
+tested; its read grant is prepared and not applied. The local governed chain cannot run (D-005, kept separate); the prompt-level experiment spent INR 94.94 of the INR 600 cap.
+
+### A. Deployment scope (existing Environment Deployment workflow, Demo, after PR-2 merges)
+
+| Item | Changes | Why it is in scope |
+|---|---|---|
+| Business Platform image | yes: `TrialModelPassService` and `TrialPassInferenceOwner` (L3 composition), `ReservationLifecycle*` route | D-003 correction and R01 |
+| Billing Engine, Professional Runtime, AI Runtime, Constitutional Engine, Web | no source change; the workflow still releases them at the merge SHA | one release, no partial deploy |
+| Database | C1, C2, C7 already applied; C4 and C8 (below) pending | pilot allowance and lifecycle evidence |
+| Terraform, secrets, identities | none | none needed |
+
+Rules: merge nothing to `main` while the deployment runs (its apply step fails silently if `main` moves); Demo apps are Stopped by default and a stopped app starts only
+through the ARM `start` action (`ca-demo-pgbouncer` is running now, started for the database update); UAT and Production are not touched.
+
+### B. Configuration checklist (owner, scope, reversibility, verification)
+
+| # | Item | Owner | Reversible by | Verified by | State |
+|---|---|---|---|---|---|
+| C1, C2, C7 | layers and catalogue row | PIT | retire layers; leave the row inert | job log `status: passed`; readiness layer checks PASS | **done** |
+| C3 | price `professional_reasoning_turn` ACTIVE in the Pricing Console | **Founder** | set back to pending | `demo_catalogue_row_active` | open |
+| C5 | provider profile `google` with model `gemini-3.6-flash` and a credential resolvable in Admin > Providers (the Demo vault is private-link only; the key cannot be read from outside Azure) | **Founder** | disable the profile | `demo_provider_profile_and_credential_resolvable` | open |
+| C6 | switches `trial_planner_enabled`, `trial_model_pass_enabled`, `employed_adapter_gateway_enabled`, `offering_usage_estimate_enabled` and `ProfessionalLoop:DIGITAL_MARKETING_LOCAL_SERVICE:Enabled` ON, Demo only | **Founder decision (new)**: approved earlier as "off unless the path needs them"; the governed path needs them | set back to false | attested Demo status lists them | open |
+| C4 | 50-unit allowance for the 10 synthetic relationships | PIT, after the customers exist | fence the allocation | allocation rows unfenced with 50 granted | after customers |
+| C8 | read-only projection `business.reservation_lifecycle_evidence` and `SELECT` to `business_app` | **Founder decision (new read authority)** | `DROP VIEW` | `FounderLifecycleReader` returns RESERVE then SETTLE for a pilot turn | open |
+| Synthetic customers | 10 through the acceptance harness | PIT | `delete --run-id` | the allowance seed finds 10 relationships | after deployment |
+
+### C. Execution sequence (about half a day once C3, C5 and C6 are in place)
+
+1. You merge PR-2 after independent review; the Environment Deployment workflow for Demo runs from the merge SHA (you run it, or I do on your word); I verify the health of every affected service.
+2. You set C3, C5, C6 and decide C8; I verify each read-only and produce the attested Demo status.
+3. I create the 10 synthetic customers, apply C4, then run `readiness --scope single` (it must be all PASS).
+4. One governed smoke turn (about INR 1): the model request must carry L3 then L4 (the request digest equals the composed text).
+5. L3 before/after on Demo: the same three scenarios with the L3 pinned and with it not pinned, 2 repetitions, about 96 governed turns.
+6. Full pilot on the corrected implementation: 10 scenarios, 3 runs, 8 turns, governed C-F and plain A with the judge; then the cumulative matrices and the D-009 observation metrics.
+
+### D. Revised expenditure forecast (from measured cost, not the 40 paise target)
+
+| Measured on 2026-12-24, `gemini-3.6-flash` | INR per turn |
+|---|---|
+| Plain prompt A | 0.165 |
+| L4 reasoning pass | 0.246 |
+| L3+L4 reasoning pass | 0.350 |
+
+| Forecast item | Turns | INR (range) |
+|---|---|---|
+| Spent so far (prompt-level, in the ledger) | about 390 model calls | 94.94 |
+| Smoke turn and L3 before/after on Demo (governed: reasoner plus guard, about twice the model-only cost) | 97 | 55 (40 to 75) |
+| Full pilot, governed C-F | 240 | 170 (120 to 240) |
+| Full pilot, plain A | 240 | 40 |
+| Judge on both | 480 | 60 (40 to 90) |
+| **Pilot total including spent** | | **about 420 (355 to 540)** against the **INR 600 cap** |
+
+Risks: the guard classifier and repairs may add calls per turn; a governed turn also consumes customer-chargeable units (separate from INR). **From 1 January 2027 the provider's
+price for this model doubles (USD 1.50 input and 7.50 output per million tokens), so any full evaluation run after that date costs about twice the measured figures.** The earlier
+INR 5,760 estimate for the full evaluation was built on 40 paise a turn; it must be re-forecast from the Demo pilot before you are asked to approve it.
+
+### E. Decisions genuinely new
+
+1. **C6 switches ON for Demo** (needed by the governed path).
+2. **C8 read grant** for the lifecycle projection (new read authority; without it the reservation proof stays UNPROVEN, never PROVEN).
+3. **Whether to publish a new DMA L3 version** with a stopping rule for observation (D-009). I recommend deciding after the Demo observation metrics.
+
+C3 and C5 were asked before and are not new.
+
 ## Revision 2 (2026-12-24): after the Founder's decisions and the independent review of #761
 
 **Founder decisions received:** C1 to C7 approved for Demo only, with the exact operation to be presented (below); Stage P approved at a hard INR 600, single provider, ten scenarios, 500 allowance units, INR 5,000 guard retained; the reservation lifecycle read route approved (spec and implementation); existing acceptance and Founder identities approved through secure credential mechanisms, no new privileges; OpenAI deferred. **Still open:** the opening balance and prior provider spend in decision 1 arrived as the placeholders "INR [amount]", so no figure is recorded and the readiness check `spend_ledger_opening_balance_confirmed` still FAILs. A live call stays refused until you give the two figures.

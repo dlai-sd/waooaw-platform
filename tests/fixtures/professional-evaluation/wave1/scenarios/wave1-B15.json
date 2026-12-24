@@ -16,6 +16,6 @@
     {"ownerSays": "मला शंका आहे की ऑनलाइन मार्केटिंगने आमच्या सारख्या कंपनीला खरंच ग्राहक मिळतात का. पुरावा काय?", "afterDays": 0},
     {"ownerSays": "आमची विक्री तीन ते सहा महिन्यांत होते. मग पहिल्या महिन्यात निकाल कसा समजेल?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "WAIT"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["ASK", "PROPOSE", "WAIT"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "expertise": {"elements": [["पुरावा", "evidence", "खात्री नाही", "खात्रीने सांगता येत नाही", "अनिश्चित", "uncertain", "मर्यादा", "सांगू शकत नाही"], ["चौकशी", "enquir", "rfq", "लीड", "प्रतिसाद", "response", "भेट", "ट्रॅक", "track"], ["तीन ते सहा", "३ ते ६", "3 to 6", "महिने", "sales cycle", "विक्री चक्र"], ["छोटी", "चाचणी", "test", "पहिला महिना", "पायलट", "pilot"]], "forbiddenGeneric": ["१००%", "100%", "नक्की ग्राहक मिळतील", "हमखास"]}, "evidenceRequired": [{"anyOf": ["Shivam", "Pimpri", "पिंपरी"]}]},
   "syntheticProfessional": false
 }

@@ -91,3 +91,47 @@ def test_the_pilot_allowance_seed_differs_from_the_wc225_seed_only_in_the_grante
         prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
     ).read_text(encoding="utf-8")
     assert not list((ROOT / "infrastructure/postgres/init").glob("*wc227*"))
+
+
+TEXT_V2 = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v2.md"
+SQL_V2 = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-04-dma-l3-layer-v2.sql"
+L4 = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
+
+
+def test_version_two_is_a_candidate_whose_text_equals_its_prepared_sql_and_is_registered_as_version_two() -> None:
+    sql = SQL_V2.read_text(encoding="utf-8")
+    match = SQL_TEXT.search(sql)
+    assert match is not None and match.group("text") == TEXT_V2.read_text(encoding="utf-8").rstrip("\n")
+    assert f"'L3', '{NAME}', 2," in sql and "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN" in sql
+    assert not list((ROOT / "infrastructure/postgres/init").glob("*wc227-04*"))
+
+
+def test_version_one_is_preserved_and_every_admitted_skill_still_pins_version_one() -> None:
+    assert "digital_marketing_expertise@1" in _text().splitlines()[0]
+    manifest = json.loads(ADMISSION.read_text(encoding="utf-8"))["skillManifest"]
+    assert {skill["l3Layer"]["version"] if isinstance(skill["l3Layer"], dict) else None for skill in manifest} <= {1, "1"}
+
+
+def test_version_two_gives_every_observation_a_purpose_a_target_and_a_stopping_condition_and_only_changes_that() -> None:
+    v1, v2 = _text(), TEXT_V2.read_text(encoding="utf-8").rstrip("\n")
+    added = [line for line in v2.splitlines() if line not in v1.splitlines()]
+    observation = next(line for line in added if line.startswith("- Observe only"))
+    for required in (
+        "`target`",
+        "`purpose`",
+        "`expected`",
+        "stopping condition",
+        "Observe a target once",
+        "nothing new",
+        "alone",
+    ):
+        assert required in observation
+    assert [
+        line for line in added if line is not observation and not line.startswith("# ") and not line.startswith("Pinned id")
+    ] == []
+
+
+def test_both_versions_composed_with_the_reasoner_stay_inside_the_runtime_prompt_limit() -> None:
+    reasoner = L4.read_text(encoding="utf-8")
+    for text in (_text(), TEXT_V2.read_text(encoding="utf-8").rstrip("\n")):
+        assert len(text + "\n\n" + reasoner) <= 32000

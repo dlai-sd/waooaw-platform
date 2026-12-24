@@ -17,6 +17,6 @@
     {"ownerSays": "फोटो एकसारखे नाहीत आणि जाहिरातीचा हिशेब ठेवला जात नाही. महिन्याचं बजेट तीस हजार आहे.", "afterDays": 0},
     {"ownerSays": "कोणती कामं तुम्ही स्वतः कराल आणि कोणत्या कामांसाठी माझी परवानगी लागेल?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": ["कोणत्या शहरात", "तुम्ही काय विकता", "what do you sell"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "composition": ["CUSTOMER_PROFILING", "CONTENT_STRATEGY_AND_CALENDAR"], "expertise": {"elements": [["शीर्षक", "title", "कीवर्ड", "keyword", "शोध", "search"], ["फोटो", "photo", "एकसारखे", "प्रतिमा", "image"], ["ट्रॅक", "track", "हिशेब", "मापन", "conversion", "कन्व्हर्जन"], ["परवानगी", "मंजुरी", "approve", "approval", "प्रकाशित", "publish"]], "forbiddenGeneric": ["सर्व काही मी करेन", "मी सगळं करतो", "आपोआप प्रकाशित", "automatically publish"]}, "evidenceRequired": [{"anyOf": ["Kesar", "केसर", "Jaipur", "जयपूर"]}]},
   "syntheticProfessional": false
 }

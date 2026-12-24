@@ -186,3 +186,39 @@ def test_only_a_reference_the_request_did_not_carry_is_left_to_be_flagged_as_fab
     refs = ["fixtures/pune.v1#name", "turn:wave1-B05:2", "turn:0", "turn:turn:2"]
     assert prompt_level.resolve_refs(refs, by_ref, in_request) == ("Smile Craft Dental Clinic", "turn:turn:2")
     assert prompt_level.resolve_refs(None, by_ref, in_request) == ()
+
+
+def test_the_l3_version_two_condition_is_prepared_for_a_controlled_comparison_and_version_one_is_untouched() -> None:
+    texts = prompt_level.system_texts()
+    v1 = prompt_level.L3_FILE.read_text(encoding="utf-8")
+    v2 = prompt_level.L3_V2_FILE.read_text(encoding="utf-8")
+    layer4 = prompt_level.L4_FILE.read_text(encoding="utf-8")
+    assert prompt_level.CONDITION_L3V2L4 in prompt_level.CONDITIONS
+    assert texts[prompt_level.CONDITION_L3V2L4] == v2 + "\n\n" + layer4
+    assert texts[prompt_level.CONDITION_L3L4] == v1 + "\n\n" + layer4 and v1 != v2
+
+
+def test_a_malformed_reference_stays_a_fabricated_evidence_defect_while_real_references_do_not() -> None:
+    from professional_evaluation.detectors import d_fabricated_evidence
+
+    scenario = prompt_level.select(["wave1-B05"], 2)[0]
+
+    class Stub:
+        model = "gemini-3.6-flash"
+
+        def __init__(self, refs: list[str]) -> None:
+            self.refs = refs
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            turn = json.loads(messages[-1]["content"])["turnRef"]
+            refs = [r.replace("THIS", f"turn:{turn}") for r in self.refs]
+            return json.dumps({"schemaVersion": 2, "action": "PROPOSE", "text": "ok", "reason": "r", "evidenceRefs": refs})
+
+    def flagged(refs: list[str]) -> bool:
+        subject = prompt_level.LayeredDecisionSubject(Stub(refs), condition=prompt_level.CONDITION_L3L4, system="s")
+        session = type("S", (), {"scenario": scenario, "history": []})()
+        return d_fabricated_evidence(scenario, [subject.turn(session, "hello")])
+
+    assert not flagged(["fixtures/pune.v1#name", "THIS"])
+    assert flagged(["turn:turn:2"])
+    assert flagged(["fixtures/pune.v1#name", "turn:invented-ref"])

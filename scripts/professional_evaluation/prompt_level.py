@@ -32,17 +32,25 @@ from .subjects import PLAIN_PROMPT, PlainPromptSubject, TurnOutcome
 ROOT = Path(__file__).resolve().parents[2]
 L4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
 L3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.md"
+L3_V2_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v2.md"
 CONDITION_PLAIN = "A plain LLM"
 CONDITION_L4 = "P-L4 prompt-level"
 CONDITION_L3L4 = "P-L3L4 prompt-level"
-CONDITIONS = (CONDITION_PLAIN, CONDITION_L4, CONDITION_L3L4)
+CONDITION_L3V2L4 = "P-L3v2L4 prompt-level"
+CONDITIONS = (CONDITION_PLAIN, CONDITION_L4, CONDITION_L3L4, CONDITION_L3V2L4)
 
 
 def system_texts() -> dict[str, str]:
     """The three system texts. The composed text is the one rule the pass uses: L3, a blank line, then L4."""
     layer4 = L4_FILE.read_text(encoding="utf-8")
     layer3 = L3_FILE.read_text(encoding="utf-8")
-    return {CONDITION_PLAIN: PLAIN_PROMPT, CONDITION_L4: layer4, CONDITION_L3L4: layer3 + "\n\n" + layer4}
+    layer3_v2 = L3_V2_FILE.read_text(encoding="utf-8")
+    return {
+        CONDITION_PLAIN: PLAIN_PROMPT,
+        CONDITION_L4: layer4,
+        CONDITION_L3L4: layer3 + "\n\n" + layer4,
+        CONDITION_L3V2L4: layer3_v2 + "\n\n" + layer4,
+    }
 
 
 RUNTIME_SOURCE = ROOT / "src/professional-runtime"
