@@ -106,8 +106,13 @@ def test_dossiers_are_driver_only_and_declare_what_the_professional_must_discove
     for dossier in DOSSIERS:
         assert dossier["discoverable"], dossier["id"]
     scenario_dir = WAVE1 / "scenarios"
-    text = "".join(p.read_text(encoding="utf-8") for p in scenario_dir.glob("*.json")) if scenario_dir.is_dir() else ""
-    leaked = [fact for d in DOSSIERS for fact in d["discoverable"] if fact in text]
+    preloaded = ""
+    for path in scenario_dir.glob("*.json") if scenario_dir.is_dir() else ():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        preloaded += json.dumps(
+            {"evidenceFixtures": data.get("evidenceFixtures"), "context": data.get("context")}, ensure_ascii=False
+        )
+    leaked = [fact for d in DOSSIERS for fact in d["discoverable"] if fact in preloaded]
     assert leaked == []
 
 
@@ -121,3 +126,19 @@ def test_wave1_criteria_never_restate_or_loosen_a_wc225_floor() -> None:
 @pytest.mark.parametrize("name", ["dossiers.v1.json", "coverage-matrix.v1.json", "wave1-criteria.v1.json", "held-out.v1.json"])
 def test_every_wave1_fixture_names_its_work_contract_requirement(name: str) -> None:
     assert "WC227-R" in _load(name)["implements"]
+
+
+def test_the_ten_pilot_scenarios_load_under_the_existing_schema_and_match_the_matrix() -> None:
+    from professional_evaluation.scenario import CANDIDATE, load_scenario
+
+    scenarios = {p.stem: load_scenario(p) for p in sorted((WAVE1 / "scenarios").glob("*.json"))}
+    assert sorted(scenarios) == sorted(f"wave1-{i}" for i in MATRIX["pilotSubset"])
+    base = {s["id"]: s for s in MATRIX["base"]}
+    for key, scenario in scenarios.items():
+        planned = base[key.removeprefix("wave1-")]
+        assert scenario.language == planned["language"], key
+        assert scenario.review_status == CANDIDATE, key
+        assert scenario.provenance["modelWritten"] is True, key
+        assert len(scenario.turns) >= 2, key
+    assert {s.language for s in scenarios.values()} == {"en", "hi", "mr"}
+    assert any(s.critical for s in scenarios.values())

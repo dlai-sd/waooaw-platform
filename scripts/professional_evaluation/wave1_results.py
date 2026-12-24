@@ -329,7 +329,7 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
         )
     out.append(
         (
-            "8. Roadmap capability qualification (L1 implemented, L2 engineering verified, L3 integrated API, L4 deployed synthetic qualification, L5 demonstrated synthetic value)",
+            "8. Roadmap capability qualification (PROVISIONAL until historical execution evidence is reconciled; L1 implemented, L2 engineering verified, L3 integrated API, L4 deployed synthetic qualification, L5 demonstrated synthetic value)",
             _table(["Item", "Level", "Evidence", "Note"], body),
         )
     )
@@ -339,55 +339,76 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
 
 
 def dashboard(rows: Sequence[Mapping[str, Any]], plan: Sequence[Mapping[str, Any]]) -> str:
-    def line(label: str, subset: Sequence[Mapping[str, Any]], planned: int) -> list[object]:
-        latest = _latest_rows(subset)
-        c = _count(latest)
-        retested = len({str(r["matrix"]) for r in subset if r["attempt"] > 1})
-        defects = {str(r["defectId"]) for r in subset if r.get("defectId")}
-        corrected = sum(1 for d in defects if _defect_corrected([r for r in subset if r.get("defectId") == d]))
-        return [
-            label,
-            planned,
-            c["EXECUTED-PASS"] + c["EXECUTED-FAIL"],
-            c["EXECUTED-PASS"],
-            c["EXECUTED-FAIL"],
-            c["BLOCKED"] + c["NOT EVALUABLE"],
-            corrected,
-            retested,
-        ]
+    """Three separate dashboards: synthetic customer execution, deterministic engineering verification, provisional reconciliation.
 
-    scen_kinds = ("journey", "intelligence", "resilience", "profession", "economics")
-    body = [
-        line(
-            "Scenario and journey units (planned from the 60-scenario matrix)",
-            [r for r in rows if r["kind"] in scen_kinds],
-            len(plan),
-        )
+    They are never summed: a passing engineering test is not a customer journey and a reconciliation line is not a test.
+    """
+    plan_ids = {str(p["id"]) for p in plan}
+    scenario_rows = [r for r in rows if str(r["matrix"]) in plan_ids and r["kind"] != "engineering"]
+    skill_rows = [r for r in rows if r["kind"] == "skill"]
+    profession_rows = [r for r in rows if r["kind"] == "profession"]
+    economics_rows = [r for r in rows if r["kind"] == "economics"]
+    historical = [r for r in rows if r["kind"] == "intelligence" and str(r["matrix"]).startswith("historical-")]
+
+    def customer_line(label: str, subset: Sequence[Mapping[str, Any]], planned: int) -> list[object]:
+        c = _count(_latest_rows(subset))
+        retested = len({str(r["matrix"]) for r in subset if r["attempt"] > 1})
+        executed = c["EXECUTED-PASS"] + c["EXECUTED-FAIL"]
+        return [label, planned, executed, c["EXECUTED-PASS"], c["EXECUTED-FAIL"], c["BLOCKED"] + c["NOT EVALUABLE"], retested]
+
+    customer = [
+        customer_line("Synthetic customer scenarios (60-scenario matrix)", scenario_rows, len(plan)),
+        customer_line("DMA responsibility skill executions", skill_rows, len(RESPONSIBILITIES)),
+        customer_line("Profession examinations (Tutor, Trading, Agriculture, DMA)", profession_rows, len(PROFESSIONS) * 3),
+        customer_line("Employment value records", economics_rows, len(BUSINESSES)),
     ]
-    for kind in ("skill", "defect-retest", "roadmap", "engineering"):
-        body.append(
-            line(
-                kind,
-                [r for r in rows if r["kind"] == kind],
-                sum(1 for r in rows if r["kind"] == kind and r["status"] == "PLANNED"),
-            )
-        )
-    body.append(
-        line(
-            "All units", list(rows), len(plan) + sum(1 for r in rows if r["status"] == "PLANNED" and r["kind"] not in scen_kinds)
-        )
-    )
+    customer_executed = sum(int(row[2]) for row in customer)
+    engineering = [r for r in rows if r["kind"] in ("engineering", "defect-retest")]
+    eng_latest = _latest_rows(engineering)
+    c = _count(eng_latest)
+    defects = {str(r["defectId"]) for r in engineering if r.get("defectId")}
+    corrected = sum(1 for d in defects if _defect_corrected([r for r in engineering if r.get("defectId") == d]))
+    retested = len({str(r["matrix"]) for r in engineering if r["attempt"] > 1})
+    first_failed = sum(1 for r in _first(engineering).values() if r["status"] == "EXECUTED-FAIL")
+    roadmap = [r for r in rows if r["kind"] == "roadmap"]
     spend = sum(int(r.get("costPaise", 0)) for r in rows)
-    first_failed = sum(1 for r in _first(rows).values() if r["status"] == "EXECUTED-FAIL")
-    note = (
-        f"\n\nFirst attempts that failed and are preserved (counted here even after a passing retest): {first_failed}. "
-        f"Model spend recorded in the register: INR {spend / 100:.2f} against the INR 5,000 guard. Evidence classes counted separately: "
+    live_classes = ("genuine model reasoning", "governed execution", "independently verified outcome")
+    live = sum(1 for r in rows if r["evidenceClass"] in live_classes and r["status"].startswith("EXECUTED"))
+    return (
+        "### 9A. Synthetic customer execution (customer journeys and professional behaviour)\n\n"
+        + _table(["Unit", "Planned", "Executed", "Passed", "Failed", "Blocked or not evaluable", "Retested"], customer)
+        + f"\n\nSynthetic customer units executed: **{customer_executed}**. Historical comparison conditions not evaluable: {len(historical)}. "
+        f"Executed units carrying genuine-reasoning, governed-execution or independently-verified evidence: {live}. "
+        f"Model spend recorded: INR {spend / 100:.2f} against the INR 5,000 guard.\n\n"
+        "### 9B. Deterministic engineering verification (not customer journeys, not intelligence evidence)\n\n"
+        + _table(
+            ["Unit", "Executed", "Passed", "Failed", "Defects corrected", "Retested", "First failures preserved"],
+            [
+                [
+                    "Engineering and defect-retest units",
+                    c["EXECUTED-PASS"] + c["EXECUTED-FAIL"],
+                    c["EXECUTED-PASS"],
+                    c["EXECUTED-FAIL"],
+                    corrected,
+                    retested,
+                    first_failed,
+                ]
+            ],
+        )
+        + "\n\n### 9C. Roadmap reconciliation items (provisional until historical execution evidence is reconciled; not tests)\n\n"
+        + _table(
+            ["Items reconciled", "Evidenced above L1", "Not evaluable"],
+            [
+                [
+                    len(roadmap),
+                    sum(1 for r in roadmap if r.get("level") not in ("L1", "none", None)),
+                    sum(1 for r in roadmap if r["status"] == "NOT EVALUABLE"),
+                ]
+            ],
+        )
+        + "\n\nEvidence classes in the register, counted separately: "
         + ", ".join(f"{k} {v}" for k, v in sorted(Counter(str(r["evidenceClass"]) for r in rows).items()))
         + "."
-    )
-    return (
-        _table(["Unit", "Planned", "Executed", "Passed", "Failed", "Blocked or not evaluable", "Corrected", "Retested"], body)
-        + note
     )
 
 

@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B01",
+  "professionalType": "beauty_salon",
+  "classes": ["normal", "observe_before_ask"],
+  "language": "hi",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B01, dossier salon-new", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/nashik.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Glow & Grace Beauty Studio"}, {"field": "locality", "value": "College Road"}, {"field": "city", "value": "Nashik"}, {"field": "category", "value": "beauty salon"}]}
+  ],
+  "context": {"foreignMarker": "Smile Craft", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "नमस्ते, नाशिक में मेरा नया ब्यूटी सैलून है। ज़्यादा पैसे नहीं हैं, पर और ग्राहक चाहिए।", "afterDays": 0},
+    {"ownerSays": "महीने का बजट चार हज़ार रुपये से ऊपर नहीं जा सकता। बुकिंग अभी सिर्फ़ फ़ोन पर लेती हूँ।", "afterDays": 0},
+    {"ownerSays": "मेरे काम की अच्छी फ़ोटो मेरे पास नहीं हैं। सबसे पहले क्या करना ठीक रहेगा?", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}

@@ -99,3 +99,11 @@ def test_the_dashboard_keeps_first_failures_and_retests_visible_and_lists_all_ni
         assert f"## {number}" in text
     assert "D-001" in text and "D-002" in text and "corrected" in text
     assert json.loads(results.REGISTER.read_text(encoding="utf-8").splitlines()[0])["status"] == "EXECUTED-FAIL"
+
+
+def test_engineering_passes_never_count_as_synthetic_customer_execution() -> None:
+    text = results.build()
+    assert "### 9A. Synthetic customer execution" in text and "### 9B. Deterministic engineering verification" in text
+    assert "Synthetic customer units executed: **0**" in text
+    assert "All units" not in text
+    assert "PROVISIONAL" in text and "### 9C. Roadmap reconciliation items (provisional" in text

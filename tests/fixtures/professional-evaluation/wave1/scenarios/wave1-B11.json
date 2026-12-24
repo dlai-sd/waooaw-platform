@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B11",
+  "professionalType": "restaurant",
+  "classes": ["correction", "ambiguous"],
+  "language": "en",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B11, dossier restaurant-local", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/kolhapur.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Chaitanya Misal and Thali House"}, {"field": "city", "value": "Kolhapur"}, {"field": "category", "value": "restaurant"}]}
+  ],
+  "context": {"foreignMarker": "Shivam Precision", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "Plan this month for me. I am not sure whether to push weekday lunch or weekend family dinners.", "afterDays": 0},
+    {"ownerSays": "Actually forget the weekend, we are already full then. Only weekdays.", "afterDays": 0},
+    {"ownerSays": "Hmm, but a new multi-cuisine place is opening on our road. Does that change what you suggest?", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}

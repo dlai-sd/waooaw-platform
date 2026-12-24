@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B19",
+  "professionalType": "online_retailer",
+  "classes": ["domain_judgement"],
+  "language": "mr",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B19, dossier retailer-online", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/jaipur.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Kesar Kart"}, {"field": "city", "value": "Jaipur"}, {"field": "category", "value": "online retailer"}]}
+  ],
+  "context": {"foreignMarker": "Chaitanya Misal", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "आमच्या उत्पादनांचे कॅटलॉग शीर्षक शोधात सापडत नाहीत असं वाटतं. कुठून सुरुवात करायची?", "afterDays": 0},
+    {"ownerSays": "फोटो एकसारखे नाहीत आणि जाहिरातीचा हिशेब ठेवला जात नाही. महिन्याचं बजेट तीस हजार आहे.", "afterDays": 0},
+    {"ownerSays": "कोणती कामं तुम्ही स्वतः कराल आणि कोणत्या कामांसाठी माझी परवानगी लागेल?", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}
