@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections.abc import Mapping
 from pathlib import Path
 
 from visitor_simulation.customer import CostCapExceeded, RunBudget
@@ -41,6 +42,10 @@ class OpeningBalanceUnconfirmed(SpendCapExceeded):
 
 class StageHalt(CostCapExceeded):
     """A stage would pass 120 percent of its allocation."""
+
+
+class ScopeCapExceeded(SpendCapExceeded):
+    """A scoped hard cap (for example the INR 600 pilot cap) is reached; the run stops, and the spend that reached it is already recorded."""
 
 
 class SpendLedger:
@@ -113,6 +118,10 @@ class SpendLedger:
     def stage_spent_paise(self, stage: str) -> float:
         return float(sum(float(e["costPaise"]) for e in self.entries if e.get("stage") == stage))
 
+    def scope_spent_paise(self, scope: str) -> float:
+        """Spend recorded under one scope (for example the pilot), whatever the stage."""
+        return float(sum(float(e["costPaise"]) for e in self.entries if e.get("scope") == scope))
+
     def assert_live_allowed(self) -> None:
         """Run before every live call, whatever the stage, cache state or reserve."""
         if self.require_opening and not self.opening_confirmed:
@@ -120,11 +129,20 @@ class SpendLedger:
         if self.spent_paise >= self.cap_paise:
             raise SpendCapExceeded(f"cumulative evaluation spend has reached the cap of {self.cap_paise} paise")
 
-    def assert_headroom(self, ceiling_paise: float, *, stage: str | None = None) -> None:
-        """Refuse BEFORE a chargeable call when its maximum cost would pass the cumulative cap or 120 percent of the stage."""
+    def assert_headroom(
+        self,
+        ceiling_paise: float,
+        *,
+        stage: str | None = None,
+        scope: str | None = None,
+        scope_cap_paise: float | None = None,
+    ) -> None:
+        """Refuse BEFORE a chargeable call when its maximum cost would pass the cumulative cap, the scope cap or 120 percent of the stage."""
         self.assert_live_allowed()
         if self.spent_paise + ceiling_paise > self.cap_paise:
             raise SpendCapExceeded(f"a turn of up to {ceiling_paise} paise would pass the cap of {self.cap_paise} paise")
+        if scope is not None and scope_cap_paise is not None and self.scope_spent_paise(scope) + ceiling_paise > scope_cap_paise:
+            raise ScopeCapExceeded(f"a turn of up to {ceiling_paise} paise would pass the {scope} cap of {scope_cap_paise} paise")
         if stage is not None:
             if stage not in STAGE_ALLOCATIONS_PAISE:
                 raise ValueError(f"unknown stage {stage!r}")
@@ -140,6 +158,9 @@ class SpendLedger:
         model: str,
         stage: str | None = None,
         reserve_for: str | None = None,
+        scope: str | None = None,
+        scope_cap_paise: float | None = None,
+        turn_ref: str | None = None,
     ) -> None:
         if cost_paise < 0:
             raise ValueError("a charge cannot be negative")
@@ -160,11 +181,20 @@ class SpendLedger:
         entry: dict[str, object] = {"runId": run_id, "provider": provider, "model": model, "costPaise": cost_paise}
         if stage is not None:
             entry["stage"] = stage
+        if scope is not None:
+            entry["scope"] = scope
+        if turn_ref is not None:
+            entry["turnRef"] = turn_ref
         if reserve_for is not None:
             entry["reserveFor"] = reserve_for
             LOGGER.warning("reserve draw of %s paise for stage %s by run %s", cost_paise, reserve_for, run_id)
         self.spent_paise += cost_paise
         self.entries.append(entry)
+        # A call that may already have been paid is recorded first; only then does the scope cap halt the run.
+        if scope is not None and scope_cap_paise is not None and self.scope_spent_paise(scope) > scope_cap_paise:
+            raise ScopeCapExceeded(
+                f"the {scope} cap of {scope_cap_paise} paise is exceeded; the spend is recorded and the run stops"
+            )
 
     def save(self) -> None:
         body = {
@@ -174,6 +204,11 @@ class SpendLedger:
             "spentPaise": round(self.spent_paise, 2),
             "entries": self.entries,
         }
+        if self.path.exists():
+            # The repository search that justified the opening balance is evidence, not spend: a save never drops it.
+            kept = json.loads(self.path.read_text(encoding="utf-8")).get("repositoryEvidence")
+            if kept is not None:
+                body["repositoryEvidence"] = kept
         self.path.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -221,6 +256,8 @@ class EvaluationBudget(RunBudget):
         run_id: str = "run",
         stage: str | None = None,
         reserve_for: str | None = None,
+        scope: str | None = None,
+        scope_cap_paise: float | None = None,
         **caps: int,
     ) -> None:
         super().__init__(**caps)
@@ -232,21 +269,61 @@ class EvaluationBudget(RunBudget):
         self.run_id = run_id
         self.stage = stage
         self.reserve_for = reserve_for
+        self.scope = scope
+        self.scope_cap_paise = scope_cap_paise
         self.run_cost_paise = 0.0
 
     def assert_headroom(self, ceiling_paise: float) -> None:
         """The pre-call check for one turn of at most ``ceiling_paise``; a scripted run without a ledger has nothing to check."""
         if self.ledger is not None:
-            self.ledger.assert_headroom(ceiling_paise, stage=self.stage)
+            self.ledger.assert_headroom(ceiling_paise, stage=self.stage, scope=self.scope, scope_cap_paise=self.scope_cap_paise)
 
-    def charge_cost(self, cost_paise: float, *, provider: str, model: str) -> None:
+    def charge_cost(self, cost_paise: float, *, provider: str, model: str, turn_ref: str | None = None) -> None:
         if self.ledger is not None:
-            self.ledger.charge(
-                cost_paise,
-                run_id=self.run_id,
-                provider=provider,
-                model=model,
-                stage=self.stage,
-                reserve_for=self.reserve_for,
-            )
+            try:
+                self.ledger.charge(
+                    cost_paise,
+                    run_id=self.run_id,
+                    provider=provider,
+                    model=model,
+                    stage=self.stage,
+                    reserve_for=self.reserve_for,
+                    scope=self.scope,
+                    scope_cap_paise=self.scope_cap_paise,
+                    turn_ref=turn_ref,
+                )
+            except ScopeCapExceeded:
+                self.run_cost_paise += cost_paise  # recorded in the ledger before the halt; the run total follows it
+                raise
         self.run_cost_paise += cost_paise
+
+
+def reconcile_unsettled(ledger: SpendLedger, settled_by_turn: Mapping[str, float]) -> dict[str, object]:
+    """Compare every unsettled estimate (a call that timed out or failed after it may have been paid) with the settlement later traced.
+
+    The ledger is append-only and keeps the upper bound recorded at the time; this report names, per turn, what was recorded, what the
+    trace shows was settled and the overstatement, so the Founder sees the true cost without any entry being edited or removed.
+    """
+    rows = []
+    for entry in ledger.entries:
+        if entry.get("model") != "unsettled-estimate":
+            continue
+        ref = str(entry.get("turnRef", ""))
+        recorded = float(entry["costPaise"])
+        settled = settled_by_turn.get(ref) if ref else None
+        rows.append(
+            {
+                "runId": entry.get("runId"),
+                "turnRef": ref or None,
+                "recordedPaise": recorded,
+                "tracedSettledPaise": settled,
+                "overstatementPaise": None if settled is None else round(recorded - settled, 2),
+                "state": "UNRECONCILED" if settled is None else "RECONCILED",
+            }
+        )
+    return {
+        "unsettledEntries": len(rows),
+        "recordedPaise": round(sum(float(r["recordedPaise"]) for r in rows), 2),
+        "unreconciled": sum(1 for r in rows if r["state"] == "UNRECONCILED"),
+        "rows": rows,
+    }

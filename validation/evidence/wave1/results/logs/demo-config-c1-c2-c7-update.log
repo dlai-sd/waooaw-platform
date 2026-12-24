@@ -1,0 +1,3 @@
+2026-12-24T15:46:35.61428  Connecting to the container 'database-update'...
+2026-12-24T15:46:35.66680  Successfully Connected to container: 'database-update' [Execution: 'job-demo-wc124-database-update-feo2d01', Replica: 'job-demo-wc124-database-update-feo2d01-7s26f']
+2026-12-24T15:46:12.7880506Z stdout F WC177_UPDATE_RESULT {"schema":"waooaw.wc177-database-update-result/v1","login":"database_updater","applied":["99zzzzzzzz-wc225-04-professional-layers.sql","99zzzzzzzz-wc225-05-reasoning-turn-catalogue.sql","99zzzzzzzz-wc227-01-dma-l3-layer.sql"],"skipped":[],"attempts":3,"login_owned_objects_before":118,"login_owned_objects_after":118,"identity_tables":8,"memberships":"bp_owner,wbe_owner","seconds":1,"status":"passed"}

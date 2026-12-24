@@ -492,7 +492,7 @@ public sealed class TrialPassInferenceOwner(
                 rateDigest,
                 inputPaisePerMillion = options.InputPaisePerMillion,
                 outputPaisePerMillion = options.OutputPaisePerMillion,
-                systemPrompt = grant.Layer.Text,
+                systemPrompt = grant.PromptText,
                 promptVersion = operation["promptPolicy"]!["version"]!.GetValue<string>(),
                 promptDigest = grant.PromptDigest,
                 promptWrapper = TrialModelPassService.PromptWrapper,

@@ -1,0 +1,4 @@
+R01 reservation lifecycle route (2026-12-24T18:03:07Z), head ae84a4516+uncommitted
+== dotnet test Wc227ReservationLifecycleTests: Passed 11 / Failed 0
+== pytest tests/professional_evaluation: 417 passed (rehearsal: reservation proof PROVEN for all scripted runs)
+== SQL prepared not applied: infrastructure/postgres/prepared/99zzzzzzzz-wc227-03-reservation-lifecycle-read.sql

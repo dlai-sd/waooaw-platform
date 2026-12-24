@@ -164,8 +164,8 @@ class LiveChainSubject:
             driven = self._driver.send(session, owner_says)
         except NotConfigured:
             raise
-        except Exception:
-            self._record_unsettled(None)  # the call may have been chargeable
+        except Exception as error:
+            self._record_unsettled(None, getattr(error, "execution_id", None))  # the call may have been chargeable
             raise
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": driven.reply}])
         trace: Mapping[str, Any] | None = None
@@ -187,16 +187,16 @@ class LiveChainSubject:
             events, proof = self._lifecycle_evidence(reservation_id, settled)
             return self._outcome(driven, trace, settled, events, proof)
         except Exception:
-            self._record_unsettled(trace)
+            self._record_unsettled(trace, driven.turn_ref)
             raise
 
-    def _record_unsettled(self, trace: Mapping[str, Any] | None) -> None:
+    def _record_unsettled(self, trace: Mapping[str, Any] | None, turn_ref: str | None = None) -> None:
         """Record the reservation estimate, or the per-turn ceiling when there is none, so no expenditure goes unrecorded."""
         reservation = _child(trace or {}, "wbeReservationAndMetering")
         value = reservation.get("estimatePaise")
         estimate = float(value) if isinstance(value, int | float) and not isinstance(value, bool) and value > 0 else None
         amount = estimate if estimate is not None and estimate <= self._ceiling else self._ceiling
-        self._budget.charge_cost(amount, provider="governed-chain", model="unsettled-estimate")
+        self._budget.charge_cost(amount, provider="governed-chain", model="unsettled-estimate", turn_ref=turn_ref)
 
     def _lifecycle_evidence(self, reservation_id: str, settled: Settlement) -> tuple[tuple[Mapping[str, Any], ...], str]:
         """Events only from the lifecycle port; PROVEN only for one RESERVE then the one matching close, all for this reservation."""

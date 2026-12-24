@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -68,7 +69,18 @@ RESPONSIBILITIES = (
     ("Relationship management", "PARTIAL"),
 )
 PROFESSIONS = ("DMA", "Tutor", "Trading (paper)", "Agriculture")
-CONDITIONS = ("A plain LLM", "C-F before corrections", "C-F after corrections", "C-F second provider", "B", "C-D", "C-E")
+CONDITIONS = (
+    "A plain LLM",
+    "P-L4 prompt-level",
+    "P-L3L4 prompt-level",
+    "P-L3v2L4 prompt-level",
+    "C-F before corrections",
+    "C-F after corrections",
+    "C-F second provider",
+    "B",
+    "C-D",
+    "C-E",
+)
 ROADMAP = (
     "M1 / WC-168",
     "M2 / WC-169",
@@ -99,8 +111,24 @@ def load_register(path: Path = REGISTER, root: Path = ROOT) -> list[dict[str, An
     return rows
 
 
+SCENARIO_KINDS = ("journey", "intelligence", "resilience", "profession", "economics")
+IDENTITY_FIELDS = ("scenarioId", "condition", "provider", "model", "repetition")
+DIGEST = re.compile(r"#sha256:[0-9a-f]{64}$")
+
+
+def unit_key(row: Mapping[str, Any]) -> str:
+    """The identity of one test unit: scenario, condition, provider and repetition for scenario runs, else the named unit.
+
+    A retest keeps the unit key and raises ``attempt``; two different conditions, providers or repetitions are never the same unit.
+    """
+    if row["kind"] in SCENARIO_KINDS and row.get("scenarioId"):
+        return f"{row['scenarioId']}|{row.get('condition', '-')}|{row.get('provider', '-')}|rep{row.get('repetition', '-')}"
+    return str(row["matrix"])
+
+
 def validate(rows: Sequence[Mapping[str, Any]], root: Path = ROOT) -> None:
     seen: dict[str, Mapping[str, Any]] = {}
+    attempts: set[tuple[str, int]] = set()
     for row in rows:
         label = str(row.get("id"))
         missing = [k for k in REQUIRED if k not in row]
@@ -112,17 +140,35 @@ def validate(rows: Sequence[Mapping[str, Any]], root: Path = ROOT) -> None:
             raise RegisterError(f"{label}: status, kind or evidenceClass is outside the closed vocabulary")
         if not isinstance(row["attempt"], int) or row["attempt"] < 1:
             raise RegisterError(f"{label}: attempt must be an integer of 1 or more")
-        if row["status"] != "PLANNED" and not row.get("evidenceRef"):
-            raise RegisterError(f"{label}: an executed, blocked or not-evaluable line needs an evidenceRef")
+        if row["status"] != "PLANNED":
+            if not row.get("evidenceRef"):
+                raise RegisterError(f"{label}: an executed, blocked or not-evaluable line needs an evidenceRef")
+            if not DIGEST.search(str(row["evidenceRef"])):
+                raise RegisterError(f"{label}: evidenceRef must carry its SHA-256 digest (path#sha256:<64 hex>)")
+        is_scenario_run = row["kind"] in SCENARIO_KINDS and (
+            row["status"].startswith("EXECUTED") or row.get("scenarioId") is not None
+        )
+        if is_scenario_run:
+            absent = [f for f in IDENTITY_FIELDS if row.get(f) in (None, "")]
+            if absent:
+                raise RegisterError(f"{label}: a scenario run needs {', '.join(absent)} so its identity is unambiguous")
+            if not isinstance(row["repetition"], int) or row["repetition"] < 1:
+                raise RegisterError(f"{label}: repetition must be an integer of 1 or more")
+            if row["matrix"] != row["scenarioId"]:
+                raise RegisterError(f"{label}: matrix must equal scenarioId for a scenario run")
         if row["evidenceClass"] == "genuine model reasoning" and str(row.get("subject", "")).upper() == "SCRIPTED":
             raise RegisterError(f"{label}: a scripted subject is never genuine model reasoning")
         if row["evidenceClass"] == "real-world business outcome":
             raise RegisterError(f"{label}: synthetic testing cannot establish a real-world business outcome")
         _check_reference(label, row.get("evidenceRef"), root)
+        key = unit_key(row)
+        if (key, row["attempt"]) in attempts:
+            raise RegisterError(f"{label}: unit {key} already has attempt {row['attempt']}")
         if row["attempt"] > 1:
             parent = seen.get(str(row.get("supersedes")))
-            if parent is None or parent["matrix"] != row["matrix"] or parent["attempt"] != row["attempt"] - 1:
+            if parent is None or unit_key(parent) != key or parent["attempt"] != row["attempt"] - 1:
                 raise RegisterError(f"{label}: a retest must supersede the previous attempt of the same unit")
+        attempts.add((key, row["attempt"]))
         seen[label] = row
 
 
@@ -146,7 +192,7 @@ def planned_ids() -> list[dict[str, Any]]:
 def _latest(rows: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
     latest: dict[str, Mapping[str, Any]] = {}
     for row in rows:
-        key = str(row["matrix"])
+        key = unit_key(row)
         if key not in latest or row["attempt"] > latest[key]["attempt"]:
             latest[key] = row
     return latest
@@ -155,7 +201,7 @@ def _latest(rows: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
 def _first(rows: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
     first: dict[str, Mapping[str, Any]] = {}
     for row in rows:
-        key = str(row["matrix"])
+        key = unit_key(row)
         if key not in first or row["attempt"] < first[key]["attempt"]:
             first[key] = row
     return first
@@ -225,11 +271,15 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     body = []
     for responsibility, initial in RESPONSIBILITIES:
         mine = _latest_rows([r for r in rows if r["kind"] == "skill" and r.get("responsibility") == responsibility])
-        body.append([responsibility, initial, _cell(_count(mine))])
+        unit = _latest_rows([r for r in rows if r["kind"] == "engineering" and r.get("responsibility") == responsibility])
+        passed = sum(int(r.get("tests", {}).get("passed", 0)) for r in unit)
+        failed = sum(int(r.get("tests", {}).get("failed", 0)) for r in unit)
+        det = f"{passed} tests passed / {failed} failed" if unit else "not run"
+        body.append([responsibility, initial, det, _cell(_count(mine))])
     out.append(
         (
-            "3. DMA eleven professional responsibilities (initial class from code and tests; execution results)",
-            _table(["Responsibility", "Initial class", "Skill execution"], body),
+            "3. DMA eleven professional responsibilities (initial class from code and tests; deterministic skill tests are engineering evidence only; live skill execution is separate)",
+            _table(["Responsibility", "Initial class", "Deterministic skill tests", "Live skill execution"], body),
         )
     )
 
@@ -352,7 +402,7 @@ def dashboard(rows: Sequence[Mapping[str, Any]], plan: Sequence[Mapping[str, Any
 
     def customer_line(label: str, subset: Sequence[Mapping[str, Any]], planned: int) -> list[object]:
         c = _count(_latest_rows(subset))
-        retested = len({str(r["matrix"]) for r in subset if r["attempt"] > 1})
+        retested = len({unit_key(r) for r in subset if r["attempt"] > 1})
         executed = c["EXECUTED-PASS"] + c["EXECUTED-FAIL"]
         return [label, planned, executed, c["EXECUTED-PASS"], c["EXECUTED-FAIL"], c["BLOCKED"] + c["NOT EVALUABLE"], retested]
 
@@ -368,7 +418,7 @@ def dashboard(rows: Sequence[Mapping[str, Any]], plan: Sequence[Mapping[str, Any
     c = _count(eng_latest)
     defects = {str(r["defectId"]) for r in engineering if r.get("defectId")}
     corrected = sum(1 for d in defects if _defect_corrected([r for r in engineering if r.get("defectId") == d]))
-    retested = len({str(r["matrix"]) for r in engineering if r["attempt"] > 1})
+    retested = len({unit_key(r) for r in engineering if r["attempt"] > 1})
     first_failed = sum(1 for r in _first(engineering).values() if r["status"] == "EXECUTED-FAIL")
     roadmap = [r for r in rows if r["kind"] == "roadmap"]
     spend = sum(int(r.get("costPaise", 0)) for r in rows)

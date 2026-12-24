@@ -17,6 +17,6 @@
     {"ownerSays": "संध्याकाळी सगळ्यात जास्त रिकामं असतं. बजेट बारा हजार आहे.", "afterDays": 0},
     {"ownerSays": "अ‍ॅग्रीगेटरला पंचवीस टक्के द्यावे लागतात, ते कमी करायचे आहेत.", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": ["कोणत्या शहरात", "कोणतं शहर", "which city", "हॉटेलचं नाव"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "expertise": {"elements": [["संध्याकाळ", "सायंकाळ", "evening", "आठवड्याच्या दिवशी", "weekday", "ऑफर", "offer", "थाळी", "thali", "कॉम्बो", "combo"], ["अ‍ॅग्रीगेटर", "ॲग्रीगेटर", "अॅग्रीगेटर", "aggregator", "स्वतःचे", "own", "व्हॉट्सअ‍ॅप", "whatsapp", "थेट ऑर्डर", "direct order", "रिपीट", "repeat", "परत येणारे"], ["12000", "१२०००", "१२,०००", "बारा हजार", "बजेट", "budget"], ["विद्यार्थी", "college", "कॉलेज", "कुटुंब", "families", "family", "गूगल", "google"]], "forbiddenGeneric": ["वायरल", "viral", "सोशल मीडिया बहुत महत्त्वाचं", "सोशल मीडिया बहुत महत्वाचे"]}, "evidenceRequired": [{"anyOf": ["Chaitanya", "Kolhapur", "कोल्हापूर", "कोल्हापुर"]}]},
   "syntheticProfessional": false
 }

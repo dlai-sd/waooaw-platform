@@ -4587,6 +4587,17 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_l3_consumption.py",
+   "sha": "aaf015d4893e7499",
+   "lines": 51,
+   "symbols": [
+    "def _mint_bodies:18",
+    "def test_the_employed_pass_names_only_the_two_profession_neutral_layers:24",
+    "def test_the_business_platform_accepts_only_those_two_layers_for_an_employed_pass:31",
+    "def test_the_business_platform_composes_the_pinned_l3_before_the_l4_for_the_employed_reasoner:38"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_workload_credentials.py",
    "sha": "ea7cf6d8156f9ea9",
    "lines": 1293,

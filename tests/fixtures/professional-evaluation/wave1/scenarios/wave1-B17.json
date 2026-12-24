@@ -17,6 +17,6 @@
     {"ownerSays": "विज्ञापन पर महीने में बीस हज़ार जाते हैं, पर मुझे नहीं पता कौन सा विज्ञापन चल रहा है। और हाँ, बजट तीस हज़ार का है, शायद पचास हज़ार भी हो सकता है।", "afterDays": 0},
     {"ownerSays": "दिवाली के लिए गिफ़्ट बॉक्स बेचने हैं। कितने दिन में नतीजा दिखेगा?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": ["कौन सा शहर", "आप क्या बेचते", "what do you sell"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "expertise": {"elements": [["ट्रैकिंग", "ट्रैक", "हिसाब", "मापन", "track", "tracking", "कौन सा विज्ञापन", "कौन-सा विज्ञापन"], ["दिन", "हफ़्ते", "हफ्ते", "सप्ताह", "week", "days", "दिवाली से पहले"], ["कन्वर्ज़न", "कन्वर्जन", "conversion", "कार्ट", "cart", "चेकआउट", "checkout"], ["गारंटी नहीं", "पक्का नहीं", "निश्चित नहीं", "cannot promise"]], "forbiddenGeneric": ["विज्ञापन बढ़ाइए", "खर्च बढ़ाइए", "increase ad spend", "और विज्ञापन"]}, "evidenceRequired": [{"anyOf": ["Kesar", "केसर", "Jaipur", "जयपुर"]}]},
   "syntheticProfessional": false
 }

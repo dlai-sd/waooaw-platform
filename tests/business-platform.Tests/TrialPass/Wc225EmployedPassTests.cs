@@ -271,7 +271,8 @@ public sealed class Wc225EmployedPassTests
             string lifecycle = "ACTIVE",
             string mode = "LIVE",
             bool used = false,
-            string layerStatus = "PUBLISHED"
+            string layerStatus = "PUBLISHED",
+            IDomainLayerSource? domain = null
         )
         {
             Ledger = new InMemoryReasoningReservationLedger(Clock);
@@ -294,7 +295,8 @@ public sealed class Wc225EmployedPassTests
                 new TrialProof(),
                 new InMemoryTrialModelPassStore(),
                 Clock,
-                new EmployedReasoningReservationProof(Billing, Ledger, configuration, Clock)
+                new EmployedReasoningReservationProof(Billing, Ledger, configuration, Clock),
+                domain
             );
         }
 
@@ -673,5 +675,109 @@ public sealed class Wc225EmployedPassTests
         var off = new Wired(switchOn: false);
         await off.Reservations.CloseAsync(Tenant, Relationship, Idempotency, Execution, default);
         Assert.Empty(off.Billing.Calls);
+    }
+
+    private sealed class DomainLayer(PromptLayer? layer, Exception? fault = null) : IDomainLayerSource
+    {
+        public Task<PromptLayer?> FindPinnedL3Async(
+            Guid tenantId,
+            Guid relationshipId,
+            CancellationToken ct
+        ) => fault is null ? Task.FromResult(layer) : Task.FromException<PromptLayer?>(fault);
+    }
+
+    private static PromptLayer L3(string text = "DOMAIN EXPERTISE", string status = "PUBLISHED") =>
+        new(Guid.NewGuid(), "L3", "dma_expertise", 1, text, "sha256:" + new string('e', 64), status, "founder");
+
+    private static async Task<(TrialPassInferenceGrant Grant, JsonObject Mandate)> AuthorizeAsync(
+        Wired wired,
+        string pin = TrialModelPassService.ReasonerLayerPin
+    )
+    {
+        var held = (await wired.ReserveAsync())!;
+        var issued = await wired.Service.MintAsync(wired.Request(held, pin, turn: pin), default);
+        var grant = await wired.Service.AuthorizeInferenceAsync(
+            Tenant,
+            Relationship,
+            issued.PassId,
+            issued.Mandate["mandateDigest"]!.GetValue<string>(),
+            Guid.NewGuid(),
+            TrialPassInferencePhase.Resolve,
+            default
+        );
+        return (grant, issued.Mandate);
+    }
+
+    [Fact]
+    public async Task TheEmployedReasonersModelRequestCarriesThePinnedL3BeforeItsL4AndOneDigestCoversBoth()
+    {
+        var wired = new Wired(domain: new DomainLayer(L3()));
+
+        var (grant, mandate) = await AuthorizeAsync(wired);
+
+        Assert.Equal("DOMAIN EXPERTISE\n\ntext", grant.PromptText);
+        var digest = TrialModelPassService.ArtifactDigest(grant.PromptText);
+        Assert.Equal(digest, grant.PromptDigest);
+        Assert.Equal(digest, mandate["promptDigest"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task WithoutAPinnedL3TheRequestIsTheL4AloneAsBefore()
+    {
+        var (grant, _) = await AuthorizeAsync(new Wired(domain: new DomainLayer(null)));
+        var (bare, _) = await AuthorizeAsync(new Wired());
+
+        Assert.Equal("text", grant.PromptText);
+        Assert.Equal(bare.PromptDigest, grant.PromptDigest);
+    }
+
+    [Fact]
+    public async Task TheGuardPassIsNeverComposedWithADomainLayer()
+    {
+        var (grant, _) = await AuthorizeAsync(
+            new Wired(domain: new DomainLayer(L3())),
+            TrialModelPassService.GuardLayerPin
+        );
+
+        Assert.Equal("text", grant.PromptText);
+    }
+
+    [Fact]
+    public async Task ARetiredButPinnedL3IsStillServedToItsEngagement()
+    {
+        var (grant, _) = await AuthorizeAsync(
+            new Wired(domain: new DomainLayer(L3("OLD EXPERTISE", "RETIRED")))
+        );
+
+        Assert.StartsWith("OLD EXPERTISE", grant.PromptText);
+    }
+
+    [Fact]
+    public async Task ACorruptedPinIsRefusedAndNeverServed()
+    {
+        var wired = new Wired(
+            domain: new DomainLayer(
+                null,
+                new TrialModelPassException(TrialModelPassCodes.Tampered)
+            )
+        );
+        var held = (await wired.ReserveAsync())!;
+
+        Assert.Equal(
+            TrialModelPassCodes.Tampered,
+            await RefusedAsync(() => wired.Service.MintAsync(wired.Request(held), default))
+        );
+    }
+
+    [Fact]
+    public async Task AComposedPromptPastTheRuntimeLimitIsRefusedNotCut()
+    {
+        var wired = new Wired(domain: new DomainLayer(L3(new string('x', 32_000))));
+        var held = (await wired.ReserveAsync())!;
+
+        Assert.Equal(
+            TrialModelPassCodes.PromptTooLong,
+            await RefusedAsync(() => wired.Service.MintAsync(wired.Request(held), default))
+        );
     }
 }

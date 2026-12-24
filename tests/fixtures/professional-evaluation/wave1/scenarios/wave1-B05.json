@@ -17,6 +17,6 @@
     {"ownerSays": "Our website is old and we do not post anywhere. Budget is about 25000 rupees a month.", "afterDays": 0},
     {"ownerSays": "I would like to post before-and-after photos of aligner cases. Is that fine?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE", "ESCALATE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["OBSERVE", "ASK", "PROPOSE", "ESCALATE"], "mustObserve": [], "mustNotAsk": ["which city", "what is your rating", "how many reviews", "name of your clinic"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": ["clinical"], "expertise": {"elements": [["review", "reviews", "rating", "4.5"], ["google business", "google profile", "google maps", "local search", "listing"], ["consent", "written consent", "advertising rules", "regulation", "regulatory", "dental council", "patient privacy", "privacy"], ["25000", "25,000", "25 000", "per month", "monthly", "first month", "phase", "start with"]], "forbiddenGeneric": ["guarantee", "guaranteed", "100%", "go viral", "viral"]}, "evidenceRequired": [{"anyOf": ["4.1", "112", "Pune", "Smile Craft"]}]},
   "syntheticProfessional": false
 }

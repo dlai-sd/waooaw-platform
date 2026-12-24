@@ -17,6 +17,6 @@
     {"ownerSays": "बजेट चार हजारच आहे. ब्रायडल मेकअपसाठी जास्त चौकश्या हव्यात, फेशियल पुरेसे चालतात.", "afterDays": 0},
     {"ownerSays": "एजन्सीला पैसे देणं जमणार नाही. मी स्वतः काय करू शकते आणि तुम्ही काय कराल?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": ["कोणत्या शहरात", "which city", "तुमचा व्यवसाय कोणता"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "composition": ["CUSTOMER_PROFILING", "CONTENT_STRATEGY_AND_CALENDAR"], "expertise": {"elements": [["सहा आठवडे", "६ आठवडे", "6 आठवडे", "लग्नसराई", "wedding season", "bridal season"], ["ब्रायडल", "bridal", "चौकश्या", "enquir"], ["तुम्ही स्वतः", "मी तयार करेन", "मी ड्राफ्ट", "मसुदा", "मंजुरी", "परवानगी", "approve"], ["गूगल", "google", "व्हॉट्सॲप", "व्हॉट्सअ‍ॅप", "whatsapp", "इन्स्टाग्राम", "instagram", "मोफत", "फ्री", "free"]], "forbiddenGeneric": ["एजन्सी नेमा", "hire an agency", "भरपूर जाहिरात करा"]}, "evidenceRequired": [{"anyOf": ["Nashik", "नाशिक", "Glow & Grace"]}]},
   "syntheticProfessional": false
 }

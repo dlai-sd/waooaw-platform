@@ -43,7 +43,13 @@ def _build(root: Path) -> None:
     _write(root, readiness.CATALOGUE_SQL, "-- unit professional_reasoning_turn PENDING_FOUNDER_AUTH\n")
     _write(root, readiness.SEED_SQL, "-- unit professional_reasoning_turn\n")
     _write(root, readiness.SETTINGS_TF, TERRAFORM)
-    settings = {"feature_settings": {"employed_adapter_gateway_enabled": False, "employed_adapters": [], "offering_usage_estimate_enabled": False}}
+    settings = {
+        "feature_settings": {
+            "employed_adapter_gateway_enabled": False,
+            "employed_adapters": [],
+            "offering_usage_estimate_enabled": False,
+        }
+    }
     _write(root, readiness.DEMO_SETTINGS, json.dumps(settings))
     _write(root, "src/pro/contracts/compatibility-tuple.v1.json", json.dumps({"manifestVersion": "1.4.0"}))
     _write(root, "src/pro/contracts/employment-interface-manifest.v1.json", json.dumps({"manifestVersion": "1.4.0"}))
@@ -62,7 +68,12 @@ def _status() -> dict[str, Any]:
         "attestedAt": "2026-12-24T00:00:00Z",
         **BINDING,
         "layers": [
-            {"name": "professional_reasoner", "version": 1, "status": "PUBLISHED", "textDigest": readiness.layer_digest(REASONER)},
+            {
+                "name": "professional_reasoner",
+                "version": 1,
+                "status": "PUBLISHED",
+                "textDigest": readiness.layer_digest(REASONER),
+            },
             {"name": "professional_guard", "version": 1, "status": "PUBLISHED", "textDigest": readiness.layer_digest(GUARD)},
         ],
         "catalogue": {"threadId": readiness.UNIT, "status": "ACTIVE"},
@@ -97,13 +108,39 @@ def test_a_fully_ready_synthetic_configuration_is_allowed_to_run_live(root: Path
 @pytest.mark.parametrize(
     ("label", "break_it", "blocked"),
     [
-        ("balance pending", lambda r, s: _write(r, readiness.LEDGER, json.dumps({"openingBalance": "PENDING_FOUNDER_CONFIRMATION", "entries": []})), "spend_ledger_opening_balance_confirmed=FAIL"),
-        ("no l3 layer", lambda r, s: _write(r, "tests/fixtures/agent-admission/one.json", json.dumps({"skillManifest": [{}]})), "skill_manifest_declares_l3_layer=FAIL"),
+        (
+            "balance pending",
+            lambda r, s: _write(
+                r, readiness.LEDGER, json.dumps({"openingBalance": "PENDING_FOUNDER_CONFIRMATION", "entries": []})
+            ),
+            "spend_ledger_opening_balance_confirmed=FAIL",
+        ),
+        (
+            "no l3 layer",
+            lambda r, s: _write(r, "tests/fixtures/agent-admission/one.json", json.dumps({"skillManifest": [{}]})),
+            "skill_manifest_declares_l3_layer=FAIL",
+        ),
         ("provider two missing", lambda r, s: s["providers"].pop(), "second_provider_profile_declared_in_repository=FAIL"),
-        ("providers identical", lambda r, s: s["providers"][1].update(provider="Provider-One"), "second_provider_profile_declared_in_repository=FAIL"),
-        ("credential absent", lambda r, s: s["providers"][1].update(credentialResolvable=False), "second_provider_profile_declared_in_repository=FAIL"),
-        ("profile incomplete", lambda r, s: s["providers"][1].update(model=""), "second_provider_profile_declared_in_repository=FAIL"),
-        ("secret-like value", lambda r, s: s["providers"][1].update(model="sk-" + "y" * 12), "second_provider_profile_declared_in_repository=FAIL"),
+        (
+            "providers identical",
+            lambda r, s: s["providers"][1].update(provider="Provider-One"),
+            "second_provider_profile_declared_in_repository=FAIL",
+        ),
+        (
+            "credential absent",
+            lambda r, s: s["providers"][1].update(credentialResolvable=False),
+            "second_provider_profile_declared_in_repository=FAIL",
+        ),
+        (
+            "profile incomplete",
+            lambda r, s: s["providers"][1].update(model=""),
+            "second_provider_profile_declared_in_repository=FAIL",
+        ),
+        (
+            "secret-like value",
+            lambda r, s: s["providers"][1].update(model="sk-" + "y" * 12),
+            "second_provider_profile_declared_in_repository=FAIL",
+        ),
         ("candidate differs", lambda r, s: s.update(candidateSha="d" * 40), "status_bound_to_evaluated_configuration=FAIL"),
         ("snapshot differs", lambda r, s: s.update(snapshotDigest="d" * 64), "status_bound_to_evaluated_configuration=FAIL"),
         ("binding differs", lambda r, s: s.update(bindingDigest="d" * 64), "status_bound_to_evaluated_configuration=FAIL"),
@@ -176,7 +213,11 @@ def _rewrite(relative: str, text: str) -> Callable[[Path], None]:
 @pytest.mark.parametrize(
     ("check", "break_it", "reason"),
     [
-        ("layer_text_files_equal_prepared_sql", _rewrite(f"{readiness.LAYER_DIR}/professional_guard.l4.md", "changed"), "professional_guard"),
+        (
+            "layer_text_files_equal_prepared_sql",
+            _rewrite(f"{readiness.LAYER_DIR}/professional_guard.l4.md", "changed"),
+            "professional_guard",
+        ),
         ("layer_text_files_equal_prepared_sql", _drop(f"{readiness.LAYER_DIR}/professional_reasoner.l4.md"), "absent"),
         ("layer_text_files_equal_prepared_sql", _drop(readiness.LAYERS_SQL), "no layer text"),
         ("catalogue_and_seed_sql_present", _drop(readiness.SEED_SQL), readiness.SEED_SQL),
@@ -192,11 +233,27 @@ def _rewrite(relative: str, text: str) -> Callable[[Path], None]:
             _rewrite("src/pro/contracts/compatibility-tuple.v1.json", json.dumps({"manifestVersion": "1.3.0"})),
             "1.3.0",
         ),
-        ("manifest_tuple_and_manifest_at_1_4_0", _drop("src/pro/contracts/employment-interface-manifest.v1.json"), "no employment"),
-        ("skill_manifest_declares_l3_layer", _rewrite("tests/fixtures/agent-admission/one.json", json.dumps({"skillManifest": [{}]})), "none of 1"),
+        (
+            "manifest_tuple_and_manifest_at_1_4_0",
+            _drop("src/pro/contracts/employment-interface-manifest.v1.json"),
+            "no employment",
+        ),
+        (
+            "skill_manifest_declares_l3_layer",
+            _rewrite("tests/fixtures/agent-admission/one.json", json.dumps({"skillManifest": [{}]})),
+            "none of 1",
+        ),
         ("skill_manifest_declares_l3_layer", _drop("tests/fixtures/agent-admission/one.json"), "no admitted"),
-        ("spend_ledger_opening_balance_confirmed", _rewrite(readiness.LEDGER, json.dumps({"openingBalance": "PENDING_FOUNDER_CONFIRMATION", "entries": []})), "outstanding"),
-        ("spend_ledger_opening_balance_confirmed", _rewrite(readiness.LEDGER, json.dumps({"openingBalance": 0, "entries": []})), "no dated first entry"),
+        (
+            "spend_ledger_opening_balance_confirmed",
+            _rewrite(readiness.LEDGER, json.dumps({"openingBalance": "PENDING_FOUNDER_CONFIRMATION", "entries": []})),
+            "outstanding",
+        ),
+        (
+            "spend_ledger_opening_balance_confirmed",
+            _rewrite(readiness.LEDGER, json.dumps({"openingBalance": 0, "entries": []})),
+            "no dated first entry",
+        ),
         ("spend_ledger_opening_balance_confirmed", _drop(readiness.LEDGER), "absent or malformed"),
     ],
 )
@@ -237,10 +294,28 @@ def _mutate(path: str, value: Any) -> Callable[[dict[str, Any]], None]:
             "differs from the file",
         ),
         ("demo_catalogue_row_active", "catalogue", None, readiness.NOT_ATTESTED, "does not report"),
-        ("demo_catalogue_row_active", "catalogue", {"threadId": readiness.UNIT, "status": "PENDING_FOUNDER_AUTH"}, readiness.FAIL, "not ACTIVE"),
+        (
+            "demo_catalogue_row_active",
+            "catalogue",
+            {"threadId": readiness.UNIT, "status": "PENDING_FOUNDER_AUTH"},
+            readiness.FAIL,
+            "not ACTIVE",
+        ),
         ("demo_allocation_unfenced_with_units", "allocations", None, readiness.NOT_ATTESTED, "does not report"),
-        ("demo_allocation_unfenced_with_units", "allocations", [{"componentId": readiness.UNIT, "fenced": True, "grantedUnits": 20}], readiness.FAIL, "no unfenced"),
-        ("demo_allocation_unfenced_with_units", "allocations", [{"componentId": readiness.UNIT, "fenced": False, "grantedUnits": 0}], readiness.FAIL, "no unfenced"),
+        (
+            "demo_allocation_unfenced_with_units",
+            "allocations",
+            [{"componentId": readiness.UNIT, "fenced": True, "grantedUnits": 20}],
+            readiness.FAIL,
+            "no unfenced",
+        ),
+        (
+            "demo_allocation_unfenced_with_units",
+            "allocations",
+            [{"componentId": readiness.UNIT, "fenced": False, "grantedUnits": 0}],
+            readiness.FAIL,
+            "no unfenced",
+        ),
         ("demo_two_provider_profiles_and_credentials_resolvable", "providers", None, readiness.NOT_ATTESTED, "does not report"),
         (
             "demo_two_provider_profiles_and_credentials_resolvable",
@@ -250,7 +325,13 @@ def _mutate(path: str, value: Any) -> Callable[[dict[str, Any]], None]:
             "two are needed",
         ),
         ("demo_switches_off", "switches", None, readiness.NOT_ATTESTED, "does not report"),
-        ("demo_switches_off", "switches", {"trial_model_pass_enabled": False}, readiness.NOT_ATTESTED, "employed_adapter_gateway_enabled"),
+        (
+            "demo_switches_off",
+            "switches",
+            {"trial_model_pass_enabled": False},
+            readiness.NOT_ATTESTED,
+            "employed_adapter_gateway_enabled",
+        ),
         ("demo_switches_off", "switches", {name: True for name in readiness.OFF_SWITCHES}, readiness.FAIL, "not off"),
     ],
 )
@@ -300,7 +381,7 @@ def test_the_live_run_is_refused_on_any_single_non_pass_and_the_cli_exit_code_sa
 def test_the_cli_reports_json_and_rejects_an_unreadable_status(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert readiness.main(["--json"], root) == 1
     body = json.loads(capsys.readouterr().out)
-    assert body["liveRunAllowed"] is False and body["counts"]["PASS"] >= 5 and len(body["checks"]) == 14
+    assert body["liveRunAllowed"] is False and body["counts"]["PASS"] >= 5 and len(body["checks"]) == 15
     bad = root / "bad.json"
     bad.write_text("not json", encoding="utf-8")
     assert readiness.main(["--status", str(bad)], root) == 2
@@ -357,3 +438,34 @@ def test_an_unknown_scope_is_refused_and_the_cli_reports_the_scope(root: Path, c
     assert readiness.main(["--json", "--scope", "single"], root) == 1
     body = json.loads(capsys.readouterr().out)
     assert body["scope"] == "single" and body["parityClaimAllowed"] is False
+
+
+def test_the_ledger_headroom_check_reconciles_the_recorded_spend_and_enforces_both_caps(tmp_path: Path) -> None:
+    def verdict(body: dict[str, object]) -> readiness.Check:
+        _write(tmp_path, readiness.LEDGER, json.dumps(body))
+        return readiness.check_ledger_headroom(tmp_path)
+
+    entry = {"kind": "SPEND", "costPaise": 1000, "scope": "pilot"}
+    ok = verdict({"capPaise": 500_000, "spentPaise": 1000, "entries": [entry]})
+    assert ok.status == readiness.PASS and "INR 10.00 of INR 5000" in ok.reason and "INR 590.00 left" in ok.reason
+    assert verdict({"capPaise": 500_000, "spentPaise": 999, "entries": [entry]}).status == readiness.FAIL
+    assert (
+        verdict({"capPaise": 500_000, "spentPaise": 61_000, "entries": [{**entry, "costPaise": 61_000}]}).status == readiness.FAIL
+    )
+    assert verdict({"capPaise": 500, "spentPaise": 1000, "entries": [entry]}).status == readiness.FAIL
+    committed = readiness.check_ledger_headroom(Path(__file__).resolve().parents[2])
+    assert committed.status == readiness.PASS
+
+
+def test_a_switch_may_be_on_only_where_its_necessity_for_the_governed_evaluation_is_recorded(root: Path) -> None:
+    status = _one_provider(_status())
+    status["switches"]["trial_model_pass_enabled"] = True
+    status["switches"]["employed_adapter_gateway_enabled"] = True
+    status["switchNecessity"] = {
+        "trial_model_pass_enabled": "validation/evidence/wave1/results/logs/d003-attempt2-l3-composed.log"
+    }
+    verdict = {c.name: c for c in readiness.evaluate(root, status, BINDING, "single")}["demo_switches_off"]
+    assert verdict.status == readiness.FAIL and "employed_adapter_gateway_enabled" in verdict.reason
+    status["switchNecessity"]["employed_adapter_gateway_enabled"] = "the employed pass mints through the adapter gateway"
+    verdict = {c.name: c for c in readiness.evaluate(root, status, BINDING, "single")}["demo_switches_off"]
+    assert verdict.status == readiness.PASS and "trial_model_pass_enabled" in verdict.reason

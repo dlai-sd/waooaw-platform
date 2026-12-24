@@ -325,6 +325,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/FounderReservationLifecycleController.cs",
+   "sha": "9182ebe02a47d4c9",
+   "lines": 87,
+   "symbols": [
+    "class FounderReservationLifecycleController:20"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/FounderSwitchesController.cs",
    "sha": "cf6eb134bd9116ec",
    "lines": 179,
@@ -2350,8 +2358,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "160fd5d6af1ace16",
-   "lines": 50,
+   "sha": "175385b94f9dee92",
+   "lines": 54,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -5488,6 +5496,20 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/ReservationLifecycle/ReservationLifecycle.cs",
+   "sha": "904e8c40b598325c",
+   "lines": 162,
+   "symbols": [
+    "record ReservationLifecycleRow:10",
+    "record ReservationLifecycleEvent:23",
+    "record ReservationLifecycleReport:25",
+    "class ReservationLifecycleContradictionException:39",
+    "interface IReservationLifecycleStore:41",
+    "class ReservationLifecycleService:56",
+    "class PostgresReservationLifecycleStore:115"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/SocialCallLedger.cs",
    "sha": "f893af245b101090",
    "lines": 165,
@@ -5894,25 +5916,26 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "069057419623f112",
-   "lines": 839,
+   "sha": "1f2e59dc6cc029ad",
+   "lines": 905,
    "symbols": [
     "class TrialModelPassException:15",
     "class TrialModelPassCodes:20",
-    "record TrialModelPassOptions:43",
-    "record TrialModelPassRequest:66",
-    "record TrialModelPassRecord:82",
-    "enum TrialPassInferencePhase:103",
-    "record TrialPassInferenceGrant:116",
-    "record TrialModelPassIssued:122",
-    "record TrialPassParent:129",
-    "interface ITrialPassParents:133",
-    "interface ITrialPassLayers:144",
-    "interface ITrialReservationProof:150",
-    "class UnconfiguredTrialReservationProof:161",
-    "interface ITrialModelPassStore:170",
-    "class TrialModelPassService:217",
-    "class InMemoryTrialModelPassStore:734"
+    "record TrialModelPassOptions:44",
+    "record TrialModelPassRequest:67",
+    "record TrialModelPassRecord:83",
+    "enum TrialPassInferencePhase:104",
+    "record TrialPassInferenceGrant:117",
+    "interface IDomainLayerSource:129",
+    "record TrialModelPassIssued:133",
+    "record TrialPassParent:140",
+    "interface ITrialPassParents:144",
+    "interface ITrialPassLayers:155",
+    "interface ITrialReservationProof:161",
+    "class UnconfiguredTrialReservationProof:172",
+    "interface ITrialModelPassStore:181",
+    "class TrialModelPassService:228",
+    "class InMemoryTrialModelPassStore:800"
    ]
   },
   {
@@ -5925,7 +5948,7 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs",
-   "sha": "b7eb9e4a7670ba37",
+   "sha": "3e9e12747e9bfc62",
    "lines": 530,
    "symbols": [
     "interface ITrialPassInferenceOwner:14",
@@ -5939,8 +5962,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "29a7387f17536235",
-   "lines": 521,
+   "sha": "5c0c55d01c52588c",
+   "lines": 582,
    "symbols": [
     "class PostgresTrialModelPassStore:16",
     "class PostgresTrialPassParents:199",
@@ -5948,7 +5971,8 @@
     "class PostgresReasoningMandates:343",
     "class PostgresReasoningPassUsage:380",
     "class PromptLayerStoreTrialPassLayers:411",
-    "class TrialPassRegistration:417"
+    "class PostgresDomainLayerSource:422",
+    "class TrialPassRegistration:473"
    ]
   },
   {
@@ -9773,6 +9797,15 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/RenewalFailureSagaTests.cs",
+   "sha": "d1abffc0bb2d9d87",
+   "lines": 142,
+   "symbols": [
+    "class RenewalTrackingActivities:14",
+    "class RenewalFailureSagaTests:62"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/RepositoryPaths.cs",
    "sha": "3598eac9b50c65be",
    "lines": 64,
@@ -10078,8 +10111,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
-   "sha": "6bae955d67abee92",
-   "lines": 678,
+   "sha": "c74e7febe345a49c",
+   "lines": 784,
    "symbols": [
     "class Wc225EmployedPassTests:12"
    ]
@@ -10559,6 +10592,14 @@
    "lines": 292,
    "symbols": [
     "class Wc225TurnTraceTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc227ReservationLifecycleTests.cs",
+   "sha": "1b70664afa8c4988",
+   "lines": 216,
+   "symbols": [
+    "class Wc227ReservationLifecycleTests:14"
    ]
   },
   {

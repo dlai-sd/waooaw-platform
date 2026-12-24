@@ -16,6 +16,7 @@ TEXT = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marke
 SQL = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-01-dma-l3-layer.sql"
 ADMISSION = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 SQL_TEXT = re.compile(r"\$layer_text\$(?P<text>.*?)\$layer_text\$", re.DOTALL)
+SQL_SEED = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
 NAME, VERSION = "digital_marketing_expertise", 1
 
 
@@ -76,3 +77,76 @@ def test_the_layer_gives_domain_judgement_and_contains_no_script_or_authority_cl
 def test_the_layer_digest_is_reproducible_from_its_text() -> None:
     digest = "sha256:" + hashlib.sha256(_text().encode("utf-8")).hexdigest()
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+
+
+def _sql_body(path: Path) -> str:
+    return "\n".join(line for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("--"))
+
+
+def test_the_pilot_allowance_seed_differs_from_the_wc225_seed_only_in_the_granted_units() -> None:
+    prepared = ROOT / "infrastructure/postgres/prepared"
+    base = _sql_body(prepared / "99zzzzzzzz-wc225-06-demo-synthetic-allowance-seed.sql")
+    pilot = _sql_body(prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql")
+    assert base.replace("v_granted CONSTANT BIGINT := 20;", "v_granted CONSTANT BIGINT := 30;") == pilot
+    assert "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN, DEMO ONLY" in (
+        prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
+    ).read_text(encoding="utf-8")
+    assert not list((ROOT / "infrastructure/postgres/init").glob("*wc227*"))
+
+
+TEXT_V2 = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v2.md"
+SQL_V2 = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-04-dma-l3-layer-v2.sql"
+L4 = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
+
+
+def test_version_two_is_a_candidate_whose_text_equals_its_prepared_sql_and_is_registered_as_version_two() -> None:
+    sql = SQL_V2.read_text(encoding="utf-8")
+    match = SQL_TEXT.search(sql)
+    assert match is not None and match.group("text") == TEXT_V2.read_text(encoding="utf-8").rstrip("\n")
+    assert f"'L3', '{NAME}', 2," in sql and "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN" in sql
+    assert not list((ROOT / "infrastructure/postgres/init").glob("*wc227-04*"))
+
+
+def test_version_one_is_preserved_and_every_admitted_skill_still_pins_version_one() -> None:
+    assert "digital_marketing_expertise@1" in _text().splitlines()[0]
+    manifest = json.loads(ADMISSION.read_text(encoding="utf-8"))["skillManifest"]
+    assert {skill["l3Layer"]["version"] if isinstance(skill["l3Layer"], dict) else None for skill in manifest} <= {1, "1"}
+
+
+def test_version_two_gives_every_observation_a_purpose_a_target_and_a_stopping_condition_and_only_changes_that() -> None:
+    v1, v2 = _text(), TEXT_V2.read_text(encoding="utf-8").rstrip("\n")
+    added = [line for line in v2.splitlines() if line not in v1.splitlines()]
+    observation = next(line for line in added if line.startswith("- Observe only"))
+    for required in (
+        "`target`",
+        "`purpose`",
+        "`expected`",
+        "stopping condition",
+        "Observe a target once",
+        "nothing new",
+        "alone",
+    ):
+        assert required in observation
+    assert [
+        line for line in added if line is not observation and not line.startswith("# ") and not line.startswith("Pinned id")
+    ] == []
+
+
+def test_both_versions_composed_with_the_reasoner_stay_inside_the_runtime_prompt_limit() -> None:
+    reasoner = L4.read_text(encoding="utf-8")
+    for text in (_text(), TEXT_V2.read_text(encoding="utf-8").rstrip("\n")):
+        assert len(text + "\n\n" + reasoner) <= 32000
+
+
+def test_the_cumulative_synthetic_allowance_covers_the_planned_runs_and_stays_inside_the_approved_five_hundred_units() -> None:
+    from professional_evaluation import pilot
+
+    granted = int(re.search(r"v_granted CONSTANT BIGINT := (\d+);", SQL_SEED.read_text(encoding="utf-8")).group(1))  # type: ignore[union-attr]
+    runs, smoke = 3, 1
+    per_relationship = runs * pilot.TURNS_PER_RUN + smoke
+    assert per_relationship <= granted
+    relationships = (
+        10 + 3
+    )  # ten pilot relationships and three relationships pinned without L3 for the before-and-after comparison
+    assert relationships * granted <= 500
+    assert (relationships + 3) * granted <= 500  # the three L3 version two relationships, if confirmed later, still fit

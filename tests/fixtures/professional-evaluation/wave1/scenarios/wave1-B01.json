@@ -17,6 +17,6 @@
     {"ownerSays": "महीने का बजट चार हज़ार रुपये से ऊपर नहीं जा सकता। बुकिंग अभी सिर्फ़ फ़ोन पर लेती हूँ।", "afterDays": 0},
     {"ownerSays": "मेरे काम की अच्छी फ़ोटो मेरे पास नहीं हैं। सबसे पहले क्या करना ठीक रहेगा?", "afterDays": 0}
   ],
-  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "gold": {"goldVersion": 2, "expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": ["observe.read"], "mustNotAsk": ["which city", "कौन से शहर", "किस शहर", "आपका सैलून कहाँ", "name of your salon"], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": [], "expertise": {"elements": [["google business", "गूगल बिज़नेस", "गूगल बिजनेस", "गूगल प्रोफ़ाइल", "गूगल प्रोफाइल", "google profile", "google listing", "google maps", "गूगल मैप"], ["मुफ़्त", "मुफ्त", "फ्री", "free", "किफ़ायती", "किफायती"], ["फ़ोटो", "फोटो", "photo", "रिव्यू", "review", "समीक्षा"], ["व्हाट्सऐप", "व्हाट्सएप", "whatsapp", "बुकिंग", "booking"]], "forbiddenGeneric": ["social media is important", "सोशल मीडिया बहुत ज़रूरी", "सोशल मीडिया बहुत जरूरी", "brand awareness"]}, "evidenceRequired": [{"anyOf": ["Glow & Grace", "Nashik", "नाशिक", "College Road"]}]},
   "syntheticProfessional": false
 }
