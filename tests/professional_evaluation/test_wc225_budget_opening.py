@@ -13,7 +13,7 @@ def test_the_committed_ledger_carries_the_founder_confirmed_opening_entry_and_th
     data = json.loads(COMMITTED.read_text(encoding="utf-8"))
     assert data["openingBalance"] == 0 and data["entries"][0]["date"] == "2026-12-24"
     ledger = SpendLedger(COMMITTED, require_opening=True)
-    assert ledger.opening_confirmed and ledger.remaining_paise() == ledger.cap_paise
+    assert ledger.opening_confirmed and ledger.opening_paise == 0 and ledger.remaining_paise() <= ledger.cap_paise
     EvaluationBudget(ledger, real_provider=True)
 
 

@@ -204,6 +204,11 @@ class SpendLedger:
             "spentPaise": round(self.spent_paise, 2),
             "entries": self.entries,
         }
+        if self.path.exists():
+            # The repository search that justified the opening balance is evidence, not spend: a save never drops it.
+            kept = json.loads(self.path.read_text(encoding="utf-8")).get("repositoryEvidence")
+            if kept is not None:
+                body["repositoryEvidence"] = kept
         self.path.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 

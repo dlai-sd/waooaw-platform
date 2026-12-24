@@ -69,7 +69,7 @@ RESPONSIBILITIES = (
     ("Relationship management", "PARTIAL"),
 )
 PROFESSIONS = ("DMA", "Tutor", "Trading (paper)", "Agriculture")
-CONDITIONS = ("A plain LLM", "C-F before corrections", "C-F after corrections", "C-F second provider", "B", "C-D", "C-E")
+CONDITIONS = ("A plain LLM", "P-L4 prompt-level", "P-L3L4 prompt-level", "C-F before corrections", "C-F after corrections", "C-F second provider", "B", "C-D", "C-E")
 ROADMAP = (
     "M1 / WC-168",
     "M2 / WC-169",

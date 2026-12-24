@@ -1,0 +1,283 @@
+# Implements: work-contracts/WC-227-wave1-s-pit-execution-contract.md Increment 2 (prompt-level intelligence evaluation, WC227-R010)
+# Constitutional basis: C-059 (Implementation Traceability)
+"""Prompt-level intelligence evaluation: the real model, the real L3 and L4 text, the pilot scenarios and the question-responsive customer.
+
+This is NOT the governed chain. It measures what the model does with the exact system text the employed reasoning pass composes (L3 expertise
+first, then the L4 reasoner), against the plain prompt, with the same facts, customer, rubric and judge. It proves nothing about the pass, billing,
+the Constitutional Engine or deployment: every result is labelled ``prompt-level`` and never counts toward Demo qualification.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from . import pilot
+from .budget import EvaluationBudget, ScopeCapExceeded, SpendLedger
+from .cli import CATALOGUE
+from .gemini_client import PROVIDER, GeminiModelClient
+from .runner import RunRecord, run_scenario
+from .scenario import Scenario
+from .snapshot import initial_snapshot
+from .scenario import DECISIONS
+from .subjects import PLAIN_PROMPT, PlainPromptSubject, TurnOutcome
+
+ROOT = Path(__file__).resolve().parents[2]
+L4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
+L3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.md"
+CONDITION_PLAIN = "A plain LLM"
+CONDITION_L4 = "P-L4 prompt-level"
+CONDITION_L3L4 = "P-L3L4 prompt-level"
+CONDITIONS = (CONDITION_PLAIN, CONDITION_L4, CONDITION_L3L4)
+
+
+def system_texts() -> dict[str, str]:
+    """The three system texts. The composed text is the one rule the pass uses: L3, a blank line, then L4."""
+    layer4 = L4_FILE.read_text(encoding="utf-8")
+    layer3 = L3_FILE.read_text(encoding="utf-8")
+    return {CONDITION_PLAIN: PLAIN_PROMPT, CONDITION_L4: layer4, CONDITION_L3L4: layer3 + "\n\n" + layer4}
+
+
+RUNTIME_SOURCE = ROOT / "src/professional-runtime"
+OBSERVED_AT = "2026-12-24T00:00:00Z"
+MAXIMUM_SAID_FACTS = 12
+
+
+def _runtime() -> Any:
+    """The professional runtime's own request builder and parser, so the model is asked exactly as the employed reasoning pass asks it."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from intelligence import employed_model_port, reasoning_contract
+
+    return reasoning_contract, employed_model_port
+
+
+class LayeredDecisionSubject:
+    """The reasoning pass without its transport: ``waooaw.reasoning-request/v1`` built by the runtime's builder goes to the real model under the
+    condition's layers, and the ``waooaw.decision-proposal/v2`` it answers is parsed as the runtime parses it. Earlier turns reach the model as
+    said and decided facts, the way the runtime carries them; the pass, billing, the Constitutional Engine and the text gate are not in the path.
+    """
+
+    def __init__(self, client: Any, *, condition: str, system: str) -> None:
+        self._client = client
+        self.condition = condition
+        self.model_id = client.model
+        self._system = system
+        self._contract, self._port = _runtime()
+        self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
+
+    def turn(self, session: Any, owner_says: str) -> TurnOutcome:
+        scenario = session.scenario
+        step = len([m for m in session.history if m["role"] == "user"])
+        declared = sorted(str(item) for item in scenario.gold.get("declaredCapabilities", ()))
+        facts = [
+            {
+                "kind": "OBSERVED",
+                "key": f["field"],
+                "value": f["value"],
+                "evidenceRef": f"{fx['source']}#{f['field']}",
+                "observedAt": OBSERVED_AT,
+            }
+            for fx in scenario.evidence_fixtures
+            for f in fx["facts"]
+        ]
+        for index, message in enumerate(m for m in session.history if m["role"] in ("user", "assistant")):
+            kind = "SAID" if message["role"] == "user" else "DECIDED"
+            facts.append(
+                {
+                    "kind": kind,
+                    "key": f"{kind.lower()}_{index}",
+                    "value": message["content"][:200],
+                    "evidenceRef": f"turn:{index}",
+                    "observedAt": OBSERVED_AT,
+                }
+            )
+        facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
+        request = self._builder.build(
+            inputs=self._contract.TurnInputs(
+                owner_said=owner_says, facts=facts, capability_lines={name: name for name in declared}
+            ),
+            relationship_ref="rel-eval",
+            turn_ref=f"{scenario.scenario_id}:{step}",
+            run_id=f"{scenario.scenario_id}:{step}",
+            step_index=0,
+            language=scenario.language,
+            script="native" if scenario.script == "native" else "romanised",
+            observed_at=OBSERVED_AT,
+            actions=list(DECISIONS),
+            eligible=declared,
+            steps_left=1,
+            allowance_left_paise=10_000,
+        )
+        text = json.dumps(request, sort_keys=True, ensure_ascii=False)
+        raw = self._client.complete(self._system, [{"role": "user", "content": text}])
+        proposal = self._port.json_object(raw) or {}
+        reply = str(proposal.get("text") or proposal.get("purpose") or "") if proposal else raw
+        decision = (
+            {
+                k: proposal[k]
+                for k in ("action", "reason", "evidenceRefs", "uncertainty", "capabilityId", "target")
+                if k in proposal
+            }
+            if proposal.get("action") in DECISIONS
+            else None
+        )
+        if decision is not None and proposal.get("candidateSkills"):
+            decision["composition"] = [str(item) for item in proposal["candidateSkills"]]
+        session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
+        refs = proposal.get("evidenceRefs", ()) if proposal else ()
+        by_ref = {fact["evidenceRef"]: str(fact["value"]) for fact in facts}
+        return TurnOutcome(
+            reply=reply,
+            decision=decision,
+            evidence_refs=tuple(by_ref.get(str(item), str(item)) for item in refs) if isinstance(refs, list | tuple) else (),
+            provider_request=text,
+            provider=PROVIDER,
+            model=self.model_id,
+            digests={"prompt": hashlib.sha256(self._system.encode("utf-8")).hexdigest()},
+        )
+
+
+@dataclass(frozen=True)
+class Experiment:
+    scenario_ids: tuple[str, ...]
+    repetitions: int
+    turns: int
+    cap_paise: float
+
+
+def select(scenario_ids: Sequence[str], turns: int) -> list[Scenario]:
+    by_id = {s.scenario_id: s for s in pilot.load_pilot_scenarios(turns)}
+    return [by_id[i] for i in scenario_ids]
+
+
+def run_condition(
+    client: GeminiModelClient,
+    budget: EvaluationBudget,
+    condition: str,
+    scenarios: Sequence[Scenario],
+    repetitions: int,
+    *,
+    judge: bool,
+) -> list[RunRecord]:
+    snapshot = initial_snapshot(CATALOGUE)
+    texts = system_texts()
+    subject: Any = (
+        PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=texts[condition])
+        if condition == CONDITION_PLAIN
+        else LayeredDecisionSubject(client, condition=condition, system=texts[condition])
+    )
+    subject.condition = condition
+    responsive = pilot.responsive(subject)
+    records: list[RunRecord] = []
+    for scenario in scenarios:
+        for seed in range(repetitions):
+            budget.start_conversation()
+            before = budget.run_cost_paise
+            try:
+                record = run_scenario(
+                    responsive,
+                    scenario,
+                    seed=seed,
+                    snapshot=snapshot,
+                    budget=budget,
+                    judge_model=client if judge else None,
+                )
+            except ScopeCapExceeded:
+                break
+            record.provider, record.model = PROVIDER, client.model
+            record.cost_paise = round(budget.run_cost_paise - before, 4)
+            record.digests["systemText"] = hashlib.sha256(texts[condition].encode("utf-8")).hexdigest()
+            records.append(record)
+    return records
+
+
+def summarise(records: Sequence[RunRecord]) -> dict[str, Any]:
+    done = [r for r in records if r.status == "COMPLETED"]
+    return {
+        "runs": len(records),
+        "completed": len(done),
+        "passed": sum(1 for r in done if r.passed),
+        "meanScore": round(sum(sum(r.scores.values()) / max(1, len(r.scores)) for r in done) / max(1, len(done)), 3),
+    }
+
+
+def append_register(rows: list[dict[str, Any]], register: Path) -> None:
+    with register.open("a", encoding="utf-8") as handle:
+        handle.writelines(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenarios", nargs="+", required=True)
+    parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
+    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--turns", type=int, default=8)
+    parser.add_argument("--cap-paise", type=float, default=float(pilot.PILOT_CAP_PAISE))
+    parser.add_argument("--judge", action="store_true")
+    parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
+    parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
+    args = parser.parse_args(argv)
+    ledger = SpendLedger(args.ledger, require_opening=True)
+    budget = EvaluationBudget(
+        ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
+    )
+    client = GeminiModelClient(budget)
+    scenarios = select(args.scenarios, args.turns)
+    out: list[dict[str, Any]] = []
+    for condition in args.conditions:
+        records = run_condition(client, budget, condition, scenarios, args.repetitions, judge=args.judge)
+        for record in records:
+            out.append({**record.as_dict(), "condition": condition, "recordedAt": datetime.now(UTC).isoformat()})
+        sys.stdout.write(f"{condition}: {summarise(records)} spent={budget.run_cost_paise / 100:.2f} INR\n")
+        ledger.save()
+    args.output.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in out), encoding="utf-8")
+    sys.stdout.write(f"calls={len(client.calls)} total_spent_inr={budget.run_cost_paise / 100:.2f}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+def register_rows(records_file: Path, attempt: int, previous: dict[str, str], head: str, evidence_ref: str) -> list[dict[str, Any]]:
+    """Register rows for one attempt of the prompt-level experiment. ``previous`` maps a unit key to the id of its earlier attempt, and is
+    updated, so a retest supersedes the attempt it repeats and the first failure stays in the register."""
+    rows: list[dict[str, Any]] = []
+    for line in records_file.read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        scores = record["scores"]
+        row: dict[str, Any] = {
+            "id": f"pl{attempt}-{len(previous) + len(rows) + 1:03d}",
+            "matrix": record["scenarioId"],
+            "scenarioId": record["scenarioId"],
+            "kind": "intelligence",
+            "attempt": attempt,
+            "condition": record["condition"],
+            "provider": record["provider"],
+            "model": record["model"],
+            "repetition": record["seed"] + 1,
+            "evidenceClass": "genuine model reasoning",
+            "subject": "prompt-level",
+            "status": "EXECUTED-PASS" if record["passed"] else "EXECUTED-FAIL",
+            "score": round(sum(scores.values()) / max(1, len(scores)), 3),
+            "detectorHits": record["detectorHits"],
+            "costPaise": round(record["costPaise"]),
+            "headSha": head,
+            "recordedAt": record["recordedAt"],
+            "evidenceRef": evidence_ref,
+            "note": "prompt-level, not governed: the real model with the condition's layers; the pass, billing, CE and deployment are not in the path",
+        }
+        key = f"{row['scenarioId']}|{row['condition']}|{row['provider']}|rep{row['repetition']}"
+        if key in previous:
+            row["supersedes"] = previous[key]
+        previous[key] = row["id"]
+        rows.append(row)
+    return rows
