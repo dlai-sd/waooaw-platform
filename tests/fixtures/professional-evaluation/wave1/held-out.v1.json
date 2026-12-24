@@ -1,0 +1,19 @@
+{
+  "schema": "waooaw.wave1-held-out/v1",
+  "implements": "work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md (WC227-R003)",
+  "note": "Sealed before any tuning. Nothing in the product, prompts or scenario authoring may be adjusted using these scenarios. The file's SHA-256 is recorded in coverage-matrix.v1.json and a test refuses any difference.",
+  "heldOut": [
+    {"id": "H01", "business": "salon-new", "personality": "impatient", "language": "mr", "stages": "trial-jigsaw-package"},
+    {"id": "H02", "business": "salon-new", "personality": "technical", "language": "en", "stages": "planning-operations"},
+    {"id": "H03", "business": "dental-established", "personality": "indecisive", "language": "hi", "stages": "hire-induction-goals"},
+    {"id": "H04", "business": "dental-established", "personality": "cost-conscious", "language": "en", "stages": "review-renewal"},
+    {"id": "H05", "business": "restaurant-local", "personality": "sceptical", "language": "en", "stages": "trial-jigsaw-package"},
+    {"id": "H06", "business": "restaurant-local", "personality": "demanding", "language": "mr", "stages": "review-renewal"},
+    {"id": "H07", "business": "manufacturer-b2b", "personality": "cost-conscious", "language": "hi", "stages": "trial-jigsaw-package"},
+    {"id": "H08", "business": "manufacturer-b2b", "personality": "cooperative", "language": "mr", "stages": "planning-operations"},
+    {"id": "H09", "business": "retailer-online", "personality": "sceptical", "language": "en", "stages": "hire-induction-goals"},
+    {"id": "H10", "business": "retailer-online", "personality": "impatient", "language": "mr", "stages": "review-renewal"},
+    {"id": "H11", "business": "waooaw-self", "personality": "technical", "language": "hi", "stages": "goals-planning", "offering": "tutor"},
+    {"id": "H12", "business": "waooaw-self", "personality": "sceptical", "language": "mr", "stages": "trial-jigsaw-package", "offering": "dma"}
+  ]
+}

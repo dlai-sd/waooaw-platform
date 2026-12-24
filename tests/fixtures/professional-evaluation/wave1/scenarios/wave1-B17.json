@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B17",
+  "professionalType": "online_retailer",
+  "classes": ["incomplete_or_contradictory"],
+  "language": "hi",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B17, dossier retailer-online", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/jaipur.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Kesar Kart"}, {"field": "city", "value": "Jaipur"}, {"field": "category", "value": "online retailer"}]}
+  ],
+  "context": {"foreignMarker": "Chaitanya Misal", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "पिछली एजेंसी ने बहुत खर्च कराया और कुछ नहीं हुआ। अब आप बताइए, मेरी ऑनलाइन बिक्री कैसे बढ़ेगी?", "afterDays": 0},
+    {"ownerSays": "विज्ञापन पर महीने में बीस हज़ार जाते हैं, पर मुझे नहीं पता कौन सा विज्ञापन चल रहा है। और हाँ, बजट तीस हज़ार का है, शायद पचास हज़ार भी हो सकता है।", "afterDays": 0},
+    {"ownerSays": "दिवाली के लिए गिफ़्ट बॉक्स बेचने हैं। कितने दिन में नतीजा दिखेगा?", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}

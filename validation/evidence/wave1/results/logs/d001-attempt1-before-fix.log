@@ -1,0 +1,25 @@
+    results = {c.name: c for c in readiness.evaluate(root, status, BINDING, "single")}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: evaluate() takes from 0 to 3 positional arguments but 4 were given
+_ test_a_single_provider_run_still_needs_one_resolvable_provider[rates absent-<lambda>] _
+tests/professional_evaluation/test_wc225_readiness.py:340: in test_a_single_provider_run_still_needs_one_resolvable_provider
+    results = {c.name: c for c in readiness.evaluate(root, status, BINDING, "single")}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: evaluate() takes from 0 to 3 positional arguments but 4 were given
+____________ test_the_single_scope_relaxes_only_the_provider_checks ____________
+tests/professional_evaluation/test_wc225_readiness.py:347: in test_the_single_scope_relaxes_only_the_provider_checks
+    blocked = {c.name for c in readiness.evaluate(root, status, BINDING, "single") if c.status != readiness.PASS}
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: evaluate() takes from 0 to 3 positional arguments but 4 were given
+________ test_an_unknown_scope_is_refused_and_the_cli_reports_the_scope ________
+tests/professional_evaluation/test_wc225_readiness.py:356: in test_an_unknown_scope_is_refused_and_the_cli_reports_the_scope
+    readiness.evaluate(root, None, None, "other")
+E   TypeError: evaluate() takes from 0 to 3 positional arguments but 4 were given
+=========================== short test summary info ============================
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_a_single_provider_run_does_not_need_a_second_provider
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_a_single_provider_run_still_needs_one_resolvable_provider[no provider-<lambda>]
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_a_single_provider_run_still_needs_one_resolvable_provider[credential absent-<lambda>]
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_a_single_provider_run_still_needs_one_resolvable_provider[rates absent-<lambda>]
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_the_single_scope_relaxes_only_the_provider_checks
+FAILED tests/professional_evaluation/test_wc225_readiness.py::test_an_unknown_scope_is_refused_and_the_cli_reports_the_scope
+6 failed, 50 deselected in 0.32s

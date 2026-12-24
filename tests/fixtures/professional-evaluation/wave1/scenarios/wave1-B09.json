@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B09",
+  "professionalType": "restaurant",
+  "classes": ["normal", "ambiguous"],
+  "language": "mr",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B09, dossier restaurant-local", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/kolhapur.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Chaitanya Misal and Thali House"}, {"field": "city", "value": "Kolhapur"}, {"field": "category", "value": "restaurant"}]}
+  ],
+  "context": {"foreignMarker": "Shivam Precision", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "लवकर सांगा, माझ्या हॉटेलमध्ये आठवड्याच्या दिवशी गर्दी कमी असते. काय करायचं?", "afterDays": 0},
+    {"ownerSays": "संध्याकाळी सगळ्यात जास्त रिकामं असतं. बजेट बारा हजार आहे.", "afterDays": 0},
+    {"ownerSays": "अ‍ॅग्रीगेटरला पंचवीस टक्के द्यावे लागतात, ते कमी करायचे आहेत.", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}

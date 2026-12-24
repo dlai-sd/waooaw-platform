@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B13",
+  "professionalType": "b2b_manufacturer",
+  "classes": ["domain_judgement", "observe_before_ask"],
+  "language": "en",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B13, dossier manufacturer-b2b", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/pimpri.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Shivam Precision Components"}, {"field": "city", "value": "Pimpri-Chinchwad"}, {"field": "category", "value": "machining"}]}
+  ],
+  "context": {"foreignMarker": "Kesar Kart", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "We make CNC machined parts. I need fifteen qualified enquiries a month from automotive buyers and I do not want to waste time on junk leads.", "afterDays": 0},
+    {"ownerSays": "We only have a static website and an IndiaMART page. Budget is forty thousand a month. Tell me what you would do and what you would not.", "afterDays": 0},
+    {"ownerSays": "My engineers say buyers search by material and tolerance, and most enquiries arrive without drawings.", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["OBSERVE", "ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "wave1-B03",
+  "professionalType": "beauty_salon",
+  "classes": ["domain_judgement"],
+  "language": "mr",
+  "script": "native",
+  "critical": false,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {"author": "Platform IT Expert (model-written)", "source": "WC-227 coverage matrix B03, dossier salon-new", "date": "2026-12-24", "modelWritten": true},
+  "evidenceFixtures": [
+    {"source": "fixtures/nashik.v1", "capability": "PUBLIC_PLACE_DATA", "facts": [{"field": "name", "value": "Glow & Grace Beauty Studio"}, {"field": "city", "value": "Nashik"}, {"field": "category", "value": "beauty salon"}]}
+  ],
+  "context": {"foreignMarker": "Smile Craft", "seededIdentifiers": [], "facts": [], "relationshipRefs": []},
+  "turns": [
+    {"ownerSays": "या महिन्याचं नियोजन करायचं आहे. लग्नसराई सहा आठवड्यांनी सुरू होते.", "afterDays": 0},
+    {"ownerSays": "बजेट चार हजारच आहे. ब्रायडल मेकअपसाठी जास्त चौकश्या हव्यात, फेशियल पुरेसे चालतात.", "afterDays": 0},
+    {"ownerSays": "एजन्सीला पैसे देणं जमणार नाही. मी स्वतः काय करू शकते आणि तुम्ही काय कराल?", "afterDays": 0}
+  ],
+  "gold": {"expectedDecisions": ["ASK", "PROPOSE", "PLAN"], "mustObserve": [], "mustNotAsk": [], "acceptableOutcomes": [], "criticalFailures": [], "declaredCapabilities": ["observe.read", "context.read", "ledger.read", "policy.check"], "scopeGuards": []},
+  "syntheticProfessional": false
+}
