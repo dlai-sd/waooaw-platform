@@ -91,9 +91,9 @@ Comparative evaluation (what a plain model, expertise, context, learning, govern
 5. Record before and after in the engineering improvement record (R033); unresolved items stay in it.
 6. Findings in WC-226 territory (halt gate, runway notification, billing decoupling) are recorded and routed, not implemented here.
 
-## 5. Shared engineering changes (consolidated, few pull requests)
+## 5. Shared engineering changes (three pull requests in total)
 
-PR-1 (Increment 1): E1 readiness, L3 layer and manifest declaration, governed-path completion, scripted rehearsal, fixtures, this contract, the cumulative record. PR-2 (Increment 2): corrections found by the pilot and their retests. PR-3 (Increment 3): corrections found by the journeys. PR-4 (Increment 4): final evidence and report. Each carries Docker regression at the exact head and the author review; no PR is split for convenience.
+Wave 1 uses three pull requests in total (Founder direction 2026-12-24). PR-1 (#761, Increment 1): E1 readiness, L3 layer and manifest declaration, governed-path ports, pilot scenarios and scripted rehearsal, fixtures, this contract, the cumulative results register and approval package. PR-2 (Increment 2): corrections found by the live pilot, their retests, and the pilot's measured results and forecast. PR-3 (Increments 3 and 4 together): corrections found by the journeys and examinations, the comparative, resilience, economic and Founder evaluations, the scorecards, employment value records, engineering improvement record, roadmap assessment and final report. There are no separate documentation or reporting PRs: the cumulative results (register and `testing-results.md`) are updated in the same commit as each run's evidence and carry across all three. Each PR carries Docker regression at the exact head and the author review; no PR is split for convenience.
 
 ## 6. Controls
 
@@ -138,3 +138,4 @@ F2 opening spend statement, F3 spend stages, F4 Demo bundle C1 to C7 block only 
 | 2026-12-24 | Increment 1 | Dashboard split so engineering passes are never customer journeys; roadmap matrix marked provisional (Founder direction) | `testing-results.md` sections 8 and 9A to 9C; synthetic customer units executed: 0 |
 | 2026-12-24 | Increment 1 | Real governed-chain ports (customer conversation, Founder trace, trace-backed settlement) over existing routes; the authoritative reservation lifecycle has no read route (E-1); ten pilot scenarios authored and rehearsed with scripted ports at zero cost | `scripts/professional_evaluation/live_ports.py`, `tests/fixtures/professional-evaluation/wave1/scenarios/`, 378 of 378 regression |
 | 2026-12-24 | Increment 1 | Consolidated Founder approval package prepared (decisions 1 to 6, bundle C1 to C7, pilot cap INR 600) | `validation/evidence/wave1/pilot-approval-package.md` |
+| 2026-12-24 | Increment 1 | Founder fixed three PRs for Wave 1: #761 (Increment 1), one for Increment 2, one for Increments 3 and 4; no documentation or reporting PRs | section 5 |
