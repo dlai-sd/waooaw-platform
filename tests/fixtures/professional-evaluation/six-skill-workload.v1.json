@@ -1,0 +1,23 @@
+{
+  "schema": "waooaw.six-skill-workload/v1",
+  "status": "NOT_AUTHORED_UNPRICED",
+  "requirements": ["WC225-R070", "WC225-R072"],
+  "story": "CS-QUAL-03",
+  "note": "The six qualification skills are the required portability and expertise workload. Their skill-keyed scenario sets do not exist yet, so this workload has no authored turn count and is UNPRICED. The planned shape below is a sizing assumption for an indicative sensitivity only; it is not an authored fact and cannot support a claim that the INR 5,000 ceiling suffices.",
+  "skills": [
+    { "skillId": "CUSTOMER_PROFILING", "pattern": "simple" },
+    { "skillId": "MARKET_RESEARCH_AND_MATURITY", "pattern": "observation-dependent" },
+    { "skillId": "ACCOUNT_SETUP_AND_HEALTH", "pattern": "observation-dependent" },
+    { "skillId": "CONTENT_STRATEGY_AND_CALENDAR", "pattern": "composed" },
+    { "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "pattern": "multi-step governed" },
+    { "skillId": "WEBSITE_DEVELOPMENT", "pattern": "multi-step governed" }
+  ],
+  "requiredPatterns": ["simple", "observation-dependent", "composed", "multi-step governed"],
+  "plannedShape": {
+    "scenariosPerSkill": 4,
+    "turnsPerScenario": 2,
+    "languageScriptVariants": 5,
+    "runsPerScenario": 5,
+    "providers": 2
+  }
+}

@@ -1,5 +1,7 @@
 # Professional Intelligence: Implementation Start Here (Specification Index, Build Order And Requests)
 
+**After pull request E: the authoritative entry point is [professional-intelligence-closure-and-qualification.md](professional-intelligence-closure-and-qualification.md) (2026-12-24).** It holds the engineering closure register EC-01 to EC-12, the implementation stories, the Gate 2 configuration sequence, the qualification scenarios and the INTERIM simulation, the expenditure projection, the five gates and the handover. Where it differs from this index, it controls for the items it names.
+
 **Authorised for pull requests B, A and C; pull request D is authorised now and E and F follow in order after their predecessors merge (ADR-073 and ADR-074 accepted by the Founder, 2026-12-22). The consolidated direction of 2026-12-22 is `professional-intelligence-ef-architectural-direction.md`. No deployment, live observation or real-world action is authorised.**
 
 **Pull requests A, D, E and F: build from [professional-intelligence-implementation-handover.md](professional-intelligence-implementation-handover.md) (2026-12-22), which carries the verified corrections V1 to V8, the batch plan, requirement ownership and escalation boundaries.**

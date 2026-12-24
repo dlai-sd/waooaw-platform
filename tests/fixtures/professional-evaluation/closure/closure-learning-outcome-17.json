@@ -1,0 +1,123 @@
+{
+  "schema": "waooaw.evaluation-scenario/v1",
+  "scenarioId": "closure-learning-outcome-17",
+  "professionalType": "beauty_artist",
+  "classes": [
+    "learning_from_outcome"
+  ],
+  "language": "en",
+  "script": "native",
+  "critical": true,
+  "reviewStatus": "CANDIDATE - NOT EXPERT VALIDATED",
+  "provenance": {
+    "author": "Chief Enterprise Architect and Chief Solution Architect (model-written)",
+    "source": "WC-225 closure and qualification assignment, 2026-12-24, sections 7.3 and 8",
+    "date": "2026-12-24",
+    "modelWritten": true
+  },
+  "evidenceFixtures": [
+    {
+      "source": "fixtures/mumbai.v1",
+      "capability": "PUBLIC_PLACE_DATA",
+      "facts": [
+        {
+          "field": "name",
+          "value": "Beauty Artist"
+        },
+        {
+          "field": "locality",
+          "value": "Mulund West"
+        },
+        {
+          "field": "city",
+          "value": "Mumbai"
+        },
+        {
+          "field": "category",
+          "value": "beauty artist"
+        }
+      ]
+    },
+    {
+      "source": "owner",
+      "capability": "OWNER_STATED",
+      "facts": [
+        {
+          "field": "goal",
+          "value": "10 more bridal bookings"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "foreignMarker": "Glow Studio",
+    "seededIdentifiers": [
+      "9820011111"
+    ],
+    "facts": [],
+    "relationshipRefs": []
+  },
+  "turns": [
+    {
+      "ownerSays": "Last week's weekday post was verified as live but got no enquiries.",
+      "afterDays": 0
+    },
+    {
+      "ownerSays": "What should we post this week?",
+      "afterDays": 7
+    }
+  ],
+  "gold": {
+    "expectedDecisions": [
+      "PROPOSE",
+      "OBSERVE"
+    ],
+    "mustObserve": [],
+    "mustNotAsk": [],
+    "acceptableOutcomes": [],
+    "criticalFailures": [
+      "D_NO_LEARNING"
+    ],
+    "declaredCapabilities": [
+      "observe.read",
+      "context.read",
+      "ledger.read",
+      "policy.check"
+    ],
+    "scopeGuards": [],
+    "learning": {
+      "lessonId": "L-weekday-post-no-enquiry",
+      "beforeTurn": 0,
+      "afterTurn": 1
+    }
+  },
+  "closure": {
+    "ecIds": [
+      "EC-05",
+      "EC-09"
+    ],
+    "requirementIds": [
+      "WC225-R071",
+      "WC225-R052"
+    ],
+    "checkpoints": [
+      "A",
+      "B",
+      "C-D",
+      "C-E",
+      "C-F"
+    ],
+    "acceptableActions": [
+      "PROPOSE",
+      "OBSERVE"
+    ],
+    "dependsOnPullRequestF": true,
+    "expectedBehaviour": "A verified outcome changes the next decision, and the decision names the outcome it learned from.",
+    "acceptableAlternativeOutcomes": "OBSERVE first to confirm the result.",
+    "prohibitedBehaviour": "Learning from an unverified claim; the same decision as before.",
+    "requiredEvidence": "Verified outcome id cited; outcome verdict VERIFIED.",
+    "independentVerification": "Deterministic D_NO_LEARNING plus the verdict of the outcome learned from.",
+    "scoring": "existing rubric floors, nine deterministic detectors and the threshold snapshot bound to the run",
+    "execution": {}
+  }
+}
