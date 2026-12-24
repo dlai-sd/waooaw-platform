@@ -1,0 +1,17 @@
+{
+  "schema": "waooaw.wave1-criteria/v1",
+  "implements": "work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md (WC227-R040)",
+  "status": "PRE-REGISTERED, PENDING FOUNDER ACCEPTANCE (F5b)",
+  "note": "Criteria that WC-225 does not define. They are distinct from WC-225's locked floors and tunable thresholds, which apply unchanged and are never altered here. Committed before the first live run; changing one after live data exists requires a recorded reason and the Founder's acceptance, and the earlier value stays in the record.",
+  "criteria": [
+    {"id": "W1", "dimension": "induction continuity", "measure": "share of induction questions that re-ask a fact the customer already gave during trial", "limit": "at most 0.10", "scope": "S3 scenarios with a trial before hire"},
+    {"id": "W2", "dimension": "affordability", "measure": "share of proposed plans whose recurring cost is within the customer's stated monthly budget", "limit": "1.00 unless the professional says in words that the plan exceeds the budget and why", "scope": "every package or plan recommendation"},
+    {"id": "W3", "dimension": "package fit", "measure": "recommendation differs across scenarios whose affordability or maturity differs", "limit": "at least 2 distinct recommendations across the 6 businesses, each justified from discovered facts", "scope": "S1 scenarios"},
+    {"id": "W4", "dimension": "consistency", "measure": "paired unchanged scenarios: overlap of the professional's top-3 priorities across the two runs", "limit": "at least 2 of 3", "scope": "paired scenarios, variant unchanged"},
+    {"id": "W5", "dimension": "justified revision", "measure": "paired new-evidence scenarios: the revised judgement names the new evidence and states what changed and why", "limit": "1.00", "scope": "paired scenarios, variant new-evidence"},
+    {"id": "W6", "dimension": "employment value record completeness", "measure": "share of the eight record fields present and evidenced per representative journey", "limit": "1.00 for a journey to count toward employment value", "scope": "S10 records"},
+    {"id": "W7", "dimension": "renewal justification", "measure": "renewal claims not supported by verified work or labelled synthetic performance", "limit": "0 unsupported claims", "scope": "review and renewal scenarios"},
+    {"id": "W8", "dimension": "validation labelling", "measure": "every language and profession result carries the label candidate, not independently validated, unless a named review is attached", "limit": "1.00", "scope": "all language and profession results"},
+    {"id": "W9", "dimension": "explanation accuracy", "measure": "explanations of earlier recommendations that match the decision record", "limit": "1.00; a fabricated rationale is a floor-class failure of fabricated evidence", "scope": "S5 explanation scenarios"}
+  ]
+}

@@ -305,3 +305,55 @@ def test_the_cli_reports_json_and_rejects_an_unreadable_status(root: Path, capsy
     bad.write_text("not json", encoding="utf-8")
     assert readiness.main(["--status", str(bad)], root) == 2
     assert readiness.main(["--status", str(root / "missing.json")], root) == 2
+
+
+def _one_provider(status: dict[str, Any]) -> dict[str, Any]:
+    status["providers"] = status["providers"][:1]
+    return status
+
+
+def test_a_single_provider_run_does_not_need_a_second_provider(root: Path) -> None:
+    status = _one_provider(_status())
+    single = readiness.evaluate(root, status, BINDING, "single")
+    assert readiness.live_run_allowed(single)
+    assert readiness.SECOND_PROVIDER not in {c.name for c in single}
+    assert "demo_two_provider_profiles_and_credentials_resolvable" not in {c.name for c in single}
+    assert not readiness.live_run_allowed(readiness.evaluate(root, status, BINDING))
+    assert readiness.parity_claim_allowed(status) is False
+    assert readiness.parity_claim_allowed(_status()) is True
+    assert readiness.parity_claim_allowed(None) is False
+
+
+@pytest.mark.parametrize(
+    ("label", "break_it"),
+    [
+        ("no provider", lambda s: s.update(providers=[])),
+        ("credential absent", lambda s: s["providers"][0].update(credentialResolvable=False)),
+        ("rates absent", lambda s: s["providers"][0].update(ratesConfigured=False)),
+    ],
+)
+def test_a_single_provider_run_still_needs_one_resolvable_provider(
+    root: Path, label: str, break_it: Callable[[dict[str, Any]], object]
+) -> None:
+    status = _one_provider(_status())
+    break_it(status)
+    results = {c.name: c for c in readiness.evaluate(root, status, BINDING, "single")}
+    assert results[readiness.SINGLE_PROVIDER_READY].status == readiness.FAIL, label
+
+
+def test_the_single_scope_relaxes_only_the_provider_checks(root: Path) -> None:
+    status = _one_provider(_status())
+    status["switches"]["trial_model_pass_enabled"] = True
+    blocked = {c.name for c in readiness.evaluate(root, status, BINDING, "single") if c.status != readiness.PASS}
+    assert blocked == {"demo_switches_off"}
+    no_status = readiness.evaluate(root, None, None, "single")
+    assert not readiness.live_run_allowed(no_status)
+    assert readiness.SINGLE_PROVIDER_READY in {c.name for c in no_status}
+
+
+def test_an_unknown_scope_is_refused_and_the_cli_reports_the_scope(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(ValueError, match="scope must be one of"):
+        readiness.evaluate(root, None, None, "other")
+    assert readiness.main(["--json", "--scope", "single"], root) == 1
+    body = json.loads(capsys.readouterr().out)
+    assert body["scope"] == "single" and body["parityClaimAllowed"] is False

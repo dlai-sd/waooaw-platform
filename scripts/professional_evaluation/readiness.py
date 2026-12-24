@@ -234,6 +234,8 @@ def check_ledger_opening(root: Path) -> Check:
 
 
 SECOND_PROVIDER = "second_provider_profile_declared_in_repository"
+SINGLE_PROVIDER_READY = "demo_provider_profile_and_credential_resolvable"
+SCOPES = ("parity", "single")
 BINDING_CHECK = "status_bound_to_evaluated_configuration"
 BINDING_KEYS = ("candidateSha", "snapshotDigest", "bindingDigest")
 SECRET_VALUE = re.compile(r"\b(sk|pk|ghp|xox[a-z])[-_][A-Za-z0-9_-]{8,}|bearer\s+\S{8,}", re.IGNORECASE)
@@ -394,8 +396,8 @@ def check_demo_allocation(status: Mapping[str, Any]) -> Check:
     return _attested(name, PASS, f"{len(usable)} unfenced {UNIT} allocation(s) with granted units are reported")
 
 
-def check_demo_providers(status: Mapping[str, Any]) -> Check:
-    name = "demo_two_provider_profiles_and_credentials_resolvable"
+def check_demo_providers(status: Mapping[str, Any], minimum: int = 2) -> Check:
+    name = "demo_two_provider_profiles_and_credentials_resolvable" if minimum >= 2 else SINGLE_PROVIDER_READY
     rows = _section(status, "providers")
     if not isinstance(rows, list):
         return _attested(name, NOT_ATTESTED, "the status does not report provider profiles")
@@ -408,9 +410,12 @@ def check_demo_providers(status: Mapping[str, Any]) -> Check:
         and r.get("ratesConfigured") is True
         and r.get("credentialResolvable") is True
     }
-    if len(ready) < 2:
+    if len(ready) < minimum:
         return _attested(
-            name, FAIL, f"{len(ready)} provider profile(s) have rates configured and a resolvable credential; two are needed"
+            name,
+            FAIL,
+            f"{len(ready)} provider profile(s) have rates configured and a resolvable credential; "
+            f"{'two are' if minimum >= 2 else 'one is'} needed",
         )
     return _attested(
         name, PASS, f"{len(ready)} distinct provider profiles have rates and a resolvable credential (presence only)"
@@ -451,11 +456,24 @@ DEMO_NAMES = (
 )
 
 
-def evaluate(root: Path = ROOT, status: Mapping[str, Any] | None = None, binding: Mapping[str, Any] | None = None) -> list[Check]:
+def evaluate(
+    root: Path = ROOT,
+    status: Mapping[str, Any] | None = None,
+    binding: Mapping[str, Any] | None = None,
+    scope: str = "parity",
+) -> list[Check]:
     """Every check, in a fixed order. No status, or an unattested one, leaves the Demo checks NOT_ATTESTED.
 
     ``binding`` names the configuration being evaluated (candidateSha, snapshotDigest, bindingDigest); the status must carry the same.
+    ``scope`` is ``parity`` (default, every check incl. two providers) or ``single`` (WC227-R025: a single-provider run needs one
+    resolvable provider profile and never depends on a second provider; any parity claim still needs :func:`parity_claim_allowed`).
     """
+    if scope not in SCOPES:
+        raise ValueError(f"scope must be one of {SCOPES}")
+    single = scope == "single"
+    demo_names = tuple(
+        SINGLE_PROVIDER_READY if n == "demo_two_provider_profiles_and_credentials_resolvable" else n for n in DEMO_NAMES
+    )
     results = [
         check_layer_texts(root),
         check_catalogue_and_seed(root),
@@ -464,24 +482,32 @@ def evaluate(root: Path = ROOT, status: Mapping[str, Any] | None = None, binding
         check_skill_l3(root),
         check_ledger_opening(root),
     ]
+    second = [] if single else [check_second_provider_declared(None)]
     if status is None:
         reason = "no attested Demo status was supplied"
-        return [*results, check_second_provider_declared(None), *_not_attested(DEMO_NAMES, reason)]
+        return [*results, *second, *_not_attested(demo_names if single else DEMO_NAMES, reason)]
     attested = all(isinstance(status.get(k), str) and str(status[k]).strip() for k in ("attestedBy", "attestedAt"))
     if not attested:
         reason = "the status is not attested (attestedBy and attestedAt are required)"
-        return [*results, check_second_provider_declared(None), *_not_attested(DEMO_NAMES, reason)]
+        return [*results, *second, *_not_attested(demo_names if single else DEMO_NAMES, reason)]
     return [
         *results,
-        check_second_provider_declared(status),
+        *([] if single else [check_second_provider_declared(status)]),
         check_demo_layers(status, prepared_layers(root)),
         check_demo_catalogue(status),
         check_demo_allocation(status),
-        check_demo_providers(status),
+        check_demo_providers(status, 1 if single else 2),
         check_demo_switches(status),
         check_status_has_no_secret(status),
         check_status_binding(status, binding, prepared_layers(root)),
     ]
+
+
+def parity_claim_allowed(status: Mapping[str, Any] | None) -> bool:
+    """A provider-parity claim needs two distinct ready providers; this never depends on the scope of the run."""
+    if status is None:
+        return False
+    return check_second_provider_declared(status).status == PASS and check_demo_providers(status, 2).status == PASS
 
 
 def live_run_allowed(results: Sequence[Check]) -> bool:
@@ -514,6 +540,12 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
     parser.add_argument("--snapshot-digest", help="the snapshot digest being evaluated; the status must carry the same")
     parser.add_argument("--binding-digest", help="the binding digest being evaluated; the status must carry the same")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    parser.add_argument(
+        "--scope",
+        choices=SCOPES,
+        default="parity",
+        help="parity (default): every check incl. two providers; single: one provider is enough for a single-provider run",
+    )
     args = parser.parse_args(argv)
     binding = {"candidateSha": args.candidate, "snapshotDigest": args.snapshot_digest, "bindingDigest": args.binding_digest}
     status: Mapping[str, Any] | None = None
@@ -527,7 +559,9 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
             sys.stderr.write("the status file must hold a JSON object\n")
             return 2
         status = loaded
-    summary = report(evaluate(root, status, binding))
+    summary = report(evaluate(root, status, binding, args.scope))
+    summary["scope"] = args.scope
+    summary["parityClaimAllowed"] = parity_claim_allowed(status)
     if args.json:
         sys.stdout.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     else:
