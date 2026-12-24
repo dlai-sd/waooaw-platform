@@ -16,6 +16,7 @@ TEXT = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marke
 SQL = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-01-dma-l3-layer.sql"
 ADMISSION = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 SQL_TEXT = re.compile(r"\$layer_text\$(?P<text>.*?)\$layer_text\$", re.DOTALL)
+SQL_SEED = ROOT / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
 NAME, VERSION = "digital_marketing_expertise", 1
 
 
@@ -86,7 +87,7 @@ def test_the_pilot_allowance_seed_differs_from_the_wc225_seed_only_in_the_grante
     prepared = ROOT / "infrastructure/postgres/prepared"
     base = _sql_body(prepared / "99zzzzzzzz-wc225-06-demo-synthetic-allowance-seed.sql")
     pilot = _sql_body(prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql")
-    assert base.replace("v_granted CONSTANT BIGINT := 20;", "v_granted CONSTANT BIGINT := 50;") == pilot
+    assert base.replace("v_granted CONSTANT BIGINT := 20;", "v_granted CONSTANT BIGINT := 30;") == pilot
     assert "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN, DEMO ONLY" in (
         prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
     ).read_text(encoding="utf-8")
@@ -135,3 +136,17 @@ def test_both_versions_composed_with_the_reasoner_stay_inside_the_runtime_prompt
     reasoner = L4.read_text(encoding="utf-8")
     for text in (_text(), TEXT_V2.read_text(encoding="utf-8").rstrip("\n")):
         assert len(text + "\n\n" + reasoner) <= 32000
+
+
+def test_the_cumulative_synthetic_allowance_covers_the_planned_runs_and_stays_inside_the_approved_five_hundred_units() -> None:
+    from professional_evaluation import pilot
+
+    granted = int(re.search(r"v_granted CONSTANT BIGINT := (\d+);", SQL_SEED.read_text(encoding="utf-8")).group(1))  # type: ignore[union-attr]
+    runs, smoke = 3, 1
+    per_relationship = runs * pilot.TURNS_PER_RUN + smoke
+    assert per_relationship <= granted
+    relationships = (
+        10 + 3
+    )  # ten pilot relationships and three relationships pinned without L3 for the before-and-after comparison
+    assert relationships * granted <= 500
+    assert (relationships + 3) * granted <= 500  # the three L3 version two relationships, if confirmed later, still fit

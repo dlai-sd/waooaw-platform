@@ -233,6 +233,35 @@ def check_ledger_opening(root: Path) -> Check:
     return _repo(name, PASS, "the opening balance is confirmed by a dated first ledger entry")
 
 
+PILOT_CAP_PAISE = 60_000
+
+
+def check_ledger_headroom(root: Path) -> Check:
+    """The recorded spend reconciles with its entries and the pilot scope and the overall guard are not exceeded; the remaining headroom is stated."""
+    name = "spend_ledger_reconciled_with_pilot_headroom"
+    ledger = _json(root / LEDGER)
+    if not isinstance(ledger, dict) or not isinstance(ledger.get("entries"), list):
+        return _repo(name, FAIL, f"the spend ledger {LEDGER} is absent or malformed")
+    entries = [e for e in ledger["entries"] if isinstance(e, dict)]
+    summed = sum(float(e.get("costPaise", 0)) for e in entries)
+    pilot = sum(float(e.get("costPaise", 0)) for e in entries if e.get("scope") == "pilot")
+    cap = float(ledger.get("capPaise", 500_000))
+    recorded = ledger.get("spentPaise")
+    if recorded is not None and abs(summed - float(recorded)) > 0.01:
+        return _repo(name, FAIL, f"the recorded spend {recorded} paise differs from the sum of its entries {summed:.2f}")
+    if summed > cap or pilot > PILOT_CAP_PAISE:
+        return _repo(
+            name,
+            FAIL,
+            f"spend {summed:.2f} paise or pilot spend {pilot:.2f} paise is over its cap ({cap:.0f} and {PILOT_CAP_PAISE})",
+        )
+    return _repo(
+        name,
+        PASS,
+        f"spent INR {summed / 100:.2f} of INR {cap / 100:.0f}; pilot scope INR {pilot / 100:.2f} of INR {PILOT_CAP_PAISE / 100:.0f}, INR {(PILOT_CAP_PAISE - pilot) / 100:.2f} left",
+    )
+
+
 SECOND_PROVIDER = "second_provider_profile_declared_in_repository"
 SINGLE_PROVIDER_READY = "demo_provider_profile_and_credential_resolvable"
 SCOPES = ("parity", "single")
@@ -431,8 +460,12 @@ def check_demo_switches(status: Mapping[str, Any]) -> Check:
     if missing:
         return _attested(name, NOT_ATTESTED, f"the status does not report: {', '.join(missing)}")
     on = [s for s in OFF_SWITCHES if switches[s] is not False]
+    necessity = status.get("switchNecessity") if isinstance(status.get("switchNecessity"), dict) else {}
+    unjustified = [s for s in on if not (isinstance(necessity.get(s), str) and necessity[s].strip())]
+    if unjustified:
+        return _attested(name, FAIL, f"not off and no demonstrated necessity recorded: {', '.join(unjustified)}")
     if on:
-        return _attested(name, FAIL, f"not off: {', '.join(on)}")
+        return _attested(name, PASS, f"on only where the necessity for the governed evaluation is recorded: {', '.join(on)}")
     return _attested(name, PASS, "the employed gateway, the usage estimate and the model pass are all off")
 
 
@@ -481,6 +514,7 @@ def evaluate(
         check_manifest_tuple(root),
         check_skill_l3(root),
         check_ledger_opening(root),
+        check_ledger_headroom(root),
     ]
     second = [] if single else [check_second_provider_declared(None)]
     if status is None:

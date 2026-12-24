@@ -1,8 +1,8 @@
 -- wc177-apply: update
 -- Implements: work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md (WC227-R028, R038); architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.2 (CS-04; WC225-R051, R053)
 -- Constitutional basis: C-023, C-059, C-088, C-091
--- PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN, DEMO ONLY. This is the pilot-sized variant of 99zzzzzzzz-wc225-06: identical behaviour with 50 granted units per
--- relationship (the pilot's fixed design value: one relationship runs at most 3 x 12 + 12 chargeable turns, margin included; it is not derived from pilot
+-- PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN, DEMO ONLY. This is the pilot-sized variant of 99zzzzzzzz-wc225-06: identical behaviour with 30 granted units per
+-- relationship (a fixed design value: one relationship runs three conversations of eight turns and one smoke turn, 25 chargeable turns, with a margin of five; it is not derived from pilot
 -- measurements). Apply it instead of, never together with, the 20-unit file. It opens a period allocation of the reasoning unit ONLY for a relationship that
 -- already has an active commercial authority AND whose tenant is labelled synthetic in business.synthetic_tenants (WC-159), so on an environment with no
 -- synthetic tenant (UAT, Production) it inserts nothing. Real relationships are never touched. Fencing the allocation (admission_fenced) is the instant
@@ -27,7 +27,7 @@ SET LOCAL ROLE wbe_owner;
 DO $seed_synthetic_allowance$
 DECLARE
     pair TEXT;
-    v_granted CONSTANT BIGINT := 50;
+    v_granted CONSTANT BIGINT := 30;
     v_start CONSTANT TIMESTAMPTZ := date_trunc('month', now());
 BEGIN
     IF to_regclass('business.offering_component_allocations') IS NULL
