@@ -33,7 +33,23 @@ Headers = Callable[[], Mapping[str, str]]
 
 
 class TransportError(RuntimeError):
-    """The route could not be reached or answered with a status that is not usable."""
+    """The route could not be reached or answered with a status that is not usable.
+
+    ``execution_id`` is set once the platform accepted the message: from then on the turn may have been paid for, so the live chain
+    records an unsettled estimate against that execution (R04) and the reconciliation can find it later.
+    """
+
+    def __init__(self, message: str, execution_id: str | None = None) -> None:
+        super().__init__(message)
+        self.execution_id = execution_id
+
+
+class ExecutionFailed(TransportError):  # noqa: N818
+    """The platform reports the execution FAILED or CANCELLED; there is no reply to correlate."""
+
+
+class AmbiguousReply(TransportError):  # noqa: N818
+    """More than one professional message could answer this execution; the harness never guesses between them."""
 
 
 class Transport(Protocol):
@@ -96,6 +112,7 @@ class CustomerConversationDriver:
         self._max_wait = max_wait_s
         self._sleep = sleep
         self._clock = clock
+        self.correlations: list[dict[str, Any]] = []
 
     @property
     def _messages(self) -> str:
@@ -118,33 +135,76 @@ class CustomerConversationDriver:
             raise TransportError(f"the message was not accepted (HTTP {status})")
         sent = submission.get("message") or {}
         execution_id = submission.get("executionId")
-        if not execution_id or not isinstance(sent, Mapping):
-            raise TransportError("the submission carries no executionId, so the turn cannot be traced")
-        reply = self._await_reply(int(sent.get("sequence", 0)), str(sent.get("actor", "")))
+        message_id = sent.get("messageId") if isinstance(sent, Mapping) else None
+        if not execution_id or not message_id or not isinstance(sent, Mapping):
+            raise TransportError("the submission carries no executionId and messageId, so the turn cannot be correlated")
+        execution_id = str(execution_id)
+        try:
+            self._await_execution(str(message_id), execution_id)
+            reply_message = self._reply_to(int(sent.get("sequence", 0)), str(sent.get("actor", "")))
+        except TransportError as error:
+            if error.execution_id is None:
+                error.execution_id = execution_id
+            raise
+        self.correlations.append(
+            {
+                "messageId": str(message_id),
+                "executionId": execution_id,
+                "replyMessageId": str(reply_message.get("messageId")),
+                "replySequence": int(reply_message.get("sequence", 0)),
+            }
+        )
         return DriverReply(
-            reply=reply,
-            turn_ref=str(execution_id),
+            reply=_message_text(reply_message),
+            turn_ref=execution_id,
             tenant_id=self._tenant,
             relationship_id=self._relationship,
             latency_ms=(self._clock() - started) * 1000.0,
         )
 
-    def _await_reply(self, after_sequence: int, sent_actor: str) -> str:
+    def _await_execution(self, message_id: str, execution_id: str) -> None:
+        """Wait until the execution bound to this very message is terminal, and refuse any other execution id."""
+        deadline = self._clock() + self._max_wait
+        while True:
+            status, body = self._transport.request("GET", f"{self._messages}/{message_id}/execution", self._headers(), None)
+            if status == 200 and isinstance(body, Mapping):
+                if str(body.get("executionId", "")).lower() != execution_id.lower():
+                    raise TransportError(
+                        "correlation mismatch: the execution bound to the message is not the one the submission named"
+                    )
+                state = str(body.get("state", "")).upper()
+                if state == "COMPLETED" and not body.get("partial"):
+                    return
+                if state in ("FAILED", "CANCELLED"):
+                    raise ExecutionFailed(f"the execution ended {state}; there is no reply to correlate")
+            if self._clock() >= deadline:
+                raise TransportError("the execution did not finish within the wait limit; the call may have been chargeable")
+            self._sleep(self._interval)
+
+    def _reply_to(self, after_sequence: int, sent_actor: str) -> Mapping[str, Any]:
+        """The one complete professional message after the owner message. Zero is awaited; more than one is refused, never guessed."""
         deadline = self._clock() + self._max_wait
         while True:
             status, page = self._transport.request("GET", f"{self._messages}?limit=50", self._headers(), None)
+            candidates = []
             if status == 200 and isinstance(page, Mapping):
                 for item in page.get("items") or ():
                     if not isinstance(item, Mapping) or int(item.get("sequence", 0)) <= after_sequence:
                         continue
-                    if str(item.get("actor", "")) == sent_actor or item.get("partial"):
+                    if str(item.get("actor", "")) == sent_actor or item.get("partial") or not _message_text(item):
                         continue
-                    text = "".join(str(b.get("text", "")) for b in item.get("content") or () if isinstance(b, Mapping)).strip()
-                    if text:
-                        return text
+                    candidates.append(item)
+            if len(candidates) > 1:
+                raise AmbiguousReply(f"{len(candidates)} professional messages follow the owner message; the reply is not unique")
+            if candidates:
+                return candidates[0]
             if self._clock() >= deadline:
-                raise TransportError("no reply arrived within the wait limit; the call may have been chargeable")
+                raise TransportError("no reply message appeared within the wait limit; the call may have been chargeable")
             self._sleep(self._interval)
+
+
+def _message_text(message: Mapping[str, Any]) -> str:
+    return "".join(str(b.get("text", "")) for b in message.get("content") or () if isinstance(b, Mapping)).strip()
 
 
 class FounderTraceReader:
@@ -166,6 +226,9 @@ class FounderTraceReader:
         if status != 200 or not isinstance(body, Mapping):
             raise TransportError(f"the trace could not be read (HTTP {status})")
         trace = body.get("trace", body)
+        traced_ref = trace.get("turnRef") if isinstance(trace, Mapping) else None
+        if traced_ref is not None and str(traced_ref).lower() != str(turn_ref).lower():
+            raise TransportError("correlation mismatch: the trace names a different turn than the one requested")
         reservation = trace.get("wbeReservationAndMetering") if isinstance(trace, Mapping) else None
         if isinstance(reservation, Mapping) and reservation.get("id"):
             self.last[str(reservation["id"])] = trace
