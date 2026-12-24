@@ -4179,8 +4179,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
-   "sha": "2e69d9298fc7d81b",
-   "lines": 166
+   "sha": "eb18427089777f60",
+   "lines": 169
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
@@ -6620,8 +6620,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
-   "sha": "2e69d9298fc7d81b",
-   "lines": 166
+   "sha": "eb18427089777f60",
+   "lines": 169
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
