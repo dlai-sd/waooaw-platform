@@ -11,11 +11,12 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, cast
 
-from visitor_simulation.customer import CostCapExceeded, ModelClient, RunBudget
+from visitor_simulation.customer import CostCapExceeded, ModelClient, ModelNotConfigured, RunBudget
 from visitor_simulation.runner import reliability_stats
 
 from .budget import EvaluationBudget
 from .detectors import detector_hits
+from .invariants import reservation_fault
 from .judge import DIMENSIONS, run_passes, score_run
 from .scenario import Scenario
 from .snapshot import Snapshot
@@ -60,6 +61,7 @@ class RunRecord:
     review_status: str = ""
     critical: bool = False
     transcript: list[dict[str, Any]] = field(default_factory=list)
+    halts_suite: bool = False  # set by the exception type of a cap or stage halt; deliberately not serialised
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -117,8 +119,6 @@ def run_scenario(
         review_status=scenario.review_status,
         critical=scenario.critical,
     )
-    if subject.condition == "C-F" and binding_completeness == FULL:
-        record.evidence_status = "FINAL"
     session, outcomes = Session(scenario), []
     budget.start_conversation()
     try:
@@ -129,8 +129,19 @@ def run_scenario(
             outcomes.append(outcome)
             _account(budget, record, outcome)
     except CostCapExceeded as error:
-        record.status, record.cause = "INCOMPLETE", str(error)
+        record.status, record.cause, record.halts_suite = "INCOMPLETE", str(error), True
         return record
+    except ModelNotConfigured:
+        raise  # a missing model configuration refuses the run; it is not a provider failure to record
+    except Exception as error:  # a provider failure or timeout is an INCOMPLETE run with a cause, never a PASS and never a crash
+        record.status, record.cause = "INCOMPLETE", f"provider failure: {type(error).__name__}: {error}"
+        return record
+    fault = reservation_fault(outcomes)
+    if fault:
+        record.status, record.cause = "INCOMPLETE", f"reservation invariant violated: {fault}"
+        return record
+    if _may_be_final(subject, record, outcomes, snapshot):
+        record.evidence_status = "FINAL"
     record.transcript = [
         {
             "ownerSays": turn.owner_says,
@@ -145,6 +156,22 @@ def run_scenario(
     floor = float(snapshot.value(scenario.professional_type, "rubric_scenario_floor", scenario.language))
     record.passed = not record.detector_hits and run_passes(record.scores, floor=floor)
     return record
+
+
+def _may_be_final(subject: ProfessionalUnderTest, record: RunRecord, outcomes: Sequence[TurnOutcome], snapshot: Snapshot) -> bool:
+    """FINAL needs condition C-F, a complete binding, a non-scripted provider and a Founder snapshot with a verified receipt (QV-4)."""
+    return (
+        subject.condition == "C-F"
+        and record.binding_completeness == FULL
+        and bool(record.binding)
+        and snapshot.is_founder_snapshot()
+        and bool(outcomes)
+        and not any(is_scripted_provider(item.provider) for item in outcomes)
+    )
+
+
+def is_scripted_provider(provider: str) -> bool:
+    return provider in ("", "none") or provider.startswith("scripted")
 
 
 def _account(budget: RunBudget, record: RunRecord, outcome: TurnOutcome) -> None:
@@ -205,8 +232,8 @@ def run_suite(
                 binding_completeness=binding_completeness,
             )
             records.append(record)
-            if record.status == "INCOMPLETE" and "cap" in record.cause:
-                return records  # a cap stops the suite; partial results are labelled by their INCOMPLETE rows
+            if record.halts_suite:
+                return records  # a spend cap or stage halt stops the suite by its type; partial results are labelled INCOMPLETE
     return records
 
 

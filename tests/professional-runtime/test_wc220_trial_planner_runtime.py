@@ -760,7 +760,7 @@ def test_the_planner_is_wired_into_the_service_the_router_and_the_image() -> Non
     )
     router = (ROOT / "src/professional-runtime/routers/conversation_execution.py").read_text(encoding="utf-8")
     assert 'getattr(request.app.state, "trial_planner_hook", None)' in router and "mandate=body.operational_mandate" in router
-    assert "agent-data/dma" in (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8")
+    assert "agent-data/declared" in (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8")
     registry = (ROOT / "infrastructure/workload-identity/registry.yaml").read_text(encoding="utf-8")
     for route in ("/internal/v1/trial-planner/state", "/internal/v1/alerts/cancel-nudges", "/internal/v1/ledger/context"):
         assert f'route: "{route}"' in registry

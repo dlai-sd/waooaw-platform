@@ -1,7 +1,7 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002, R003, R004, R008, R009
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R008, R015, R016
 // Constitutional basis: C-001, C-002, C-042, C-063
-import { frameFixture, item } from '@/components/operation/operation-test-data';
+import { fixtureRequirementRefs, frameFixture, item } from '@/components/operation/operation-test-data';
 import { assessBusiness, buildModel, groupOfLabel, pageById, type ModelInputs } from './model';
 
 const readyFrame = () => {
@@ -253,7 +253,7 @@ describe('the workbench model', () => {
             itemId: 'b',
             kind: 'PROFILE_LABEL',
             title: 'Families within 5 km',
-            payload: { requirementRef: 'DMA-IND-007', group: 'Business' },
+            payload: { requirementRef: fixtureRequirementRefs.customers, group: 'Business' },
           }),
           item({ itemId: 'c', kind: 'PROFILE_LABEL', title: 'A free-standing note about the clinic' }),
         ],

@@ -28,8 +28,8 @@ public static class ContextSchemaPin
 
 /// <summary>
 /// Pins from what the platform itself serves: the house layers (L1, L2) and the skill layers (L4) BP composes for its own passes, each
-/// only when current and published; the planner's model profile; and the context schema. L3 domain layers are not named anywhere in BP
-/// (a skill names them in its own manifest), so none is pinned here.
+/// each only when current and published; the planner's model profile; and the context schema. L3 domain layers are named by the admitted
+/// skill manifest, not here: <see cref="AdmittedSkillLayerPinSource"/> pins them.
 /// </summary>
 public sealed class PlatformHirePinSource(IPromptLayerStore layers) : IHirePinSource
 {
@@ -73,6 +73,65 @@ public sealed class PlatformHirePinSource(IPromptLayerStore layers) : IHirePinSo
         var schema = ContextSchemaPin.Current();
         pins.Add(new PinInput(PinElements.ContextSchema, schema, PromptLayerRules.Digest(schema)));
         return pins;
+    }
+}
+
+/// <summary>
+/// The L3 domain layers the admitted skill manifest declares (<c>l3Layer</c>: name and integer version per skill). Each is resolved in the
+/// layer store and pinned by its published version and text digest. A layer that is not published, or a skill that declares none, adds no
+/// pin, so the binding names the missing element rather than inventing one. A retired layer is never pinned to a new engagement; an
+/// engagement that already pinned it keeps being served it (see <c>PromptComposer</c>).
+/// </summary>
+public sealed class AdmittedSkillLayerPinSource(IPromptLayerStore layers) : IHirePinSource
+{
+    public async Task<IReadOnlyList<PinInput>> CollectAsync(
+        HirePinContext context,
+        EmploymentRelationshipDbContext db,
+        CancellationToken ct
+    )
+    {
+        var content = await EmploymentPinWriter.AdmissionContentJsonAsync(
+            db,
+            context.TenantId,
+            context.AdmissionId,
+            ct
+        );
+        if (content is null)
+            return [];
+        using var document = JsonDocument.Parse(content);
+        var pins = new List<PinInput>();
+        foreach (var (name, version) in DeclaredLayersOf(document.RootElement))
+            if (
+                await layers.FindAsync(name, version, ct) is
+                { Layer: "L3", Status: "PUBLISHED" } layer
+            )
+                pins.Add(new PinInput(PinElements.PromptLayer, layer.Pin, layer.TextDigest));
+        return pins;
+    }
+
+    public static IReadOnlyList<(string Name, int Version)> DeclaredLayersOf(JsonElement content)
+    {
+        if (
+            content.ValueKind != JsonValueKind.Object
+            || !content.TryGetProperty("skillManifest", out var skills)
+            || skills.ValueKind != JsonValueKind.Array
+        )
+            return [];
+        var declared = new SortedSet<(string, int)>();
+        foreach (var skill in skills.EnumerateArray())
+            if (
+                skill.ValueKind == JsonValueKind.Object
+                && skill.TryGetProperty("l3Layer", out var layer)
+                && layer.ValueKind == JsonValueKind.Object
+                && layer.TryGetProperty("name", out var name)
+                && name.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(name.GetString())
+                && layer.TryGetProperty("version", out var version)
+                && version.TryGetInt32(out var number)
+                && number >= 1
+            )
+                declared.Add((name.GetString()!, number));
+        return [.. declared];
     }
 }
 

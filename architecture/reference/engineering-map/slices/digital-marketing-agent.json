@@ -321,6 +321,11 @@
    ]
   },
   {
+   "path": "src/agent-adapters/trading/planner-declaration.v1.json",
+   "sha": "49ef364ce495d429",
+   "lines": 14
+  },
+  {
    "path": "src/agent-adapters/trading/service.py",
    "sha": "af5d201e1ee278db",
    "lines": 10
@@ -472,6 +477,11 @@
    "path": "src/digital-marketing-agent/contracts/experience-components.v1.json",
    "sha": "fe14dd6b381a12fd",
    "lines": 86
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/expert-identity.v1.json",
+   "sha": "1ef1c47dfa4e2f01",
+   "lines": 8
   },
   {
    "path": "src/digital-marketing-agent/contracts/goal-ladder.v1.json",

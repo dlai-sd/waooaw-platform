@@ -25,6 +25,9 @@ public static class BindingRegistration
         services.AddSingleton<IHirePinSource>(provider => new PlatformHirePinSource(
             provider.GetRequiredService<IPromptLayerStore>()
         ));
+        services.AddSingleton<IHirePinSource>(provider => new AdmittedSkillLayerPinSource(
+            provider.GetRequiredService<IPromptLayerStore>()
+        ));
         services.AddSingleton<IHirePinSource, AcquisitionQuoteCostPolicyPinSource>();
         services.AddSingleton<IHirePinSource>(provider =>
             provider.GetService<IAdmittedExperienceManifestSource>() is { } manifests

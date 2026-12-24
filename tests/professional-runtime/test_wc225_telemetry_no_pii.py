@@ -157,6 +157,21 @@ def test_the_ten_operator_answers_come_from_the_record_as_ids_and_digests() -> N
     assert answers.tenant_id == str(TENANT) and answers.relationship_id == RELATIONSHIP and answers.turn_ref == "turn-1"
 
 
+def test_layer_digests_step_index_stop_boundary_and_verdict_slot_are_ids_and_digests_only() -> None:
+    _, _, record = seeded_turn()
+    slot = {"schema": "s", "verdict": "VERIFIED", "evidenceRefs": ["ev:1", f"{NAME} wrote this"], "noteDigest": DIGEST}
+    stopped = {**record, "stepIndex": 2, "outcome": "EMERGENCY_STOP", "verdict": slot}
+    answers = operator_answers(stopped)
+    assert answers.prompt_layers == [{"name": "base", "version": "1", "digest": DIGEST}]
+    assert answers.step_index == 2 and answers.stop_boundary_index == 2
+    assert answers.verifier_verdict == {"verdict": "VERIFIED", "evidenceRefs": ["ev:1"], "noteDigest": DIGEST}
+    plain = operator_answers(record)
+    assert plain.stop_boundary_index is None and plain.verifier_verdict is None
+    hostile = {**stopped, "binding": {"promptLayerPins": [{"name": NAME, "version": "1", "digest": SECRET}]}}
+    absent(json.dumps(operator_answers(hostile).as_dict()))
+    assert operator_answers(hostile).prompt_layers == []
+
+
 @pytest.mark.parametrize(
     ("outcome", "kind"),
     [

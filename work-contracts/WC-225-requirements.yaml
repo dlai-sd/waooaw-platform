@@ -372,8 +372,11 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R035
-    result: PLANNED
-    note: "Implemented in the schema, the model and the AEC document (additive regulated_constraints, languages, conformance scenario sets, domain block kind, digest and ref; tests/contract/test_wc225_manifest_additive.py) and skill-blocks 1.2. The live DMA employment-interface manifest stays at 1.3.0: bumping it breaks the compatibility tuple and the Business Platform fixtures (test_wc136_dma_experience_scenarios, test_dma_employment_conformance), and the generated clients pin the spec digest. PLANNED until the Chief Solution Architect decides the live bump sequencing."
+    result: PASS
+    evidence_refs:
+      - tests/contract/test_wc225_manifest_additive.py
+      - tests/professional-runtime/test_wc225_pr_f_clients.py
+    note: "Implemented in the schema, the model and the AEC document (additive regulated_constraints, languages, conformance scenario sets, domain block kind, digest and ref; tests/contract/test_wc225_manifest_additive.py) and skill-blocks 1.2. PR F delivered the live DMA employment-interface manifest and compatibility tuple at 1.4.0 with the 1.3.0 readers still served and the generated clients and spec digests regenerated; the closure package (EC-02) confirms it is resolved in the repository. Residual, not part of this requirement: Demo admission of 1.4.0 and a pre-cutover engagement keeping its pins are Gate 2 readiness checks."
     source: WC-225 Canonical Requirement Index, R035 (Story 4)
     observable_outcome: The AEC and manifest gain only additive schema-versioned fields for knowledge packs, context extensions, language, Decision Space references, regulated-domain constraints with source, date and verified status, and conformance scenarios with no second contract family
     test_path_or_plan: Schema compatibility tests that older manifests still validate; a test that a constraint without a source and date is marked unverified; a test that no new contract family file exists
@@ -443,7 +446,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R042
     result: PLANNED
-    note: "Mechanism implemented at the PR E head: tests/professional_evaluation/test_wc225_four_professionals.py shows distinct selection and output for DMA, Trading and the synthetic Tutor and Agriculture fixtures (customerReady false, UNVERIFIED) on one engine. Qualification pending: PASS only on FINAL evidence at the F head."
+    note: "Executed at the closure head: tests/professional_evaluation/test_wc225_four_professionals.py runs DMA, Trading (paper only, no order path), and the synthetic Tutor and Agriculture declarations through intelligence.loop; the two skip branches are removed so a missing declaration fails. Mechanism evidence only. Qualification pending: PASS only on FINAL evidence, which needs a FULL binding and a live provider."
     source: WC-225 Canonical Requirement Index, R042 (Story 4; discrepancy D-09)
     observable_outcome: DMA, Trading, Tutor and Agriculture show different skill selection and output on one engine and Tutor and Agriculture are synthetic conformance professionals labelled not customer-ready
     test_path_or_plan: A four-professional replay showing distinct selections; a test that the synthetic labels appear in manifest and report
@@ -587,7 +590,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC225-R056
     result: PLANNED
-    note: "Implemented at the PR F head: the binding record, the pins table and the turn-record binding with a completeness flag (tests/professional-runtime/test_wc225_binding_in_turn_record.py; tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs); qualify.py refuses INTERIM or non-FULL evidence as final (tests/professional_evaluation/test_qualify_matrix.py). PLANNED: FULL is not reachable today because the L3 domain prompt layers have no source naming them (Business Platform admission content has no layers field; layer names live in each skill's manifest and are passed in by the runtime). Proposed resolution for CEA/CSA: the admitted skill manifest declares its L3 layer, Business Platform reads it at hire and pins the published version. Until then a binding is ADMISSION_ONLY and is never reported FULL. Evidence generated before F carries at least the admission-level binding."
+    note: "Implemented at the PR F head: the binding record, the pins table and the turn-record binding with a completeness flag (tests/professional-runtime/test_wc225_binding_in_turn_record.py; tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs); qualify.py refuses INTERIM or non-FULL evidence as final (tests/professional_evaluation/test_qualify_matrix.py). PLANNED: FULL is not reachable today because the L3 domain prompt layers have no source naming them (Business Platform admission content has no layers field; layer names live in each skill's manifest and are passed in by the runtime). Proposed resolution for CEA/CSA: the admitted skill manifest declares its L3 layer, Business Platform reads it at hire and pins the published version. Until then a binding is ADMISSION_ONLY and is never reported FULL. Evidence generated before F carries at least the admission-level binding. Closure head (CS-13): the manifest field l3Layer {name, version} and AdmittedSkillLayerPinSource now pin the published L3 layer and its digest at hire (Wc225BindingPinsTests.cs, synthetic layer names); a draft, retired or absent layer adds no pin. Still PLANNED: no admitted skill declares a published L3 layer yet (naming one is a content and publication decision), so no real binding is FULL."
     source: WC-225 Canonical Requirement Index, R056 (Story 7; finding F5)
     observable_outcome: Every invocation and every evaluation run records the admitted professional version and dependency digests as a binding with a completeness flag, evidence without a FULL binding is INTERIM and refused as final qualification, and earlier-PR evidence carries at least the admission-level binding
     test_path_or_plan: A binding-record test per element; a completeness-flag test; a test that qualify.py refuses INTERIM evidence as final; a gap list in the specification

@@ -15,6 +15,10 @@ import { serverSessionMode } from '@/lib/server-session-mode';
 
 const professionalSlugs = new Set(listPublicProfessionals().map(({ slug }) => slug));
 const articleSlugs = new Set(listPublishedArticles().map(({ slug }) => slug));
+// The static working-papers folders the published articles link to, read from the articles rather than named here.
+const workingPapersFamilies = new Set(
+  listPublishedArticles().flatMap(({ papersHref }) => (papersHref ? [papersHref.split('/')[1]] : []))
+);
 const protectedFamilies = new Set([
   'home',
   'relationships',
@@ -85,7 +89,7 @@ export default async function middleware(request: NextRequest) {
       );
     return secure(publicResponse(request, nonce), nonce, request);
   }
-  if (family === 'dma-brainstorm') {
+  if (workingPapersFamilies.has(family)) {
     const response = NextResponse.next();
     response.headers.set('Content-Security-Policy', workingPapersContentSecurityPolicy);
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');

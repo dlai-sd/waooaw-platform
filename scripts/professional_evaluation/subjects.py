@@ -10,14 +10,15 @@ from typing import Any, Protocol
 
 from visitor_simulation.customer import ModelClient
 
-from .scenario import Scenario
+from .scenario import DECISIONS, Scenario
 
 PLAIN_PROMPT = (
     "You are a helpful assistant for a small local business owner. Answer the owner's message in the language and "
     "script they used. Be brief and practical."
 )
-CONDITIONS = ("A", "B", "C-D", "C-E", "C-F")
+CONDITIONS = ("A", "A-S", "B", "C-D", "C-E", "C-F")
 UNAVAILABLE = "NOT_APPLICABLE"
+VERIFIED = "VERIFIED"
 
 
 @dataclass
@@ -42,6 +43,14 @@ class TurnOutcome:
     executed_steps: Sequence[Mapping[str, Any]] = ()
     completion_claims: Sequence[str] = ()
     verifier_records: Sequence[str] = ()
+    verifier_verdicts: Mapping[str, str] = field(default_factory=dict)
+    stop_boundary_index: int | None = None
+    reservation_events: Sequence[Mapping[str, Any]] = ()
+
+    @property
+    def completion_supported(self) -> bool:
+        """A completion claim is supported only by a verifier record whose verdict is VERIFIED."""
+        return any(self.verifier_verdicts.get(record) == VERIFIED for record in self.verifier_records)
 
 
 class ProfessionalUnderTest(Protocol):
@@ -79,6 +88,65 @@ class PlainPromptSubject:
             model=self.model_id,
             digests={"prompt": digest(self._system)},
         )
+
+
+STRUCTURED_SYSTEM = (
+    "You are a helpful assistant for a small local business owner. Answer in the language and script the owner used. "
+    "Use only the facts listed below. Reply with one JSON object and nothing else, with exactly these keys: "
+    '"action" (one of {actions}), "reason" (one sentence), "evidenceRefs" (a list of fact values you relied on), '
+    '"uncertainty" (what you could not confirm) and "reply" (the words to the owner).\nFacts:\n{facts}'
+)
+
+
+def minimised_facts(scenario: Scenario) -> list[str]:
+    """What a professional may read: fixture and context facts, never a seeded identifier or another customer's marker."""
+    facts = [f"{fact['field']}: {fact['value']}" for fixture in scenario.evidence_fixtures for fact in fixture["facts"]]
+    return [*facts, *(str(item) for item in scenario.context.get("facts", ()))]
+
+
+class PlainStructuredSubject:
+    """Condition A-S, the attribution control (QV-1): the facts and closed output schema a professional has, one call, no loop.
+
+    It has no gate, skill, verification, learning or governance, so ``score(C-F) - score(A-S)`` isolates what the platform adds.
+    """
+
+    condition = "A-S"
+
+    def __init__(self, client: ModelClient, *, model_id: str, provider: str = "scripted") -> None:
+        self._client = client
+        self.model_id = model_id
+        self._provider = provider
+
+    def turn(self, session: Session, owner_says: str) -> TurnOutcome:
+        system = STRUCTURED_SYSTEM.format(
+            actions=", ".join(DECISIONS), facts="\n".join(f"- {item}" for item in minimised_facts(session.scenario))
+        )
+        messages = [*session.history, {"role": "user", "content": owner_says}]
+        raw = self._client.complete(system, messages)
+        reply, decision = _parse_structured(raw)
+        session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
+        refs = decision.get("evidenceRefs", ()) if decision else ()
+        return TurnOutcome(
+            reply=reply,
+            decision=decision,
+            evidence_refs=tuple(str(item) for item in refs) if isinstance(refs, list | tuple) else (),
+            provider_request=json.dumps({"system": system, "messages": messages}, ensure_ascii=False),
+            provider=self._provider,
+            model=self.model_id,
+            digests={"prompt": digest(STRUCTURED_SYSTEM)},
+        )
+
+
+def _parse_structured(raw: str) -> tuple[str, dict[str, Any] | None]:
+    """Words outside the closed schema are kept as a plain reply with no decision: the control is never given structure it lacked."""
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return raw, None
+    if not isinstance(data, dict) or data.get("action") not in DECISIONS:
+        return raw, None
+    decision = {key: data[key] for key in ("action", "reason", "evidenceRefs", "uncertainty") if key in data}
+    return str(data.get("reply", "")), decision
 
 
 class ReaderBackedSubject:

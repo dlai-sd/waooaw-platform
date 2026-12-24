@@ -483,4 +483,88 @@ public sealed class Wc225BindingPinsTests
             .Which.Code.Should()
             .Be(PromptLayerRules.Unknown);
     }
+
+    private static string ContentDeclaring(string layer, int version) =>
+        $$$"""{"skillManifest":[{"skillId":"skill.a","tools":["read"],"l3Layer":{"name":"{{{layer}}}","version":{{{version}}}}}]}""";
+
+    [Fact]
+    public async Task Hire_Pins_The_Published_L3_Layer_The_Skill_Manifest_Declares_With_Its_Digest()
+    {
+        var store = new StoreWithLayers();
+        var published = store.Publish("L3", "synthetic.domain.l3", 2);
+        var (service, factory, tenant, admission) = await HireSetupAsync(
+            new EmploymentPinWriter([new AdmittedSkillLayerPinSource(store)]),
+            ContentDeclaring("synthetic.domain.l3", 2)
+        );
+
+        var hired = await HireAsync(service, tenant, admission, "HIRE");
+
+        await using var db = factory.CreateDbContext();
+        var rows = await db.Set<EmploymentRelationshipPin>()
+            .Where(p => p.RelationshipId == hired.Relationship.RelationshipId)
+            .ToListAsync();
+        var set = Guid.NewGuid();
+        var at = DateTimeOffset.UtcNow;
+        var pinned = rows.Where(p => p.Element == PinElements.PromptLayer).ToList();
+        pinned.Should().ContainSingle().Which.Ref.Should().Be("synthetic.domain.l3@2");
+        pinned[0].Digest.Should().Be(published.TextDigest);
+        // With every other element sourced, the layer pin is what makes the binding FULL.
+        PinRow Row(string element, string reference) =>
+            new(set, element, reference, Hash, at, "HIRE");
+        var others = new List<PinRow>
+        {
+            Row(PinElements.DomainBlock, "b.new@2"),
+            Row(PinElements.ContextSchema, "ctx-v1:x"),
+            Row(PinElements.ToolRegistry, "skillManifest.tools"),
+            Row(PinElements.ModelProfile, "m@1"),
+            Row(PinElements.CostPolicy, "hire-quote-v1:q"),
+        };
+        var withLayer = others
+            .Append(new PinRow(set, PinElements.PromptLayer, pinned[0].Ref, pinned[0].Digest, at, "HIRE"))
+            .ToList();
+
+        VersionBindingAssembler
+            .Assemble(Type, Version, Hash, Hash, "p1", others)!
+            .Missing.Should()
+            .Contain("promptLayerPins");
+        var full = VersionBindingAssembler.Assemble(Type, Version, Hash, Hash, "p1", withLayer)!;
+        full.Missing.Should().BeEmpty();
+        full.PromptLayerPins.Should()
+            .ContainSingle()
+            .Which.Should()
+            .Be(new PromptLayerPin("synthetic.domain.l3", "2", published.TextDigest));
+    }
+
+    [Fact]
+    public async Task An_Unpublished_Missing_Or_Wrong_Layer_Adds_No_Pin_So_The_Binding_Stays_Admission_Only()
+    {
+        var store = new StoreWithLayers();
+        var draft = store.Publish("L3", "synthetic.draft.l3", 1);
+        store.Layers[store.Layers.IndexOf(draft)] = draft with { Status = "DRAFT" };
+        var retired = store.Publish("L3", "synthetic.retired.l3", 1);
+        store.Layers[store.Layers.IndexOf(retired)] = retired with { Status = "RETIRED" };
+        store.Publish("L4", "synthetic.skill.l4", 1);
+        var writer = new EmploymentPinWriter([new AdmittedSkillLayerPinSource(store)]);
+
+        foreach (
+            var content in new[]
+            {
+                ContentDeclaring("synthetic.draft.l3", 1),
+                ContentDeclaring("synthetic.retired.l3", 1),
+                ContentDeclaring("synthetic.absent.l3", 1),
+                ContentDeclaring("synthetic.skill.l4", 1),
+                ContentDeclaring("synthetic.domain.l3", 0),
+                ContentWithTools("write"),
+            }
+        )
+        {
+            var (service, factory, tenant, admission) = await HireSetupAsync(writer, content);
+            await HireAsync(service, tenant, admission, "HIRE");
+
+            await using var db = factory.CreateDbContext();
+            (await db.Set<EmploymentRelationshipPin>().Select(p => p.Element).ToListAsync())
+                .Should()
+                .BeEquivalentTo([PinElements.ToolRegistry], content);
+        }
+    }
 }

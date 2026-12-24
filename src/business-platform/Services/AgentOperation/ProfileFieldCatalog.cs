@@ -36,88 +36,77 @@ public static class ProfileFieldCatalog
     // Order matters: it is the order of the rows, and the chat asks the fields that have an AgentRef in this order.
     public static readonly IReadOnlyList<ProfileField> Fields =
     [
-        new(
+        Declared(
             "outcomes",
             "Business outcomes",
             GroupBusiness,
             true,
-            "DMA-IND-002",
             "selected business outcomes"
         ),
-        new("accountmode", "Account mode", GroupBusiness, true, "DMA-IND-003", "account mode"),
-        new(
-            "identity",
-            "Business identity",
-            GroupBusiness,
-            true,
-            "DMA-IND-004",
-            "business identity"
-        ),
-        new(
-            "domain",
-            "Domain and specialization",
-            GroupBusiness,
-            true,
-            "DMA-IND-005",
-            "business domain"
-        ),
-        new("location", "Primary location", GroupBusiness, true, "DMA-IND-006", "primary location"),
-        new(
+        Declared("accountmode", "Account mode", GroupBusiness, true, "account mode"),
+        Declared("identity", "Business identity", GroupBusiness, true, "business identity"),
+        Declared("domain", "Domain and specialization", GroupBusiness, true, "business domain"),
+        Declared("location", "Primary location", GroupBusiness, true, "primary location"),
+        Declared(
             "customers",
             "Prospective customers",
             GroupAudience,
             true,
-            "DMA-IND-007",
             "prospective customers"
         ),
-        new(
+        Declared(
             "aspiration",
             "Three-month aspiration",
             GroupBusiness,
             true,
-            "DMA-IND-008",
             "three-month aspiration"
         ),
         new("offering", "Offering and pricing", GroupBusiness, true),
         new("legal", "Legal form, PAN and compliance", GroupBusiness, true, null, null, true),
-        new("competition", "Competition", GroupAudience, false, "DMA-IND-013", "known competitors"),
+        Declared("competition", "Competition", GroupAudience, false, "known competitors"),
         new("financials", "Financials", GroupBusiness, false),
-        new("website", "Website", GroupSources, false, "DMA-IND-009", "website url"),
+        Declared("website", "Website", GroupSources, false, "website url"),
         new("frequency", "Posting frequency", GroupSources, false),
         new("adbudget", "Advertising budget", GroupSources, false),
-        new(
+        Declared(
             "measurement",
             "Measurement and outcome sources",
             GroupSources,
             false,
-            "DMA-IND-017",
             "measurement and outcome sources"
         ),
-        new(
+        Declared(
             "brand",
             "Brand and approved claims",
             GroupBrand,
             false,
-            "DMA-IND-014",
             "brand and approved claims"
         ),
-        new(
+        Declared(
             "assets",
             "Content assets and rights",
             GroupBrand,
             false,
-            "DMA-IND-015",
             "content assets and rights"
         ),
-        new(
+        Declared(
             "language",
             "Language and communication preference",
             GroupBrand,
             false,
-            "DMA-IND-016",
             "language and communication preference"
         ),
     ];
+
+    // The requirement ref is the declared one for the requirement the agent labels this way.
+    private static ProfileField Declared(
+        string fieldId,
+        string label,
+        string group,
+        bool required,
+        string agentLabel
+    ) =>
+        new(fieldId, label, group, required, DeclaredRequirementSet.RefFor(agentLabel), agentLabel);
 
     public static ProfileField? ById(string? fieldId) =>
         fieldId is null ? null : Fields.FirstOrDefault(field => field.FieldId == fieldId);

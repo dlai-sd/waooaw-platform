@@ -190,15 +190,28 @@ def test_the_incremental_table_has_five_checkpoints_and_never_fabricates_history
     assert [cell["checkpoint"] for cell in table] == ["A", "B", "C-D", "C-E", "C-F"]
     by_name = {cell["checkpoint"]: cell for cell in table}
     assert by_name["A"]["status"] == "BLOCKED"
-    assert by_name["B"]["status"] == "NOT_RUN" and "substituted" in by_name["B"]["reason"]
-    assert by_name["B"]["evidencePath"] is None and "resultDigests" not in by_name["B"]
+    assert by_name["B"]["status"] == "RECORDED" and by_name["B"]["candidateSha"] == "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e"
+    assert by_name["B"]["evidencePath"] and by_name["B"]["candidateSha"] != HEAD
     # C-D and C-E are retained at their own historical commits: never the current candidate, never fabricated.
     assert by_name["C-D"]["candidateSha"] == "b2fc92d8ad2d7bba6998790f0acd357b018d6105"
     assert by_name["C-E"]["candidateSha"] == "1f669a45366f8d79a3e3e7857a8fd53dd6a87d52"
-    for name in ("C-D", "C-E"):
+    for name in ("B", "C-D", "C-E"):
         assert by_name[name]["candidateSha"] != HEAD and by_name[name]["evidencePath"]
         assert by_name[name]["status"] in {"RECORDED", "NOT_RUN"} and by_name[name]["evidenceStatus"] == "INTERIM_SCRIPTED"
     assert by_name["C-F"]["evidenceStatus"] == "INTERIM_SCRIPTED" and by_name["C-F"]["candidateSha"] == HEAD
+
+
+def test_a_declared_checkpoint_without_a_record_is_not_recorded_never_not_run_or_pass(tmp_path: Path) -> None:
+    sha = "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e"
+    assert qualify.historical_cell("B", tmp_path, "same")["status"] == "NOT_RUN"
+    manifest = tmp_path / qualify.HISTORY / qualify.CHECKPOINT_MANIFEST
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"checkpoints": {"B": {"candidateSha": sha, "status": "NOT_RECORDED", "procedure": "p"}}}))
+    cell = qualify.historical_cell("B", tmp_path, "same")
+    assert cell["status"] == "NOT_RECORDED" and cell["candidateSha"] == sha and cell["evidencePath"] is None
+    manifest.write_text(json.dumps({"checkpoints": {"B": {"candidateSha": "short", "status": "NOT_RECORDED"}}}))
+    assert qualify.historical_cell("B", tmp_path, "same")["status"] == "NOT_RUN"
+    assert qualify.historical_cell("A", tmp_path, "same")["status"] == "BLOCKED"
 
 
 def test_a_committed_historical_record_is_read_not_replaced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

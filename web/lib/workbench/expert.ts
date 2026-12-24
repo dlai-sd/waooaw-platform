@@ -8,8 +8,10 @@
 // conversation read the same name without a prop on every component.
 
 import { useSyncExternalStore } from 'react';
+import identity from '@/config/expert-identity.json';
 
-export const FAMILY_NAME = 'WOW-DMA';
+export const FAMILY_NAME: string = identity.familyName;
+export const AVATAR_PATH: string = identity.avatarPath;
 export const NAME_IDEAS = [FAMILY_NAME, 'Dima', 'Mitra', 'Spark', 'Maya'] as const;
 const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{1,23}$/u;
 

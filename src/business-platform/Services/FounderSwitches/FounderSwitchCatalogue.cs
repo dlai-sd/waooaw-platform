@@ -116,6 +116,26 @@ public static class FounderSwitchCatalogue
     public static bool IsSafeValue(string key, string value) =>
         Find(key) is { Locked: false } found && found.IsOff(value);
 
+    /// <summary>The professional types the platform admits, read from the admitted-manifest configuration rather than named here.</summary>
+    private static string[] DeclaredProfessionalTypes()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        if (!File.Exists(path))
+            return [];
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
+        if (
+            !document.RootElement.TryGetProperty("EmploymentWorkspace", out var workspace)
+            || !workspace.TryGetProperty("AdmittedManifests", out var admitted)
+        )
+            return [];
+        return admitted
+            .EnumerateArray()
+            .Select(item => item.GetProperty("AgentType").GetString())
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+    }
+
     private static SwitchDefinition Flag(
         string key,
         string title,
@@ -341,7 +361,7 @@ public static class FounderSwitchCatalogue
                 "The professional reasons turn by turn in the owner conversation (the common intelligence loop), inside one reserved allowance per turn",
                 Skills,
                 BpPr,
-                [ProfessionalLoopSwitches.KeyFor("DIGITAL_MARKETING_LOCAL_SERVICE")],
+                DeclaredProfessionalTypes().Select(ProfessionalLoopSwitches.KeyFor).ToArray(),
                 [
                     After(
                         "dma_conversation_layer_enabled",

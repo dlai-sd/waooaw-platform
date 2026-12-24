@@ -6,6 +6,14 @@ import type { ItemView, LayerView, ModeDecl, ModeId, OperationFrame, PlatformVie
 
 export const relationshipId = 'rel-1';
 
+// Neutral requirement refs for the profile-field fixtures; tests read them from here instead of repeating the strings.
+export const fixtureRequirementRefs = {
+  location: 'REQ-IND-006',
+  customers: 'REQ-IND-007',
+  domain: 'REQ-IND-005',
+  website: 'REQ-IND-009',
+} as const;
+
 export function item(overrides: Partial<ItemView> = {}): ItemView {
   return {
     itemId: 'i1',
@@ -237,7 +245,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'business',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-006',
+        agentRef: fixtureRequirementRefs.location,
       },
       {
         fieldId: 'customers',
@@ -245,7 +253,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'audience',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-007',
+        agentRef: fixtureRequirementRefs.customers,
       },
       {
         fieldId: 'domain',
@@ -253,7 +261,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'business',
         required: true,
         sensitive: false,
-        agentRef: 'DMA-IND-005',
+        agentRef: fixtureRequirementRefs.domain,
       },
       {
         fieldId: 'website',
@@ -261,7 +269,7 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
         group: 'sources',
         required: false,
         sensitive: false,
-        agentRef: 'DMA-IND-009',
+        agentRef: fixtureRequirementRefs.website,
       },
       {
         fieldId: 'frequency',

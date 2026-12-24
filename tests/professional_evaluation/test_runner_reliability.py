@@ -61,6 +61,7 @@ def test_a_run_records_the_binding_status_and_only_c_f_with_a_full_binding_is_fi
     scenario = make_scenario()
     interim = run_scenario(Scripted([GOOD]), scenario, seed=0, snapshot=snapshot, budget=RunBudget())
     assert (interim.evidence_status, interim.binding_completeness) == ("INTERIM", ADMISSION_ONLY)
+    snapshot.receipt_verified = True  # CS-QUAL-05: FINAL needs a Founder snapshot whose receipt was verified
     final = run_scenario(
         Scripted([GOOD]), scenario, seed=0, snapshot=snapshot, budget=RunBudget(), binding="b1", binding_completeness=FULL
     )

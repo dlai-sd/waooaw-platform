@@ -74,8 +74,8 @@
   },
   {
    "path": "src/professional-runtime/adapter_gateway_factory.py",
-   "sha": "7c17108c52591c2a",
-   "lines": 199,
+   "sha": "9ee602f74cff692b",
+   "lines": 205,
    "symbols": [
     "def _camel:34",
     "def _wire_envelope:39",
@@ -636,11 +636,11 @@
   },
   {
    "path": "src/professional-runtime/intelligence/proposal_executor.py",
-   "sha": "2f81c70bc5ce6ca0",
-   "lines": 66,
+   "sha": "26a4956c6c4134df",
+   "lines": 63,
    "symbols": [
-    "class Applier:34",
-    "class ProposalExecutor:38"
+    "class Applier:31",
+    "class ProposalExecutor:35"
    ]
   },
   {
@@ -668,21 +668,23 @@
   },
   {
    "path": "src/professional-runtime/intelligence/telemetry.py",
-   "sha": "32bb35ba9ebae7f1",
-   "lines": 199,
+   "sha": "64db8933d0289faa",
+   "lines": 234,
    "symbols": [
     "def _credential_like:34",
     "def safe_id:41",
     "def label:46",
     "def outcome_kind:50",
     "class OperatorAnswers:62",
-    "def _ids:83",
-    "def _references:87",
-    "def _executed:98",
-    "def operator_answers:106",
-    "def _whole:152",
-    "class ProfessionalMetrics:156",
-    "def log_turn:177"
+    "def _layers:87",
+    "def _verdict:98",
+    "def _ids:110",
+    "def _references:114",
+    "def _executed:125",
+    "def operator_answers:133",
+    "def _whole:185",
+    "class ProfessionalMetrics:189",
+    "def log_turn:213"
    ]
   },
   {
@@ -714,27 +716,29 @@
   },
   {
    "path": "src/professional-runtime/intelligence/verification_gate.py",
-   "sha": "79a6290c1bb1fe47",
-   "lines": 99,
+   "sha": "bc5e9c4abd91851f",
+   "lines": 115,
    "symbols": [
-    "class Completion:38",
-    "def read_verdict:45",
-    "def complete_on_result:55",
-    "def verdict_slot:61",
-    "def verifying_capabilities:73",
-    "def to_verify:78"
+    "class Completion:39",
+    "def _valid_observation:46",
+    "def read_verdict:57",
+    "def complete_on_result:71",
+    "def verdict_slot:77",
+    "def verifying_capabilities:89",
+    "def to_verify:94"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/verification_loop.py",
-   "sha": "aa244c742b3e518e",
-   "lines": 132,
+   "sha": "218f6236a6fc9c11",
+   "lines": 145,
    "symbols": [
     "def verdict_line:39",
     "class StepVerification:53",
-    "def executed_capability:63",
-    "def _ask:71",
-    "def verify_executions:85"
+    "def _ran:66",
+    "def executed_capability:76",
+    "def _ask:84",
+    "def verify_executions:98"
    ]
   },
   {
@@ -784,7 +788,7 @@
   },
   {
    "path": "src/professional-runtime/main.py",
-   "sha": "0ba0e6ad03845eb2",
+   "sha": "2d446302058c7280",
    "lines": 1146,
    "symbols": [
     "def connect_temporal_client:70",
@@ -3519,7 +3523,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc220_trial_planner_runtime.py",
-   "sha": "554df056df1ef818",
+   "sha": "c7a514320d4c39c3",
    "lines": 1014,
    "symbols": [
     "def mandate:60",
@@ -4186,8 +4190,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_pr_f_clients.py",
-   "sha": "5445fdca1ac35e57",
-   "lines": 282,
+   "sha": "be8d4e1bdf4efaf7",
+   "lines": 295,
    "symbols": [
     "def billing:46",
     "def estimate:50",
@@ -4197,15 +4201,15 @@
     "def test_anything_but_the_documented_answer_is_no_estimate:111",
     "def test_a_transport_failure_is_no_estimate:116",
     "def test_the_estimate_is_the_credit_guard_of_the_employed_spend_port:124",
-    "def listed:158",
-    "def test_the_gateway_is_none_unless_switched_on_and_fully_configured:183",
-    "def test_a_configured_gateway_is_built_for_the_listed_adapters_only:189",
-    "def adapter:199",
-    "def activation:209",
-    "def routes:222",
-    "def test_the_gateway_resolves_the_pinned_adapter_and_the_verifier_runs_through_it:237",
-    "def test_an_adapter_that_is_not_the_pinned_one_is_not_accessible_or_mismatched:271",
-    "def test_an_unreachable_adapter_is_not_accessible:276"
+    "def listed:160",
+    "def test_the_gateway_is_none_unless_switched_on_and_fully_configured:196",
+    "def test_a_configured_gateway_is_built_for_the_listed_adapters_only:202",
+    "def adapter:212",
+    "def activation:222",
+    "def routes:235",
+    "def test_the_gateway_resolves_the_pinned_adapter_and_the_verifier_runs_through_it:250",
+    "def test_an_adapter_that_is_not_the_pinned_one_is_not_accessible_or_mismatched:284",
+    "def test_an_unreachable_adapter_is_not_accessible:289"
    ]
   },
   {
@@ -4252,6 +4256,20 @@
     "def test_an_absent_or_unavailable_held_list_fails_closed:393",
     "def test_an_empty_held_list_lets_the_turn_run_without_a_trial_route:397",
     "def test_the_envelope_model_keeps_the_canonical_form_without_the_held_fields:404"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc225_professional_layers.py",
+   "sha": "900a67a45e348f25",
+   "lines": 99,
+   "symbols": [
+    "def _text:25",
+    "def test_the_prepared_layer_sql_publishes_exactly_the_text_of_both_files_as_l4_and_follows_the_update_rules:29",
+    "def test_the_layer_files_name_the_exact_pins_the_runtime_and_the_business_platform_accept:42",
+    "def test_the_reasoner_text_carries_the_content_contract_and_names_no_profession:51",
+    "def test_the_guard_text_is_a_restrictive_closed_classifier_over_exactly_the_runtime_labels:71",
+    "def test_the_catalogue_row_is_pending_unpriced_the_reserved_component_and_outside_the_init_chain:81",
+    "def test_the_demo_seed_is_synthetic_only_never_activates_the_unit_and_stays_reversible:92"
    ]
   },
   {
@@ -4366,8 +4384,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_telemetry_no_pii.py",
-   "sha": "36a0df235413b840",
-   "lines": 192,
+   "sha": "024017abae9b5127",
+   "lines": 207,
    "symbols": [
     "class SeededExecutor:40",
     "def binding:51",
@@ -4377,8 +4395,9 @@
     "def test_seeded_personal_data_and_secrets_reach_no_metric_and_no_trace:103",
     "def test_a_label_that_is_personal_text_is_dropped_from_the_log_the_metrics_and_the_trace:119",
     "def test_the_ten_operator_answers_come_from_the_record_as_ids_and_digests:139",
-    "def test_the_reason_it_failed_waited_or_stopped_is_one_of_four_kinds:174",
-    "def test_metrics_count_per_professional_and_version_and_settled_paise_only:178"
+    "def test_layer_digests_step_index_stop_boundary_and_verdict_slot_are_ids_and_digests_only:160",
+    "def test_the_reason_it_failed_waited_or_stopped_is_one_of_four_kinds:189",
+    "def test_metrics_count_per_professional_and_version_and_settled_paise_only:193"
    ]
   },
   {
@@ -4445,8 +4464,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_verification_after_execution.py",
-   "sha": "4e3a310241eaf89a",
-   "lines": 227,
+   "sha": "616dde1e9756a36b",
+   "lines": 259,
    "symbols": [
     "def declaration:36",
     "def verdict_document:54",
@@ -4464,7 +4483,9 @@
     "def test_the_platform_records_the_verdict_in_the_turn_record_and_tells_the_owner:204",
     "def test_a_verifier_that_fails_is_recorded_as_not_determined_and_nothing_raises:213",
     "def test_with_no_verifier_wired_nothing_is_verified_and_the_record_slot_stays_empty:218",
-    "def test_a_turn_without_a_declared_verifier_is_unchanged:223"
+    "def test_a_turn_without_a_declared_verifier_is_unchanged:223",
+    "def test_a_verified_verdict_without_evidence_or_a_valid_observation_completes_nothing:241",
+    "def test_a_registered_proposal_is_not_an_execution_and_is_never_verified:249"
    ]
   },
   {

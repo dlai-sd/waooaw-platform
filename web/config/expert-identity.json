@@ -1,0 +1,7 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.6 (CS-10)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schemaVersion": "1.0",
+  "familyName": "WOW-DMA",
+  "avatarPath": "/agents/dma-avatar.png"
+}

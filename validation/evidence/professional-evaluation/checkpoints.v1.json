@@ -1,0 +1,7 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md section 6.4 and 7.2 (CS-QUAL-07)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schema": "waooaw.checkpoint-manifest/v1",
+  "note": "Declares the commit each historical checkpoint is bound to. A checkpoint with a record.json beside this file is read from it; one declared NOT_RECORDED here has no record yet and is reported NOT_RECORDED by qualify.py, never NOT_RUN and never PASS. B was recorded from a clean worktree of its own commit (run from the current tree with --root pointing at that worktree, because the recorder did not exist there); its record is B/record.json.",
+  "checkpoints": {}
+}

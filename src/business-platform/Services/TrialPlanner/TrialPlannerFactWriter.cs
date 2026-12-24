@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
 
 namespace Waooaw.BusinessPlatform.Services.TrialPlanner;
 
@@ -85,7 +86,9 @@ public sealed partial class TrialPlannerFactWriter(ITrialPlannerStore store)
                         scope,
                         givenAt = now.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
                         provenance = "OWNER_BOUND_ASSUMPTION",
-                        requirementRef = "DMA-IND-011",
+                        requirementRef = DeclaredRequirementSet.RefFor(
+                            "Public-observation scope and notice"
+                        ),
                     }
                 ),
                 ct

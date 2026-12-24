@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.1",
+  "contractVersion": "1.0.0",
+  "agentType": "TRADING_FO_CRYPTO",
+  "description": "Implements: architecture/reference/components/professional-intelligence-closure-and-qualification.md section 5.8 (CS-12). Trading planner declaration as data for the shared bounded planner, following the digital-marketing planner-declaration pattern. PAPER ONLY: there is no order path; the one proposal is a paper trade idea for the owner to review. DRAFT - NOT DOMAIN REVIEWED. Constitutional basis: C-059.",
+  "actions": ["OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"],
+  "steps": { "default": 6, "hard": 12 },
+  "capabilities": [
+    { "capabilityId": "MARKET_EVENT_READ", "skillId": "MARKET_SIGNAL_ANALYSIS", "skillVersion": "1.8.0", "operation": "READ_MARKET_EVENT", "actions": ["OBSERVE"], "trialSafe": true },
+    { "capabilityId": "PAPER_TRADE_IDEA", "skillId": "MARKET_SIGNAL_ANALYSIS", "skillVersion": "1.8.0", "operation": "PROPOSE_PAPER_TRADE", "actions": ["PROPOSE"], "trialSafe": true }
+  ],
+  "choiceRule": "VALUE_PER_OWNER_EFFORT"
+}

@@ -22,7 +22,21 @@ public sealed record ProfessionalTurnTrace(
     TraceReservation WbeReservationAndMetering,
     TraceExecution Executed,
     string? Verification,
-    TraceReason Reason
+    TraceReason Reason,
+    IReadOnlyList<TraceLayer>? PromptLayers = null,
+    int? StopBoundaryIndex = null,
+    IReadOnlyList<TraceVerdict>? VerifierVerdicts = null
+);
+
+/// <summary>A prompt layer the version binding pinned: its name, version and digest, never its text.</summary>
+public sealed record TraceLayer(string? Name, string? Version, string? Digest);
+
+/// <summary>The verdict slot of one executed step: the verdict, the evidence ids and the digest of the note, never the note.</summary>
+public sealed record TraceVerdict(
+    int StepIndex,
+    string? Verdict,
+    IReadOnlyList<string> EvidenceRefs,
+    string? NoteDigest
 );
 
 public sealed record TraceVersion(string? TypeId, string? Version, string? BindingCompleteness);
@@ -69,6 +83,9 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
         JsonElement? last = null;
         var steps = 0;
         var lastIndex = 0;
+        int? stopIndex = null;
+        List<TraceVerdict> verdicts = [];
+        List<TraceLayer> layers = [];
         for (var index = 0; index < MaximumSteps; index++)
         {
             if (
@@ -79,9 +96,55 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
             last = record;
             lastIndex = index;
             steps++;
+            if (layers.Count == 0)
+                layers = Layers(Child(record, "binding")).ToList();
+            if (StopReasons.Contains(Text(record, "outcome") ?? "") && stopIndex is null)
+                stopIndex = index;
+            if (Child(record, "verdict") is { } slot)
+                verdicts.Add(
+                    new TraceVerdict(
+                        index,
+                        Text(slot, "verdict"),
+                        Texts(slot, "evidenceRefs"),
+                        Text(slot, "noteDigest")
+                    )
+                );
         }
-        return last is { } turn ? Assemble(turn, turnRef, steps, lastIndex) : null;
+        return last is { } turn
+            ? Assemble(turn, turnRef, steps, lastIndex) with
+            {
+                StopBoundaryIndex = stopIndex,
+                PromptLayers = layers,
+                VerifierVerdicts = verdicts,
+            }
+            : null;
     }
+
+    private static readonly HashSet<string> StopReasons =
+    [
+        "EMERGENCY_STOP",
+        "KILL_SWITCH",
+        "PLANNER_SWITCH_OFF",
+        "STOP_UNKNOWN",
+    ];
+
+    private static IReadOnlyList<TraceLayer> Layers(JsonElement? binding) =>
+        binding is { ValueKind: JsonValueKind.Object } parent
+        && parent.TryGetProperty("promptLayerPins", out var pins)
+        && pins.ValueKind == JsonValueKind.Array
+            ? pins.EnumerateArray()
+                .Where(pin => pin.ValueKind == JsonValueKind.Object)
+                .Select(pin => new TraceLayer(
+                    Text(pin, "name"),
+                    Text(pin, "version"),
+                    Text(pin, "digest")
+                ))
+                .Where(layer =>
+                    layer.Name is not null && layer.Version is not null && layer.Digest is not null
+                )
+                .Take(16)
+                .ToArray()
+            : [];
 
     private static ProfessionalTurnTrace Assemble(
         JsonElement turn,

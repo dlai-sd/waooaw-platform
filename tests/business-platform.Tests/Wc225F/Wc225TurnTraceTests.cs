@@ -135,6 +135,70 @@ public sealed class Wc225TurnTraceTests
     }
 
     [Fact]
+    public async Task TheTraceCarriesLayerDigestsStepIndicesTheStopBoundaryAndVerdictSlotsAsIdsOnly()
+    {
+        var run = Guid.NewGuid();
+        var store = new Wc225TurnStore();
+        store.Add(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            0,
+            new
+            {
+                typeId = "SOME_TYPE_A",
+                outcome = "EXECUTED",
+                binding = new
+                {
+                    promptLayerPins = new[]
+                    {
+                        new
+                        {
+                            name = "base",
+                            version = "1",
+                            digest = Wc225Kit.Digest,
+                        },
+                        new
+                        {
+                            name = "free text name",
+                            version = "1",
+                            digest = Wc225Kit.Digest,
+                        },
+                    },
+                },
+                verdict = new
+                {
+                    verdict = "VERIFIED",
+                    evidenceRefs = new[] { "ev_1", "customer words here" },
+                    noteDigest = Wc225Kit.Digest,
+                },
+            }
+        );
+        store.Add(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            1,
+            new { typeId = "SOME_TYPE_A", outcome = "EMERGENCY_STOP" }
+        );
+
+        var trace = await new ProfessionalTurnTraceService(store).ReadAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            default
+        );
+
+        Assert.NotNull(trace);
+        Assert.Equal(2, trace.Steps);
+        Assert.Equal(1, trace.StopBoundaryIndex);
+        var verdict = Assert.Single(trace.VerifierVerdicts!);
+        Assert.Equal((0, "VERIFIED", Wc225Kit.Digest), (verdict.StepIndex, verdict.Verdict, verdict.NoteDigest));
+        Assert.Equal(["ev_1"], verdict.EvidenceRefs);
+        Assert.Equal("base", Assert.Single(trace.PromptLayers!).Name);
+    }
+
+    [Fact]
     public async Task OnlyASignedInFounderReadsTheTraceAndItNeedsItsOwnScope()
     {
         var (store, run) = Stored();

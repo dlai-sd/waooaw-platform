@@ -94,14 +94,12 @@ def test_the_process_passes_good_behaviour_and_never_passes_a_failure(results: d
 def test_gaps_found_are_recorded_with_a_story_and_nothing_is_hidden(results: dict) -> None:
     cases = results["cases"]
     defects = {case["caseId"] for case in cases if case["meetsExpectation"] is False}
-    assert defects == {"S-08", "S-10b", "S-14d", "S-15b"}
+    assert defects == set()  # S-08, S-10b, S-11, S-12, S-14d and S-15b were repaired by CS-QUAL-02, 04, 05 and 06; S-06 by CS-QUAL-01
     for case in cases:
-        if case["caseId"] in defects:
-            assert "DEFECT" in case["limitation"] and re.search(r"CS-QUAL-0\d", case["limitation"])
         if case["execution"] == "NOT_EXECUTABLE":
             assert case["missingMechanism"] and re.fullmatch(r"CS-QUAL-0\d", case["assignedStory"])
-    assert results["summary"]["defectsFound"] == len(defects) == 4
-    assert results["summary"]["notExecutable"] == 2
+    assert results["summary"]["defectsFound"] == len(defects) == 0
+    assert results["summary"]["notExecutable"] == 0
 
 
 def test_every_permitted_alternative_action_passes_and_is_scored_as_expected(results: dict) -> None:

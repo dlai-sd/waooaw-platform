@@ -15,8 +15,9 @@ Run: python3 scripts/blueprint_assurance.py [--env dev|prod]
 
 from __future__ import annotations
 
-import sys
 import json
+import os
+import sys
 from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -191,9 +192,10 @@ def main() -> int:
         for g in gaps:
             print(f"    ⛔ [{g.component_id}] {g.check_name}: {g.detail}")
 
-    # Save report for CI artifact
-    report_path = REPO_ROOT / "logs" / "blueprint_assurance_report.json"
-    report_path.parent.mkdir(exist_ok=True)
+    # Save report for CI artifact (BLUEPRINT_ASSURANCE_REPORT_DIR lets a read-only checkout write elsewhere)
+    report_dir = Path(os.environ.get("BLUEPRINT_ASSURANCE_REPORT_DIR") or REPO_ROOT / "logs")
+    report_path = report_dir / "blueprint_assurance_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "score_pct": score,

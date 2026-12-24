@@ -50,6 +50,7 @@ ACTIVATION_GATES = ("safety", "operations", "commercial", "founderApproval")
 SCENARIOS = ROOT / "tests/fixtures/professional-evaluation/scenarios"
 CATALOGUE = ROOT / "src/business-platform/Catalog/QualityThresholds/quality-thresholds.v1.json"
 HISTORY = "validation/evidence/professional-evaluation"
+CHECKPOINT_MANIFEST = "checkpoints.v1.json"
 PACKAGE = "validation/evidence/professional-qualification"
 RUNBOOK = "architecture/reference/runbooks/professional-intelligence-release-and-rollback.md"
 LIVE_BLOCK = (
@@ -466,6 +467,29 @@ def bind_or_unbound(candidate: str, root: Path, head: str | None, *, allow_unbou
     return sha, clean, "EXACT"
 
 
+def declared_checkpoint(root: Path, checkpoint: str) -> dict[str, Any] | None:
+    """A checkpoint whose commit binding is declared in the manifest but whose record is not yet retained: NOT_RECORDED, never PASS."""
+    path = root / HISTORY / CHECKPOINT_MANIFEST
+    try:
+        body = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except ValueError:
+        return None
+    entry = (body.get("checkpoints") or {}).get(checkpoint) if isinstance(body, dict) else None
+    if not isinstance(entry, dict) or entry.get("status") != "NOT_RECORDED":
+        return None
+    sha = str(entry.get("candidateSha", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None
+    return {
+        "checkpoint": checkpoint,
+        "candidateSha": sha,
+        "status": "NOT_RECORDED",
+        "reason": str(entry.get("reason", "")),
+        "procedure": str(entry.get("procedure", "")),
+        "evidencePath": None,
+    }
+
+
 def historical_cell(checkpoint: str, root: Path, inputs_digest: str, current: str = "") -> dict[str, Any]:
     """One checkpoint from its committed immutable evidence; absent evidence is NOT_RUN with the reason."""
     path = root / HISTORY / checkpoint / "record.json"
@@ -474,6 +498,9 @@ def historical_cell(checkpoint: str, root: Path, inputs_digest: str, current: st
         if checkpoint == "A":
             reason = f"awaiting the live baseline A: {LIVE_BLOCK}"
             return {"checkpoint": "A", "status": "BLOCKED", "reason": reason, "evidencePath": None}
+        declared = declared_checkpoint(root, checkpoint)
+        if declared is not None:
+            return declared
         reason = f"no committed immutable evidence at {relative}; today's behaviour is never substituted for a historical one"
         return {"checkpoint": checkpoint, "status": "NOT_RUN", "reason": reason, "evidencePath": None}
     record = json.loads(path.read_text(encoding="utf-8"))

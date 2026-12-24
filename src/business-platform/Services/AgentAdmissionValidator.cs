@@ -477,8 +477,10 @@ public sealed class AgentAdmissionValidator
                 "degradationBehavior",
                 "compatibility",
                 "nonGoalExemption",
-                "conversationOperation"
+                "conversationOperation",
+                "l3Layer"
             );
+            KnownChild(skill, "l3Layer", $"{path}/l3Layer", findings, "name", "version");
             foreach (var name in new[] { "configurationSchema", "goalSchema", "compatibility" })
                 KnownChild(
                     skill,
@@ -649,6 +651,24 @@ public sealed class AgentAdmissionValidator
                 "C-001, C-049, C-079",
                 "cadence, review, trial, and degradation policies",
                 "SKILL_POLICY_INCOMPLETE"
+            );
+        if (
+            skill.TryGetProperty("l3Layer", out var l3)
+            && (
+                l3.ValueKind != JsonValueKind.Object
+                || string.IsNullOrWhiteSpace(String(l3, "name"))
+                || !l3.TryGetProperty("version", out var l3Version)
+                || !l3Version.TryGetInt32(out var l3Number)
+                || l3Number < 1
+            )
+        )
+            Add(
+                findings,
+                "AAV-010",
+                $"{path}/l3Layer",
+                "C-023, C-059",
+                "L3 layer declared by name and a positive integer version",
+                "L3_LAYER_INVALID"
             );
         if (skill.TryGetProperty("conversationOperation", out var operationJson))
         {

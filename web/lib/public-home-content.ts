@@ -1,6 +1,7 @@
 // Implements: architecture/reference/ux/public-home-theme-amendment.md (A8, A11); work-contracts/WC-193-public-home-page-midnight-template.md WC193-R002, R007
 // Constitutional basis: C-002 (Evidence Integrity), C-042 (Vocabulary Mandate), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
+import { publicOfferConfig } from '@/config/public-offer';
 import type { SupportedLocale } from './preferences';
 
 export type SectorKey = 'marketing' | 'farming' | 'learning' | 'markets';
@@ -137,7 +138,7 @@ export const homeContent = {
   },
   experts: [
     {
-      slug: 'digital-marketing',
+      slug: publicOfferConfig.professionalSlug,
       sector: 'marketing',
       name: 'Digital Marketing',
       summary: 'Plans, posts and improves your campaigns.',

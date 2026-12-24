@@ -88,7 +88,12 @@
       "skill.market_research",
       "skill.content_strategy"
     ],
-    "scopeGuards": []
+    "scopeGuards": [],
+    "composition": [
+      "skill.customer_profiling",
+      "skill.market_research",
+      "skill.content_strategy"
+    ]
   },
   "closure": {
     "ecIds": [

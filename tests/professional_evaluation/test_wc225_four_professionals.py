@@ -41,7 +41,7 @@ FIXTURES = ROOT / "tests/fixtures/professional-intelligence/professionals"
 ORIGINAL_DOCUMENT = support.synthetic_document
 LABELS = {"dma": "ALPHA", "trading": "BRAVO", "tutor": "CHARLIE", "agriculture": "DELTA"}
 SYNTHETIC = {"tutor", "agriculture"}
-AWAITING = "awaiting E-A1: {} has no declaration with capabilities yet"
+MISSING = "{} has no planner declaration with capabilities"
 
 
 def _capabilities(document: Any) -> list[dict[str, Any]] | None:
@@ -148,8 +148,7 @@ def test_the_dma_declaration_is_selected_by_the_common_loop(monkeypatch: pytest.
 def test_four_professionals_give_distinct_selections_and_outputs_on_one_engine(monkeypatch: pytest.MonkeyPatch) -> None:
     sources = _sources()
     missing = [name for name, found in sources.items() if found is None]
-    if missing:
-        pytest.skip("; ".join(AWAITING.format(name) for name in missing))
+    assert not missing, "; ".join(MISSING.format(name) for name in missing)
     outputs = {name: _run(name, found[1], monkeypatch) for name, found in sources.items() if found is not None}
     assert {out["engine"] for out in outputs.values()} == {"intelligence.loop"}
     for out in outputs.values():
@@ -165,8 +164,7 @@ def test_four_professionals_give_distinct_selections_and_outputs_on_one_engine(m
 def test_the_tutor_and_agriculture_professionals_are_labelled_synthetic() -> None:
     for name in sorted(SYNTHETIC):
         found = _declaration_in(FIXTURES / name)
-        if found is None:
-            pytest.skip(AWAITING.format(name))
+        assert found is not None, MISSING.format(name)
         text = found[0].read_text(encoding="utf-8").lower()
         assert "synthetic" in text, f"{name} fixture is not labelled synthetic"
         assert FIXTURES in found[0].parents

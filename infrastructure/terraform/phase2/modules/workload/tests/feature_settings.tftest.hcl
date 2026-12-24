@@ -469,3 +469,40 @@ run "a_trial_reader_timeout_outside_one_to_twenty_is_refused" {
 
   expect_failures = [var.feature_settings]
 }
+
+run "the_employed_gateway_adapters_and_estimate_are_off_and_empty_by_default" {
+  command = plan
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["professional-runtime"]["EMPLOYED_ADAPTER_GATEWAY_ENABLED"] == "false" &&
+      local.feature_settings_runtime["professional-runtime"]["EMPLOYED_ADAPTERS"] == "[]" &&
+      local.feature_settings_runtime["professional-runtime"]["OFFERING_USAGE_ESTIMATE_ENABLED"] == "false"
+    )
+    error_message = "The employed gateway, its adapter list and the allowance estimate must be off and empty with no value."
+  }
+}
+
+run "the_employed_gateway_settings_are_refused_outside_demo" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      offering_usage_estimate_enabled = true
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}
+
+run "the_employed_gateway_needs_a_valid_adapter_list" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      employed_adapter_gateway_enabled = true
+    }
+  }
+
+  expect_failures = [var.feature_settings]
+}

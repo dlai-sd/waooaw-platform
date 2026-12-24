@@ -128,8 +128,13 @@ class Snapshot:
         self.chain_head = str(raw["chainHead"])
         self.digest = str(raw["digest"])
         self.scope = str(raw["scope"])
+        self.receipt_verified = False
         self._overrides = overrides
         self._initial = {item["id"]: Decimal(str(item["initial"])) for item in catalogue["tunables"]}
+
+    def is_founder_snapshot(self) -> bool:
+        """A Founder snapshot is a replayed value set past the catalogue initial whose Business Platform receipt was verified."""
+        return self.receipt_verified and self.set_version > 0 and self.scope != "initial"
 
     def value(self, professional_type: str, key: str, language: str = DEFAULT) -> Decimal:
         for slot in (
@@ -177,6 +182,7 @@ def load_snapshot(path: Path, catalogue_path: Path, receipt_path: Path | None = 
             or int(receipt.get("setVersion", -1)) != candidate.set_version
         ):
             raise SnapshotInvalid("SNAPSHOT_INVALID: the Business Platform does not know this snapshot")
+        candidate.receipt_verified = True
     return candidate
 
 
