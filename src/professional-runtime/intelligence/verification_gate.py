@@ -43,6 +43,16 @@ class Completion:
     evidence_refs: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class BoundVerdict:
+    """A verdict result together with the references of the request it answers. The closed `waooaw.verdict/v1` document carries no reference, so
+    the runtime binds correspondence at the call: this wrapper is the runtime's own type, never part of the contract."""
+
+    claim_ref: str
+    execution_ref: str
+    result: Any
+
+
 def _valid_observation(value: Any) -> bool:
     """A VERIFIED verdict is a real observation: a timezone-aware instant that is not in the future."""
     if not isinstance(value, str) or not value.strip():
@@ -105,6 +115,7 @@ __all__ = [
     "MEANINGS",
     "VERDICTS",
     "VERDICT_SCHEMA",
+    "BoundVerdict",
     "Completion",
     "complete_on_result",
     "read_verdict",

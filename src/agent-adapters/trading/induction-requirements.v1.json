@@ -1,0 +1,11 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.6 (CS-10, 759-R01: requirements resolved per professional type)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schemaVersion": "1.0",
+  "requirementSetVersion": "0.1.0",
+  "status": "DRAFT - NOT DOMAIN REVIEWED",
+  "requirements": [
+    {"requirementRef":"TRD-IND-001","label":"Paper trading mode","mandatoryRule":"ALWAYS","dependencyType":"CUSTOMER_CONFIRMATION","affectedSkillRefs":["MARKET_SIGNAL_ANALYSIS"],"confirmationClass":"CUSTOMER"},
+    {"requirementRef":"TRD-IND-002","label":"Risk appetite","mandatoryRule":"ALWAYS","dependencyType":"CUSTOMER_CONFIRMATION","affectedSkillRefs":["MARKET_SIGNAL_ANALYSIS"],"confirmationClass":"CUSTOMER"}
+  ]
+}

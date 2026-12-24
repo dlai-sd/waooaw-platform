@@ -165,7 +165,7 @@ public sealed class EmploymentPinWriter(
                     revision.AdmissionId,
                     revision.Revision,
                 },
-                (admission, revision) => (string?)revision.AdmissionContentJson
+                (admission, revision) => revision.AdmissionContentJson
             )
             .SingleOrDefaultAsync(ct);
 

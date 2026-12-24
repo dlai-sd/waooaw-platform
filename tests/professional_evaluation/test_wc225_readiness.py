@@ -53,10 +53,14 @@ def _build(root: Path) -> None:
     _write(root, readiness.LEDGER, json.dumps({"openingBalance": 0, "entries": [opening]}))
 
 
+BINDING = {"candidateSha": "a" * 40, "snapshotDigest": "b" * 64, "bindingDigest": "c" * 64}
+
+
 def _status() -> dict[str, Any]:
     return {
         "attestedBy": "synthetic attester",
         "attestedAt": "2026-12-24T00:00:00Z",
+        **BINDING,
         "layers": [
             {"name": "professional_reasoner", "version": 1, "status": "PUBLISHED", "textDigest": readiness.layer_digest(REASONER)},
             {"name": "professional_guard", "version": 1, "status": "PUBLISHED", "textDigest": readiness.layer_digest(GUARD)},
@@ -77,14 +81,65 @@ def root(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _by_name(root: Path, status: dict[str, Any] | None = None) -> dict[str, readiness.Check]:
-    return {check.name: check for check in readiness.evaluate(root, status)}
+def _by_name(
+    root: Path, status: dict[str, Any] | None = None, binding: dict[str, str] | None = BINDING
+) -> dict[str, readiness.Check]:
+    return {check.name: check for check in readiness.evaluate(root, status, binding)}
 
 
-def test_a_complete_repository_and_attested_status_pass_every_check_except_the_unattestable_second_provider(root: Path) -> None:
-    checks = _by_name(root, _status())
-    assert {n for n, c in checks.items() if c.status != readiness.PASS} == {"second_provider_profile_declared_in_repository"}
-    assert not readiness.live_run_allowed(list(checks.values()))
+def test_a_fully_ready_synthetic_configuration_is_allowed_to_run_live(root: Path) -> None:
+    results = readiness.evaluate(root, _status(), BINDING)
+    assert [c for c in results if c.status != readiness.PASS] == []
+    assert readiness.live_run_allowed(results)
+    readiness.assert_live_run_allowed(results)
+
+
+@pytest.mark.parametrize(
+    ("label", "break_it", "blocked"),
+    [
+        ("balance pending", lambda r, s: _write(r, readiness.LEDGER, json.dumps({"openingBalance": "PENDING_FOUNDER_CONFIRMATION", "entries": []})), "spend_ledger_opening_balance_confirmed=FAIL"),
+        ("no l3 layer", lambda r, s: _write(r, "tests/fixtures/agent-admission/one.json", json.dumps({"skillManifest": [{}]})), "skill_manifest_declares_l3_layer=FAIL"),
+        ("provider two missing", lambda r, s: s["providers"].pop(), "second_provider_profile_declared_in_repository=FAIL"),
+        ("providers identical", lambda r, s: s["providers"][1].update(provider="Provider-One"), "second_provider_profile_declared_in_repository=FAIL"),
+        ("credential absent", lambda r, s: s["providers"][1].update(credentialResolvable=False), "second_provider_profile_declared_in_repository=FAIL"),
+        ("profile incomplete", lambda r, s: s["providers"][1].update(model=""), "second_provider_profile_declared_in_repository=FAIL"),
+        ("secret-like value", lambda r, s: s["providers"][1].update(model="sk-" + "y" * 12), "second_provider_profile_declared_in_repository=FAIL"),
+        ("candidate differs", lambda r, s: s.update(candidateSha="d" * 40), "status_bound_to_evaluated_configuration=FAIL"),
+        ("snapshot differs", lambda r, s: s.update(snapshotDigest="d" * 64), "status_bound_to_evaluated_configuration=FAIL"),
+        ("binding differs", lambda r, s: s.update(bindingDigest="d" * 64), "status_bound_to_evaluated_configuration=FAIL"),
+        ("binding absent", lambda r, s: s.pop("bindingDigest"), "status_bound_to_evaluated_configuration=FAIL"),
+    ],
+)
+def test_the_ready_configuration_is_refused_under_each_single_missing_or_incorrect_item(
+    root: Path, label: str, break_it: Callable[[Path, dict[str, Any]], None], blocked: str
+) -> None:
+    status = _status()
+    break_it(root, status)
+    results = readiness.evaluate(root, status, BINDING)
+    assert not readiness.live_run_allowed(results), label
+    with pytest.raises(readiness.LiveRunRefusedError, match=blocked):
+        readiness.assert_live_run_allowed(results)
+
+
+def test_a_layer_digest_that_is_not_the_evaluated_layer_fails_the_binding(root: Path) -> None:
+    status = _status()
+    status["layers"][0]["textDigest"] = "sha256:0"
+    check = _by_name(root, status)["status_bound_to_evaluated_configuration"]
+    assert check.status == readiness.FAIL and "professional_reasoner@1" in check.reason
+
+
+def test_without_the_evaluated_configuration_the_binding_is_not_attested(root: Path) -> None:
+    check = _by_name(root, _status(), None)["status_bound_to_evaluated_configuration"]
+    assert check.status == readiness.NOT_ATTESTED and "candidateSha" in check.reason
+
+
+def test_the_cli_binding_options_reach_the_check(root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    file = tmp_path / "status.json"
+    file.write_text(json.dumps(_status()), encoding="utf-8")
+    args = ["--status", str(file), "--candidate", BINDING["candidateSha"], "--snapshot-digest", BINDING["snapshotDigest"]]
+    assert readiness.main([*args, "--binding-digest", BINDING["bindingDigest"], "--json"], root) == 0
+    assert json.loads(capsys.readouterr().out)["liveRunAllowed"] is True
+    assert readiness.main([*args, "--binding-digest", "e" * 64, "--json"], root) == 1
 
 
 def test_no_status_leaves_every_demo_check_not_attested_and_never_passes(root: Path) -> None:
@@ -154,9 +209,9 @@ def test_each_repository_check_fails_with_its_exact_reason(
     assert result.status == readiness.FAIL and reason in result.reason
 
 
-def test_the_second_provider_is_never_attested_by_the_repository(root: Path) -> None:
+def test_the_second_provider_is_not_attested_without_a_status_and_is_not_a_repository_fact(root: Path) -> None:
     check = _by_name(root)["second_provider_profile_declared_in_repository"]
-    assert check.status == readiness.NOT_ATTESTED and "FD-C" in check.reason
+    assert check.status == readiness.NOT_ATTESTED and "FD-C" in check.reason and check.source == "ATTESTED"
 
 
 def _mutate(path: str, value: Any) -> Callable[[dict[str, Any]], None]:
@@ -213,6 +268,7 @@ def test_two_profiles_of_one_provider_are_not_two_providers(root: Path) -> None:
     status = _status()
     status["providers"][1]["provider"] = "provider-one"
     assert _by_name(root, status)["demo_two_provider_profiles_and_credentials_resolvable"].status == readiness.FAIL
+    assert _by_name(root, status)["second_provider_profile_declared_in_repository"].status == readiness.FAIL
 
 
 def test_a_credential_value_in_the_status_fails_and_is_never_printed(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -230,7 +286,7 @@ def test_a_credential_value_in_the_status_fails_and_is_never_printed(root: Path,
 def test_the_live_run_is_refused_on_any_single_non_pass_and_the_cli_exit_code_says_so(
     root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    results = readiness.evaluate(root, _status())
+    results = readiness.evaluate(root, None)
     with pytest.raises(readiness.LiveRunRefusedError, match="second_provider_profile_declared_in_repository=NOT_ATTESTED"):
         readiness.assert_live_run_allowed(results)
     with pytest.raises(readiness.LiveRunRefusedError, match="no readiness checks"):
@@ -244,7 +300,7 @@ def test_the_live_run_is_refused_on_any_single_non_pass_and_the_cli_exit_code_sa
 def test_the_cli_reports_json_and_rejects_an_unreadable_status(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert readiness.main(["--json"], root) == 1
     body = json.loads(capsys.readouterr().out)
-    assert body["liveRunAllowed"] is False and body["counts"]["PASS"] >= 5 and len(body["checks"]) == 13
+    assert body["liveRunAllowed"] is False and body["counts"]["PASS"] >= 5 and len(body["checks"]) == 14
     bad = root / "bad.json"
     bad.write_text("not json", encoding="utf-8")
     assert readiness.main(["--status", str(bad)], root) == 2

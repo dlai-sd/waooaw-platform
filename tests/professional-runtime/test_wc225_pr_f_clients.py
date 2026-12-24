@@ -270,7 +270,7 @@ def test_the_gateway_resolves_the_pinned_adapter_and_the_verifier_runs_through_i
 
     answer = verify({"executionRef": "run:0", "capabilityId": VERIFIER, "target": SUBJECT, "claimRef": "run:0:ALPHA_DRAFT"})
 
-    assert answer is not None and answer["verdict"] == "VERIFIED"
+    assert answer is not None and answer.result["verdict"] == "VERIFIED"
 
 
 @pytest.mark.parametrize(

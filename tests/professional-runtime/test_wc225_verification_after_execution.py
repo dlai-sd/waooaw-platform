@@ -20,7 +20,7 @@ from wc225_e_support import ERig, propose
 from wc225_support import NOW, TOOLS, FakeDeclarations, FakeMint, synthetic_document, v2
 
 from intelligence.employed_runtime import EmployedLoopRuntime
-from intelligence.verification_gate import MEANINGS, VERDICT_SCHEMA, VERDICTS, VERIFIED
+from intelligence.verification_gate import MEANINGS, VERDICT_SCHEMA, VERDICTS, VERIFIED, BoundVerdict
 from intelligence.verification_loop import executed_capability, verify_executions
 from intelligence.wiring import admitted_from_mandate
 from planner_declaration import PlannerDeclaration
@@ -79,7 +79,7 @@ class Verifier:
         self.requests.append(dict(request))
         if isinstance(self.answer, Exception):
             raise self.answer
-        return self.answer
+        return BoundVerdict(request["claimRef"], request["executionRef"], self.answer)
 
 
 def executed(

@@ -18,6 +18,7 @@ from test_wc225_dispatch_loop import Client, Generation, Policy, Store, mandate,
 from wc225_support import NOW, TOOLS, FakeDeclarations, FakeMint, synthetic_document, v2
 
 from intelligence.employed_runtime import EmployedLoopRuntime, EmployedOutcome
+from intelligence.verification_gate import BoundVerdict
 from intelligence.wiring import admitted_from_mandate
 from planner_declaration import PlannerDeclaration
 from trial_planner import StepResult
@@ -78,7 +79,7 @@ class Verifier:
         self.requests.append(dict(request))
         if isinstance(self.answer, Exception):
             raise self.answer
-        return self.answer
+        return BoundVerdict(request["claimRef"], request["executionRef"], self.answer)
 
 
 def body(

@@ -17,6 +17,7 @@ from typing import Any
 
 from intelligence.verification_gate import (
     INDETERMINATE,
+    BoundVerdict,
     MEANINGS,
     complete_on_result,
     verdict_slot,
@@ -81,18 +82,26 @@ def executed_capability(record: Mapping[str, Any]) -> str | None:
     return str(capability["capabilityId"]) if isinstance(capability, Mapping) and capability.get("capabilityId") else None
 
 
-def _ask(verify: Verify, verifier: str, run_id: str, record: Mapping[str, Any], capability_id: str) -> Any:
+def _refs(run_id: str, index: int, capability_id: str) -> tuple[str, str]:
+    return f"{run_id}:{index}", f"{run_id}:{index}:{capability_id}"
+
+
+def _ask(verify: Verify, verifier: str, run_id: str, record: Mapping[str, Any], capability_id: str, used: list[Any]) -> Any:
+    """The verdict result for the request just made, or None. A result is accepted only when it is a `BoundVerdict` whose references equal this
+    request's, and only once: a bare result, a result for another claim or execution, and a result already used for another request are refused."""
     index = int(record["stepIndex"])
-    request = {
-        "executionRef": f"{run_id}:{index}",
-        "capabilityId": verifier,
-        "target": capability_id,
-        "claimRef": f"{run_id}:{index}:{capability_id}",
-    }
+    execution_ref, claim_ref = _refs(run_id, index, capability_id)
+    request = {"executionRef": execution_ref, "capabilityId": verifier, "target": capability_id, "claimRef": claim_ref}
     try:
-        return verify(request)
+        answer = verify(request)
     except Exception:
         return None
+    if not isinstance(answer, BoundVerdict) or answer.claim_ref != claim_ref or answer.execution_ref != execution_ref:
+        return None
+    if any(answer.result is earlier for earlier in used):
+        return None
+    used.append(answer.result)
+    return answer.result
 
 
 def verify_executions(
@@ -107,13 +116,14 @@ def verify_executions(
     """One verification per executed step that has a declared verifier, by step index. `offered` limits the verifiers to the discovered, eligible
     ones; a verifier that is not offered, or no `verify` at all, is INDETERMINATE and completes nothing. The verdict line is in the owner's language."""
     found: dict[int, StepVerification] = {}
+    used: list[Any] = []
     for record in records:
         capability_id = executed_capability(record)
         verifiers = () if capability_id is None else tuple(verifying_capabilities(declaration, capability_id))
         if capability_id is None or not verifiers:
             continue
         results = [
-            _ask(verify, verifier, str(record["runId"]), record, capability_id)
+            _ask(verify, verifier, str(record["runId"]), record, capability_id, used)
             if verify is not None and (offered is None or verifier in offered)
             else None
             for verifier in verifiers
@@ -121,7 +131,12 @@ def verify_executions(
         completions = [complete_on_result(result) for result in results]
         pending = next((index for index, item in enumerate(completions) if not item.completed), None)
         shown = completions[0] if pending is None else completions[pending]
-        slot = verdict_slot(results[0] if pending is None else results[pending])
+        execution_ref, claim_ref = _refs(str(record["runId"]), int(record["stepIndex"]), capability_id)
+        slot = {
+            **verdict_slot(results[0] if pending is None else results[pending]),
+            "claimRef": claim_ref,
+            "executionRef": execution_ref,
+        }
         found[int(record["stepIndex"])] = StepVerification(
             int(record["stepIndex"]),
             capability_id,

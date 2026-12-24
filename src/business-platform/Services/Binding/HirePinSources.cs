@@ -118,20 +118,26 @@ public sealed class AdmittedSkillLayerPinSource(IPromptLayerStore layers) : IHir
         )
             return [];
         var declared = new SortedSet<(string, int)>();
-        foreach (var skill in skills.EnumerateArray())
-            if (
-                skill.ValueKind == JsonValueKind.Object
-                && skill.TryGetProperty("l3Layer", out var layer)
-                && layer.ValueKind == JsonValueKind.Object
-                && layer.TryGetProperty("name", out var name)
-                && name.ValueKind == JsonValueKind.String
-                && !string.IsNullOrWhiteSpace(name.GetString())
-                && layer.TryGetProperty("version", out var version)
-                && version.TryGetInt32(out var number)
-                && number >= 1
-            )
-                declared.Add((name.GetString()!, number));
+        foreach (var layer in skills.EnumerateArray().Select(L3LayerOf).Where(l => l is not null))
+            declared.Add(layer!.Value);
         return [.. declared];
+    }
+
+    private static (string Name, int Version)? L3LayerOf(JsonElement skill)
+    {
+        if (
+            skill.ValueKind == JsonValueKind.Object
+            && skill.TryGetProperty("l3Layer", out var layer)
+            && layer.ValueKind == JsonValueKind.Object
+            && layer.TryGetProperty("name", out var name)
+            && name.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(name.GetString())
+            && layer.TryGetProperty("version", out var version)
+            && version.TryGetInt32(out var number)
+            && number >= 1
+        )
+            return (name.GetString()!, number);
+        return null;
     }
 }
 

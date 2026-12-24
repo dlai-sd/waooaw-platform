@@ -13,15 +13,16 @@ namespace Waooaw.BusinessPlatform.Services;
 /// </summary>
 public static partial class ExpertName
 {
-    /// <summary>The family name of the admitted professional, read from its declared expert identity.</summary>
-    public static string DefaultName => Declared.Value;
+    /// <summary>The family name of the one professional type the platform admits, read from its declared expert identity.</summary>
+    public static string DefaultName => Admitted.Value;
 
-    private static readonly Lazy<string> Declared = new(() =>
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "Declared", "expert-identity.v1.json");
-        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
-        return document.RootElement.GetProperty("familyName").GetString()!;
-    });
+    /// <summary>The family name this professional type declared; a type that declared none is refused.</summary>
+    public static string DefaultNameFor(string professionalType) =>
+        DeclaredProfessionals.Packaged.IdentityFor(professionalType).FamilyName;
+
+    private static readonly Lazy<string> Admitted = new(() =>
+        DeclaredProfessionals.Packaged.IdentityForAdmitted().FamilyName
+    );
     public const int MinLength = 2;
     public const int MaxLength = 24;
 

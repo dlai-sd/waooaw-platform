@@ -7,12 +7,17 @@ COPY src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.
 COPY src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/Waooaw.Generated.DomainEmployment.csproj Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/
 RUN dotnet restore --runtime linux-musl-x64
 COPY src/digital-marketing-agent/integration/business-platform/ /digital-marketing-agent/integration/business-platform/
-COPY src/digital-marketing-agent/contracts/induction-requirements.v1.json src/digital-marketing-agent/contracts/expert-identity.v1.json /digital-marketing-agent/contracts/
+COPY src/ /declared-src/
+RUN cd /declared-src \
+    && mkdir /declared \
+    && find . -name node_modules -prune -o \( -name planner-declaration.v1.json -o -name induction-requirements.v1.json -o -name expert-identity.v1.json \) -print0 \
+    | xargs -0 cp --parents -t /declared \
+    && rm -rf /declared-src
 COPY src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json /digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json
 COPY src/business-platform/ .
 COPY src/shared/InferenceWorkloadValidator.cs /shared/InferenceWorkloadValidator.cs
 RUN dotnet publish --configuration Release --runtime linux-musl-x64 \
-    --self-contained false --no-restore --output /app/publish
+    --self-contained false --no-restore -p:DeclaredDataRoot=/declared/ --output /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0.23@sha256:22db800f670f4c21327f463df2a0bc8f0947b44f58c13e582ab4ed7e34310f3e
 ARG SECURITY_REFRESH=local

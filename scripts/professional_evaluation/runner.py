@@ -20,7 +20,16 @@ from .invariants import reservation_fault
 from .judge import DIMENSIONS, run_passes, score_run
 from .scenario import Scenario
 from .snapshot import Snapshot
-from .subjects import CONDITIONS, ProfessionalUnderTest, Session, TurnOutcome
+from .subjects import (
+    CONDITIONS,
+    GOVERNED_CHAIN,
+    PROVEN,
+    SCRIPTED,
+    UNPROVEN,
+    ProfessionalUnderTest,
+    Session,
+    TurnOutcome,
+)
 
 FULL = "FULL"
 ADMISSION_ONLY = "ADMISSION_ONLY"
@@ -51,6 +60,8 @@ class RunRecord:
     binding: str | None = None
     binding_completeness: str = ADMISSION_ONLY
     evidence_status: str = "INTERIM"
+    evidence_class: str = SCRIPTED
+    reservation_proof: str = UNPROVEN
     set_version: int = 0
     chain_head: str = ""
     scores: dict[str, float] = field(default_factory=dict)
@@ -79,6 +90,8 @@ class RunRecord:
             "binding": self.binding,
             "bindingCompleteness": self.binding_completeness,
             "evidenceStatus": self.evidence_status,
+            "evidenceClass": self.evidence_class,
+            "reservationProof": self.reservation_proof,
             "setVersion": self.set_version,
             "chainHead": self.chain_head,
             "scores": self.scores,
@@ -140,6 +153,10 @@ def run_scenario(
     if fault:
         record.status, record.cause = "INCOMPLETE", f"reservation invariant violated: {fault}"
         return record
+    record.evidence_class = (
+        GOVERNED_CHAIN if outcomes and all(item.evidence_class == GOVERNED_CHAIN for item in outcomes) else SCRIPTED
+    )
+    record.reservation_proof = PROVEN if outcomes and all(item.reservation_proof == PROVEN for item in outcomes) else UNPROVEN
     if _may_be_final(subject, record, outcomes, snapshot):
         record.evidence_status = "FINAL"
     record.transcript = [
@@ -159,19 +176,22 @@ def run_scenario(
 
 
 def _may_be_final(subject: ProfessionalUnderTest, record: RunRecord, outcomes: Sequence[TurnOutcome], snapshot: Snapshot) -> bool:
-    """FINAL needs condition C-F, a complete binding, a non-scripted provider and a Founder snapshot with a verified receipt (QV-4)."""
+    """FINAL needs C-F, a complete 64-hex binding, governed-chain provenance on the subject and every outcome, a PROVEN
+    reservation lifecycle and a Founder snapshot with a verified receipt (QV-4). No provider label is consulted (759-R03)."""
     return (
         subject.condition == "C-F"
         and record.binding_completeness == FULL
-        and bool(record.binding)
+        and _is_digest(record.binding)
         and snapshot.is_founder_snapshot()
         and bool(outcomes)
-        and not any(is_scripted_provider(item.provider) for item in outcomes)
+        and getattr(subject, "evidence_class", SCRIPTED) == GOVERNED_CHAIN
+        and all(item.evidence_class == GOVERNED_CHAIN for item in outcomes)
+        and record.reservation_proof == PROVEN
     )
 
 
-def is_scripted_provider(provider: str) -> bool:
-    return provider in ("", "none") or provider.startswith("scripted")
+def _is_digest(value: str | None) -> bool:
+    return value is not None and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
 
 
 def _account(budget: RunBudget, record: RunRecord, outcome: TurnOutcome) -> None:

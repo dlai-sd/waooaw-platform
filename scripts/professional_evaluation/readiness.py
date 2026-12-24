@@ -11,7 +11,9 @@ absent status, a missing section or an unreadable value is FAIL (the repository 
 A live run is refused unless every check is PASS. Nothing here calls a model, a provider, a network or a billing route; the credential
 is reported only as present or absent and no credential value is ever read into a result or printed.
 
-The attested status is a JSON document a named person states about Demo: ``attestedBy``, ``attestedAt``, ``layers`` (name, version,
+The attested status is a JSON document a named person states about Demo: ``attestedBy``, ``attestedAt``, ``candidateSha``,
+``snapshotDigest``, ``bindingDigest`` (equal to ``--candidate``, ``--snapshot-digest`` and ``--binding-digest``: a status about another
+configuration is FAIL), ``layers`` (name, version,
 status, textDigest), ``catalogue`` (threadId, status), ``allocations`` (componentId, fenced, grantedUnits), ``providers`` (provider,
 model, ratesConfigured, credentialResolvable) and ``switches`` (name to boolean). It is evidence the evaluator checks, not a thing it
 changes.
@@ -231,12 +233,89 @@ def check_ledger_opening(root: Path) -> Check:
     return _repo(name, PASS, "the opening balance is confirmed by a dated first ledger entry")
 
 
-def check_second_provider_declared() -> Check:
-    return _repo(
-        "second_provider_profile_declared_in_repository",
-        NOT_ATTESTED,
-        "the second provider, its profile and its credential reference are the Founder's choice (FD-C) and are not declared in the "
-        "repository; only the attested Demo status can show them",
+SECOND_PROVIDER = "second_provider_profile_declared_in_repository"
+BINDING_CHECK = "status_bound_to_evaluated_configuration"
+BINDING_KEYS = ("candidateSha", "snapshotDigest", "bindingDigest")
+SECRET_VALUE = re.compile(r"\b(sk|pk|ghp|xox[a-z])[-_][A-Za-z0-9_-]{8,}|bearer\s+\S{8,}", re.IGNORECASE)
+
+
+def _secret_like_values(value: Any) -> bool:
+    if isinstance(value, Mapping):
+        return any(_secret_like_values(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_secret_like_values(v) for v in value)
+    return isinstance(value, str) and SECRET_VALUE.search(value) is not None
+
+
+def check_second_provider_declared(status: Mapping[str, Any] | None = None) -> Check:
+    """The second provider is the Founder's choice (FD-C): only the attested status can show it, so with no status nobody has said."""
+    rows = status.get("providers") if status is not None else None
+    if not isinstance(rows, list):
+        return _attested(
+            SECOND_PROVIDER,
+            NOT_ATTESTED,
+            "no attested Demo status reports the providers; the second provider, its profile and its credential reference are the "
+            "Founder's choice (FD-C)",
+        )
+    secret_keys: list[str] = []
+    _secret_keys(rows, secret_keys, "providers")
+    if secret_keys or _secret_like_values(rows):
+        return _attested(SECOND_PROVIDER, FAIL, "the provider declaration carries credential-like content; values are not shown")
+    complete = [
+        r
+        for r in rows
+        if isinstance(r, dict)
+        and isinstance(r.get("provider"), str)
+        and r["provider"].strip()
+        and isinstance(r.get("model"), str)
+        and r["model"].strip()
+        and r.get("ratesConfigured") is True
+        and r.get("credentialResolvable") is True
+    ]
+    distinct = {str(r["provider"]).strip().lower() for r in complete}
+    if len(distinct) < 2:
+        return _attested(
+            SECOND_PROVIDER,
+            FAIL,
+            f"{len(distinct)} distinct provider(s) declare a profile and a credential reference; two are needed "
+            f"({len(rows)} declared, {len(complete)} complete)",
+        )
+    return _attested(
+        SECOND_PROVIDER,
+        PASS,
+        f"{len(distinct)} distinct providers each declare a profile and a credential reference (presence only)",
+    )
+
+
+def _expected_binding(binding: Mapping[str, Any] | None) -> dict[str, str]:
+    given = binding or {}
+    return {k: str(given[k]).strip() for k in BINDING_KEYS if isinstance(given.get(k), str) and str(given[k]).strip()}
+
+
+def check_status_binding(
+    status: Mapping[str, Any], binding: Mapping[str, Any] | None, expected_layers: Mapping[str, tuple[int, str]]
+) -> Check:
+    """The attested status must describe the configuration actually being evaluated, not some other candidate or snapshot."""
+    expected = _expected_binding(binding)
+    missing = [k for k in BINDING_KEYS if k not in expected]
+    if missing:
+        return _attested(
+            BINDING_CHECK, NOT_ATTESTED, f"the configuration being evaluated is not identified: {', '.join(missing)} not supplied"
+        )
+    absent = [k for k in BINDING_KEYS if not (isinstance(status.get(k), str) and str(status[k]).strip())]
+    if absent:
+        return _attested(BINDING_CHECK, FAIL, f"the status does not carry {', '.join(absent)}")
+    differing = [k for k in BINDING_KEYS if str(status[k]).strip() != expected[k]]
+    layers = status.get("layers")
+    rows = layers if isinstance(layers, list) else []
+    for layer, (version, text) in expected_layers.items():
+        row = next((r for r in rows if isinstance(r, dict) and r.get("name") == layer and r.get("version") == version), None)
+        if row is None or row.get("textDigest") != layer_digest(text):
+            differing.append(f"layer {layer}@{version}")
+    if differing:
+        return _attested(BINDING_CHECK, FAIL, f"the status does not match the evaluated configuration: {', '.join(differing)}")
+    return _attested(
+        BINDING_CHECK, PASS, "the status carries the candidate, snapshot and binding digests and layer digests evaluated"
     )
 
 
@@ -368,11 +447,15 @@ DEMO_NAMES = (
     "demo_two_provider_profiles_and_credentials_resolvable",
     "demo_switches_off",
     "status_carries_no_secret_values",
+    BINDING_CHECK,
 )
 
 
-def evaluate(root: Path = ROOT, status: Mapping[str, Any] | None = None) -> list[Check]:
-    """Every check, in a fixed order. No status, or an unattested one, leaves the Demo checks NOT_ATTESTED."""
+def evaluate(root: Path = ROOT, status: Mapping[str, Any] | None = None, binding: Mapping[str, Any] | None = None) -> list[Check]:
+    """Every check, in a fixed order. No status, or an unattested one, leaves the Demo checks NOT_ATTESTED.
+
+    ``binding`` names the configuration being evaluated (candidateSha, snapshotDigest, bindingDigest); the status must carry the same.
+    """
     results = [
         check_layer_texts(root),
         check_catalogue_and_seed(root),
@@ -380,21 +463,24 @@ def evaluate(root: Path = ROOT, status: Mapping[str, Any] | None = None) -> list
         check_manifest_tuple(root),
         check_skill_l3(root),
         check_ledger_opening(root),
-        check_second_provider_declared(),
     ]
     if status is None:
-        return [*results, *_not_attested(DEMO_NAMES, "no attested Demo status was supplied")]
+        reason = "no attested Demo status was supplied"
+        return [*results, check_second_provider_declared(None), *_not_attested(DEMO_NAMES, reason)]
     attested = all(isinstance(status.get(k), str) and str(status[k]).strip() for k in ("attestedBy", "attestedAt"))
     if not attested:
-        return [*results, *_not_attested(DEMO_NAMES, "the status is not attested (attestedBy and attestedAt are required)")]
+        reason = "the status is not attested (attestedBy and attestedAt are required)"
+        return [*results, check_second_provider_declared(None), *_not_attested(DEMO_NAMES, reason)]
     return [
         *results,
+        check_second_provider_declared(status),
         check_demo_layers(status, prepared_layers(root)),
         check_demo_catalogue(status),
         check_demo_allocation(status),
         check_demo_providers(status),
         check_demo_switches(status),
         check_status_has_no_secret(status),
+        check_status_binding(status, binding, prepared_layers(root)),
     ]
 
 
@@ -424,8 +510,12 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
         prog="professional_evaluation.readiness", description="No-spend readiness checks before a live evaluation"
     )
     parser.add_argument("--status", type=Path, help="an attested Demo status JSON file")
+    parser.add_argument("--candidate", help="the candidate commit sha being evaluated; the status must carry the same")
+    parser.add_argument("--snapshot-digest", help="the snapshot digest being evaluated; the status must carry the same")
+    parser.add_argument("--binding-digest", help="the binding digest being evaluated; the status must carry the same")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
+    binding = {"candidateSha": args.candidate, "snapshotDigest": args.snapshot_digest, "bindingDigest": args.binding_digest}
     status: Mapping[str, Any] | None = None
     if args.status is not None:
         try:
@@ -437,7 +527,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
             sys.stderr.write("the status file must hold a JSON object\n")
             return 2
         status = loaded
-    summary = report(evaluate(root, status))
+    summary = report(evaluate(root, status, binding))
     if args.json:
         sys.stdout.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     else:

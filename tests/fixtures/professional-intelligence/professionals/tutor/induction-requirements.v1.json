@@ -1,0 +1,10 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.6 (CS-10, 759-R01: synthetic fixture)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schemaVersion": "1.0",
+  "requirementSetVersion": "0.1.0",
+  "status": "SYNTHETIC - DRAFT - NOT DOMAIN REVIEWED",
+  "requirements": [
+    {"requirementRef":"TUT-IND-001","label":"Learner level","mandatoryRule":"ALWAYS","dependencyType":"CUSTOMER_CONFIRMATION","affectedSkillRefs":["SYNTHETIC_LESSON_PLAN","SYNTHETIC_PRACTICE_SET"],"confirmationClass":"CUSTOMER"}
+  ]
+}

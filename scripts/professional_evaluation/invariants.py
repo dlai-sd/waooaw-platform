@@ -37,7 +37,15 @@ def reservation_fault(outcomes: Sequence[TurnOutcome]) -> str:
     for item in outcomes:
         for event in item.reservation_events:
             events[str(event.get("reservationId", ""))].append(str(event.get("event", "")))
+    for item in outcomes:
+        settled = item.settlement_reservation_id
+        if settled and item.reservation_events and settled not in events:
+            return f"mismatched reservation id: the settlement is for {settled}, which no reservation event names"
+        if settled and any(str(event.get("reservationId", "")) != settled for event in item.reservation_events):
+            return f"mismatched reservation id: the events of one turn name a reservation other than the settled {settled}"
     for reservation, kinds in sorted(events.items()):
+        if kinds and kinds[0] != RESERVE and RESERVE in kinds:
+            return f"settlement before reservation: {reservation} closed before it was reserved"
         if kinds.count(RESERVE) != 1:
             if RESERVE not in kinds:
                 return f"orphan settlement: {reservation} has no reservation"

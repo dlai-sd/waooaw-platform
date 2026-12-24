@@ -86,6 +86,62 @@ public sealed class Wc225TurnTraceTests
     }
 
     [Fact]
+    public async Task EveryStepKeepsItsOwnIndexToolsAndOutcomeAndObjectToolRecordsAreRead()
+    {
+        var run = Guid.NewGuid();
+        var store = new Wc225TurnStore();
+        store.Add(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            0,
+            new
+            {
+                action = "PROPOSE",
+                capability = new { capabilityId = "cap_one" },
+                toolsCalled = new object[] { new { tool = "observe.read", outcome = "OK" } },
+                ceVerdict = "ALLOW",
+                outcome = "EXECUTED",
+            }
+        );
+        store.Add(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            1,
+            new
+            {
+                action = "OBSERVE",
+                capability = new { capabilityId = "cap_check" },
+                toolsCalled = new[] { "verify.read" },
+                outcome = "EMERGENCY_STOP",
+                verdict = new
+                {
+                    verdict = "VERIFIED",
+                    evidenceRefs = new[] { "ev_1" },
+                    claimRef = "run:0:cap_one",
+                    executionRef = "run:0",
+                },
+            }
+        );
+
+        var trace = await new ProfessionalTurnTraceService(store).ReadAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            default
+        );
+
+        Assert.Equal([0, 1], trace!.ExecutedSteps!.Select(step => step.StepIndex));
+        Assert.Equal(["observe.read"], trace.ExecutedSteps![0].ToolsCalled);
+        Assert.Equal("cap_check", trace.ExecutedSteps[1].CapabilityId);
+        Assert.Equal("EMERGENCY_STOP", trace.ExecutedSteps[1].Outcome);
+        Assert.Equal(1, trace.StopBoundaryIndex);
+        var verdict = Assert.Single(trace.VerifierVerdicts!);
+        Assert.Equal(("run:0:cap_one", "run:0"), (verdict.ClaimRef, verdict.ExecutionRef));
+    }
+
+    [Fact]
     public async Task NoFreeTextOrPiiEverReachesTheTrace()
     {
         var (store, run) = Stored(

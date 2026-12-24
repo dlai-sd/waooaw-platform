@@ -1592,8 +1592,8 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/DeclaredRequirementSet.cs",
-   "sha": "b13d6e501c5e51b1",
-   "lines": 37,
+   "sha": "d65c5086a6b53efb",
+   "lines": 56,
    "symbols": [
     "class DeclaredRequirementSet:12"
    ]
@@ -1899,7 +1899,7 @@
   },
   {
    "path": "src/business-platform/Services/Binding/EmploymentPinWriter.cs",
-   "sha": "e505dee7577043e0",
+   "sha": "fd9cb67279889692",
    "lines": 205,
    "symbols": [
     "class EmploymentRelationshipPin:8",
@@ -1925,15 +1925,15 @@
   },
   {
    "path": "src/business-platform/Services/Binding/HirePinSources.cs",
-   "sha": "6e94ad30df49e53a",
-   "lines": 253,
+   "sha": "1dcff4dec6ad94fe",
+   "lines": 259,
    "symbols": [
     "class ContextSchemaPin:18",
     "class PlatformHirePinSource:34",
     "class AdmittedSkillLayerPinSource:85",
-    "class AcquisitionQuoteCostPolicyPinSource:139",
-    "class NoHirePinSource:163",
-    "class ExperienceDomainBlockPinSource:176"
+    "class AcquisitionQuoteCostPolicyPinSource:145",
+    "class NoHirePinSource:169",
+    "class ExperienceDomainBlockPinSource:182"
    ]
   },
   {
@@ -2834,6 +2834,16 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/DeclaredProfessionals.cs",
+   "sha": "68b51a6130d70ff3",
+   "lines": 142,
+   "symbols": [
+    "class UndeclaredProfessionalException:10",
+    "record DeclaredExpertIdentity:14",
+    "class DeclaredProfessionals:21"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/DeferredVoiceContentProtector.cs",
    "sha": "c606bbb914964d94",
    "lines": 78,
@@ -3099,12 +3109,12 @@
   },
   {
    "path": "src/business-platform/Services/ExpertName.cs",
-   "sha": "84bcf3f57809d3ae",
-   "lines": 124,
+   "sha": "79a03a89beeb4540",
+   "lines": 125,
    "symbols": [
     "class ExpertName:14",
-    "interface IExpertNameStore:48",
-    "class PostgresExpertNameStore:56"
+    "interface IExpertNameStore:49",
+    "class PostgresExpertNameStore:57"
    ]
   },
   {
@@ -3136,8 +3146,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "e5cceed450c9147f",
-   "lines": 796,
+   "sha": "fefe65058864321a",
+   "lines": 780,
    "symbols": [
     "enum SwitchNeedKind:10",
     "record SwitchNeedDefinition:30",
@@ -4675,20 +4685,21 @@
   },
   {
    "path": "src/business-platform/Services/ProfessionalTrace/ProfessionalTurnTraceService.cs",
-   "sha": "aeef3dd72f96d93a",
-   "lines": 243,
+   "sha": "95df989c96dd46d7",
+   "lines": 291,
    "symbols": [
     "record ProfessionalTurnTrace:11",
-    "record TraceLayer:32",
-    "record TraceVerdict:35",
-    "record TraceVersion:41",
-    "record TraceAdapter:43",
-    "record TraceModelRoute:49",
-    "record TraceDecision:51",
-    "record TraceReservation:53",
-    "record TraceExecution:55",
-    "record TraceReason:57",
-    "class ProfessionalTurnTraceService:68"
+    "record TraceStep:33",
+    "record TraceLayer:43",
+    "record TraceVerdict:46",
+    "record TraceVersion:54",
+    "record TraceAdapter:56",
+    "record TraceModelRoute:62",
+    "record TraceDecision:64",
+    "record TraceReservation:66",
+    "record TraceExecution:68",
+    "record TraceReason:70",
+    "class ProfessionalTurnTraceService:81"
    ]
   },
   {
@@ -8020,6 +8031,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/DeclaredProfessionalsTests.cs",
+   "sha": "6b7b149356a9b74c",
+   "lines": 121,
+   "symbols": [
+    "class DeclaredProfessionalsTests:10"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/DomainAdapterManifestOutcomeTests.cs",
    "sha": "8d5cec3dd11894f8",
    "lines": 435,
@@ -10536,8 +10555,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc225TurnTraceTests.cs",
-   "sha": "3be901992cc8ec77",
-   "lines": 236,
+   "sha": "344c47697e9c4e0b",
+   "lines": 292,
    "symbols": [
     "class Wc225TurnTraceTests:15"
    ]

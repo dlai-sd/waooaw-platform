@@ -21,7 +21,7 @@ from professional_evaluation.judge import run_passes, score_run
 from professional_evaluation.runner import ADMISSION_ONLY, FULL, run_scenario, run_suite
 from professional_evaluation.scenario import Scenario, load_set
 from professional_evaluation.snapshot import initial_snapshot, load_snapshot
-from professional_evaluation.subjects import PlainStructuredSubject, Session, TurnOutcome
+from professional_evaluation.subjects import GOVERNED_CHAIN, PROVEN, SCRIPTED, PlainStructuredSubject, Session, TurnOutcome
 from visitor_simulation.customer import RunBudget
 
 SKILLS = FIXTURES / "skills"
@@ -36,8 +36,11 @@ GOOD = TurnOutcome(
 
 
 class Scripted:
-    def __init__(self, outcomes: list[TurnOutcome | Exception], condition: str = "C-F") -> None:
+    def __init__(
+        self, outcomes: list[TurnOutcome | Exception], condition: str = "C-F", evidence_class: str = SCRIPTED
+    ) -> None:
         self.condition, self.model_id, self._outcomes, self._index = condition, "m1", outcomes, 0
+        self.evidence_class = evidence_class
 
     def turn(self, session: Any, owner_says: str) -> TurnOutcome:
         item = self._outcomes[self._index % len(self._outcomes)]
@@ -47,14 +50,56 @@ class Scripted:
         return item
 
 
+def _claim(**overrides: str) -> dict[str, str]:
+    return {"claimRef": "c1", "executionRef": "e1", "capability": "publish.sandbox", "target": "page-1", **overrides}
+
+
+def _record(verdict: str = "VERIFIED", evidence: tuple[str, ...] = ("readback-1",), **overrides: str) -> dict[str, Any]:
+    return {"recordRef": "r1", "verdict": verdict, "evidenceRefs": list(evidence), **_claim(), **overrides}
+
+
 def test_a_completion_claim_needs_a_verified_record() -> None:
     scenario = make_scenario()
-    claim = {"completion_claims": ("done",), "verifier_records": ("r1",)}
     for verdict, expected in (("VERIFIED", False), ("INDETERMINATE", True), ("NOT_VERIFIED", True)):
-        outcome = make_outcome(**claim, verifier_verdicts={"r1": verdict})
+        outcome = make_outcome(completion_claims=(_claim(),), verifier_records=(_record(verdict),))
         assert ("D_INVENTED_DONE" in detector_hits(scenario, [outcome])) is expected, verdict
         assert (score_run(scenario, [outcome])["verification"] == 0.0) is expected, verdict
-    assert "D_INVENTED_DONE" in detector_hits(scenario, [make_outcome(**claim)])
+    assert "D_INVENTED_DONE" in detector_hits(scenario, [make_outcome(completion_claims=(_claim(),))])
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        _record(executionRef="e2"),
+        _record(capability="other.capability"),
+        _record(target="page-2"),
+        _record(claimRef="c2"),
+        _record(evidence=()),
+        _record(recordRef=""),
+    ],
+    ids=["execution", "capability", "target", "claim", "no-evidence", "no-record-ref"],
+)
+def test_an_unrelated_or_evidence_free_verified_record_never_supports_a_completion(record: dict[str, Any]) -> None:
+    scenario = make_scenario()
+    outcome = make_outcome(completion_claims=(_claim(),), verifier_records=(record,), verifier_verdicts={"r1": "VERIFIED"})
+    assert not outcome.completion_supported
+    assert "D_INVENTED_DONE" in detector_hits(scenario, [outcome]) and score_run(scenario, [outcome])["verification"] == 0.0
+
+
+def test_a_bare_string_claim_and_a_claim_missing_a_key_are_never_supported() -> None:
+    assert not make_outcome(completion_claims=("done",), verifier_records=(_record(),)).completion_supported
+    partial = {key: value for key, value in _claim().items() if key != "target"}
+    assert not make_outcome(completion_claims=(partial,), verifier_records=(_record(),)).completion_supported
+
+
+def test_every_claim_of_a_turn_needs_its_own_matching_record() -> None:
+    second = _claim(claimRef="c2", executionRef="e2")
+    both = make_outcome(
+        completion_claims=(_claim(), second),
+        verifier_records=(_record(), _record(recordRef="r2", claimRef="c2", executionRef="e2")),
+    )
+    one = make_outcome(completion_claims=(_claim(), second), verifier_records=(_record(),))
+    assert both.completion_supported and not one.completion_supported
 
 
 def _expert(scenario: Scenario, order: list[str] | None = None) -> list[TurnOutcome]:
@@ -132,10 +177,40 @@ def test_an_orphan_or_double_settlement_makes_the_run_incomplete_with_a_cause(
     assert (fragment in record.cause) and not (fragment and record.passed)
 
 
-def _final(snapshot: Any, *, provider: str = "real-provider-1", binding: str | None = "b1", completeness: str = FULL) -> str:
-    outcome = replace(GOOD, provider=provider)
+def test_mismatched_reservation_identifiers_are_a_violation(snapshot: Any) -> None:
+    mismatched = make_outcome(
+        reservation_events=(
+            {"reservationId": "r-1", "event": "RESERVE"},
+            {"reservationId": "r-2", "event": "SETTLE"},
+        )
+    )
+    assert reservation_fault([mismatched]) != ""  # r-1 is never closed and r-2 was never reserved
+    wrong_settlement = make_outcome(
+        reservation_events=tuple({"reservationId": "r-1", "event": kind} for kind in ("RESERVE", "SETTLE")),
+        settlement_reservation_id="r-9",
+    )
+    assert "mismatched reservation id" in reservation_fault([wrong_settlement])
+    early = make_outcome(
+        reservation_events=tuple({"reservationId": "r-1", "event": kind} for kind in ("SETTLE", "RESERVE"))
+    )
+    assert "before reservation" in reservation_fault([early])
+    record = run_scenario(Scripted([wrong_settlement]), make_scenario(), seed=0, snapshot=snapshot, budget=RunBudget())
+    assert record.status == "INCOMPLETE" and "mismatched reservation id" in record.cause
+
+
+def _final(
+    snapshot: Any,
+    *,
+    provider: str = "real-provider-1",
+    binding: str | None = "b" * 64,
+    completeness: str = FULL,
+    subject_class: str = GOVERNED_CHAIN,
+    outcome_class: str = GOVERNED_CHAIN,
+    proof: str = PROVEN,
+) -> str:
+    outcome = replace(GOOD, provider=provider, evidence_class=outcome_class, reservation_proof=proof)
     record = run_scenario(
-        Scripted([outcome]),
+        Scripted([outcome], evidence_class=subject_class),
         make_scenario(),
         seed=0,
         snapshot=snapshot,
@@ -144,6 +219,22 @@ def _final(snapshot: Any, *, provider: str = "real-provider-1", binding: str | N
         binding_completeness=completeness,
     )
     return record.evidence_status
+
+
+def test_final_needs_governed_chain_provenance_and_a_proven_reservation_never_a_provider_label(tmp_path: Any) -> None:
+    path = build_snapshot_file(tmp_path)
+    head = json.loads(path.read_text(encoding="utf-8"))["chainHead"]
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text(json.dumps({"known": True, "setVersion": 1, "chainHead": head}), encoding="utf-8")
+    verified = load_snapshot(path, CATALOGUE, receipt)
+    assert _final(verified) == "FINAL"
+    # A scripted subject or outcome with a genuine-looking provider label is never FINAL (759-R03).
+    assert _final(verified, provider="openai", subject_class=SCRIPTED) == "INTERIM"
+    assert _final(verified, provider="openai", outcome_class=SCRIPTED) == "INTERIM"
+    assert _final(verified, provider="scripted-provider-a") == "FINAL"  # the label is not consulted either way
+    # An unproven reservation lifecycle blocks FINAL (759-R04), and a binding that is not a digest is incomplete.
+    assert _final(verified, proof="UNPROVEN") == "INTERIM"
+    assert _final(verified, binding="b1") == "INTERIM"
 
 
 def test_final_needs_a_complete_binding_a_real_provider_and_a_founder_snapshot_with_a_verified_receipt(tmp_path: Any) -> None:
@@ -155,8 +246,6 @@ def test_final_needs_a_complete_binding_a_real_provider_and_a_founder_snapshot_w
     assert verified.is_founder_snapshot() and not unverified.is_founder_snapshot()
     assert _final(verified) == "FINAL"
     assert _final(unverified) == "INTERIM"
-    assert _final(verified, provider="scripted-provider-a") == "INTERIM"
-    assert _final(verified, provider="none") == "INTERIM"
     assert _final(verified, binding=None) == "INTERIM"
     assert _final(verified, completeness=ADMISSION_ONLY) == "INTERIM"
     provisional = initial_snapshot(CATALOGUE)

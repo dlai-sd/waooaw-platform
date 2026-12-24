@@ -117,24 +117,8 @@ public static class FounderSwitchCatalogue
         Find(key) is { Locked: false } found && found.IsOff(value);
 
     /// <summary>The professional types the platform admits, read from the admitted-manifest configuration rather than named here.</summary>
-    private static string[] DeclaredProfessionalTypes()
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-        if (!File.Exists(path))
-            return [];
-        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
-        if (
-            !document.RootElement.TryGetProperty("EmploymentWorkspace", out var workspace)
-            || !workspace.TryGetProperty("AdmittedManifests", out var admitted)
-        )
-            return [];
-        return admitted
-            .EnumerateArray()
-            .Select(item => item.GetProperty("AgentType").GetString())
-            .OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-    }
+    private static string[] DeclaredProfessionalTypes() =>
+        Services.DeclaredProfessionals.AdmittedTypes(AppContext.BaseDirectory);
 
     private static SwitchDefinition Flag(
         string key,

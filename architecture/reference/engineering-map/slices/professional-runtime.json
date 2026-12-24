@@ -438,15 +438,15 @@
   },
   {
    "path": "src/professional-runtime/intelligence/adapter_call.py",
-   "sha": "8594aefce125d2bf",
-   "lines": 156,
+   "sha": "5abdd9dc3ff7db4e",
+   "lines": 162,
    "symbols": [
-    "class AdapterEnvelope:33",
-    "def _digest:63",
-    "def envelope_for:67",
-    "def output_of:100",
-    "class AdapterCall:109",
-    "class AdapterVerify:134"
+    "class AdapterEnvelope:34",
+    "def _digest:64",
+    "def envelope_for:68",
+    "def output_of:101",
+    "class AdapterCall:110",
+    "class AdapterVerify:135"
    ]
   },
   {
@@ -716,29 +716,31 @@
   },
   {
    "path": "src/professional-runtime/intelligence/verification_gate.py",
-   "sha": "bc5e9c4abd91851f",
-   "lines": 115,
+   "sha": "9a4d869f648e623a",
+   "lines": 126,
    "symbols": [
     "class Completion:39",
-    "def _valid_observation:46",
-    "def read_verdict:57",
-    "def complete_on_result:71",
-    "def verdict_slot:77",
-    "def verifying_capabilities:89",
-    "def to_verify:94"
+    "class BoundVerdict:47",
+    "def _valid_observation:56",
+    "def read_verdict:67",
+    "def complete_on_result:81",
+    "def verdict_slot:87",
+    "def verifying_capabilities:99",
+    "def to_verify:104"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/verification_loop.py",
-   "sha": "218f6236a6fc9c11",
-   "lines": 145,
+   "sha": "9782684827407dd5",
+   "lines": 160,
    "symbols": [
-    "def verdict_line:39",
-    "class StepVerification:53",
-    "def _ran:66",
-    "def executed_capability:76",
-    "def _ask:84",
-    "def verify_executions:98"
+    "def verdict_line:40",
+    "class StepVerification:54",
+    "def _ran:67",
+    "def executed_capability:77",
+    "def _refs:85",
+    "def _ask:89",
+    "def verify_executions:107"
    ]
   },
   {
@@ -4190,7 +4192,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_pr_f_clients.py",
-   "sha": "be8d4e1bdf4efaf7",
+   "sha": "25f5ebdd9c451c86",
    "lines": 295,
    "symbols": [
     "def billing:46",
@@ -4464,7 +4466,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_verification_after_execution.py",
-   "sha": "616dde1e9756a36b",
+   "sha": "fcbe56422b57163e",
    "lines": 259,
    "symbols": [
     "def declaration:36",
@@ -4489,6 +4491,28 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc225_verification_binding.py",
+   "sha": "c2825ae51f0e626b",
+   "lines": 124,
+   "symbols": [
+    "def records:23",
+    "def refs:30",
+    "def bound:34",
+    "class Scripted:39",
+    "def echo:50",
+    "def test_the_happy_path_completes_each_step_on_its_own_bound_result_and_records_ids_only:54",
+    "def test_an_unrelated_verified_result_without_a_reference_completes_nothing:63",
+    "def test_a_result_with_another_claim_or_execution_completes_nothing:69",
+    "def test_a_stale_result_for_an_earlier_step_does_not_complete_the_next_step:77",
+    "def test_a_cached_result_rewrapped_for_another_step_is_refused:84",
+    "def test_swapped_order_in_a_multi_step_run_completes_neither_step:91",
+    "def test_a_bound_result_that_is_not_verified_or_has_no_evidence_still_completes_nothing:96",
+    "class Call:101",
+    "def adapter:109",
+    "def test_the_adapter_binds_its_result_to_the_request_and_refuses_an_echoed_other_reference:117"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc225_verification_gate.py",
    "sha": "28ffd943b457ad22",
    "lines": 127,
@@ -4507,7 +4531,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_verifier_capability.py",
-   "sha": "8d0cf94780c741a8",
+   "sha": "402d6870398dcc38",
    "lines": 198,
    "symbols": [
     "def request:37",
@@ -4709,16 +4733,16 @@
   },
   {
    "path": "tests/professional-runtime/wc225_f_support.py",
-   "sha": "3d29e71c4cf44784",
-   "lines": 132,
+   "sha": "323538322af3870c",
+   "lines": 133,
    "symbols": [
-    "def declaration:39",
-    "class Executor:64",
-    "class Verifier:73",
-    "def body:84",
-    "def build:98",
-    "def run:126",
-    "def propose_then_wait:130"
+    "def declaration:40",
+    "class Executor:65",
+    "class Verifier:74",
+    "def body:85",
+    "def build:99",
+    "def run:127",
+    "def propose_then_wait:131"
    ]
   },
   {

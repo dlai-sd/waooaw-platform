@@ -123,7 +123,7 @@ def _pinned() -> dict[str, Any]:
 def test_the_verifying_capability_is_called_through_the_adapter_and_its_result_is_returned_untouched() -> None:
     gateway = Gateway(PaperReadbackVerifier(Records(PaperReadback("PAPER", "RECORDED", CLAIM, ("ev-1",)))))
 
-    answer = adapter_verify(gateway)(request().to_document())
+    answer = adapter_verify(gateway)(request().to_document()).result
 
     assert answer["verdict"] == VERIFIED and answer["evidenceRefs"] == ["ev-1"]
     environment, activation, envelope, payload = gateway.sent[0]

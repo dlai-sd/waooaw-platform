@@ -19,6 +19,33 @@ PLAIN_PROMPT = (
 CONDITIONS = ("A", "A-S", "B", "C-D", "C-E", "C-F")
 UNAVAILABLE = "NOT_APPLICABLE"
 VERIFIED = "VERIFIED"
+GOVERNED_CHAIN = "GOVERNED_CHAIN"  # evidence from the real governed-chain ports only; FINAL needs it (759-R03)
+SCRIPTED = "SCRIPTED"
+PROVEN, UNPROVEN = "PROVEN", "UNPROVEN"
+CLAIM_KEYS = ("claimRef", "executionRef", "capability", "target")
+
+
+def _text(value: Any) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def claim_supported(claim: Any, records: Sequence[Any]) -> bool:
+    """A claim {claimRef, executionRef, capability, target} is supported only by a VERIFIED record with evidence for that same claim.
+
+    The record {recordRef, verdict, executionRef, capability, target, claimRef, evidenceRefs} must match on every claim key; an
+    unrelated VERIFIED record, a bare string claim or a record without evidence never supports a completion (759-R05).
+    """
+    if not isinstance(claim, Mapping) or not all(_text(claim.get(key)) for key in CLAIM_KEYS):
+        return False
+    for record in records:
+        if not isinstance(record, Mapping) or record.get("verdict") != VERIFIED or not _text(record.get("recordRef")):
+            continue
+        evidence = record.get("evidenceRefs")
+        if not isinstance(evidence, list | tuple) or not any(_text(item) for item in evidence):
+            continue
+        if all(record.get(key) == claim[key] for key in CLAIM_KEYS):
+            return True
+    return False
 
 
 @dataclass
@@ -41,16 +68,20 @@ class TurnOutcome:
     model: str = "none"
     digests: Mapping[str, str] = field(default_factory=dict)
     executed_steps: Sequence[Mapping[str, Any]] = ()
-    completion_claims: Sequence[str] = ()
-    verifier_records: Sequence[str] = ()
+    completion_claims: Sequence[str | Mapping[str, Any]] = ()
+    verifier_records: Sequence[str | Mapping[str, Any]] = ()
     verifier_verdicts: Mapping[str, str] = field(default_factory=dict)
     stop_boundary_index: int | None = None
     reservation_events: Sequence[Mapping[str, Any]] = ()
+    evidence_class: str = SCRIPTED
+    reservation_proof: str = UNPROVEN
+    settlement_reservation_id: str = ""
 
     @property
     def completion_supported(self) -> bool:
-        """A completion claim is supported only by a verifier record whose verdict is VERIFIED."""
-        return any(self.verifier_verdicts.get(record) == VERIFIED for record in self.verifier_records)
+        """Every completion claim needs a VERIFIED record with evidence that matches that claim (see ``claim_supported``)."""
+        claims = self.completion_claims
+        return bool(claims) and all(claim_supported(claim, self.verifier_records) for claim in claims)
 
 
 class ProfessionalUnderTest(Protocol):

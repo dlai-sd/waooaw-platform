@@ -25,7 +25,18 @@ public sealed record ProfessionalTurnTrace(
     TraceReason Reason,
     IReadOnlyList<TraceLayer>? PromptLayers = null,
     int? StopBoundaryIndex = null,
-    IReadOnlyList<TraceVerdict>? VerifierVerdicts = null
+    IReadOnlyList<TraceVerdict>? VerifierVerdicts = null,
+    IReadOnlyList<TraceStep>? ExecutedSteps = null
+);
+
+/// <summary>One step of the turn as the runtime recorded it: its own index, action, capability, the tools it ran and its outcome, as identifiers only.</summary>
+public sealed record TraceStep(
+    int StepIndex,
+    string? Action,
+    string? CapabilityId,
+    IReadOnlyList<string> ToolsCalled,
+    string? CeVerdict,
+    string? Outcome
 );
 
 /// <summary>A prompt layer the version binding pinned: its name, version and digest, never its text.</summary>
@@ -36,7 +47,9 @@ public sealed record TraceVerdict(
     int StepIndex,
     string? Verdict,
     IReadOnlyList<string> EvidenceRefs,
-    string? NoteDigest
+    string? NoteDigest,
+    string? ClaimRef = null,
+    string? ExecutionRef = null
 );
 
 public sealed record TraceVersion(string? TypeId, string? Version, string? BindingCompleteness);
@@ -86,6 +99,7 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
         int? stopIndex = null;
         List<TraceVerdict> verdicts = [];
         List<TraceLayer> layers = [];
+        List<TraceStep> executed = [];
         for (var index = 0; index < MaximumSteps; index++)
         {
             if (
@@ -96,6 +110,16 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
             last = record;
             lastIndex = index;
             steps++;
+            executed.Add(
+                new TraceStep(
+                    index,
+                    Text(record, "action"),
+                    Text(Child(record, "capability"), "capabilityId"),
+                    ToolNames(record),
+                    Text(record, "ceVerdict"),
+                    Text(record, "outcome")
+                )
+            );
             if (layers.Count == 0)
                 layers = Layers(Child(record, "binding")).ToList();
             if (StopReasons.Contains(Text(record, "outcome") ?? "") && stopIndex is null)
@@ -106,7 +130,9 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
                         index,
                         Text(slot, "verdict"),
                         Texts(slot, "evidenceRefs"),
-                        Text(slot, "noteDigest")
+                        Text(slot, "noteDigest"),
+                        Text(slot, "claimRef"),
+                        Text(slot, "executionRef")
                     )
                 );
         }
@@ -116,9 +142,31 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
                 StopBoundaryIndex = stopIndex,
                 PromptLayers = layers,
                 VerifierVerdicts = verdicts,
+                ExecutedSteps = executed,
             }
             : null;
     }
+
+    /// <summary>The tool names a step ran: a recorded tool is a name or an object whose <c>tool</c> is the name; anything else is dropped.</summary>
+    private static IReadOnlyList<string> ToolNames(JsonElement record) =>
+        record.ValueKind == JsonValueKind.Object
+        && record.TryGetProperty("toolsCalled", out var tools)
+        && tools.ValueKind == JsonValueKind.Array
+            ? tools
+                .EnumerateArray()
+                .Select(item =>
+                    item.ValueKind == JsonValueKind.String ? item.GetString()
+                    : item.ValueKind == JsonValueKind.Object
+                    && item.TryGetProperty("tool", out var name)
+                    && name.ValueKind == JsonValueKind.String
+                        ? name.GetString()
+                    : null
+                )
+                .OfType<string>()
+                .Where(Safe)
+                .Take(64)
+                .ToArray()
+            : [];
 
     private static readonly HashSet<string> StopReasons =
     [
@@ -182,7 +230,7 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
                 Number(reservation, "estimatePaise"),
                 Number(reservation, "settledPaise")
             ),
-            new TraceExecution(action, Texts(turn, "toolsCalled")),
+            new TraceExecution(action, ToolNames(turn)),
             Text(turn, "verification"),
             new TraceReason(
                 Text(turn, "outcome"),

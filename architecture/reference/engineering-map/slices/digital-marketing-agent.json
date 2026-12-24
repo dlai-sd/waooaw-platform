@@ -321,6 +321,16 @@
    ]
   },
   {
+   "path": "src/agent-adapters/trading/expert-identity.v1.json",
+   "sha": "be6f1c735f4fdc0b",
+   "lines": 8
+  },
+  {
+   "path": "src/agent-adapters/trading/induction-requirements.v1.json",
+   "sha": "6ebbce769f7fb2ac",
+   "lines": 12
+  },
+  {
    "path": "src/agent-adapters/trading/planner-declaration.v1.json",
    "sha": "49ef364ce495d429",
    "lines": 14

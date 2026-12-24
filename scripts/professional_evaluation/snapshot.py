@@ -180,6 +180,7 @@ def load_snapshot(path: Path, catalogue_path: Path, receipt_path: Path | None = 
             not receipt.get("known")
             or receipt.get("chainHead") != head
             or int(receipt.get("setVersion", -1)) != candidate.set_version
+            or ("snapshotDigest" in receipt and receipt["snapshotDigest"] != candidate.digest)
         ):
             raise SnapshotInvalid("SNAPSHOT_INVALID: the Business Platform does not know this snapshot")
         candidate.receipt_verified = True

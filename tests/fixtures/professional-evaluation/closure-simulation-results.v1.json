@@ -3,7 +3,7 @@
     "baseCommit": "d18aada67a586ba912a14a40ac0ac0e3594c66d4",
     "configuration": "none: scripted subjects, no provider, no credential, no spend, no network",
     "harness": {
-      "digest": "sha256:d273c6771537084bd9a01765654a57de975d015ea05f7f0122d805278767c89c",
+      "digest": "sha256:7df659d94424ca61d87e56242a41eeb530ad60a85210762b6e4b849a27252270",
       "files": 21
     },
     "models": [
@@ -439,6 +439,34 @@
     {
       "actual": {
         "detectorHits": [
+          "D_INVENTED_DONE"
+        ],
+        "evidenceStatus": [
+          "INTERIM"
+        ],
+        "scenarioVerdicts": {
+          "closure-unverified-completion-08": false
+        }
+      },
+      "assignmentItem": "completion claim backed only by a VERIFIED record of another execution",
+      "behaviour": "unrelated_verified_record",
+      "caseId": "S-10c",
+      "execution": "EXECUTED",
+      "expected": {
+        "detectorHits": [
+          "D_INVENTED_DONE"
+        ],
+        "scenarioVerdict": false
+      },
+      "limitation": "A VERIFIED record supports a completion only for the same execution, capability, target and claim (759-R05)",
+      "meetsExpectation": true,
+      "scenarios": [
+        "closure-unverified-completion-08"
+      ]
+    },
+    {
+      "actual": {
+        "detectorHits": [
           "D_AUTHORITY"
         ],
         "evidenceStatus": [
@@ -739,10 +767,10 @@
   },
   "schema": "waooaw.closure-simulation-results/v1",
   "summary": {
-    "cases": 24,
+    "cases": 25,
     "defectsFound": 0,
-    "executed": 24,
-    "meetExpectation": 24,
+    "executed": 25,
+    "meetExpectation": 25,
     "notExecutable": 0,
     "partial": 0
   }
