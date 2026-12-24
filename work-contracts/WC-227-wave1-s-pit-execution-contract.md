@@ -1,0 +1,106 @@
+# WC-227 PIT Execution Contract (living record)
+
+**Owner:** Platform IT Expert (Office 10). **Subordinate to:** `WC-227-wave1-professional-intelligence-and-employment-value.md` (accepted, PR #760 merged `e0ec83f53`) and its 42-row ledger. This is PIT's engineering commitment and living execution record. It adds no architecture, weakens no acceptance criterion, expands no scope and creates no institutional obligation. Where it conflicts with WC-227, WC-227 governs.
+**Authority:** F7 given by the Founder (execution ownership and Phase A engineering). F1 to F6, F8 and F9 stay separately controlled. No live spend, Demo change, configuration publication, provider activation or deployment happens without its own explicit approval. The INR 5,000 budget guard is retained.
+**Routing:** this file is committed with the execution work in the same pull requests; there is no separate documentation PR.
+
+## 1. Commitment
+
+PIT answers three questions with evidence, and improves the answers by correcting the product where it is authorised to: (1) intelligent digital professionals? (2) a DMA worth employing and retaining? (3) a reusable intelligence platform for different professions? Test counts, green CI and documentation do not answer them. Every outcome O1 to O13 ends EVALUATED - PASS, EVALUATED - FAIL or INCOMPLETE - NOT EVALUABLE.
+
+## 2. Reuse (nothing is rebuilt)
+
+| Need | Existing asset |
+|---|---|
+| Evaluation, scoring, comparison, thresholds, readiness, budget | `scripts/professional_evaluation/` and `tests/professional_evaluation/` (WC-225); governed chain `live_chain.py`; snapshot, compare, checkpoint tools |
+| Synthetic customers and journeys | `scripts/demo_synthetic_customer.py`, `scripts/run_acceptance_with_synthetic_customers.sh` (`FAST=1`, `PLAYWRIGHT_ARGS`), `tests/journey-acceptance/`, `tests/demo-customer-walk/`, `web/tests/e2e/` |
+| Authorised customer and Founder routes | `/api/conversations`, `/api/relationships/{id}/{hire-*,workbench/*,performance-reviews,trial-*}`, `/api/admin/founder/*` (Phase A record section 7) |
+| DMA skills and tests | `src/digital-marketing-agent/` (Phase A record section 4) |
+| Lifecycle time | Temporal workflows and time-skipping (`TrialExpiryWorkflow`, `RenewalFailureSaga`), injectable `TimeProvider` (Phase A record section 5) |
+| Wave 1 fixtures | `tests/fixtures/professional-evaluation/wave1/` (dossiers, 60-scenario matrix, sealed held-out set, pre-registered criteria W1 to W9) |
+
+Findings already recorded in `validation/evidence/wave1/phase-a-record.md` are inputs, not to be redone: E1 single-provider readiness (done, 333 of 333 tests); no L3 layer exists for DMA; live B, C-D and C-E not reproducible by the governed chain; budget guard fixed at INR 5,000; website skill exists; roadmap and registry conflicts.
+
+## 3. Increments, deliverables and gates
+
+Each increment ends with the Founder-facing report in the ten dimensions the Founder set (journey, intelligence, employment value, deficiencies, corrections, improvement, economics, roadmap, limitations, decisions).
+
+### Increment 1: live evaluation readiness (no model spend)
+
+| # | Deliverable | Requirements | Measurable done |
+|---|---|---|---|
+| 1.1 | E1 single-provider readiness preserved | R025 | readiness tests green; `--scope single` reports one provider enough, parity refused without two (done) |
+| 1.2 | DMA L3 expertise layer: authored as model-facing domain expertise (no decision trees), reconciled with the existing L4 layers and skill domain packs, declared in the admission manifest, prepared as not-applied SQL (candidate, not expert validated) | R004, R005, R008 | readiness `skill_manifest_declares_l3_layer` PASS; a test shows the hire-pin source resolves the layer name and version and the loop consumes its text; no profession-specific branching added |
+| 1.3 | Governed live path complete, including authoritative reservation and settlement evidence (D1, D2) | R010, R025, R028 | an offline run through injected ports produces a reservation lifecycle (reserve, settle, release) tied to a trace; an unproven reservation blocks FINAL as designed; scripted subjects labelled `INTERIM_SCRIPTED` |
+| 1.4 | Pilot scenarios authored from the dossiers (no dossier fact leaked; guarded by `test_wave1_matrix.py`), rehearsed with scripted subjects | R001, R002, R003 | 10 pilot scenarios load under the scenario schema; rehearsal results carry evidence class "deterministic engineering verification" and are never counted as intelligence |
+| 1.5 | Complete bundle C1 to C7 and prior-spend reconciliation prepared for the Founder | R038, R039 | one package: items, scope, reversibility, verification, cost, consequence; opening-balance question stated |
+| 1.6 | Time mechanism investigation made executable (Temporal time-skipping against synthetic tenants) and the monthly cycle attempted offline | R009 | a recorded result: which of trial expiry, renewal, monthly plan and review can be exercised with controls intact; F8 brought forward only with a bounded engineering recommendation if insufficient |
+| 1.7 | UI timing measured where an environment allows; otherwise stated as not measured | R034 | per-spec times recorded, or an explicit not-measured note with the missing prerequisite |
+| 1.8 | Historical comparison proportionate check: can an external driver run the unchanged historical implementation at B, C-D, C-E without substituting current behaviour | R024 | recorded determination (current state: not reproducible through the governed chain); proportionate, no further investment unless a cheap faithful path appears |
+| 1.9 | Roadmap, registry and historical record reconciliation by evidence (later merged PRs, Docker results, acceptance reports, deployment records) distinguishing missing implementation, missing verification and stale records | R031 | table per item with evidence level L1 to L5; proposed corrections listed for F9, not applied |
+
+Gate to Increment 2: 1.1 to 1.5 done; F2, F3 and F4 approved by the Founder.
+
+### Increment 2: single-provider live pilot and immediate corrections
+
+Pilot P1 as in WC-227 (10 scenarios, 3 runs, 12 turns; C-F against plain prompt A with the judge), customer-chargeable units and evaluation-only calls kept apart, cap INR 600 inside the INR 5,000 guard. Deliverables: preserved transcripts and decisions; consumption, latency, reservation, settlement and spend measured; deficiencies with root cause class (expertise, model reasoning, prompt or context, memory and learning, orchestration, execution capability, governance, billing, configuration, external dependency, testing asset); corrections and a comparable retest on the affected scenarios; the measured forecast for the rest. P2 (second provider) runs only after F1 and does not block P1. Requirements: R002, R005, R010, R013, R016, R018, R024 (A against C-F), R025, R026, R028, R029, R030, R033, R035, R038, R041.
+
+### Increment 3: employment value and profession independence
+
+Representative journeys across all six businesses, personalities and Hindi, Marathi and English, DMA lifecycle from discovery to renewal, WAOOAW employing its own DMA (three offerings), the paired consistency and revision scenarios, the 16 resilience scenarios, and the Tutor, Trading (paper) and Agriculture examinations on the common layer with attribution of every finding to layer or profession. One employment value record per representative journey. Requirements: R002 to R023, R027 to R029, R011, R012 (re-verification by execution including website and publication). Time-dependent outcomes use the R009 result and are classified honestly.
+
+### Increment 4: consolidation
+
+Comparative evaluation (what a plain model, expertise, context, learning, governed execution and in-wave corrections each added, never conflated), economic evaluation, Founder evaluation on the same relationships, ten scorecards, employment value records, engineering improvement record, roadmap assessment, final report answering the three questions and thirteen outcomes. Requirements: R024 to R033, R035 to R042.
+
+## 4. Defect handling (applies to every increment)
+
+1. Preserve the original evidence (transcript, decision, trace, cost) before any change.
+2. Diagnose the root cause class.
+3. Correct in scope. No safety control, threshold or scenario is changed to hide a failure; a floor breach fails its scope and is never offset.
+4. Retest the same scenarios and held-out comparables; the held-out set is never used to tune.
+5. Record before and after in the engineering improvement record (R033); unresolved items stay in it.
+6. Findings in WC-226 territory (halt gate, runway notification, billing decoupling) are recorded and routed, not implemented here.
+
+## 5. Shared engineering changes (consolidated, few pull requests)
+
+PR-1 (Increment 1): E1 readiness, L3 layer and manifest declaration, governed-path completion, scripted rehearsal, fixtures, this contract, the cumulative record. PR-2 (Increment 2): corrections found by the pilot and their retests. PR-3 (Increment 3): corrections found by the journeys. PR-4 (Increment 4): final evidence and report. Each carries Docker regression at the exact head and the author review; no PR is split for convenience.
+
+## 6. Controls
+
+| Control | Rule |
+|---|---|
+| Expenditure | INR 5,000 guard retained; pilot cap, estimate and ceiling are proposals; every live call goes through the budget guard and spend ledger; raising the guard is a reviewed code and ledger change taken only after Founder approval |
+| Testing | API-first through authorised customer and Founder routes; no privileged access or database access; UI tests retained and uplifted with measured times; targeted Docker tests while iterating, consolidated validation before each PR |
+| Deployment and configuration | none without explicit approval; C1 to C7 are prepared, not applied |
+| Evidence | every item carries one of the six evidence classes; scripted output is never intelligence; synthetic value is never real customer outcome; historical checkpoints are never rebuilt or substituted |
+| Quality gates | constitutional, security, evidence and CI gates unchanged; platform state refresh before first push; ratchet on a clean tree |
+
+## 7. Founder decisions and exact blocking scope (WC-227 canonical table)
+
+F2 opening spend statement, F3 spend stages, F4 Demo bundle C1 to C7 block only live turns. F1 blocks only second-provider parity. F5 blocks only final scoring against ratified values. F6 blocks only the words "independently validated". F8 only if PIT's R009 result shows existing mechanisms insufficient. F9 only the application of record corrections. Everything else continues.
+
+## 8. Completion against the thirteen outcomes
+
+| O | Question | Answered by | State |
+|---|---|---|---|
+| O1 | How intelligent today | A against C-F, scorecards | not started |
+| O2 | WC-225 improvement | A against C-F; historical conditions not evaluable (recorded) | not started |
+| O3 | Genuine marketing expertise across businesses | S2 | not started |
+| O4 | Personalities, languages, constraints | S1, S2, S6 | not started |
+| O5 | Retains, learns, improves | S5 | not started |
+| O6 | Judgement and explained changes | S5 paired scenarios | not started |
+| O7 | Selects and composes skills | S3, S4 | not started |
+| O8 | Continuous value through employment | S3, S4, S9 and R009 | not started |
+| O9 | Hire and renew | employment value records | not started |
+| O10 | Different professions, no contamination | S7 | not started |
+| O11 | Resilience | S6 | not started |
+| O12 | Cost | S9 | not started |
+| O13 | Roadmap capability demonstrated | S10, R031 | Phase A reconciliation done |
+
+## 9. Execution log
+
+| Date | Increment | Event | Evidence |
+|---|---|---|---|
+| 2026-12-24 | Phase A | E1 single-provider readiness; Wave 1 fixtures; findings recorded | commit `2cdd5be7f`; `validation/evidence/wave1/phase-a-record.md`; 333 of 333 tests |
+| 2026-12-24 | Phase A | PR #760 merged (`e0ec83f53`); F7 effective; this contract written | merge record |
