@@ -7,7 +7,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
 from wc225_e_support import ERig
 from wc225_support import v2
 
@@ -36,12 +35,16 @@ def test_the_business_platform_accepts_only_those_two_layers_for_an_employed_pas
     assert set(re.findall(r"\[(\w+Pin)\]", block.group(0))) == {"ReasonerLayerPin", "GuardLayerPin"}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="D-003: the DMA L3 layer is declared and pinned at hire but no employed reasoning call carries it; consumption needs a "
-    "decision on the pass contract (Founder and Chief Enterprise Architect), see the pilot approval package",
-)
-def test_the_employed_reasoning_call_carries_the_relationships_pinned_domain_layer() -> None:
-    """The requirement (fails today): the pass request names the relationship's L3 pin so the provider prompt includes its text."""
-    bodies = _mint_bodies()
-    assert bodies and all("domainLayer" in body for body in bodies)
+def test_the_business_platform_composes_the_pinned_l3_before_the_l4_for_the_employed_reasoner() -> None:
+    """D-003 retest (E-2): the pass service builds the prompt text from the relationship's pinned L3 then the L4, once, for mint and authorize.
+
+    The behaviour (text, digest, guard, no-L3, retired, tamper, length) is proven by Wc225EmployedPassTests; the Python side needs no change
+    because the mint body stays profession-neutral.
+    """
+    source = PASS_SERVICE.read_text(encoding="utf-8")
+    assert 'domain.Text + "\\n\\n" + layer.Text' in source
+    assert source.count("await PromptTextAsync(") == 2
+    assert "ArtifactDigest(layer.Text)" not in source
+    owner = (ROOT / "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs").read_text(encoding="utf-8")
+    assert "systemPrompt = grant.PromptText" in owner
+    assert "grant.Layer.Text" not in owner

@@ -37,6 +37,7 @@ public static class TrialModelPassCodes
     public const string CeilingExceeded = "TRIAL_PASS_CEILING_EXCEEDED";
     public const string ScopeMismatch = "TRIAL_PASS_SCOPE_MISMATCH";
     public const string LayerDigestMismatch = "TRIAL_PASS_LAYER_DIGEST_MISMATCH";
+    public const string PromptTooLong = "TRIAL_PASS_PROMPT_TOO_LONG";
 }
 
 /// <summary>The settings of the pass. Everything is off or the stricter value unless the setting says otherwise.</summary>
@@ -112,13 +113,23 @@ public enum TrialPassInferencePhase
     Settle,
 }
 
-/// <summary>What a pass proves for one generation: the stored pass, the layer it names as published now, and the one prompt digest of that layer.</summary>
+/// <summary>What a pass proves for one generation: the stored pass, the layer it names as published now, the prompt text the provider receives, and the one digest of that text.</summary>
 public sealed record TrialPassInferenceGrant(
     TrialModelPassRecord Record,
     JsonObject Mandate,
     PromptLayer Layer,
-    string PromptDigest
+    string PromptDigest,
+    string PromptText
 );
+
+/// <summary>
+/// The domain (L3) prompt layer an employed engagement pinned at hire, or null when it pinned none. A retired layer is still served to the
+/// engagement that pinned it; a pin whose digest no longer matches the stored layer is refused, never served.
+/// </summary>
+public interface IDomainLayerSource
+{
+    Task<PromptLayer?> FindPinnedL3Async(Guid tenantId, Guid relationshipId, CancellationToken ct);
+}
 
 public sealed record TrialModelPassIssued(
     Guid PassId,
@@ -221,11 +232,41 @@ public sealed class TrialModelPassService(
     ITrialReservationProof reservations,
     ITrialModelPassStore store,
     TimeProvider clock,
-    IEmployedReservationProof? employedReservations = null
+    IEmployedReservationProof? employedReservations = null,
+    IDomainLayerSource? domainLayers = null
 )
 {
     // Read on every call, so a Founder switch turned off stops the next mint or check.
     private TrialModelPassOptions options => optionsSource();
+
+    /// <summary>The longest system prompt the AI Runtime accepts; a composed prompt past it is refused, never cut.</summary>
+    public const int MaximumPromptLength = 32_000;
+    public const string ReasonerLayerName = "professional_reasoner";
+
+    /// <summary>
+    /// The text the provider receives for a pass. Only the employed reasoner's pass is composed: the engagement's pinned domain (L3) expertise
+    /// comes first and the reasoner's own (L4) instructions follow, joined as the prompt composer joins layers. With no L3 pinned, or for any
+    /// other layer (the guard classifier, the trial planner), the text is the named layer's own, so a profession without a domain layer is unchanged.
+    /// </summary>
+    private async Task<string> PromptTextAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        PromptLayer layer,
+        (string Name, int Version) named,
+        bool employed,
+        CancellationToken ct
+    )
+    {
+        if (!employed || named.Name != ReasonerLayerName || domainLayers is null)
+            return layer.Text;
+        var domain = await domainLayers.FindPinnedL3Async(tenantId, relationshipId, ct);
+        if (domain is null)
+            return layer.Text;
+        var composed = domain.Text + "\n\n" + layer.Text;
+        if (composed.Length > MaximumPromptLength)
+            throw new TrialModelPassException(TrialModelPassCodes.PromptTooLong);
+        return composed;
+    }
 
     public const string LayerName = "skill_trial_planner";
     public const int LayerVersion = 1;
@@ -341,7 +382,24 @@ public sealed class TrialModelPassService(
             $"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}"
         );
         var expires = now + options.Lifetime;
-        var mandate = Build(request, parent.Mandate, layer, passId, expires, now, wanted, employed);
+        var promptText = await PromptTextAsync(
+            request.TenantId,
+            request.RelationshipId,
+            layer,
+            wanted,
+            employed,
+            ct
+        );
+        var mandate = Build(
+            request,
+            parent.Mandate,
+            promptText,
+            passId,
+            expires,
+            now,
+            wanted,
+            employed
+        );
         var record = new TrialModelPassRecord(
             passId,
             request.TenantId,
@@ -531,7 +589,15 @@ public sealed class TrialModelPassService(
         var layer = await layers.FindAsync(named.Name, named.Version, ct);
         if (layer is null || layer.Status != "PUBLISHED")
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
-        var promptDigest = ArtifactDigest(layer.Text);
+        var promptText = await PromptTextAsync(
+            tenantId,
+            relationshipId,
+            layer,
+            named,
+            Text(terms, "engagementKind") == EmployedKind,
+            ct
+        );
+        var promptDigest = ArtifactDigest(promptText);
         if (Text(policy, "digest") != promptDigest || Text(stored, "promptDigest") != promptDigest)
             throw new TrialModelPassException(TrialModelPassCodes.LayerDigestMismatch);
         var usedHere =
@@ -549,7 +615,7 @@ public sealed class TrialModelPassService(
             if (record.State != TrialModelPassRecord.Minted && !usedHere)
                 throw new TrialModelPassException(TrialModelPassCodes.Replayed);
         }
-        return new TrialPassInferenceGrant(record, stored, layer, promptDigest);
+        return new TrialPassInferenceGrant(record, stored, layer, promptDigest, promptText);
     }
 
     /// <summary>Uses the pass up for one execution, atomically: of two callers at most one wins, and a pass used before, or expired, never does.</summary>
@@ -618,7 +684,7 @@ public sealed class TrialModelPassService(
     private static JsonObject Build(
         TrialModelPassRequest request,
         JsonObject parent,
-        PromptLayer layer,
+        string promptText,
         Guid passId,
         DateTimeOffset expires,
         DateTimeOffset now,
@@ -636,7 +702,7 @@ public sealed class TrialModelPassService(
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
         mandate["promptVersion"] = wanted.Version.ToString();
-        var promptDigest = ArtifactDigest(layer.Text);
+        var promptDigest = ArtifactDigest(promptText);
         mandate["promptDigest"] = promptDigest;
         mandate["deadline"] = expires.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         mandate["billingReservationRef"] = request.ReservationId.ToString("D");

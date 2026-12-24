@@ -415,6 +415,62 @@ public sealed class PromptLayerStoreTrialPassLayers(IPromptLayerStore store) : I
         store.FindAsync(name, version, ct);
 }
 
+/// <summary>
+/// The domain (L3) layer an employed engagement pinned at hire (WC-225 CS-13), read from the relationship's own pins under its tenant and
+/// relationship scope. A retired layer is still served to the engagement that pinned it; a pin whose digest differs from the stored layer is refused.
+/// </summary>
+public sealed class PostgresDomainLayerSource(string connectionString, ITrialPassLayers layers)
+    : IDomainLayerSource
+{
+    public async Task<PromptLayer?> FindPinnedL3Async(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    )
+    {
+        var pins = new List<(string Ref, string? Digest)>();
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using var read = new NpgsqlCommand(
+                "SELECT ref, digest FROM business.employment_relationship_pins WHERE tenant_id = @t "
+                    + "AND relationship_id = @r AND element = @e ORDER BY pinned_at DESC, pin_id",
+                connection,
+                transaction
+            );
+            read.Parameters.AddWithValue("t", tenantId);
+            read.Parameters.AddWithValue("r", relationshipId);
+            read.Parameters.AddWithValue("e", Binding.PinElements.PromptLayer);
+            await using var rows = await read.ExecuteReaderAsync(ct);
+            while (await rows.ReadAsync(ct))
+                pins.Add((rows.GetString(0), rows.IsDBNull(1) ? null : rows.GetString(1)));
+        }
+        foreach (var (reference, digest) in pins)
+        {
+            var at = reference.LastIndexOf('@');
+            if (at <= 0 || !int.TryParse(reference[(at + 1)..], out var version))
+                continue;
+            var layer = await layers.FindAsync(reference[..at], version, ct);
+            if (layer is null || layer.Layer != "L3")
+                continue;
+            if (
+                layer.Status is not ("PUBLISHED" or "RETIRED")
+                || digest is null
+                || layer.TextDigest != digest
+            )
+                throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+            return layer;
+        }
+        return null;
+    }
+}
+
 public static class TrialPassRegistration
 {
     /// <summary>Registers the pass service. Every route behind it answers as if it did not exist until both Founder switches are on.</summary>
@@ -433,6 +489,10 @@ public static class TrialPassRegistration
         services.AddSingleton<ITrialPassParents>(_ => new PostgresTrialPassParents(connection));
         services.AddSingleton<ITrialPassLayers>(provider => new PromptLayerStoreTrialPassLayers(
             provider.GetRequiredService<IPromptLayerStore>()
+        ));
+        services.AddSingleton<IDomainLayerSource>(provider => new PostgresDomainLayerSource(
+            connection,
+            provider.GetRequiredService<ITrialPassLayers>()
         ));
         // Billing answers "does this reservation exist and what does it hold"; a caller's word is never enough. The ask is signed with this workload's
         // own identity over the private listener: there is no shared token. Without that identity or an https address, no pass can be minted.
@@ -504,7 +564,8 @@ public static class TrialPassRegistration
                     provider.GetRequiredService<IConfiguration>(),
                     provider.GetRequiredService<TimeProvider>()
                 )
-                : null
+                : null,
+            provider.GetRequiredService<IDomainLayerSource>()
         ));
         services.AddSingleton(
             provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(
