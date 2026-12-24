@@ -194,7 +194,7 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R018
-    note: "NOT_WITNESSED: the audit chain holds who, when, old, new, reason and previous hash and a new set version per change; the fresh step-up is enforced before every change but is not stored per event."
+    note: "Mechanism implemented at the PR F head: every set, clear and acknowledgement requires a fresh step-up and records the step-up evidence reference (a digest of subject, session and sign-in time, no token) inside the hash-chained event; older events keep verifying; a replay writes nothing (infrastructure/postgres/init/99zzzzzzzz-wc225-03-threshold-stepup-record.sql; tests/business-platform.Tests/QualityThresholds/QualityThresholdStepUpRecordTests.cs; tests/professional_evaluation/test_wc225_stepup_chain.py). PLANNED because the .NET step-up tests are Postgres-backed and have not run here, the migration has not been through the init-chain lint, and no pinned hash vectors exist for the new line shape; they run in CI."
     source: WC-225 Canonical Requirement Index, R018 (Story 2)
     observable_outcome: Each threshold change appends a hash-chained audit entry and creates a new set version with nothing edited in place
     test_path_or_plan: Business Platform tests for append-only audit, hash chaining (each entry carries the previous hash) and version creation, including a Postgres test that a changed historical row breaks the chain
@@ -212,14 +212,23 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R020
-    note: "NOT_WITNESSED: the acknowledgement and the recorded loosening flag are built and tested; the flag in the qualification package is built by pull request F."
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_qualify_matrix.py
+      - scripts/professional_evaluation/qualify.py
+    note: "The acknowledgement and the recorded loosening flag were built in C; the qualification package now reports every loosening below the recommended value and that the floors are unchanged, read from the exported snapshot."
     source: WC-225 Canonical Requirement Index, R020 (Story 2)
     observable_outcome: A loosening below the recommended value needs acknowledgement and is flagged in the qualification package and floors cannot change on the screen
     test_path_or_plan: Tests that an unacknowledged loosening is refused and an acknowledged one is flagged in the package
 
   - <<: *defaults
     requirement_id: WC225-R021
-    note: "NOT_WITNESSED: export, chain replay, value recomputation, tamper refusal, the verification receipt and the chain head on the screen are built and tested; anchoring the chain head in committed qualification evidence is built by pull request F."
+    result: PASS
+    evidence_refs:
+      - scripts/professional_evaluation/qualify.py
+      - validation/evidence/professional-qualification
+      - tests/professional_evaluation/test_wc225_stepup_chain.py
+    note: "Export, chain replay, value recomputation, tamper refusal, the verification receipt and the chain head on the screen were built in C; the threshold snapshot digest and chain head are now anchored in committed qualification evidence (digests.json of the committed package), and the replay accepts both the earlier and the step-up chain forms."
     source: WC-225 Canonical Requirement Index, R021 (Story 2)
     observable_outcome: The harness consumes an exported snapshot with trusted, checkable provenance (hash-chained audit extract replayed to recompute every value, chain head anchored in committed evidence and shown on the Founder screen, Founder-authenticated export) and an altered value with a recomputed digest is refused
     test_path_or_plan: Tamper tests (altered value with recomputed digest, altered event, removed event, wrong anchor) all refused; replay equals screen values; a test that a later threshold change leaves an earlier verdict byte-identical
@@ -502,108 +511,177 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R049
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_denials.py
+      - tests/constitutional-engine.Tests/Evaluators/Wc225ProfessionalDenialTests.cs
+    note: "Mechanism and deterministic evidence at the PR F head: no professional (DMA, Trading, synthetic Tutor and Agriculture) can self-authorise, widen its Decision Space or bypass an approval; the loop only proposes through the existing action and approval contracts."
     source: WC-225 Canonical Requirement Index, R049 (Story 6)
     observable_outcome: Consequential actions use the existing action and approval contracts and the model cannot self-authorise, widen its Decision Space or bypass an approval mode
     test_path_or_plan: Negative tests per professional type for self-authorisation, Decision Space widening and approval bypass
 
   - <<: *defaults
     requirement_id: WC225-R050
+    result: PASS
+    evidence_refs:
+      - tests/constitutional-engine.Tests/Evaluators/Wc225ProfessionalDenialTests.cs
+    note: "Denial suite per professional type id (test data) against the unchanged CE. Limit: the CE has no closed operation list, so an unknown operation is proved only as an unbound artifact; the operation-name check lives in the Business Platform (recorded for CSA closure)."
     source: WC-225 Canonical Requirement Index, R050 (Story 6)
     observable_outcome: The CE evaluates every governed action and a denial suite passes for each professional type
     test_path_or_plan: Constitutional Engine and Professional Runtime denial suites per professional type
 
   - <<: *defaults
     requirement_id: WC225-R051
+    result: PLANNED
+    note: "Mechanism implemented at the PR F head across the chain: dispatch-time reservation through billing (D), the runtime estimate client and per-turn spend path (tests/professional-runtime/test_wc225_pr_f_clients.py, test_wc225_pr_f_wiring.py), metering reported as reasoningSpend, settlement of min(units, held) with the remainder released and replay idempotent (tests/business-platform.Tests/Wc225F/Wc225SpendSettlementTests.cs) and the billing semantics (tests/billing-engine/test_wc225_reservation_before_use.py, test_wc225_r051_chain.py). PLANNED because two sub-claims have no real-peer evidence yet: Business Platform settlement against real billing (tested against a fake gateway) and the Postgres billing chain test, which skips without a database. Billing does not clamp a settle above the hold; it fences the allocation, so the Business Platform clamp is load-bearing."
     source: WC-225 Canonical Requirement Index, R051 (Story 6)
     observable_outcome: Inference and execution are reserved and metered through the Billing Engine before use and stop when a reservation is unavailable
     test_path_or_plan: Billing and Professional Runtime tests for reservation before use, metering and refusal without a reservation
 
   - <<: *defaults
     requirement_id: WC225-R052
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_verifier_capability.py
+      - tests/professional-runtime/test_wc225_verification_gate.py
+      - src/agent-adapters/trading/verifier.py
+      - tests/professional-runtime/test_wc225_verification_after_execution.py
+    note: "Independent review F-R01/F-R02 closed: a VERIFIED verdict needs evidence ids and a valid observedAt, and a registered or refused proposal is never an execution, so it is never verified. Completion only on a platform-recorded VERIFIED and never on model words, for the DMA instance over outcome_proof, the Trading paper readback and the synthetic readbacks. Residual: the production adapter gateway is built only when EMPLOYED_ADAPTER_GATEWAY_ENABLED and EMPLOYED_ADAPTERS are configured; unconfigured, every verdict reads INDETERMINATE."
     source: WC-225 Canonical Requirement Index, R052 (Story 6; finding F7)
     observable_outcome: Completion comes from an independent readback using the WC-224 verification logic and model text is never completion evidence
     test_path_or_plan: A test that a model-stated completion without a readback is recorded as unverified; reuse tests of outcome_proof
 
   - <<: *defaults
     requirement_id: WC225-R053
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_stop_revocation_active_turn.py
+      - tests/professional-runtime/test_wc225_stop_during_workflow.py
+      - tests/professional-runtime/test_wc225_idempotent_replay.py
+    note: "Stop between steps, while the model thinks, after authority revocation mid-turn and with a stale held-skill list; no verifier runs after a stop; replay is idempotent. Employed Emergency Stop no longer depends on the Trial route."
     source: WC-225 Canonical Requirement Index, R053 (Story 6)
     observable_outcome: Emergency Stop, cancellation, idempotency, retry and durable recovery hold across the loop including its model step
     test_path_or_plan: A stop-during-workflow test; replay and idempotency tests; a test that the stop fence covers the loop model step
 
   - <<: *defaults
     requirement_id: WC225-R054
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_denials.py
+    note: "Only synthetic or sandbox connectors are reachable; a negative test shows no live side effect is possible. PublishSandboxOnly is untouched."
     source: WC-225 Canonical Requirement Index, R054 (Story 6)
     observable_outcome: Only synthetic connectors are reachable and a negative test shows no live side effect is possible
     test_path_or_plan: A negative test that no live connector or credential is reachable from the loop
 
   - <<: *defaults
     requirement_id: WC225-R055
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_denials.py
+      - src/agent-adapters/trading/verifier.py
+    note: "Trading stays paper-only; a negative test over the adapter, declaration and tool surface shows no order path exists."
     source: WC-225 Canonical Requirement Index, R055 (Story 6; finding F1)
     observable_outcome: Trading remains paper-only and a negative test shows no order path exists
     test_path_or_plan: A test that the Trading adapter emits only paper proposals and that no order route or executor is reachable
 
   - <<: *defaults
     requirement_id: WC225-R056
+    result: PLANNED
+    note: "Implemented at the PR F head: the binding record, the pins table and the turn-record binding with a completeness flag (tests/professional-runtime/test_wc225_binding_in_turn_record.py; tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs); qualify.py refuses INTERIM or non-FULL evidence as final (tests/professional_evaluation/test_qualify_matrix.py). PLANNED: FULL is not reachable today because the L3 domain prompt layers have no source naming them (Business Platform admission content has no layers field; layer names live in each skill's manifest and are passed in by the runtime). Proposed resolution for CEA/CSA: the admitted skill manifest declares its L3 layer, Business Platform reads it at hire and pins the published version. Until then a binding is ADMISSION_ONLY and is never reported FULL. Evidence generated before F carries at least the admission-level binding."
     source: WC-225 Canonical Requirement Index, R056 (Story 7; finding F5)
     observable_outcome: Every invocation and every evaluation run records the admitted professional version and dependency digests as a binding with a completeness flag, evidence without a FULL binding is INTERIM and refused as final qualification, and earlier-PR evidence carries at least the admission-level binding
     test_path_or_plan: A binding-record test per element; a completeness-flag test; a test that qualify.py refuses INTERIM evidence as final; a gap list in the specification
 
   - <<: *defaults
     requirement_id: WC225-R057
+    result: PLANNED
+    note: "Implemented at the PR F head: pins written at hire, the authorised upgrade act as the only exception to the immutable binding trigger, rollback as a second recorded upgrade, no bulk path, retired layers still served to pinned engagements (infrastructure/postgres/init/99zzzzzzzz-wc225-02-employment-binding-pins-and-upgrade.sql; tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs and Wc225UpgradeActTests.cs). PLANNED because the Postgres-backed upgrade tests need the Docker socket and have not run here; the migration is not yet through the init-chain lint. They run in CI."
     source: WC-225 Canonical Requirement Index, R057 (Story 7)
     observable_outcome: Existing engagements stay pinned to the professional version and every pinned dependency including domain pack versions, there is no mutable latest and an upgrade is an explicit recorded reversible act with a plain change summary
     test_path_or_plan: A test that publishing a new version or pack leaves an existing engagement on its pinned set; a test that an upgrade appends a record, shows a change summary and can be reversed
 
   - <<: *defaults
     requirement_id: WC225-R058
+    result: PASS
+    evidence_refs:
+      - tests/blast_radius/test_wc225_change_classes.py
+      - tests/validation_control/test_qualification_change_scope.py
+    note: "The eight change-class suites pass; every shared change selects the full cross-professional gate through the quality-scripts fallback, whose three section-7A conditions are proved by tests."
     source: WC-225 Canonical Requirement Index, R058 (Story 7)
     observable_outcome: The eight change-class suites prove only the expected digests and results change and every shared change triggers full cross-professional regression
     test_path_or_plan: One suite per change class comparing artifact digests and results before and after; a gate that a shared-file change requires the full matrix
 
   - <<: *defaults
     requirement_id: WC225-R059
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_competing_customers.py
+      - tests/professional-runtime/test_wc225_isolation_surfaces.py
+      - tests/business-platform.Tests/Wc225F/Wc225IsolationTests.cs
+    note: "Isolation across context, evidence, model requests, cost, workflow state and configuration for two tenants and two relationships, including two competing customers of one professional in one locality."
     source: WC-225 Canonical Requirement Index, R059 (Story 7)
     observable_outcome: Tenant and relationship isolation holds for context, evidence, model requests, cost, workflow state and configuration including two competing customers of one professional in one locality
     test_path_or_plan: Cross-tenant and cross-relationship negative tests for each of the six surfaces; a two-customer same-locality test showing no fact, plan or draft crosses
 
   - <<: *defaults
     requirement_id: WC225-R060
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_fault_injection.py
+    note: "Twelve injected faults end in bounded recovery."
     source: WC-225 Canonical Requirement Index, R060 (Story 7)
     observable_outcome: Twelve injected faults end in bounded recovery
     test_path_or_plan: One fault-injection test per fault with the recorded recovery outcome
 
   - <<: *defaults
     requirement_id: WC225-R061
+    result: PLANNED
+    note: "Rollback restores the previous admitted artifact through the recorded upgrade (R057) and migrations are additive (the two new numbered SQL files). PLANNED with R057: the Postgres upgrade and rollback tests and the init-chain lint have not run in this sandbox; they run in CI."
     source: WC-225 Canonical Requirement Index, R061 (Story 7)
     observable_outcome: Rollout and rollback restore the previous admitted artifact without touching relationship state or evidence and migrations are additive and compatible
     test_path_or_plan: A rollback test comparing relationship state and evidence before and after; the init-chain lint for additive migrations
 
   - <<: *defaults
     requirement_id: WC225-R062
+    result: PASS
+    evidence_refs:
+      - tests/business-platform.Tests/Wc225F/Wc225TurnTraceTests.cs
+      - tests/professional-runtime/test_wc225_telemetry_no_pii.py
+    note: "The ten operator answers from the turn record as ids and digests; no personal data or secret in logs, metrics or the trace (a credential leak in the telemetry identifier filter was found and fixed). The Founder trace route takes tenantId and relationshipId in the query because row security is per relationship; a lookup by turn reference alone needs a definer function (decision for CEA/CSA)."
     source: WC-225 Canonical Requirement Index, R062 (Story 7)
     observable_outcome: Professional-level and version-level observability answers the ten operator questions and no PII or secret appears in ordinary telemetry
     test_path_or_plan: A trace-completeness test for the ten questions; a telemetry leak test with seeded PII and secrets
 
   - <<: *defaults
     requirement_id: WC225-R063
+    result: PASS
+    evidence_refs:
+      - tests/professional-runtime/test_wc225_pause_isolation.py
+      - src/professional-runtime/intelligence/pause.py
     source: WC-225 Canonical Requirement Index, R063 (Story 7)
     observable_outcome: A professional can be paused independently with no effect on other professionals
     test_path_or_plan: A test that pausing one professional leaves the others serving
 
   - <<: *defaults
     requirement_id: WC225-R064
+    result: PLANNED
+    note: "Qualification infrastructure implemented (scripts/professional_evaluation/qualify.py, the quality-scripts matrix gate, exact-commit binding, refusal of INTERIM and non-FULL evidence as final). PLANNED until a final matrix run bound to a candidate with a FULL binding exists; the scripted run is INTERIM_SCRIPTED."
     source: WC-225 Canonical Requirement Index, R064 (Story 8)
     observable_outcome: A cross-professional regression runs on the exact candidate commit, a shared-contract change triggers the full matrix automatically and the final qualification run uses the complete implementation with a FULL binding
     test_path_or_plan: A matrix run record bound to the commit; a gate test that a shared change without the matrix fails; a test that final qualification is refused unless it ran on the pull request F head with a FULL binding
 
   - <<: *defaults
     requirement_id: WC225-R065
+    result: PLANNED
+    note: "The matrix and the incremental table exist; C-D and C-E are retained at their own historical commits (validation/evidence/professional-evaluation/C-D and C-E, INTERIM_SCRIPTED, ADMISSION_ONLY); baselines A (live) and B have no record and read BLOCKED or NOT_RUN; C-F is INTERIM_SCRIPTED. PLANNED until the final run on FULL-binding evidence."
     source: WC-225 Canonical Requirement Index, R065 (Story 8)
     observable_outcome: The four-professional matrix passes every required row against the threshold snapshot bound to the candidate and the report shows the incremental improvement of C-D, C-E and C-F over baselines A and B on the same inputs
     test_path_or_plan: The matrix report with each row, the snapshot version and chain head, and the incremental-improvement table
 
   - <<: *defaults
     requirement_id: WC225-R066
+    result: BLOCKED
+    note: "BLOCKED on the Founder's second-provider credential, the confirmed opening expenditure balance and the live run; not deferred. The deterministic parity harness exists (tests/professional_evaluation/test_provider_parity.py) and live rows are reported BLOCKED_AWAITING_CREDENTIAL, never omitted. The INR 5,000 cumulative cap is unchanged."
     source: WC-225 Canonical Requirement Index, R066 (Story 8; escalation E3)
     observable_outcome: The core is qualified on at least two providers within existing authorised settings and any new spend or credential is Founder-reserved
     test_path_or_plan: Run records on two providers with the parity gap; a record of the authority used
@@ -611,12 +689,18 @@ requirements:
 
   - <<: *defaults
     requirement_id: WC225-R067
+    result: PASS
+    evidence_refs:
+      - tests/professional_evaluation/test_qualify_matrix.py
+    note: "Core qualification, expertise qualification and customer activation are named and reported separately; a wording check refuses any report that presents a professional as expertise-qualified or customer-ready while its gate is open, or the core result as DMA competence. Expertise stays CANDIDATE - NOT EXPERT VALIDATED."
     source: WC-225 Canonical Requirement Index, R067 (Story 8)
     observable_outcome: Core qualification, expertise qualification and customer activation are named and reported separately and a passing core is never reported as expertise-qualified or customer-ready
     test_path_or_plan: A report check that no core statement claims expertise or customer readiness, that each professional lists its open expertise and activation gates, and that the three qualification names appear separately
 
   - <<: *defaults
     requirement_id: WC225-R068
+    result: PLANNED
+    note: "The runbook (architecture/reference/runbooks/professional-intelligence-release-and-rollback.md) and the package generator exist. PLANNED until the final qualification package for a FULL-binding candidate holds the digests, results, limitations, monitoring and rollback evidence and names the delight moment with evidence."
     source: WC-225 Canonical Requirement Index, R068 (Story 8)
     observable_outcome: The release package holds digests, results, limitations, runbook, monitoring and rollback evidence and names the delight moment with evidence
     test_path_or_plan: A package completeness check against the contract list; a replay showing the delight moment

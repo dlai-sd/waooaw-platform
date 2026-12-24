@@ -29,6 +29,10 @@ public static class Wc213BRegistration
         services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
         services.AddSingleton<ContextFactWriter>();
         services.AddScoped<ContextReadService>();
+        services.AddScoped<IContextSnapshotBuilder, ContextSnapshotBuilder>();
+        services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();
+        services.AddScoped<IHeldSkillCandidates, AdmittedSkillCandidates>();
+        services.AddScoped<ProfessionalTrace.ProfessionalTurnTraceService>();
         services.AddScoped<IGoalBaselineSource, OperationGoalBaselineSource>();
         services.AddScoped<ImprovementLedgerService>();
         services.AddScoped<ResultEventPublisher>();

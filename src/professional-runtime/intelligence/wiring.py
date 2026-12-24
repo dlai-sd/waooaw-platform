@@ -12,13 +12,18 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 from intelligence.continuity import ledger_answer_from, snapshot_from
+from intelligence.fact_classes import moment
+from intelligence.turn_record import ADMISSION_ONLY, BINDING_ELEMENTS, FULL, build_binding
 from tool_handlers import ToolContext
 from tool_handlers.context import ContextPort, ContextToolHandler, LedgerPort, LedgerToolHandler
+from tool_loop import KillSwitchUnknownError
 
 EMPLOYED_OPERATION = "EMPLOYED_TURN"
+BINDING_SCHEMA = "waooaw.version-binding/v1"
 ContextFor = Callable[[str], ToolContext]
 
 
@@ -26,6 +31,157 @@ def admitted_from_mandate(mandate: Any) -> dict[str, str]:
     """The (skill id, version) the mandate pins. Admission resolved it from Business Platform; nothing else is admitted."""
     skill, version = getattr(mandate, "skill_id", None), getattr(mandate, "skill_version", None)
     return {str(skill): str(version)} if skill and version else {}
+
+
+def admitted_from_descriptor(
+    gateway: Any, environment: str, activation_for: Callable[[Any], Any]
+) -> Callable[[Any], dict[str, str]]:
+    """The admitted skill set of the pinned professional admission, read once per turn from the descriptor of the adapter the admission binds.
+
+    `resolve_and_verify` has already matched the descriptor's professional, version, artifact digest and admission content digest to the pinned
+    activation, so the skills it lists are the admission's own. The mandate's own pin is always part of the set; nothing else is added. A
+    resolution that fails, or a descriptor that does not carry the mandate's pinned skill, admits nothing (every capability reads NOT_ADMITTED)."""
+
+    def admitted(mandate: Any) -> dict[str, str]:
+        pinned = admitted_from_mandate(mandate)
+        try:
+            resolved = gateway.resolve_and_verify(environment, activation_for(mandate))
+            listed = resolved.client.describe().skill_versions
+        except Exception:
+            return {}
+        if not isinstance(listed, Mapping) or any(listed.get(skill) != version for skill, version in pinned.items()):
+            return {}
+        return {**{str(skill): str(version) for skill, version in listed.items()}, **pinned}
+
+    return admitted
+
+
+def _pins(raw: Any, fields: tuple[str, ...]) -> list[dict[str, str]] | None:
+    if not isinstance(raw, list):
+        return None
+    pins: list[dict[str, str]] = []
+    for item in raw:
+        if not isinstance(item, Mapping) or not all(isinstance(item.get(name), str) and item.get(name) for name in fields):
+            return None
+        pins.append({name: str(item[name]) for name in fields})
+    return pins
+
+
+def _text(raw: Any) -> str | None:
+    return raw if isinstance(raw, str) and raw else None
+
+
+def binding_from_envelope(raw: Any, mandate: Any, admission_only: Mapping[str, Any]) -> dict[str, Any]:
+    """The eleven elements of the version binding the envelope carries. FULL only when every element is present and the record is the one the mandate
+    names; an absent, malformed or foreign record leaves the admission-only binding the caller built. An element that is not well formed is null."""
+    if not isinstance(raw, Mapping) or raw.get("schema", BINDING_SCHEMA) != BINDING_SCHEMA:
+        return dict(admission_only)
+    model = raw.get("modelProfile")
+    elements: dict[str, Any] = {
+        "professionalTypeId": _text(raw.get("professionalTypeId")),
+        "professionalVersion": _text(raw.get("professionalVersion")),
+        "admissionContentDigest": _text(raw.get("admissionContentDigest")),
+        "artifactDigest": _text(raw.get("artifactDigest")),
+        "policyVersion": _text(raw.get("policyVersion")),
+        "promptLayerPins": _pins(raw.get("promptLayerPins"), ("name", "version", "digest")),
+        "domainBlockPins": _pins(raw.get("domainBlockPins"), ("blockId", "version", "digest")),
+        "contextSchemaVersion": _text(raw.get("contextSchemaVersion")),
+        "toolRegistryDigest": _text(raw.get("toolRegistryDigest")),
+        "modelProfile": (
+            {"id": str(model["id"]), "digest": str(model["digest"])}
+            if isinstance(model, Mapping) and _text(model.get("id")) and _text(model.get("digest"))
+            else None
+        ),
+        "costPolicyVersion": _text(raw.get("costPolicyVersion")),
+    }
+    named = {
+        "professionalVersion": getattr(mandate, "professional_version", None),
+        "admissionContentDigest": getattr(mandate, "admission_content_digest", None),
+        "artifactDigest": getattr(mandate, "artifact_digest", None),
+    }
+    if any(value is not None and elements[name] is not None and elements[name] != value for name, value in named.items()):
+        return dict(admission_only)
+    assert set(elements) == set(BINDING_ELEMENTS)
+    complete = all(value is not None for value in elements.values())
+    return build_binding(**elements, bindingCompleteness=FULL if complete else ADMISSION_ONLY)
+
+
+DEFAULT_MAX_AGE_SECONDS = 300
+
+
+def is_fresh(generated_at: Any, max_age_seconds: Any, now: datetime) -> bool:
+    """False when `generated_at` is present but older than the age allowed (default: the reservation lifetime) or is not a moment. An absent
+    moment cannot be measured and is not refused here. The age is measured against `now`, the caller's own clock."""
+    if generated_at is None:
+        return True
+    limit = max_age_seconds if type(max_age_seconds) is int and max_age_seconds > 0 else DEFAULT_MAX_AGE_SECONDS
+    stamp = moment(generated_at)
+    if stamp is None:
+        return False
+    return (now - stamp).total_seconds() <= limit
+
+
+def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> Callable[[str, str], Mapping[str, Any]]:
+    """`ledger_answer` of the loop from `contextSnapshot.ledger.lessons`: only lessons the platform derived INDEPENDENT, and only while the snapshot is
+    fresh. Anything else is an empty answer, which the loop reports as not available."""
+    ledger = snapshot.get("ledger") if isinstance(snapshot, Mapping) else None
+    rows = ledger.get("lessons") if isinstance(ledger, Mapping) else None
+    fresh = isinstance(ledger, Mapping) and is_fresh(
+        ledger.get("generatedAt", snapshot.get("generatedAt") if snapshot else None),
+        snapshot.get("maxAgeSeconds") if snapshot else None,
+        now,
+    )
+    lessons: list[dict[str, Any]] = []
+    for row in rows if fresh and isinstance(rows, list) else ():
+        if not isinstance(row, Mapping) or row.get("derivation") != "INDEPENDENT":
+            continue
+        reference = str(row.get("evidenceRef") or "")
+        lessons.append(
+            {
+                "lessonId": row.get("lessonId"),
+                "text": row.get("line"),
+                "skillId": row.get("skill"),
+                "derivation": "INDEPENDENT",
+                **({"createdFromReconciliationId": reference.removeprefix("ledger:")} if reference.startswith("ledger:") else {}),
+            }
+        )
+
+    def read(relationship_id: str, skill: str) -> Mapping[str, Any]:
+        return {"lessons": lessons} if fresh else {}
+
+    return read
+
+
+class SnapshotContextPort:
+    """ContextPort over the `contextSnapshot` the dispatch envelope carries: the entries Business Platform served for this relationship at dispatch.
+    A kind the snapshot does not carry fails the read, so the caller says it is not available; no entry is ever invented."""
+
+    def __init__(self, snapshot: Mapping[str, Any] | None) -> None:
+        raw = snapshot.get("kinds") if isinstance(snapshot, Mapping) else None
+        self._kinds: Mapping[str, Any] | None = raw if isinstance(raw, Mapping) else None
+
+    def read(self, context: ToolContext, kinds: list[str]) -> dict[str, list[dict[str, Any]]]:
+        if self._kinds is None or any(not isinstance(self._kinds.get(kind), list) for kind in kinds):
+            raise RuntimeError("CONTEXT_NOT_IN_ENVELOPE")
+        return {kind: [dict(row) for row in self._kinds[kind] if isinstance(row, Mapping)] for kind in kinds}
+
+
+class RuntimeKillSwitch:
+    """The kill switch of an employed turn, read from the Professional Runtime's own state: the mandate's stop flag the turn was bound with and the
+    adapter gateway's emergency-stop barrier (what `routers/emergency_stop.py` sets; with no gateway there is no barrier to read). `turn_of` answers
+    the bound turn of a relationship and raises for one that was never bound. Anything unreadable is an unknown switch (`KillSwitchUnknownError`),
+    which the loop reads as a stop. A per-skill hold set by the Founder lives in Business Platform and is not read here (see the escalation)."""
+
+    def __init__(self, turn_of: Callable[[str], Any], gateway: Any | None) -> None:
+        self._turn_of, self._gateway = turn_of, gateway
+
+    def held(self, skill_id: str, relationship_id: str) -> bool:
+        try:
+            turn = self._turn_of(relationship_id)
+            barrier = self._gateway is not None and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id)
+            return bool(turn.stopped or barrier)
+        except Exception as error:
+            raise KillSwitchUnknownError from error
 
 
 class UnservedContextPort:
@@ -76,10 +232,62 @@ def ledger_reader(port: LedgerPort, context_for: ContextFor, *, enabled: bool) -
     return read
 
 
+def activation_from_mandate(mandate: Any, runtime_version: str) -> Any:
+    """The admission activation the mandate pins, in the form the adapter gateway verifies (the mandate is only issued for an ACTIVE admission)."""
+    from admission_guard import AdmissionActivationBinding
+
+    return AdmissionActivationBinding(
+        professional_type_id=str(mandate.professional_type),
+        professional_version=str(mandate.professional_version),
+        admission_state="ACTIVE",
+        admission_content_digest=str(mandate.admission_content_digest),
+        artifact_digest=str(mandate.artifact_digest),
+        runtime_version=runtime_version,
+        customer_contract_digest=str(mandate.customer_contract_digest),
+    )
+
+
+def verify_factory(
+    declaration: Any, gateway: Any, environment: str, activation_for: Callable[[Any], Any]
+) -> Callable[[Any, Any], Any]:
+    """`verify` per turn: the declared verifying capability, called through the adapter gateway under the turn's pinned mandate."""
+    from intelligence.adapter_call import AdapterCall, AdapterVerify
+
+    def build(mandate: Any, execution_id: Any) -> Any:
+        return AdapterVerify(declaration, AdapterCall(gateway, environment, mandate, activation_for(mandate)))
+
+    return build
+
+
+def executor_factory(
+    declaration: Any, gateway: Any, environment: str, activation_for: Callable[[Any], Any], applier: Any
+) -> Callable[[Any, Any], Any]:
+    """The planner's executor per turn: the capability through the adapter gateway, its proposals to the approval path through the delivered applier."""
+    from intelligence.adapter_call import AdapterCall
+    from intelligence.proposal_executor import ProposalExecutor
+
+    def build(mandate: Any, execution_id: Any) -> Any:
+        call = AdapterCall(gateway, environment, mandate, activation_for(mandate))
+        return ProposalExecutor(declaration, call, applier, str(mandate.tenant_id))
+
+    return build
+
+
 __all__ = [
+    "BINDING_SCHEMA",
+    "DEFAULT_MAX_AGE_SECONDS",
     "LedgerClientPort",
+    "RuntimeKillSwitch",
+    "SnapshotContextPort",
     "UnservedContextPort",
+    "activation_from_mandate",
+    "admitted_from_descriptor",
     "admitted_from_mandate",
+    "binding_from_envelope",
     "context_reader",
+    "executor_factory",
+    "is_fresh",
+    "ledger_from_snapshot",
     "ledger_reader",
+    "verify_factory",
 ]

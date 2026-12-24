@@ -3,7 +3,8 @@
 Canonical forms (shared with the Business Platform implementation, which has a test that pins the same vectors):
 
 * event line: ``event_id|request_id|professional_type_id|threshold_key|language|action|old_value|new_value|set_version|``
-  ``changed_by|sha256(reason)|loosening`` with numbers in canonical decimal (no exponent, no trailing zeros);
+  ``changed_by|sha256(reason)|loosening`` with numbers in canonical decimal (no exponent, no trailing zeros); an event
+  that carries step-up evidence appends ``|stepup|<stepUpRef>|<stepUpAt as epoch seconds>`` (version 2);
 * ``row_hash = sha256(prev_hash + event_line)`` and the first ``prev_hash`` is the empty string;
 * snapshot digest: sha256 of the lines described in ``snapshot_text``.
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Mapping
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -37,7 +39,7 @@ def sha256_hex(text: str) -> str:
 
 
 def event_line(event: Mapping[str, Any]) -> str:
-    return "|".join(
+    line = "|".join(
         [
             str(event["eventId"]),
             str(event["requestId"]),
@@ -53,6 +55,19 @@ def event_line(event: Mapping[str, Any]) -> str:
             "true" if event.get("loosening") else "false",
         ]
     )
+    # Version 2 appends the step-up evidence; an event without it keeps the version 1 line (older chains still verify).
+    step_up_ref = event.get("stepUpRef")
+    if step_up_ref is None:
+        return line
+    return f"{line}|stepup|{step_up_ref}|{_epoch_seconds(event.get('stepUpAt'))}"
+
+
+def _epoch_seconds(value: Any) -> int:
+    if value is None:
+        return 0
+    if isinstance(value, int | float):
+        return int(value)
+    return int(datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp())
 
 
 def row_hash(previous: str, event: Mapping[str, Any]) -> str:

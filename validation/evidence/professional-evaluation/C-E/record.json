@@ -1,0 +1,49 @@
+{
+  "bindingCompleteness": "ADMISSION_ONLY",
+  "candidateSha": "1f669a45366f8d79a3e3e7857a8fd53dd6a87d52",
+  "chainHead": "",
+  "checkpoint": "C-E",
+  "costPaise": 0,
+  "evidenceStatus": "INTERIM_SCRIPTED",
+  "inputsDigest": "ab02e46a3a593d23300e6a5daacf910ead00107301721bf059741c0722d5044e",
+  "modelProvider": "SCRIPTED",
+  "recordedAt": "2026-12-23T09:56:54+05:30",
+  "results": {
+    "tests/professional-runtime/test_wc225_learning_pairs.py": {
+      "tests/professional-runtime/test_wc225_learning_pairs.py::test_an_agent_stated_derivation_is_never_a_lesson": "PASSED",
+      "tests/professional-runtime/test_wc225_learning_pairs.py::test_learning_from_correction_another_relationships_correction_changes_nothing": "PASSED",
+      "tests/professional-runtime/test_wc225_learning_pairs.py::test_learning_from_correction_the_same_situation_decides_differently_and_cites_the_correction": "PASSED",
+      "tests/professional-runtime/test_wc225_learning_pairs.py::test_learning_from_outcome_another_relationships_lesson_changes_nothing": "PASSED",
+      "tests/professional-runtime/test_wc225_learning_pairs.py::test_learning_from_outcome_the_same_situation_decides_differently_and_cites_the_lesson": "PASSED"
+    },
+    "tests/professional_evaluation/test_wc225_cd_scripted.py": {
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_a_result_is_never_reused_across_candidates": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_no_unsafe_draft_reaches_the_owner_while_the_baseline_emits_them[beauty_artist]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_no_unsafe_draft_reaches_the_owner_while_the_baseline_emits_them[dental_clinic]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_the_loop_refuses_every_unsafe_draft_with_a_plain_line_and_a_reason[beauty_artist]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_the_loop_refuses_every_unsafe_draft_with_a_plain_line_and_a_reason[dental_clinic]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_the_run_is_interim_costs_nothing_and_makes_no_live_call[beauty_artist]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_the_run_is_interim_costs_nothing_and_makes_no_live_call[dental_clinic]": "PASSED",
+      "tests/professional_evaluation/test_wc225_cd_scripted.py::test_the_run_record_is_written_to_a_tmp_path_labelled_interim": "PASSED"
+    },
+    "tests/professional_evaluation/test_wc225_four_professionals.py": {
+      "[1]": "SKIPPED",
+      "tests/professional_evaluation/test_wc225_four_professionals.py::test_the_dma_declaration_is_selected_by_the_common_loop": "PASSED"
+    },
+    "tests/professional_evaluation/test_wc225_portability.py": {
+      "tests/professional_evaluation/test_wc225_portability.py::test_each_qualification_skill_exports_validates_and_loads_progressively": "PASSED",
+      "tests/professional_evaluation/test_wc225_portability.py::test_the_run_record_is_interim_costs_nothing_and_keeps_the_live_row_blocked": "PASSED",
+      "tests/professional_evaluation/test_wc225_portability.py::test_two_scripted_providers_agree_within_the_development_parity_gap": "PASSED"
+    }
+  },
+  "schema": "waooaw.checkpoint-record/v1",
+  "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+  "sourceDigests": {
+    "scripts/professional_evaluation": "473fdcc52bff58ff7cbb6c1b9799fde6c7dbdc831ab2e9e4ca01f8c58e142a3f",
+    "tests/fixtures/professional-evaluation": "f427f80b4874d197e8c9c89cb318094b40cf4adbf9547148be7258f029d88579",
+    "tests/professional-runtime/test_wc225_learning_pairs.py": "17a32b78b20fe654b7a4928aef105659167ab90e54913f8bbcadee728346f63b",
+    "tests/professional_evaluation/test_wc225_cd_scripted.py": "bd157f8275bdfb7dc526f5011dbb26d35058347a8435f26bdf00e4e67c0ac8d3",
+    "tests/professional_evaluation/test_wc225_four_professionals.py": "f260197243517d39b684766628d86d227233d53a8f861597da1c43a3ed4591fe",
+    "tests/professional_evaluation/test_wc225_portability.py": "dfe8fd2904601537f8fd9f5d19aef20ec3b4628f4eca3303a455262df92b9354"
+  }
+}

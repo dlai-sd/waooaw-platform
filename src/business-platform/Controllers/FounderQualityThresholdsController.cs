@@ -73,6 +73,7 @@ public sealed class FounderQualityThresholdsController(
             body.Reason,
             body.RequestId,
             body.AcknowledgeLoosening,
+            StepUp(),
             ct
         );
         return Answer(result, key, "changed");
@@ -98,6 +99,7 @@ public sealed class FounderQualityThresholdsController(
             language ?? QualityThresholdCatalogue.AllLanguages,
             body.Reason,
             body.RequestId,
+            StepUp(),
             ct
         );
         return Answer(result, key, "cleared");
@@ -123,6 +125,7 @@ public sealed class FounderQualityThresholdsController(
             language ?? QualityThresholdCatalogue.AllLanguages,
             body.Reason,
             body.RequestId,
+            StepUp(),
             ct
         );
         return Answer(result, key, "kept");
@@ -152,6 +155,8 @@ public sealed class FounderQualityThresholdsController(
             return refused;
         return Ok(await thresholds.VerifyAsync(body?.Digest, ct));
     }
+
+    private ThresholdStepUp? StepUp() => ThresholdStepUp.From(User, DateTimeOffset.UtcNow);
 
     private IActionResult? Refuse()
     {
@@ -194,6 +199,11 @@ public sealed class FounderQualityThresholdsController(
                 422,
                 "acknowledge_loosening",
                 "This asks for less than before. Confirm that you mean to loosen it."
+            ),
+            ThresholdSetStatus.StepUpRequired => Problem(
+                403,
+                "step_up_required",
+                "This change needs a fresh step-up sign-in."
             ),
             _ => Problem(
                 409,

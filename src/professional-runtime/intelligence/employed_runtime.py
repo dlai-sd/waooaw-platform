@@ -13,6 +13,7 @@ import asyncio
 import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
@@ -26,6 +27,7 @@ from intelligence.employed_model_port import (
     LoopOff,
     ReasoningReservation,
 )
+from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
 from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
@@ -33,8 +35,18 @@ from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
 from intelligence.semantic_classifier import ModelSemanticClassifier
 from intelligence.text_gate import TextGate
+from intelligence.pause import PausableStop, PauseState
+from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.wiring import (
+    EMPLOYED_OPERATION,
+    SnapshotContextPort,
+    binding_from_envelope,
+    context_reader,
+    is_fresh,
+    ledger_from_snapshot,
+)
 from owner_notifications import BusinessPlatformCallError
 from planner_declaration import PlannerDeclaration
 from tool_handlers import ToolContext
@@ -44,6 +56,7 @@ from trial_planner import RunResult
 from trial_ports import CapReached
 
 logger = logging.getLogger(__name__)
+METRICS = ProfessionalMetrics()
 
 LAYER_UNKNOWN = "TRIAL_PASS_LAYER_UNKNOWN"
 EMPLOYED_LIFECYCLE = "ACTIVE"
@@ -75,11 +88,60 @@ class NoCostedSteps:
         return False
 
 
-class EmployedStopPort:
-    """StopPort of an employed relationship: the mandate's stop flag, the adapter barrier, the signed kill switch and the loop's own switch."""
+class HeldSkills:
+    """The skills Business Platform reports held in the dispatch envelope (`heldSkills`). `available` is False when the list is absent, BP said it
+    could not read its kill-switch store (`heldSkillsUnavailable`) or the list is older than `max_age` by the `clock`: then nothing may be assumed
+    not held. It is read at every step, so a list that goes stale during a turn stops being trusted."""
 
-    def __init__(self, client: Any, scope: Any, enabled: Callable[[], bool], gateway: Any | None = None) -> None:
+    def __init__(
+        self,
+        raw: Any,
+        unavailable: Any,
+        at: Any = None,
+        max_age: Any = None,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
+        self._listed = isinstance(raw, list) and unavailable is not True
+        self._at, self._max_age, self._clock = at, max_age, clock
+        self.skill_ids = frozenset(
+            str(item["skillId"])
+            for item in (raw if isinstance(raw, list) else [])
+            if isinstance(item, Mapping) and item.get("skillId")
+        )
+
+    @property
+    def available(self) -> bool:
+        if not self._listed:
+            return False
+        if self._at is None:
+            # Business Platform always stamps the list; an unstamped one cannot be measured, so nothing may be assumed.
+            return False
+        if self._clock is None:
+            return True
+        try:
+            return is_fresh(self._at, self._max_age, self._clock())
+        except Exception:
+            return False
+
+
+class EmployedStopPort:
+    """StopPort of an employed relationship: the mandate's stop flag, the adapter barrier, the Professional Runtime's own kill switch and the loop's
+    own switch. With a `kill_switch` (the runtime's own state, `kill_switch.py`) no Trial route is read; one that cannot answer, or none at all with
+    no legacy client, raises, and the loop stops (fail closed)."""
+
+    def __init__(
+        self,
+        client: Any,
+        scope: Any,
+        enabled: Callable[[], bool],
+        gateway: Any | None = None,
+        *,
+        kill_switch: Any | None = None,
+        held_skills: HeldSkills | None = None,
+    ) -> None:
         self._client, self._scope, self._enabled, self._gateway = client, scope, enabled, gateway
+        self._kill_switch = kill_switch
+        self._held_skills = held_skills
 
     def emergency_stop(self, relationship_id: str) -> bool:
         turn = self._scope.turn(relationship_id)
@@ -88,7 +150,27 @@ class EmployedStopPort:
         return bool(self._gateway is not None and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id))
 
     def skill_held(self, skill_id: str, relationship_id: str) -> bool:
-        held = self._client.state("SKILL_HELD", relationship_id, skills=[skill_id]).get("held")
+        if self._held_skills is not None:
+            # Employed path: the held list of the envelope plus the runtime's own state. No Trial route, ever; an unknown list holds every skill.
+            if not self._held_skills.available:
+                raise RuntimeError("KILL_SWITCH_UNKNOWN")
+            if skill_id in self._held_skills.skill_ids:
+                return True
+            if self._kill_switch is None:
+                raise RuntimeError("KILL_SWITCH_UNKNOWN")
+            try:
+                return bool(self._kill_switch.held(skill_id, relationship_id))
+            except Exception as error:
+                raise RuntimeError("KILL_SWITCH_UNKNOWN") from error
+        if self._kill_switch is not None:
+            try:
+                held = self._kill_switch.held(skill_id, relationship_id)
+            except Exception as error:
+                raise RuntimeError("KILL_SWITCH_UNKNOWN") from error
+        elif self._client is not None:
+            held = self._client.state("SKILL_HELD", relationship_id, skills=[skill_id]).get("held")
+        else:
+            raise RuntimeError("KILL_SWITCH_UNKNOWN")
         if not isinstance(held, bool):
             raise RuntimeError("KILL_SWITCH_UNKNOWN")
         return held
@@ -145,6 +227,8 @@ class EmployedOutcome:
     settled_paise: int
     turn_records: list[dict[str, Any]] = field(default_factory=list)
     verifications: dict[int, StepVerification] = field(default_factory=dict)
+    # The additive `reasoningSpend` of the terminal event: Business Platform settles min(units, held) and releases the rest.
+    reasoning_spend: dict[str, Any] | None = None
 
 
 class EmployedLoopRuntime:
@@ -177,9 +261,21 @@ class EmployedLoopRuntime:
         ledger_answer: Callable[[str, str], Mapping[str, Any]] | None = None,
         verify: Verify | None = None,
         executor: Any | None = None,
+        kill_switch: Any | None = None,
+        verify_for: Callable[[Any, UUID], Verify | None] | None = None,
+        executor_for: Callable[[Any, UUID], Any | None] | None = None,
+        step_rates: Mapping[str, int] | None = None,
+        step_components: Callable[[Any], Sequence[tuple[str, int]]] | None = None,
+        credit_guard: Callable[[str, Sequence[tuple[str, int]]], Mapping[str, Any]] | None = None,
+        employed_hold: bool = False,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
+        self._employed_hold = employed_hold
+        self._clock = clock
         self._admitted, self._context_entries, self._ledger_answer = admitted, context_entries, ledger_answer
         self._verify, self._executor = verify, executor
+        self._kill_switch, self._verify_for, self._executor_for = kill_switch, verify_for, executor_for
+        self._step_rates, self._step_components, self._credit_guard = step_rates, step_components, credit_guard
         self._guards_directory = guards_directory
         self._declaration, self._scope, self._client = declaration, scope, client
         self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
@@ -201,19 +297,33 @@ class EmployedLoopRuntime:
             return self._declaration.guards
         return cast(Mapping[str, Any], merge_guards(self._declaration.guards, load_domain_guards(self._guards_directory, domain)))
 
-    def _remembered(self, relationship_id: str, now: Any, owner_said: str) -> TurnInputs:
+    def _remembered(self, relationship_id: str, now: Any, owner_said: str, served: Mapping[str, Any] | None = None) -> TurnInputs:
         """What the relationship remembers (SD-21, SD-31), when the two readers are wired; with neither, the turn has only the owner's words. A
-        reader that fails leaves its part out and says so; nothing is guessed."""
+        reader that fails leaves its part out and says so; nothing is guessed. The context the dispatch envelope carries (`served`) is the
+        production reader: absent, the readers wired at build time answer, and a runtime with none of them says nothing is available."""
         inputs = TurnInputs(owner_said=owner_said)
-        if self._context_entries is None and self._ledger_answer is None:
+        context_entries = self._context_entries
+        ledger_answer = self._ledger_answer
+        if served is not None and not is_fresh(served.get("generatedAt"), served.get("maxAgeSeconds"), now):
+            served = {}  # a stale snapshot is not trusted: the kinds read as not available
+        if served is not None:
+            context_entries = context_reader(
+                SnapshotContextPort(served),
+                lambda rid: replace(self._scope.tool_context(rid, self._environment), operation=EMPLOYED_OPERATION, mode="LIVE"),
+                enabled=True,
+            )
+        if self._employed_hold:
+            # Employed path: the lessons come from the envelope's own ledger section (INDEPENDENT only), never from a route.
+            ledger_answer = ledger_from_snapshot(served, now)
+        if context_entries is None and ledger_answer is None:
             return inputs
         lessons: list[dict[str, Any]] = []
         outcomes: list[Mapping[str, Any]] = []
         unavailable: list[str] = []
-        if self._ledger_answer is not None:
+        if ledger_answer is not None:
             for skill in sorted({item.skill_id for item in self._declaration.capabilities.values()}):
                 try:
-                    answer = self._ledger_answer(relationship_id, skill)
+                    answer = ledger_answer(relationship_id, skill)
                 except Exception:
                     answer = {}
                 if not answer:
@@ -222,9 +332,9 @@ class EmployedLoopRuntime:
                     continue
                 lessons.extend(lessons_from_ledger(answer, relationship_id, skill))
                 outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
-        if self._context_entries is not None:
+        if context_entries is not None:
             try:
-                snapshot = self._context_entries(relationship_id, now)
+                snapshot = context_entries(relationship_id, now)
             except Exception:
                 snapshot = {}
             inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
@@ -271,10 +381,38 @@ class EmployedLoopRuntime:
         tools = frozenset(tool for capability in self._declaration.capabilities.values() for tool in capability.tools)
         # Eligibility reads only the capability checks of the policy, which do not touch the text gate.
         eligibility = EmployedEngagementPolicy(None, declared_tools=tools)
-        stop = EmployedStopPort(self._client, self._scope, self._enabled, self._gateway)
+        served = getattr(body, "context_snapshot", None)
+        served = served if isinstance(served, Mapping) else None
+        clock = self._clock or (lambda: now)
+        held = (
+            HeldSkills(
+                getattr(body, "held_skills", None),
+                getattr(body, "held_skills_unavailable", None),
+                getattr(body, "held_skills_at", None),
+                getattr(body, "held_skills_max_age_seconds", None),
+                clock,
+            )
+            if self._employed_hold
+            else None
+        )
+        stop = EmployedStopPort(
+            None if self._employed_hold else self._client,
+            self._scope,
+            self._enabled,
+            self._gateway,
+            kill_switch=self._kill_switch,
+            held_skills=held,
+        )
+        type_id = str(self._declaration.raw.get("agentType", ""))
+
+        def read_pause() -> PauseState:
+            # The pause state is the type's own loop switch; a switch that cannot be read pauses it.
+            return PauseState() if self._enabled() else PauseState(frozenset({type_id}))
+
+        planner_stop = PausableStop(stop, type_id, read_pause)
         found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
         discovered = None if found is None else set(eligible_ids(found))
-        inputs = self._remembered(relationship_id, now, owner_said)
+        inputs = self._remembered(relationship_id, now, owner_said, served)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -303,19 +441,29 @@ class EmployedLoopRuntime:
             self._counter,
         )
         digesting = DigestingModel(port)
+        spend: Any = NoCostedSteps()
+        if self._step_rates is not None and self._step_components is not None:
+            spend = TurnAllowanceSpend(port, self._step_rates, self._step_components, self._credit_guard)
+            spend.bind(relationship_id)
+        executor = self._executor
+        if executor is None and self._executor_for is not None:
+            executor = self._executor_for(mandate, execution_id)
+        verify = self._verify
+        if verify is None and self._verify_for is not None:
+            verify = self._verify_for(mandate, execution_id)
         planner = build_employed_planner(
             self._declaration,
             text_gate=gate,
             observation=self._observation,
-            spend=NoCostedSteps(),
+            spend=spend,
             timeline=self._timeline,
             facts=self._facts,
-            stop=stop,
+            stop=planner_stop,
             chase=self._chase,
             contexts=self._contexts,
             model=digesting,
             store=self._store,
-            executor=self._executor,
+            executor=executor,
             declared_tools=tools,
             step_checks=(
                 learned_from_check(lambda: citable),
@@ -327,12 +475,35 @@ class EmployedLoopRuntime:
         lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
         if not lines:
             raise LoopOff("NO_OWNER_WORDS")
-        binding = build_binding(
-            professionalTypeId=str(self._declaration.raw.get("agentType", "")),
-            professionalVersion=str(mandate.professional_version),
+        binding = binding_from_envelope(
+            getattr(body, "binding", None),
+            mandate,
+            build_binding(
+                professionalTypeId=str(self._declaration.raw.get("agentType", "")),
+                professionalVersion=str(mandate.professional_version),
+            ),
         )
         versions = cumulative_skill_versions(self._declaration, result.records)
-        verified = verify_executions(self._declaration, result.records, self._verify, offered=discovered)
+        try:
+            halted = bool(
+                stop.emergency_stop(relationship_id)
+                or any(
+                    stop.skill_held(skill, relationship_id)
+                    for skill in {item.skill_id for item in self._declaration.capabilities.values()}
+                )
+                or any((record.get("stop") or {}).get("reason") in STOPPED_REASONS for record in result.records)
+            )
+        except Exception:
+            halted = True
+        # A stopped relationship is not asked anything more: the verifier is not called and every verdict reads INDETERMINATE.
+        verified = verify_executions(
+            self._declaration,
+            result.records,
+            None if halted else verify,
+            offered=discovered,
+            language=wake.language,
+            script=wake.script,
+        )
         lines = (*lines, *(item.line for item in verified.values()))
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
@@ -351,12 +522,26 @@ class EmployedLoopRuntime:
                 discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
+            log_turn(built, METRICS)
             records.append(built)
         logger.info(
             "Professional loop turn done: steps=%d lines=%d spent_paise=%d", len(result.records), len(lines), port.spent_paise
         )
+        settled_steps = getattr(spend, "settled_count", 0)
+        reasoning_spend = {
+            "units": port.calls + settled_steps,
+            "estimatedPaise": port.spent_paise,
+            "modelCalls": port.calls,
+            "turnRef": str(execution_id),
+        }
         return EmployedOutcome(
-            lines, result, port.spent_paise, recorder.settled.get(reservation.reservation_id, 0), records, verified
+            lines,
+            result,
+            port.spent_paise,
+            recorder.settled.get(reservation.reservation_id, 0),
+            records,
+            verified,
+            reasoning_spend,
         )
 
 

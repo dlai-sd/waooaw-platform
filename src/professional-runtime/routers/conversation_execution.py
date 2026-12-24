@@ -862,11 +862,16 @@ async def _dispatch_professional_loop(
                 dispatch_result_key=f"professional-loop-text:{execution_id}:{offset}",
             ),
         )
+    completion: dict[str, Any] = {"state": "COMPLETED", "partial": False, "completionReason": "COMPLETE"}
+    spend = getattr(outcome, "reasoning_spend", None)
+    if isinstance(spend, dict):
+        # WC-225: counts and the turn reference only; Business Platform settles min(units, held) and releases the rest.
+        completion["reasoningSpend"] = spend
     await handle.signal(
         "AppendConversationExecutionEvent",
         ExecutionEventSignal(
             event_type="execution.completed",
-            data={"state": "COMPLETED", "partial": False, "completionReason": "COMPLETE"},
+            data=completion,
             occurred_at=_now_iso(),
             dispatch_result_key=f"professional-loop-completion:{execution_id}",
         ),

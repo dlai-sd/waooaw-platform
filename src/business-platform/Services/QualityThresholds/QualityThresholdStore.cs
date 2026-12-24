@@ -25,7 +25,9 @@ public sealed record ThresholdEvent(
     long SetVersion,
     string PrevHash,
     string RowHash,
-    DateTimeOffset ChangedAt
+    DateTimeOffset ChangedAt,
+    string? StepUpRef = null,
+    DateTimeOffset? StepUpAt = null
 );
 
 public sealed record ThresholdOverride(
@@ -60,7 +62,9 @@ public sealed record ThresholdChange(
     string ChangedBy,
     bool Loosening,
     bool LooseningAcknowledged,
-    DateTimeOffset At
+    DateTimeOffset At,
+    string? StepUpRef = null,
+    DateTimeOffset? StepUpAt = null
 );
 
 public enum ThresholdApplyOutcome
@@ -97,9 +101,12 @@ public static class ThresholdChain
         long setVersion,
         string changedBy,
         string reason,
-        bool loosening
-    ) =>
-        string.Join(
+        bool loosening,
+        string? stepUpRef = null,
+        DateTimeOffset? stepUpAt = null
+    )
+    {
+        var line = string.Join(
             '|',
             eventId.ToString("D"),
             requestId.ToString("D"),
@@ -114,6 +121,17 @@ public static class ThresholdChain
             Sha256Hex(reason),
             loosening ? "true" : "false"
         );
+        // Version 2 appends the step-up evidence; an event without it keeps the version 1 line, so older chains still verify.
+        return stepUpRef is null
+            ? line
+            : line
+                + "|stepup|"
+                + stepUpRef
+                + "|"
+                + (stepUpAt?.ToUnixTimeSeconds() ?? 0).ToString(
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+    }
 
     public static string RowHash(string previousHash, string eventLine) =>
         Sha256Hex(previousHash + eventLine);
@@ -133,7 +151,9 @@ public static class ThresholdChain
                 change.SetVersion,
                 change.ChangedBy,
                 change.Reason,
-                change.Loosening
+                change.Loosening,
+                change.StepUpRef,
+                change.StepUpAt
             )
         );
 
@@ -244,7 +264,9 @@ public sealed class InMemoryQualityThresholdStore : IQualityThresholdStore
                 version,
                 change.ChangedBy,
                 change.Reason,
-                change.Loosening
+                change.Loosening,
+                change.StepUpRef,
+                change.StepUpAt
             );
             var applied = new ThresholdEvent(
                 eventId,
@@ -262,7 +284,9 @@ public sealed class InMemoryQualityThresholdStore : IQualityThresholdStore
                 version,
                 previous,
                 ThresholdChain.RowHash(previous, line),
-                change.At
+                change.At,
+                change.StepUpRef,
+                change.StepUpAt
             );
             _events.Add(applied);
             switch (change.Action)
@@ -314,7 +338,7 @@ public sealed class PostgresQualityThresholdStore(string connectionString) : IQu
 {
     private const string EventColumns =
         "event_id, request_id, professional_type_id, threshold_key, language, action, old_value, new_value, reason, changed_by, "
-        + "loosening, loosening_acknowledged, set_version, prev_hash, row_hash, changed_at";
+        + "loosening, loosening_acknowledged, set_version, prev_hash, row_hash, changed_at, stepup_ref, stepup_at";
 
     public async Task<IReadOnlyList<ThresholdOverride>> ListOverridesAsync(CancellationToken ct)
     {
@@ -445,19 +469,24 @@ public sealed class PostgresQualityThresholdStore(string connectionString) : IQu
             version,
             change.ChangedBy,
             change.Reason,
-            change.Loosening
+            change.Loosening,
+            change.StepUpRef,
+            change.StepUpAt
         );
         var rowHash = ThresholdChain.RowHash(previous, line);
         await using (
             var insert = new NpgsqlCommand(
                 "INSERT INTO business.quality_threshold_events (event_id, request_id, professional_type_id, threshold_key, language, action, "
-                    + "old_value, new_value, reason, changed_by, loosening, loosening_acknowledged, set_version, prev_hash, row_hash, changed_at) "
-                    + "VALUES (@e, @r, @t, @k, @l, @a, @o, @n, @why, @by, @loose, @ack, @v, @p, @h, @at)",
+                    + "old_value, new_value, reason, changed_by, loosening, loosening_acknowledged, set_version, prev_hash, row_hash, changed_at, "
+                    + "stepup_ref, stepup_at) "
+                    + "VALUES (@e, @r, @t, @k, @l, @a, @o, @n, @why, @by, @loose, @ack, @v, @p, @h, @at, @sr, @sa)",
                 connection,
                 transaction
             )
         )
         {
+            insert.Parameters.AddWithValue("sr", (object?)change.StepUpRef ?? DBNull.Value);
+            insert.Parameters.AddWithValue("sa", (object?)change.StepUpAt ?? DBNull.Value);
             insert.Parameters.AddWithValue("e", eventId);
             insert.Parameters.AddWithValue("r", change.RequestId);
             insert.Parameters.AddWithValue("t", change.ProfessionalTypeId);
@@ -518,7 +547,9 @@ public sealed class PostgresQualityThresholdStore(string connectionString) : IQu
                 version,
                 previous,
                 rowHash,
-                change.At
+                change.At,
+                change.StepUpRef,
+                change.StepUpAt
             )
         );
     }
@@ -586,6 +617,8 @@ public sealed class PostgresQualityThresholdStore(string connectionString) : IQu
             reader.GetInt64(12),
             reader.GetString(13),
             reader.GetString(14),
-            reader.GetFieldValue<DateTimeOffset>(15)
+            reader.GetFieldValue<DateTimeOffset>(15),
+            reader.IsDBNull(16) ? null : reader.GetString(16),
+            reader.IsDBNull(17) ? null : reader.GetFieldValue<DateTimeOffset>(17)
         );
 }

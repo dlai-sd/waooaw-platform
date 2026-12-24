@@ -1169,6 +1169,10 @@ Waooaw.BusinessPlatform.Services.QualityThresholds.QualityThresholdRegistration.
     builder.Services,
     builder.Configuration
 );
+Waooaw.BusinessPlatform.Services.Binding.BindingRegistration.AddEmploymentBinding(
+    builder.Services,
+    builder.Configuration
+);
 Waooaw.BusinessPlatform.Services.FounderViewAs.FounderViewAsRegistration.AddFounderViewAs(
     builder.Services
 );

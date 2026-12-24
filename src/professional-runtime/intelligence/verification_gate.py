@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from intelligence.reasoning_contract import canonical_digest
@@ -42,14 +43,29 @@ class Completion:
     evidence_refs: tuple[str, ...] = ()
 
 
+def _valid_observation(value: Any) -> bool:
+    """A VERIFIED verdict is a real observation: a timezone-aware instant that is not in the future."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        at = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return at.tzinfo is not None and at <= datetime.now(timezone.utc) + timedelta(minutes=5)
+
+
 def read_verdict(raw: Any) -> tuple[str, tuple[str, ...]]:
-    """The verdict and evidence ids of a result; anything that is not a well-formed `waooaw.verdict/v1` is INDETERMINATE."""
+    """The verdict and evidence ids of a result; anything that is not a well-formed `waooaw.verdict/v1`, or a VERIFIED
+    without evidence ids and a valid `observedAt`, is INDETERMINATE."""
     if not isinstance(raw, Mapping) or set(raw) != _RESULT_KEYS or raw.get("schema") != VERDICT_SCHEMA:
         return INDETERMINATE, ()
     refs = raw.get("evidenceRefs")
     if raw.get("verdict") not in VERDICTS or not isinstance(refs, list) or not all(isinstance(ref, str) for ref in refs):
         return INDETERMINATE, ()
-    return str(raw["verdict"]), tuple(refs)
+    verdict = str(raw["verdict"])
+    if verdict == VERIFIED and not (refs and all(ref.strip() for ref in refs) and _valid_observation(raw.get("observedAt"))):
+        return INDETERMINATE, ()
+    return verdict, tuple(refs)
 
 
 def complete_on_result(result: Any) -> Completion:

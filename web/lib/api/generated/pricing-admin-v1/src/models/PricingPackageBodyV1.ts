@@ -100,6 +100,12 @@ export interface PricingPackageBodyV1 {
      * @memberof PricingPackageBodyV1
      */
     targetMarginPct?: number;
+    /**
+     * The Founder's cost of delivering this package for one month
+     * @type {number}
+     * @memberof PricingPackageBodyV1
+     */
+    deliveryCostPaisePerMonth?: number;
 }
 
 
@@ -151,6 +157,7 @@ export function PricingPackageBodyV1FromJSONTyped(json: any, ignoreDiscriminator
         'components': ((json['components'] as Array<any>).map(PricingPackageComponentBodyV1FromJSON)),
         'description': json['description'] == null ? undefined : json['description'],
         'targetMarginPct': json['targetMarginPct'] == null ? undefined : json['targetMarginPct'],
+        'deliveryCostPaisePerMonth': json['deliveryCostPaisePerMonth'] == null ? undefined : json['deliveryCostPaisePerMonth'],
     };
 }
 
@@ -178,5 +185,6 @@ export function PricingPackageBodyV1ToJSONTyped(value?: PricingPackageBodyV1 | n
         'components': ((value['components'] as Array<any>).map(PricingPackageComponentBodyV1ToJSON)),
         'description': value['description'],
         'targetMarginPct': value['targetMarginPct'],
+        'deliveryCostPaisePerMonth': value['deliveryCostPaisePerMonth'],
     };
 }

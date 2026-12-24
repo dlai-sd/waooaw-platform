@@ -282,6 +282,26 @@
       "guard.unavailable.line": {
         "hi-IN": "Abhi is sandesh ki surakshit jaanch nahi ho saki, isliye yeh nahi bheja gaya. Ise padhkar tay karne ke liye aapke, yaani malik ke paas bheja gaya hai.",
         "mr-IN": "Aata ya sandeshachi surakshit tapasani karta aali nahi, mhanun to pathavlela nahi. Vachun tharavnyasathi to aapalyakade, mhanje malakakade, pathavla aahe."
+      },
+      "verdict.verified.line": {
+        "hi-IN": "Maine jaancha aur yeh ho gaya hai: jo maine kiya woh waisa hi dikhta hai jaisa tay hua tha.",
+        "mr-IN": "Mi tapasle ani te zale aahe: mi je kele te tharavlyapramane distey."
+      },
+      "verdict.not_verified.line": {
+        "hi-IN": "Maine jaancha aur yeh nahi hua hai: jo maine kiya woh dikhai nahi deta.",
+        "mr-IN": "Mi tapasle ani te zalele nahi: mi je kele te disat nahi."
+      },
+      "verdict.indeterminate.line": {
+        "hi-IN": "Main yeh nahi bata saka ki yeh hua ya nahi, isliye main ise poora nahi keh raha.",
+        "mr-IN": "Te zale ki nahi he mala sangta aale nahi, mhanun mi te purna zale ase mhanat nahi."
+      },
+      "verdict.conflicting.line": {
+        "hi-IN": "Maine jaancha aur jo wahan hai woh tay baat se alag hai, isliye main ise poora nahi keh raha.",
+        "mr-IN": "Mi tapasle ani tithe je aahe te tharavlelyapekshaa vegle aahe, mhanun mi te purna zale ase mhanat nahi."
+      },
+      "verdict.no_change.line": {
+        "hi-IN": "Maine jaancha aur kuch nahi badla, isliye karne ke liye kuch tha hi nahi.",
+        "mr-IN": "Mi tapasle ani kahihi badalle nahi, mhanun karnyasarkhe kahi navhte."
       }
     }
   },
@@ -407,6 +427,31 @@
       "en-IN": "I could not check this message safely just now, so I have not sent it. I have passed it to you, the owner, to read and decide.",
       "hi-IN": "अभी इस संदेश की सुरक्षित जाँच नहीं हो सकी, इसलिए यह नहीं भेजा गया। इसे पढ़कर तय करने के लिए आपके, यानी मालिक के पास भेजा गया है।",
       "mr-IN": "आत्ता या संदेशाची सुरक्षित तपासणी करता आली नाही, म्हणून तो पाठवलेला नाही. वाचून ठरवण्यासाठी तो आपल्याकडे, म्हणजे मालकाकडे, पाठवला आहे."
+    },
+    "verdict.verified.line": {
+      "en-IN": "I checked and it is done: what I did can be seen as intended.",
+      "hi-IN": "मैंने जाँचा और यह हो गया है: जो मैंने किया वह वैसा ही दिखता है जैसा तय हुआ था।",
+      "mr-IN": "मी तपासले आणि ते झाले आहे: मी जे केले ते ठरवल्याप्रमाणे दिसते."
+    },
+    "verdict.not_verified.line": {
+      "en-IN": "I checked and it is not done: what I did cannot be seen.",
+      "hi-IN": "मैंने जाँचा और यह नहीं हुआ है: जो मैंने किया वह दिखाई नहीं देता।",
+      "mr-IN": "मी तपासले आणि ते झालेले नाही: मी जे केले ते दिसत नाही."
+    },
+    "verdict.indeterminate.line": {
+      "en-IN": "I could not tell whether it is done, so I am not calling it done.",
+      "hi-IN": "मैं यह नहीं बता सका कि यह हुआ या नहीं, इसलिए मैं इसे पूरा नहीं कह रहा।",
+      "mr-IN": "ते झाले की नाही हे मला सांगता आले नाही, म्हणून मी ते पूर्ण झाले असे म्हणत नाही."
+    },
+    "verdict.conflicting.line": {
+      "en-IN": "I checked and what is there differs from what was meant, so I am not calling it done.",
+      "hi-IN": "मैंने जाँचा और जो वहाँ है वह तय बात से अलग है, इसलिए मैं इसे पूरा नहीं कह रहा।",
+      "mr-IN": "मी तपासले आणि तिथे जे आहे ते ठरवलेल्यापेक्षा वेगळे आहे, म्हणून मी ते पूर्ण झाले असे म्हणत नाही."
+    },
+    "verdict.no_change.line": {
+      "en-IN": "I checked and nothing changed, so there was nothing to do.",
+      "hi-IN": "मैंने जाँचा और कुछ नहीं बदला, इसलिए करने के लिए कुछ था ही नहीं।",
+      "mr-IN": "मी तपासले आणि काहीही बदलले नाही, म्हणून करण्यासारखे काही नव्हते."
     }
   }
 }

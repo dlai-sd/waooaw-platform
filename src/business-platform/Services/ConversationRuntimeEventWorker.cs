@@ -90,13 +90,27 @@ public sealed class ConversationRuntimeEventWorker(
                             or "execution.cancelled"
                             or "execution.stopped"
                 )
+                {
+                    var (spend, malformed) = TrialPass.ReasoningSpend.Read(value.Data);
+                    if (malformed)
+                    {
+                        TrialPass.ReasoningMeteringAnomalies.Record(
+                            TrialPass.ReasoningMeteringAnomalies.Malformed
+                        );
+                        logger.LogWarning(
+                            "Reasoning spend could not be read. Code={Code}",
+                            TrialPass.ReasoningMeteringAnomalies.Malformed
+                        );
+                    }
                     await allowance.CloseAsync(
                         origin.Caller.TenantId,
                         origin.Caller.RelationshipId,
                         origin.IdempotencyKey,
                         origin.Caller.RuntimeExecutionId,
+                        spend,
                         cancellationToken
                     );
+                }
             }
         }
         catch (ConversationStoppedException)

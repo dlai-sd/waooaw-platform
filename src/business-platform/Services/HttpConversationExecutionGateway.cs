@@ -36,7 +36,10 @@ public sealed partial class HttpConversationExecutionGateway(
     PackageCatalogService? packageCatalog = null,
     ConversationalEmploymentService? employment = null,
     AiNativeTrial.IRegisteredBusinessReader? registeredBusiness = null,
-    TrialPass.IProfessionalReasoningReservations? reasoningReservations = null
+    TrialPass.IProfessionalReasoningReservations? reasoningReservations = null,
+    Context.IContextSnapshotBuilder? contextSnapshots = null,
+    Binding.IEmploymentPinReader? employmentPins = null,
+    Context.IHeldSkillsReader? heldSkillsReader = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -211,7 +214,31 @@ public sealed partial class HttpConversationExecutionGateway(
         [property: System.Text.Json.Serialization.JsonIgnore(
             Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         )]
-            TrialPass.ReasoningReservation? ReasoningReservation = null
+            TrialPass.ReasoningReservation? ReasoningReservation = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            global::Waooaw.BusinessPlatform.Services.Binding.VersionBindingV1? Binding = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            Context.ContextSnapshot? ContextSnapshot = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            IReadOnlyList<Context.HeldSkill>? HeldSkills = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            bool? HeldSkillsUnavailable = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            DateTimeOffset? HeldSkillsAt = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            int? HeldSkillsMaxAgeSeconds = null
     );
 
     // WC197-R009: how many questions the customer has really answered, so a Trial reply moves on only when an answer was given.
@@ -485,6 +512,28 @@ public sealed partial class HttpConversationExecutionGateway(
         DateTimeOffset? UpdatedAt = null
     );
 
+    private async Task<Binding.VersionBindingV1?> BindingForAsync(
+        OperationalMandateV1 mandate,
+        CancellationToken cancellationToken
+    )
+    {
+        if (employmentPins is null)
+            return null;
+        try
+        {
+            return await employmentPins.ReadAsync(
+                mandate.TenantId,
+                mandate.RelationshipId,
+                cancellationToken
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            // An unreadable pin is no binding: the runtime then records ADMISSION_ONLY and never an invented pin.
+            return null;
+        }
+    }
+
     public async Task StartAsync(
         Guid conversationId,
         Guid executionId,
@@ -530,6 +579,24 @@ public sealed partial class HttpConversationExecutionGateway(
         );
         request.Headers.Add("Idempotency-Key", idempotencyKey.ToString("D"));
         request.Headers.Add("X-Correlation-Id", executionId.ToString("D"));
+        var reservation = reasoningReservations is null
+            ? null
+            : await reasoningReservations.ReserveAsync(
+                operationalMandate,
+                runtimeExecutionId,
+                cancellationToken
+            );
+        // SD-24: the binding and the context snapshot travel only with a turn that runs the loop; any other envelope is the delivered one and keeps its hash.
+        var loopTurn =
+            reservation is not null
+            || TrialPass.ProfessionalLoopSwitches.On(
+                configuration,
+                operationalMandate.ProfessionalType
+            );
+        var held =
+            loopTurn && heldSkillsReader is not null
+                ? await heldSkillsReader.ReadAsync(operationalMandate, cancellationToken)
+                : null;
         var body = new StartRequest(
             "1.0",
             messageId,
@@ -544,13 +611,15 @@ public sealed partial class HttpConversationExecutionGateway(
                 cancellationToken
             ),
             // WC225-R032: present only while the professional's loop switch is on and billing holds the allowance; absent, the envelope is the delivered one.
-            reasoningReservations is null
-                ? null
-                : await reasoningReservations.ReserveAsync(
-                    operationalMandate,
-                    runtimeExecutionId,
-                    cancellationToken
-                )
+            reservation,
+            loopTurn ? await BindingForAsync(operationalMandate, cancellationToken) : null,
+            loopTurn && contextSnapshots is not null
+                ? await contextSnapshots.BuildAsync(operationalMandate, cancellationToken)
+                : null,
+            held?.Skills,
+            held is { Unavailable: true } ? true : null,
+            held?.At,
+            held?.At is null ? null : Context.ContextSnapshotBuilder.MaximumAgeSeconds
         );
         var canonicalBody = AgentAdmissionCanonicalizer.Canonicalize(
             JsonSerializer.SerializeToElement(

@@ -2495,13 +2495,50 @@ components:
                 command: ADD_EVENT
             label: label
             labelKey: labelKey
+          languages:
+          - code: code
+            scripts:
+            - scripts
+            - scripts
+            - scripts
+            - scripts
+          - code: code
+            scripts:
+            - scripts
+            - scripts
+            - scripts
+            - scripts
+          - code: code
+            scripts:
+            - scripts
+            - scripts
+            - scripts
+            - scripts
+          - code: code
+            scripts:
+            - scripts
+            - scripts
+            - scripts
+            - scripts
+          - code: code
+            scripts:
+            - scripts
+            - scripts
+            - scripts
+            - scripts
           domainBlocks:
           - blockId: blockId
+            ref: ref
+            kind: KNOWLEDGE
+            digest: digest
             fallbackBlocks:
             - TEXT
             - TEXT
             version: 1
           - blockId: blockId
+            ref: ref
+            kind: KNOWLEDGE
+            digest: digest
             fallbackBlocks:
             - TEXT
             - TEXT
@@ -2752,6 +2789,17 @@ components:
             label: label
             sensitive: true
             labelKey: labelKey
+          conformanceScenarioSets:
+          - digest: digest
+            setId: setId
+          - digest: digest
+            setId: setId
+          - digest: digest
+            setId: setId
+          - digest: digest
+            setId: setId
+          - digest: digest
+            setId: setId
           audiences:
           - null
           - null
@@ -2774,6 +2822,32 @@ components:
             contractDigest: contractDigest
             contractVersion: contractVersion
             contractRef: contractRef
+          regulatedConstraints:
+          - constraintId: constraintId
+            retrievedOn: retrievedOn
+            text: text
+            source: source
+            status: VERIFIED
+          - constraintId: constraintId
+            retrievedOn: retrievedOn
+            text: text
+            source: source
+            status: VERIFIED
+          - constraintId: constraintId
+            retrievedOn: retrievedOn
+            text: text
+            source: source
+            status: VERIFIED
+          - constraintId: constraintId
+            retrievedOn: retrievedOn
+            text: text
+            source: source
+            status: VERIFIED
+          - constraintId: constraintId
+            retrievedOn: retrievedOn
+            text: text
+            source: source
+            status: VERIFIED
         governance:
           promptPolicy:
             contractDigest: contractDigest
@@ -5113,13 +5187,50 @@ components:
               command: ADD_EVENT
           label: label
           labelKey: labelKey
+        languages:
+        - code: code
+          scripts:
+          - scripts
+          - scripts
+          - scripts
+          - scripts
+        - code: code
+          scripts:
+          - scripts
+          - scripts
+          - scripts
+          - scripts
+        - code: code
+          scripts:
+          - scripts
+          - scripts
+          - scripts
+          - scripts
+        - code: code
+          scripts:
+          - scripts
+          - scripts
+          - scripts
+          - scripts
+        - code: code
+          scripts:
+          - scripts
+          - scripts
+          - scripts
+          - scripts
         domainBlocks:
         - blockId: blockId
+          ref: ref
+          kind: KNOWLEDGE
+          digest: digest
           fallbackBlocks:
           - TEXT
           - TEXT
           version: 1
         - blockId: blockId
+          ref: ref
+          kind: KNOWLEDGE
+          digest: digest
           fallbackBlocks:
           - TEXT
           - TEXT
@@ -5370,6 +5481,17 @@ components:
           label: label
           sensitive: true
           labelKey: labelKey
+        conformanceScenarioSets:
+        - digest: digest
+          setId: setId
+        - digest: digest
+          setId: setId
+        - digest: digest
+          setId: setId
+        - digest: digest
+          setId: setId
+        - digest: digest
+          setId: setId
         audiences:
         - null
         - null
@@ -5392,6 +5514,32 @@ components:
           contractDigest: contractDigest
           contractVersion: contractVersion
           contractRef: contractRef
+        regulatedConstraints:
+        - constraintId: constraintId
+          retrievedOn: retrievedOn
+          text: text
+          source: source
+          status: VERIFIED
+        - constraintId: constraintId
+          retrievedOn: retrievedOn
+          text: text
+          source: source
+          status: VERIFIED
+        - constraintId: constraintId
+          retrievedOn: retrievedOn
+          text: text
+          source: source
+          status: VERIFIED
+        - constraintId: constraintId
+          retrievedOn: retrievedOn
+          text: text
+          source: source
+          status: VERIFIED
+        - constraintId: constraintId
+          retrievedOn: retrievedOn
+          text: text
+          source: source
+          status: VERIFIED
       properties:
         contractVersion:
           maxLength: 64
@@ -5440,6 +5588,27 @@ components:
             minLength: 1
             type: string
           minItems: 1
+          type: array
+        regulatedConstraints:
+          description: WC-225 (manifest 1.4.0). An entry without both source and retrievedOn
+            is UNVERIFIED; VERIFIED requires both.
+          items:
+            $ref: "#/components/schemas/EmploymentExperienceManifestV1_regulatedConstraints_inner"
+          maxItems: 64
+          type: array
+        languages:
+          description: WC-225 (manifest 1.4.0). Languages the professional works in
+            and the scripts each is written in.
+          items:
+            $ref: "#/components/schemas/EmploymentExperienceManifestV1_languages_inner"
+          maxItems: 16
+          type: array
+        conformanceScenarioSets:
+          description: WC-225 (manifest 1.4.0). Evaluation scenario sets by id and
+            sha256 digest.
+          items:
+            $ref: "#/components/schemas/EmploymentExperienceManifestV1_conformanceScenarioSets_inner"
+          maxItems: 32
           type: array
         navigation:
           description: |
@@ -7810,6 +7979,9 @@ components:
       additionalProperties: false
       example:
         blockId: blockId
+        ref: ref
+        kind: KNOWLEDGE
+        digest: digest
         fallbackBlocks:
         - TEXT
         - TEXT
@@ -7832,6 +8004,20 @@ components:
             type: string
           minItems: 1
           type: array
+        kind:
+          description: WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION
+            is a block of customer facts written as ext.<block_id>.<field>.
+          enum:
+          - KNOWLEDGE
+          - CONTEXT_EXTENSION
+          type: string
+        digest:
+          pattern: "^sha256:[0-9a-f]{64}$"
+          type: string
+        ref:
+          maxLength: 240
+          minLength: 1
+          type: string
       required:
       - blockId
       - fallbackBlocks
@@ -7865,6 +8051,79 @@ components:
       - mobile
       - web
       - whatsapp
+    EmploymentExperienceManifestV1_regulatedConstraints_inner:
+      additionalProperties: false
+      example:
+        constraintId: constraintId
+        retrievedOn: retrievedOn
+        text: text
+        source: source
+        status: VERIFIED
+      properties:
+        constraintId:
+          maxLength: 160
+          minLength: 1
+          type: string
+        text:
+          maxLength: 1000
+          minLength: 1
+          type: string
+        source:
+          maxLength: 500
+          minLength: 1
+          type: string
+        retrievedOn:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          type: string
+        status:
+          enum:
+          - VERIFIED
+          - UNVERIFIED
+          type: string
+      required:
+      - constraintId
+      - status
+      - text
+    EmploymentExperienceManifestV1_languages_inner:
+      additionalProperties: false
+      example:
+        code: code
+        scripts:
+        - scripts
+        - scripts
+        - scripts
+        - scripts
+      properties:
+        code:
+          pattern: "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+          type: string
+        scripts:
+          items:
+            pattern: "^[a-z][a-z0-9_-]{1,31}$"
+            type: string
+          maxItems: 4
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - code
+      - scripts
+    EmploymentExperienceManifestV1_conformanceScenarioSets_inner:
+      additionalProperties: false
+      example:
+        digest: digest
+        setId: setId
+      properties:
+        setId:
+          maxLength: 160
+          minLength: 1
+          type: string
+        digest:
+          pattern: "^sha256:[0-9a-f]{64}$"
+          type: string
+      required:
+      - digest
+      - setId
   securitySchemes:
     ServiceBearerAuth:
       bearerFormat: JWT

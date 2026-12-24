@@ -17,6 +17,33 @@ public enum ThresholdSetStatus
     RequestInvalid,
     AcknowledgeLoosening,
     Conflict,
+    StepUpRequired,
+}
+
+/// <summary>The evidence of one fresh step-up: a reference (a digest of the subject, session and sign-in time, never a token) and the sign-in time.</summary>
+public sealed record ThresholdStepUp(string Ref, DateTimeOffset At)
+{
+    /// <summary>Null unless the person has a fresh step-up now; the reference identifies the sign-in event and carries no secret.</summary>
+    public static ThresholdStepUp? From(
+        System.Security.Claims.ClaimsPrincipal user,
+        DateTimeOffset now
+    )
+    {
+        if (
+            !Waooaw.BusinessPlatform.Services.PlatformAccess.PlatformRoles.HasStepUp(user, now)
+            || !long.TryParse(user.FindFirst("auth_time")?.Value, out var seconds)
+        )
+            return null;
+        var subject =
+            Waooaw.BusinessPlatform.Services.PlatformAccess.FounderAdminGate.Subject(user)
+            ?? string.Empty;
+        var session = user.FindFirst("sid")?.Value ?? user.FindFirst("jti")?.Value ?? string.Empty;
+        var digest = ThresholdChain.Sha256Hex($"{subject}|{session}|{seconds}");
+        return new ThresholdStepUp(
+            "stepup-" + digest[..32],
+            DateTimeOffset.FromUnixTimeSeconds(seconds)
+        );
+    }
 }
 
 public sealed record ThresholdValueView(
@@ -98,7 +125,9 @@ public sealed record ThresholdSnapshotEvent(
     long SetVersion,
     string PrevHash,
     string RowHash,
-    DateTimeOffset ChangedAt
+    DateTimeOffset ChangedAt,
+    string? StepUpRef = null,
+    DateTimeOffset? StepUpAt = null
 );
 
 /// <summary>The exported value set. The digest binds the values, the chain head and the catalogue; the events let the harness replay the chain.</summary>
@@ -306,6 +335,7 @@ public sealed partial class QualityThresholdService(
         string? reason,
         Guid? requestId,
         bool acknowledgeLoosening,
+        ThresholdStepUp? stepUp,
         CancellationToken ct
     ) =>
         ChangeAsync(
@@ -318,6 +348,7 @@ public sealed partial class QualityThresholdService(
             reason,
             requestId,
             acknowledgeLoosening,
+            stepUp,
             ct
         );
 
@@ -328,6 +359,7 @@ public sealed partial class QualityThresholdService(
         string language,
         string? reason,
         Guid? requestId,
+        ThresholdStepUp? stepUp,
         CancellationToken ct
     ) =>
         ChangeAsync(
@@ -340,6 +372,7 @@ public sealed partial class QualityThresholdService(
             reason,
             requestId,
             true,
+            stepUp,
             ct
         );
 
@@ -350,6 +383,7 @@ public sealed partial class QualityThresholdService(
         string language,
         string? reason,
         Guid? requestId,
+        ThresholdStepUp? stepUp,
         CancellationToken ct
     ) =>
         ChangeAsync(
@@ -362,6 +396,7 @@ public sealed partial class QualityThresholdService(
             reason,
             requestId,
             true,
+            stepUp,
             ct
         );
 
@@ -375,9 +410,12 @@ public sealed partial class QualityThresholdService(
         string? reason,
         Guid? requestId,
         bool acknowledged,
+        ThresholdStepUp? stepUp,
         CancellationToken ct
     )
     {
+        if (stepUp is null || string.IsNullOrWhiteSpace(stepUp.Ref))
+            return new ThresholdSetResult(ThresholdSetStatus.StepUpRequired, null, null);
         if (catalogue.Floor(key) is { } floor)
             return new ThresholdSetResult(ThresholdSetStatus.Locked, null, floor.LockedReason);
         if (
@@ -420,7 +458,9 @@ public sealed partial class QualityThresholdService(
                 founder,
                 loosening,
                 acknowledged && loosening,
-                clock.GetUtcNow()
+                clock.GetUtcNow(),
+                stepUp.Ref,
+                stepUp.At
             ),
             ct
         );
@@ -520,7 +560,9 @@ public sealed partial class QualityThresholdService(
                     e.SetVersion,
                     e.PrevHash,
                     e.RowHash,
-                    e.ChangedAt
+                    e.ChangedAt,
+                    e.StepUpRef,
+                    e.StepUpAt
                 )),
             ],
             head,

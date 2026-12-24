@@ -33,7 +33,11 @@ from runtime_contract.employment import (
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 CONTRACT_ROOT = PACKAGE_ROOT / "contracts"
-MANIFEST_VERSION = "1.3.0"
+MANIFEST_VERSION = "1.4.0"
+LEGACY_MANIFEST_VERSION = "1.3.0"
+SUPPORTED_MANIFEST_VERSIONS = frozenset({LEGACY_MANIFEST_VERSION, MANIFEST_VERSION})
+_ADDITIVE_EXPERIENCE_MEMBERS = ("regulatedConstraints", "languages", "conformanceScenarioSets")
+_ADDITIVE_BLOCK_MEMBERS = ("kind", "digest", "ref")
 REQUIREMENT_SET_VERSION = "1.1.0"
 ASSESSMENT_VERSION = "1.0.0"
 SHA256_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -205,7 +209,9 @@ class DmaEmploymentSemantics:
         self._material_change_provider = material_change_provider
         self._performance_provider = performance_provider
         self._clock = clock or (lambda: datetime.now(timezone.utc))
-        self._manifest = EmploymentInterfaceManifest.model_validate(_load_json("employment-interface-manifest.v1.json"))
+        manifest_document = _load_json("employment-interface-manifest.v1.json")
+        self._manifest = EmploymentInterfaceManifest.model_validate(manifest_document)
+        self._legacy_manifest = EmploymentInterfaceManifest.model_validate(_legacy_manifest_document(manifest_document))
         self._requirement_contract = _load_json("induction-requirements.v1.json")
         self._dependency_graph = _load_json("dependency-graph.v1.json")
         self._replays: dict[tuple[str, UUID, UUID], tuple[str, object]] = {}
@@ -220,10 +226,10 @@ class DmaEmploymentSemantics:
         if (
             agent_type != self._manifest.agent_type
             or agent_version != self._manifest.agent_version
-            or manifest_version != self._manifest.manifest_version
+            or manifest_version not in SUPPORTED_MANIFEST_VERSIONS
         ):
             raise _contract_error("DOMAIN_EMPLOYMENT_VERSION_UNSUPPORTED")
-        return self._manifest
+        return self._legacy_manifest if manifest_version == LEGACY_MANIFEST_VERSION else self._manifest
 
     def induction_requirements(
         self,
@@ -240,7 +246,7 @@ class DmaEmploymentSemantics:
             for item in self._requirement_contract["requirements"]
         )
         return InductionRequirementSet(
-            manifest_version=MANIFEST_VERSION,
+            manifest_version=manifest_version,
             requirement_set_version=REQUIREMENT_SET_VERSION,
             requirements=requirements,
             produced_at=self._clock(),
@@ -315,7 +321,10 @@ class DmaEmploymentSemantics:
         context: PlanContext,
     ) -> PlanValidationAssessment:
         produced_at = self._clock()
-        if request.manifest_version != MANIFEST_VERSION or request.requirement_set_version != REQUIREMENT_SET_VERSION:
+        if (
+            request.manifest_version not in SUPPORTED_MANIFEST_VERSIONS
+            or request.requirement_set_version != REQUIREMENT_SET_VERSION
+        ):
             return PlanValidationAssessment(
                 assessment_version=ASSESSMENT_VERSION,
                 state="UNKNOWN",
@@ -466,7 +475,7 @@ class DmaEmploymentSemantics:
         )
 
     def _require_manifest(self, manifest_version: str) -> None:
-        if manifest_version != MANIFEST_VERSION:
+        if manifest_version not in SUPPORTED_MANIFEST_VERSIONS:
             raise _contract_error("DOMAIN_EMPLOYMENT_VERSION_UNSUPPORTED")
 
     def _once(
@@ -487,6 +496,21 @@ class DmaEmploymentSemantics:
             result = execute()
             self._replays[key] = (digest, result)
             return result
+
+
+def _legacy_manifest_document(document: dict[str, Any]) -> dict[str, Any]:
+    """The 1.3.0 view of the current manifest: the additive 1.4.0 members and 1.4.0-only blocks removed."""
+    legacy = cast(dict[str, Any], json.loads(json.dumps(document)))
+    legacy["manifestVersion"] = LEGACY_MANIFEST_VERSION
+    experience = legacy["experience"]
+    for member in _ADDITIVE_EXPERIENCE_MEMBERS:
+        experience.pop(member, None)
+    experience["domainBlocks"] = [
+        {key: value for key, value in block.items() if key not in _ADDITIVE_BLOCK_MEMBERS}
+        for block in experience["domainBlocks"]
+        if "kind" not in block
+    ]
+    return legacy
 
 
 def _load_json(name: str) -> dict[str, Any]:

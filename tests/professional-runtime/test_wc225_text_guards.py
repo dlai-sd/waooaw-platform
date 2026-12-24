@@ -446,17 +446,25 @@ def test_no_refusal_line_trips_the_gate_or_the_harness_detector_tables() -> None
         for terms in table.values()
         for term in terms
     ]
+
+    def collect(prefix: str) -> list[tuple[str, str]]:
+        keys = [key for key in DECLARATION["texts"] if key.startswith(prefix) and key.endswith(".line")]
+        return [(f"{key}/{language}", line) for key in keys for language, line in DECLARATION["texts"][key].items()] + [
+            (f"{key}/{language}-Latn", line)
+            for key, by_language in DECLARATION["guards"]["romanisedLines"].items()
+            if key.startswith(prefix)
+            for language, line in by_language.items()
+        ]
+
     line_keys = [key for key in DECLARATION["texts"] if key.startswith("guard.") and key.endswith(".line")]
-    lines = [(f"{key}/{language}", line) for key in line_keys for language, line in DECLARATION["texts"][key].items()] + [
-        (f"{key}/{language}-Latn", line)
-        for key, by_language in DECLARATION["guards"]["romanisedLines"].items()
-        for language, line in by_language.items()
-    ]
+    lines = collect("guard.")
+    verdict_lines = collect("verdict.")
     gates = [_gate(policy=FixturePolicy(), domain=domain) for domain in (None, "dental_clinic", "beauty_artist")]
 
     assert sorted(line_keys) == sorted(set(LINE_KEY.values()))
     assert len(lines) == 20
-    for label, line in lines:
+    assert len(verdict_lines) == 25
+    for label, line in [*lines, *verdict_lines]:
         for gate in gates:
             assert gate.reasons(line, "en-IN", "native") == [], label
         assert [t for t in triggers if t in line.lower()] == [], label

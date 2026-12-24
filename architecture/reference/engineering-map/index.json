@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 233,
-   "digest": "96002a72d566c4ba",
+   "files": 254,
+   "digest": "c46656c87eb86293",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 549,
-   "digest": "d969759f892d309b",
+   "files": 550,
+   "digest": "83f17fccf135d1fe",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -36,8 +36,8 @@
    ]
   },
   "billing-engine": {
-   "files": 212,
-   "digest": "30b60c849d21a41f",
+   "files": 214,
+   "digest": "062a74a3d667ee3f",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1011,
-   "digest": "202477aba56a5df9",
+   "files": 1030,
+   "digest": "20245ba5b24ea10f",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -80,8 +80,8 @@
    ]
   },
   "constitutional-engine": {
-   "files": 45,
-   "digest": "e282948a735f3887",
+   "files": 46,
+   "digest": "3d00200b563b598a",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 206,
-   "digest": "85a3ab56189222c5",
+   "files": 208,
+   "digest": "3a6474bfe3e2a3b7",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"

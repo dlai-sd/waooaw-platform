@@ -25,10 +25,13 @@ from employment_domain_client.models.employment_experience_component_v1 import E
 from employment_domain_client.models.employment_experience_event_layer_v1 import EmploymentExperienceEventLayerV1
 from employment_domain_client.models.employment_experience_goal_type_v1 import EmploymentExperienceGoalTypeV1
 from employment_domain_client.models.employment_experience_manifest_v1_channel_support import EmploymentExperienceManifestV1ChannelSupport
+from employment_domain_client.models.employment_experience_manifest_v1_conformance_scenario_sets_inner import EmploymentExperienceManifestV1ConformanceScenarioSetsInner
 from employment_domain_client.models.employment_experience_manifest_v1_domain_blocks_inner import EmploymentExperienceManifestV1DomainBlocksInner
+from employment_domain_client.models.employment_experience_manifest_v1_languages_inner import EmploymentExperienceManifestV1LanguagesInner
 from employment_domain_client.models.employment_experience_manifest_v1_monitor import EmploymentExperienceManifestV1Monitor
 from employment_domain_client.models.employment_experience_manifest_v1_operate import EmploymentExperienceManifestV1Operate
 from employment_domain_client.models.employment_experience_manifest_v1_plan import EmploymentExperienceManifestV1Plan
+from employment_domain_client.models.employment_experience_manifest_v1_regulated_constraints_inner import EmploymentExperienceManifestV1RegulatedConstraintsInner
 from employment_domain_client.models.employment_experience_mode_v1 import EmploymentExperienceModeV1
 from employment_domain_client.models.employment_experience_navigation_entry_v1 import EmploymentExperienceNavigationEntryV1
 from employment_domain_client.models.employment_experience_plan_level_v1 import EmploymentExperiencePlanLevelV1
@@ -54,6 +57,9 @@ class EmploymentExperienceManifestV1(BaseModel):
     modalities: Annotated[List[StrictStr], Field(min_length=1)]
     channel_support: EmploymentExperienceManifestV1ChannelSupport = Field(alias="channelSupport")
     conformance_scenarios: Annotated[List[Annotated[str, Field(min_length=1, strict=True)]], Field(min_length=1)] = Field(alias="conformanceScenarios")
+    regulated_constraints: Optional[Annotated[List[EmploymentExperienceManifestV1RegulatedConstraintsInner], Field(max_length=64)]] = Field(default=None, description="WC-225 (manifest 1.4.0). An entry without both source and retrievedOn is UNVERIFIED; VERIFIED requires both.", alias="regulatedConstraints")
+    languages: Optional[Annotated[List[EmploymentExperienceManifestV1LanguagesInner], Field(max_length=16)]] = Field(default=None, description="WC-225 (manifest 1.4.0). Languages the professional works in and the scripts each is written in.")
+    conformance_scenario_sets: Optional[Annotated[List[EmploymentExperienceManifestV1ConformanceScenarioSetsInner], Field(max_length=32)]] = Field(default=None, description="WC-225 (manifest 1.4.0). Evaluation scenario sets by id and sha256 digest.", alias="conformanceScenarioSets")
     navigation: Optional[Annotated[List[EmploymentExperienceNavigationEntryV1], Field(max_length=12)]] = Field(default=None, description="WC-171. Optional entries the agent adds after the platform's fixed surfaces in its context menu: data only (label, closed icon, order hint, surface kind). Admission refuses unknown surface kinds, markup, duplicate ids and entries that open nothing. A manifest without it shows only the fixed surfaces. ")
     modes: Optional[Annotated[List[EmploymentExperienceModeV1], Field(max_length=3)]] = Field(default=None, description="WC-174. Optional declaration of the three fixed modes (INDUCT, GOALS, OPERATIONS): an agent label, entries and tool groups for the context menu, the readiness source and the gates on actions with a side effect. Admission refuses a fourth mode, markup, duplicate ids and entries that open nothing. Additive: a manifest without it shows the WC-171 menu. ")
     event_layers: Optional[Annotated[List[EmploymentExperienceEventLayerV1], Field(max_length=16)]] = Field(default=None, description="WC-174. Calendar event layers; a sensitive layer always starts off and its content is approval-gated.", alias="eventLayers")
@@ -61,7 +67,7 @@ class EmploymentExperienceManifestV1(BaseModel):
     platforms: Optional[Annotated[List[EmploymentExperiencePlatformV1], Field(max_length=16)]] = Field(default=None, description="WC-174. The outside places the agent works from; each needs an explicit customer answer.")
     views: Optional[Annotated[List[StrictStr], Field(max_length=4)]] = Field(default=None, description="WC-174. Which platform calendar views the agent offers.")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["contractVersion", "vocabularyRef", "componentCatalogueRef", "goalTypes", "plan", "operate", "monitor", "domainBlocks", "components", "audiences", "modalities", "channelSupport", "conformanceScenarios", "navigation", "modes", "eventLayers", "planLevels", "platforms", "views"]
+    __properties: ClassVar[List[str]] = ["contractVersion", "vocabularyRef", "componentCatalogueRef", "goalTypes", "plan", "operate", "monitor", "domainBlocks", "components", "audiences", "modalities", "channelSupport", "conformanceScenarios", "regulatedConstraints", "languages", "conformanceScenarioSets", "navigation", "modes", "eventLayers", "planLevels", "platforms", "views"]
 
     @field_validator('modalities')
     def modalities_validate_enum(cls, value):
@@ -162,6 +168,27 @@ class EmploymentExperienceManifestV1(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of channel_support
         if self.channel_support:
             _dict['channelSupport'] = self.channel_support.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in regulated_constraints (list)
+        _items = []
+        if self.regulated_constraints:
+            for _item_regulated_constraints in self.regulated_constraints:
+                if _item_regulated_constraints:
+                    _items.append(_item_regulated_constraints.to_dict())
+            _dict['regulatedConstraints'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in languages (list)
+        _items = []
+        if self.languages:
+            for _item_languages in self.languages:
+                if _item_languages:
+                    _items.append(_item_languages.to_dict())
+            _dict['languages'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in conformance_scenario_sets (list)
+        _items = []
+        if self.conformance_scenario_sets:
+            for _item_conformance_scenario_sets in self.conformance_scenario_sets:
+                if _item_conformance_scenario_sets:
+                    _items.append(_item_conformance_scenario_sets.to_dict())
+            _dict['conformanceScenarioSets'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in navigation (list)
         _items = []
         if self.navigation:
@@ -227,6 +254,9 @@ class EmploymentExperienceManifestV1(BaseModel):
             "modalities": obj.get("modalities"),
             "channelSupport": EmploymentExperienceManifestV1ChannelSupport.from_dict(obj["channelSupport"]) if obj.get("channelSupport") is not None else None,
             "conformanceScenarios": obj.get("conformanceScenarios"),
+            "regulatedConstraints": [EmploymentExperienceManifestV1RegulatedConstraintsInner.from_dict(_item) for _item in obj["regulatedConstraints"]] if obj.get("regulatedConstraints") is not None else None,
+            "languages": [EmploymentExperienceManifestV1LanguagesInner.from_dict(_item) for _item in obj["languages"]] if obj.get("languages") is not None else None,
+            "conformanceScenarioSets": [EmploymentExperienceManifestV1ConformanceScenarioSetsInner.from_dict(_item) for _item in obj["conformanceScenarioSets"]] if obj.get("conformanceScenarioSets") is not None else None,
             "navigation": [EmploymentExperienceNavigationEntryV1.from_dict(_item) for _item in obj["navigation"]] if obj.get("navigation") is not None else None,
             "modes": [EmploymentExperienceModeV1.from_dict(_item) for _item in obj["modes"]] if obj.get("modes") is not None else None,
             "eventLayers": [EmploymentExperienceEventLayerV1.from_dict(_item) for _item in obj["eventLayers"]] if obj.get("eventLayers") is not None else None,

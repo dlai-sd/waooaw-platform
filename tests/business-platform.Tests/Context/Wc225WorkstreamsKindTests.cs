@@ -150,14 +150,7 @@ public sealed class Wc225WorkstreamsKindTests
     public async Task AnotherRelationshipsWorkstreamsAreNotServed_AndTheBreachIsRefusedAndLogged()
     {
         await InsertAsync(
-            PlanNode(
-                OtherRelationship,
-                "Not yours",
-                "APPROVED",
-                "APPROVED_VERSION",
-                "ws_x",
-                Now
-            )
+            PlanNode(OtherRelationship, "Not yours", "APPROVED", "APPROVED_VERSION", "ws_x", Now)
         );
         var service = Service();
 

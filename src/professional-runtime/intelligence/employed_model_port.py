@@ -130,6 +130,7 @@ class EmployedModelPort:
         self._builder, self._inputs, self._eligible, self._actions = builder, inputs, eligible, tuple(actions)
         self._now, self._layer = now, layer
         self._spent = 0
+        self._held = 0
         self._finished = False
         self._lock = threading.Lock()
         self.calls = 0
@@ -142,7 +143,22 @@ class EmployedModelPort:
 
     @property
     def remaining_paise(self) -> int:
-        return max(0, self._reservation.paise - self._spent)
+        return max(0, self._reservation.paise - self._spent - self._held)
+
+    def hold_tool(self, paise: int) -> bool:
+        """Hold part of the turn's one allowance for a costed tool step; False (nothing held) when it does not fit, is spent or the turn ended."""
+        with self._lock:
+            if self._finished or type(paise) is not int or paise <= 0 or paise > self.remaining_paise:
+                return False
+            self._held += paise
+            return True
+
+    def settle_tool(self, held_paise: int, actual_paise: int) -> None:
+        """Free a hold and charge what the step really cost, never more than the hold."""
+        with self._lock:
+            freed = min(self._held, max(0, held_paise))
+            self._held -= freed
+            self._spent = min(self._reservation.paise, self._spent + min(freed, max(0, actual_paise)))
 
     def propose(self, context: Mapping[str, Any]) -> Mapping[str, Any] | None:
         return self._ask(context, [])

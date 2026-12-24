@@ -58,6 +58,7 @@ def _manifest_1_4_0() -> dict[str, Any]:
     manifest = copy.deepcopy(MANIFEST)
     manifest["manifestVersion"] = "1.4.0"
     experience = manifest["experience"]
+    experience["domainBlocks"] = experience["domainBlocks"][:2]
     pack = DMA_CONTRACTS / "domain-packs/beauty_artist.benchmarks.v1.json"
     block = PROFESSIONALS / "tutor/blocks/tutor_learner.schema.json"
     experience["domainBlocks"][0].update(
@@ -84,10 +85,19 @@ def _manifest_1_4_0() -> dict[str, Any]:
     return manifest
 
 
-def test_the_current_1_3_0_manifest_still_validates_unchanged() -> None:
-    assert MANIFEST["manifestVersion"] == "1.3.0"
+def test_the_live_manifest_validates_and_declares_the_additive_members_honestly() -> None:
+    assert MANIFEST["manifestVersion"] in {"1.3.0", "1.4.0"}
     assert list(VALIDATOR.iter_errors(MANIFEST["experience"])) == []
-    assert EmploymentInterfaceManifest.model_validate(MANIFEST).manifest_version == "1.3.0"
+    assert EmploymentInterfaceManifest.model_validate(MANIFEST).manifest_version == MANIFEST["manifestVersion"]
+    experience = MANIFEST["experience"]
+    assert all(item["status"] == "UNVERIFIED" for item in experience["regulatedConstraints"])
+    assert [item["code"] for item in experience["languages"]] == ["en", "hi", "mr"]
+    for reference in experience["conformanceScenarioSets"]:
+        directory = SCENARIOS / reference["setId"].rsplit("/", 1)[1]
+        assert reference["digest"] == scenario_set_digest(directory)
+    for block in experience["domainBlocks"]:
+        if "kind" in block:
+            assert block["kind"] == "KNOWLEDGE" and block["digest"] == _file_digest(ROOT / block["ref"])
 
 
 def test_a_1_4_0_manifest_with_every_new_field_validates_in_schema_and_model() -> None:

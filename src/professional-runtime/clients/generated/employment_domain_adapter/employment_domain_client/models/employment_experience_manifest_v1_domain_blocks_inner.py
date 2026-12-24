@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,7 +30,10 @@ class EmploymentExperienceManifestV1DomainBlocksInner(BaseModel):
     block_id: Annotated[str, Field(min_length=1, strict=True, max_length=160)] = Field(alias="blockId")
     version: Annotated[int, Field(strict=True, ge=1)]
     fallback_blocks: Annotated[List[StrictStr], Field(min_length=1)] = Field(alias="fallbackBlocks")
-    __properties: ClassVar[List[str]] = ["blockId", "version", "fallbackBlocks"]
+    kind: Optional[StrictStr] = Field(default=None, description="WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.<block_id>.<field>.")
+    digest: Optional[Annotated[str, Field(strict=True)]] = None
+    ref: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=240)]] = None
+    __properties: ClassVar[List[str]] = ["blockId", "version", "fallbackBlocks", "kind", "digest", "ref"]
 
     @field_validator('fallback_blocks')
     def fallback_blocks_validate_enum(cls, value):
@@ -38,6 +41,26 @@ class EmploymentExperienceManifestV1DomainBlocksInner(BaseModel):
         for i in value:
             if i not in set(['TEXT', 'CHOICES', 'LIST', 'LINK']):
                 raise ValueError("each list item must be one of ('TEXT', 'CHOICES', 'LIST', 'LINK')")
+        return value
+
+    @field_validator('kind')
+    def kind_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['KNOWLEDGE', 'CONTEXT_EXTENSION']):
+            raise ValueError("must be one of enum values ('KNOWLEDGE', 'CONTEXT_EXTENSION')")
+        return value
+
+    @field_validator('digest')
+    def digest_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^sha256:[0-9a-f]{64}$", value):
+            raise ValueError(r"must validate the regular expression /^sha256:[0-9a-f]{64}$/")
         return value
 
     model_config = ConfigDict(
@@ -93,7 +116,10 @@ class EmploymentExperienceManifestV1DomainBlocksInner(BaseModel):
         _obj = cls.model_validate({
             "blockId": obj.get("blockId"),
             "version": obj.get("version"),
-            "fallbackBlocks": obj.get("fallbackBlocks")
+            "fallbackBlocks": obj.get("fallbackBlocks"),
+            "kind": obj.get("kind"),
+            "digest": obj.get("digest"),
+            "ref": obj.get("ref")
         })
         return _obj
 

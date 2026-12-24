@@ -362,23 +362,28 @@ def test_the_contract_fails_visibly_when_the_foundation_slot_is_omitted() -> Non
     ("bindings", "expected"),
     [
         (
-            [{"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.4.0"}],
-            "bound manifest version 1.4.0 is not the 1.3.0 the adapter serves",
+            [{"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "9.9.0"}],
+            "bound manifest version 9.9.0 is not the SERVED the adapter serves",
         ),
         (
             [
-                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.3.0"},
+                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "SERVED"},
                 {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.1.0"},
             ],
-            "bound manifest version 1.1.0 is not the 1.3.0 the adapter serves",
+            "bound manifest version 1.1.0 is not the SERVED the adapter serves",
         ),
         ([], "no manifest is bound for DIGITAL_MARKETING_LOCAL_SERVICE 1.0.0"),
     ],
 )
 def test_the_contract_fails_visibly_when_a_wrong_manifest_version_is_bound(bindings: list[dict[str, str]], expected: str) -> None:
     workload, foundation, _, manifest = _real_employment_channel_inputs()
+    served = manifest["manifestVersion"]
+    bindings = [
+        {**item, "ManifestVersion": served if item["ManifestVersion"] == "SERVED" else item["ManifestVersion"]}
+        for item in bindings
+    ]
 
-    assert _employment_channel_problems(workload, foundation, bindings, manifest) == [expected]
+    assert _employment_channel_problems(workload, foundation, bindings, manifest) == [expected.replace("SERVED", served)]
 
 
 def test_the_contract_fails_visibly_when_the_member_map_listener_or_reader_grants_are_wrong() -> None:

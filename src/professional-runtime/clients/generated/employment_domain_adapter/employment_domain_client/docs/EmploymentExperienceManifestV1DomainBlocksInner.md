@@ -8,6 +8,9 @@ Name | Type | Description | Notes
 **block_id** | **str** |  | 
 **version** | **int** |  | 
 **fallback_blocks** | **List[str]** |  | 
+**kind** | **str** | WC-225 (manifest 1.4.0). KNOWLEDGE is a knowledge pack; CONTEXT_EXTENSION is a block of customer facts written as ext.&lt;block_id&gt;.&lt;field&gt;. | [optional] 
+**digest** | **str** |  | [optional] 
+**ref** | **str** |  | [optional] 
 
 ## Example
 

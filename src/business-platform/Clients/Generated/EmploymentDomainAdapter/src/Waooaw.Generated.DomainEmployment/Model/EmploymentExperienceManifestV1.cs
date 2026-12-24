@@ -106,13 +106,16 @@ namespace Waooaw.Generated.DomainEmployment.Model
         /// <param name="modalities">modalities (required).</param>
         /// <param name="channelSupport">channelSupport (required).</param>
         /// <param name="conformanceScenarios">conformanceScenarios (required).</param>
+        /// <param name="regulatedConstraints">WC-225 (manifest 1.4.0). An entry without both source and retrievedOn is UNVERIFIED; VERIFIED requires both..</param>
+        /// <param name="languages">WC-225 (manifest 1.4.0). Languages the professional works in and the scripts each is written in..</param>
+        /// <param name="conformanceScenarioSets">WC-225 (manifest 1.4.0). Evaluation scenario sets by id and sha256 digest..</param>
         /// <param name="navigation">WC-171. Optional entries the agent adds after the platform&#39;s fixed surfaces in its context menu: data only (label, closed icon, order hint, surface kind). Admission refuses unknown surface kinds, markup, duplicate ids and entries that open nothing. A manifest without it shows only the fixed surfaces. .</param>
         /// <param name="modes">WC-174. Optional declaration of the three fixed modes (INDUCT, GOALS, OPERATIONS): an agent label, entries and tool groups for the context menu, the readiness source and the gates on actions with a side effect. Admission refuses a fourth mode, markup, duplicate ids and entries that open nothing. Additive: a manifest without it shows the WC-171 menu. .</param>
         /// <param name="eventLayers">WC-174. Calendar event layers; a sensitive layer always starts off and its content is approval-gated..</param>
         /// <param name="planLevels">WC-174. The levels of the agent&#39;s plan tree, outermost first..</param>
         /// <param name="platforms">WC-174. The outside places the agent works from; each needs an explicit customer answer..</param>
         /// <param name="views">WC-174. Which platform calendar views the agent offers..</param>
-        public EmploymentExperienceManifestV1(string contractVersion = default, ImmutableContractReferenceV1 vocabularyRef = default, ImmutableContractReferenceV1 componentCatalogueRef = default, List<EmploymentExperienceGoalTypeV1> goalTypes = default, EmploymentExperienceManifestV1Plan plan = default, EmploymentExperienceManifestV1Operate operate = default, EmploymentExperienceManifestV1Monitor monitor = default, List<EmploymentExperienceManifestV1DomainBlocksInner> domainBlocks = default, List<EmploymentExperienceComponentV1> components = default, List<EmploymentExperienceAudienceV1> audiences = default, List<ModalitiesEnum> modalities = default, EmploymentExperienceManifestV1ChannelSupport channelSupport = default, List<string> conformanceScenarios = default, List<EmploymentExperienceNavigationEntryV1> navigation = default, List<EmploymentExperienceModeV1> modes = default, List<EmploymentExperienceEventLayerV1> eventLayers = default, List<EmploymentExperiencePlanLevelV1> planLevels = default, List<EmploymentExperiencePlatformV1> platforms = default, List<ViewsEnum> views = default)
+        public EmploymentExperienceManifestV1(string contractVersion = default, ImmutableContractReferenceV1 vocabularyRef = default, ImmutableContractReferenceV1 componentCatalogueRef = default, List<EmploymentExperienceGoalTypeV1> goalTypes = default, EmploymentExperienceManifestV1Plan plan = default, EmploymentExperienceManifestV1Operate operate = default, EmploymentExperienceManifestV1Monitor monitor = default, List<EmploymentExperienceManifestV1DomainBlocksInner> domainBlocks = default, List<EmploymentExperienceComponentV1> components = default, List<EmploymentExperienceAudienceV1> audiences = default, List<ModalitiesEnum> modalities = default, EmploymentExperienceManifestV1ChannelSupport channelSupport = default, List<string> conformanceScenarios = default, List<EmploymentExperienceManifestV1RegulatedConstraintsInner> regulatedConstraints = default, List<EmploymentExperienceManifestV1LanguagesInner> languages = default, List<EmploymentExperienceManifestV1ConformanceScenarioSetsInner> conformanceScenarioSets = default, List<EmploymentExperienceNavigationEntryV1> navigation = default, List<EmploymentExperienceModeV1> modes = default, List<EmploymentExperienceEventLayerV1> eventLayers = default, List<EmploymentExperiencePlanLevelV1> planLevels = default, List<EmploymentExperiencePlatformV1> platforms = default, List<ViewsEnum> views = default)
         {
             // to ensure "contractVersion" is required (not null)
             if (contractVersion == null)
@@ -187,6 +190,9 @@ namespace Waooaw.Generated.DomainEmployment.Model
             }
             this.ConformanceScenarios = conformanceScenarios;
             this.ComponentCatalogueRef = componentCatalogueRef;
+            this.RegulatedConstraints = regulatedConstraints;
+            this.Languages = languages;
+            this.ConformanceScenarioSets = conformanceScenarioSets;
             this.Navigation = navigation;
             this.Modes = modes;
             this.EventLayers = eventLayers;
@@ -275,6 +281,27 @@ namespace Waooaw.Generated.DomainEmployment.Model
         public List<string> ConformanceScenarios { get; set; }
 
         /// <summary>
+        /// WC-225 (manifest 1.4.0). An entry without both source and retrievedOn is UNVERIFIED; VERIFIED requires both.
+        /// </summary>
+        /// <value>WC-225 (manifest 1.4.0). An entry without both source and retrievedOn is UNVERIFIED; VERIFIED requires both.</value>
+        [DataMember(Name = "regulatedConstraints", EmitDefaultValue = false)]
+        public List<EmploymentExperienceManifestV1RegulatedConstraintsInner> RegulatedConstraints { get; set; }
+
+        /// <summary>
+        /// WC-225 (manifest 1.4.0). Languages the professional works in and the scripts each is written in.
+        /// </summary>
+        /// <value>WC-225 (manifest 1.4.0). Languages the professional works in and the scripts each is written in.</value>
+        [DataMember(Name = "languages", EmitDefaultValue = false)]
+        public List<EmploymentExperienceManifestV1LanguagesInner> Languages { get; set; }
+
+        /// <summary>
+        /// WC-225 (manifest 1.4.0). Evaluation scenario sets by id and sha256 digest.
+        /// </summary>
+        /// <value>WC-225 (manifest 1.4.0). Evaluation scenario sets by id and sha256 digest.</value>
+        [DataMember(Name = "conformanceScenarioSets", EmitDefaultValue = false)]
+        public List<EmploymentExperienceManifestV1ConformanceScenarioSetsInner> ConformanceScenarioSets { get; set; }
+
+        /// <summary>
         /// WC-171. Optional entries the agent adds after the platform&#39;s fixed surfaces in its context menu: data only (label, closed icon, order hint, surface kind). Admission refuses unknown surface kinds, markup, duplicate ids and entries that open nothing. A manifest without it shows only the fixed surfaces. 
         /// </summary>
         /// <value>WC-171. Optional entries the agent adds after the platform&#39;s fixed surfaces in its context menu: data only (label, closed icon, order hint, surface kind). Admission refuses unknown surface kinds, markup, duplicate ids and entries that open nothing. A manifest without it shows only the fixed surfaces. </value>
@@ -343,6 +370,9 @@ namespace Waooaw.Generated.DomainEmployment.Model
             sb.Append("  Modalities: ").Append(Modalities).Append("\n");
             sb.Append("  ChannelSupport: ").Append(ChannelSupport).Append("\n");
             sb.Append("  ConformanceScenarios: ").Append(ConformanceScenarios).Append("\n");
+            sb.Append("  RegulatedConstraints: ").Append(RegulatedConstraints).Append("\n");
+            sb.Append("  Languages: ").Append(Languages).Append("\n");
+            sb.Append("  ConformanceScenarioSets: ").Append(ConformanceScenarioSets).Append("\n");
             sb.Append("  Navigation: ").Append(Navigation).Append("\n");
             sb.Append("  Modes: ").Append(Modes).Append("\n");
             sb.Append("  EventLayers: ").Append(EventLayers).Append("\n");

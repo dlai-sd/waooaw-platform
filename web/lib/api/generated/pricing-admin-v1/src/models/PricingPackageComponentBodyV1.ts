@@ -90,6 +90,12 @@ export interface PricingPackageComponentBodyV1 {
      * @memberof PricingPackageComponentBodyV1
      */
     topupAllowed: boolean;
+    /**
+     * The Founder's cost of delivering one unit of a counted component. Optional; absent until entered.
+     * @type {number}
+     * @memberof PricingPackageComponentBodyV1
+     */
+    deliveryCostPaisePerUnit?: number;
 }
 
 
@@ -127,6 +133,7 @@ export function PricingPackageComponentBodyV1FromJSONTyped(json: any, ignoreDisc
         'priceAllocationPaise': json['priceAllocationPaise'],
         'recipe': ((json['recipe'] as Array<any>).map(PricingRecipeEntryV1FromJSON)),
         'topupAllowed': json['topupAllowed'],
+        'deliveryCostPaisePerUnit': json['deliveryCostPaisePerUnit'] == null ? undefined : json['deliveryCostPaisePerUnit'],
     };
 }
 
@@ -150,5 +157,6 @@ export function PricingPackageComponentBodyV1ToJSONTyped(value?: PricingPackageC
         'priceAllocationPaise': value['priceAllocationPaise'],
         'recipe': ((value['recipe'] as Array<any>).map(PricingRecipeEntryV1ToJSON)),
         'topupAllowed': value['topupAllowed'],
+        'deliveryCostPaisePerUnit': value['deliveryCostPaisePerUnit'],
     };
 }

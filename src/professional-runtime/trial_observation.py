@@ -405,7 +405,7 @@ class ConfirmedTargetPolicy:
 
 
 class NoticePort(Protocol):  # pragma: no cover
-    """Reads the append-only public_observation_notice fact of a relationship (DMA-IND-011), or None when it is not recorded."""
+    """Reads the append-only public_observation_notice fact of a relationship (the public observation notice requirement), or None when it is not recorded."""
 
     def notice(self, relationship_id: str) -> Mapping[str, Any] | None: ...
 

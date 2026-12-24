@@ -3776,6 +3776,32 @@
    ]
   },
   {
+   "path": "tests/billing-engine/test_wc225_r051_chain.py",
+   "sha": "eceaef1e376faa16",
+   "lines": 132,
+   "symbols": [
+    "def settle_units:34",
+    "def test_the_clamp_never_exceeds_the_hold_and_never_goes_negative:43",
+    "class Turn:48",
+    "def test_a_turn_with_nothing_priced_or_available_or_reserved_stops_before_any_model_call:62",
+    "def test_one_chain_estimate_reserve_meter_settle_release_replay_expiry_and_refusal:75"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc225_reservation_before_use.py",
+   "sha": "1953235395e56dd6",
+   "lines": 183,
+   "symbols": [
+    "def _facts:24",
+    "def test_the_estimate_refuses_or_asks_the_owner_and_never_holds_anything:30",
+    "def _allocation:43",
+    "def test_no_reservation_means_no_settle_and_an_unavailable_allowance_refuses_the_hold:60",
+    "def test_a_settle_at_or_below_the_hold_frees_the_remainder_atomically_and_a_replay_changes_nothing:88",
+    "def test_a_settle_above_the_hold_is_not_clamped_by_billing_and_fences_the_allocation:129",
+    "def test_a_released_or_expired_hold_cannot_be_settled:153"
+   ]
+  },
+  {
    "path": "tests/billing-engine/test_whatsapp_notifier.py",
    "sha": "49624bdec4c7108c",
    "lines": 275,

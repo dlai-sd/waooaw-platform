@@ -564,11 +564,13 @@
    "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs"
   ],
   "WC215-R016": [
+   "src/professional-runtime/intelligence/proposal_executor.py",
    "src/professional-runtime/proposal_applier.py",
    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
    "tests/professional-runtime/test_wc215_proposal_applier.py"
   ],
   "WC215-R017": [
+   "src/professional-runtime/intelligence/proposal_executor.py",
    "src/professional-runtime/proposal_applier.py",
    "src/professional-runtime/real_work_gateway.py",
    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",

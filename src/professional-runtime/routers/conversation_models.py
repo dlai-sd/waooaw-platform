@@ -299,14 +299,38 @@ class StartExecutionRequestV1(AliasModel):
     active_goal_context_id: uuid.UUID | None = Field(default=None, alias="activeGoalContextId")
     induction_context: InductionContextV1 | None = Field(default=None, alias="inductionContext")
     reasoning_reservation: ReasoningReservationV1 | None = Field(default=None, alias="reasoningReservation")
+    # WC-225 SD-24: the version binding the relationship is pinned to, and the context Business Platform served at dispatch. Both optional.
+    binding: dict[str, Any] | None = Field(default=None, alias="binding")
+    context_snapshot: dict[str, Any] | None = Field(default=None, alias="contextSnapshot")
+    # WC-225: the skills Business Platform holds (its own kill-switch store), or that it could not read the store. Both optional.
+    held_skills: list[dict[str, Any]] | None = Field(default=None, alias="heldSkills")
+    held_skills_unavailable: bool | None = Field(default=None, alias="heldSkillsUnavailable")
+    held_skills_at: str | None = Field(default=None, alias="heldSkillsAt")
+    held_skills_max_age_seconds: int | None = Field(default=None, alias="heldSkillsMaxAgeSeconds", ge=1)
 
     @model_serializer(mode="wrap")
     def serialize_request(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        # An absent reservation leaves the canonical form, so a request without it keeps the digest it always had.
+        # An absent reservation, binding or snapshot leaves the canonical form, so a request without them keeps the digest it always had.
         result = cast(dict[str, Any], handler(self))
         if self.reasoning_reservation is None:
             result.pop("reasoningReservation", None)
             result.pop("reasoning_reservation", None)
+        if self.binding is None:
+            result.pop("binding", None)
+        if self.context_snapshot is None:
+            result.pop("contextSnapshot", None)
+        if self.held_skills is None:
+            result.pop("heldSkills", None)
+            result.pop("held_skills", None)
+        if self.held_skills_max_age_seconds is None:
+            result.pop("heldSkillsMaxAgeSeconds", None)
+            result.pop("held_skills_max_age_seconds", None)
+        if self.held_skills_at is None:
+            result.pop("heldSkillsAt", None)
+            result.pop("held_skills_at", None)
+        if self.held_skills_unavailable is None:
+            result.pop("heldSkillsUnavailable", None)
+            result.pop("held_skills_unavailable", None)
         return result
 
 

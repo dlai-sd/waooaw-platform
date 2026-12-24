@@ -219,7 +219,7 @@ whole Work Contract is complete).
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
 | WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 (IN PROGRESS: ledger rows open) |
-| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #755, #754, #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
+| WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #756, #755, #754, #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
 | WC-224 | First DMA Skill Outcome Proof: one owner-approved website correction, independently verified | **IMPLEMENTATION AUTHORIZED FOR MILESTONE A ONLY (Founder, 2026-12-21) | #744, #743, #742, #741, #740, #739 (IN PROGRESS: ledger rows open) |
 | WC-223 | AI-Native Conversation, Live: the model reads, the agent verifies, the customer sees only exceptions | MERGED (#737, #738) by commit titles, PARTIAL: 7 of 13 PASS, 1 BLOCKED, 5 PLANNED; closure open | #754 (IN PROGRESS: ledger rows open) |
 | WC-222 | AI-Native Completion: Model Everywhere, View As Customer, One Consent, Honest Addresses | MERGED (#736); implementation PARTIAL: 5 of 9 PASS, 4 BLOCKED; model path not live; closure open | #736 (IN PROGRESS: ledger rows open) |

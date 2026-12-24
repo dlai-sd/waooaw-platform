@@ -180,3 +180,31 @@ checks:
     enforcedBy: tests/professional-runtime/test_wc225_verification_gate.py
     story: "5"
     status: ACTIVE
+  - fitnessId: FIT-NO-ORDER-PATH
+    rule: 10
+    requirements: [WC225-R049, WC225-R055]
+    statement: No professional can self-authorise, widen its Decision Space or bypass approval, and Trading has no order path
+    enforcedBy: tests/professional-runtime/test_wc225_denials.py
+    story: "6"
+    status: ACTIVE
+  - fitnessId: FIT-STOP-ACTIVE-TURN
+    rule: 10
+    requirements: [WC225-R053]
+    statement: An Emergency Stop or revoked authority ends an active employed turn at the next step and a stale snapshot is refused
+    enforcedBy: tests/professional-runtime/test_wc225_stop_revocation_active_turn.py
+    story: "6"
+    status: ACTIVE
+  - fitnessId: FIT-FINAL-NEEDS-FULL-BINDING
+    rule: 10
+    requirements: [WC225-R056, WC225-R064]
+    statement: INTERIM evidence or a binding that is not FULL is refused as final qualification
+    enforcedBy: tests/professional_evaluation/test_qualify_matrix.py
+    story: "8"
+    status: ACTIVE
+  - fitnessId: FIT-BLAST-RADIUS
+    rule: 10
+    requirements: [WC225-R058]
+    statement: Each of the eight change classes changes only its expected digests and every other professional stays byte-identical
+    enforcedBy: tests/blast_radius/test_wc225_change_classes.py
+    story: "7"
+    status: ACTIVE

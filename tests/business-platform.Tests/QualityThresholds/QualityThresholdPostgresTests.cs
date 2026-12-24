@@ -14,6 +14,9 @@ public sealed class Wc225ThresholdDatabase : IAsyncLifetime
     private const string Migration =
         "infrastructure/postgres/init/99zzzzzzzz-wc225-01-quality-thresholds.sql";
 
+    private const string StepUpMigration =
+        "infrastructure/postgres/init/99zzzzzzzz-wc225-03-threshold-stepup-record.sql";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
         .WithDatabase("thresholds")
         .WithUsername("test_owner")
@@ -32,6 +35,9 @@ public sealed class Wc225ThresholdDatabase : IAsyncLifetime
         var sql = await File.ReadAllTextAsync(RepositoryPaths.Resolve(Migration));
         await ExecuteAsync(sql);
         await ExecuteAsync(sql);
+        var stepUpSql = await File.ReadAllTextAsync(RepositoryPaths.Resolve(StepUpMigration));
+        await ExecuteAsync(stepUpSql);
+        await ExecuteAsync(stepUpSql);
         App = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString())
         {
             Username = "business_app",

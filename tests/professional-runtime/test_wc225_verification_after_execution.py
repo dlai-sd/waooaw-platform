@@ -224,3 +224,35 @@ def test_a_turn_without_a_declared_verifier_is_unchanged() -> None:
     decl = declaration(verifier=False)
     outcome = loop_runtime(decl, None, Executor()).run(runtime_body(), reservation(), uuid.uuid4(), NOW)
     assert outcome.verifications == {} and outcome.turn_records[0]["verdict"] is None
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"evidenceRefs": []},
+        {"evidenceRefs": [" "]},
+        {"observedAt": ""},
+        {"observedAt": "yesterday"},
+        {"observedAt": "2026-12-22T09:00:00"},
+        {"observedAt": None},
+        {"observedAt": "2999-01-01T00:00:00Z"},
+    ],
+)
+def test_a_verified_verdict_without_evidence_or_a_valid_observation_completes_nothing(changes: dict[str, Any]) -> None:
+    from intelligence.verification_gate import INDETERMINATE, complete_on_result
+
+    completion = complete_on_result(verdict_document("VERIFIED", **changes))
+    assert not completion.completed and completion.verdict == INDETERMINATE and completion.evidence_refs == ()
+    assert complete_on_result(verdict_document("VERIFIED")).completed
+
+
+def test_a_registered_proposal_is_not_an_execution_and_is_never_verified() -> None:
+    registered = [{"tool": "proposal.register", "outcome": "REGISTERED"}]
+    refused = [{"tool": "proposal.register", "outcome": "REFUSED"}]
+    capability = {"capabilityId": "ALPHA_DRAFT"}
+    assert executed_capability({"action": "PROPOSE", "toolsCalled": registered, "capability": capability}) is None
+    assert executed_capability({"action": "PROPOSE", "toolsCalled": refused, "capability": capability}) is None
+    assert executed_capability({"action": "PROPOSE", "toolsCalled": RAN, "capability": capability}) == "ALPHA_DRAFT"
+    decl = declaration()
+    verifier = Verifier(verdict_document("VERIFIED"))
+    assert verify_executions(decl, executed(decl, tools=registered).records, verifier) == {} and verifier.requests == []
