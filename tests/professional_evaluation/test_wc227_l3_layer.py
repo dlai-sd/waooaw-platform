@@ -76,3 +76,18 @@ def test_the_layer_gives_domain_judgement_and_contains_no_script_or_authority_cl
 def test_the_layer_digest_is_reproducible_from_its_text() -> None:
     digest = "sha256:" + hashlib.sha256(_text().encode("utf-8")).hexdigest()
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+
+
+def _sql_body(path: Path) -> str:
+    return "\n".join(line for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("--"))
+
+
+def test_the_pilot_allowance_seed_differs_from_the_wc225_seed_only_in_the_granted_units() -> None:
+    prepared = ROOT / "infrastructure/postgres/prepared"
+    base = _sql_body(prepared / "99zzzzzzzz-wc225-06-demo-synthetic-allowance-seed.sql")
+    pilot = _sql_body(prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql")
+    assert base.replace("v_granted CONSTANT BIGINT := 20;", "v_granted CONSTANT BIGINT := 50;") == pilot
+    assert "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN, DEMO ONLY" in (
+        prepared / "99zzzzzzzz-wc227-02-demo-pilot-allowance-seed.sql"
+    ).read_text(encoding="utf-8")
+    assert not list((ROOT / "infrastructure/postgres/init").glob("*wc227*"))

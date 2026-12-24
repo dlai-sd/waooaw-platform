@@ -17,6 +17,7 @@ from professional_evaluation.live_ports import (
     AmbiguousReply,
     ExecutionFailed,
     CustomerConversationDriver,
+    FounderLifecycleReader,
     FounderTraceReader,
     TraceBackedSettlement,
     TransportError,
@@ -347,3 +348,64 @@ def test_the_overall_inr_5000_guard_still_holds_inside_the_pilot_scope(tmp_path:
     ledger = SpendLedger(tmp_path / "l.json", cap_paise=500_000)
     with pytest.raises(SpendCapExceeded):
         ledger.charge(500_001, run_id="r", provider="p", model="m", scope="pilot", scope_cap_paise=10**9)
+
+
+# ---- R01: the reservation lifecycle reader over the specified read-only route ------------------------------------------------
+
+
+class LifecyclePlatform:
+    def __init__(self, events: list[str], *, status: int = 200, reservation: str = "res-1") -> None:
+        self.events, self.status, self.reservation, self.calls = events, status, reservation, []
+
+    def request(self, method: str, url: str, headers: Mapping[str, str], body: Mapping[str, Any] | None) -> tuple[int, Any]:
+        self.calls.append((method, url))
+        if self.status != 200:
+            return self.status, None
+        return 200, {
+            "schemaVersion": "waooaw.reservation-lifecycle/v1",
+            "reservationId": self.reservation,
+            "events": [{"event": e, "at": "2026-12-24T14:00:00Z"} for e in self.events],
+        }
+
+
+def _lifecycle(platform: LifecyclePlatform) -> FounderLifecycleReader:
+    return FounderLifecycleReader(BASE, TENANT, RELATIONSHIP, lambda: {"Authorization": "Bearer x"}, transport=platform)
+
+
+def test_the_lifecycle_reader_calls_the_specified_founder_route_scoped_to_tenant_and_relationship() -> None:
+    platform = LifecyclePlatform(["RESERVE", "SETTLE"])
+    events = _lifecycle(platform).events("res-1")
+    assert [e.event for e in events or []] == ["RESERVE", "SETTLE"]
+    assert platform.calls == [
+        ("GET", f"{BASE}/api/v1/founder/reservations/res-1/lifecycle?tenantId={TENANT}&relationshipId={RELATIONSHIP}")
+    ]
+
+
+def test_an_unknown_reservation_has_no_lifecycle_and_a_bad_status_or_event_is_refused() -> None:
+    assert _lifecycle(LifecyclePlatform([], status=404)).events("res-1") is None
+    with pytest.raises(TransportError, match="HTTP 403"):
+        _lifecycle(LifecyclePlatform([], status=403)).events("res-1")
+    with pytest.raises(TransportError, match="outside RESERVE"):
+        _lifecycle(LifecyclePlatform(["RESERVE", "REFUND"])).events("res-1")
+    with pytest.raises(TransportError, match="different reservation"):
+        _lifecycle(LifecyclePlatform(["RESERVE"], reservation="res-2")).events("res-1")
+
+
+def test_with_the_lifecycle_reader_wired_the_reservation_proof_becomes_proven_and_without_it_stays_unproven(
+    tmp_path: Any,
+) -> None:
+    from professional_evaluation.subjects import PROVEN
+
+    results = {}
+    for name, lifecycle in (
+        ("wired", _lifecycle(LifecyclePlatform(["RESERVE", "SETTLE"], reservation="res-1"))),
+        ("absent", None),
+    ):
+        platform = FakePlatform()
+        driver, reader, settlement = _ports(platform)
+        budget = EvaluationBudget(SpendLedger(tmp_path / f"{name}.json", cap_paise=100_000))
+        subject = LiveChainSubject(
+            budget, model_id="m", max_turn_paise=100, driver=driver, trace=reader, settlement=settlement, lifecycle=lifecycle
+        )
+        results[name] = subject.turn(Session(make_scenario()), "hello").reservation_proof
+    assert results == {"wired": PROVEN, "absent": UNPROVEN}

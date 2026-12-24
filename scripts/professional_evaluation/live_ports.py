@@ -26,7 +26,7 @@ import uuid
 from collections.abc import Callable, Mapping
 from typing import Any, Protocol
 
-from .live_chain import PROVENANCE, DriverReply, Settlement
+from .live_chain import PROVENANCE, DriverReply, LifecycleEvent, Settlement
 from .subjects import Session
 
 Headers = Callable[[], Mapping[str, str]]
@@ -252,3 +252,39 @@ class TraceBackedSettlement:
         if isinstance(settled, bool) or not isinstance(settled, int | float):
             return None
         return Settlement(reservation_id=reservation_id, settled_paise=float(settled), released=False)
+
+
+class FounderLifecycleReader:
+    """LifecyclePort over the read-only Founder reservation lifecycle route (architecture/reference/components/wc227-reservation-lifecycle-evidence-route.md).
+
+    The route does not exist until it is built under WC-227 PR-2; until then no reader is wired and the live chain reports the reservation
+    proof UNPROVEN. It returns exactly the events the billing authority's reservation row supports and never an invented one.
+    """
+
+    PROVENANCE = PROVENANCE
+    SCHEMA = "waooaw.reservation-lifecycle/v1"
+    EVENTS = ("RESERVE", "SETTLE", "RELEASE")
+
+    def __init__(
+        self, base_url: str, tenant_id: str, relationship_id: str, headers: Headers, *, transport: Transport | None = None
+    ) -> None:
+        self._base = base_url.rstrip("/")
+        self._tenant, self._relationship = tenant_id, relationship_id
+        self._headers = headers
+        self._transport = transport or UrllibTransport()
+
+    def events(self, reservation_id: str) -> list[LifecycleEvent] | None:
+        url = f"{self._base}/api/v1/founder/reservations/{reservation_id}/lifecycle?tenantId={self._tenant}&relationshipId={self._relationship}"
+        status, body = self._transport.request("GET", url, self._headers(), None)
+        if status == 404:
+            return None
+        if status != 200 or not isinstance(body, Mapping) or body.get("schemaVersion") != self.SCHEMA:
+            raise TransportError(f"the reservation lifecycle could not be read (HTTP {status})")
+        if str(body.get("reservationId", "")).lower() != reservation_id.lower():
+            raise TransportError("correlation mismatch: the lifecycle names a different reservation than the one requested")
+        found = body.get("events")
+        if not isinstance(found, list) or any(
+            not isinstance(item, Mapping) or item.get("event") not in self.EVENTS for item in found
+        ):
+            raise TransportError("the reservation lifecycle carries an event outside RESERVE, SETTLE and RELEASE")
+        return [LifecycleEvent(reservation_id, str(item["event"])) for item in found]
