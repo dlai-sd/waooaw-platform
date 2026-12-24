@@ -1,0 +1,27 @@
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Waooaw.Generated.WbeEmployment -> /workspace/src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/bin/Debug/net9.0/Waooaw.Generated.WbeEmployment.dll
+  Waooaw.Generated.DomainEmployment -> /workspace/src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/bin/Debug/net9.0/Waooaw.Generated.DomainEmployment.dll
+  business-platform -> /workspace/src/business-platform/bin/Debug/net9.0/BusinessPlatform.dll
+  business-platform.Tests -> /workspace/tests/business-platform.Tests/bin/Debug/net9.0/business-platform.Tests.dll
+Test run for /workspace/tests/business-platform.Tests/bin/Debug/net9.0/business-platform.Tests.dll (.NETCoreApp,Version=v9.0)
+VSTest version 17.14.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.20)
+[xUnit.net 00:00:00.32]   Discovering: business-platform.Tests
+[xUnit.net 00:00:01.17]   Discovered:  business-platform.Tests
+[xUnit.net 00:00:01.18]   Starting:    business-platform.Tests
+[xUnit.net 00:00:02.55]   Finished:    business-platform.Tests
+  Passed Waooaw.BusinessPlatform.Tests.RenewalFailureSagaTests.Saga_PausesCampaignsBeforeSuspendingTheContract [514 ms]
+  Passed Waooaw.BusinessPlatform.Tests.RenewalFailureSagaTests.Saga_RunsTheFourStagesInOrderAcrossFourteenDays [280 ms]
+  Passed Waooaw.BusinessPlatform.Tests.RenewalFailureSagaTests.Saga_ForAFailureThatIsAlreadyOldRunsEveryStageImmediatelyInOrder [250 ms]
+  Passed Waooaw.BusinessPlatform.Tests.RenewalFailureSagaTests.Saga_WhenTheCampaignPauseFails_NeverSuspendsOrTerminates [271 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 3.0010 Seconds
+EXIT 0

@@ -168,8 +168,8 @@ def test_the_wrapper_makes_two_different_professionals_face_different_conversati
     assert FACTS["facts"]["dental-established"]["budget"]["en"] in heard_a[1]
     assert FACTS["facts"]["dental-established"]["customers"]["en"] in heard_b[1]
     assert heard_a[1] != heard_b[1]
-    assert asks_budget.transcripts()["wave1-B05"][1]["revealed"] == ["budget"]
-    assert asks_customers.transcripts()["wave1-B05"][1]["revealed"] == ["customers"]
+    assert asks_budget.transcripts()["wave1-B05|run1"][1]["revealed"] == ["budget"]
+    assert asks_customers.transcripts()["wave1-B05|run1"][1]["revealed"] == ["customers"]
 
 
 def test_every_pilot_scenario_maps_to_a_matrix_entry_and_a_dossier_and_the_languages_agree() -> None:
@@ -179,3 +179,19 @@ def test_every_pilot_scenario_maps_to_a_matrix_entry_and_a_dossier_and_the_langu
         entry: dict[str, Any] = base[scenario_id]
         assert entry["business"] in DOSSIERS and scenario.language == entry["language"]
         assert entry["personality"] in FACTS["personalityTails"]
+
+
+def test_a_new_conversation_never_inherits_the_customer_of_a_finished_one() -> None:
+    """Repeated runs of a scenario each start with an undisclosed customer; Python reuses object ids, so identity is held on the session."""
+    scenario = load_scenario(WAVE1 / "scenarios/wave1-B05.json")
+    plan = {"wave1-B05": {"business": "dental-established", "personality": "technical", "language": "en"}}
+    subject = ResponsiveSubject(EchoSubject(["What is your budget?", "Thanks.", "Thanks."]), FACTS, plan)
+    for _run in range(25):
+        session = Session(scenario)
+        for index, turn in enumerate(scenario.turns):
+            subject.turn(session, turn.owner_says)
+            session.turn_index = index + 1
+        del session
+    logs = subject.transcripts()
+    assert len(logs) == 25 and next(iter(logs)) == "wave1-B05|run1"
+    assert all(log[1]["revealed"] == ["budget"] for log in logs.values())

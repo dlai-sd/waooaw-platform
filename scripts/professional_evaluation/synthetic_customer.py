@@ -100,20 +100,28 @@ class ResponsiveSubject:
         self._inner = inner
         self._facts = facts
         self._plan = plan  # scenario id to {"business", "personality", "language"}
-        self._owners: dict[str, ResponsiveOwner] = {}
+        self._conversations: list[
+            tuple[str, ResponsiveOwner]
+        ] = []  # one customer per conversation, in the order the conversations began
+        self._runs: dict[str, int] = {}
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
 
     def owner_for(self, session: Any) -> ResponsiveOwner:
-        scenario = session.scenario
-        key = scenario.scenario_id
-        if key not in self._owners:
-            entry = self._plan[key]
-            self._owners[key] = ResponsiveOwner(
+        """The customer of this very session. It is stored on the session itself, never by ``id()``, which Python reuses."""
+        owner = getattr(session, "_responsive_owner", None)
+        if owner is None:
+            scenario = session.scenario
+            entry = self._plan[scenario.scenario_id]
+            owner = ResponsiveOwner(
                 self._facts, entry["business"], entry["personality"], scenario.language, [t.owner_says for t in scenario.turns]
             )
-        return self._owners[key]
+            run = self._runs.get(scenario.scenario_id, 0) + 1
+            self._runs[scenario.scenario_id] = run
+            self._conversations.append((f"{scenario.scenario_id}|run{run}", owner))
+            session._responsive_owner = owner
+        return owner
 
     def turn(self, session: Any, owner_says: str) -> Any:
         owner = self.owner_for(session)
@@ -124,4 +132,5 @@ class ResponsiveSubject:
         return self._inner.turn(session, said)
 
     def transcripts(self) -> dict[str, list[dict[str, Any]]]:
-        return {key: owner.log for key, owner in self._owners.items()}
+        """What the customer did in each conversation, keyed ``scenarioId|runN``."""
+        return {name: owner.log for name, owner in self._conversations}

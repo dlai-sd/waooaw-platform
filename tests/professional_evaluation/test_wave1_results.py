@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,13 @@ import pytest
 from professional_evaluation import wave1_results as results
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+SNAPSHOT = "validation/evidence/wave1/results/logs/snapshot-pilot-approval-package-2026-12-24.md"
+
+
+def _ref(path: str = SNAPSHOT) -> str:
+    return f"{path}#sha256:{hashlib.sha256((ROOT / path).read_bytes()).hexdigest()}"
 
 
 def _line(**overrides: Any) -> dict[str, Any]:
@@ -26,10 +34,63 @@ def _line(**overrides: Any) -> dict[str, Any]:
         "status": "EXECUTED-FAIL",
         "headSha": "abc",
         "recordedAt": "2026-12-24T00:00:00Z",
-        "evidenceRef": "validation/evidence/wave1/phase-a-record.md",
+        "evidenceRef": _ref(),
     }
     base.update(overrides)
     return base
+
+
+def _run(**overrides: Any) -> dict[str, Any]:
+    base = _line(
+        id="s-1",
+        matrix="wave1-B01",
+        kind="intelligence",
+        scenarioId="wave1-B01",
+        condition="C-F",
+        provider="google",
+        model="gemini-2.0-flash",
+        repetition=1,
+        status="EXECUTED-PASS",
+    )
+    base.update(overrides)
+    return base
+
+
+def test_an_evidence_reference_without_a_digest_is_refused_for_every_non_planned_line() -> None:
+    for status in ("EXECUTED-PASS", "EXECUTED-FAIL", "BLOCKED", "NOT EVALUABLE"):
+        with pytest.raises(results.RegisterError, match="SHA-256 digest"):
+            results.validate([_line(status=status, evidenceRef="validation/evidence/wave1/pilot-approval-package.md")], ROOT)
+    results.validate([_line(status="PLANNED", evidenceRef="")], ROOT)
+
+
+@pytest.mark.parametrize("missing", ["scenarioId", "condition", "provider", "model", "repetition"])
+def test_a_scenario_run_without_its_full_identity_is_refused(missing: str) -> None:
+    row = _run()
+    del row[missing]
+    with pytest.raises(results.RegisterError, match="identity is unambiguous"):
+        results.validate([row], ROOT)
+
+
+def test_conditions_providers_and_repetitions_are_different_units_not_retests_of_each_other() -> None:
+    rows = [
+        _run(id="s-1"),
+        _run(id="s-2", condition="A"),
+        _run(id="s-3", provider="openai"),
+        _run(id="s-4", repetition=2),
+    ]
+    results.validate(rows, ROOT)
+    assert len({results.unit_key(r) for r in rows}) == 4
+
+
+def test_the_same_unit_cannot_hold_the_same_attempt_twice_and_a_retest_must_name_its_exact_unit() -> None:
+    with pytest.raises(results.RegisterError, match="already has attempt 1"):
+        results.validate([_run(id="s-1"), _run(id="s-2")], ROOT)
+    first = _run(id="s-1", status="EXECUTED-FAIL")
+    retest = _run(id="s-2", attempt=2, supersedes="s-1", status="EXECUTED-PASS")
+    results.validate([first, retest], ROOT)
+    other_provider = _run(id="s-3", attempt=2, supersedes="s-1", provider="openai")
+    with pytest.raises(results.RegisterError, match="must supersede"):
+        results.validate([first, other_provider], ROOT)
 
 
 def test_the_committed_register_is_valid_and_the_committed_matrices_equal_a_fresh_generation() -> None:
@@ -63,7 +124,7 @@ def test_a_scripted_subject_is_never_genuine_reasoning_and_synthetic_testing_nev
 
 def test_an_evidence_reference_must_exist_and_keep_its_recorded_digest(tmp_path: Path) -> None:
     with pytest.raises(results.RegisterError, match="does not exist"):
-        results.validate([_line(evidenceRef="validation/evidence/wave1/absent.log")], ROOT)
+        results.validate([_line(evidenceRef="validation/evidence/wave1/absent.log#sha256:" + "0" * 64 + "")], ROOT)
     evidence = tmp_path / "e.log"
     evidence.write_text("one", encoding="utf-8")
     good = "e.log#sha256:7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
