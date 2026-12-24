@@ -164,7 +164,7 @@ def test_the_live_pilot_is_refused_without_readiness_and_the_reason_names_every_
     with pytest.raises(readiness.LiveRunRefusedError) as refused:
         pilot.assert_live_allowed_for_pilot(root, None, None)
     message = str(refused.value)
-    assert "spend_ledger_opening_balance_confirmed=FAIL" in message
+    assert "spend_ledger_opening_balance_confirmed" not in message  # confirmed by the Founder declaration of 2026-12-24
     assert "demo_provider_profile_and_credential_resolvable=NOT_ATTESTED" in message
     assert "second_provider" not in message and "two_provider" not in message
 

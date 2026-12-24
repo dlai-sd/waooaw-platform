@@ -4,15 +4,21 @@ import json
 from pathlib import Path
 
 import pytest
-from professional_evaluation.budget import PENDING, EvaluationBudget, OpeningBalanceUnconfirmed, SpendCapExceeded, SpendLedger
+from professional_evaluation.budget import EvaluationBudget, OpeningBalanceUnconfirmed, SpendCapExceeded, SpendLedger
 
 COMMITTED = Path(__file__).resolve().parents[2] / "scripts/professional_evaluation/spend_ledger.v1.json"
 
 
-def test_the_committed_ledger_is_pending_and_refuses_live_runs():
+def test_the_committed_ledger_carries_the_founder_confirmed_opening_entry_and_the_full_guard():
     data = json.loads(COMMITTED.read_text(encoding="utf-8"))
-    assert data["openingBalance"] == PENDING and data["repositoryEvidence"]["recordedPaise"] == 0
+    assert data["openingBalance"] == 0 and data["entries"][0]["date"] == "2026-12-24"
     ledger = SpendLedger(COMMITTED, require_opening=True)
+    assert ledger.opening_confirmed and ledger.remaining_paise() == ledger.cap_paise
+    EvaluationBudget(ledger, real_provider=True)
+
+
+def test_an_unconfirmed_ledger_refuses_live_runs(tmp_path):
+    ledger = SpendLedger(tmp_path / "empty.json", require_opening=True)
     assert not ledger.opening_confirmed
     with pytest.raises(OpeningBalanceUnconfirmed):
         EvaluationBudget(ledger, real_provider=True)
