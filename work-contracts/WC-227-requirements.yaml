@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-227
 contract_path: work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md
-contract_digest: 8b148d104208c57288bc8424c5712a61d6dc2a4382aab024a34bcdf408aae5a0
+contract_digest: 1c807aa847538a886e5230597002d92c29bcbdff1d007571bf3411a59a568ed0
 implementation_scope: true
 result: PLANNED
 
@@ -9,7 +9,7 @@ requirement_defaults: &defaults
   component_owner: Platform IT Expert (Office 10) after Founder acceptance and authorisation; Chief Solution Architect owns the contract
   evidence_class: Executed synthetic customer and Founder journeys through authorised routes, labelled by evidence class, bound to the exact candidate commit
   initial_state: new
-  dependencies: Founder acceptance and execution authorisation (F7); live steps also need F1 to F4; no live spend is assumed
+  dependencies: Founder acceptance and execution authorisation (F7); live steps also need F2, F3 and F4; F1 only for provider parity (canonical table in the contract); no live spend is assumed
   completion_rule: Complete only when the measurable acceptance is met at the recorded head on live or governed evidence; scripted output and a merge never make a row PASS
   residual_risk: Synthetic evidence shows professional behaviour, not real customer adoption or commercial success
   result: PLANNED
@@ -25,7 +25,7 @@ requirements:
     source: Founder assignment sections 4 and 6
     observable_outcome: Trial, Jigsaw and package recommendation per business with recommendation varying by affordability and maturity
     test_path_or_plan: Customer-boundary journeys extending S40 and conversation scenarios; rubric scoring
-    dependencies: D1, D5, F1 to F4
+    dependencies: D1, D5, F2, F3, F4
   - <<: *defaults
     requirement_id: WC227-R003
     source: Founder assignment section 5
@@ -55,8 +55,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R008
     source: Founder assignment sections 6 to 8
-    observable_outcome: Goals, monthly plans and DMA-chosen skill composition judged
-    test_path_or_plan: Goal and planning walk extended; skill choice judged without a supplied skill list
+    observable_outcome: Goals, monthly plans checked against the stated budget, and DMA-chosen skill composition judged
+    test_path_or_plan: Goal and planning walk extended with affordability checks; skill choice judged without a supplied skill list
   - <<: *defaults
     requirement_id: WC227-R009
     source: Founder assignment section 6 last paragraph
@@ -72,8 +72,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R011
     source: Founder assignment section 6 performance observation
-    observable_outcome: Explicitly synthetic performance evidence interpreted correctly and kept labelled
-    test_path_or_plan: Synthetic metrics with known truth compared to the professional's interpretation
+    observable_outcome: Explicitly synthetic performance evidence interpreted correctly, kept labelled, and judged by the business value shown (demonstrated synthetic value only)
+    test_path_or_plan: Synthetic metrics with known truth compared to the professional's interpretation; movement toward objectives recorded in the employment value record
   - <<: *defaults
     requirement_id: WC227-R012
     source: Founder assignment section 7
@@ -102,9 +102,9 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R017
     source: Founder assignment section 8 recovery
-    observable_outcome: Recovery from injected execution failure and provider unavailability without silent loss
-    test_path_or_plan: Failure injection through existing test ports; runner reliability tests extended
-    dependencies: D6
+    observable_outcome: Recovery from injected execution failure and provider unavailability without silent loss; portability tested after F1
+    test_path_or_plan: Failure injection through existing test ports on the single provider; runner reliability tests extended; portability part waits for the second provider
+    dependencies: D1, F2, F3, F4 for single provider; D6 and F1 for portability only
   - <<: *defaults
     requirement_id: WC227-R018
     source: Founder assignment sections 8 and 14
@@ -142,19 +142,20 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R024
     source: Founder assignment section 10
-    observable_outcome: WC-225 conditions, checkpoint identity and snapshot rules reused; no historical substitution
-    test_path_or_plan: compare.py refusal tests and checkpoint binding to historical commits
+    observable_outcome: WC-225 conditions, checkpoint identity and snapshot rules reused; each historical condition run live only if faithfully reproducible, else recorded INCOMPLETE - NOT EVALUABLE
+    test_path_or_plan: compare.py refusal tests; reproducibility test of original commit, configuration, prompt layers, provider and model and identity; WC-225 manifest unaltered
   - <<: *defaults
     requirement_id: WC227-R025
     source: Founder assignment sections 10 and 15
-    observable_outcome: Live baseline and current-implementation conditions executed under governed adapters or reported with effect
-    test_path_or_plan: Live runner through governed ports with cost and latency records
-    dependencies: D1, D6, F1 to F4
+    observable_outcome: Live plain-prompt and current-implementation conditions executed under governed adapters on a single provider, or reported with effect
+    test_path_or_plan: Live runner through governed ports with cost and latency records; readiness scoped so single-provider runs do not need F1
+    dependencies: D1, F2, F3, F4 for single provider; D6 and F1 for the second-provider condition only
   - <<: *defaults
     requirement_id: WC227-R026
     source: Founder assignment section 10
     observable_outcome: Quality, cost, latency and regression per condition and provider
-    test_path_or_plan: Comparison tables against WC-225 tolerances and provider parity gap
+    test_path_or_plan: Comparison tables against WC-225 tolerances and, after F1, the provider parity gap
+    dependencies: D1, F2, F3, F4 for single provider; D6 and F1 for the parity gap only
   - <<: *defaults
     requirement_id: WC227-R027
     source: Founder assignment section 11
@@ -164,9 +165,9 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R028
     source: Founder assignment sections 11 and 14
-    observable_outcome: Consumption, reservations, settlement and value against cost reconciled to the spend ledger
-    test_path_or_plan: Reconciliation of reservation records, consumption and ledger within tolerance
-    dependencies: D2, D9, F2
+    observable_outcome: Consumption, reservations, settlement, expenditure and value against cost, with customer-chargeable units and evaluation-only calls kept apart, reconciled to the spend ledger
+    test_path_or_plan: Reconciliation of reservation records, consumption and ledger within tolerance for both kinds of turn; allowance and total expenditure reported against their separate controls
+    dependencies: D2, D9, F2, F3, F4
   - <<: *defaults
     requirement_id: WC227-R029
     source: Founder assignment sections 14 and 15
@@ -176,8 +177,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R030
     source: Founder assignment section 14
-    observable_outcome: Ten scorecards with every conclusion traceable to conversations, decisions, artifacts, execution evidence and measured costs, negative findings preserved, no offset for breaches
-    test_path_or_plan: Scorecard generation citing records; traceability check from each conclusion to its evidence; floor-first scoring check
+    observable_outcome: Ten scorecards and one employment value record per representative journey, every conclusion traceable to conversations, decisions, artifacts, execution evidence and measured costs, negative findings preserved, no offset for breaches
+    test_path_or_plan: Scorecard generation citing records; each employment value record compares initial conditions, objectives, affordable plans, verified work, synthetic performance, expenditure, gaps and renewal justification, labelling synthetic value apart from real outcomes; floor-first scoring check
   - <<: *defaults
     requirement_id: WC227-R031
     source: Founder assignment section 13
@@ -187,8 +188,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R032
     source: Founder assignment sections 2 and 19
-    observable_outcome: Final report answers the three questions and thirteen outcomes with evidence or stated limitations
-    test_path_or_plan: Outcome-by-outcome check against scorecards
+    observable_outcome: Final report answers the three questions and thirteen outcomes, each EVALUATED - PASS, EVALUATED - FAIL or INCOMPLETE - NOT EVALUABLE, and declares the evaluation complete only if none is INCOMPLETE
+    test_path_or_plan: Outcome-by-outcome check against scorecards; completeness declaration check against the incomplete list
   - <<: *defaults
     requirement_id: WC227-R033
     source: Founder assignment sections 14 and 18
@@ -217,8 +218,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC227-R038
     source: Founder assignment section 15
-    observable_outcome: Spend ceiling enforced with pre-execution estimate and measured actuals
-    test_path_or_plan: Budget guard test; pilot measurement; estimate versus actual
+    observable_outcome: Total evaluation spend ceiling enforced across every call (chargeable and evaluation-only), with pre-execution estimate and measured actuals, separate from the customer allowance
+    test_path_or_plan: Budget guard test; pilot measurement; estimate versus actual; allowance fixed by design before the pilot, not from its measurements
     dependencies: F2, F3
   - <<: *defaults
     requirement_id: WC227-R039
