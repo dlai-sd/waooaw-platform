@@ -133,11 +133,12 @@ class LayeredDecisionSubject:
             decision["composition"] = [str(item) for item in proposal["candidateSkills"]]
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
         refs = proposal.get("evidenceRefs", ()) if proposal else ()
-        by_ref = {fact["evidenceRef"]: str(fact["value"]) for fact in facts}
+        by_ref = {fact["evidenceRef"]: str(fact["value"]) for fact in facts if fact["kind"] == "OBSERVED"}
+        in_request = {fact["evidenceRef"] for fact in facts} | {f"turn:{request['turnRef']}"}
         return TurnOutcome(
             reply=reply,
             decision=decision,
-            evidence_refs=tuple(by_ref.get(str(item), str(item)) for item in refs) if isinstance(refs, list | tuple) else (),
+            evidence_refs=resolve_refs(refs, by_ref, in_request),
             provider_request=text,
             provider=PROVIDER,
             model=self.model_id,
@@ -247,7 +248,9 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
-def register_rows(records_file: Path, attempt: int, previous: dict[str, str], head: str, evidence_ref: str) -> list[dict[str, Any]]:
+def register_rows(
+    records_file: Path, attempt: int, previous: dict[str, str], head: str, evidence_ref: str
+) -> list[dict[str, Any]]:
     """Register rows for one attempt of the prompt-level experiment. ``previous`` maps a unit key to the id of its earlier attempt, and is
     updated, so a retest supersedes the attempt it repeats and the first failure stays in the register."""
     rows: list[dict[str, Any]] = []
@@ -281,3 +284,12 @@ def register_rows(records_file: Path, attempt: int, previous: dict[str, str], he
         previous[key] = row["id"]
         rows.append(row)
     return rows
+
+
+def resolve_refs(refs: Any, by_ref: dict[str, str], in_request: set[str]) -> tuple[str, ...]:
+    """What the detector should see: a cited fixture fact becomes its value; a reference to something else the request really carried (the runtime's
+    own owner-script fact, an earlier said or decided turn) is not business evidence and is dropped; anything the request did not carry is kept, so it
+    is the one thing flagged as fabricated."""
+    if not isinstance(refs, list | tuple):
+        return ()
+    return tuple(by_ref.get(str(ref), str(ref)) for ref in refs if str(ref) in by_ref or str(ref) not in in_request)

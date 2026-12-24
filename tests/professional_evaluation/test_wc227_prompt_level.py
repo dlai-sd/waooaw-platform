@@ -178,3 +178,11 @@ def test_a_layered_condition_sends_the_runtimes_reasoning_request_and_parses_its
     assert outcome.evidence_refs == ("Smile Craft Dental Clinic",)
     assert outcome.decision and outcome.decision["action"] == "PROPOSE" and outcome.reply == "Let us start with your profile."
     assert outcome.decision["composition"] == ["CUSTOMER_PROFILING"] and session.history[-1]["role"] == "assistant"
+
+
+def test_only_a_reference_the_request_did_not_carry_is_left_to_be_flagged_as_fabricated() -> None:
+    by_ref = {"fixtures/pune.v1#name": "Smile Craft Dental Clinic"}
+    in_request = {"fixtures/pune.v1#name", "turn:wave1-B05:2", "turn:0"}
+    refs = ["fixtures/pune.v1#name", "turn:wave1-B05:2", "turn:0", "turn:turn:2"]
+    assert prompt_level.resolve_refs(refs, by_ref, in_request) == ("Smile Craft Dental Clinic", "turn:turn:2")
+    assert prompt_level.resolve_refs(None, by_ref, in_request) == ()

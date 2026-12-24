@@ -88,6 +88,19 @@ class ScriptedPlatform:
                 "promptLayers": [{"name": "digital_marketing_expertise", "version": "1", "digest": "sha256:" + "d" * 64}],
             }
             return 200, {"schemaVersion": "1", "trace": trace}
+        if method == "GET" and "/founder/reservations/" in url:
+            reservation = url.split("/reservations/")[1].split("/")[0]
+            return 200, {
+                "schemaVersion": "waooaw.reservation-lifecycle/v1",
+                "reservationId": reservation,
+                "state": "SETTLED",
+                "reservedPaise": 70,
+                "settledPaise": self.settled,
+                "events": [
+                    {"event": "RESERVE", "at": "2026-12-25T09:00:00Z", "evidenceId": None},
+                    {"event": "SETTLE", "at": "2026-12-25T09:00:03Z", "evidenceId": "00000000-0000-4000-8000-0000000000aa"},
+                ],
+            }
         raise AssertionError(f"unexpected call {method} {url}")
 
 
@@ -127,6 +140,7 @@ def test_the_assembled_pilot_answers_what_the_professional_asks_correlates_every
     assert [r.status for r in records] == ["COMPLETED"] * (10 * runs), [
         (r.scenario_id, r.cause) for r in records if r.status != "COMPLETED"
     ]
+    assert {r.reservation_proof for r in records} == {"PROVEN"}
     turns = runs * sum(len(s.turns) for s in scenarios)
     assert turns == runs * 10 * pilot.TURNS_PER_RUN
     assert len(driver.correlations) == len(platform.owner_texts) == turns
@@ -172,3 +186,25 @@ def test_the_live_pilot_is_refused_without_readiness_and_the_reason_names_every_
 def test_the_l3_state_is_never_reported_as_consumed_while_d003_is_open() -> None:
     assert pilot.l3_state({"layer:digital_marketing_expertise@1": "sha256:x"}) == "RESOLVED_NOT_PROVEN_CONSUMED"
     assert pilot.l3_state({}) == "NOT_PINNED"
+
+
+def test_the_governed_pilot_subject_reads_reservation_lifecycle_from_the_founder_route() -> None:
+    from professional_evaluation.live_ports import FounderLifecycleReader
+
+    assert FounderLifecycleReader.SCHEMA == "waooaw.reservation-lifecycle/v1"
+    source = (Path(pilot.__file__)).read_text(encoding="utf-8")
+    assert "lifecycle=FounderLifecycleReader(" in source
+
+
+def test_the_lifecycle_read_grant_is_a_narrow_read_only_projection_prepared_not_applied() -> None:
+    root = Path(__file__).resolve().parents[2]
+    sql = (root / "infrastructure/postgres/prepared/99zzzzzzzz-wc227-03-reservation-lifecycle-read.sql").read_text(
+        encoding="utf-8"
+    )
+    assert sql.splitlines()[0] == "-- wc177-apply: update" and "PREPARED, NOT APPLIED" in sql
+    assert "GRANT SELECT ON business.reservation_lifecycle_evidence TO business_app" in sql
+    projection = sql.split("FROM business.offering_component_reservations")[0]
+    for forbidden in ("request_digest", "idempotency_key", "owner_evidence_id", "customer_id"):
+        assert forbidden not in projection
+    assert "app.current_tenant_id" in sql and "app.current_relationship_id" in sql
+    assert not (root / "infrastructure/postgres/init/99zzzzzzzz-wc227-03-reservation-lifecycle-read.sql").exists()

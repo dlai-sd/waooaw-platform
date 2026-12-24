@@ -18,7 +18,7 @@ from typing import Any
 
 from .budget import EvaluationBudget, SpendLedger, reconcile_unsettled
 from .live_chain import LiveChainSubject
-from .live_ports import CustomerConversationDriver, FounderTraceReader, TraceBackedSettlement, Transport
+from .live_ports import CustomerConversationDriver, FounderLifecycleReader, FounderTraceReader, TraceBackedSettlement, Transport
 from .readiness import Check, assert_live_run_allowed, evaluate
 from .scenario import Scenario, Turn, load_scenario
 from .synthetic_customer import ResponsiveSubject, load_facts
@@ -88,6 +88,7 @@ def build_governed_subject(
         driver=driver,
         trace=reader,
         settlement=TraceBackedSettlement(reader),
+        lifecycle=FounderLifecycleReader(base_url, tenant_id, relationship_id, founder_headers, transport=transport),
     )
     return budget, subject, driver, reader
 

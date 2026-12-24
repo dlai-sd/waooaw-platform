@@ -257,8 +257,8 @@ class TraceBackedSettlement:
 class FounderLifecycleReader:
     """LifecyclePort over the read-only Founder reservation lifecycle route (architecture/reference/components/wc227-reservation-lifecycle-evidence-route.md).
 
-    The route does not exist until it is built under WC-227 PR-2; until then no reader is wired and the live chain reports the reservation
-    proof UNPROVEN. It returns exactly the events the billing authority's reservation row supports and never an invented one.
+    The route is built under WC-227 PR-2 on a read-only projection of the billing owner's reservation row; without the Founder-approved read grant the
+    route answers 500 and the live chain reports the reservation proof UNPROVEN. It returns exactly the events the billing authority's reservation row supports and never an invented one.
     """
 
     PROVENANCE = PROVENANCE

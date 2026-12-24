@@ -33,6 +33,10 @@ public static class Wc213BRegistration
         services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();
         services.AddScoped<IHeldSkillCandidates, AdmittedSkillCandidates>();
         services.AddScoped<ProfessionalTrace.ProfessionalTurnTraceService>();
+        services.AddSingleton<ReservationLifecycle.IReservationLifecycleStore>(_ =>
+            new ReservationLifecycle.PostgresReservationLifecycleStore(connection)
+        );
+        services.AddScoped<ReservationLifecycle.ReservationLifecycleService>();
         services.AddScoped<IGoalBaselineSource, OperationGoalBaselineSource>();
         services.AddScoped<ImprovementLedgerService>();
         services.AddScoped<ResultEventPublisher>();

@@ -62,3 +62,21 @@ Measurable fitness: for every reservation a live pilot turn creates, the Founder
 ## 7. Out of scope
 
 Write paths; customer-visible lifecycle; billing rules, prices or allowances; any WC-226 gap (halt gate, runway notification, billing decoupling); Production.
+
+## 8. Implementation (WC-227 PR-2) and the authority gate
+
+The table in section 2 belongs to the billing owner (`wbe_owner`) and the Business Platform role holds no grant on it, so a direct read would be an authority
+change. The route is therefore built on a narrow, read-only projection, `business.reservation_lifecycle_evidence`, prepared in
+`infrastructure/postgres/prepared/99zzzzzzzz-wc227-03-reservation-lifecycle-read.sql`:
+
+| Property | Value |
+|---|---|
+| Columns | reservation id, tenant, relationship, component, state, reserved and actual marked-up paise, reserved and settled timestamps, the two evidence ids |
+| Never carried | request digest, idempotency key, owner evidence id, customer id, any payload |
+| Scope | The view filters to `app.current_tenant_id` and `app.current_relationship_id`, so even a wrong query cannot read another relationship |
+| Grant | `SELECT` to `business_app` only; `REVOKE ALL FROM PUBLIC`; reversible by `DROP VIEW` |
+| Status | **Prepared, not applied.** Applying it is a Founder decision (new read authority). Until then the route answers 500 on a missing view and the live chain reports the reservation proof UNPROVEN, never PROVEN |
+
+Code: `Services/ReservationLifecycle/ReservationLifecycle.cs` (projection and contradiction refusal), `Controllers/FounderReservationLifecycleController.cs`
+(Founder gate, scope, 400, 404, 500), registration in `Wc213BRegistration.cs`. Tests: `Wc227ReservationLifecycleTests` (11) and the pilot assembly rehearsal,
+which now proves every rehearsed turn PROVEN through `FounderLifecycleReader`.
