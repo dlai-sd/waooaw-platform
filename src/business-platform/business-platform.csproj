@@ -12,7 +12,8 @@
         <AssemblyName>BusinessPlatform</AssemblyName>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <!-- Where each admitted professional's declared data lives (planner declaration, requirement set, expert identity). -->
-        <DeclaredDataRoot Condition="'$(DeclaredDataRoot)' == ''">$(MSBuildProjectDirectory)/../</DeclaredDataRoot>
+        <DeclaredDataRoot Condition="'$(DeclaredDataRoot)' == ''"
+            >$(MSBuildProjectDirectory)/../</DeclaredDataRoot>
     </PropertyGroup>
 
     <ItemGroup>
@@ -78,7 +79,8 @@
             Include="../../tests/fixtures/professional-intelligence/professionals/**/planner-declaration.v1.json;../../tests/fixtures/professional-intelligence/professionals/**/induction-requirements.v1.json;../../tests/fixtures/professional-intelligence/professionals/**/expert-identity.v1.json"
             Link="Declared/fixtures/%(RecursiveDir)%(Filename)%(Extension)"
             CopyToOutputDirectory="PreserveNewest"
-        /><Content
+        />
+        <Content
             Include="../digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
             Link="AgentPackages/%(Filename)%(Extension)"
             CopyToOutputDirectory="PreserveNewest"
