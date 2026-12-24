@@ -245,7 +245,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         bp_base_url=bp_base_url,
         billing_base_url=wbe_spend_base_url,
         credentials=Path(workload_credentials) if workload_credentials else None,
-        data_directory=Path(os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "dma"),  # noqa: ASYNC240 - one-time path resolution at start-up
+        data_directory=Path(os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "declared"),  # noqa: ASYNC240 - one-time path resolution at start-up
         environment=os.getenv("WAOOAW_ENVIRONMENT", ""),
         observation_handler=getattr(application.state, "observation_tool_handler", None),
         llm_handler=getattr(application.state, "llm_tool_handler", None),

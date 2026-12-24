@@ -5,7 +5,7 @@
 // The professional's portrait, cut from the family picture (head, neck and collar), and the identity line that always shows
 // the name the customer chose beside the profession, so a name never hides what the professional is.
 
-import { useExpert } from '@/lib/workbench/expert';
+import { AVATAR_PATH, useExpert } from '@/lib/workbench/expert';
 import { useExperienceCopy } from '@/lib/workbench/experience-copy';
 
 export function ExpertAvatar({ size = 40 }: { size?: number }) {
@@ -16,7 +16,7 @@ export function ExpertAvatar({ size = 40 }: { size?: number }) {
       alt={copy.avatarAlt}
       className="expert-avatar"
       height={size}
-      src="/agents/dma-avatar.png"
+      src={AVATAR_PATH}
       style={{ inlineSize: size, blockSize: size }}
       width={size}
     />

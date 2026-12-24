@@ -177,27 +177,6 @@ BASELINE = {
     "web/config/blogs.ts",
     "web/config/professionals.ts",
     "web/lib/professional-journey-content.ts",
-    # WC-174 boundary debt, listed explicitly. Owner: the WC-174 owner with the Founder. Each is (a) a display name,
-    # public catalogue slug or path data; the intended clean fix is to read it from the professional's declaration.
-    # Requirement ref fixed by the DMA contract and pinned by BP tests; fix: read refs from the declared requirement set.
-    "src/business-platform/Services/AgentOperation/ProfileFieldCatalog.cs",
-    "src/business-platform/Services/TrialPlanner/TrialPlannerFactWriter.cs",
-    # Professional type id keying the loop switch; fix: enumerate declared professional types.
-    "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-    # Per-professional data directory name; fix: neutral directory or declared default.
-    "src/professional-runtime/main.py",
-    # Display name and avatar of the expert; fix: read from the catalogue.
-    "src/business-platform/Services/ExpertName.cs",
-    "web/lib/workbench/expert.ts",
-    "web/components/customer-workbench/ExpertIdentity.tsx",
-    # Public catalogue slug; fix: read from the catalogue.
-    "web/config/public-offer.ts",
-    "web/lib/public-home-content.ts",
-    # Strategy page family path; fix: neutral family name.
-    "web/middleware.ts",
-    # Test fixture requirement refs ('DMA-IND-nnn') pinned by web/lib/workbench/model.test.ts through the declared profile
-    # field mapping; owner: WC-174 owner; fix: read the refs from the declared requirement set, then rename the fixtures.
-    "web/components/operation/operation-test-data.ts",
 }
 
 

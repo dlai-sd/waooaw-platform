@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 254,
-   "digest": "c46656c87eb86293",
+   "files": 256,
+   "digest": "534d900cbf00a4bc",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 550,
-   "digest": "83f17fccf135d1fe",
+   "files": 554,
+   "digest": "ec4abc22000236aa",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -25,8 +25,8 @@
    ]
   },
   "ai-runtime": {
-   "files": 86,
-   "digest": "1da2e163553f74bf",
+   "files": 87,
+   "digest": "7d0d2e5dee5dec66",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 214,
-   "digest": "062a74a3d667ee3f",
+   "digest": "8fafc8c3e7d7c6b3",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1030,
-   "digest": "20245ba5b24ea10f",
+   "files": 1033,
+   "digest": "e73c1483821206ad",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "fcf062e7121c0870",
+   "digest": "819b3e564716d76e",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

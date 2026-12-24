@@ -120,6 +120,17 @@ class SpendLedger:
         if self.spent_paise >= self.cap_paise:
             raise SpendCapExceeded(f"cumulative evaluation spend has reached the cap of {self.cap_paise} paise")
 
+    def assert_headroom(self, ceiling_paise: float, *, stage: str | None = None) -> None:
+        """Refuse BEFORE a chargeable call when its maximum cost would pass the cumulative cap or 120 percent of the stage."""
+        self.assert_live_allowed()
+        if self.spent_paise + ceiling_paise > self.cap_paise:
+            raise SpendCapExceeded(f"a turn of up to {ceiling_paise} paise would pass the cap of {self.cap_paise} paise")
+        if stage is not None:
+            if stage not in STAGE_ALLOCATIONS_PAISE:
+                raise ValueError(f"unknown stage {stage!r}")
+            if self.stage_spent_paise(stage) + ceiling_paise > self.stage_limits_paise()[stage] * HALT_FACTOR:
+                raise StageHalt(f"a turn of up to {ceiling_paise} paise would pass 120 percent of stage {stage}")
+
     def charge(
         self,
         cost_paise: float,
@@ -222,6 +233,11 @@ class EvaluationBudget(RunBudget):
         self.stage = stage
         self.reserve_for = reserve_for
         self.run_cost_paise = 0.0
+
+    def assert_headroom(self, ceiling_paise: float) -> None:
+        """The pre-call check for one turn of at most ``ceiling_paise``; a scripted run without a ledger has nothing to check."""
+        if self.ledger is not None:
+            self.ledger.assert_headroom(ceiling_paise, stage=self.stage)
 
     def charge_cost(self, cost_paise: float, *, provider: str, model: str) -> None:
         if self.ledger is not None:

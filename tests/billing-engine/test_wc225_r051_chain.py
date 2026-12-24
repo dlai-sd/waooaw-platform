@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -126,6 +127,67 @@ def test_one_chain_estimate_reserve_meter_settle_release_replay_expiry_and_refus
             await service.reserve(identity(fresh, units_digest="e" * 64), 3)
         assert turn.run([EstimateItem(fresh["component"], 3)], {}, False) == "STOPPED"
         assert turn.model_calls == calls
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+BP_RESERVATIONS = (
+    Path(__file__).resolve().parents[2] / "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs"
+)
+
+
+def test_the_python_clamp_mirror_is_the_rule_the_business_platform_code_applies() -> None:
+    """The mirror above is only evidence while the C# rule is the same: settle min(units, hold), the hold never below one."""
+    source = BP_RESERVATIONS.read_text(encoding="utf-8")
+    assert "var heldUnits = Math.Max(1, held.MaximumUnits);" in source
+    assert "actualUnits = Math.Min(spend.Units, heldUnits);" in source
+
+
+@pytest.mark.integration
+def test_reserved_equals_settled_plus_released_with_the_clamp_above_the_hold_and_a_replay_changing_nothing(world) -> None:  # noqa: F811
+    """Runs in CI against Postgres (WC134_METER_POSTGRES_ADMIN_URL). Every unit held ends settled or released, never lost."""
+    from sqlalchemy import text
+
+    from meter.allowance_service import OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def totals(tenant: str, relationship: str) -> tuple[int, int, int]:
+        async with sessions() as session:
+            row = (
+                await session.execute(
+                    text(
+                        "SELECT COALESCE(SUM(maximum_units), 0), "
+                        "COALESCE(SUM(actual_units) FILTER (WHERE state = 'SETTLED'), 0), "
+                        "COALESCE(SUM(maximum_units) FILTER (WHERE state = 'RESERVED'), 0) "
+                        "FROM business.offering_component_reservations "
+                        "WHERE tenant_id = :t AND relationship_id = :r"
+                    ),
+                    {"t": tenant, "r": relationship},
+                )
+            ).one()
+        return int(row[0]), int(row[1]), int(row[2])
+
+    async def run() -> None:
+        row = await seed(sessions, granted=10)
+        service = OfferingAllowanceService(sessions, SETTINGS)
+        holds = [(1, 3), (3, 1), (2, 0)]  # (held, reported by the metered use); the Business Platform settles min(reported, held)
+        for index, (held_units, reported) in enumerate(holds):
+            who = identity(row, units_digest=f"{index}" * 64)
+            held = await service.reserve(who, held_units)
+            actual = settle_units(reported, held.maximum_units)
+            evidence = uuid4()
+            await service.settle(who, held.reservation_id, actual, evidence)
+            assert (await service.settle(who, held.reservation_id, actual, evidence)).replayed is True
+        pending = await service.reserve(identity(row, units_digest="9" * 64), 2)
+        assert pending.state == "RESERVED"
+
+        held_total, settled, still_reserved = await totals(row["tenant"], row["relationship"])
+        reserved, settled_units, fenced = await _allocation(sessions, row)
+        released = held_total - settled - still_reserved
+        assert (held_total, settled, released, still_reserved) == (8, 2, 4, 2)
+        assert settled == settled_units and reserved == still_reserved and fenced is False
         await engine.dispose()
 
     asyncio.run(run())

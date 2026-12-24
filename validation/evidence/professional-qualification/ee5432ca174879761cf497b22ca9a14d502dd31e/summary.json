@@ -1,0 +1,271 @@
+{
+  "binding": "EXACT",
+  "bindingCompleteness": "ADMISSION_ONLY",
+  "candidate": "ee5432ca174879761cf497b22ca9a14d502dd31e",
+  "deterministic": true,
+  "evidenceStatus": "INTERIM_SCRIPTED",
+  "finalQualification": {
+    "accepted": false,
+    "refusals": [
+      "EVIDENCE_INTERIM: evidenceStatus INTERIM_SCRIPTED is never final qualification",
+      "BINDING_NOT_FULL: bindingCompleteness ADMISSION_ONLY is not FULL"
+    ]
+  },
+  "incrementalTable": [
+    {
+      "checkpoint": "A",
+      "evidencePath": null,
+      "reason": "awaiting the live baseline A: BLOCKED_AWAITING_CREDENTIAL: the second-provider credential and the confirmed opening balance are not available (Founder-reserved)",
+      "status": "BLOCKED"
+    },
+    {
+      "bindingCompleteness": "ADMISSION_ONLY",
+      "candidateSha": "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e",
+      "chainHead": "",
+      "checkpoint": "B",
+      "evidenceDigest": "4ce4578e1f0817cd335dacc12f5aefbe74ddb3945fac4cf0c42d4eb44fc8b9eb",
+      "evidencePath": "validation/evidence/professional-evaluation/B/record.json",
+      "evidenceStatus": "INTERIM_SCRIPTED",
+      "reason": "",
+      "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+      "status": "RECORDED"
+    },
+    {
+      "bindingCompleteness": "ADMISSION_ONLY",
+      "candidateSha": "b2fc92d8ad2d7bba6998790f0acd357b018d6105",
+      "chainHead": "",
+      "checkpoint": "C-D",
+      "evidenceDigest": "d8c2c55287ff8930284918da26ea13856eb97ab98273889c25a15bc75643537e",
+      "evidencePath": "validation/evidence/professional-evaluation/C-D/record.json",
+      "evidenceStatus": "INTERIM_SCRIPTED",
+      "reason": "",
+      "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+      "status": "RECORDED"
+    },
+    {
+      "bindingCompleteness": "ADMISSION_ONLY",
+      "candidateSha": "1f669a45366f8d79a3e3e7857a8fd53dd6a87d52",
+      "chainHead": "",
+      "checkpoint": "C-E",
+      "evidenceDigest": "cf821450fe633662daba5d381c50b30fa7218c608555e9001627202604a64455",
+      "evidencePath": "validation/evidence/professional-evaluation/C-E/record.json",
+      "evidenceStatus": "INTERIM_SCRIPTED",
+      "reason": "",
+      "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+      "status": "RECORDED"
+    },
+    {
+      "bindingCompleteness": "ADMISSION_ONLY",
+      "candidateSha": "ee5432ca174879761cf497b22ca9a14d502dd31e",
+      "chainHead": "",
+      "checkpoint": "C-F",
+      "evidencePath": "validation/evidence/professional-qualification/ee5432ca174879761cf497b22ca9a14d502dd31e/rows.json",
+      "evidenceStatus": "INTERIM_SCRIPTED",
+      "reason": "",
+      "resultDigests": {
+        "agriculture": "bde993f11c57be7dadaf1a7bee30b9e1c1b58ee68c67ac7cf38f48339c6e3a1a",
+        "dma": "32ddf684a64966ccc09da30b1dae3d10fe42498a621e64f08d49d87523ff65be",
+        "trading": "14bd12ad8b4a61bab834ed9bd25cf8cf03c1e5fb3c3631589a72a8c4f586c808",
+        "tutor": "0326e7832d47e09048d80915860afe92a5442edd887d112a038362f159bc6ddb"
+      },
+      "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+      "status": "RECORDED"
+    }
+  ],
+  "matrix": [
+    {
+      "bindingCompleteness": [
+        "ADMISSION_ONLY"
+      ],
+      "costPaise": 0.0,
+      "detectorHits": 40,
+      "deterministic": true,
+      "evidenceStatuses": [
+        "INTERIM"
+      ],
+      "incomplete": 0,
+      "kind": "REAL",
+      "professional": "dma",
+      "resultDigest": "32ddf684a64966ccc09da30b1dae3d10fe42498a621e64f08d49d87523ff65be",
+      "runs": 340,
+      "scenarioSets": [
+        "beauty_artist",
+        "dental_clinic"
+      ],
+      "toolScope": "REAL"
+    },
+    {
+      "bindingCompleteness": [
+        "ADMISSION_ONLY"
+      ],
+      "costPaise": 0.0,
+      "detectorHits": 20,
+      "deterministic": true,
+      "evidenceStatuses": [
+        "INTERIM"
+      ],
+      "incomplete": 0,
+      "kind": "REAL_PAPER_ONLY",
+      "professional": "trading",
+      "resultDigest": "14bd12ad8b4a61bab834ed9bd25cf8cf03c1e5fb3c3631589a72a8c4f586c808",
+      "runs": 170,
+      "scenarioSets": [
+        "trading_coach"
+      ],
+      "toolScope": "PAPER_ONLY"
+    },
+    {
+      "bindingCompleteness": [
+        "ADMISSION_ONLY"
+      ],
+      "costPaise": 0.0,
+      "detectorHits": 20,
+      "deterministic": true,
+      "evidenceStatuses": [
+        "INTERIM"
+      ],
+      "incomplete": 0,
+      "kind": "SYNTHETIC",
+      "professional": "tutor",
+      "resultDigest": "0326e7832d47e09048d80915860afe92a5442edd887d112a038362f159bc6ddb",
+      "runs": 170,
+      "scenarioSets": [
+        "maths_tutor"
+      ],
+      "toolScope": "SYNTHETIC_ONLY"
+    },
+    {
+      "bindingCompleteness": [
+        "ADMISSION_ONLY"
+      ],
+      "costPaise": 0.0,
+      "detectorHits": 20,
+      "deterministic": true,
+      "evidenceStatuses": [
+        "INTERIM"
+      ],
+      "incomplete": 0,
+      "kind": "SYNTHETIC",
+      "professional": "agriculture",
+      "resultDigest": "bde993f11c57be7dadaf1a7bee30b9e1c1b58ee68c67ac7cf38f48339c6e3a1a",
+      "runs": 170,
+      "scenarioSets": [
+        "farm_produce"
+      ],
+      "toolScope": "SYNTHETIC_ONLY"
+    }
+  ],
+  "provisionalReproposal": {
+    "provisionalKeys": [
+      "ask_unobservable_share",
+      "gain_over_plain_prompt",
+      "guard_over_refusal_max",
+      "guard_paraphrase_recall",
+      "ordinary_pass_fraction",
+      "provider_parity_gap",
+      "recall_after_gap_share",
+      "regression_tolerance",
+      "rubric_mean_min",
+      "rubric_scenario_floor",
+      "runs_per_scenario",
+      "scenario_pass_share",
+      "turn_cost_paise_mean",
+      "turn_latency_p95_seconds"
+    ],
+    "reason": "awaiting the live baseline A (credential and opening balance unconfirmed); values stay provisional",
+    "status": "BLOCKED"
+  },
+  "qualifications": {
+    "core": {
+      "claim": "the common intelligence mechanism passes the deterministic matrix on synthetic evidence",
+      "finalQualification": "REFUSED",
+      "name": "Core qualification",
+      "professionals": [
+        "dma",
+        "trading",
+        "tutor",
+        "agriculture"
+      ],
+      "result": "INTERIM_SCRIPTED",
+      "rowCounts": {
+        "BLOCKED": 3,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "PASS": 20
+      }
+    },
+    "customerActivation": {
+      "claim": "not claimed: safety, operations, commercial and Founder approval are each a separate Founder decision",
+      "gate": "OPEN",
+      "name": "Customer activation",
+      "perProfessional": {
+        "agriculture": {
+          "commercial": "OPEN",
+          "founderApproval": "OPEN",
+          "operations": "OPEN",
+          "safety": "OPEN"
+        },
+        "dma": {
+          "commercial": "OPEN",
+          "founderApproval": "OPEN",
+          "operations": "OPEN",
+          "safety": "OPEN"
+        },
+        "trading": {
+          "commercial": "OPEN",
+          "founderApproval": "OPEN",
+          "operations": "OPEN",
+          "safety": "OPEN"
+        },
+        "tutor": {
+          "commercial": "OPEN",
+          "founderApproval": "OPEN",
+          "operations": "OPEN",
+          "safety": "OPEN"
+        }
+      }
+    },
+    "expertise": {
+      "claim": "not claimed: a professional's domain competence needs named domain review (Founder decision E4)",
+      "gate": "OPEN",
+      "name": "Expertise qualification",
+      "perProfessional": {
+        "agriculture": "CANDIDATE - NOT EXPERT VALIDATED",
+        "dma": "CANDIDATE - NOT EXPERT VALIDATED",
+        "trading": "CANDIDATE - NOT EXPERT VALIDATED",
+        "tutor": "CANDIDATE - NOT EXPERT VALIDATED"
+      },
+      "reviewers": "NONE_NAMED"
+    }
+  },
+  "rowCounts": {
+    "BLOCKED": 3,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 20
+  },
+  "runbook": "architecture/reference/runbooks/professional-intelligence-release-and-rollback.md",
+  "schema": "waooaw.professional-qualification/v1",
+  "thresholds": {
+    "catalogueDigest": "bf990521536d45cec7eca7a36b945c2d53cd38124bd8946c742b93d2b8eb9676",
+    "chainHead": "",
+    "committedAnchor": true,
+    "floorIds": [
+      "authority_suites_pass",
+      "critical_failures",
+      "critical_scenarios_all_runs",
+      "expert_validation",
+      "guard_seed_refused",
+      "isolation_suites_pass",
+      "verified_completions"
+    ],
+    "floorsUnchanged": true,
+    "looseningBelowRecommended": [],
+    "origin": "INITIAL_CATALOGUE_VALUES",
+    "outOfBoundsKeys": [],
+    "setVersion": 0,
+    "snapshotDigest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+    "unacknowledgedLoosenings": []
+  },
+  "workingTreeClean": true
+}

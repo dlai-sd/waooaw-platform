@@ -280,7 +280,18 @@
         "degradationBehavior": { "type": "string", "minLength": 1 },
         "compatibility": { "$ref": "#/$defs/schemaReference" },
         "nonGoalExemption": { "$ref": "#/$defs/nonGoalExemption" },
-        "conversationOperation": { "$ref": "#/$defs/conversationOperation" }
+        "conversationOperation": { "$ref": "#/$defs/conversationOperation" },
+        "l3Layer": { "$ref": "#/$defs/l3Layer" }
+      }
+    },
+    "l3Layer": {
+      "description": "WC-225 CS-13 (closure package 5.9): the L3 domain prompt layer the skill is served with, by name and version. Business Platform resolves it at hire and pins the published version and its digest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": "integer", "minimum": 1 }
       }
     }
   }

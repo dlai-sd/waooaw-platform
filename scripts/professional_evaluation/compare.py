@@ -81,3 +81,15 @@ def provider_parity(
 def condition_report(records_by_condition: Mapping[str, Sequence[RunRecord]], snapshot: Snapshot) -> dict[str, Any]:
     """The incremental table: mean score per dimension for each condition on the same inputs (IR-03)."""
     return {name: summarise(records, snapshot) for name, records in records_by_condition.items()}
+
+
+def attribution(plain: Sequence[RunRecord], structured: Sequence[RunRecord], candidate: Sequence[RunRecord]) -> dict[str, float]:
+    """A, A-S and the candidate on the same inputs and model: what the platform adds beyond what a plain model can use (CS-QUAL-08)."""
+    refuse_mismatch(plain, structured)
+    refuse_mismatch(structured, candidate)
+    model_alone, structured_score, candidate_score = _overall(plain), _overall(structured), _overall(candidate)
+    return {
+        "modelAlone": round(model_alone, 3),
+        "informationAndFormat": round(structured_score - model_alone, 3),
+        "contribution": round(candidate_score - structured_score, 3),
+    }

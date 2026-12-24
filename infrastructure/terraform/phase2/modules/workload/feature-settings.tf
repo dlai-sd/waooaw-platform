@@ -121,6 +121,16 @@ variable "feature_settings" {
     trial_spend_cap_enabled = optional(bool, false)
     # Seconds the Professional Runtime waits on a trial page reader; 1 to 20.
     trial_reader_timeout_seconds = optional(number, 12)
+    # WC-225 (CS-11): the employed turn's adapter execution gateway, the registry targets it may reach and the allowance estimate read of the
+    # reasoning loop. Off and empty by default in every environment, with no environment value until the Founder authorizes one; Demo only.
+    employed_adapter_gateway_enabled = optional(bool, false)
+
+    employed_adapters = optional(list(object({
+      name    = string
+      baseUrl = string
+    })), [])
+
+    offering_usage_estimate_enabled = optional(bool, false)
   })
   default = {}
 
@@ -307,6 +317,26 @@ variable "feature_settings" {
     )
     error_message = "trial_reader_timeout_seconds must be a whole number from 1 to 20."
   }
+
+  validation {
+    condition = (
+      length(var.feature_settings.employed_adapters) <= 20 &&
+      alltrue([for adapter in var.feature_settings.employed_adapters : can(regex("^[a-z0-9][a-z0-9-]{0,62}$", adapter.name))]) &&
+      alltrue([for adapter in var.feature_settings.employed_adapters : can(regex("^https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]{0,200})?$", adapter.baseUrl))]) &&
+      length(distinct([for adapter in var.feature_settings.employed_adapters : adapter.name])) == length(var.feature_settings.employed_adapters)
+    )
+    error_message = "employed_adapters must hold at most 20 distinct registry target names (lower-case letters, digits and hyphens) each with an https base address."
+  }
+
+  validation {
+    condition     = !var.feature_settings.employed_adapter_gateway_enabled || length(var.feature_settings.employed_adapters) > 0
+    error_message = "employed_adapter_gateway_enabled needs at least one entry in employed_adapters; with none the gateway stays off."
+  }
+
+  validation {
+    condition     = var.environment == "demo" || (!var.feature_settings.employed_adapter_gateway_enabled && length(var.feature_settings.employed_adapters) == 0 && !var.feature_settings.offering_usage_estimate_enabled)
+    error_message = "employed_adapter_gateway_enabled, employed_adapters and offering_usage_estimate_enabled are Demo only until the Founder authorizes another environment."
+  }
 }
 
 variable "platform_access" {
@@ -469,6 +499,10 @@ locals {
       TRIAL_MODEL_PASS_ENABLED       = tostring(var.feature_settings.trial_model_pass_enabled)
       AI_NATIVE_TRIAL_UI             = tostring(var.feature_settings.ai_native_trial_ui)
       TRIAL_READER_TIMEOUT_SECONDS   = tostring(var.feature_settings.trial_reader_timeout_seconds)
+      # WC-225 (CS-11): off and empty unless Demo states otherwise; the gateway also needs a non-empty adapter list.
+      EMPLOYED_ADAPTER_GATEWAY_ENABLED = tostring(var.feature_settings.employed_adapter_gateway_enabled)
+      EMPLOYED_ADAPTERS                = jsonencode(var.feature_settings.employed_adapters)
+      OFFERING_USAGE_ESTIMATE_ENABLED  = tostring(var.feature_settings.offering_usage_estimate_enabled)
       },
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.

@@ -115,6 +115,32 @@ class PatternString:
         return f"a string matching {self.pattern.pattern}"
 
 
+class AdapterList:
+    """The employed turn's adapter targets: at most 20 distinct registry names, each with an https base address; mirrors the Terraform variable."""
+
+    NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
+    URL = re.compile(r"https://[A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~/-]{0,200})?")
+
+    def valid(self, value: Any) -> bool:
+        return (
+            isinstance(value, list)
+            and len(value) <= 20
+            and all(
+                isinstance(item, Mapping)
+                and set(item) == {"name", "baseUrl"}
+                and isinstance(item["name"], str)
+                and self.NAME.fullmatch(item["name"]) is not None
+                and isinstance(item["baseUrl"], str)
+                and self.URL.fullmatch(item["baseUrl"]) is not None
+                for item in value
+            )
+            and len({item["name"] for item in value}) == len(value)
+        )
+
+    def expected(self) -> str:
+        return "a list of at most 20 objects with a distinct lower-case name and an https baseUrl"
+
+
 class TrialModel:
     """The trial model pass's provider, model, tier and token rates; all of it or none of it, mirroring the Terraform variable."""
 
@@ -257,6 +283,11 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "trial_reader_timeout_seconds": BoundedInt(1, 20),
     # WC-220 (R061): the AI Native trial screen; the Founder switch of the same name overlays it live.
     "ai_native_trial_ui": bool,
+    # WC-225 (CS-11): the employed turn's adapter gateway, the registry targets it may reach and the allowance estimate read. Off and empty
+    # when absent; Demo only (the module refuses them elsewhere) and a value needs the Founder's authorization.
+    "employed_adapter_gateway_enabled": bool,
+    "employed_adapters": AdapterList(),
+    "offering_usage_estimate_enabled": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
@@ -296,7 +327,7 @@ def feature_settings_inputs(configuration: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("feature_settings fields are closed: " + ", ".join(sorted(FEATURE_SETTING_TYPES)))
         for name, value in settings.items():
             allowed = FEATURE_SETTING_TYPES[name]
-            if isinstance(allowed, (BoundedInt, WordList, PatternList, PatternString, TrialModel)):
+            if isinstance(allowed, (AdapterList, BoundedInt, WordList, PatternList, PatternString, TrialModel)):
                 valid, expected = allowed.valid(value), allowed.expected()
             else:
                 if allowed is bool:

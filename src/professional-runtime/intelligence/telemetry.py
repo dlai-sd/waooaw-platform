@@ -13,7 +13,7 @@ import logging
 import re
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from tool_catalogue import CREDENTIAL_LOOKING
@@ -75,9 +75,36 @@ class OperatorAnswers:
     executed: list[dict[str, str]]
     verification: str | None
     reason: dict[str, Any]
+    step_index: int | None = None
+    prompt_layers: list[dict[str, str]] = field(default_factory=list)
+    stop_boundary_index: int | None = None
+    verifier_verdict: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def _layers(binding: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Name, version and digest of each pinned prompt layer; a pin without all three identifiers is left out."""
+    layers: list[dict[str, str]] = []
+    for pin in binding.get("promptLayerPins") or ():
+        if isinstance(pin, Mapping):
+            found = {key: safe_id(pin.get(key)) for key in ("name", "version", "digest")}
+            if all(found.values()):
+                layers.append({key: str(value) for key, value in found.items()})
+    return layers[:16]
+
+
+def _verdict(record: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The verdict slot as the verdict, the evidence ids and the note digest; never the note."""
+    slot = record.get("verdict")
+    if not isinstance(slot, Mapping):
+        return None
+    return {
+        "verdict": safe_id(slot.get("verdict")),
+        "evidenceRefs": _ids(slot.get("evidenceRefs")),
+        "noteDigest": safe_id(slot.get("noteDigest")),
+    }
 
 
 def _ids(items: Any) -> list[str]:
@@ -146,6 +173,12 @@ def operator_answers(
         executed=_executed(record),
         verification=safe_id(record.get("verification")),
         reason={"outcome": safe_id(outcome), "kind": outcome_kind(outcome)},
+        step_index=_whole(record.get("stepIndex")) if type(record.get("stepIndex")) is int else None,
+        prompt_layers=_layers(binding),
+        stop_boundary_index=(
+            _whole(record.get("stepIndex")) if outcome in STOPPED_REASONS and type(record.get("stepIndex")) is int else None
+        ),
+        verifier_verdict=_verdict(record),
     )
 
 

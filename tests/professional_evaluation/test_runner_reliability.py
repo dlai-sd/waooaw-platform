@@ -1,6 +1,7 @@
 # Implements: architecture/reference/components/professional-intelligence-2-evaluation-and-baselines-build-pack.md §8
 # Constitutional basis: C-049, C-059
 import json
+from dataclasses import replace
 from decimal import Decimal
 
 from conftest import CATALOGUE, build_snapshot_file, make_scenario
@@ -14,15 +15,16 @@ from professional_evaluation.runner import (
     summarise,
 )
 from professional_evaluation.snapshot import load_snapshot
-from professional_evaluation.subjects import TurnOutcome
+from professional_evaluation.subjects import GOVERNED_CHAIN, PROVEN, SCRIPTED, TurnOutcome
 from visitor_simulation.customer import CostCapExceeded, RunBudget
 
 
 class Scripted:
     """A subject returning chosen outcomes in turn, so a run is fully determined by the test."""
 
-    def __init__(self, outcomes, condition="C-F", model_id="m1"):
+    def __init__(self, outcomes, condition="C-F", model_id="m1", evidence_class=SCRIPTED):
         self.condition, self.model_id, self._outcomes, self._index = condition, model_id, list(outcomes), 0
+        self.evidence_class = evidence_class
 
     def turn(self, session, owner_says):
         outcome = self._outcomes[self._index % len(self._outcomes)]
@@ -61,14 +63,27 @@ def test_a_run_records_the_binding_status_and_only_c_f_with_a_full_binding_is_fi
     scenario = make_scenario()
     interim = run_scenario(Scripted([GOOD]), scenario, seed=0, snapshot=snapshot, budget=RunBudget())
     assert (interim.evidence_status, interim.binding_completeness) == ("INTERIM", ADMISSION_ONLY)
+    snapshot.receipt_verified = True  # CS-QUAL-05: FINAL needs a Founder snapshot whose receipt was verified
+    governed = replace(GOOD, evidence_class=GOVERNED_CHAIN, reservation_proof=PROVEN)  # 759-R03/R04: provenance, not a label
     final = run_scenario(
-        Scripted([GOOD]), scenario, seed=0, snapshot=snapshot, budget=RunBudget(), binding="b1", binding_completeness=FULL
+        Scripted([governed], evidence_class=GOVERNED_CHAIN),
+        scenario,
+        seed=0,
+        snapshot=snapshot,
+        budget=RunBudget(),
+        binding="b" * 64,
+        binding_completeness=FULL,
     )
     assert (
         final.evidence_status == "FINAL" and final.chain_head == snapshot.chain_head and final.set_version == snapshot.set_version
     )
     not_final = run_scenario(
-        Scripted([GOOD], condition="C-E"), scenario, seed=0, snapshot=snapshot, budget=RunBudget(), binding_completeness=FULL
+        Scripted([governed], condition="C-E", evidence_class=GOVERNED_CHAIN),
+        scenario,
+        seed=0,
+        snapshot=snapshot,
+        budget=RunBudget(),
+        binding_completeness=FULL,
     )
     assert not_final.evidence_status == "INTERIM"
 

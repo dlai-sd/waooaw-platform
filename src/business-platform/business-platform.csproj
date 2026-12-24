@@ -11,6 +11,9 @@
         <RootNamespace>Waooaw.BusinessPlatform</RootNamespace>
         <AssemblyName>BusinessPlatform</AssemblyName>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+        <!-- Where each admitted professional's declared data lives (planner declaration, requirement set, expert identity). -->
+        <DeclaredDataRoot Condition="'$(DeclaredDataRoot)' == ''"
+            >$(MSBuildProjectDirectory)/../</DeclaredDataRoot>
     </PropertyGroup>
 
     <ItemGroup>
@@ -63,6 +66,18 @@
         <Content
             Include="../digital-marketing-agent/integration/business-platform/*.json"
             Link="Catalog/Professionals/%(Filename)%(Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+        <Content
+            Include="$(DeclaredDataRoot)**/planner-declaration.v1.json;$(DeclaredDataRoot)**/induction-requirements.v1.json;$(DeclaredDataRoot)**/expert-identity.v1.json"
+            Exclude="$(DeclaredDataRoot)**/node_modules/**;$(DeclaredDataRoot)**/bin/**;$(DeclaredDataRoot)**/obj/**"
+            Link="Declared/%(RecursiveDir)%(Filename)%(Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+        <Content
+            Condition="'$(Configuration)' != 'Release'"
+            Include="../../tests/fixtures/professional-intelligence/professionals/**/planner-declaration.v1.json;../../tests/fixtures/professional-intelligence/professionals/**/induction-requirements.v1.json;../../tests/fixtures/professional-intelligence/professionals/**/expert-identity.v1.json"
+            Link="Declared/fixtures/%(RecursiveDir)%(Filename)%(Extension)"
             CopyToOutputDirectory="PreserveNewest"
         />
         <Content

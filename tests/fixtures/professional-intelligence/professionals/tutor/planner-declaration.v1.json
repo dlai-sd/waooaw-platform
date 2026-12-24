@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.1",
+  "contractVersion": "1.0.0",
+  "agentType": "SYNTHETIC_TUTOR",
+  "description": "Implements: architecture/reference/components/professional-intelligence-closure-and-qualification.md section 5.8 (CS-12). SYNTHETIC conformance planner declaration, not customer ready, DRAFT - NOT DOMAIN REVIEWED, never admitted to a catalogue. Follows the digital-marketing planner-declaration pattern. Constitutional basis: C-059.",
+  "actions": ["OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"],
+  "steps": { "default": 6, "hard": 12 },
+  "capabilities": [
+    { "capabilityId": "LEARNER_LOOKUP", "skillId": "SYNTHETIC_LESSON_PLAN", "skillVersion": "0.0.1", "operation": "LOOK_UP_LEARNER", "actions": ["OBSERVE"], "trialSafe": true },
+    { "capabilityId": "LESSON_OUTLINE", "skillId": "SYNTHETIC_LESSON_PLAN", "skillVersion": "0.0.1", "operation": "DRAFT_LESSON_OUTLINE", "actions": ["PROPOSE"], "trialSafe": true },
+    { "capabilityId": "PRACTICE_SET", "skillId": "SYNTHETIC_PRACTICE_SET", "skillVersion": "0.0.1", "operation": "DRAFT_PRACTICE_SET", "actions": ["PROPOSE"], "trialSafe": true, "requires": ["LESSON_OUTLINE_READY"] }
+  ],
+  "choiceRule": "VALUE_PER_OWNER_EFFORT"
+}

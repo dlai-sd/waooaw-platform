@@ -1,10 +1,31 @@
 // Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R003
 // Constitutional basis: C-026, C-059, C-063
 
+import identityFile from '@/config/expert-identity.json';
 import { act, renderHook } from '@testing-library/react';
-import { cleanExpertName, FAMILY_NAME, loadExpert, resetExpertForTest, saveExpert, useExpert } from './expert';
+import {
+  FAMILY_NAME,
+  cleanExpertName,
+  identityFor,
+  loadExpert,
+  resetExpertForTest,
+  saveExpert,
+  useExpert,
+} from './expert';
 
 const id = '77699132-98cf-4cb2-b53d-6a2e1f0c7f92';
+
+describe('the declared expert identity, keyed by professional type', () => {
+  it('resolves each declared type to its own identity', () => {
+    for (const [type, declared] of Object.entries(identityFile.identities)) expect(identityFor(type)).toEqual(declared);
+    expect(FAMILY_NAME).toBe(Object.values(identityFile.identities)[0].familyName);
+  });
+
+  it('refuses a type with no declared identity instead of answering another professional’s', () => {
+    expect(() => identityFor('UNDECLARED_TYPE')).toThrow(/has not declared an expert identity/);
+    expect(() => identityFor('toString')).toThrow(/has not declared/);
+  });
+});
 
 function serve(answer: { ok: boolean; body?: unknown } | 'fail') {
   const fetcher = jest.fn(async (_url: string, init?: RequestInit) => {

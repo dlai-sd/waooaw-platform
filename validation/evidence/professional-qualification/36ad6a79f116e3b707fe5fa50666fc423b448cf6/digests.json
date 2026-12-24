@@ -1,0 +1,29 @@
+{
+  "exportIndexDigest": "06fc0e69ecce66ce1d59118be906af459d65d6748b6ea71112b566edfd4bc8ed",
+  "imageDigests": {
+    "reason": "qualify.py builds no image; the release run records them",
+    "status": "NOT_BUILT_HERE"
+  },
+  "manifestDigests": {
+    "agriculture.manifest": "5292b3e54706be7188541bbf5aab9b71247deba0574afb900ff60bfeaf9c7b63",
+    "dma.employment-interface-manifest": "23bd681e65b3d3b36067a0ea8683498e43dc37d9c4766718f548f59d9547d358",
+    "dma.planner-declaration": "1297686cb0d7755f9061d23a3407268141190fccdab4f4777ee07c44aeee062c",
+    "dma.skill-blocks": "3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
+    "dma.tool-declarations": "e0a265c1d322cdde4bd6f511bd59e62208384daca302ade69ecf5760109a777c",
+    "trading.declaration": "77d5c8db592280d4304c1adbeb7339c915d05883f3d9e557919ddec39142220a",
+    "tutor.manifest": "d40ea118cc8ecf0f304b3a7b2be952a92f9716ba65f05c279d09ee95e29abd1d"
+  },
+  "maturityInventoryDigest": "bfd79c227ba2f22a4e3bbe11d0005abd161fe0970c169e42a93ea404725cfe71",
+  "scenarioInputsDigest": "ab02e46a3a593d23300e6a5daacf910ead00107301721bf059741c0722d5044e",
+  "skillDigests": {
+    "dma.domain-packs": "30973a720f168b935cdff7a39b1118803c6b10481f7f6360637091bedbf50a89",
+    "dma.prompt-layers": "536029ddac7b445284b42c76ac876876870d14814b959222755cf820ad7f1481"
+  },
+  "sourceSha": "36ad6a79f116e3b707fe5fa50666fc423b448cf6",
+  "thresholdSnapshot": {
+    "chainHead": "",
+    "committedAnchor": true,
+    "digest": "190d9a36eb708cb8c1d533e071d86ef7dc1e7ab693c29e26c6dabe450589b8cf",
+    "setVersion": 0
+  }
+}

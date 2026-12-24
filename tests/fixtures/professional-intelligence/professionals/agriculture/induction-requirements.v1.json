@@ -1,0 +1,10 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.6 (CS-10, 759-R01: synthetic fixture)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schemaVersion": "1.0",
+  "requirementSetVersion": "0.1.0",
+  "status": "SYNTHETIC - DRAFT - NOT DOMAIN REVIEWED",
+  "requirements": [
+    {"requirementRef":"AGR-IND-001","label":"Crop in season","mandatoryRule":"ALWAYS","dependencyType":"CUSTOMER_CONFIRMATION","affectedSkillRefs":["SYNTHETIC_CROP_NOTE"],"confirmationClass":"CUSTOMER"}
+  ]
+}

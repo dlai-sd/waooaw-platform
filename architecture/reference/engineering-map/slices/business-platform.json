@@ -1476,8 +1476,8 @@
   },
   {
    "path": "src/business-platform/Services/AgentAdmissionValidator.cs",
-   "sha": "967716651a01e7af",
-   "lines": 740,
+   "sha": "ff27653b8c3a2ca4",
+   "lines": 760,
    "symbols": [
     "record AdmissionFinding:11",
     "class AgentAdmissionCanonicalizer:22",
@@ -1591,6 +1591,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/AgentOperation/DeclaredRequirementSet.cs",
+   "sha": "d65c5086a6b53efb",
+   "lines": 56,
+   "symbols": [
+    "class DeclaredRequirementSet:12"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/AgentOperation/OperationPlanSnapshot.cs",
    "sha": "1ab37394b95b782c",
    "lines": 195,
@@ -1613,8 +1621,8 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/ProfileFieldCatalog.cs",
-   "sha": "e923d10f49956a64",
-   "lines": 179,
+   "sha": "04e1bae6e968f7c1",
+   "lines": 168,
    "symbols": [
     "record ProfileField:19",
     "class ProfileFieldCatalog:28"
@@ -1883,16 +1891,16 @@
   },
   {
    "path": "src/business-platform/Services/Binding/BindingRegistration.cs",
-   "sha": "6fb7f1c1af5ac25a",
-   "lines": 52,
+   "sha": "623d884d08cd4a38",
+   "lines": 55,
    "symbols": [
     "class BindingRegistration:9"
    ]
   },
   {
    "path": "src/business-platform/Services/Binding/EmploymentPinWriter.cs",
-   "sha": "cd70365e319e7f35",
-   "lines": 196,
+   "sha": "fd9cb67279889692",
+   "lines": 205,
    "symbols": [
     "class EmploymentRelationshipPin:8",
     "class EmploymentPinModelConfiguration:21",
@@ -1917,14 +1925,15 @@
   },
   {
    "path": "src/business-platform/Services/Binding/HirePinSources.cs",
-   "sha": "06bbd199e86581ae",
-   "lines": 194,
+   "sha": "1dcff4dec6ad94fe",
+   "lines": 259,
    "symbols": [
     "class ContextSchemaPin:18",
     "class PlatformHirePinSource:34",
-    "class AcquisitionQuoteCostPolicyPinSource:80",
-    "class NoHirePinSource:104",
-    "class ExperienceDomainBlockPinSource:117"
+    "class AdmittedSkillLayerPinSource:85",
+    "class AcquisitionQuoteCostPolicyPinSource:145",
+    "class NoHirePinSource:169",
+    "class ExperienceDomainBlockPinSource:182"
    ]
   },
   {
@@ -2275,8 +2284,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "e56cbfbe755412f2",
-   "lines": 245,
+   "sha": "4ecdcb4bd7495f53",
+   "lines": 264,
    "symbols": [
     "record ContextSnapshot:16",
     "record SnapshotLedger:28",
@@ -2825,6 +2834,16 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/DeclaredProfessionals.cs",
+   "sha": "68b51a6130d70ff3",
+   "lines": 142,
+   "symbols": [
+    "class UndeclaredProfessionalException:10",
+    "record DeclaredExpertIdentity:14",
+    "class DeclaredProfessionals:21"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/DeferredVoiceContentProtector.cs",
    "sha": "c606bbb914964d94",
    "lines": 78,
@@ -3090,12 +3109,12 @@
   },
   {
    "path": "src/business-platform/Services/ExpertName.cs",
-   "sha": "5c2ac4a7931d6fea",
-   "lines": 116,
+   "sha": "79a03a89beeb4540",
+   "lines": 125,
    "symbols": [
     "class ExpertName:14",
-    "interface IExpertNameStore:40",
-    "class PostgresExpertNameStore:48"
+    "interface IExpertNameStore:49",
+    "class PostgresExpertNameStore:57"
    ]
   },
   {
@@ -3127,8 +3146,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "e0f259934ea933c5",
-   "lines": 776,
+   "sha": "fefe65058864321a",
+   "lines": 780,
    "symbols": [
     "enum SwitchNeedKind:10",
     "record SwitchNeedDefinition:30",
@@ -4666,18 +4685,21 @@
   },
   {
    "path": "src/business-platform/Services/ProfessionalTrace/ProfessionalTurnTraceService.cs",
-   "sha": "fc4323648a4f150b",
-   "lines": 180,
+   "sha": "95df989c96dd46d7",
+   "lines": 291,
    "symbols": [
     "record ProfessionalTurnTrace:11",
-    "record TraceVersion:27",
-    "record TraceAdapter:29",
-    "record TraceModelRoute:35",
-    "record TraceDecision:37",
-    "record TraceReservation:39",
-    "record TraceExecution:41",
-    "record TraceReason:43",
-    "class ProfessionalTurnTraceService:54"
+    "record TraceStep:33",
+    "record TraceLayer:43",
+    "record TraceVerdict:46",
+    "record TraceVersion:54",
+    "record TraceAdapter:56",
+    "record TraceModelRoute:62",
+    "record TraceDecision:64",
+    "record TraceReservation:66",
+    "record TraceExecution:68",
+    "record TraceReason:70",
+    "class ProfessionalTurnTraceService:81"
    ]
   },
   {
@@ -5931,11 +5953,11 @@
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerFactWriter.cs",
-   "sha": "c7564384fd2826c9",
-   "lines": 126,
+   "sha": "cf804f9e00217fe1",
+   "lines": 129,
    "symbols": [
-    "record TrialPublicNotice:10",
-    "class TrialPlannerFactWriter:23"
+    "record TrialPublicNotice:11",
+    "class TrialPlannerFactWriter:24"
    ]
   },
   {
@@ -7142,8 +7164,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Binding/Wc225BindingPinsTests.cs",
-   "sha": "49edb38b18a1b2ee",
-   "lines": 487,
+   "sha": "c718dbce8421b345",
+   "lines": 571,
    "symbols": [
     "class Wc225BindingPinsTests:15"
    ]
@@ -8006,6 +8028,14 @@
    "lines": 287,
    "symbols": [
     "class CCT_DPDPA_01_RightToErasureTests:60"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/DeclaredProfessionalsTests.cs",
+   "sha": "6b7b149356a9b74c",
+   "lines": 121,
+   "symbols": [
+    "class DeclaredProfessionalsTests:10"
    ]
   },
   {
@@ -10048,8 +10078,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
-   "sha": "ee9384def3e233e2",
-   "lines": 641,
+   "sha": "6bae955d67abee92",
+   "lines": 678,
    "symbols": [
     "class Wc225EmployedPassTests:12"
    ]
@@ -10509,8 +10539,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc225SnapshotLedgerAndFreshnessTests.cs",
-   "sha": "c4138cda387f272a",
-   "lines": 262,
+   "sha": "2e9049a705e0f36f",
+   "lines": 380,
    "symbols": [
     "class Wc225SnapshotLedgerAndFreshnessTests:12"
    ]
@@ -10525,8 +10555,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc225TurnTraceTests.cs",
-   "sha": "cfde1789a61ad5d1",
-   "lines": 172,
+   "sha": "344c47697e9c4e0b",
+   "lines": 292,
    "symbols": [
     "class Wc225TurnTraceTests:15"
    ]

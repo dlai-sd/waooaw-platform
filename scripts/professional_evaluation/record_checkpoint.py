@@ -27,7 +27,17 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "waooaw.checkpoint-record/v1"
-CHECKPOINTS = ("C-D", "C-E")
+CHECKPOINTS = ("B", "C-D", "C-E")
+B_MODULES = (
+    "tests/professional_evaluation/test_budget.py",
+    "tests/professional_evaluation/test_cli.py",
+    "tests/professional_evaluation/test_conditions.py",
+    "tests/professional_evaluation/test_rubric_and_judge.py",
+    "tests/professional_evaluation/test_runner_reliability.py",
+    "tests/professional_evaluation/test_scenario_and_detectors.py",
+    "tests/professional_evaluation/test_scenario_sets.py",
+    "tests/professional_evaluation/test_snapshot_binding.py",
+)
 CD_MODULES = ("tests/professional_evaluation/test_wc225_cd_scripted.py",)
 CE_MODULES = (
     *CD_MODULES,
@@ -35,7 +45,7 @@ CE_MODULES = (
     "tests/professional_evaluation/test_wc225_four_professionals.py",
     "tests/professional-runtime/test_wc225_learning_pairs.py",
 )
-MODULES = {"C-D": CD_MODULES, "C-E": CE_MODULES}
+MODULES = {"B": B_MODULES, "C-D": CD_MODULES, "C-E": CE_MODULES}
 SOURCE_DIRS = ("scripts/professional_evaluation", "tests/fixtures/professional-evaluation")
 OUTCOME = re.compile(r"^(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\s+(\S+)", re.MULTILINE)
 SNAPSHOT_PROBE = (

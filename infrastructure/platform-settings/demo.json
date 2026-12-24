@@ -24,6 +24,9 @@
     "trial_spend_cap_enabled": true,
     "trial_reader_timeout_seconds": 12,
     "dma_skill_completion_enabled": true,
+    "employed_adapter_gateway_enabled": false,
+    "employed_adapters": [],
+    "offering_usage_estimate_enabled": false,
     "graph_api_version": "v27.0"
   },
   "safe_fetch_worker": {

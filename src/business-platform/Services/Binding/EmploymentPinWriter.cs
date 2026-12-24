@@ -135,7 +135,18 @@ public sealed class EmploymentPinWriter(
         CancellationToken ct
     )
     {
-        var content = await db
+        var content = await AdmissionContentJsonAsync(db, tenantId, admissionId, ct);
+        return content is null ? null : ToolRegistryPinOf(content);
+    }
+
+    /// <summary>The current revision's admission content, the document the admitted skill manifest sits in.</summary>
+    internal static Task<string?> AdmissionContentJsonAsync(
+        EmploymentRelationshipDbContext db,
+        Guid tenantId,
+        Guid admissionId,
+        CancellationToken ct
+    ) =>
+        db
             .AgentAdmissions.AsNoTracking()
             .Where(admission =>
                 admission.TenantId == tenantId && admission.AdmissionId == admissionId
@@ -157,8 +168,6 @@ public sealed class EmploymentPinWriter(
                 (admission, revision) => revision.AdmissionContentJson
             )
             .SingleOrDefaultAsync(ct);
-        return content is null ? null : ToolRegistryPinOf(content);
-    }
 
     public static PinInput? ToolRegistryPinOf(string admissionContentJson)
     {

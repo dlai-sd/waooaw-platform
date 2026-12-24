@@ -39,7 +39,8 @@ public sealed class Wc225EmployedPassTests
         ) => Task.FromResult<TrialPassParent?>(mandateId == Parent ? parent : null);
     }
 
-    private sealed class Layers(bool published = true) : ITrialPassLayers
+    private sealed class Layers(bool published = true, string status = "PUBLISHED")
+        : ITrialPassLayers
     {
         public Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct) =>
             Task.FromResult<PromptLayer?>(
@@ -51,7 +52,7 @@ public sealed class Wc225EmployedPassTests
                         version,
                         "text",
                         "sha256:" + new string('b', 64),
-                        "PUBLISHED",
+                        status,
                         "founder"
                     )
                     : null
@@ -269,7 +270,8 @@ public sealed class Wc225EmployedPassTests
             bool layersPublished = true,
             string lifecycle = "ACTIVE",
             string mode = "LIVE",
-            bool used = false
+            bool used = false,
+            string layerStatus = "PUBLISHED"
         )
         {
             Ledger = new InMemoryReasoningReservationLedger(Clock);
@@ -280,7 +282,7 @@ public sealed class Wc225EmployedPassTests
                 Ledger,
                 configuration,
                 Clock,
-                new Layers(layersPublished),
+                new Layers(layersPublished, layerStatus),
                 new Mandates(ParentMandate("ACTIVE", "LIVE")),
                 new Usage(used)
             );
@@ -288,7 +290,7 @@ public sealed class Wc225EmployedPassTests
             Service = new TrialModelPassService(
                 () => options,
                 new Parents(new TrialPassParent(parent, false)),
-                new Layers(layersPublished),
+                new Layers(layersPublished, layerStatus),
                 new TrialProof(),
                 new InMemoryTrialModelPassStore(),
                 Clock,
@@ -386,6 +388,41 @@ public sealed class Wc225EmployedPassTests
             await RefusedAsync(() =>
                 wired.Service.MintAsync(wired.Request(held, kind: "STAFF"), default)
             )
+        );
+    }
+
+    [Theory]
+    [InlineData("DRAFT")]
+    [InlineData("RETIRED")]
+    public async Task ADraftOrRetiredEmployedLayerIsRefusedAtMintAndHoldsNothing(string status)
+    {
+        var wired = new Wired(layerStatus: status);
+        var held = new ReasoningReservation(
+            wired.Billing.ReservationId,
+            540,
+            wired.Clock.Now.AddMinutes(5),
+            Execution
+        );
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await RefusedAsync(() => wired.Service.MintAsync(wired.Request(held), default))
+        );
+        Assert.Null(await wired.ReserveAsync());
+        Assert.DoesNotContain("reserve", wired.Billing.Calls);
+    }
+
+    [Theory]
+    [InlineData("professional_reasoner@2")]
+    [InlineData("professional_guard@2")]
+    public async Task AnUnlistedEmployedLayerVersionIsRefusedAtMint(string pin)
+    {
+        var wired = new Wired();
+        var held = (await wired.ReserveAsync())!;
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await RefusedAsync(() => wired.Service.MintAsync(wired.Request(held, pin), default))
         );
     }
 

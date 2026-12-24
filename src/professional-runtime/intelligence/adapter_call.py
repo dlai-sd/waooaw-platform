@@ -7,7 +7,7 @@
 # `AdapterCall` runs one operation of one declared capability through `AgentRuntimeAdapterGateway.execute`: the gateway checks the emergency-stop
 # barrier and the admitted binding before anything reaches the adapter. The Professional Runtime image carries no adapter contract, so the envelope is
 # a plain record with the same attribute names the gateway and the adapter read. `AdapterVerify` is the loop's `verify`: it calls the declared
-# verifying capability and returns its `waooaw.verdict/v1` result untouched; the platform, not this module, records the verdict. Any refusal or
+# verifying capability and returns its `waooaw.verdict/v1` result untouched, bound to the request it answered (`BoundVerdict`); the platform, not this module, records the verdict. Any refusal or
 # failure answers None, which the loop reads as INDETERMINATE.
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
+from intelligence.verification_gate import BoundVerdict
 from planner_declaration import Capability, PlannerDeclaration
 
 logger = logging.getLogger(__name__)
@@ -148,8 +149,13 @@ class AdapterVerify:
             return None
         if answer is None:
             return None
+        claim_ref, execution_ref = str(request.get("claimRef", "")), str(request.get("executionRef", ""))
+        # A reference the adapter echoes outside the closed verdict document must be the request's own; a different one is not this step's answer.
+        if answer.get("claimRef", claim_ref) != claim_ref or answer.get("executionRef", execution_ref) != execution_ref:
+            logger.warning("Verifying capability answered another claim: refused")
+            return None
         inner = answer.get("verdict")
-        return inner if isinstance(inner, Mapping) else answer
+        return BoundVerdict(claim_ref, execution_ref, inner if isinstance(inner, Mapping) else answer)
 
 
 __all__ = ["AdapterCall", "AdapterEnvelope", "AdapterVerify", "envelope_for", "output_of"]

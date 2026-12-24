@@ -190,15 +190,72 @@ def test_the_incremental_table_has_five_checkpoints_and_never_fabricates_history
     assert [cell["checkpoint"] for cell in table] == ["A", "B", "C-D", "C-E", "C-F"]
     by_name = {cell["checkpoint"]: cell for cell in table}
     assert by_name["A"]["status"] == "BLOCKED"
-    assert by_name["B"]["status"] == "NOT_RUN" and "substituted" in by_name["B"]["reason"]
-    assert by_name["B"]["evidencePath"] is None and "resultDigests" not in by_name["B"]
+    retained = qualify.git_value(ROOT, "cat-file", "-e", "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e^{commit}") is not None
+    assert by_name["B"]["candidateSha"] == "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e"
+    if retained:
+        assert by_name["B"]["status"] == "RECORDED"
+    else:
+        # A shallow clone or a worktree lacks the retained commit: the cell is honestly NOT_RUN, never fabricated as RECORDED.
+        assert by_name["B"]["status"] == "NOT_RUN"
+        assert by_name["B"]["reason"] == "the retained candidate commit is not present in this repository"
+    assert by_name["B"]["evidencePath"] and by_name["B"]["candidateSha"] != HEAD
     # C-D and C-E are retained at their own historical commits: never the current candidate, never fabricated.
     assert by_name["C-D"]["candidateSha"] == "b2fc92d8ad2d7bba6998790f0acd357b018d6105"
     assert by_name["C-E"]["candidateSha"] == "1f669a45366f8d79a3e3e7857a8fd53dd6a87d52"
-    for name in ("C-D", "C-E"):
+    for name in ("B", "C-D", "C-E"):
         assert by_name[name]["candidateSha"] != HEAD and by_name[name]["evidencePath"]
         assert by_name[name]["status"] in {"RECORDED", "NOT_RUN"} and by_name[name]["evidenceStatus"] == "INTERIM_SCRIPTED"
     assert by_name["C-F"]["evidenceStatus"] == "INTERIM_SCRIPTED" and by_name["C-F"]["candidateSha"] == HEAD
+
+
+def _write_record(root: Path, sha: str, inputs: str) -> None:
+    record = {
+        "checkpoint": "B",
+        "candidateSha": sha,
+        "evidenceStatus": "INTERIM_SCRIPTED",
+        "bindingCompleteness": "FULL",
+        "snapshotDigest": "d" * 64,
+        "chainHead": "",
+        "inputsDigest": inputs,
+    }
+    path = root / qualify.HISTORY / "B" / "record.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+def _git_lookup(monkeypatch: pytest.MonkeyPatch, *, present: bool) -> None:
+    monkeypatch.setattr(qualify, "git_value", lambda _root, *_args: "" if present else None)
+
+
+def test_a_retained_checkpoint_is_recorded_only_when_its_commit_is_present(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_record(tmp_path, "5" * 40, "same")
+    _git_lookup(monkeypatch, present=True)
+    assert qualify.historical_cell("B", tmp_path, "same", HEAD)["status"] == "RECORDED"
+    _git_lookup(monkeypatch, present=False)
+    cell = qualify.historical_cell("B", tmp_path, "same", HEAD)
+    assert cell["status"] == "NOT_RUN" and cell["reason"] == "the retained candidate commit is not present in this repository"
+
+
+def test_a_present_commit_with_mismatched_inputs_is_not_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_record(tmp_path, "5" * 40, "recorded-inputs")
+    _git_lookup(monkeypatch, present=True)
+    cell = qualify.historical_cell("B", tmp_path, "other-inputs", HEAD)
+    assert cell["status"] == "NOT_RUN" and "not comparable" in cell["reason"]
+
+
+def test_a_declared_checkpoint_without_a_record_is_not_recorded_never_not_run_or_pass(tmp_path: Path) -> None:
+    sha = "55881e0bd07c14d3a26b9a59f7cf695cce50eb6e"
+    assert qualify.historical_cell("B", tmp_path, "same")["status"] == "NOT_RUN"
+    manifest = tmp_path / qualify.HISTORY / qualify.CHECKPOINT_MANIFEST
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"checkpoints": {"B": {"candidateSha": sha, "status": "NOT_RECORDED", "procedure": "p"}}}))
+    cell = qualify.historical_cell("B", tmp_path, "same")
+    assert cell["status"] == "NOT_RECORDED" and cell["candidateSha"] == sha and cell["evidencePath"] is None
+    manifest.write_text(json.dumps({"checkpoints": {"B": {"candidateSha": "short", "status": "NOT_RECORDED"}}}))
+    assert qualify.historical_cell("B", tmp_path, "same")["status"] == "NOT_RUN"
+    assert qualify.historical_cell("A", tmp_path, "same")["status"] == "BLOCKED"
 
 
 def test_a_committed_historical_record_is_read_not_replaced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

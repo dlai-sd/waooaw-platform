@@ -15,9 +15,20 @@ import subprocess
 import sys
 import json
 import importlib.util
+import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent.parent
+
+
+def _read_only_safe_env(scratch: Path) -> dict[str, str]:
+    """Environment that sends the report and any bytecode to a scratch path, so a read-only checkout is never written."""
+    return {
+        **os.environ,
+        "BLUEPRINT_ASSURANCE_REPORT_DIR": str(scratch / "logs"),
+        "PYTHONPYCACHEPREFIX": str(scratch / "pycache"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -28,28 +39,28 @@ REPO_ROOT = Path(__file__).parent.parent.parent
 class TestBlueprintAssurance:
     """CCT-BLUEPRINT-01"""
 
-    def test_blueprint_assurance_runs_without_error(self) -> None:
+    def test_blueprint_assurance_runs_without_error(self, tmp_path: Path) -> None:
         """Blueprint assurance script must exit 0 (non-strict) and emit a score line."""
         result = subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts" / "blueprint_assurance.py")],
             capture_output=True,
             text=True,
             cwd=str(REPO_ROOT),
+            env=_read_only_safe_env(tmp_path),
         )
         assert result.returncode == 0, f"blueprint_assurance.py exited {result.returncode}.\n{result.stdout}\n{result.stderr}"
         assert "Conformance score:" in result.stdout, f"Expected 'Conformance score:' in output.\n{result.stdout}"
 
-    def test_blueprint_assurance_saves_json_report(self) -> None:
-        """Blueprint assurance must save a JSON report to logs/ with a score_pct field."""
-        import subprocess
-
+    def test_blueprint_assurance_saves_json_report(self, tmp_path: Path) -> None:
+        """Blueprint assurance must save a JSON report with a score_pct field (to the path the test supplies)."""
         subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts" / "blueprint_assurance.py")],
             capture_output=True,
             text=True,
             cwd=str(REPO_ROOT),
+            env=_read_only_safe_env(tmp_path),
         )
-        report_path = REPO_ROOT / "logs" / "blueprint_assurance_report.json"
+        report_path = tmp_path / "logs" / "blueprint_assurance_report.json"
         assert report_path.exists(), f"JSON report not written to {report_path}"
         data = json.loads(report_path.read_text())
         assert "score_pct" in data, f"Missing 'score_pct' in JSON report: {list(data.keys())}"
@@ -186,8 +197,9 @@ class TestC059Headers:
             content = skel_file.read_text(encoding="utf-8")
             assert "# Implements:" in content, f"C-059 header missing in skeleton file: {skel_file.relative_to(REPO_ROOT)}"
 
-    def test_gap_scanner_script_importable(self) -> None:
+    def test_gap_scanner_script_importable(self, tmp_path: Path) -> None:
         """gap_scanner.py must be importable without errors (syntax/import gate)."""
+        env = _read_only_safe_env(tmp_path)
         subprocess.run(
             [
                 sys.executable,
@@ -199,6 +211,7 @@ class TestC059Headers:
             capture_output=True,
             text=True,
             cwd=str(REPO_ROOT),
+            env=env,
         )
         # A clean import of the module file should not produce syntax errors
         check = subprocess.run(
@@ -206,5 +219,6 @@ class TestC059Headers:
             capture_output=True,
             text=True,
             cwd=str(REPO_ROOT),
+            env=env,
         )
         assert check.returncode == 0, f"gap_scanner.py syntax error:\n{check.stderr}"

@@ -1269,6 +1269,15 @@
    ]
   },
   {
+   "path": "tests/ai-runtime/test_wc225_layer_digest_pin.py",
+   "sha": "83e3523a86afd787",
+   "lines": 35,
+   "symbols": [
+    "def _binding:17",
+    "def test_a_layer_text_that_differs_from_its_pinned_digest_is_refused_and_the_pinned_text_is_sent:26"
+   ]
+  },
+  {
    "path": "tests/ai-runtime/wc218_media_support.py",
    "sha": "2066f69f96feaaf6",
    "lines": 154,

@@ -1,0 +1,11 @@
+{
+  "implements": "architecture/reference/components/professional-intelligence-closure-and-qualification.md §5.6 (CS-10, 759-R01: identities keyed by professional type)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "schemaVersion": "2.0",
+  "identities": {
+    "DIGITAL_MARKETING_LOCAL_SERVICE": {
+      "familyName": "WOW-DMA",
+      "avatarPath": "/agents/dma-avatar.png"
+    }
+  }
+}

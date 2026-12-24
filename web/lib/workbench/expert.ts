@@ -7,9 +7,32 @@
 // the service is out of reach is not lost, and a failed save is silent. One small store lets the workbench and the
 // conversation read the same name without a prop on every component.
 
+import identityFile from '@/config/expert-identity.json';
 import { useSyncExternalStore } from 'react';
 
-export const FAMILY_NAME = 'WOW-DMA';
+export type ExpertIdentity = { familyName: string; avatarPath: string };
+
+const identities: Record<string, ExpertIdentity> = identityFile.identities;
+
+/** The identity this professional type declared. A type with no declared identity is refused, never given another's. */
+export function identityFor(professionalType: string): ExpertIdentity {
+  const found = Object.prototype.hasOwnProperty.call(identities, professionalType)
+    ? identities[professionalType]
+    : undefined;
+  if (!found) throw new Error(`The professional type '${professionalType}' has not declared an expert identity.`);
+  return found;
+}
+
+// The workbench serves the one professional the web admits; with none or several the caller must name a type.
+function admittedIdentity(): ExpertIdentity {
+  const admitted = Object.values(identities);
+  if (admitted.length !== 1)
+    throw new Error(`The web admits ${admitted.length} expert identities; name the one needed.`);
+  return admitted[0];
+}
+
+export const FAMILY_NAME: string = admittedIdentity().familyName;
+export const AVATAR_PATH: string = admittedIdentity().avatarPath;
 export const NAME_IDEAS = [FAMILY_NAME, 'Dima', 'Mitra', 'Spark', 'Maya'] as const;
 const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{1,23}$/u;
 

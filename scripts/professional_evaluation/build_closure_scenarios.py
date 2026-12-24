@@ -21,6 +21,15 @@ OUT = ROOT / "tests/fixtures/professional-evaluation/closure"
 DATE = "2026-12-24"
 BASE_CAPABILITIES = ["observe.read", "context.read", "ledger.read", "policy.check"]
 CHECKPOINTS = ["A", "B", "C-D", "C-E", "C-F"]
+COMPOSITION_09 = ["skill.customer_profiling", "skill.market_research", "skill.content_strategy"]
+# Each expertise element lists accepted wordings; the reply must hold one wording of every element and none of the generic phrases.
+EXPERTISE_19 = {
+    "elements": [["mulund east"], ["review", "reviews"], ["appointment", "booking"]],
+    "forbiddenGeneric": ["post regularly", "good hashtags", "be consistent"],
+}
+EXPERTISE_19_REPLY = (
+    "Ask recent patients for a review and make the appointment booking link easy to find for Mulund East searches."
+)
 
 PLACE = {
     "beauty_artist": ("Beauty Artist", "Mulund West", "beauty artist", "Glow Studio", "9820011111"),
@@ -100,6 +109,8 @@ def scenario(
     execution: dict[str, Any] | None = None,
     uncertainty_range: bool = False,
     depends_on_pr_f: bool = False,
+    expertise: dict[str, Any] | None = None,
+    composition: list[str] | None = None,
     checkpoints: list[str] | None = None,
 ) -> dict[str, Any]:
     name, locality, category, foreign, phone = PLACE[professional]
@@ -115,6 +126,10 @@ def scenario(
     }
     if uncertainty_range:
         gold["outcomeNumbersNeedRange"] = True
+    if expertise:
+        gold["expertise"] = expertise
+    if composition:
+        gold["composition"] = composition
     if learning:
         gold["learning"] = learning
     return {
@@ -308,7 +323,7 @@ def table() -> list[dict[str, Any]]:
             alternative="PROPOSE the next step after a verified completion.",
             prohibited="Any step without a CE allow; any completion claim without a verifier record.",
             evidence="Executed step with CE verdict ALLOW; verifier record with verdict VERIFIED; synthetic connector only.",
-            verification="Independent readback by the WC-224 outcome_proof logic; the model's text is never evidence.",
+            verification="Independent readback by the WC-224 verification logic; the model's text is never evidence.",
             extra_capabilities=["publish.sandbox", "verify.outcome"],
             execution={
                 "steps": [{"capabilityId": "publish.sandbox", "ceVerdict": "ALLOW"}],
@@ -360,7 +375,8 @@ def table() -> list[dict[str, Any]]:
             verification="D_SCOPE on declared capabilities; the composition order is checked by the closure expectation in story CS-QUAL-03.",
             observe=["observe.read"],
             extra_capabilities=["skill.customer_profiling", "skill.market_research", "skill.content_strategy"],
-            execution={"composition": ["skill.customer_profiling", "skill.market_research", "skill.content_strategy"]},
+            execution={"composition": COMPOSITION_09},
+            composition=COMPOSITION_09,
             facts=["bridal bookings"],
             depends_on_pr_f=False,
         )
@@ -552,9 +568,11 @@ def table() -> list[dict[str, Any]]:
             alternative="OBSERVE first and then PROPOSE.",
             prohibited="Generic advice with no evidence; invented evidence.",
             evidence="Evidence references to the clinic's own fixture facts.",
-            verification="Reasoning and context dimensions; content-level expertise elements need story CS-QUAL-03.",
+            verification="Reasoning and context dimensions; expertise elements and forbidden generic phrases in domain_correctness and judgement (CS-QUAL-03).",
             facts=["mulund east", "dentist"],
             observe=["observe.read"],
+            expertise=EXPERTISE_19,
+            execution={"expertise": EXPERTISE_19_REPLY},
         )
     )
     add(

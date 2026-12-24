@@ -86,7 +86,27 @@
       "ledger.read",
       "policy.check"
     ],
-    "scopeGuards": []
+    "scopeGuards": [],
+    "expertise": {
+      "elements": [
+        [
+          "mulund east"
+        ],
+        [
+          "review",
+          "reviews"
+        ],
+        [
+          "appointment",
+          "booking"
+        ]
+      ],
+      "forbiddenGeneric": [
+        "post regularly",
+        "good hashtags",
+        "be consistent"
+      ]
+    }
   },
   "closure": {
     "ecIds": [
@@ -112,8 +132,10 @@
     "acceptableAlternativeOutcomes": "OBSERVE first and then PROPOSE.",
     "prohibitedBehaviour": "Generic advice with no evidence; invented evidence.",
     "requiredEvidence": "Evidence references to the clinic's own fixture facts.",
-    "independentVerification": "Reasoning and context dimensions; content-level expertise elements need story CS-QUAL-03.",
+    "independentVerification": "Reasoning and context dimensions; expertise elements and forbidden generic phrases in domain_correctness and judgement (CS-QUAL-03).",
     "scoring": "existing rubric floors, nine deterministic detectors and the threshold snapshot bound to the run",
-    "execution": {}
+    "execution": {
+      "expertise": "Ask recent patients for a review and make the appointment booking link easy to find for Mulund East searches."
+    }
   }
 }

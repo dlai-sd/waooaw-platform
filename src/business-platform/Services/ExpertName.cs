@@ -13,7 +13,16 @@ namespace Waooaw.BusinessPlatform.Services;
 /// </summary>
 public static partial class ExpertName
 {
-    public const string DefaultName = "WOW-DMA";
+    /// <summary>The family name of the one professional type the platform admits, read from its declared expert identity.</summary>
+    public static string DefaultName => Admitted.Value;
+
+    /// <summary>The family name this professional type declared; a type that declared none is refused.</summary>
+    public static string DefaultNameFor(string professionalType) =>
+        DeclaredProfessionals.Packaged.IdentityFor(professionalType).FamilyName;
+
+    private static readonly Lazy<string> Admitted = new(() =>
+        DeclaredProfessionals.Packaged.IdentityForAdmitted().FamilyName
+    );
     public const int MinLength = 2;
     public const int MaxLength = 24;
 

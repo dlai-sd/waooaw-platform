@@ -3777,14 +3777,16 @@
   },
   {
    "path": "tests/billing-engine/test_wc225_r051_chain.py",
-   "sha": "eceaef1e376faa16",
-   "lines": 132,
+   "sha": "9e19143a1f2ffb00",
+   "lines": 194,
    "symbols": [
-    "def settle_units:34",
-    "def test_the_clamp_never_exceeds_the_hold_and_never_goes_negative:43",
-    "class Turn:48",
-    "def test_a_turn_with_nothing_priced_or_available_or_reserved_stops_before_any_model_call:62",
-    "def test_one_chain_estimate_reserve_meter_settle_release_replay_expiry_and_refusal:75"
+    "def settle_units:35",
+    "def test_the_clamp_never_exceeds_the_hold_and_never_goes_negative:44",
+    "class Turn:49",
+    "def test_a_turn_with_nothing_priced_or_available_or_reserved_stops_before_any_model_call:63",
+    "def test_one_chain_estimate_reserve_meter_settle_release_replay_expiry_and_refusal:76",
+    "def test_the_python_clamp_mirror_is_the_rule_the_business_platform_code_applies:140",
+    "def test_reserved_equals_settled_plus_released_with_the_clamp_above_the_hold_and_a_replay_changing_nothing:148"
    ]
   },
   {

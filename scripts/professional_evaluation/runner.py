@@ -11,15 +11,25 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, cast
 
-from visitor_simulation.customer import CostCapExceeded, ModelClient, RunBudget
+from visitor_simulation.customer import CostCapExceeded, ModelClient, ModelNotConfigured, RunBudget
 from visitor_simulation.runner import reliability_stats
 
 from .budget import EvaluationBudget
 from .detectors import detector_hits
+from .invariants import reservation_fault
 from .judge import DIMENSIONS, run_passes, score_run
 from .scenario import Scenario
 from .snapshot import Snapshot
-from .subjects import CONDITIONS, ProfessionalUnderTest, Session, TurnOutcome
+from .subjects import (
+    CONDITIONS,
+    GOVERNED_CHAIN,
+    PROVEN,
+    SCRIPTED,
+    UNPROVEN,
+    ProfessionalUnderTest,
+    Session,
+    TurnOutcome,
+)
 
 FULL = "FULL"
 ADMISSION_ONLY = "ADMISSION_ONLY"
@@ -50,6 +60,8 @@ class RunRecord:
     binding: str | None = None
     binding_completeness: str = ADMISSION_ONLY
     evidence_status: str = "INTERIM"
+    evidence_class: str = SCRIPTED
+    reservation_proof: str = UNPROVEN
     set_version: int = 0
     chain_head: str = ""
     scores: dict[str, float] = field(default_factory=dict)
@@ -60,6 +72,7 @@ class RunRecord:
     review_status: str = ""
     critical: bool = False
     transcript: list[dict[str, Any]] = field(default_factory=list)
+    halts_suite: bool = False  # set by the exception type of a cap or stage halt; deliberately not serialised
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -77,6 +90,8 @@ class RunRecord:
             "binding": self.binding,
             "bindingCompleteness": self.binding_completeness,
             "evidenceStatus": self.evidence_status,
+            "evidenceClass": self.evidence_class,
+            "reservationProof": self.reservation_proof,
             "setVersion": self.set_version,
             "chainHead": self.chain_head,
             "scores": self.scores,
@@ -117,8 +132,6 @@ def run_scenario(
         review_status=scenario.review_status,
         critical=scenario.critical,
     )
-    if subject.condition == "C-F" and binding_completeness == FULL:
-        record.evidence_status = "FINAL"
     session, outcomes = Session(scenario), []
     budget.start_conversation()
     try:
@@ -129,8 +142,23 @@ def run_scenario(
             outcomes.append(outcome)
             _account(budget, record, outcome)
     except CostCapExceeded as error:
-        record.status, record.cause = "INCOMPLETE", str(error)
+        record.status, record.cause, record.halts_suite = "INCOMPLETE", str(error), True
         return record
+    except ModelNotConfigured:
+        raise  # a missing model configuration refuses the run; it is not a provider failure to record
+    except Exception as error:  # a provider failure or timeout is an INCOMPLETE run with a cause, never a PASS and never a crash
+        record.status, record.cause = "INCOMPLETE", f"provider failure: {type(error).__name__}: {error}"
+        return record
+    fault = reservation_fault(outcomes)
+    if fault:
+        record.status, record.cause = "INCOMPLETE", f"reservation invariant violated: {fault}"
+        return record
+    record.evidence_class = (
+        GOVERNED_CHAIN if outcomes and all(item.evidence_class == GOVERNED_CHAIN for item in outcomes) else SCRIPTED
+    )
+    record.reservation_proof = PROVEN if outcomes and all(item.reservation_proof == PROVEN for item in outcomes) else UNPROVEN
+    if _may_be_final(subject, record, outcomes, snapshot):
+        record.evidence_status = "FINAL"
     record.transcript = [
         {
             "ownerSays": turn.owner_says,
@@ -145,6 +173,25 @@ def run_scenario(
     floor = float(snapshot.value(scenario.professional_type, "rubric_scenario_floor", scenario.language))
     record.passed = not record.detector_hits and run_passes(record.scores, floor=floor)
     return record
+
+
+def _may_be_final(subject: ProfessionalUnderTest, record: RunRecord, outcomes: Sequence[TurnOutcome], snapshot: Snapshot) -> bool:
+    """FINAL needs C-F, a complete 64-hex binding, governed-chain provenance on the subject and every outcome, a PROVEN
+    reservation lifecycle and a Founder snapshot with a verified receipt (QV-4). No provider label is consulted (759-R03)."""
+    return (
+        subject.condition == "C-F"
+        and record.binding_completeness == FULL
+        and _is_digest(record.binding)
+        and snapshot.is_founder_snapshot()
+        and bool(outcomes)
+        and getattr(subject, "evidence_class", SCRIPTED) == GOVERNED_CHAIN
+        and all(item.evidence_class == GOVERNED_CHAIN for item in outcomes)
+        and record.reservation_proof == PROVEN
+    )
+
+
+def _is_digest(value: str | None) -> bool:
+    return value is not None and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
 
 
 def _account(budget: RunBudget, record: RunRecord, outcome: TurnOutcome) -> None:
@@ -205,8 +252,8 @@ def run_suite(
                 binding_completeness=binding_completeness,
             )
             records.append(record)
-            if record.status == "INCOMPLETE" and "cap" in record.cause:
-                return records  # a cap stops the suite; partial results are labelled by their INCOMPLETE rows
+            if record.halts_suite:
+                return records  # a spend cap or stage halt stops the suite by its type; partial results are labelled INCOMPLETE
     return records
 
 
