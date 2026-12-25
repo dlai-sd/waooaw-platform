@@ -109,3 +109,29 @@ def test_the_same_runtime_and_layers_run_on_the_second_provider(tmp_path: Path) 
         and [t["reply"] for t in record.as_dict()["transcript"]] == ["Start with your Google listing."] * 2
     )
     assert {c["kind"] for entry in subject.turn_log for c in entry["calls"]} == {"reasoning", "guard"}
+
+
+def test_a_default_temperature_only_model_gets_no_temperature_and_reasoning_tokens_are_recorded_and_billed(
+    tmp_path: Path,
+) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def post(url: str, body: bytes, headers: Any, timeout: float) -> dict[str, Any]:
+        seen.append(json.loads(body))
+        return {
+            "model": "gpt-6.1-terra",
+            "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+            "usage": {
+                "prompt_tokens": 5000,
+                "completion_tokens": 700,
+                "completion_tokens_details": {"reasoning_tokens": 500},
+            },
+        }
+
+    client = OpenAIModelClient(_budget(tmp_path), model="gpt-6.1-terra", transport=post, environ=ENV, temperature=0.7)
+    client.complete("S", [{"role": "user", "content": "hi"}])
+    assert "temperature" not in seen[0]
+    call = client.calls[0]
+    assert call["thoughtTokens"] == 500 and call["outputTokens"] == 700 and call["finishReason"] == "stop"
+    assert call["costPaise"] == round(cost_paise("gpt-6.1-terra", 5000, 700), 4)
+    assert client.provider == "openai"

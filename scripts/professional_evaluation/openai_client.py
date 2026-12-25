@@ -27,7 +27,9 @@ KEY_ENV = "OPENAI_API_KEY"
 RATES_CONFIRMED_ENV = "OPENAI_RATES_CONFIRMED"
 PROVIDER = "openai"
 # USD per million tokens (input, output): to be confirmed by the Founder against the provider's price page before any paid run.
-PRICES_USD_PER_MILLION = {"gpt-4o-mini": (0.15, 0.60)}
+PRICES_USD_PER_MILLION = {"gpt-4o-mini": (0.15, 0.60), "gpt-6.1-terra": (1.0, 5.0)}
+# Models that accept only the default sampling temperature (verified by a live probe on 2026-12-25: any other value is HTTP 400): none is sent.
+DEFAULT_TEMPERATURE_ONLY = {"gpt-6.1-terra"}
 AIR_PROVIDERS = Path(__file__).resolve().parents[2] / "src/ai-runtime"
 
 
@@ -111,7 +113,7 @@ class OpenAIModelClient:
                     for item in messages
                 ),
             ],
-            "temperature": self._temperature,
+            **({} if self.model in DEFAULT_TEMPERATURE_ONLY else {"temperature": self._temperature}),
             **({"response_format": {"type": "json_object"}} if self._json else {}),
         }
         payload = json.dumps(body, ensure_ascii=False).encode()
@@ -132,12 +134,15 @@ class OpenAIModelClient:
             completion = self._adapter.parse(data, self.model)
             usage = data.get("usage") or {}
             cached = int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
+            # completion_tokens already includes the reasoning tokens, which are billed as output: the charge uses it whole and the reasoning share is recorded.
+            thought = int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0)
             paise = cost_paise(self.model, int(completion.input_tokens or 0), int(completion.output_tokens or 0))
             self.calls.append(
                 {
                     "inputTokens": int(completion.input_tokens or 0),
                     "outputTokens": int(completion.output_tokens or 0),
-                    "thoughtTokens": 0,
+                    "thoughtTokens": thought,
+                    "finishReason": str((data.get("choices") or [{}])[0].get("finish_reason") or ""),
                     "cachedTokens": cached,
                     "costPaise": round(paise, 4),
                     "latencyMs": round((time.monotonic() - started) * 1000, 1),

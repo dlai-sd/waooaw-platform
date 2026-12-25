@@ -220,7 +220,7 @@ class LayeredDecisionSubject:
             decision=decision,
             evidence_refs=resolve_refs(refs, by_ref, in_request),
             provider_request=text,
-            provider=PROVIDER,
+            provider=getattr(self._client, "provider", PROVIDER),
             model=self.model_id,
             digests={"prompt": hashlib.sha256(self._system.encode("utf-8")).hexdigest()},
         )
@@ -754,7 +754,7 @@ class PlainSameInputsSubject(PlainPromptSubject):
     """A plain LLM given the same inputs WAOOAW has: the business facts and the services on offer, in plain words, and the whole conversation."""
 
     def __init__(self, client: Any, skills: Mapping[str, str]) -> None:
-        super().__init__(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+        super().__init__(client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT)
         self.condition = PLAIN_SAME
         self._skills = skills
 
@@ -930,7 +930,9 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     held = list(skills)
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
-        return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+        return PlainPromptSubject(
+            client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
+        )
     if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
         from .runtime_visible import VisibleRuntimeSubject
 

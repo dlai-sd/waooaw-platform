@@ -123,8 +123,11 @@ class _Generation:
         call = made[-1] if made else {}
         entry: dict[str, Any] = {
             "kind": kind,
+            "provider": getattr(caller, "provider", PROVIDER),
+            "model": getattr(caller, "model", ""),
             "inputTokens": call.get("inputTokens", 0),
             "outputTokens": call.get("outputTokens", 0),
+            "thoughtTokens": call.get("thoughtTokens", 0),
             "latencyMs": call.get("latencyMs", 0.0),
             "costPaise": call.get("costPaise", 0.0),
             "cachedTokens": call.get("cachedTokens", 0),
@@ -294,7 +297,12 @@ class VisibleRuntimeSubject:
             }
         )
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
-        return TurnOutcome(reply=reply, decision=decision, provider=PROVIDER, model=self.model_id)
+        return TurnOutcome(
+            reply=reply,
+            decision=decision,
+            provider=getattr(self._client, "provider", PROVIDER),
+            model=self.model_id,
+        )
 
 
 PROBES = (
