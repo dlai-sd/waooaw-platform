@@ -273,6 +273,30 @@ public sealed class Wc227OwnerMemoryAndReadinessTests
     }
 
     [Fact]
+    public async Task TheSnapshotSaysTheOwnerMemoryIsOnOnlyWithItsSwitchOn()
+    {
+        var read = await Wc225Kit.ReaderAsync((Wc225Kit.TenantA, Wc225Kit.Rel1, "a1", Wc225Kit.Now));
+        async Task<ContextSnapshot?> Build(IConfiguration configuration) =>
+            await new ContextSnapshotBuilder(read, configuration, new Wc225Clock(Wc225Kit.Now)).BuildAsync(
+                Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1),
+                default
+            );
+
+        Assert.Null((await Build(Wc225Kit.BothOn()))!.OwnerMemory);
+        var on = await Build(
+            Wc225Kit.Config(
+                (Waooaw.BusinessPlatform.Services.TrialPass.ProfessionalLoopSwitches.KeyFor(Wc225Kit.TypeA), "true"),
+                ("SkillEngine:ContextReadEnabled", "true"),
+                (MemorySwitches.OwnerStatements, "true")
+            )
+        );
+        Assert.True(on!.OwnerMemory);
+        var json = JsonSerializer.Serialize(on, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Contains("\"ownerMemory\":true", json);
+        Assert.DoesNotContain("ownerMemory", JsonSerializer.Serialize(await Build(Wc225Kit.BothOn()), new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    }
+
+    [Fact]
     public async Task TheSnapshotCarriesReadinessOnlyWithItsSwitchOn()
     {
         var read = await Wc225Kit.ReaderAsync((Wc225Kit.TenantA, Wc225Kit.Rel1, "a1", Wc225Kit.Now));

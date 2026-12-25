@@ -39,6 +39,8 @@ NEGATIONS = (
     "avoid",
     "refrain",
     "without",
+    "rather than",
+    "instead of",
     "नहीं",
     "नाही",
     "नका",

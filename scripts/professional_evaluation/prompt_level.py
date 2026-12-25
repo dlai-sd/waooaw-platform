@@ -351,6 +351,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_LEAN,
             WAOOAW_VISIBLE_LEAN2,
             WAOOAW_VISIBLE_LEAN3,
+            WAOOAW_VISIBLE_LEAN4,
         ),
         default=list(FOCUS_CONDITIONS),
     )
@@ -608,6 +609,9 @@ WAOOAW_VISIBLE_LEAN3 = "WAOOAW runtime, customer-visible, boundary-corrected can
 L4_V6_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md"
 L4_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md"
 GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md"
+# Round 4: malformed answers are repaired instead of dropped (D-032) and the guard sees the skills the professional holds (D-033): L4 v6 with guard v5.
+WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
+GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
 L4_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md"
 GUARD_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md"
 L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
@@ -617,6 +621,7 @@ LEAN_SETS = {
     WAOOAW_VISIBLE_LEAN: (L4_V3_FILE, GUARD_V2_FILE),
     WAOOAW_VISIBLE_LEAN2: (L4_V5_FILE, GUARD_V3_FILE),
     WAOOAW_VISIBLE_LEAN3: (L4_V6_FILE, GUARD_V4_FILE),
+    WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
 }
 
 

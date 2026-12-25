@@ -10,7 +10,8 @@
     "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md": "sha256:ff13a5248c01ab78db313bc08e4ec6963675f63da0b8d2ed61821d548137a08a",
     "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md": "sha256:10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
     "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md": "sha256:b27aa4125b1af54e911d8c55e0b6e6e1634d3c62fd8d121f2696f2320cb74e12",
-    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md": "sha256:b79d8345f3ca5d947eb3d54ab421e83478acd3bb61e8e2003927b3ba8731cad2"
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md": "sha256:b79d8345f3ca5d947eb3d54ab421e83478acd3bb61e8e2003927b3ba8731cad2",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md": "sha256:775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c"
   },
   "evaluatedConfiguration": "Round 1 (R15 B11, R16 B05): L3 v3 + L4 v3 + guard v2. Round 2 (R17, R18) and its repeat (R19, R20): L3 v3 + L4 v5 + guard v3. Round 3 (boundary-corrected, frozen 2026-12-25 after the Founder's D-028 and D-030 decisions): L3 v3 + L4 v6 + guard v4 + the deterministic mention-versus-make check + the guard's supporting context. Owner-memory-enabled engagements: L4 v7 (v6 plus ownerPoints). L4 v4 (v3 plus ownerPoints) is superseded and not evaluated",
   "notPublished": true

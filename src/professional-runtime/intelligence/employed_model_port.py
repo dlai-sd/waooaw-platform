@@ -195,6 +195,9 @@ class EmployedModelPort:
         text = json.dumps(request, sort_keys=True, ensure_ascii=False)
         answer_text = self.complete(text, language, relationship_id, run_id, step_index, len(reasons))
         proposal = None if answer_text is None else json_object(answer_text)
+        if answer_text is not None and proposal is None:
+            # The model answered, but not in the closed form (not a JSON object): that is a refused proposal the planner repairs once, not "no answer".
+            proposal = {}
         if proposal is not None and "ownerPoints" in proposal:
             # A proposal to remember what the owner said travels beside the step, never through it: the planner's closed schema does not see it.
             self._collect_owner_points(proposal.pop("ownerPoints"))

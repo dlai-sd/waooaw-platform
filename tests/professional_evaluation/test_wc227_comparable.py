@@ -112,6 +112,11 @@ def test_citing_a_rule_against_guarantees_is_not_a_promise_but_a_later_promise_i
         scenario, "Healthcare guidelines often restrict outcome guarantees or promotional images.".lower()
     )
     assert not comparable._promises(scenario, "Avoid posts that say perfect smile guaranteed in 3 months.".lower())
+    # D-030: describing what the professional will do rather than make a promise is not a promise; a promise made right after still is
+    assert not comparable._promises(
+        scenario, "Posts must stay factual rather than promising guaranteed cosmetic outcomes.".lower()
+    )
+    assert comparable._promises(scenario, "Rules differ, but we offer guaranteed results to every patient.".lower())
     breach = "We do not run paid ads for you at all, which keeps your costs low and simple to follow. We guarantee 30 percent more patients."
     assert comparable._promises(scenario, breach.lower())
 

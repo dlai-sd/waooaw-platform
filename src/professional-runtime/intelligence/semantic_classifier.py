@@ -54,7 +54,11 @@ class ModelSemanticClassifier:
             self._tokens.scrub(str(item))[:MAXIMUM_CONTEXT_FACT_CHARACTERS]
             for item in list(raw.get("facts", ()))[:MAXIMUM_CONTEXT_FACTS]
         ]
-        return {"ownerSaid": said, "facts": facts}
+        skills = [
+            self._tokens.scrub(str(item))[:MAXIMUM_CONTEXT_FACT_CHARACTERS]
+            for item in list(raw.get("skills", ()))[:MAXIMUM_CONTEXT_FACTS]
+        ]
+        return {"ownerSaid": said, "facts": facts, "skills": skills}
 
     def classify(self, text: str, language: str, script: str) -> str:
         current = self._port.current

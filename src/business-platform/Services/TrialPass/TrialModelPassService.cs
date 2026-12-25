@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Waooaw.BusinessPlatform.Services.FounderSwitches;
+using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.PromptLayers;
 
 namespace Waooaw.BusinessPlatform.Services.TrialPass;
@@ -38,6 +39,9 @@ public static class TrialModelPassCodes
     public const string ScopeMismatch = "TRIAL_PASS_SCOPE_MISMATCH";
     public const string LayerDigestMismatch = "TRIAL_PASS_LAYER_DIGEST_MISMATCH";
     public const string PromptTooLong = "TRIAL_PASS_PROMPT_TOO_LONG";
+
+    /// <summary>The pass names a reasoner text that carries the owner points while the platform is not recording what the owner states.</summary>
+    public const string LayerNotEnabled = "TRIAL_PASS_LAYER_NOT_ENABLED";
 }
 
 /// <summary>The settings of the pass. Everything is off or the stricter value unless the setting says otherwise.</summary>
@@ -45,7 +49,8 @@ public sealed record TrialModelPassOptions(
     bool PlannerOn,
     bool PassOn,
     long MaximumCeilingPaise,
-    TimeSpan Lifetime
+    TimeSpan Lifetime,
+    bool OwnerMemoryOn = false
 )
 {
     public const string MaximumKey = "TrialModelPass:MaximumCeilingPaise";
@@ -59,7 +64,8 @@ public sealed record TrialModelPassOptions(
             long.TryParse(configuration[MaximumKey], out var maximum) && maximum is > 0 and <= 20000
                 ? maximum
                 : DefaultMaximumCeilingPaise,
-            DefaultLifetime
+            DefaultLifetime,
+            MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
         );
 
     public bool Enabled => PlannerOn && PassOn;
@@ -296,11 +302,20 @@ public sealed class TrialModelPassService(
     public const string GuardLayerPin = "professional_guard@1";
     public const string EmployedPurpose = "PROFESSIONAL_REASONING";
 
+    // WC-227: the lean reasoner (6) and the same text with the owner points (7), and the revised guard (4), are named like the reader's version 2: each pin carries
+    // its own name and version, the earlier pins stay accepted so a rollback is a setting change, and a layer is served only once it is published.
+    public const string ReasonerLayerPin6 = "professional_reasoner@6";
+    public const string ReasonerOwnerPointsLayerPin7 = "professional_reasoner@7";
+    public const string GuardLayerPin4 = "professional_guard@4";
+
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> EmployedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
         {
             [ReasonerLayerPin] = ("professional_reasoner", 1),
             [GuardLayerPin] = ("professional_guard", 1),
+            [ReasonerLayerPin6] = ("professional_reasoner", 6),
+            [ReasonerOwnerPointsLayerPin7] = ("professional_reasoner", 7),
+            [GuardLayerPin4] = ("professional_guard", 4),
         };
 
     private static IReadOnlyDictionary<string, (string Name, int Version)> LayersFor(
@@ -323,6 +338,9 @@ public sealed class TrialModelPassService(
         var employed = request.EngagementKind == EmployedKind;
         if (!LayersFor(employed).TryGetValue(request.Layer, out var wanted))
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
+        // The text that carries the owner points is served only while the platform records what the owner states: the two can never disagree.
+        if (employed && request.Layer == ReasonerOwnerPointsLayerPin7 && !options.OwnerMemoryOn)
+            throw new TrialModelPassException(TrialModelPassCodes.LayerNotEnabled);
         if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
         var now = clock.GetUtcNow();

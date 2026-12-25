@@ -59,7 +59,7 @@ def test_round_two_keeps_every_clause_of_round_one_and_adds_only_the_audited_cha
 
 def test_round_three_adds_the_founder_boundary_clauses_and_owner_points_only_in_v7() -> None:
     v5, v6, v7 = (_text(L4 / f"professional_reasoner.l4.v{n}.md") for n in (5, 6, 7))
-    assert "## COMPLIANCE" in v6 and "Give no definitive legal or medical advice" in v6 and "## COMPLIANCE" not in v5
+    assert "## COMPLIANCE" in v6 and "give no definitive legal or medical advice" in v6 and "## COMPLIANCE" not in v5
     assert "Explaining, quoting or citing a rule against promising outcomes is not a promise; making the promise is." in v6
     assert "ownerPoints" not in v6 and "ownerPoints" in v7
     start, end = v7.index("## OWNER POINTS"), v7.index("## WHAT THE OWNER READS")

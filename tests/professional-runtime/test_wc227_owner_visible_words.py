@@ -112,6 +112,18 @@ def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_it
         shown([v2("PROPOSE", capabilityId="NOT_A_CAPABILITY", purpose="x", text=RECOMMENDATION, reason="r")] * 2)
 
 
+def test_a_reply_that_is_not_a_json_object_is_repaired_once_and_not_treated_as_no_answer() -> None:
+    outcome, generation, _policy = shown(["this is not an object at all", v2("WAIT", text=ADVICE, reason="r")])
+    assert outcome.lines == (ADVICE,)
+    requests = [json.loads(body) for body in generation.bodies if json.loads(body).get("schema") != GUARD_SCHEMA]
+    assert len(requests) == 2 and requests[1]["policyContext"]["notes"] == ["PROPOSAL_SHAPE"]
+
+
+def test_a_reply_that_stays_malformed_after_the_repair_still_hands_the_turn_back() -> None:
+    with pytest.raises(LoopOff, match="NO_OWNER_WORDS"):
+        shown(["not an object", "still not an object"])
+
+
 def test_a_refused_answer_is_repaired_once_with_the_reasons_and_only_the_repair_reaches_the_customer() -> None:
     first = "Call the owner of the next lane on 98765 43210 and ask for the rates."
     outcome, generation, _policy = shown([v2("WAIT", text=first, reason="r"), v2("WAIT", text=ADVICE, reason="r")])

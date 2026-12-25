@@ -493,6 +493,12 @@ class EmployedLoopRuntime:
                     "facts": [
                         f"{item.get('key', '')}: {item.get('value', '')}" for item in inputs.facts if isinstance(item, Mapping)
                     ],
+                    # what the professional holds is a platform fact: describing what a held skill does is supported
+                    "skills": [
+                        f"{str(item.get('skillId', '')).replace('_', ' ').title()}: {item.get('line', '')}"
+                        for item in inputs.skills
+                        if isinstance(item, Mapping) and item.get("skillId")
+                    ],
                 },
             ),
             self._counter,
