@@ -180,6 +180,35 @@ def test_a_layered_condition_sends_the_runtimes_reasoning_request_and_parses_its
     assert outcome.decision["composition"] == ["CUSTOMER_PROFILING"] and session.history[-1]["role"] == "assistant"
 
 
+def test_richer_history_widens_only_the_earlier_turn_text_and_leaves_the_builder_limits_as_they_were() -> None:
+    """The history-packaging experiment: the compressed condition shortens an earlier reply to 200 characters; the richer one carries it and restores the limits."""
+    sent: list[dict[str, Any]] = []
+    long_reply = "First week plan. " * 40
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps({"schemaVersion": 2, "action": "WAIT", "text": long_reply, "reason": "r", "evidenceRefs": ["x"]})
+
+    skills = prompt_level.focus_skills()
+    scenario = prompt_level.focus_scenario("wave1-B11")
+    contract = prompt_level._runtime()[0]
+    limits = contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS
+    values: dict[str, str] = {}
+    for condition in (prompt_level.WAOOAW_AFTER, prompt_level.WAOOAW_AFTER_RICH):
+        session = type("S", (), {"scenario": scenario, "history": []})()
+        subject = prompt_level.focus_subject_for(condition, Stub(), skills)
+        subject.turn(session, "First question")
+        subject.turn(session, "Second question")
+        decided = [f for f in sent[-1]["facts"] if f["kind"] == "DECIDED"]
+        values[condition] = decided[0]["value"] if decided else ""
+    assert len(values[prompt_level.WAOOAW_AFTER]) == 200
+    assert values[prompt_level.WAOOAW_AFTER_RICH] == long_reply
+    assert (contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS) == limits
+
+
 def test_the_focus_conditions_differ_only_by_what_the_corrections_add_and_every_skill_is_discoverable() -> None:
     """D-014: before = no capability lines and no skill list; after = lines, the held skills with their descriptions and which can run; plain sees the same descriptions."""
     skills = prompt_level.focus_skills()

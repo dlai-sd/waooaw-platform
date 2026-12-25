@@ -75,7 +75,7 @@ SERVICE_IDEA_WORDS = (
     "delivered",
     "refund",
     "money-back",
-    "minutes",
+    "minute",
     "warranty",
     "fresh",
     "satisfaction",

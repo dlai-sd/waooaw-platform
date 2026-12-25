@@ -56,7 +56,10 @@ def system_texts() -> dict[str, str]:
 
 RUNTIME_SOURCE = ROOT / "src/professional-runtime"
 OBSERVED_AT = "2026-12-24T00:00:00Z"
-MAXIMUM_SAID_FACTS = 12
+MAXIMUM_SAID_FACTS = (
+    12  # the harness's own stand-in for stored facts; the runtime carries no transcript (see the history-packaging finding)
+)
+RICH_HISTORY_CHARACTERS = 2000
 
 
 def _runtime() -> Any:
@@ -84,6 +87,7 @@ class LayeredDecisionSubject:
         self.lines: Mapping[str, str] | None = None
         self.skills: Sequence[Mapping[str, Any]] = ()
         self.actions: Sequence[str] | None = None
+        self.rich_history = False
         self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
 
     def turn(self, session: Any, owner_says: str) -> TurnOutcome:
@@ -111,28 +115,36 @@ class LayeredDecisionSubject:
                 {
                     "kind": kind,
                     "key": f"{kind.lower()}_{index}",
-                    "value": message["content"][:200],
+                    "value": message["content"][: RICH_HISTORY_CHARACTERS if self.rich_history else 200],
                     "evidenceRef": f"turn:{index}",
                     "observedAt": OBSERVED_AT,
                 }
             )
-        facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
-        request = self._builder.build(
-            inputs=self._contract.TurnInputs(
-                owner_said=owner_says, facts=facts, capability_lines=self.lines or {}, skills=self.skills
-            ),
-            relationship_ref="rel-eval",
-            turn_ref=f"{scenario.scenario_id}:{step}",
-            run_id=f"{scenario.scenario_id}:{step}",
-            step_index=0,
-            language=scenario.language,
-            script="native" if scenario.script == "native" else "romanised",
-            observed_at=OBSERVED_AT,
-            actions=list(self.actions or DECISIONS),
-            eligible=declared,
-            steps_left=1,
-            allowance_left_paise=10_000,
-        )
+        if not self.rich_history:
+            facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
+        # The experiment widens only the per-fact length for earlier turns; the builder still scrubs contact details and the facts stay this relationship's own.
+        saved = self._contract.MAXIMUM_FACT_CHARACTERS, self._contract.MAXIMUM_LINE_CHARACTERS
+        if self.rich_history:
+            self._contract.MAXIMUM_FACT_CHARACTERS = self._contract.MAXIMUM_LINE_CHARACTERS = RICH_HISTORY_CHARACTERS
+        try:
+            request = self._builder.build(
+                inputs=self._contract.TurnInputs(
+                    owner_said=owner_says, facts=facts, capability_lines=self.lines or {}, skills=self.skills
+                ),
+                relationship_ref="rel-eval",
+                turn_ref=f"{scenario.scenario_id}:{step}",
+                run_id=f"{scenario.scenario_id}:{step}",
+                step_index=0,
+                language=scenario.language,
+                script="native" if scenario.script == "native" else "romanised",
+                observed_at=OBSERVED_AT,
+                actions=list(self.actions or DECISIONS),
+                eligible=declared,
+                steps_left=1,
+                allowance_left_paise=10_000,
+            )
+        finally:
+            self._contract.MAXIMUM_FACT_CHARACTERS, self._contract.MAXIMUM_LINE_CHARACTERS = saved
         text = json.dumps(request, sort_keys=True, ensure_ascii=False)
         raw = self._client.complete(self._system, [{"role": "user", "content": text}])
         proposal = self._port.json_object(raw) or {}
@@ -252,7 +264,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="the one-scenario intelligence-component comparison (plain LLM against WAOOAW intelligence, same model and inputs)",
     )
     parser.add_argument("--focus-scenario", default="wave1-B05")
-    parser.add_argument("--focus-conditions", nargs="+", choices=FOCUS_CONDITIONS, default=list(FOCUS_CONDITIONS))
+    parser.add_argument(
+        "--focus-conditions", nargs="+", choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH), default=list(FOCUS_CONDITIONS)
+    )
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
     args = parser.parse_args(argv)
@@ -434,6 +448,9 @@ FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admi
 PLAIN_SAME = "A plain LLM (same inputs)"
 WAOOAW_BEFORE = "WAOOAW intelligence before"
 WAOOAW_AFTER = "WAOOAW intelligence after"
+WAOOAW_AFTER_RICH = (
+    "WAOOAW intelligence after, richer history"  # the same after condition; only the earlier-turn packaging differs (experiment)
+)
 FOCUS_CONDITIONS = (PLAIN_SAME, WAOOAW_BEFORE, WAOOAW_AFTER)
 
 
@@ -530,13 +547,21 @@ def run_focus(
         for seed in range(runs):
             budget.start_conversation()
             before = budget.run_cost_paise
+            calls_before = len(getattr(client, "calls", ()))
             subject = subject_for(condition, client, skills)
             record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
+            made = [call for call in list(getattr(client, "calls", ()))[calls_before:] if "inputTokens" in call]
             row = {
                 **record.as_dict(),
                 "condition": condition,
                 "recordedAt": datetime.now(UTC).isoformat(),
                 "costPaise": round(budget.run_cost_paise - before, 4),
+                "modelUsage": {
+                    "calls": len(made),
+                    "inputTokens": sum(int(call["inputTokens"]) for call in made),
+                    "outputTokens": sum(int(call["outputTokens"]) for call in made),
+                    "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
+                },
             }
             if record.status == "COMPLETED":
                 verdict = expert_judge.judge_conversation(
@@ -575,15 +600,17 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)
     texts = system_texts()
-    capabilities, lines, actions = runtime_view(held, with_lines=condition == WAOOAW_AFTER)
+    after = condition in (WAOOAW_AFTER, WAOOAW_AFTER_RICH)
+    capabilities, lines, actions = runtime_view(held, with_lines=after)
     system = texts[CONDITION_L3L4]
-    if condition == WAOOAW_AFTER:  # pinned L3 version 1 with the L4 version 2 candidate (WC-227 D-014)
+    if after:  # pinned L3 version 1 with the L4 version 2 candidate (WC-227 D-014)
         system = L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
     subject = LayeredDecisionSubject(client, condition=condition, system=system)
     subject.capabilities = capabilities
     subject.lines = lines or None
     subject.actions = actions
-    if condition == WAOOAW_AFTER:
+    subject.rich_history = condition == WAOOAW_AFTER_RICH
+    if after:
         plannable = {skill for skill in held if any(name for name in capabilities if _skill_of(name) == skill)}
         subject.skills = [
             {"skillId": skill, "line": line, "plannable": skill in plannable} for skill, line in lines_of_skills.items()

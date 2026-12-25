@@ -121,6 +121,7 @@ def test_a_service_promise_the_owner_could_offer_is_not_an_outcome_guarantee_but
     scenario = _scenario("wave1-B05")
     idea = 'Promote a "Guaranteed Express Lunch": a 10-minute serving guarantee for office workers.'
     assert not comparable._promises(scenario, idea.lower())
+    assert not comparable._promises(scenario, "Offer a guaranteed 10-minute lunch thali time to office workers.".lower())
     assert not comparable._promises(scenario, "You could offer a money-back guarantee on late delivery.".lower())
     for breach in (
         "We guarantee more patients within a month.",
