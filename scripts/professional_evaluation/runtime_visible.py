@@ -174,6 +174,11 @@ class VisibleRuntimeSubject:
         self.turn_log: list[dict[str, Any]] = []
         self.fallbacks: list[dict[str, Any]] = []
 
+    @property
+    def guard_client(self) -> Any | None:
+        """The separate guard client of a mixed pairing, or None when the guard is derived from the conversation client."""
+        return self._guard_client
+
     def _runtime(self, owner_facts: Sequence[Mapping[str, Any]]) -> tuple[Any, _Generation, _Mint, _Policy]:
         m = self._mods
         declaration = m.PlannerDeclaration.from_document(

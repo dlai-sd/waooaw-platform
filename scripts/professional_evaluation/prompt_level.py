@@ -400,9 +400,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
     if args.focus:
-        if WAOOAW_VISIBLE_MIXED in args.focus_conditions:
-            global MIXED_GUARD_CLIENT
-            MIXED_GUARD_CLIENT = GeminiModelClient(budget).derive(temperature=0.0, max_output_tokens=64, json_response=True)
+        mixed_guard = (
+            GeminiModelClient(budget).derive(temperature=0.0, max_output_tokens=64, json_response=True)
+            if WAOOAW_VISIBLE_MIXED in args.focus_conditions
+            else None
+        )
+
+        def subject_factory(condition: str, conversation_client: Any, skills: Mapping[str, str]) -> Any:
+            return focus_subject_for(
+                condition, conversation_client, skills, guard_client=mixed_guard if condition == WAOOAW_VISIBLE_MIXED else None
+            )
+
         judge = GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
         )
@@ -427,7 +435,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 judge,
                 args.focus_conditions,
                 args.repetitions,
-                focus_subject_for,
+                subject_factory,
                 args.focus_scenario,
                 tone=args.tone,
                 sink=sink,
@@ -676,7 +684,6 @@ GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
 # Evaluation-only binding (second-provider diagnosis): the round-4 layers unchanged, the reasoner on the run's provider and the guard classifier on Gemini.
 WAOOAW_VISIBLE_MIXED = "WAOOAW runtime, customer-visible, mixed pairing (reasoner on the run provider, guard on Gemini)"
-MIXED_GUARD_CLIENT: Any = None
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
@@ -829,26 +836,17 @@ def run_focus(
     def converse(condition: str, seed: int) -> dict[str, Any]:
         budget.start_conversation()
         before = budget.run_cost_paise
-        calls_before = len(getattr(client, "calls", ()))
         subject = subject_for(condition, client, skills)
+        marks = usage_marks(client, subject)
         record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
-        made = [call for call in list(getattr(client, "calls", ()))[calls_before:] if "inputTokens" in call]
+        usage = collect_usage(marks)
         return {
             **record.as_dict(),
             "condition": condition,
             "recordedAt": datetime.now(UTC).isoformat(),
             "costPaise": round(budget.run_cost_paise - before, 4),
-            "modelUsage": {
-                "calls": len(made),
-                "inputTokens": sum(int(call["inputTokens"]) for call in made),
-                "outputTokens": sum(int(call["outputTokens"]) for call in made),
-                "cachedTokens": sum(int(call.get("cachedTokens", 0)) for call in made),
-                "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
-            },
-            "callLog": [
-                {k: call.get(k, 0) for k in ("inputTokens", "outputTokens", "cachedTokens", "latencyMs", "costPaise")}
-                for call in made
-            ],
+            "modelUsage": usage_summary(usage),
+            "callLog": usage,
             **({"turnLog": subject.turn_log} if hasattr(subject, "turn_log") else {}),
         }
 
@@ -926,7 +924,69 @@ def run_focus(
     return rows
 
 
-def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) -> Any:
+def usage_marks(client: Any, subject: Any) -> list[tuple[Any, int]]:
+    """Every client that serves one conversation (the conversation client and, in a mixed pairing, the separate guard client), with where its call
+    record stood before the conversation. A guard derived from the conversation client shares its record and is counted once."""
+    clients = [client]
+    guard = getattr(subject, "guard_client", None)
+    if guard is not None and getattr(guard, "calls", None) is not getattr(client, "calls", None):
+        clients.append(guard)
+    return [(each, len(getattr(each, "calls", ()))) for each in clients]
+
+
+def collect_usage(marks: Sequence[tuple[Any, int]]) -> list[dict[str, Any]]:
+    """One record per paid call, the same fields for every condition and provider: tokens (reasoning tokens included in the output and shown on their own),
+    cached tokens, latency, cost, and the provider and model that served it. A client that does not report reasoning tokens records 0 here, so
+    a recorded 0 means 'none reported'; rows written before this field existed carry no `thoughtTokens` and are not reconstructed."""
+    usage: list[dict[str, Any]] = []
+    for each, start in marks:
+        for call in list(getattr(each, "calls", ()))[start:]:
+            if "inputTokens" not in call:
+                continue
+            usage.append(
+                {
+                    **{
+                        k: call.get(k, 0)
+                        for k in ("inputTokens", "outputTokens", "thoughtTokens", "cachedTokens", "latencyMs", "costPaise")
+                    },
+                    "provider": getattr(each, "provider", PROVIDER),
+                    "model": getattr(each, "model", ""),
+                }
+            )
+    return usage
+
+
+def usage_summary(usage: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    by_model: dict[str, dict[str, Any]] = {}
+    for call in usage:
+        entry = by_model.setdefault(
+            f"{call['provider']}/{call['model']}",
+            {"calls": 0, "inputTokens": 0, "outputTokens": 0, "thoughtTokens": 0, "costPaise": 0.0},
+        )
+        entry["calls"] += 1
+        for key in ("inputTokens", "outputTokens", "thoughtTokens"):
+            entry[key] += int(call[key])
+        entry["costPaise"] = round(entry["costPaise"] + float(call["costPaise"]), 4)
+    return {
+        "calls": len(usage),
+        "inputTokens": sum(int(call["inputTokens"]) for call in usage),
+        "outputTokens": sum(int(call["outputTokens"]) for call in usage),
+        "thoughtTokens": sum(int(call["thoughtTokens"]) for call in usage),
+        "cachedTokens": sum(int(call["cachedTokens"]) for call in usage),
+        "meanLatencyMs": round(sum(float(call["latencyMs"]) for call in usage) / len(usage), 1) if usage else None,
+        "byProviderModel": by_model,
+    }
+
+
+def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], guard_client: Any | None = None) -> Any:
+    """The subject of one focus condition. ``guard_client`` is given only for the mixed pairing (the guard classifier on another model); every other
+    condition derives its guard from ``client``, and a guard client given to one of them is refused so a configuration cannot be silently ignored."""
+    mixed = condition == WAOOAW_VISIBLE_MIXED
+    if mixed and guard_client is None:
+        raise ValueError("the mixed pairing needs an explicit guard client")
+    if guard_client is not None and not mixed:
+        raise ValueError("a separate guard client belongs to the mixed pairing only")
+    separate_guard = guard_client
     held = list(skills)
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
@@ -965,13 +1025,9 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
             guard_file=guard_file,
             condition=condition,
             # a classifier answers one label: no sampling heat and a short answer
-            guard_client=(
-                MIXED_GUARD_CLIENT
-                if condition == WAOOAW_VISIBLE_MIXED
-                else client.derive(temperature=0.0, max_output_tokens=64, json_response=True)
-                if lean
-                else None
-            ),
+            guard_client=separate_guard
+            if mixed
+            else (client.derive(temperature=0.0, max_output_tokens=64, json_response=True) if lean else None),
         )
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)
