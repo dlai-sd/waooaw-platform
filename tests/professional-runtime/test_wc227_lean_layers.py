@@ -20,6 +20,16 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def test_the_frozen_candidates_are_unchanged() -> None:
+    import hashlib
+    import json
+
+    manifest = json.loads((ROOT / "validation/evidence/wave1/candidate-freeze.json").read_text(encoding="utf-8"))
+    for relative, digest in manifest["candidates"].items():
+        actual = "sha256:" + hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        assert actual == digest, f"{relative} changed after the freeze: make a new version"
+
+
 def test_the_fixed_system_text_is_at_least_forty_per_cent_shorter() -> None:
     before = len(_text(L3 / "digital_marketing_expertise.l3.md")) + len(_text(L4 / "professional_reasoner.l4.v2.md")) + 2
     after = len(_text(L3 / "digital_marketing_expertise.l3.v3.md")) + len(_text(L4 / "professional_reasoner.l4.v3.md")) + 2
@@ -46,13 +56,21 @@ def test_the_fixed_system_text_is_at_least_forty_per_cent_shorter() -> None:
         "your rationale or a note to the platform",
         "Never write a `capabilityId` or `skillId` in `text`",
         "never claim to have done any of it",
-        "`ownerPoints`",
-        "Never infer one",
         'speak as "I" and "we"',
     ],
 )
 def test_the_lean_reasoner_keeps_the_clauses_the_platform_relies_on(clause: str) -> None:
     assert clause in _text(L4 / "professional_reasoner.l4.v3.md")
+
+
+def test_owner_points_travel_only_in_the_version_for_engagements_where_the_switch_is_on() -> None:
+    plain, with_points = _text(L4 / "professional_reasoner.l4.v3.md"), _text(L4 / "professional_reasoner.l4.v4.md")
+    assert "ownerPoints" not in plain and "ownerPoints" in with_points and "Never infer one" in with_points
+    start, end = with_points.index("## OWNER POINTS"), with_points.index("## WHAT THE OWNER READS")
+    reduced = (with_points[:start] + with_points[end:]).replace(
+        "Anything else is refused; `ownerPoints` (below) is the one optional extra key.", "Anything else is refused."
+    )
+    assert reduced.split("\n", 1)[1] == plain.split("\n", 1)[1], "the two versions differ in nothing but the owner points"
 
 
 def test_the_lean_reasoner_names_exactly_the_closed_decision_keys() -> None:

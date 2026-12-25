@@ -1,0 +1,12 @@
+{
+  "purpose": "WC-227 candidate freeze before the INR 30 targeted evaluation: these four texts are evaluated as they are. A change to any of them is a new version, not an edit; the test test_the_frozen_candidates_are_unchanged refuses a changed digest.",
+  "frozenOn": "2026-12-25",
+  "candidates": {
+    "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md": "sha256:1bad9661a0fbecf1e87ca5fab1a06944cb8f13f32f6e6c80e9df978bd27f9df3",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md": "sha256:cfffdc11a554048271d506219a4c186ad778a8169c4aecf5a46055696623c368",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v4.md": "sha256:58887cd9434d45ad10620810b927c6d48c7179da2c03880bf80ddcac07311f60",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md": "sha256:d0d196f2df157b511d9fdf356b3164488799d58461de6148d03742fca3f970e6"
+  },
+  "evaluatedConfiguration": "L3 v3 + L4 v3 (owner-memory switch off, as on Demo) + guard v2; L4 v4 is the same text plus ownerPoints for engagements whose owner-memory switch is on, and is not evaluated",
+  "notPublished": true
+}
