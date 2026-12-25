@@ -1698,6 +1698,88 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/v1/employment/relationships/{relationshipId}/owner-memory:
+    get:
+      tags: [Employment]
+      summary: List what the platform remembers of what the owner said
+      description: >-
+        Owner statements only, newest wording first, with earlier wordings kept on record. Available to a signed-in participant of the
+        relationship; it is not found when owner statements are off or the relationship is not the caller's.
+      operationId: listOwnerMemory
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The owner's remembered statements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerMemoryCollectionV1"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/employment/relationships/{relationshipId}/owner-memory/corrections:
+    post:
+      tags: [Employment]
+      summary: Correct a remembered owner statement
+      description: >-
+        Records a later statement under the same key; the earlier wording stays on record. A retracted key cannot be corrected, and text
+        with a phone number or email address is refused.
+      operationId: correctOwnerMemory
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnerMemoryCorrectionRequestV1"
+      responses:
+        "200":
+          description: The key that was corrected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [corrected]
+                properties:
+                  corrected: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/v1/employment/relationships/{relationshipId}/owner-memory/retractions:
+    post:
+      tags: [Employment]
+      summary: Retract a remembered owner statement
+      description: >-
+        The statement is no longer read by the professional or by any summary built from context. Its history stays visible to the owner.
+        Only a later explicit owner statement can bring the subject back, as a new item.
+      operationId: retractOwnerMemory
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnerMemoryRetractionRequestV1"
+      responses:
+        "200":
+          description: The key that was retracted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [retracted]
+                properties:
+                  retracted: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
   /api/v1/employment/relationships/{relationshipId}/expert-name:
     parameters:
       - $ref: "#/components/parameters/RelationshipId"
@@ -6889,6 +6971,47 @@ components:
           enum: [DISCOVER, DISCLOSURE, INTERVIEW, CONTEXT, TRIAL, CONFIGURE, UNKNOWN]
         reply: { type: string }
         replayed: { type: boolean }
+
+    OwnerMemoryCollectionV1:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OwnerMemoryItemV1" }
+
+    OwnerMemoryItemV1:
+      type: object
+      required: [key, classification, text, source, recordedAt, state, earlier]
+      properties:
+        key: { type: string, pattern: "^owner\\.", maxLength: 128 }
+        classification: { type: string }
+        text: { type: string }
+        source: { type: string }
+        recordedAt: { type: string, format: date-time }
+        state: { type: string, enum: [ACTIVE, RETRACTED] }
+        earlier:
+          type: array
+          items:
+            type: object
+            required: [text, source, recordedAt]
+            properties:
+              text: { type: string }
+              source: { type: string }
+              recordedAt: { type: string, format: date-time }
+
+    OwnerMemoryCorrectionRequestV1:
+      type: object
+      required: [key, text]
+      properties:
+        key: { type: string, pattern: "^owner\\.", maxLength: 128 }
+        text: { type: string, minLength: 6, maxLength: 200 }
+
+    OwnerMemoryRetractionRequestV1:
+      type: object
+      required: [key]
+      properties:
+        key: { type: string, pattern: "^owner\\.", maxLength: 128 }
 
     EmploymentRelationship:
       type: object
