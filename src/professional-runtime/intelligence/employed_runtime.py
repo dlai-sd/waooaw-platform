@@ -48,6 +48,7 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    skill_readiness_from_snapshot,
 )
 from owner_notifications import BusinessPlatformCallError
 from planner_declaration import PlannerDeclaration
@@ -231,6 +232,8 @@ class EmployedOutcome:
     verifications: dict[int, StepVerification] = field(default_factory=dict)
     # The additive `reasoningSpend` of the terminal event: Business Platform settles min(units, held) and releases the rest.
     reasoning_spend: dict[str, Any] | None = None
+    # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
+    owner_points: list[dict[str, str]] = field(default_factory=list)
 
 
 class EmployedLoopRuntime:
@@ -359,7 +362,12 @@ class EmployedLoopRuntime:
         )
 
     def _admitted_skills(
-        self, mandate: Any, found: Sequence[Any] | None, verified: set[str], satisfied: Collection[str] = ()
+        self,
+        mandate: Any,
+        found: Sequence[Any] | None,
+        verified: Collection[str],
+        satisfied: Collection[str] = (),
+        approved: Collection[str] = (),
     ) -> list[dict[str, Any]]:
         """The skills the admission pinned, each with its purpose, prerequisites, maturity and what can happen now, so the reasoner can name,
         recommend and order a skill it cannot yet run. Only a capability eligible this turn may be proposed; naming a skill gives no authority."""
@@ -369,7 +377,7 @@ class EmployedLoopRuntime:
             admitted = set(dict(self._admitted(mandate)))
         except Exception:
             return []
-        return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied)
+        return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
     def _history(
         self, served: Mapping[str, Any] | None, now: Any, relationship_id: str, inputs: TurnInputs
@@ -439,15 +447,11 @@ class EmployedLoopRuntime:
         found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
         discovered = None if found is None else set(eligible_ids(found))
         remembered = self._remembered(relationship_id, now, owner_said, served)
+        verified, approved = skill_readiness_from_snapshot(served, now)
         inputs = replace(
             remembered,
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
-            skills=self._admitted_skills(
-                mandate,
-                found,
-                {str(item.get("skill")) for item in remembered.lessons if item.get("skill")},
-                satisfied,
-            ),
+            skills=self._admitted_skills(mandate, found, verified, satisfied, approved),
             history=self._history(served, now, relationship_id, remembered),
         )
         port = EmployedModelPort(
@@ -579,6 +583,7 @@ class EmployedLoopRuntime:
             records,
             verified,
             reasoning_spend,
+            list(port.owner_points),
         )
 
 

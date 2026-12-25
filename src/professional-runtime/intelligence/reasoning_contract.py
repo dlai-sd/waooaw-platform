@@ -196,6 +196,11 @@ class TurnInputs:
     unavailable: Sequence[str] = ()
 
 
+def _need_state(item: Mapping[str, Any]) -> str:
+    """What the platform records about a prerequisite skill: a verified outcome, an approved goal, or nothing yet."""
+    return item["state"] if item.get("state") in ("VERIFIED", "APPROVED") else "NOT_VERIFIED"
+
+
 class ReasoningRequestBuilder:
     """Builds `waooaw.reasoning-request/v1` from the allow-list. A member that is not on the list cannot appear, whatever the caller passed."""
 
@@ -303,10 +308,7 @@ class ReasoningRequestBuilder:
         if waiting:
             view["waitingFor"] = waiting
         needs = [
-            {
-                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
-                "state": "VERIFIED" if item.get("state") == "VERIFIED" else "NOT_VERIFIED",
-            }
+            {"skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS], "state": _need_state(item)}
             for item in list(raw.get("needs") or ())[:MAXIMUM_SKILL_LINKS]
             if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
         ]
@@ -314,10 +316,7 @@ class ReasoningRequestBuilder:
             view["needs"] = needs
         any_of = [
             [
-                {
-                    "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
-                    "state": "VERIFIED" if item.get("state") == "VERIFIED" else "NOT_VERIFIED",
-                }
+                {"skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS], "state": _need_state(item)}
                 for item in group
                 if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
             ]
@@ -406,6 +405,7 @@ def decision_schema() -> dict[str, Any]:
                 "workstreamRef",
                 "escalateTo",
                 "learnedFrom",
+                "ownerPoints",
             }
         ),
         "escalateTo": ["OWNER", "GUARDIAN", "OPERATOR"],

@@ -25,7 +25,11 @@ public sealed record ContextSnapshot(
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]
-        SnapshotConversation? Conversation = null
+        SnapshotConversation? Conversation = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        SnapshotReadiness? Readiness = null
 );
 
 /// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
@@ -58,7 +62,8 @@ public sealed class ContextSnapshotBuilder(
     TimeProvider clock,
     ILogger<ContextSnapshotBuilder>? logger = null,
     Ledger.ImprovementLedgerService? ledger = null,
-    IConversationHistoryReader? history = null
+    IConversationHistoryReader? history = null,
+    ISkillReadinessReader? readiness = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -98,7 +103,11 @@ public sealed class ContextSnapshotBuilder(
             var result = await read.ReadAsync(scope, mandate.RelationshipId, Kinds, ct);
             var now = clock.GetUtcNow();
             var snapshot = Bound(result, now, await LessonsAsync(mandate, now, ct));
-            return snapshot with { Conversation = await ConversationAsync(mandate, now, ct) };
+            return snapshot with
+            {
+                Conversation = await ConversationAsync(mandate, now, ct),
+                Readiness = await ReadinessAsync(mandate, now, ct),
+            };
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -106,6 +115,29 @@ public sealed class ContextSnapshotBuilder(
                 "No context snapshot for the dispatch: {Type}.",
                 error.GetType().Name
             );
+            return null;
+        }
+    }
+
+    /// <summary>Only with its own switch on (SkillEngine:SkillReadinessEnabled): which skills the platform has a verified outcome or an approved goal for, read from the ledger and the owner's goal items. A failed read leaves the section out.</summary>
+    private async Task<SnapshotReadiness?> ReadinessAsync(
+        OperationalMandateV1 mandate,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (readiness is null || !MemorySwitches.On(configuration, MemorySwitches.SkillReadiness))
+            return null;
+        try
+        {
+            return new SnapshotReadiness(
+                await readiness.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct),
+                now
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning("No skill readiness in the snapshot: {Type}.", error.GetType().Name);
             return null;
         }
     }
@@ -120,7 +152,10 @@ public sealed class ContextSnapshotBuilder(
         CancellationToken ct
     )
     {
-        if (history is null || !MemorySwitches.On(configuration, MemorySwitches.ConversationHistory))
+        if (
+            history is null
+            || !MemorySwitches.On(configuration, MemorySwitches.ConversationHistory)
+        )
             return null;
         try
         {
@@ -131,7 +166,10 @@ public sealed class ContextSnapshotBuilder(
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            logger?.LogWarning("No conversation history in the snapshot: {Type}.", error.GetType().Name);
+            logger?.LogWarning(
+                "No conversation history in the snapshot: {Type}.",
+                error.GetType().Name
+            );
             return null;
         }
     }

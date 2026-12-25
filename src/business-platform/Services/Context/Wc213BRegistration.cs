@@ -31,6 +31,9 @@ public static class Wc213BRegistration
         services.AddScoped<ContextReadService>();
         services.AddScoped<IContextSnapshotBuilder, ContextSnapshotBuilder>();
         services.AddScoped<IConversationHistoryReader, ConversationHistoryReader>();
+        services.AddScoped<IOwnerStatementRecorder, OwnerStatementRecorder>();
+        services.AddScoped<ISkillReadinessReader, SkillReadinessReader>();
+        services.AddScoped<IMessageReferenceWriter, MessageReferenceWriter>();
         services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();
         services.AddScoped<IHeldSkillCandidates, AdmittedSkillCandidates>();
         services.AddScoped<ProfessionalTrace.ProfessionalTurnTraceService>();

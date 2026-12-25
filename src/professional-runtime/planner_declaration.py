@@ -39,7 +39,9 @@ class Capability:
     competitor_read: bool
     tools: tuple[str, ...]
     verifies: str | None = None
-    line: str | None = None  # what the capability does, in plain words, so the reasoner can tell capabilities apart (WC-227 D-014)
+    line: str | None = (
+        None  # what the capability does, in plain words, so the reasoner can tell capabilities apart (WC-227 D-014)
+    )
 
 
 @dataclass(frozen=True)

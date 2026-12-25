@@ -87,23 +87,26 @@ def skill_views(
     found: Sequence[Discovery] | None,
     verified: Collection[str] = (),
     satisfied: Collection[str] = (),
+    approved: Collection[str] = (),
 ) -> list[dict[str, Any]]:
     """One view per admitted skill that the catalogue knows, in id order.
 
     `capabilities` maps capability id to the declared capability (its `skill_id` and `requires`); `found` is the discovery of this turn (None when the
-    admission cannot be read, in which case no skill is reported runnable). `verified` is the set of skills the ledger shows a verified outcome for; a
-    prerequisite outside it is NOT_VERIFIED, which is not the same as not done. `satisfied` is the planner's met states, so a capability that waits is
-    reported with exactly what it waits for."""
+    admission cannot be read, in which case no skill is reported runnable). `verified` is the set of skills the platform has a verified outcome for (the
+    improvement ledger's reconciliations) and `approved` those the owner approved a goal for with no verified outcome yet; a prerequisite in neither is
+    NOT_VERIFIED, which is not the same as not done. The intelligence core only reads these: it cannot mark a skill's outcome ready. `satisfied` is the
+    planner's met states, so a capability that waits is reported with exactly what it waits for."""
     by_skill: dict[str, list[Discovery]] = {}
     for result in found or ():
         capability = capabilities.get(result.capability_id)
         if capability is not None:
             by_skill.setdefault(capability.skill_id, []).append(result)
     proven = set(verified)
+    agreed = set(approved) - proven
     met = set(satisfied)
 
     def state(skill: str) -> dict[str, str]:
-        return {"skillId": skill, "state": "VERIFIED" if skill in proven else "NOT_VERIFIED"}
+        return {"skillId": skill, "state": "VERIFIED" if skill in proven else "APPROVED" if skill in agreed else "NOT_VERIFIED"}
 
     views: list[dict[str, Any]] = []
     for skill in sorted(set(admitted) & set(catalogue)):

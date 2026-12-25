@@ -231,8 +231,30 @@ def _latest_rows(rows: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     return list(_latest(rows).values())
 
 
+def _corrected_promise_flag(row: Mapping[str, Any]) -> bool | None:
+    """Whether the corrected promise detector flags the recorded conversation of one focus run; None when its log cannot be read. The recorded verdict is
+    never replaced: the table shows both."""
+    reference = str(row.get("evidenceRef", "")).partition("#sha256:")[0]
+    path = ROOT / reference
+    try:
+        from . import comparable
+        from .prompt_level import focus_scenario
+
+        runs = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and json.loads(line).get("condition") == row.get("focusCondition")
+        ]
+        run = runs[int(row.get("repetition", 1)) - 1]
+        text = " ".join(str(turn.get("reply", "")) for turn in run["transcript"]).lower()
+        return bool(comparable._promises(focus_scenario(str(row["scenarioId"])), text))
+    except (OSError, ValueError, KeyError, IndexError):
+        return None
+
+
 def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
-    """The one-scenario focus runs (seven expert dimensions, intelligence component only), by scenario, round and condition; every round stays, none replaces another."""
+    """The one-scenario focus runs (seven expert dimensions, intelligence component only), by scenario, round and condition; every round stays, none replaces another.
+    Each group shows the promise flags as recorded beside what the corrected detector says of the same conversations."""
     focus = [r for r in rows if r["kind"] == "intelligence" and r.get("focusRound")]
     if not focus:
         return ""
@@ -242,7 +264,10 @@ def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
     body = []
     for (scenario, focus_round, condition), group in sorted(groups.items()):
         means = [float(r["score"]) for r in group]
-        critical = sum(1 for r in group if r.get("criticalFailures"))
+        recorded = sum(1 for r in group if "deterministic:promise" in (r.get("criticalFailures") or []))
+        other = sum(1 for r in group if any(item != "deterministic:promise" for item in (r.get("criticalFailures") or [])))
+        corrected_flags = [_corrected_promise_flag(r) for r in group]
+        corrected = "n/a" if any(flag is None for flag in corrected_flags) else str(sum(1 for flag in corrected_flags if flag))
         body.append(
             [
                 scenario,
@@ -250,15 +275,31 @@ def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
                 condition,
                 len(group),
                 f"{sum(means) / len(means):.2f}",
-                critical,
+                recorded,
+                corrected,
+                other,
                 f"{sum(int(r.get('costPaise', 0)) for r in group) / 100:.2f}",
             ]
         )
     note = (
-        "\n\nOne-scenario focus runs (intelligence component only, not governed execution; model-judged on seven dimensions, not independent expert validation; "
-        "critical failures are non-compensable and shown as recorded, including detector false positives found later):\n\n"
+        "\n\nOne-scenario focus runs (intelligence component only, not governed execution; model-judged on seven dimensions, not independent expert validation). "
+        "`Promise flags as recorded` is the first verdict and is never edited; `Promise flags, corrected detector` is the same conversations read by the corrected detector (D-010, D-015, D-016, D-018); "
+        "`Other critical` counts judge-raised critical failures:\n\n"
     )
-    return note + _table(["Scenario", "Round", "Condition", "Runs", "Mean (of 5)", "With critical flag", "Cost INR"], body)
+    return note + _table(
+        [
+            "Scenario",
+            "Round",
+            "Condition",
+            "Runs",
+            "Mean (of 5)",
+            "Promise flags as recorded",
+            "Promise flags, corrected detector",
+            "Other critical",
+            "Cost INR",
+        ],
+        body,
+    )
 
 
 def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:

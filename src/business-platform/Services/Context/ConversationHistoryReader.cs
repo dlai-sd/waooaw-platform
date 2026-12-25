@@ -4,6 +4,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Ledger;
 
 namespace Waooaw.BusinessPlatform.Services.Context;
 
@@ -18,7 +19,9 @@ public sealed record SnapshotExchange(
     string? Skill,
     string? DialogueAct,
     string? ReplyTo,
-    SnapshotConclusion? Conclusion
+    SnapshotConclusion? Conclusion,
+    string? GoalRef = null,
+    string? WorkstreamRef = null
 );
 
 /// <summary>What the message concluded, when it was recorded with a conclusion: the professional's recommendation is not the customer's decision.</summary>
@@ -48,8 +51,10 @@ public interface IConversationHistoryReader
 /// Reuses the conversation store. Nothing is copied or summarised here: the original wording is read at dispatch, bounded, and the runtime chooses which
 /// exchanges matter for the turn. A message of another tenant or relationship cannot be returned, and system messages are not conversation.
 /// </summary>
-public sealed class ConversationHistoryReader(IDbContextFactory<ConversationStoreDbContext> factory)
-    : IConversationHistoryReader
+public sealed class ConversationHistoryReader(
+    IDbContextFactory<ConversationStoreDbContext> factory,
+    IConfiguration? configuration = null
+) : IConversationHistoryReader
 {
     public const int MaximumMessages = 40;
     public const int MaximumTextCharacters = 1500;
@@ -73,7 +78,62 @@ public sealed class ConversationHistoryReader(IDbContextFactory<ConversationStor
             .ThenByDescending(message => message.Sequence)
             .Take(MaximumMessages)
             .ToListAsync(ct);
-        return Map(rows.OrderBy(message => message.AcceptedAt).ThenBy(message => message.Sequence));
+        var mapped = Map(
+            rows.OrderBy(message => message.AcceptedAt).ThenBy(message => message.Sequence)
+        );
+        if (
+            configuration is null
+            || !MemorySwitches.On(configuration, MemorySwitches.ConversationReferences)
+            || !db.Database.IsRelational()
+            || mapped.Count == 0
+        )
+            return mapped;
+        return await WithReferencesAsync(db, tenantId, relationshipId, mapped, ct);
+    }
+
+    private sealed record ReferenceRow(Guid MessageId, Guid? GoalRef, string? WorkstreamRef);
+
+    /// <summary>
+    /// The goal and workstream each message was tied to when it was written, if the prepared migration is applied and the references switch is on, as the
+    /// ids the memory read serves those goals and workstreams under, so the runtime can match them. Absent references stay absent.
+    /// </summary>
+    private static async Task<IReadOnlyList<SnapshotExchange>> WithReferencesAsync(
+        ConversationStoreDbContext db,
+        Guid tenantId,
+        Guid relationshipId,
+        IReadOnlyList<SnapshotExchange> mapped,
+        CancellationToken ct
+    )
+    {
+        var ids = mapped.Select(entry => Guid.Parse(entry.Id)).ToArray();
+        var found = await db
+            .Database.SqlQuery<ReferenceRow>(
+                $"""
+                SELECT message_id AS "MessageId", goal_ref AS "GoalRef", workstream_ref AS "WorkstreamRef"
+                FROM business.conversation_messages
+                WHERE tenant_id = {tenantId}
+                  AND relationship_id = {relationshipId}
+                  AND message_id = ANY({ids})
+                  AND (goal_ref IS NOT NULL OR workstream_ref IS NOT NULL)
+                """
+            )
+            .ToListAsync(ct);
+        var byMessage = found.ToDictionary(row => row.MessageId.ToString());
+        return mapped
+            .Select(entry =>
+                byMessage.TryGetValue(entry.Id, out var row)
+                    ? entry with
+                    {
+                        GoalRef = row.GoalRef is { } goal
+                            ? ContextReadService.IdOf(ContextKinds.Goals, goal.ToString("N"))
+                            : null,
+                        WorkstreamRef = row.WorkstreamRef is { } stream
+                            ? ContextReadService.IdOf(ContextKinds.Workstreams, stream)
+                            : null,
+                    }
+                    : entry
+            )
+            .ToArray();
     }
 
     /// <summary>Maps stored rows to exchanges, oldest first: text from the stored blocks, a professional message answering the customer message before it in the same conversation, and the oldest dropped until the total is within its bound.</summary>
@@ -112,7 +172,7 @@ public sealed class ConversationHistoryReader(IDbContextFactory<ConversationStor
         return result;
     }
 
-    private static string TextOf(string contentJson)
+    internal static string TextOf(string contentJson)
     {
         try
         {
@@ -146,10 +206,8 @@ public sealed class ConversationHistoryReader(IDbContextFactory<ConversationStor
             string? Read(string name) =>
                 root.TryGetProperty(name, out var camel) && camel.ValueKind == JsonValueKind.String
                     ? camel.GetString()
-                : root.TryGetProperty(
-                    char.ToUpperInvariant(name[0]) + name[1..],
-                    out var pascal
-                ) && pascal.ValueKind == JsonValueKind.String
+                : root.TryGetProperty(char.ToUpperInvariant(name[0]) + name[1..], out var pascal)
+                && pascal.ValueKind == JsonValueKind.String
                     ? pascal.GetString()
                 : null;
             var open =

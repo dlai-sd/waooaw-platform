@@ -2283,7 +2283,7 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextReadService.cs",
-   "sha": "a65745203f273931",
+   "sha": "e44ab9ca6270b4af",
    "lines": 290,
    "symbols": [
     "class ContextCredentialScan:14",
@@ -2292,14 +2292,14 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "ef9c9cf38a12d2dd",
-   "lines": 296,
+   "sha": "50b4876ecde6cced",
+   "lines": 334,
    "symbols": [
     "record ContextSnapshot:16",
-    "record SnapshotLedger:32",
-    "record SnapshotLesson:36",
-    "interface IContextSnapshotBuilder:44",
-    "class ContextSnapshotBuilder:55"
+    "record SnapshotLedger:36",
+    "record SnapshotLesson:40",
+    "interface IContextSnapshotBuilder:48",
+    "class ContextSnapshotBuilder:59"
    ]
   },
   {
@@ -2317,14 +2317,14 @@
   },
   {
    "path": "src/business-platform/Services/Context/ConversationHistoryReader.cs",
-   "sha": "01480574080931eb",
-   "lines": 175,
+   "sha": "590622d898e294b3",
+   "lines": 233,
    "symbols": [
-    "record SnapshotExchange:11",
-    "record SnapshotConclusion:25",
-    "record SnapshotConversation:31",
-    "interface IConversationHistoryReader:36",
-    "class ConversationHistoryReader:51"
+    "record SnapshotExchange:12",
+    "record SnapshotConclusion:28",
+    "record SnapshotConversation:34",
+    "interface IConversationHistoryReader:39",
+    "class ConversationHistoryReader:54"
    ]
   },
   {
@@ -2360,6 +2360,25 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Context/MessageReferenceWriter.cs",
+   "sha": "7b664e5842916f4d",
+   "lines": 121,
+   "symbols": [
+    "record MessageReferences:11",
+    "interface IMessageReferenceWriter:13",
+    "class MessageReferenceWriter:34"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/OwnerStatementRecorder.cs",
+   "sha": "7dc1a9a6d2f98efe",
+   "lines": 151,
+   "symbols": [
+    "interface IOwnerStatementRecorder:11",
+    "class OwnerStatementRecorder:33"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Context/ProposalProvenance.cs",
    "sha": "e2e1d9e0bfe5e6f2",
    "lines": 113,
@@ -2369,9 +2388,21 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Context/SkillReadinessReader.cs",
+   "sha": "617449aac36812ba",
+   "lines": 100,
+   "symbols": [
+    "class SkillReadinessStates:9",
+    "record SnapshotSkillReadiness:17",
+    "record SnapshotReadiness:18",
+    "interface ISkillReadinessReader:23",
+    "class SkillReadinessReader:44"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "7fadebce2f80c77f",
-   "lines": 55,
+   "sha": "274cf420e7d42886",
+   "lines": 58,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -2602,11 +2633,11 @@
   },
   {
    "path": "src/business-platform/Services/ConversationRuntimeEventWorker.cs",
-   "sha": "08d60cc75a965391",
-   "lines": 318,
+   "sha": "06de827df3ff1c19",
+   "lines": 408,
    "symbols": [
     "class ConversationRuntimeEventWorker:8",
-    "class ConversationRuntimeEventHostedService:263"
+    "class ConversationRuntimeEventHostedService:353"
    ]
   },
   {
@@ -3914,11 +3945,11 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ProposalGovernance.cs",
-   "sha": "2707a567b81cc594",
-   "lines": 113,
+   "sha": "34a39599dac51e84",
+   "lines": 116,
    "symbols": [
     "class MemorySwitches:12",
-    "class ConfiguredProposalGovernance:23"
+    "class ConfiguredProposalGovernance:26"
    ]
   },
   {
@@ -10607,11 +10638,27 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Wc225F/Wc227ConversationHistoryPostgresTests.cs",
+   "sha": "5a8ba95ee7698c93",
+   "lines": 229,
+   "symbols": [
+    "class Wc227ConversationHistoryPostgresTests:19"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Wc225F/Wc227ConversationHistoryTests.cs",
    "sha": "ab36053ff1aa44f3",
    "lines": 243,
    "symbols": [
     "class Wc227ConversationHistoryTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc227OwnerMemoryAndReadinessTests.cs",
+   "sha": "a87d91ce174ac620",
+   "lines": 356,
+   "symbols": [
+    "class Wc227OwnerMemoryAndReadinessTests:12"
    ]
   },
   {

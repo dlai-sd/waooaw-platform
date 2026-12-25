@@ -1,0 +1,9 @@
+##### built image waooaw-professional-runtime:wc227-check (docker build of src/professional-runtime/Dockerfile at 14c3faebc+uncommitted); the loader is run inside the image from /app
+files: ['planner-declaration.v1.json', 'skill-blocks.v1.json', 'skill-maturity-inventory.v1.json', 'tool-declarations.v1.json', 'trial-spend-rates.v1.json', 'trial-tools.v1.json']
+skills loaded: 41 with maturity: 41 levels: {'PORTABLE': 6, 'REGISTERED': 35}
+inventory entries: 41 operations declared for skills: 41
+longest skill line (characters): 377
+skill_lines_from agrees: True
+profiling needs: () | content strategy needs: ('CUSTOMER_PROFILING', 'MARKET_RESEARCH_AND_MATURITY', 'CAMPAIGN_THEME_ENGINE')
+RESULT: image loads the manifest and the maturity inventory
+exit 0

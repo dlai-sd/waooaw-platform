@@ -497,34 +497,34 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_model_port.py",
-   "sha": "f9125c96063a1a95",
-   "lines": 333,
+   "sha": "486059d57c192eca",
+   "lines": 346,
    "symbols": [
-    "class ReasoningReservation:40",
-    "class LoopOff:66",
-    "class LocalSettler:70",
-    "class ReservationSettler:82",
-    "class ReasoningGeneration:87",
-    "def json_object:96",
-    "def _utc_now:105",
-    "class EmployedModelPort:109"
+    "class ReasoningReservation:41",
+    "class LoopOff:67",
+    "class LocalSettler:71",
+    "class ReservationSettler:83",
+    "class ReasoningGeneration:88",
+    "def json_object:97",
+    "def _utc_now:106",
+    "class EmployedModelPort:110"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "fe33cdba3b692b12",
-   "lines": 600,
+   "sha": "138c89f9b378e9e7",
+   "lines": 605,
    "symbols": [
-    "def owner_language:68",
-    "class NoCostedSteps:73",
-    "class HeldSkills:93",
-    "class EmployedStopPort:129",
-    "class BpPolicyPort:184",
-    "class ScopeGeneration:195",
-    "def layer_aware_mint:208",
-    "class EmployedOutcome:225",
-    "class EmployedLoopRuntime:236",
-    "def lines_text:585"
+    "def owner_language:69",
+    "class NoCostedSteps:74",
+    "class HeldSkills:94",
+    "class EmployedStopPort:130",
+    "class BpPolicyPort:185",
+    "class ScopeGeneration:196",
+    "def layer_aware_mint:209",
+    "class EmployedOutcome:226",
+    "class EmployedLoopRuntime:239",
+    "def lines_text:590"
    ]
   },
   {
@@ -623,6 +623,15 @@
    ]
   },
   {
+   "path": "src/professional-runtime/intelligence/owner_points.py",
+   "sha": "dbf816eab4d9d7ff",
+   "lines": 71,
+   "symbols": [
+    "def _normal:28",
+    "def validate_owner_points:32"
+   ]
+  },
+  {
    "path": "src/professional-runtime/intelligence/pause.py",
    "sha": "52495c31e5f7409b",
    "lines": 77,
@@ -657,7 +666,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/reasoning_contract.py",
-   "sha": "d946a51297b23e25",
+   "sha": "7e6b4ccb0b2f3b7c",
    "lines": 431,
    "symbols": [
     "def detect_script:96",
@@ -666,8 +675,9 @@
     "def canonical_digest:127",
     "class ContactTokens:134",
     "class TurnInputs:180",
-    "class ReasoningRequestBuilder:199",
-    "def decision_schema:387"
+    "def _need_state:199",
+    "class ReasoningRequestBuilder:204",
+    "def decision_schema:386"
    ]
   },
   {
@@ -680,8 +690,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/skill_readiness.py",
-   "sha": "4c5db215431bfe2b",
-   "lines": 153,
+   "sha": "bff8850ac2d26206",
+   "lines": 156,
    "symbols": [
     "class SkillInfo:35",
     "def skill_catalogue_from:43",
@@ -767,8 +777,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/wiring.py",
-   "sha": "c98357a556275df3",
-   "lines": 294,
+   "sha": "e93fbf781eb6093b",
+   "lines": 320,
    "symbols": [
     "def admitted_from_mandate:30",
     "def admitted_from_descriptor:36",
@@ -785,7 +795,8 @@
     "def ledger_reader:221",
     "def activation_from_mandate:235",
     "def verify_factory:250",
-    "def executor_factory:262"
+    "def executor_factory:262",
+    "def skill_readiness_from_snapshot:276"
    ]
   },
   {
@@ -972,12 +983,12 @@
   },
   {
    "path": "src/professional-runtime/planner_declaration.py",
-   "sha": "707df8ed43eb950f",
-   "lines": 180,
+   "sha": "553079c977e85994",
+   "lines": 182,
    "symbols": [
     "class PlannerDeclarationInvalid:26",
     "class Capability:31",
-    "class PlannerDeclaration:46"
+    "class PlannerDeclaration:48"
    ]
   },
   {
@@ -1069,8 +1080,8 @@
   },
   {
    "path": "src/professional-runtime/routers/conversation_execution.py",
-   "sha": "035702ba2a2ad7b8",
-   "lines": 2430,
+   "sha": "12486a58c538c96d",
+   "lines": 2434,
    "symbols": [
     "def _ai_native_trial_ui_enabled:78",
     "class BPServiceContext:141",
@@ -1097,28 +1108,28 @@
     "def _dispatch_professional_generation:469",
     "def _dispatch_trial_induction:600",
     "def _dispatch_professional_loop:829",
-    "def _dispatch_employment_proposal:882",
-    "def _dispatch_batch_execution:1210",
-    "def get_bp_service_context:1315",
-    "def get_conversation_service_context:1343",
-    "def get_temporal_client:1426",
-    "def get_reconciliation_temporal_client:1434",
-    "def _reconciliation_permission_active:1439",
-    "def get_reconciliation_service_context:1447",
-    "def _original_source_digest:1508",
-    "def _validate_terminal_snapshot:1513",
-    "def reconcile_conversation_execution:1578",
-    "def _recover_air_terminal_snapshot:1708",
-    "def get_constitutional_gateway:1882",
-    "def _query_state:1886",
-    "def _query_events:1893",
-    "def _resume_sequence:1898",
-    "def _sse_frame:1907",
-    "def stream_workflow_events:1913",
-    "def start_conversation_execution:1958",
-    "def start_conversation_batch_execution:2127",
-    "def stream_conversation_execution:2298",
-    "def cancel_conversation_execution:2380"
+    "def _dispatch_employment_proposal:886",
+    "def _dispatch_batch_execution:1214",
+    "def get_bp_service_context:1319",
+    "def get_conversation_service_context:1347",
+    "def get_temporal_client:1430",
+    "def get_reconciliation_temporal_client:1438",
+    "def _reconciliation_permission_active:1443",
+    "def get_reconciliation_service_context:1451",
+    "def _original_source_digest:1512",
+    "def _validate_terminal_snapshot:1517",
+    "def reconcile_conversation_execution:1582",
+    "def _recover_air_terminal_snapshot:1712",
+    "def get_constitutional_gateway:1886",
+    "def _query_state:1890",
+    "def _query_events:1897",
+    "def _resume_sequence:1902",
+    "def _sse_frame:1911",
+    "def stream_workflow_events:1917",
+    "def start_conversation_execution:1962",
+    "def start_conversation_batch_execution:2131",
+    "def stream_conversation_execution:2302",
+    "def cancel_conversation_execution:2384"
    ]
   },
   {
@@ -4689,6 +4700,34 @@
     "def test_the_employed_pass_names_only_the_two_profession_neutral_layers:24",
     "def test_the_business_platform_accepts_only_those_two_layers_for_an_employed_pass:31",
     "def test_the_business_platform_composes_the_pinned_l3_before_the_l4_for_the_employed_reasoner:38"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc227_owner_points.py",
+   "sha": "763e868e3d0e469e",
+   "lines": 107,
+   "symbols": [
+    "def point:23",
+    "def test_a_point_is_kept_only_when_its_quote_is_what_the_owner_said_in_this_message:27",
+    "def test_an_inferred_preference_is_dropped_because_the_owner_never_said_it:35",
+    "def test_whitespace_differences_do_not_matter_but_wording_does:40",
+    "def test_a_correction_must_name_a_fact_this_relationship_already_holds:46",
+    "def test_malformed_points_contact_details_and_floods_never_get_through:56",
+    "def test_the_decision_schema_names_owner_points_as_an_optional_key_and_the_outcome_carries_only_validated_ones:76",
+    "def test_the_port_keeps_validated_points_beside_the_step_and_the_planner_never_sees_the_key:81",
+    "def test_a_turn_without_the_key_produces_no_points:103"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc227_skill_readiness_sources.py",
+   "sha": "5d261861fd9ef8d7",
+   "lines": 94,
+   "symbols": [
+    "def served:26",
+    "def test_readiness_is_read_from_the_snapshot_and_a_verified_outcome_outranks_an_approved_goal:37",
+    "def test_a_stale_or_absent_readiness_section_says_nothing_is_verified:48",
+    "def test_a_prerequisite_is_verified_approved_or_not_verified_and_never_anything_else:55",
+    "def test_the_reasoner_has_no_way_to_declare_a_skill_complete_or_ready:90"
    ]
   },
   {

@@ -273,6 +273,31 @@ def executor_factory(
     return build
 
 
+def skill_readiness_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> tuple[frozenset[str], frozenset[str]]:
+    """The skills whose outcome the platform has verified, and those the owner has approved a goal for but no verified outcome exists yet, from
+    `contextSnapshot.readiness`. Both come from records that already exist (the improvement ledger's reconciliations and the owner's approved goal
+    items); the runtime only reads them and records nothing. A stale or absent section says nothing is verified, never that something is."""
+    section = snapshot.get("readiness") if isinstance(snapshot, Mapping) else None
+    rows = section.get("skills") if isinstance(section, Mapping) else None
+    if not isinstance(rows, list) or not is_fresh(
+        section.get("generatedAt", snapshot.get("generatedAt") if snapshot else None),
+        snapshot.get("maxAgeSeconds") if snapshot else None,
+        now,
+    ):
+        return frozenset(), frozenset()
+    verified = {
+        str(row["skillId"])
+        for row in rows
+        if isinstance(row, Mapping) and row.get("state") == "VERIFIED_OUTCOME" and row.get("skillId")
+    }
+    approved = {
+        str(row["skillId"])
+        for row in rows
+        if isinstance(row, Mapping) and row.get("state") == "APPROVED_GOAL" and row.get("skillId")
+    }
+    return frozenset(verified), frozenset(approved - verified)
+
+
 __all__ = [
     "BINDING_SCHEMA",
     "DEFAULT_MAX_AGE_SECONDS",
@@ -289,5 +314,6 @@ __all__ = [
     "is_fresh",
     "ledger_from_snapshot",
     "ledger_reader",
+    "skill_readiness_from_snapshot",
     "verify_factory",
 ]
