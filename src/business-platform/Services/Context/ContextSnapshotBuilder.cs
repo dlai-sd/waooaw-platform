@@ -34,8 +34,7 @@ public sealed record ContextSnapshot(
     // the owner points. Absent otherwise, so a snapshot without it reads as "memory off".
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )]
-        bool? OwnerMemory = null
+    )] bool? OwnerMemory = null
 );
 
 /// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
@@ -113,7 +112,9 @@ public sealed class ContextSnapshotBuilder(
             {
                 Conversation = await ConversationAsync(mandate, now, ct),
                 Readiness = await ReadinessAsync(mandate, now, ct),
-                OwnerMemory = MemorySwitches.On(configuration, MemorySwitches.OwnerStatements) ? true : null,
+                OwnerMemory = MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
+                    ? true
+                    : null,
             };
         }
         catch (Exception error) when (error is not OperationCanceledException)
