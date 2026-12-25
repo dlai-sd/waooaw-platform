@@ -17,6 +17,12 @@ paths:
   - {prefix: work-contracts/, owner: governance record, classification: documentation}
   - {prefix: validation/, owner: governance record, classification: documentation}
   - {prefix: architecture/, owner: governance record, classification: documentation}
+  - {prefix: constitution/, owner: governance record, classification: documentation}
+  - {prefix: knowledge/, owner: governance record, classification: documentation}
+  - {prefix: standards/, owner: governance record, classification: documentation}
+  - {prefix: strategy/, owner: governance record, classification: documentation}
+  - {prefix: .github/, owner: CI configuration, classification: reusable platform capability}
+  - {prefix: infrastructure/, owner: platform infrastructure, classification: reusable platform capability}
   - {prefix: scripts/, owner: repository tooling, classification: reusable platform capability}
   - {prefix: ., owner: repository root, classification: documentation}
 # Reusable cores: lines added under these prefixes must not hardcode a DMA-specific identifier unless a justified exception is recorded below.
