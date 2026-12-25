@@ -359,6 +359,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_LEAN2,
             WAOOAW_VISIBLE_LEAN3,
             WAOOAW_VISIBLE_LEAN4,
+            WAOOAW_VISIBLE_A,
             WAOOAW_VISIBLE_MIXED,
             WAOOAW_MEMORY_OFF,
             WAOOAW_MEMORY_ON,
@@ -682,6 +683,9 @@ L4_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/profess
 GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md"
 # Round 4: malformed answers are repaired instead of dropped (D-032) and the guard sees the skills the professional holds (D-033): L4 v6 with guard v5.
 WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
+# WC-228 Increment A candidate: the current runtime code (guard reasons, numeric support, ask ledger, compact request text) with L4 v8 (settled questions) and guard v5. Unpublished.
+WAOOAW_VISIBLE_A = "WAOOAW runtime, customer-visible, WC-228 increment A candidate"
+L4_V8_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v8.md"
 # Evaluation-only binding (second-provider diagnosis): the round-4 layers unchanged, the reasoner on the run's provider and the guard classifier on Gemini.
 WAOOAW_VISIBLE_MIXED = "WAOOAW runtime, customer-visible, mixed pairing (reasoner on the run provider, guard on Gemini)"
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
@@ -698,6 +702,7 @@ LEAN_SETS = {
     WAOOAW_VISIBLE_LEAN2: (L4_V5_FILE, GUARD_V3_FILE),
     WAOOAW_VISIBLE_LEAN3: (L4_V6_FILE, GUARD_V4_FILE),
     WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
+    WAOOAW_VISIBLE_A: (L4_V8_FILE, GUARD_V5_FILE),
     WAOOAW_VISIBLE_MIXED: (L4_V6_FILE, GUARD_V5_FILE),
 }
 

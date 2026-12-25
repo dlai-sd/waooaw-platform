@@ -116,7 +116,7 @@ def test_no_seeded_identifier_reaches_the_request_and_each_person_has_one_stable
 
 def test_the_request_is_exactly_the_allow_list_and_nothing_else() -> None:
     request = build(seeded_inputs())
-    assert set(request) == REQUEST_KEYS and request["schema"] == "waooaw.reasoning-request/v1"
+    assert set(request) == REQUEST_KEYS - {"settledQuestions"} and request["schema"] == "waooaw.reasoning-request/v1"
     kinds = {fact["kind"] for fact in request["facts"]}  # type: ignore[union-attr]
     assert kinds <= {"CONFIRMED", "OBSERVED", "INFERRED", "SUPERSEDED", "STALE", "OWNER_SAID"}
     for fact in request["facts"]:  # type: ignore[union-attr]

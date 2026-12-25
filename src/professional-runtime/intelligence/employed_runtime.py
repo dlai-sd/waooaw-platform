@@ -20,7 +20,7 @@ from typing import Any, cast
 from uuid import UUID
 
 from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
-from intelligence.ask_ledger import repeated_questions
+from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
@@ -494,12 +494,15 @@ class EmployedLoopRuntime:
         discovered = None if found is None else set(eligible_ids(found))
         remembered = self._remembered(relationship_id, now, owner_said, served)
         verified, approved = skill_readiness_from_snapshot(served, now)
+        served_entries, served_fresh = history_from_snapshot(served, now, relationship_id)
+        asked = ask_from_snapshot(served, served_entries, now, served_fresh)
         inputs = replace(
             remembered,
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
             skills=self._admitted_skills(mandate, found, verified, satisfied, approved),
             history=self._history(served, now, relationship_id, remembered),
             observe_targets=tuple(offered),
+            settled_questions=tuple(settled_questions(asked)),
         )
         port = EmployedModelPort(
             reservation=reservation,
@@ -521,8 +524,6 @@ class EmployedLoopRuntime:
             layer=self._layer_pins.reasoner_for(served),
         )
         citable = citable_ids(inputs.lessons, inputs.corrections)
-        served_entries, served_fresh = history_from_snapshot(served, now, relationship_id)
-        asked = ask_from_snapshot(served, served_entries, now, served_fresh)
         domain = self._domain or snapshot_domain
         gate = TextGate(
             self._guards_for(domain),

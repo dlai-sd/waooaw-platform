@@ -192,7 +192,7 @@ class EmployedModelPort:
         )
         self.request_digests[step_index] = canonical_digest(request)
         self.current = (relationship_id, run_id, step_index)
-        text = json.dumps(request, sort_keys=True, ensure_ascii=False)
+        text = json.dumps(request, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         answer_text = self.complete(text, language, relationship_id, run_id, step_index, len(reasons))
         proposal = None if answer_text is None else json_object(answer_text)
         if answer_text is not None and proposal is None:

@@ -125,4 +125,29 @@ def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str
     return None
 
 
-__all__ = ["Asked", "build", "from_snapshot", "questions", "reconfirmation_reason", "repeated_questions"]
+def settled_questions(asked: Sequence[Asked], limit: int = 8) -> list[str]:
+    """The questions the owner has answered and that are still fresh, newest last, each once: what the reasoner is told not to ask again."""
+    seen: set[str] = set()
+    settled: list[str] = []
+    for earlier in asked:
+        key = " ".join(earlier.question.casefold().split())
+        if (
+            earlier.answered
+            and earlier.age_days <= STALE_DAYS
+            and len(_words(earlier.question)) >= MINIMUM_WORDS
+            and key not in seen
+        ):
+            seen.add(key)
+            settled.append(earlier.question)
+    return settled[-limit:]
+
+
+__all__ = [
+    "Asked",
+    "build",
+    "from_snapshot",
+    "questions",
+    "reconfirmation_reason",
+    "repeated_questions",
+    "settled_questions",
+]

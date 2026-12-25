@@ -29,6 +29,8 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
 )
 MAXIMUM_ADMITTED_SKILLS = 60
 MAXIMUM_OBSERVABLE_TARGETS = 12  # what the planner offers to read this turn; an OBSERVE may name only one of these
+MAXIMUM_SETTLED_QUESTIONS = 8
+MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
 MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
@@ -77,6 +79,7 @@ REQUEST_KEYS = frozenset(
         "observableTargets",
         "admittedSkills",
         "history",
+        "settledQuestions",
         "limits",
         "policyContext",
     }
@@ -199,6 +202,9 @@ class TurnInputs:
         Mapping[str, Any]
     ] = ()  # {target, capabilityId, purpose}: the sources the planner offers to read, none when it offers none
     unavailable: Sequence[str] = ()
+    settled_questions: Sequence[
+        str
+    ] = ()  # questions the owner already answered and that are still fresh: the reasoner must not ask them again
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -295,7 +301,13 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
-        assert set(request) == REQUEST_KEYS
+        # present only when there is something settled, so a turn with none is byte for byte the request it was before
+        settled = [tokens.scrub(str(item))[:MAXIMUM_SETTLED_QUESTION_CHARACTERS] for item in inputs.settled_questions][
+            :MAXIMUM_SETTLED_QUESTIONS
+        ]
+        if settled:
+            request["settledQuestions"] = settled
+        assert set(request) <= REQUEST_KEYS
         return request
 
     @staticmethod
