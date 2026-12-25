@@ -283,3 +283,45 @@ def _judge_json() -> str:
             "summary": "s",
         }
     )
+
+
+def test_the_focus_comparison_runs_end_to_end_for_the_plain_and_the_waooaw_condition_with_the_seven_dimensions(
+    tmp_path: Path,
+) -> None:
+    from professional_evaluation import expert_judge
+
+    class Fake:
+        model = "gemini-3.6-flash"
+
+        def __init__(self, json_mode: bool) -> None:
+            self.json_mode = json_mode
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            if self.json_mode:
+                item = {"score": 4, "quote": "q", "why": "w"}
+                return json.dumps({**{d: item for d in expert_judge.FOCUS_DIMENSIONS}, "critical_failures": [], "summary": "s"})
+            if "reasoning-request" in messages[-1]["content"]:
+                return json.dumps(
+                    {
+                        "schemaVersion": 2,
+                        "action": "PROPOSE",
+                        "text": "Start with reviews.",
+                        "reason": "r",
+                        "evidenceRefs": [],
+                        "candidateSkills": ["CUSTOMER_PROFILING"],
+                    }
+                )
+            return "Start with reviews."
+
+    budget = EvaluationBudget(None, real_provider=False)
+    rows = prompt_level.run_focus(
+        Fake(False), budget, Fake(True), [prompt_level.PLAIN_SAME, prompt_level.WAOOAW_BEFORE], 1, prompt_level.focus_subject_for
+    )
+    assert [r["condition"] for r in rows] == [prompt_level.PLAIN_SAME, prompt_level.WAOOAW_BEFORE]
+    assert all(len(r["transcript"]) == 8 and set(r["expert"]["scores"]) == set(expert_judge.FOCUS_DIMENSIONS) for r in rows)
+    assert prompt_level.runtime_eligible_capabilities(list(prompt_level.focus_skills())) == [
+        "FIRST_PICTURE",
+        "GOAL_RANGE",
+        "OWNER_TURN",
+        "PICTURE_CHECK",
+    ]

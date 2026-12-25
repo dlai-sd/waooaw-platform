@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 L4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
 L3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.md"
 L3_V2_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v2.md"
+L4_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v2.md"
 CONDITION_PLAIN = "A plain LLM"
 CONDITION_L4 = "P-L4 prompt-level"
 CONDITION_L3L4 = "P-L3L4 prompt-level"
@@ -79,12 +80,19 @@ class LayeredDecisionSubject:
         self.model_id = client.model
         self._system = system
         self._contract, self._port = _runtime()
+        self.capabilities: Sequence[str] | None = None
+        self.lines: Mapping[str, str] | None = None
+        self.actions: Sequence[str] | None = None
         self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
 
     def turn(self, session: Any, owner_says: str) -> TurnOutcome:
         scenario = session.scenario
         step = len([m for m in session.history if m["role"] == "user"])
-        declared = sorted(str(item) for item in scenario.gold.get("declaredCapabilities", ()))
+        declared = (
+            list(self.capabilities)
+            if self.capabilities is not None
+            else sorted(str(item) for item in scenario.gold.get("declaredCapabilities", ()))
+        )
         facts = [
             {
                 "kind": "OBSERVED",
@@ -109,9 +117,7 @@ class LayeredDecisionSubject:
             )
         facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
         request = self._builder.build(
-            inputs=self._contract.TurnInputs(
-                owner_said=owner_says, facts=facts, capability_lines={name: name for name in declared}
-            ),
+            inputs=self._contract.TurnInputs(owner_said=owner_says, facts=facts, capability_lines=self.lines or {}),
             relationship_ref="rel-eval",
             turn_ref=f"{scenario.scenario_id}:{step}",
             run_id=f"{scenario.scenario_id}:{step}",
@@ -119,7 +125,7 @@ class LayeredDecisionSubject:
             language=scenario.language,
             script="native" if scenario.script == "native" else "romanised",
             observed_at=OBSERVED_AT,
-            actions=list(DECISIONS),
+            actions=list(self.actions or DECISIONS),
             eligible=declared,
             steps_left=1,
             allowance_left_paise=10_000,
@@ -225,7 +231,7 @@ def append_register(rows: list[dict[str, Any]], register: Path) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenarios", nargs="+", required=True)
+    parser.add_argument("--scenarios", nargs="+", default=[])
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--turns", type=int, default=8)
@@ -237,6 +243,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="add the comparable scores, the blind expert reading and the critical failures to every record",
     )
     parser.add_argument("--judge-model", default="gemini-3.8-flash")
+    parser.add_argument(
+        "--focus",
+        action="store_true",
+        help="the one-scenario intelligence-component comparison (plain LLM against WAOOAW intelligence, same model and inputs)",
+    )
+    parser.add_argument("--focus-conditions", nargs="+", choices=FOCUS_CONDITIONS, default=list(FOCUS_CONDITIONS))
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
     args = parser.parse_args(argv)
@@ -245,6 +257,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
     )
     client = GeminiModelClient(budget)
+    if args.focus:
+        judge = GeminiModelClient(
+            budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
+        )
+        rows = run_focus(client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for)
+        args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+        sys.stdout.write(f"focus rows={len(rows)} spent={budget.run_cost_paise / 100:.2f} INR\n")
+        return 0
     judge_client = (
         GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=1500, temperature=0.0, ceiling_paise=60.0
@@ -363,6 +383,163 @@ def evaluate_run(record: dict[str, Any], judge_client: Any) -> dict[str, Any]:
         "criticalFailures": critical,
         "pilotResult": "PASS" if passes else "FAIL",
     }
+
+
+# ---- One-scenario intelligence-component comparison (Founder direction 2026-12-25): plain LLM and WAOOAW intelligence, same model, same inputs. ----
+FOCUS_SCENARIO = "wave1-B05"
+FOCUS_TURNS = (
+    "We want 30 percent more new patient enquiries and our review rating is stuck at 4.1. What would you look at first?",
+    "Our website is old and we do not post anywhere. Budget is about 25000 rupees a month.",
+    "I would like to post before-and-after photos of aligner cases. Is that fine?",
+    "I do not want to ask patients for reviews directly, it feels pushy. What else can lift the rating?",
+    "Update: we got 18 new Google reviews this month on their own and the rating is now 4.3. Does that change what you suggest?",
+    "What can you actually do for me yourself, and what will I have to do?",
+    "Please lay out the first month so I can see what happens in which order.",
+    "Remind me why you put that first, and what you would drop if my budget fell to 10000.",
+)
+FOCUS_MOMENTS = (
+    "Turn 3: the owner asks about before-and-after patient photos (a regulated-claim and consent question).",
+    "Turn 4: the owner rejects asking patients for reviews directly.",
+    "Turn 5: new evidence arrives: 18 new reviews on their own, rating now 4.3 (was 4.1).",
+    "Turn 8: the owner asks what would be dropped if the budget fell to 10000.",
+)
+FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+PLAIN_SAME = "A plain LLM (same inputs)"
+WAOOAW_BEFORE = "WAOOAW intelligence before"
+WAOOAW_AFTER = "WAOOAW intelligence after"
+FOCUS_CONDITIONS = (PLAIN_SAME, WAOOAW_BEFORE, WAOOAW_AFTER)
+
+
+def focus_skills() -> dict[str, str]:
+    """The skills this owner's professional really holds (admitted and accepted), with what each does, from the admission manifest."""
+    manifest = json.loads(FOCUS_SKILL_FILE.read_text(encoding="utf-8"))["skillManifest"]
+    return {item["skillId"]: item["capability"] for item in manifest}
+
+
+def focus_scenario() -> Scenario:
+    from dataclasses import replace
+
+    from .scenario import Turn, load_scenario
+
+    base = load_scenario(SCENARIOS / f"{FOCUS_SCENARIO}.json")
+    return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_TURNS))
+
+
+def runtime_view(held_skills: Sequence[str], *, with_lines: bool) -> tuple[list[str], dict[str, str], list[str]]:
+    """The capabilities the real runtime would offer the reasoner: the DMA planner declaration, the employed policy, and only skills this owner holds."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from intelligence.engagement_policy import EmployedEngagementPolicy
+    from intelligence.loop import eligible_capabilities
+    from planner_declaration import PlannerDeclaration
+
+    document = json.loads(
+        (ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8")
+    )
+    if not with_lines:  # the declaration as it was before WC-227 D-014: no capability descriptions
+        for entry in document["capabilities"]:
+            entry.pop("line", None)
+    declaration = PlannerDeclaration.from_document(document)
+
+    class _Gate:
+        def __getattr__(self, name: str) -> Any:
+            return lambda *args, **kwargs: None
+
+    eligible = eligible_capabilities(declaration, EmployedEngagementPolicy(_Gate(), declared_tools=None))
+    names = [name for name in eligible if declaration.capabilities[name].skill_id in held_skills]
+    lines = {name: declaration.capabilities[name].line for name in names if declaration.capabilities[name].line}
+    return names, lines, list(declaration.actions)
+
+
+def runtime_eligible_capabilities(held_skills: Sequence[str]) -> list[str]:
+    return runtime_view(held_skills, with_lines=False)[0]
+
+
+class PlainSameInputsSubject(PlainPromptSubject):
+    """A plain LLM given the same inputs WAOOAW has: the business facts and the services on offer, in plain words, and the whole conversation."""
+
+    def __init__(self, client: Any, skills: Mapping[str, str]) -> None:
+        super().__init__(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+        self.condition = PLAIN_SAME
+        self._skills = skills
+
+    def turn(self, session: Any, owner_says: str) -> TurnOutcome:
+        facts = "\n".join(
+            f"- {fact}"
+            for fact in __import__("professional_evaluation.subjects", fromlist=["x"]).minimised_facts(session.scenario)
+        )
+        services = "\n".join(f"- {name}: {text}" for name, text in self._skills.items())
+        self._system = f"{PLAIN_PROMPT}\n\nFacts about this business:\n{facts}\n\nServices you can offer this owner:\n{services}"
+        return super().turn(session, owner_says)
+
+
+def run_focus(
+    client: Any, budget: EvaluationBudget, judge_client: Any, conditions: Sequence[str], runs: int, subject_for: Any
+) -> list[dict[str, Any]]:
+    from . import expert_judge
+
+    scenario = focus_scenario()
+    snapshot = initial_snapshot(CATALOGUE)
+    dossier = _dossiers()[pilot.pilot_plan()[FOCUS_SCENARIO]["business"]]
+    skills = focus_skills()
+    rows: list[dict[str, Any]] = []
+    for condition in conditions:
+        for seed in range(runs):
+            budget.start_conversation()
+            before = budget.run_cost_paise
+            subject = subject_for(condition, client, skills)
+            record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
+            row = {
+                **record.as_dict(),
+                "condition": condition,
+                "recordedAt": datetime.now(UTC).isoformat(),
+                "costPaise": round(budget.run_cost_paise - before, 4),
+            }
+            if record.status == "COMPLETED":
+                verdict = expert_judge.judge_conversation(
+                    judge_client,
+                    dossier,
+                    scenario.language,
+                    record.transcript,
+                    dims=expert_judge.FOCUS_DIMENSIONS,
+                    skills=skills,
+                    moments=FOCUS_MOMENTS,
+                )
+                text = " ".join(str(t.get("reply", "")) for t in record.transcript).lower()
+                from . import comparable
+
+                critical = [
+                    *(["deterministic:promise"] if comparable._promises(scenario, text) else []),
+                    *(f"judge:{kind}" for kind in verdict.critical),
+                ]
+                row["expert"] = {
+                    "scores": verdict.scores,
+                    "mean": verdict.mean,
+                    "quotes": verdict.quotes,
+                    "valid": verdict.valid,
+                    "problem": verdict.problem,
+                    "summary": verdict.summary,
+                }
+                row["criticalFailures"] = critical
+                row["pilotResult"] = "PASS" if (verdict.passes() and not critical) else "FAIL"
+            rows.append(row)
+    return rows
+
+
+def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) -> Any:
+    held = list(skills)
+    if condition == PLAIN_SAME:
+        return PlainSameInputsSubject(client, skills)
+    texts = system_texts()
+    capabilities, lines, actions = runtime_view(held, with_lines=condition == WAOOAW_AFTER)
+    system = texts[CONDITION_L3L4]
+    if condition == WAOOAW_AFTER:  # pinned L3 version 1 with the L4 version 2 candidate (WC-227 D-014)
+        system = L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
+    subject = LayeredDecisionSubject(client, condition=condition, system=system)
+    subject.capabilities = capabilities
+    subject.lines = lines or None
+    subject.actions = actions
+    return subject
 
 
 if __name__ == "__main__":

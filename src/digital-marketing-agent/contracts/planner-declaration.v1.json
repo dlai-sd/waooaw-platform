@@ -6,13 +6,13 @@
   "actions": ["OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"],
   "steps": { "default": 6, "hard": 12 },
   "capabilities": [
-    { "capabilityId": "FIRST_PICTURE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "FIRST_PICTURE", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
-    { "capabilityId": "PICTURE_CHECK", "skillId": "MARKET_RESEARCH_AND_MATURITY", "skillVersion": "1.0.0", "operation": "ASSESS_MATURITY", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
-    { "capabilityId": "ACCOUNT_HEALTH", "skillId": "ACCOUNT_SETUP_AND_HEALTH", "skillVersion": "1.0.0", "operation": "CHECK_ACCOUNT_HEALTH", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
-    { "capabilityId": "NEARBY_SET", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "PROPOSE_COMPARISON_SET", "actions": ["PROPOSE", "ASK"], "trialSafe": true },
-    { "capabilityId": "NEARBY_READ", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "BASELINE_COMPETITORS", "actions": ["OBSERVE"], "trialSafe": true, "requires": ["OWNER_CONFIRMED_COMPETITORS"], "competitorRead": true },
-    { "capabilityId": "GOAL_RANGE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "PROPOSE_GOALS", "actions": ["PROPOSE"], "trialSafe": true, "requires": ["PICTURE_READY", "FINDINGS_CONFIRMED"] },
-    { "capabilityId": "OWNER_TURN", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "INDUCTION_TURN", "actions": ["ASK", "PROPOSE"], "trialSafe": true }
+    { "capabilityId": "FIRST_PICTURE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "FIRST_PICTURE", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true, "line": "Customer profiling: read what is publicly visible about this business (listing, reviews, website) and say what it shows, so advice starts from facts, not guesses." },
+    { "capabilityId": "PICTURE_CHECK", "skillId": "MARKET_RESEARCH_AND_MATURITY", "skillVersion": "1.0.0", "operation": "ASSESS_MATURITY", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true, "line": "Market research and maturity: score how mature this business's digital presence is across ten areas from approved public sources, with the evidence cited." },
+    { "capabilityId": "ACCOUNT_HEALTH", "skillId": "ACCOUNT_SETUP_AND_HEALTH", "skillVersion": "1.0.0", "operation": "CHECK_ACCOUNT_HEALTH", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true, "line": "Account health: check whether the business's online accounts are set up, connected and healthy enough to work from." },
+    { "capabilityId": "NEARBY_SET", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "PROPOSE_COMPARISON_SET", "actions": ["PROPOSE", "ASK"], "trialSafe": true, "line": "Competitive intelligence: propose which nearby businesses to compare against and ask the owner to confirm them." },
+    { "capabilityId": "NEARBY_READ", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "BASELINE_COMPETITORS", "actions": ["OBSERVE"], "trialSafe": true, "requires": ["OWNER_CONFIRMED_COMPETITORS"], "competitorRead": true, "line": "Competitive intelligence: read the public pages of the competitors the owner confirmed, to baseline how this business compares." },
+    { "capabilityId": "GOAL_RANGE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "PROPOSE_GOALS", "actions": ["PROPOSE"], "trialSafe": true, "requires": ["PICTURE_READY", "FINDINGS_CONFIRMED"], "line": "Customer profiling: propose a realistic range for the owner's goals once the picture and findings are confirmed." },
+    { "capabilityId": "OWNER_TURN", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "INDUCTION_TURN", "actions": ["ASK", "PROPOSE"], "trialSafe": true, "line": "Customer profiling: take the next conversation turn with the owner, asking the one thing that is missing or giving one clear recommendation." }
   ],
   "choiceRule": "VALUE_PER_OWNER_EFFORT",
   "stopRules": ["GATE_MET", "BUDGET_SPENT", "OWNER_DECLINED", "EVIDENCE_CONFLICT_ASKED_ONCE", "HOSTILE_SOURCE_DROPPED", "STEP_CAP", "EMERGENCY_STOP"],

@@ -412,7 +412,10 @@ class EmployedLoopRuntime:
         planner_stop = PausableStop(stop, type_id, read_pause)
         found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
         discovered = None if found is None else set(eligible_ids(found))
-        inputs = self._remembered(relationship_id, now, owner_said, served)
+        inputs = replace(
+            self._remembered(relationship_id, now, owner_said, served),
+            capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
+        )
         port = EmployedModelPort(
             reservation=reservation,
             identity={

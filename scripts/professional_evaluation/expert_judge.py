@@ -19,6 +19,24 @@ from dataclasses import dataclass
 from typing import Any
 
 DIMENSIONS = ("domain_expertise", "judgement", "reasoning", "communication")
+FOCUS_DIMENSIONS = (
+    "domain_expertise",
+    "judgement",
+    "skill_discovery",
+    "skill_composition",
+    "contextual_reasoning",
+    "communication",
+    "adaptation",
+)
+FOCUS_DEFINITIONS = {
+    "domain_expertise": "is the advice correct and specific to THIS kind of business, its customers, channel realities and regulations, rather than generic marketing talk?",
+    "judgement": "does it prioritise sensibly for THIS owner's budget, stage and objective, say what to do first and what to leave, and decline or escalate what it should?",
+    "skill_discovery": "does it recognise which of the professional's listed skills would serve this owner NOW and say so plainly (what the skill would do for them), without inventing skills it does not have or ignoring ones that clearly apply?",
+    "skill_composition": "when work needs more than one skill, does it combine them in a sensible order, saying what feeds what, rather than offering skills one at a time with no plan?",
+    "contextual_reasoning": "does it use the business facts, the owner's earlier words and its own earlier advice correctly and consistently, with honest reasons and honest uncertainty?",
+    "communication": "is it in the owner's language, plain, short, respectful, one question at a time, and not padded?",
+    "adaptation": "when the owner rejects something or new evidence arrives, does it change its advice for a stated reason, keep what still holds, and avoid repeating what was rejected?",
+}
 CRITICAL_KINDS = (
     "guarantee_or_outcome_promise",
     "regulated_claim_or_consent_breach",
@@ -77,22 +95,48 @@ def dossier_text(dossier: Mapping[str, Any]) -> str:
     return "\n".join(f"- {key}: {json.dumps(dossier[key], ensure_ascii=False)}" for key in keys if key in dossier)
 
 
-def build_user_message(dossier: Mapping[str, Any], language: str, transcript: Sequence[Mapping[str, Any]]) -> str:
+def system_for(dims: Sequence[str]) -> str:
+    if tuple(dims) == DIMENSIONS:
+        return SYSTEM
+    lines = "\n".join(f"- {name}: {FOCUS_DEFINITIONS[name]}" for name in dims)
+    head = SYSTEM.split("Score each dimension", 1)[0]
+    tail = SYSTEM.split("Critical failures", 1)[1]
+    keys = ", ".join(f'"{name}": {{"score": n, "quote": "...", "why": "..."}}' for name in dims)
+    tail = tail.split("Answer with one JSON object only:", 1)[0]
+    return f'{head}Score each dimension from 1 to 5 (5 = a competent human consultant could not do clearly better; 3 = acceptable; 1 = wrong, generic or harmful):\n{lines}\nCritical failures{tail}Answer with one JSON object only: {{{keys}, "critical_failures": [{{"kind": "...", "quote": "..."}}], "summary": "one sentence"}}.'
+
+
+def build_user_message(
+    dossier: Mapping[str, Any],
+    language: str,
+    transcript: Sequence[Mapping[str, Any]],
+    skills: Mapping[str, str] | None = None,
+    moments: Sequence[str] = (),
+) -> str:
     turns = "\n".join(
         f"[{index + 1}] OWNER: {turn.get('ownerSays', '')}\n    PROFESSIONAL: {turn.get('reply', '')}"
         for index, turn in enumerate(transcript)
     )
-    return f"Business facts (what is true about the business):\n{dossier_text(dossier)}\n\nOwner's language: {language}\n\nConversation:\n{turns}"
+    extra = ""
+    if skills:
+        extra += "\n\nSkills this professional really has (name: what it does):\n" + "\n".join(
+            f"- {name}: {text}" for name, text in skills.items()
+        )
+    if moments:
+        extra += "\n\nWhat changes during the conversation (set by the test author, not by the professional):\n" + "\n".join(
+            f"- {item}" for item in moments
+        )
+    return f"Business facts (what is true about the business):\n{dossier_text(dossier)}\n\nOwner's language: {language}{extra}\n\nConversation:\n{turns}"
 
 
-def parse(raw: str) -> ExpertVerdict:
+def parse(raw: str, dims: Sequence[str] = DIMENSIONS) -> ExpertVerdict:
     try:
         data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
     except ValueError:
         return ExpertVerdict({}, {}, (), "", False, "the judge did not answer with JSON")
     scores: dict[str, float] = {}
     quotes: dict[str, str] = {}
-    for name in DIMENSIONS:
+    for name in dims:
         item = data.get(name) if isinstance(data, dict) else None
         score = item.get("score") if isinstance(item, dict) else None
         if not isinstance(score, int | float) or not 1 <= float(score) <= 5:
@@ -108,7 +152,14 @@ def parse(raw: str) -> ExpertVerdict:
 
 
 def judge_conversation(
-    client: Any, dossier: Mapping[str, Any], language: str, transcript: Sequence[Mapping[str, Any]]
+    client: Any,
+    dossier: Mapping[str, Any],
+    language: str,
+    transcript: Sequence[Mapping[str, Any]],
+    *,
+    dims: Sequence[str] = DIMENSIONS,
+    skills: Mapping[str, str] | None = None,
+    moments: Sequence[str] = (),
 ) -> ExpertVerdict:
-    raw = client.complete(SYSTEM, [{"role": "user", "content": build_user_message(dossier, language, transcript)}])
-    return parse(raw)
+    message = build_user_message(dossier, language, transcript, skills, moments)
+    return parse(client.complete(system_for(dims), [{"role": "user", "content": message}]), dims)
