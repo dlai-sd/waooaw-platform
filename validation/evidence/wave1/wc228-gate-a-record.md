@@ -33,7 +33,7 @@ Findings kept, including the negative ones:
 5. Classifier `CLAIM` labels: 5 in 53 guard calls in the first two candidate packs against 1 in 42 for the baselines. Not explained by any change I made; it needs the same-code control below.
 
 ## 3. Redundant questions (A5)
-Deterministic ledger over every recorded conversation: baselines 0 repeats in 19 questions; candidate packs 1 repeat in 30. The repeat is an offer prompt ("Would you like me to start that now?") asked again after the owner replied with a different question. The ledger counts "answered" as any owner message that follows. **Criterion "redundant-question rate 0" is not met; A5 stays PARTIAL.**
+Deterministic ledger over every recorded conversation, as the live runs ran it: baselines 0 repeats in 19 questions; candidate packs 1 repeat in 30. The repeat is an offer prompt ("Would you like me to start that now?") asked again after the owner replied with a different question; the ledger counted "answered" as any owner message that follows. **The criterion "redundant-question rate 0" was not met in the live packs.** Corrected afterwards: a message that is itself a question and shares no content word with the offer does not answer it (5 tests). Replaying all five recorded packs through the corrected ledger gives 0 repeats in 49 questions. This is a replay, not a live re-proof, so A5 stays PARTIAL.
 
 ## 4. Token and cost levers (A8)
 | Lever | Measured | Adopted |
@@ -66,7 +66,7 @@ Increments B, C and D were estimated at INR 230 together; the remaining allowanc
 | # | What | Needs |
 |---|---|---|
 | 1 | A12: a B11 pack on the final head and a third B05 seed, plus a **same-code control** (L4 v6 on the current runtime) on B11 to separate sampling variation from the candidate | about INR 12 paid |
-| 2 | A5: decide what "answered" means for an offer prompt (a reply that addresses it), then re-measure | deterministic, then in the pack above |
+| 2 | A5: the corrected "answered" rule re-proved live (replay on recorded packs already shows 0 in 49) | in the pack above |
 | 3 | The frozen detector's two false-positive classes: Founder decision whether to keep counting them | decision |
 | 4 | A10: reproduce the baseline manifest from a clean checkout; make the default runner mount the socket | deterministic |
 | 5 | A6: navigation link and a browser end to end run | deterministic; Demo acceptance pending authorisation |
@@ -76,7 +76,7 @@ Increments B, C and D were estimated at INR 230 together; the remaining allowanc
 | ID | Defect | State |
 |---|---|---|
 | D-A3-1 | Numeric check refused held figures (facts without key, `4.1-star`, `rating across N`, restated budget) | corrected; live re-proof partial |
-| D-A5-1 | An offer prompt is treated as answered by any later owner message | open |
+| D-A5-1 | An offer prompt was treated as answered by any later owner message | corrected in code and replay (0 repeats in 49); live re-proof open |
 | D-A7-1 | The runtime estimates every call at one flat rate, so a dearer guard model is charged at most the estimate | recorded; not an overspend because the allowance bounds the turn |
 | D-A6-1 | The owner-memory page has no navigation link and no browser run | open |
 | D-A10-1 | The default dotnet runner starts without the Docker socket | open (cause of the 21 "blocked" tests) |

@@ -10,6 +10,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from intelligence.ask_ledger import (
     REASON_REVISITED,
     REASON_STALE,
@@ -179,3 +181,58 @@ def test_a_gate_without_a_ledger_checks_nothing_and_an_unreadable_ledger_fails_c
         raise RuntimeError("history unavailable")
 
     assert gate(broken).reasons("What budget?", "en-IN", "native") == [TEXT_GATE_UNAVAILABLE]
+
+
+# Gate A (A12 B11 pack): an offer the owner passed over by asking something else is not answered, so it may be put again; a real reply settles it.
+def _rows(*pairs: tuple[str, str]) -> list[dict[str, object]]:
+    return [
+        {"sequence": index, "actor": actor, "at": "2026-12-25T10:00:00+00:00", "text": text}
+        for index, (actor, text) in enumerate(pairs)
+    ]
+
+
+NOW_LEDGER = datetime(2026, 12, 25, 10, 5, tzinfo=timezone.utc)
+
+
+def test_an_offer_the_owner_passed_over_by_asking_something_else_is_not_answered() -> None:
+    entries = _rows(
+        ("PROFESSIONAL", "Would you like to set up your core digital profile first?"),
+        ("CUSTOMER", "What can you actually do for me yourself, and what will I have to do?"),
+    )
+
+    (asked,) = build(entries, NOW_LEDGER)
+
+    assert asked.answered is False
+    assert (
+        repeated_questions("Would you like me to start that now? Shall we set up your core digital profile first?", [asked], "ok")
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Yes please",
+        "Haan, kar do",
+        "My budget is about 25000 rupees a month",
+        "Does the budget matter for the first month, I wonder?",
+    ],
+)
+def test_a_short_reply_or_one_that_shares_a_content_word_answers_the_question(reply: str) -> None:
+    entries = _rows(("PROFESSIONAL", "What is your monthly marketing budget?"), ("CUSTOMER", reply))
+
+    (asked,) = build(entries, NOW_LEDGER)
+
+    assert asked.answered is True
+
+
+def test_a_served_flag_that_says_answered_is_tightened_by_the_visible_exchanges() -> None:
+    question = "Would you like to set up your core digital profile first?"
+    entries = _rows(
+        ("PROFESSIONAL", question), ("CUSTOMER", "What can you actually do for me yourself, and what will I have to do?")
+    )
+    snapshot = {"conversation": {"questions": [{"question": question, "askedAt": "2026-12-25T10:00:00+00:00", "answered": True}]}}
+
+    (asked,) = from_snapshot(snapshot, entries, NOW_LEDGER)
+
+    assert asked.answered is False

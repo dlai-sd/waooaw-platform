@@ -22,6 +22,8 @@ STALE_DAYS = 14
 SAME_QUESTION = 0.6
 REVISITED = 0.3
 MINIMUM_WORDS = 3
+SHORT_REPLY_WORDS = 4
+CONTENT_WORD_LETTERS = 5
 REASON_STALE = "STALE_ANSWER"
 REASON_REVISITED = "OWNER_REVISITED_SUBJECT"
 _QUESTION = re.compile(r"[^?\uff1f.!\n]*[?\uff1f]")
@@ -49,8 +51,21 @@ def _moment(value: Any) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
+def responds(owner_text: str, question: str) -> bool:
+    """Whether an owner message is a reply to the question rather than a question about something else. A statement, a short reply or a message that
+    shares a content word of five letters or more with the question responds; a message that is itself a question and shares none does not. No language
+    is assumed. Any owner message used to count as an answer, so an offer ("Shall I start?") that the owner passed over by asking something else was
+    treated as settled and could not be put again."""
+    if "?" not in owner_text and "\uff1f" not in owner_text:
+        return True
+    if len(owner_text.split()) <= SHORT_REPLY_WORDS:
+        return True
+    shared = _words(owner_text) & _words(question)
+    return any(len(word) >= CONTENT_WORD_LETTERS for word in shared)
+
+
 def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
-    """The professional's questions in the served rows, each marked answered when an owner message follows it."""
+    """The professional's questions in the served rows, each marked answered when a later owner message responds to it."""
     rows = sorted(
         (row for row in entries if isinstance(row, Mapping) and isinstance(row.get("text"), str)),
         key=lambda row: (int(row.get("sequence", 0) or 0), str(row.get("at", ""))),
@@ -62,13 +77,14 @@ def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
         found = questions(str(row["text"]))
         if not found:
             continue
-        answered = any(
-            str(later.get("actor", "")).upper() in OWNER_ACTORS and str(later.get("text", "")).strip()
+        replies = [
+            str(later.get("text", ""))
             for later in rows[index + 1 :]
-        )
+            if str(later.get("actor", "")).upper() in OWNER_ACTORS and str(later.get("text", "")).strip()
+        ]
         at = _moment(row.get("at"))
         age = (now - at).total_seconds() / 86400.0 if at else 0.0
-        asked += [Asked(question, answered, age) for question in found]
+        asked += [Asked(question, any(responds(reply, question) for reply in replies), age) for question in found]
     return asked
 
 
@@ -82,14 +98,18 @@ def from_snapshot(
     served = section.get("questions") if isinstance(section, Mapping) else None
     ledger: list[Asked] = []
     seen: set[str] = set()
+    visible = {" ".join(earlier.question.casefold().split()): earlier for earlier in build(entries, now)}
     for item in served if isinstance(served, list) else []:
         if not isinstance(item, Mapping) or not isinstance(item.get("question"), str):
             continue
         at = _moment(item.get("askedAt"))
         question = str(item["question"]).strip()
-        ledger.append(Asked(question, bool(item.get("answered")), (now - at).total_seconds() / 86400.0 if at else 0.0))
-        seen.add(" ".join(question.casefold().split()))
-    ledger += [earlier for earlier in build(entries, now) if " ".join(earlier.question.casefold().split()) not in seen]
+        key = " ".join(question.casefold().split())
+        # the platform's flag says an owner message followed; where the exchanges are visible the stricter reading (a message that responds) also applies
+        answered = bool(item.get("answered")) and (visible[key].answered if key in visible else True)
+        ledger.append(Asked(question, answered, (now - at).total_seconds() / 86400.0 if at else 0.0))
+        seen.add(key)
+    ledger += [earlier for key, earlier in visible.items() if key not in seen]
     return ledger
 
 
