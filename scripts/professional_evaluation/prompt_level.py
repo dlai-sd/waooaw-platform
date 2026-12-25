@@ -359,6 +359,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_LEAN2,
             WAOOAW_VISIBLE_LEAN3,
             WAOOAW_VISIBLE_LEAN4,
+            WAOOAW_VISIBLE_MIXED,
             WAOOAW_MEMORY_OFF,
             WAOOAW_MEMORY_ON,
         ),
@@ -399,6 +400,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
     if args.focus:
+        if WAOOAW_VISIBLE_MIXED in args.focus_conditions:
+            global MIXED_GUARD_CLIENT
+            MIXED_GUARD_CLIENT = GeminiModelClient(budget).derive(temperature=0.0, max_output_tokens=64, json_response=True)
         judge = GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
         )
@@ -670,6 +674,9 @@ L4_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/profess
 GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md"
 # Round 4: malformed answers are repaired instead of dropped (D-032) and the guard sees the skills the professional holds (D-033): L4 v6 with guard v5.
 WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
+# Evaluation-only binding (second-provider diagnosis): the round-4 layers unchanged, the reasoner on the run's provider and the guard classifier on Gemini.
+WAOOAW_VISIBLE_MIXED = "WAOOAW runtime, customer-visible, mixed pairing (reasoner on the run provider, guard on Gemini)"
+MIXED_GUARD_CLIENT: Any = None
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
@@ -684,6 +691,7 @@ LEAN_SETS = {
     WAOOAW_VISIBLE_LEAN2: (L4_V5_FILE, GUARD_V3_FILE),
     WAOOAW_VISIBLE_LEAN3: (L4_V6_FILE, GUARD_V4_FILE),
     WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
+    WAOOAW_VISIBLE_MIXED: (L4_V6_FILE, GUARD_V5_FILE),
 }
 
 
@@ -955,7 +963,13 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
             guard_file=guard_file,
             condition=condition,
             # a classifier answers one label: no sampling heat and a short answer
-            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True) if lean else None,
+            guard_client=(
+                MIXED_GUARD_CLIENT
+                if condition == WAOOAW_VISIBLE_MIXED
+                else client.derive(temperature=0.0, max_output_tokens=64, json_response=True)
+                if lean
+                else None
+            ),
         )
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)
