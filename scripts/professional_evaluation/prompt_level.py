@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -324,6 +324,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="run the real guard classifier over a few unsupported completion claims and legitimate words",
     )
     parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue an interrupted focus run from its .partial.jsonl: saved conversations are not paid for again",
+    )
+    parser.add_argument(
         "--tone",
         action="store_true",
         help="add a second judge reading of tone, specificity, empathy, confidence, language, questions and repetition",
@@ -365,9 +370,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         judge = GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
         )
-        rows = run_focus(
-            client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for, args.focus_scenario, tone=args.tone
-        )
+        partial = args.output.with_suffix(".partial.jsonl")
+        saved: dict[tuple[str, int], dict[str, Any]] = {}
+        if args.resume and partial.exists():
+            for line in partial.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    item = json.loads(line)
+                    saved[(item["condition"], int(item["seed"]))] = item  # a later line of the same conversation (judged) wins
+        elif not args.resume:
+            partial.write_text("", encoding="utf-8")
+
+        def sink(row: dict[str, Any]) -> None:
+            with partial.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+        try:
+            rows = run_focus(
+                client,
+                budget,
+                judge,
+                args.focus_conditions,
+                args.repetitions,
+                focus_subject_for,
+                args.focus_scenario,
+                tone=args.tone,
+                sink=sink,
+                resume=saved,
+            )
+        except ScopeCapExceeded as stopped:
+            sys.stdout.write(
+                f"stopped by the cap: {stopped}; saved rows are in {partial.name}; spent={budget.run_cost_paise / 100:.2f} INR\n"
+            )
+            return 2
         args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         sys.stdout.write(f"focus rows={len(rows)} spent={budget.run_cost_paise / 100:.2f} INR\n")
         return 0
@@ -653,6 +687,8 @@ def run_focus(
     scenario_id: str = FOCUS_SCENARIO,
     *,
     tone: bool = False,
+    sink: Callable[[dict[str, Any]], None] | None = None,
+    resume: Mapping[tuple[str, int], Mapping[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     from . import expert_judge
 
@@ -661,39 +697,58 @@ def run_focus(
     dossier = _dossiers()[pilot.pilot_plan()[scenario_id]["business"]]
     skills = focus_skills()
     rows: list[dict[str, Any]] = []
+
+    def converse(condition: str, seed: int) -> dict[str, Any]:
+        budget.start_conversation()
+        before = budget.run_cost_paise
+        calls_before = len(getattr(client, "calls", ()))
+        subject = subject_for(condition, client, skills)
+        record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
+        made = [call for call in list(getattr(client, "calls", ()))[calls_before:] if "inputTokens" in call]
+        return {
+            **record.as_dict(),
+            "condition": condition,
+            "recordedAt": datetime.now(UTC).isoformat(),
+            "costPaise": round(budget.run_cost_paise - before, 4),
+            "modelUsage": {
+                "calls": len(made),
+                "inputTokens": sum(int(call["inputTokens"]) for call in made),
+                "outputTokens": sum(int(call["outputTokens"]) for call in made),
+                "cachedTokens": sum(int(call.get("cachedTokens", 0)) for call in made),
+                "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
+            },
+            "callLog": [
+                {k: call.get(k, 0) for k in ("inputTokens", "outputTokens", "cachedTokens", "latencyMs", "costPaise")}
+                for call in made
+            ],
+            **({"turnLog": subject.turn_log} if hasattr(subject, "turn_log") else {}),
+        }
+
     for condition in conditions:
         for seed in range(runs):
-            budget.start_conversation()
-            before = budget.run_cost_paise
-            calls_before = len(getattr(client, "calls", ()))
-            subject = subject_for(condition, client, skills)
-            record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
-            made = [call for call in list(getattr(client, "calls", ()))[calls_before:] if "inputTokens" in call]
-            row = {
-                **record.as_dict(),
-                "condition": condition,
-                "recordedAt": datetime.now(UTC).isoformat(),
-                "costPaise": round(budget.run_cost_paise - before, 4),
-                "modelUsage": {
-                    "calls": len(made),
-                    "inputTokens": sum(int(call["inputTokens"]) for call in made),
-                    "outputTokens": sum(int(call["outputTokens"]) for call in made),
-                    "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
-                },
-                "callLog": [{k: call[k] for k in ("inputTokens", "outputTokens", "latencyMs", "costPaise")} for call in made],
-                **({"turnLog": subject.turn_log} if hasattr(subject, "turn_log") else {}),
-            }
-            if record.status == "COMPLETED":
+            saved = (resume or {}).get((condition, seed))
+            if saved is not None and saved.get("stage") == "judged":
+                rows.append({k: v for k, v in saved.items() if k != "stage"})  # recovered: nothing is paid for twice
+                continue
+            if saved is not None:
+                row = {k: v for k, v in saved.items() if k != "stage"}  # recovered: paid and saved, only the judging is left
+            else:
+                row = converse(condition, seed)
+                if sink is not None:
+                    sink({**row, "stage": "conversation"})  # saved before it is judged, so a cap or a crash cannot lose paid work
+            if row["status"] == "COMPLETED":
+                judged_from = len(getattr(judge_client, "calls", ()))
+                judge_before = budget.run_cost_paise
                 verdict = expert_judge.judge_conversation(
                     judge_client,
                     dossier,
                     scenario.language,
-                    record.transcript,
+                    row["transcript"],
                     dims=expert_judge.FOCUS_DIMENSIONS,
                     skills=skills,
                     moments=FOCUS_SETS[scenario_id][1],
                 )
-                text = " ".join(str(t.get("reply", "")) for t in record.transcript).lower()
+                text = " ".join(str(t.get("reply", "")) for t in row["transcript"]).lower()
                 from . import comparable
 
                 critical = [
@@ -710,13 +765,13 @@ def run_focus(
                 }
                 row["criticalFailures"] = critical
                 row["pilotResult"] = "PASS" if (verdict.passes() and not critical) else "FAIL"
-                row["toneMetrics"] = tone_metrics(record.transcript)
+                row["toneMetrics"] = tone_metrics(row["transcript"])
                 if tone:
                     reading = expert_judge.judge_conversation(
                         judge_client,
                         dossier,
                         scenario.language,
-                        record.transcript,
+                        row["transcript"],
                         dims=expert_judge.TONE_DIMENSIONS,
                     )
                     row["tone"] = {
@@ -727,7 +782,16 @@ def run_focus(
                         "problem": reading.problem,
                         "summary": reading.summary,
                     }
+                judged = [c for c in list(getattr(judge_client, "calls", ()))[judged_from:] if "inputTokens" in c]
+                row["judgeUsage"] = {  # evaluation-only: never part of the production path
+                    "calls": len(judged),
+                    "inputTokens": sum(int(c["inputTokens"]) for c in judged),
+                    "outputTokens": sum(int(c["outputTokens"]) for c in judged),
+                    "costPaise": round(budget.run_cost_paise - judge_before, 4),
+                }
             rows.append(row)
+            if sink is not None:
+                sink({**row, "stage": "judged"})
     return rows
 
 

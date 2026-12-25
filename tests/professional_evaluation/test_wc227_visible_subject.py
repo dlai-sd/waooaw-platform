@@ -115,6 +115,171 @@ def test_an_observe_step_is_costed_with_the_declared_rates_not_refused_for_a_mis
     assert not any("ESTIMATE_UNAVAILABLE" in entry["refusals"] for entry in subject.turn_log)
 
 
+def test_a_paid_conversation_is_saved_before_it_is_judged(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    import pytest
+    from professional_evaluation import gemini_client
+    from professional_evaluation.budget import ScopeCapExceeded
+
+    ledger = SpendLedger(tmp_path / "l.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-25", statement="test opening")
+    budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
+    client = gemini_client.GeminiModelClient(
+        budget, transport=_transport(_decision()), sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"}
+    )
+
+    def judge_refused(system: str, messages: list[dict[str, str]]) -> str:
+        raise ScopeCapExceeded("the cap")
+
+    saved: list[dict[str, Any]] = []
+    with pytest.raises(ScopeCapExceeded):
+        prompt_level.run_focus(
+            client,
+            budget,
+            SimpleNamespace(complete=judge_refused),
+            [prompt_level.WAOOAW_VISIBLE_LEAN],
+            1,
+            prompt_level.focus_subject_for,
+            "wave1-B11",
+            sink=saved.append,
+        )
+    assert saved and saved[0]["stage"] == "conversation" and len(saved[0]["transcript"]) == 8 and saved[0]["turnLog"]
+
+
+def _judge_transport() -> Any:
+    from professional_evaluation import expert_judge
+
+    answer = {
+        name: {"score": 4, "quote": "q", "why": "w"} for name in (*expert_judge.FOCUS_DIMENSIONS, *expert_judge.TONE_DIMENSIONS)
+    }
+    answer.update({"critical_failures": [], "summary": "s"})
+
+    def post(url: str, body: bytes, headers: Any, timeout: float) -> dict[str, Any]:
+        usage = {"promptTokenCount": 2000, "candidatesTokenCount": 300, "thoughtsTokenCount": 0}
+        return {"candidates": [{"content": {"parts": [{"text": json.dumps(answer)}]}}], "usageMetadata": usage}
+
+    return post
+
+
+def test_an_interrupted_run_is_recovered_without_paying_for_a_saved_conversation_twice(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    import pytest
+    from professional_evaluation import gemini_client
+    from professional_evaluation.budget import ScopeCapExceeded
+
+    ledger = SpendLedger(tmp_path / "l.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-25", statement="test opening")
+    budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
+    transport = _transport(_decision())
+    client = gemini_client.GeminiModelClient(budget, transport=transport, sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"})
+    condition = prompt_level.WAOOAW_VISIBLE_LEAN
+
+    def cap_hit(system: str, messages: list[dict[str, str]]) -> str:
+        raise ScopeCapExceeded("the cap")
+
+    first: list[dict[str, Any]] = []
+    with pytest.raises(ScopeCapExceeded):
+        prompt_level.run_focus(
+            client,
+            budget,
+            SimpleNamespace(complete=cap_hit),
+            [condition],
+            2,
+            prompt_level.focus_subject_for,
+            "wave1-B11",
+            sink=first.append,
+        )
+    assert [row["stage"] for row in first] == ["conversation"], "one paid conversation was saved, then the run stopped"
+    paid_before = len(transport.seen)
+    judge = client.derive(transport=_judge_transport(), json_response=True)
+    saved = {(row["condition"], int(row["seed"])): row for row in first}
+    second: list[dict[str, Any]] = []
+    rows = prompt_level.run_focus(
+        client,
+        budget,
+        judge,
+        [condition],
+        2,
+        prompt_level.focus_subject_for,
+        "wave1-B11",
+        tone=True,
+        sink=second.append,
+        resume=saved,
+    )
+    assert len(rows) == 2 and all(
+        row["expert"]["valid"] and row["tone"]["valid"] and row["judgeUsage"]["calls"] == 2 for row in rows
+    )
+    assert rows[0]["transcript"] == first[0]["transcript"] and rows[0]["recordedAt"] == first[0]["recordedAt"], (
+        "the saved conversation was reused"
+    )
+    reasoning_after = [item for item in transport.seen[paid_before:] if not item["system"].startswith("# professional_guard")]
+    assert len(reasoning_after) == 8, "only the second conversation (8 turns) was paid for again; the first was not"
+    assert [row["stage"] for row in second] == ["judged", "conversation", "judged"]
+    again = prompt_level.run_focus(
+        client,
+        budget,
+        judge,
+        [condition],
+        2,
+        prompt_level.focus_subject_for,
+        "wave1-B11",
+        tone=True,
+        resume={(row["condition"], int(row["seed"])): {**row, "stage": "judged"} for row in rows},
+    )
+    assert len(again) == 2 and len(transport.seen) == paid_before + len(reasoning_after) + len(
+        [item for item in transport.seen[paid_before:] if item["system"].startswith("# professional_guard")]
+    ), "a fully saved run costs nothing"
+
+
+def test_the_command_line_resumes_from_the_partial_file_and_pays_only_for_what_is_missing(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from professional_evaluation import gemini_client
+
+    ledger_file = tmp_path / "ledger.json"
+    ledger = SpendLedger(ledger_file, require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-25", statement="test opening")
+    ledger.save()
+    reasoning = _transport(_decision())
+    real = gemini_client.GeminiModelClient
+
+    def factory(budget: Any, **options: Any) -> Any:
+        transport = _judge_transport() if options.get("json_response") else reasoning
+        return real(budget, transport=transport, sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"}, **options)
+
+    monkeypatch.setattr(prompt_level, "GeminiModelClient", factory)
+    output = tmp_path / "run.jsonl"
+    argv = [
+        "--focus", "--focus-scenario", "wave1-B11", "--focus-conditions", prompt_level.WAOOAW_VISIBLE_LEAN,
+        "--repetitions", "2", "--tone", "--cap-paise", "60000", "--ledger", str(ledger_file), "--output", str(output),
+    ]  # fmt: skip
+    # a first run that stopped after saving one paid conversation
+    ledger = SpendLedger(ledger_file, require_opening=True)
+    budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
+    saved: list[dict[str, Any]] = []
+    from types import SimpleNamespace
+
+    import pytest
+    from professional_evaluation.budget import ScopeCapExceeded
+
+    def cap_hit(system: str, messages: list[dict[str, str]]) -> str:
+        raise ScopeCapExceeded("the cap")
+
+    with pytest.raises(ScopeCapExceeded):
+        prompt_level.run_focus(
+            factory(budget), budget, SimpleNamespace(complete=cap_hit), [prompt_level.WAOOAW_VISIBLE_LEAN], 2,
+            prompt_level.focus_subject_for, "wave1-B11", sink=saved.append,
+        )  # fmt: skip
+    output.with_suffix(".partial.jsonl").write_text("".join(json.dumps(row) + "\n" for row in saved), encoding="utf-8")
+    paid_before = len(reasoning.seen)
+    assert prompt_level.main([*argv, "--resume"]) == 0
+    rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 2 and all(row["expert"]["valid"] for row in rows)
+    assert len([i for i in reasoning.seen[paid_before:] if not i["system"].startswith("# professional_guard")]) == 8
+
+
 def test_the_guard_candidate_refuses_completed_work_and_stays_unpublished() -> None:
     layers = prompt_level.ROOT / "src/professional-runtime/intelligence/prompt-layers"
     candidate = (layers / "professional_guard.l4.v2.md").read_text(encoding="utf-8")
