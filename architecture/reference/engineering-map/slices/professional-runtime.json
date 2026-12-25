@@ -539,7 +539,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "c3fd45b84521618a",
+   "sha": "dec25ca5689724b1",
    "lines": 207,
    "symbols": [
     "class Wake:23",
@@ -1776,8 +1776,8 @@
   },
   {
    "path": "src/professional-runtime/trial_planner.py",
-   "sha": "62a479bd7c18e10d",
-   "lines": 1373,
+   "sha": "9e136af58aaa4f07",
+   "lines": 1380,
    "symbols": [
     "class TrialPlannerRecordInvalid:97",
     "def _namespace:101",
@@ -1797,11 +1797,11 @@
     "def score_default:331",
     "def _ask_order:380",
     "class AdmissionGate:384",
-    "class RunResult:556",
-    "class TurnPlanner:578",
-    "def _state_label:1326",
-    "def _source_label:1335",
-    "def assert_no_text_keys:1340"
+    "class RunResult:560",
+    "class TurnPlanner:582",
+    "def _state_label:1333",
+    "def _source_label:1342",
+    "def assert_no_text_keys:1347"
    ]
   },
   {
@@ -3842,7 +3842,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_decision_schema.py",
-   "sha": "2b093b73fec6b7a2",
+   "sha": "194008f26ee25a62",
    "lines": 198,
    "symbols": [
     "def test_the_action_vocabulary_is_the_five_plus_escalate_and_plan_and_simulate_is_not_an_action:23",
@@ -3904,8 +3904,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_dispatch_loop.py",
-   "sha": "59c16f07e633d0f3",
-   "lines": 462,
+   "sha": "c2cb83cc83833ed4",
+   "lines": 463,
    "symbols": [
     "def parsed:61",
     "def legacy_digest:65",
@@ -3929,17 +3929,17 @@
     "def test_an_unpublished_layer_is_loop_off_and_nothing_is_said:275",
     "def test_a_turn_with_no_owner_words_is_loop_off:286",
     "def test_the_loop_turn_runs_the_planner_inside_the_reservation_over_the_employed_mint_contract:299",
-    "def test_a_loop_turn_without_a_policy_route_fails_closed_and_says_so_in_one_plain_line:321",
-    "def dispatch_rig:335",
-    "class Loop:365",
-    "def said:379",
-    "def signals:383",
-    "def test_with_the_switch_off_the_delivered_journey_planner_runs_and_the_loop_is_never_asked_to_run:387",
-    "def test_without_a_reservation_the_loop_is_off_for_the_turn:400",
-    "def test_without_a_built_loop_the_delivered_planner_runs:409",
-    "def test_a_loop_off_or_a_failure_falls_back_to_the_delivered_planner_with_no_event_from_the_loop:422",
-    "def test_with_the_loop_on_the_owner_hears_the_loop_and_the_delivered_planner_does_not_run:434",
-    "def test_a_trial_relationship_never_runs_the_loop:451"
+    "def test_a_loop_turn_without_a_policy_route_fails_closed_and_says_so_in_one_plain_line:322",
+    "def dispatch_rig:336",
+    "class Loop:366",
+    "def said:380",
+    "def signals:384",
+    "def test_with_the_switch_off_the_delivered_journey_planner_runs_and_the_loop_is_never_asked_to_run:388",
+    "def test_without_a_reservation_the_loop_is_off_for_the_turn:401",
+    "def test_without_a_built_loop_the_delivered_planner_runs:410",
+    "def test_a_loop_off_or_a_failure_falls_back_to_the_delivered_planner_with_no_event_from_the_loop:423",
+    "def test_with_the_loop_on_the_owner_hears_the_loop_and_the_delivered_planner_does_not_run:435",
+    "def test_a_trial_relationship_never_runs_the_loop:452"
    ]
   },
   {
@@ -4119,7 +4119,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_loop_employed.py",
-   "sha": "d8f576070ec959f4",
+   "sha": "3843b06704e87d0c",
    "lines": 177,
    "symbols": [
     "def test_no_professional_or_domain_is_named_in_the_shared_loop_code:43",
@@ -4310,7 +4310,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_replan_proposal.py",
-   "sha": "1421becaf62bfa1d",
+   "sha": "b0feb1c7576dda6c",
    "lines": 84,
    "symbols": [
     "def plan:31",
@@ -4719,6 +4719,30 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_owner_visible_words.py",
+   "sha": "745473309341f20c",
+   "lines": 167,
+   "symbols": [
+    "class Judged:32",
+    "class Blocking:47",
+    "class Down:54",
+    "def shown:59",
+    "def test_advice_reaches_the_customer_and_the_rationale_never_does:67",
+    "def test_the_rationale_stays_in_the_governed_record_not_in_the_customers_words:74",
+    "def test_a_question_is_delivered_without_a_registered_card_and_still_goes_through_the_gate:79",
+    "def test_a_question_that_names_an_unregistered_question_id_is_still_refused:90",
+    "def test_a_recommendation_of_an_eligible_capability_reaches_the_customer:95",
+    "def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown:102",
+    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:114",
+    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:120",
+    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:126",
+    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:132",
+    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:137",
+    "def test_words_that_claim_the_work_is_done_do_not_complete_anything:155",
+    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:161"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc227_skill_readiness_sources.py",
    "sha": "5d261861fd9ef8d7",
    "lines": 94,
@@ -4891,20 +4915,20 @@
   },
   {
    "path": "tests/professional-runtime/wc225_support.py",
-   "sha": "6448ae692a9871ef",
-   "lines": 265,
+   "sha": "3890ed011b49389f",
+   "lines": 266,
    "symbols": [
     "def load:45",
     "class FakeDeclarations:49",
     "def synthetic_document:62",
     "def synthetic_declaration:108",
     "def v2:112",
-    "class FakeGate:117",
-    "class FakeMint:138",
-    "class FakeGeneration:150",
-    "class FakeSettler:170",
-    "class FakeExecutor:179",
-    "class Rig:188"
+    "class FakeGate:118",
+    "class FakeMint:139",
+    "class FakeGeneration:151",
+    "class FakeSettler:171",
+    "class FakeExecutor:180",
+    "class Rig:189"
    ]
   },
   {

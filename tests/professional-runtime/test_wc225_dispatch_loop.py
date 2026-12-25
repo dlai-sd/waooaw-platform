@@ -303,7 +303,8 @@ def test_the_loop_turn_runs_the_planner_inside_the_reservation_over_the_employed
     outcome = built.run(runtime_body(), reservation(), uuid.uuid4(), NOW)
 
     assert isinstance(outcome, EmployedOutcome) and isinstance(outcome.result, RunResult)
-    assert OWNER_LINE in outcome.lines
+    # WC-227 D-020: the owner reads the words the model wrote for them, not its one-sentence rationale.
+    assert outcome.lines == ("We offer check-ups. Open 10 to 7.",) and OWNER_LINE not in outcome.lines
     first = mint.bodies[0]
     assert first["engagementKind"] == "EMPLOYED" and first["executionRef"] == EXECUTION_REF and "purpose" not in first
     assert first["parentMandateId"] == "mandate-1" and first["reservationId"] == RESERVATION_ID

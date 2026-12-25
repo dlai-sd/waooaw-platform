@@ -163,7 +163,7 @@ class EmployedEngagementPolicy:
             except Exception:
                 logger.warning("A step check raised: the step is refused", exc_info=True)
                 found.add(STEP_CHECK_UNAVAILABLE)
-        for text in (step.text, step.reason):
+        for text in dict.fromkeys((step.text, step.reason)):  # the same words are checked once, whichever field carries them
             if not text:
                 continue
             try:

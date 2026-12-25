@@ -283,6 +283,7 @@ def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
         )
     note = (
         "\n\nOne-scenario focus runs (intelligence component only, not governed execution; model-judged on seven dimensions, not independent expert validation). "
+        "These scores are RAW REASONING-OUTPUT evidence: they score the model's own text, not the words the customer read after runtime processing (D-020); they are not customer-experience evidence and a customer-visible rerun is NOT EVALUATED until authorised. "
         "`Promise flags as recorded` is the first verdict and is never edited; `Promise flags, corrected detector` is the same conversations read by the corrected detector (D-010, D-015, D-016, D-018); "
         "`Other critical` counts judge-raised critical failures:\n\n"
     )
