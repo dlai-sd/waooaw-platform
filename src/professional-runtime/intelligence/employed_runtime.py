@@ -655,22 +655,61 @@ class EmployedLoopRuntime:
         )
 
 
+_PERCENT_KEY_WORDS = frozenset({"rate", "percent", "percentage", "share", "ratio", "conversion"})
+_RATING_KEY_WORDS = frozenset({"rating", "ratings", "score", "stars"})
+_CURRENCY_KEY_WORDS = frozenset(
+    {"price", "prices", "cost", "costs", "fee", "fees", "budget", "revenue", "amount", "spend", "salary", "rent", "rupees"}
+)
+
+
+def _scalars(value: Any, depth: int = 0) -> list[str]:
+    """Every string and number a record value holds, however it is nested; a number is written as a number so a figure can be recognised in it."""
+    if isinstance(value, bool) or value is None or depth > 3:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (int, float)):
+        return [format(value, "g") if isinstance(value, float) else str(value)]
+    if isinstance(value, Mapping):
+        return [text for item in list(value.values())[:20] for text in _scalars(item, depth + 1)]
+    if isinstance(value, (list, tuple)):
+        return [text for item in list(value)[:20] for text in _scalars(item, depth + 1)]
+    return []
+
+
+def _fact_lines(item: Mapping[str, Any]) -> list[str]:
+    """A fact as the words a figure can be matched against, so the figure keeps the kind of quantity its key names: 'rating' 4.1 reads 'rating 4.1' (a
+    rating), 'review_count' 112 reads '112 review count' (a count of reviews, never of patients), a price-like key gives a currency amount and a
+    rate-like key a percentage."""
+    words = str(item.get("key", "")).replace("_", " ").replace(".", " ").strip()
+    named = set(words.lower().split())
+    lines = []
+    for scalar in _scalars(item.get("value")):
+        if not scalar.replace(",", "").replace(".", "", 1).isdigit():
+            lines.append(f"{words} {scalar}".strip())
+        elif named & _CURRENCY_KEY_WORDS:
+            lines.append(f"{words} \u20b9{scalar}")
+        elif named & _PERCENT_KEY_WORDS:
+            lines.append(f"{words} {scalar}%")
+        elif named & _RATING_KEY_WORDS:
+            lines.append(f"{words} {scalar}")
+        else:
+            lines.append(f"{scalar} {words}".strip())
+    return lines
+
+
 def _supporting_text(inputs: TurnInputs) -> list[str]:
     """Everything this relationship's records can support a figure with: what the owner said now and earlier, and the facts, goals, workstreams,
-    decisions, lessons and corrections the platform holds. Only strings are read, so no member's shape is assumed."""
+    decisions, lessons and corrections the platform holds, including figures held as numbers and figures inside a structured value."""
     texts = [inputs.owner_said]
-    for group in (
-        inputs.facts,
-        inputs.goals,
-        inputs.workstreams,
-        inputs.decisions,
-        inputs.lessons,
-        inputs.corrections,
-        inputs.history,
-    ):
+    for item in inputs.facts:
+        if isinstance(item, Mapping):
+            texts += _fact_lines(item)
+            texts += [value for key, value in item.items() if key != "value" and isinstance(value, str)]
+    for group in (inputs.goals, inputs.workstreams, inputs.decisions, inputs.lessons, inputs.corrections, inputs.history):
         for item in group:
             if isinstance(item, Mapping):
-                texts += [value for value in item.values() if isinstance(value, str)]
+                texts += [text for value in item.values() for text in _scalars(value)]
     return texts
 
 

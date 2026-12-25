@@ -42,8 +42,18 @@ _TIME_BEFORE = re.compile(
 )
 _CURRENCY_BEFORE = re.compile(r"(?:\u20b9|rs\.?|inr)\s*$", re.IGNORECASE)
 _CURRENCY_AFTER = re.compile(r"^\s*(?:rupees?|rs\b|inr\b|\u20b9)", re.IGNORECASE)
-_RATING_AFTER = re.compile(r"^\s*(?:stars?\b|star rating|out of\b)", re.IGNORECASE)
-_RATING_BEFORE = re.compile(r"(?:rating|rated|score)\b[^.\d]{0,24}$", re.IGNORECASE)
+_RATING_AFTER = re.compile(r"^\s*[-\u2010-\u2013]?\s*(?:stars?\b|star rating|ratings?\b|out of\b)", re.IGNORECASE)
+# a rating word then only filler words up to the figure ("rating is stuck at 4.1"), never another noun ("rating across 112 reviews")
+_RATING_BEFORE = re.compile(
+    r"(?:rating|rated|score)\b(?:\s+(?:of|is|was|at|to|from|stuck|around|about|near|over|under|above|below|up|down|just|only|now|currently|today|still|already|improved|rose|risen|climbed|dropped|fell|reached|increased|went|moved|grew|slipped|jumped|raised|changed|became|hit|touched|crossed|organically|slowly|steadily))*\s*[:=]?\s*$",
+    re.IGNORECASE,
+)
+_HYPHEN_STAR = re.compile(r"^[-\u2010-\u2013]\s*stars?\b", re.IGNORECASE)
+_MONEY_BEFORE = re.compile(
+    r"\b(?:budget|spend|spending|cost|costs|price|prices|fee|fees|pay|paid|charge|rupees?|revenue|sales|salary|income|invest(?:ment)?)\b[^.\d]{0,30}$",
+    re.IGNORECASE,
+)
+MINIMUM_MONEY_FIGURE = 100
 _RANGE_BEFORE = re.compile(r"\d[\d.,]*\s*(?:to|and|-|\u2013)\s*$", re.IGNORECASE)
 _WORD = re.compile(r"[^\W\d_]{4,}")
 _NEUTRAL_WORDS = frozenset(
@@ -90,7 +100,9 @@ def figures(text: str) -> list[Figure]:
             dimension = PERCENT
         elif _CURRENCY_BEFORE.search(before[-8:]) or _CURRENCY_AFTER.match(after) or unit in {"lakh", "lakhs", "crore", "crores"}:
             dimension = CURRENCY
-        elif _RATING_AFTER.match(after) or _RATING_BEFORE.search(before[-40:]):
+        elif _HYPHEN_STAR.match(after) and value.is_integer() and value <= 5:
+            dimension = PLAIN  # "a 5-star review": the scale of a review, not a rating the professional claims
+        elif _RATING_AFTER.match(after) or _RATING_BEFORE.search(before[-48:]):
             dimension = RATING
         elif _RANGE_BEFORE.search(before[-16:]) and found:
             previous = found[-1]
@@ -98,6 +110,9 @@ def figures(text: str) -> list[Figure]:
         else:
             nouns = _nouns(after)
             dimension = COUNT if nouns else PLAIN
+            # a bare figure of money size right after a money word ("budget fell to 10000") is an amount whether or not the rupee sign is written
+            if dimension == PLAIN and value >= MINIMUM_MONEY_FIGURE and _MONEY_BEFORE.search(before[-48:]):
+                dimension = CURRENCY
         found.append(Figure(match.group(0).strip(), value, dimension, nouns, decimals))
     return found
 

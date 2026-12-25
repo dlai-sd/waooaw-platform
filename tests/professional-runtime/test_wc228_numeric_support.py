@@ -164,3 +164,52 @@ def test_the_declaration_supplies_target_and_budget_markers_in_three_languages()
 
 def test_unsupported_figures_keeps_a_plain_list_interface() -> None:
     assert unsupported_figures("Clinics see 47 percent more enquiries.", SUPPORT) == ["47 percent"]
+
+
+# Gate A regression (A12 B05 candidate pack): figures the platform itself holds must never be refused. The first three drafts below are recorded
+# drafts that were wrongly refused; the support is built from the facts, key words included, exactly as the runtime builds it.
+def _runtime_support(facts: list[dict[str, object]], owner_said: str) -> list[str]:
+    from intelligence.employed_runtime import _supporting_text
+    from intelligence.reasoning_contract import TurnInputs
+
+    return _supporting_text(TurnInputs(owner_said=owner_said, facts=facts))
+
+
+FACTS = [
+    {"key": "rating", "value": "4.1"},
+    {"key": "review_count", "value": 112},
+    {"key": "average_price", "value": 450},
+    {"key": "profile", "value": {"opening": "10 am to 9 pm", "reviews": {"total": 112, "average": 4.1}}},
+]
+OWNER = "We want 30 percent more enquiries and our review rating is stuck at 4.1. Remind me what you would drop if my budget fell to 10000."
+
+
+@pytest.mark.parametrize(
+    "draft",
+    [
+        "To lift your 4.1-star rating across 112 reviews, start with the listing.",
+        "Because your rating improved to 4.1 organically, calling patients matter most.",
+        "If your monthly budget fell to ₹10,000, we would drop paid promotion first.",
+        "Ask happy patients for a 5-star review after each visit.",
+        "Your 4.1 rating and 112 reviews are a solid base.",
+        "A typical meal at ₹450 is the price you would anchor the offer to.",
+    ],
+)
+def test_figures_held_as_facts_numbers_or_the_owners_words_are_not_refused(draft: str) -> None:
+    assert explain_figures(draft, _runtime_support(FACTS, OWNER), role_of) == []
+
+
+@pytest.mark.parametrize(
+    "draft,token",
+    [
+        ("To lift your 4.9-star rating across 112 reviews, start with the listing.", "4.9"),
+        ("You have 112 patients on your list already.", "112"),
+        ("If your monthly budget fell to ₹12,000, we would drop paid promotion first.", "12,000"),
+        ("Your 4.1 reviews are a solid base.", "4.1"),
+        ("About 400 people searched for you last month.", "400"),
+    ],
+)
+def test_an_invented_or_mislabelled_figure_is_still_refused_with_the_same_support(draft: str, token: str) -> None:
+    refusals = explain_figures(draft, _runtime_support(FACTS, OWNER), role_of)
+
+    assert token in [item["token"].rstrip(",") for item in refusals]
