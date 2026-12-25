@@ -1,0 +1,107 @@
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R004 and WC228-R005 (A4 reconfirmation rule, A5 question management)
+# Constitutional basis: C-059 (Implementation Traceability)
+"""The ask ledger: what the professional has already asked this relationship and what the owner answered.
+
+Built from the relationship's own served conversation (the same tenant- and relationship-scoped rows the history selector reads), so it needs no
+new store and no new table. A question the owner has answered is not asked again, in any wording close to it, unless there is a recorded reason
+to confirm it once more: the answer is stale (older than `STALE_DAYS`), or the owner is revisiting the same subject in the message being answered.
+No word list and no language is assumed: questions end in a question mark and subjects are compared by the words they share.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from intelligence.history import OWNER_ACTORS, PROFESSIONAL_ACTORS, _overlap, _words
+
+STALE_DAYS = 14
+SAME_QUESTION = 0.6
+REVISITED = 0.3
+MINIMUM_WORDS = 3
+REASON_STALE = "STALE_ANSWER"
+REASON_REVISITED = "OWNER_REVISITED_SUBJECT"
+_QUESTION = re.compile(r"[^?\uff1f.!\n]*[?\uff1f]")
+
+
+@dataclass(frozen=True)
+class Asked:
+    """One question the professional put and whether the owner answered it."""
+
+    question: str
+    answered: bool
+    age_days: float
+
+
+def questions(text: str) -> list[str]:
+    """The sentences of a text that end in a question mark."""
+    return [match.group(0).strip() for match in _QUESTION.finditer(text or "") if len(match.group(0).strip()) > 4]
+
+
+def _moment(value: Any) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
+    """The professional's questions in the served rows, each marked answered when an owner message follows it."""
+    rows = sorted(
+        (row for row in entries if isinstance(row, Mapping) and isinstance(row.get("text"), str)),
+        key=lambda row: (int(row.get("sequence", 0) or 0), str(row.get("at", ""))),
+    )
+    asked: list[Asked] = []
+    for index, row in enumerate(rows):
+        if str(row.get("actor", "")).upper() not in PROFESSIONAL_ACTORS:
+            continue
+        found = questions(str(row["text"]))
+        if not found:
+            continue
+        answered = any(
+            str(later.get("actor", "")).upper() in OWNER_ACTORS and str(later.get("text", "")).strip()
+            for later in rows[index + 1 :]
+        )
+        at = _moment(row.get("at"))
+        age = (now - at).total_seconds() / 86400.0 if at else 0.0
+        asked += [Asked(question, answered, age) for question in found]
+    return asked
+
+
+def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> list[str]:
+    """The questions in `text` that repeat an answered one with no reason to ask again. Empty when every question is new or has a reason."""
+    owner_words = _words(owner_said)
+    repeats: list[str] = []
+    for question in questions(text):
+        words = _words(question)
+        if len(words) < MINIMUM_WORDS:
+            continue
+        for earlier in asked:
+            earlier_words = _words(earlier.question)
+            if not earlier.answered or len(earlier_words) < MINIMUM_WORDS or _overlap(words, earlier_words) < SAME_QUESTION:
+                continue
+            if earlier.age_days > STALE_DAYS or _overlap(owner_words, earlier_words) >= REVISITED:
+                continue  # a recorded reason to confirm once more
+            repeats.append(question)
+            break
+    return repeats
+
+
+def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str) -> str | None:
+    """Why a question that repeats an answered one is allowed, or None when it repeats nothing or has no reason."""
+    words, owner_words = _words(question), _words(owner_said)
+    for earlier in asked:
+        earlier_words = _words(earlier.question)
+        if earlier.answered and _overlap(words, earlier_words) >= SAME_QUESTION:
+            if earlier.age_days > STALE_DAYS:
+                return REASON_STALE
+            if _overlap(owner_words, earlier_words) >= REVISITED:
+                return REASON_REVISITED
+    return None
+
+
+__all__ = ["Asked", "build", "questions", "reconfirmation_reason", "repeated_questions"]

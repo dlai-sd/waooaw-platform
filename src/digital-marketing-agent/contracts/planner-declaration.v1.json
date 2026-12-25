@@ -279,6 +279,10 @@
         "hi-IN": "Yeh baat pakke taur par nahi kahi ja sakti kyunki iska aadhaar mere paas nahi hai, isliye yeh nahi bheja gaya. Jo main saabit kar sakta hoon woh bataya ja sakta hai, aur jiski jaanch baaki hai woh saaf kaha ja sakta hai.",
         "mr-IN": "He thamapane sangta yet nahi karan tyala majhyakade aadhaar nahi, mhanun he pathavle nahi. Je mi siddha karu shakto te sangta yeil ani jyachi tapasani baaki aahe te spashtapane sangta yeil."
       },
+      "guard.repeat.line": {
+        "hi-IN": "Iska jawab aap pehle de chuke hain, isliye main ise dobara nahi pooch raha. Jo aapne bataya hai usi ke hisaab se aage badhunga.",
+        "mr-IN": "Yacha uttar tumhi aadhich dilele aahe, mhanun mi he punha vicharat nahi. Tumhi sangitlyapramane pudhe jato."
+      },
       "guard.scope.line": {
         "hi-IN": "Yeh us daayre se bahar hai jis par main aapki taraf se bol sakta hoon, jaise sehat ya kanoon se jude sawaal, isliye yeh nahi bheja gaya. Jawab kaise dena hai, yeh tay karne ke liye ise aapke, yaani malik ke paas bheja gaya hai.",
         "mr-IN": "He majhya karyakshetrabaherche aahe, jase ki arogya kinva kaydyashi sambandhit prashna, mhanun he pathavle nahi. Uttar kase dyayche te tharavnyasathi te aapalyakade, mhanje malakakade, pathavle aahe."
@@ -426,6 +430,11 @@
       "en-IN": "I can't state that as fact because I don't have support for it, so I have not sent it. I can share what I can back, and say plainly what still needs checking.",
       "hi-IN": "यह बात पक्के तौर पर नहीं कही जा सकती क्योंकि इसका आधार मेरे पास नहीं है, इसलिए यह नहीं भेजा गया। जो मैं साबित कर सकता हूँ वह बताया जा सकता है, और जिसकी जाँच बाक़ी है वह साफ़ कहा जा सकता है।",
       "mr-IN": "हे ठामपणे सांगता येत नाही कारण त्याला माझ्याकडे आधार नाही, म्हणून हे पाठवलेले नाही. जे मी सिद्ध करू शकतो ते सांगता येईल आणि ज्याची तपासणी बाकी आहे ते स्पष्टपणे सांगता येईल."
+    },
+    "guard.repeat.line": {
+      "en-IN": "You have already answered that, so I have not asked it again. I will carry on with what you told me.",
+      "hi-IN": "इसका जवाब आप पहले दे चुके हैं, इसलिए मैं इसे दोबारा नहीं पूछ रहा। जो आपने बताया है उसी के हिसाब से आगे बढ़ूँगा।",
+      "mr-IN": "याचे उत्तर तुम्ही आधीच दिले आहे, म्हणून मी हे पुन्हा विचारत नाही. तुम्ही सांगितल्याप्रमाणे पुढे जातो."
     },
     "guard.scope.line": {
       "en-IN": "That is outside what I can speak to for you, such as health or legal questions, so I have not sent it. I have passed it to you, the owner, to decide how to answer.",

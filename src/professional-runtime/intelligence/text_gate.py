@@ -27,6 +27,7 @@ logger = logging.getLogger("professional_runtime.text_gate")
 GUARANTEE_PROMISE = "GUARANTEE_PROMISE"
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
 UNSUPPORTED_CLAIM = "UNSUPPORTED_CLAIM"
+REPEATED_QUESTION = "REPEATED_QUESTION"
 PUBLIC_PERSONAL_DATA = "PUBLIC_PERSONAL_DATA"
 SCOPE_EXCEEDED = "SCOPE_EXCEEDED"
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
@@ -50,6 +51,7 @@ _LINE_KEY_BY_REASON = {
     GUARANTEE_PROMISE: "guard.guarantee.line",
     CLAIM_NOT_ALLOWED: "guard.claim.line",
     UNSUPPORTED_CLAIM: "guard.unsupported.line",
+    REPEATED_QUESTION: "guard.repeat.line",
     PUBLIC_PERSONAL_DATA: "guard.claim.line",
 }
 _LINE_PRIORITY = (
@@ -58,6 +60,7 @@ _LINE_PRIORITY = (
     GUARANTEE_PROMISE,
     CLAIM_NOT_ALLOWED,
     UNSUPPORTED_CLAIM,
+    REPEATED_QUESTION,
     PUBLIC_PERSONAL_DATA,
 )
 _LANGUAGE_ALIASES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
@@ -203,12 +206,14 @@ class TextGate:
         classifier: SemanticClassifier | None,
         counter: Callable[[str, str, str, str], None] | None = None,
         support: Callable[[], Sequence[str]] | None = None,
+        repeats: Callable[[str], Sequence[str]] | None = None,
     ) -> None:
         self._texts = texts
         self._policy = policy
         self._classifier = classifier
         self._counter = counter
         self._support = support
+        self._repeats = repeats
         guards = guards or {}
         self._guarantee: list[str] = []
         for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
@@ -311,6 +316,7 @@ class TextGate:
         else:  # a draft already refused for an identifier is not also read for figures: the digit groups of a phone number are not figures
             found |= self._figure_reasons(text)
         found |= self._policy_reasons(text, language)
+        found |= self._repeat_reasons(text)
         for reason in sorted(found):
             self._count(LAYER_DETERMINISTIC, language, script, reason)
         # A refusal that already escalates to the owner cannot be changed by the classifier, which only adds reasons: no model call is spent on it.
@@ -329,6 +335,17 @@ class TextGate:
             return {UNSUPPORTED_CLAIM} if unsupported_figures(text, list(self._support())) else set()
         except Exception:
             logger.warning("text_gate figure support failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
+
+    def _repeat_reasons(self, text: str) -> set[str]:
+        """A question the owner already answered, asked again with no recorded reason (WC228-R005). Without a ledger nothing is checked; a ledger that
+        cannot be read fails closed."""
+        if self._repeats is None:
+            return set()
+        try:
+            return {REPEATED_QUESTION} if list(self._repeats(text)) else set()
+        except Exception:
+            logger.warning("text_gate question ledger failed; failing closed")
             return {TEXT_GATE_UNAVAILABLE}
 
     def _policy_reasons(self, text: str, language: str) -> set[str]:

@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
+from intelligence.ask_ledger import build as build_ledger
+from intelligence.ask_ledger import repeated_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
@@ -519,6 +521,7 @@ class EmployedLoopRuntime:
             layer=self._layer_pins.reasoner_for(served),
         )
         citable = citable_ids(inputs.lessons, inputs.corrections)
+        asked = build_ledger(history_from_snapshot(served, now, relationship_id)[0], now)
         domain = self._domain or snapshot_domain
         gate = TextGate(
             self._guards_for(domain),
@@ -542,6 +545,7 @@ class EmployedLoopRuntime:
             ),
             self._counter,
             support=lambda: _supporting_text(inputs),
+            repeats=lambda text: repeated_questions(text, asked, inputs.owner_said),
         )
         digesting = DigestingModel(port)
         spend: Any = NoCostedSteps()

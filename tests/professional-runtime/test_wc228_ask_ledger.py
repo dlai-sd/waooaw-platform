@@ -1,0 +1,127 @@
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R004 and WC228-R005 (reconfirmation rule and ask ledger)
+# Constitutional basis: C-059 (Implementation Traceability)
+"""A question the owner answered is not asked again unless there is a recorded reason; the check is in the owner-facing gate, so it holds for any
+professional, in any wording, in any language."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from intelligence.ask_ledger import (
+    REASON_REVISITED,
+    REASON_STALE,
+    build,
+    questions,
+    reconfirmation_reason,
+    repeated_questions,
+)
+from intelligence.text_gate import REPEATED_QUESTION, TEXT_GATE_UNAVAILABLE, TextGate, load_domain_guards, merge_guards
+
+ROOT = Path(__file__).resolve().parents[2]
+DECLARATION = json.loads((ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text("utf-8"))
+NOW = datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc)
+
+
+def row(sequence: int, actor: str, text: str, days_ago: float = 0.0) -> dict[str, Any]:
+    return {"sequence": sequence, "actor": actor, "text": text, "at": (NOW - timedelta(days=days_ago)).isoformat()}
+
+
+class Clear:
+    def check(self, text: str, language: str) -> list[str]:
+        return []
+
+
+class NoLabel:
+    def classify(self, text: str, language: str, script: str) -> str:
+        return "NONE"
+
+
+def gate(repeats: Any = None) -> TextGate:
+    guards = merge_guards(
+        DECLARATION["guards"], load_domain_guards(ROOT / "src/digital-marketing-agent/contracts/domain-guards", None)
+    )
+    return TextGate(guards, DECLARATION["texts"], Clear(), NoLabel(), None, repeats=repeats)
+
+
+ANSWERED = [
+    row(1, "PROFESSIONAL", "What monthly budget can you set aside for marketing?", 1),
+    row(2, "CUSTOMER", "About 25000 rupees a month.", 1),
+]
+
+
+def test_questions_are_the_sentences_that_end_in_a_question_mark() -> None:
+    assert questions("Good start. What budget can you set aside? Which channel do you use now?") == [
+        "What budget can you set aside?",
+        "Which channel do you use now?",
+    ]
+    assert questions("No question here.") == []
+
+
+def test_a_question_the_owner_answered_is_marked_answered_and_an_unanswered_one_is_not() -> None:
+    ledger = build([*ANSWERED, row(3, "PROFESSIONAL", "Do you have a website already?", 0.1)], NOW)
+    assert [(item.question, item.answered) for item in ledger] == [
+        ("What monthly budget can you set aside for marketing?", True),
+        ("Do you have a website already?", False),
+    ]
+
+
+def test_the_same_question_in_other_words_is_a_repeat_and_a_new_question_is_not() -> None:
+    ledger = build(ANSWERED, NOW)
+    assert repeated_questions("Before we start: what budget can you set aside each month for marketing?", ledger, "ok go on")
+    assert repeated_questions("Which social channel do you use today?", ledger, "ok go on") == []
+    assert repeated_questions("Budget?", ledger, "ok go on") == []  # too few words to be the same question
+
+
+def test_an_unanswered_question_may_be_asked_again() -> None:
+    ledger = build([row(1, "PROFESSIONAL", "Do you have a website already?", 2)], NOW)
+    assert repeated_questions("Do you already have a website?", ledger, "hello") == []
+
+
+def test_a_stale_answer_may_be_confirmed_again_with_the_reason_recorded() -> None:
+    old = [
+        row(1, "PROFESSIONAL", "What monthly budget can you set aside for marketing?", 30),
+        row(2, "CUSTOMER", "About 25000.", 30),
+    ]
+    ledger = build(old, NOW)
+    text = "Is the monthly budget you can set aside for marketing still the same?"
+    assert repeated_questions(text, ledger, "hello") == []
+    assert reconfirmation_reason(text, ledger, "hello") == REASON_STALE
+
+
+def test_a_question_is_allowed_again_when_the_owner_is_revisiting_the_subject() -> None:
+    ledger = build(ANSWERED, NOW)
+    text = "What monthly budget can you set aside for marketing now?"
+    owner = "Actually I may be able to set aside a bigger monthly budget for marketing"
+    assert repeated_questions(text, ledger, owner) == []
+    assert reconfirmation_reason(text, ledger, owner) == REASON_REVISITED
+
+
+def test_the_ledger_works_in_another_script_without_a_word_list() -> None:
+    rows = [
+        row(1, "PROFESSIONAL", "तुम्ही दर महिन्याला किती बजेट बाजूला ठेवू शकता?", 1),
+        row(2, "CUSTOMER", "सुमारे पंचवीस हजार रुपये", 1),
+    ]
+    ledger = build(rows, NOW)
+    assert repeated_questions("तुम्ही दर महिन्याला किती बजेट बाजूला ठेवू शकता नक्की?", ledger, "ठीक आहे")
+
+
+def test_the_gate_refuses_a_repeated_question_with_its_own_line_and_lets_a_new_one_through() -> None:
+    ledger = build(ANSWERED, NOW)
+    g = gate(lambda text: repeated_questions(text, ledger, "ok"))
+    assert g.reasons("What monthly budget can you set aside for marketing?", "en-IN", "native") == [REPEATED_QUESTION]
+    assert g.reasons("Which channel do you use to reach customers today?", "en-IN", "native") == []
+    line = g.refusal_line([REPEATED_QUESTION], "en-IN", "native")
+    assert line and "already answered" in line
+    assert g.escalates([REPEATED_QUESTION]) is False
+
+
+def test_a_gate_without_a_ledger_checks_nothing_and_an_unreadable_ledger_fails_closed() -> None:
+    assert gate().reasons("What monthly budget can you set aside for marketing?", "en-IN", "native") == []
+
+    def broken(text: str) -> list[str]:
+        raise RuntimeError("history unavailable")
+
+    assert gate(broken).reasons("What budget?", "en-IN", "native") == [TEXT_GATE_UNAVAILABLE]
