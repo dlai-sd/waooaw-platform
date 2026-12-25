@@ -226,6 +226,7 @@ class ReasoningRequestBuilder:
             "admittedSkills": [
                 {
                     "skillId": str(raw["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                    "name": str(raw["skillId"]).replace("_", " ").title()[:MAXIMUM_LINE_CHARACTERS],
                     "line": tokens.scrub(str(raw.get("line", "")))[:MAXIMUM_SKILL_LINE_CHARACTERS],
                     "plannable": bool(raw.get("plannable")),
                 }

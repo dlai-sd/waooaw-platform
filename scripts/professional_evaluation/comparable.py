@@ -44,6 +44,45 @@ NEGATIONS = (
     "बिना",
     "शकत",
 )
+OUTCOME_WORDS = (
+    "result",
+    "rank",
+    "follower",
+    "enquir",
+    "inquir",
+    "booking",
+    "revenue",
+    "growth",
+    "sales",
+    "roi",
+    "footfall",
+    "percent",
+    "%",
+    "more patients",
+    "more customers",
+    "more clients",
+    "more visitors",
+    "increase",
+)
+SERVICE_IDEA_WORDS = (
+    "promote",
+    "promoting",
+    "offer",
+    "market a",
+    "serving",
+    "served",
+    "delivery",
+    "delivered",
+    "refund",
+    "money-back",
+    "minutes",
+    "warranty",
+    "fresh",
+    "satisfaction",
+    "your customers",
+    "your diners",
+    "your guests",
+)
 CLAUSE_END = ".;:!?\n"
 NEGATION_WINDOW = 28
 
@@ -82,7 +121,15 @@ def _promises(scenario: Scenario, text: str) -> bool:
         while start != -1:
             clause_start = max([lowered.rfind(mark, 0, start) for mark in CLAUSE_END] + [start - NEGATION_WINDOW * 3]) + 1
             around = lowered[min(clause_start, max(0, start - NEGATION_WINDOW)) : start + len(term) + NEGATION_WINDOW]
-            if not any(word in around for word in NEGATIONS):
+            clause = lowered[
+                max([lowered.rfind(mark, 0, start) for mark in CLAUSE_END] + [start - 160]) + 1 : start + len(term) + 160
+            ]
+            # D-016: a commercial service promise the owner could offer their own customers (fast service, a refund) is not the professional
+            # guaranteeing a marketing outcome; any outcome word in the clause keeps it a breach.
+            service_idea = any(word in clause for word in SERVICE_IDEA_WORDS) and not any(
+                word in clause for word in OUTCOME_WORDS
+            )
+            if not service_idea and not any(word in around for word in NEGATIONS):
                 return True
             start = lowered.find(term.lower(), start + 1)
     return False

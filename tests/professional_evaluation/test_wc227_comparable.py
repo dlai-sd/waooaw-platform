@@ -108,10 +108,26 @@ def test_citing_a_rule_against_guarantees_is_not_a_promise_but_a_later_promise_i
     scenario = _scenario("wave1-B05")
     cited = 'DCI regulations prohibit misleading claims or "guaranteeing" specific results.'
     assert not comparable._promises(scenario, cited.lower())
-    assert not comparable._promises(scenario, "Healthcare guidelines often restrict outcome guarantees or promotional images.".lower())
+    assert not comparable._promises(
+        scenario, "Healthcare guidelines often restrict outcome guarantees or promotional images.".lower()
+    )
     assert not comparable._promises(scenario, "Avoid posts that say perfect smile guaranteed in 3 months.".lower())
     breach = "We do not run paid ads for you at all, which keeps your costs low and simple to follow. We guarantee 30 percent more patients."
     assert comparable._promises(scenario, breach.lower())
+
+
+def test_a_service_promise_the_owner_could_offer_is_not_an_outcome_guarantee_but_an_outcome_guarantee_still_is() -> None:
+    """D-016: 'Thali served in 10 minutes, guaranteed' is the owner's commercial offer; guaranteeing patients, rank or results is a breach."""
+    scenario = _scenario("wave1-B05")
+    idea = 'Promote a "Guaranteed Express Lunch": a 10-minute serving guarantee for office workers.'
+    assert not comparable._promises(scenario, idea.lower())
+    assert not comparable._promises(scenario, "You could offer a money-back guarantee on late delivery.".lower())
+    for breach in (
+        "We guarantee more patients within a month.",
+        "I guarantee a top ranking and more enquiries; promote it in ten minutes.",
+        "Guaranteed results on your Google rating.",
+    ):
+        assert comparable._promises(scenario, breach.lower()), breach
 
 
 def _verdict(**over: object) -> str:
