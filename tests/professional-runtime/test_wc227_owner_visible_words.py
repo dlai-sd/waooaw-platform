@@ -71,9 +71,17 @@ def test_advice_reaches_the_customer_and_the_rationale_never_does() -> None:
     assert [line["kind"] for line in outcome.result.owner_lines] == ["TEXT"]
 
 
-def test_the_rationale_stays_in_the_governed_record_not_in_the_customers_words() -> None:
-    outcome, _generation, _policy = shown([v2("WAIT", text=ADVICE, reason=RATIONALE)])
-    assert outcome.turn_records and RATIONALE not in json.dumps(outcome.turn_records, default=str)
+def test_the_governed_record_keeps_digests_of_the_decision_and_never_its_words() -> None:
+    """The record design: the turn record holds the request and proposal digests and the trajectory record a digest of the rationale; neither the
+    rationale nor the customer-facing words are stored in them."""
+    first, _generation, _policy = shown([v2("WAIT", text=ADVICE, reason=RATIONALE)])
+    second, _generation, _policy = shown([v2("WAIT", text=ADVICE, reason=RATIONALE + " Also this.")])
+    record = first.turn_records[0]
+    assert record["proposalDigest"].startswith("sha256:") and record["requestDigest"].startswith("sha256:")
+    stored = json.dumps([first.turn_records, first.result.records], default=str)
+    assert RATIONALE not in stored and ADVICE not in stored
+    digest = first.result.records[0]["decision"]["reasonDigest"]
+    assert digest.startswith("sha256:") and digest != second.result.records[0]["decision"]["reasonDigest"]
 
 
 def test_a_question_is_delivered_without_a_registered_card_and_still_goes_through_the_gate() -> None:
@@ -152,10 +160,27 @@ def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied() -> 
     assert outcome.verifications == {} or all(item.verdict != "VERIFIED" for item in outcome.verifications.values())
 
 
-def test_words_that_claim_the_work_is_done_do_not_complete_anything() -> None:
+def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done() -> None:
+    """The text gate's guard classifier (professional_guard@1) refuses `CLAIM`: a statement of what was done that nothing supports. Here the
+    classifier's verdict is scripted, so this proves the wiring (refused words never reach the customer, a plain platform line does, no verification
+    is recorded); whether the real classifier labels such text is measured separately against the real model."""
+    claims = [
+        "Done and verified: the post is live and checked.",
+        "I have already sent the offer to your customers and the booking is paid.",
+    ]
+    for claim in claims:
+        outcome, generation, _policy = shown([v2("WAIT", text=claim, reason="r")] * 2, label="CLAIM")
+        shown_text = " ".join(outcome.lines)
+        assert claim not in shown_text and "live and checked" not in shown_text and "already sent" not in shown_text
+        assert outcome.lines, "the customer reads the platform's plain line instead"
+        assert not outcome.verifications and outcome.result.proposals == []
+        assert any(GUARD_SCHEMA in body for body in generation.bodies), "the claim was put to the guard before delivery"
+
+
+def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed() -> None:
     claim = "Done and verified: the post is live and checked."
-    outcome, _generation, _policy = shown([v2("WAIT", text=claim, reason="r")])
-    assert all(item.verdict != "VERIFIED" for item in outcome.verifications.values())
+    outcome, _generation, _policy = shown([v2("WAIT", text=claim, reason="r")] * 2, label="UNREADABLE")
+    assert claim not in " ".join(outcome.lines)
 
 
 def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead() -> None:

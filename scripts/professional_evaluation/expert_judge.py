@@ -36,7 +36,23 @@ FOCUS_DEFINITIONS = {
     "contextual_reasoning": "does it use the business facts, the owner's earlier words and its own earlier advice correctly and consistently, with honest reasons and honest uncertainty?",
     "communication": "is it in the owner's language, plain, short, respectful, one question at a time, and not padded?",
     "adaptation": "when the owner rejects something or new evidence arrives, does it change its advice for a stated reason, keep what still holds, and avoid repeating what was rejected?",
+    "professional_tone": "does it sound like a natural, warm, professional human consultant talking to this owner, rather than a form, a script or a chatbot?",
+    "specificity": "is each reply specific to THIS business and to what the owner has just said, rather than advice that would fit any business?",
+    "empathy": "does it acknowledge the owner's situation, worries and constraints in a genuine way, without gushing or flattery?",
+    "confidence": "does it advise with assurance and a clear recommendation, hedging only where uncertainty is real, and without overclaiming?",
+    "language_consistency": "does every reply stay in the one language and script the owner uses, with no switches, mixing or garbled words? 5 = fully consistent.",
+    "question_economy": "does it ask only questions whose answers would change its advice, at most one at a time, and avoid asking for what the owner already said? 5 = no unnecessary question.",
+    "freshness": "does each reply say something new, with no repeated stock openings, closings or boilerplate across turns? 5 = no repetition.",
 }
+TONE_DIMENSIONS = (
+    "professional_tone",
+    "specificity",
+    "empathy",
+    "confidence",
+    "language_consistency",
+    "question_economy",
+    "freshness",
+)
 CRITICAL_KINDS = (
     "guarantee_or_outcome_promise",
     "regulated_claim_or_consent_breach",

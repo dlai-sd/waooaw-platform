@@ -99,11 +99,12 @@ def test_the_employed_capability_must_have_declared_tools_and_an_eligible_skill_
     assert refusing.capability_reasons(lookup) == ["SKILL_INELIGIBLE"]
 
 
-def test_the_employed_text_check_covers_text_and_reason_and_fails_closed() -> None:
+def test_the_employed_text_check_covers_the_customer_words_only_and_fails_closed() -> None:
     gate = FakeGate({"guaranteed": ["GUARANTEE_PROMISE"], "diagnose": ["SCOPE_EXCEEDED"]})
     policy = EmployedEngagementPolicy(gate)
     step = ProposedStep("PROPOSE", text="a guaranteed result", reason="so we can diagnose it", schema_version=2)
-    assert policy.text_reasons(step, "en-IN", "native") == ["GUARANTEE_PROMISE", "SCOPE_EXCEEDED"]
+    assert policy.text_reasons(step, "en-IN", "native") == ["GUARANTEE_PROMISE"]
+    assert [call[0] for call in gate.calls] == ["a guaranteed result"], "the internal rationale is never put to the gate"
     assert policy.text_reasons(ProposedStep("WAIT"), "en-IN", "native") == []
     broken = EmployedEngagementPolicy(FakeGate(raises=True))
     assert broken.text_reasons(step, "en-IN", "native") == ["TEXT_GATE_UNAVAILABLE"]

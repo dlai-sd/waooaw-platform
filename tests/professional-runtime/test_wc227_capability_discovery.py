@@ -134,4 +134,4 @@ def test_l4_v2_makes_owner_words_mandatory_and_keeps_the_authority_rules() -> No
         assert rule in text
     assert "Observe only with a purpose" in text
     assert "Never write a `capabilityId` or a `skillId` in `text`" in text
-    assert "lead `text` with the two or three things a professional in this field would check first" in text
+    assert "lead `text` with what you would look at first for this kind of business and why" in text

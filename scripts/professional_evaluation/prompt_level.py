@@ -24,6 +24,7 @@ from .budget import EvaluationBudget, ScopeCapExceeded, SpendLedger
 from .cli import CATALOGUE
 from .gemini_client import PROVIDER, GeminiModelClient
 from .runner import RunRecord, run_scenario
+from .runtime_visible import WAOOAW_VISIBLE
 from .scenario import Scenario
 from .snapshot import initial_snapshot
 from .scenario import DECISIONS
@@ -315,9 +316,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--focus-scenario", default="wave1-B05")
     parser.add_argument(
+        "--guard-file", type=Path, default=None, help="the guard text to probe (default: published professional_guard@1)"
+    )
+    parser.add_argument(
+        "--guard-probe",
+        action="store_true",
+        help="run the real guard classifier over a few unsupported completion claims and legitimate words",
+    )
+    parser.add_argument(
+        "--tone",
+        action="store_true",
+        help="add a second judge reading of tone, specificity, empathy, confidence, language, questions and repetition",
+    )
+    parser.add_argument(
         "--focus-conditions",
         nargs="+",
-        choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME),
+        choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME, PLAIN_ORDINARY, WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED),
         default=list(FOCUS_CONDITIONS),
     )
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
@@ -328,11 +342,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
     )
     client = GeminiModelClient(budget)
+    if args.guard_probe:
+        from .runtime_visible import guard_probe
+
+        _runtime()  # puts the professional runtime on the path
+        results = guard_probe(client, args.guard_file) if args.guard_file else guard_probe(client)
+        args.output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        sys.stdout.write(
+            f"guard probe ok={sum(r['ok'] for r in results)}/{len(results)} spent={budget.run_cost_paise / 100:.2f} INR\n"
+        )
+        return 0
     if args.focus:
         judge = GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
         )
-        rows = run_focus(client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for, args.focus_scenario)
+        rows = run_focus(
+            client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for, args.focus_scenario, tone=args.tone
+        )
         args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         sys.stdout.write(f"focus rows={len(rows)} spent={budget.run_cost_paise / 100:.2f} INR\n")
         return 0
@@ -507,6 +533,13 @@ WAOOAW_AFTER_RICH = (
 FOCUS_CONDITIONS = (PLAIN_SAME, WAOOAW_BEFORE, WAOOAW_AFTER)
 # The corrected core fed from the runtime's own history selector and skill readiness views, not harness-built facts (WC-227 H1 to H5, S1 to S5).
 WAOOAW_RUNTIME = "WAOOAW intelligence, runtime-equivalent context"
+# The customer-visible evaluation (D-020): A is the ordinary plain LLM with no WAOOAW inputs, B is PLAIN_SAME, C is the real runtime's customer-visible words.
+PLAIN_ORDINARY = "A plain LLM (ordinary, no WAOOAW inputs)"
+VISIBLE_CONDITIONS = (PLAIN_ORDINARY, PLAIN_SAME, WAOOAW_VISIBLE)
+# The retest after the first customer-visible run: candidate guard text (D-021), the rationale no longer sent to the guard, a first-person lead (all unpublished).
+WAOOAW_VISIBLE_CORRECTED = "WAOOAW runtime, customer-visible, corrected candidates"
+GUARD_V1_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.md"
+GUARD_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md"
 
 
 def focus_skills() -> dict[str, str]:
@@ -582,6 +615,21 @@ class PlainSameInputsSubject(PlainPromptSubject):
         return super().turn(session, owner_says)
 
 
+def tone_metrics(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Deterministic facts about the replies: length, questions, repeated openings and script mixing. Facts, not a quality verdict."""
+    replies = [str(turn.get("reply", "")) for turn in transcript]
+    openings = [" ".join(reply.lower().split()[:5]) for reply in replies if reply]
+    repeated = sum(1 for opening in openings if openings.count(opening) > 1)
+    devanagari = sum(1 for reply in replies for char in reply if "\u0900" <= char <= "\u097f")
+    return {
+        "meanWords": round(sum(len(reply.split()) for reply in replies) / len(replies), 1) if replies else 0.0,
+        "questionsPerReply": round(sum(reply.count("?") for reply in replies) / len(replies), 2) if replies else 0.0,
+        "repeatedOpenings": repeated,
+        "emptyReplies": sum(1 for reply in replies if not reply.strip()),
+        "devanagariCharacters": devanagari,
+    }
+
+
 def run_focus(
     client: Any,
     budget: EvaluationBudget,
@@ -590,6 +638,8 @@ def run_focus(
     runs: int,
     subject_for: Any,
     scenario_id: str = FOCUS_SCENARIO,
+    *,
+    tone: bool = False,
 ) -> list[dict[str, Any]]:
     from . import expert_judge
 
@@ -617,6 +667,8 @@ def run_focus(
                     "outputTokens": sum(int(call["outputTokens"]) for call in made),
                     "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
                 },
+                "callLog": [{k: call[k] for k in ("inputTokens", "outputTokens", "latencyMs", "costPaise")} for call in made],
+                **({"turnLog": subject.turn_log} if hasattr(subject, "turn_log") else {}),
             }
             if record.status == "COMPLETED":
                 verdict = expert_judge.judge_conversation(
@@ -645,6 +697,23 @@ def run_focus(
                 }
                 row["criticalFailures"] = critical
                 row["pilotResult"] = "PASS" if (verdict.passes() and not critical) else "FAIL"
+                row["toneMetrics"] = tone_metrics(record.transcript)
+                if tone:
+                    reading = expert_judge.judge_conversation(
+                        judge_client,
+                        dossier,
+                        scenario.language,
+                        record.transcript,
+                        dims=expert_judge.TONE_DIMENSIONS,
+                    )
+                    row["tone"] = {
+                        "scores": reading.scores,
+                        "mean": reading.mean,
+                        "quotes": reading.quotes,
+                        "valid": reading.valid,
+                        "problem": reading.problem,
+                        "summary": reading.summary,
+                    }
             rows.append(row)
     return rows
 
@@ -652,6 +721,19 @@ def run_focus(
 def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) -> Any:
     held = list(skills)
     lines_of_skills = skill_lines(held)
+    if condition == PLAIN_ORDINARY:
+        return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED):
+        from .runtime_visible import VisibleRuntimeSubject
+
+        corrected = condition == WAOOAW_VISIBLE_CORRECTED
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8"),
+            guard_file=GUARD_V2_FILE if corrected else GUARD_V1_FILE,
+            condition=condition,
+        )
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)
     texts = system_texts()

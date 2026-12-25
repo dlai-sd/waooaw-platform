@@ -539,8 +539,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "dec25ca5689724b1",
-   "lines": 207,
+   "sha": "353942489dc1ee87",
+   "lines": 208,
    "symbols": [
     "class Wake:23",
     "class ProposedStep:36",
@@ -3944,8 +3944,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_engagement_policy.py",
-   "sha": "753dd1c50af421d4",
-   "lines": 131,
+   "sha": "8eef960139051c4d",
+   "lines": 132,
    "symbols": [
     "def wake:35",
     "def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second:46",
@@ -3954,9 +3954,9 @@
     "def test_both_policies_satisfy_the_port:75",
     "def test_the_employed_policy_admits_only_active_bounded_and_ignores_the_trial_expiry:80",
     "def test_the_employed_capability_must_have_declared_tools_and_an_eligible_skill_and_need_not_be_trial_safe:89",
-    "def test_the_employed_text_check_covers_text_and_reason_and_fails_closed:102",
-    "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:114",
-    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:127"
+    "def test_the_employed_text_check_covers_the_customer_words_only_and_fails_closed:102",
+    "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:115",
+    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128"
    ]
   },
   {
@@ -4622,7 +4622,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_capability_discovery.py",
-   "sha": "6188d1a4f6a9f9a3",
+   "sha": "1dd03e53c8265e1a",
    "lines": 138,
    "symbols": [
     "def build:34",
@@ -4720,26 +4720,27 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_owner_visible_words.py",
-   "sha": "745473309341f20c",
-   "lines": 167,
+   "sha": "83d0c321431a0a5a",
+   "lines": 192,
    "symbols": [
     "class Judged:32",
     "class Blocking:47",
     "class Down:54",
     "def shown:59",
     "def test_advice_reaches_the_customer_and_the_rationale_never_does:67",
-    "def test_the_rationale_stays_in_the_governed_record_not_in_the_customers_words:74",
-    "def test_a_question_is_delivered_without_a_registered_card_and_still_goes_through_the_gate:79",
-    "def test_a_question_that_names_an_unregistered_question_id_is_still_refused:90",
-    "def test_a_recommendation_of_an_eligible_capability_reaches_the_customer:95",
-    "def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown:102",
-    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:114",
-    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:120",
-    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:126",
-    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:132",
-    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:137",
-    "def test_words_that_claim_the_work_is_done_do_not_complete_anything:155",
-    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:161"
+    "def test_the_governed_record_keeps_digests_of_the_decision_and_never_its_words:74",
+    "def test_a_question_is_delivered_without_a_registered_card_and_still_goes_through_the_gate:87",
+    "def test_a_question_that_names_an_unregistered_question_id_is_still_refused:98",
+    "def test_a_recommendation_of_an_eligible_capability_reaches_the_customer:103",
+    "def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown:110",
+    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:122",
+    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:128",
+    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:134",
+    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:140",
+    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:145",
+    "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:163",
+    "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:180",
+    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:186"
    ]
   },
   {
