@@ -14,6 +14,7 @@ from intelligence.ask_ledger import (
     REASON_REVISITED,
     REASON_STALE,
     build,
+    from_snapshot,
     questions,
     reconfirmation_reason,
     repeated_questions,
@@ -106,6 +107,59 @@ def test_the_ledger_works_in_another_script_without_a_word_list() -> None:
     ]
     ledger = build(rows, NOW)
     assert repeated_questions("तुम्ही दर महिन्याला किती बजेट बाजूला ठेवू शकता नक्की?", ledger, "ठीक आहे")
+
+
+def test_an_answered_question_outside_the_served_window_is_still_known_from_the_platforms_question_ledger() -> None:
+    snapshot = {
+        "generatedAt": NOW.isoformat(),
+        "maxAgeSeconds": 600,
+        "conversation": {
+            "generatedAt": NOW.isoformat(),
+            "entries": [
+                row(900, "CUSTOMER", "Thanks, go ahead.", 0.1)
+            ],  # the recent window no longer holds the original exchange
+            "questions": [
+                {
+                    "question": "What monthly budget can you set aside for marketing?",
+                    "askedAt": (NOW - timedelta(days=3)).isoformat(),
+                    "answered": True,
+                }
+            ],
+        },
+    }
+    ledger = from_snapshot(snapshot, snapshot["conversation"]["entries"], NOW)
+    text = "Which monthly budget can you set aside for marketing, again?"
+    assert repeated_questions(text, ledger, "ok") == [text]
+    # the same turn rebuilt from the same snapshot (a restart, another worker) gives the same ledger: nothing is held in the runtime
+    assert from_snapshot(snapshot, snapshot["conversation"]["entries"], NOW) == ledger
+
+
+def test_a_stale_conversation_section_is_not_read_and_a_served_question_is_not_counted_twice() -> None:
+    entries = [*ANSWERED]
+    served = {
+        "conversation": {
+            "questions": [
+                {
+                    "question": "What monthly budget can you set aside for marketing?",
+                    "askedAt": (NOW - timedelta(days=1)).isoformat(),
+                    "answered": True,
+                }
+            ]
+        }
+    }
+    assert len(from_snapshot(served, entries, NOW)) == 1  # the same question in the exchanges and in the ledger: one entry
+    assert from_snapshot(served, [], NOW, fresh=False) == []
+
+
+def test_the_ledger_marks_unanswered_what_the_platform_says_is_unanswered() -> None:
+    served = {
+        "conversation": {
+            "questions": [{"question": "Do you have a website already?", "askedAt": NOW.isoformat(), "answered": False}]
+        }
+    }
+    (item,) = from_snapshot(served, [], NOW)
+    assert item.answered is False
+    assert repeated_questions("Do you already have a website?", [item], "hello") == []
 
 
 def test_the_gate_refuses_a_repeated_question_with_its_own_line_and_lets_a_new_one_through() -> None:

@@ -167,10 +167,25 @@ public sealed class ContextSnapshotBuilder(
             return null;
         try
         {
-            return new SnapshotConversation(
-                await history.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct),
-                now
-            );
+            var entries = await history.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct);
+            QuestionLedger asked = new([], null);
+            try
+            {
+                asked = await history.ReadQuestionsAsync(
+                    mandate.TenantId,
+                    mandate.RelationshipId,
+                    ct
+                );
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                // the recent exchanges are still served; the runtime then knows only what they show
+                logger?.LogWarning(
+                    "No question ledger in the snapshot: {Type}.",
+                    error.GetType().Name
+                );
+            }
+            return new SnapshotConversation(entries, now, asked.Questions, asked.CoveredFrom);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

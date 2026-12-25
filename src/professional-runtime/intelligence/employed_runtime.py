@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
-from intelligence.ask_ledger import build as build_ledger
+from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
 from intelligence.ask_ledger import repeated_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.continuity import read_continuity
@@ -521,7 +521,8 @@ class EmployedLoopRuntime:
             layer=self._layer_pins.reasoner_for(served),
         )
         citable = citable_ids(inputs.lessons, inputs.corrections)
-        asked = build_ledger(history_from_snapshot(served, now, relationship_id)[0], now)
+        served_entries, served_fresh = history_from_snapshot(served, now, relationship_id)
+        asked = ask_from_snapshot(served, served_entries, now, served_fresh)
         domain = self._domain or snapshot_domain
         gate = TextGate(
             self._guards_for(domain),

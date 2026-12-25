@@ -72,6 +72,27 @@ def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
     return asked
 
 
+def from_snapshot(
+    snapshot: Mapping[str, Any] | None, entries: Sequence[Mapping[str, Any]], now: datetime, fresh: bool = True
+) -> list[Asked]:
+    """The ledger for this turn: the questions the platform served from the relationship's whole stored conversation (so a question that fell out of
+    the recent window is still known, across conversations and runtime restarts, because the store is the platform's and nothing is kept here),
+    together with those visible in the served exchanges. A served question wins over the same question seen in the exchanges. A stale section is not read."""
+    section = snapshot.get("conversation") if isinstance(snapshot, Mapping) and fresh else None
+    served = section.get("questions") if isinstance(section, Mapping) else None
+    ledger: list[Asked] = []
+    seen: set[str] = set()
+    for item in served if isinstance(served, list) else []:
+        if not isinstance(item, Mapping) or not isinstance(item.get("question"), str):
+            continue
+        at = _moment(item.get("askedAt"))
+        question = str(item["question"]).strip()
+        ledger.append(Asked(question, bool(item.get("answered")), (now - at).total_seconds() / 86400.0 if at else 0.0))
+        seen.add(" ".join(question.casefold().split()))
+    ledger += [earlier for earlier in build(entries, now) if " ".join(earlier.question.casefold().split()) not in seen]
+    return ledger
+
+
 def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> list[str]:
     """The questions in `text` that repeat an answered one with no reason to ask again. Empty when every question is new or has a reason."""
     owner_words = _words(owner_said)
@@ -104,4 +125,4 @@ def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str
     return None
 
 
-__all__ = ["Asked", "build", "questions", "reconfirmation_reason", "repeated_questions"]
+__all__ = ["Asked", "build", "from_snapshot", "questions", "reconfirmation_reason", "repeated_questions"]
