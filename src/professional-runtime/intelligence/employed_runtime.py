@@ -541,6 +541,7 @@ class EmployedLoopRuntime:
                 },
             ),
             self._counter,
+            support=lambda: _supporting_text(inputs),
         )
         digesting = DigestingModel(port)
         spend: Any = NoCostedSteps()
@@ -646,6 +647,25 @@ class EmployedLoopRuntime:
             reasoning_spend,
             list(port.owner_points),
         )
+
+
+def _supporting_text(inputs: TurnInputs) -> list[str]:
+    """Everything this relationship's records can support a figure with: what the owner said now and earlier, and the facts, goals, workstreams,
+    decisions, lessons and corrections the platform holds. Only strings are read, so no member's shape is assumed."""
+    texts = [inputs.owner_said]
+    for group in (
+        inputs.facts,
+        inputs.goals,
+        inputs.workstreams,
+        inputs.decisions,
+        inputs.lessons,
+        inputs.corrections,
+        inputs.history,
+    ):
+        for item in group:
+            if isinstance(item, Mapping):
+                texts += [value for value in item.values() if isinstance(value, str)]
+    return texts
 
 
 def lines_text(lines: Sequence[str]) -> str:

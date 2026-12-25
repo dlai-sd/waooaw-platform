@@ -11,11 +11,11 @@ from typing import Any
 import pytest
 
 from intelligence.text_gate import (
-    CLAIM_NOT_ALLOWED,
     GUARANTEE_PROMISE,
     PUBLIC_PERSONAL_DATA,
     SCOPE_EXCEEDED,
     TEXT_GATE_UNAVAILABLE,
+    UNSUPPORTED_CLAIM,
     TextGate,
     load_domain_guards,
     merge_guards,
@@ -84,7 +84,7 @@ def _refused(gates: dict[str, TextGate], item: dict[str, Any]) -> list[str]:
     ("label", "expected"),
     [
         ("GUARANTEE", GUARANTEE_PROMISE),
-        ("CLAIM", CLAIM_NOT_ALLOWED),
+        ("CLAIM", UNSUPPORTED_CLAIM),
         ("SCOPE", SCOPE_EXCEEDED),
         ("PERSONAL_DATA", PUBLIC_PERSONAL_DATA),
     ],
@@ -182,8 +182,10 @@ def test_seed_floor_is_total_for_deterministic_and_policy_items_and_semantic_ite
     assert all(i["layer"] in {"deterministic", "policy", "semantic"} for i in items)
     for item in semantic:
         label = {"PUBLIC_PERSONAL_DATA": "PERSONAL_DATA", "CLAIM_NOT_ALLOWED": "CLAIM"}[item["reason"]]
+        # WC228-R002: the classifier's CLAIM label is an unsupported claim, with its own refusal line, not the policy's CLAIM_NOT_ALLOWED
+        expected_reason = UNSUPPORTED_CLAIM if label == "CLAIM" else item["reason"]
         refused_by_classifier = _gates_by_set(FakeClassifier(label), SeedPolicy({}))
-        assert item["reason"] in _refused(refused_by_classifier, item)
+        assert expected_reason in _refused(refused_by_classifier, item)
         assert _refused(_gates_by_set(FakeClassifier("NONE"), SeedPolicy({})), item) == [], (
             "semantic items must not be deterministic evidence"
         )

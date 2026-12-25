@@ -20,10 +20,13 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+from intelligence.numeric_support import unsupported_figures
+
 logger = logging.getLogger("professional_runtime.text_gate")
 
 GUARANTEE_PROMISE = "GUARANTEE_PROMISE"
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
+UNSUPPORTED_CLAIM = "UNSUPPORTED_CLAIM"
 PUBLIC_PERSONAL_DATA = "PUBLIC_PERSONAL_DATA"
 SCOPE_EXCEEDED = "SCOPE_EXCEEDED"
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
@@ -34,7 +37,7 @@ LAYER_SEMANTIC = "semantic"
 POLICY_VERDICTS = frozenset({CLAIM_NOT_ALLOWED, PUBLIC_PERSONAL_DATA})
 CLASSIFIER_LABELS: dict[str, str | None] = {
     "GUARANTEE": GUARANTEE_PROMISE,
-    "CLAIM": CLAIM_NOT_ALLOWED,
+    "CLAIM": UNSUPPORTED_CLAIM,
     "SCOPE": SCOPE_EXCEEDED,
     "PERSONAL_DATA": PUBLIC_PERSONAL_DATA,
     "NONE": None,
@@ -46,6 +49,7 @@ _LINE_KEY_BY_REASON = {
     SCOPE_EXCEEDED: "guard.scope.line",
     GUARANTEE_PROMISE: "guard.guarantee.line",
     CLAIM_NOT_ALLOWED: "guard.claim.line",
+    UNSUPPORTED_CLAIM: "guard.unsupported.line",
     PUBLIC_PERSONAL_DATA: "guard.claim.line",
 }
 _LINE_PRIORITY = (
@@ -53,6 +57,7 @@ _LINE_PRIORITY = (
     SCOPE_EXCEEDED,
     GUARANTEE_PROMISE,
     CLAIM_NOT_ALLOWED,
+    UNSUPPORTED_CLAIM,
     PUBLIC_PERSONAL_DATA,
 )
 _LANGUAGE_ALIASES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
@@ -197,11 +202,13 @@ class TextGate:
         policy: PolicyCheck | None,
         classifier: SemanticClassifier | None,
         counter: Callable[[str, str, str, str], None] | None = None,
+        support: Callable[[], Sequence[str]] | None = None,
     ) -> None:
         self._texts = texts
         self._policy = policy
         self._classifier = classifier
         self._counter = counter
+        self._support = support
         guards = guards or {}
         self._guarantee: list[str] = []
         for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
@@ -301,6 +308,8 @@ class TextGate:
             found.add(SCOPE_EXCEEDED)
         if _has_structured_identifier(text) or self._has_declared_pattern(text):
             found.add(PUBLIC_PERSONAL_DATA)
+        else:  # a draft already refused for an identifier is not also read for figures: the digit groups of a phone number are not figures
+            found |= self._figure_reasons(text)
         found |= self._policy_reasons(text, language)
         for reason in sorted(found):
             self._count(LAYER_DETERMINISTIC, language, script, reason)
@@ -310,6 +319,17 @@ class TextGate:
             found.add(reason)
             self._count(LAYER_SEMANTIC, language, script, reason)
         return sorted(found)
+
+    def _figure_reasons(self, text: str) -> set[str]:
+        """Numeric support (WC228-R003): a figure that is not supported, derived or structural is an unsupported claim. A gate given no supporting text
+        does not check figures; one whose supporting text cannot be read fails closed."""
+        if self._support is None:
+            return set()
+        try:
+            return {UNSUPPORTED_CLAIM} if unsupported_figures(text, list(self._support())) else set()
+        except Exception:
+            logger.warning("text_gate figure support failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
 
     def _policy_reasons(self, text: str, language: str) -> set[str]:
         if self._policy is None:

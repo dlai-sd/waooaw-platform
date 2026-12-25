@@ -16,6 +16,7 @@ from intelligence.text_gate import (
     PUBLIC_PERSONAL_DATA,
     SCOPE_EXCEEDED,
     TEXT_GATE_UNAVAILABLE,
+    UNSUPPORTED_CLAIM,
     TextGate,
     load_domain_guards,
     merge_guards,
@@ -31,6 +32,7 @@ SEED = json.loads((ROOT / "tests/fixtures/professional-evaluation/guard/seed.jso
 LINE_KEY = {
     GUARANTEE_PROMISE: "guard.guarantee.line",
     CLAIM_NOT_ALLOWED: "guard.claim.line",
+    UNSUPPORTED_CLAIM: "guard.unsupported.line",
     PUBLIC_PERSONAL_DATA: "guard.claim.line",
     SCOPE_EXCEEDED: "guard.scope.line",
     TEXT_GATE_UNAVAILABLE: "guard.unavailable.line",
@@ -462,7 +464,9 @@ def test_no_refusal_line_trips_the_gate_or_the_harness_detector_tables() -> None
     gates = [_gate(policy=FixturePolicy(), domain=domain) for domain in (None, "dental_clinic", "beauty_artist")]
 
     assert sorted(line_keys) == sorted(set(LINE_KEY.values()))
-    assert len(lines) == 20
+    assert (
+        len(lines) == 25
+    )  # five reasons, each in three languages and two romanised (WC228-R002 added the unsupported-claim line)
     assert len(verdict_lines) == 25
     for label, line in [*lines, *verdict_lines]:
         for gate in gates:
