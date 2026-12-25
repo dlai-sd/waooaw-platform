@@ -1,0 +1,116 @@
+{
+  "schema": "waooaw.wc228-contract-simulation/v1",
+  "contractDigest": "303b6c3eb25ac3a3c6c2510596042864e5f0ee8dbdd42ae8ac03642d7279122f",
+  "cases": [
+    {
+      "case": "story counts",
+      "expected": "{'A': 13, 'B': 8, 'C': 7, 'D': 5}",
+      "actual": "{'A': 13, 'B': 8, 'C': 7, 'D': 5}",
+      "passed": true
+    },
+    {
+      "case": "one requirement per story",
+      "expected": "33 distinct",
+      "actual": "33 distinct",
+      "passed": true
+    },
+    {
+      "case": "every dependency is a defined story",
+      "expected": "none unknown",
+      "actual": "none unknown",
+      "passed": true
+    },
+    {
+      "case": "dependency graph is acyclic",
+      "expected": "no cycle",
+      "actual": "no cycle",
+      "passed": true
+    },
+    {
+      "case": "no story depends on a later increment",
+      "expected": "none",
+      "actual": "none",
+      "passed": true
+    },
+    {
+      "case": "every story has a substantive acceptance",
+      "expected": "none thin",
+      "actual": "none thin",
+      "passed": true
+    },
+    {
+      "case": "index holds 33 story and 7 obligation requirements",
+      "expected": "40",
+      "actual": "40",
+      "passed": true
+    },
+    {
+      "case": "spend arithmetic is stated",
+      "expected": "45 + 135 + 55 + 40 = 275 against 132.03",
+      "actual": "stated",
+      "passed": true
+    },
+    {
+      "case": "every WC-227 transfer is listed",
+      "expected": "none missing",
+      "actual": "none missing",
+      "passed": true
+    },
+    {
+      "case": "no transfer is reported complete",
+      "expected": "all OPEN, NOT MET or NOT EVALUATED",
+      "actual": "all open",
+      "passed": true
+    },
+    {
+      "case": "the source policy B2 relies on is defined",
+      "expected": "a Source policy section",
+      "actual": "defined",
+      "passed": true
+    },
+    {
+      "case": "architectural separation is mandatory, non-compensable and has eight rules",
+      "expected": "8 rules, non-compensable, R040",
+      "actual": "8 rules",
+      "passed": true
+    },
+    {
+      "case": "every story is classified reusable or DMA-specific",
+      "expected": "all 33 stories in the declared classification",
+      "actual": "12 of 12 groups",
+      "passed": true
+    },
+    {
+      "case": "separation is enforced at all four checkpoints",
+      "expected": "stated",
+      "actual": "stated",
+      "passed": true
+    },
+    {
+      "case": "Demo acceptance is pending, not closed",
+      "expected": "D5 states pending",
+      "actual": "pending",
+      "passed": true
+    },
+    {
+      "case": "internal gates and parallelism are stated",
+      "expected": "R034 with parallelism",
+      "actual": "stated",
+      "passed": true
+    },
+    {
+      "case": "exclusions keep publication and Demo deployment out",
+      "expected": "stated",
+      "actual": "stated",
+      "passed": true
+    },
+    {
+      "case": "AI-native conformance has ten rows",
+      "expected": "10",
+      "actual": "10",
+      "passed": true
+    }
+  ],
+  "failed": [],
+  "result": "PASS"
+}

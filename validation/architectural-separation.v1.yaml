@@ -1,0 +1,48 @@
+schema: waooaw.architectural-separation/v1
+work_contract: WC-228
+requirement: WC228-R040
+# The six platform cores and the DMA professional implementation (WC228-R040). A path is checked against the first matching prefix.
+paths:
+  - {prefix: src/digital-marketing-agent/, owner: DMA professional implementation, classification: DMA-specific implementation}
+  - {prefix: src/professional-runtime/, owner: PR, classification: reusable platform capability}
+  - {prefix: src/business-platform/, owner: BP, classification: reusable platform capability}
+  - {prefix: src/ai-runtime/, owner: AIR, classification: reusable platform capability}
+  - {prefix: src/constitutional-engine/, owner: CE, classification: reusable platform capability}
+  - {prefix: src/safe-fetch-worker/, owner: observation worker (PR), classification: reusable platform capability}
+  - {prefix: web/, owner: Web, classification: reusable platform capability}
+  - {prefix: infrastructure/postgres/, owner: BP, classification: reusable platform capability}
+  - {prefix: scripts/professional_evaluation/, owner: evaluation harness, classification: reusable platform capability}
+  - {prefix: tests/fixtures/professional-evaluation/, owner: DMA evaluation assets, classification: DMA-specific implementation}
+  - {prefix: tests/, owner: tests of the owning core, classification: test}
+  - {prefix: work-contracts/, owner: governance record, classification: documentation}
+  - {prefix: validation/, owner: governance record, classification: documentation}
+  - {prefix: architecture/, owner: governance record, classification: documentation}
+  - {prefix: scripts/, owner: repository tooling, classification: reusable platform capability}
+  - {prefix: ., owner: repository root, classification: documentation}
+# Reusable cores: lines added under these prefixes must not hardcode a DMA-specific identifier unless a justified exception is recorded below.
+reusable_core_prefixes:
+  - src/professional-runtime/
+  - src/business-platform/
+  - src/ai-runtime/
+  - src/constitutional-engine/
+  - src/safe-fetch-worker/
+  - web/
+# Prompt layers named for the platform (L4) are platform assets; the DMA layer L3 lives under src/digital-marketing-agent/.
+dma_identifiers:
+  - digital_marketing
+  - digital-marketing
+  - DigitalMarketing
+  - FIRST_PICTURE
+  - PICTURE_CHECK
+  - NEARBY_SET
+  - NEARBY_READ
+  - customer profiling
+  - content calendar
+# Industry words are DMA scenario content, not core logic.
+industry_identifiers:
+  - dental
+  - restaurant
+  - beauty salon
+  - manufacturer
+  - tuition
+exceptions: []

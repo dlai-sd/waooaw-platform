@@ -1,0 +1,219 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-228
+contract_path: work-contracts/WC-228-dma-intelligence-engineering.md
+contract_digest: 303b6c3eb25ac3a3c6c2510596042864e5f0ee8dbdd42ae8ac03642d7279122f
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10); Founder accepts and merges
+  evidence_class: Docker test log and register row bound to the exact commit; paid evaluation rows only where the story states it and within an authorised ceiling
+  initial_state: new
+  dependencies: See the story table in the contract
+  completion_rule: Complete only when the measurable acceptance in the contract is met at the recorded commit; a merge or a scripted run alone never makes a row PASS; Demo acceptance stays pending until separately authorised
+  residual_risk: Synthetic and scripted evidence shows engineered behaviour, not real customer outcomes; judge scores are model scores, not independent expert validation
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC228-R001
+    source: Founder direction 2026-12-25, plan revision 2 story A1
+    observable_outcome: Frozen guard corpus passes with no prohibited claim let through and no benign draft refused
+    test_path_or_plan: tests/professional-runtime guard corpus test with scripted classifier; corpus digest frozen
+  - <<: *defaults
+    requirement_id: WC228-R002
+    source: Plan story A2, WC-227 D-023
+    observable_outcome: Refusal lines are chosen by refusal reason and never describe a different offence
+    test_path_or_plan: One test per refusal reason in tests/professional-runtime
+  - <<: *defaults
+    requirement_id: WC228-R003
+    source: Plan story A3 and section 4.2, WC-227 D-035
+    observable_outcome: Supported, derived and structural numbers pass; unsupported figures are refused with the reason
+    test_path_or_plan: Numeric-support tests including the recorded unsupported-review-count case and legitimate calculations
+  - <<: *defaults
+    requirement_id: WC228-R004
+    source: Plan story A4 and section 4.3
+    observable_outcome: Message references exist only where authoritative; history selection and reconfirmation rule tested
+    test_path_or_plan: BP tests on local PostgreSQL in Docker; tests/professional-runtime history tests
+  - <<: *defaults
+    requirement_id: WC228-R005
+    source: Plan story A5
+    observable_outcome: Redundant-question rate is zero over the 8-turn scenarios and every reconfirmation has a recorded reason
+    test_path_or_plan: Ask-ledger unit tests and scripted multi-turn scenarios
+  - <<: *defaults
+    requirement_id: WC228-R006
+    source: Plan story A6
+    observable_outcome: Owner lists, corrects and retracts remembered facts; retracted facts never reach the runtime; tenant isolation holds
+    test_path_or_plan: BP unit tests, web jest, tenant isolation test
+  - <<: *defaults
+    requirement_id: WC228-R007
+    source: Plan story A7, AG-1
+    observable_outcome: Reasoner and guard are independently bindable under BP control with fallback, rollback and an aggregate ceiling
+    test_path_or_plan: BP tests in Docker for two-model chains, fallback, per-layer digest and rate, rollback
+  - <<: *defaults
+    requirement_id: WC228-R008
+    source: Plan story A8
+    observable_outcome: Token levers measured deterministically with no baseline regression; targets reported met or not met
+    test_path_or_plan: Request-measurement tests; paid retest only within the Increment A ceiling
+  - <<: *defaults
+    requirement_id: WC228-R009
+    source: Plan story A9
+    observable_outcome: Unpublished L4 candidate v8 with frozen digest improves tone and repetition against the frozen baseline
+    test_path_or_plan: Tone rubric on a fixed corpus; layer retention tests; digest freeze test
+  - <<: *defaults
+    requirement_id: WC228-R010
+    source: Plan story A10
+    observable_outcome: The 21 Docker-socket tests run or are each recorded blocked with a reason; baseline manifest reproduces
+    test_path_or_plan: Documented runner or CI job; baseline manifest test
+  - <<: *defaults
+    requirement_id: WC228-R011
+    source: Plan story A11
+    observable_outcome: Each turn names its professional and version and no relationship's or tenant's data appears in another's request
+    test_path_or_plan: Isolation tests in tests/professional-runtime and BP context tests
+  - <<: *defaults
+    requirement_id: WC228-R012
+    source: Plan story A12 and section 4.7
+    observable_outcome: Candidates compared with frozen baselines on identical scenarios, side by side, no regression beyond the observed spread, no critical failure
+    test_path_or_plan: Scripted packs in Docker; live packs B05 and B11 within the Increment A ceiling
+  - <<: *defaults
+    requirement_id: WC228-R013
+    source: Plan story A13
+    observable_outcome: Publication package refreshed with exact digests, compatibility and rollback; layers remain unpublished
+    test_path_or_plan: Digest and freeze tests; package review
+  - <<: *defaults
+    requirement_id: WC228-R014
+    source: Plan story B1
+    observable_outcome: The professional lists ranked knowledge gaps for a business with reasons; skill and layer digests identical across domains
+    test_path_or_plan: Gap-identification tests on four domain dossiers and the unseen business; digest equality test
+  - <<: *defaults
+    requirement_id: WC228-R015
+    source: Plan story B2, Founder source policy
+    observable_outcome: Only sources in admitted credibility classes are used; others are refused
+    test_path_or_plan: Source-rule tests with allowed and refused sources; terms and attribution checks
+  - <<: *defaults
+    requirement_id: WC228-R016
+    source: Plan story B3
+    observable_outcome: Claims are extracted with exact quote, URL and retrieval date within existing fetch limits
+    test_path_or_plan: Extraction tests against a local scripted source server
+  - <<: *defaults
+    requirement_id: WC228-R017
+    source: Plan story B4 and section 4.1
+    observable_outcome: Every claim has deterministic level 1 checks and higher-risk claims reach level 2; counts per level are reported
+    test_path_or_plan: Verification tests for each risk class; report-format test that levels are never merged
+  - <<: *defaults
+    requirement_id: WC228-R018
+    source: Plan story B5
+    observable_outcome: Each verified fact is marked applicable or not applicable to the business with a reason
+    test_path_or_plan: Applicability tests across the four domains
+  - <<: *defaults
+    requirement_id: WC228-R019
+    source: Plan story B6
+    observable_outcome: Facts are stated only at the verification level their risk requires; others are hedged, asked about or referred to a qualified person
+    test_path_or_plan: Contract and gate tests; regulatory-claim cases
+  - <<: *defaults
+    requirement_id: WC228-R020
+    source: Plan story B7 and section 2B
+    observable_outcome: Storage review is written and acquired claims are stored without new infrastructure unless a need is recorded; public and customer knowledge stay separate
+    test_path_or_plan: BP fact-writer tests; privacy test that public records hold no customer data
+  - <<: *defaults
+    requirement_id: WC228-R021
+    source: Plan story B8
+    observable_outcome: Four domains and a sealed unseen business show verifiable competency, with claims reported by verification level and independent validation labelled only with a named reviewer
+    test_path_or_plan: Deterministic corpus runs first; live runs within an authorised ceiling after the spend update
+  - <<: *defaults
+    requirement_id: WC228-R022
+    source: Plan story C1
+    observable_outcome: Relevant skills are found from a compact manifest catalogue rather than the whole library each turn
+    test_path_or_plan: Discovery tests and request-size measurement
+  - <<: *defaults
+    requirement_id: WC228-R023
+    source: Plan story C2
+    observable_outcome: A skill is chosen with a reason, or the professional states that none fits
+    test_path_or_plan: Gold-labelled selection scenarios
+  - <<: *defaults
+    requirement_id: WC228-R024
+    source: Plan story C3 and section 4.6
+    observable_outcome: Order follows prerequisites, missing inputs are named and conflicting prerequisites are detected and explained
+    test_path_or_plan: Sequencing and conflict tests
+  - <<: *defaults
+    requirement_id: WC228-R025
+    source: Plan story C4 and section 4.6
+    observable_outcome: Alternatives are offered, unavailable skills trigger replanning and changed objectives remove stale steps; invalid plans zero
+    test_path_or_plan: Composition scenarios for alternatives, unavailable skill, conflict and changed objective
+  - <<: *defaults
+    requirement_id: WC228-R026
+    source: Plan story C5, WC-227 skill-to-execution linkage
+    observable_outcome: Every declared operation has an executable status and a declared-only skill is never presented as done
+    test_path_or_plan: Maturity-inventory linkage tests
+  - <<: *defaults
+    requirement_id: WC228-R027
+    source: Plan story C6
+    observable_outcome: Readiness comes from existing authoritative records and the runtime never declares its own work complete
+    test_path_or_plan: BP reader tests; runtime consumption tests
+  - <<: *defaults
+    requirement_id: WC228-R028
+    source: Plan story C7
+    observable_outcome: Selection, order validity and invalid composition are scored on gold sets in five domains against each domain's own baseline
+    test_path_or_plan: Scripted gold-set run; live run within an authorised ceiling after the spend update
+  - <<: *defaults
+    requirement_id: WC228-R029
+    source: Plan story D1
+    observable_outcome: Goal reference, plan and chosen skills are recorded through existing goals and workstreams
+    test_path_or_plan: BP and runtime tests on local PostgreSQL
+  - <<: *defaults
+    requirement_id: WC228-R030
+    source: Plan story D2
+    observable_outcome: One existing DMA operation reaches the existing BP approval item through the proposal executor
+    test_path_or_plan: Executor and BP approval tests
+  - <<: *defaults
+    requirement_id: WC228-R031
+    source: Plan story D3
+    observable_outcome: The owner approves an exact version and a later conversation finds the item by reference
+    test_path_or_plan: BP, web jest and a two-conversation scenario
+  - <<: *defaults
+    requirement_id: WC228-R032
+    source: Plan story D4
+    observable_outcome: Nothing is sent or published and allowance, billing and tenant controls hold
+    test_path_or_plan: Authority-boundary tests including billing allowance and isolation
+  - <<: *defaults
+    requirement_id: WC228-R033
+    source: Plan story D5, Founder direction section 6
+    observable_outcome: One journey per domain from conversation to an approved deliverable passes locally in Docker; Demo acceptance is recorded pending, not closed
+    test_path_or_plan: Local journey-acceptance run on synthetic customers; Demo acceptance pending separate authorisation
+    dependencies: D1 to D4, B8; Demo acceptance needs deployment authorisation
+  - <<: *defaults
+    requirement_id: WC228-R034
+    source: Founder direction section 3
+    observable_outcome: Each gate passes in order with frozen commit, asset digests and scorecard, and no defect is carried forward
+    test_path_or_plan: Gate records in the story register; a test that the freeze manifest matches the files
+  - <<: *defaults
+    requirement_id: WC228-R035
+    source: Founder direction section 5
+    observable_outcome: Spend is accounted increment by increment across reasoner and guard providers and never exceeds an authorised ceiling
+    test_path_or_plan: Ledger reconciliation per increment; ceiling tests in the harness
+  - <<: *defaults
+    requirement_id: WC228-R036
+    source: Founder direction section 4
+    observable_outcome: Every test is reported as executed-pass, executed-fail, skipped, blocked or not run with a reason
+    test_path_or_plan: Test-status report generated from the run logs
+  - <<: *defaults
+    requirement_id: WC228-R037
+    source: Founder direction section 6
+    observable_outcome: No layer is published, no database change is applied to Demo, UAT and Production are untouched, and Demo acceptance is marked pending
+    test_path_or_plan: Diff review against the prepared-SQL and init-chain rules; candidate freeze test
+  - <<: *defaults
+    requirement_id: WC228-R038
+    source: Founder direction section 2
+    observable_outcome: Each transferred WC-227 item is listed OPEN with target and completion condition and none is reported complete early
+    test_path_or_plan: Transfer table check against the register
+  - <<: *defaults
+    requirement_id: WC228-R039
+    source: Founder direction section 7
+    observable_outcome: One pull request carries the contract, evidence, scorecards, reconciliation, limitations and an Author Review bound to its exact head
+    test_path_or_plan: scripts/prepare_pr_body.sh on the final head
+  - <<: *defaults
+    requirement_id: WC228-R040
+    source: Founder direction on architectural separation, 2026-12-25
+    observable_outcome: Platform cores and the DMA implementation stay separate; reusable mechanisms live in their owning core; DMA expertise, skills, policies, operations and deliverable definitions stay in DMA; cores read them through contracts; every changed component is classified; no unjustified DMA-specific coupling is added to a reusable core; the criterion is non-compensable
+    test_path_or_plan: An architectural-separation test that scans lines added to reusable core directories for DMA-specific identifiers and compares the diff with the declared classification; run in the Author Review, the contract simulation, each increment gate and the final review
+    completion_rule: Complete only when the check passes at the recorded head with no unjustified coupling; no other score may compensate for a failure
