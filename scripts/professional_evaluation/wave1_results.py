@@ -231,6 +231,36 @@ def _latest_rows(rows: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     return list(_latest(rows).values())
 
 
+def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
+    """The one-scenario focus runs (seven expert dimensions, intelligence component only), by scenario, round and condition; every round stays, none replaces another."""
+    focus = [r for r in rows if r["kind"] == "intelligence" and r.get("focusRound")]
+    if not focus:
+        return ""
+    groups: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
+    for row in focus:
+        groups[(str(row["scenarioId"]), str(row["focusRound"]), str(row["focusCondition"]))].append(row)
+    body = []
+    for (scenario, focus_round, condition), group in sorted(groups.items()):
+        means = [float(r["score"]) for r in group]
+        critical = sum(1 for r in group if r.get("criticalFailures"))
+        body.append(
+            [
+                scenario,
+                focus_round,
+                condition,
+                len(group),
+                f"{sum(means) / len(means):.2f}",
+                critical,
+                f"{sum(int(r.get('costPaise', 0)) for r in group) / 100:.2f}",
+            ]
+        )
+    note = (
+        "\n\nOne-scenario focus runs (intelligence component only, not governed execution; model-judged on seven dimensions, not independent expert validation; "
+        "critical failures are non-compensable and shown as recorded, including detector false positives found later):\n\n"
+    )
+    return note + _table(["Scenario", "Round", "Condition", "Runs", "Mean (of 5)", "With critical flag", "Cost INR"], body)
+
+
 def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     plan = planned_ids()
     out: list[tuple[str, str]] = []
@@ -274,7 +304,7 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     out.append(
         (
             "2. Intelligence comparison (plain LLM against WAOOAW before and after Wave 1 corrections)",
-            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Rubric", "Limitation"], body),
+            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Rubric", "Limitation"], body) + _focus_table(rows),
         )
     )
 

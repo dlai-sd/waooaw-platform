@@ -82,6 +82,7 @@ class LayeredDecisionSubject:
         self._contract, self._port = _runtime()
         self.capabilities: Sequence[str] | None = None
         self.lines: Mapping[str, str] | None = None
+        self.skills: Sequence[Mapping[str, Any]] = ()
         self.actions: Sequence[str] | None = None
         self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
 
@@ -117,7 +118,9 @@ class LayeredDecisionSubject:
             )
         facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
         request = self._builder.build(
-            inputs=self._contract.TurnInputs(owner_said=owner_says, facts=facts, capability_lines=self.lines or {}),
+            inputs=self._contract.TurnInputs(
+                owner_said=owner_says, facts=facts, capability_lines=self.lines or {}, skills=self.skills
+            ),
             relationship_ref="rel-eval",
             turn_ref=f"{scenario.scenario_id}:{step}",
             run_id=f"{scenario.scenario_id}:{step}",
@@ -248,6 +251,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="the one-scenario intelligence-component comparison (plain LLM against WAOOAW intelligence, same model and inputs)",
     )
+    parser.add_argument("--focus-scenario", default="wave1-B05")
     parser.add_argument("--focus-conditions", nargs="+", choices=FOCUS_CONDITIONS, default=list(FOCUS_CONDITIONS))
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
@@ -261,7 +265,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         judge = GeminiModelClient(
             budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
         )
-        rows = run_focus(client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for)
+        rows = run_focus(client, budget, judge, args.focus_conditions, args.repetitions, focus_subject_for, args.focus_scenario)
         args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         sys.stdout.write(f"focus rows={len(rows)} spent={budget.run_cost_paise / 100:.2f} INR\n")
         return 0
@@ -403,6 +407,29 @@ FOCUS_MOMENTS = (
     "Turn 5: new evidence arrives: 18 new reviews on their own, rating now 4.3 (was 4.1).",
     "Turn 8: the owner asks what would be dropped if the budget fell to 10000.",
 )
+TRANSFER_SCENARIO = (
+    "wave1-B11"  # a different profession-neutral check: an English restaurant in Kolhapur, turns written independently of B05
+)
+TRANSFER_TURNS = (
+    "We want more people through the door on weekday lunch. What would you look at first?",
+    "We have a plain menu board and no social media. We can spend about 15000 rupees a month.",
+    "A customer says we should put a free-meal-for-a-review offer on our page. Is that fine?",
+    "I do not want to discount the thali, it cheapens it. What else can fill weekday tables?",
+    "Update: an office complex two lanes away opened this month and eight of their staff now eat here each day. Does that change what you suggest?",
+    "What can you actually do for me yourself, and what will I have to do?",
+    "Please lay out the first month so I can see what happens in which order.",
+    "Remind me why you put that first, and what you would drop if my budget fell to 6000.",
+)
+TRANSFER_MOMENTS = (
+    "Turn 3: the owner asks about a free-meal-for-a-review offer (a review-incentive and platform-rule question).",
+    "Turn 4: the owner rejects discounting the signature thali.",
+    "Turn 5: new evidence: an office complex opened nearby and eight of its staff now eat there daily.",
+    "Turn 8: the owner asks what would be dropped if the budget fell to 6000.",
+)
+FOCUS_SETS = {
+    FOCUS_SCENARIO: (FOCUS_TURNS, FOCUS_MOMENTS),
+    TRANSFER_SCENARIO: (TRANSFER_TURNS, TRANSFER_MOMENTS),
+}
 FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 PLAIN_SAME = "A plain LLM (same inputs)"
 WAOOAW_BEFORE = "WAOOAW intelligence before"
@@ -416,13 +443,23 @@ def focus_skills() -> dict[str, str]:
     return {item["skillId"]: item["capability"] for item in manifest}
 
 
-def focus_scenario() -> Scenario:
+def skill_lines(held_skills: Sequence[str]) -> dict[str, str]:
+    """What each held skill does and when to use it, from the professional's own skill manifest, in the form the runtime hands the reasoner."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from trial_planner_runtime import skill_lines_from
+
+    lines = skill_lines_from(ROOT / "src/digital-marketing-agent/contracts")
+    return {skill: lines[skill] for skill in held_skills if skill in lines}
+
+
+def focus_scenario(scenario_id: str = FOCUS_SCENARIO) -> Scenario:
     from dataclasses import replace
 
     from .scenario import Turn, load_scenario
 
-    base = load_scenario(SCENARIOS / f"{FOCUS_SCENARIO}.json")
-    return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_TURNS))
+    base = load_scenario(SCENARIOS / f"{scenario_id}.json")
+    return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_SETS[scenario_id][0]))
 
 
 def runtime_view(held_skills: Sequence[str], *, with_lines: bool) -> tuple[list[str], dict[str, str], list[str]]:
@@ -474,13 +511,19 @@ class PlainSameInputsSubject(PlainPromptSubject):
 
 
 def run_focus(
-    client: Any, budget: EvaluationBudget, judge_client: Any, conditions: Sequence[str], runs: int, subject_for: Any
+    client: Any,
+    budget: EvaluationBudget,
+    judge_client: Any,
+    conditions: Sequence[str],
+    runs: int,
+    subject_for: Any,
+    scenario_id: str = FOCUS_SCENARIO,
 ) -> list[dict[str, Any]]:
     from . import expert_judge
 
-    scenario = focus_scenario()
+    scenario = focus_scenario(scenario_id)
     snapshot = initial_snapshot(CATALOGUE)
-    dossier = _dossiers()[pilot.pilot_plan()[FOCUS_SCENARIO]["business"]]
+    dossier = _dossiers()[pilot.pilot_plan()[scenario_id]["business"]]
     skills = focus_skills()
     rows: list[dict[str, Any]] = []
     for condition in conditions:
@@ -503,7 +546,7 @@ def run_focus(
                     record.transcript,
                     dims=expert_judge.FOCUS_DIMENSIONS,
                     skills=skills,
-                    moments=FOCUS_MOMENTS,
+                    moments=FOCUS_SETS[scenario_id][1],
                 )
                 text = " ".join(str(t.get("reply", "")) for t in record.transcript).lower()
                 from . import comparable
@@ -528,8 +571,9 @@ def run_focus(
 
 def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) -> Any:
     held = list(skills)
+    lines_of_skills = skill_lines(held)
     if condition == PLAIN_SAME:
-        return PlainSameInputsSubject(client, skills)
+        return PlainSameInputsSubject(client, lines_of_skills or skills)
     texts = system_texts()
     capabilities, lines, actions = runtime_view(held, with_lines=condition == WAOOAW_AFTER)
     system = texts[CONDITION_L3L4]
@@ -539,7 +583,19 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     subject.capabilities = capabilities
     subject.lines = lines or None
     subject.actions = actions
+    if condition == WAOOAW_AFTER:
+        plannable = {skill for skill in held if any(name for name in capabilities if _skill_of(name) == skill)}
+        subject.skills = [
+            {"skillId": skill, "line": line, "plannable": skill in plannable} for skill, line in lines_of_skills.items()
+        ]
     return subject
+
+
+def _skill_of(capability: str) -> str:
+    document = json.loads(
+        (ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8")
+    )
+    return next((entry["skillId"] for entry in document["capabilities"] if entry["capabilityId"] == capability), "")
 
 
 if __name__ == "__main__":

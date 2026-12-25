@@ -269,7 +269,9 @@ class EmployedLoopRuntime:
         credit_guard: Callable[[str, Sequence[tuple[str, int]]], Mapping[str, Any]] | None = None,
         employed_hold: bool = False,
         clock: Callable[[], datetime] | None = None,
+        skill_lines: Mapping[str, str] | None = None,
     ) -> None:
+        self._skill_lines = dict(skill_lines or {})
         self._employed_hold = employed_hold
         self._clock = clock
         self._admitted, self._context_entries, self._ledger_answer = admitted, context_entries, ledger_answer
@@ -354,6 +356,26 @@ class EmployedLoopRuntime:
             satisfied=satisfied,
         )
 
+    def _admitted_skills(self, mandate: Any, discovered: set[str] | None) -> list[dict[str, Any]]:
+        """The skills the admission pinned, each with its own plain description, so the reasoner can name and recommend a skill it cannot yet run.
+        `plannable` is true only when a capability of that skill is eligible this turn; naming a skill gives no authority to run it."""
+        if self._admitted is None or not self._skill_lines:
+            return []
+        try:
+            admitted = sorted(dict(self._admitted(mandate)))
+        except Exception:
+            return []
+        plannable = {
+            item.skill_id
+            for name, item in self._declaration.capabilities.items()
+            if discovered is not None and name in discovered
+        }
+        return [
+            {"skillId": skill, "line": self._skill_lines[skill], "plannable": skill in plannable}
+            for skill in admitted
+            if skill in self._skill_lines
+        ]
+
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
         if not self.enabled():
@@ -415,6 +437,7 @@ class EmployedLoopRuntime:
         inputs = replace(
             self._remembered(relationship_id, now, owner_said, served),
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
+            skills=self._admitted_skills(mandate, discovered),
         )
         port = EmployedModelPort(
             reservation=reservation,

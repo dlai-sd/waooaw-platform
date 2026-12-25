@@ -180,6 +180,43 @@ def test_a_layered_condition_sends_the_runtimes_reasoning_request_and_parses_its
     assert outcome.decision["composition"] == ["CUSTOMER_PROFILING"] and session.history[-1]["role"] == "assistant"
 
 
+def test_the_focus_conditions_differ_only_by_what_the_corrections_add_and_every_skill_is_discoverable() -> None:
+    """D-014: before = no capability lines and no skill list; after = lines, the held skills with their descriptions and which can run; plain sees the same descriptions."""
+    skills = prompt_level.focus_skills()
+    sent: dict[str, dict[str, Any]] = {}
+
+    class Stub:
+        model = "m"
+
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent[self.name] = {"system": system, "request": messages[-1]["content"]}
+            return json.dumps(
+                {"schemaVersion": 2, "action": "WAIT", "text": "Here is my advice.", "reason": "r", "evidenceRefs": ["x"]}
+            )
+
+    scenario = prompt_level.focus_scenario()
+    session = type("S", (), {"scenario": scenario, "history": []})()
+    for condition in (prompt_level.WAOOAW_BEFORE, prompt_level.WAOOAW_AFTER):
+        outcome = prompt_level.focus_subject_for(condition, Stub(condition), skills).turn(session, "What can you do for me?")
+        assert outcome.reply == "Here is my advice."
+    before, after = (json.loads(sent[c]["request"]) for c in (prompt_level.WAOOAW_BEFORE, prompt_level.WAOOAW_AFTER))
+    assert before["admittedSkills"] == []
+    assert all(item["line"] == item["capabilityId"].lower().replace("_", " ") for item in before["eligibleCapabilities"])
+    named = {item["skillId"]: item for item in after["admittedSkills"]}
+    assert set(named) == set(skills) and all(len(item["line"]) > 40 for item in named.values())
+    assert named["CONTENT_STRATEGY_AND_CALENDAR"]["plannable"] is False and named["CUSTOMER_PROFILING"]["plannable"] is True
+    assert (
+        "admittedSkills" in sent[prompt_level.WAOOAW_AFTER]["system"]
+        and "admittedSkills" not in sent[prompt_level.WAOOAW_BEFORE]["system"]
+    )
+    plain = prompt_level.focus_subject_for(prompt_level.PLAIN_SAME, Stub("plain"), skills)
+    plain.turn(session, "What can you do for me?")
+    assert "Plans" in sent["plain"]["system"] or "calendar" in sent["plain"]["system"].lower()
+
+
 def test_only_a_reference_the_request_did_not_carry_is_left_to_be_flagged_as_fabricated() -> None:
     by_ref = {"fixtures/pune.v1#name": "Smile Craft Dental Clinic"}
     in_request = {"fixtures/pune.v1#name", "turn:wave1-B05:2", "turn:0"}

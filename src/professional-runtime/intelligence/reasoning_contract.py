@@ -24,6 +24,8 @@ SCRIPTS = ("native", "romanised")
 OWNER_SCRIPT_KEY = "owner_script"
 MAXIMUM_FACT_CHARACTERS = 200
 MAXIMUM_LINE_CHARACTERS = 240
+MAXIMUM_SKILL_LINE_CHARACTERS = 320
+MAXIMUM_ADMITTED_SKILLS = 60
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
 REQUEST_KEYS = frozenset(
@@ -45,6 +47,7 @@ REQUEST_KEYS = frozenset(
         "corrections",
         "actions",
         "eligibleCapabilities",
+        "admittedSkills",
         "limits",
         "policyContext",
     }
@@ -161,6 +164,7 @@ class TurnInputs:
     quiet_hours: str | None = None
     requested_script: str | None = None
     capability_lines: Mapping[str, str] = field(default_factory=dict)
+    skills: Sequence[Mapping[str, Any]] = ()
     unavailable: Sequence[str] = ()
 
 
@@ -218,6 +222,15 @@ class ReasoningRequestBuilder:
                     ],
                 }
                 for capability in eligible
+            ],
+            "admittedSkills": [
+                {
+                    "skillId": str(raw["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                    "line": tokens.scrub(str(raw.get("line", "")))[:MAXIMUM_SKILL_LINE_CHARACTERS],
+                    "plannable": bool(raw.get("plannable")),
+                }
+                for raw in list(inputs.skills)[:MAXIMUM_ADMITTED_SKILLS]
+                if isinstance(raw, Mapping) and isinstance(raw.get("skillId"), str)
             ],
             "limits": limits,
             "policyContext": {

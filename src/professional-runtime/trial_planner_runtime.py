@@ -1122,7 +1122,21 @@ def _employed_loop(
         step_components=default_components,
         credit_guard=credit_hook,
         employed_hold=True,
+        skill_lines=skill_lines_from(data_directory),
     )
+
+
+def skill_lines_from(data_directory: Path) -> dict[str, str]:
+    """One plain line per skill from the professional's own skill manifest: what it does and when to use it. Empty when the manifest is absent."""
+    try:
+        skills = json.loads((data_directory / "skill-blocks.v1.json").read_text(encoding="utf-8")).get("skills", [])
+    except (OSError, ValueError):
+        return {}
+    return {
+        str(item["skillId"]): f"{item.get('description', '')} Use when {item.get('whenToUse', '')}".strip()
+        for item in skills
+        if isinstance(item, dict) and item.get("skillId")
+    }
 
 
 def _credit_guard(
