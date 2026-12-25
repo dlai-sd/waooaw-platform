@@ -313,7 +313,7 @@ public sealed class FounderSwitchService(
                 need.Kind == SwitchNeedKind.Setting
                 && need.Target == FounderSwitchCatalogue.TrialModelSettingsTarget
             )
-                met = TrialPassInferenceOptions.From(configuration).Complete;
+                met = TrialPassInferenceOptions.AllComplete(configuration);
             views.Add(new SwitchNeedView(need.Text, need.Hard, met));
         }
 

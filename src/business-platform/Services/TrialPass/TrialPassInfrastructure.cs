@@ -513,6 +513,9 @@ public static class TrialPassRegistration
         services.AddSingleton<Func<TrialPassInferenceOptions>>(() =>
             TrialPassInferenceOptions.From(configuration)
         );
+        services.AddSingleton<Func<string?, TrialPassInferenceOptions>>(_ =>
+            layer => TrialPassInferenceOptions.For(configuration, layer)
+        );
         services.AddSingleton<ITrialPassProviders>(_ => new PostgresTrialPassProviders(connection));
         services.AddScoped<ITrialPassEvidence>(provider => new ConstitutionalTrialPassEvidence(
             provider.GetRequiredService<IConfiguration>(),
@@ -526,7 +529,8 @@ public static class TrialPassRegistration
             provider.GetRequiredService<ITrialPassEvidence>(),
             provider.GetRequiredService<Func<TrialPassInferenceOptions>>(),
             provider.GetRequiredService<ILogger<TrialPassInferenceOwner>>(),
-            provider.GetService<TimeProvider>() ?? TimeProvider.System
+            provider.GetService<TimeProvider>() ?? TimeProvider.System,
+            provider.GetRequiredService<Func<string?, TrialPassInferenceOptions>>()
         ));
         services.AddSingleton<IReasoningReservationLedger>(
             provider => new InMemoryReasoningReservationLedger(

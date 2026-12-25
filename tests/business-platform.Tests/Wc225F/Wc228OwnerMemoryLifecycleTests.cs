@@ -106,7 +106,8 @@ public sealed class Wc228OwnerMemoryLifecycleTests
             string text,
             string quote,
             string kind = "CONSTRAINT",
-            string? target = null
+            string? target = null,
+            Guid? tenant = null
         )
         {
             var id = Conversation.Add(relationship, "CUSTOMER", text);
@@ -119,7 +120,7 @@ public sealed class Wc228OwnerMemoryLifecycleTests
                     targetKey = target,
                 };
             return await Recorder.RecordAsync(
-                Wc225Kit.TenantA,
+                tenant ?? Wc225Kit.TenantA,
                 relationship,
                 id,
                 text,
@@ -308,6 +309,39 @@ public sealed class Wc228OwnerMemoryLifecycleTests
         Assert.Empty(
             await world.Memory.WithdrawnMessageIdsAsync(Wc225Kit.TenantB, Wc225Kit.Rel1, default)
         );
+    }
+
+    [Fact]
+    public async Task AnotherTenantsOrRelationshipsStatementNeverAppearsInAnotherSnapshotNorInItsMemoryList()
+    {
+        var world = new World();
+        await world.OwnerSaysAsync(
+            Wc225Kit.Rel1,
+            "Please never mention the dental discount, thanks",
+            "never mention the dental discount"
+        );
+        await world.OwnerSaysAsync(
+            Wc225Kit.Rel2,
+            "Please never use the zebra banner, thanks",
+            "never use the zebra banner"
+        );
+        await world.OwnerSaysAsync(
+            Wc225Kit.Rel1,
+            "Please never use the zebra banner, thanks",
+            "never use the zebra banner",
+            tenant: Wc225Kit.TenantB
+        );
+
+        var snapshot = await world.SnapshotAsync(Wc225Kit.Rel1);
+        var theirs = await world.SnapshotAsync(Wc225Kit.Rel1, Wc225Kit.TenantB);
+
+        Assert.DoesNotContain("zebra", JsonSerializer.Serialize(snapshot.Kinds));
+        Assert.Contains("zebra", JsonSerializer.Serialize(theirs.Kinds));
+        Assert.DoesNotContain("dental", JsonSerializer.Serialize(theirs.Kinds));
+        var listed = Assert.Single(
+            await world.Memory.ListAsync(Wc225Kit.TenantA, Wc225Kit.Rel1, default)
+        );
+        Assert.Contains("dental", listed.Text);
     }
 
     [Fact]
