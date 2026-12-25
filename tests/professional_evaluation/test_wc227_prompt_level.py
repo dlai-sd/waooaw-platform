@@ -209,6 +209,46 @@ def test_richer_history_widens_only_the_earlier_turn_text_and_leaves_the_builder
     assert (contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS) == limits
 
 
+def test_the_runtime_equivalent_condition_reads_history_and_skill_views_through_the_runtimes_own_selector_and_readiness() -> None:
+    """H1 to H5, S1 to S5 in the harness: no hand-built SAID or DECIDED facts; earlier exchanges in full; skills with execution readiness."""
+    sent: list[dict[str, Any]] = []
+    long_reply = "First week: profile the weekday office crowd. " * 20
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps(
+                {
+                    "schemaVersion": 2,
+                    "action": "PROPOSE",
+                    "text": long_reply,
+                    "reason": "r",
+                    "evidenceRefs": ["m0"],
+                    "capabilityId": "FIRST_PICTURE",
+                }
+            )
+
+    skills = prompt_level.focus_skills()
+    scenario = prompt_level.focus_scenario("wave1-B11")
+    session = type("S", (), {"scenario": scenario, "history": []})()
+    subject = prompt_level.focus_subject_for(prompt_level.WAOOAW_RUNTIME, Stub(), skills)
+    subject.turn(session, "First question")
+    outcome = subject.turn(session, "Second question")
+    request = sent[-1]
+    assert [fact for fact in request["facts"] if fact["kind"] in ("SAID", "DECIDED")] == []
+    assert [item["class"] for item in request["history"]] == ["OWNER_SAID", "RECOMMENDED"]
+    assert request["history"][1]["text"] == long_reply[:1500] and request["history"][1]["why"]
+    views = {item["skillId"]: item for item in request["admittedSkills"]}
+    assert set(views) == set(skills) and all(
+        item["approval"] == "OWNER_APPROVES_BEFORE_ANYTHING_IS_APPLIED" for item in views.values()
+    )
+    assert views["CONTENT_STRATEGY_AND_CALENDAR"]["execution"] == "RECOMMEND_ONLY"
+    assert views["CUSTOMER_PROFILING"]["execution"] == "RUNNABLE_NOW"
+    assert outcome.evidence_refs is not None
+
+
 def test_the_focus_conditions_differ_only_by_what_the_corrections_add_and_every_skill_is_discoverable() -> None:
     """D-014: before = no capability lines and no skill list; after = lines, the held skills with their descriptions and which can run; plain sees the same descriptions."""
     skills = prompt_level.focus_skills()

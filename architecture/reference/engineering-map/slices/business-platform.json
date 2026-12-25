@@ -2292,14 +2292,14 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "4ecdcb4bd7495f53",
-   "lines": 264,
+   "sha": "ef9c9cf38a12d2dd",
+   "lines": 296,
    "symbols": [
     "record ContextSnapshot:16",
-    "record SnapshotLedger:28",
-    "record SnapshotLesson:32",
-    "interface IContextSnapshotBuilder:40",
-    "class ContextSnapshotBuilder:51"
+    "record SnapshotLedger:32",
+    "record SnapshotLesson:36",
+    "interface IContextSnapshotBuilder:44",
+    "class ContextSnapshotBuilder:55"
    ]
   },
   {
@@ -2313,6 +2313,18 @@
     "class PostgresContextFactStore:107",
     "interface IObservationFactSource:198",
     "class PostgresObservationFactSource:207"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ConversationHistoryReader.cs",
+   "sha": "01480574080931eb",
+   "lines": 175,
+   "symbols": [
+    "record SnapshotExchange:11",
+    "record SnapshotConclusion:25",
+    "record SnapshotConversation:31",
+    "interface IConversationHistoryReader:36",
+    "class ConversationHistoryReader:51"
    ]
   },
   {
@@ -2358,8 +2370,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "175385b94f9dee92",
-   "lines": 54,
+   "sha": "7fadebce2f80c77f",
+   "lines": 55,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -3902,11 +3914,11 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ProposalGovernance.cs",
-   "sha": "47452e96e28f3f9e",
-   "lines": 112,
+   "sha": "2707a567b81cc594",
+   "lines": 113,
    "symbols": [
     "class MemorySwitches:12",
-    "class ConfiguredProposalGovernance:22"
+    "class ConfiguredProposalGovernance:23"
    ]
   },
   {
@@ -10592,6 +10604,14 @@
    "lines": 292,
    "symbols": [
     "class Wc225TurnTraceTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc225F/Wc227ConversationHistoryTests.cs",
+   "sha": "3eae107c474ef68d",
+   "lines": 167,
+   "symbols": [
+    "class Wc227ConversationHistoryTests:12"
    ]
   },
   {

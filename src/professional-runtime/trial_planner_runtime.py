@@ -1037,6 +1037,7 @@ def _employed_loop(
     Constitutional Engine's step gate and the sandbox executor, all outside the loop), and the verifier is the declared verifying capability called
     through the adapter gateway. Without the adapter gateway there is no verifier and no executor: a step is never completed."""
     from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime
+    from intelligence.skill_readiness import skill_catalogue_from
     from intelligence.wiring import (
         EMPLOYED_OPERATION,
         RuntimeKillSwitch,
@@ -1122,21 +1123,15 @@ def _employed_loop(
         step_components=default_components,
         credit_guard=credit_hook,
         employed_hold=True,
-        skill_lines=skill_lines_from(data_directory),
+        skill_catalogue=skill_catalogue_from(data_directory),
     )
 
 
 def skill_lines_from(data_directory: Path) -> dict[str, str]:
     """One plain line per skill from the professional's own skill manifest: what it does and when to use it. Empty when the manifest is absent."""
-    try:
-        skills = json.loads((data_directory / "skill-blocks.v1.json").read_text(encoding="utf-8")).get("skills", [])
-    except (OSError, ValueError):
-        return {}
-    return {
-        str(item["skillId"]): f"{item.get('description', '')} Use when {item.get('whenToUse', '')}".strip()
-        for item in skills
-        if isinstance(item, dict) and item.get("skillId")
-    }
+    from intelligence.skill_readiness import skill_catalogue_from
+
+    return {skill: info.line for skill, info in skill_catalogue_from(data_directory).items()}
 
 
 def _credit_guard(

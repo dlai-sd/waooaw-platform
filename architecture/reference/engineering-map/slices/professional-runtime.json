@@ -512,19 +512,19 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "18bdecfc4e2523b7",
-   "lines": 563,
+   "sha": "d6abbb8f76e7425a",
+   "lines": 595,
    "symbols": [
-    "def owner_language:66",
-    "class NoCostedSteps:71",
-    "class HeldSkills:91",
-    "class EmployedStopPort:127",
-    "class BpPolicyPort:182",
-    "class ScopeGeneration:193",
-    "def layer_aware_mint:206",
-    "class EmployedOutcome:223",
-    "class EmployedLoopRuntime:234",
-    "def lines_text:548"
+    "def owner_language:68",
+    "class NoCostedSteps:73",
+    "class HeldSkills:93",
+    "class EmployedStopPort:129",
+    "class BpPolicyPort:184",
+    "class ScopeGeneration:195",
+    "def layer_aware_mint:208",
+    "class EmployedOutcome:225",
+    "class EmployedLoopRuntime:236",
+    "def lines_text:580"
    ]
   },
   {
@@ -581,6 +581,17 @@
     "def is_stale:102",
     "def label_of:111",
     "def classify:117"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/history.py",
+   "sha": "5c0caf392b08bd74",
+   "lines": 181,
+   "symbols": [
+    "def _words:44",
+    "def history_from_snapshot:58",
+    "def _class_of:80",
+    "def select_history:91"
    ]
   },
   {
@@ -645,17 +656,17 @@
   },
   {
    "path": "src/professional-runtime/intelligence/reasoning_contract.py",
-   "sha": "bc379a96430c5cd8",
-   "lines": 314,
+   "sha": "57594930d2c61f99",
+   "lines": 417,
    "symbols": [
-    "def detect_script:66",
-    "def reply_script:78",
-    "def owner_script_fact:85",
-    "def canonical_digest:97",
-    "class ContactTokens:104",
-    "class TurnInputs:150",
-    "class ReasoningRequestBuilder:167",
-    "def decision_schema:270"
+    "def detect_script:85",
+    "def reply_script:97",
+    "def owner_script_fact:104",
+    "def canonical_digest:116",
+    "class ContactTokens:123",
+    "class TurnInputs:169",
+    "class ReasoningRequestBuilder:188",
+    "def decision_schema:373"
    ]
   },
   {
@@ -664,6 +675,16 @@
    "lines": 68,
    "symbols": [
     "class ModelSemanticClassifier:26"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/skill_readiness.py",
+   "sha": "66746e61e5e166a4",
+   "lines": 150,
+   "symbols": [
+    "class SkillInfo:36",
+    "def skill_catalogue_from:44",
+    "def skill_views:80"
    ]
   },
   {
@@ -950,12 +971,12 @@
   },
   {
    "path": "src/professional-runtime/planner_declaration.py",
-   "sha": "06f05741e68934f5",
-   "lines": 174,
+   "sha": "707df8ed43eb950f",
+   "lines": 180,
    "symbols": [
-    "class PlannerDeclarationInvalid:25",
-    "class Capability:30",
-    "class PlannerDeclaration:44"
+    "class PlannerDeclarationInvalid:26",
+    "class Capability:31",
+    "class PlannerDeclaration:46"
    ]
   },
   {
@@ -1773,8 +1794,8 @@
   },
   {
    "path": "src/professional-runtime/trial_planner_runtime.py",
-   "sha": "307f8732d076eb9e",
-   "lines": 1458,
+   "sha": "7930bf364ce435ea",
+   "lines": 1467,
    "symbols": [
     "class PlannerStateUnavailable:92",
     "class AsyncBridge:96",
@@ -1801,18 +1822,19 @@
     "def _bp_post:805",
     "def build_trial_planner_hook:846",
     "def _employed_loop:1005",
-    "def _credit_guard:1128",
-    "def _signed_call:1157",
-    "def _observation_routes:1173",
-    "def _pass_source:1191",
-    "def _trial_observation_handler:1223",
-    "def alert_transport_for:1260",
-    "def _real_spend:1291",
-    "def _real_observation:1321",
-    "def _model:1346",
-    "def reader_timeout:1377",
-    "def reader_settings:1388",
-    "def _reader:1404"
+    "def skill_lines_from:1130",
+    "def _credit_guard:1137",
+    "def _signed_call:1166",
+    "def _observation_routes:1182",
+    "def _pass_source:1200",
+    "def _trial_observation_handler:1232",
+    "def alert_transport_for:1269",
+    "def _real_spend:1300",
+    "def _real_observation:1330",
+    "def _model:1355",
+    "def reader_timeout:1386",
+    "def reader_settings:1397",
+    "def _reader:1413"
    ]
   },
   {
@@ -4584,6 +4606,57 @@
     "def test_the_catalogue_allows_workstreams_alone_and_with_the_other_kinds:36",
     "def test_a_kind_outside_the_closed_list_is_still_refused:42",
     "def test_the_handler_serves_workstreams_when_the_switch_is_on_and_refuses_when_off:47"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc227_capability_discovery.py",
+   "sha": "6188d1a4f6a9f9a3",
+   "lines": 138,
+   "symbols": [
+    "def build:34",
+    "def test_every_declared_capability_describes_itself_within_the_limit:51",
+    "def test_an_invalid_capability_line_is_refused:58",
+    "def test_the_request_carries_each_capability_line_and_falls_back_to_a_readable_name:65",
+    "def test_the_request_names_admitted_skills_with_what_they_do_and_whether_they_can_run:73",
+    "def test_admitted_skill_lines_are_scrubbed_and_bounded:93",
+    "def test_no_skills_means_an_empty_member_not_a_missing_one:101",
+    "def test_every_skill_in_the_manifest_has_a_line_and_skills_without_a_capability_are_still_discoverable:105",
+    "def test_a_missing_manifest_gives_no_lines:114",
+    "def test_l4_v2_text_equals_the_prepared_sql_and_version_1_is_unchanged:118",
+    "def test_l4_v2_makes_owner_words_mandatory_and_keeps_the_authority_rules:128"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc227_history_and_skill_readiness.py",
+   "sha": "f39d13294cec477e",
+   "lines": 343,
+   "symbols": [
+    "def entry:48",
+    "def conversation:59",
+    "def snapshot:67",
+    "def test_the_latest_exchange_is_always_read_even_when_nothing_shares_a_word_with_the_owner:78",
+    "def test_structure_chooses_an_old_exchange_that_shares_no_words_with_the_turn:84",
+    "def test_a_closed_workstream_does_not_pull_its_exchanges_in:103",
+    "def test_a_chosen_exchange_brings_in_what_it_answered:113",
+    "def test_shared_words_help_in_any_script_and_are_never_the_only_signal:122",
+    "def test_history_is_oldest_first_bounded_by_items_and_characters_and_keeps_the_original_wording:129",
+    "def test_a_conversation_is_never_a_decision_or_a_verified_outcome:137",
+    "def _build_args:152",
+    "def test_history_is_its_own_member_and_the_fact_size_limit_is_unchanged:169",
+    "def test_contact_details_in_history_never_reach_the_request:186",
+    "def test_only_this_relationships_fresh_entries_are_read:203",
+    "def test_the_employed_request_carries_the_chosen_history_to_the_model:216",
+    "def _declaration:223",
+    "def _views:227",
+    "def test_the_catalogue_covers_every_skill_with_its_whole_description_and_its_prerequisites:235",
+    "def test_implementation_planner_access_and_execution_are_three_separate_facts_from_existing_mechanisms:247",
+    "def test_a_held_skill_and_an_unmet_requirement_are_reported_as_what_they_are:272",
+    "def test_prerequisites_are_verified_only_by_the_ledger_never_assumed:281",
+    "def test_a_skill_with_no_declared_operation_is_not_implemented:289",
+    "def test_naming_a_skill_adds_no_authority_only_eligible_capabilities_are_offered_and_the_owner_approves:296",
+    "def test_readiness_members_are_closed_words_so_free_text_cannot_ride_in_them:311",
+    "def test_a_caller_that_sends_only_the_earlier_skill_fields_still_builds:318",
+    "def test_the_runtime_builds_skill_views_from_the_admission_and_the_ledger_only:325"
    ]
   },
   {

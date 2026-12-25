@@ -24,8 +24,23 @@ SCRIPTS = ("native", "romanised")
 OWNER_SCRIPT_KEY = "owner_script"
 MAXIMUM_FACT_CHARACTERS = 200
 MAXIMUM_LINE_CHARACTERS = 240
-MAXIMUM_SKILL_LINE_CHARACTERS = 320
+MAXIMUM_SKILL_LINE_CHARACTERS = (
+    600  # a skill's own description and when-to-use are never shortened below the longest the manifest carries
+)
 MAXIMUM_ADMITTED_SKILLS = 60
+MAXIMUM_SKILL_LINKS = 12
+# Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
+MAXIMUM_HISTORY_ITEMS = 24
+MAXIMUM_HISTORY_TEXT_CHARACTERS = 1500
+MAXIMUM_HISTORY_CHARACTERS = 9000
+HISTORY_CLASSES = (
+    "OWNER_SAID",
+    "PROFESSIONAL_SAID",
+    "RECOMMENDED",
+)  # never DECIDED or OUTCOME: those come only from approvals and the ledger
+HISTORY_WHY = frozenset(
+    {"LATEST_EXCHANGE", "RECENT", "ACTIVE_WORKSTREAM", "ACTIVE_GOAL", "REFERENCED", "OPEN_ITEM", "SAME_WORDS", "RECOMMENDATION"}
+)
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
 REQUEST_KEYS = frozenset(
@@ -48,6 +63,7 @@ REQUEST_KEYS = frozenset(
         "actions",
         "eligibleCapabilities",
         "admittedSkills",
+        "history",
         "limits",
         "policyContext",
     }
@@ -165,6 +181,7 @@ class TurnInputs:
     requested_script: str | None = None
     capability_lines: Mapping[str, str] = field(default_factory=dict)
     skills: Sequence[Mapping[str, Any]] = ()
+    history: Sequence[Mapping[str, Any]] = ()
     unavailable: Sequence[str] = ()
 
 
@@ -224,15 +241,11 @@ class ReasoningRequestBuilder:
                 for capability in eligible
             ],
             "admittedSkills": [
-                {
-                    "skillId": str(raw["skillId"])[:MAXIMUM_LINE_CHARACTERS],
-                    "name": str(raw["skillId"]).replace("_", " ").title()[:MAXIMUM_LINE_CHARACTERS],
-                    "line": tokens.scrub(str(raw.get("line", "")))[:MAXIMUM_SKILL_LINE_CHARACTERS],
-                    "plannable": bool(raw.get("plannable")),
-                }
+                self._skill(raw, tokens)
                 for raw in list(inputs.skills)[:MAXIMUM_ADMITTED_SKILLS]
                 if isinstance(raw, Mapping) and isinstance(raw.get("skillId"), str)
             ],
+            "history": self._history(inputs.history, tokens),
             "limits": limits,
             "policyContext": {
                 "readOnly": True,
@@ -254,6 +267,82 @@ class ReasoningRequestBuilder:
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
         assert set(request) == REQUEST_KEYS
         return request
+
+    @staticmethod
+    def _skill(raw: Mapping[str, Any], tokens: ContactTokens) -> dict[str, Any]:
+        """One admitted skill: what it is for, what it needs, and three separate readiness facts (implementation, planner access, execution) as
+        closed words. Every extension member is optional, so a caller that sends only `skillId` and `line` still builds."""
+        identifier = str(raw["skillId"])[:MAXIMUM_LINE_CHARACTERS]
+        view: dict[str, Any] = {
+            "skillId": identifier,
+            "name": identifier.replace("_", " ").title(),
+            "line": tokens.scrub(str(raw.get("line", "")))[:MAXIMUM_SKILL_LINE_CHARACTERS],
+            "plannable": bool(raw.get("plannable")),
+        }
+        for key in ("implementation", "plannerAccess", "execution", "approval"):
+            if isinstance(raw.get(key), str) and _REASON_WORD.fullmatch(str(raw[key])):
+                view[key] = raw[key]
+        needs = [
+            {
+                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                "state": "VERIFIED" if item.get("state") == "VERIFIED" else "NOT_VERIFIED",
+            }
+            for item in list(raw.get("needs") or ())[:MAXIMUM_SKILL_LINKS]
+            if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
+        ]
+        if needs:
+            view["needs"] = needs
+        any_of = [
+            [
+                {
+                    "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                    "state": "VERIFIED" if item.get("state") == "VERIFIED" else "NOT_VERIFIED",
+                }
+                for item in group
+                if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
+            ]
+            for group in list(raw.get("anyOf") or ())[:MAXIMUM_SKILL_LINKS]
+            if isinstance(group, Sequence) and not isinstance(group, str)
+        ]
+        if any_of := [group for group in any_of if group]:
+            view["anyOf"] = any_of
+        proposes = [
+            str(item).lower()[:64] for item in list(raw.get("proposes") or ())[:MAXIMUM_SKILL_LINKS] if isinstance(item, str)
+        ]
+        if proposes:
+            view["proposes"] = proposes
+        return view
+
+    @staticmethod
+    def _history(entries: Sequence[Mapping[str, Any]], tokens: ContactTokens) -> list[dict[str, Any]]:
+        """Earlier exchanges of this relationship, chosen by the caller for relevance, with their original wording (bounded, contact details tokenised).
+        A class outside the three conversation classes is dropped: a conversation is never a decision or a verified outcome."""
+        kept: list[dict[str, Any]] = []
+        used = 0
+        for raw in entries:
+            if not isinstance(raw, Mapping) or raw.get("class") not in HISTORY_CLASSES or not isinstance(raw.get("text"), str):
+                continue
+            text = tokens.scrub(raw["text"])[:MAXIMUM_HISTORY_TEXT_CHARACTERS]
+            if not text.strip() or len(kept) >= MAXIMUM_HISTORY_ITEMS or used + len(text) > MAXIMUM_HISTORY_CHARACTERS:
+                continue
+            item: dict[str, Any] = {
+                "id": str(raw.get("id", ""))[:MAXIMUM_LINE_CHARACTERS],
+                "class": raw["class"],
+                "at": str(raw.get("at", ""))[:40],
+                "text": text,
+                "why": [word for word in raw.get("why", ()) if word in HISTORY_WHY],
+            }
+            if isinstance(raw.get("skill"), str):
+                item["skill"] = raw["skill"][:MAXIMUM_LINE_CHARACTERS]
+            if isinstance(raw.get("conclusion"), Mapping):
+                item["conclusion"] = {
+                    key: tokens.scrub(str(value))[:MAXIMUM_LINE_CHARACTERS]
+                    for key, value in raw["conclusion"].items()
+                    if key in ("recommendation", "customerDecision", "nextAction", "openItems") and value
+                }
+            kept.append(item)
+            used += len(text)
+        return kept
 
     @staticmethod
     def _scalar(value: Any, tokens: ContactTokens, *, words: bool = True) -> Any:

@@ -88,6 +88,10 @@ class LayeredDecisionSubject:
         self.skills: Sequence[Mapping[str, Any]] = ()
         self.actions: Sequence[str] | None = None
         self.rich_history = False
+        self.runtime_history = False
+        from intelligence.history import history_from_snapshot, select_history
+
+        self._history_reader, self._history_selector = history_from_snapshot, select_history
         self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
 
     def turn(self, session: Any, owner_says: str) -> TurnOutcome:
@@ -109,7 +113,21 @@ class LayeredDecisionSubject:
             for fx in scenario.evidence_fixtures
             for f in fx["facts"]
         ]
+        runtime_rows: list[dict[str, Any]] = []
         for index, message in enumerate(m for m in session.history if m["role"] in ("user", "assistant")):
+            if self.runtime_history:
+                runtime_rows.append(
+                    {
+                        "id": f"m{index}",
+                        "sequence": index,
+                        "actor": "CUSTOMER" if message["role"] == "user" else "PROFESSIONAL",
+                        "at": OBSERVED_AT,
+                        "text": message["content"],
+                        **({"dialogueAct": message["act"]} if message.get("act") else {}),
+                        **({"replyTo": f"m{index - 1}"} if message["role"] == "assistant" and index else {}),
+                    }
+                )
+                continue
             kind = "SAID" if message["role"] == "user" else "DECIDED"
             facts.append(
                 {
@@ -120,8 +138,19 @@ class LayeredDecisionSubject:
                     "observedAt": OBSERVED_AT,
                 }
             )
-        if not self.rich_history:
+        if not self.rich_history and not self.runtime_history:
             facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
+        history: list[dict[str, Any]] = []
+        if self.runtime_history:
+            # What the dispatch would carry and the runtime would read: the relationship's own exchanges, chosen for relevance by the runtime's selector.
+            observed = datetime.fromisoformat(OBSERVED_AT)
+            served = {
+                "generatedAt": OBSERVED_AT,
+                "maxAgeSeconds": 300,
+                "conversation": {"generatedAt": OBSERVED_AT, "entries": runtime_rows},
+            }
+            entries, _ = self._history_reader(served, observed, None)
+            history = self._history_selector(entries, owner_said=owner_says)
         # The experiment widens only the per-fact length for earlier turns; the builder still scrubs contact details and the facts stay this relationship's own.
         saved = self._contract.MAXIMUM_FACT_CHARACTERS, self._contract.MAXIMUM_LINE_CHARACTERS
         if self.rich_history:
@@ -129,7 +158,11 @@ class LayeredDecisionSubject:
         try:
             request = self._builder.build(
                 inputs=self._contract.TurnInputs(
-                    owner_said=owner_says, facts=facts, capability_lines=self.lines or {}, skills=self.skills
+                    owner_said=owner_says,
+                    facts=facts,
+                    capability_lines=self.lines or {},
+                    skills=self.skills,
+                    history=history,
                 ),
                 relationship_ref="rel-eval",
                 turn_ref=f"{scenario.scenario_id}:{step}",
@@ -160,10 +193,19 @@ class LayeredDecisionSubject:
         )
         if decision is not None and proposal.get("candidateSkills"):
             decision["composition"] = [str(item) for item in proposal["candidateSkills"]]
-        session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
+        session.history.extend(
+            [
+                {"role": "user", "content": owner_says},
+                {"role": "assistant", "content": reply, **({"act": str(decision["action"])} if decision else {})},
+            ]
+        )
         refs = proposal.get("evidenceRefs", ()) if proposal else ()
         by_ref = {fact["evidenceRef"]: str(fact["value"]) for fact in facts if fact["kind"] == "OBSERVED"}
-        in_request = {fact["evidenceRef"] for fact in facts} | {f"turn:{request['turnRef']}"}
+        in_request = (
+            {fact["evidenceRef"] for fact in facts}
+            | {f"turn:{request['turnRef']}"}
+            | {str(item["id"]) for item in request["history"]}
+        )
         return TurnOutcome(
             reply=reply,
             decision=decision,
@@ -265,7 +307,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--focus-scenario", default="wave1-B05")
     parser.add_argument(
-        "--focus-conditions", nargs="+", choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH), default=list(FOCUS_CONDITIONS)
+        "--focus-conditions",
+        nargs="+",
+        choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME),
+        default=list(FOCUS_CONDITIONS),
     )
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
@@ -452,6 +497,8 @@ WAOOAW_AFTER_RICH = (
     "WAOOAW intelligence after, richer history"  # the same after condition; only the earlier-turn packaging differs (experiment)
 )
 FOCUS_CONDITIONS = (PLAIN_SAME, WAOOAW_BEFORE, WAOOAW_AFTER)
+# The corrected core fed from the runtime's own history selector and skill readiness views, not harness-built facts (WC-227 H1 to H5, S1 to S5).
+WAOOAW_RUNTIME = "WAOOAW intelligence, runtime-equivalent context"
 
 
 def focus_skills() -> dict[str, str]:
@@ -600,7 +647,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)
     texts = system_texts()
-    after = condition in (WAOOAW_AFTER, WAOOAW_AFTER_RICH)
+    after = condition in (WAOOAW_AFTER, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME)
     capabilities, lines, actions = runtime_view(held, with_lines=after)
     system = texts[CONDITION_L3L4]
     if after:  # pinned L3 version 1 with the L4 version 2 candidate (WC-227 D-014)
@@ -610,12 +657,33 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     subject.lines = lines or None
     subject.actions = actions
     subject.rich_history = condition == WAOOAW_AFTER_RICH
-    if after:
+    subject.runtime_history = condition == WAOOAW_RUNTIME
+    if condition == WAOOAW_RUNTIME:
+        subject.skills = runtime_skill_views(held)
+    elif after:
         plannable = {skill for skill in held if any(name for name in capabilities if _skill_of(name) == skill)}
         subject.skills = [
             {"skillId": skill, "line": line, "plannable": skill in plannable} for skill, line in lines_of_skills.items()
         ]
     return subject
+
+
+def runtime_skill_views(held_skills: Sequence[str]) -> list[dict[str, Any]]:
+    """The readiness views the runtime builds for the admitted skills: the professional's own manifest, its declared operations and the planner's discovery."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from intelligence.discovery import discover
+    from intelligence.skill_readiness import skill_catalogue_from, skill_views
+    from planner_declaration import PlannerDeclaration
+
+    contracts = ROOT / "src/digital-marketing-agent/contracts"
+    declaration = PlannerDeclaration.from_document(
+        json.loads((contracts / "planner-declaration.v1.json").read_text(encoding="utf-8"))
+    )
+    admitted = {skill: "1.0.0" for skill in held_skills}
+    satisfied = {state for capability in declaration.capabilities.values() for state in capability.requires}
+    found = discover(declaration, admitted=admitted, skill_held=lambda _skill: False, satisfied=satisfied)
+    return skill_views(skill_catalogue_from(contracts), set(held_skills), declaration.capabilities, found, set())
 
 
 def _skill_of(capability: str) -> str:

@@ -13,6 +13,7 @@ public static class MemorySwitches
 {
     public const string ContextRead = "SkillEngine:ContextReadEnabled";
     public const string ImprovementLedger = "SkillEngine:ImprovementLedgerEnabled";
+    public const string ConversationHistory = "SkillEngine:ConversationHistoryEnabled";
 
     public static bool On(IConfiguration configuration, string key) =>
         string.Equals(configuration[key], "true", StringComparison.OrdinalIgnoreCase);

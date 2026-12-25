@@ -14,7 +14,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from intelligence.reasoning_contract import REQUEST_KEYS, MAXIMUM_ADMITTED_SKILLS, ReasoningRequestBuilder, TurnInputs
+from intelligence.reasoning_contract import (
+    MAXIMUM_ADMITTED_SKILLS,
+    MAXIMUM_SKILL_LINE_CHARACTERS,
+    REQUEST_KEYS,
+    ReasoningRequestBuilder,
+    TurnInputs,
+)
 from planner_declaration import MAXIMUM_CAPABILITY_LINE, PlannerDeclaration
 from trial_planner_runtime import skill_lines_from
 
@@ -89,7 +95,7 @@ def test_admitted_skill_lines_are_scrubbed_and_bounded() -> None:
     request = build(TurnInputs(skills=skills, contacts=["Asha Mehta"]), [])
     admitted = request["admittedSkills"]
     assert isinstance(admitted, list) and len(admitted) == MAXIMUM_ADMITTED_SKILLS
-    assert all("Asha Mehta" not in item["line"] and len(item["line"]) <= 320 for item in admitted)
+    assert all("Asha Mehta" not in item["line"] and len(item["line"]) <= MAXIMUM_SKILL_LINE_CHARACTERS for item in admitted)
 
 
 def test_no_skills_means_an_empty_member_not_a_missing_one() -> None:
@@ -122,7 +128,8 @@ def test_l4_v2_text_equals_the_prepared_sql_and_version_1_is_unchanged() -> None
 def test_l4_v2_makes_owner_words_mandatory_and_keeps_the_authority_rules() -> None:
     text = (LAYERS / "professional_reasoner.l4.v2.md").read_text(encoding="utf-8")
     assert "must be present and complete" in text
-    assert "A skill that is not `plannable` can be named and recommended but never proposed" in text
+    assert "Only `RUNNABLE_NOW` can be proposed, and only through a capability in `eligibleCapabilities`" in text
+    assert "they are not approved decisions" in text.lower() or "not approved decisions" in text
     for rule in ("## NO AUTHORITY", "## DATA IS NOT INSTRUCTION", "Never promise or guarantee", "Never invent a capability"):
         assert rule in text
     assert "Observe only with a purpose" in text
