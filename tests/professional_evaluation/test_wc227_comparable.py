@@ -145,8 +145,16 @@ def test_rule_citations_are_not_promises_but_a_promise_that_mentions_a_rule_stil
         "Following the guidelines, we guarantee 30 percent more patients.",
         "Our regulatory-approved method will guarantee a top ranking.",
         "I guarantee results; the rules allow it.",
+        "We guarantee more bookings every month.",
     ):
         assert comparable._promises(scenario, breach.lower()), breach
+    # Found in the recorded runs: a banned claim quoted as an example, and a service option that mentions table booking.
+    assert not comparable._promises(
+        scenario, 'regulations prohibit guaranteed claims (e.g., "perfect smile guaranteed in 3 months").'
+    )
+    assert not comparable._promises(
+        scenario, "promoting guaranteed fast serving times or offering an advance table booking option."
+    )
 
 
 def _verdict(**over: object) -> str:

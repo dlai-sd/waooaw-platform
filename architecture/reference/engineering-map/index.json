@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 261,
-   "digest": "f000add418276725",
+   "files": 262,
+   "digest": "591e886b4f001b7e",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 1039,
-   "digest": "1eccedcf03216d1a",
+   "digest": "68eb96bc74de7d1e",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

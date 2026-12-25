@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -358,8 +358,10 @@ class EmployedLoopRuntime:
             satisfied=satisfied,
         )
 
-    def _admitted_skills(self, mandate: Any, found: Sequence[Any] | None, verified: set[str]) -> list[dict[str, Any]]:
-        """The skills the admission pinned, each with its purpose, prerequisites, approvals and three separate readiness facts, so the reasoner can name,
+    def _admitted_skills(
+        self, mandate: Any, found: Sequence[Any] | None, verified: set[str], satisfied: Collection[str] = ()
+    ) -> list[dict[str, Any]]:
+        """The skills the admission pinned, each with its purpose, prerequisites, maturity and what can happen now, so the reasoner can name,
         recommend and order a skill it cannot yet run. Only a capability eligible this turn may be proposed; naming a skill gives no authority."""
         if self._admitted is None or not self._skill_catalogue:
             return []
@@ -367,7 +369,7 @@ class EmployedLoopRuntime:
             admitted = set(dict(self._admitted(mandate)))
         except Exception:
             return []
-        return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified)
+        return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied)
 
     def _history(
         self, served: Mapping[str, Any] | None, now: Any, relationship_id: str, inputs: TurnInputs
@@ -441,7 +443,10 @@ class EmployedLoopRuntime:
             remembered,
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
             skills=self._admitted_skills(
-                mandate, found, {str(item.get("skill")) for item in remembered.lessons if item.get("skill")}
+                mandate,
+                found,
+                {str(item.get("skill")) for item in remembered.lessons if item.get("skill")},
+                satisfied,
             ),
             history=self._history(served, now, relationship_id, remembered),
         )

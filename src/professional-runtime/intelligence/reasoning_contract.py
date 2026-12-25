@@ -30,7 +30,7 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
 MAXIMUM_ADMITTED_SKILLS = 60
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
-MAXIMUM_HISTORY_ITEMS = 24
+MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
 MAXIMUM_HISTORY_TEXT_CHARACTERS = 1500
 MAXIMUM_HISTORY_CHARACTERS = 9000
 HISTORY_CLASSES = (
@@ -39,8 +39,19 @@ HISTORY_CLASSES = (
     "RECOMMENDED",
 )  # never DECIDED or OUTCOME: those come only from approvals and the ledger
 HISTORY_WHY = frozenset(
-    {"LATEST_EXCHANGE", "RECENT", "ACTIVE_WORKSTREAM", "ACTIVE_GOAL", "REFERENCED", "OPEN_ITEM", "SAME_WORDS", "RECOMMENDATION"}
-)
+    {
+        "OWNER_STATEMENT",
+        "REVISITED",
+        "LATEST_EXCHANGE",
+        "ACTIVE_WORKSTREAM",
+        "ACTIVE_GOAL",
+        "REFERENCED",
+        "EARLIER_STATEMENT",
+        "OPEN_ITEM",
+        "SAME_WORDS",
+        "RECOMMENDATION",
+    }
+)  # why the selector chose an item: for tests and telemetry, never sent to the model
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
 REQUEST_KEYS = frozenset(
@@ -270,18 +281,27 @@ class ReasoningRequestBuilder:
 
     @staticmethod
     def _skill(raw: Mapping[str, Any], tokens: ContactTokens) -> dict[str, Any]:
-        """One admitted skill: what it is for, what it needs, and three separate readiness facts (implementation, planner access, execution) as
-        closed words. Every extension member is optional, so a caller that sends only `skillId` and `line` still builds."""
+        """One admitted skill: what it is for, what it needs first, and two readiness facts as closed words: `execution` (what can happen now) and `maturity`
+        (how far the skill's own instructions and operations have been built, from the maturity derivation). `waitingFor` names the capability
+        requirements not yet met. Every extension member is optional, so a caller that sends only `skillId` and `line` still builds."""
         identifier = str(raw["skillId"])[:MAXIMUM_LINE_CHARACTERS]
         view: dict[str, Any] = {
             "skillId": identifier,
             "name": identifier.replace("_", " ").title(),
             "line": tokens.scrub(str(raw.get("line", "")))[:MAXIMUM_SKILL_LINE_CHARACTERS],
-            "plannable": bool(raw.get("plannable")),
         }
-        for key in ("implementation", "plannerAccess", "execution", "approval"):
+        if "plannable" in raw:
+            view["plannable"] = bool(raw["plannable"])
+        for key in ("execution", "maturity"):
             if isinstance(raw.get(key), str) and _REASON_WORD.fullmatch(str(raw[key])):
                 view[key] = raw[key]
+        waiting = [
+            str(item)
+            for item in list(raw.get("waitingFor") or ())[:MAXIMUM_SKILL_LINKS]
+            if isinstance(item, str) and _REASON_WORD.fullmatch(item)
+        ]
+        if waiting:
+            view["waitingFor"] = waiting
         needs = [
             {
                 "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
@@ -306,11 +326,6 @@ class ReasoningRequestBuilder:
         ]
         if any_of := [group for group in any_of if group]:
             view["anyOf"] = any_of
-        proposes = [
-            str(item).lower()[:64] for item in list(raw.get("proposes") or ())[:MAXIMUM_SKILL_LINKS] if isinstance(item, str)
-        ]
-        if proposes:
-            view["proposes"] = proposes
         return view
 
     @staticmethod
@@ -330,7 +345,6 @@ class ReasoningRequestBuilder:
                 "class": raw["class"],
                 "at": str(raw.get("at", ""))[:40],
                 "text": text,
-                "why": [word for word in raw.get("why", ()) if word in HISTORY_WHY],
             }
             if isinstance(raw.get("skill"), str):
                 item["skill"] = raw["skill"][:MAXIMUM_LINE_CHARACTERS]

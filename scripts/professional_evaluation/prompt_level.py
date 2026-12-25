@@ -691,7 +691,10 @@ def runtime_skill_views(held_skills: Sequence[str]) -> list[dict[str, Any]]:
     admitted = {skill: "1.0.0" for skill in held_skills}
     satisfied = {state for capability in declaration.capabilities.values() for state in capability.requires}
     found = discover(declaration, admitted=admitted, skill_held=lambda _skill: False, satisfied=satisfied)
-    return skill_views(skill_catalogue_from(contracts), set(held_skills), declaration.capabilities, found, set())
+    maturity = ROOT / "architecture/reference/ai-native/skill-maturity-inventory.v1.json"
+    return skill_views(
+        skill_catalogue_from(contracts, maturity), set(held_skills), declaration.capabilities, found, set(), satisfied
+    )
 
 
 def _skill_of(capability: str) -> str:

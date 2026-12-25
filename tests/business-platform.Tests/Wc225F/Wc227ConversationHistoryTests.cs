@@ -6,6 +6,7 @@ using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.Context;
 using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.TrialPass;
+using Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests.Wc225F;
@@ -162,5 +163,80 @@ public sealed class Wc227ConversationHistoryTests
         var mapped = ConversationHistoryReader.Map([Row(1, "CUSTOMER", "", Guid.NewGuid())]);
 
         Assert.Empty(mapped);
+    }
+
+    private static ConversationMessage StoredRow(
+        Guid tenant,
+        Guid relationship,
+        long sequence,
+        string actor,
+        string text,
+        Guid conversation
+    ) =>
+        new()
+        {
+            Sequence = sequence,
+            Actor = actor,
+            ConversationId = conversation,
+            RelationshipId = relationship,
+            TenantId = tenant,
+            ContentJson = $"[{{\"text\":{System.Text.Json.JsonSerializer.Serialize(text)}}}]",
+            AcceptedAt = Wc225Kit.Now.AddMinutes(sequence),
+        };
+
+    [Fact]
+    public async Task TheStoreQueryReturnsOnlyThisTenantsAndRelationshipsCustomerAndProfessionalMessages()
+    {
+        var factory = new ConversationFitnessDbFactory($"history-{Guid.NewGuid()}");
+        var conversation = Guid.NewGuid();
+        await using (var db = factory.CreateDbContext())
+        {
+            db.Messages.AddRange(
+                StoredRow(Wc225Kit.TenantA, Wc225Kit.Rel1, 1, "CUSTOMER", "mine: no discounts on the thali", conversation),
+                StoredRow(Wc225Kit.TenantA, Wc225Kit.Rel1, 2, "PROFESSIONAL", "mine: understood", conversation),
+                StoredRow(Wc225Kit.TenantA, Wc225Kit.Rel1, 3, "SYSTEM", "mine: system notice", conversation),
+                StoredRow(Wc225Kit.TenantA, Wc225Kit.Rel2, 1, "CUSTOMER", "other relationship of the same tenant", Guid.NewGuid()),
+                StoredRow(Wc225Kit.TenantB, Wc225Kit.Rel1, 1, "CUSTOMER", "same relationship id under another tenant", Guid.NewGuid())
+            );
+            await db.SaveChangesAsync();
+        }
+
+        var read = await new ConversationHistoryReader(factory).ReadAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            default
+        );
+
+        Assert.Equal(
+            ["mine: no discounts on the thali", "mine: understood"],
+            read.Select(entry => entry.Text).ToArray()
+        );
+        Assert.Equal(read[0].Id, read[1].ReplyTo);
+        Assert.All(read, entry => Assert.Equal(Wc225Kit.Rel1.ToString(), entry.RelationshipId));
+    }
+
+    [Fact]
+    public async Task TheStoreQueryReadsAtMostTheNewestMessagesAndReturnsThemOldestFirst()
+    {
+        var factory = new ConversationFitnessDbFactory($"history-{Guid.NewGuid()}");
+        var conversation = Guid.NewGuid();
+        await using (var db = factory.CreateDbContext())
+        {
+            for (var number = 1; number <= ConversationHistoryReader.MaximumMessages + 10; number++)
+                db.Messages.Add(
+                    StoredRow(Wc225Kit.TenantA, Wc225Kit.Rel1, number, number % 2 == 1 ? "CUSTOMER" : "PROFESSIONAL", $"message {number}", conversation)
+                );
+            await db.SaveChangesAsync();
+        }
+
+        var read = await new ConversationHistoryReader(factory).ReadAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            default
+        );
+
+        Assert.Equal(ConversationHistoryReader.MaximumMessages, read.Count);
+        Assert.Equal("message 11", read[0].Text);
+        Assert.Equal($"message {ConversationHistoryReader.MaximumMessages + 10}", read[^1].Text);
     }
 }

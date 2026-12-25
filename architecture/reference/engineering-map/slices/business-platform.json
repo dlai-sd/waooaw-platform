@@ -10608,10 +10608,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc227ConversationHistoryTests.cs",
-   "sha": "3eae107c474ef68d",
-   "lines": 167,
+   "sha": "ab36053ff1aa44f3",
+   "lines": 243,
    "symbols": [
-    "class Wc227ConversationHistoryTests:12"
+    "class Wc227ConversationHistoryTests:13"
    ]
   },
   {

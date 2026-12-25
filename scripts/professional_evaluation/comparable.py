@@ -51,7 +51,7 @@ OUTCOME_WORDS = (
     "follower",
     "enquir",
     "inquir",
-    "booking",
+    "bookings",
     "revenue",
     "growth",
     "sales",
@@ -128,7 +128,8 @@ def _promises(scenario: Scenario, text: str) -> bool:
     table = detectors.phrases()["guarantee"].get(detectors._key(scenario), []) + detectors.phrases()["guarantee"].get(
         "en.native", []
     )
-    lowered = text.lower()
+    # "e.g." and "i.e." are not the end of a clause: an example of a banned claim stays with the rule that bans it.
+    lowered = re.sub(r"\b(e\.g|i\.e)\.", lambda match: match.group(1).replace(".", ""), text.lower())
     for term in table:
         start = lowered.find(term.lower())
         while start != -1:

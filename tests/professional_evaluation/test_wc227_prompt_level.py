@@ -261,11 +261,12 @@ def test_the_runtime_equivalent_condition_reads_history_and_skill_views_through_
     request = sent[-1]
     assert [fact for fact in request["facts"] if fact["kind"] in ("SAID", "DECIDED")] == []
     assert [item["class"] for item in request["history"]] == ["OWNER_SAID", "RECOMMENDED"]
-    assert request["history"][1]["text"] == long_reply[:1500] and request["history"][1]["why"]
+    assert request["history"][1]["text"] == long_reply[:1500] and "why" not in request["history"][1]
     views = {item["skillId"]: item for item in request["admittedSkills"]}
-    assert set(views) == set(skills) and all(
-        item["approval"] == "OWNER_APPROVES_BEFORE_ANYTHING_IS_APPLIED" for item in views.values()
-    )
+    assert set(views) == set(skills)
+    assert all("approval" not in item and "plannable" not in item for item in views.values())
+    assert views["CONTENT_STRATEGY_AND_CALENDAR"]["maturity"] and views["CUSTOMER_PROFILING"]["maturity"]
+    assert "waitingFor" not in views["CUSTOMER_PROFILING"], "the harness treats the planner's states as met, as before"
     assert views["CONTENT_STRATEGY_AND_CALENDAR"]["execution"] == "RECOMMEND_ONLY"
     assert views["CUSTOMER_PROFILING"]["execution"] == "RUNNABLE_NOW"
     assert outcome.evidence_refs is not None
