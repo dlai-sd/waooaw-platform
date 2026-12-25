@@ -15,7 +15,7 @@ evidence_dir="${root}/test-results/wc227-postgres"
 image="${WC227_POSTGRES_IMAGE:-pgvector/pgvector:pg16}"
 runner="${WAOOAW_RUNNER_DOTNET_IMAGE:-waooaw-platform-test-runner-dotnet:local}"
 password="wc227-local-validation-only"
-expected_tests=3
+expected_tests=5
 
 cleanup() {
   docker rm -f "${database}" >/dev/null 2>&1 || true
