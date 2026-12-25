@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable, Mapping, Sequence
+import re
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +23,7 @@ from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
+    LAYER,
     EmployedModelPort,
     LocalSettler,
     LoopOff,
@@ -29,11 +31,13 @@ from intelligence.employed_model_port import (
 )
 from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
+from intelligence.history import history_from_snapshot, select_history
+from intelligence.skill_readiness import SkillInfo, skill_views
 from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
 from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
-from intelligence.semantic_classifier import ModelSemanticClassifier
+from intelligence.semantic_classifier import GUARD_LAYER, ModelSemanticClassifier
 from intelligence.text_gate import TextGate
 from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
@@ -46,6 +50,7 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    skill_readiness_from_snapshot,
 )
 from owner_notifications import BusinessPlatformCallError
 from planner_declaration import PlannerDeclaration
@@ -66,6 +71,39 @@ LANGUAGES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
 def owner_language(raw: str | None) -> str:
     """The loop's language key (`en-IN`, `hi-IN`, `mr-IN`) of the language the conversation message carries."""
     return LANGUAGES.get((raw or "en").split("-")[0].lower(), "en-IN")
+
+
+_PIN = re.compile(r"^[a-z][a-z_]{2,40}@[1-9][0-9]{0,3}$")
+
+
+@dataclass(frozen=True)
+class LayerPins:
+    """The prompt layers an employed turn names, as published pins. The defaults are the delivered pins, so a runtime with no setting behaves as before. The
+    reasoner text that carries the owner points is named only when Business Platform says in the context it served that it records what the owner states
+    (`ownerMemory`); its own pass check refuses that pin otherwise, so the two can never disagree. A rollback is a setting change back to the earlier pins."""
+
+    reasoner: str = LAYER
+    reasoner_owner_points: str | None = None
+    guard: str = GUARD_LAYER
+
+    def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
+        if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
+            return self.reasoner_owner_points
+        return self.reasoner
+
+    @classmethod
+    def from_environment(cls, environ: Mapping[str, str]) -> LayerPins:
+        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN and EMPLOYED_GUARD_PIN; a value that is not a pin is ignored."""
+
+        def pin(name: str, default: str | None) -> str | None:
+            value = environ.get(name, "")
+            return value if _PIN.fullmatch(value) else default
+
+        return cls(
+            reasoner=pin("EMPLOYED_REASONER_PIN", LAYER) or LAYER,
+            reasoner_owner_points=pin("EMPLOYED_REASONER_OWNER_POINTS_PIN", None),
+            guard=pin("EMPLOYED_GUARD_PIN", GUARD_LAYER) or GUARD_LAYER,
+        )
 
 
 class NoCostedSteps:
@@ -229,6 +267,8 @@ class EmployedOutcome:
     verifications: dict[int, StepVerification] = field(default_factory=dict)
     # The additive `reasoningSpend` of the terminal event: Business Platform settles min(units, held) and releases the rest.
     reasoning_spend: dict[str, Any] | None = None
+    # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
+    owner_points: list[dict[str, str]] = field(default_factory=list)
 
 
 class EmployedLoopRuntime:
@@ -269,7 +309,11 @@ class EmployedLoopRuntime:
         credit_guard: Callable[[str, Sequence[tuple[str, int]]], Mapping[str, Any]] | None = None,
         employed_hold: bool = False,
         clock: Callable[[], datetime] | None = None,
+        skill_catalogue: Mapping[str, SkillInfo] | None = None,
+        layer_pins: LayerPins | None = None,
     ) -> None:
+        self._layer_pins = layer_pins or LayerPins()
+        self._skill_catalogue = dict(skill_catalogue or {})
         self._employed_hold = employed_hold
         self._clock = clock
         self._admitted, self._context_entries, self._ledger_answer = admitted, context_entries, ledger_answer
@@ -354,6 +398,33 @@ class EmployedLoopRuntime:
             satisfied=satisfied,
         )
 
+    def _admitted_skills(
+        self,
+        mandate: Any,
+        found: Sequence[Any] | None,
+        verified: Collection[str],
+        satisfied: Collection[str] = (),
+        approved: Collection[str] = (),
+    ) -> list[dict[str, Any]]:
+        """The skills the admission pinned, each with its purpose, prerequisites, maturity and what can happen now, so the reasoner can name,
+        recommend and order a skill it cannot yet run. Only a capability eligible this turn may be proposed; naming a skill gives no authority."""
+        if self._admitted is None or not self._skill_catalogue:
+            return []
+        try:
+            admitted = set(dict(self._admitted(mandate)))
+        except Exception:
+            return []
+        return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
+
+    def _history(
+        self, served: Mapping[str, Any] | None, now: Any, relationship_id: str, inputs: TurnInputs
+    ) -> list[dict[str, Any]]:
+        """The earlier exchanges of this relationship the dispatch carried, chosen for relevance to this turn; none when the section is absent or stale."""
+        entries, _fresh = history_from_snapshot(served, now, relationship_id)
+        return select_history(
+            entries, owner_said=inputs.owner_said, goals=inputs.goals, workstreams=inputs.workstreams, decisions=inputs.decisions
+        )
+
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
         if not self.enabled():
@@ -366,10 +437,17 @@ class EmployedLoopRuntime:
         owner_said = body.content.text
         policy_handler = PolicyToolHandler(cast(PolicyPort, self._policy_port), enabled=self._policy_port is not None)
         satisfied: Any
+        offered: list[dict[str, str]] = []
         try:
             planner_context = self._contexts.snapshot(relationship_id, now)
             snapshot_domain = planner_context.domain
             satisfied = getattr(planner_context, "satisfied", frozenset())
+            confirmed: Collection[str] = getattr(planner_context, "competitor_targets_confirmed", frozenset())
+            offered = [
+                {"target": item.target_ref, "capabilityId": item.capability_id, "purpose": item.purpose}
+                for item in getattr(planner_context, "observe_targets", ())
+                if not item.competitor or item.target_ref in confirmed  # an unconfirmed competitor read is never offered
+            ]
         except Exception:
             snapshot_domain, satisfied = None, frozenset()
         policy = PolicyToolCheck(
@@ -412,7 +490,15 @@ class EmployedLoopRuntime:
         planner_stop = PausableStop(stop, type_id, read_pause)
         found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
         discovered = None if found is None else set(eligible_ids(found))
-        inputs = self._remembered(relationship_id, now, owner_said, served)
+        remembered = self._remembered(relationship_id, now, owner_said, served)
+        verified, approved = skill_readiness_from_snapshot(served, now)
+        inputs = replace(
+            remembered,
+            capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
+            skills=self._admitted_skills(mandate, found, verified, satisfied, approved),
+            history=self._history(served, now, relationship_id, remembered),
+            observe_targets=tuple(offered),
+        )
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -430,6 +516,7 @@ class EmployedLoopRuntime:
                 item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
             ],
             actions=self._declaration.actions,
+            layer=self._layer_pins.reasoner_for(served),
         )
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
@@ -437,7 +524,22 @@ class EmployedLoopRuntime:
             self._guards_for(domain),
             self._declaration.texts,
             policy,
-            ModelSemanticClassifier(port),
+            ModelSemanticClassifier(
+                port,
+                layer=self._layer_pins.guard,
+                context=lambda: {
+                    "ownerSaid": inputs.owner_said,
+                    "facts": [
+                        f"{item.get('key', '')}: {item.get('value', '')}" for item in inputs.facts if isinstance(item, Mapping)
+                    ],
+                    # what the professional holds is a platform fact: describing what a held skill does is supported
+                    "skills": [
+                        f"{str(item.get('skillId', '')).replace('_', ' ').title()}: {item.get('line', '')}"
+                        for item in inputs.skills
+                        if isinstance(item, Mapping) and item.get("skillId")
+                    ],
+                },
+            ),
             self._counter,
         )
         digesting = DigestingModel(port)
@@ -496,7 +598,7 @@ class EmployedLoopRuntime:
         except Exception:
             halted = True
         # A stopped relationship is not asked anything more: the verifier is not called and every verdict reads INDETERMINATE.
-        verified = verify_executions(
+        verdicts = verify_executions(
             self._declaration,
             result.records,
             None if halted else verify,
@@ -504,11 +606,11 @@ class EmployedLoopRuntime:
             language=wake.language,
             script=wake.script,
         )
-        lines = (*lines, *(item.line for item in verified.values()))
+        lines = (*lines, *(item.line for item in verdicts.values()))
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
             decision = record.get("decision") or {}
-            checked = verified.get(int(record["stepIndex"]))
+            checked = verdicts.get(int(record["stepIndex"]))
             built = build_turn_record(
                 record,
                 binding=binding,
@@ -540,8 +642,9 @@ class EmployedLoopRuntime:
             port.spent_paise,
             recorder.settled.get(reservation.reservation_id, 0),
             records,
-            verified,
+            verdicts,
             reasoning_spend,
+            list(port.owner_points),
         )
 
 
@@ -554,6 +657,7 @@ __all__ = [
     "EmployedLoopRuntime",
     "EmployedOutcome",
     "EmployedStopPort",
+    "LayerPins",
     "NoCostedSteps",
     "ScopeGeneration",
     "layer_aware_mint",

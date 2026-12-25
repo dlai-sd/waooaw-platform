@@ -163,7 +163,7 @@ def test_the_assembled_pilot_answers_what_the_professional_asks_correlates_every
 
 
 def test_the_pilot_scope_cap_halts_a_larger_run_before_it_is_passed(tmp_path: Path, snapshot: Any) -> None:
-    platform = ScriptedPlatform(settled_paise=6_000)  # 60 rupees a turn: the cap is reached after ten turns
+    platform = ScriptedPlatform(settled_paise=8_000)  # 80 rupees a turn: the INR 800 cap is reached after ten turns
     ledger, budget, subject, _driver, _reader = _assemble(tmp_path, platform)
     records = run_suite(
         subject, pilot.load_pilot_scenarios(), snapshot, budget=budget, binding="b" * 64, binding_completeness="FULL"

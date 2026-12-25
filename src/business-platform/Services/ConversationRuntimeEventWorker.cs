@@ -15,9 +15,95 @@ public sealed class ConversationRuntimeEventWorker(
     TimeProvider clock,
     ILogger<ConversationRuntimeEventWorker> logger,
     ConversationRuntimeWorkScope? runtimeScope = null,
-    TrialPass.IProfessionalReasoningReservations? allowance = null
+    TrialPass.IProfessionalReasoningReservations? allowance = null,
+    Context.IOwnerStatementRecorder? ownerStatements = null,
+    Context.IMessageReferenceWriter? messageReferences = null
 )
 {
+    // H5: the owner's message and the professional's reply of this execution are tied to the goal and workstream the relationship already has for the
+    // conversation's skill, where an authoritative record names one. A failure here never stops event ingestion.
+    private async Task RecordMessageReferencesAsync(
+        ConversationStoreDbContext db,
+        ConversationRuntimeSource origin,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var input = await db
+                .Messages.AsNoTracking()
+                .Where(message =>
+                    message.TenantId == origin.Caller.TenantId
+                    && message.MessageId == origin.MessageId
+                )
+                .Select(message => message.SkillId)
+                .FirstOrDefaultAsync(cancellationToken);
+            var reply = await db
+                .Executions.AsNoTracking()
+                .Where(row =>
+                    row.TenantId == origin.Caller.TenantId && row.ExecutionId == origin.ExecutionId
+                )
+                .Select(row => row.RuntimeReplyMessageId)
+                .FirstOrDefaultAsync(cancellationToken);
+            var ids = new List<Guid> { origin.MessageId };
+            if (reply is { } replyId)
+                ids.Add(replyId);
+            await messageReferences!.WriteAsync(
+                db,
+                origin.Caller.TenantId,
+                origin.Caller.RelationshipId,
+                input ?? "",
+                ids,
+                cancellationToken
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                "Message references were not recorded: {Type}.",
+                error.GetType().Name
+            );
+        }
+    }
+
+    // Founder decision D1: what the owner explicitly said that the reasoner proposed to remember. A failure here never stops event ingestion.
+    private async Task RecordOwnerStatementsAsync(
+        ConversationStoreDbContext db,
+        ConversationRuntimeSource origin,
+        System.Text.Json.JsonElement data,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            data.ValueKind != System.Text.Json.JsonValueKind.Object
+            || !data.TryGetProperty("ownerPoints", out _)
+        )
+            return;
+        try
+        {
+            var content = await db
+                .Messages.AsNoTracking()
+                .Where(message =>
+                    message.TenantId == origin.Caller.TenantId
+                    && message.MessageId == origin.MessageId
+                )
+                .Select(message => message.ContentJson)
+                .FirstOrDefaultAsync(cancellationToken);
+            await ownerStatements!.RecordAsync(
+                origin.Caller.TenantId,
+                origin.Caller.RelationshipId,
+                origin.MessageId,
+                Context.ConversationHistoryReader.TextOf(content ?? "[]"),
+                data,
+                cancellationToken
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogWarning("Owner statements were not recorded: {Type}.", error.GetType().Name);
+        }
+    }
+
     // WC-221 C-04: consecutive "the runtime does not know this execution" answers after which the execution is closed.
     internal const int MaximumUnknownExecutionAnswers = 5;
     internal const string ExecutionUnknownSignal = "RUNTIME_EXECUTION_UNKNOWN";
@@ -82,6 +168,10 @@ public sealed class ConversationRuntimeEventWorker(
             {
                 RequireAuthority();
                 await ingestion.ApplyAsync(origin, value, cancellationToken);
+                if (ownerStatements is not null && value.EventType == "execution.completed")
+                    await RecordOwnerStatementsAsync(db, origin, value.Data, cancellationToken);
+                if (messageReferences is not null && value.EventType == "execution.completed")
+                    await RecordMessageReferencesAsync(db, origin, cancellationToken);
                 if (
                     allowance is not null
                     && value.EventType

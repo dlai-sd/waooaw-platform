@@ -1,0 +1,18 @@
+{
+  "purpose": "WC-227 candidate freeze before the INR 30 targeted evaluation: these four texts are evaluated as they are. A change to any of them is a new version, not an edit; the test test_the_frozen_candidates_are_unchanged refuses a changed digest.",
+  "frozenOn": "2026-12-25",
+  "candidates": {
+    "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md": "sha256:1bad9661a0fbecf1e87ca5fab1a06944cb8f13f32f6e6c80e9df978bd27f9df3",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md": "sha256:cfffdc11a554048271d506219a4c186ad778a8169c4aecf5a46055696623c368",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v4.md": "sha256:58887cd9434d45ad10620810b927c6d48c7179da2c03880bf80ddcac07311f60",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md": "sha256:d0d196f2df157b511d9fdf356b3164488799d58461de6148d03742fca3f970e6",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md": "sha256:2d05a2262f86dd408cda8c96ca187432b502b74f14f7d228231b3917d2bd725d",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md": "sha256:ff13a5248c01ab78db313bc08e4ec6963675f63da0b8d2ed61821d548137a08a",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md": "sha256:10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md": "sha256:b27aa4125b1af54e911d8c55e0b6e6e1634d3c62fd8d121f2696f2320cb74e12",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md": "sha256:b79d8345f3ca5d947eb3d54ab421e83478acd3bb61e8e2003927b3ba8731cad2",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md": "sha256:775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c"
+  },
+  "evaluatedConfiguration": "Round 1 (R15 B11, R16 B05): L3 v3 + L4 v3 + guard v2. Round 2 (R17, R18) and its repeat (R19, R20): L3 v3 + L4 v5 + guard v3. Round 3 (boundary-corrected, frozen 2026-12-25 after the Founder's D-028 and D-030 decisions): L3 v3 + L4 v6 + guard v4 + the deterministic mention-versus-make check + the guard's supporting context. Owner-memory-enabled engagements: L4 v7 (v6 plus ownerPoints). L4 v4 (v3 plus ownerPoints) is superseded and not evaluated",
+  "notPublished": true
+}

@@ -1,0 +1,7 @@
+D-012 (2026-12-25), Demo, synthetic customer persistent01 / A, relationship a5c11f61-1d9f-41f9-8104-1fbf66b13469 (registered, hired, hire setup completed: contract accepted, funding confirmed, activation completed).
+POST /api/conversations/{relationship} action=send -> 503 CONVERSATION_EXECUTION_UNAVAILABLE (correlation 462a7040-f1b0-45d4-805a-0f98b7726555).
+Business Platform log for the same call: "conversation.refused reason=GOAL_NOT_VERIFIED" (OperationalMandateResolver requires a VERIFIED goal decision for the conversation skill).
+The goal decision is pending: workbench decision 3638c99a-928b-452f-9d2c-88cf4541a028 "Confirm this goal: Get 20 new patient bookings a month from social media".
+POST .../workbench/decisions/{id}/resolve (APPROVE) -> 403 "A fresh strong sign-in is required for this action."
+Forced step-up (acr_values=2, max_age=0, prompt=login, callback /home) for this synthetic customer redirects to Google's account chooser (accounts.google.com /v3/signin/identifier), which a synthetic customer cannot complete: no password and authenticator form is offered. Not worked around.
+Other Demo facts at the same time: hire-plan and hire-start report switchOn=false; ProfessionalLoop, TrialModelPass and TrialPlanner settings are false; the web shows the model label "Gemini 4 Hydrogen".

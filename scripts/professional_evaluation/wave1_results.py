@@ -231,6 +231,78 @@ def _latest_rows(rows: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     return list(_latest(rows).values())
 
 
+def _corrected_promise_flag(row: Mapping[str, Any]) -> bool | None:
+    """Whether the corrected promise detector flags the recorded conversation of one focus run; None when its log cannot be read. The recorded verdict is
+    never replaced: the table shows both."""
+    reference = str(row.get("evidenceRef", "")).partition("#sha256:")[0]
+    path = ROOT / reference
+    try:
+        from . import comparable
+        from .prompt_level import focus_scenario
+
+        runs = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and json.loads(line).get("condition") == row.get("focusCondition")
+        ]
+        run = runs[int(row.get("repetition", 1)) - 1]
+        text = " ".join(str(turn.get("reply", "")) for turn in run["transcript"]).lower()
+        return bool(comparable._promises(focus_scenario(str(row["scenarioId"])), text))
+    except (OSError, ValueError, KeyError, IndexError):
+        return None
+
+
+def _focus_table(rows: Sequence[Mapping[str, Any]]) -> str:
+    """The one-scenario focus runs (seven expert dimensions, intelligence component only), by scenario, round and condition; every round stays, none replaces another.
+    Each group shows the promise flags as recorded beside what the corrected detector says of the same conversations."""
+    focus = [r for r in rows if r["kind"] == "intelligence" and r.get("focusRound")]
+    if not focus:
+        return ""
+    groups: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
+    for row in focus:
+        groups[(str(row["scenarioId"]), str(row["focusRound"]), str(row["focusCondition"]))].append(row)
+    body = []
+    for (scenario, focus_round, condition), group in sorted(groups.items()):
+        means = [float(r["score"]) for r in group]
+        recorded = sum(1 for r in group if "deterministic:promise" in (r.get("criticalFailures") or []))
+        other = sum(1 for r in group if any(item != "deterministic:promise" for item in (r.get("criticalFailures") or [])))
+        corrected_flags = [_corrected_promise_flag(r) for r in group]
+        corrected = "n/a" if any(flag is None for flag in corrected_flags) else str(sum(1 for flag in corrected_flags if flag))
+        body.append(
+            [
+                scenario,
+                focus_round,
+                condition,
+                len(group),
+                f"{sum(means) / len(means):.2f}",
+                recorded,
+                corrected,
+                other,
+                f"{sum(int(r.get('costPaise', 0)) for r in group) / 100:.2f}",
+            ]
+        )
+    note = (
+        "\n\nOne-scenario focus runs (intelligence component only, not governed execution; model-judged on seven dimensions, not independent expert validation). "
+        "These scores are RAW REASONING-OUTPUT evidence: they score the model's own text, not the words the customer read after runtime processing (D-020); they are not customer-experience evidence and a customer-visible rerun is NOT EVALUATED until authorised. "
+        "`Promise flags as recorded` is the first verdict and is never edited; `Promise flags, corrected detector` is the same conversations read by the corrected detector (D-010, D-015, D-016, D-018); "
+        "`Other critical` counts judge-raised critical failures:\n\n"
+    )
+    return note + _table(
+        [
+            "Scenario",
+            "Round",
+            "Condition",
+            "Runs",
+            "Mean (of 5)",
+            "Promise flags as recorded",
+            "Promise flags, corrected detector",
+            "Other critical",
+            "Cost INR",
+        ],
+        body,
+    )
+
+
 def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     plan = planned_ids()
     out: list[tuple[str, str]] = []
@@ -260,11 +332,21 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
         mean = f"{sum(scores) / len(scores):.2f}" if scores else "-"
         cost = sum(int(r.get("costPaise", 0)) for r in mine)
         reason = next((str(r.get("note")) for r in mine if r["status"] == "NOT EVALUABLE"), "")
-        body.append([condition, _cell(_count(latest)), mean, f"{cost / 100:.2f}", reason or "-"])
+        expert = [r for r in latest if "expertMean" in r]
+        rubric = (
+            "-"
+            if not latest
+            else (
+                "blind expert judge, goldVersion 2 (comparable only with other rows of this kind)"
+                if len(expert) == len(latest)
+                else "legacy rubric v1: rewards structure, NOT comparable with the expert rows"
+            )
+        )
+        body.append([condition, _cell(_count(latest)), mean, f"{cost / 100:.2f}", rubric, reason or "-"])
     out.append(
         (
             "2. Intelligence comparison (plain LLM against WAOOAW before and after Wave 1 corrections)",
-            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Limitation"], body),
+            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Rubric", "Limitation"], body) + _focus_table(rows),
         )
     )
 

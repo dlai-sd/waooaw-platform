@@ -1,0 +1,2 @@
+D-013 (2026-12-25): Demo business-platform setting EnvironmentSpend__HardMaximumInr = 100 (read with az containerapp show, no secret involved).
+It is the hard daily ceiling on conversation model spend set by Terraform (environment_spend_hard_maximum_inr, WC-188 D9) and read by the conversation environment spend owner. Whether it also bounds the employed reasoning pass is NOT verified yet; if it does, the governed pilot (forecast about INR 215 more) cannot finish in one day. It is not changed here: it is a deployed control, not a PIT setting.

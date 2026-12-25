@@ -43,7 +43,7 @@ def test_a_replan_is_a_plan_proposal_the_owner_sees_with_its_reason() -> None:
     rig = ERig(lambda request: plan(reason="Weekday posts got no replies, so I suggest the weekend."))
     result = rig.run()
     assert result.actions == ["PLAN"] and result.records[0]["gate"]["refusals"] == []
-    assert [line["kind"] for line in result.owner_lines] == ["REASON"]
+    assert [line["kind"] for line in result.owner_lines] == ["TEXT"]
     assert result.proposals[0]["kind"] == "PLAN_NODE" and result.proposals[0]["workstreamRef"] == "ws-1"
     assert result.escalations == []
 

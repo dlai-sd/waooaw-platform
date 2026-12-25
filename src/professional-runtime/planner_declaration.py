@@ -20,6 +20,7 @@ FALLBACK_LANGUAGE = "en-IN"
 LANGUAGES = ("en-IN", "hi-IN", "mr-IN")
 STRIP_STATES = ("looking", "asking", "waiting", "preparing")
 _ID = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
+MAXIMUM_CAPABILITY_LINE = 240  # the request builder keeps no more than this of a capability line
 
 
 class PlannerDeclarationInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the declaration loader and its tests
@@ -38,6 +39,9 @@ class Capability:
     competitor_read: bool
     tools: tuple[str, ...]
     verifies: str | None = None
+    line: str | None = (
+        None  # what the capability does, in plain words, so the reasoner can tell capabilities apart (WC-227 D-014)
+    )
 
 
 @dataclass(frozen=True)
@@ -124,6 +128,9 @@ class PlannerDeclaration:
         verifies = entry.get("verifies")
         if verifies is not None and (not isinstance(verifies, str) or not _ID.fullmatch(verifies)):
             raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_VERIFIES_INVALID")
+        line = entry.get("line")
+        if line is not None and (not isinstance(line, str) or not 1 <= len(line.strip()) <= MAXIMUM_CAPABILITY_LINE):
+            raise PlannerDeclarationInvalid("PLANNER_CAPABILITY_LINE_INVALID")
         return Capability(
             entry["capabilityId"],
             entry["skillId"],
@@ -135,6 +142,7 @@ class PlannerDeclaration:
             entry.get("competitorRead") is True,
             tools,
             verifies,
+            line,
         )
 
     def text(self, key: str, language: str = FALLBACK_LANGUAGE, **values: Any) -> str:

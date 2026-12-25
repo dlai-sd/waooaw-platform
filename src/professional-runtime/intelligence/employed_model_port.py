@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol
 from uuid import UUID, uuid5
 
+from intelligence.owner_points import validate_owner_points
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs, canonical_digest
 from trial_model_pass import MAXIMUM_STEP, MINTED, SCHEMA_VERSION, PassGrant
 from trial_ports import ModelStopped
@@ -136,6 +137,7 @@ class EmployedModelPort:
         self.calls = 0
         self.current: tuple[str, str, int] | None = None
         self.request_digests: dict[int, str] = {}
+        self.owner_points: list[dict[str, str]] = []
 
     @property
     def spent_paise(self) -> int:
@@ -192,7 +194,22 @@ class EmployedModelPort:
         self.current = (relationship_id, run_id, step_index)
         text = json.dumps(request, sort_keys=True, ensure_ascii=False)
         answer_text = self.complete(text, language, relationship_id, run_id, step_index, len(reasons))
-        return None if answer_text is None else json_object(answer_text)
+        proposal = None if answer_text is None else json_object(answer_text)
+        if answer_text is not None and proposal is None:
+            # The model answered, but not in the closed form (not a JSON object): that is a refused proposal the planner repairs once, not "no answer".
+            proposal = {}
+        if proposal is not None and "ownerPoints" in proposal:
+            # A proposal to remember what the owner said travels beside the step, never through it: the planner's closed schema does not see it.
+            proposal = dict(proposal)
+            self._collect_owner_points(proposal.pop("ownerPoints"))
+        return proposal
+
+    def _collect_owner_points(self, raw: Any) -> None:
+        known = {str(fact.get("key")) for fact in self._inputs.facts if isinstance(fact, Mapping) and fact.get("key")}
+        known |= {str(item.get("key")) for item in self._inputs.corrections if isinstance(item, Mapping) and item.get("key")}
+        for point in validate_owner_points(raw, owner_said=self._inputs.owner_said, known_keys=known):
+            if all((point["kind"], point["quote"]) != (seen["kind"], seen["quote"]) for seen in self.owner_points):
+                self.owner_points.append(point)
 
     def complete(
         self,

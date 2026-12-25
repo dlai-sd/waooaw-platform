@@ -1,0 +1,19 @@
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+  Determining projects to restore...
+  Restored /workspace/src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/Waooaw.Generated.WbeEmployment.csproj (in 1.22 sec).
+  Restored /workspace/src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/Waooaw.Generated.DomainEmployment.csproj (in 1.22 sec).
+  Restored /workspace/src/business-platform/business-platform.csproj (in 1.29 sec).
+  Restored /workspace/tests/business-platform.Tests/business-platform.Tests.csproj (in 1.29 sec).
+  Waooaw.Generated.WbeEmployment -> /tmp/artifacts/wc120-dotnet/bin/Waooaw.Generated.WbeEmployment/debug/Waooaw.Generated.WbeEmployment.dll
+  Waooaw.Generated.DomainEmployment -> /tmp/artifacts/wc120-dotnet/bin/Waooaw.Generated.DomainEmployment/debug/Waooaw.Generated.DomainEmployment.dll
+  business-platform -> /tmp/artifacts/wc120-dotnet/bin/business-platform/debug/BusinessPlatform.dll
+  business-platform.Tests -> /tmp/artifacts/wc120-dotnet/bin/business-platform.Tests/debug/business-platform.Tests.dll
+Test run for /tmp/artifacts/wc120-dotnet/bin/business-platform.Tests/debug/business-platform.Tests.dll (.NETCoreApp,Version=v9.0)
+VSTest version 17.14.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 1 s - business-platform.Tests.dll (net9.0)
+wc227 postgres validation: 3 tests ran against a real PostgreSQL with the repository init chain and the prepared migration
+exit 0

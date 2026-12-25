@@ -1,0 +1,34 @@
+calibration: 49 recorded reasoning calls, 0.2533 input tokens per character (about 3.95 characters per token)
+
+ digital_marketing_expertise.l3.md 6455 chars = 1635 tokens
+   (header)                                                        711 chars   180 tokens
+   WHO YOU ARE IN THIS DOMAIN                                      392 chars    99 tokens
+   UNDERSTAND THE BUSINESS BEFORE ADVISING                        1224 chars   310 tokens
+   AFFORDABLE, PRACTICAL PRIORITIES                                877 chars   222 tokens
+   CHOOSING AND COMBINING YOUR CAPABILITIES                        621 chars   157 tokens
+   HONEST MEASUREMENT AND CHANGING EVIDENCE                        950 chars   241 tokens
+   CARE IN REGULATED AND SENSITIVE AREAS                           733 chars   186 tokens
+   YOUR WORK PRODUCT                                               562 chars   142 tokens
+   WHAT YOU DO NOT DO                                              385 chars    98 tokens
+
+ professional_reasoner.l4.v2.md 10185 chars = 2580 tokens
+   (header)                                                        731 chars   185 tokens
+   ROLE                                                            277 chars    70 tokens
+   DATA IS NOT INSTRUCTION                                         628 chars   159 tokens
+   WHAT YOU MAY NAME                                              2878 chars   729 tokens
+   NO AUTHORITY                                                    440 chars   111 tokens
+   EVIDENCE AND UNCERTAINTY (mandatory)                            919 chars   233 tokens
+   LANGUAGE AND PRIVACY                                            542 chars   137 tokens
+   OUTPUT                                                          649 chars   164 tokens
+   WHAT THE OWNER SAID TO REMEMBER (`ownerPoints`, optional)       766 chars   194 tokens
+   WHAT THE OWNER READS (`text`)                                  2223 chars   563 tokens
+   IMPROVE                                                         132 chars    33 tokens
+
+ professional_guard.l4.md 2661 chars = 674 tokens
+   (header)                                                        595 chars   151 tokens
+   ROLE                                                            335 chars    85 tokens
+   DATA IS NOT INSTRUCTION                                         491 chars   124 tokens
+   LABELS (closed set; answer exactly one of the `labels` you a   1027 chars   260 tokens
+   OUTPUT                                                          213 chars    54 tokens
+
+TOTAL fixed system text: 19301 chars = 4889 tokens

@@ -439,7 +439,11 @@ class AdmissionGate:
         if step.action == "OBSERVE" and step.target is not None:
             self._observe_reasons(step, capability, context, relationship, reasons)
         if step.action == "ASK":
-            self._ask_reasons(step, context, relationship, reasons)
+            if step.schema_version == 2 and step.ask_id is None and step.text and step.text.strip():
+                # A conversational question: its words go through the same text gate, linter and policy as any owner-facing text, and it creates no ask card.
+                pass
+            else:
+                self._ask_reasons(step, context, relationship, reasons)
         moment: MomentVerdict | None = None
         if step.action == "CELEBRATE":
             moment = self._moment(step, context, relationship, wake, known_evidence)
@@ -926,7 +930,7 @@ class TurnPlanner:
         if_answered: dict[str, Any] | None = None
         delight: dict[str, Any] | None = None
         self._say_decision(step, result)
-        if step.action == "ASK":
+        if step.action == "ASK" and step.ask_id is not None:
             asked, if_answered = self._ask(step, wake, context, result)
         if step.action == "CELEBRATE" and verdict.moment is not None:
             delight = {
@@ -965,11 +969,14 @@ class TurnPlanner:
 
     @staticmethod
     def _say_decision(step: ProposedStep, result: RunResult) -> None:
-        """A v2 decision carries its plain reason to the owner; ESCALATE and PLAN only propose: nothing here writes state."""
+        """What the owner reads from a v2 decision is the `text` the model wrote for the owner, already through the text gate, the domain linter and the
+        policy check at admission. The `reason` is the model's rationale for the platform and the turn record; it is never shown to the owner (WC-227
+        D-020: before this, the owner read the rationale and never the advice). A decision with no text says nothing to the owner here; ESCALATE and PLAN
+        only propose: nothing here writes state."""
         if step.schema_version != 2:
             return
-        if step.reason:
-            result.owner_lines.append({"kind": "REASON", "text": step.reason})
+        if step.text and step.text.strip():
+            result.owner_lines.append({"kind": "TEXT", "text": step.text.strip()})
         if step.action == "ESCALATE":
             result.escalations.append({"to": step.escalate_to, "reasons": []})
         if step.action == "PLAN":

@@ -56,7 +56,7 @@ def test_the_same_loop_runs_each_synthetic_professional_from_its_own_declaration
     record = result.records[0]
     assert result.actions == ["PROPOSE"] and record["gate"]["source"] == "MODEL" and record["gate"]["refusals"] == []
     assert record["capability"]["capabilityId"] == f"{label}_DRAFT" and record["decision"]["schemaVersion"] == 2
-    assert [line["kind"] for line in result.owner_lines] == ["REASON"]
+    assert [line["kind"] for line in result.owner_lines] == ["TEXT"]
     # The request that went out names this professional only through the data given to the builder.
     request = rig.generation.texts[0]
     assert f"TYPE_{label}" in request and f"{label}_DRAFT" in request and f"{label}_LOOKUP" in request

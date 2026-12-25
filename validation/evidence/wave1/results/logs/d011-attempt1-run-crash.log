@@ -1,0 +1,3 @@
+D-011 attempt 1 (2026-12-25): the plain-LLM pilot baseline completed its 240 model calls and 30 judge calls and then stopped.
+Container output: NameError: name 'evaluate_run' is not defined (scripts/professional_evaluation/prompt_level.py, main, line 262): the module ran main() before the function it calls was defined.
+Consequences: no result file was written; the ledger was saved only at the end of a condition, so the spend of the run was not recorded (estimated 240 turns at the measured 16.5 paise = INR 39.60, now entered as an unsettled estimate with turnRef unsettled:run-crashed-before-recording).

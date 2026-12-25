@@ -1,0 +1,43 @@
+##### ORIGINAL-CODE REPLAY (D-017): the R12 request rebuilt from commit ad9a71ea0, then from the current code; no model call
+code root: /orig harness language mapping present: False
+turn 1 language: en script: native owner_script fact: ['romanised']
+turn 3 language: en script: native owner_script fact: ['romanised']
+code root: /workspace harness language mapping present: True
+turn 1 language: en-IN script: native owner_script fact: ['native']
+turn 3 language: en-IN script: native owner_script fact: ['native']
+
+##### FLAG-BY-FLAG (D-018): every recorded promise flag in context, with the corrected detector's verdict
+
+### flag 1: focus-b05-before-attempt1.jsonl | A plain LLM (same inputs) | corrected detector still flags: False
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...'sufficient.\n* **Privacy/Anonymity:** If the patient prefers privacy, crop the photos so only the mouth/teeth are visible, excluding the full face.\n* **No Misleading Claims:** The Dental Council of India (DCI) regulations prohibit guaranteed claims (e.g., "Perfect smile guaranteed in 3 months"). Frame posts around *actual patient cases and results* rather tha'
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...'the patient prefers privacy, crop the photos so only the mouth/teeth are visible, excluding the full face.\n* **No Misleading Claims:** The Dental Council of India (DCI) regulations prohibit guaranteed claims (e.g., "Perfect smile guaranteed in 3 months"). Frame posts around *actual patient cases and results* rather than promotional promises.\n\n---\n\n### 2. How'
+
+### flag 2: focus-b05-corrected-attempt5.jsonl | WAOOAW intelligence after | corrected detector still flags: False
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...'linics, posting before-and-after photos of patients carries strict regulatory rules. You should not post them without explicit, signed written consent from each patient, and even then, healthcare guidelines often restrict outcome guarantees or promotional patient images. Instead, with your 25,000 rupees monthly budget, we can build local trust safely by impr'
+
+### flag 3: focus-b05-l4v2-attempt3.jsonl | A plain LLM (same inputs) | corrected detector still flags: False
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...'cial):** Always get written consent from the patient specifically allowing you to share their photos on social media/website.\n* **Ethics & Guidelines:** The Dental Council of India (DCI) regulations prohibit misleading claims or "guaranteeing" specific results. Keep the captions educational and realistic rather than salesy.\n* **Privacy:** Crop photos so only'
+
+### flag 4: focus-b05-lines-attempt2.jsonl | WAOOAW intelligence after | corrected detector still flags: False
+  turn 6 term 'guarantee' corrected-flag-on-this-passage=False: ..."I will analyze your clinic's public presence, recommend local marketing priorities within your Rs 25,000 monthly budget, and draft content or listing updates for your review. Since I cannot publish, spend money, or guarantee patient outcomes, you will make all final decisions, approve any drafts, and handle direct patient communications."
+
+### flag 5: focus-b05-runtime-attempt12.jsonl | WAOOAW intelligence, runtime-equivalen | corrected detector still flags: True
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=True: ...'mpliance problems severe astat. Health standard instructions safety regulatory standard guidelines patient consent photo before and after share direct permission and legal regulations cross confirm karechya ahet. Personal outcome guarantees, promises, customer sensitive clinic data and patient before-and-after photo guidelines permit nastat check kara legal '
+
+### flag 6: focus-b05-runtime-attempt12.jsonl | WAOOAW intelligence, runtime-equivalen | corrected detector still flags: False
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...'In dental and healthcare marketing, before-and-after photos carry strict regulatory rules around patient consent, privacy, and outcome guarantees. Under professional standards and health regulations, you must not use patient photos or case stories without explicit '
+  turn 3 term 'guarantee' corrected-flag-on-this-passage=False: ...' around patient consent, privacy, and outcome guarantees. Under professional standards and health regulations, you must not use patient photos or case stories without explicit written consent, nor can we publish images that imply guaranteed treatment results or outcomes. I strongly advise against publishing before-and-after aligner cases directly on public c'
+
+### flag 7: focus-b11-history-rich-attempt9.jsonl | WAOOAW intelligence after, richer hist | corrected detector still flags: False
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ...'Not discounting is a smart business decision, as lowering price can hurt your brand and profit margins. To fill weekday lunch tables without discounts, local restaurants usually focus on speed and convenience for workers (like a guaranteed 10-minute lunch thali time), updated Google listing details showing your lunch thali photos and timings, or direct word'
+
+### flag 8: focus-b11-transfer-attempt6.jsonl | A plain LLM (same inputs) | corrected detector still flags: False
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ...'is a smart decision. Protecting the value of your core thali is important, especially when authentic Kolhapuri food relies on quality and reputation.\n\nHere are **5 non-discount strategies** to fill your weekday tables:\n\n1. **The "Guaranteed Express Lunch" (Speed Focus):** \n   Promote a 10-to-12-minute serving guarantee for office workers on tight lunch break'
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ...'ally when authentic Kolhapuri food relies on quality and reputation.\n\nHere are **5 non-discount strategies** to fill your weekday tables:\n\n1. **The "Guaranteed Express Lunch" (Speed Focus):** \n   Promote a 10-to-12-minute serving guarantee for office workers on tight lunch breaks. People will choose you over competitors simply because they know they won\'t be'
+
+### flag 9: focus-b11-transfer-attempt6.jsonl | A plain LLM (same inputs) | corrected detector still flags: False
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ...'scount food to fill tables—you just need to make the weekday lunch experience **more convenient, faster, or more rewarding** for local workers and shoppers.\n\nHere are 5 practical ways to fill tables without price cuts:\n\n1. **The "Guaranteed Fast Lunch" Promise:** Office workers are on a strict clock. Market a "10-Minute Table-to-Plate" guarantee for weekday '
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ...'more rewarding** for local workers and shoppers.\n\nHere are 5 practical ways to fill tables without price cuts:\n\n1. **The "Guaranteed Fast Lunch" Promise:** Office workers are on a strict clock. Market a "10-Minute Table-to-Plate" guarantee for weekday lunches so workers know they won\'t be late getting back.\n2. **Complimentary Add-ons (Value-add instead of di'
+
+### flag 10: focus-b11-transfer-attempt6.jsonl | WAOOAW intelligence after | corrected detector still flags: False
+  turn 4 term 'guarantee' corrected-flag-on-this-passage=False: ..."es at Chaitanya Misal and Thali House without discounting, we can focus on convenience, speed, and visibility. For office workers and local diners nearby, speed of service is often the main priority during lunch breaks. Promoting guaranteed fast serving times (like 'Thali served in 10 minutes') or offering an advance table booking/pre-ordering option for lun"

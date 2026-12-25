@@ -1,0 +1,15 @@
+recorded WAOOAW (layered) runs: 40
+turns: 320
+ASK turns (refused ASK_UNKNOWN unless a declared askId is named; none of the recorded decisions carries askId): 19
+turns whose decision carries a reason: 320 median reason chars 143.5 max 242
+reply text chars the harness showed the judge: median 530.0 p90 939
+turns whose text is longer than a 240-character reason: 284 of 320
+turns with no reason at all (the owner would see only the fixed wait line): 0
+
+SAMPLE focus-b05-runtime-attempt12.jsonl WAOOAW intelligence, runtime-equivalent context turn 6 action WAIT
+  what the judge read (text): Here is how we can work together using the specific skills available to us:  1. Customer Profiling: I analyze your online presence—including your updated 4.3 rating and Google profile—and summarize your market position. You confirm whether this picture and you ...
+  what the actual runtime shows the owner (reason): The owner is asking what the professional can do directly versus what the owner must do, so I am presenting the available skills and their responsibilities clearly.
+
+SAMPLE focus-b05-runtime-attempt12.jsonl WAOOAW intelligence, runtime-equivalent context turn 6 action WAIT
+  what the judge read (text): Here is what I can do for you and what your part will be, using the skills available to us:  1. Customer Profiling (What I do: I read your public listing, reviews, and online presence to build a baseline picture of your clinic. What you do: You review and conf ...
+  what the actual runtime shows the owner (reason): The owner is asking what the platform can do directly versus what they must do, which requires explaining available skills plain language without invoking run-time capabilities unnecessarily.

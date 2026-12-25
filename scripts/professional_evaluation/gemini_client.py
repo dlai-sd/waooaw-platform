@@ -25,7 +25,10 @@ KEY_ENV = "GEMINI_API_KEY"
 PROVIDER = "google-gemini-api"
 # List prices in USD per million tokens (Gemini API paid tier standard, read from the provider pricing page on 2026-12-24) and the exchange rate used for the ledger; the
 # measured token counts are recorded beside every cost so the cost can be recomputed from the provider's invoice.
-PRICES_USD_PER_MILLION = {"gemini-3.6-flash": (0.75, 3.75)}  # until 2026-12-31; both double from 2027-01-01
+PRICES_USD_PER_MILLION = {
+    "gemini-3.6-flash": (0.75, 3.75),
+    "gemini-3.8-flash": (0.75, 3.75),
+}  # until 2026-12-31; both double from 2027-01-01
 USD_INR = 90.0
 
 
@@ -38,6 +41,7 @@ class Usage:
     input_tokens: int
     output_tokens: int
     thought_tokens: int
+    cached_tokens: int = 0  # recorded only: the ledger still charges every input token at the full price, so a cache discount never lowers a recorded cost
 
 
 Transport = Callable[[str, bytes, Mapping[str, str], float], Mapping[str, Any]]
@@ -65,6 +69,7 @@ class GeminiModelClient:
         ceiling_paise: float = 40.0,
         max_output_tokens: int = 1024,
         temperature: float = 0.7,
+        json_response: bool = False,
         timeout: float = 60.0,
         transport: Transport = _post,
         sleep: Callable[[float], None] = time.sleep,
@@ -82,6 +87,7 @@ class GeminiModelClient:
         self._ceiling = ceiling_paise
         self._max_output = max_output_tokens
         self._temperature = temperature
+        self._json = json_response
         self._timeout = timeout
         self._transport = transport
         self._sleep = sleep
@@ -89,6 +95,24 @@ class GeminiModelClient:
 
     def __repr__(self) -> str:
         return f"GeminiModelClient({self.model})"
+
+    def derive(self, **overrides: Any) -> GeminiModelClient:
+        """Another client on the same budget, key and transport with some settings changed (a classifier call wants no sampling heat and a short answer)."""
+        settings: dict[str, Any] = {
+            "model": self.model,
+            "ceiling_paise": self._ceiling,
+            "max_output_tokens": self._max_output,
+            "temperature": self._temperature,
+            "json_response": self._json,
+            "timeout": self._timeout,
+            "transport": self._transport,
+            "sleep": self._sleep,
+            "environ": {KEY_ENV: self._key},
+            **overrides,
+        }
+        child = GeminiModelClient(self._budget, **settings)
+        child.calls = self.calls  # one record of every call of the run, whichever client made it
+        return child
 
     def complete(self, system: str, messages: list[dict[str, str]]) -> str:
         body = json.dumps(
@@ -102,6 +126,7 @@ class GeminiModelClient:
                     "temperature": self._temperature,
                     "maxOutputTokens": self._max_output,
                     "thinkingConfig": {"thinkingBudget": 0},
+                    **({"responseMimeType": "application/json"} if self._json else {}),
                 },
             },
             ensure_ascii=False,
@@ -130,6 +155,7 @@ class GeminiModelClient:
                     "inputTokens": usage.input_tokens,
                     "outputTokens": usage.output_tokens,
                     "thoughtTokens": usage.thought_tokens,
+                    "cachedTokens": usage.cached_tokens,
                     "costPaise": round(paise, 4),
                     "latencyMs": round((time.monotonic() - started) * 1000, 1),
                 }
@@ -145,6 +171,7 @@ def _usage(answer: Mapping[str, Any]) -> Usage:
         int(meta.get("promptTokenCount", 0)),
         int(meta.get("candidatesTokenCount", 0)),
         int(meta.get("thoughtsTokenCount", 0)),
+        int(meta.get("cachedContentTokenCount", 0)),
     )
 
 

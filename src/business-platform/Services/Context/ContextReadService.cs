@@ -283,7 +283,7 @@ public sealed class ContextReadService(
         && !ContextCredentialScan.LooksLikeCredential(entry.SourceRef)
         && !ContextCredentialScan.LooksLikeCredential(entry.Value.GetRawText());
 
-    private static string IdOf(string kind, string key) =>
+    internal static string IdOf(string kind, string key) =>
         "fact_"
         + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{kind}|{key}")))[..16];
 }

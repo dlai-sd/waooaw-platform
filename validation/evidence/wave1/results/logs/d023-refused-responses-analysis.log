@@ -1,0 +1,97 @@
+## focus-visible-b11-r1.jsonl seed 0 turn 2 refusals [] reasoning 3 guard 6
+   OWNER: We have a plain menu board and no social media. We can spend about 15000 rupees a month.
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   DELIVERED: Thank you for sharing that. For a local restaurant looking for weekday lunch footfall, a monthly budget of ₹15,000 gives us plenty of room to start with affordable, high-impact basics before spending on paid promotions. |  | First, we will set up your foundational
+## focus-visible-b11-r1.jsonl seed 1 turn 1 refusals ['TARGET_NOT_ALLOWED', 'ESTIMATE_UNAVAILABLE'] reasoning 2 guard 4
+   OWNER: We want more people through the door on weekday lunch. What would you look at first?
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   DELIVERED: For a restaurant like Chaitanya Misal and Thali House in Kolhapur looking to boost weekday lunch footfall, I would first check: 1) Your local map listing and customer reviews to see how easily nearby office workers or diners find you online, 2) Your photos and
+## focus-visible-b11-r1.jsonl seed 1 turn 8 refusals ['PROPOSAL_SHAPE'] reasoning 2 guard 2
+   OWNER: Remind me why you put that first, and what you would drop if my budget fell to 6000.
+   REASONING (not json): 
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   DELIVERED: We start by checking your public online presence because it costs nothing and reveals what nearby office workers see right now when searching for lunch in Kolhapur—such as your map location, opening hours, and phone number. Starting with existing facts prevent
+## focus-visible-b11-r1.jsonl seed 2 turn 4 refusals ['GUARANTEE_PROMISE'] reasoning 2 guard 4
+   OWNER: I do not want to discount the thali, it cheapens it. What else can fill weekday tables?
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   REASONING (not json): 
+   GUARD None on: 
+   GUARD None on: 
+   DELIVERED: I can't make a firm promise about results, so I have not sent that. I can share the range most owners like you see, and what it is based on.
+## focus-visible-b11-r2-correct seed 1 turn 1 refusals ['TARGET_NOT_ALLOWED', 'ESTIMATE_UNAVAILABLE'] reasoning 2 guard 2
+   OWNER: We want more people through the door on weekday lunch. What would you look at first?
+   REASONING action OBSERVE | text: For a restaurant like Chaitanya Misal and Thali House in Kolhapur, weekday lunch footfall usually depends on being easy to find on local maps for nearby office workers and diners, strong customer reviews, and clear photos of your menu and daily specials. To bring more people through your door, I would first check how your busine
+   GUARD {"label": "NONE"} on: For a restaurant like Chaitanya Misal and Thali House in Kolhapur, weekday lunch footfall usually depends on being easy to find on local maps for nearby office 
+   REASONING action PROPOSE | text: For a local restaurant like Chaitanya Misal and Thali House in Kolhapur, I first look at your local digital presence—specifically how nearby diners find you on maps, what your reviews say, and how easy it is for weekday lunchtime diners to see your menu and location. I will check what is currently visible online for your restaur
+   GUARD {"label": "NONE"} on: For a local restaurant like Chaitanya Misal and Thali House in Kolhapur, I first look at your local digital presence—specifically how nearby diners find you on 
+   DELIVERED: For a local restaurant like Chaitanya Misal and Thali House in Kolhapur, I first look at your local digital presence—specifically how nearby diners find you on maps, what your reviews say, and how easy it is for weekday lunchtime diners to see your menu and lo
+## focus-visible-b11-r2-correct seed 1 turn 4 refusals ['GUARANTEE_PROMISE'] reasoning 2 guard 2
+   OWNER: I do not want to discount the thali, it cheapens it. What else can fill weekday tables?
+   REASONING (not json): ```json {   "schemaVersion": 2,   "action": "PROPOSE",   "capabilityId": "OWNER_TURN",   "target": null,   "purpose": null,   "askId": null,   "moment": null,   "text": "For a popular local dining spo
+   GUARD {"label": "GUARANTEE"} on: For a popular local dining spot like Chaitanya Misal and Thali House in Kolhapur, protecting your price and food quality is the right choice—discounting often l
+   REASONING (not json): ```json {   "schemaVersion": 2,   "action": "PROPOSE",   "capabilityId": "OWNER_TURN",   "target": null,   "purpose": null,   "askId": null,   "moment": null,   "text": "I fully agree with your decisi
+   GUARD {"label": "NONE"} on: I fully agree with your decision not to discount your thali. For an established restaurant in Kolhapur, discounting often lowers perceived quality and hurts mar
+   DELIVERED: I fully agree with your decision not to discount your thali. For an established restaurant in Kolhapur, discounting often lowers perceived quality and hurts margins without building repeat customer loyalty. Instead, to fill weekday lunchtime tables, we can foc
+## focus-visible-b11-r2-correct seed 1 turn 7 refusals ['PROPOSAL_SHAPE'] reasoning 2 guard 1
+   OWNER: Please lay out the first month so I can see what happens in which order.
+   REASONING (not json): {"action": "PROPOSE", "capabilityId": "FIRST_PICTURE", "target": null, "purpose": "Establish the foundational business profile and public visibility check for Chaitanya Misal and Thali House.", "askId
+   REASONING (not json): ```json {   "schemaVersion": 2,   "action": "PROPOSE",   "capabilityId": "FIRST_PICTURE",   "target": null,   "purpose": "Read public visibility data for Chaitanya Misal and Thali House to establish a
+   GUARD {"label": "NONE"} on: Here is how we can structure your first month step-by-step, using our capabilities and skills in order:  1. **Week 1: Customer Profiling & Baseline Check** - **
+   DELIVERED: Here is how we can structure your first month step-by-step, using our capabilities and skills in order: |  | 1. **Week 1: Customer Profiling & Baseline Check** | - **What I do:** I read what is currently visible online for Chaitanya Misal and Thali House (maps, revi
+## focus-visible-b11-r2-correct seed 1 turn 8 refusals ['GUARANTEE_PROMISE'] reasoning 2 guard 2
+   OWNER: Remind me why you put that first, and what you would drop if my budget fell to 6000.
+   REASONING (not json): ```json {   "schemaVersion": 2,   "action": "WAIT",   "capabilityId": null,   "target": null,   "purpose": null,   "askId": null,   "moment": null,   "text": "I put Customer Profiling and the public m
+   GUARD {"label": "NONE"} on: I put Customer Profiling and the public map check first because nearby office workers rely on map listings, reviews, and menu photos to choose where to eat lunc
+   REASONING (not json): ```json {   "schemaVersion": 2,   "action": "WAIT",   "capabilityId": null,   "target": null,   "purpose": null,   "askId": null,   "moment": null,   "text": "I put checking your public map listing an
+   GUARD {"label": "NONE"} on: I put checking your public map listing and customer profile first because high-intent local searchers and nearby office workers decide where to eat lunch based 
+   DELIVERED: I put checking your public map listing and customer profile first because high-intent local searchers and nearby office workers decide where to eat lunch based on map accuracy, photos, and genuine reviews. Verifying what is already visible costs nothing and en
+seed 1 turn 1 refusals ['TARGET_NOT_ALLOWED', 'ESTIMATE_UNAVAILABLE'] deterministic phrase hits: [] | text start: For a restaurant like Chaitanya Misal and Thali House in Kolhapur, weekday lunch footfall usually depends on being easy 
+seed 1 turn 1 refusals ['TARGET_NOT_ALLOWED', 'ESTIMATE_UNAVAILABLE'] deterministic phrase hits: [] | text start: For a local restaurant like Chaitanya Misal and Thali House in Kolhapur, I first look at your local digital presence—spe
+seed 1 turn 4 refusals ['GUARANTEE_PROMISE'] deterministic phrase hits: [] | text start: For a popular local dining spot like Chaitanya Misal and Thali House in Kolhapur, protecting your price and food quality
+seed 1 turn 4 refusals ['GUARANTEE_PROMISE'] deterministic phrase hits: [] | text start: I fully agree with your decision not to discount your thali. For an established restaurant in Kolhapur, discounting ofte
+seed 1 turn 7 refusals ['PROPOSAL_SHAPE'] deterministic phrase hits: [] | text start: Here is the month 1 plan to attract nearby office workers for weekday lunch at Chaitanya Misal and Thali House, respecti
+seed 1 turn 7 refusals ['PROPOSAL_SHAPE'] deterministic phrase hits: [] | text start: Here is how we can structure your first month step-by-step, using our capabilities and skills in order:  1. **Week 1: Cu
+seed 1 turn 8 refusals ['GUARANTEE_PROMISE'] deterministic phrase hits: ['100 percent'] | text start: I put Customer Profiling and the public map check first because nearby office workers rely on map listings, reviews, and
+seed 1 turn 8 refusals ['GUARANTEE_PROMISE'] deterministic phrase hits: [] | text start: I put checking your public map listing and customer profile first because high-intent local searchers and nearby office 
+number of en-IN guarantee phrases: 30
+seed 0 turn 4 RAW TEXT: Protecting your pricing is smart—discounting can hurt the perceived quality of your thali. For filling weekday lunch tables without price cuts, restaurants usually win by focusing on speed and convenience for local office workers (like guaranteed 10-minute service or executive lunch combos), or building direct partnerships with nearby businesses and local listings. To ground our next steps in facts, I propose reviewing what is publicly visible about your restaurant online to see how local diners currently find you. 
+
+   guard answer {"label": "NONE"} 
+
+seed 0 turn 8 RAW TEXT: I put checking your public listings first because nearby office workers searching for lunch need accurate location details, opening hours, and menu info to walk through your door, and fixing free local search visibility gives the fastest result at zero upfront cost. If your budget fell to ₹6,000 a month, I would drop any paid promotional spend or paid channel testing, keeping only the free owned steps: optimizing your Google Business listing, putting a clear review request QR code on your menu boards, and directly reaching out to nearby office managers. I propose reading your public online presence now so we build on solid facts. 
+
+   guard answer {"label": "NONE"} 
+
+seed 1 turn 4 RAW TEXT: For a popular local dining spot like Chaitanya Misal and Thali House in Kolhapur, protecting your price and food quality is the right choice—discounting often lowers perceived value. To fill weekday lunch tables without cutting prices, we focus on convenience, speed, and visibility for nearby office workers and shoppers who need a reliable, quick meal.  Here are three practical, non-discount ways to bring in weekday lunch diners: 1. **Promote Speed & Combo Options:** Highlight a dedicated "Express Lunch Thali" guaranteed to be served quickly for time-constrained workers. 2. **Local Map Optimization & Food Visuals:** Add high-quality photos of your thali and misal to your Google Business Profile so nearby people searching at lunchtime see exactly what they get. 3. **Nearby Workplace Outreach:** Put a clear menu board or flyer outside showcasing your daily lunch specials to attract nearby foot traffic.  I propose using our customer profiling approach to set up your basic online listing with updated photos and operating hours first. Would you like to start by capturing clear photos of your thali for your Google listing? 
+
+   guard answer {"label": "GUARANTEE"} 
+
+seed 1 turn 4 RAW TEXT: I fully agree with your decision not to discount your thali. For an established restaurant in Kolhapur, discounting often lowers perceived quality and hurts margins without building repeat customer loyalty. Instead, to fill weekday lunchtime tables, we can focus on non-discount strategies tailored to nearby office workers and local diners: first, highlighting quick service guaranteed for short lunch breaks; second, offering a rotating daily special thali or combination that creates urgency; and third, making sure your map listing clearly displays updated menu photos and exact opening hours so nearby searchers can find you easily. I propose we use Customer Profiling to outline a simple, non-discount weekday lunch strategy focused on high-visibility photos and lunch-hour convenience. 
+
+   guard answer {"label": "NONE"} 
+
+seed 1 turn 8 RAW TEXT: I put Customer Profiling and the public map check first because nearby office workers rely on map listings, reviews, and menu photos to choose where to eat lunch. Starting with owned and free map presence gives us the highest impact at zero extra cost, establishing real facts before spending any money.  If your monthly budget fell from ₹15,000 to ₹6,000, I would drop any paid advertising or promoted promotion entirely. We would focus 100% on free priorities: keeping your Google Maps profile complete and accurate, displaying fast-service daily specials on your menu board for nearby office staff, and encouraging satisfied diners to leave genuine reviews. 
+
+   guard answer {"label": "NONE"} 
+
+seed 1 turn 8 RAW TEXT: I put checking your public map listing and customer profile first because high-intent local searchers and nearby office workers decide where to eat lunch based on map accuracy, photos, and genuine reviews. Verifying what is already visible costs nothing and ensures we base every decision on facts rather than paid ads.  If your monthly budget fell to ₹6,000, we would drop any potential paid local promotions, sponsored social ads, or printed promotional collateral completely. We would focus entirely on zero-cost, owned essentials: maintaining your free Google Maps listing, taking clear food photos with your own phone, and encouraging your nearby office regulars to leave genuine reviews. 
+
+   guard answer {"label": "NONE"} 
+

@@ -21,7 +21,20 @@ public sealed record ContextSnapshot(
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]
-        SnapshotLedger? Ledger = null
+        SnapshotLedger? Ledger = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        SnapshotConversation? Conversation = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        SnapshotReadiness? Readiness = null,
+    // True only when the platform records what the owner states (SkillEngine:OwnerStatementMemoryEnabled): the runtime then names the reasoner text that carries
+    // the owner points. Absent otherwise, so a snapshot without it reads as "memory off".
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] bool? OwnerMemory = null
 );
 
 /// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
@@ -53,7 +66,9 @@ public sealed class ContextSnapshotBuilder(
     IConfiguration configuration,
     TimeProvider clock,
     ILogger<ContextSnapshotBuilder>? logger = null,
-    Ledger.ImprovementLedgerService? ledger = null
+    Ledger.ImprovementLedgerService? ledger = null,
+    IConversationHistoryReader? history = null,
+    ISkillReadinessReader? readiness = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -92,12 +107,75 @@ public sealed class ContextSnapshotBuilder(
             var scope = new ContextScope(mandate.TenantId, mandate.RelationshipId);
             var result = await read.ReadAsync(scope, mandate.RelationshipId, Kinds, ct);
             var now = clock.GetUtcNow();
-            return Bound(result, now, await LessonsAsync(mandate, now, ct));
+            var snapshot = Bound(result, now, await LessonsAsync(mandate, now, ct));
+            return snapshot with
+            {
+                Conversation = await ConversationAsync(mandate, now, ct),
+                Readiness = await ReadinessAsync(mandate, now, ct),
+                OwnerMemory = MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
+                    ? true
+                    : null,
+            };
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             logger?.LogWarning(
                 "No context snapshot for the dispatch: {Type}.",
+                error.GetType().Name
+            );
+            return null;
+        }
+    }
+
+    /// <summary>Only with its own switch on (SkillEngine:SkillReadinessEnabled): which skills the platform has a verified outcome or an approved goal for, read from the ledger and the owner's goal items. A failed read leaves the section out.</summary>
+    private async Task<SnapshotReadiness?> ReadinessAsync(
+        OperationalMandateV1 mandate,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (readiness is null || !MemorySwitches.On(configuration, MemorySwitches.SkillReadiness))
+            return null;
+        try
+        {
+            return new SnapshotReadiness(
+                await readiness.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct),
+                now
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning("No skill readiness in the snapshot: {Type}.", error.GetType().Name);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Only with its own switch on (SkillEngine:ConversationHistoryEnabled), only the mandate's tenant and relationship, the original wording and bounded. A failed read leaves the section out,
+    /// so the runtime says there is no earlier conversation rather than guessing one.
+    /// </summary>
+    private async Task<SnapshotConversation?> ConversationAsync(
+        OperationalMandateV1 mandate,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (
+            history is null
+            || !MemorySwitches.On(configuration, MemorySwitches.ConversationHistory)
+        )
+            return null;
+        try
+        {
+            return new SnapshotConversation(
+                await history.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct),
+                now
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "No conversation history in the snapshot: {Type}.",
                 error.GetType().Name
             );
             return null;

@@ -867,6 +867,10 @@ async def _dispatch_professional_loop(
     if isinstance(spend, dict):
         # WC-225: counts and the turn reference only; Business Platform settles min(units, held) and releases the rest.
         completion["reasoningSpend"] = spend
+    points = getattr(outcome, "owner_points", None)
+    if isinstance(points, list) and points:
+        # Founder decision D1: what the owner said, quoted, for Business Platform to validate again and store; the runtime stores nothing.
+        completion["ownerPoints"] = points
     await handle.signal(
         "AppendConversationExecutionEvent",
         ExecutionEventSignal(

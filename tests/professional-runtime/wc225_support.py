@@ -110,8 +110,9 @@ def synthetic_declaration(label: str, tools: Mapping[str, Mapping[str, bool]] | 
 
 
 def v2(action: str, **fields: Any) -> dict[str, Any]:
-    """A well-formed decision proposal v2; every action but WAIT carries a plain reason."""
-    return {"schemaVersion": 2, "action": action, "reason": "This is the next useful step.", **fields}
+    """A well-formed decision proposal v2; every action but WAIT carries a plain reason, and it carries the words for the owner (D-020) unless a test says otherwise."""
+    reason = fields.get("reason", "This is the next useful step.")
+    return {"schemaVersion": 2, "action": action, "reason": reason, "text": reason, **fields}
 
 
 class FakeGate:

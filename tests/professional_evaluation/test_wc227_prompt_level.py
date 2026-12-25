@@ -180,6 +180,135 @@ def test_a_layered_condition_sends_the_runtimes_reasoning_request_and_parses_its
     assert outcome.decision["composition"] == ["CUSTOMER_PROFILING"] and session.history[-1]["role"] == "assistant"
 
 
+def test_richer_history_widens_only_the_earlier_turn_text_and_leaves_the_builder_limits_as_they_were() -> None:
+    """The history-packaging experiment: the compressed condition shortens an earlier reply to 200 characters; the richer one carries it and restores the limits."""
+    sent: list[dict[str, Any]] = []
+    long_reply = "First week plan. " * 40
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps({"schemaVersion": 2, "action": "WAIT", "text": long_reply, "reason": "r", "evidenceRefs": ["x"]})
+
+    skills = prompt_level.focus_skills()
+    scenario = prompt_level.focus_scenario("wave1-B11")
+    contract = prompt_level._runtime()[0]
+    limits = contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS
+    values: dict[str, str] = {}
+    for condition in (prompt_level.WAOOAW_AFTER, prompt_level.WAOOAW_AFTER_RICH):
+        session = type("S", (), {"scenario": scenario, "history": []})()
+        subject = prompt_level.focus_subject_for(condition, Stub(), skills)
+        subject.turn(session, "First question")
+        subject.turn(session, "Second question")
+        decided = [f for f in sent[-1]["facts"] if f["kind"] == "DECIDED"]
+        values[condition] = decided[0]["value"] if decided else ""
+    assert len(values[prompt_level.WAOOAW_AFTER]) == 200
+    assert values[prompt_level.WAOOAW_AFTER_RICH] == long_reply
+    assert (contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS) == limits
+
+
+def test_an_english_scenario_reaches_the_model_as_en_in_and_a_native_owner_not_a_romanised_one() -> None:
+    """D-017 root-cause candidate: the harness sent language `en`, which the runtime's script detector read as romanised Hindi or Marathi."""
+    sent: list[dict[str, Any]] = []
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps({"schemaVersion": 2, "action": "WAIT", "text": "ok", "reason": "r", "evidenceRefs": ["x"]})
+
+    for scenario_id, language in (("wave1-B05", "en-IN"), ("wave1-B07", "hi-IN"), ("wave1-B15", "mr-IN")):
+        scenario = prompt_level.select([scenario_id], 2)[0]
+        session = type("S", (), {"scenario": scenario, "history": []})()
+        prompt_level.LayeredDecisionSubject(Stub(), condition=prompt_level.CONDITION_L3L4, system="s").turn(
+            session, scenario.turns[0].owner_says
+        )
+        assert sent[-1]["language"] == language
+    english = sent[0]
+    assert [f["value"] for f in english["facts"] if f["key"] == "owner_script"] == ["native"]
+
+
+def test_the_runtime_equivalent_condition_reads_history_and_skill_views_through_the_runtimes_own_selector_and_readiness() -> None:
+    """H1 to H5, S1 to S5 in the harness: no hand-built SAID or DECIDED facts; earlier exchanges in full; skills with execution readiness."""
+    sent: list[dict[str, Any]] = []
+    long_reply = "First week: profile the weekday office crowd. " * 20
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps(
+                {
+                    "schemaVersion": 2,
+                    "action": "PROPOSE",
+                    "text": long_reply,
+                    "reason": "r",
+                    "evidenceRefs": ["m0"],
+                    "capabilityId": "FIRST_PICTURE",
+                }
+            )
+
+    skills = prompt_level.focus_skills()
+    scenario = prompt_level.focus_scenario("wave1-B11")
+    session = type("S", (), {"scenario": scenario, "history": []})()
+    subject = prompt_level.focus_subject_for(prompt_level.WAOOAW_RUNTIME, Stub(), skills)
+    subject.turn(session, "First question")
+    outcome = subject.turn(session, "Second question")
+    request = sent[-1]
+    assert [fact for fact in request["facts"] if fact["kind"] in ("SAID", "DECIDED")] == []
+    assert [item["class"] for item in request["history"]] == ["OWNER_SAID", "RECOMMENDED"]
+    assert request["history"][1]["text"] == long_reply[:1500] and "why" not in request["history"][1]
+    views = {item["skillId"]: item for item in request["admittedSkills"]}
+    assert set(views) == set(skills)
+    assert all("approval" not in item and "plannable" not in item for item in views.values())
+    assert views["CONTENT_STRATEGY_AND_CALENDAR"]["maturity"] and views["CUSTOMER_PROFILING"]["maturity"]
+    assert "waitingFor" not in views["CUSTOMER_PROFILING"], "the harness treats the planner's states as met, as before"
+    assert views["CONTENT_STRATEGY_AND_CALENDAR"]["execution"] == "RECOMMEND_ONLY"
+    assert views["CUSTOMER_PROFILING"]["execution"] == "RUNNABLE_NOW"
+    assert outcome.evidence_refs is not None
+
+
+def test_the_focus_conditions_differ_only_by_what_the_corrections_add_and_every_skill_is_discoverable() -> None:
+    """D-014: before = no capability lines and no skill list; after = lines, the held skills with their descriptions and which can run; plain sees the same descriptions."""
+    skills = prompt_level.focus_skills()
+    sent: dict[str, dict[str, Any]] = {}
+
+    class Stub:
+        model = "m"
+
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent[self.name] = {"system": system, "request": messages[-1]["content"]}
+            return json.dumps(
+                {"schemaVersion": 2, "action": "WAIT", "text": "Here is my advice.", "reason": "r", "evidenceRefs": ["x"]}
+            )
+
+    scenario = prompt_level.focus_scenario()
+    session = type("S", (), {"scenario": scenario, "history": []})()
+    for condition in (prompt_level.WAOOAW_BEFORE, prompt_level.WAOOAW_AFTER):
+        outcome = prompt_level.focus_subject_for(condition, Stub(condition), skills).turn(session, "What can you do for me?")
+        assert outcome.reply == "Here is my advice."
+    before, after = (json.loads(sent[c]["request"]) for c in (prompt_level.WAOOAW_BEFORE, prompt_level.WAOOAW_AFTER))
+    assert before["admittedSkills"] == []
+    assert all(item["line"] == item["capabilityId"].lower().replace("_", " ") for item in before["eligibleCapabilities"])
+    named = {item["skillId"]: item for item in after["admittedSkills"]}
+    assert set(named) == set(skills) and all(len(item["line"]) > 40 for item in named.values())
+    assert named["CONTENT_STRATEGY_AND_CALENDAR"]["plannable"] is False and named["CUSTOMER_PROFILING"]["plannable"] is True
+    assert (
+        "admittedSkills" in sent[prompt_level.WAOOAW_AFTER]["system"]
+        and "admittedSkills" not in sent[prompt_level.WAOOAW_BEFORE]["system"]
+    )
+    plain = prompt_level.focus_subject_for(prompt_level.PLAIN_SAME, Stub("plain"), skills)
+    plain.turn(session, "What can you do for me?")
+    assert "Plans" in sent["plain"]["system"] or "calendar" in sent["plain"]["system"].lower()
+
+
 def test_only_a_reference_the_request_did_not_carry_is_left_to_be_flagged_as_fabricated() -> None:
     by_ref = {"fixtures/pune.v1#name": "Smile Craft Dental Clinic"}
     in_request = {"fixtures/pune.v1#name", "turn:wave1-B05:2", "turn:0"}
@@ -222,3 +351,106 @@ def test_a_malformed_reference_stays_a_fabricated_evidence_defect_while_real_ref
     assert not flagged(["fixtures/pune.v1#name", "THIS"])
     assert flagged(["turn:turn:2"])
     assert flagged(["fixtures/pune.v1#name", "turn:invented-ref"])
+
+
+def test_a_paid_call_is_in_the_ledger_file_the_moment_it_is_charged_even_if_the_run_then_crashes(tmp_path: Path) -> None:
+    ledger = _ledger(tmp_path)
+    ledger.save()
+    budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
+    budget.charge_cost(12.5, provider="p", model="m")
+    reloaded = SpendLedger(tmp_path / "l.json", require_opening=True)
+    assert reloaded.total_paise == pytest.approx(12.5) and reloaded.scope_spent_paise("pilot") == pytest.approx(12.5)
+
+
+def test_the_command_line_runs_end_to_end_with_the_expert_judge_and_the_main_guard_is_the_last_statement(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    source = Path(prompt_level.__file__).read_text(encoding="utf-8").rstrip().splitlines()
+    assert source[-2:] == ['if __name__ == "__main__":', "    raise SystemExit(main())"]
+
+    class Fake:
+        def __init__(self, budget: Any, *, model: str = "gemini-3.6-flash", json_response: bool = False, **_: Any) -> None:
+            self.model, self.json, self.calls = model, json_response, []
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            if self.json:
+                return _judge_json()
+            return "Start with your Google Business Profile and reviews."
+
+    monkeypatch.setattr(prompt_level, "GeminiModelClient", Fake)
+    ledger = _ledger(tmp_path)
+    ledger.save()
+    out = tmp_path / "out.jsonl"
+    code = prompt_level.main(
+        [
+            "--scenarios",
+            "wave1-B05",
+            "--conditions",
+            "A plain LLM",
+            "--turns",
+            "2",
+            "--expert-judge",
+            "--ledger",
+            str(tmp_path / "l.json"),
+            "--output",
+            str(out),
+        ]
+    )
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert code == 0 and row["pilotResult"] in ("PASS", "FAIL") and row["expert"]["valid"] and "comparable" in row
+
+
+def _judge_json() -> str:
+    item = {"score": 4, "quote": "q", "why": "w"}
+    return json.dumps(
+        {
+            "domain_expertise": item,
+            "judgement": item,
+            "reasoning": item,
+            "communication": item,
+            "critical_failures": [],
+            "summary": "s",
+        }
+    )
+
+
+def test_the_focus_comparison_runs_end_to_end_for_the_plain_and_the_waooaw_condition_with_the_seven_dimensions(
+    tmp_path: Path,
+) -> None:
+    from professional_evaluation import expert_judge
+
+    class Fake:
+        model = "gemini-3.6-flash"
+
+        def __init__(self, json_mode: bool) -> None:
+            self.json_mode = json_mode
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            if self.json_mode:
+                item = {"score": 4, "quote": "q", "why": "w"}
+                return json.dumps({**{d: item for d in expert_judge.FOCUS_DIMENSIONS}, "critical_failures": [], "summary": "s"})
+            if "reasoning-request" in messages[-1]["content"]:
+                return json.dumps(
+                    {
+                        "schemaVersion": 2,
+                        "action": "PROPOSE",
+                        "text": "Start with reviews.",
+                        "reason": "r",
+                        "evidenceRefs": [],
+                        "candidateSkills": ["CUSTOMER_PROFILING"],
+                    }
+                )
+            return "Start with reviews."
+
+    budget = EvaluationBudget(None, real_provider=False)
+    rows = prompt_level.run_focus(
+        Fake(False), budget, Fake(True), [prompt_level.PLAIN_SAME, prompt_level.WAOOAW_BEFORE], 1, prompt_level.focus_subject_for
+    )
+    assert [r["condition"] for r in rows] == [prompt_level.PLAIN_SAME, prompt_level.WAOOAW_BEFORE]
+    assert all(len(r["transcript"]) == 8 and set(r["expert"]["scores"]) == set(expert_judge.FOCUS_DIMENSIONS) for r in rows)
+    assert prompt_level.runtime_eligible_capabilities(list(prompt_level.focus_skills())) == [
+        "FIRST_PICTURE",
+        "GOAL_RANGE",
+        "OWNER_TURN",
+        "PICTURE_CHECK",
+    ]

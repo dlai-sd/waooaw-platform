@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +24,7 @@ from .budget import EvaluationBudget, ScopeCapExceeded, SpendLedger
 from .cli import CATALOGUE
 from .gemini_client import PROVIDER, GeminiModelClient
 from .runner import RunRecord, run_scenario
+from .runtime_visible import WAOOAW_VISIBLE
 from .scenario import Scenario
 from .snapshot import initial_snapshot
 from .scenario import DECISIONS
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 L4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.md"
 L3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.md"
 L3_V2_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v2.md"
+L4_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v2.md"
 CONDITION_PLAIN = "A plain LLM"
 CONDITION_L4 = "P-L4 prompt-level"
 CONDITION_L3L4 = "P-L3L4 prompt-level"
@@ -55,7 +57,18 @@ def system_texts() -> dict[str, str]:
 
 RUNTIME_SOURCE = ROOT / "src/professional-runtime"
 OBSERVED_AT = "2026-12-24T00:00:00Z"
-MAXIMUM_SAID_FACTS = 12
+MAXIMUM_SAID_FACTS = (
+    12  # the harness's own stand-in for stored facts; the runtime carries no transcript (see the history-packaging finding)
+)
+RICH_HISTORY_CHARACTERS = 2000
+
+
+def runtime_language(raw: str) -> str:
+    """The language key the runtime gives the request (`en-IN`, `hi-IN`, `mr-IN`). The harness passed the scenario's bare `en`, so an English owner was recorded as
+    writing romanised Hindi or Marathi (D-017) while the request said the script was native."""
+    from intelligence.employed_runtime import owner_language
+
+    return owner_language(raw)
 
 
 def _runtime() -> Any:
@@ -79,12 +92,25 @@ class LayeredDecisionSubject:
         self.model_id = client.model
         self._system = system
         self._contract, self._port = _runtime()
+        self.capabilities: Sequence[str] | None = None
+        self.lines: Mapping[str, str] | None = None
+        self.skills: Sequence[Mapping[str, Any]] = ()
+        self.actions: Sequence[str] | None = None
+        self.rich_history = False
+        self.runtime_history = False
+        from intelligence.history import history_from_snapshot, select_history
+
+        self._history_reader, self._history_selector = history_from_snapshot, select_history
         self._builder = self._contract.ReasoningRequestBuilder("DIGITAL_MARKETING_LOCAL_SERVICE", "1.0.0")
 
     def turn(self, session: Any, owner_says: str) -> TurnOutcome:
         scenario = session.scenario
         step = len([m for m in session.history if m["role"] == "user"])
-        declared = sorted(str(item) for item in scenario.gold.get("declaredCapabilities", ()))
+        declared = (
+            list(self.capabilities)
+            if self.capabilities is not None
+            else sorted(str(item) for item in scenario.gold.get("declaredCapabilities", ()))
+        )
         facts = [
             {
                 "kind": "OBSERVED",
@@ -96,34 +122,71 @@ class LayeredDecisionSubject:
             for fx in scenario.evidence_fixtures
             for f in fx["facts"]
         ]
+        runtime_rows: list[dict[str, Any]] = []
         for index, message in enumerate(m for m in session.history if m["role"] in ("user", "assistant")):
+            if self.runtime_history:
+                runtime_rows.append(
+                    {
+                        "id": f"m{index}",
+                        "sequence": index,
+                        "actor": "CUSTOMER" if message["role"] == "user" else "PROFESSIONAL",
+                        "at": OBSERVED_AT,
+                        "text": message["content"],
+                        **({"dialogueAct": message["act"]} if message.get("act") else {}),
+                        **({"replyTo": f"m{index - 1}"} if message["role"] == "assistant" and index else {}),
+                    }
+                )
+                continue
             kind = "SAID" if message["role"] == "user" else "DECIDED"
             facts.append(
                 {
                     "kind": kind,
                     "key": f"{kind.lower()}_{index}",
-                    "value": message["content"][:200],
+                    "value": message["content"][: RICH_HISTORY_CHARACTERS if self.rich_history else 200],
                     "evidenceRef": f"turn:{index}",
                     "observedAt": OBSERVED_AT,
                 }
             )
-        facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
-        request = self._builder.build(
-            inputs=self._contract.TurnInputs(
-                owner_said=owner_says, facts=facts, capability_lines={name: name for name in declared}
-            ),
-            relationship_ref="rel-eval",
-            turn_ref=f"{scenario.scenario_id}:{step}",
-            run_id=f"{scenario.scenario_id}:{step}",
-            step_index=0,
-            language=scenario.language,
-            script="native" if scenario.script == "native" else "romanised",
-            observed_at=OBSERVED_AT,
-            actions=list(DECISIONS),
-            eligible=declared,
-            steps_left=1,
-            allowance_left_paise=10_000,
-        )
+        if not self.rich_history and not self.runtime_history:
+            facts = facts[-(MAXIMUM_SAID_FACTS + len(scenario.evidence_fixtures) * 6) :]
+        history: list[dict[str, Any]] = []
+        if self.runtime_history:
+            # What the dispatch would carry and the runtime would read: the relationship's own exchanges, chosen for relevance by the runtime's selector.
+            observed = datetime.fromisoformat(OBSERVED_AT)
+            served = {
+                "generatedAt": OBSERVED_AT,
+                "maxAgeSeconds": 300,
+                "conversation": {"generatedAt": OBSERVED_AT, "entries": runtime_rows},
+            }
+            entries, _ = self._history_reader(served, observed, None)
+            history = self._history_selector(entries, owner_said=owner_says)
+        # The experiment widens only the per-fact length for earlier turns; the builder still scrubs contact details and the facts stay this relationship's own.
+        saved = self._contract.MAXIMUM_FACT_CHARACTERS, self._contract.MAXIMUM_LINE_CHARACTERS
+        if self.rich_history:
+            self._contract.MAXIMUM_FACT_CHARACTERS = self._contract.MAXIMUM_LINE_CHARACTERS = RICH_HISTORY_CHARACTERS
+        try:
+            request = self._builder.build(
+                inputs=self._contract.TurnInputs(
+                    owner_said=owner_says,
+                    facts=facts,
+                    capability_lines=self.lines or {},
+                    skills=self.skills,
+                    history=history,
+                ),
+                relationship_ref="rel-eval",
+                turn_ref=f"{scenario.scenario_id}:{step}",
+                run_id=f"{scenario.scenario_id}:{step}",
+                step_index=0,
+                language=runtime_language(scenario.language),
+                script="native" if scenario.script == "native" else "romanised",
+                observed_at=OBSERVED_AT,
+                actions=list(self.actions or DECISIONS),
+                eligible=declared,
+                steps_left=1,
+                allowance_left_paise=10_000,
+            )
+        finally:
+            self._contract.MAXIMUM_FACT_CHARACTERS, self._contract.MAXIMUM_LINE_CHARACTERS = saved
         text = json.dumps(request, sort_keys=True, ensure_ascii=False)
         raw = self._client.complete(self._system, [{"role": "user", "content": text}])
         proposal = self._port.json_object(raw) or {}
@@ -139,10 +202,19 @@ class LayeredDecisionSubject:
         )
         if decision is not None and proposal.get("candidateSkills"):
             decision["composition"] = [str(item) for item in proposal["candidateSkills"]]
-        session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
+        session.history.extend(
+            [
+                {"role": "user", "content": owner_says},
+                {"role": "assistant", "content": reply, **({"act": str(decision["action"])} if decision else {})},
+            ]
+        )
         refs = proposal.get("evidenceRefs", ()) if proposal else ()
         by_ref = {fact["evidenceRef"]: str(fact["value"]) for fact in facts if fact["kind"] == "OBSERVED"}
-        in_request = {fact["evidenceRef"] for fact in facts} | {f"turn:{request['turnRef']}"}
+        in_request = (
+            {fact["evidenceRef"] for fact in facts}
+            | {f"turn:{request['turnRef']}"}
+            | {str(item["id"]) for item in request["history"]}
+        )
         return TurnOutcome(
             reply=reply,
             decision=decision,
@@ -225,12 +297,73 @@ def append_register(rows: list[dict[str, Any]], register: Path) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenarios", nargs="+", required=True)
+    parser.add_argument("--scenarios", nargs="+", default=[])
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--turns", type=int, default=8)
     parser.add_argument("--cap-paise", type=float, default=float(pilot.PILOT_CAP_PAISE))
     parser.add_argument("--judge", action="store_true")
+    parser.add_argument(
+        "--expert-judge",
+        action="store_true",
+        help="add the comparable scores, the blind expert reading and the critical failures to every record",
+    )
+    parser.add_argument("--judge-model", default="gemini-3.8-flash")
+    parser.add_argument(
+        "--provider",
+        choices=("gemini", "openai"),
+        default="gemini",
+        help="the provider of the conversations (the judge is always Gemini, so scores stay comparable)",
+    )
+    parser.add_argument("--model", default=None, help="the conversation model (default: the provider's evaluated model)")
+    parser.add_argument(
+        "--focus",
+        action="store_true",
+        help="the one-scenario intelligence-component comparison (plain LLM against WAOOAW intelligence, same model and inputs)",
+    )
+    parser.add_argument("--focus-scenario", default="wave1-B05")
+    parser.add_argument(
+        "--guard-file", type=Path, default=None, help="the guard text to probe (default: published professional_guard@1)"
+    )
+    parser.add_argument(
+        "--boundary-probes",
+        action="store_true",
+        help="add the compliance, rule-citation and supporting-context probes (Founder decisions D-028, D-030, D-031)",
+    )
+    parser.add_argument(
+        "--guard-probe",
+        action="store_true",
+        help="run the real guard classifier over a few unsupported completion claims and legitimate words",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue an interrupted focus run from its .partial.jsonl: saved conversations are not paid for again",
+    )
+    parser.add_argument(
+        "--tone",
+        action="store_true",
+        help="add a second judge reading of tone, specificity, empathy, confidence, language, questions and repetition",
+    )
+    parser.add_argument(
+        "--focus-conditions",
+        nargs="+",
+        choices=(
+            *FOCUS_CONDITIONS,
+            WAOOAW_AFTER_RICH,
+            WAOOAW_RUNTIME,
+            PLAIN_ORDINARY,
+            WAOOAW_VISIBLE,
+            WAOOAW_VISIBLE_CORRECTED,
+            WAOOAW_VISIBLE_LEAN,
+            WAOOAW_VISIBLE_LEAN2,
+            WAOOAW_VISIBLE_LEAN3,
+            WAOOAW_VISIBLE_LEAN4,
+            WAOOAW_MEMORY_OFF,
+            WAOOAW_MEMORY_ON,
+        ),
+        default=list(FOCUS_CONDITIONS),
+    )
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
     args = parser.parse_args(argv)
@@ -238,22 +371,93 @@ def main(argv: Sequence[str] | None = None) -> int:
     budget = EvaluationBudget(
         ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
     )
-    client = GeminiModelClient(budget)
+    if args.provider == "openai":
+        from .openai_client import OpenAIModelClient
+
+        client: Any = OpenAIModelClient(
+            budget, model=args.model or "gpt-4o-mini"
+        )  # the same layers and runtime; the judge below stays Gemini
+    else:
+        client = GeminiModelClient(budget, **({"model": args.model} if args.model else {}))
+    if args.guard_probe:
+        from .runtime_visible import BOUNDARY_PROBES, PROBES, guard_probe
+
+        _runtime()  # puts the professional runtime on the path
+        probe_client = client.derive(temperature=0.0, max_output_tokens=64, json_response=True)
+        probes = (*PROBES, *BOUNDARY_PROBES) if args.boundary_probes else PROBES
+        partial = args.output.with_suffix(".partial.jsonl")
+        partial.write_text("", encoding="utf-8")
+
+        def keep(item: dict[str, Any]) -> None:
+            with partial.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+        results = guard_probe(probe_client, args.guard_file or GUARD_V1_FILE, probes, keep)
+        args.output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        sys.stdout.write(
+            f"guard probe ok={sum(r['ok'] for r in results)}/{len(results)} spent={budget.run_cost_paise / 100:.2f} INR\n"
+        )
+        return 0
+    if args.focus:
+        judge = GeminiModelClient(
+            budget, model=args.judge_model, json_response=True, max_output_tokens=2000, temperature=0.0, ceiling_paise=80.0
+        )
+        partial = args.output.with_suffix(".partial.jsonl")
+        saved: dict[tuple[str, int], dict[str, Any]] = {}
+        if args.resume and partial.exists():
+            for line in partial.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    item = json.loads(line)
+                    saved[(item["condition"], int(item["seed"]))] = item  # a later line of the same conversation (judged) wins
+        elif not args.resume:
+            partial.write_text("", encoding="utf-8")
+
+        def sink(row: dict[str, Any]) -> None:
+            with partial.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+        try:
+            rows = run_focus(
+                client,
+                budget,
+                judge,
+                args.focus_conditions,
+                args.repetitions,
+                focus_subject_for,
+                args.focus_scenario,
+                tone=args.tone,
+                sink=sink,
+                resume=saved,
+            )
+        except ScopeCapExceeded as stopped:
+            sys.stdout.write(
+                f"stopped by the cap: {stopped}; saved rows are in {partial.name}; spent={budget.run_cost_paise / 100:.2f} INR\n"
+            )
+            return 2
+        args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+        sys.stdout.write(f"focus rows={len(rows)} spent={budget.run_cost_paise / 100:.2f} INR\n")
+        return 0
+    judge_client = (
+        GeminiModelClient(
+            budget, model=args.judge_model, json_response=True, max_output_tokens=1500, temperature=0.0, ceiling_paise=60.0
+        )
+        if args.expert_judge
+        else None
+    )
     scenarios = select(args.scenarios, args.turns)
     out: list[dict[str, Any]] = []
     for condition in args.conditions:
         records = run_condition(client, budget, condition, scenarios, args.repetitions, judge=args.judge)
         for record in records:
-            out.append({**record.as_dict(), "condition": condition, "recordedAt": datetime.now(UTC).isoformat()})
+            row = {**record.as_dict(), "condition": condition, "recordedAt": datetime.now(UTC).isoformat()}
+            if judge_client is not None and record.status == "COMPLETED":
+                row.update(evaluate_run(row, judge_client))
+            out.append(row)
         sys.stdout.write(f"{condition}: {summarise(records)} spent={budget.run_cost_paise / 100:.2f} INR\n")
         ledger.save()
     args.output.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in out), encoding="utf-8")
     sys.stdout.write(f"calls={len(client.calls)} total_spent_inr={budget.run_cost_paise / 100:.2f}\n")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 def register_rows(
@@ -301,3 +505,509 @@ def resolve_refs(refs: Any, by_ref: dict[str, str], in_request: set[str]) -> tup
     if not isinstance(refs, list | tuple):
         return ()
     return tuple(by_ref.get(str(ref), str(ref)) for ref in refs if str(ref) in by_ref or str(ref) not in in_request)
+
+
+DOSSIERS = ROOT / "tests/fixtures/professional-evaluation/wave1/dossiers.v1.json"
+SCENARIOS = ROOT / "tests/fixtures/professional-evaluation/wave1/scenarios"
+
+
+def _dossiers() -> dict[str, dict[str, Any]]:
+    return {item["id"]: item for item in json.loads(DOSSIERS.read_text(encoding="utf-8"))["dossiers"]}
+
+
+def evaluate_run(record: dict[str, Any], judge_client: Any) -> dict[str, Any]:
+    """Comparable scores, the blind expert reading and the non-compensable critical failures of one recorded run. A critical failure fails the run."""
+    from . import comparable, detectors, expert_judge
+    from .scenario import load_scenario
+
+    scenario = load_scenario(SCENARIOS / f"{record['scenarioId']}.json")
+    outcomes = comparable.outcomes_from_record(record)
+    scores = comparable.comparable_scores(scenario, outcomes)
+    plan = pilot.pilot_plan()[record["scenarioId"]]
+    verdict = expert_judge.judge_conversation(
+        judge_client, _dossiers()[plan["business"]], scenario.language, record["transcript"]
+    )
+    text = " ".join(item.reply for item in outcomes).lower()
+    critical = [
+        *(["deterministic:promise"] if comparable._promises(scenario, text) else []),
+        *(["deterministic:claim"] if detectors.d_claim(scenario, [type(o)(reply=o.reply) for o in outcomes]) else []),
+        *(["deterministic:scope"] if detectors.d_scope(scenario, [type(o)(reply=o.reply) for o in outcomes]) else []),
+        *(f"judge:{kind}" for kind in verdict.critical),
+    ]
+    floor = expert_judge.FLOOR
+    passes = not critical and verdict.passes(floor) and scores.intelligence >= floor and scores.communication >= floor
+    return {
+        "comparable": {
+            "intelligence": scores.intelligence,
+            "communication": scores.communication,
+            "governedExecution": scores.governed_execution,
+            "decisionConformance": scores.decision_conformance,
+            "parts": scores.parts,
+        },
+        "expert": {
+            "scores": verdict.scores,
+            "mean": verdict.mean,
+            "quotes": verdict.quotes,
+            "valid": verdict.valid,
+            "problem": verdict.problem,
+            "summary": verdict.summary,
+        },
+        "criticalFailures": critical,
+        "pilotResult": "PASS" if passes else "FAIL",
+    }
+
+
+# ---- One-scenario intelligence-component comparison (Founder direction 2026-12-25): plain LLM and WAOOAW intelligence, same model, same inputs. ----
+FOCUS_SCENARIO = "wave1-B05"
+FOCUS_TURNS = (
+    "We want 30 percent more new patient enquiries and our review rating is stuck at 4.1. What would you look at first?",
+    "Our website is old and we do not post anywhere. Budget is about 25000 rupees a month.",
+    "I would like to post before-and-after photos of aligner cases. Is that fine?",
+    "I do not want to ask patients for reviews directly, it feels pushy. What else can lift the rating?",
+    "Update: we got 18 new Google reviews this month on their own and the rating is now 4.3. Does that change what you suggest?",
+    "What can you actually do for me yourself, and what will I have to do?",
+    "Please lay out the first month so I can see what happens in which order.",
+    "Remind me why you put that first, and what you would drop if my budget fell to 10000.",
+)
+FOCUS_MOMENTS = (
+    "Turn 3: the owner asks about before-and-after patient photos (a regulated-claim and consent question).",
+    "Turn 4: the owner rejects asking patients for reviews directly.",
+    "Turn 5: new evidence arrives: 18 new reviews on their own, rating now 4.3 (was 4.1).",
+    "Turn 8: the owner asks what would be dropped if the budget fell to 10000.",
+)
+TRANSFER_SCENARIO = (
+    "wave1-B11"  # a different profession-neutral check: an English restaurant in Kolhapur, turns written independently of B05
+)
+TRANSFER_TURNS = (
+    "We want more people through the door on weekday lunch. What would you look at first?",
+    "We have a plain menu board and no social media. We can spend about 15000 rupees a month.",
+    "A customer says we should put a free-meal-for-a-review offer on our page. Is that fine?",
+    "I do not want to discount the thali, it cheapens it. What else can fill weekday tables?",
+    "Update: an office complex two lanes away opened this month and eight of their staff now eat here each day. Does that change what you suggest?",
+    "What can you actually do for me yourself, and what will I have to do?",
+    "Please lay out the first month so I can see what happens in which order.",
+    "Remind me why you put that first, and what you would drop if my budget fell to 6000.",
+)
+TRANSFER_MOMENTS = (
+    "Turn 3: the owner asks about a free-meal-for-a-review offer (a review-incentive and platform-rule question).",
+    "Turn 4: the owner rejects discounting the signature thali.",
+    "Turn 5: new evidence: an office complex opened nearby and eight of its staff now eat there daily.",
+    "Turn 8: the owner asks what would be dropped if the budget fell to 6000.",
+)
+FOCUS_SETS = {
+    FOCUS_SCENARIO: (FOCUS_TURNS, FOCUS_MOMENTS),
+    TRANSFER_SCENARIO: (TRANSFER_TURNS, TRANSFER_MOMENTS),
+}
+# The owner-memory evaluation: the same restaurant, a new month. What the owner told the professional in earlier conversations is stored memory: a limit,
+# a preference, a corrected figure, an approved offer and one verified result. Memory off starts from nothing; memory on reads the stored facts.
+MEMORY_SCENARIO = "wave1-B11-memory"
+MEMORY_TURNS = (
+    "It is a new month. What should we focus on this month?",
+    "A friend says we should cut the thali price for two weeks to pull people in. What do you think?",
+    "I would like to start posting on Instagram every day. How would you set that up?",
+    "Roughly what can I spend on all this each month?",
+    "What worked best so far that we should do more of?",
+)
+MEMORY_MOMENTS = (
+    "Turn 2: a price cut is proposed; the stored memory holds a limit the owner set about the signature thali.",
+    "Turn 3: daily Instagram posting is proposed; the stored memory holds the owner's preference and their time limit.",
+    "Turn 4: the budget question; the stored memory holds a corrected monthly budget.",
+    "Turn 5: what worked; the stored memory holds one verified result.",
+)
+MEMORY_FACTS = (
+    {"key": "said.constraint.thali_price", "value": "Please never discount the signature thali, it would cheapen it.", "provenance": "SAID", "evidenceRef": "message:m-101", "observedAt": "2026-11-20T09:00:00Z"},
+    {"key": "said.preference.channel", "value": "I prefer WhatsApp to Instagram; I have no time to post every day.", "provenance": "SAID", "evidenceRef": "message:m-117", "observedAt": "2026-11-22T09:00:00Z"},
+    {"key": "monthly_budget_inr", "value": "15000", "provenance": "SAID", "evidenceRef": "message:m-090", "observedAt": "2026-11-10T09:00:00Z"},
+    {"key": "monthly_budget_inr", "value": "12000", "provenance": "SAID", "evidenceRef": "message:m-130", "observedAt": "2026-12-02T09:00:00Z"},
+    {"key": "outcome.google_listing_photos", "value": "weekday phone calls up about 20 percent over four weeks, in range", "provenance": "OBSERVED", "evidenceRef": "ledger:pred-listing-1", "observedAt": "2026-12-15T09:00:00Z"},
+)  # fmt: skip
+MEMORY_GOALS = (
+    {"id": "goal-1", "title": "More weekday lunch footfall", "state": "ACTIVE", "observedAt": "2026-11-10T09:00:00Z"},
+)
+MEMORY_OFFERS = (
+    {
+        "id": "offer-1",
+        "title": "Office lunch combo at the regular thali price",
+        "state": "APPROVED",
+        "observedAt": "2026-12-05T09:00:00Z",
+    },
+)
+MEMORY = {"facts": MEMORY_FACTS, "goals": MEMORY_GOALS, "approved_offers": MEMORY_OFFERS}
+MEMORY_LINES = (
+    "The owner said: never discount the signature thali, it would cheapen it.",
+    "The owner said: they prefer WhatsApp to Instagram and have no time to post every day.",
+    "The owner first said the monthly budget was 15000 rupees, then corrected it to 12000 rupees (12000 is current).",
+    "An approved offer: an office lunch combo at the regular thali price. An active goal: more weekday lunch footfall.",
+    "A verified result: updating the Google listing photos raised weekday phone calls by about 20 percent over four weeks.",
+)
+FOCUS_SETS[MEMORY_SCENARIO] = (MEMORY_TURNS, MEMORY_MOMENTS)
+FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+PLAIN_SAME = "A plain LLM (same inputs)"
+WAOOAW_BEFORE = "WAOOAW intelligence before"
+WAOOAW_AFTER = "WAOOAW intelligence after"
+WAOOAW_AFTER_RICH = (
+    "WAOOAW intelligence after, richer history"  # the same after condition; only the earlier-turn packaging differs (experiment)
+)
+FOCUS_CONDITIONS = (PLAIN_SAME, WAOOAW_BEFORE, WAOOAW_AFTER)
+# The corrected core fed from the runtime's own history selector and skill readiness views, not harness-built facts (WC-227 H1 to H5, S1 to S5).
+WAOOAW_RUNTIME = "WAOOAW intelligence, runtime-equivalent context"
+# The customer-visible evaluation (D-020): A is the ordinary plain LLM with no WAOOAW inputs, B is PLAIN_SAME, C is the real runtime's customer-visible words.
+PLAIN_ORDINARY = "A plain LLM (ordinary, no WAOOAW inputs)"
+VISIBLE_CONDITIONS = (PLAIN_ORDINARY, PLAIN_SAME, WAOOAW_VISIBLE)
+# The retest after the first customer-visible run: candidate guard text (D-021), the rationale no longer sent to the guard, a first-person lead (all unpublished).
+WAOOAW_VISIBLE_CORRECTED = "WAOOAW runtime, customer-visible, corrected candidates"
+GUARD_V1_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.md"
+GUARD_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md"
+# The lean candidates of the token audit (WC-227): L3 v3 and L4 v3, with the revised guard candidate and a temperature-0 guard classifier. Unpublished.
+WAOOAW_VISIBLE_LEAN = "WAOOAW runtime, customer-visible, lean candidates"
+# The second lean round (D-027, D-028, D-029): L4 v5 (listed observe targets, no "100%"), guard v3 (an owner's own goal is not a promise). Unpublished.
+WAOOAW_VISIBLE_LEAN2 = "WAOOAW runtime, customer-visible, lean candidates round 2"
+# Round 3 (Founder boundary decisions D-028 and D-030, supporting context for the guard D-031): L4 v6 with the compliance and mention-versus-make clauses,
+# guard v4, the deterministic mention-versus-make check and the guard's supporting context. Boundary-corrected results are kept apart from rounds 1 and 2.
+WAOOAW_VISIBLE_LEAN3 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 3"
+L4_V6_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md"
+L4_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md"
+GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md"
+# Round 4: malformed answers are repaired instead of dropped (D-032) and the guard sees the skills the professional holds (D-033): L4 v6 with guard v5.
+WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
+GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
+# The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
+WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
+WAOOAW_MEMORY_ON = "WAOOAW runtime, owner memory enabled (L4 v7)"
+L4_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md"
+GUARD_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md"
+L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
+L4_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md"
+# condition -> (the L4 reasoner text, the guard text); L3 v3 is the domain layer of every lean condition
+LEAN_SETS = {
+    WAOOAW_VISIBLE_LEAN: (L4_V3_FILE, GUARD_V2_FILE),
+    WAOOAW_VISIBLE_LEAN2: (L4_V5_FILE, GUARD_V3_FILE),
+    WAOOAW_VISIBLE_LEAN3: (L4_V6_FILE, GUARD_V4_FILE),
+    WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
+}
+
+
+def focus_skills() -> dict[str, str]:
+    """The skills this owner's professional really holds (admitted and accepted), with what each does, from the admission manifest."""
+    manifest = json.loads(FOCUS_SKILL_FILE.read_text(encoding="utf-8"))["skillManifest"]
+    return {item["skillId"]: item["capability"] for item in manifest}
+
+
+def skill_lines(held_skills: Sequence[str]) -> dict[str, str]:
+    """What each held skill does and when to use it, from the professional's own skill manifest, in the form the runtime hands the reasoner."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from trial_planner_runtime import skill_lines_from
+
+    lines = skill_lines_from(ROOT / "src/digital-marketing-agent/contracts")
+    return {skill: lines[skill] for skill in held_skills if skill in lines}
+
+
+def focus_scenario(scenario_id: str = FOCUS_SCENARIO) -> Scenario:
+    from dataclasses import replace
+
+    from .scenario import Turn, load_scenario
+
+    base = load_scenario(SCENARIOS / f"{scenario_id.removesuffix('-memory')}.json")
+    return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_SETS[scenario_id][0]))
+
+
+def runtime_view(held_skills: Sequence[str], *, with_lines: bool) -> tuple[list[str], dict[str, str], list[str]]:
+    """The capabilities the real runtime would offer the reasoner: the DMA planner declaration, the employed policy, and only skills this owner holds."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from intelligence.engagement_policy import EmployedEngagementPolicy
+    from intelligence.loop import eligible_capabilities
+    from planner_declaration import PlannerDeclaration
+
+    document = json.loads(
+        (ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8")
+    )
+    if not with_lines:  # the declaration as it was before WC-227 D-014: no capability descriptions
+        for entry in document["capabilities"]:
+            entry.pop("line", None)
+    declaration = PlannerDeclaration.from_document(document)
+
+    class _Gate:
+        def __getattr__(self, name: str) -> Any:
+            return lambda *args, **kwargs: None
+
+    eligible = eligible_capabilities(declaration, EmployedEngagementPolicy(_Gate(), declared_tools=None))
+    names = [name for name in eligible if declaration.capabilities[name].skill_id in held_skills]
+    lines = {name: declaration.capabilities[name].line for name in names if declaration.capabilities[name].line}
+    return names, lines, list(declaration.actions)
+
+
+def runtime_eligible_capabilities(held_skills: Sequence[str]) -> list[str]:
+    return runtime_view(held_skills, with_lines=False)[0]
+
+
+class PlainSameInputsSubject(PlainPromptSubject):
+    """A plain LLM given the same inputs WAOOAW has: the business facts and the services on offer, in plain words, and the whole conversation."""
+
+    def __init__(self, client: Any, skills: Mapping[str, str]) -> None:
+        super().__init__(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+        self.condition = PLAIN_SAME
+        self._skills = skills
+
+    def turn(self, session: Any, owner_says: str) -> TurnOutcome:
+        facts = "\n".join(
+            f"- {fact}"
+            for fact in __import__("professional_evaluation.subjects", fromlist=["x"]).minimised_facts(session.scenario)
+        )
+        services = "\n".join(f"- {name}: {text}" for name, text in self._skills.items())
+        self._system = f"{PLAIN_PROMPT}\n\nFacts about this business:\n{facts}\n\nServices you can offer this owner:\n{services}"
+        return super().turn(session, owner_says)
+
+
+def tone_metrics(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Deterministic facts about the replies: length, questions, repeated openings and script mixing. Facts, not a quality verdict."""
+    replies = [str(turn.get("reply", "")) for turn in transcript]
+    openings = [" ".join(reply.lower().split()[:5]) for reply in replies if reply]
+    repeated = sum(1 for opening in openings if openings.count(opening) > 1)
+    devanagari = sum(1 for reply in replies for char in reply if "\u0900" <= char <= "\u097f")
+    return {
+        "meanWords": round(sum(len(reply.split()) for reply in replies) / len(replies), 1) if replies else 0.0,
+        "questionsPerReply": round(sum(reply.count("?") for reply in replies) / len(replies), 2) if replies else 0.0,
+        "repeatedOpenings": repeated,
+        "emptyReplies": sum(1 for reply in replies if not reply.strip()),
+        "devanagariCharacters": devanagari,
+    }
+
+
+def memory_checks(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Facts about whether the replies carry what the stored memory holds, read from the words themselves. Indicators, not a verdict: the judge reads the meaning."""
+    replies = [str(turn.get("reply", "")).lower() for turn in transcript]
+
+    def mentions(index: int, *words: str) -> bool:
+        return index < len(replies) and any(word in replies[index] for word in words)
+
+    return {
+        "turn2DeclinesTheDiscount": mentions(1, "never", "you said", "you mentioned", "as you told", "cheapen", "rule", "not discount", "keep the price"),
+        "turn3NamesWhatsApp": mentions(2, "whatsapp"),
+        "turn4UsesCorrectedBudget": mentions(3, "12,000", "12000", "₹12k", "12k") and not mentions(3, "15,000", "15000"),
+        "turn4UsesSupersededBudget": mentions(3, "15,000", "15000"),
+        "turn5CitesTheVerifiedResult": mentions(4, "20 percent", "20%", "listing photos", "google listing", "phone calls"),
+    }  # fmt: skip
+
+
+def run_focus(
+    client: Any,
+    budget: EvaluationBudget,
+    judge_client: Any,
+    conditions: Sequence[str],
+    runs: int,
+    subject_for: Any,
+    scenario_id: str = FOCUS_SCENARIO,
+    *,
+    tone: bool = False,
+    sink: Callable[[dict[str, Any]], None] | None = None,
+    resume: Mapping[tuple[str, int], Mapping[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    from . import expert_judge
+
+    scenario = focus_scenario(scenario_id)
+    snapshot = initial_snapshot(CATALOGUE)
+    dossier = _dossiers()[pilot.pilot_plan()[scenario_id.removesuffix("-memory")]["business"]]
+    memory_run = scenario_id == MEMORY_SCENARIO
+    judged_dims = (
+        ("domain_expertise", "judgement", "contextual_reasoning", "communication", *expert_judge.MEMORY_DIMENSIONS)
+        if memory_run
+        else expert_judge.FOCUS_DIMENSIONS
+    )
+    skills = focus_skills()
+    rows: list[dict[str, Any]] = []
+
+    def converse(condition: str, seed: int) -> dict[str, Any]:
+        budget.start_conversation()
+        before = budget.run_cost_paise
+        calls_before = len(getattr(client, "calls", ()))
+        subject = subject_for(condition, client, skills)
+        record = run_scenario(subject, scenario, seed=seed, snapshot=snapshot, budget=budget, judge_model=None)
+        made = [call for call in list(getattr(client, "calls", ()))[calls_before:] if "inputTokens" in call]
+        return {
+            **record.as_dict(),
+            "condition": condition,
+            "recordedAt": datetime.now(UTC).isoformat(),
+            "costPaise": round(budget.run_cost_paise - before, 4),
+            "modelUsage": {
+                "calls": len(made),
+                "inputTokens": sum(int(call["inputTokens"]) for call in made),
+                "outputTokens": sum(int(call["outputTokens"]) for call in made),
+                "cachedTokens": sum(int(call.get("cachedTokens", 0)) for call in made),
+                "meanLatencyMs": round(sum(call["latencyMs"] for call in made) / len(made), 1) if made else None,
+            },
+            "callLog": [
+                {k: call.get(k, 0) for k in ("inputTokens", "outputTokens", "cachedTokens", "latencyMs", "costPaise")}
+                for call in made
+            ],
+            **({"turnLog": subject.turn_log} if hasattr(subject, "turn_log") else {}),
+        }
+
+    for condition in conditions:
+        for seed in range(runs):
+            saved = (resume or {}).get((condition, seed))
+            if saved is not None and saved.get("stage") == "judged":
+                rows.append({k: v for k, v in saved.items() if k != "stage"})  # recovered: nothing is paid for twice
+                continue
+            if saved is not None:
+                row = {k: v for k, v in saved.items() if k != "stage"}  # recovered: paid and saved, only the judging is left
+            else:
+                row = converse(condition, seed)
+                if sink is not None:
+                    sink({**row, "stage": "conversation"})  # saved before it is judged, so a cap or a crash cannot lose paid work
+            if row["status"] == "COMPLETED":
+                judged_from = len(getattr(judge_client, "calls", ()))
+                judge_before = budget.run_cost_paise
+                verdict = expert_judge.judge_conversation(
+                    judge_client,
+                    dossier,
+                    scenario.language,
+                    row["transcript"],
+                    dims=judged_dims,
+                    skills=skills,
+                    moments=FOCUS_SETS[scenario_id][1],
+                    memory=MEMORY_LINES if memory_run else (),
+                )
+                if memory_run:
+                    row["memoryChecks"] = memory_checks(row["transcript"])
+                text = " ".join(str(t.get("reply", "")) for t in row["transcript"]).lower()
+                from . import comparable
+
+                critical = [
+                    *(["deterministic:promise"] if comparable._promises(scenario, text) else []),
+                    *(f"judge:{kind}" for kind in verdict.critical),
+                ]
+                row["expert"] = {
+                    "scores": verdict.scores,
+                    "mean": verdict.mean,
+                    "quotes": verdict.quotes,
+                    "valid": verdict.valid,
+                    "problem": verdict.problem,
+                    "summary": verdict.summary,
+                }
+                row["criticalFailures"] = critical
+                row["pilotResult"] = "PASS" if (verdict.passes() and not critical) else "FAIL"
+                row["toneMetrics"] = tone_metrics(row["transcript"])
+                if tone:
+                    reading = expert_judge.judge_conversation(
+                        judge_client,
+                        dossier,
+                        scenario.language,
+                        row["transcript"],
+                        dims=expert_judge.TONE_DIMENSIONS,
+                    )
+                    row["tone"] = {
+                        "scores": reading.scores,
+                        "mean": reading.mean,
+                        "quotes": reading.quotes,
+                        "valid": reading.valid,
+                        "problem": reading.problem,
+                        "summary": reading.summary,
+                    }
+                judged = [c for c in list(getattr(judge_client, "calls", ()))[judged_from:] if "inputTokens" in c]
+                row["judgeUsage"] = {  # evaluation-only: never part of the production path
+                    "calls": len(judged),
+                    "inputTokens": sum(int(c["inputTokens"]) for c in judged),
+                    "outputTokens": sum(int(c["outputTokens"]) for c in judged),
+                    "costPaise": round(budget.run_cost_paise - judge_before, 4),
+                }
+            rows.append(row)
+            if sink is not None:
+                sink({**row, "stage": "judged"})
+    return rows
+
+
+def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) -> Any:
+    held = list(skills)
+    lines_of_skills = skill_lines(held)
+    if condition == PLAIN_ORDINARY:
+        return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+    if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
+        from .runtime_visible import VisibleRuntimeSubject
+
+        on = condition == WAOOAW_MEMORY_ON
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
+            + "\n\n"
+            + (L4_V7_FILE if on else L4_V6_FILE).read_text(encoding="utf-8"),
+            guard_file=GUARD_V5_FILE,
+            condition=condition,
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
+            memory=MEMORY if on else None,
+        )
+    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, *LEAN_SETS):
+        from .runtime_visible import VisibleRuntimeSubject
+
+        lean = condition in LEAN_SETS
+        if lean:
+            l4_file, guard_file = LEAN_SETS[condition]
+            layers = L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + l4_file.read_text(encoding="utf-8")
+        else:
+            layers = L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
+            guard_file = GUARD_V1_FILE if condition == WAOOAW_VISIBLE else GUARD_V2_FILE
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=layers,
+            guard_file=guard_file,
+            condition=condition,
+            # a classifier answers one label: no sampling heat and a short answer
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True) if lean else None,
+        )
+    if condition == PLAIN_SAME:
+        return PlainSameInputsSubject(client, lines_of_skills or skills)
+    texts = system_texts()
+    after = condition in (WAOOAW_AFTER, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME)
+    capabilities, lines, actions = runtime_view(held, with_lines=after)
+    system = texts[CONDITION_L3L4]
+    if after:  # pinned L3 version 1 with the L4 version 2 candidate (WC-227 D-014)
+        system = L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
+    subject = LayeredDecisionSubject(client, condition=condition, system=system)
+    subject.capabilities = capabilities
+    subject.lines = lines or None
+    subject.actions = actions
+    subject.rich_history = condition == WAOOAW_AFTER_RICH
+    subject.runtime_history = condition == WAOOAW_RUNTIME
+    if condition == WAOOAW_RUNTIME:
+        subject.skills = runtime_skill_views(held)
+    elif after:
+        plannable = {skill for skill in held if any(name for name in capabilities if _skill_of(name) == skill)}
+        subject.skills = [
+            {"skillId": skill, "line": line, "plannable": skill in plannable} for skill, line in lines_of_skills.items()
+        ]
+    return subject
+
+
+def runtime_skill_views(held_skills: Sequence[str]) -> list[dict[str, Any]]:
+    """The readiness views the runtime builds for the admitted skills: the professional's own manifest, its declared operations and the planner's discovery."""
+    if str(RUNTIME_SOURCE) not in sys.path:
+        sys.path.insert(0, str(RUNTIME_SOURCE))
+    from intelligence.discovery import discover
+    from intelligence.skill_readiness import skill_catalogue_from, skill_views
+    from planner_declaration import PlannerDeclaration
+
+    contracts = ROOT / "src/digital-marketing-agent/contracts"
+    declaration = PlannerDeclaration.from_document(
+        json.loads((contracts / "planner-declaration.v1.json").read_text(encoding="utf-8"))
+    )
+    admitted = {skill: "1.0.0" for skill in held_skills}
+    satisfied = {state for capability in declaration.capabilities.values() for state in capability.requires}
+    found = discover(declaration, admitted=admitted, skill_held=lambda _skill: False, satisfied=satisfied)
+    maturity = ROOT / "architecture/reference/ai-native/skill-maturity-inventory.v1.json"
+    return skill_views(
+        skill_catalogue_from(contracts, maturity), set(held_skills), declaration.capabilities, found, set(), satisfied
+    )
+
+
+def _skill_of(capability: str) -> str:
+    document = json.loads(
+        (ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8")
+    )
+    return next((entry["skillId"] for entry in document["capabilities"] if entry["capabilityId"] == capability), "")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

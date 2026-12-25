@@ -272,7 +272,8 @@ public sealed class Wc225EmployedPassTests
             string mode = "LIVE",
             bool used = false,
             string layerStatus = "PUBLISHED",
-            IDomainLayerSource? domain = null
+            IDomainLayerSource? domain = null,
+            bool ownerMemory = false
         )
         {
             Ledger = new InMemoryReasoningReservationLedger(Clock);
@@ -287,7 +288,7 @@ public sealed class Wc225EmployedPassTests
                 new Mandates(ParentMandate("ACTIVE", "LIVE")),
                 new Usage(used)
             );
-            var options = new TrialModelPassOptions(true, true, 1000, TimeSpan.FromSeconds(120));
+            var options = new TrialModelPassOptions(true, true, 1000, TimeSpan.FromSeconds(120), ownerMemory);
             Service = new TrialModelPassService(
                 () => options,
                 new Parents(new TrialPassParent(parent, false)),
@@ -334,6 +335,8 @@ public sealed class Wc225EmployedPassTests
     [Theory]
     [InlineData(TrialModelPassService.ReasonerLayerPin, "professional_reasoner")]
     [InlineData(TrialModelPassService.GuardLayerPin, "professional_guard")]
+    [InlineData(TrialModelPassService.ReasonerLayerPin6, "professional_reasoner")]
+    [InlineData(TrialModelPassService.GuardLayerPin5, "professional_guard")]
     public async Task AnEmployedPassNamesOneOfTheTwoProfessionalLayersUnderTheScrubbedKind(
         string pin,
         string name
@@ -357,6 +360,83 @@ public sealed class Wc225EmployedPassTests
         Assert.Equal(
             TrialModelPassService.DigestOf(mandate),
             mandate["mandateDigest"]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    public async Task TheReasonerTextWithOwnerPointsIsServedOnlyWhileThePlatformRecordsWhatTheOwnerStates()
+    {
+        var off = new Wired();
+        var heldOff = (await off.ReserveAsync())!;
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await RefusedAsync(
+                () =>
+                    off.Service.MintAsync(
+                        off.Request(
+                            heldOff,
+                            TrialModelPassService.ReasonerOwnerPointsLayerPin7,
+                            turn: "model:r1:0:7"
+                        ),
+                        default
+                    )
+            )
+        );
+
+        var on = new Wired(ownerMemory: true);
+        var heldOn = (await on.ReserveAsync())!;
+        var issued = await on.Service.MintAsync(
+            on.Request(
+                heldOn,
+                TrialModelPassService.ReasonerOwnerPointsLayerPin7,
+                turn: "model:r1:0:7"
+            ),
+            default
+        );
+        Assert.Equal(
+            TrialModelPassService.ReasonerOwnerPointsLayerPin7,
+            issued.Mandate["trialPass"]!["layer"]!.GetValue<string>()
+        );
+        // the earlier pins stay accepted with the switch on, so a rollback is a setting change
+        var back = await on.Service.MintAsync(
+            on.Request(heldOn, TrialModelPassService.ReasonerLayerPin, turn: "model:r1:0:1"),
+            default
+        );
+        Assert.Equal(
+            TrialModelPassService.ReasonerLayerPin,
+            back.Mandate["trialPass"]!["layer"]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    public async Task APinNobodyListedIsStillRefusedAndATrialPassNeverNamesAnEmployedPin()
+    {
+        var wired = new Wired(ownerMemory: true);
+        var held = (await wired.ReserveAsync())!;
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await RefusedAsync(
+                () =>
+                    wired.Service.MintAsync(
+                        wired.Request(held, "professional_reasoner@5", turn: "model:r1:0:5"),
+                        default
+                    )
+            )
+        );
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await RefusedAsync(
+                () =>
+                    wired.Service.MintAsync(
+                        wired.Request(
+                            held,
+                            TrialModelPassService.ReasonerLayerPin6,
+                            TrialModelPassService.TrialKind,
+                            turn: "model:r1:0:6"
+                        ),
+                        default
+                    )
+            )
         );
     }
 

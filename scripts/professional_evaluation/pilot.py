@@ -25,7 +25,7 @@ from .synthetic_customer import ResponsiveSubject, load_facts
 
 WAVE1 = Path(__file__).resolve().parents[2] / "tests/fixtures/professional-evaluation/wave1"
 PILOT_SCOPE = "pilot"
-PILOT_CAP_PAISE = 60_000  # INR 600, a hard cap inside the INR 5,000 guard
+PILOT_CAP_PAISE = 80_000  # INR 800, a hard cap inside the INR 5,000 guard (INR 600 until the Founder added INR 200 on 2026-12-25 for the intelligence-core cycle)
 L3_PIN = "digital_marketing_expertise@1"
 
 

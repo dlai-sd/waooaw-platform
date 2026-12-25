@@ -168,3 +168,33 @@ def test_engineering_passes_never_count_as_synthetic_customer_execution() -> Non
     assert "Synthetic customer units executed: **0**" in text
     assert "All units" not in text
     assert "PROVISIONAL" in text and "### 9C. Roadmap reconciliation items (provisional" in text
+
+
+def test_the_focus_table_shows_the_recorded_promise_flags_beside_the_corrected_detector_and_never_replaces_them() -> None:
+    """The first verdicts stay in the register; the table adds what the corrected detector says of the same conversations."""
+    text = results.build()
+    header = "| Scenario | Round | Condition | Runs | Mean (of 5) | Promise flags as recorded | Promise flags, corrected detector | Other critical | Cost INR |"
+    assert header in text
+    rows = {
+        (cells[0], cells[1], cells[2]): cells
+        for cells in (
+            [cell.strip() for cell in line.strip("|").split("|")] for line in text.splitlines() if line.startswith("| wave1-B")
+        )
+        if len(cells) == 9
+    }
+    after_r5 = rows[("wave1-B05", "R5", "WAOOAW intelligence after")]
+    assert (after_r5[5], after_r5[6]) == ("1", "0"), (
+        "recorded 1 flag; the corrected detector reads the same conversation as no promise"
+    )
+    plain_r6 = rows[("wave1-B11", "R6", "A plain LLM (same inputs)")]
+    assert plain_r6[5] == "2" and plain_r6[6] == "0"
+    drift = rows[("wave1-B05", "R12", "WAOOAW intelligence, runtime-equivalent context")]
+    assert drift[5] == "2" and drift[6] == "1", "the garbled-language run stays flagged"
+    recorded = [
+        json.loads(line)
+        for line in (ROOT / "validation/evidence/wave1/results/execution-register.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert any("deterministic:promise" in (row.get("criticalFailures") or []) for row in recorded), (
+        "the register still holds the first verdicts"
+    )

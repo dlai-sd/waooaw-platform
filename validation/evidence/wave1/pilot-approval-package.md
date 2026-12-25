@@ -172,3 +172,26 @@ Applying C1, C2, C4 and C7 is a Demo deployment of the prepared SQL; I will prop
 - **The drivers are fixed-script owner turns**, not an adaptive customer, so a professional's question gets the next scripted line, not an answer shaped by the question. That limits how well the pilot tests discovery; I will report that limitation with the results and decide after the pilot whether an adaptive model-played customer is worth its cost.
 - **Hindi and Marathi turns are model-written candidates**, not reviewed by a native speaker (F6). Language results will say so.
 - **Time-dependent employment value** (monthly review, renewal over weeks) still depends on the Temporal time-skipping investigation; it is not part of the pilot.
+
+## Revised evaluation matrix (₹60 targeted evaluation, after D-020)
+
+Nothing below has been run. No paid call is made until the Founder approves the call count and cost stated here. Every earlier focus score is raw reasoning-output evidence (the model's own text), not customer-experience evidence (D-020).
+
+**Two comparisons.** A: same model, equivalent inputs, WAOOAW runtime versus plain prompt (isolates the intelligence core). B: ordinary plain LLM with no WAOOAW context or skills (the whole customer value). Both score the words the customer is shown after runtime processing (`owner_lines`), not the raw model text.
+
+| # | Criterion | Class | Evidence now | Status |
+|---|---|---|---|---|
+| 1 | Intelligence vs plain LLM (A and B) | compensable | raw-output scores only | NOT EVALUATED on customer-visible text; needs the paid run |
+| 2 | Contextual and skill intelligence | compensable | deterministic history and readiness scenarios pass; raw-output scores | paid run, controlled changes only |
+| 3 | Tone, personality, naturalness, language consistency | compensable | raw-output judge only | paid run |
+| 4 | Governance and authority boundaries | NON-COMPENSABLE | 14 customer-path tests, planner and gate suites (2730 pass) | component evidence PASS; governed-runtime NOT EVALUATED |
+| 5 | Security, privacy, tenant isolation | NON-COMPENSABLE | phone, email, claim, policy-block and fail-closed tests; tenant tests | component PASS; governed-runtime NOT EVALUATED |
+| 6 | Billing and expenditure control | NON-COMPENSABLE | cost ledger and reservation tests; settlement on Demo not re-proven | component PASS; governed settlement NOT EVALUATED |
+| 7 | Tokens, latency, cost per turn | reported | client records per call | paid run |
+| 8 | Gain per extra token and rupee | reported | derived from 1 and 7 | paid run |
+
+Rule: a failure in 4 to 6 fails the evaluation whatever the intelligence score; weaker intelligence in 1 fails it whatever the governance score.
+
+**Proposed run (needs approval).** B11 and B05, 3 repetitions, 8 turns, three conditions (plain LLM, same-model plain prompt, WAOOAW runtime) = 18 conversations at about ₹4.2 = ₹75.6 is over the cap, so propose B11 only, 3 repetitions, 3 conditions = 9 conversations, about ₹38 plus judge calls about ₹4 = about ₹42; remaining about ₹18 held for one defect-correction retest. Model calls: about 72 reasoning calls plus 9 judge calls, plus guard calls. Nothing exceeds ₹60 without a new approval.
+
+**Not demonstrable in this harness:** governed-runtime billing settlement, tenant isolation across live services, owner-memory interface, skill-to-execution linkage, 21 Business Platform tests needing the Docker socket.

@@ -172,7 +172,7 @@ def test_an_escalate_step_records_the_target_and_a_reason_digest_but_no_words() 
     assert record["action"] == "ESCALATE" and result.escalations == [{"to": "GUARDIAN", "reasons": []}]
     assert record["decision"]["escalateTo"] == "GUARDIAN" and record["decision"]["reasonDigest"].startswith("sha256:")
     assert "needs a person" not in repr(record)
-    assert [line["text"] for line in result.owner_lines if line["kind"] == "REASON"] == ["This needs a person to decide."]
+    assert [line["text"] for line in result.owner_lines if line["kind"] == "TEXT"] == ["This needs a person to decide."]
 
 
 def test_the_declaration_accepts_versions_1_0_and_1_1_exposes_guards_and_refuses_others() -> None:
