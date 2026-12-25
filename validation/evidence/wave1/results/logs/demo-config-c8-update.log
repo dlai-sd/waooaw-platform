@@ -1,0 +1,3 @@
+2026-12-25T03:45:01.54720  Connecting to the container 'database-update'...
+2026-12-25T03:45:01.64216  Successfully Connected to container: 'database-update' [Execution: 'job-demo-wc124-database-update-nqdugw4', Replica: 'job-demo-wc124-database-update-nqdugw4-vww7g']
+2026-12-25T03:44:46.1950068Z stdout F WC177_UPDATE_RESULT {"schema":"waooaw.wc177-database-update-result/v1","login":"database_updater","applied":["99zzzzzzzz-wc227-03-reservation-lifecycle-read.sql"],"skipped":[],"attempts":1,"login_owned_objects_before":118,"login_owned_objects_after":118,"identity_tables":8,"memberships":"bp_owner,wbe_owner","seconds":1,"status":"passed"}

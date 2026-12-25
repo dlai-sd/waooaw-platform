@@ -292,7 +292,9 @@ class EvaluationBudget(RunBudget):
                     scope_cap_paise=self.scope_cap_paise,
                     turn_ref=turn_ref,
                 )
+                self.ledger.save()  # durable at once: a crash after a paid call must never lose the record of it
             except ScopeCapExceeded:
+                self.ledger.save()
                 self.run_cost_paise += cost_paise  # recorded in the ledger before the halt; the run total follows it
                 raise
         self.run_cost_paise += cost_paise

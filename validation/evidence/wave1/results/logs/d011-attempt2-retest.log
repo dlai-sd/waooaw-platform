@@ -1,0 +1,5 @@
+D-011 attempt 2 (2026-12-25): corrected and retested.
+Correction: the main guard is the last statement of prompt_level.py; EvaluationBudget.charge_cost saves the ledger after every charge.
+Tests (Docker test-runner-python): tests/professional_evaluation 448 passed after regenerating the closure simulation, including
+test_a_paid_call_is_in_the_ledger_file_the_moment_it_is_charged_even_if_the_run_then_crashes and test_the_command_line_runs_end_to_end_with_the_expert_judge_and_the_main_guard_is_the_last_statement.
+Live retest: the rerun wrote its results (30 runs, 30 valid judge verdicts) and the ledger rose entry by entry while it ran (INR 134.54 to 192.47).

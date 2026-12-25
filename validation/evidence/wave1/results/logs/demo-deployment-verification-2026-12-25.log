@@ -1,0 +1,12 @@
+Demo deployment verification, run 51653129437, release SHA 0c35174fc8137cc0d9958da329024deb4ec36ae9 (2026-12-25)
+workflow conclusion: success (authorize, resolve-environment, start-broker, Apply demo, cleanup-private, verify, publish-url)
+released image digest against the image running in ca-demo-* (az containerapp list):
+  agent-runtime-adapter-digital-marketing    sha256:10954d016512  MATCH
+  ai-runtime                                 sha256:c9580de27b01  MATCH
+  billing-engine                             sha256:54246ff3400f  MATCH
+  business-platform                          sha256:b2a0d38fee1d  MATCH
+  constitutional-engine                      sha256:59bc56d95318  MATCH
+  professional-runtime                       sha256:5c6f5ec34c73  MATCH
+  web                                        sha256:2f30a60af1a9  MATCH
+health: api.demo.waooaw.com/health 200 Healthy; cp.demo.waooaw.com/api/health/live 204; all 12 apps runningStatus Running
+Demo settings read from ca-demo-business-platform: EnvironmentSpend__HardMaximumInr=100; ProfessionalLoop__DIGITAL_MARKETING_LOCAL_SERVICE__Enabled=false; TrialModelPass__Enabled=false; TrialPlanner__Enabled=false

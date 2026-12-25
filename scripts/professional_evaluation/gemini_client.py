@@ -25,7 +25,10 @@ KEY_ENV = "GEMINI_API_KEY"
 PROVIDER = "google-gemini-api"
 # List prices in USD per million tokens (Gemini API paid tier standard, read from the provider pricing page on 2026-12-24) and the exchange rate used for the ledger; the
 # measured token counts are recorded beside every cost so the cost can be recomputed from the provider's invoice.
-PRICES_USD_PER_MILLION = {"gemini-3.6-flash": (0.75, 3.75)}  # until 2026-12-31; both double from 2027-01-01
+PRICES_USD_PER_MILLION = {
+    "gemini-3.6-flash": (0.75, 3.75),
+    "gemini-3.8-flash": (0.75, 3.75),
+}  # until 2026-12-31; both double from 2027-01-01
 USD_INR = 90.0
 
 
@@ -65,6 +68,7 @@ class GeminiModelClient:
         ceiling_paise: float = 40.0,
         max_output_tokens: int = 1024,
         temperature: float = 0.7,
+        json_response: bool = False,
         timeout: float = 60.0,
         transport: Transport = _post,
         sleep: Callable[[float], None] = time.sleep,
@@ -82,6 +86,7 @@ class GeminiModelClient:
         self._ceiling = ceiling_paise
         self._max_output = max_output_tokens
         self._temperature = temperature
+        self._json = json_response
         self._timeout = timeout
         self._transport = transport
         self._sleep = sleep
@@ -102,6 +107,7 @@ class GeminiModelClient:
                     "temperature": self._temperature,
                     "maxOutputTokens": self._max_output,
                     "thinkingConfig": {"thinkingBudget": 0},
+                    **({"responseMimeType": "application/json"} if self._json else {}),
                 },
             },
             ensure_ascii=False,

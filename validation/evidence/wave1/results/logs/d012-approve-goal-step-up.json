@@ -1,0 +1,35 @@
+{
+ "ok": false,
+ "steps": [
+  {
+   "step": "signed-in",
+   "path": "/professionals/mine"
+  },
+  {
+   "step": "step-up-started",
+   "status": 200,
+   "hasUrl": true
+  },
+  {
+   "step": "step-up-form",
+   "shown": "none",
+   "path": "/v3/signin/identifier"
+  },
+  {
+   "step": "step-up-completed",
+   "path": "/v3/signin/identifier"
+  },
+  {
+   "step": "goal-decisions",
+   "listStatus": 200,
+   "found": 1,
+   "results": [
+    {
+     "decisionId": "3638c99a-928b-452f-9d2c-88cf4541a028",
+     "status": 403,
+     "body": "{\"type\":\"https://waooaw.com/problems/workbench-request-invalid\",\"title\":\"The workbench request could not be completed\",\"status\":403,\"code\":\"WORKBENCH_REQUEST_INVALID\",\"correlationId\":\"d92f71a7-c8d4-41"
+    }
+   ]
+  }
+ ]
+}

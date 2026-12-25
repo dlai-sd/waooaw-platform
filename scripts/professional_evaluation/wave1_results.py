@@ -260,11 +260,21 @@ def matrices(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
         mean = f"{sum(scores) / len(scores):.2f}" if scores else "-"
         cost = sum(int(r.get("costPaise", 0)) for r in mine)
         reason = next((str(r.get("note")) for r in mine if r["status"] == "NOT EVALUABLE"), "")
-        body.append([condition, _cell(_count(latest)), mean, f"{cost / 100:.2f}", reason or "-"])
+        expert = [r for r in latest if "expertMean" in r]
+        rubric = (
+            "-"
+            if not latest
+            else (
+                "blind expert judge, goldVersion 2 (comparable only with other rows of this kind)"
+                if len(expert) == len(latest)
+                else "legacy rubric v1: rewards structure, NOT comparable with the expert rows"
+            )
+        )
+        body.append([condition, _cell(_count(latest)), mean, f"{cost / 100:.2f}", rubric, reason or "-"])
     out.append(
         (
             "2. Intelligence comparison (plain LLM against WAOOAW before and after Wave 1 corrections)",
-            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Limitation"], body),
+            _table(["Condition", "Result", "Mean rubric score", "Cost INR", "Rubric", "Limitation"], body),
         )
     )
 

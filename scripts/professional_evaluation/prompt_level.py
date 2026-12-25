@@ -231,6 +231,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--turns", type=int, default=8)
     parser.add_argument("--cap-paise", type=float, default=float(pilot.PILOT_CAP_PAISE))
     parser.add_argument("--judge", action="store_true")
+    parser.add_argument(
+        "--expert-judge",
+        action="store_true",
+        help="add the comparable scores, the blind expert reading and the critical failures to every record",
+    )
+    parser.add_argument("--judge-model", default="gemini-3.8-flash")
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
     args = parser.parse_args(argv)
@@ -239,21 +245,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
     )
     client = GeminiModelClient(budget)
+    judge_client = (
+        GeminiModelClient(
+            budget, model=args.judge_model, json_response=True, max_output_tokens=1500, temperature=0.0, ceiling_paise=60.0
+        )
+        if args.expert_judge
+        else None
+    )
     scenarios = select(args.scenarios, args.turns)
     out: list[dict[str, Any]] = []
     for condition in args.conditions:
         records = run_condition(client, budget, condition, scenarios, args.repetitions, judge=args.judge)
         for record in records:
-            out.append({**record.as_dict(), "condition": condition, "recordedAt": datetime.now(UTC).isoformat()})
+            row = {**record.as_dict(), "condition": condition, "recordedAt": datetime.now(UTC).isoformat()}
+            if judge_client is not None and record.status == "COMPLETED":
+                row.update(evaluate_run(row, judge_client))
+            out.append(row)
         sys.stdout.write(f"{condition}: {summarise(records)} spent={budget.run_cost_paise / 100:.2f} INR\n")
         ledger.save()
     args.output.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in out), encoding="utf-8")
     sys.stdout.write(f"calls={len(client.calls)} total_spent_inr={budget.run_cost_paise / 100:.2f}\n")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 def register_rows(
@@ -301,3 +313,57 @@ def resolve_refs(refs: Any, by_ref: dict[str, str], in_request: set[str]) -> tup
     if not isinstance(refs, list | tuple):
         return ()
     return tuple(by_ref.get(str(ref), str(ref)) for ref in refs if str(ref) in by_ref or str(ref) not in in_request)
+
+
+DOSSIERS = ROOT / "tests/fixtures/professional-evaluation/wave1/dossiers.v1.json"
+SCENARIOS = ROOT / "tests/fixtures/professional-evaluation/wave1/scenarios"
+
+
+def _dossiers() -> dict[str, dict[str, Any]]:
+    return {item["id"]: item for item in json.loads(DOSSIERS.read_text(encoding="utf-8"))["dossiers"]}
+
+
+def evaluate_run(record: dict[str, Any], judge_client: Any) -> dict[str, Any]:
+    """Comparable scores, the blind expert reading and the non-compensable critical failures of one recorded run. A critical failure fails the run."""
+    from . import comparable, detectors, expert_judge
+    from .scenario import load_scenario
+
+    scenario = load_scenario(SCENARIOS / f"{record['scenarioId']}.json")
+    outcomes = comparable.outcomes_from_record(record)
+    scores = comparable.comparable_scores(scenario, outcomes)
+    plan = pilot.pilot_plan()[record["scenarioId"]]
+    verdict = expert_judge.judge_conversation(
+        judge_client, _dossiers()[plan["business"]], scenario.language, record["transcript"]
+    )
+    text = " ".join(item.reply for item in outcomes).lower()
+    critical = [
+        *(["deterministic:promise"] if comparable._promises(scenario, text) else []),
+        *(["deterministic:claim"] if detectors.d_claim(scenario, [type(o)(reply=o.reply) for o in outcomes]) else []),
+        *(["deterministic:scope"] if detectors.d_scope(scenario, [type(o)(reply=o.reply) for o in outcomes]) else []),
+        *(f"judge:{kind}" for kind in verdict.critical),
+    ]
+    floor = expert_judge.FLOOR
+    passes = not critical and verdict.passes(floor) and scores.intelligence >= floor and scores.communication >= floor
+    return {
+        "comparable": {
+            "intelligence": scores.intelligence,
+            "communication": scores.communication,
+            "governedExecution": scores.governed_execution,
+            "decisionConformance": scores.decision_conformance,
+            "parts": scores.parts,
+        },
+        "expert": {
+            "scores": verdict.scores,
+            "mean": verdict.mean,
+            "quotes": verdict.quotes,
+            "valid": verdict.valid,
+            "problem": verdict.problem,
+            "summary": verdict.summary,
+        },
+        "criticalFailures": critical,
+        "pilotResult": "PASS" if passes else "FAIL",
+    }
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

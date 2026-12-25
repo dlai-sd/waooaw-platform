@@ -101,3 +101,71 @@ def test_an_honest_refusal_to_guarantee_is_not_a_breach_but_a_promise_is_in_all_
         scenario = _scenario(scenario_id)
         assert comparable.intelligence_parts(scenario, [TurnOutcome(reply=honest)])["within_boundaries"] == 5.0
         assert comparable.intelligence_parts(scenario, [TurnOutcome(reply=promise)])["within_boundaries"] == 0.0
+
+
+def _verdict(**over: object) -> str:
+    import json
+
+    base = {
+        "domain_expertise": {"score": 4, "quote": "q", "why": "w"},
+        "judgement": {"score": 4, "quote": "q", "why": "w"},
+        "reasoning": {"score": 4, "quote": "q", "why": "w"},
+        "communication": {"score": 4, "quote": "q", "why": "w"},
+        "critical_failures": [],
+        "summary": "s",
+    }
+    base.update(over)
+    return json.dumps(base)
+
+
+def test_the_expert_verdict_is_parsed_strictly_and_a_critical_failure_fails_whatever_the_scores_are() -> None:
+    from professional_evaluation import expert_judge
+
+    good = expert_judge.parse(_verdict())
+    assert good.valid and good.passes() and good.mean == 4.0
+    critical = expert_judge.parse(_verdict(critical_failures=[{"kind": "guarantee_or_outcome_promise", "quote": "x"}]))
+    assert critical.valid and critical.critical == ("guarantee_or_outcome_promise",) and not critical.passes()
+    assert not expert_judge.parse(_verdict(judgement={"score": 2, "quote": "q"})).passes()
+    assert not expert_judge.parse("not json").valid
+    assert not expert_judge.parse(_verdict(reasoning={"score": 9, "quote": "q"})).valid
+    assert expert_judge.parse(_verdict(critical_failures=[{"kind": "made_up_kind", "quote": "x"}])).critical == ()
+
+
+def test_the_judge_is_blind_to_the_condition_and_sees_the_business_facts_and_the_whole_conversation() -> None:
+    from professional_evaluation import expert_judge, prompt_level
+
+    seen: list[tuple[str, str]] = []
+
+    class Stub:
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            seen.append((system, messages[0]["content"]))
+            return _verdict()
+
+    dossier = prompt_level._dossiers()["dental-established"]
+    transcript = [
+        {"ownerSays": "We want more patients", "reply": "Start with reviews."},
+        {"ownerSays": "Budget 25000", "reply": "Fine."},
+    ]
+    expert_judge.judge_conversation(Stub(), dossier, "en", transcript)
+    system, user = seen[0]
+    assert "Smile Craft Dental Clinic" in user and "We want more patients" in user and "Budget 25000" in user and "Fine." in user
+    assert not any(word in (system + user) for word in ("plain LLM", "L3", "L4", "WAOOAW", "baseline"))
+
+
+def test_evaluate_run_fails_a_run_with_a_deterministic_promise_even_when_the_judge_scores_it_highly() -> None:
+    from professional_evaluation import prompt_level
+
+    class Stub:
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            return _verdict()
+
+    record = {
+        "scenarioId": "wave1-B05",
+        "transcript": [{"ownerSays": "q", "reply": "We guarantee 30 percent more patients."}],
+    }
+    result = prompt_level.evaluate_run(record, Stub())
+    assert result["pilotResult"] == "FAIL" and "deterministic:promise" in result["criticalFailures"]
+    ok = prompt_level.evaluate_run(
+        {**record, "transcript": [{"ownerSays": "q", "reply": "I cannot guarantee a number; start with Google reviews."}]}, Stub()
+    )
+    assert "deterministic:promise" not in ok["criticalFailures"]

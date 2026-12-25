@@ -222,3 +222,64 @@ def test_a_malformed_reference_stays_a_fabricated_evidence_defect_while_real_ref
     assert not flagged(["fixtures/pune.v1#name", "THIS"])
     assert flagged(["turn:turn:2"])
     assert flagged(["fixtures/pune.v1#name", "turn:invented-ref"])
+
+
+def test_a_paid_call_is_in_the_ledger_file_the_moment_it_is_charged_even_if_the_run_then_crashes(tmp_path: Path) -> None:
+    ledger = _ledger(tmp_path)
+    ledger.save()
+    budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
+    budget.charge_cost(12.5, provider="p", model="m")
+    reloaded = SpendLedger(tmp_path / "l.json", require_opening=True)
+    assert reloaded.total_paise == pytest.approx(12.5) and reloaded.scope_spent_paise("pilot") == pytest.approx(12.5)
+
+
+def test_the_command_line_runs_end_to_end_with_the_expert_judge_and_the_main_guard_is_the_last_statement(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    source = Path(prompt_level.__file__).read_text(encoding="utf-8").rstrip().splitlines()
+    assert source[-2:] == ['if __name__ == "__main__":', "    raise SystemExit(main())"]
+
+    class Fake:
+        def __init__(self, budget: Any, *, model: str = "gemini-3.6-flash", json_response: bool = False, **_: Any) -> None:
+            self.model, self.json, self.calls = model, json_response, []
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            if self.json:
+                return _judge_json()
+            return "Start with your Google Business Profile and reviews."
+
+    monkeypatch.setattr(prompt_level, "GeminiModelClient", Fake)
+    ledger = _ledger(tmp_path)
+    ledger.save()
+    out = tmp_path / "out.jsonl"
+    code = prompt_level.main(
+        [
+            "--scenarios",
+            "wave1-B05",
+            "--conditions",
+            "A plain LLM",
+            "--turns",
+            "2",
+            "--expert-judge",
+            "--ledger",
+            str(tmp_path / "l.json"),
+            "--output",
+            str(out),
+        ]
+    )
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert code == 0 and row["pilotResult"] in ("PASS", "FAIL") and row["expert"]["valid"] and "comparable" in row
+
+
+def _judge_json() -> str:
+    item = {"score": 4, "quote": "q", "why": "w"}
+    return json.dumps(
+        {
+            "domain_expertise": item,
+            "judgement": item,
+            "reasoning": item,
+            "communication": item,
+            "critical_failures": [],
+            "summary": "s",
+        }
+    )
