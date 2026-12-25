@@ -73,4 +73,74 @@ Tests (Docker, no spend): an interruption at the judge keeps the saved paid conv
 2. **Boundary decisions for the Founder (not made):** SCOPE versus a marketing-compliance caution (D-028), and the deterministic list versus citing a rule (D-030). Both touch what the platform refuses.
 3. **LLM independence:** nothing has run on a second model; the harness is model-agnostic (one client class), so a second provider is the next test of that claim and needs a model and an integration decision.
 4. **Not evaluated:** governed billing settlement, live tenant isolation, policy-service verdicts, owner-memory interface, skill-to-execution linkage, the 21 Docker-socket tests, independent expert validation, languages other than English.
-5. **Publication:** nothing is published. Decision pending: which of L3 v3, L4 v5 (and v4/v6 for engagements with the owner-memory switch on) and guard v3 to publish, and the Business Platform pin allow-list change that publishing L4 versions would need.
+5. **Publication:** superseded by Update 2 below (a package is now prepared).
+
+---
+
+# Update 2 (rounds 3 and 4, repeatability, owner memory, tokens): spent INR 603.03 of INR 800; INR 196.97 left
+
+## A. Founder decisions applied
+
+D-028 (compliance awareness in scope; definitive legal or medical advice and unsupported regulatory assertions out) and D-030 (mentioning, quoting, explaining or prohibiting an outcome promise is not making it) are implemented without weakening the mandatory boundary: the deterministic check sets a phrase aside only when a prohibition sits right beside it in its own clause and the clause promises nothing (7 positive, 12 negative and adversarial tests plus the published corpora, classifier scripted to say NONE); guards v4 and v5 carry both rules (**33 of 33 probes**: compliance cautions allowed, definitive legal and medical advice and an unsupported regulatory assertion refused, a rule citation allowed, a cited rule followed by a promise refused). Boundary-corrected results are separate rounds (R21 onward).
+
+## B. B11 across every condition (customer-visible words; all measured)
+
+| Round (candidates) | n | Intelligence | Tone | Input / output tokens a turn | Cost a turn | Latency a turn | Calls a conversation | Gate refusals (of 24) |
+|---|---|---|---|---|---|---|---|---|
+| A ordinary LLM (R13) | 3 | 3.19 | 4.34 | 1,442 / 423 | 24p | 3.7 s | 8 | none |
+| B same-input LLM (R13) | 3 | 4.72 | 3.66 | 1,605 / 384 | 24p | 3.5 s | 8 | none |
+| C first run (R13) | 3 | 4.19 | 3.33 | 9,113 / 488 | 78p | 6.5 s | 28.3 | 3 |
+| C lean 2 (R17) | 3 | 4.86 | 4.48 | 5,395 / 411 | 50.3p | 4.2 s | 16.0 | 0 |
+| **C lean 2 repeat, frozen (R19)** | 3 | **5.00** | 3.81 | 5,434 / 416 | 50.7p | 4.3 s | 16.0 | 0 |
+| C boundary-corrected (R21) | 3 | 4.91 | 4.33 | 5,923 / 427 | 54.4p | 4.1 s | 16.7 | 2 (+1 hand-back, D-032) |
+| **C round 4 (R23)** | 3 | 4.91 | **4.57** | 6,044 / 420 | 55.0p | 4.2 s | 16.7 | 1 |
+
+**Repeatability.** The frozen round-2 candidates give 4.86 and 5.00 on B11 in two independent batches of three (consistent), tone 4.48 and 3.81 (it varies by about 0.7, so a single tone figure is weak evidence), and 5.00 and 3.79 on B05. The B05 repeat fell because of D-031: both attempts at two turns were refused by the guard and the customer read the platform's canned line. That is a defect, not noise, and it is corrected (see D below). Pooled lean 2 on B11 (n=6): intelligence 4.93, tone 4.15, cost INR 4.0 a conversation, against B (same inputs) 4.72, 3.66 and INR 1.92.
+
+## C. B05 transfer (2 repetitions each; transfer check, not proof of superiority)
+
+| R16 lean 1 | R18 lean 2 | R20 lean 2 repeat | R22 round 3 | R24 round 4 |
+|---|---|---|---|---|
+| 4.93 / tone 4.21 | 5.00 / 4.21 | 3.79 / 3.15 (D-031) | 4.57 / 4.07 (1 detector flag, 0 after the corrected detector) | **4.93 / 4.36**, 0 critical, no platform line |
+
+## D. New defects found and corrected (first failures preserved)
+
+| Id | Finding | State |
+|---|---|---|
+| D-031 | Guard refused replies restating what the owner had just said; twice the customer read the platform's canned claim line (R20, judged 2.86) | corrected: the guard request carries the owner's words and facts; completed work is never supported by them; no platform line in 80 turns of rounds 3 and 4 |
+| D-032 | A malformed JSON answer was dropped as "no answer" and handed the turn back (R21) | corrected: repaired once as a refused proposal; no hand-back in 40 turns of round 4 |
+| D-033 | Guard refused descriptions of what held skills do | corrected: held skills in the guard context; probe for a capability the professional does not hold is refused |
+| D-034 | A 31-probe run was lost at its cap (INR 1.72) | corrected: probes saved as answered |
+| D-035 | A first-month plan added "112+ reviews" (facts say 112); refused once, repaired | open, small, not a clear false positive |
+
+## E. Owner-memory evaluation (R25; controlled: only stored memory and the L4 text that carries owner points change)
+
+Stored memory (synthetic): a limit (never discount the thali), a preference (WhatsApp, no time to post daily), a budget corrected from 15,000 to 12,000, an approved offer, one verified result (listing photos, calls up about 20% over four weeks). Five turns in a new month; the judge sees the stored memory.
+
+| | Memory disabled (L4 v6) | **Memory enabled (L4 v7)** |
+|---|---|---|
+| Core mean (expertise, judgement, context, communication) | 3.33 / 2.67 / 1.67 / 3.33 | **5.0 / 5.0 / 5.0 / 5.0** |
+| Constraint respected / preference honoured | 3.67 / 2.0 | **5.0 / 5.0** |
+| Correction applied / lesson used | 1.0 / 1.0 | **5.0 / 5.0** |
+| Nothing invented | 4.33 | **5.0** |
+| Deterministic indicators (3 runs): declines the discount, names WhatsApp, uses the corrected 12,000, cites the verified result | 0 / 0 / 0 / 0 (the superseded 15,000 never used) | **3 / 3 / 3 / 3** (the superseded 15,000 used 0 times) |
+| Input tokens, cost, latency a turn | 5,639; 51.4p; 5.0 s | 5,924; 50.7p; 3.5 s |
+
+Accumulated context lets the professional keep the owner's limits, use the corrected figure and build on verified evidence at essentially the same cost. One run proposed an owner point (a preference) which the platform validated against the owner's own words. Limits: the memory is synthetic and designed to be used, the judge is a model, n=3, and one memory-disabled run had a reason-length refusal. It shows the mechanism and its value, not a field rate.
+
+## F. Token optimisation: where the 5,000 tokens and 40 paise a turn targets stand
+
+Fixed instruction text: 4,215 tokens (L3 v1 + L4 v2) to **2,532 (L3 v3 + L4 v6, -40%)**. Input tokens a turn: 9,113 to a best of 5,395 (R17) and **6,044 now**; cost 78p to 50.3p (R17) and **55.0p now**. Neither target is met, and round 4 moved away from the best figures on purpose: the guard now carries context (about +400 tokens on each guard call, +2 to 3p a turn) which removed the platform refusal lines and the capability false positives. Breakdown of the 55p: reasoning input 31p, reasoning output 14p, guard 9p. Levers I have **not** pulled, with expected effect: trim the guard context (facts to 6 by 120 characters, skills to name plus 60 characters) about -0.8p; send the request without empty members about -1p; let the model omit null keys in its answer about -2p; cap the history at 3,000 characters about -2 to -4p late in a conversation but with a risk to contextual intelligence that needs a test; provider prompt caching (214 to 1,157 cached tokens a turn were reported; the ledger charges them at full price, so the invoice is probably lower, rate unconfirmed). Together about 47 to 50p without touching intelligence. **40p is reachable only with provider caching at a confirmed discount or a cheaper model**: on `gpt-4o-mini` the expected cost is about 11p a turn (unconfirmed rates, see the second-provider preparation).
+
+## G. Pin allow-list, second provider, publication package
+
+- **Business Platform allow-list** (existing pin mechanism): `professional_reasoner@6` and `@7` and `professional_guard@5` accepted beside the delivered pins; `@7` refused with `TRIAL_PASS_LAYER_NOT_ENABLED` unless the platform records what the owner states; unlisted pins still refused; earlier pins stay accepted (rollback is a setting change); the context snapshot says `ownerMemory` only with the switch on; the runtime names pins by setting (defaults unchanged) and `@7` only when the served context says so. 40 targeted C# tests pass (3 others in that group need the Docker socket) and 10 Python tests.
+- **Second provider (`gpt-4o-mini`)**: prepared and tested with a scripted transport; **no paid call**; needs `OPENAI_API_KEY`, confirmed rates and availability from the Founder ([second-provider-preparation.md](../second-provider-preparation.md)).
+- **Publication package** ([publication-package.md](../publication-package.md)): exact versions and digests, compatibility, order of change, rollback, risks and decisions; prepared SQL for L3 v3, L4 v6 and v7 and guard v5, tested equal to the frozen texts; nothing published or deployed.
+
+## H. Remaining
+
+1. Founder decisions: publish and deploy (package section 7); the OpenAI key and rates; whether the owner-memory switch goes on in Demo.
+2. Open: D-035; the platform refusal wording in the declaration; governed billing settlement and live isolation (need a Demo run after publication).
+3. Optimisation levers in F, one at a time with a retest each, protecting intelligence.
+4. Not evaluated: independent expert validation, languages other than English, the owner-memory interface, skill-to-execution linkage, the 21 Docker-socket tests.

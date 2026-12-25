@@ -164,8 +164,39 @@ def test_the_guard_candidate_separates_completed_work_outcome_promises_and_owner
     assert _text(L4 / "professional_guard.l4.md").startswith("# professional_guard@1"), "version 1 is unchanged"
 
 
-def test_no_prepared_sql_or_runtime_code_publishes_or_pins_a_lean_candidate() -> None:
-    for path in list((ROOT / "infrastructure/postgres").rglob("*.sql")) + list((ROOT / "src").rglob("*.py")):
+def test_no_init_chain_sql_or_runtime_code_publishes_or_pins_a_lean_candidate() -> None:
+    """Prepared SQL may carry the candidates (it waits outside the init chain for a Founder decision); nothing the update job applies and no code default names one."""
+    for path in list((ROOT / "infrastructure/postgres/init").rglob("*.sql")) + list((ROOT / "src").rglob("*.py")):
         text = path.read_text(encoding="utf-8", errors="ignore")
-        assert "professional_reasoner@3" not in text and "digital_marketing_expertise@3" not in text, path
-        assert "professional_guard@2" not in text, path
+        for pin in (
+            "professional_reasoner@3",
+            "professional_reasoner@6",
+            "professional_reasoner@7",
+            "digital_marketing_expertise@3",
+            "professional_guard@2",
+            "professional_guard@5",
+        ):
+            assert pin not in text, (pin, path)
+
+
+PACKAGE = {
+    "99zzzzzzzz-wc227-07-dma-l3-layer-v3.sql": [("digital_marketing_expertise", 3, L3 / "digital_marketing_expertise.l3.v3.md")],
+    "99zzzzzzzz-wc227-08-professional-reasoner-v6-v7.sql": [
+        ("professional_reasoner", 6, L4 / "professional_reasoner.l4.v6.md"),
+        ("professional_reasoner", 7, L4 / "professional_reasoner.l4.v7.md"),
+    ],
+    "99zzzzzzzz-wc227-09-professional-guard-v5.sql": [("professional_guard", 5, L4 / "professional_guard.l4.v5.md")],
+}
+
+
+@pytest.mark.parametrize("sql_name", sorted(PACKAGE))
+def test_the_prepared_publication_sql_carries_exactly_the_frozen_candidate_texts(sql_name: str) -> None:
+    import re
+
+    sql = _text(ROOT / "infrastructure/postgres/prepared" / sql_name)
+    blocks = re.findall(r"\$layer_text\$(.*?)\$layer_text\$", sql, re.DOTALL)
+    assert blocks == [_text(path) for _name, _version, path in PACKAGE[sql_name]]
+    for name, version, _path in PACKAGE[sql_name]:
+        assert f"'{name}', {version}," in sql
+    assert "PREPARED, NOT APPLIED, NOT IN THE INIT CHAIN" in sql and "ON CONFLICT (name, version) DO NOTHING" in sql
+    assert not re.search(r"^(BEGIN|COMMIT);", sql, re.MULTILINE)

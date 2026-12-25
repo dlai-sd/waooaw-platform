@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 271,
-   "digest": "a406070310778de5",
+   "files": 272,
+   "digest": "37a93be7bf65a49c",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 214,
-   "digest": "8fafc8c3e7d7c6b3",
+   "digest": "9df0bbd0fa7aaa73",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 1044,
-   "digest": "d63641d0688c5c03",
+   "digest": "94c20fb2e15daf69",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

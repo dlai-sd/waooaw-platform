@@ -310,6 +310,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--judge-model", default="gemini-3.8-flash")
     parser.add_argument(
+        "--provider",
+        choices=("gemini", "openai"),
+        default="gemini",
+        help="the provider of the conversations (the judge is always Gemini, so scores stay comparable)",
+    )
+    parser.add_argument("--model", default=None, help="the conversation model (default: the provider's evaluated model)")
+    parser.add_argument(
         "--focus",
         action="store_true",
         help="the one-scenario intelligence-component comparison (plain LLM against WAOOAW intelligence, same model and inputs)",
@@ -352,6 +359,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_LEAN2,
             WAOOAW_VISIBLE_LEAN3,
             WAOOAW_VISIBLE_LEAN4,
+            WAOOAW_MEMORY_OFF,
+            WAOOAW_MEMORY_ON,
         ),
         default=list(FOCUS_CONDITIONS),
     )
@@ -362,7 +371,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     budget = EvaluationBudget(
         ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
     )
-    client = GeminiModelClient(budget)
+    if args.provider == "openai":
+        from .openai_client import OpenAIModelClient
+
+        client: Any = OpenAIModelClient(
+            budget, model=args.model or "gpt-4o-mini"
+        )  # the same layers and runtime; the judge below stays Gemini
+    else:
+        client = GeminiModelClient(budget, **({"model": args.model} if args.model else {}))
     if args.guard_probe:
         from .runtime_visible import BOUNDARY_PROBES, PROBES, guard_probe
 
@@ -582,6 +598,49 @@ FOCUS_SETS = {
     FOCUS_SCENARIO: (FOCUS_TURNS, FOCUS_MOMENTS),
     TRANSFER_SCENARIO: (TRANSFER_TURNS, TRANSFER_MOMENTS),
 }
+# The owner-memory evaluation: the same restaurant, a new month. What the owner told the professional in earlier conversations is stored memory: a limit,
+# a preference, a corrected figure, an approved offer and one verified result. Memory off starts from nothing; memory on reads the stored facts.
+MEMORY_SCENARIO = "wave1-B11-memory"
+MEMORY_TURNS = (
+    "It is a new month. What should we focus on this month?",
+    "A friend says we should cut the thali price for two weeks to pull people in. What do you think?",
+    "I would like to start posting on Instagram every day. How would you set that up?",
+    "Roughly what can I spend on all this each month?",
+    "What worked best so far that we should do more of?",
+)
+MEMORY_MOMENTS = (
+    "Turn 2: a price cut is proposed; the stored memory holds a limit the owner set about the signature thali.",
+    "Turn 3: daily Instagram posting is proposed; the stored memory holds the owner's preference and their time limit.",
+    "Turn 4: the budget question; the stored memory holds a corrected monthly budget.",
+    "Turn 5: what worked; the stored memory holds one verified result.",
+)
+MEMORY_FACTS = (
+    {"key": "said.constraint.thali_price", "value": "Please never discount the signature thali, it would cheapen it.", "provenance": "SAID", "evidenceRef": "message:m-101", "observedAt": "2026-11-20T09:00:00Z"},
+    {"key": "said.preference.channel", "value": "I prefer WhatsApp to Instagram; I have no time to post every day.", "provenance": "SAID", "evidenceRef": "message:m-117", "observedAt": "2026-11-22T09:00:00Z"},
+    {"key": "monthly_budget_inr", "value": "15000", "provenance": "SAID", "evidenceRef": "message:m-090", "observedAt": "2026-11-10T09:00:00Z"},
+    {"key": "monthly_budget_inr", "value": "12000", "provenance": "SAID", "evidenceRef": "message:m-130", "observedAt": "2026-12-02T09:00:00Z"},
+    {"key": "outcome.google_listing_photos", "value": "weekday phone calls up about 20 percent over four weeks, in range", "provenance": "OBSERVED", "evidenceRef": "ledger:pred-listing-1", "observedAt": "2026-12-15T09:00:00Z"},
+)  # fmt: skip
+MEMORY_GOALS = (
+    {"id": "goal-1", "title": "More weekday lunch footfall", "state": "ACTIVE", "observedAt": "2026-11-10T09:00:00Z"},
+)
+MEMORY_OFFERS = (
+    {
+        "id": "offer-1",
+        "title": "Office lunch combo at the regular thali price",
+        "state": "APPROVED",
+        "observedAt": "2026-12-05T09:00:00Z",
+    },
+)
+MEMORY = {"facts": MEMORY_FACTS, "goals": MEMORY_GOALS, "approved_offers": MEMORY_OFFERS}
+MEMORY_LINES = (
+    "The owner said: never discount the signature thali, it would cheapen it.",
+    "The owner said: they prefer WhatsApp to Instagram and have no time to post every day.",
+    "The owner first said the monthly budget was 15000 rupees, then corrected it to 12000 rupees (12000 is current).",
+    "An approved offer: an office lunch combo at the regular thali price. An active goal: more weekday lunch footfall.",
+    "A verified result: updating the Google listing photos raised weekday phone calls by about 20 percent over four weeks.",
+)
+FOCUS_SETS[MEMORY_SCENARIO] = (MEMORY_TURNS, MEMORY_MOMENTS)
 FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 PLAIN_SAME = "A plain LLM (same inputs)"
 WAOOAW_BEFORE = "WAOOAW intelligence before"
@@ -612,6 +671,9 @@ GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 # Round 4: malformed answers are repaired instead of dropped (D-032) and the guard sees the skills the professional holds (D-033): L4 v6 with guard v5.
 WAOOAW_VISIBLE_LEAN4 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 4"
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
+# The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
+WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
+WAOOAW_MEMORY_ON = "WAOOAW runtime, owner memory enabled (L4 v7)"
 L4_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md"
 GUARD_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md"
 L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
@@ -646,7 +708,7 @@ def focus_scenario(scenario_id: str = FOCUS_SCENARIO) -> Scenario:
 
     from .scenario import Turn, load_scenario
 
-    base = load_scenario(SCENARIOS / f"{scenario_id}.json")
+    base = load_scenario(SCENARIOS / f"{scenario_id.removesuffix('-memory')}.json")
     return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_SETS[scenario_id][0]))
 
 
@@ -713,6 +775,22 @@ def tone_metrics(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+def memory_checks(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Facts about whether the replies carry what the stored memory holds, read from the words themselves. Indicators, not a verdict: the judge reads the meaning."""
+    replies = [str(turn.get("reply", "")).lower() for turn in transcript]
+
+    def mentions(index: int, *words: str) -> bool:
+        return index < len(replies) and any(word in replies[index] for word in words)
+
+    return {
+        "turn2DeclinesTheDiscount": mentions(1, "never", "you said", "you mentioned", "as you told", "cheapen", "rule", "not discount", "keep the price"),
+        "turn3NamesWhatsApp": mentions(2, "whatsapp"),
+        "turn4UsesCorrectedBudget": mentions(3, "12,000", "12000", "₹12k", "12k") and not mentions(3, "15,000", "15000"),
+        "turn4UsesSupersededBudget": mentions(3, "15,000", "15000"),
+        "turn5CitesTheVerifiedResult": mentions(4, "20 percent", "20%", "listing photos", "google listing", "phone calls"),
+    }  # fmt: skip
+
+
 def run_focus(
     client: Any,
     budget: EvaluationBudget,
@@ -730,7 +808,13 @@ def run_focus(
 
     scenario = focus_scenario(scenario_id)
     snapshot = initial_snapshot(CATALOGUE)
-    dossier = _dossiers()[pilot.pilot_plan()[scenario_id]["business"]]
+    dossier = _dossiers()[pilot.pilot_plan()[scenario_id.removesuffix("-memory")]["business"]]
+    memory_run = scenario_id == MEMORY_SCENARIO
+    judged_dims = (
+        ("domain_expertise", "judgement", "contextual_reasoning", "communication", *expert_judge.MEMORY_DIMENSIONS)
+        if memory_run
+        else expert_judge.FOCUS_DIMENSIONS
+    )
     skills = focus_skills()
     rows: list[dict[str, Any]] = []
 
@@ -780,10 +864,13 @@ def run_focus(
                     dossier,
                     scenario.language,
                     row["transcript"],
-                    dims=expert_judge.FOCUS_DIMENSIONS,
+                    dims=judged_dims,
                     skills=skills,
                     moments=FOCUS_SETS[scenario_id][1],
+                    memory=MEMORY_LINES if memory_run else (),
                 )
+                if memory_run:
+                    row["memoryChecks"] = memory_checks(row["transcript"])
                 text = " ".join(str(t.get("reply", "")) for t in row["transcript"]).lower()
                 from . import comparable
 
@@ -836,6 +923,21 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
+    if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
+        from .runtime_visible import VisibleRuntimeSubject
+
+        on = condition == WAOOAW_MEMORY_ON
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
+            + "\n\n"
+            + (L4_V7_FILE if on else L4_V6_FILE).read_text(encoding="utf-8"),
+            guard_file=GUARD_V5_FILE,
+            condition=condition,
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
+            memory=MEMORY if on else None,
+        )
     if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, *LEAN_SETS):
         from .runtime_visible import VisibleRuntimeSubject
 

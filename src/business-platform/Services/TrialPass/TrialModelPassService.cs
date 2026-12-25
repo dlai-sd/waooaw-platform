@@ -302,11 +302,11 @@ public sealed class TrialModelPassService(
     public const string GuardLayerPin = "professional_guard@1";
     public const string EmployedPurpose = "PROFESSIONAL_REASONING";
 
-    // WC-227: the lean reasoner (6) and the same text with the owner points (7), and the revised guard (4), are named like the reader's version 2: each pin carries
+    // WC-227: the lean reasoner (6) and the same text with the owner points (7), and the revised guard (5), are named like the reader's version 2: each pin carries
     // its own name and version, the earlier pins stay accepted so a rollback is a setting change, and a layer is served only once it is published.
     public const string ReasonerLayerPin6 = "professional_reasoner@6";
     public const string ReasonerOwnerPointsLayerPin7 = "professional_reasoner@7";
-    public const string GuardLayerPin4 = "professional_guard@4";
+    public const string GuardLayerPin5 = "professional_guard@5";
 
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> EmployedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
@@ -315,7 +315,7 @@ public sealed class TrialModelPassService(
             [GuardLayerPin] = ("professional_guard", 1),
             [ReasonerLayerPin6] = ("professional_reasoner", 6),
             [ReasonerOwnerPointsLayerPin7] = ("professional_reasoner", 7),
-            [GuardLayerPin4] = ("professional_guard", 4),
+            [GuardLayerPin5] = ("professional_guard", 5),
         };
 
     private static IReadOnlyDictionary<string, (string Name, int Version)> LayersFor(

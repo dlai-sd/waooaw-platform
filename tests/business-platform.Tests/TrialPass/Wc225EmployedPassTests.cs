@@ -336,7 +336,7 @@ public sealed class Wc225EmployedPassTests
     [InlineData(TrialModelPassService.ReasonerLayerPin, "professional_reasoner")]
     [InlineData(TrialModelPassService.GuardLayerPin, "professional_guard")]
     [InlineData(TrialModelPassService.ReasonerLayerPin6, "professional_reasoner")]
-    [InlineData(TrialModelPassService.GuardLayerPin4, "professional_guard")]
+    [InlineData(TrialModelPassService.GuardLayerPin5, "professional_guard")]
     public async Task AnEmployedPassNamesOneOfTheTwoProfessionalLayersUnderTheScrubbedKind(
         string pin,
         string name

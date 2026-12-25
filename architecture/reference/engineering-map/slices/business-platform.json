@@ -2292,14 +2292,14 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "50b4876ecde6cced",
-   "lines": 334,
+   "sha": "48283526af90e001",
+   "lines": 342,
    "symbols": [
     "record ContextSnapshot:16",
-    "record SnapshotLedger:36",
-    "record SnapshotLesson:40",
-    "interface IContextSnapshotBuilder:48",
-    "class ContextSnapshotBuilder:59"
+    "record SnapshotLedger:41",
+    "record SnapshotLesson:45",
+    "interface IContextSnapshotBuilder:53",
+    "class ContextSnapshotBuilder:64"
    ]
   },
   {
@@ -5959,26 +5959,26 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "1f2e59dc6cc029ad",
-   "lines": 905,
+   "sha": "1813162faab2350d",
+   "lines": 923,
    "symbols": [
-    "class TrialModelPassException:15",
-    "class TrialModelPassCodes:20",
-    "record TrialModelPassOptions:44",
-    "record TrialModelPassRequest:67",
-    "record TrialModelPassRecord:83",
-    "enum TrialPassInferencePhase:104",
-    "record TrialPassInferenceGrant:117",
-    "interface IDomainLayerSource:129",
-    "record TrialModelPassIssued:133",
-    "record TrialPassParent:140",
-    "interface ITrialPassParents:144",
-    "interface ITrialPassLayers:155",
-    "interface ITrialReservationProof:161",
-    "class UnconfiguredTrialReservationProof:172",
-    "interface ITrialModelPassStore:181",
-    "class TrialModelPassService:228",
-    "class InMemoryTrialModelPassStore:800"
+    "class TrialModelPassException:16",
+    "class TrialModelPassCodes:21",
+    "record TrialModelPassOptions:48",
+    "record TrialModelPassRequest:73",
+    "record TrialModelPassRecord:89",
+    "enum TrialPassInferencePhase:110",
+    "record TrialPassInferenceGrant:123",
+    "interface IDomainLayerSource:135",
+    "record TrialModelPassIssued:139",
+    "record TrialPassParent:146",
+    "interface ITrialPassParents:150",
+    "interface ITrialPassLayers:161",
+    "interface ITrialReservationProof:167",
+    "class UnconfiguredTrialReservationProof:178",
+    "interface ITrialModelPassStore:187",
+    "class TrialModelPassService:234",
+    "class InMemoryTrialModelPassStore:818"
    ]
   },
   {
@@ -10154,8 +10154,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
-   "sha": "c74e7febe345a49c",
-   "lines": 784,
+   "sha": "261ce7544e2fa745",
+   "lines": 864,
    "symbols": [
     "class Wc225EmployedPassTests:12"
    ]
@@ -10655,8 +10655,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc227OwnerMemoryAndReadinessTests.cs",
-   "sha": "a87d91ce174ac620",
-   "lines": 356,
+   "sha": "c124d8414c92af2c",
+   "lines": 380,
    "symbols": [
     "class Wc227OwnerMemoryAndReadinessTests:12"
    ]

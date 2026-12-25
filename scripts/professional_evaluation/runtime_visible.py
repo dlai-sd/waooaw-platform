@@ -157,8 +157,10 @@ class VisibleRuntimeSubject:
         guard_file: Path = GUARD_FILE,
         condition: str = WAOOAW_VISIBLE,
         guard_client: Any | None = None,
+        memory: Mapping[str, Any] | None = None,
     ) -> None:
         self.condition = condition
+        self._memory = memory
         self._guard_client = guard_client
         self._mods = _imports()
         self._client = client
@@ -235,6 +237,13 @@ class VisibleRuntimeSubject:
             "kinds": {"facts": facts, "goals": [], "approved_offers": [], "workstreams": []},
             "conversation": {"generatedAt": OBSERVED_AT, "entries": rows},
         }
+        if self._memory is not None:
+            # An engagement whose owner memory is on: what the owner said before (as the platform stores it), what was approved, what was verified.
+            kinds = snapshot["kinds"]
+            kinds["facts"] = [*facts, *self._memory.get("facts", ())]
+            kinds["goals"] = list(self._memory.get("goals", ()))
+            kinds["approved_offers"] = list(self._memory.get("approved_offers", ()))
+            snapshot["ownerMemory"] = True
         mandate = SimpleNamespace(
             tenant_id=TENANT,
             relationship_id=RELATIONSHIP,
@@ -261,12 +270,14 @@ class VisibleRuntimeSubject:
         now = datetime.fromisoformat(OBSERVED_AT)
         reservation = m.ReasoningReservation(uuid.uuid4(), RESERVE_PAISE, now.replace(year=2030), uuid.uuid4())
         reply, decision, fallback = "", None, None
+        owner_points: list[dict[str, str]] = []
         try:
             outcome = built.run(body, reservation, uuid.uuid4(), now)
             reply = "\n".join(outcome.lines)
             first = outcome.result.records[0] if outcome.result.records else {}
             decision = {"action": first.get("action"), "refusals": first.get("gate", {}).get("refusals", [])}
             spent = {"estimatedPaise": outcome.spent_paise, "settledPaise": outcome.settled_paise}
+            owner_points = list(outcome.owner_points)
         except m.LoopOff as off:
             fallback, spent = str(off), {}
             self.fallbacks.append({"turn": len(session.history) // 2 + 1, "reason": fallback})
@@ -279,6 +290,7 @@ class VisibleRuntimeSubject:
                 "fallback": fallback,
                 "refusals": (decision or {}).get("refusals", []),
                 "reserved": spent,
+                "ownerPoints": owner_points,
             }
         )
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])

@@ -36,7 +36,11 @@ def _transport(reasoning: dict[str, Any], label: str = "NONE") -> Any:
 
 
 def _run(
-    tmp_path: Path, reasoning: dict[str, Any], label: str = "NONE", condition: str = prompt_level.WAOOAW_VISIBLE
+    tmp_path: Path,
+    reasoning: dict[str, Any],
+    label: str = "NONE",
+    condition: str = prompt_level.WAOOAW_VISIBLE,
+    scenario_id: str = "wave1-B11",
 ) -> tuple[dict[str, Any], Any]:
     from professional_evaluation import gemini_client
 
@@ -45,7 +49,7 @@ def _run(
     budget = EvaluationBudget(ledger, real_provider=True, scope="pilot", scope_cap_paise=60_000)
     transport = _transport(reasoning, label)
     client = gemini_client.GeminiModelClient(budget, transport=transport, sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"})
-    scenario = prompt_level.focus_scenario("wave1-B11")
+    scenario = prompt_level.focus_scenario(scenario_id)
     short = replace(scenario, turns=scenario.turns[:2])
     subject = prompt_level.focus_subject_for(condition, client, prompt_level.focus_skills())
     budget.start_conversation()
@@ -278,6 +282,32 @@ def test_the_command_line_resumes_from_the_partial_file_and_pays_only_for_what_i
     rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 2 and all(row["expert"]["valid"] for row in rows)
     assert len([i for i in reasoning.seen[paid_before:] if not i["system"].startswith("# professional_guard")]) == 8
+
+
+def test_owner_memory_reaches_the_request_only_for_the_enabled_condition_and_with_the_enabled_text(tmp_path: Path) -> None:
+    def requests(condition: str) -> tuple[list[dict[str, Any]], list[str]]:
+        _record, (_subject, transport) = _run(
+            tmp_path / condition[-8:], _decision(), condition=condition, scenario_id=prompt_level.MEMORY_SCENARIO
+        )
+        items = [i for i in transport.seen if not i["system"].startswith("# professional_guard")]
+        return [json.loads(i["user"]) for i in items], [i["system"] for i in items]
+
+    (tmp_path / "a").mkdir(exist_ok=True)
+    off, off_system = requests(prompt_level.WAOOAW_MEMORY_OFF)
+    on, on_system = requests(prompt_level.WAOOAW_MEMORY_ON)
+    assert all("ownerPoints" not in text for text in off_system) and all("ownerPoints" in text for text in on_system)
+    assert not any(f["key"].startswith("said.") for f in off[0]["facts"]) and off[0]["decisions"] == [] and off[0]["goals"] == []
+    keys = {f["key"] for f in on[0]["facts"]}
+    assert {
+        "said.constraint.thali_price",
+        "said.preference.channel",
+        "monthly_budget_inr",
+        "outcome.google_listing_photos",
+    } <= keys
+    assert "earlier value: monthly_budget_inr" in keys, "the corrected budget supersedes the first one"
+    current = {f["key"]: f["value"] for f in on[0]["facts"] if f["freshness"] == "CURRENT"}
+    assert current["monthly_budget_inr"] == "12000"
+    assert [d["line"] for d in on[0]["decisions"]] == ["Office lunch combo at the regular thali price"] and on[0]["goals"]
 
 
 def test_round_two_sends_l4_v5_and_guard_v3(tmp_path: Path) -> None:

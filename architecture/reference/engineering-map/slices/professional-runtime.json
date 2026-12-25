@@ -497,8 +497,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_model_port.py",
-   "sha": "486059d57c192eca",
-   "lines": 346,
+   "sha": "1f55bb7810e13f02",
+   "lines": 349,
    "symbols": [
     "class ReasoningReservation:41",
     "class LoopOff:67",
@@ -512,19 +512,20 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "0ab50421993fec45",
-   "lines": 621,
+   "sha": "235bc7cebf74146d",
+   "lines": 667,
    "symbols": [
-    "def owner_language:69",
-    "class NoCostedSteps:74",
-    "class HeldSkills:94",
-    "class EmployedStopPort:130",
-    "class BpPolicyPort:185",
-    "class ScopeGeneration:196",
-    "def layer_aware_mint:209",
-    "class EmployedOutcome:226",
-    "class EmployedLoopRuntime:239",
-    "def lines_text:606"
+    "def owner_language:71",
+    "class LayerPins:80",
+    "class NoCostedSteps:109",
+    "class HeldSkills:129",
+    "class EmployedStopPort:165",
+    "class BpPolicyPort:220",
+    "class ScopeGeneration:231",
+    "def layer_aware_mint:244",
+    "class EmployedOutcome:261",
+    "class EmployedLoopRuntime:274",
+    "def lines_text:651"
    ]
   },
   {
@@ -682,8 +683,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/semantic_classifier.py",
-   "sha": "5c150af6c24cd117",
-   "lines": 95,
+   "sha": "e1a4a74fd67f1f79",
+   "lines": 99,
    "symbols": [
     "class ModelSemanticClassifier:29"
    ]
@@ -1806,8 +1807,8 @@
   },
   {
    "path": "src/professional-runtime/trial_planner_runtime.py",
-   "sha": "7930bf364ce435ea",
-   "lines": 1467,
+   "sha": "c314f9a9ceb4ac9c",
+   "lines": 1468,
    "symbols": [
     "class PlannerStateUnavailable:92",
     "class AsyncBridge:96",
@@ -1834,19 +1835,19 @@
     "def _bp_post:805",
     "def build_trial_planner_hook:846",
     "def _employed_loop:1005",
-    "def skill_lines_from:1130",
-    "def _credit_guard:1137",
-    "def _signed_call:1166",
-    "def _observation_routes:1182",
-    "def _pass_source:1200",
-    "def _trial_observation_handler:1232",
-    "def alert_transport_for:1269",
-    "def _real_spend:1300",
-    "def _real_observation:1330",
-    "def _model:1355",
-    "def reader_timeout:1386",
-    "def reader_settings:1397",
-    "def _reader:1413"
+    "def skill_lines_from:1131",
+    "def _credit_guard:1138",
+    "def _signed_call:1167",
+    "def _observation_routes:1183",
+    "def _pass_source:1201",
+    "def _trial_observation_handler:1233",
+    "def alert_transport_for:1270",
+    "def _real_spend:1301",
+    "def _real_observation:1331",
+    "def _model:1356",
+    "def reader_timeout:1387",
+    "def reader_settings:1398",
+    "def _reader:1414"
    ]
   },
   {
@@ -4640,14 +4641,15 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_guard_context.py",
-   "sha": "01369ba8f016a93a",
-   "lines": 74,
+   "sha": "a76642154f707c62",
+   "lines": 92,
    "symbols": [
     "class FakePort:28",
     "def test_without_a_context_the_guard_request_is_what_it_always_was:39",
     "def test_a_context_is_scrubbed_and_bounded:45",
     "def test_the_runtime_gives_the_guard_the_owners_words_and_the_facts:58",
-    "def test_the_guard_candidate_never_lets_context_support_completed_work:65"
+    "def test_the_held_skills_reach_the_guard_scrubbed_and_bounded:65",
+    "def test_the_guard_candidate_never_lets_context_support_completed_work:80"
    ]
   },
   {
@@ -4725,9 +4727,20 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_layer_pins.py",
+   "sha": "9cab2a0367606d57",
+   "lines": 68,
+   "symbols": [
+    "def test_with_no_setting_the_delivered_pins_are_named_and_the_owner_flag_changes_nothing:23",
+    "def test_the_owner_points_text_is_named_only_when_the_platform_says_it_records_the_owner:29",
+    "def test_a_setting_that_is_not_a_pin_is_ignored:46",
+    "def test_the_turn_asks_the_pass_for_the_chosen_pins_and_for_the_delivered_ones_by_default:51"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc227_lean_layers.py",
-   "sha": "3e56328681d62ad3",
-   "lines": 172,
+   "sha": "28383f14d912f227",
+   "lines": 203,
    "symbols": [
     "def _text:19",
     "def test_the_frozen_candidates_are_unchanged:23",
@@ -4740,7 +4753,8 @@
     "def test_the_lean_domain_layer_keeps_the_domain_judgement:144",
     "def test_the_audit_findings_are_corrected_in_the_lean_text:148",
     "def test_the_guard_candidate_separates_completed_work_outcome_promises_and_owner_service_ideas:158",
-    "def test_no_prepared_sql_or_runtime_code_publishes_or_pins_a_lean_candidate:167"
+    "def test_no_init_chain_sql_or_runtime_code_publishes_or_pins_a_lean_candidate:167",
+    "def test_the_prepared_publication_sql_carries_exactly_the_frozen_candidate_texts:193"
    ]
   },
   {
@@ -4772,8 +4786,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_owner_visible_words.py",
-   "sha": "652ef90250d3885a",
-   "lines": 203,
+   "sha": "d4114688e357a35c",
+   "lines": 215,
    "symbols": [
     "class Judged:32",
     "class Blocking:47",
@@ -4785,15 +4799,17 @@
     "def test_a_question_that_names_an_unregistered_question_id_is_still_refused:98",
     "def test_a_recommendation_of_an_eligible_capability_reaches_the_customer:103",
     "def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown:110",
-    "def test_a_refused_answer_is_repaired_once_with_the_reasons_and_only_the_repair_reaches_the_customer:115",
-    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:133",
-    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:139",
-    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:145",
-    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:151",
-    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:156",
-    "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:174",
-    "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:191",
-    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:197"
+    "def test_a_reply_that_is_not_a_json_object_is_repaired_once_and_not_treated_as_no_answer:115",
+    "def test_a_reply_that_stays_malformed_after_the_repair_still_hands_the_turn_back:122",
+    "def test_a_refused_answer_is_repaired_once_with_the_reasons_and_only_the_repair_reaches_the_customer:127",
+    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:145",
+    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:151",
+    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:157",
+    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:163",
+    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:168",
+    "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:186",
+    "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:203",
+    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:209"
    ]
   },
   {

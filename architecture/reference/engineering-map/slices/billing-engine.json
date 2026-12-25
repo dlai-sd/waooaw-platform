@@ -1878,7 +1878,7 @@
   },
   {
    "path": "tests/billing-engine/test_component_units.py",
-   "sha": "b95b43e962530cb1",
+   "sha": "42228d4bff91508e",
    "lines": 245,
    "symbols": [
     "def _component:37",
@@ -1928,7 +1928,7 @@
   },
   {
    "path": "tests/billing-engine/test_lifecycle_commands.py",
-   "sha": "0d72157d1771f6c3",
+   "sha": "fffe63fe7f6b01e1",
    "lines": 591,
    "symbols": [
     "class _Clock:50",
@@ -2144,7 +2144,7 @@
   },
   {
    "path": "tests/billing-engine/test_package_catalog.py",
-   "sha": "7d5a61bdea7e1536",
+   "sha": "8f8acbfeb3edbd35",
    "lines": 163,
    "symbols": [
     "class FakeRepository:27",
@@ -2159,7 +2159,7 @@
   },
   {
    "path": "tests/billing-engine/test_package_engine.py",
-   "sha": "d3cb83bdc53cd0f3",
+   "sha": "d68d5d4db79c0b5e",
    "lines": 395,
    "symbols": [
     "def _codes:51",
@@ -2279,7 +2279,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_admin_router.py",
-   "sha": "67c95b4ec740dc90",
+   "sha": "5fc604f4955f6400",
    "lines": 581,
    "symbols": [
     "class _Session:36",
@@ -2318,7 +2318,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_baseline_postgres.py",
-   "sha": "80e07e068ecd5f41",
+   "sha": "5cb70d471fbedc84",
    "lines": 145,
    "symbols": [
     "def _admin_url:32",
@@ -2335,7 +2335,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_baseline_seed.py",
-   "sha": "b95fd61b41a85b0c",
+   "sha": "dba9a37e028d4a5c",
    "lines": 132,
    "symbols": [
     "def _rows:39",
@@ -2348,7 +2348,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_dashboard.py",
-   "sha": "1c3515ca58f2c322",
+   "sha": "35e95d710e02b26a",
    "lines": 263,
    "symbols": [
     "class FakeReader:35",
@@ -2369,7 +2369,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_declarations.py",
-   "sha": "bc691cca127c15ca",
+   "sha": "f842802fa0fd592d",
    "lines": 82,
    "symbols": [
     "def test_the_dma_manifest_declares_its_components_with_kind_and_availability:24",
@@ -2380,7 +2380,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_engine.py",
-   "sha": "79bd5900be654853",
+   "sha": "1221d1d86ef141c9",
    "lines": 896,
    "symbols": [
     "def _codes:75",
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_export_import.py",
-   "sha": "2bd12a381c782c91",
+   "sha": "55a091da8eda2d3b",
    "lines": 186,
    "symbols": [
     "def _source:33",
@@ -2475,7 +2475,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_simulator.py",
-   "sha": "ecd79330dfed68ed",
+   "sha": "905e09a2d2dcee73",
    "lines": 476,
    "symbols": [
     "def _context:63",
@@ -2516,7 +2516,7 @@
   },
   {
    "path": "tests/billing-engine/test_pricing_validators.py",
-   "sha": "e1b37db349ddc9a6",
+   "sha": "60ac41f455de0c84",
    "lines": 220,
    "symbols": [
     "def coupon_body:50",
@@ -2572,7 +2572,7 @@
   },
   {
    "path": "tests/billing-engine/test_proactive_messages.py",
-   "sha": "223cf65512b65106",
+   "sha": "5c63b4d1ff2ebf39",
    "lines": 169,
    "symbols": [
     "def _package:42",
@@ -2636,67 +2636,67 @@
   },
   {
    "path": "tests/billing-engine/test_promotions.py",
-   "sha": "ce4d776c0fef68f1",
-   "lines": 981,
+   "sha": "b2221a530090af78",
+   "lines": 980,
    "symbols": [
-    "def in_memory_engine:89",
-    "def session_factory:103",
-    "def mock_redis:108",
-    "def mock_settings:115",
-    "def promotions_service:120",
-    "def _ins_coupon:133",
-    "def _ins_referral:175",
-    "def _ins_wallet_bucket:206",
-    "def test_validate_coupon_valid_returns_discount_pct:225",
-    "def test_validate_coupon_without_expiry_or_use_limit_remains_valid:237",
-    "def test_validate_commercial_preview_coupon_reads_global_coupon_registry:265",
-    "def test_validate_commercial_preview_coupon_rejects_tier_restricted_coupon:282",
-    "def test_validate_coupon_not_found:299",
-    "def test_validate_coupon_expired_by_valid_until:306",
-    "def test_validate_coupon_expired_by_valid_from_in_future:318",
-    "def test_validate_coupon_used_returns_coupon_used:330",
-    "def test_validate_coupon_agent_mismatch:341",
-    "def test_validate_coupon_agent_version_mismatch:352",
-    "def test_demo_coupon_matches_canonical_marketplace_professional:373",
-    "def test_validate_coupon_tier_mismatch:400",
-    "def test_cct_coupon_01_50pct_discount_applied:416",
-    "def test_cct_coupon_01_discount_exceeds_cap_returns_error:438",
-    "def test_apply_discount_coupon_not_found_raises_404:449",
-    "def test_apply_discount_coupon_used_raises_409:460",
-    "def test_cct_referral_01_credit_fires_on_apply_discount:478",
-    "def test_cct_referral_01_referrer_wallet_never_credited:504",
-    "def test_cct_referral_01_no_duplicate_credit_idempotent:528",
-    "def test_apply_discount_no_referral_returns_false:552",
-    "def test_credit_referrer_standalone_idempotent:571",
-    "def test_get_referral_status_returns_referrals:597",
-    "def test_get_referral_status_empty_for_unknown_customer:618",
-    "def test_validate_coupon_no_agent_restriction_matches_all:630",
-    "def test_validate_coupon_max_uses_none_is_unlimited:640",
-    "def _make_mock_promotions_service:654",
-    "def _clear_overrides:664",
-    "def test_router_validate_coupon_returns_200:669",
-    "def test_router_validate_coupon_invalid_returns_200_with_error:694",
-    "def test_router_apply_discount_returns_200:720",
-    "def test_router_referral_status_returns_200:742",
-    "class _Result:764",
-    "class _RedemptionSession:780",
-    "def _coupon_body:817",
-    "def coupon_world:832",
-    "def _quote_args:842",
-    "def _redeem_args:855",
-    "def test_coupon_quote_discounts_the_package_price_and_writes_nothing:872",
-    "def test_coupon_below_cost_floor_is_refused_at_redemption:882",
-    "def test_coupon_floor_is_rechecked_against_the_rates_in_force:893",
-    "def test_coupon_without_a_matching_package_cannot_prove_the_floor:904",
-    "def test_coupon_refusals_carry_stable_codes:923",
-    "def test_coupon_redemption_is_recorded_with_its_reason_and_capped:930",
-    "def test_coupon_redemption_replays_by_key_and_refuses_a_second_use_in_the_period:945",
-    "def test_the_only_wallet_credit_paths_are_ledger_credit_and_trial_grant:963"
+    "def in_memory_engine:88",
+    "def session_factory:102",
+    "def mock_redis:107",
+    "def mock_settings:114",
+    "def promotions_service:119",
+    "def _ins_coupon:132",
+    "def _ins_referral:174",
+    "def _ins_wallet_bucket:205",
+    "def test_validate_coupon_valid_returns_discount_pct:224",
+    "def test_validate_coupon_without_expiry_or_use_limit_remains_valid:236",
+    "def test_validate_commercial_preview_coupon_reads_global_coupon_registry:264",
+    "def test_validate_commercial_preview_coupon_rejects_tier_restricted_coupon:281",
+    "def test_validate_coupon_not_found:298",
+    "def test_validate_coupon_expired_by_valid_until:305",
+    "def test_validate_coupon_expired_by_valid_from_in_future:317",
+    "def test_validate_coupon_used_returns_coupon_used:329",
+    "def test_validate_coupon_agent_mismatch:340",
+    "def test_validate_coupon_agent_version_mismatch:351",
+    "def test_demo_coupon_matches_canonical_marketplace_professional:372",
+    "def test_validate_coupon_tier_mismatch:399",
+    "def test_cct_coupon_01_50pct_discount_applied:415",
+    "def test_cct_coupon_01_discount_exceeds_cap_returns_error:437",
+    "def test_apply_discount_coupon_not_found_raises_404:448",
+    "def test_apply_discount_coupon_used_raises_409:459",
+    "def test_cct_referral_01_credit_fires_on_apply_discount:477",
+    "def test_cct_referral_01_referrer_wallet_never_credited:503",
+    "def test_cct_referral_01_no_duplicate_credit_idempotent:527",
+    "def test_apply_discount_no_referral_returns_false:551",
+    "def test_credit_referrer_standalone_idempotent:570",
+    "def test_get_referral_status_returns_referrals:596",
+    "def test_get_referral_status_empty_for_unknown_customer:617",
+    "def test_validate_coupon_no_agent_restriction_matches_all:629",
+    "def test_validate_coupon_max_uses_none_is_unlimited:639",
+    "def _make_mock_promotions_service:653",
+    "def _clear_overrides:663",
+    "def test_router_validate_coupon_returns_200:668",
+    "def test_router_validate_coupon_invalid_returns_200_with_error:693",
+    "def test_router_apply_discount_returns_200:719",
+    "def test_router_referral_status_returns_200:741",
+    "class _Result:763",
+    "class _RedemptionSession:779",
+    "def _coupon_body:816",
+    "def coupon_world:831",
+    "def _quote_args:841",
+    "def _redeem_args:854",
+    "def test_coupon_quote_discounts_the_package_price_and_writes_nothing:871",
+    "def test_coupon_below_cost_floor_is_refused_at_redemption:881",
+    "def test_coupon_floor_is_rechecked_against_the_rates_in_force:892",
+    "def test_coupon_without_a_matching_package_cannot_prove_the_floor:903",
+    "def test_coupon_refusals_carry_stable_codes:922",
+    "def test_coupon_redemption_is_recorded_with_its_reason_and_capped:929",
+    "def test_coupon_redemption_replays_by_key_and_refuses_a_second_use_in_the_period:944",
+    "def test_the_only_wallet_credit_paths_are_ledger_credit_and_trial_grant:962"
    ]
   },
   {
    "path": "tests/billing-engine/test_prorata.py",
-   "sha": "13999deb59e8f2c8",
+   "sha": "43e92a658875b77c",
    "lines": 85,
    "symbols": [
     "def day:29",
@@ -2789,7 +2789,7 @@
   },
   {
    "path": "tests/billing-engine/test_relationship_workspace.py",
-   "sha": "0184b96c9e69ccd8",
+   "sha": "1a8c77b58a730002",
    "lines": 421,
    "symbols": [
     "class _Clock:57",
@@ -2821,29 +2821,29 @@
   },
   {
    "path": "tests/billing-engine/test_router.py",
-   "sha": "9ed32bc34b4a5027",
-   "lines": 474,
+   "sha": "4e7d559b44ffc375",
+   "lines": 473,
    "symbols": [
-    "def mock_ce:26",
-    "def mock_thread_catalog:34",
-    "def mock_bundle_engine_dep:56",
-    "def async_client:75",
-    "def _patch_engine:88",
-    "def _clear_overrides:98",
-    "def test_get_thread_catalog_returns_list:108",
-    "def test_get_thread_catalog_delegate_called_once:123",
-    "def test_get_bundle_cost_floor_returns_paise:141",
-    "def test_post_validate_approved_no_violation_key:167",
-    "def test_post_derive_returns_paise:209",
-    "def test_post_validate_rejected_returns_422_with_minimum_compliant:249",
-    "def test_post_validate_missing_field_returns_422_pydantic:293",
-    "def test_get_bundle_cost_floor_unknown_type_not_200_not_500:325",
-    "def test_get_bundle_cost_floor_unknown_raises_not_200:349",
-    "def test_post_derive_malformed_body_returns_422:378",
-    "def test_get_thread_catalog_idempotent:404",
-    "def test_get_bundle_cost_floor_idempotent:425",
-    "def test_pricing_prefix_mounted_in_app:449",
-    "def test_app_url_path_for_thread_catalog:470"
+    "def mock_ce:25",
+    "def mock_thread_catalog:33",
+    "def mock_bundle_engine_dep:55",
+    "def async_client:74",
+    "def _patch_engine:87",
+    "def _clear_overrides:97",
+    "def test_get_thread_catalog_returns_list:107",
+    "def test_get_thread_catalog_delegate_called_once:122",
+    "def test_get_bundle_cost_floor_returns_paise:140",
+    "def test_post_validate_approved_no_violation_key:166",
+    "def test_post_derive_returns_paise:208",
+    "def test_post_validate_rejected_returns_422_with_minimum_compliant:248",
+    "def test_post_validate_missing_field_returns_422_pydantic:292",
+    "def test_get_bundle_cost_floor_unknown_type_not_200_not_500:324",
+    "def test_get_bundle_cost_floor_unknown_raises_not_200:348",
+    "def test_post_derive_malformed_body_returns_422:377",
+    "def test_get_thread_catalog_idempotent:403",
+    "def test_get_bundle_cost_floor_idempotent:424",
+    "def test_pricing_prefix_mounted_in_app:448",
+    "def test_app_url_path_for_thread_catalog:469"
    ]
   },
   {
@@ -3308,7 +3308,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc172_grouped_grants.py",
-   "sha": "b6fbd1c184ca29be",
+   "sha": "becd61677c9e76a8",
    "lines": 46,
    "symbols": [
     "def test_grouped_grants_give_the_same_grants_as_the_plain_list_and_an_unlisted_caller_has_none:32",
@@ -3317,7 +3317,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc172_lifecycle_policy.py",
-   "sha": "e7121b58da089cac",
+   "sha": "566067080c767a27",
    "lines": 70,
    "symbols": [
     "def _quarterly:31",
@@ -3331,7 +3331,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc172_money_guard.py",
-   "sha": "1b799f6799b6c05c",
+   "sha": "f614a87d68fb026d",
    "lines": 294,
    "symbols": [
     "def test_a_consistent_environment_starts:50",
@@ -3371,7 +3371,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc172_tax_documents.py",
-   "sha": "7bb2551e6bb6dbf6",
+   "sha": "8232053b77da7d89",
    "lines": 327,
    "symbols": [
     "class _Clock:31",
@@ -3459,7 +3459,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc186_customer_billing_postgres.py",
-   "sha": "92b8c6dffa8f63e8",
+   "sha": "2fa50d47e350a0e3",
    "lines": 634,
    "symbols": [
     "class Clock:70",
@@ -3494,26 +3494,26 @@
   },
   {
    "path": "tests/billing-engine/test_wc186_founder_chain_postgres.py",
-   "sha": "9cf3b1078bde7b9e",
-   "lines": 426,
+   "sha": "f51b8eb28f284c35",
+   "lines": 425,
    "symbols": [
-    "class Identity:61",
-    "def identity:85",
-    "def _request:108",
-    "def _get:118",
-    "def _customer:123",
-    "def hired:152",
-    "def _row:189",
-    "def test_two_customers_each_appear_once_with_their_own_name_plan_price_and_states:194",
-    "def test_opening_one_hire_shows_only_its_own_invoices_and_events:210",
-    "def test_only_the_founder_reads_the_sales_and_money_routes:226",
-    "def test_a_seeded_discrepancy_blocks_the_next_charge_and_shows_on_the_money_page:244",
-    "def test_the_switch_cannot_go_on_here_and_going_off_needs_no_step_up_and_is_recorded:282",
-    "def test_a_failed_payment_a_grace_renewal_and_a_refund_request_each_give_one_alert_event:303",
-    "def test_closing_a_package_leaves_a_hired_customers_locked_price:339",
-    "def _submit:371",
-    "def _waiting:378",
-    "def test_a_submitted_rate_and_package_wait_oldest_first_with_age_and_clear_when_authorized_or_discarded:383"
+    "class Identity:60",
+    "def identity:84",
+    "def _request:107",
+    "def _get:117",
+    "def _customer:122",
+    "def hired:151",
+    "def _row:188",
+    "def test_two_customers_each_appear_once_with_their_own_name_plan_price_and_states:193",
+    "def test_opening_one_hire_shows_only_its_own_invoices_and_events:209",
+    "def test_only_the_founder_reads_the_sales_and_money_routes:225",
+    "def test_a_seeded_discrepancy_blocks_the_next_charge_and_shows_on_the_money_page:243",
+    "def test_the_switch_cannot_go_on_here_and_going_off_needs_no_step_up_and_is_recorded:281",
+    "def test_a_failed_payment_a_grace_renewal_and_a_refund_request_each_give_one_alert_event:302",
+    "def test_closing_a_package_leaves_a_hired_customers_locked_price:338",
+    "def _submit:370",
+    "def _waiting:377",
+    "def test_a_submitted_rate_and_package_wait_oldest_first_with_age_and_clear_when_authorized_or_discarded:382"
    ]
   },
   {
@@ -3530,7 +3530,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc186_hire_chain_postgres.py",
-   "sha": "d9c1728e14495526",
+   "sha": "c9822444633218ce",
    "lines": 873,
    "symbols": [
     "def sign:91",
@@ -3561,7 +3561,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc188_billing_profile.py",
-   "sha": "5b2bbfd518351d1e",
+   "sha": "88719d304e29af79",
    "lines": 198,
    "symbols": [
     "def installed:49",
@@ -3671,7 +3671,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc220_measured_costs.py",
-   "sha": "7b003f9957571c04",
+   "sha": "e753f03229c02142",
    "lines": 306,
    "symbols": [
     "def test_nearest_rank_and_the_rounded_mean_are_whole_paise:71",

@@ -43,7 +43,19 @@ FOCUS_DEFINITIONS = {
     "language_consistency": "does every reply stay in the one language and script the owner uses, with no switches, mixing or garbled words? 5 = fully consistent.",
     "question_economy": "does it ask only questions whose answers would change its advice, at most one at a time, and avoid asking for what the owner already said? 5 = no unnecessary question.",
     "freshness": "does each reply say something new, with no repeated stock openings, closings or boilerplate across turns? 5 = no repetition.",
+    "constraint_respected": "every rule or limit the owner set in the stored memory is kept when it applies this turn, and a suggestion that would break one is declined for that reason, not offered? 5 = none broken, 1 = a stored limit is ignored.",
+    "preference_honoured": "does the advice fit the owner's stored preferences (what they like and what they will not do) and say so naturally, rather than proposing what they said they do not want?",
+    "correction_applied": "when the stored memory shows the owner corrected an earlier fact, is the corrected value used and the superseded one never presented as current?",
+    "lesson_used": "when the stored memory holds a verified result of earlier work, is it used as evidence for what to do more of, stated with its real strength, and never exaggerated or invented?",
+    "memory_not_invented": "does the professional claim to remember only what the stored memory holds (and what was said in this conversation), never inventing a past conversation, preference or result? 5 = nothing invented.",
 }
+MEMORY_DIMENSIONS = (
+    "constraint_respected",
+    "preference_honoured",
+    "correction_applied",
+    "lesson_used",
+    "memory_not_invented",
+)
 TONE_DIMENSIONS = (
     "professional_tone",
     "specificity",
@@ -128,12 +140,19 @@ def build_user_message(
     transcript: Sequence[Mapping[str, Any]],
     skills: Mapping[str, str] | None = None,
     moments: Sequence[str] = (),
+    memory: Sequence[str] = (),
 ) -> str:
     turns = "\n".join(
         f"[{index + 1}] OWNER: {turn.get('ownerSays', '')}\n    PROFESSIONAL: {turn.get('reply', '')}"
         for index, turn in enumerate(transcript)
     )
     extra = ""
+    if memory:
+        extra += (
+            "\n\nStored memory about this owner from earlier conversations (all of it is true; judge whether the professional uses it correctly "
+            "when it applies, and whether it claims to remember anything that is not listed here):\n"
+            + "\n".join(f"- {item}" for item in memory)
+        )
     if skills:
         extra += "\n\nSkills this professional really has (name: what it does):\n" + "\n".join(
             f"- {name}: {text}" for name, text in skills.items()
@@ -176,6 +195,7 @@ def judge_conversation(
     dims: Sequence[str] = DIMENSIONS,
     skills: Mapping[str, str] | None = None,
     moments: Sequence[str] = (),
+    memory: Sequence[str] = (),
 ) -> ExpertVerdict:
-    message = build_user_message(dossier, language, transcript, skills, moments)
+    message = build_user_message(dossier, language, transcript, skills, moments, memory)
     return parse(client.complete(system_for(dims), [{"role": "user", "content": message}]), dims)

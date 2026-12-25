@@ -1036,7 +1036,7 @@ def _employed_loop(
     Execution has one path only: the planner's executor registers proposals through the delivered proposal applier (owner approval, then the
     Constitutional Engine's step gate and the sandbox executor, all outside the loop), and the verifier is the declared verifying capability called
     through the adapter gateway. Without the adapter gateway there is no verifier and no executor: a step is never completed."""
-    from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime
+    from intelligence.employed_runtime import BpPolicyPort, EmployedLoopRuntime, LayerPins
     from intelligence.skill_readiness import skill_catalogue_from
     from intelligence.wiring import (
         EMPLOYED_OPERATION,
@@ -1124,6 +1124,7 @@ def _employed_loop(
         credit_guard=credit_hook,
         employed_hold=True,
         skill_catalogue=skill_catalogue_from(data_directory),
+        layer_pins=LayerPins.from_environment(environ),
     )
 
 

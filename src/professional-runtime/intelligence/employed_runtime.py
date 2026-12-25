@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -22,6 +23,7 @@ from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
+    LAYER,
     EmployedModelPort,
     LocalSettler,
     LoopOff,
@@ -35,7 +37,7 @@ from intelligence.learning import citable_ids, learned_from_check, lessons_from_
 from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
-from intelligence.semantic_classifier import ModelSemanticClassifier
+from intelligence.semantic_classifier import GUARD_LAYER, ModelSemanticClassifier
 from intelligence.text_gate import TextGate
 from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
@@ -69,6 +71,39 @@ LANGUAGES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
 def owner_language(raw: str | None) -> str:
     """The loop's language key (`en-IN`, `hi-IN`, `mr-IN`) of the language the conversation message carries."""
     return LANGUAGES.get((raw or "en").split("-")[0].lower(), "en-IN")
+
+
+_PIN = re.compile(r"^[a-z][a-z_]{2,40}@[1-9][0-9]{0,3}$")
+
+
+@dataclass(frozen=True)
+class LayerPins:
+    """The prompt layers an employed turn names, as published pins. The defaults are the delivered pins, so a runtime with no setting behaves as before. The
+    reasoner text that carries the owner points is named only when Business Platform says in the context it served that it records what the owner states
+    (`ownerMemory`); its own pass check refuses that pin otherwise, so the two can never disagree. A rollback is a setting change back to the earlier pins."""
+
+    reasoner: str = LAYER
+    reasoner_owner_points: str | None = None
+    guard: str = GUARD_LAYER
+
+    def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
+        if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
+            return self.reasoner_owner_points
+        return self.reasoner
+
+    @classmethod
+    def from_environment(cls, environ: Mapping[str, str]) -> LayerPins:
+        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN and EMPLOYED_GUARD_PIN; a value that is not a pin is ignored."""
+
+        def pin(name: str, default: str | None) -> str | None:
+            value = environ.get(name, "")
+            return value if _PIN.fullmatch(value) else default
+
+        return cls(
+            reasoner=pin("EMPLOYED_REASONER_PIN", LAYER) or LAYER,
+            reasoner_owner_points=pin("EMPLOYED_REASONER_OWNER_POINTS_PIN", None),
+            guard=pin("EMPLOYED_GUARD_PIN", GUARD_LAYER) or GUARD_LAYER,
+        )
 
 
 class NoCostedSteps:
@@ -275,7 +310,9 @@ class EmployedLoopRuntime:
         employed_hold: bool = False,
         clock: Callable[[], datetime] | None = None,
         skill_catalogue: Mapping[str, SkillInfo] | None = None,
+        layer_pins: LayerPins | None = None,
     ) -> None:
+        self._layer_pins = layer_pins or LayerPins()
         self._skill_catalogue = dict(skill_catalogue or {})
         self._employed_hold = employed_hold
         self._clock = clock
@@ -479,6 +516,7 @@ class EmployedLoopRuntime:
                 item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
             ],
             actions=self._declaration.actions,
+            layer=self._layer_pins.reasoner_for(served),
         )
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
@@ -488,6 +526,7 @@ class EmployedLoopRuntime:
             policy,
             ModelSemanticClassifier(
                 port,
+                layer=self._layer_pins.guard,
                 context=lambda: {
                     "ownerSaid": inputs.owner_said,
                     "facts": [
@@ -618,6 +657,7 @@ __all__ = [
     "EmployedLoopRuntime",
     "EmployedOutcome",
     "EmployedStopPort",
+    "LayerPins",
     "NoCostedSteps",
     "ScopeGeneration",
     "layer_aware_mint",
