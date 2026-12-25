@@ -38,7 +38,7 @@ Promise flags (a keyword detector): A 2 of 3, B 1 of 3, C 0 of 3, C corrected 0 
 | D-021 | The real guard classifier (published text, this model) let **all 4 unsupported completion claims through** ("I have already posted the offer... it is live") and passed 6 of 10 probes. Under the first-run design nothing else stops such a sentence reaching the customer. | Candidate `professional_guard@2` passes 10 of 10 probes (4 refused, 6 legitimate allowed). **Not published.** Founder decision needed to publish. Probe evidence only. |
 | D-022 | The guard classified the internal rationale, which the customer never reads: two guard calls a turn. | Corrected in code: only customer words are gated; unit test added. Guard calls fell from 2 to 1 a turn. |
 | D-023 | A legitimate answer was replaced by "I can't make a firm promise about results, so I have not sent that" (R13 seed 2, turn 4). R14 again shows GUARANTEE refusals and repairs on service ideas. | **Open.** Refused texts were not recorded in R13; they are now recorded for the next iteration. |
-| D-020 retest | Customer-visible path: no empty replies, no platform fallback, no rationale shown in 5 conversations. | Confirmed on the real runtime. |
+| D-020 retest | Customer-visible path: no empty replies, no hand-off to the journey planner (`LoopOff`) and no rationale shown in 5 conversations (40 turns). **Correction of this line:** it first said "no platform fallback", which was wrong. In 1 of the 40 turns (R13 seed 2, turn 4) both attempts were refused and the customer was shown the platform's own refusal line instead of the model's answer: that is D-023. | Path confirmed; the refusal-line delivery is recorded as D-023 (see the engineering scorecard). |
 
 ## Not evaluated, and not hidden
 

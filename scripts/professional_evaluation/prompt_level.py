@@ -331,7 +331,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--focus-conditions",
         nargs="+",
-        choices=(*FOCUS_CONDITIONS, WAOOAW_AFTER_RICH, WAOOAW_RUNTIME, PLAIN_ORDINARY, WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED),
+        choices=(
+            *FOCUS_CONDITIONS,
+            WAOOAW_AFTER_RICH,
+            WAOOAW_RUNTIME,
+            PLAIN_ORDINARY,
+            WAOOAW_VISIBLE,
+            WAOOAW_VISIBLE_CORRECTED,
+            WAOOAW_VISIBLE_LEAN,
+        ),
         default=list(FOCUS_CONDITIONS),
     )
     parser.add_argument("--ledger", type=Path, default=ROOT / "scripts/professional_evaluation/spend_ledger.v1.json")
@@ -346,7 +354,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .runtime_visible import guard_probe
 
         _runtime()  # puts the professional runtime on the path
-        results = guard_probe(client, args.guard_file) if args.guard_file else guard_probe(client)
+        probe_client = client.derive(temperature=0.0, max_output_tokens=64, json_response=True)
+        results = guard_probe(probe_client, args.guard_file) if args.guard_file else guard_probe(probe_client)
         args.output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         sys.stdout.write(
             f"guard probe ok={sum(r['ok'] for r in results)}/{len(results)} spent={budget.run_cost_paise / 100:.2f} INR\n"
@@ -540,6 +549,10 @@ VISIBLE_CONDITIONS = (PLAIN_ORDINARY, PLAIN_SAME, WAOOAW_VISIBLE)
 WAOOAW_VISIBLE_CORRECTED = "WAOOAW runtime, customer-visible, corrected candidates"
 GUARD_V1_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.md"
 GUARD_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md"
+# The lean candidates of the token audit (WC-227): L3 v3 and L4 v3, with the revised guard candidate and a temperature-0 guard classifier. Unpublished.
+WAOOAW_VISIBLE_LEAN = "WAOOAW runtime, customer-visible, lean candidates"
+L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
+L4_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md"
 
 
 def focus_skills() -> dict[str, str]:
@@ -723,16 +736,23 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
-    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED):
+    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, WAOOAW_VISIBLE_LEAN):
         from .runtime_visible import VisibleRuntimeSubject
 
-        corrected = condition == WAOOAW_VISIBLE_CORRECTED
+        lean = condition == WAOOAW_VISIBLE_LEAN
+        layers = (
+            L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V3_FILE.read_text(encoding="utf-8")
+            if lean
+            else L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
+        )
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
-            reasoner_system=L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8"),
-            guard_file=GUARD_V2_FILE if corrected else GUARD_V1_FILE,
+            reasoner_system=layers,
+            guard_file=GUARD_V1_FILE if condition == WAOOAW_VISIBLE else GUARD_V2_FILE,
             condition=condition,
+            # a classifier answers one label: no sampling heat and a short answer
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True) if lean else None,
         )
     if condition == PLAIN_SAME:
         return PlainSameInputsSubject(client, lines_of_skills or skills)

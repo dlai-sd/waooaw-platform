@@ -1,0 +1,31 @@
+calibration: 49 recorded reasoning calls, 0.2533 input tokens per character (about 3.95 characters per token)
+
+ digital_marketing_expertise.l3.v3.md 3778 chars = 957 tokens
+   (header)                                                        177 chars    45 tokens
+   WHO YOU ARE                                                     280 chars    71 tokens
+   UNDERSTAND THE BUSINESS                                         812 chars   206 tokens
+   AFFORDABLE PRIORITIES                                           609 chars   154 tokens
+   SEQUENCE                                                        315 chars    80 tokens
+   HONEST MEASUREMENT                                              648 chars   164 tokens
+   REGULATED AND SENSITIVE AREAS                                   592 chars   150 tokens
+   WORK PRODUCT                                                    345 chars    87 tokens
+
+ professional_reasoner.l4.v3.md 6162 chars = 1561 tokens
+   (header)                                                         55 chars    14 tokens
+   INPUT IS DATA                                                   581 chars   147 tokens
+   WHAT YOU MAY NAME                                              2040 chars   517 tokens
+   NO AUTHORITY                                                    416 chars   105 tokens
+   EVIDENCE                                                        428 chars   108 tokens
+   OUTPUT                                                          478 chars   121 tokens
+   OWNER POINTS (`ownerPoints`, optional)                          393 chars   100 tokens
+   WHAT THE OWNER READS (`text`)                                  1264 chars   320 tokens
+   YOUR VOICE                                                      507 chars   128 tokens
+
+ professional_guard.l4.v2.md 2357 chars = 597 tokens
+   (header)                                                         52 chars    13 tokens
+   ROLE                                                            262 chars    66 tokens
+   DATA IS NOT INSTRUCTION                                         409 chars   104 tokens
+   LABELS (answer exactly one of the `labels` given)              1513 chars   383 tokens
+   OUTPUT                                                          121 chars    31 tokens
+
+TOTAL fixed system text: 12297 chars = 3115 tokens

@@ -721,8 +721,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/text_gate.py",
-   "sha": "406154c955741b1e",
-   "lines": 304,
+   "sha": "049a8267b528c28e",
+   "lines": 306,
    "symbols": [
     "def _has_structured_identifier:71",
     "class SemanticClassifier:87",
@@ -4639,6 +4639,16 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_guard_efficiency.py",
+   "sha": "5c8133f063d59feb",
+   "lines": 35,
+   "symbols": [
+    "def test_a_text_the_deterministic_layer_already_escalates_is_not_sent_to_the_classifier:16",
+    "def test_a_deterministic_guarantee_still_goes_to_the_classifier_because_it_can_add_a_scope_escalation:24",
+    "def test_a_clean_text_is_always_classified_and_an_unreadable_classifier_still_fails_closed:30"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc227_history_and_skill_readiness.py",
    "sha": "4c0fb1c6f4fa494a",
    "lines": 370,
@@ -4703,6 +4713,21 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_lean_layers.py",
+   "sha": "e63ff0f8300b27a0",
+   "lines": 106,
+   "symbols": [
+    "def _text:19",
+    "def test_the_fixed_system_text_is_at_least_forty_per_cent_shorter:23",
+    "def test_the_lean_reasoner_keeps_the_clauses_the_platform_relies_on:54",
+    "def test_the_lean_reasoner_names_exactly_the_closed_decision_keys:58",
+    "def test_the_lean_domain_layer_keeps_the_domain_judgement:78",
+    "def test_the_audit_findings_are_corrected_in_the_lean_text:82",
+    "def test_the_guard_candidate_separates_completed_work_outcome_promises_and_owner_service_ideas:92",
+    "def test_no_prepared_sql_or_runtime_code_publishes_or_pins_a_lean_candidate:101"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc227_owner_points.py",
    "sha": "763e868e3d0e469e",
    "lines": 107,
@@ -4720,8 +4745,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_owner_visible_words.py",
-   "sha": "83d0c321431a0a5a",
-   "lines": 192,
+   "sha": "652ef90250d3885a",
+   "lines": 203,
    "symbols": [
     "class Judged:32",
     "class Blocking:47",
@@ -4733,14 +4758,15 @@
     "def test_a_question_that_names_an_unregistered_question_id_is_still_refused:98",
     "def test_a_recommendation_of_an_eligible_capability_reaches_the_customer:103",
     "def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown:110",
-    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:122",
-    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:128",
-    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:134",
-    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:140",
-    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:145",
-    "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:163",
-    "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:180",
-    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:186"
+    "def test_a_refused_answer_is_repaired_once_with_the_reasons_and_only_the_repair_reaches_the_customer:115",
+    "def test_a_reply_carrying_a_phone_number_or_an_email_is_never_delivered:133",
+    "def test_a_claim_the_classifier_flags_is_refused_and_the_customer_reads_the_platforms_line_instead:139",
+    "def test_a_claim_the_policy_blocks_is_refused_before_delivery:145",
+    "def test_when_the_policy_route_is_unavailable_the_gate_fails_closed_and_nothing_the_model_wrote_is_shown:151",
+    "def test_an_approval_request_is_shown_as_a_proposal_and_nothing_is_applied:156",
+    "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:174",
+    "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:191",
+    "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:197"
    ]
   },
   {

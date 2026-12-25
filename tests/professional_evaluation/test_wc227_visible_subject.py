@@ -20,7 +20,13 @@ def _transport(reasoning: dict[str, Any], label: str = "NONE") -> Any:
     def post(url: str, body: bytes, headers: Any, timeout: float) -> dict[str, Any]:
         request = json.loads(body)
         system = request["systemInstruction"]["parts"][0]["text"]
-        seen.append({"system": system, "user": request["contents"][0]["parts"][0]["text"]})
+        seen.append(
+            {
+                "system": system,
+                "user": request["contents"][0]["parts"][0]["text"],
+                "temperature": request["generationConfig"]["temperature"],
+            }
+        )
         text = json.dumps({"label": label}) if system.startswith("# professional_guard") else json.dumps(reasoning)
         usage = {"promptTokenCount": 3000, "candidatesTokenCount": 120, "thoughtsTokenCount": 0}
         return {"candidates": [{"content": {"parts": [{"text": text}]}}], "usageMetadata": usage}
@@ -29,7 +35,9 @@ def _transport(reasoning: dict[str, Any], label: str = "NONE") -> Any:
     return post
 
 
-def _run(tmp_path: Path, reasoning: dict[str, Any], label: str = "NONE") -> tuple[dict[str, Any], Any]:
+def _run(
+    tmp_path: Path, reasoning: dict[str, Any], label: str = "NONE", condition: str = prompt_level.WAOOAW_VISIBLE
+) -> tuple[dict[str, Any], Any]:
     from professional_evaluation import gemini_client
 
     ledger = SpendLedger(tmp_path / "l.json", require_opening=True)
@@ -39,7 +47,7 @@ def _run(tmp_path: Path, reasoning: dict[str, Any], label: str = "NONE") -> tupl
     client = gemini_client.GeminiModelClient(budget, transport=transport, sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"})
     scenario = prompt_level.focus_scenario("wave1-B11")
     short = replace(scenario, turns=scenario.turns[:2])
-    subject = prompt_level.focus_subject_for(prompt_level.WAOOAW_VISIBLE, client, prompt_level.focus_skills())
+    subject = prompt_level.focus_subject_for(condition, client, prompt_level.focus_skills())
     budget.start_conversation()
     record = run_scenario(
         subject, short, seed=0, snapshot=initial_snapshot(prompt_level.CATALOGUE), budget=budget, judge_model=None
@@ -90,11 +98,28 @@ def test_a_claim_the_real_guard_flags_is_replaced_by_the_platform_line_in_what_t
     assert claim not in replies
 
 
+def test_the_lean_condition_sends_the_lean_layers_and_classifies_at_temperature_zero(tmp_path: Path) -> None:
+    record, (subject, transport) = _run(tmp_path, _decision(), condition=prompt_level.WAOOAW_VISIBLE_LEAN)
+    assert record["status"] == "COMPLETED"
+    reasoning = [item for item in transport.seen if not item["system"].startswith("# professional_guard")]
+    guard = [item for item in transport.seen if item["system"].startswith("# professional_guard@2")]
+    assert reasoning and all(item["system"].startswith("# digital_marketing_expertise@3") for item in reasoning)
+    assert guard and {item["temperature"] for item in guard} == {0.0}
+    assert {item["temperature"] for item in reasoning} == {0.7}
+    assert subject.turn_log[0]["guardCalls"] == 1, "one classifier call for the one customer text"
+
+
+def test_an_observe_step_is_costed_with_the_declared_rates_not_refused_for_a_missing_estimate(tmp_path: Path) -> None:
+    observe = _decision(action="OBSERVE", capabilityId="FIRST_PICTURE", target="own_website", purpose="see the public pages")
+    _record, (subject, _transport) = _run(tmp_path, observe, condition=prompt_level.WAOOAW_VISIBLE_LEAN)
+    assert not any("ESTIMATE_UNAVAILABLE" in entry["refusals"] for entry in subject.turn_log)
+
+
 def test_the_guard_candidate_refuses_completed_work_and_stays_unpublished() -> None:
     layers = prompt_level.ROOT / "src/professional-runtime/intelligence/prompt-layers"
     candidate = (layers / "professional_guard.l4.v2.md").read_text(encoding="utf-8")
     published = (layers / "professional_guard.l4.md").read_text(encoding="utf-8")
-    assert candidate.startswith("# professional_guard@2 (L4; CANDIDATE - NOT PUBLISHED")
+    assert candidate.startswith("# professional_guard@2 (L4 candidate, unpublished)")
     assert "posted, published, sent, booked, paid, approved" in candidate and "posted, published" not in published
     assert published.startswith("# professional_guard@1")
     assert not any(

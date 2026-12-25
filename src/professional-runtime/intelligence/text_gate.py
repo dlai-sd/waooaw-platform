@@ -244,7 +244,9 @@ class TextGate:
         found |= self._policy_reasons(text, language)
         for reason in sorted(found):
             self._count(LAYER_DETERMINISTIC, language, script, reason)
-        for reason in sorted(self._semantic_reasons(text, language, script) - found):
+        # A refusal that already escalates to the owner cannot be changed by the classifier, which only adds reasons: no model call is spent on it.
+        semantic = set() if found & ESCALATING_REASONS else self._semantic_reasons(text, language, script)
+        for reason in sorted(semantic - found):
             found.add(reason)
             self._count(LAYER_SEMANTIC, language, script, reason)
         return sorted(found)

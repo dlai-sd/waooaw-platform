@@ -41,6 +41,7 @@ class Usage:
     input_tokens: int
     output_tokens: int
     thought_tokens: int
+    cached_tokens: int = 0  # recorded only: the ledger still charges every input token at the full price, so a cache discount never lowers a recorded cost
 
 
 Transport = Callable[[str, bytes, Mapping[str, str], float], Mapping[str, Any]]
@@ -95,6 +96,24 @@ class GeminiModelClient:
     def __repr__(self) -> str:
         return f"GeminiModelClient({self.model})"
 
+    def derive(self, **overrides: Any) -> GeminiModelClient:
+        """Another client on the same budget, key and transport with some settings changed (a classifier call wants no sampling heat and a short answer)."""
+        settings: dict[str, Any] = {
+            "model": self.model,
+            "ceiling_paise": self._ceiling,
+            "max_output_tokens": self._max_output,
+            "temperature": self._temperature,
+            "json_response": self._json,
+            "timeout": self._timeout,
+            "transport": self._transport,
+            "sleep": self._sleep,
+            "environ": {KEY_ENV: self._key},
+            **overrides,
+        }
+        child = GeminiModelClient(self._budget, **settings)
+        child.calls = self.calls  # one record of every call of the run, whichever client made it
+        return child
+
     def complete(self, system: str, messages: list[dict[str, str]]) -> str:
         body = json.dumps(
             {
@@ -136,6 +155,7 @@ class GeminiModelClient:
                     "inputTokens": usage.input_tokens,
                     "outputTokens": usage.output_tokens,
                     "thoughtTokens": usage.thought_tokens,
+                    "cachedTokens": usage.cached_tokens,
                     "costPaise": round(paise, 4),
                     "latencyMs": round((time.monotonic() - started) * 1000, 1),
                 }
@@ -151,6 +171,7 @@ def _usage(answer: Mapping[str, Any]) -> Usage:
         int(meta.get("promptTokenCount", 0)),
         int(meta.get("candidatesTokenCount", 0)),
         int(meta.get("thoughtsTokenCount", 0)),
+        int(meta.get("cachedContentTokenCount", 0)),
     )
 
 
