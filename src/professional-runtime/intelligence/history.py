@@ -96,7 +96,8 @@ def _class_of(row: Mapping[str, Any]) -> str | None:
     if actor in OWNER_ACTORS:
         return "OWNER_SAID"
     if actor in PROFESSIONAL_ACTORS:
-        conclusion = row.get("conclusion") if isinstance(row.get("conclusion"), Mapping) else {}
+        raw_conclusion = row.get("conclusion")
+        conclusion = raw_conclusion if isinstance(raw_conclusion, Mapping) else {}
         recommending = str(row.get("dialogueAct", "")).upper() in RECOMMENDING_ACTS or bool(conclusion.get("recommendation"))
         return "RECOMMENDED" if recommending else "PROFESSIONAL_SAID"
     return None
@@ -160,7 +161,8 @@ def select_history(
             why.add("ACTIVE_WORKSTREAM")
         if str(row.get("goalRef", "")) in goal_ids or str(row.get("decisionRef", "")) in decision_ids:
             why.add("ACTIVE_GOAL")
-        conclusion = row.get("conclusion") if isinstance(row.get("conclusion"), Mapping) else {}
+        raw_conclusion = row.get("conclusion")
+        conclusion = raw_conclusion if isinstance(raw_conclusion, Mapping) else {}
         if conclusion.get("openItems"):
             why.add("OPEN_ITEM")
         if classes[position] == "RECOMMENDED":

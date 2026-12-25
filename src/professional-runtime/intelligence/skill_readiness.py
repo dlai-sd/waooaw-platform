@@ -69,7 +69,8 @@ def skill_catalogue_from(directory: Path, maturity_file: Path | None = None) -> 
         if not isinstance(item, Mapping) or not item.get("skillId"):
             continue
         skill = str(item["skillId"])
-        prerequisites = item.get("prerequisites") if isinstance(item.get("prerequisites"), Mapping) else {}
+        raw_prerequisites = item.get("prerequisites")
+        prerequisites = raw_prerequisites if isinstance(raw_prerequisites, Mapping) else {}
         catalogue[skill] = SkillInfo(
             line=f"{item.get('description', '')} Use when {item.get('whenToUse', '')}".strip(),
             needs=tuple(str(need) for need in prerequisites.get("needs", ())),

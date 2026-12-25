@@ -200,6 +200,7 @@ class EmployedModelPort:
             proposal = {}
         if proposal is not None and "ownerPoints" in proposal:
             # A proposal to remember what the owner said travels beside the step, never through it: the planner's closed schema does not see it.
+            proposal = dict(proposal)
             self._collect_owner_points(proposal.pop("ownerPoints"))
         return proposal
 

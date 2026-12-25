@@ -277,12 +277,14 @@ def skill_readiness_from_snapshot(snapshot: Mapping[str, Any] | None, now: datet
     """The skills whose outcome the platform has verified, and those the owner has approved a goal for but no verified outcome exists yet, from
     `contextSnapshot.readiness`. Both come from records that already exist (the improvement ledger's reconciliations and the owner's approved goal
     items); the runtime only reads them and records nothing. A stale or absent section says nothing is verified, never that something is."""
-    section = snapshot.get("readiness") if isinstance(snapshot, Mapping) else None
+    if not isinstance(snapshot, Mapping):
+        return frozenset(), frozenset()
+    section = snapshot.get("readiness")
     rows = section.get("skills") if isinstance(section, Mapping) else None
-    if not isinstance(rows, list) or not is_fresh(
-        section.get("generatedAt", snapshot.get("generatedAt") if snapshot else None),
-        snapshot.get("maxAgeSeconds") if snapshot else None,
-        now,
+    if (
+        not isinstance(section, Mapping)
+        or not isinstance(rows, list)
+        or not is_fresh(section.get("generatedAt", snapshot.get("generatedAt")), snapshot.get("maxAgeSeconds"), now)
     ):
         return frozenset(), frozenset()
     verified = {

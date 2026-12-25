@@ -442,7 +442,7 @@ class EmployedLoopRuntime:
             planner_context = self._contexts.snapshot(relationship_id, now)
             snapshot_domain = planner_context.domain
             satisfied = getattr(planner_context, "satisfied", frozenset())
-            confirmed = getattr(planner_context, "competitor_targets_confirmed", frozenset())
+            confirmed: Collection[str] = getattr(planner_context, "competitor_targets_confirmed", frozenset())
             offered = [
                 {"target": item.target_ref, "capabilityId": item.capability_id, "purpose": item.purpose}
                 for item in getattr(planner_context, "observe_targets", ())
@@ -598,7 +598,7 @@ class EmployedLoopRuntime:
         except Exception:
             halted = True
         # A stopped relationship is not asked anything more: the verifier is not called and every verdict reads INDETERMINATE.
-        verified = verify_executions(
+        verdicts = verify_executions(
             self._declaration,
             result.records,
             None if halted else verify,
@@ -606,11 +606,11 @@ class EmployedLoopRuntime:
             language=wake.language,
             script=wake.script,
         )
-        lines = (*lines, *(item.line for item in verified.values()))
+        lines = (*lines, *(item.line for item in verdicts.values()))
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
             decision = record.get("decision") or {}
-            checked = verified.get(int(record["stepIndex"]))
+            checked = verdicts.get(int(record["stepIndex"]))
             built = build_turn_record(
                 record,
                 binding=binding,
@@ -642,7 +642,7 @@ class EmployedLoopRuntime:
             port.spent_paise,
             recorder.settled.get(reservation.reservation_id, 0),
             records,
-            verified,
+            verdicts,
             reasoning_spend,
             list(port.owner_points),
         )
