@@ -24063,6 +24063,5858 @@
       "provider": "google-gemini-api",
       "runId": "prompt-level",
       "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0291,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4687999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.9481,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4795999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3233999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4823,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.40575,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4917499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.26805,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5092999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.648750000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5133499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.075349999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5133499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.956549999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4930999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.31295,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4863499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5654,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5416999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.66395,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5484499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.45575,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 31.5495,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.73345,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4634,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.068250000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4930999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.139799999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4863499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2397,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4714999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2261999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4876999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3301500000000015,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4958,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.83775,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4863499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.836399999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4445,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.493849999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5039,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.437150000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.46475,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 35.471250000000005,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 33.8175,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.788799999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4876999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.455699999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4823,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.110099999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49985,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.1398,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49715,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.5718,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49985,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.91605,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4958,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.155,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.512,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.4681999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.568099999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.55115,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.488449999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4823,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 36.234,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 32.318999999999996,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.93865,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.47825,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.52455,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49715,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.297749999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4795999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.6514500000000005,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4863499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.229250000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5457500000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.06185,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.48095,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.3062000000000005,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4769,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.55055,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49715,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.697699999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5133499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 35.78175,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 33.014250000000004,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.1937999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.51875,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.393600000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.48095,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.799949999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49985,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.347699999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.49985,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.269399999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4849999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.93495,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5079499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.025399999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5228,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.14555,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5416999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.10775,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5146999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.392600000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5268499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.839449999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.52145,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 36.71325,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 32.379749999999994,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.24645,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5268499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.8175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5039,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.4152000000000005,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.4876999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.390900000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5052499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.953849999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5092999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.9093,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5457499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.072649999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5187499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.334550000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5295499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.744949999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5228,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.955549999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5673499999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.8812999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5363,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 36.86175,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 32.967,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.3428999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.94905,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.7748999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5039,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.8522,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.23695,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.9136499999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.3439499999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 45.31275,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 38.69775,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.44549999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.12455,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.8964,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.60785,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.9952999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.6379,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 4.330799999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.7840500000000006,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 49.95,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 42.525,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.3428999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.0232999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.80325,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.46475,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.7874,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.106,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.6071999999999993,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.31155,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 48.35025,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.1115,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.8477999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1259,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2851999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.46745,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.70505,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.9062,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.81475,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.72025,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.786500000000004,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 31.88025,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.9017999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1609999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2878999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.5902999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.7253,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.3112,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.5977499999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.132,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 43.40925000000001,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 33.3855,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.8747999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1380499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.3365,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.46475,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.7617499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.02905,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.4371,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.8863,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 41.51925,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 30.8205,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.7667999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.34325,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.3256999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.7658,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.1519,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.3975999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 4.077,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.6747,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 43.908750000000005,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 34.0065,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.39959999999999984,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.6952499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.76545,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.6092,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.8994499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.15595,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.2049000000000003,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.7958499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 43.7805,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 36.375750000000004,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.8829,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.0219500000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.0300500000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.9197000000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.04255,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.5892999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.73275,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.17925,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 47.36475,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.22625,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.8991000000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1934,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1083499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.9844999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.18565,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 2.6567999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.77595,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 3.4465500000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 49.5045,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.543499999999995,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.21,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.250500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.24375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.27075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.36525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3854999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.372,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.351750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.32475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.33825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.351750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.17625,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.31125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2909999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.1695,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.24375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.318,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.237,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.08175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.41925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.14925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2909999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.25725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.331499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.31125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.318,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.25725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.33825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.237,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.250500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.31125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.25725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.27075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.27075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.284249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.31125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.331499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.16275,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.284249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.297749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.230250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.318,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.304499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.4125000000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.33825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3585,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3585,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.31125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.297749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.237,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.284249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.372,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2909999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.345000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.297749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.33825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.36525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2149999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2257999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.22175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2271500000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2473999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2500999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2446999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23525,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2419999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2446999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2096,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2379499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2257999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2123,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2285,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2366,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2176999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1920499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2568499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2041999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2339,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.22175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23525,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23255,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2379499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2271500000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2433499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2473999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.22175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2244499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2366,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2204,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2271500000000002,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2285000000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2257999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2312,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2392999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.21095,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2298499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2352499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2204,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2366,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.25415,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2433499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2473999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2446999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2379499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23255,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2230999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23255,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2487499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2366,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2419999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.23255,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2406499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2446999999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "guard-replay",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.960249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.94,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.960249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.97375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.9265,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.960249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0142500000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.000750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.02775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.000750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.04125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.97375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.068250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.000750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.000750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.9535,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0142500000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.9265,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.0344999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.967,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.24375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2235,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.09525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.068250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.24375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.17625,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.392250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.297749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17315,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1690999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17315,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17045,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1745,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1609999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1771999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1745,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1799,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17315,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17855,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17585,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17855,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17315,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1799,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1758499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1920499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.18125,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1799,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1718,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.17855,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1664,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1825999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.18125,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.1664,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2298499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.22175,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2014999999999996,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.19745,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2230999999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2176999999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2568499999999998,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 1.2433499999999997,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.174899999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.1884,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5329999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.496199999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.634250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.2775,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.526249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.640649999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.506,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.02945,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.66125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.249499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.365599999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.614,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5465,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.641000000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.6515,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 31.778999999999996,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 5.832000000000001,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.688249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.3126,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5195,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.143849999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.547499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.49925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.6663,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.384500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.799949999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.573499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5087,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.4574,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.796250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.354499999999994,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 32.764500000000005,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.021,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.593750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.326099999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.539749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.250499999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5465,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.199199999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.794549999999999,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.5600000000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.8309999999999995,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.55325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.0105499999999985,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6274999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.46685,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.63155,
+      "model": "gpt-4o-mini",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.735500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-4o-mini",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 35.4375,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 32.90625,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 58.329,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.735500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 57.519,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.7692499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 50.949,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.694999999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 57.348,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.965,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 57.023999999999994,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.30925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 67.284,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.82225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 75.57300000000001,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.753750000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 66.249,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.52525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 44.010000000000005,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 38.71125,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 49.491,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.7692499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 62.98199999999999,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.85025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 46.701,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.6815,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 56.448,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.181,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 56.871,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 57.42,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.1675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 63.81,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.64,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 79.164,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.402750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 63.800999999999995,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.1675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 41.31675,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 38.954249999999995,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 53.108999999999995,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.803,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 59.598000000000006,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.71525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 49.626,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.64775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 60.831,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.75575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 58.482,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 59.166,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.221499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 69.012,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.63325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 76.563,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.9765,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 67.878,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.397,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 39.55499999999999,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.091249999999995,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 8.973,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 16.164,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.863,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.683,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.473000000000003,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.068,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 21.284999999999997,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 20.871,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 39.7845,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 35.43075,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 6.813,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 16.362,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.666,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.837,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.581,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 14.481,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 29.753999999999998,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 22.994999999999997,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 42.57225,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 35.754749999999994,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.108,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 16.326,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 7.407,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.358999999999998,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.815,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.391999999999998,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 21.096,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 19.692,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 39.501,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.77975,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 11.223,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 12.519,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 9.927,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.167000000000002,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 15.237,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 18.288,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 24.3,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 23.552999999999997,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 40.176,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 33.86475,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 11.718,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.563,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.665000000000001,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 15.399000000000001,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 15.588,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 19.988999999999997,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 24.308999999999997,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 21.924,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 40.635,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 33.918749999999996,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 11.223,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 13.302,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.305,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 14.157,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 14.544,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 20.376,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 10.683,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 14.652000000000001,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 11.016,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 15.642,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 16.506,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 21.744000000000003,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 25.659,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 25.029,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gpt-6.1-terra",
+      "provider": "openai",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 39.345749999999995,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
+    },
+    {
+      "costPaise": 37.422,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "pilot"
     }
   ],
   "openingBalance": 0.0,
@@ -24078,5 +29930,5 @@
     "searchedOn": "2026-12-22"
   },
   "schema": "waooaw.evaluation-spend-ledger/v1",
-  "spentPaise": 60303.54
+  "spentPaise": 66797.29
 }
