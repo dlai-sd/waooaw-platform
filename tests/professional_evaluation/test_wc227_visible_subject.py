@@ -280,6 +280,15 @@ def test_the_command_line_resumes_from_the_partial_file_and_pays_only_for_what_i
     assert len([i for i in reasoning.seen[paid_before:] if not i["system"].startswith("# professional_guard")]) == 8
 
 
+def test_round_two_sends_l4_v5_and_guard_v3(tmp_path: Path) -> None:
+    record, (_subject, transport) = _run(tmp_path, _decision(), condition=prompt_level.WAOOAW_VISIBLE_LEAN2)
+    assert record["status"] == "COMPLETED"
+    reasoning = [i for i in transport.seen if not i["system"].startswith("# professional_guard")]
+    guard = [i for i in transport.seen if i["system"].startswith("# professional_guard@3")]
+    assert reasoning and all("# professional_reasoner@5" in i["system"] for i in reasoning) and guard
+    assert json.loads(reasoning[0]["user"])["observableTargets"] == []
+
+
 def test_the_guard_candidate_refuses_completed_work_and_stays_unpublished() -> None:
     layers = prompt_level.ROOT / "src/professional-runtime/intelligence/prompt-layers"
     candidate = (layers / "professional_guard.l4.v2.md").read_text(encoding="utf-8")

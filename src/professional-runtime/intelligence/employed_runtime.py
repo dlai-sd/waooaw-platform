@@ -400,10 +400,17 @@ class EmployedLoopRuntime:
         owner_said = body.content.text
         policy_handler = PolicyToolHandler(cast(PolicyPort, self._policy_port), enabled=self._policy_port is not None)
         satisfied: Any
+        offered: list[dict[str, str]] = []
         try:
             planner_context = self._contexts.snapshot(relationship_id, now)
             snapshot_domain = planner_context.domain
             satisfied = getattr(planner_context, "satisfied", frozenset())
+            confirmed = getattr(planner_context, "competitor_targets_confirmed", frozenset())
+            offered = [
+                {"target": item.target_ref, "capabilityId": item.capability_id, "purpose": item.purpose}
+                for item in getattr(planner_context, "observe_targets", ())
+                if not item.competitor or item.target_ref in confirmed  # an unconfirmed competitor read is never offered
+            ]
         except Exception:
             snapshot_domain, satisfied = None, frozenset()
         policy = PolicyToolCheck(
@@ -453,6 +460,7 @@ class EmployedLoopRuntime:
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
             skills=self._admitted_skills(mandate, found, verified, satisfied, approved),
             history=self._history(served, now, relationship_id, remembered),
+            observe_targets=tuple(offered),
         )
         port = EmployedModelPort(
             reservation=reservation,

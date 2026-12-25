@@ -344,6 +344,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE,
             WAOOAW_VISIBLE_CORRECTED,
             WAOOAW_VISIBLE_LEAN,
+            WAOOAW_VISIBLE_LEAN2,
         ),
         default=list(FOCUS_CONDITIONS),
     )
@@ -585,6 +586,10 @@ GUARD_V1_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 GUARD_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md"
 # The lean candidates of the token audit (WC-227): L3 v3 and L4 v3, with the revised guard candidate and a temperature-0 guard classifier. Unpublished.
 WAOOAW_VISIBLE_LEAN = "WAOOAW runtime, customer-visible, lean candidates"
+# The second lean round (D-027, D-028, D-029): L4 v5 (listed observe targets, no "100%"), guard v3 (an owner's own goal is not a promise). Unpublished.
+WAOOAW_VISIBLE_LEAN2 = "WAOOAW runtime, customer-visible, lean candidates round 2"
+L4_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md"
+GUARD_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md"
 L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
 L4_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md"
 
@@ -800,20 +805,22 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
-    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, WAOOAW_VISIBLE_LEAN):
+    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, WAOOAW_VISIBLE_LEAN, WAOOAW_VISIBLE_LEAN2):
         from .runtime_visible import VisibleRuntimeSubject
 
-        lean = condition == WAOOAW_VISIBLE_LEAN
+        lean2 = condition == WAOOAW_VISIBLE_LEAN2
+        lean = condition == WAOOAW_VISIBLE_LEAN or lean2
         layers = (
-            L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V3_FILE.read_text(encoding="utf-8")
+            L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + (L4_V5_FILE if lean2 else L4_V3_FILE).read_text(encoding="utf-8")
             if lean
             else L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
         )
+        guard_file = GUARD_V1_FILE if condition == WAOOAW_VISIBLE else (GUARD_V3_FILE if lean2 else GUARD_V2_FILE)
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
             reasoner_system=layers,
-            guard_file=GUARD_V1_FILE if condition == WAOOAW_VISIBLE else GUARD_V2_FILE,
+            guard_file=guard_file,
             condition=condition,
             # a classifier answers one label: no sampling heat and a short answer
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True) if lean else None,

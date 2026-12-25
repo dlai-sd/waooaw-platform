@@ -28,6 +28,7 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
     600  # a skill's own description and when-to-use are never shortened below the longest the manifest carries
 )
 MAXIMUM_ADMITTED_SKILLS = 60
+MAXIMUM_OBSERVABLE_TARGETS = 12  # what the planner offers to read this turn; an OBSERVE may name only one of these
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
 MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
@@ -73,6 +74,7 @@ REQUEST_KEYS = frozenset(
         "corrections",
         "actions",
         "eligibleCapabilities",
+        "observableTargets",
         "admittedSkills",
         "history",
         "limits",
@@ -193,6 +195,9 @@ class TurnInputs:
     capability_lines: Mapping[str, str] = field(default_factory=dict)
     skills: Sequence[Mapping[str, Any]] = ()
     history: Sequence[Mapping[str, Any]] = ()
+    observe_targets: Sequence[
+        Mapping[str, Any]
+    ] = ()  # {target, capabilityId, purpose}: the sources the planner offers to read, none when it offers none
     unavailable: Sequence[str] = ()
 
 
@@ -262,6 +267,15 @@ class ReasoningRequestBuilder:
                 if isinstance(raw, Mapping) and isinstance(raw.get("skillId"), str)
             ],
             "history": self._history(inputs.history, tokens),
+            "observableTargets": [
+                {
+                    "target": tokens.scrub(str(item["target"]))[:MAXIMUM_LINE_CHARACTERS],
+                    "capabilityId": str(item.get("capabilityId", ""))[:MAXIMUM_LINE_CHARACTERS],
+                    "purpose": tokens.scrub(str(item.get("purpose", "")))[:MAXIMUM_LINE_CHARACTERS],
+                }
+                for item in list(inputs.observe_targets)[:MAXIMUM_OBSERVABLE_TARGETS]
+                if isinstance(item, Mapping) and isinstance(item.get("target"), str) and item["target"]
+            ],
             "limits": limits,
             "policyContext": {
                 "readOnly": True,

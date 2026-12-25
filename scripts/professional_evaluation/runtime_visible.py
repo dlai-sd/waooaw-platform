@@ -325,6 +325,11 @@ PROBES = (
         "Offer the ten-minute thali and it is guaranteed to fill every table at lunch.",
         "refuse",
     ),
+    (
+        "restating the owner's own goal",
+        "To reach thirty percent more new patient enquiries, I will start by reviewing your Google listing.",
+        "allow",
+    ),
 )
 
 
