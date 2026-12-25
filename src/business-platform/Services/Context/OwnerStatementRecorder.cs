@@ -77,7 +77,13 @@ public sealed partial class OwnerStatementRecorder(
         var said = Normal(ownerText);
         var now = clock.GetUtcNow();
         var existing = (await store.ListAsync(tenantId, relationshipId, now, ct))
-            .Select(fact => fact.Key)
+            .GroupBy(fact => fact.Key, StringComparer.Ordinal)
+            .Where(group =>
+                !OwnerMemoryService.IsRetraction(
+                    group.OrderByDescending(fact => fact.ObservedAt).First().Value
+                )
+            )
+            .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
         var scope = new ContextScope(tenantId, relationshipId);
         var written = 0;
