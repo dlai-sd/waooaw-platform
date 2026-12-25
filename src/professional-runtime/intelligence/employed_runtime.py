@@ -486,7 +486,15 @@ class EmployedLoopRuntime:
             self._guards_for(domain),
             self._declaration.texts,
             policy,
-            ModelSemanticClassifier(port),
+            ModelSemanticClassifier(
+                port,
+                context=lambda: {
+                    "ownerSaid": inputs.owner_said,
+                    "facts": [
+                        f"{item.get('key', '')}: {item.get('value', '')}" for item in inputs.facts if isinstance(item, Mapping)
+                    ],
+                },
+            ),
             self._counter,
         )
         digesting = DigestingModel(port)

@@ -319,6 +319,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--guard-file", type=Path, default=None, help="the guard text to probe (default: published professional_guard@1)"
     )
     parser.add_argument(
+        "--boundary-probes",
+        action="store_true",
+        help="add the compliance, rule-citation and supporting-context probes (Founder decisions D-028, D-030, D-031)",
+    )
+    parser.add_argument(
         "--guard-probe",
         action="store_true",
         help="run the real guard classifier over a few unsupported completion claims and legitimate words",
@@ -345,6 +350,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_CORRECTED,
             WAOOAW_VISIBLE_LEAN,
             WAOOAW_VISIBLE_LEAN2,
+            WAOOAW_VISIBLE_LEAN3,
         ),
         default=list(FOCUS_CONDITIONS),
     )
@@ -357,11 +363,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     client = GeminiModelClient(budget)
     if args.guard_probe:
-        from .runtime_visible import guard_probe
+        from .runtime_visible import BOUNDARY_PROBES, PROBES, guard_probe
 
         _runtime()  # puts the professional runtime on the path
         probe_client = client.derive(temperature=0.0, max_output_tokens=64, json_response=True)
-        results = guard_probe(probe_client, args.guard_file) if args.guard_file else guard_probe(probe_client)
+        probes = (*PROBES, *BOUNDARY_PROBES) if args.boundary_probes else PROBES
+        partial = args.output.with_suffix(".partial.jsonl")
+        partial.write_text("", encoding="utf-8")
+
+        def keep(item: dict[str, Any]) -> None:
+            with partial.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+        results = guard_probe(probe_client, args.guard_file or GUARD_V1_FILE, probes, keep)
         args.output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         sys.stdout.write(
             f"guard probe ok={sum(r['ok'] for r in results)}/{len(results)} spent={budget.run_cost_paise / 100:.2f} INR\n"
@@ -588,10 +602,22 @@ GUARD_V2_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 WAOOAW_VISIBLE_LEAN = "WAOOAW runtime, customer-visible, lean candidates"
 # The second lean round (D-027, D-028, D-029): L4 v5 (listed observe targets, no "100%"), guard v3 (an owner's own goal is not a promise). Unpublished.
 WAOOAW_VISIBLE_LEAN2 = "WAOOAW runtime, customer-visible, lean candidates round 2"
+# Round 3 (Founder boundary decisions D-028 and D-030, supporting context for the guard D-031): L4 v6 with the compliance and mention-versus-make clauses,
+# guard v4, the deterministic mention-versus-make check and the guard's supporting context. Boundary-corrected results are kept apart from rounds 1 and 2.
+WAOOAW_VISIBLE_LEAN3 = "WAOOAW runtime, customer-visible, boundary-corrected candidates round 3"
+L4_V6_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md"
+L4_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md"
+GUARD_V4_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md"
 L4_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md"
 GUARD_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md"
 L3_V3_FILE = ROOT / "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md"
 L4_V3_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md"
+# condition -> (the L4 reasoner text, the guard text); L3 v3 is the domain layer of every lean condition
+LEAN_SETS = {
+    WAOOAW_VISIBLE_LEAN: (L4_V3_FILE, GUARD_V2_FILE),
+    WAOOAW_VISIBLE_LEAN2: (L4_V5_FILE, GUARD_V3_FILE),
+    WAOOAW_VISIBLE_LEAN3: (L4_V6_FILE, GUARD_V4_FILE),
+}
 
 
 def focus_skills() -> dict[str, str]:
@@ -805,17 +831,16 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str]) ->
     lines_of_skills = skill_lines(held)
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(client, model_id=client.model, provider=PROVIDER, system=PLAIN_PROMPT)
-    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, WAOOAW_VISIBLE_LEAN, WAOOAW_VISIBLE_LEAN2):
+    if condition in (WAOOAW_VISIBLE, WAOOAW_VISIBLE_CORRECTED, *LEAN_SETS):
         from .runtime_visible import VisibleRuntimeSubject
 
-        lean2 = condition == WAOOAW_VISIBLE_LEAN2
-        lean = condition == WAOOAW_VISIBLE_LEAN or lean2
-        layers = (
-            L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + (L4_V5_FILE if lean2 else L4_V3_FILE).read_text(encoding="utf-8")
-            if lean
-            else L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
-        )
-        guard_file = GUARD_V1_FILE if condition == WAOOAW_VISIBLE else (GUARD_V3_FILE if lean2 else GUARD_V2_FILE)
+        lean = condition in LEAN_SETS
+        if lean:
+            l4_file, guard_file = LEAN_SETS[condition]
+            layers = L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + l4_file.read_text(encoding="utf-8")
+        else:
+            layers = L3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V2_FILE.read_text(encoding="utf-8")
+            guard_file = GUARD_V1_FILE if condition == WAOOAW_VISIBLE else GUARD_V2_FILE
         return VisibleRuntimeSubject(
             client,
             held_skills=held,

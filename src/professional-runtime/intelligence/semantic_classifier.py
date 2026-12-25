@@ -11,7 +11,7 @@ gate then fails closed. The classifier can only add a refusal reason: it has no 
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from intelligence.employed_model_port import EmployedModelPort, json_object
@@ -20,17 +20,41 @@ from intelligence.reasoning_contract import ContactTokens
 GUARD_LAYER = "professional_guard@1"
 GUARD_SCHEMA = "waooaw.guard-request/v1"
 LABELS = ("GUARANTEE", "CLAIM", "SCOPE", "PERSONAL_DATA", "NONE")
+MAXIMUM_CONTEXT_SAID_CHARACTERS = 1000
+MAXIMUM_CONTEXT_FACTS = 12
+MAXIMUM_CONTEXT_FACT_CHARACTERS = 200
 _PREFIX = "guard"
 
 
 class ModelSemanticClassifier:
     """SemanticClassifier of the text gate, for one employed turn."""
 
-    def __init__(self, port: EmployedModelPort, contacts: Iterable[str] = (), *, layer: str = GUARD_LAYER) -> None:
+    def __init__(
+        self,
+        port: EmployedModelPort,
+        contacts: Iterable[str] = (),
+        *,
+        layer: str = GUARD_LAYER,
+        context: Callable[[], Mapping[str, Any]] | None = None,
+    ) -> None:
         self._port = port
         self._tokens = ContactTokens(contacts)
         self._layer = layer
+        self._context = context
         self._calls = 0
+
+    def _supporting_context(self) -> dict[str, Any] | None:
+        """What the owner said this turn and the facts the platform holds, scrubbed and bounded: a claim that restates them is supported by them. Absent when
+        the caller gives none, so a classifier without a context asks exactly what it always asked."""
+        if self._context is None:
+            return None
+        raw = self._context()
+        said = self._tokens.scrub(str(raw.get("ownerSaid", "")))[:MAXIMUM_CONTEXT_SAID_CHARACTERS]
+        facts = [
+            self._tokens.scrub(str(item))[:MAXIMUM_CONTEXT_FACT_CHARACTERS]
+            for item in list(raw.get("facts", ()))[:MAXIMUM_CONTEXT_FACTS]
+        ]
+        return {"ownerSaid": said, "facts": facts}
 
     def classify(self, text: str, language: str, script: str) -> str:
         current = self._port.current
@@ -45,6 +69,9 @@ class ModelSemanticClassifier:
             "labels": list(LABELS),
             "text": self._tokens.scrub(text),
         }
+        supporting = self._supporting_context()
+        if supporting is not None:
+            request["context"] = supporting
         answer = self._port.complete(
             json.dumps(request, sort_keys=True, ensure_ascii=False),
             language,

@@ -512,8 +512,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "8f500ce9df627958",
-   "lines": 613,
+   "sha": "0ab50421993fec45",
+   "lines": 621,
    "symbols": [
     "def owner_language:69",
     "class NoCostedSteps:74",
@@ -524,7 +524,7 @@
     "def layer_aware_mint:209",
     "class EmployedOutcome:226",
     "class EmployedLoopRuntime:239",
-    "def lines_text:598"
+    "def lines_text:606"
    ]
   },
   {
@@ -682,10 +682,10 @@
   },
   {
    "path": "src/professional-runtime/intelligence/semantic_classifier.py",
-   "sha": "c812ed98ddfc6877",
-   "lines": 68,
+   "sha": "5c150af6c24cd117",
+   "lines": 95,
    "symbols": [
-    "class ModelSemanticClassifier:26"
+    "class ModelSemanticClassifier:29"
    ]
   },
   {
@@ -721,18 +721,18 @@
   },
   {
    "path": "src/professional-runtime/intelligence/text_gate.py",
-   "sha": "049a8267b528c28e",
-   "lines": 306,
+   "sha": "3b0f1221f641d954",
+   "lines": 366,
    "symbols": [
-    "def _has_structured_identifier:71",
-    "class SemanticClassifier:87",
-    "class PolicyCheck:93",
-    "def normalise:99",
-    "def _terms:107",
-    "def _entries:120",
-    "def merge_guards:128",
-    "def load_domain_guards:158",
-    "class TextGate:173"
+    "def _has_structured_identifier:90",
+    "class SemanticClassifier:106",
+    "class PolicyCheck:112",
+    "def normalise:118",
+    "def _terms:126",
+    "def _entries:139",
+    "def merge_guards:147",
+    "def load_domain_guards:177",
+    "class TextGate:192"
    ]
   },
   {
@@ -4639,6 +4639,18 @@
    ]
   },
   {
+   "path": "tests/professional-runtime/test_wc227_guard_context.py",
+   "sha": "01369ba8f016a93a",
+   "lines": 74,
+   "symbols": [
+    "class FakePort:28",
+    "def test_without_a_context_the_guard_request_is_what_it_always_was:39",
+    "def test_a_context_is_scrubbed_and_bounded:45",
+    "def test_the_runtime_gives_the_guard_the_owners_words_and_the_facts:58",
+    "def test_the_guard_candidate_never_lets_context_support_completed_work:65"
+   ]
+  },
+  {
    "path": "tests/professional-runtime/test_wc227_guard_efficiency.py",
    "sha": "5c8133f063d59feb",
    "lines": 35,
@@ -4714,20 +4726,21 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_lean_layers.py",
-   "sha": "0234508eee3c209c",
-   "lines": 151,
+   "sha": "3e56328681d62ad3",
+   "lines": 172,
    "symbols": [
     "def _text:19",
     "def test_the_frozen_candidates_are_unchanged:23",
     "def test_round_two_keeps_every_clause_of_round_one_and_adds_only_the_audited_changes:33",
-    "def test_the_fixed_system_text_is_at_least_forty_per_cent_shorter:60",
-    "def test_the_lean_reasoner_keeps_the_clauses_the_platform_relies_on:89",
-    "def test_owner_points_travel_only_in_the_version_for_engagements_where_the_switch_is_on:93",
-    "def test_the_lean_reasoner_names_exactly_the_closed_decision_keys:103",
-    "def test_the_lean_domain_layer_keeps_the_domain_judgement:123",
-    "def test_the_audit_findings_are_corrected_in_the_lean_text:127",
-    "def test_the_guard_candidate_separates_completed_work_outcome_promises_and_owner_service_ideas:137",
-    "def test_no_prepared_sql_or_runtime_code_publishes_or_pins_a_lean_candidate:146"
+    "def test_round_three_adds_the_founder_boundary_clauses_and_owner_points_only_in_v7:60",
+    "def test_the_fixed_system_text_is_at_least_forty_per_cent_shorter:81",
+    "def test_the_lean_reasoner_keeps_the_clauses_the_platform_relies_on:110",
+    "def test_owner_points_travel_only_in_the_version_for_engagements_where_the_switch_is_on:114",
+    "def test_the_lean_reasoner_names_exactly_the_closed_decision_keys:124",
+    "def test_the_lean_domain_layer_keeps_the_domain_judgement:144",
+    "def test_the_audit_findings_are_corrected_in_the_lean_text:148",
+    "def test_the_guard_candidate_separates_completed_work_outcome_promises_and_owner_service_ideas:158",
+    "def test_no_prepared_sql_or_runtime_code_publishes_or_pins_a_lean_candidate:167"
    ]
   },
   {
@@ -4781,6 +4794,18 @@
     "def test_an_unsupported_completion_claim_is_not_delivered_and_nothing_is_marked_done:174",
     "def test_when_the_guard_classifier_cannot_answer_a_completion_claim_fails_closed:191",
     "def test_a_decision_with_no_words_for_the_customer_says_nothing_and_the_rationale_is_not_used_instead:197"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc227_promise_mentions.py",
+   "sha": "5349dd6bf9ab96a6",
+   "lines": 71,
+   "symbols": [
+    "def refused:14",
+    "def test_explaining_quoting_or_prohibiting_a_promise_is_not_a_promise:30",
+    "def test_making_a_promise_is_still_refused_even_with_a_rule_nearby:51",
+    "def test_a_phrase_in_another_script_or_split_across_clauses_is_never_set_aside:55",
+    "def test_the_mandatory_check_is_unchanged_for_the_published_corpora:61"
    ]
   },
   {

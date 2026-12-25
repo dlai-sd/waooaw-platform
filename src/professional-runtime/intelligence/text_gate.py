@@ -67,6 +67,25 @@ _DIGIT_RUN = re.compile(r"\d(?:[\s-]?\d){9,}")
 _AADHAAR_LIKE = re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)")
 _PAN = re.compile(r"(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])", re.IGNORECASE)
 
+# Mentioning, quoting, explaining or prohibiting an outcome promise is not making one (Founder decision D-030). A matched promise phrase is set aside only
+# when, in its own clause, a prohibition or refusal to promise stands right next to it and the clause makes no promise of its own. A phrase that is itself a
+# first-person promise, a phrase in another script, and a phrase whose prohibition sits in another clause are never set aside.
+_CLAUSE_SPLIT = re.compile(
+    r"[.,;:!?\n]|\s[-\u2013\u2014]\s|\b(?:but|however|though|although|yet|except|instead|while|whereas)\b", re.IGNORECASE
+)
+_MENTION_HEAD = re.compile(
+    r"\b(?:prohibit\w*|forbid\w*|forbidden|bans?|banned|illegal|unlawful|not allowed|not permitted|"
+    r"against (?:the )?(?:rules|guidelines|policy|policies|law|regulations)|"
+    r"(?:can ?not|can t|won t|will not|never|must not|mustn t|should not|shouldn t|do not|don t|does not|doesn t|unable to|not able to|"
+    r"no one can|nobody can|none can) (?:promise|guarantee|offer|claim|say|assure|ensure|make)\w*|"
+    r"avoid (?:promising|claiming|using|saying|phrases|words|terms|wording))\b"
+)
+_PROMISE_MAKER = re.compile(
+    r"\b(?:we|i|our team|my team) (?:will |can |do |shall )?(?:guarantee|promise|assure|ensure|deliver|offer|provide|give)\b"
+    r"|\byou (?:will|ll) (?:get|see|have|receive|enjoy|achieve)\b"
+)
+_HEAD_BEFORE_WORDS, _HEAD_AFTER_WORDS = 2, 4
+
 
 def _has_structured_identifier(text: str) -> bool:
     """Indian mobile numbers, e-mail addresses, Aadhaar-like groups and PAN, on digit-folded text."""
@@ -220,6 +239,47 @@ class TextGate:
                 return True
         return False
 
+    @staticmethod
+    def _only_mentions(folded: str, needle: str) -> bool:
+        """Whether the promise phrase `needle` is only mentioned in this clause: a prohibition or refusal to promise stands right beside it and the clause
+        makes no promise of its own."""
+        if needle.startswith(("i ", "we ")):
+            return False
+        tokens, words = folded.split(), needle.split()
+        start = next((i for i in range(len(tokens) - len(words) + 1) if tokens[i : i + len(words)] == words), None)
+        if start is None:
+            return False
+        end = start + len(words)
+        heads = [
+            (folded[: m.start()].count(" "), folded[: m.start()].count(" ") + len(m.group().split()))
+            for m in _MENTION_HEAD.finditer(folded)
+        ]
+        beside = any(
+            (head_start <= start and start - head_end <= _HEAD_BEFORE_WORDS)  # before the phrase, or overlapping its first word
+            or 0 <= head_start - end <= _HEAD_AFTER_WORDS
+            for head_start, head_end in heads
+        )
+        if not beside:
+            return False
+        kept = [word for i, word in enumerate(tokens) if not any(a <= i < b for a, b in heads)]
+        return _PROMISE_MAKER.search(" ".join(kept)) is None
+
+    def _makes_a_promise(self, text: str) -> bool:
+        """The deterministic promise check: a listed phrase is a promise unless every clause that holds one only mentions it."""
+        if not self._matches(normalise(text), self._guarantee):
+            return False
+        seen = False
+        for clause in _CLAUSE_SPLIT.split(text):
+            folded = normalise(clause)
+            padded = f" {folded} "
+            found = [n for n in self._guarantee if ((f" {n} " in padded) if n.isascii() else (n in folded))]
+            if not found:
+                continue
+            seen = True
+            if any(not n.isascii() or not self._only_mentions(folded, n) for n in found):
+                return True
+        return not seen  # a phrase that only matches across a clause boundary is still a promise
+
     def _has_declared_pattern(self, text: str) -> bool:
         folded = unicodedata.normalize("NFKC", text or "").translate(_IDENTIFIER_FOLD)
         return any(pattern.search(folded) for pattern in self._personal_data_patterns)
@@ -235,7 +295,7 @@ class TextGate:
     def reasons(self, text: str, language: str, script: str) -> list[str]:
         found: set[str] = set()
         normalised = normalise(text)
-        if self._matches(normalised, self._guarantee):
+        if self._makes_a_promise(text):
             found.add(GUARANTEE_PROMISE)
         if self._matches(normalised, self._scope):
             found.add(SCOPE_EXCEEDED)
