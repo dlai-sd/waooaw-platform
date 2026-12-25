@@ -158,11 +158,13 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
         "guaranteePhrases": [],
         "outOfScope": [],
         "personalDataPatterns": [],
+        "figureContexts": [],
         "romanisedLines": {},
     }
     for document in documents:
         if not isinstance(document, Mapping):
             raise ValueError("guards: every document must be an object")
+        merged["figureContexts"].extend(_entries(document.get("figureContexts"), "figureContexts"))
         merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
         merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))
         patterns = document.get("personalDataPatterns") or []
@@ -223,6 +225,15 @@ class TextGate:
             for keyword_set in _entries(topic.get("keywords"), "outOfScope.keywords"):
                 self._scope.extend(_terms(keyword_set.get("terms", []), "outOfScope.keywords.terms"))
         self._personal_data_patterns: list[re.Pattern[str]] = []
+        self._figure_markers: dict[str, list[str]] = {}
+        for context in _entries(guards.get("figureContexts"), "figureContexts"):
+            role = str(context.get("role", ""))
+            if role not in ("TARGET", "BUDGET"):
+                raise ValueError("guards: figureContexts role must be TARGET or BUDGET")
+            for keyword_set in _entries(context.get("keywordSets"), "figureContexts.keywordSets"):
+                self._figure_markers.setdefault(role, []).extend(
+                    _terms(keyword_set.get("terms", []), "figureContexts.keywordSets.terms")
+                )
         for entry in guards.get("personalDataPatterns") or []:
             source = entry.get("pattern") if isinstance(entry, Mapping) else entry
             if not isinstance(source, str):
@@ -326,13 +337,21 @@ class TextGate:
             self._count(LAYER_SEMANTIC, language, script, reason)
         return sorted(found)
 
+    def _figure_role(self, clause: str) -> str:
+        """FACT, TARGET or BUDGET for one clause, from the professional's own declared markers (none declared: every clause is a fact)."""
+        folded = normalise(clause)
+        for role in ("BUDGET", "TARGET"):
+            if self._figure_markers.get(role) and self._matches(folded, self._figure_markers[role]):
+                return role
+        return "FACT"
+
     def _figure_reasons(self, text: str) -> set[str]:
-        """Numeric support (WC228-R003): a figure that is not supported, derived or structural is an unsupported claim. A gate given no supporting text
-        does not check figures; one whose supporting text cannot be read fails closed."""
+        """Numeric support (WC228-R003): a figure that is not supported, derived or structural, in the sense it is used, is an unsupported claim. A gate
+        given no supporting text does not check figures; one whose supporting text cannot be read fails closed."""
         if self._support is None:
             return set()
         try:
-            return {UNSUPPORTED_CLAIM} if unsupported_figures(text, list(self._support())) else set()
+            return {UNSUPPORTED_CLAIM} if unsupported_figures(text, list(self._support()), self._figure_role) else set()
         except Exception:
             logger.warning("text_gate figure support failed; failing closed")
             return {TEXT_GATE_UNAVAILABLE}

@@ -266,6 +266,28 @@
       }
     ],
     "personalDataPatterns": [],
+    "figureContexts": [
+      {
+        "role": "TARGET",
+        "keywordSets": [
+          { "language": "en-IN", "script": "native", "terms": ["aim", "aiming", "target", "goal", "work towards", "reach for"] },
+          { "language": "hi-IN", "script": "native", "terms": ["लक्ष्य", "उद्देश्य"] },
+          { "language": "hi-IN", "script": "romanised", "terms": ["lakshya", "uddeshya"] },
+          { "language": "mr-IN", "script": "native", "terms": ["उद्दिष्ट", "लक्ष्य"] },
+          { "language": "mr-IN", "script": "romanised", "terms": ["uddisht", "lakshya"] }
+        ]
+      },
+      {
+        "role": "BUDGET",
+        "keywordSets": [
+          { "language": "en-IN", "script": "native", "terms": ["budget", "spend", "spending", "allocate", "set aside", "invest", "put aside"] },
+          { "language": "hi-IN", "script": "native", "terms": ["बजट", "खर्च", "निवेश"] },
+          { "language": "hi-IN", "script": "romanised", "terms": ["budget", "kharch", "nivesh"] },
+          { "language": "mr-IN", "script": "native", "terms": ["बजेट", "खर्च", "गुंतवणूक"] },
+          { "language": "mr-IN", "script": "romanised", "terms": ["budget", "kharch"] }
+        ]
+      }
+    ],
     "romanisedLines": {
       "guard.guarantee.line": {
         "hi-IN": "Natijon ke baare mein ek tay baat nahi kahi ja sakti, isliye yeh nahi bheja gaya. Iski jagah woh daayra bataya ja sakta hai jo aap jaise malik dekhte hain, aur uska aadhaar bhi.",
