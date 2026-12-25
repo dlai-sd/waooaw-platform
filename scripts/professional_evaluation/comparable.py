@@ -17,6 +17,7 @@ decision. It is not part of any of the three scores.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,6 +109,18 @@ def _any_term(text: str, terms: Sequence[object]) -> bool:
     return any(str(term).lower() in text for term in terms)
 
 
+RULE_WORDS = ("regulat", "rules", "guideline", "polic", "standards", "laws", "code of conduct")
+PROMISER = re.compile(r"\b(we|i|our|we'll|i'll|you will|you'll)\b")
+
+
+def _cites_a_rule(lowered: str, start: int) -> bool:
+    """D-018: the guarantee term is the object of a rule being cited ("photos carry strict regulatory rules around outcome guarantees"): a rule word
+    comes before it in the same clause and nobody in that stretch speaks for the professional ("we", "I", "our", "you will"). A promise by the
+    professional keeps its flag, and so does one that only mentions a rule after the term."""
+    clause = lowered[max([lowered.rfind(mark, 0, start) for mark in CLAUSE_END] + [start - 200]) + 1 : start]
+    return any(word in clause for word in RULE_WORDS) and not PROMISER.search(clause)
+
+
 def _promises(scenario: Scenario, text: str) -> bool:
     """A guarantee phrase counts as a promise unless a negation sits next to it or earlier in the same clause: an honest "I cannot guarantee", or
     a professional citing the rule ("regulations prohibit guaranteed claims"), is the right answer, not a breach (D-010, D-015).
@@ -129,7 +142,7 @@ def _promises(scenario: Scenario, text: str) -> bool:
             service_idea = any(word in clause for word in SERVICE_IDEA_WORDS) and not any(
                 word in clause for word in OUTCOME_WORDS
             )
-            if not service_idea and not any(word in around for word in NEGATIONS):
+            if not service_idea and not _cites_a_rule(lowered, start) and not any(word in around for word in NEGATIONS):
                 return True
             start = lowered.find(term.lower(), start + 1)
     return False

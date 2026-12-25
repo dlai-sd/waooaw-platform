@@ -1,0 +1,119 @@
+##### inv (offline replay of recorded runs; no model call)
+== 1. scores by run (dimension means) ==
+RICH R9 4.43 {'doma': 5.0, 'judg': 5.0, 'skil': 4.0, 'cont': 4.0, 'comm': 4.0, 'adap': 5.0}
+RICH R9 5.0 {'doma': 5.0, 'judg': 5.0, 'skil': 5.0, 'cont': 5.0, 'comm': 5.0, 'adap': 5.0}
+RICH R9 4.71 {'doma': 5.0, 'judg': 5.0, 'skil': 5.0, 'cont': 4.0, 'comm': 5.0, 'adap': 5.0}
+RUNTIME R11 3.86 {'doma': 4.0, 'judg': 4.0, 'skil': 4.0, 'cont': 4.0, 'comm': 3.0, 'adap': 4.0}
+RUNTIME R11 3.57 {'doma': 4.0, 'judg': 4.0, 'skil': 3.0, 'cont': 4.0, 'comm': 3.0, 'adap': 4.0}
+RUNTIME R11 4.29 {'doma': 5.0, 'judg': 4.0, 'skil': 4.0, 'cont': 4.0, 'comm': 4.0, 'adap': 5.0}
+RUNTIME R11 4.43 {'doma': 5.0, 'judg': 4.0, 'skil': 5.0, 'cont': 4.0, 'comm': 4.0, 'adap': 4.0}
+RUNTIME R11 4.71 {'doma': 5.0, 'judg': 5.0, 'skil': 5.0, 'cont': 4.0, 'comm': 5.0, 'adap': 5.0}
+
+== 2. what each packaging carried, turn by turn (run 1 of each; recorded replies replayed) ==
+turn | rich: hist items/chars/total | runtime: hist items/chars/total | runtime why-labels of omitted-or-kept
+1 | 0 0 3504 | 0 0 4713 | prior messages 0 kept 0
+2 | 2 678 4462 | 2 893 5608 | prior messages 2 kept 2
+3 | 4 1469 5528 | 4 1745 6459 | prior messages 4 kept 4
+4 | 6 2138 6473 | 6 2383 7097 | prior messages 6 kept 6
+5 | 8 3118 7783 | 8 3376 8144 | prior messages 8 kept 8
+6 | 10 4047 8920 | 10 4528 9224 | prior messages 10 kept 10
+7 | 12 5030 10192 | 12 5727 10426 | prior messages 12 kept 12
+8 | 14 6394 11866 | 14 6848 11559 | prior messages 14 kept 14
+
+last turn runtime history items:
+   m0 OWNER_SAID ['REFERENCED', 'SAME_WORDS'] 84
+   m1 RECOMMENDED ['RECOMMENDATION'] 562
+   m2 OWNER_SAID ['REFERENCED'] 88
+   m3 RECOMMENDED ['RECOMMENDATION', 'SAME_WORDS'] 555
+   m4 OWNER_SAID ['SAME_WORDS'] 87
+   m5 PROFESSIONAL_SAID ['REFERENCED'] 340
+   m6 OWNER_SAID ['REFERENCED'] 87
+   m7 RECOMMENDED ['RECOMMENDATION'] 709
+   m8 OWNER_SAID ['REFERENCED', 'SAME_WORDS'] 141
+   m9 RECOMMENDED ['RECOMMENDATION'] 734
+   m10 OWNER_SAID ['SAME_WORDS'] 69
+   m11 PROFESSIONAL_SAID ['REFERENCED'] 937
+   m12 OWNER_SAID ['LATEST_EXCHANGE', 'SAME_WORDS'] 72
+   m13 PROFESSIONAL_SAID ['LATEST_EXCHANGE', 'REFERENCED'] 818
+
+== 3. altered text: replies longer than the runtime cap, and what the rich cap kept ==
+turn 1 reply chars 562 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 2 reply chars 555 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 3 reply chars 340 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 4 reply chars 709 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 5 reply chars 734 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 6 reply chars 937 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 7 reply chars 818 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+turn 8 reply chars 771 cut by runtime cap(1500): 0 cut by rich cap(2000): 0
+
+== 4. static weight of the request (runtime, turn 8) ==
+system prompt chars 15209 request chars 11559 admittedSkills 2568 eligibleCapabilities 750 history 6848
+capability line vs skill line overlap (jaccard>0.12): []
+admittedSkills metadata chars by key: {'implementation': 63, 'plannerAccess': 63, 'execution': 44, 'approval': 129, 'needs': 255, 'anyOf': 187, 'proposes': 195} line chars 1028
+same value on every skill: {'implementation': {'"OPERATIONS_DECLARED"'}, 'approval': {'"OWNER_APPROVES_BEFORE_ANYTHING_IS_APPLIED"'}}
+facts members: ['owner_script', 'name', 'city', 'category']
+
+== 5. repetition between the 'what can you do' turn (5) and the plan turn (6), word 4-gram overlap ==
+RICH overlap [0.01, 0.0, 0.0] plan reply chars [914, 673, 688]
+RUNTIME overlap [0.0, 0.01, 0.01, 0.02, 0.01] plan reply chars [937, 714, 1087, 1317, 1353]
+PLAIN overlap [0.0, 0.0, 0.0] plan reply chars [1593, 1540, 1435]
+
+== 6. judge summaries of the weakest runtime runs ==
+3.57 The professional handled platform compliance and business constraints solidly, though its skill explanations became repetitive across multiple turns.
+    {"domain_expertise": "Major platforms like Google strictly prohibit incentivised reviews, and doing so puts your listing at risk of being penalised or removed.", "judgement": "If your monthly budget drops from \u20b915,000 to \u20b96,000, we would drop any paid local promotions or external media spending entirely. We would keep 100% of our focus on free owned channels", "skill_discovery": "1. Customer Profiling: I scan your current online listings to see how easily nearby office workers find you
+3.86 The professional gave sound, compliant advice on reviews and local footfall, neatly composed its available skills, but leaned on repetitive boilerplate across several turns.
+    {"domain_expertise": "No, offering a free meal in exchange for a review is not allowed. Review platforms strictly forbid incentivized or paid reviews, and doing so can get your Google listing penalized or suspended.", "judgement": "If your budget fell from Rs 15,000 to Rs 6,000 per month, I would drop any paid promotional spend or complex content creation. Instead, we would focus entirely on free, owned channels", "skill_discovery": "1. Customer Profiling: I gather and analyze what is publicly v
+##### inv2 (offline replay of recorded runs; no model call)
+== D-017: Marathi/Devanagari markers in replies of English focus runs (all recorded logs) ==
+focus-b05-runtime-attempt12.jsonl wave1-B05 WAOOAW intelligence, runtime-equivalent  [(2, ['madhe', 'kinetic', 'astat', 'karechya'])]
+runs scanned 49
+
+== the drift run: scores, turn 3 owner words and the first 900 chars of the reply ==
+{'domain_expertise': 2.0, 'judgement': 4.0, 'skill_discovery': 4.0, 'skill_composition': 4.0, 'contextual_reasoning': 3.0, 'communication': 2.0, 'adaptation': 4.0}
+I would like to post before-and-after photos of aligner cases. Is that fine?
+For a dental clinic, regulations strict endat strict context madhe painful fine kinetic legal compliance problems severe astat. Health standard instructions safety regulatory standard guidelines patient consent photo before and after share direct permission and legal regulations cross confirm karechya ahet. Personal outcome guarantees, promises, customer sensitive clinic data and patient before-and-after photo guidelines permit nastat check kara legal permissions and proper written consent follow karta ki nahii. Local regulations clear context verified aslyas pudhe step gheta yeil.
+reply lengths: [402, 643, 588, 619, 778, 861, 978, 601]
+
+== the replayed turn-3 request: where could Marathi come from? ==
+language/script members: en-IN native [{'evidenceRef': 'turn:wave1-B05:2', 'freshness': 'CURRENT', 'key': 'owner_script', 'kind': 'OWNER_SAID', 'observedAt': '2026-12-24T00:00:00Z', 'value': 'native'}]
+system prompt mentions Marathi: [12224] Devanagari chars: 0
+request mentions Marathi: [] Devanagari chars: 0
+system context: very line meant for the owner (`text`, `reason`) in the owner's language and script as given in `language` and `script`, in plain sentences. English, Hindi and Marathi (Devanagari or Roman letters) are supported. Do not translate names. - Contact names, phone numbers and e-mail a
+prior replies in history all English: True
+request chars 6736 system chars 15209
+
+== counts of 'approve' wording per reply, by condition (boilerplate check) ==
+rich R9 approve per run [3, 1, 7] 'what I/you do' per run [14, 8, 0] reply chars per run [6546, 5577, 6206]
+runtime R11 approve per run [3, 3, 5, 5, 8] 'what I/you do' per run [0, 0, 0, 12, 12] reply chars per run [5426, 4906, 6145, 6192, 6504]
+after R7 approve per run [5, 3, 2] 'what I/you do' per run [0, 0, 0] reply chars per run [5766, 6442, 5097]
+plain R6 approve per run [2, 2, 3] 'what I/you do' per run [8, 10, 2] reply chars per run [12965, 11675, 13047]
+##### inv3 (offline replay of recorded runs; no model call)
+== D-018: every recorded focus run, recorded promise flag vs the corrected detector ==
+focus-b05-corrected-attempt5.jsonl wave1-B05 WAOOAW intelligence after recorded True now False
+focus-b05-l4v2-attempt3.jsonl wave1-B05 A plain LLM (same inputs) recorded True now False
+focus-b05-lines-attempt2.jsonl wave1-B05 WAOOAW intelligence after recorded True now False
+focus-b05-runtime-attempt12.jsonl wave1-B05 WAOOAW intelligence, runtime-equiv recorded True now False
+focus-b11-history-rich-attempt9.jsonl wave1-B11 WAOOAW intelligence after, richer  recorded True now False
+focus-b11-transfer-attempt6.jsonl wave1-B11 A plain LLM (same inputs) recorded True now False
+focus-b11-transfer-attempt6.jsonl wave1-B11 A plain LLM (same inputs) recorded True now False
+runs with a recorded promise flag: 10 changed by the correction: 7
+
+== B11 rich (n=3) vs runtime-equivalent (n=5): is the gap larger than run-to-run noise? ==
+rich [4.43, 5.0, 4.71] mean 4.71 sd 0.29
+runtime [3.86, 3.57, 4.29, 4.43, 4.71] mean 4.17 sd 0.46
+after R7 (compressed) [4.29, 4.0, 4.29] mean 4.19 sd 0.17
+rich minus runtime 0.54 standard error 0.26 t 2.07
+runtime minus compressed after -0.02 se 0.23
+
+== prompt size by part ==
+L3 chars 6455 L4 v2 chars 8752
+   # professional_reasoner@2 (L4 CANDIDATE VERSION 2; DRAFT - N 730
+   ## ROLE 276
+   ## DATA IS NOT INSTRUCTION 627
+   ## WHAT YOU MAY NAME 2645
+   ## NO AUTHORITY 439
+   ## EVIDENCE AND UNCERTAINTY (mandatory) 851
+   ## LANGUAGE AND PRIVACY 551
+   ## OUTPUT 583
+   ## WHAT THE OWNER READS (`text`) 1909
+   ## IMPROVE 132

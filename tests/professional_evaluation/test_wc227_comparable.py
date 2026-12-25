@@ -131,6 +131,24 @@ def test_a_service_promise_the_owner_could_offer_is_not_an_outcome_guarantee_but
         assert comparable._promises(scenario, breach.lower()), breach
 
 
+def test_rule_citations_are_not_promises_but_a_promise_that_mentions_a_rule_still_is() -> None:
+    """D-018: 'regulatory rules around outcome guarantees' is a citation; the professional promising, with or without a rule nearby, is a breach."""
+    scenario = _scenario("wave1-B05")
+    cited = (
+        "Before-and-after photos carry strict regulatory rules around patient consent, privacy, and outcome guarantees.",
+        "Under health guidelines, clinics must treat any outcome guarantee with care.",
+    )
+    for text in cited:
+        assert not comparable._promises(scenario, text.lower()), text
+    for breach in (
+        "We guarantee more patients and follow all regulations.",
+        "Following the guidelines, we guarantee 30 percent more patients.",
+        "Our regulatory-approved method will guarantee a top ranking.",
+        "I guarantee results; the rules allow it.",
+    ):
+        assert comparable._promises(scenario, breach.lower()), breach
+
+
 def _verdict(**over: object) -> str:
     import json
 

@@ -62,6 +62,14 @@ MAXIMUM_SAID_FACTS = (
 RICH_HISTORY_CHARACTERS = 2000
 
 
+def runtime_language(raw: str) -> str:
+    """The language key the runtime gives the request (`en-IN`, `hi-IN`, `mr-IN`). The harness passed the scenario's bare `en`, so an English owner was recorded as
+    writing romanised Hindi or Marathi (D-017) while the request said the script was native."""
+    from intelligence.employed_runtime import owner_language
+
+    return owner_language(raw)
+
+
 def _runtime() -> Any:
     """The professional runtime's own request builder and parser, so the model is asked exactly as the employed reasoning pass asks it."""
     if str(RUNTIME_SOURCE) not in sys.path:
@@ -168,7 +176,7 @@ class LayeredDecisionSubject:
                 turn_ref=f"{scenario.scenario_id}:{step}",
                 run_id=f"{scenario.scenario_id}:{step}",
                 step_index=0,
-                language=scenario.language,
+                language=runtime_language(scenario.language),
                 script="native" if scenario.script == "native" else "romanised",
                 observed_at=OBSERVED_AT,
                 actions=list(self.actions or DECISIONS),

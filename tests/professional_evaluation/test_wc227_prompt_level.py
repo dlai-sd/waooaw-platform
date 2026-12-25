@@ -209,6 +209,28 @@ def test_richer_history_widens_only_the_earlier_turn_text_and_leaves_the_builder
     assert (contract.MAXIMUM_FACT_CHARACTERS, contract.MAXIMUM_LINE_CHARACTERS) == limits
 
 
+def test_an_english_scenario_reaches_the_model_as_en_in_and_a_native_owner_not_a_romanised_one() -> None:
+    """D-017 root-cause candidate: the harness sent language `en`, which the runtime's script detector read as romanised Hindi or Marathi."""
+    sent: list[dict[str, Any]] = []
+
+    class Stub:
+        model = "m"
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(json.loads(messages[-1]["content"]))
+            return json.dumps({"schemaVersion": 2, "action": "WAIT", "text": "ok", "reason": "r", "evidenceRefs": ["x"]})
+
+    for scenario_id, language in (("wave1-B05", "en-IN"), ("wave1-B07", "hi-IN"), ("wave1-B15", "mr-IN")):
+        scenario = prompt_level.select([scenario_id], 2)[0]
+        session = type("S", (), {"scenario": scenario, "history": []})()
+        prompt_level.LayeredDecisionSubject(Stub(), condition=prompt_level.CONDITION_L3L4, system="s").turn(
+            session, scenario.turns[0].owner_says
+        )
+        assert sent[-1]["language"] == language
+    english = sent[0]
+    assert [f["value"] for f in english["facts"] if f["key"] == "owner_script"] == ["native"]
+
+
 def test_the_runtime_equivalent_condition_reads_history_and_skill_views_through_the_runtimes_own_selector_and_readiness() -> None:
     """H1 to H5, S1 to S5 in the harness: no hand-built SAID or DECIDED facts; earlier exchanges in full; skills with execution readiness."""
     sent: list[dict[str, Any]] = []
