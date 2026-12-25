@@ -14,6 +14,7 @@ export type OwnerMemoryItem = {
   recordedAt: string;
   state: 'ACTIVE' | 'RETRACTED';
   earlier: { text: string; source: string; recordedAt: string }[];
+  restated?: boolean;
 };
 
 type Props = { copy: OwnerMemoryMessages; relationshipId: string };
@@ -78,7 +79,8 @@ export function OwnerMemoryPanel({ copy, relationshipId }: Props) {
             <p>{item.text}</p>
             <p>
               {copy.saidOn} {new Date(item.recordedAt).toLocaleDateString()}
-              {item.earlier.length > 0 ? ` · ${copy.correctedNote}` : ''}
+              {item.earlier.length > 0 && !item.restated ? ` · ${copy.correctedNote}` : ''}
+              {item.restated ? ` · ${copy.restatedNote}` : ''}
             </p>
             {item.state === 'RETRACTED' ? (
               <p>{copy.forgotten}</p>

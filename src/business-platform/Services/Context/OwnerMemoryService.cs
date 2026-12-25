@@ -14,7 +14,9 @@ public sealed record OwnerMemoryItem(
     string Source,
     DateTimeOffset RecordedAt,
     string State,
-    IReadOnlyList<OwnerMemoryRevision> Earlier
+    IReadOnlyList<OwnerMemoryRevision> Earlier,
+    // True when the owner said this again, in a later message of their own, after they had asked for it to be forgotten.
+    bool Restated = false
 );
 
 /// <summary>An earlier wording of the same item, kept on record: what was said, when, and whether it was later corrected or retracted.</summary>
@@ -37,6 +39,13 @@ public interface IOwnerMemoryService
     );
 
     Task RetractAsync(Guid tenantId, Guid relationshipId, string key, CancellationToken ct);
+
+    /// <summary>The conversation messages whose wording the owner later withdrew or corrected: the runtime must not be shown them as if they still stood.</summary>
+    Task<IReadOnlySet<string>> WithdrawnMessageIdsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    );
 }
 
 /// <summary>
@@ -111,11 +120,45 @@ public sealed partial class OwnerMemoryService(
                             fact.Source,
                             fact.ObservedAt
                         ))
-                        .ToList()
+                        .ToList(),
+                    !retracted
+                        && shown.Source.StartsWith("conversation:", StringComparison.Ordinal)
+                        && ordered.Any(fact =>
+                            IsRetraction(fact.Value) && fact.ObservedAt < shown.ObservedAt
+                        )
                 );
             })
             .OrderByDescending(item => item.RecordedAt)
             .ToList();
+    }
+
+    public async Task<IReadOnlySet<string>> WithdrawnMessageIdsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    )
+    {
+        const string prefix = "conversation:";
+        var facts = await store.ListAsync(tenantId, relationshipId, clock.GetUtcNow(), ct);
+        var withdrawn = new HashSet<string>(StringComparer.Ordinal);
+        foreach (
+            var group in facts
+                .Where(fact => fact.Provenance == ContextProvenance.Said && IsOwnerKey(fact.Key))
+                .GroupBy(fact => fact.Key, StringComparer.Ordinal)
+        )
+        {
+            var ordered = group.OrderByDescending(fact => fact.ObservedAt).ToList();
+            // the wording that still stands is the newest statement unless the key was retracted since
+            var standing = IsRetraction(ordered[0].Value) ? null : ordered[0];
+            foreach (var fact in ordered)
+                if (
+                    !ReferenceEquals(fact, standing)
+                    && !IsRetraction(fact.Value)
+                    && fact.Source.StartsWith(prefix, StringComparison.Ordinal)
+                )
+                    withdrawn.Add(fact.Source[prefix.Length..]);
+        }
+        return withdrawn;
     }
 
     public async Task CorrectAsync(

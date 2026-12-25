@@ -20,6 +20,7 @@ const en = {
   forgotten: 'Forgotten. Not used any more.',
   earlierHeading: 'What you said before',
   correctedNote: 'Corrected by you',
+  restatedNote: 'You said this again after asking to forget it',
   refused: 'That could not be saved. Use plain words, 6 to 200 characters, without phone numbers or email addresses.',
   retractedRefused: 'This was forgotten, so it cannot be corrected. Tell your agent again if it still matters.',
   failed: 'That did not work. Nothing was changed.',

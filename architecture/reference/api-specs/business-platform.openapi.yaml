@@ -6982,7 +6982,7 @@ components:
 
     OwnerMemoryItemV1:
       type: object
-      required: [key, classification, text, source, recordedAt, state, earlier]
+      required: [key, classification, text, source, recordedAt, state, earlier, restated]
       properties:
         key: { type: string, pattern: "^owner\\.", maxLength: 128 }
         classification: { type: string }
@@ -6990,6 +6990,9 @@ components:
         source: { type: string }
         recordedAt: { type: string, format: date-time }
         state: { type: string, enum: [ACTIVE, RETRACTED] }
+        restated:
+          type: boolean
+          description: True when the owner said this again in a later message of their own after asking for it to be forgotten.
         earlier:
           type: array
           items:

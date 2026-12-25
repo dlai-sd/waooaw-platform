@@ -68,7 +68,8 @@ public sealed class ContextSnapshotBuilder(
     ILogger<ContextSnapshotBuilder>? logger = null,
     Ledger.ImprovementLedgerService? ledger = null,
     IConversationHistoryReader? history = null,
-    ISkillReadinessReader? readiness = null
+    ISkillReadinessReader? readiness = null,
+    IOwnerMemoryService? ownerMemory = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -127,6 +128,45 @@ public sealed class ContextSnapshotBuilder(
         }
     }
 
+    public const string WithdrawnNotice =
+        "[The owner later withdrew or corrected what they said in this message.]";
+
+    /// <summary>
+    /// WC228-R006: the served conversation is the original wording, so a message whose statement the owner retracted or corrected is shown only as a
+    /// notice. Otherwise the runtime would read a forgotten statement back out of the history and treat it as current. A failure to know what was
+    /// withdrawn serves no history at all rather than the unfiltered one.
+    /// </summary>
+    private async Task<IReadOnlyList<SnapshotExchange>> WithoutWithdrawnWordingAsync(
+        OperationalMandateV1 mandate,
+        IReadOnlyList<SnapshotExchange> entries,
+        CancellationToken ct
+    )
+    {
+        if (
+            ownerMemory is null
+            || !MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
+        )
+            return entries;
+        var withdrawn = await ownerMemory.WithdrawnMessageIdsAsync(
+            mandate.TenantId,
+            mandate.RelationshipId,
+            ct
+        );
+        return withdrawn.Count == 0
+            ? entries
+            : entries
+                .Select(entry =>
+                    withdrawn.Contains(entry.Id)
+                        ? entry with
+                        {
+                            Text = WithdrawnNotice,
+                            Conclusion = null,
+                        }
+                        : entry
+                )
+                .ToArray();
+    }
+
     /// <summary>Only with its own switch on (SkillEngine:SkillReadinessEnabled): which skills the platform has a verified outcome or an approved goal for, read from the ledger and the owner's goal items. A failed read leaves the section out.</summary>
     private async Task<SnapshotReadiness?> ReadinessAsync(
         OperationalMandateV1 mandate,
@@ -168,6 +208,7 @@ public sealed class ContextSnapshotBuilder(
         try
         {
             var entries = await history.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct);
+            entries = await WithoutWithdrawnWordingAsync(mandate, entries, ct);
             QuestionLedger asked = new([], null);
             try
             {

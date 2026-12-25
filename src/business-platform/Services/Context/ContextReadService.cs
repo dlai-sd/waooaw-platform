@@ -133,17 +133,17 @@ public sealed class ContextReadService(
     )
     {
         var said = await facts.ListAsync(scope.TenantId, scope.RelationshipId, now, ct);
-        // WC228-R006: a key the owner retracted is not read again, whatever was said under it before; the retraction marker itself is not a fact.
-        var retracted = said.GroupBy(fact => fact.Key, StringComparer.Ordinal)
-            .Where(group =>
-                group.OrderByDescending(fact => fact.ObservedAt).First()
-                    is { Provenance: ContextProvenance.Said } newest
-                && OwnerMemoryService.IsRetraction(newest.Value)
-            )
-            .Select(group => group.Key)
-            .ToHashSet(StringComparer.Ordinal);
+        // WC228-R006: whatever was said under a key before the owner retracted it is never read again, only what the owner said afterwards; the retraction marker itself is not a fact.
+        var retractedAt = said.Where(fact => OwnerMemoryService.IsRetraction(fact.Value))
+            .GroupBy(fact => fact.Key, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Max(fact => fact.ObservedAt),
+                StringComparer.Ordinal
+            );
         said = said.Where(fact =>
-                !retracted.Contains(fact.Key) && !OwnerMemoryService.IsRetraction(fact.Value)
+                !OwnerMemoryService.IsRetraction(fact.Value)
+                && !(retractedAt.TryGetValue(fact.Key, out var cutoff) && fact.ObservedAt <= cutoff)
             )
             .ToList();
         var seen = await observed.ListAsync(scope.TenantId, scope.RelationshipId, now, ct);
