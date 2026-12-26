@@ -1716,6 +1716,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/OwnerMemoryCollectionV1"
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /api/v1/employment/relationships/{relationshipId}/owner-memory/corrections:
@@ -1746,6 +1747,7 @@ paths:
                   corrected: { type: string }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
@@ -1777,6 +1779,7 @@ paths:
                   retracted: { type: string }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
