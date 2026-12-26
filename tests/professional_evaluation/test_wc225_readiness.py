@@ -447,10 +447,10 @@ def test_the_ledger_headroom_check_reconciles_the_recorded_spend_and_enforces_bo
 
     entry = {"kind": "SPEND", "costPaise": 1000, "scope": "pilot"}
     ok = verdict({"capPaise": 500_000, "spentPaise": 1000, "entries": [entry]})
-    assert ok.status == readiness.PASS and "INR 10.00 of INR 5000" in ok.reason and "INR 950.00 left" in ok.reason
+    assert ok.status == readiness.PASS and "INR 10.00 of INR 5000" in ok.reason and "INR 1490.00 left" in ok.reason
     assert verdict({"capPaise": 500_000, "spentPaise": 999, "entries": [entry]}).status == readiness.FAIL
     assert (
-        verdict({"capPaise": 500_000, "spentPaise": 97_000, "entries": [{**entry, "costPaise": 97_000}]}).status == readiness.FAIL
+        verdict({"capPaise": 500_000, "spentPaise": 151_000, "entries": [{**entry, "costPaise": 151_000}]}).status == readiness.FAIL
     )
     assert verdict({"capPaise": 500, "spentPaise": 1000, "entries": [entry]}).status == readiness.FAIL
     committed = readiness.check_ledger_headroom(Path(__file__).resolve().parents[2])

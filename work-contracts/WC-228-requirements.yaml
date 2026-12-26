@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-228
 contract_path: work-contracts/WC-228-dma-intelligence-engineering.md
-contract_digest: 9e858b361a8a244d83ad957c8adb8e6e5cea2f603f5396577603807c60eeefad
+contract_digest: bd4961889612ada440c238ed47f3a7e44c5065a1e8f917b5101336e7724c6577
 implementation_scope: true
 result: PLANNED
 

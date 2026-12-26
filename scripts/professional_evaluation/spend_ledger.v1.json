@@ -36908,6 +36908,16 @@
       "provider": "google-gemini-api",
       "runId": "dev-expertise-d",
       "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 0,
+      "date": "2026-12-26",
+      "kind": "BUDGET_REVISION",
+      "model": "-",
+      "note": "overall evaluation ceiling raised from INR 960 to INR 1,500",
+      "provider": "-",
+      "runId": "budget-revision-3",
+      "statement": "Founder direction 2026-12-26 (WC-228 Amendment 3): the cumulative evaluation budget is INR 1,500. Spent at the time INR 883.98; INR 616.02 remains; the INR 60 B8 reserve is protected inside it. An overall ceiling only: each paid activity needs its own approval, scope and ceiling."
     }
   ],
   "openingBalance": 0.0,

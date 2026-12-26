@@ -160,6 +160,12 @@ Scope amendments S1 to S5 are approved and the WC-228 scope is frozen with this 
 
 **Demonstration obligations.** One complete goal-driven journey runs locally in Docker before further paid evaluation. Final acceptance separates deterministic mechanism validation, live model behaviour and independent held-out evaluation, and is not declared while the intelligence qualification is unproven.
 
+## Amendment 3: overall expenditure ceiling (Founder direction 2026-12-26)
+
+1. **Overall ceiling.** The cumulative WC-228 evaluation budget is raised from INR 960 to **INR 1,500**. At the time of this amendment INR 883.98 was spent, leaving INR 616.02; the INR 60 B8 reserve stays protected inside it, so INR 556.02 is uncommitted. The ledger records the revision as a zero-cost `BUDGET_REVISION` entry, and the cumulative cap in the readiness check is INR 1,500.
+2. **What it is not.** It is an overall ceiling, not authorisation for any model call or scope expansion. Every paid activity still needs its own Founder approval with its own ceiling, a separate spend scope started at zero, and expenditure controls verified before dispatch; the earlier increment ceilings (B, C, D) and their non-transfer rule are superseded only to the extent the closure plan proposes new activity ceilings, and those take effect only when the Founder approves them one by one.
+3. **Unchanged.** A3, A5, A12, B8 and C7 stay open; the selected expertise configuration (six draft expertise sections, `digital_marketing_expertise@3`, reasoner `@12`, guard `@6`) is preserved; no publication, Demo deployment or activation is authorised by this amendment; architectural separation (R040) stays non-compensable; scope stays frozen (Amendment 2), and anything the closure plan adds as a minimum correction is limited to defects found in WC-228's own evidence.
+
 ## Transfer of WC-227 obligations (all OPEN on transfer)
 
 | WC-227 item | Status on transfer | Target | Closes when |

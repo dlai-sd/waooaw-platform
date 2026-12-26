@@ -1,0 +1,39 @@
+# WC-228 consolidated closure plan (budget INR 1,500)
+
+**Status:** plan for Founder approval. Nothing here is spent, published, deployed or activated. Every paid step, publication, deployment and activation needs its own explicit approval with a named ceiling and a fresh spend scope (WC-228 Amendment 3).
+
+## 1. Money (ledger, 2026-12-26)
+| | INR |
+|---|---|
+| Ceiling / spent / balance | 1,500.00 / 883.98 / 616.02 |
+| B8 reserve (protected) | 60.00 |
+| Uncommitted | 556.02 |
+| Planned estimates (E1 45, A12 90, A3 45, plus reserved C7 55 and B8 60 = 295); with ceilings 315 | about 315 |
+| Left unallocated (after ceilings) | about 241 |
+
+## 2. Activities
+Estimates use measured rates: INR 1.4 to 1.7 per two-turn judged conversation, INR 5 to 6 per 7 to 8-turn judged conversation.
+
+| ID | Activity | Depends on | Estimate INR | Acceptance criteria |
+|---|---|---|---|---|
+| E0 | **Minimum corrections** (new freeze, no paid call): (a) tolerate over-long `reason` (internal field) and tolerate the `evidenceRef`/`evidenceRefs` spelling instead of refusing the whole decision, then salvage the advice (the Plan D empty replies came only from `PROPOSAL_SHAPE` and `REASON_TOO_LONG`); (b) name the exact violation in the PLAN repair feedback (all four D1 first attempts were refused); (c) add Hindi/Marathi topic words to the expertise index; (d) LIM-1 owner-points capture in the goal-led layer; (e) score customer usefulness as a fifth judge dimension | Founder approval of a new freeze | 0 | Deterministic tests for each; zero empty customer replies on the Plan D recorded decisions replayed; separation scan 0; all suites green; new attestation |
+| E1 | **Live validation of expertise discovery**: six new development scenarios where the goal does not name the skill, Hindi/Marathi/English, treatment arm only against the Plan D control record, 2 seeds | E0 | 45 (ceiling 50) | Reasoner requests expertise in at least 4 of 12 conversations or the shortlist reaches it in 12 of 12; advice applies the guidance; 0 empty replies; usefulness mean at least control. If the reasoner never asks: report it, no prompt tuning without approval |
+| A12 | Dental B05 and restaurant B11 side by side with the frozen baselines on the final candidate, 4 seeds | E0, E1 | 90 (ceiling 100) | No regression beyond spread; 0 critical failures; 0 repeated questions (closes A5) |
+| A3 | Numeric support in `enforce` mode on the A12 packs (same conversations, flag only) | A12 | 45 (ceiling 50) | 0 false refusals, 0 unsupported figures; Advisory result kept |
+| C7 | Sealed C7 on the final candidate, independent reviewer | E0, E1 | 55 (ceiling 55, reserved) | Reviewer sign-off; acceptable skill sets, no forbidden skill selected, 0 empty replies; classified as qualification, not regression |
+| B8 | Four domains plus the sealed unseen business, independent reviewer | A12 | 60 (ceiling 60, reserved) | Reviewer sign-off against the sealed pack; no domain declared expert-validated without it |
+| Reviews | Independent reviewer for B8, C7 and the six expertise assets (not a model cost) | none | 0 | Written sign-off, or status stays DRAFT_NOT_REVIEWED |
+
+Sum of estimates is INR 295 and of ceilings INR 315 (B8's 60 is already inside the balance). The remaining headroom stays unallocated for reruns, each needing its own approval.
+
+## 3. Demo readiness (each a separate Founder approval)
+| Step | Scope | Reversible | Verification |
+|---|---|---|---|
+| D1 | Publish L3 `digital_marketing_expertise@3` (prepared SQL `99zzzzzzzz-wc227-07`) | Yes, withdraw the version | Layer digest equals the attestation |
+| D2 | Publish layers reasoner `@12`, guard `@6`, knowledge `@1` | Yes | Digests equal the corrected attestation |
+| D3 | Set the BP pin settings and the declaration switches `goalFocus`, `skillPlanning`, `expertise` | Yes, switch off | Wire test, then health probe |
+| D4 | Deploy to Demo with ARM start; never merge to main while it runs | Roll back revision | `/api/health/live`, `/`, one synthetic conversation |
+| D5 | Founder walkthrough with synthetic customers; expertise status gate stays DRAFT unless the reviewer approves | Yes | Transcript preserved |
+
+## 4. Order and gates
+E0 (approve freeze) then E1 then A12/A3 then C7 and B8, then D1 to D5. A failure at any gate stops the chain and is reported; no automatic retry.
