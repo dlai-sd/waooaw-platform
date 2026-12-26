@@ -40,3 +40,13 @@ Sum of estimates is INR 295 and of ceilings INR 315 (B8's 60 is already inside t
 ## 4. Order and gates
 The original acceptance requirements for A3, A5, A12, B8 and C7 are retained unchanged (Founder, 2026-12-26); the criteria in the table summarise them and never replace them. A12, A3, C7, B8 and Demo activities each need their own execution approval.
 E0 (approve freeze) then E1 then A12/A3 then C7 and B8, then D1 to D5. A failure at any gate stops the chain and is reported; no automatic retry.
+
+## 5. Update after E0, E1 and direction 22845 (2026-12-26)
+| Activity | Status and change | INR |
+|---|---|---|
+| E0 | Done; candidate `d52e2741f`, attestation `wc228-candidate-attestation-e0.json` | 0 |
+| E1 (first run) | Run on the E0 candidate: acceptance **not met** (2 of 12 independent requests, 1 critical, profiling treated as a stage); spent 22.88 of its 50 ceiling; `wc228-e1-results.md` | 22.88 |
+| 22845 integration | Done offline: reasoner `@14`, `consultWhen` on the six skills, no automatic prerequisite loading, advice kept when an action is declined; integrated attestation `wc228-candidate-attestation-integrated.json` | 0 |
+| **E1b** (new, needs its own approval) | The same six E1 scenarios, two seeds each, on the integrated candidate, fresh scope, same acceptance criteria plus: no unnecessary profiling proposal, no repeated question | 25 (ceiling 45) |
+| A12, A3, C7, B8, Demo | Unchanged; each now runs on the integrated candidate, so the earlier E0 attestation is not used for them | as in section 2 |
+Ledger after E1: spent about INR 906.9 of 1,500; balance about 593.1; B8 reserve 60 protected; planned ceilings E1b 45 + A12 100 + A3 50 + C7 55 + B8 60 = 310, so about INR 283 stays unallocated. Demo readiness is prepared in `wc228-demo-readiness-runbook.md` (publication SQL files `99zzzzzzzz-wc228-01/-02`, pins, switches, rollback); none is applied.

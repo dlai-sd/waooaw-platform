@@ -5,6 +5,7 @@
   "skills": [
     {
       "skillId": "CUSTOMER_PROFILING",
+      "consultWhen": "The owner is unsure who their buyers or members actually are, which kind stay or leave, who to speak to in messages, or how they compare with nearby competitors, whatever the words used.",
       "layer": "skill_customer_profiling@1",
       "file": "skill_customer_profiling.l4.md",
       "section": "EXPERTISE",
@@ -14,6 +15,7 @@
     },
     {
       "skillId": "LISTINGS_AND_CITATIONS",
+      "consultWhen": "People cannot find the business or reach the right place or number: it shows wrongly, closed, under another name or in the wrong spot on phone maps, search or directories.",
       "layer": "skill_listings_and_citations@1",
       "file": "skill_listings_and_citations.l4.md",
       "section": "EXPERTISE",
@@ -23,6 +25,7 @@
     },
     {
       "skillId": "WEBSITE_DEVELOPMENT",
+      "consultWhen": "The owner wants people to see offerings, ask, book or pay online, or is deciding whether and how to have an online shop or web page of their own.",
       "layer": "skill_website_development@1",
       "file": "skill_website_development.l4.md",
       "section": "EXPERTISE",
@@ -32,6 +35,7 @@
     },
     {
       "skillId": "PAID_MEDIA_MANAGEMENT",
+      "consultWhen": "The owner wants to put money behind reaching new people, asks where and how much to spend, or what a small first budget should do, however it is phrased.",
       "layer": "skill_paid_advertising@1",
       "file": "skill_paid_advertising.l4.md",
       "section": "EXPERTISE",
@@ -41,6 +45,7 @@
     },
     {
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "consultWhen": "The owner is locked out of, has lost control of, or never properly set up an online profile, page or business tool, or someone else created or still holds it.",
       "layer": "skill_account_setup_health@1",
       "file": "skill_account_setup_health.l4.md",
       "section": "EXPERTISE",
@@ -50,6 +55,7 @@
     },
     {
       "skillId": "LOCAL_LEAD_SOURCES",
+      "consultWhen": "People do ask or message but few turn into customers, replies are slow, or the owner does not know where new people hear about them.",
       "layer": "skill_lead_sources@1",
       "file": "skill_lead_sources.l4.md",
       "section": "EXPERTISE",

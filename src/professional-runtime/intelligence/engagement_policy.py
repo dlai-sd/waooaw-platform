@@ -58,6 +58,25 @@ TEXT_REASONS = frozenset(
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
 # Refusals about the structure of a plan, not about the words: advice that was refused only for these may be given as plain advice (see TurnPlanner._salvage).
 STRUCTURAL_PLAN_REASONS = frozenset({"SKILL_PLAN_INVALID", "SKILL_PLAN_CONFLICT"})
+# Refusals of what a step would START (an action, a capability, a question, a target, a tool, a skill's readiness): the advice in the same step is judged on its own
+# words, so it may still be given when only these refuse the step. Refusals about consent, another relationship, the step cap or the words themselves are not here.
+EXECUTION_REFUSAL_REASONS = STRUCTURAL_PLAN_REASONS | frozenset(
+    {
+        "ACTION_NOT_DECLARED",
+        "CAPABILITY_NOT_DECLARED",
+        "REQUIRES_UNMET",
+        "ASK_UNKNOWN",
+        "ASK_DECLINED",
+        "TARGET_NOT_ALLOWED",
+        "TOOL_NOT_DECLARED",
+        "SKILL_INELIGIBLE",
+        "LEARNED_FROM_UNKNOWN",
+        "REPLAN_DECLINED",
+        "REPLAN_REASON_REQUIRED",
+        "REPLAN_EXPECTED_REQUIRED",
+        "ESCALATE_TARGET_INVALID",
+    }
+)
 STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
 MAXIMUM_REPAIR_DETAILS = 6
 # Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
@@ -231,6 +250,7 @@ class EmployedEngagementPolicy:
 __all__ = [
     "EMPLOYED_MODE",
     "EMPLOYED_STOP_PRIORITY",
+    "EXECUTION_REFUSAL_REASONS",
     "STRUCTURAL_PLAN_REASONS",
     "TEXT_GATE_UNAVAILABLE",
     "TEXT_REASONS",

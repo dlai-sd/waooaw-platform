@@ -46,6 +46,7 @@ DEFAULT_MAXIMUM_CHARACTERS = 1800
 CEILING_SKILLS = 12
 CEILING_CHARACTERS = 4000
 MAXIMUM_ABOUT_CHARACTERS = 160
+MAXIMUM_CONSULT_WHEN_CHARACTERS = 240
 VERIFIED = "VERIFIED"
 
 
@@ -57,6 +58,7 @@ class ExpertiseAsset:
     digest: str
     text: str
     topics: tuple[str, ...]
+    consult_when: str = ""
 
 
 @dataclass(frozen=True)
@@ -168,6 +170,7 @@ class ExpertiseIndex:
                 digest_of(body),
                 body,
                 tuple(str(topic).lower() for topic in item.get("topics", ()) if isinstance(topic, str) and topic.strip()),
+                str(item.get("consultWhen", "")).strip()[:MAXIMUM_CONSULT_WHEN_CHARACTERS],
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -239,11 +242,8 @@ class ExpertiseIndex:
             add(skill, 2 * min(_hits(asset, signals.latest), 3), "OWNER_WORDS")
             add(skill, min(_hits(asset, earlier), 2), "EARLIER_CONVERSATION")
             add(skill, min(_hits(asset, business), 1), "BUSINESS_CONTEXT")
-        leaders = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
-        for skill in list(leaders):
-            for need in usable[skill][1].get("needs", ()) or ():
-                if isinstance(need, Mapping) and need.get("state") != VERIFIED and isinstance(need.get("skillId"), str):
-                    add(need["skillId"], 1, "PREREQUISITE")
+        # A prerequisite is a readiness fact about authority, not a reason to load its guidance: a skill is a capability, never a stage of the conversation.
+        # The prerequisite stays on the catalogue and the reasoner asks for it when the owner's concern needs it.
         ranked = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
         return [self._consulted(usable[skill][0], usable[skill][1], why[skill]) for skill in ranked]
 
@@ -254,8 +254,12 @@ class ExpertiseIndex:
         """The catalogue the reasoner chooses from: every consultable skill not yet loaded, and what it is for (never its guidance)."""
         skip = set(loaded)
         return [
-            {"skillId": skill, "about": str(view.get("line", "")).strip()[:MAXIMUM_ABOUT_CHARACTERS]}
-            for skill, (_asset, view) in sorted(self.consultable(skills, statuses).items())
+            {
+                "skillId": skill,
+                "about": str(view.get("line", "")).strip()[:MAXIMUM_ABOUT_CHARACTERS],
+                **({"consultWhen": asset.consult_when} if asset.consult_when else {}),
+            }
+            for skill, (asset, view) in sorted(self.consultable(skills, statuses).items())
             if skill not in skip
         ]
 

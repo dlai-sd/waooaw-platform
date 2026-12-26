@@ -285,17 +285,14 @@ def test_the_latest_words_are_one_signal_among_the_others_and_never_withhold_wha
     assert set(chosen) == {"PAID_MEDIA_MANAGEMENT", "CUSTOMER_PROFILING"} and chosen["CUSTOMER_PROFILING"] == "GOAL_SKILL"
 
 
-def test_an_unverified_prerequisite_joins_the_skill_that_needs_it_and_a_verified_one_does_not() -> None:
+def test_an_unverified_prerequisite_is_not_loaded_for_the_skill_that_needs_it_but_stays_on_the_catalogue() -> None:
     needs = views(
         {"WEBSITE_DEVELOPMENT": "RECOMMEND_ONLY", "CUSTOMER_PROFILING": "RUNNABLE_NOW"},
         {"WEBSITE_DEVELOPMENT": ["CUSTOMER_PROFILING"]},
     )
-    assert shortlist(Signals(latest="I want a new website"), needs) == {
-        "WEBSITE_DEVELOPMENT": "OWNER_WORDS",
-        "CUSTOMER_PROFILING": "PREREQUISITE",
-    }
-    needs[0]["needs"] = [{"skillId": "CUSTOMER_PROFILING", "state": "VERIFIED"}]
     assert shortlist(Signals(latest="I want a new website"), needs) == {"WEBSITE_DEVELOPMENT": "OWNER_WORDS"}
+    offered = {item["skillId"] for item in real_index().available(needs, DRAFT, ["WEBSITE_DEVELOPMENT"])}
+    assert "CUSTOMER_PROFILING" in offered
 
 
 def test_a_turn_with_no_signal_loads_nothing_and_the_bounds_are_defaults_a_professional_sets_not_a_fixed_limit() -> None:
@@ -574,7 +571,7 @@ def test_the_new_layer_tells_the_model_the_platforms_choice_is_a_head_start_and_
         and "still stands if the platform declines the plan" in new
     )
     assert new.startswith("# professional_reasoner@12") and old.splitlines()[2:4] == new.splitlines()[2:4]
-    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@13"
+    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@14"
 
 
 def test_the_production_loader_serves_the_index_it_is_given_and_nothing_when_there_is_none(tmp_path: Path) -> None:

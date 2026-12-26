@@ -21,7 +21,12 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
-from intelligence.engagement_policy import STRUCTURAL_PLAN_REASONS, TEXT_REASONS, EngagementPolicy, TrialEngagementPolicy
+from intelligence.engagement_policy import (
+    EXECUTION_REFUSAL_REASONS,
+    TEXT_REASONS,
+    EngagementPolicy,
+    TrialEngagementPolicy,
+)
 from planner_declaration import ACTIONS, Capability, PlannerDeclaration
 from trial_chase import ChaseDecision, ChasePolicy, ChasePrefs, MomentPolicy, MomentVerdict
 from trial_measure import KIND_OBSERVE, MEASURES
@@ -833,7 +838,7 @@ class TurnPlanner:
         start is started and no unsafe wording is shown. Any other refusal, or a policy with no way to salvage, leaves the step refused as before.
         Returns the step (or None) and the reasons to add to the record: the downgrade, or the text reasons that stopped it."""
         hook = getattr(self._policy, "salvage", None)
-        if hook is None or refused is None or not reasons or not set(reasons) <= STRUCTURAL_PLAN_REASONS:
+        if hook is None or refused is None or not reasons or not set(reasons) <= EXECUTION_REFUSAL_REASONS:
             return None, []
         try:
             advice = hook(refused, reasons)

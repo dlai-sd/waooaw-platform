@@ -37,6 +37,7 @@ MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request ca
 MAXIMUM_EXPERTISE_CHARACTERS = 4000
 MAXIMUM_EXPERTISE_AVAILABLE = 60
 MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
+MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS = 240
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
 MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
@@ -355,6 +356,11 @@ class ReasoningRequestBuilder:
             {
                 "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
                 "about": tokens.scrub(str(item.get("about", "")))[:MAXIMUM_EXPERTISE_ABOUT_CHARACTERS],
+                **(
+                    {"consultWhen": tokens.scrub(str(item["consultWhen"]))[:MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS]}
+                    if str(item.get("consultWhen", "")).strip()
+                    else {}
+                ),
             }
             for item in list(inputs.expertise_available)[:MAXIMUM_EXPERTISE_AVAILABLE]
             if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)

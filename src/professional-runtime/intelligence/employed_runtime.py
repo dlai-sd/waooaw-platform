@@ -461,24 +461,25 @@ class EmployedLoopRuntime:
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
     def _plan_salvage(self, inputs: TurnInputs, verified: Collection[str]) -> Callable[[Any, Sequence[str]], Any] | None:
-        """The advice inside a rejected PLAN, for the planner to check and show (WC-228): the plan's own recommendations are removed (the sentences that name a
-        skill the sequence check found invalid), the structure is dropped (no plan node, no skills, no capability), and what is left is plain advice. With no
+        """The advice inside a step the platform declined (a rejected PLAN, or an action, capability, question or target it would not start), for the planner to check and show (WC-228): the sentences that name what was declined are removed, the structure is dropped (no plan node, no skills, no capability), and what is left is plain advice, checked on its own words like any other. With no
         catalogue, or nothing left to say, there is nothing to give back."""
         if not self._skill_catalogue:
             return None
 
         def salvage(step: Any, _reasons: Sequence[str]) -> Any:
             text = str(getattr(step, "text", "") or "").strip()
-            if getattr(step, "action", None) != "PLAN" or not text:
+            action = getattr(step, "action", None)
+            if not text or action in ("WAIT", "ESCALATE", "CELEBRATE"):
                 return None
             status = {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills}
-            invalid = invalid_skills(
-                self._skill_catalogue,
-                [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())],
-                done=set(verified),
-                availability=status,
-            )
-            kept = without_sentences_naming(text, invalid)
+            named = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
+            if action == "PLAN":
+                removed = invalid_skills(self._skill_catalogue, named, done=set(verified), availability=status)
+            else:
+                # An action the platform declined: the advice stands without the sentences about starting it (the capability's own skill and any skill named).
+                capability = self._declaration.capabilities.get(str(getattr(step, "capability_id", "") or ""))
+                removed = set(named) | ({capability.skill_id} if capability is not None and capability.skill_id else set())
+            kept = without_sentences_naming(text, removed)
             if len(kept) < MINIMUM_SALVAGED_CHARACTERS:
                 return None
             return replace(
