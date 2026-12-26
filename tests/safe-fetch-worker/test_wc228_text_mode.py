@@ -70,7 +70,7 @@ def test_a_login_page_and_a_paywalled_page_are_marked_and_the_text_is_bounded() 
     wall = page_text("<html><body><div class='article paywall'>Subscribe</div></body></html>")
     long = page_text("<html><body><p>" + "word " * 20000 + "</p></body></html>")
 
-    assert login.properties == ["login"] and wall.properties == ["paywall"] and len(long.text) == MAX_TEXT_CHARACTERS
+    assert login.properties == ["login_required"] and wall.properties == ["paywalled"] and len(long.text) == MAX_TEXT_CHARACTERS
 
 
 def _worker(key: Ed25519PrivateKey, *, text_mode: bool) -> TestClient:

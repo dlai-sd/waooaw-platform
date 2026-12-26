@@ -273,9 +273,9 @@ class _TextReader(HTMLParser):
         if tag in _SKIPPED_TAGS and tag != "head":
             self._skip += 1
         if tag == "input" and values.get("type") == "password":
-            self.properties.add("login")
+            self.properties.add("login_required")
         if any(word in values.get("class", "") + values.get("id", "") for word in ("paywall", "subscribe-wall", "metered")):
-            self.properties.add("paywall")
+            self.properties.add("paywalled")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
