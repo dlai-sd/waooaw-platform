@@ -36005,6 +36005,125 @@
       "provider": "google-gemini-api",
       "runId": "sealed-C7",
       "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 44.887499999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.517500000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 44.928000000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.531,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 45.1845,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.4635,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 21.28275,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 45.92025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.855,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 44.037,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.436499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 43.9155,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.45675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 13.986,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 43.92225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 9.524249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 45.16425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "sealed-C7",
+      "scope": "sealed-C7"
     }
   ],
   "openingBalance": 0.0,
@@ -36020,5 +36139,5 @@
     "searchedOn": "2026-12-22"
   },
   "schema": "waooaw.evaluation-spend-ledger/v1",
-  "spentPaise": 84918.96
+  "spentPaise": 85378.98
 }
