@@ -162,6 +162,8 @@ def _options(reading: dict[str, Any], waiting: str | None, gapped: str | None, g
     if gapped and state in (NOT_STARTED, IN_PROGRESS, RECOMMEND_ONLY):
         options.append({"kind": "ACQUIRE_KNOWLEDGE", "about": str(gaps[0]), "why": "knowledge the objective needs is missing"})
     nxt = reading.get("next") or {}
+    if nxt and options and options[0].get("kind") == nxt.get("kind") and options[0].get("about") == nxt.get("about"):
+        nxt = {}  # the same move is already listed once: say it once
     if nxt and not (waiting and state != TARGET_MET):
         options.append({**{k: str(v) for k, v in nxt.items()}, "why": "the plan's next step toward the goal"})
     elif nxt and state == TARGET_MET:

@@ -20,6 +20,7 @@ from intelligence.history import OWNER_ACTORS, PROFESSIONAL_ACTORS, _overlap, _w
 
 STALE_DAYS = 14
 SAME_QUESTION = 0.6
+LONG_QUESTION_WORDS = 6
 REVISITED = 0.3
 MINIMUM_WORDS = 3
 SHORT_REPLY_WORDS = 4
@@ -121,8 +122,20 @@ def from_snapshot(
     return ledger
 
 
+def _same_question(words: set[str], earlier_words: set[str]) -> bool:
+    """Whether two questions ask the same thing: most of their words are shared, measured over all the words (a reworded question that adds a few words
+    still keeps most of the shorter one) and, for questions of six words or more on both sides, over the shorter question."""
+    if _overlap(words, earlier_words) >= SAME_QUESTION:
+        return True
+    if min(len(words), len(earlier_words)) < LONG_QUESTION_WORDS:
+        return False
+    return len(words & earlier_words) / min(len(words), len(earlier_words)) >= SAME_QUESTION
+
+
 def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> list[str]:
-    """The questions in `text` that repeat an answered one with no reason to ask again. Empty when every question is new or has a reason."""
+    """The questions in `text` that repeat an earlier one with no reason to ask again. Any fresh question the professional put counts, answered or not: an
+    owner who did not answer it has not been told it is no longer wanted, and asking it again in other words is the same repeat. Empty when every question
+    is new or has a reason."""
     owner_words = _words(owner_said)
     repeats: list[str] = []
     for question in questions(text):
@@ -131,27 +144,23 @@ def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> li
             continue
         for earlier in asked:
             earlier_words = _words(earlier.question)
-            if len(earlier_words) < MINIMUM_WORDS or _overlap(words, earlier_words) < SAME_QUESTION:
+            if len(earlier_words) < MINIMUM_WORDS or not _same_question(words, earlier_words):
                 continue
-            if not (earlier.answered or earlier.pending):
+            # A question may be put again only for a recorded reason: the answer is stale, or the owner is now (re)visiting that subject (two content words of
+            # the question in the message being answered, so a newly requested activity that needs it is covered).
+            if earlier.age_days > STALE_DAYS or len({w for w in owner_words & earlier_words if len(w) >= 4}) >= 2:
                 continue
-            # A question put in the last message counts as asked whether or not the owner answered it, and may be put again only for a recorded reason: the
-            # owner is now (re)visiting that subject (a newly requested activity that needs it) or the answer is stale.
-            if earlier.age_days > STALE_DAYS or _overlap(owner_words, earlier_words) >= REVISITED:
-                continue  # a recorded reason to confirm once more
-            if earlier.pending and len({w for w in owner_words & earlier_words if len(w) >= 4}) >= 2:
-                continue  # the owner is asking for something that needs this very answer (two content words of the question in the message)
             repeats.append(question)
             break
     return repeats
 
 
 def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str) -> str | None:
-    """Why a question that repeats an answered one is allowed, or None when it repeats nothing or has no reason."""
+    """Why a question that repeats an earlier one is allowed, or None when it repeats nothing or has no reason."""
     words, owner_words = _words(question), _words(owner_said)
     for earlier in asked:
         earlier_words = _words(earlier.question)
-        if (earlier.answered or earlier.pending) and _overlap(words, earlier_words) >= SAME_QUESTION:
+        if _same_question(words, earlier_words):
             if earlier.age_days > STALE_DAYS:
                 return REASON_STALE
             if _overlap(owner_words, earlier_words) >= REVISITED:
@@ -160,17 +169,13 @@ def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str
 
 
 def settled_questions(asked: Sequence[Asked], limit: int = 8) -> list[str]:
-    """The questions the owner has answered and that are still fresh, newest last, each once: what the reasoner is told not to ask again."""
+    """The questions already put and still fresh, newest last, each once: what the reasoner is told not to ask again. A question the owner has not answered
+    is included, so it does not drop out of sight after one more message."""
     seen: set[str] = set()
     settled: list[str] = []
     for earlier in asked:
         key = " ".join(earlier.question.casefold().split())
-        if (
-            (earlier.answered or earlier.pending)
-            and earlier.age_days <= STALE_DAYS
-            and len(_words(earlier.question)) >= MINIMUM_WORDS
-            and key not in seen
-        ):
+        if earlier.age_days <= STALE_DAYS and len(_words(earlier.question)) >= MINIMUM_WORDS and key not in seen:
             seen.add(key)
             settled.append(earlier.question)
     return settled[-limit:]

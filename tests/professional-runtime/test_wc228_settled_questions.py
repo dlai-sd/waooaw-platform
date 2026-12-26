@@ -34,7 +34,7 @@ def _request(settled: tuple[str, ...] = ()) -> dict:
     )
 
 
-def test_only_answered_fresh_distinct_questions_are_settled_and_the_newest_are_kept() -> None:
+def test_fresh_distinct_questions_are_settled_answered_or_not_and_the_newest_are_kept() -> None:
     asked = [
         Asked("What is your monthly marketing budget?", True, 2.0),
         Asked("what is your monthly marketing budget?", True, 1.0),
@@ -44,7 +44,11 @@ def test_only_answered_fresh_distinct_questions_are_settled_and_the_newest_are_k
         Asked("Why?", True, 1.0),
     ]
 
-    assert settled_questions(asked) == ["What is your monthly marketing budget?", "Do you take table bookings by phone?"]
+    assert settled_questions(asked) == [
+        "What is your monthly marketing budget?",
+        "Which area do most of your guests come from?",
+        "Do you take table bookings by phone?",
+    ]
     many = [Asked(f"Question number {number} about the business?", True, 1.0) for number in range(20)]
     assert settled_questions(many) == [f"Question number {number} about the business?" for number in range(12, 20)]
     assert len(settled_questions(many)) == MAXIMUM_SETTLED_QUESTIONS

@@ -98,7 +98,7 @@ def test_a_previously_unanswered_material_question_can_be_revisited_for_a_newly_
         assert repeated_questions(ask, ledger, message) == []
 
 
-def test_an_older_unanswered_question_may_be_asked_again() -> None:
+def test_an_unanswered_question_is_still_asked_until_it_is_stale_so_it_cannot_be_asked_again_in_other_words() -> None:
     ledger = build(
         [
             row(1, "PROFESSIONAL", "Do you have a website already?", 2),
@@ -108,7 +108,10 @@ def test_an_older_unanswered_question_may_be_asked_again() -> None:
         NOW,
     )
     assert not ledger[0].pending and not ledger[0].answered
-    assert repeated_questions("Do you already have a website?", ledger, "hello") == []
+    assert repeated_questions("Do you already have a website?", ledger, "hello") == ["Do you already have a website?"]
+    assert (
+        repeated_questions("Do you already have a website?", ledger, "We already have a website but it has no booking page") == []
+    )
 
 
 def test_a_stale_answer_may_be_confirmed_again_with_the_reason_recorded() -> None:
@@ -189,7 +192,7 @@ def test_the_ledger_marks_unanswered_what_the_platform_says_is_unanswered() -> N
     }
     (item,) = from_snapshot(served, [], NOW)
     assert item.answered is False
-    assert repeated_questions("Do you already have a website?", [item], "hello") == []
+    assert repeated_questions("Do you already have a website?", [item], "hello") == ["Do you already have a website?"]
 
 
 def test_the_gate_refuses_a_repeated_question_with_its_own_line_and_lets_a_new_one_through() -> None:
@@ -231,8 +234,14 @@ def test_an_offer_the_owner_passed_over_by_asking_something_else_is_not_answered
     (asked,) = build(entries, NOW_LEDGER)
 
     assert asked.answered is False
+    # still a question already put: it is not put again in other words unless the owner's message brings its subject back
+    assert repeated_questions(
+        "Would you like me to start that now? Shall we set up your core digital profile first?", [asked], "ok"
+    ) == ["Shall we set up your core digital profile first?"]
     assert (
-        repeated_questions("Would you like me to start that now? Shall we set up your core digital profile first?", [asked], "ok")
+        repeated_questions(
+            "Shall we set up your core digital profile first?", [asked], "Yes, let us set up the core digital profile first"
+        )
         == []
     )
 
@@ -264,3 +273,54 @@ def test_a_served_flag_that_says_answered_is_tightened_by_the_visible_exchanges(
     (asked,) = from_snapshot(snapshot, entries, NOW_LEDGER)
 
     assert asked.answered is False
+
+
+# The recorded B11 conversation (Q2 on reasoner @15, seed 2): the same baseline question in four consecutive replies, reworded and once without a question mark.
+_BASELINE_ASK = "To help measure our progress, how many weekday lunch customers do you currently serve on an average day?"
+
+
+def _recorded_conversation(owner_replies: list[str], professional: list[str]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for index, (owner, reply) in enumerate(zip(owner_replies, professional, strict=False)):
+        rows += [row(2 * index, "CUSTOMER", owner), row(2 * index + 1, "PROFESSIONAL", reply)]
+    return rows
+
+
+def test_a_reworded_repeat_of_an_ignored_question_is_refused_and_the_ignored_question_stays_in_view() -> None:
+    owners = [
+        "We have a plain menu board.",
+        "Is a free meal for a review fine?",
+        "I do not want to discount the thali. What else can fill tables?",
+    ]
+    pros = [
+        f"Start with your Google profile.\n\n{_BASELINE_ASK}",
+        "That breaks the platform rules.\n\nIf you have a moment, sharing roughly how many weekday lunch customers you serve will help us set a baseline.",
+        "Try quick service and pre-orders for nearby offices.",
+    ]
+    ledger = build(_recorded_conversation(owners, pros), NOW)
+    assert _BASELINE_ASK in settled_questions(ledger), "an ignored question does not drop out of what the reasoner is shown"
+    reworded = "To help us track progress without inventing targets, roughly how many weekday lunch customers do you currently serve on an average day?"
+    assert repeated_questions(reworded, ledger, "Update: eight staff from the new office eat here each day.") == [reworded]
+    longer = "Roughly how many total weekday lunch customers do you serve on an average day overall?"
+    assert repeated_questions(longer, ledger, "What can you do for me?") == [longer]
+
+
+def test_a_new_question_a_short_offer_and_a_question_about_the_owners_own_subject_are_not_refused() -> None:
+    ledger = build([row(1, "PROFESSIONAL", _BASELINE_ASK, 0.1)], NOW)
+    assert repeated_questions("Which nearby offices send most of your lunch guests?", ledger, "ok") == []
+    offers = build(
+        [row(1, "PROFESSIONAL", "Would you like to focus on in-clinic QR signage or follow-up messaging first?", 0.1)], NOW
+    )
+    assert repeated_questions("Would you like me to begin there?", offers, "ok") == [], (
+        "five words: the shorter-question measure is not used"
+    )
+    assert repeated_questions(_BASELINE_ASK, ledger, "We serve about weekday lunch customers, forty on an average day") == []
+
+
+def test_the_goal_reading_lists_the_ask_move_once() -> None:
+    from intelligence.goal_progress import goal_focus
+
+    goal = {"id": "g1", "line": "Grow the business steadily", "status": "CONFIRMED", "priority": "MEDIUM"}
+    (reading,) = goal_focus([goal], {}, {}, now=NOW)
+    asks = [option for option in reading["options"] if option["kind"] == "ASK"]
+    assert reading["state"] == "NEEDS_DEFINITION" and len(asks) == 1 and asks[0]["about"] == "target"
