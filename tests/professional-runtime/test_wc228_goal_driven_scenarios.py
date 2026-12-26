@@ -9,6 +9,7 @@ change of circumstances and a blocked objective; they do not show that the live 
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,10 @@ from intelligence.goal_progress import (
     NEEDS_DEFINITION,
     NEEDS_REVISION,
     NOT_STARTED,
+    QUALITATIVE_REVIEW,
     TARGET_MET,
+    TARGET_NOT_MET_REASSESS,
+    WORK_DONE_AWAITING_EVIDENCE,
     goal_focus,
 )
 from intelligence.skill_readiness import HELD_STATE, RUNNABLE_NOW, skill_catalogue_from
@@ -41,6 +45,18 @@ def goal(**extra: Any) -> dict[str, Any]:
 DEFINED = {"baseline": "20 bookings a week", "target": "30 bookings a week", "measure": "weekly_bookings"}
 
 
+def outcome(value: float, **extra: Any) -> dict[str, Any]:
+    now = datetime.now(UTC).isoformat()
+    return {
+        "metric": "weekly_bookings",
+        "value": value,
+        "unit": "bookings",
+        "skill": "CONTENT_STRATEGY_AND_CALENDAR",
+        "computedAt": now,
+        **extra,
+    }
+
+
 def reading(goals: list[dict[str, Any]], **records: Any) -> dict[str, Any]:
     availability = records.pop("availability", RUNNABLE)
     return goal_focus(goals, LIBRARY, availability, **records)[0]
@@ -49,7 +65,7 @@ def reading(goals: list[dict[str, Any]], **records: Any) -> dict[str, Any]:
 def test_conversation_by_conversation_the_next_move_follows_the_records_from_a_goal_with_no_target_to_the_target_met() -> None:
     # 1. the goal is confirmed but has no baseline, target or measure: ask for exactly the first missing thing, nothing else
     turn1 = reading([goal()])
-    assert (turn1["state"], turn1["next"]) == (NEEDS_DEFINITION, {"kind": "ASK", "about": "baseline"})
+    assert (turn1["state"], turn1["next"]) == (NEEDS_DEFINITION, {"kind": "ASK", "about": "target"})
     assert [b["kind"] for b in turn1["blockers"]] == ["MISSING_INFORMATION"] * 3
 
     # 2. the owner has answered: the goal is defined, so the professional moves to the first step the library allows
@@ -67,22 +83,114 @@ def test_conversation_by_conversation_the_next_move_follows_the_records_from_a_g
     assert turn4["next"] == {"kind": "PROPOSE_SKILL", "skill": "CONTENT_STRATEGY_AND_CALENDAR"}
 
     # 5. the platform has observed an outcome for the goal's own measure that reaches the target: review it with the owner, never announce it as done
-    turn5 = reading([goal(**DEFINED)], verified=done, outcomes=[{"metric": "weekly_bookings", "actual": 31, "unit": "bookings"}])
+    turn5 = reading([goal(**DEFINED)], verified=done, outcomes=[outcome(31)])
     assert (turn5["state"], turn5["next"]) == (TARGET_MET, {"kind": "REVIEW_WITH_OWNER"})
 
 
 def test_an_outcome_that_does_not_reach_the_target_or_measures_something_else_is_not_target_met() -> None:
-    below = reading([goal(**DEFINED)], outcomes=[{"metric": "weekly_bookings", "actual": 24}])
-    other = reading([goal(**DEFINED)], outcomes=[{"metric": "reviews", "actual": 99}])
+    below = reading([goal(**DEFINED)], outcomes=[outcome(24)])
+    other = reading([goal(**DEFINED)], outcomes=[outcome(99, metric="reviews")])
 
     assert below["state"] != TARGET_MET and other["state"] != TARGET_MET
 
 
 def test_a_falling_target_is_met_when_the_observed_value_is_at_or_below_it() -> None:
-    falling = goal(baseline="40", target="25", measure="complaints")
+    falling = goal(baseline="40", target="25", measure="complaints", unit="complaints")
 
-    assert reading([falling], outcomes=[{"metric": "complaints", "actual": 22}])["state"] == TARGET_MET
-    assert reading([falling], outcomes=[{"metric": "complaints", "actual": 30}])["state"] != TARGET_MET
+    assert reading([falling], outcomes=[outcome(22, metric="complaints", unit="complaints")])["state"] == TARGET_MET
+    assert reading([falling], outcomes=[outcome(30, metric="complaints", unit="complaints")])["state"] != TARGET_MET
+
+
+def test_evidence_that_is_stale_in_another_unit_before_the_goal_or_for_another_goal_establishes_nothing() -> None:
+    mine = goal(**DEFINED, unit="bookings", confirmedAt="2026-11-01T00:00:00Z", cadence="WEEKLY")
+    bad = {
+        "STALE": outcome(35, computedAt="2026-12-01T00:00:00Z"),
+        "UNIT_MISMATCH": outcome(35, unit="euros"),
+        "BEFORE_GOAL": outcome(35, computedAt="2026-10-01T00:00:00Z"),
+        "OTHER_GOAL": outcome(35, goalRef="goal-9"),
+        "UNBOUND": {**outcome(35), "skill": "SOMETHING_ELSE"},
+        "UNDATED": {**outcome(35), "computedAt": None},
+    }
+    for why, row in bad.items():
+        result = reading([mine], outcomes=[row])
+        assert result["state"] != TARGET_MET and result["evidenceRejected"][0]["why"] == why, why
+    assert reading([mine], outcomes=[outcome(35)])["state"] == TARGET_MET
+
+
+def test_finished_work_is_not_a_met_target_and_an_unmet_target_is_reassessed_not_repeated() -> None:
+    done = {
+        "CUSTOMER_PROFILING",
+        "MARKET_RESEARCH_AND_MATURITY",
+        "CAMPAIGN_THEME_ENGINE",
+        "ACCOUNT_SETUP_AND_HEALTH",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+    }
+
+    nothing_yet = reading([goal(**DEFINED)], verified=done)
+    short = reading([goal(**DEFINED)], verified=done, outcomes=[outcome(22)])
+
+    assert (nothing_yet["state"], nothing_yet["next"]["kind"]) == (WORK_DONE_AWAITING_EVIDENCE, "WAIT_FOR_EVIDENCE")
+    assert (short["state"], short["next"]["kind"]) == (TARGET_NOT_MET_REASSESS, "REASSESS_WITH_OWNER")
+
+
+def test_a_qualitative_or_ambiguous_objective_invents_no_measurement() -> None:
+    qualitative = goal(target="customers describe us as the friendly option")
+    ambiguous = goal(target="more", baseline="a few")
+
+    q, a = (
+        reading([qualitative]),
+        reading(
+            [
+                ambiguous,
+            ]
+        ),
+    )
+    assert q["measurement"] == "QUALITATIVE" and q["state"] != NEEDS_DEFINITION and "evidence" not in q
+    assert a["measurement"] == "INCOMPLETE" and a["next"] == {"kind": "ASK", "about": "target"}
+    done = {
+        "CUSTOMER_PROFILING",
+        "MARKET_RESEARCH_AND_MATURITY",
+        "CAMPAIGN_THEME_ENGINE",
+        "ACCOUNT_SETUP_AND_HEALTH",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+    }
+    assert reading([qualitative], verified=done)["state"] == QUALITATIVE_REVIEW
+
+
+def test_gaps_and_approvals_count_only_against_the_goal_they_are_scoped_to() -> None:
+    mine, other = goal(**DEFINED), goal(id="goal-2", **DEFINED)
+    focus = {
+        item["goalId"]: item
+        for item in goal_focus(
+            [mine, other],
+            LIBRARY,
+            RUNNABLE,
+            gaps_by_goal={"goal-1": ["REGULATION"]},
+            pending=[{"goalRef": "goal-2", "skill": "CUSTOMER_PROFILING"}],
+        )
+    }
+
+    assert focus["goal-1"]["next"] == {"kind": "ACQUIRE_KNOWLEDGE", "about": "REGULATION"}
+    assert {"kind": "APPROVAL_PENDING", "skill": "CUSTOMER_PROFILING"} not in focus["goal-1"].get("blockers", [])
+    assert focus["goal-2"]["next"]["kind"] == "WAIT_FOR_APPROVAL" and not any(
+        b["kind"] == "KNOWLEDGE_GAP" for b in focus["goal-2"].get("blockers", [])
+    )
+
+
+def test_the_reasoner_is_offered_options_with_reasons_not_one_forced_move() -> None:
+    result = reading([goal(**DEFINED)], gaps_by_goal={"goal-1": ["REGULATION"]})
+
+    assert [option["kind"] for option in result["options"]] == ["ACQUIRE_KNOWLEDGE", "PROPOSE_SKILL"]
+    assert all(option["why"] for option in result["options"])
+
+
+def test_a_waiting_goal_is_not_starved_by_an_always_busy_one() -> None:
+    goals = [goal(id=f"g-{n}", **DEFINED) for n in range(7)]
+    attended = {f"g-{n}": datetime(2026, 12, 20, tzinfo=UTC) for n in range(6)}
+
+    focus = goal_focus(goals, LIBRARY, RUNNABLE, attended=attended)
+
+    assert focus[0]["goalId"] == "g-6"
 
 
 def test_changing_business_circumstances_replace_the_goal_and_the_old_plan_does_not_linger() -> None:
@@ -122,18 +230,18 @@ def test_a_blocked_objective_is_named_not_pushed_and_recovers_when_the_block_lif
 
 
 def test_a_knowledge_gap_that_obstructs_the_skill_is_acquired_before_the_skill_is_advised() -> None:
-    gaps = {"CUSTOMER_PROFILING": ["REGULATION", "CUSTOMER_BEHAVIOUR"]}
+    gaps = {"goal-1": ["REGULATION", "CUSTOMER_BEHAVIOUR"]}
 
-    blocked = reading([goal(**DEFINED)], gaps_by_skill=gaps)
+    blocked = reading([goal(**DEFINED)], gaps_by_goal=gaps)
     assert blocked["next"] == {"kind": "ACQUIRE_KNOWLEDGE", "about": "REGULATION"}
     assert {"kind": "KNOWLEDGE_GAP", "about": "CUSTOMER_BEHAVIOUR"} in blocked["blockers"]
 
-    covered = reading([goal(**DEFINED)], gaps_by_skill={})
+    covered = reading([goal(**DEFINED)], gaps_by_goal={})
     assert covered["next"]["kind"] == "PROPOSE_SKILL"
 
 
 def test_a_proposal_waiting_on_the_owner_is_waited_for_and_not_proposed_again() -> None:
-    waiting = reading([goal(**DEFINED)], pending_skills={"CUSTOMER_PROFILING"})
+    waiting = reading([goal(**DEFINED)], pending=[{"goalRef": "goal-1", "skill": "CUSTOMER_PROFILING"}])
 
     assert waiting["next"] == {"kind": "WAIT_FOR_APPROVAL", "skill": "CUSTOMER_PROFILING"}
     assert {"kind": "APPROVAL_PENDING", "skill": "CUSTOMER_PROFILING"} in waiting["blockers"]
@@ -150,7 +258,8 @@ def test_several_goals_are_read_the_one_needing_definition_first_and_bounded() -
 
     focus = goal_focus(goals, LIBRARY, RUNNABLE)
 
-    assert focus[0]["goalId"] == "g-a" and focus[0]["state"] == NEEDS_DEFINITION and len(focus) == 5
+    assert focus[0]["goalId"] == "g-a" and focus[0]["state"] == NEEDS_DEFINITION
+    assert sum(1 for item in focus if not item.get("summary")) == 5 and len(focus) == 10
 
 
 def test_a_goal_the_professionals_skills_cannot_serve_is_revised_with_the_owner_not_forced() -> None:

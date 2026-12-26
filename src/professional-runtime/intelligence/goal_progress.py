@@ -1,23 +1,28 @@
-# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R029 (D1: objective to plan binding, goal-driven) and the Founder's 2026-12-26 direction (goal-driven intelligence)
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R029, R041 to R048 (goal-driven professional intelligence; Founder direction 2026-12-26)
 # Constitutional basis: C-059, C-101
-"""Where each confirmed goal stands, derived from the records the platform already holds, and the next meaningful thing to do about it.
+"""Where each confirmed goal stands, from the records the platform already holds, and the moves open to the professional.
 
-This is NOT a goal store and not a second state machine. Goals, their decisions, approvals and verified outcomes live in the Business Platform, which stays
-authoritative; this module only reads what the platform served (the goal entries with their baseline, target, measure and skill; the skill readiness it
-reports; the skills with a verified outcome; the ledger's observed outcomes) and organises it for the professional's reasoner so that conversation, skill
-choice and questions are driven by the goal. It names no profession and no skill: the skill catalogue and the readiness come in as data. A state here is a
-reading, never an approval, never a completion the platform has not recorded, and never an authority to act.
+This is NOT a goal store and not a second state machine. Goals, their revisions, decisions, approvals, verified outcomes and readiness live in the Business
+Platform, which stays authoritative; this module reads what the platform served and organises it. It is authoritative *context* for the professional's reasoner,
+not a substitute for its judgement: it offers the moves that are open (`options`, with a default order) and the signals the reasoner weighs (deadline,
+the owner's priority, how long the goal has waited); the reasoner chooses among them, or another permissible action, and gives its reason; deterministic checks
+then validate the proposal, its readiness, its authority and its evidence. It names no profession and no skill.
 
-States: NEEDS_DEFINITION (the goal lacks something to be measured against: ask for exactly that), NOT_STARTED, IN_PROGRESS (some prerequisite has a verified
-outcome), BLOCKED (the planner finds an unresolved conflict: say what blocks it), RECOMMEND_ONLY (the next step can be advised but not started),
-TARGET_MET (a platform-observed outcome for the goal's own measure meets its target: to be reviewed with the owner, not announced as done), NEEDS_REVISION
-(no route to the goal exists with what is available: revise the goal or choose another way, with the owner).
+What it will and will not conclude.
+* Skill completion is not business outcome achievement. Verified skills show work done; only an accepted, observed outcome for the goal's own measure can show a target met.
+* An outcome counts for a goal only when it is bound to it: the same goal (and revision), or else the same skill, metric and unit; measured after the goal was
+  confirmed; and not stale for the goal's cadence. Anything else is listed as rejected, with the reason, and establishes nothing.
+* When planned work is complete and the target is not met, the move is to reassess with the owner, never to repeat the same work automatically.
+* An objective that is qualitative, incomplete or ambiguous is read as it is: no measurement is invented, and the move is to agree what success looks like.
+* Knowledge gaps and pending approvals count against a goal only when they are scoped to it (its id or workstream); unscoped ones establish nothing about it.
+* No goal starves: goals are ordered by urgency, deadline, the owner's priority and how long they have waited, and every goal is at least listed.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Collection, Mapping, Sequence
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from intelligence.skill_planning import plan_for
@@ -26,9 +31,19 @@ from intelligence.skill_readiness import RUNNABLE_NOW, SkillInfo
 
 NEEDS_DEFINITION, NOT_STARTED, IN_PROGRESS, BLOCKED = "NEEDS_DEFINITION", "NOT_STARTED", "IN_PROGRESS", "BLOCKED"
 RECOMMEND_ONLY, TARGET_MET, NEEDS_REVISION = "RECOMMEND_ONLY", "TARGET_MET", "NEEDS_REVISION"
+WORK_DONE_AWAITING_EVIDENCE, TARGET_NOT_MET_REASSESS, QUALITATIVE_REVIEW = (
+    "WORK_DONE_AWAITING_EVIDENCE",
+    "TARGET_NOT_MET_REASSESS",
+    "QUALITATIVE_REVIEW",
+)
 MAXIMUM_GOALS = 5
-DEFINITION = ("baseline", "target", "measure")
+MAXIMUM_OTHERS = 10
+MAXIMUM_OPTIONS = 4
+STALENESS = {"DAILY": 3, "WEEKLY": 14, "MONTHLY": 62, "QUARTERLY": 120}
+DEFAULT_STALENESS_DAYS = 90
+PRIORITY_RANK = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 _NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def _number(value: object) -> float | None:
@@ -36,56 +51,203 @@ def _number(value: object) -> float | None:
     return float(match.group(0).replace(",", "")) if match else None
 
 
-def _missing(goal: Mapping[str, Any]) -> list[str]:
-    return [name for name in DEFINITION if goal.get(name) in (None, "")]
-
-
-def _met(goal: Mapping[str, Any], outcomes: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """A platform-observed outcome for the goal's own measure that reaches its target (the direction is the target's side of the baseline)."""
-    target, baseline, measure = (
-        _number(goal.get("target")),
-        _number(goal.get("baseline")),
-        str(goal.get("measure") or "").casefold(),
-    )
-    if target is None or not measure:
+def _moment(value: object) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
         return None
-    for outcome in outcomes:
-        value = _number(outcome.get("value", outcome.get("actual")))
-        if value is None or str(outcome.get("metric") or "").casefold() != measure:
-            continue
-        rising = baseline is None or target >= baseline
-        if (value >= target) if rising else (value <= target):
-            return outcome
-    return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
-def _refine_next(reading: dict[str, Any], skill: str | None, gaps: Mapping[str, Sequence[str]], pending: Collection[str]) -> None:
-    """What stands in the way, in the order the professional should deal with it, and the one next move that follows. A missing definition outranks all of
-    it (ask), then an approval the owner has not given (wait, never propose again), then a knowledge gap that obstructs the skill (acquire it before
-    advising on it), then the planned step."""
-    blockers: list[dict[str, str]] = []
-    state = reading.get("state")
+def _unit(value: object) -> str:
+    return " ".join(str(value or "").casefold().split())
+
+
+def accept_outcome(goal: Mapping[str, Any], outcome: Mapping[str, Any], now: datetime) -> tuple[bool, str]:
+    """Whether an observed outcome may count as evidence for this goal, and why not. Binding first (this goal and revision, or its skill, metric and unit),
+    then the measure and unit, then the time: after the goal was confirmed and not stale for its cadence."""
+    ref = outcome.get("goalRef")
+    if ref and str(ref) != str(goal.get("id")):
+        return False, "OTHER_GOAL"
+    if outcome.get("goalRevision") and goal.get("revision") and str(outcome["goalRevision"]) != str(goal["revision"]):
+        return False, "REVISION_MISMATCH"
+    if not ref and not (outcome.get("skill") and goal.get("skill") and str(outcome["skill"]) == str(goal["skill"])):
+        return False, "UNBOUND"
+    if str(outcome.get("metric") or "").casefold() != str(goal.get("measure") or "").casefold() or not goal.get("measure"):
+        return False, "OTHER_METRIC"
+    if goal.get("unit") and _unit(outcome.get("unit")) != _unit(goal.get("unit")):
+        return False, "UNIT_MISMATCH"
+    if _number(outcome.get("value", outcome.get("actual"))) is None:
+        return False, "NOT_NUMERIC"
+    measured = _moment(outcome.get("computedAt"))
+    if measured is None:
+        return False, "UNDATED"
+    confirmed = _moment(goal.get("confirmedAt"))
+    if confirmed is not None and measured < confirmed:
+        return False, "BEFORE_GOAL"
+    if measured > now + timedelta(minutes=5):
+        return False, "FUTURE"
+    if now - measured > timedelta(days=STALENESS.get(str(goal.get("cadence") or "").upper(), DEFAULT_STALENESS_DAYS)):
+        return False, "STALE"
+    return True, ""
+
+
+def _reaches(goal: Mapping[str, Any], outcome: Mapping[str, Any]) -> bool:
+    target, baseline = _number(goal.get("target")), _number(goal.get("baseline"))
+    value = _number(outcome.get("value", outcome.get("actual")))
+    if target is None or value is None:
+        return False
+    return value >= target if baseline is None or target >= baseline else value <= target
+
+
+def _definition(goal: Mapping[str, Any]) -> tuple[str, list[str]]:
+    """NUMERIC (baseline, a numeric target and a measure), QUALITATIVE (a stated target that is not a number: success is judged with the owner) or
+    INCOMPLETE, with what is missing. No number is demanded of an objective that is not numeric and none is invented."""
+    if goal.get("target") in (None, ""):
+        return "INCOMPLETE", ["target", "baseline", "measure"]
+    if _number(goal.get("target")) is None:
+        # a one- or two-word target ("more", "better") is ambiguous, not a stated qualitative outcome
+        return ("QUALITATIVE", []) if len(str(goal["target"]).split()) >= 3 else ("INCOMPLETE", ["target"])
+    missing = [name for name in ("baseline", "measure") if goal.get(name) in (None, "")]
+    return ("INCOMPLETE", missing) if missing else ("NUMERIC", [])
+
+
+def _scoped(goal: Mapping[str, Any], entry: Mapping[str, Any]) -> bool:
+    if entry.get("goalRef") is not None and str(entry["goalRef"]) == str(goal.get("id")):
+        return True
+    return bool(goal.get("workstreamRef")) and str(entry.get("workstreamRef") or "") == str(goal["workstreamRef"])
+
+
+def _options(reading: dict[str, Any], waiting: str | None, gapped: str | None, gaps: Sequence[str]) -> list[dict[str, str]]:
+    """The moves open now, in a default order the reasoner may override, each with why. Not a sequence it must follow."""
+    state, options = str(reading["state"]), []
     if state == NEEDS_DEFINITION:
-        blockers += [{"kind": "MISSING_INFORMATION", "about": str(item)} for item in reading.get("missing", [])]
+        options.append(
+            {
+                "kind": "ASK",
+                "about": str(reading["missing"][0]),
+                "why": "the goal cannot be pursued or judged until this is agreed",
+            }
+        )
+    if waiting and state != TARGET_MET:
+        options.append({"kind": "WAIT_FOR_APPROVAL", "skill": waiting, "why": "a proposal for it is already with the owner"})
+    if gapped and state in (NOT_STARTED, IN_PROGRESS, RECOMMEND_ONLY):
+        options.append({"kind": "ACQUIRE_KNOWLEDGE", "about": str(gaps[0]), "why": "knowledge the objective needs is missing"})
+    nxt = reading.get("next") or {}
+    if nxt and not (waiting and state != TARGET_MET):
+        options.append({**{k: str(v) for k, v in nxt.items()}, "why": "the plan's next step toward the goal"})
+    elif nxt and state == TARGET_MET:
+        options.append({**{k: str(v) for k, v in nxt.items()}, "why": "an observed result meets the target"})
+    return options[:MAXIMUM_OPTIONS]
+
+
+def _read_one(
+    goal: Mapping[str, Any],
+    catalogue: Mapping[str, SkillInfo],
+    availability: Mapping[str, str],
+    verified: Collection[str],
+    outcomes: Sequence[Mapping[str, Any]],
+    gaps: Sequence[str],
+    pending: Sequence[Mapping[str, Any]],
+    now: datetime,
+) -> dict[str, Any]:
+    goal_id = str(goal["id"])
+    skill = str(goal["skill"]) if goal.get("skill") else None
+    reading: dict[str, Any] = {"goalId": goal_id, "line": goal.get("line"), "skill": skill}
+    for key in ("priority", "deadline"):
+        if goal.get(key):
+            reading[key] = goal[key]
+    kind, missing = _definition(goal)
+    reading["measurement"] = kind
+    accepted, rejected = [], []
+    if kind == "NUMERIC":
+        for outcome in outcomes:
+            ok, why = accept_outcome(goal, outcome, now)
+            (accepted if ok else rejected).append(outcome if ok else {"metric": outcome.get("metric"), "why": why})
+    if rejected:
+        reading["evidenceRejected"] = [{"metric": str(item.get("metric")), "why": str(item["why"])} for item in rejected[:3]]
+    waiting_skill = next((str(item.get("skill")) for item in pending if _scoped(goal, item) and item.get("skill")), None)
+    met = next((outcome for outcome in accepted if _reaches(goal, outcome)), None)
+    if met is not None:
+        reading |= {
+            "state": TARGET_MET,
+            "next": {"kind": "REVIEW_WITH_OWNER"},
+            "evidence": {"metric": met.get("metric"), "value": met.get("value", met.get("actual"))},
+        }
+    elif missing:
+        reading |= {"state": NEEDS_DEFINITION, "next": {"kind": "ASK", "about": missing[0]}, "missing": missing}
+    elif skill is None or skill not in catalogue:
+        reading |= {
+            "state": NEEDS_REVISION,
+            "reason": "no skill of the professional serves this goal",
+            "next": {"kind": "REVISE_WITH_OWNER"},
+        }
+    else:
+        plan = plan_for(catalogue, [skill], availability=availability, done=set(verified))
+        done_steps = [step.skill for step in plan.steps if step.status == "DONE"]
+        if done_steps:
+            reading["verifiedSteps"] = done_steps
+        if not plan.ok:
+            kinds = sorted({str(item["kind"]) for item in plan.conflicts})
+            reading |= {
+                "state": BLOCKED,
+                "blockedBy": plan.conflicts[:3],
+                "reason": ", ".join(kinds),
+                "next": {"kind": "EXPLAIN_BLOCK_AND_OFFER_ALTERNATIVE"},
+            }
+            if "UNAVAILABLE_PREREQUISITE" in kinds or "ANY_OF_UNSATISFIABLE" in kinds:
+                reading |= {"state": NEEDS_REVISION, "next": {"kind": "REVISE_WITH_OWNER"}}
+        elif skill in verified:
+            # the planned work is complete: whether the business result followed is a separate question, answered only by accepted evidence
+            if kind == "QUALITATIVE":
+                reading |= {"state": QUALITATIVE_REVIEW, "next": {"kind": "REVIEW_WITH_OWNER"}}
+            elif accepted:
+                reading |= {
+                    "state": TARGET_NOT_MET_REASSESS,
+                    "next": {"kind": "REASSESS_WITH_OWNER"},
+                    "evidence": {
+                        "metric": accepted[-1].get("metric"),
+                        "value": accepted[-1].get("value", accepted[-1].get("actual")),
+                    },
+                }
+            else:
+                reading |= {"state": WORK_DONE_AWAITING_EVIDENCE, "next": {"kind": "WAIT_FOR_EVIDENCE"}}
+        else:
+            startable = plan.can_start_now()
+            reading["plan"] = plan.order
+            if startable:
+                reading |= {
+                    "state": IN_PROGRESS if done_steps else NOT_STARTED,
+                    "next": {"kind": "PROPOSE_SKILL", "skill": startable[0]},
+                }
+            else:
+                first = next((step for step in plan.steps if step.status != "DONE"), None)
+                state = RECOMMEND_ONLY if first and availability.get(first.skill) == SKILL_RECOMMEND_ONLY else IN_PROGRESS
+                reading |= {"state": state, "next": {"kind": "ADVISE_NEXT_STEP", "skill": first.skill if first else skill}}
+    step = str((reading.get("next") or {}).get("skill") or "") or None
+    waiting = waiting_skill
+    gapped = gaps[0] if gaps else None
+    blockers: list[dict[str, str]] = [{"kind": "MISSING_INFORMATION", "about": str(item)} for item in reading.get("missing", [])]
     for item in reading.get("blockedBy", []):
         blockers.append(
             {
-                "kind": "SKILL_DEPENDENCY" if item.get("kind") != "UNAVAILABLE_PREREQUISITE" else "UNAVAILABLE",
+                "kind": "UNAVAILABLE" if item.get("kind") == "UNAVAILABLE_PREREQUISITE" else "SKILL_DEPENDENCY",
                 "skill": str(item.get("skill", "")),
             }
         )
-    step = str((reading.get("next") or {}).get("skill") or "") or None
-    relevant = [item for item in dict.fromkeys((step, skill)) if item]  # the step about to be advised, then the goal's own skill
-    waiting = next((item for item in relevant if item in pending), None)
-    gapped = next((item for item in relevant if gaps.get(item)), None)
-    if waiting and state != TARGET_MET:
+    if waiting and reading["state"] != TARGET_MET:
         blockers.append({"kind": "APPROVAL_PENDING", "skill": waiting})
-        reading["next"] = {"kind": "WAIT_FOR_APPROVAL", "skill": waiting}
-    elif gapped and state in (NOT_STARTED, IN_PROGRESS, RECOMMEND_ONLY):
-        blockers += [{"kind": "KNOWLEDGE_GAP", "about": str(item)} for item in gaps[gapped][:3]]
-        reading["next"] = {"kind": "ACQUIRE_KNOWLEDGE", "about": str(gaps[gapped][0])}
+    if gapped and reading["state"] in (NOT_STARTED, IN_PROGRESS, RECOMMEND_ONLY):
+        blockers += [{"kind": "KNOWLEDGE_GAP", "about": str(item)} for item in gaps[:3]]
     if blockers:
         reading["blockers"] = blockers[:5]
+    options = _options(reading, waiting, gapped if reading["state"] in (NOT_STARTED, IN_PROGRESS, RECOMMEND_ONLY) else None, gaps)
+    # the default move follows the order of the options; the reasoner may weigh the signals and choose another permissible one
+    if options:
+        reading["next"] = {key: value for key, value in options[0].items() if key != "why"}
+        reading["options"] = options
+    del step
+    return reading
 
 
 def goal_focus(
@@ -94,73 +256,48 @@ def goal_focus(
     availability: Mapping[str, str],
     verified: Collection[str] = (),
     outcomes: Sequence[Mapping[str, Any]] = (),
-    gaps_by_skill: Mapping[str, Sequence[str]] | None = None,
-    pending_skills: Collection[str] = (),
+    gaps_by_goal: Mapping[str, Sequence[str]] | None = None,
+    pending: Sequence[Mapping[str, Any]] = (),
+    now: datetime | None = None,
+    attended: Mapping[str, datetime] | None = None,
 ) -> list[dict[str, Any]]:
-    """One compact reading per confirmed goal, most urgent first (a goal that needs defining, then blocked, then the rest), at most `MAXIMUM_GOALS`. It is
-    the four questions answered from records: what the professional is trying to achieve (the goal and its measure), where it stands (the state and its
-    evidence), what stands in the way (blockers), and what to do next (one move). `gaps_by_skill` are the knowledge dimensions still uncovered for a skill and
-    `pending_skills` the skills with a proposal awaiting the owner."""
+    """One reading per confirmed goal as authoritative context for the reasoner: the four questions answered from records (what is being achieved, where it
+    stands, what is in the way, what moves are open). `gaps_by_goal` and `pending` (entries carrying `goalRef` or `workstreamRef`) are scoped to a goal or they
+    count for nothing. Goals are ordered by urgency, an approaching deadline, the owner's priority and how long each has waited, so none starves; the first
+    `MAXIMUM_GOALS` are read in full and the rest are still listed by state."""
+    moment = now or datetime.now(UTC)
     readings: list[dict[str, Any]] = []
     for goal in goals:
-        goal_id = str(goal.get("id") or "")
-        if not goal_id:
+        if not goal.get("id"):
             continue
-        skill = str(goal["skill"]) if goal.get("skill") else None
-        reading: dict[str, Any] = {"goalId": goal_id, "line": goal.get("line"), "skill": skill}
-        missing = _missing(goal)
-        met = _met(goal, outcomes)
-        if met is not None:
-            reading |= {
-                "state": TARGET_MET,
-                "next": {"kind": "REVIEW_WITH_OWNER"},
-                "evidence": {"metric": met.get("metric"), "value": met.get("value")},
-            }
-        elif missing:
-            reading |= {"state": NEEDS_DEFINITION, "next": {"kind": "ASK", "about": missing[0]}, "missing": missing}
-        elif skill is None or skill not in catalogue:
-            reading |= {
-                "state": NEEDS_REVISION,
-                "reason": "no skill of the professional serves this goal",
-                "next": {"kind": "REVISE_WITH_OWNER"},
-            }
-        else:
-            plan = plan_for(catalogue, [skill], availability=availability, done=set(verified))
-            if not plan.ok:
-                kinds = sorted({str(item["kind"]) for item in plan.conflicts})
-                reading |= {
-                    "state": BLOCKED,
-                    "blockedBy": plan.conflicts[:3],
-                    "reason": ", ".join(kinds),
-                    "next": {"kind": "EXPLAIN_BLOCK_AND_OFFER_ALTERNATIVE"},
-                }
-                if "UNAVAILABLE_PREREQUISITE" in kinds or "ANY_OF_UNSATISFIABLE" in kinds:
-                    reading["state"] = NEEDS_REVISION
-                    reading["next"] = {"kind": "REVISE_WITH_OWNER"}
-            else:
-                order = plan.order
-                startable = plan.can_start_now()
-                done_steps = [step.skill for step in plan.steps if step.status == "DONE"]
-                reading["plan"] = order
-                if startable:
-                    reading |= {
-                        "state": IN_PROGRESS if done_steps else NOT_STARTED,
-                        "next": {"kind": "PROPOSE_SKILL", "skill": startable[0]},
-                    }
-                else:
-                    first = next((step for step in plan.steps if step.status != "DONE"), None)
-                    waiting = availability.get(first.skill) if first else None
-                    reading |= {
-                        "state": RECOMMEND_ONLY if waiting == SKILL_RECOMMEND_ONLY else IN_PROGRESS,
-                        "next": {"kind": "ADVISE_NEXT_STEP", "skill": first.skill if first else skill},
-                    }
-                if done_steps:
-                    reading["verifiedSteps"] = done_steps
-        _refine_next(reading, skill, gaps_by_skill or {}, pending_skills)
+        reading = _read_one(
+            goal,
+            catalogue,
+            availability,
+            verified,
+            outcomes,
+            list((gaps_by_goal or {}).get(str(goal["id"]), ())),
+            pending,
+            moment,
+        )
+        deadline = _moment(goal.get("deadline"))
+        if deadline is not None:
+            reading["deadlineInDays"] = (deadline - moment).days
         readings.append(reading)
-    rank = {NEEDS_DEFINITION: 0, BLOCKED: 1, NEEDS_REVISION: 1}
-    readings.sort(key=lambda item: (rank.get(str(item["state"]), 2), item["goalId"]))
-    return readings[:MAXIMUM_GOALS]
+
+    def key(item: Mapping[str, Any]) -> tuple[int, int, int, datetime, str]:
+        soon = 0 if isinstance(item.get("deadlineInDays"), int) and item["deadlineInDays"] <= 14 else 1
+        urgent = 0 if item["state"] in (NEEDS_DEFINITION, BLOCKED, NEEDS_REVISION, TARGET_NOT_MET_REASSESS) else 1
+        waited = (attended or {}).get(str(item["goalId"])) or _EPOCH
+        return soon, urgent, PRIORITY_RANK.get(str(item.get("priority") or "").upper(), 3), waited, str(item["goalId"])
+
+    readings.sort(key=key)
+    full = readings[:MAXIMUM_GOALS]
+    rest = [
+        {"goalId": item["goalId"], "state": item["state"], "summary": True}
+        for item in readings[MAXIMUM_GOALS : MAXIMUM_GOALS + MAXIMUM_OTHERS]
+    ]
+    return [*full, *rest]
 
 
 def availability_of(skill_views: Sequence[Mapping[str, Any]]) -> dict[str, str]:
@@ -175,9 +312,13 @@ __all__ = [
     "NEEDS_DEFINITION",
     "NEEDS_REVISION",
     "NOT_STARTED",
+    "QUALITATIVE_REVIEW",
     "RECOMMEND_ONLY",
     "RUNNABLE_NOW",
     "TARGET_MET",
+    "TARGET_NOT_MET_REASSESS",
+    "WORK_DONE_AWAITING_EVIDENCE",
+    "accept_outcome",
     "availability_of",
     "goal_focus",
 ]

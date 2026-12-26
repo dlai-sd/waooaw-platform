@@ -82,9 +82,9 @@ def test_a_goal_focus_reading_is_sent_closed_scrubbed_and_bounded() -> None:
         }
     ]
 
-    request = _request(TurnInputs(owner_said="hello", goal_focus=focus * 9))
+    request = _request(TurnInputs(owner_said="hello", goal_focus=focus * 20))
 
-    assert len(request["goalFocus"]) == 5
+    assert len(request["goalFocus"]) == 15
     sent = request["goalFocus"][0]
     assert "internal" not in sent and set(sent["next"]) == {"kind", "about"} and len(sent["blockedBy"]) == 3
     assert "98765" not in json.dumps(sent)

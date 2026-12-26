@@ -87,7 +87,19 @@ def _pending(entry: Mapping[str, Any]) -> bool:
     return str(entry.get("state", "")).upper() in PENDING_STATES
 
 
-GOAL_PAYLOAD_KEYS = ("skill", "baseline", "target", "measure", "cadence")
+GOAL_PAYLOAD_KEYS = (
+    "skill",
+    "baseline",
+    "target",
+    "measure",
+    "unit",
+    "cadence",
+    "revision",
+    "confirmedAt",
+    "deadline",
+    "priority",
+    "workstreamRef",
+)
 
 
 def _goal_payload(entry: Mapping[str, Any]) -> dict[str, Any]:

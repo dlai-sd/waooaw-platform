@@ -30,8 +30,8 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
 MAXIMUM_ADMITTED_SKILLS = 60
 MAXIMUM_OBSERVABLE_TARGETS = 12  # what the planner offers to read this turn; an OBSERVE may name only one of these
 MAXIMUM_SETTLED_QUESTIONS = 8
-GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "cadence")
-MAXIMUM_GOAL_FOCUS = 5
+GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "unit", "cadence", "deadline", "priority")
+MAXIMUM_GOAL_FOCUS = 15
 MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
@@ -89,7 +89,7 @@ REQUEST_KEYS = frozenset(
 )
 _FACT_KEYS = ("kind", "key", "value", "evidenceRef", "observedAt", "freshness")
 _ITEM_KEYS = {
-    "goals": ("id", "line", "status", "skill", "baseline", "target", "measure", "cadence"),
+    "goals": ("id", "line", "status", "skill", "baseline", "target", "measure", "unit", "cadence", "deadline", "priority"),
     "decisions": ("id", "line", "decidedAt"),
     "workstreams": ("id", "line", "state"),
     "lessons": ("lessonId", "line", "skill", "evidenceRef"),
@@ -441,6 +441,22 @@ class ReasoningRequestBuilder:
             ]
         if item.get("line"):
             reading["line"] = tokens.scrub(str(item["line"]))[:MAXIMUM_LINE_CHARACTERS]
+        for key in ("priority", "measurement", "deadlineInDays"):
+            if item.get(key) is not None:
+                reading[key] = str(item[key])[:24]
+        if item.get("summary"):
+            reading["summary"] = True
+        for key, names in (
+            ("blockers", ("kind", "skill", "about")),
+            ("options", ("kind", "skill", "about", "why")),
+            ("evidenceRejected", ("metric", "why")),
+        ):
+            if isinstance(item.get(key), list):
+                reading[key] = [
+                    {name: str(value)[:96] for name, value in entry.items() if name in names}
+                    for entry in item[key][:4]
+                    if isinstance(entry, Mapping)
+                ]
         if "evidence" in item and isinstance(item["evidence"], Mapping):
             reading["evidence"] = {key: str(value)[:48] for key, value in item["evidence"].items() if key in ("metric", "value")}
         return reading
