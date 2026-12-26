@@ -78,6 +78,7 @@ def run_turn(
     business: list[str] | None = None,
     statuses: list[str] | None = None,
     index: ExpertiseIndex | None = None,
+    assistant_said: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any], Any]:
     """(every reasoning request the model saw, in order; the planner's gate record; the reply facts; the subject). The model is a scripted stand-in: `respond`
     gets each request and its number. Development scenario only; no pack."""
@@ -104,18 +105,30 @@ def run_turn(
     budget = EvaluationBudget(ledger, real_provider=True, scope="dev", scope_cap_paise=60_000)
     client = gemini_client.GeminiModelClient(budget, transport=transport, sleep=lambda _s: None, environ={"GEMINI_API_KEY": "k"})
     memory = deepcopy(prompt_level.GOAL_MEMORY)
-    memory["goals"] = []
+    # A confirmed goal is always served: expertise, skill planning and the goal reading go to the goal-driven path only (the existing path is exactly the
+    # existing configuration), so a development turn that exercises them needs that path. The neutral goal names no skill and no topic word.
+    goal_value = {
+        "text": "Grow the business steadily",
+        "revision": "1",
+        "confirmedAt": "2026-11-10T09:00:00Z",
+    }
     if goal_skill:
-        value = {
+        goal_value = {
             "text": "More enquiries",
             "skill": goal_skill,
             "target": "more enquiries each week from nearby customers",
             "revision": "1",
             "confirmedAt": "2026-11-10T09:00:00Z",
         }
-        memory["goals"] = [
-            {"id": "g1", "title": "More enquiries", "state": "CONFIRMED", "observedAt": "2026-11-10T09:00:00Z", "value": value}
-        ]
+    memory["goals"] = [
+        {
+            "id": "g1",
+            "title": goal_value["text"],
+            "state": "CONFIRMED",
+            "observedAt": "2026-11-10T09:00:00Z",
+            "value": goal_value,
+        }
+    ]
     memory["facts"] = [
         {
             "key": f"said.business.{n}",
@@ -147,8 +160,9 @@ def run_turn(
         expertise=index or real_index(),
     )
     history: list[dict[str, str]] = []
-    for text in earlier or []:
-        history += [{"role": "user", "content": text}, {"role": "assistant", "content": "Understood."}]
+    for number, text in enumerate(earlier or []):
+        said = (assistant_said or [])[number] if assistant_said and number < len(assistant_said) else "Understood."
+        history += [{"role": "user", "content": text}, {"role": "assistant", "content": said}]
     gates: list[dict[str, Any]] = []
     session = SimpleNamespace(scenario=SimpleNamespace(language="en", evidence_fixtures=[]), history=history)
     budget.start_conversation()
@@ -326,7 +340,7 @@ def test_a_paraphrase_that_names_no_skill_and_matches_no_topic_is_offered_to_the
     request = seen[0]
 
     assert "expertise" not in request  # the platform's shortlist found nothing, and that does not end the discovery
-    assert set(ids(request, "expertiseAvailable")) == SIX and all(item["about"] for item in request["expertiseAvailable"])
+    assert set(ids(request, "expertiseAvailable")) == SIX and all(item["consultWhen"] for item in request["expertiseAvailable"])
     assert all("guidance" not in item for item in request["expertiseAvailable"]) and set(request) <= REQUEST_KEYS
 
 

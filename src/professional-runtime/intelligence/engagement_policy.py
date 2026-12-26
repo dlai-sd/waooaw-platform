@@ -79,6 +79,15 @@ EXECUTION_REFUSAL_REASONS = STRUCTURAL_PLAN_REASONS | frozenset(
 )
 STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
 MAXIMUM_REPAIR_DETAILS = 6
+
+
+def _promise_word(phrase: str) -> str:
+    """A listed promise phrase as a closed word the reasoner can be shown (`100 percent` reads `PROMISE_WORD:100_PERCENT`): upper case, `%` as PERCENT, anything else
+    that is not a letter or a digit as `_`, at most 64 characters."""
+    folded = "".join(ch if ch.isalnum() and ch.isascii() else "_" for ch in phrase.upper().replace("%", "PERCENT"))
+    return f"PROMISE_WORD:{folded}"[:64]
+
+
 # Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
 STEP_REASONS = frozenset(
     {
@@ -217,6 +226,12 @@ class EmployedEngagementPolicy:
         """What a refused step was refused for, in closed words the reasoner is shown beside the reasons (`NEEDS_FIRST:<SKILL>:<NEED>`), so the repair
         changes the cause and not a guess. A check that has nothing more to say adds nothing; a check that raises adds nothing."""
         words: list[str] = []
+        phrases = getattr(self._gate, "promise_phrases", None)
+        if phrases is not None and getattr(step, "text", None):
+            try:
+                words += [_promise_word(phrase) for phrase in (phrases(step.text) or [])]
+            except Exception:
+                logger.warning("The promise check could not name its phrase", exc_info=True)
         for check in self._step_checks:
             explain = getattr(check, "detail", None)
             if explain is None:

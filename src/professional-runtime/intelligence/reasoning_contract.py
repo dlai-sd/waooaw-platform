@@ -355,7 +355,11 @@ class ReasoningRequestBuilder:
         available = [
             {
                 "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
-                "about": tokens.scrub(str(item.get("about", "")))[:MAXIMUM_EXPERTISE_ABOUT_CHARACTERS],
+                **(
+                    {"about": tokens.scrub(str(item["about"]))[:MAXIMUM_EXPERTISE_ABOUT_CHARACTERS]}
+                    if str(item.get("about", "")).strip()
+                    else {}
+                ),
                 **(
                     {"consultWhen": tokens.scrub(str(item["consultWhen"]))[:MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS]}
                     if str(item.get("consultWhen", "")).strip()

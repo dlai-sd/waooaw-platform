@@ -256,8 +256,12 @@ class ExpertiseIndex:
         return [
             {
                 "skillId": skill,
-                "about": str(view.get("line", "")).strip()[:MAXIMUM_ABOUT_CHARACTERS],
-                **({"consultWhen": asset.consult_when} if asset.consult_when else {}),
+                # `admittedSkills` already carries each skill's line; the catalogue repeats it only for a skill with no consultation note of its own
+                **(
+                    {"consultWhen": asset.consult_when}
+                    if asset.consult_when
+                    else {"about": str(view.get("line", "")).strip()[:MAXIMUM_ABOUT_CHARACTERS]}
+                ),
             }
             for skill, (asset, view) in sorted(self.consultable(skills, statuses).items())
             if skill not in skip

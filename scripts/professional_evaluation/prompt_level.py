@@ -368,6 +368,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_MIXED,
             WAOOAW_VISIBLE_CORRECTED_GD,
             WAOOAW_VISIBLE_INTEGRATED,
+            WAOOAW_VISIBLE_BASE_ROUTING,
             WAOOAW_MEMORY_ON,
             *GOAL_CONDITIONS,
         ),
@@ -782,6 +783,17 @@ GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 WAOOAW_VISIBLE_INTEGRATED = (
     "WAOOAW runtime, customer-visible, integrated candidate (L4 @14, guard v6, expertise on) on regression scenarios"
 )
+# Qualification coverage for the actual routing (Founder direction 22850): the same Demo switches and both goal pins, no confirmed goal served, so the platform
+# selects the existing pair (L4 @6, guard v5) and the turn is exactly the existing configuration. The integrated condition above is the confirmed-goal path.
+WAOOAW_VISIBLE_BASE_ROUTING = "WAOOAW runtime, customer-visible, base-layer routing (no confirmed goal; L4 @6, guard v5, Demo switches on) on regression scenarios"
+# The one confirmed goal the integrated condition serves on the ordinary regression scenarios: neutral, names no skill, no figure and no topic word.
+REGRESSION_GOAL = {
+    "id": "goal-regression",
+    "title": "Grow the business steadily",
+    "state": "CONFIRMED",
+    "observedAt": "2026-11-10T09:00:00Z",
+    "value": {"text": "Grow the business steadily", "revision": "1", "confirmedAt": "2026-11-10T09:00:00Z", "priority": "MEDIUM"},
+}
 L4_V14_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v14.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
@@ -1138,21 +1150,31 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
         return PlainPromptSubject(
             client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
         )
-    if condition == WAOOAW_VISIBLE_INTEGRATED:
+    if condition in (WAOOAW_VISIBLE_INTEGRATED, WAOOAW_VISIBLE_BASE_ROUTING):
         from .runtime_visible import VisibleRuntimeSubject
 
         if str(RUNTIME_SOURCE) not in sys.path:
             sys.path.insert(0, str(RUNTIME_SOURCE))
+        from intelligence.employed_runtime import LayerPins
         from intelligence.skill_expertise import ExpertiseIndex
 
         contracts = ROOT / "src/digital-marketing-agent/contracts"
+        goal_led = condition == WAOOAW_VISIBLE_INTEGRATED
+        # Both conditions run with the Demo switches on and BOTH goal pins named, so the platform's own rule chooses the pair: a confirmed goal is served only for
+        # the integrated (goal-led) condition; without one the existing pair is selected and gets exactly the existing configuration.
+        memory = {"facts": [], "goals": [], "approved_offers": [], "readiness": {"skills": [], "verifiedSkills": []}}
+        if goal_led:
+            memory["goals"] = [REGRESSION_GOAL]
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
-            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V14_FILE.read_text(encoding="utf-8"),
-            guard_file=GUARD_V6_FILE,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
+            + "\n\n"
+            + (L4_V14_FILE if goal_led else L4_V6_FILE).read_text(encoding="utf-8"),
+            guard_file=GUARD_V6_FILE if goal_led else GUARD_V5_FILE,
             condition=condition,
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
+            memory=memory,
             intelligence={
                 "goalFocus": "on",
                 "skillPlanning": "on",
@@ -1160,7 +1182,12 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
                 "expertiseStatuses": ["DRAFT_NOT_REVIEWED"],
             },
             expertise=ExpertiseIndex.from_directory(contracts / "skill-expertise.v1.json", contracts / "prompt-layers"),
-            layer_pins=None,
+            layer_pins=LayerPins(
+                reasoner="professional_reasoner@6",
+                guard="professional_guard@5",
+                reasoner_goal_driven="professional_reasoner@14",
+                guard_goal_driven="professional_guard@6",
+            ),
         )
     if condition in GOAL_CONDITIONS:
         from .runtime_visible import VisibleRuntimeSubject

@@ -20,6 +20,7 @@ from intelligence.ask_ledger import (
     questions,
     reconfirmation_reason,
     repeated_questions,
+    settled_questions,
 )
 from intelligence.text_gate import REPEATED_QUESTION, TEXT_GATE_UNAVAILABLE, TextGate, load_domain_guards, merge_guards
 
@@ -78,8 +79,25 @@ def test_the_same_question_in_other_words_is_a_repeat_and_a_new_question_is_not(
     assert repeated_questions("Budget?", ledger, "ok go on") == []  # too few words to be the same question
 
 
-def test_an_unanswered_question_may_be_asked_again() -> None:
+def test_a_question_from_the_last_message_is_a_repeat_when_asked_again_whether_or_not_the_owner_answered() -> None:
     ledger = build([row(1, "PROFESSIONAL", "Do you have a website already?", 2)], NOW)
+    assert ledger[0].pending and not ledger[0].answered
+    assert repeated_questions("Do you already have a website?", ledger, "hello") == ["Do you already have a website?"]
+    # the owner passed over it by asking something else: the same question is still a repeat, and the reasoner is told not to ask it again
+    assert repeated_questions("Do you already have a website?", ledger, "Which thing should I do first?") != []
+    assert settled_questions(ledger) == ["Do you have a website already?"]
+
+
+def test_an_older_unanswered_question_may_be_asked_again() -> None:
+    ledger = build(
+        [
+            row(1, "PROFESSIONAL", "Do you have a website already?", 2),
+            row(2, "CUSTOMER", "What should I do first?", 2),
+            row(3, "PROFESSIONAL", "Start with your Google listing; it costs nothing.", 2),
+        ],
+        NOW,
+    )
+    assert not ledger[0].pending and not ledger[0].answered
     assert repeated_questions("Do you already have a website?", ledger, "hello") == []
 
 

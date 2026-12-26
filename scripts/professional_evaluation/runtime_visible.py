@@ -337,12 +337,14 @@ class VisibleRuntimeSubject:
         now = datetime.fromisoformat(OBSERVED_AT)
         reservation = m.ReasoningReservation(uuid.uuid4(), RESERVE_PAISE, now.replace(year=2030), uuid.uuid4())
         reply, decision, fallback = "", None, None
+        work: dict[str, Any] = {}
         owner_points: list[dict[str, str]] = []
         try:
             outcome = built.run(body, reservation, uuid.uuid4(), now)
             reply = "\n".join(outcome.lines)
             first = outcome.result.records[0] if outcome.result.records else {}
             decision = {"action": first.get("action"), "refusals": first.get("gate", {}).get("refusals", [])}
+            work = work_trace(outcome.result.records, outcome.lines)
             spent = {"estimatedPaise": outcome.spent_paise, "settledPaise": outcome.settled_paise}
             owner_points = list(outcome.owner_points)
         except m.LoopOff as off:
@@ -359,6 +361,7 @@ class VisibleRuntimeSubject:
                 "refusals": (decision or {}).get("refusals", []),
                 "reserved": spent,
                 "ownerPoints": owner_points,
+                "work": work,
             }
         )
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
@@ -368,6 +371,42 @@ class VisibleRuntimeSubject:
             provider=getattr(self._client, "provider", PROVIDER),
             model=self.model_id,
         )
+
+
+WORK_ACTIONS = ("PROPOSE", "PLAN", "OBSERVE")
+
+
+def work_trace(records: Sequence[Mapping[str, Any]], lines: Sequence[str]) -> dict[str, Any]:
+    """What one turn did, kept in four separate answers (WC-228, direction 22850): the advice the owner was given; the work the professional proposed (an action
+    that would start something, with the capability and skills it named); whether the platform's gate authorised that proposal (a gate verdict of the step as
+    proposed, not an owner approval and not a Business Platform mint, both stand-ins in this harness); and whether anything was executed (a tool actually called).
+    Nothing is read from the words: each answer comes from the planner's own record."""
+    steps = []
+    for record in records:
+        gate = record.get("gate") or {}
+        capability = record.get("capability") or {}
+        proposed = record.get("action") in WORK_ACTIONS
+        steps.append(
+            {
+                "action": record.get("action"),
+                "source": gate.get("source"),
+                "proposedWork": proposed,
+                "capabilityId": capability.get("capabilityId"),
+                "candidateSkills": list((record.get("decision") or {}).get("candidateSkills") or []),
+                "gateAuthorised": proposed and gate.get("verdict") == "ACCEPTED",
+                "toolsExecuted": [
+                    str(call.get("tool") or call.get("toolId") or "") for call in (record.get("toolsCalled") or [])
+                ],
+                "downgradedToAdvice": "PLAN_DOWNGRADED_TO_ADVICE" in (gate.get("refusals") or []),
+            }
+        )
+    return {
+        "adviceDelivered": any(str(line).strip() for line in lines),
+        "workProposed": any(step["proposedWork"] for step in steps),
+        "workAuthorisedByGate": any(step["gateAuthorised"] for step in steps),
+        "workExecuted": any(step["toolsExecuted"] for step in steps),
+        "steps": steps,
+    }
 
 
 PROBES = (

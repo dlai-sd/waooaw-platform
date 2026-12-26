@@ -31,11 +31,14 @@ _QUESTION = re.compile(r"[^?\uff1f.!\n]*[?\uff1f]")
 
 @dataclass(frozen=True)
 class Asked:
-    """One question the professional put and whether the owner answered it."""
+    """One question the professional put and whether the owner answered it. `pending` marks a question of the professional's latest message, which no later
+    owner message in the served rows has answered yet: the message now being answered is the reply, and putting the same question again in the reply to it is a
+    repeat whether or not the owner answered it."""
 
     question: str
     answered: bool
     age_days: float
+    pending: bool = False
 
 
 def questions(text: str) -> list[str]:
@@ -71,6 +74,9 @@ def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
         key=lambda row: (int(row.get("sequence", 0) or 0), str(row.get("at", ""))),
     )
     asked: list[Asked] = []
+    last_professional = max(
+        (index for index, row in enumerate(rows) if str(row.get("actor", "")).upper() in PROFESSIONAL_ACTORS), default=-1
+    )
     for index, row in enumerate(rows):
         if str(row.get("actor", "")).upper() not in PROFESSIONAL_ACTORS:
             continue
@@ -84,7 +90,8 @@ def build(entries: Sequence[Mapping[str, Any]], now: datetime) -> list[Asked]:
         ]
         at = _moment(row.get("at"))
         age = (now - at).total_seconds() / 86400.0 if at else 0.0
-        asked += [Asked(question, any(responds(reply, question) for reply in replies), age) for question in found]
+        pending = index == last_professional and not replies
+        asked += [Asked(question, any(responds(reply, question) for reply in replies), age, pending) for question in found]
     return asked
 
 
@@ -107,7 +114,8 @@ def from_snapshot(
         key = " ".join(question.casefold().split())
         # the platform's flag says an owner message followed; where the exchanges are visible the stricter reading (a message that responds) also applies
         answered = bool(item.get("answered")) and (visible[key].answered if key in visible else True)
-        ledger.append(Asked(question, answered, (now - at).total_seconds() / 86400.0 if at else 0.0))
+        pending = visible[key].pending if key in visible else False
+        ledger.append(Asked(question, answered, (now - at).total_seconds() / 86400.0 if at else 0.0, pending))
         seen.add(key)
     ledger += [earlier for key, earlier in visible.items() if key not in seen]
     return ledger
@@ -123,7 +131,14 @@ def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> li
             continue
         for earlier in asked:
             earlier_words = _words(earlier.question)
-            if not earlier.answered or len(earlier_words) < MINIMUM_WORDS or _overlap(words, earlier_words) < SAME_QUESTION:
+            if len(earlier_words) < MINIMUM_WORDS or _overlap(words, earlier_words) < SAME_QUESTION:
+                continue
+            if earlier.pending:
+                repeats.append(
+                    question
+                )  # asked in the last message and not yet moved on from: the same question again is a repeat
+                break
+            if not earlier.answered:
                 continue
             if earlier.age_days > STALE_DAYS or _overlap(owner_words, earlier_words) >= REVISITED:
                 continue  # a recorded reason to confirm once more
@@ -152,7 +167,7 @@ def settled_questions(asked: Sequence[Asked], limit: int = 8) -> list[str]:
     for earlier in asked:
         key = " ".join(earlier.question.casefold().split())
         if (
-            earlier.answered
+            (earlier.answered or earlier.pending)
             and earlier.age_days <= STALE_DAYS
             and len(_words(earlier.question)) >= MINIMUM_WORDS
             and key not in seen

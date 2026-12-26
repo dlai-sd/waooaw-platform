@@ -355,6 +355,7 @@ class EmployedLoopRuntime:
         self._kill_switch, self._verify_for, self._executor_for = kill_switch, verify_for, executor_for
         self._step_rates, self._step_components, self._credit_guard = step_rates, step_components, credit_guard
         self._guards_directory = guards_directory
+        self._declared_actions = declaration.actions
         self._declaration, self._scope, self._client = self._offering_plan(declaration), scope, client
         self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
         self._observation, self._contexts = observation, contexts
@@ -743,6 +744,9 @@ class EmployedLoopRuntime:
         # Goal-driven reasoning (WC-228 D): a reading of where each confirmed goal stands, from the platform's own records. Declared by the professional
         # (`intelligence.goalFocus`), off unless declared on; it adds no authority and no store.
         reasoner_pin, guard_pin, goal_driven = self._layer_pins.pair_for(served, relationship_id, now)
+        # The existing layers are never offered what only the goal-driven layers describe: the goal reading, skill planning (the PLAN action) and expertise
+        # consultation go to the goal-driven path alone, so a relationship without a confirmed goal is served exactly the existing configuration.
+        declaration = self._declaration if goal_driven else replace(self._declaration, actions=self._declared_actions)
         # The goal reading goes only to the goal-driven layers that describe it; the existing layers never receive it.
         inputs = self._with_goal_focus(inputs, served, verified, now, selected=goal_driven)
         port = EmployedModelPort(
@@ -759,13 +763,15 @@ class EmployedLoopRuntime:
             builder=ReasoningRequestBuilder(str(self._declaration.raw.get("agentType", "")), str(mandate.professional_version)),
             inputs=inputs,
             eligible=lambda: [
-                item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
+                item for item in eligible_capabilities(declaration, eligibility) if discovered is None or item in discovered
             ],
-            actions=self._declaration.actions,
+            actions=declaration.actions,
             layer=reasoner_pin,
         )
         inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
-        inputs, consulted = self._with_expertise(port, inputs)
+        consulted: list[Consulted] = []
+        if goal_driven:
+            inputs, consulted = self._with_expertise(port, inputs)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         gate = TextGate(
@@ -810,7 +816,7 @@ class EmployedLoopRuntime:
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)
         planner = build_employed_planner(
-            self._declaration,
+            declaration,
             text_gate=gate,
             observation=self._observation,
             spend=spend,

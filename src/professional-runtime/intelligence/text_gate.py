@@ -91,7 +91,7 @@ _MENTION_HEAD = re.compile(
     r"against (?:the )?(?:rules|guidelines|policy|policies|law|regulations)|"
     r"(?:can ?not|can t|won t|will not|never|must not|mustn t|should not|shouldn t|do not|don t|does not|doesn t|unable to|not able to|"
     r"no one can|nobody can|none can) (?:promise|guarantee|offer|claim|say|assure|ensure|make)\w*|"
-    r"avoid (?:promising|claiming|using|saying|phrases|words|terms|wording))\b"
+    r"avoid (?:promising|claiming|using|saying|implying|suggesting|phrases|words|terms|wording))\b"
 )
 _PROMISE_MAKER = re.compile(
     r"\b(?:we|i|our team|my team) (?:will |can |do |shall )?(?:guarantee|promise|assure|ensure|deliver|offer|provide|give)\b"
@@ -303,9 +303,15 @@ class TextGate:
 
     def _makes_a_promise(self, text: str) -> bool:
         """The deterministic promise check: a listed phrase is a promise unless every clause that holds one only mentions it."""
+        return self.promise_phrases(text) is not None
+
+    def promise_phrases(self, text: str) -> list[str] | None:
+        """None when the text makes no promise by the deterministic check; otherwise the listed phrases that make one (empty when the phrase only matches across
+        a clause boundary). The platform shows the owner nothing of this: it tells the reasoner, in closed words, exactly which phrase to say another way."""
         if not self._matches(normalise(text), self._guarantee):
-            return False
+            return None
         seen = False
+        making: list[str] = []
         for clause in _CLAUSE_SPLIT.split(text):
             folded = normalise(clause)
             padded = f" {folded} "
@@ -313,9 +319,10 @@ class TextGate:
             if not found:
                 continue
             seen = True
-            if any(not n.isascii() or not self._only_mentions(folded, n) for n in found):
-                return True
-        return not seen  # a phrase that only matches across a clause boundary is still a promise
+            making += [n for n in found if not n.isascii() or not self._only_mentions(folded, n)]
+        if making:
+            return list(dict.fromkeys(making))
+        return None if seen else []  # a phrase that only matches across a clause boundary is still a promise
 
     def _has_declared_pattern(self, text: str) -> bool:
         folded = unicodedata.normalize("NFKC", text or "").translate(_IDENTIFIER_FOLD)

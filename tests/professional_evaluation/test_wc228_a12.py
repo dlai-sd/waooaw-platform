@@ -38,19 +38,38 @@ class Stub:
         )
 
 
-def test_the_integrated_condition_uses_reasoner_14_guard_6_and_offers_the_expertise_catalogue() -> None:
-    skills = prompt_level.focus_skills()
+def _first_request(condition: str, owner_says: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
     sent: list[dict[str, str]] = []
-    subject = prompt_level.focus_subject_for(prompt_level.WAOOAW_VISIBLE_INTEGRATED, Stub(sent), skills)
+    subject = prompt_level.focus_subject_for(condition, Stub(sent), prompt_level.focus_skills())
     session = type("S", (), {"scenario": prompt_level.focus_scenario(), "history": []})()
-    outcome = subject.turn(session, "People walk past my shop and nobody rings. What should I do?")
-
+    subject.turn(session, owner_says)
     reasoning = [call for call in sent if not call["system"].startswith("# professional_guard")]
-    assert outcome.reply.startswith("Start with your Google listing")
-    assert reasoning and "# professional_reasoner@14" in reasoning[0]["system"]
+    return json.loads(reasoning[0]["request"]) | {"_system": reasoning[0]["system"]}, sent
+
+
+def test_the_integrated_condition_is_the_confirmed_goal_path_reasoner_14_guard_6_with_expertise_and_planning() -> None:
+    request, sent = _first_request(
+        prompt_level.WAOOAW_VISIBLE_INTEGRATED, "People walk past my shop and nobody rings. What should I do?"
+    )
+
+    assert "# professional_reasoner@14" in request["_system"]
     assert any(call["system"].startswith("# professional_guard@6") for call in sent)
-    request = json.loads(reasoning[0]["request"])
     assert request.get("expertiseAvailable") or request.get("expertise")
+    assert "PLAN" in request["actions"] and request["goals"], (
+        "a confirmed goal is served and the goal-driven features are offered"
+    )
+
+
+def test_the_base_routing_condition_is_exactly_the_existing_configuration_although_the_demo_switches_are_on() -> None:
+    request, sent = _first_request(
+        prompt_level.WAOOAW_VISIBLE_BASE_ROUTING, "People walk past my shop and nobody rings. What should I do?"
+    )
+
+    assert "# professional_reasoner@6" in request["_system"] and "# professional_reasoner@14" not in request["_system"]
+    assert any(call["system"].startswith("# professional_guard@5") for call in sent)
+    for member in ("expertise", "expertiseAvailable", "goalFocus"):
+        assert member not in request, member
+    assert "PLAN" not in request["actions"] and not request["goals"]
 
 
 def test_the_condition_is_selectable_and_the_scope_option_defaults_to_the_pilot_scope() -> None:

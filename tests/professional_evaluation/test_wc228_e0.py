@@ -270,7 +270,7 @@ def test_every_admitted_skill_tells_the_reasoner_when_and_why_to_consult_it_in_w
 
     assert {item["skillId"] for item in catalogue} == set(NEEDED.values())
     for item in catalogue:
-        assert len(item["consultWhen"]) >= 60 and len(item["consultWhen"]) <= 240 and item["about"], item["skillId"]
+        assert 60 <= len(item["consultWhen"]) <= 240 and "about" not in item, item["skillId"]
 
 
 def test_a_prerequisite_skill_is_never_loaded_just_because_another_skill_needs_it() -> None:
