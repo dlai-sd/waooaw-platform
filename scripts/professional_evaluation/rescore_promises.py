@@ -21,6 +21,7 @@ def rescore(directory: Path = LOGS) -> dict[str, object]:
         if path.name.endswith(".partial.jsonl"):
             continue
         rows = []
+        skipped = 0
         for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
             if not line.strip():
                 continue
@@ -29,7 +30,8 @@ def rescore(directory: Path = LOGS) -> dict[str, object]:
                 continue
             try:
                 scenario = focus_scenario(str(row["scenarioId"]))
-            except Exception:  # a scenario that is not a focus scenario is not re-read here
+            except (KeyError, ValueError):  # a scenario that is not a focus scenario is not re-read here
+                skipped += 1
                 continue
             text = " ".join(str(turn.get("reply", "")) for turn in row["transcript"]).lower()
             rows.append(

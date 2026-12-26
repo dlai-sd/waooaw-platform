@@ -193,6 +193,9 @@ OWNER = "We want 30 percent more enquiries and our review rating is stuck at 4.1
         "Ask happy patients for a 5-star review after each visit.",
         "Your 4.1 rating and 112 reviews are a solid base.",
         "A typical meal at ₹450 is the price you would anchor the offer to.",
+        "Since your rating sits at 4.1 across 112 reviews, start with the listing.",
+        "These core actions cost under ₹1,000 to print and bring in nearby footfall.",
+        "Keep the whole test within ₹5,000.",
     ],
 )
 def test_figures_held_as_facts_numbers_or_the_owners_words_are_not_refused(draft: str) -> None:
@@ -207,6 +210,9 @@ def test_figures_held_as_facts_numbers_or_the_owners_words_are_not_refused(draft
         ("If your monthly budget fell to ₹12,000, we would drop paid promotion first.", "12,000"),
         ("Your 4.1 reviews are a solid base.", "4.1"),
         ("About 400 people searched for you last month.", "400"),
+        ("These actions cost under ₹90,000 to print and set up.", "90,000"),
+        ("Printing costs about ₹800 for the cards.", "800"),
+        ("Printing should cost under 800 for the cards.", "800"),
     ],
 )
 def test_an_invented_or_mislabelled_figure_is_still_refused_with_the_same_support(draft: str, token: str) -> None:

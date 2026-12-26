@@ -1323,6 +1323,20 @@
    ],
    "v1Flagged": 1,
    "v2Flagged": 0
+  },
+  "wc228-gate-a-final-b11-candidate.jsonl": {
+   "conversations": 1,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
   }
  },
  "schema": "waooaw.promise-detector-rescore/v1"

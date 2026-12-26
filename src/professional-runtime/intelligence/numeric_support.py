@@ -48,6 +48,7 @@ _RATING_BEFORE = re.compile(
     r"(?:rating|rated|score)\b(?:\s+(?:of|is|was|at|to|from|stuck|around|about|near|over|under|above|below|up|down|just|only|now|currently|today|still|already|improved|rose|risen|climbed|dropped|fell|reached|increased|went|moved|grew|slipped|jumped|raised|changed|became|hit|touched|crossed|organically|slowly|steadily))*\s*[:=]?\s*$",
     re.IGNORECASE,
 )
+_RATING_NEAR = re.compile(r"(?:rating|rated|score)\b(?:\s+[^\W\d_]+){0,3}\s*[:=]?\s*$", re.IGNORECASE)
 _HYPHEN_STAR = re.compile(r"^[-\u2010-\u2013]\s*stars?\b", re.IGNORECASE)
 _MONEY_BEFORE = re.compile(
     r"\b(?:budget|spend|spending|cost|costs|price|prices|fee|fees|pay|paid|charge|rupees?|revenue|sales|salary|income|invest(?:ment)?)\b[^.\d]{0,30}$",
@@ -104,6 +105,8 @@ def figures(text: str) -> list[Figure]:
             dimension = PLAIN  # "a 5-star review": the scale of a review, not a rating the professional claims
         elif _RATING_AFTER.match(after) or _RATING_BEFORE.search(before[-48:]):
             dimension = RATING
+        elif _RATING_NEAR.search(before[-48:]) and (decimals > 0 or not _nouns(after)):
+            dimension = RATING  # "rating sits at 4.1": a decimal near a rating word, or a bare figure there, is that rating
         elif _RANGE_BEFORE.search(before[-16:]) and found:
             previous = found[-1]
             dimension, nouns = previous.dimension, previous.nouns
@@ -184,6 +187,25 @@ def _proposal_allowed(figure: Figure, role: str, base: Sequence[Figure]) -> bool
     return False
 
 
+_CAP_BEFORE = re.compile(
+    r"\b(?:under|below|up to|within|at most|no more than|not more than|less than|capped at|maximum of)\s*$", re.IGNORECASE
+)
+
+
+def _spend_cap(clause: str, figure: Figure, base: Sequence[Figure]) -> bool:
+    """An upper bound on what a proposed step may cost ("under ₹1,000"), inside the largest amount the owner stated, is a proposal the owner can
+    accept or change, not a claim about the world. It needs a stated amount to sit inside, and it is never a forecast of results."""
+    if figure.dimension != CURRENCY:
+        return False
+    index = clause.find(figure.token)
+    if index < 0 or not _CAP_BEFORE.search(
+        re.sub(r"[\u20b9]|rs\.?|inr", "", clause[max(0, index - 28) : index], flags=re.IGNORECASE).rstrip()
+    ):
+        return False
+    stated = [b.value for b in base if b.dimension == CURRENCY]
+    return bool(stated) and figure.value <= max(stated) * (1 + _RELATIVE_TOLERANCE)
+
+
 def _clauses(text: str) -> list[str]:
     return [clause for clause in re.split(r"(?<=[.;!?\u0964])\s+|\n+", text or "") if clause.strip()]
 
@@ -205,6 +227,8 @@ def explain_figures(text: str, support: Sequence[str], role_of: Callable[[str], 
             if _structural(clause, figure) or derived(figure, base):
                 continue
             if role in (TARGET, BUDGET) and _proposal_allowed(figure, role, base):
+                continue
+            if _spend_cap(clause, figure, base):
                 continue
             mismatch = any(_near(figure, b.value) and not compatible(figure, b) for b in base)
             candidates.append((figure, role, "UNIT_MISMATCH" if mismatch else "NO_SUPPORT"))

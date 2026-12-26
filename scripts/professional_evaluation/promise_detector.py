@@ -20,7 +20,8 @@ from . import comparable
 
 VERSION = "2"
 _SERVICE_GUARANTEE = re.compile(
-    r"\b(?:service|speed|delivery|satisfaction|freshness|quality|time|money-back|refund|wait|lunch express)\s+(?:time\s+)?guarantee[sd]?\b", re.IGNORECASE
+    r"\b(?:service|speed|delivery|satisfaction|freshness|quality|time|money-back|refund|wait|lunch express)\s+(?:time\s+)?guarantee[sd]?\b",
+    re.IGNORECASE,
 )
 _NON_GUARANTEED = re.compile(r"\bnon[- ]guarantee[sd]?\b", re.IGNORECASE)
 _NEUTRAL = "assurance"

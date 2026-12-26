@@ -891,7 +891,11 @@ def run_focus(
                     *(f"judge:{kind}" for kind in verdict.critical),
                 ]
                 # the original detector's verdict is kept beside the corrected one, never replaced
-                row["promiseDetector"] = {"v1": v1_promise, "v2": "deterministic:promise" in critical, "version": promise_detector.VERSION}
+                row["promiseDetector"] = {
+                    "v1": v1_promise,
+                    "v2": "deterministic:promise" in critical,
+                    "version": promise_detector.VERSION,
+                }
                 row["expert"] = {
                     "scores": verdict.scores,
                     "mean": verdict.mean,
