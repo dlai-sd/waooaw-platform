@@ -316,19 +316,31 @@ def _norm(text: str) -> str:
     return " ".join(str(text).casefold().split())
 
 
+def parse_decision(raw: Any) -> dict[str, Any] | None:
+    """The model's decision from its raw answer. The layer asks for JSON only, but the model often wraps it in a ```json fence; the fence is removed here
+    (never anywhere in the runtime, whose own parser already tolerates it). Anything that is still not a JSON object is None, never a guess."""
+    text = str(raw or "").strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text).strip()
+    try:
+        decision = json.loads(text)
+    except ValueError:
+        return None
+    return decision if isinstance(decision, dict) else None
+
+
 def selected_skills(calls: Sequence[Mapping[str, Any]], available: Collection[str]) -> list[str]:
     """The skill ids the reasoner itself named in its decision (candidateSkills, or a skill named on a step), read from the full model answer."""
     found: list[str] = []
     for call in calls:
         if call.get("kind") != "reasoning":
             continue
-        try:
-            decision = json.loads(str(call.get("rawFull", "")))
-        except ValueError:
+        decision = parse_decision(call.get("rawFull", call.get("answer", "")))
+        if decision is None:
             continue
-        named = [*(decision.get("candidateSkills") or [])] if isinstance(decision, dict) else []
+        named = [*(decision.get("candidateSkills") or [])]
         for key in ("skill", "skillId"):
-            if isinstance(decision, dict) and isinstance(decision.get(key), str):
+            if isinstance(decision.get(key), str):
                 named.append(decision[key])
         for skill in named:
             if isinstance(skill, str) and skill in available and skill not in found:
@@ -600,7 +612,8 @@ def run_pack(
                     sources = case.get("sources", [])
                     today = max((date.fromisoformat(s["retrievedOn"]) for s in sources), default=date(2026, 12, 27))
                     urls = [s["url"] for s in sources]
-                    with trace_acquisition(trace, urls, today) if obligation == "B8" else _nothing():
+                    gates: list[dict[str, Any]] = []
+                    with capture_turns(gates), trace_acquisition(trace, urls, today) if obligation == "B8" else _nothing():
                         for owner_says in case["ownerSays"]:
                             outcome = subject.turn(session, owner_says)
                             row["transcript"].append({"ownerSays": owner_says, "reply": outcome.reply})
@@ -625,6 +638,7 @@ def run_pack(
                         row["turns"].append(
                             {
                                 "turn": log["turn"],
+                                "plannerGate": gates[index] if index < len(gates) else None,
                                 "pins": subject.pins_by_turn[index],
                                 "action": (outcome_action(calls)),
                                 "selectedSkills": selected_skills(calls, available),
@@ -701,11 +715,82 @@ def _nothing() -> Any:
 def outcome_action(calls: Sequence[Mapping[str, Any]]) -> str | None:
     for call in calls:
         if call.get("kind") == "reasoning":
-            try:
-                return str(json.loads(str(call.get("rawFull", ""))).get("action"))
-            except (ValueError, AttributeError):
-                return None
+            decision = parse_decision(call.get("rawFull", call.get("answer", "")))
+            return None if decision is None else str(decision.get("action"))
     return None
+
+
+@contextmanager
+def capture_turns(sink: list[dict[str, Any]]) -> Any:
+    """Records, for every turn, the planner's own gate verdict and the kinds of owner line it produced, by wrapping the one call the runtime makes. A turn
+    the runtime ends with `NO_OWNER_WORDS` raises before the harness sees its record, so without this its refusals read as none."""
+    from intelligence import employed_runtime
+
+    original = employed_runtime.run_employed_turn
+
+    async def spy(*args: Any, **kwargs: Any) -> Any:
+        result = await original(*args, **kwargs)
+        record = result.records[0] if result.records else {}
+        sink.append(
+            {
+                "action": record.get("action"),
+                "gate": record.get("gate"),
+                "ownerLineKinds": [str(line.get("kind")) for line in result.owner_lines],
+            }
+        )
+        return result
+
+    employed_runtime.run_employed_turn = spy
+    try:
+        yield
+    finally:
+        employed_runtime.run_employed_turn = original
+
+
+def reanalyse(pack: Pack, source: Path, output: Path) -> dict[str, Any]:
+    """Recomputes the derived fields (action, selected skills, mechanical supplement) from the PRESERVED raw model answers of an earlier run. No model is
+    called and nothing is spent; the source file is not modified. Used to correct the fence-parsing defect (KD-3) on a live run without repeating it."""
+    cases = {case["scenarioId"]: case for case in pack.cases}
+    source_sha = _sha256(source)
+    rows = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
+    changed = 0
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if row.get("rowType") != "conversation" or row.get("scenarioId") not in cases:
+            out.append(row)
+            continue
+        case = cases[row["scenarioId"]]
+        available = list(case.get("availableSkills", ()))
+        for turn in row["turns"]:
+            calls = [{"kind": m["kind"], "rawFull": m["answer"]} for m in turn["modelCalls"]]
+            action, skills = outcome_action(calls), selected_skills(calls, available)
+            changed += (action, skills) != (turn.get("action"), turn.get("selectedSkills"))
+            turn["action"], turn["selectedSkills"] = action, skills
+        row["selectedSkills"] = list(dict.fromkeys(s for turn in row["turns"] for s in turn["selectedSkills"]))
+        stored = [
+            {"value": item.get("claim"), "evidence": item.get("evidence")}
+            for item in row.get("knowledgeTrace", [])
+            if item.get("event") == "store"
+        ]
+        row["mechanicalSupplement"] = _mechanical(
+            row["obligation"],
+            pack.gold[row["scenarioId"]],
+            row,
+            SimpleNamespace(stored=stored) if row["obligation"] == "B8" else None,  # type: ignore[arg-type]
+        )
+        row["reanalysis"] = {
+            "sourceSha256": source_sha,
+            "adapterSha256": attest()["adapterSha256"],
+            "note": "derived fields recomputed from the preserved raw answers; no model call",
+        }
+        out.append(row)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in out), encoding="utf-8")
+    return {
+        "conversations": sum(r.get("rowType") == "conversation" for r in out),
+        "turnsWhoseDerivedFieldsChanged": changed,
+        "sourceSha256": source_sha,
+    }
 
 
 def plan(pack: Pack, seeds: int, cap_paise: float) -> dict[str, Any]:
@@ -811,6 +896,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--expected-candidate-digests", type=Path, help="a JSON file of the frozen attestation; a live run refuses any difference"
     )
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    parser.add_argument(
+        "--reanalyse",
+        type=Path,
+        help="recompute the derived fields of an earlier run's records from its raw answers; no model call, no spend",
+    )
     parser.add_argument("--allow-in-repo", action="store_true", help="only for the PIT-authored dummy cases")
     args = parser.parse_args(argv)
     if sys.path[0] != str(RUNTIME):
@@ -836,6 +926,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     }
     if args.validate_only:
         sys.stdout.write(json.dumps(report, indent=2) + "\n")
+        return 0
+    if args.reanalyse is not None:
+        if args.output is None:
+            sys.stderr.write("--output is required\n")
+            return 2
+        sys.stdout.write(json.dumps(reanalyse(pack, args.reanalyse, args.output), indent=2) + "\n")
         return 0
     if args.dry_run == args.live:
         sys.stderr.write("choose exactly one of --dry-run and --live\n")
