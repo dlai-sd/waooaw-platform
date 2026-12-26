@@ -36418,6 +36418,496 @@
       "provider": "google-gemini-api",
       "runId": "sealed-C7",
       "scope": "sealed-C7"
+    },
+    {
+      "costPaise": 46.946250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.29475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 45.8055,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.69975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 47.3715,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.80775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 19.9395,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 46.1835,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.537749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 42.2415,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.25425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 47.141999999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.8145,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 19.386,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 44.172,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.369000000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 46.946250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.747,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 19.73025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 44.293499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 43.65225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 45.447750000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.2745,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 22.342499999999998,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 47.99925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 10.02375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 50.59125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.9765,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 49.713750000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.80775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 21.370499999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 45.744749999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.476999999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 46.602000000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.63225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 19.413,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 50.409000000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 47.60775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.24075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 50.463,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.780750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 17.42175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 52.35300000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.42975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 53.91224999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 10.421999999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 10.09125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 50.112,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.753750000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 19.48725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.100500000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.30825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.978,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.591750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 18.805500000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 45.684,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 8.856,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 50.442750000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.652500000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 16.085250000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.7215,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.9915,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 49.3695,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.7875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 17.563499999999998,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.76875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.625499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 48.87,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 9.558,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
+    },
+    {
+      "costPaise": 20.8305,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "dev-expertise-d",
+      "scope": "dev-expertise-d"
     }
   ],
   "openingBalance": 0.0,
@@ -36433,5 +36923,5 @@
     "searchedOn": "2026-12-22"
   },
   "schema": "waooaw.evaluation-spend-ledger/v1",
-  "spentPaise": 86421.96
+  "spentPaise": 88397.79
 }

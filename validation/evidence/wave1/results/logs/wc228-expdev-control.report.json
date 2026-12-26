@@ -1,0 +1,50 @@
+{
+  "pack": {
+    "sha256": "9ed2fc7dcfc0e344d997f4c1f98159946023b4a6e1dd8fceea353e5d72254c4e",
+    "scenarios": 3
+  },
+  "plan": {
+    "scenarios": 3,
+    "seeds": 2,
+    "conversations": 6,
+    "estimatedPaise": 1500.0,
+    "capPaise": 3200.0,
+    "fitsCap": true,
+    "estimateRatePaise": 250.0,
+    "estimateOverride": true,
+    "basis": "explicit pre-flight override of 250.0 paise per conversation; actual spend and the cap are unaffected"
+  },
+  "attestation": {
+    "gitHead": "748a752ffe8a01c965e5f732bb8dd43bdcf64906",
+    "pins": {
+      "reasoner": "professional_reasoner@6",
+      "guard": "professional_guard@5",
+      "reasoner_goal_driven": "professional_reasoner@12",
+      "guard_goal_driven": "professional_guard@6",
+      "knowledge": "professional_knowledge@1"
+    },
+    "layerDigests": {
+      "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+      "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+      "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+      "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+      "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+      "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+      "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+    },
+    "runtimeDigest": "f6bef6d555fe13cdc47ebb9dc683b975a3d3392bf07ba4e94fc508d246835d8a",
+    "contractDigest": "d91d4990be1a15b44e36d29315f9483d5fc5b8f041d6ccb447e64528fa997185",
+    "adapterSha256": "af06feb5b1aa27415d32ff8f13b71b1a15befec0fce90440bfeaea1e9a3e4d39"
+  },
+  "summary": {
+    "rowType": "summary",
+    "obligation": "C7",
+    "conversations": 6,
+    "complete": 6,
+    "errors": 0,
+    "cutoff": null,
+    "spentPaise": 997.7513,
+    "capPaise": 3200.0,
+    "evidenceClass": "LIVE_MODEL"
+  }
+}
