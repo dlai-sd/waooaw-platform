@@ -1,6 +1,6 @@
 # WC-228 E1c: live validation of the corrected candidate (development evidence)
 
-**Candidate:** `2c476ac3b` (code frozen at `34e0fed40` plus the single-id fix `d54…` series: `requested_expertise`, reasoner `@14` list wording, the profession-specific skill name removed from the layer), attestation `wc228-candidate-attestation-e1c.json`, adapter `ed399ad4…`. **Scope** `e1c-corrected`, ceiling INR 30, **spent INR 27.03**, 12 of 12 complete, no retries, no tuning. Raw: `results/logs/wc228-e1c-expertise.jsonl`; complete conversations: `wc228-e1c-conversations.md` (E1 and E1b in `wc228-e1b-conversations.md`). Offline replay of the five E1b requests: `test_wc228_e1c.py` (all five now retrieve the skill the reasoner named).
+**Candidate:** code frozen at `d5c997037` (the single-id fix on top of `34e0fed40`: `requested_expertise`, reasoner `@14` list wording, the profession-specific skill name removed from the layer); evaluated at HEAD `2c476ac3b`, which adds only the attestation `wc228-candidate-attestation-e1c.json`; adapter `ed399ad4…`. **Scope** `e1c-corrected`, ceiling INR 30, **spent INR 27.03**, 12 of 12 complete, no retries, no tuning. Raw: `results/logs/wc228-e1c-expertise.jsonl`; complete conversations: `wc228-e1c-conversations.md` (E1 and E1b in `wc228-e1b-conversations.md`). Offline replay of the five E1b requests: `test_wc228_e1c.py` (all five now retrieve the skill the reasoner named).
 
 ## Retained E1 thresholds: all met
 | Threshold | Required | E1 | E1b | E1c |
