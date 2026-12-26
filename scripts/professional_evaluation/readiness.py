@@ -233,7 +233,7 @@ def check_ledger_opening(root: Path) -> Check:
     return _repo(name, PASS, "the opening balance is confirmed by a dated first ledger entry")
 
 
-PILOT_CAP_PAISE = 80_000  # INR 800 (INR 600 plus the INR 200 the Founder added on 2026-12-25)
+PILOT_CAP_PAISE = 96_000  # INR 960: the cumulative evaluation budget after the Founder's revision of 2026-12-26 (INR 800 before; INR 600 before 2026-12-25)
 
 
 def check_ledger_headroom(root: Path) -> Check:
