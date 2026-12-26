@@ -1,0 +1,20 @@
+{
+  "note": "Attestation of the corrected candidate (WC-228 C7 corrections F1 to F3). Supersedes wc228-candidate-attestation.json (candidate ffd84be21, kept unchanged) for any run on the corrected candidate. Compared by --expected-candidate-digests; the adapter digest is passed separately. gitHead is not compared.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@11",
+    "guard_goal_driven": "professional_guard@6",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "e212e83d84a5dc7c2ccbc628227b349253dce5c2e47e9f6040185d2f6a67e0e9",
+  "contractDigest": "52a69b180db7619fd1947ca3a48fbcc536ac35a4de5b500e8356510b8e24d25f"
+}

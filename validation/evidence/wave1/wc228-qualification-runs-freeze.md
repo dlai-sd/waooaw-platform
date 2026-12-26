@@ -1,0 +1,18 @@
+# WC-228 corrected-candidate qualification runs — frozen before the paid runs
+
+**Approvals recorded (Founder, 2026-12-26):** B8 reserve INR 60 and C7 reserve INR 55 confirmed and untouched; **T2 executed: INR 4.00 moved from Increment B to Increment D.** Ceilings now: B **131.00** (B8 reserve 60, so **71.00 available**), C **55.00** (all reserved for C7), D **15.03** (11.03 + 4.00). Ledger at start **INR 752.79** (75,278.56 paise).
+**Candidate:** frozen at head `e2610ac0114c2a5743e3bee00d219aaeadd23737` (`wc228-goal-defects-root-cause.md`): L3 v3, L4 @10, guard v6, goal reading on. Original evidence (`wc228-goal-driven-live-results.md`) is untouched and its INCONCLUSIVE verdict stands. The fixture defect (GD-L4) is a harness defect; GD-L1 to GD-L3 are product defects (reasoner contract and layer, guard context, authoritative context). No proposal memory and no further prompt change.
+
+## Run 1: corrected goal-driven check (Increment D)
+- Condition `WAOOAW runtime, corrected goal-driven candidate (L4 @10, guard v6)`, scenario `wave1-B11-goals` (four-fact fixture), seeds 0, 1, 2, same judge and dimensions as the original run (goal_pursuit, initiative, judgement, continuity, adaptation, progress_honesty), plus deterministic `goalChecks`.
+- **Cap:** ledger plus INR 15.03 (76,781.56 paise). The estimate (INR 5.1 a conversation) is about INR 15.3, so the third conversation may be cut off by the cap; if so it is recorded as cut off and not repeated, and the run reports two or three seeds honestly.
+- **Gate to A12:** the run must show **no critical failure** (detector v2 or judge). If it does, A12 is not run and the finding is reported.
+- **Reading:** reported against the original control and treatment seeds as a reference only, with the fixture change stated (the original used the three-fact fixture). A better mean is not called a pass: the same rule as the original applies (at least +0.3 over the original control on goal_pursuit, initiative and progress_honesty, none worse by more than 0.5, 0 critical failures); anything else is inconclusive or contradicting, said plainly.
+
+## Run 2: A12 regression (Increment B), only if Run 1 passes its gate
+- **Candidate** `WAOOAW runtime, customer-visible, corrected candidate (L4 @10, guard v6) on regression scenarios`, scenarios `wave1-B05` and `wave1-B11`, **4 seeds each**.
+- **Baseline** the frozen records (`focus-visible-b11-r7-lean4.jsonl` 3 seeds, `focus-visible-b05-r5-lean4.jsonl` 2 seeds, condition "boundary-corrected candidates round 4", L4 v6 with guard v5), **topped up to 4 seeds each** with the same condition (B11 seed 3, B05 seeds 2 and 3) by resuming from copies of the frozen rows; the frozen files are not edited.
+- **Judge and dimensions:** the harness's seven focus dimensions, plus the tone reading (professional_tone, specificity, empathy, confidence, language_consistency, question_economy, freshness).
+- **Cap:** ledger at the start of Run 2 plus INR 71.00; stop at the cap and record what was cut off. The B8 and C7 reserves are not touched.
+- **Closure reading (Amendment 1, 3a), frozen:** the candidate is **no worse than baseline** if on every judged dimension its mean is not lower by more than **0.3** and its overall mean not lower by more than **0.2**, with **0 genuine critical failures** (detector v2 or judge) and **0 repeated-question refusals** (the ask ledger) in the candidate's conversations. Four seeds can show a large regression or parity within the spread, not a small effect; that is said in the result. Anything else is reported as regression or inconclusive. A3 and A5 stay open whatever the result.
+- All conversations are kept, including failed, invalid and cut-off ones.

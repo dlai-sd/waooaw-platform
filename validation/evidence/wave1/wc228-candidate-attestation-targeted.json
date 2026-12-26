@@ -1,0 +1,23 @@
+{
+  "note": "Attestation of the targeted-corrections candidate (WC-228 direction 22850, commit 3ef64cd6fe09f184a74dc31997b623ee91afbbcf): routing gate for expertise and skill planning, exact promise word in the repair request, mention-versus-make heads, pending-question continuity, catalogue without the duplicated line, reasoner @14 trimmed with two instruction lines. Supersedes wc228-candidate-attestation-e1c.json (candidate d5c997037, kept unchanged, the candidate A12 ran on). Compared by --expected-candidate-digests; the adapter digest (89616d59fc9cc3523ba461679f51715712ac39c341f3bc8913a1307ff0585006) is passed separately. gitHead is not compared.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@14",
+    "guard_goal_driven": "professional_guard@6",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+    "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+    "professional_reasoner@13": "73fe7f6d6d201d2713d2819b36c0295e81b51b0067071f149a226420a03ee624",
+    "professional_reasoner@14": "946a48249211215755469bbffdc270a21046c5d91b90a5d1b6beb682a7e677ba",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "f4293e49da272ec053075e33457213f4b33323052baaa3289f1ccf02e8ba4068",
+  "contractDigest": "e37479b056aeaf33c9619288c4a72d4698fd946913f495fa7816334cdbc73aed"
+}
