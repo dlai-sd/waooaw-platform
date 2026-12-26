@@ -300,6 +300,36 @@ def skill_readiness_from_snapshot(snapshot: Mapping[str, Any] | None, now: datet
     return frozenset(verified), frozenset(approved - verified)
 
 
+def scoped_verified_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> list[dict[str, str]]:
+    """The verified skills with the goal and workstream each was verified for, from `contextSnapshot.readiness.verifiedSkills` as Business Platform
+    served it. Only a goal's own scoped record can show its skill done; a stale or absent section says nothing."""
+    section = snapshot.get("readiness") if isinstance(snapshot, Mapping) else None
+    rows = section.get("verifiedSkills") if isinstance(section, Mapping) else None
+    if (
+        not isinstance(rows, list)
+        or not isinstance(snapshot, Mapping)
+        or not is_fresh(section.get("generatedAt", snapshot.get("generatedAt")), snapshot.get("maxAgeSeconds"), now)
+    ):
+        return []
+    found = []
+    for row in rows:
+        if isinstance(row, Mapping) and row.get("skill") and (row.get("goalRef") or row.get("workstreamRef")):
+            found.append({key: str(row[key]) for key in ("skill", "goalRef", "workstreamRef") if row.get(key)})
+    return found
+
+
+def pending_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> list[dict[str, str]]:
+    """Deliverables awaiting the owner's decision with the goal, workstream and skill they belong to, from `contextSnapshot.pendingApprovals`."""
+    rows = snapshot.get("pendingApprovals") if isinstance(snapshot, Mapping) else None
+    if not isinstance(rows, list) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):  # type: ignore[union-attr]
+        return []
+    return [
+        {key: str(row[key]) for key in ("artifactId", "goalRef", "workstreamRef", "skill") if row.get(key)}
+        for row in rows
+        if isinstance(row, Mapping)
+    ]
+
+
 __all__ = [
     "BINDING_SCHEMA",
     "DEFAULT_MAX_AGE_SECONDS",
@@ -316,6 +346,8 @@ __all__ = [
     "is_fresh",
     "ledger_from_snapshot",
     "ledger_reader",
+    "pending_from_snapshot",
+    "scoped_verified_from_snapshot",
     "skill_readiness_from_snapshot",
     "verify_factory",
 ]

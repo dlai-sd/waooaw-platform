@@ -38,6 +38,7 @@ class Continuity:
     workstreams: tuple[Mapping[str, Any], ...] = ()
     corrections: tuple[Mapping[str, Any], ...] = ()
     outcomes: tuple[Mapping[str, Any], ...] = ()
+    pending: tuple[Mapping[str, Any], ...] = ()
     unavailable: tuple[str, ...] = ()
 
     def apply(self, inputs: TurnInputs) -> TurnInputs:
@@ -50,6 +51,7 @@ class Continuity:
             workstreams=(*inputs.workstreams, *self.workstreams),
             corrections=(*inputs.corrections, *self.corrections),
             outcomes=(*inputs.outcomes, *self.outcomes),
+            pending_items=(*inputs.pending_items, *self.pending),
             unavailable=(*inputs.unavailable, *self.unavailable),
         )
 
@@ -114,6 +116,18 @@ def _goal_payload(entry: Mapping[str, Any]) -> dict[str, Any]:
     return carried
 
 
+def _pending_link(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """What a pending entry is about, as the platform served it: the goal, the workstream and the skill. A pending goal is about itself."""
+    value = entry.get("value") if isinstance(entry.get("value"), Mapping) else {}
+    link = {
+        "id": entry.get("id"),
+        "goalRef": (entry.get("goalRef") or entry.get("id")) if entry.get("kind") == GOALS else entry.get("goalRef"),
+        "workstreamRef": entry.get("workstreamRef") or (entry.get("id") if entry.get("kind") == WORKSTREAMS else None),
+        "skill": entry.get("skill") or value.get("skill"),
+    }
+    return {key: item for key, item in link.items() if item}
+
+
 def read_continuity(
     snapshot: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
@@ -157,6 +171,7 @@ def read_continuity(
         ),
         corrections=tuple(corrections_from_facts(settled_facts, relationship_id)),
         outcomes=tuple(row for row in outcomes if isinstance(row, Mapping)),
+        pending=tuple(_pending_link(entry) for entry in pending if entry.get("kind") in (GOALS, WORKSTREAMS)),
         unavailable=unavailable,
     )
 

@@ -214,6 +214,9 @@ class TurnInputs:
     outcomes: Sequence[
         Mapping[str, Any]
     ] = ()  # the ledger's reconciled outcomes as the platform served them: read to derive goal focus, never sent as they are
+    pending_items: Sequence[
+        Mapping[str, Any]
+    ] = ()  # pending entries with the goal, workstream and skill they belong to, as the platform served them: read to scope approvals, never sent as they are
 
 
 def _need_state(item: Mapping[str, Any]) -> str:

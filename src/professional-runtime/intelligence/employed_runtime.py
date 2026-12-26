@@ -54,6 +54,8 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    pending_from_snapshot,
+    scoped_verified_from_snapshot,
     skill_readiness_from_snapshot,
 )
 from owner_notifications import BusinessPlatformCallError
@@ -442,6 +444,28 @@ class EmployedLoopRuntime:
             entries, owner_said=inputs.owner_said, goals=inputs.goals, workstreams=inputs.workstreams, decisions=inputs.decisions
         )
 
+    def _with_goal_focus(
+        self, inputs: TurnInputs, served: Mapping[str, Any] | None, verified: Collection[str], now: Any
+    ) -> TurnInputs:
+        """The inputs with the goal reading added when the professional's declaration switches it on and it has a skill catalogue; otherwise unchanged.
+        Completed skills and waiting approvals count for a goal only through the goal, workstream and skill links Business Platform served."""
+        if self._declaration.raw.get("intelligence", {}).get("goalFocus") != "on" or not self._skill_catalogue:
+            return inputs
+        return replace(
+            inputs,
+            goal_focus=tuple(
+                goal_focus(
+                    inputs.goals,
+                    self._skill_catalogue,
+                    availability_of(inputs.skills),
+                    [*verified, *scoped_verified_from_snapshot(served, now)],
+                    inputs.outcomes,
+                    pending=[*inputs.pending_items, *pending_from_snapshot(served, now)],
+                    now=now,
+                )
+            ),
+        )
+
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
         if not self.enabled():
@@ -521,13 +545,7 @@ class EmployedLoopRuntime:
         )
         # Goal-driven reasoning (WC-228 D): a reading of where each confirmed goal stands, from the platform's own records. Declared by the professional
         # (`intelligence.goalFocus`), off unless declared on; it adds no authority and no store.
-        if self._declaration.raw.get("intelligence", {}).get("goalFocus") == "on" and self._skill_catalogue:
-            inputs = replace(
-                inputs,
-                goal_focus=tuple(
-                    goal_focus(inputs.goals, self._skill_catalogue, availability_of(inputs.skills), verified, inputs.outcomes)
-                ),
-            )
+        inputs = self._with_goal_focus(inputs, served, verified, now)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
