@@ -260,7 +260,7 @@ public sealed class Wc228GoalLinkageTests
         var served = (await ReadAsync(service))
             .Kinds[ContextKinds.Goals]
             .Where(entry => entry.Value.TryGetProperty("confirmedAt", out _))
-            .Select(entry => entry.Skill)
+            .Select(entry => entry.Skill ?? string.Empty)
             .Order()
             .ToArray();
 

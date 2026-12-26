@@ -483,9 +483,6 @@ public sealed class Wc225EmployedPassTests
         return new OperationActiveGoalCheck(store);
     }
 
-    private static readonly string Proposed = OperationVocabulary.States.Proposed;
-    private static readonly string Suggested = OperationVocabulary.AuthorStates.AgentSuggested;
-
     [Theory]
     [InlineData(TrialModelPassService.ReasonerGoalLayerPin10)]
     [InlineData(TrialModelPassService.ReasonerGoalLayerPin11)]
