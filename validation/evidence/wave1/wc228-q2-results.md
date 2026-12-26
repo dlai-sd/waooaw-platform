@@ -13,7 +13,7 @@
 | Cost per conversation | 4.32 | 6.13 (+42%) | 4.57 | 6.20 (+36%) |
 | Reasoning input tokens a turn | 5,932 | 7,007 | 6,256 | 6,980 |
 | Calls a conversation, mean call latency | 16.5, 1.98 s | 18.3, 1.97 s | 16.8, 2.00 s | 18.5, 2.08 s |
-The aggregate thresholds fail in both scenarios. Compared with the earlier A12 candidate run, B05 moved from −0.0 to −0.57 overall (worse) and B11 from −0.79 to −0.89; the corrections did not turn the regression around.
+The aggregate thresholds fail in both scenarios. Compared with the earlier A12 candidate run, B05 moved from +0.03 to −0.57 overall (worse) and B11 from −0.79 to −0.89; the corrections did not turn the regression around.
 
 ## Individual seed failures (all kept)
 | Seed | Overall | What happened (raw) |
