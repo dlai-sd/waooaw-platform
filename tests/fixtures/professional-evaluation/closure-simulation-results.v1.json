@@ -3,7 +3,7 @@
     "baseCommit": "d18aada67a586ba912a14a40ac0ac0e3594c66d4",
     "configuration": "none: scripted subjects, no provider, no credential, no spend, no network",
     "harness": {
-      "digest": "sha256:51149e11c19b164ffa4581f76d6ca98c392762526d90e7ab10daa991bc7e186e",
+      "digest": "sha256:330ea66e6e561ba9ca487223bc0fdeac35afa1898335c21f6f608d025f4e6007",
       "files": 39
     },
     "models": [

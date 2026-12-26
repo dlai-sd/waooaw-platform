@@ -712,7 +712,9 @@ GOAL_ENTRIES = (
     },
 )
 GOAL_MEMORY = {
-    "facts": MEMORY_FACTS[:3],
+    "facts": MEMORY_FACTS[
+        :4
+    ],  # thali limit, channel preference, the first budget AND the owner's correction (a slice of 3 dropped the correction: GD-L4)
     "goals": GOAL_ENTRIES,
     "approved_offers": MEMORY_OFFERS,
     "readiness": {"skills": [], "verifiedSkills": []},
@@ -729,6 +731,11 @@ WAOOAW_GOALS_CONTROL = "WAOOAW runtime, goals present, goal reading off (L4 v6)"
 WAOOAW_GOALS_TREATMENT = "WAOOAW runtime, goals present, goal reading on (L4 @9 candidate)"
 GOAL_CONDITIONS = (WAOOAW_GOALS_CONTROL, WAOOAW_GOALS_TREATMENT)
 L4_V9_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v9.md"
+# The corrected goal-driven candidate (defects GD-L1 to GD-L4): L4 @10 and guard v6, goal reading on. Unpublished.
+WAOOAW_GOALS_CORRECTED = "WAOOAW runtime, corrected goal-driven candidate (L4 @10, guard v6)"
+L4_V10_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v10.md"
+GUARD_V6_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v6.md"
+GOAL_CONDITIONS = (*GOAL_CONDITIONS, WAOOAW_GOALS_CORRECTED)
 FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 PLAIN_SAME = "A plain LLM (same inputs)"
 WAOOAW_BEFORE = "WAOOAW intelligence before"
@@ -779,6 +786,12 @@ LEAN_SETS = {
     WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
     WAOOAW_VISIBLE_A: (L4_V8_FILE, GUARD_V5_FILE),
     WAOOAW_VISIBLE_MIXED: (L4_V6_FILE, GUARD_V5_FILE),
+}
+# The goal-driven conditions: (reasoner layer, guard, goal reading on).
+GOAL_SETS = {
+    WAOOAW_GOALS_CONTROL: (L4_V6_FILE, GUARD_V5_FILE, False),
+    WAOOAW_GOALS_TREATMENT: (L4_V9_FILE, GUARD_V5_FILE, True),
+    WAOOAW_GOALS_CORRECTED: (L4_V10_FILE, GUARD_V6_FILE, True),
 }
 
 
@@ -1115,18 +1128,16 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
     if condition in GOAL_CONDITIONS:
         from .runtime_visible import VisibleRuntimeSubject
 
-        treatment = condition == WAOOAW_GOALS_TREATMENT
+        l4_file, goal_guard_file, goal_reading = GOAL_SETS[condition]
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
-            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
-            + "\n\n"
-            + (L4_V9_FILE if treatment else L4_V6_FILE).read_text(encoding="utf-8"),
-            guard_file=GUARD_V5_FILE,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + l4_file.read_text(encoding="utf-8"),
+            guard_file=goal_guard_file,
             condition=condition,
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
             memory=GOAL_MEMORY,
-            intelligence={"goalFocus": "on"} if treatment else None,
+            intelligence={"goalFocus": "on"} if goal_reading else None,
         )
     if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
         from .runtime_visible import VisibleRuntimeSubject

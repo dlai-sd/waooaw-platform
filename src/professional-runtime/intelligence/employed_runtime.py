@@ -632,6 +632,12 @@ class EmployedLoopRuntime:
                         for item in inputs.skills
                         if isinstance(item, Mapping) and item.get("skillId")
                     ],
+                    "goals": _goal_lines(inputs.goals),
+                    "earlierOwnerSaid": [
+                        str(item.get("text", ""))
+                        for item in inputs.history
+                        if isinstance(item, Mapping) and item.get("class") == "OWNER_SAID"
+                    ],
                 },
             ),
             self._counter,
@@ -785,6 +791,26 @@ def _fact_lines(item: Mapping[str, Any]) -> list[str]:
             lines.append(f"{words} {scalar}")
         else:
             lines.append(f"{scalar} {words}".strip())
+    return lines
+
+
+def _goal_lines(goals: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Each confirmed goal as one plain line of what the platform recorded about it, so a restatement of it is supported."""
+    lines = []
+    for goal in goals:
+        if not isinstance(goal, Mapping):
+            continue
+        parts = [str(goal.get("line") or "")]
+        for label, key in (
+            ("from", "baseline"),
+            ("target", "target"),
+            ("measured as", "measure"),
+            ("priority", "priority"),
+            ("by", "deadline"),
+        ):
+            if goal.get(key) not in (None, ""):
+                parts.append(f"{label} {goal[key]}")
+        lines.append(", ".join(part for part in parts if part))
     return lines
 
 

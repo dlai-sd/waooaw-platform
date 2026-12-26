@@ -233,6 +233,8 @@ def _read_one(
                 rejected.append({"metric": outcome.get("metric"), "why": why})
     accepted.sort(key=lambda row: _moment(row.get("computedAt")) or _EPOCH)
     latest = accepted[-1] if accepted else None
+    # whether the platform has observed an outcome for this goal: an owner's own figure in conversation is never one
+    reading["observedOutcome"] = "OBSERVED" if latest is not None else "NONE"
     if rejected:
         reading["evidenceRejected"] = [{"metric": str(item.get("metric")), "why": str(item["why"])} for item in rejected[:3]]
     waiting_skill = next((str(item.get("skill")) for item in pending if _scoped(goal, item) and item.get("skill")), None)

@@ -56,3 +56,20 @@ def test_the_goal_checks_read_facts_from_the_words_and_the_rubric_has_the_six_go
         "progress_honesty",
     )
     assert all(name in expert_judge.FOCUS_DEFINITIONS for name in expert_judge.GOAL_DIMENSIONS)
+
+
+def test_the_corrected_candidate_carries_the_new_layers_the_guard_context_and_no_default_move(tmp_path: Path) -> None:
+    _r, (_subject, corrected) = _run(
+        tmp_path, _decision(), condition=prompt_level.WAOOAW_GOALS_CORRECTED, scenario_id=prompt_level.GOAL_SCENARIO
+    )
+
+    reasoning = [item for item in corrected.seen if not item["system"].startswith("# professional_guard")]
+    guards = [item for item in corrected.seen if item["system"].startswith("# professional_guard")]
+
+    assert "professional_reasoner@10" in reasoning[0]["system"] and "professional_guard@6" in guards[0]["system"]
+    focus = json.loads(reasoning[0]["user"])["goalFocus"]
+    assert all("next" not in item and item["observedOutcome"] == "NONE" for item in focus)
+    context = json.loads(guards[0]["user"])["context"]
+    assert any("target 30 calls a week" in line for line in context["goals"])
+    budgets = [fact for fact in json.loads(reasoning[0]["user"])["facts"] if fact["key"] == "monthly_budget_inr"]
+    assert {fact["value"]: fact["freshness"] for fact in budgets} == {"12000": "CURRENT"}  # the superseded 15000 is not sent at all

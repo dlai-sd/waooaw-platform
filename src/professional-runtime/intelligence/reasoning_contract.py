@@ -434,8 +434,9 @@ class ReasoningRequestBuilder:
         reading: dict[str, Any] = {
             key: item[key] for key in ("goalId", "state", "skill", "reason", "missing", "verifiedSteps", "plan") if item.get(key)
         }
-        if isinstance(item.get("next"), Mapping):
-            reading["next"] = {key: str(value)[:64] for key, value in item["next"].items() if key in ("kind", "skill", "about")}
+        # no default move is sent: the reasoner chooses among `options` (the platform keeps its own `next` for validation and ordering)
+        if item.get("observedOutcome") in ("NONE", "OBSERVED"):
+            reading["observedOutcome"] = item["observedOutcome"]
         if isinstance(item.get("blockedBy"), list):
             reading["blockedBy"] = [
                 {key: str(value)[:64] for key, value in block.items() if key in ("kind", "skill", "neededBy")}
