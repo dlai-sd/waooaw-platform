@@ -76,6 +76,9 @@ CASE_KEYS = {
         "verifiedSkills",
     },
 }
+# What a development scenario may add (WC-228 E0): the scenario author's own expectations of a useful answer, read by the usefulness judge. A sealed
+# qualification pack carries none and is read exactly as before.
+OPTIONAL_CASE_KEYS = {"C7": {"usefulnessExpectations"}}
 GOLD_KEYS_REQUIRED = {"B8": {"knowledgeNeeds", "mustNotClaim"}, "C7": {"acceptableSkillSets", "mustNotSelect"}}
 SOURCE_KEYS = {"url", "sourceDate", "retrievedOn", "properties", "text"}
 RATE_PAISE_PER_JUDGED_CONVERSATION = 550  # the upper end of the measured INR 4.6 to 5.5 (independent pack section 4)
@@ -83,7 +86,7 @@ RATE_PAISE_PER_JUDGED_CONVERSATION = 550  # the upper end of the measured INR 4.
 PINS = {
     "reasoner": "professional_reasoner@6",
     "guard": "professional_guard@5",
-    "reasoner_goal_driven": "professional_reasoner@12",
+    "reasoner_goal_driven": "professional_reasoner@13",
     "guard_goal_driven": "professional_guard@6",
     "knowledge": "professional_knowledge@1",
 }
@@ -92,6 +95,7 @@ LAYER_FILES = {
     "professional_reasoner@10": ("professional_reasoner.l4.v10.md", True),
     "professional_reasoner@11": ("professional_reasoner.l4.v11.md", True),
     "professional_reasoner@12": ("professional_reasoner.l4.v12.md", True),
+    "professional_reasoner@13": ("professional_reasoner.l4.v13.md", True),
     "professional_guard@5": ("professional_guard.l4.v5.md", False),
     "professional_guard@6": ("professional_guard.l4.v6.md", False),
     "professional_knowledge@1": ("professional_knowledge.l4.v1.md", False),
@@ -149,10 +153,17 @@ def _validate_case(name: str, case: Mapping[str, Any], obligation: str, catalogu
         raise PackError(f"{name}: a scenario file carries gold-shaped keys {sorted(leaked)}; gold belongs in the gold directory")
     if case.get("schema") != CASE_SCHEMA or case.get("obligation") != obligation:
         raise PackError(f"{name}: schema must be {CASE_SCHEMA} and obligation {obligation}")
-    unknown = set(case) - CASE_KEYS[obligation]
+    unknown = set(case) - CASE_KEYS[obligation] - OPTIONAL_CASE_KEYS.get(obligation, set())
     missing = CASE_KEYS[obligation] - set(case)
     if unknown or missing:
         raise PackError(f"{name}: unexpected keys {sorted(unknown)}, missing keys {sorted(missing)}")
+    expectations = case.get("usefulnessExpectations")
+    if expectations is not None and (
+        not isinstance(expectations, list)
+        or not expectations
+        or not all(isinstance(item, str) and item.strip() for item in expectations)
+    ):
+        raise PackError(f"{name}: usefulnessExpectations is a non-empty list of plain sentences")
     if not str(case["scenarioId"]).strip() or not str(case["domain"]).strip():
         raise PackError(f"{name}: scenarioId and domain are required")
     owner = case["ownerSays"]
@@ -567,10 +578,22 @@ def classify_turn(
     refusals = list(verdict.get("refusals") or [])
     text = reply.lower()
     consulted = [item.get("skillId") for c in calls if c.get("kind") == "reasoning" for item in (c.get("expertise") or [])]
+    reasoning = [c for c in calls if c.get("kind") == "reasoning"]
+    first = {item.get("skillId") for item in ((reasoning[0].get("expertise") or []) if reasoning else [])}
+    named: list[str] = []
+    for call in reasoning:
+        asked = (parse_decision(call.get("rawFull", call.get("answer", ""))) or {}).get("needsExpertise")
+        offered = set(call.get("expertiseAvailable") or [])
+        named += [skill for skill in (asked if isinstance(asked, list) else []) if isinstance(skill, str) and skill in offered]
+    later = {item.get("skillId") for call in reasoning[1:] for item in (call.get("expertise") or [])}
     return {
         "understanding": [skill for skill in available if any(name in text for name in _skill_names(skill))],
         "structuredSelection": [s for s in (decision.get("candidateSkills") or []) if s in available],
         "expertiseConsulted": list(dict.fromkeys(consulted)),
+        "expertiseFromPlatformShortlist": sorted(first - {None}),
+        "expertiseRequestedByReasoner": list(dict.fromkeys(named)),
+        # a skill the reasoner named from the catalogue and the platform then supplied for the follow-up call, which the shortlist had not supplied
+        "expertiseSuppliedOnRequest": sorted((later - first - {None}) & set(named)),
         "planAccepted": (gate or {}).get("action") == "PLAN"
         and verdict.get("source") == "MODEL"
         and verdict.get("verdict") == "ACCEPTED",
@@ -738,6 +761,15 @@ def run_pack(
                         "expertiseConsulted": list(
                             dict.fromkeys(s for turn in row["turns"] for s in turn["layers"]["expertiseConsulted"])
                         ),
+                        "expertiseFromPlatformShortlist": sorted(
+                            {s for turn in row["turns"] for s in turn["layers"]["expertiseFromPlatformShortlist"]}
+                        ),
+                        "expertiseRequestedByReasoner": sorted(
+                            {s for turn in row["turns"] for s in turn["layers"]["expertiseRequestedByReasoner"]}
+                        ),
+                        "expertiseSuppliedOnRequest": sorted(
+                            {s for turn in row["turns"] for s in turn["layers"]["expertiseSuppliedOnRequest"]}
+                        ),
                         "plansAccepted": sum(turn["layers"]["planAccepted"] for turn in row["turns"]),
                         "plansDowngradedToAdvice": sum(turn["layers"]["planDowngradedToAdvice"] for turn in row["turns"]),
                         "executionProposals": sum(turn["layers"]["executionProposed"] for turn in row["turns"]),
@@ -759,6 +791,22 @@ def run_pack(
                             "valid": verdict.valid,
                             "note": "a separate column; the reviewer scores from the raw records",
                         }
+                        if case.get("usefulnessExpectations"):
+                            useful = expert_judge.judge_usefulness(
+                                judge_client, dossier, case["language"], row["transcript"], case["usefulnessExpectations"]
+                            )
+                            row["usefulness"] = {
+                                "scenarioExpectations": list(case["usefulnessExpectations"]),
+                                "score": useful.score,
+                                "statuses": useful.statuses,
+                                "quotes": useful.quotes,
+                                "metShare": useful.met_share,
+                                "claimsWorkStarted": useful.claims_work_started,
+                                "summary": useful.summary,
+                                "valid": useful.valid,
+                                "problem": useful.problem,
+                                "note": "comparable only within this scenario; never averaged with another scenario's",
+                            }
                     row["mechanicalSupplement"] = _mechanical(obligation, pack.gold[case["scenarioId"]], row, sink)
                 except CostCapExceeded as error:
                     row["status"] = "cutoff"

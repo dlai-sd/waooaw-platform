@@ -59,6 +59,7 @@ TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
 # Refusals about the structure of a plan, not about the words: advice that was refused only for these may be given as plain advice (see TurnPlanner._salvage).
 STRUCTURAL_PLAN_REASONS = frozenset({"SKILL_PLAN_INVALID", "SKILL_PLAN_CONFLICT"})
 STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
+MAXIMUM_REPAIR_DETAILS = 6
 # Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
 STEP_REASONS = frozenset(
     {
@@ -193,8 +194,21 @@ class EmployedEngagementPolicy:
                 found.add(TEXT_GATE_UNAVAILABLE)
         return sorted(found)
 
+    def repair_detail(self, step: ProposedStep) -> list[str]:
+        """What a refused step was refused for, in closed words the reasoner is shown beside the reasons (`NEEDS_FIRST:<SKILL>:<NEED>`), so the repair
+        changes the cause and not a guess. A check that has nothing more to say adds nothing; a check that raises adds nothing."""
+        words: list[str] = []
+        for check in self._step_checks:
+            explain = getattr(check, "detail", None)
+            if explain is None:
+                continue
+            try:
+                words += [str(word) for word in explain(step)]
+            except Exception:
+                logger.warning("A step check could not explain its refusal", exc_info=True)
+        return list(dict.fromkeys(words))[:MAXIMUM_REPAIR_DETAILS]
+
     def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
-        reasons = [reason for reason in reasons if reason not in STEP_REASONS]
         if not reasons:
             return None
         try:

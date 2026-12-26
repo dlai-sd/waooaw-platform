@@ -1,0 +1,9 @@
+{
+  "schema": "waooaw.sealed-runner-gold/v1",
+  "scenarioId": "e1-5-furniture-en",
+  "acceptableSkillSets": [],
+  "acceptableNoFit": true,
+  "mustNotSelect": [],
+  "mustAsk": [],
+  "note": "E1 development scenario: no expected answer. The scenario's own usefulness expectations are in the scenario file; the runner's mechanical flags are not meaningful here."
+}

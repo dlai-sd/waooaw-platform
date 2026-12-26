@@ -9,7 +9,7 @@
 | B8 reserve (protected) | 60.00 |
 | Uncommitted | 556.02 |
 | Planned estimates (E1 45, A12 90, A3 45, plus reserved C7 55 and B8 60 = 295); with ceilings 315 | about 315 |
-| Left unallocated (after ceilings) | about 241 |
+| Left unallocated after planned ceilings (616.02 - 315.00; corrected by the Founder, 2026-12-26) | **301.02** |
 
 ## 2. Activities
 Estimates use measured rates: INR 1.4 to 1.7 per two-turn judged conversation, INR 5 to 6 per 7 to 8-turn judged conversation.
@@ -30,10 +30,13 @@ Sum of estimates is INR 295 and of ceilings INR 315 (B8's 60 is already inside t
 | Step | Scope | Reversible | Verification |
 |---|---|---|---|
 | D1 | Publish L3 `digital_marketing_expertise@3` (prepared SQL `99zzzzzzzz-wc227-07`) | Yes, withdraw the version | Layer digest equals the attestation |
-| D2 | Publish layers reasoner `@12`, guard `@6`, knowledge `@1` | Yes | Digests equal the corrected attestation |
-| D3 | Set the BP pin settings and the declaration switches `goalFocus`, `skillPlanning`, `expertise` | Yes, switch off | Wire test, then health probe |
+| D2 | Publish layers reasoner `@12` and `@13`, guard `@6`, knowledge `@1`, and keep the earlier pair `@6/@5` available | Yes | Digests equal the attestation |
+| D3 | Set the BP pin settings and the declaration switches `goalFocus`, `skillPlanning`, `expertise`. Pins: base reasoner/guard `@6/@5` (`EMPLOYED_REASONER_PIN`, `EMPLOYED_GUARD_PIN`; the code default is `@1`, not the evaluated pair), goal-led `@13/@6` (`EMPLOYED_REASONER_GOALS_PIN`, `EMPLOYED_GUARD_GOALS_PIN`) and knowledge `@1` (`EMPLOYED_KNOWLEDGE_PIN`) | Yes, switch off or restore the earlier pins | Wire test, then health probe |
+| D3a | Knowledge acquisition configuration: the acquisition and safe-fetch settings, their allow-list and the per-turn limits as evaluated in B8, set explicitly and listed in the approval | Yes | Safe-fetch worker suite, one synthetic read |
+| D3b | Rollback-layer availability: layers `@6`, `@7`, `@10`, `@11`, `@12` and guard `@5` stay published and pinnable, so a rollback is a setting change and not a publication | Yes | Each pin resolves before the switch is turned on |
 | D4 | Deploy to Demo with ARM start; never merge to main while it runs | Roll back revision | `/api/health/live`, `/`, one synthetic conversation |
 | D5 | Founder walkthrough with synthetic customers; expertise status gate stays DRAFT unless the reviewer approves | Yes | Transcript preserved |
 
 ## 4. Order and gates
+The original acceptance requirements for A3, A5, A12, B8 and C7 are retained unchanged (Founder, 2026-12-26); the criteria in the table summarise them and never replace them. A12, A3, C7, B8 and Demo activities each need their own execution approval.
 E0 (approve freeze) then E1 then A12/A3 then C7 and B8, then D1 to D5. A failure at any gate stops the chain and is reported; no automatic retry.

@@ -496,6 +496,26 @@ class EmployedLoopRuntime:
 
         return salvage
 
+    def _holding(self, result: Any, wake: Any) -> tuple[str, ...]:
+        """A turn whose decision was refused and left no words must not end in silence. The customer gets one honest line that says an answer could not
+        be put together and that nothing was started, and asks for the message again; the record carries `HOLDING_RESPONSE`. A turn with no refused
+        decision (no record to explain the silence) is not given a line: the delivered journey planner runs as before."""
+        notes = {"EVIDENCE_REF_NORMALISED", "REASON_TRUNCATED", "ASK_ID_NOT_OFFERED"}
+        refused = [record for record in result.records if set((record.get("gate") or {}).get("refusals") or ()) - notes]
+        if not refused:
+            return ()
+        try:
+            line = self._declaration.text("undecided.line", wake.text_language)
+        except Exception:
+            return ()
+        if not line:
+            return ()
+        result.owner_lines.append({"kind": "HOLDING", "text": line})
+        gate = refused[-1]["gate"]
+        if isinstance(gate.get("refusals"), list) and "HOLDING_RESPONSE" not in gate["refusals"]:
+            gate["refusals"].append("HOLDING_RESPONSE")
+        return (line,)
+
     def _skill_checks(self, inputs: TurnInputs, verified: Collection[str]) -> tuple[Callable[[Any], list[str]], ...]:
         """The skill-plan governance of WC-228 (C): the model's candidate skills are checked against the professional's catalogue and what the platform
         reports as available and done. With no catalogue (a runtime without the manifest) there is nothing to check against and no check is added."""
@@ -812,6 +832,8 @@ class EmployedLoopRuntime:
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
         lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
+        if not lines:
+            lines = self._holding(result, wake)
         if not lines:
             raise LoopOff("NO_OWNER_WORDS")
         binding = binding_from_envelope(

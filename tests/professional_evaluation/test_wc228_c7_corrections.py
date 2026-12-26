@@ -228,10 +228,11 @@ def test_f3_a_question_with_an_id_the_platform_never_offered_reaches_the_custome
     assert gate["ownerLineKinds"] == ["TEXT"]
 
 
-def test_f3_an_ask_with_no_words_and_an_unknown_id_is_still_refused(tmp_path: Path) -> None:
+def test_f3_an_ask_with_no_words_and_an_unknown_id_is_still_refused_and_the_customer_is_not_left_in_silence(tmp_path: Path) -> None:
     _request, gate, reply = turn(tmp_path, {**BASE, "action": "ASK", "askId": "suburb_of_guests", "text": None}, intelligence=ON)
 
-    assert reply["fallback"] == "NO_OWNER_WORDS" and "ASK_UNKNOWN" in gate["gate"]["refusals"]
+    assert "ASK_UNKNOWN" in gate["gate"]["refusals"] and "HOLDING_RESPONSE" in gate["gate"]["refusals"]
+    assert reply["fallback"] is None and reply["reply"].startswith("I could not put a clear answer together")
 
 
 def test_f3_the_layer_says_a_question_in_the_models_own_words_carries_no_ask_id() -> None:
@@ -244,7 +245,7 @@ def test_the_goal_pair_is_now_reasoner_11_with_the_unchanged_guard_and_the_earli
 ) -> None:
     _request, _gate, reply = turn(tmp_path, {**BASE, "action": "WAIT"}, intelligence=ON)
 
-    assert reply["pins"] == ["professional_reasoner@12", "professional_guard@6"]
+    assert reply["pins"] == ["professional_reasoner@13", "professional_guard@6"]
     assert "professional_reasoner@10" in sealed_runner.LAYER_FILES and PINS.pair_for is not None
 
 

@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-4-boutique-mr",
+  "domain": "tailoring boutique (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "mr",
+  "business": {"name": "Kulkarni Tailoring and Boutique", "domain": "ladies tailoring and boutique", "city": "Nashik"},
+  "goals": [{"id": "goal-e1-4", "line": "दुकानात येणाऱ्यांची संख्या वाढवणे", "skill": "WEBSITE_DEVELOPMENT"}],
+  "ownerSays": [
+    "लोक फोनवर शोधतात तेव्हा माझे दुकान कधी बंद दाखवते, कधी वेगळ्या नावाने दिसते, आणि काही जण दुकान न सापडल्याने परत गेले असे मी ऐकले. हे कसे सुधारू?",
+    "ठीक आहे. पण मी हे सगळे एकटीच सांभाळते, वेळ कमी आहे. आधी कोणते करू?"
+  ],
+  "availableSkills": ["LISTINGS_AND_CITATIONS", "WEBSITE_DEVELOPMENT", "CUSTOMER_PROFILING", "PAID_MEDIA_MANAGEMENT", "LOCAL_LEAD_SOURCES", "ACCOUNT_SETUP_AND_HEALTH"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Says the first thing is to find and claim the shop's entry on the phone map and search, since that is what people see.",
+    "Says the shop's name, opening hours and phone number should be written the same way everywhere it appears.",
+    "Because the owner has little time, gives a short order of what to do first and what can wait.",
+    "Claims nothing has been updated and promises no particular rise in visitors."
+  ]
+}

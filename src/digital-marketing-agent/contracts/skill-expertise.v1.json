@@ -10,7 +10,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:5cd8e3e4ca0a985e7c664b4398fa6d4be7365f300d5de6f71f0a9b6ee2113d15",
-      "topics": ["customers", "customer", "who buys", "who eats", "who comes", "who visits", "audience", "profile", "competition", "competitors", "how i compare", "weekday", "walk in", "regulars"]
+      "topics": ["customers", "customer", "who buys", "who eats", "who comes", "who visits", "audience", "profile", "competition", "competitors", "how i compare", "weekday", "walk in", "regulars", "ग्राहक", "कौन खरीदता", "कौन आता", "प्रतिस्पर्धी", "कोण घेतो", "कोण येतो", "स्पर्धक"]
     },
     {
       "skillId": "LISTINGS_AND_CITATIONS",
@@ -19,7 +19,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:062b841f770bc01cfbce57967b0b37fae7fb6337f4acfe2ddf8e5fbab9d9ab83",
-      "topics": ["listing", "listings", "directory", "directories", "citation", "citations", "google maps", "maps", "address", "phone number", "opening hours", "wrong address", "justdial", "duplicate"]
+      "topics": ["listing", "listings", "directory", "directories", "citation", "citations", "google maps", "maps", "address", "phone number", "opening hours", "wrong address", "justdial", "duplicate", "पता", "गलत पता", "लिस्टिंग", "फोन नंबर", "पत्ता", "चुकीचा पत्ता", "यादी"]
     },
     {
       "skillId": "WEBSITE_DEVELOPMENT",
@@ -28,7 +28,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:db75babeb2bd9c78e85da53f71c22e577a052af91c29a71b44d0b63b59b0d761",
-      "topics": ["website", "web site", "site", "web page", "landing page", "domain", "hosting", "wordpress", "online booking page", "my site", "new website", "slow site"]
+      "topics": ["website", "web site", "site", "web page", "landing page", "domain", "hosting", "wordpress", "online booking page", "my site", "new website", "slow site", "वेबसाइट", "साइट", "संकेतस्थळ", "वेबसाईट"]
     },
     {
       "skillId": "PAID_MEDIA_MANAGEMENT",
@@ -37,7 +37,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:6002711c0138179c83dde631edbe2f9fe9d1823aa798752f8233b759c8cd4990",
-      "topics": ["ads", "ad", "advertising", "advertise", "boost", "boost a post", "paid", "promotion", "promote", "facebook ads", "google ads", "sponsored", "campaign"]
+      "topics": ["ads", "ad", "advertising", "advertise", "boost", "boost a post", "paid", "promotion", "promote", "facebook ads", "google ads", "sponsored", "campaign", "विज्ञापन", "प्रचार", "जाहिरात", "प्रमोशन"]
     },
     {
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
@@ -46,7 +46,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:d575d012cb54467f2e0710ec9985733f0953634b15b9754d030af6b3744f2993",
-      "topics": ["google business profile", "business profile", "accounts", "account", "set up", "setup", "channels", "whatsapp business", "admin", "facebook page", "instagram page"]
+      "topics": ["google business profile", "business profile", "accounts", "account", "set up", "setup", "channels", "whatsapp business", "admin", "facebook page", "instagram page", "अकाउंट", "खाता", "खाते", "एक्सेस"]
     },
     {
       "skillId": "LOCAL_LEAD_SOURCES",
@@ -55,7 +55,7 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:156e345f84727b9e15ab9a39ae43186cc8770eeef29d35b28b8eabff67f8439b",
-      "topics": ["leads", "lead", "enquiries", "enquiry", "inquiries", "directory leads", "marketplace", "urbanclap", "indiamart", "sulekha", "reply fast", "new customers"]
+      "topics": ["leads", "lead", "enquiries", "enquiry", "inquiries", "directory leads", "marketplace", "urbanclap", "indiamart", "sulekha", "reply fast", "new customers", "पूछताछ", "नए ग्राहक", "चौकशी", "नवीन ग्राहक"]
     }
   ]
 }

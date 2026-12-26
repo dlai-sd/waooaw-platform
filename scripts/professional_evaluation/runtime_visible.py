@@ -171,6 +171,9 @@ class _Generation:
                 for item in request.get("expertise", ())
                 if isinstance(item, dict)
             ]
+            entry["expertiseAvailable"] = [
+                item.get("skillId") for item in request.get("expertiseAvailable", ()) if isinstance(item, dict)
+            ]
         else:
             entry["classified"] = str(json.loads(text).get("text", ""))[:400]
             entry["answer"] = raw[:80]

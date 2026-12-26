@@ -319,8 +319,11 @@ public sealed class TrialModelPassService(
     // WC-228 expertise: reasoner 12 reads the `expertise` member of the request (admitted skill guidance, advice only). Same guard, same refusal rule; 10 and 11 stay accepted.
     public const string ReasonerGoalLayerPin12 = "professional_reasoner@12";
 
+    // WC-228 E0: reasoner 13 is 12 with the owner points restored for a goal-led relationship, exact refusal notes and exact key spellings. Same guard; 10 to 12 stay accepted.
+    public const string ReasonerGoalLayerPin13 = "professional_reasoner@13";
+
     private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
-        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, GuardGoalLayerPin6],
+        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, ReasonerGoalLayerPin13, GuardGoalLayerPin6],
         StringComparer.Ordinal
     );
 
@@ -335,6 +338,7 @@ public sealed class TrialModelPassService(
             [ReasonerGoalLayerPin10] = ("professional_reasoner", 10),
             [ReasonerGoalLayerPin11] = ("professional_reasoner", 11),
             [ReasonerGoalLayerPin12] = ("professional_reasoner", 12),
+            [ReasonerGoalLayerPin13] = ("professional_reasoner", 13),
             [GuardGoalLayerPin6] = ("professional_guard", 6),
         };
 

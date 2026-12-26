@@ -361,6 +361,23 @@ def skill_plan_check(
             return ["SKILL_PLAN_CONFLICT"]
         return []
 
+    def detail(step: object) -> list[str]:
+        candidates = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
+        if getattr(step, "action", None) != "PLAN" or not candidates:
+            return []
+        status, finished = availability(), done()
+        found = [
+            (item["kind"], item["skill"], item.get("needs", ""))
+            for item in validate_sequence(catalogue, candidates, done=finished, availability=status)
+        ]
+        found += [
+            (str(item.get("kind", "CONFLICT")), str(item.get("skill", "")), "")
+            for item in plan_for(catalogue, candidates, availability=status, done=finished).conflicts
+        ]
+        words = (":".join(part for part in item if part) for item in found)
+        return [re.sub(r"[^A-Z0-9_:]", "_", word.upper())[:64] for word in words]
+
+    check.detail = detail  # type: ignore[attr-defined]
     return check
 
 

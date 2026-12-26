@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -286,3 +287,17 @@ def test_a_plan_whose_goal_cannot_be_reached_is_a_conflict_the_model_is_told_abo
     availability = {**ALL_RUNNABLE, "WEBSITE_DEVELOPMENT": HELD_STATE}
 
     assert _check(availability, done={"CUSTOMER_PROFILING"})(_Step("PLAN", ("SEARCH_DISCOVERABILITY",))) != []
+
+
+def test_the_refusal_of_a_plan_comes_with_the_exact_cause_in_closed_words() -> None:
+    check = _check()
+
+    assert check.detail(_Step("PLAN", ("MARKET_RESEARCH_AND_MATURITY", "CUSTOMER_PROFILING"))) == [
+        "NEEDS_FIRST:MARKET_RESEARCH_AND_MATURITY:CUSTOMER_PROFILING"
+    ]
+    assert check.detail(_Step("PLAN", ("CUSTOMER_PROFILING", "TELEPORTATION"))) == ["UNKNOWN_SKILL:TELEPORTATION"]
+    assert check.detail(_Step("WAIT", ("TELEPORTATION",))) == [] and check.detail(_Step("PLAN", ())) == []
+    assert all(
+        re.fullmatch(r"[A-Z][A-Z0-9_:]{1,63}", word)
+        for word in check.detail(_Step("PLAN", ("CUSTOMER_PROFILING", "TELEPORTATION")))
+    )

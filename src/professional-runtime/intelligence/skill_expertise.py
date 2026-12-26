@@ -30,6 +30,7 @@ import hashlib
 import json
 import logging
 import re
+import unicodedata
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -111,7 +112,10 @@ def digest_of(text: str) -> str:
 
 
 def _words(text: str) -> str:
-    return " " + re.sub(r"[^\w]+", " ", text.lower()).strip() + " "
+    """The text as lower-case words, separated by single spaces. A combining mark (a Devanagari vowel sign, for instance) belongs to its word: Python's `\\w`
+    treats it as a separator, which cut Hindi and Marathi words into fragments."""
+    kept = "".join(ch if unicodedata.category(ch)[0] in "LNM" or ch == "_" else " " for ch in text.lower())
+    return " " + " ".join(kept.split()) + " "
 
 
 def _hits(asset: ExpertiseAsset, text: str) -> int:

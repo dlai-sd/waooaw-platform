@@ -545,7 +545,9 @@ def test_when_nothing_coherent_is_left_nothing_is_forwarded(tmp_path: Path) -> N
         verified=["CUSTOMER_PROFILING"],
     )
 
-    assert gate["gate"]["source"] != "SALVAGE" and reply["fallback"] == "NO_OWNER_WORDS"
+    assert gate["gate"]["source"] != "SALVAGE" and reply["fallback"] is None
+    assert "HOLDING_RESPONSE" in gate["gate"]["refusals"] and "lead sources" not in reply["reply"].lower()
+    assert reply["reply"].startswith("I could not put a clear answer together just now, and I have not started anything.")
 
 
 def test_the_helpers_are_deterministic_and_name_no_profession() -> None:
@@ -572,7 +574,7 @@ def test_the_new_layer_tells_the_model_the_platforms_choice_is_a_head_start_and_
         and "still stands if the platform declines the plan" in new
     )
     assert new.startswith("# professional_reasoner@12") and old.splitlines()[2:4] == new.splitlines()[2:4]
-    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@12"
+    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@13"
 
 
 def test_the_production_loader_serves_the_index_it_is_given_and_nothing_when_there_is_none(tmp_path: Path) -> None:

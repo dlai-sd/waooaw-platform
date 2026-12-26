@@ -177,6 +177,31 @@ def _conversational_ask(step: ProposedStep | None, context: PlannerContext) -> t
     return replace(step, ask_id=None), ["ASK_ID_NOT_OFFERED"]
 
 
+def normalise_v2(raw: Any) -> tuple[Any, list[str]]:
+    """Two format slips that carry no ambiguity are put right before the closed schema is applied, and the correction is recorded: the singular
+    `evidenceRef` is the same field as `evidenceRefs` (a string becomes a one-item list; it is refused when both are present and differ), and a `reason`
+    over the length limit is cut at a word boundary (the rationale is internal, never shown, and still passes the linter). Nothing else is changed: an
+    unknown key, a wrong type, an action outside the closed list, or any evidence, safety or authority check is exactly as strict as before."""
+    if not isinstance(raw, Mapping):
+        return raw, []
+    fixed, notes = dict(raw), []
+    if "evidenceRef" in fixed:
+        single = fixed["evidenceRef"]
+        items = [single] if isinstance(single, str) else single
+        if isinstance(items, (list, tuple)) and all(isinstance(item, str) for item in items):
+            existing = fixed.get("evidenceRefs")
+            if existing is None or list(existing) == list(items):
+                fixed["evidenceRefs"] = list(items)
+                del fixed["evidenceRef"]
+                notes.append("EVIDENCE_REF_NORMALISED")
+    reason = fixed.get("reason")
+    if isinstance(reason, str) and len(reason) > MAXIMUM_REASON_CHARACTERS:
+        cut = reason[:MAXIMUM_REASON_CHARACTERS]
+        fixed["reason"] = (cut.rsplit(" ", 1)[0] if " " in cut[MAXIMUM_REASON_CHARACTERS // 2 :] else cut).rstrip(" ,;:-")
+        notes.append("REASON_TRUNCATED")
+    return fixed, notes
+
+
 def _parse_v2(raw: Mapping[str, Any], source: str) -> tuple[ProposedStep | None, list[str]]:
     """Schema v2: the v1 keys plus the plain reason and its evidence. `reason` is mandatory for every action but WAIT and at most 240 characters;
     `ESCALATE` names one of the closed targets; an action outside the closed list is refused."""
@@ -702,21 +727,27 @@ class TurnPlanner:
                 else None
             )
             if raw is not None and self._model is not None:
+                noted: list[str] = []
+                if self._schema == 2:
+                    raw, noted = normalise_v2(raw)
                 proposed, shape = parse_proposal(raw, schema=self._schema)
                 proposed, dropped = _conversational_ask(proposed, context)
-                refusals += dropped
+                refusals += [*noted, *dropped]
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
                 if verdict.accepted:
                     step = proposed
                 else:
                     refusals += verdict.reasons
                     repairs = 1
-                    repaired, shape = parse_proposal(
-                        self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), verdict.reasons),
-                        schema=self._schema,
-                    )
+                    detail = getattr(self._policy, "repair_detail", None)
+                    told = [*verdict.reasons, *(detail(proposed) if detail is not None and proposed is not None else ())]
+                    again = self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), told)
+                    noted = []
+                    if self._schema == 2:
+                        again, noted = normalise_v2(again)
+                    repaired, shape = parse_proposal(again, schema=self._schema)
                     repaired, dropped = _conversational_ask(repaired, context)
-                    refusals += dropped
+                    refusals += [*noted, *dropped]
                     verdict = self._check(repaired, shape, wake, index, cap, context, known)
                     if verdict.accepted:
                         step = repaired
