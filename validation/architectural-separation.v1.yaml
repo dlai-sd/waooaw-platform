@@ -51,4 +51,7 @@ industry_identifiers:
   - beauty salon
   - manufacturer
   - tuition
-exceptions: []
+exceptions:
+  - file: src/professional-runtime/Dockerfile
+    identifier: digital-marketing
+    justification: Image packaging only. The Dockerfile already copies the professional's declared contract files from its folder; the two added file names (employed capabilities and engagement texts) are data read through contracts, and no runtime code names the professional.
