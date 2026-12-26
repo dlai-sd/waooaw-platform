@@ -239,7 +239,7 @@ def test_reasoner_14_puts_the_concern_first_treats_skills_as_capabilities_and_ke
     assert new.index("## WHAT MATTERS MOST") < new.index("## WHAT YOU MAY NAME")
     for phrase in (
         "not stages the conversation must pass through",
-        "Never make the owner wait for one skill (Customer Profiling included)",
+        "Never make the owner wait for one skill (not even one that others build on)",
         "A question alone is never an answer",
         "only when you are proposing an eligible, `RUNNABLE_NOW` capability",
         "`consultWhen`",

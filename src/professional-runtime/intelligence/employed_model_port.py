@@ -40,6 +40,18 @@ MAXIMUM_EXPERTISE_REQUESTS = (
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
+def requested_expertise(raw: Any) -> list[str]:
+    """The skill ids the reasoner asked for in `needsExpertise`. A list of ids is the form; a single id written as a bare string is the same request and is
+    read as a one-item list (the one unambiguous format slip). Anything else (a number, an object, an empty or blank string, items that are not text) names
+    nothing. Whether an id is on the catalogue, consultable and not yet loaded is decided later by the loader, exactly as before."""
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    named = [item.strip() for item in raw if isinstance(item, str) and item.strip()]
+    return list(dict.fromkeys(named))[:MAXIMUM_EXPERTISE_REQUESTS]
+
+
 @dataclass(frozen=True)
 class ReasoningReservation:
     """`reasoningReservation` of the dispatch envelope: the allowance Business Platform reserved for this turn."""
@@ -249,10 +261,7 @@ class EmployedModelPort:
         requested: list[str] = []
         if proposal is not None and "needsExpertise" in proposal:
             proposal = dict(proposal)
-            raw = proposal.pop("needsExpertise")
-            requested = (
-                [str(item) for item in raw if isinstance(item, str)][:MAXIMUM_EXPERTISE_REQUESTS] if isinstance(raw, list) else []
-            )
+            requested = requested_expertise(proposal.pop("needsExpertise"))
         return proposal, requested
 
     def _collect_owner_points(self, raw: Any) -> None:

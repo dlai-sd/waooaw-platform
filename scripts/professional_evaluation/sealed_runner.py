@@ -572,6 +572,8 @@ def classify_turn(
     """What one turn shows, kept apart (WC-228): professional understanding (skills the customer was told about, in prose), structured selection (skill ids in
     the decision), expertise application (what was consulted and reached the model), an accepted plan, a plan given back as advice, and execution (a capability
     proposed and accepted; the platform's own step, never performed here). A missing structured identifier is never read as missing understanding."""
+    from intelligence.employed_model_port import requested_expertise
+
     decision = (
         next((parse_decision(c.get("rawFull", c.get("answer", ""))) for c in calls if c.get("kind") == "reasoning"), None) or {}
     )
@@ -583,9 +585,9 @@ def classify_turn(
     first = {item.get("skillId") for item in ((reasoning[0].get("expertise") or []) if reasoning else [])}
     named: list[str] = []
     for call in reasoning:
-        asked = (parse_decision(call.get("rawFull", call.get("answer", ""))) or {}).get("needsExpertise")
+        asked = requested_expertise((parse_decision(call.get("rawFull", call.get("answer", ""))) or {}).get("needsExpertise"))
         offered = set(call.get("expertiseAvailable") or [])
-        named += [skill for skill in (asked if isinstance(asked, list) else []) if isinstance(skill, str) and skill in offered]
+        named += [skill for skill in asked if skill in offered]
     later = {item.get("skillId") for call in reasoning[1:] for item in (call.get("expertise") or [])}
     return {
         "understanding": [skill for skill in available if any(name in text for name in _skill_names(skill))],
