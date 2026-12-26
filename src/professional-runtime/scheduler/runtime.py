@@ -49,15 +49,18 @@ from scheduler.gateway import (
     ScopedSignedPost,
 )
 from scheduler.ports import ItemFactsPort, ProviderReconciler
+from scheduler.proactive import ProactiveActivities, ProactiveReviewStarter
 from scheduler.service import ScheduleProposalService, TemporalWorkflowStarter
 from scheduler.settings import ScheduleSettings, load_scheduler_settings
 from scheduler.stop_barrier import RunContextRegistry
 from scheduler.timeline import TimelineScheduleSink
+from workflows.proactive_review_workflow import ProactiveReviewWorkflow
 from workflows.scheduler_workflow import SchedulerWorkflow
 
 logger = logging.getLogger(__name__)
 
 POLICY_CHECKS_ENABLED_KEY = "DMA_POLICY_CHECKS_ENABLED"
+PROACTIVE_ENABLED_KEY = "ProactiveEngagement__Enabled"
 # Platform architect request 1, item 1.1: the scheduler's own concurrency, so it cannot starve the conversation worker.
 MAX_CONCURRENT_WORKFLOW_TASKS = 20
 MAX_CONCURRENT_ACTIVITIES = 10
@@ -69,6 +72,8 @@ class SchedulerRuntime:
     ports: SchedulerPorts
     proposals: ScheduleProposalService
     activities: SchedulerActivities
+    proactive: ProactiveActivities | None = None
+    review_starter: ProactiveReviewStarter | None = None
 
 
 def policy_checks_enabled(environment: Mapping[str, str]) -> bool:
@@ -88,6 +93,8 @@ def compose_scheduler(
     reconciler: ProviderReconciler | None = None,
     notifier: Any = None,
     run_contexts: RunContextRegistry | None = None,
+    proactive_build: Callable[[Callable[[str, str, str], ScopedSignedPost]], tuple[ProactiveActivities, ProactiveReviewStarter]]
+    | None = None,
 ) -> SchedulerRuntime | None:
     """None while the scheduler is off. While it is on, a missing or malformed setting raises here and start-up stops (GK-R011)."""
     settings = load_scheduler_settings(environment)
@@ -133,16 +140,28 @@ def compose_scheduler(
     proposals = ScheduleProposalService(
         store, settings_for, proposer, TemporalWorkflowStarter(temporal_client), item_facts=item_facts
     )
-    return SchedulerRuntime(settings, ports, proposals, activities)
+    proactive: ProactiveActivities | None = None
+    starter: ProactiveReviewStarter | None = None
+    if proactive_build is not None and environment.get(PROACTIVE_ENABLED_KEY, "").strip().lower() == "true":
+        # Off unless its own switch is exactly true; the scheduler switch above is already required to get here.
+        proactive, starter = proactive_build(transport)
+    return SchedulerRuntime(settings, ports, proposals, activities, proactive, starter)
 
 
 def build_scheduler_worker(client: Client, runtime: SchedulerRuntime) -> Worker:
-    """The second Worker: its own queue, its own limits. The dispatch activity's Temporal retries are off in the workflow's call policy."""
+    """The second Worker: its own queue, its own limits. The dispatch activity's Temporal retries are off in the workflow's call policy. The proactive
+    review shares the queue and the limits when it is composed; absent, the worker is exactly what it was."""
+    workflows: list[Any] = [SchedulerWorkflow]
+    activities: list[Any] = [runtime.activities.dispatch, runtime.activities.record]
+    proactive = getattr(runtime, "proactive", None)
+    if proactive is not None:
+        workflows.append(ProactiveReviewWorkflow)
+        activities.append(proactive.proactive_wake)
     return Worker(
         client,
         task_queue=SCHEDULER_TASK_QUEUE,
-        workflows=[SchedulerWorkflow],
-        activities=[runtime.activities.dispatch, runtime.activities.record],
+        workflows=workflows,
+        activities=activities,
         max_concurrent_workflow_tasks=MAX_CONCURRENT_WORKFLOW_TASKS,
         max_concurrent_activities=MAX_CONCURRENT_ACTIVITIES,
     )

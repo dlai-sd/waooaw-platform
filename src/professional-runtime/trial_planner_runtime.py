@@ -77,6 +77,7 @@ T = TypeVar("T")
 STATE_ROUTE = ("/internal/v1/trial-planner/state", "trialPlannerState", "TRIAL_PLANNER_STATE")
 CANCEL_ROUTE = ("/internal/v1/alerts/cancel-nudges", "cancelNudges", "ALERT_CANCEL_NUDGES")
 LEDGER_ROUTE = ("/internal/v1/ledger/context", "readLedgerContext", "LEDGER_READ")
+KNOWLEDGE_ROUTE = ("/internal/v1/knowledge/industry", "writeIndustryKnowledge", "KNOWLEDGE_WRITE")
 DATA_FILES = ("planner-declaration.v1.json", "trial-tools.v1.json", "tool-declarations.v1.json")
 EMPLOYED_CAPABILITIES_FILE = "employed-capabilities.v1.json"
 CONTEXT_KEY = "planner_context"
@@ -204,9 +205,10 @@ class BpPlannerClient:
         state: SignedBusinessPlatformPost,
         cancel: SignedBusinessPlatformPost,
         ledger: SignedBusinessPlatformPost,
+        knowledge: SignedBusinessPlatformPost | None = None,
     ) -> None:
         self._bridge, self._scope = bridge, scope
-        self._state, self._cancel, self._ledger = state, cancel, ledger
+        self._state, self._cancel, self._ledger, self._knowledge = state, cancel, ledger, knowledge
 
     def _key(self, kind: str, payload: Mapping[str, Any]) -> str:
         canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
@@ -237,6 +239,45 @@ class BpPlannerClient:
     def ledger_context(self, relationship_id: str, skill: str) -> dict[str, Any]:
         # The ledger route's body is closed: it carries the relationship and the skill only; the tenant travels in the signed envelope.
         return self._call(self._ledger, "ledger-context", relationship_id, {"relationshipId": relationship_id, "skill": skill})
+
+    def write_knowledge(self, relationship_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        """One verified industry claim to the Business Platform write boundary. The body is closed and carries no tenant or relationship: both travel in
+        the signed envelope. With no knowledge route held, nothing is written."""
+        if self._knowledge is None:
+            raise PlannerStateUnavailable("KNOWLEDGE_ROUTE_NOT_HELD")
+        return self._call(self._knowledge, "industry-knowledge", relationship_id, body)
+
+
+class BpKnowledgeSink:
+    """KnowledgeSink of the acquisition over the signed route. The claim key is the idempotency key; a refusal of the platform is a refusal, never a retry."""
+
+    def __init__(self, client: BpPlannerClient, relationship_id: str) -> None:
+        self._client, self._relationship_id = client, relationship_id
+
+    def store(self, fact: Mapping[str, object], idempotency_key: str) -> bool:
+        evidence = fact.get("evidence")
+        if not isinstance(evidence, Mapping):
+            return False
+        body: dict[str, Any] = {
+            "key": idempotency_key,
+            "text": fact.get("value"),
+            "quote": evidence.get("quote"),
+            "sourceUrl": evidence.get("sourceUrl"),
+            "retrievedOn": evidence.get("retrievedOn"),
+            "claimKind": evidence.get("claimKind"),
+            "risk": evidence.get("risk"),
+            "verificationLevel": evidence.get("verificationLevel"),
+            "support": evidence.get("support"),
+            "knowledgeClass": evidence.get("knowledgeClass"),
+        }
+        corroborated = evidence.get("corroboratedBy")
+        if corroborated:
+            body["corroboratedBy"] = list(corroborated)  # type: ignore[call-overload]
+        try:
+            return self._client.write_knowledge(self._relationship_id, body).get("status") in ("RECORDED", "ALREADY_RECORDED")
+        except PlannerStateUnavailable as error:
+            logger.warning("Industry knowledge not stored: %s", error)
+            return False
 
 
 class BpFactsPort:
@@ -907,6 +948,7 @@ def build_trial_planner_hook(
         state=_bp_post(bp_base_url, http, credentials, STATE_ROUTE, holder),
         cancel=_bp_post(bp_base_url, http, credentials, CANCEL_ROUTE, holder),
         ledger=_bp_post(bp_base_url, http, credentials, LEDGER_ROUTE, holder),
+        knowledge=_bp_post(bp_base_url, http, credentials, KNOWLEDGE_ROUTE, holder),
     )
     facts = BpFactsPort(client)
     events = TrialEvents(facts)
