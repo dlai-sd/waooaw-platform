@@ -316,8 +316,11 @@ public sealed class TrialModelPassService(
     // WC-228 C7 corrections (F1 to F3): the goal-led reasoner 11 keeps the same guard and the same refusal rule; 10 stays accepted so a rollback is a setting change.
     public const string ReasonerGoalLayerPin11 = "professional_reasoner@11";
 
+    // WC-228 expertise: reasoner 12 reads the `expertise` member of the request (admitted skill guidance, advice only). Same guard, same refusal rule; 10 and 11 stay accepted.
+    public const string ReasonerGoalLayerPin12 = "professional_reasoner@12";
+
     private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
-        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, GuardGoalLayerPin6],
+        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, GuardGoalLayerPin6],
         StringComparer.Ordinal
     );
 
@@ -331,6 +334,7 @@ public sealed class TrialModelPassService(
             [GuardLayerPin5] = ("professional_guard", 5),
             [ReasonerGoalLayerPin10] = ("professional_reasoner", 10),
             [ReasonerGoalLayerPin11] = ("professional_reasoner", 11),
+            [ReasonerGoalLayerPin12] = ("professional_reasoner", 12),
             [GuardGoalLayerPin6] = ("professional_guard", 6),
         };
 

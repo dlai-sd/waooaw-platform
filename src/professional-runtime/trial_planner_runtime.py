@@ -1173,7 +1173,19 @@ def _employed_loop(
         skill_catalogue=skill_catalogue_from(data_directory),
         layer_pins=LayerPins.from_environment(environ),
         turn_knowledge=_turn_knowledge(environ, environment, data_directory, client, scope),
+        expertise=_expertise(data_directory),
     )
+
+
+def _expertise(data_directory: Path) -> Any:
+    """The professional's admitted skill expertise: its index and the layer files it points at, both from the declared data directory. None when there is
+    no index, so a professional without expertise assets is unchanged (consulting also needs its declaration to switch it on and name the allowed statuses)."""
+    from intelligence.skill_expertise import ExpertiseIndex
+
+    index = ExpertiseIndex.from_directory(data_directory / "skill-expertise.v1.json", data_directory / "skill-layers")
+    for item in index.rejected:
+        logger.warning("Skill expertise asset not served: %s (%s)", item["skillId"], item["why"])
+    return index if index.assets else None
 
 
 class WorkerPageReader:

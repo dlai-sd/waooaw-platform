@@ -489,6 +489,7 @@ public sealed class Wc225EmployedPassTests
     [Theory]
     [InlineData(TrialModelPassService.ReasonerGoalLayerPin10)]
     [InlineData(TrialModelPassService.ReasonerGoalLayerPin11)]
+    [InlineData(TrialModelPassService.ReasonerGoalLayerPin12)]
     [InlineData(TrialModelPassService.GuardGoalLayerPin6)]
     public async Task TheGoalLedLayersAreRefusedWithNoGoalOrWithoutAnyWayToCheck(string pin)
     {
@@ -562,6 +563,9 @@ public sealed class Wc225EmployedPassTests
             );
             Assert.Null(
                 await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin11, goals)
+            );
+            Assert.Null(
+                await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin12, goals)
             );
             Assert.Null(await GoalLedOutcomeAsync(TrialModelPassService.GuardGoalLayerPin6, goals));
         }

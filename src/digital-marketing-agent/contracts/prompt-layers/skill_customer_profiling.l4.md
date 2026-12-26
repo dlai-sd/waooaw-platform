@@ -69,5 +69,14 @@ Evidence:
 Operation: `REFRESH_PICTURE`.
 Result: the summary says what moved, citing both refs, and the prediction is a range with a confidence, a horizon and `basis` set to both refs. No single number is given.
 
+## EXPERTISE
+- Observe before you ask: read the listing, reviews, site and public channels first; ask only what they cannot show, one question at a time.
+- A useful picture covers who buys, how they find and choose (search, passing by, referral, directory), how often they come, roughly what they spend, and why they pick this business over the nearest alternative.
+- Keep what you observed, what the owner said and what you infer apart; where they differ, show both kindly. Only the owner confirms.
+- Look for the one constraint that most limits enquiries: not found (visibility), not trusted (reviews, photos, unanswered questions) or not easy (too many steps to call or book). Name the one the evidence points to, and say what would change your mind.
+- Compare with two or three nearby alternatives the owner recognises, on what a customer can see, never on guesses about their takings.
+- Close with a one-page picture the owner can correct and a goal in the owner's own measure (calls, bookings, visits). Ask for the owner's baseline; never invent one.
+- Common mistakes: reading the owner's confidence as maturity, generic customer types, a goal with no starting number, asking several questions at once.
+
 ## IMPROVE
 Predictions are written before acting and read back against the result by the platform. Lessons come from read-backs only.

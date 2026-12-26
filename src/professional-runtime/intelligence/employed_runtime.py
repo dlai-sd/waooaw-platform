@@ -23,7 +23,7 @@ from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
 from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
 from intelligence.goal_progress import availability_of, goal_focus
-from intelligence.skill_planning import skill_plan_check
+from intelligence.skill_planning import invalid_skills, skill_plan_check, without_sentences_naming
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
@@ -47,6 +47,7 @@ from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.skill_expertise import Consulted, ExpertiseIndex, Signals
 from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
     EMPLOYED_OPERATION,
@@ -84,6 +85,7 @@ def owner_language(raw: str | None) -> str:
 _PIN = re.compile(r"^[a-z][a-z_]{2,40}@[1-9][0-9]{0,3}$")
 MAXIMUM_KNOWLEDGE_CALLS = 12
 KNOWLEDGE_STEP = 90
+MINIMUM_SALVAGED_CHARACTERS = 40  # advice shorter than this is not a response worth giving back
 
 
 @dataclass(frozen=True)
@@ -295,6 +297,8 @@ class EmployedOutcome:
     reasoning_spend: dict[str, Any] | None = None
     # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
     owner_points: list[dict[str, str]] = field(default_factory=list)
+    # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
+    expertise_consulted: list[dict[str, str]] = field(default_factory=list)
 
 
 class EmployedLoopRuntime:
@@ -338,7 +342,9 @@ class EmployedLoopRuntime:
         skill_catalogue: Mapping[str, SkillInfo] | None = None,
         layer_pins: LayerPins | None = None,
         turn_knowledge: TurnKnowledge | None = None,
+        expertise: ExpertiseIndex | None = None,
     ) -> None:
+        self._expertise = expertise
         self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
         self._skill_catalogue = dict(skill_catalogue or {})
@@ -454,6 +460,42 @@ class EmployedLoopRuntime:
             return []
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
+    def _plan_salvage(self, inputs: TurnInputs, verified: Collection[str]) -> Callable[[Any, Sequence[str]], Any] | None:
+        """The advice inside a rejected PLAN, for the planner to check and show (WC-228): the plan's own recommendations are removed (the sentences that name a
+        skill the sequence check found invalid), the structure is dropped (no plan node, no skills, no capability), and what is left is plain advice. With no
+        catalogue, or nothing left to say, there is nothing to give back."""
+        if not self._skill_catalogue:
+            return None
+
+        def salvage(step: Any, _reasons: Sequence[str]) -> Any:
+            text = str(getattr(step, "text", "") or "").strip()
+            if getattr(step, "action", None) != "PLAN" or not text:
+                return None
+            status = {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills}
+            invalid = invalid_skills(
+                self._skill_catalogue,
+                [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())],
+                done=set(verified),
+                availability=status,
+            )
+            kept = without_sentences_naming(text, invalid)
+            if len(kept) < MINIMUM_SALVAGED_CHARACTERS:
+                return None
+            return replace(
+                step,
+                action="WAIT",
+                text=kept,
+                candidate_skills=(),
+                workstream_ref=None,
+                capability_id=None,
+                target=None,
+                purpose=None,
+                ask_id=None,
+                source="SALVAGE",
+            )
+
+        return salvage
+
     def _skill_checks(self, inputs: TurnInputs, verified: Collection[str]) -> tuple[Callable[[Any], list[str]], ...]:
         """The skill-plan governance of WC-228 (C): the model's candidate skills are checked against the professional's catalogue and what the platform
         reports as available and done. With no catalogue (a runtime without the manifest) there is nothing to check against and no check is added."""
@@ -503,6 +545,63 @@ class EmployedLoopRuntime:
                 )
             ),
         )
+
+    def _with_expertise(self, port: EmployedModelPort, inputs: TurnInputs) -> tuple[TurnInputs, list[Consulted]]:
+        """Admitted skill expertise for this turn (WC-228): on only when the professional declares `intelligence.expertise` on, holds an index of admitted
+        assets and names the review statuses it allows (`intelligence.expertiseStatuses`; none by default, so a draft is never consulted unless the
+        professional's declaration says so). Two routes, neither exclusive (see skill_expertise): a shortlist the platform pre-loads from the turn's own
+        signals (goals, the goal reading, the owner's words now and earlier, what the platform knows of the business, unverified prerequisites), and the
+        reasoner's own request, answered in the same turn through the port. Which skills are admitted and how ready they are is read, never changed: consulting
+        a skill never lets it run. The returned list is what was consulted, and keeps growing if the reasoner asks."""
+        intelligence = self._declaration.raw.get("intelligence", {})
+        statuses = intelligence.get("expertiseStatuses")
+        consulted: list[Consulted] = []
+        if (
+            self._expertise is None
+            or intelligence.get("expertise") != "on"
+            or not isinstance(statuses, list)
+            or not statuses
+            or not inputs.skills
+        ):
+            return inputs, consulted
+        allowed = [str(item) for item in statuses]
+        index, skills = self._expertise, inputs.skills
+        signals = Signals(
+            latest=inputs.owner_said,
+            earlier=[
+                str(item.get("text", ""))
+                for item in inputs.history
+                if isinstance(item, Mapping) and item.get("class") == "OWNER_SAID"
+            ],
+            goals=inputs.goals,
+            focus=inputs.goal_focus,
+            business=[
+                str(item.get("value", ""))
+                for item in inputs.facts
+                if isinstance(item, Mapping)
+                and isinstance(item.get("value"), str)
+                and item.get("kind") in ("SAID", "OBSERVED", "CONFIRMED", "OWNER_SAID")
+            ],
+        )
+        try:
+            consulted.extend(index.shortlist(signals, skills, allowed))
+            available = index.available(skills, allowed, [item.skill_id for item in consulted])
+        except Exception:
+            logger.warning("Expertise selection failed: the turn goes on without it", exc_info=True)
+            return inputs, []
+
+        def loader(requested: Sequence[str]) -> list[dict[str, str]]:
+            """The reasoner's own request: the guidance of the skills it named that are consultable and not yet loaded."""
+            fetched = index.fetch(requested, skills, allowed, [item.skill_id for item in consulted])
+            consulted.extend(fetched)
+            return [item.for_request() for item in fetched]
+
+        port.use_expertise(loader)
+        if not consulted and not available:
+            return inputs, consulted
+        inputs = replace(inputs, expertise=tuple(item.for_request() for item in consulted), expertise_available=tuple(available))
+        port.use_inputs(inputs)
+        return inputs, consulted
 
     def _with_turn_knowledge(
         self, port: EmployedModelPort, inputs: TurnInputs, relationship_id: str, run_id: str, language: str, now: Any
@@ -645,6 +744,7 @@ class EmployedLoopRuntime:
             layer=reasoner_pin,
         )
         inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
+        inputs, consulted = self._with_expertise(port, inputs)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         gate = TextGate(
@@ -707,6 +807,7 @@ class EmployedLoopRuntime:
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
                 *self._skill_checks(inputs, verified),
             ),
+            salvage=self._plan_salvage(inputs, verified),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
@@ -781,6 +882,7 @@ class EmployedLoopRuntime:
             verdicts,
             reasoning_spend,
             list(port.owner_points),
+            [item.for_record() for item in consulted],
         )
 
 

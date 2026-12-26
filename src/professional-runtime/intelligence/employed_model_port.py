@@ -17,7 +17,7 @@ import logging
 import re
 import threading
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
 from uuid import UUID, uuid5
@@ -34,6 +34,9 @@ PURPOSE = "PROFESSIONAL_REASONING"
 LAYER = "professional_reasoner@1"
 BUDGET_SPENT = "BUDGET_SPENT"
 ESTIMATE_UNAVAILABLE = "ESTIMATE_UNAVAILABLE"
+MAXIMUM_EXPERTISE_REQUESTS = (
+    6  # how many skills the reasoner may name in one request for expertise; the loader applies the professional's own bound
+)
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
@@ -138,6 +141,8 @@ class EmployedModelPort:
         self.current: tuple[str, str, int] | None = None
         self.request_digests: dict[int, str] = {}
         self.owner_points: list[dict[str, str]] = []
+        self._expertise_loader: Callable[[Sequence[str]], Sequence[Mapping[str, Any]]] | None = None
+        self._expertise_asked = False
 
     @property
     def spent_paise(self) -> int:
@@ -172,7 +177,42 @@ class EmployedModelPort:
     def repair(self, context: Mapping[str, Any], reasons: Sequence[str]) -> Mapping[str, Any] | None:
         return self._ask(context, list(reasons))
 
+    def use_expertise(self, loader: Callable[[Sequence[str]], Sequence[Mapping[str, Any]]] | None) -> None:
+        """How the reasoner's own request for expertise is answered within the turn: the loader returns the guidance (request form) for the skill ids it
+        names that are consultable and not yet consulted. None means the reasoner cannot ask."""
+        self._expertise_loader = loader
+
     def _ask(self, context: Mapping[str, Any], reasons: list[str]) -> Mapping[str, Any] | None:
+        """One governed reasoning call; when the reasoner answers that it first needs the expertise of listed skills (`needsExpertise`), that guidance is
+        added to the inputs and the reasoner is asked again, once, in the same turn and under the same reservation (the second call is estimated and
+        charged like any other, and is skipped when the allowance does not cover it). The request travels beside the step, never through it."""
+        proposal, requested = self._ask_once(context, reasons)
+        loader = getattr(self, "_expertise_loader", None)
+        if proposal is None or not requested or loader is None or getattr(self, "_expertise_asked", False):
+            return proposal
+        self._expertise_asked = True
+        try:
+            guidance = list(loader(requested))
+        except Exception:
+            logger.warning("Expertise request could not be answered: the reasoner's answer stands", exc_info=True)
+            return proposal
+        if not guidance:
+            return proposal
+        loaded = {str(item.get("skillId")) for item in guidance}
+        self._inputs = replace(
+            self._inputs,
+            expertise=(*self._inputs.expertise, *guidance),
+            expertise_available=tuple(
+                item for item in self._inputs.expertise_available if str(item.get("skillId")) not in loaded
+            ),
+        )
+        try:
+            again, _ignored = self._ask_once(context, reasons)
+        except ModelStopped:
+            return proposal
+        return again if again is not None else proposal
+
+    def _ask_once(self, context: Mapping[str, Any], reasons: list[str]) -> tuple[Mapping[str, Any] | None, list[str]]:
         if self._finished or self._now() >= self._reservation.expires_at:
             raise ModelStopped(BUDGET_SPENT)
         relationship_id = str(context.get("relationshipId", ""))
@@ -206,7 +246,14 @@ class EmployedModelPort:
             # A proposal to remember what the owner said travels beside the step, never through it: the planner's closed schema does not see it.
             proposal = dict(proposal)
             self._collect_owner_points(proposal.pop("ownerPoints"))
-        return proposal
+        requested: list[str] = []
+        if proposal is not None and "needsExpertise" in proposal:
+            proposal = dict(proposal)
+            raw = proposal.pop("needsExpertise")
+            requested = (
+                [str(item) for item in raw if isinstance(item, str)][:MAXIMUM_EXPERTISE_REQUESTS] if isinstance(raw, list) else []
+            )
+        return proposal, requested
 
     def _collect_owner_points(self, raw: Any) -> None:
         known = {str(fact.get("key")) for fact in self._inputs.facts if isinstance(fact, Mapping) and fact.get("key")}

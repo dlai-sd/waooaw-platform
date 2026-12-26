@@ -26,6 +26,9 @@ COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/skill-blocks.v1
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/domain-packs/general_local_business.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/dental_clinic.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/beauty_artist.induction.v1.json src/digital-marketing-agent/contracts/domain-packs/restaurant.induction.v1.json ./agent-data/declared/domain-packs/
 # WC-225 PR D: the trade-specific owner-text guard data, read as data by the generic text gate.
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/domain-guards/ ./agent-data/declared/domain-guards/
+# WC-228: the professional's admitted skill expertise: its index, and the instruction layers the index points at (only their EXPERTISE section is ever read).
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/skill-expertise.v1.json ./agent-data/declared/
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/prompt-layers/skill_customer_profiling.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_listings_and_citations.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_website_development.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_paid_advertising.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_account_setup_health.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_lead_sources.l4.md ./agent-data/declared/skill-layers/
 USER waooaw
 RUN python -c "import main"
 EXPOSE 5003 5443

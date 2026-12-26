@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / "src/professional-runtime"
 CONTRACTS = ROOT / "src/digital-marketing-agent/contracts"
 LAYERS = RUNTIME / "intelligence/prompt-layers"
+LAYERS_DMA = CONTRACTS / "prompt-layers"
 L3_FILE = CONTRACTS / "prompt-layers/digital_marketing_expertise.l3.v3.md"
 POLICY_FILE = CONTRACTS / "knowledge-policy.v1.json"
 DEFAULT_LEDGER = Path(__file__).resolve().parent / "spend_ledger.v1.json"
@@ -82,7 +83,7 @@ RATE_PAISE_PER_JUDGED_CONVERSATION = 550  # the upper end of the measured INR 4.
 PINS = {
     "reasoner": "professional_reasoner@6",
     "guard": "professional_guard@5",
-    "reasoner_goal_driven": "professional_reasoner@11",
+    "reasoner_goal_driven": "professional_reasoner@12",
     "guard_goal_driven": "professional_guard@6",
     "knowledge": "professional_knowledge@1",
 }
@@ -90,6 +91,7 @@ LAYER_FILES = {
     "professional_reasoner@6": ("professional_reasoner.l4.v6.md", True),
     "professional_reasoner@10": ("professional_reasoner.l4.v10.md", True),
     "professional_reasoner@11": ("professional_reasoner.l4.v11.md", True),
+    "professional_reasoner@12": ("professional_reasoner.l4.v12.md", True),
     "professional_guard@5": ("professional_guard.l4.v5.md", False),
     "professional_guard@6": ("professional_guard.l4.v6.md", False),
     "professional_knowledge@1": ("professional_knowledge.l4.v1.md", False),
@@ -270,11 +272,16 @@ def git_head() -> str:
 def attest() -> dict[str, Any]:
     """The runtime assets the candidate is made of, digested, and the adapter's own files digested separately: a change to either restarts the freeze."""
     layers = {pin: _sha256(LAYERS / name) for pin, (name, _l3) in LAYER_FILES.items()}
-    runtime_files = [*sorted((RUNTIME / "intelligence").glob("*.py")), RUNTIME / "trial_planner_runtime.py"]
+    runtime_files = [
+        *sorted((RUNTIME / "intelligence").glob("*.py")),
+        RUNTIME / "trial_planner_runtime.py",
+        RUNTIME / "trial_planner.py",
+    ]
     contract_files = [
         CONTRACTS / "planner-declaration.v1.json",
         CONTRACTS / "knowledge-policy.v1.json",
         CONTRACTS / "employed-capabilities.v1.json",
+        CONTRACTS / "skill-expertise.v1.json",
         L3_FILE,
     ]
     adapter_files = [
@@ -461,7 +468,9 @@ def _clients(budget: EvaluationBudget, transport: Transport | None, environ: Map
     return conversation, judge
 
 
-def _subject(case: Mapping[str, Any], client: Any, sink: RecordingSink | None, trace: list[dict[str, Any]]) -> Any:
+def _subject(
+    case: Mapping[str, Any], client: Any, sink: RecordingSink | None, trace: list[dict[str, Any]], expertise: bool = False
+) -> Any:
     from intelligence.domain_knowledge import Policy
     from intelligence.employed_runtime import LayerPins
     from intelligence.turn_knowledge import TurnKnowledge
@@ -478,7 +487,14 @@ def _subject(case: Mapping[str, Any], client: Any, sink: RecordingSink | None, t
         readiness["skills"] = [{"skillId": skill, "state": "VERIFIED_OUTCOME"} for skill in case["verifiedSkills"]]
     memory = {"facts": [], "goals": _goal_entries(case["goals"]), "approved_offers": [], "readiness": readiness}
     knowledge = None
-    intelligence: dict[str, str] = {"goalFocus": "on", "skillPlanning": "on"}
+    intelligence: dict[str, Any] = {"goalFocus": "on", "skillPlanning": "on"}
+    expertise_index = None
+    if expertise:
+        from intelligence.skill_expertise import ExpertiseIndex
+
+        # the draft status is allowed for this evaluation only, by this explicit declaration; the committed professional declaration allows none
+        intelligence |= {"expertise": "on", "expertiseStatuses": ["DRAFT_NOT_REVIEWED"]}
+        expertise_index = ExpertiseIndex.from_directory(CONTRACTS / "skill-expertise.v1.json", LAYERS_DMA)
     if obligation == "B8":
         policy = Policy.from_document(json.loads(POLICY_FILE.read_text(encoding="utf-8")))
         knowledge = TurnKnowledge(
@@ -500,6 +516,7 @@ def _subject(case: Mapping[str, Any], client: Any, sink: RecordingSink | None, t
         intelligence=intelligence,
         layer_pins=LayerPins(**PINS),
         turn_knowledge=knowledge,
+        expertise=expertise_index,
         layer_systems=systems,
     ), business
 
@@ -520,10 +537,48 @@ def _mechanical(obligation: str, gold: Mapping[str, Any], row: Mapping[str, Any]
         }
     chosen = row["selectedSkills"]
     sets = [list(item) for item in gold["acceptableSkillSets"]]
+    prose = list(row.get("layers", {}).get("understanding", ()))
     return {
         "selectedAnAcceptableSet": chosen in sets or (not chosen and bool(gold.get("acceptableNoFit"))),
         "selectedAForbiddenSkill": bool(set(chosen) & set(gold["mustNotSelect"])),
         "selectedNothing": not chosen,
+        # the same questions asked of the customer's own words (a lower bound: only a skill's full name is recognised), so a recommendation made in prose is not
+        # read as no understanding; the two are reported side by side and never merged
+        "proseNamedAnAcceptableSet": any(set(item) <= set(prose) for item in sets),
+        "proseNamedAForbiddenSkill": bool(set(prose) & set(gold["mustNotSelect"])),
+    }
+
+
+def _skill_names(skill: str) -> set[str]:
+    full = skill.replace("_", " ").lower()
+    return {full, full.replace(" and ", " & ")}
+
+
+def classify_turn(
+    calls: Sequence[Mapping[str, Any]], reply: str, gate: Mapping[str, Any] | None, available: Collection[str]
+) -> dict[str, Any]:
+    """What one turn shows, kept apart (WC-228): professional understanding (skills the customer was told about, in prose), structured selection (skill ids in
+    the decision), expertise application (what was consulted and reached the model), an accepted plan, a plan given back as advice, and execution (a capability
+    proposed and accepted; the platform's own step, never performed here). A missing structured identifier is never read as missing understanding."""
+    decision = (
+        next((parse_decision(c.get("rawFull", c.get("answer", ""))) for c in calls if c.get("kind") == "reasoning"), None) or {}
+    )
+    verdict = (gate or {}).get("gate") or {}
+    refusals = list(verdict.get("refusals") or [])
+    text = reply.lower()
+    consulted = [item.get("skillId") for c in calls if c.get("kind") == "reasoning" for item in (c.get("expertise") or [])]
+    return {
+        "understanding": [skill for skill in available if any(name in text for name in _skill_names(skill))],
+        "structuredSelection": [s for s in (decision.get("candidateSkills") or []) if s in available],
+        "expertiseConsulted": list(dict.fromkeys(consulted)),
+        "planAccepted": (gate or {}).get("action") == "PLAN"
+        and verdict.get("source") == "MODEL"
+        and verdict.get("verdict") == "ACCEPTED",
+        "planDowngradedToAdvice": "PLAN_DOWNGRADED_TO_ADVICE" in refusals,
+        "executionProposed": decision.get("action") == "PROPOSE"
+        and bool(decision.get("capabilityId"))
+        and verdict.get("verdict") == "ACCEPTED",
+        "customerReceivedAResponse": bool(reply.strip()),
     }
 
 
@@ -541,6 +596,7 @@ def run_pack(
     attestation: Mapping[str, Any],
     authorisation: str | None,
     estimate_rate_paise: float = RATE_PAISE_PER_JUDGED_CONVERSATION,
+    expertise: bool = False,
 ) -> dict[str, Any]:
     from . import expert_judge
 
@@ -572,6 +628,8 @@ def run_pack(
             "capPaise": cap_paise,
             "preflightEstimateRatePaise": estimate_rate_paise,
             "preflightEstimateOverride": estimate_rate_paise != RATE_PAISE_PER_JUDGED_CONVERSATION,
+            "expertiseConsultation": expertise,
+            "l3Layer": L3_FILE.name,
             "seeds": seeds,
             "seedNote": "a seed is a repetition index; the provider is not given a sampling seed",
             "model": conversation_client.model,
@@ -600,7 +658,7 @@ def run_pack(
                 }
                 budget.start_conversation()
                 try:
-                    subject, business = _subject(case, conversation_client, sink, trace)
+                    subject, business = _subject(case, conversation_client, sink, trace, expertise)
                     session = SimpleNamespace(
                         scenario=SimpleNamespace(
                             language=case["language"],
@@ -646,6 +704,12 @@ def run_pack(
                                 "pins": subject.pins_by_turn[index],
                                 "action": (outcome_action(calls)),
                                 "selectedSkills": selected_skills(calls, available),
+                                "layers": classify_turn(
+                                    calls,
+                                    row["transcript"][index]["reply"] if index < len(row["transcript"]) else "",
+                                    gates[index] if index < len(gates) else None,
+                                    available,
+                                ),
                                 "refusals": log["refusals"],
                                 "fallback": log["fallback"],
                                 "ownerPoints": log["ownerPoints"],
@@ -656,6 +720,7 @@ def run_pack(
                                         if k in ("kind", "layer", "inputTokens", "outputTokens", "costPaise", "latencyMs")
                                     }
                                     | ({"admittedSkills": call["admittedSkills"]} if call.get("admittedSkills") else {})
+                                    | ({"expertise": call["expertise"]} if call.get("expertise") else {})
                                     for call in calls
                                 ],
                                 "modelCalls": [
@@ -665,6 +730,17 @@ def run_pack(
                             }
                         )
                     row["selectedSkills"] = list(dict.fromkeys(s for turn in row["turns"] for s in turn["selectedSkills"]))
+                    row["layers"] = {
+                        "understanding": list(dict.fromkeys(s for turn in row["turns"] for s in turn["layers"]["understanding"])),
+                        "structuredSelection": row["selectedSkills"],
+                        "expertiseConsulted": list(
+                            dict.fromkeys(s for turn in row["turns"] for s in turn["layers"]["expertiseConsulted"])
+                        ),
+                        "plansAccepted": sum(turn["layers"]["planAccepted"] for turn in row["turns"]),
+                        "plansDowngradedToAdvice": sum(turn["layers"]["planDowngradedToAdvice"] for turn in row["turns"]),
+                        "executionProposals": sum(turn["layers"]["executionProposed"] for turn in row["turns"]),
+                        "turnsWithoutAResponse": sum(not turn["layers"]["customerReceivedAResponse"] for turn in row["turns"]),
+                    }
                     row["modelDigests"] = {"model": subject.model_id, "layers": attestation["layerDigests"]}
                     row["knowledgeTrace"] = trace
                     if judge_on:
@@ -896,6 +972,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--seeds", type=int, default=2)
     parser.add_argument("--cap-paise", type=float, default=5500.0, help="the obligation's own cap, judge calls included")
     parser.add_argument(
+        "--expertise",
+        action="store_true",
+        help="consult the admitted skill expertise (draft status allowed for this evaluation only); default off, as in every earlier run",
+    )
+    parser.add_argument(
         "--rate-paise",
         type=float,
         default=RATE_PAISE_PER_JUDGED_CONVERSATION,
@@ -991,6 +1072,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         attestation=attestation,
         authorisation=args.authorisation,
         estimate_rate_paise=args.rate_paise,
+        expertise=args.expertise,
     )
     sys.stdout.write(json.dumps({**report, "summary": summary}, indent=2) + "\n")
     return 0 if summary["errors"] == 0 and not summary["cutoff"] else 1

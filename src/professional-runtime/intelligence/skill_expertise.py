@@ -1,0 +1,276 @@
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R049 (dynamic professional expertise: consult, discover, apply within the turn)
+# Constitutional basis: C-059, C-101
+"""Admitted skill expertise for the employed reasoner: what the professional knows how to do well, consulted within the same turn.
+
+The compact skill lines tell the reasoner what a skill is for; they do not tell it how a good practitioner does the work. A skill's own instruction layer holds
+execution contracts (output formats, evidence ids), which are not advice. This module reads the ONE section of that layer that the skill's owner marked as
+consultable expertise (`## EXPERTISE`), through an index of admitted assets.
+
+Discovery is the reasoner's. Two routes put expertise in front of it, and neither is the only one:
+  * a shortlist, as an ASSIST: the platform pre-loads the few skills the turn's own signals point at (the confirmed goals and the goal reading, the owner's
+    latest words, what the owner said earlier, what the platform knows of the business, and the unverified prerequisites of those skills). Matching the
+    owner's words against a skill's declared topics is one signal among these, never the whole selection, and it can only ADD guidance, never withhold it;
+  * the reasoner's own request: every consultable skill not yet loaded is offered as a catalogue (`expertiseAvailable`: skill and what it is for), and the
+    reasoner names the ones it needs (`needsExpertise`). The platform returns their guidance and the reasoner answers again, once, in the same turn.
+    A paraphrase that names no skill and matches no topic is therefore still discoverable by the reasoner's own understanding.
+
+Three separations hold, each by construction:
+  * consulting is not executing: a skill is consultable when it is ADMITTED for the relationship, whatever its `execution` word is (recommend-only skills are
+    the ones advice is most needed for); whether it can be started is read from the same view and is never changed here;
+  * an asset is used only when it is admitted at an allowed review status and its digest matches the index (a draft is never promoted: the allowed statuses are
+    a setting of the professional, empty unless declared);
+  * nothing here names a profession, a skill or a trade: the professional's index supplies the assets and the words that make one relevant.
+
+The bounds (how many skills the shortlist loads, how many the reasoner may request, how much text each carries) are resource-control defaults the professional's
+index may set; the ceilings below are only a safety backstop. They are not an architectural limit on how many skills a professional can have."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import re
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+SCHEMA = "waooaw.skill-expertise/v1"
+SECTION_HEADER = re.compile(r"^## (?P<name>.+?)\s*$", re.MULTILINE)
+DEFAULT_MAXIMUM_SKILLS = 3
+DEFAULT_MAXIMUM_REQUESTED = 3
+DEFAULT_MAXIMUM_CHARACTERS = 1800
+CEILING_SKILLS = 12
+CEILING_CHARACTERS = 4000
+MAXIMUM_ABOUT_CHARACTERS = 160
+VERIFIED = "VERIFIED"
+
+
+@dataclass(frozen=True)
+class ExpertiseAsset:
+    skill_id: str
+    layer: str
+    status: str
+    digest: str
+    text: str
+    topics: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Consulted:
+    """What was consulted for one turn: the words the reasoner receives, and what is kept for the record (never the text itself)."""
+
+    skill_id: str
+    layer: str
+    digest: str
+    status: str
+    execution: str
+    reason: str
+    text: str
+
+    def for_request(self) -> dict[str, str]:
+        return {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
+
+    def for_record(self) -> dict[str, str]:
+        return {
+            "skillId": self.skill_id,
+            "layer": self.layer,
+            "digest": self.digest,
+            "status": self.status,
+            "execution": self.execution,
+            "why": self.reason,
+        }
+
+
+@dataclass(frozen=True)
+class Signals:
+    """Everything the turn knows that bears on which expertise matters, kept apart so each carries its own weight and none decides alone."""
+
+    latest: str = ""
+    earlier: Sequence[str] = ()  # what the owner said before, newest last
+    goals: Sequence[Mapping[str, Any]] = ()
+    focus: Sequence[Mapping[str, Any]] = ()
+    business: Sequence[str] = ()  # what the platform holds about the business, as plain words
+
+
+def section_text(layer_text: str, name: str) -> str | None:
+    """The body of one `## NAME` section of a layer, or None when it has none."""
+    matches = list(SECTION_HEADER.finditer(layer_text))
+    for position, match in enumerate(matches):
+        if match.group("name").strip().upper() == name.upper():
+            end = matches[position + 1].start() if position + 1 < len(matches) else len(layer_text)
+            body = layer_text[match.end() : end].strip()
+            return body or None
+    return None
+
+
+def digest_of(text: str) -> str:
+    return "sha256:" + hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+
+
+def _words(text: str) -> str:
+    return " " + re.sub(r"[^\w]+", " ", text.lower()).strip() + " "
+
+
+def _hits(asset: ExpertiseAsset, text: str) -> int:
+    said = _words(text)
+    return sum(1 for topic in asset.topics if f" {_words(topic).strip()} " in said)
+
+
+@dataclass
+class ExpertiseIndex:
+    """The professional's admitted expertise assets. Loading is fail-closed per asset: an asset that is missing, has no expertise section or does not match its
+    pinned digest is not served, and is listed in `rejected` so the reason is never silent."""
+
+    assets: Mapping[str, ExpertiseAsset]
+    maximum_skills: int = DEFAULT_MAXIMUM_SKILLS
+    maximum_requested: int = DEFAULT_MAXIMUM_REQUESTED
+    maximum_characters: int = DEFAULT_MAXIMUM_CHARACTERS
+    rejected: list[dict[str, str]] = field(default_factory=list)
+
+    @classmethod
+    def from_directory(cls, index_file: Path, layers_directory: Path) -> ExpertiseIndex:
+        try:
+            document = json.loads(index_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return cls({})
+        if not isinstance(document, Mapping) or document.get("schema") != SCHEMA:
+            return cls({})
+        limits = document.get("limits") if isinstance(document.get("limits"), Mapping) else {}
+        assets: dict[str, ExpertiseAsset] = {}
+        rejected: list[dict[str, str]] = []
+        for item in document.get("skills", ()):
+            if not isinstance(item, Mapping) or not isinstance(item.get("skillId"), str):
+                continue
+            skill = str(item["skillId"])
+            try:
+                text = (layers_directory / str(item["file"])).read_text(encoding="utf-8")
+            except (OSError, KeyError):
+                rejected.append({"skillId": skill, "why": "ASSET_MISSING"})
+                continue
+            body = section_text(text, str(item.get("section", "EXPERTISE")))
+            if body is None:
+                rejected.append({"skillId": skill, "why": "NO_EXPERTISE_SECTION"})
+                continue
+            if digest_of(body) != item.get("sha256"):
+                rejected.append({"skillId": skill, "why": "DIGEST_MISMATCH"})
+                continue
+            assets[skill] = ExpertiseAsset(
+                skill,
+                str(item.get("layer", "")),
+                str(item.get("reviewStatus", "")),
+                digest_of(body),
+                body,
+                tuple(str(topic).lower() for topic in item.get("topics", ()) if isinstance(topic, str) and topic.strip()),
+            )
+
+        def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
+            try:
+                return min(ceiling, max(floor, int(limits.get(name, default))))
+            except (TypeError, ValueError):
+                return default
+
+        return cls(
+            assets,
+            bound("maximumSkills", DEFAULT_MAXIMUM_SKILLS, CEILING_SKILLS),
+            bound("maximumRequested", DEFAULT_MAXIMUM_REQUESTED, CEILING_SKILLS),
+            bound("maximumCharacters", DEFAULT_MAXIMUM_CHARACTERS, CEILING_CHARACTERS, 200),
+            rejected,
+        )
+
+    # ---- what may be consulted -----------------------------------------------------------------------------------------------------------
+    def consultable(
+        self, skills: Sequence[Mapping[str, Any]], statuses: Collection[str]
+    ) -> dict[str, tuple[ExpertiseAsset, Mapping[str, Any]]]:
+        """The assets of skills that are ADMITTED (they appear in the admitted skill views) at an allowed review status, with the view of each. The `execution`
+        word plays no part: a skill that can only be recommended is consultable, because consulting is not executing."""
+        allowed = set(statuses)
+        views = {
+            str(item["skillId"]): item for item in skills if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
+        }
+        return {
+            skill: (asset, views[skill]) for skill, asset in self.assets.items() if skill in views and asset.status in allowed
+        }
+
+    def _consulted(self, asset: ExpertiseAsset, view: Mapping[str, Any], reason: str) -> Consulted:
+        text = (
+            asset.text if len(asset.text) <= self.maximum_characters else asset.text[: self.maximum_characters].rsplit("\n", 1)[0]
+        )
+        return Consulted(asset.skill_id, asset.layer, asset.digest, asset.status, str(view.get("execution", "")), reason, text)
+
+    # ---- route 1: the shortlist (an assist) ----------------------------------------------------------------------------------------------
+    def shortlist(self, signals: Signals, skills: Sequence[Mapping[str, Any]], statuses: Collection[str]) -> list[Consulted]:
+        """The few skills the turn's own signals point at, most relevant first. Several signals count, and the owner's topic words are only one of them; a
+        turn with no signal at all returns nothing here and the reasoner can still ask (route 2)."""
+        usable = self.consultable(skills, statuses)
+        if not usable:
+            return []
+        score: dict[str, int] = {}
+        why: dict[str, str] = {}
+
+        def add(skill: str, points: int, reason: str) -> None:
+            if skill in usable and points:
+                score[skill] = score.get(skill, 0) + points
+                why.setdefault(skill, reason)
+
+        for goal in signals.goals:
+            if isinstance(goal, Mapping):
+                if isinstance(goal.get("skill"), str):
+                    add(goal["skill"], 3, "GOAL_SKILL")
+                goal_text = " ".join(str(goal.get(key, "")) for key in ("line", "title", "target"))
+                for skill, (asset, _view) in usable.items():
+                    add(skill, min(_hits(asset, goal_text), 2), "GOAL_WORDS")
+        for reading in signals.focus:
+            if isinstance(reading, Mapping):
+                if isinstance(reading.get("skill"), str):
+                    add(reading["skill"], 2, "GOAL_READING")
+                for planned in reading.get("plan", ()) or ():
+                    if isinstance(planned, str):
+                        add(planned, 1, "GOAL_PLAN")
+        earlier = " . ".join(signals.earlier[-4:])
+        business = " . ".join(signals.business[:20])
+        for skill, (asset, _view) in usable.items():
+            add(skill, 2 * min(_hits(asset, signals.latest), 3), "OWNER_WORDS")
+            add(skill, min(_hits(asset, earlier), 2), "EARLIER_CONVERSATION")
+            add(skill, min(_hits(asset, business), 1), "BUSINESS_CONTEXT")
+        leaders = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
+        for skill in list(leaders):
+            for need in usable[skill][1].get("needs", ()) or ():
+                if isinstance(need, Mapping) and need.get("state") != VERIFIED and isinstance(need.get("skillId"), str):
+                    add(need["skillId"], 1, "PREREQUISITE")
+        ranked = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
+        return [self._consulted(usable[skill][0], usable[skill][1], why[skill]) for skill in ranked]
+
+    # ---- route 2: the reasoner's own request ---------------------------------------------------------------------------------------------
+    def available(
+        self, skills: Sequence[Mapping[str, Any]], statuses: Collection[str], loaded: Collection[str] = ()
+    ) -> list[dict[str, str]]:
+        """The catalogue the reasoner chooses from: every consultable skill not yet loaded, and what it is for (never its guidance)."""
+        skip = set(loaded)
+        return [
+            {"skillId": skill, "about": str(view.get("line", "")).strip()[:MAXIMUM_ABOUT_CHARACTERS]}
+            for skill, (_asset, view) in sorted(self.consultable(skills, statuses).items())
+            if skill not in skip
+        ]
+
+    def fetch(
+        self,
+        requested: Sequence[str],
+        skills: Sequence[Mapping[str, Any]],
+        statuses: Collection[str],
+        loaded: Collection[str] = (),
+    ) -> list[Consulted]:
+        """The guidance for the skills the reasoner named: only skills that are consultable and not yet loaded, in the order named, up to the professional's
+        bound for requests. A name that is not on the catalogue returns nothing."""
+        usable = self.consultable(skills, statuses)
+        skip = set(loaded)
+        chosen: list[Consulted] = []
+        for skill in dict.fromkeys(requested):
+            if skill in usable and skill not in skip and len(chosen) < self.maximum_requested:
+                chosen.append(self._consulted(usable[skill][0], usable[skill][1], "REASONER_REQUEST"))
+        return chosen
+
+
+__all__ = ["Consulted", "ExpertiseAsset", "ExpertiseIndex", "Signals", "digest_of", "section_text"]

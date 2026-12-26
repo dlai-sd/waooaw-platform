@@ -21,7 +21,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
-from intelligence.engagement_policy import TEXT_REASONS, EngagementPolicy, TrialEngagementPolicy
+from intelligence.engagement_policy import STRUCTURAL_PLAN_REASONS, TEXT_REASONS, EngagementPolicy, TrialEngagementPolicy
 from planner_declaration import ACTIONS, Capability, PlannerDeclaration
 from trial_chase import ChaseDecision, ChasePolicy, ChasePrefs, MomentPolicy, MomentVerdict
 from trial_measure import KIND_OBSERVE, MEASURES
@@ -722,6 +722,8 @@ class TurnPlanner:
                         step = repaired
                     else:
                         refusals += verdict.reasons
+                        step, extra = self._salvage(repaired or proposed, verdict.reasons, wake, index, cap, context, known)
+                        refusals += extra
         except TimeoutError:
             return self._wait(wake, run_id, index, "TIMEOUT", context, result, "wait.line"), True
         except ModelStopped as stopped:
@@ -784,6 +786,35 @@ class TurnPlanner:
                 )
             step, verdict = ProposedStep("WAIT", source="SCORER"), GateVerdict(True)
         return await self._execute(wake, run_id, index, step, verdict, context, run_facts, observed, refusals, repairs, result)
+
+    def _salvage(
+        self,
+        refused: ProposedStep | None,
+        reasons: Sequence[str],
+        wake: Wake,
+        index: int,
+        cap: int,
+        context: PlannerContext,
+        known: Collection[str],
+    ) -> tuple[ProposedStep | None, list[str]]:
+        """A step refused ONLY for the structure of its plan (an invalid skill sequence) still held advice. The policy may give back that advice as a plain
+        advice step with what the refusal was about removed; it then passes the same gate as any step (text gate, linter, policy), so nothing the plan could
+        start is started and no unsafe wording is shown. Any other refusal, or a policy with no way to salvage, leaves the step refused as before.
+        Returns the step (or None) and the reasons to add to the record: the downgrade, or the text reasons that stopped it."""
+        hook = getattr(self._policy, "salvage", None)
+        if hook is None or refused is None or not reasons or not set(reasons) <= STRUCTURAL_PLAN_REASONS:
+            return None, []
+        try:
+            advice = hook(refused, reasons)
+        except Exception:
+            logger.warning("Plan salvage raised: the refusal stands", exc_info=True)
+            return None, []
+        if advice is None:
+            return None, []
+        verdict = self._check(advice, [], wake, index, cap, context, known)
+        if verdict.accepted:
+            return advice, ["PLAN_DOWNGRADED_TO_ADVICE"]
+        return None, [reason for reason in verdict.reasons if reason in TEXT_REASONS]
 
     def _check(
         self,

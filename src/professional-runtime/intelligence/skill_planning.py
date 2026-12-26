@@ -221,6 +221,51 @@ def validate_sequence(
     return violations
 
 
+def invalid_skills(
+    catalogue: Mapping[str, SkillInfo],
+    sequence: Sequence[str],
+    *,
+    done: Collection[str] = (),
+    availability: Mapping[str, str] | None = None,
+) -> set[str]:
+    """The skills a rejected composition cannot stand behind: the ones `validate_sequence` found a violation for. A valid composition has none."""
+    return {item["skill"] for item in validate_sequence(catalogue, sequence, done=done, availability=availability)}
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+# a sentence that opens by leaning on what came before it: kept alone after the thing it leaned on is removed, it reads as a fragment
+_DEPENDENT_OPENING = re.compile(
+    r"^\s*(?:[-*\d.)]+\s*)?(?:then|next|after that|afterwards|finally|also|and|but|so|therefore|this|that|these|those|it|they|which|"
+    r"second(?:ly)?|third(?:ly)?|once (?:that|this|it)|with that|in that case|for that|to do that|that way|meanwhile)\b",
+    re.IGNORECASE,
+)
+MINIMUM_KEPT_SHARE = (
+    0.25  # what is left must still be a real part of the advice, or it is a stray fragment and nothing is given back
+)
+
+
+def without_sentences_naming(text: str, skills: Collection[str]) -> str:
+    """The advice that stands without the rejected recommendation, or "" when nothing coherent is left. A sentence that names one of `skills` (by its words,
+    `LISTINGS_AND_CITATIONS` as "listings and citations") is removed; so is a sentence that only leans on a removed one ("Then ...", "This ...", "It ..."),
+    and a lead-in that introduced what was removed (a sentence ending in a colon). What remains is kept in its own order, and it is given back only when it
+    is a whole thought (at least one full sentence) and still most of what was said, never a few stray lines."""
+    names = [skill.replace("_", " ").lower() for skill in skills]
+    parts = [part.strip() for part in _SENTENCE_END.split(text.strip()) if part.strip()]
+    removed = [any(name in part.lower() for name in names) for part in parts]
+    for position, part in enumerate(parts):
+        if removed[position]:
+            continue
+        leans = position > 0 and removed[position - 1] and _DEPENDENT_OPENING.match(part) is not None
+        orphan_lead_in = part.endswith(":") and all(removed[position + 1 :] or [True])
+        if leans or orphan_lead_in:
+            removed[position] = True
+    kept = [part for part, gone in zip(parts, removed, strict=True) if not gone]
+    result = " ".join(kept)
+    if not kept or not re.search(r"[.!?]$", kept[-1]) or len(result) < MINIMUM_KEPT_SHARE * len(" ".join(parts)):
+        return ""
+    return result
+
+
 def replan(
     catalogue: Mapping[str, SkillInfo],
     previous: Sequence[str],
@@ -333,9 +378,11 @@ __all__ = [
     "Step",
     "catalogue_size",
     "compact_catalogue",
+    "invalid_skills",
     "plan_for",
     "replan",
     "shortlist",
     "skill_plan_check",
     "validate_sequence",
+    "without_sentences_naming",
 ]

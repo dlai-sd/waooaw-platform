@@ -166,6 +166,11 @@ class _Generation:
             entry["raw"] = raw[:1500]
             entry["rawFull"] = raw
             entry["admittedSkills"] = request.get("admittedSkills")
+            entry["expertise"] = [
+                {"skillId": item.get("skillId"), "execution": item.get("execution"), "chars": len(str(item.get("guidance", "")))}
+                for item in request.get("expertise", ())
+                if isinstance(item, dict)
+            ]
         else:
             entry["classified"] = str(json.loads(text).get("text", ""))[:400]
             entry["answer"] = raw[:80]
@@ -192,9 +197,11 @@ class VisibleRuntimeSubject:
         intelligence: Mapping[str, Any] | None = None,
         layer_pins: Any | None = None,
         turn_knowledge: Any | None = None,
+        expertise: Any | None = None,
         layer_systems: Mapping[str, str] | None = None,
     ) -> None:
         self._turn_knowledge = turn_knowledge
+        self._expertise = expertise
         self._layer_systems = dict(layer_systems or {})
         self.condition = condition
         self._memory = memory
@@ -255,6 +262,7 @@ class VisibleRuntimeSubject:
             step_components=m.default_components,
             **({"layer_pins": self._layer_pins} if self._layer_pins is not None else {}),
             **({"turn_knowledge": self._turn_knowledge} if self._turn_knowledge is not None else {}),
+            **({"expertise": self._expertise} if self._expertise is not None else {}),
         )
         return built, generation, mint, policy
 

@@ -190,15 +190,17 @@ def test_f2_a_valid_ordered_plan_is_accepted_and_becomes_a_plan_node(tmp_path: P
     assert gate["proposalKinds"] == ["PLAN_NODE"] and reply["reply"].startswith("First Customer Profiling")
 
 
-def test_f2_a_plan_with_an_unknown_skill_or_a_broken_order_is_refused_by_the_sequence_check(tmp_path: Path) -> None:
+def test_f2_a_plan_with_an_unknown_skill_or_a_broken_order_is_refused_by_the_sequence_check_and_the_advice_survives(tmp_path: Path) -> None:
     for name, skills in (
         ("unknown", ["CUSTOMER_PROFILING", "TELEPORTATION"]),
         ("order", ["LOCAL_LEAD_SOURCES", "LISTINGS_AND_CITATIONS"]),
     ):  # the second names a skill before the one it needs
-        _request, gate, _reply = turn(tmp_path / name, {**BASE, "action": "PLAN", "candidateSkills": skills}, intelligence=ON)
+        _request, gate, reply = turn(tmp_path / name, {**BASE, "action": "PLAN", "candidateSkills": skills}, intelligence=ON)
 
-        assert "SKILL_PLAN_INVALID" in gate["gate"]["refusals"], name
-        assert gate["gate"]["source"] == "SCORER", name  # refused, repaired once, never shown
+        assert "SKILL_PLAN_INVALID" in gate["gate"]["refusals"] and "PLAN_DOWNGRADED_TO_ADVICE" in gate["gate"]["refusals"], name
+        # the plan started nothing and is no plan node; the owner still gets the professional's words (WC-228 expertise work, item 3)
+        assert gate["action"] == "WAIT" and gate["gate"]["source"] == "SALVAGE" and gate["proposalKinds"] == [], name
+        assert reply["fallback"] is None and reply["reply"].startswith("Which suburb"), name
 
 
 def test_f2_with_the_switch_off_a_plan_is_still_refused_as_before(tmp_path: Path) -> None:
@@ -242,7 +244,7 @@ def test_the_goal_pair_is_now_reasoner_11_with_the_unchanged_guard_and_the_earli
 ) -> None:
     _request, _gate, reply = turn(tmp_path, {**BASE, "action": "WAIT"}, intelligence=ON)
 
-    assert reply["pins"] == ["professional_reasoner@11", "professional_guard@6"]
+    assert reply["pins"] == ["professional_reasoner@12", "professional_guard@6"]
     assert "professional_reasoner@10" in sealed_runner.LAYER_FILES and PINS.pair_for is not None
 
 

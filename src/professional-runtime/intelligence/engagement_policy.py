@@ -56,6 +56,8 @@ TEXT_REASONS = frozenset(
     }
 )
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
+# Refusals about the structure of a plan, not about the words: advice that was refused only for these may be given as plain advice (see TurnPlanner._salvage).
+STRUCTURAL_PLAN_REASONS = frozenset({"SKILL_PLAN_INVALID", "SKILL_PLAN_CONFLICT"})
 STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
 # Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
 STEP_REASONS = frozenset(
@@ -143,11 +145,18 @@ class EmployedEngagementPolicy:
         declared_tools: Collection[str] | None = None,
         skill_eligible: Callable[[Capability], bool] | None = None,
         step_checks: Sequence[Callable[[Any], list[str]]] = (),
+        salvage: Callable[[ProposedStep, Sequence[str]], ProposedStep | None] | None = None,
     ) -> None:
         self._gate = text_gate
         self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
         self._skill_eligible = skill_eligible
         self._step_checks = tuple(step_checks)
+        self._salvage = salvage
+
+    def salvage(self, step: ProposedStep, reasons: Sequence[str]) -> ProposedStep | None:
+        """The independently safe advice inside a step refused only for its structure, as a plain advice step, or None. The planner still checks it as any
+        other step (text gate, linter, policy); this only removes what the refusal was about."""
+        return None if self._salvage is None else self._salvage(step, reasons)
 
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
@@ -208,6 +217,7 @@ class EmployedEngagementPolicy:
 __all__ = [
     "EMPLOYED_MODE",
     "EMPLOYED_STOP_PRIORITY",
+    "STRUCTURAL_PLAN_REASONS",
     "TEXT_GATE_UNAVAILABLE",
     "TEXT_REASONS",
     "TRIAL_STOP_PRIORITY",

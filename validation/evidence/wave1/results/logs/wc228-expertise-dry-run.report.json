@@ -1,0 +1,50 @@
+{
+  "pack": {
+    "sha256": "6dd30aa1b6f7f6fd51fe2e686f7e89d28d968a6a4b88536d75eb08e68628aa40",
+    "scenarios": 1
+  },
+  "plan": {
+    "scenarios": 1,
+    "seeds": 1,
+    "conversations": 1,
+    "estimatedPaise": 550,
+    "capPaise": 5500.0,
+    "fitsCap": true,
+    "estimateRatePaise": 550,
+    "estimateOverride": false,
+    "basis": "default INR 5.50 per judged conversation, the upper end measured in WC-228 (independent pack section 4)"
+  },
+  "attestation": {
+    "gitHead": "dd77f447a386fc1311dd58d31c209dd060541f8d",
+    "pins": {
+      "reasoner": "professional_reasoner@6",
+      "guard": "professional_guard@5",
+      "reasoner_goal_driven": "professional_reasoner@12",
+      "guard_goal_driven": "professional_guard@6",
+      "knowledge": "professional_knowledge@1"
+    },
+    "layerDigests": {
+      "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+      "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+      "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+      "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+      "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+      "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+      "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+    },
+    "runtimeDigest": "f6bef6d555fe13cdc47ebb9dc683b975a3d3392bf07ba4e94fc508d246835d8a",
+    "contractDigest": "d91d4990be1a15b44e36d29315f9483d5fc5b8f041d6ccb447e64528fa997185",
+    "adapterSha256": "e9c72316c54b1a38aff6ced0cbf9b69be1268995c53eb78e71fa09131039896f"
+  },
+  "summary": {
+    "rowType": "summary",
+    "obligation": "C7",
+    "conversations": 1,
+    "complete": 1,
+    "errors": 0,
+    "cutoff": null,
+    "spentPaise": 121.5,
+    "capPaise": 5500.0,
+    "evidenceClass": "DRY_RUN_SCRIPTED"
+  }
+}

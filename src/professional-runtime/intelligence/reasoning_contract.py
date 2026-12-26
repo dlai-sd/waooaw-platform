@@ -33,6 +33,10 @@ MAXIMUM_SETTLED_QUESTIONS = 8
 GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "unit", "cadence", "deadline", "priority")
 MAXIMUM_GOAL_FOCUS = 15
 MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
+MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request can carry; the professional's own bound (default 3) is lower and is a resource default
+MAXIMUM_EXPERTISE_CHARACTERS = 4000
+MAXIMUM_EXPERTISE_AVAILABLE = 60
+MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
 MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
@@ -83,6 +87,8 @@ REQUEST_KEYS = frozenset(
         "history",
         "settledQuestions",
         "goalFocus",
+        "expertise",
+        "expertiseAvailable",
         "limits",
         "policyContext",
     }
@@ -217,6 +223,12 @@ class TurnInputs:
     pending_items: Sequence[
         Mapping[str, Any]
     ] = ()  # pending entries with the goal, workstream and skill they belong to, as the platform served them: read to scope approvals, never sent as they are
+    expertise: Sequence[
+        Mapping[str, Any]
+    ] = ()  # admitted guidance consulted for this turn ({skillId, execution, guidance}): advice only, it changes no skill's `execution` and grants no authority
+    expertise_available: Sequence[
+        Mapping[str, Any]
+    ] = ()  # the other skills whose expertise the reasoner may ask for in this turn ({skillId, about}): a catalogue, never guidance
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -327,6 +339,28 @@ class ReasoningRequestBuilder:
         ]
         if settled:
             request["settledQuestions"] = settled
+        # present only when guidance was consulted, so a turn that consulted none is byte for byte the request it was before
+        guidance = [
+            {
+                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                "execution": str(item["execution"]) if _REASON_WORD.fullmatch(str(item.get("execution", ""))) else "UNKNOWN",
+                "guidance": tokens.scrub(str(item["guidance"]))[:MAXIMUM_EXPERTISE_CHARACTERS],
+            }
+            for item in list(inputs.expertise)[:MAXIMUM_EXPERTISE_SKILLS]
+            if isinstance(item, Mapping) and isinstance(item.get("skillId"), str) and str(item.get("guidance", "")).strip()
+        ]
+        if guidance:
+            request["expertise"] = guidance
+        available = [
+            {
+                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                "about": tokens.scrub(str(item.get("about", "")))[:MAXIMUM_EXPERTISE_ABOUT_CHARACTERS],
+            }
+            for item in list(inputs.expertise_available)[:MAXIMUM_EXPERTISE_AVAILABLE]
+            if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
+        ]
+        if available:
+            request["expertiseAvailable"] = available
         assert set(request) <= REQUEST_KEYS
         return request
 
@@ -492,6 +526,7 @@ def decision_schema() -> dict[str, Any]:
                 "escalateTo",
                 "learnedFrom",
                 "ownerPoints",
+                "needsExpertise",
             }
         ),
         "escalateTo": ["OWNER", "GUARDIAN", "OPERATOR"],

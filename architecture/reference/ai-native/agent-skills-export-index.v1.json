@@ -9,7 +9,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "account-setup-and-health",
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
-      "skillMdSha256": "56019f52ec0f4ef3426f485059bfd492e19186b322d1d57c27e6de7046d4151b",
+      "skillMdSha256": "c8b779dfd5a566848cb0dc3553f529b10359738e2007a7053bbe04b8a7404796",
       "skillVersion": "1.0.0"
     },
     {
@@ -121,7 +121,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "customer-profiling",
       "skillId": "CUSTOMER_PROFILING",
-      "skillMdSha256": "361391bd4f42af262a91bb798c7f38bd76b0f4d4c7aa5ae890f26667081514f0",
+      "skillMdSha256": "5f3f3f0c211acfb56379cf5538485a92c69b64435129a4aa048cb66de7a3a442",
       "skillVersion": "1.0.0"
     },
     {
@@ -177,7 +177,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "listings-and-citations",
       "skillId": "LISTINGS_AND_CITATIONS",
-      "skillMdSha256": "44ed84c14753e6e6490051aa7ffa241351de377dea6274e9c4cc7322b695a9b8",
+      "skillMdSha256": "7cd07eeb551b69e916c3d89f4d273bd205eac97841489bbcccf43bac9b96eae2",
       "skillVersion": "1.0.0"
     },
     {
@@ -185,7 +185,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "local-lead-sources",
       "skillId": "LOCAL_LEAD_SOURCES",
-      "skillMdSha256": "a9c10c9d5950cf60ff71c64050f3ccffb02a8cd955e9b8d5b5fdec6531027e7c",
+      "skillMdSha256": "116f78ac335e28f9d1ca74543bf623b6256c8289b2d58035e1edf77f784d0a34",
       "skillVersion": "1.0.0"
     },
     {
@@ -225,7 +225,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "paid-media-management",
       "skillId": "PAID_MEDIA_MANAGEMENT",
-      "skillMdSha256": "d3de2ae495e1f2d21017533e88b9f4db9a4e62e171279562bdb7d2eecb2a0178",
+      "skillMdSha256": "163215d27aa4a9e8cda02d230212dbb08f1301f27e86f2cdd31def5e8a9bb434",
       "skillVersion": "1.0.0"
     },
     {
@@ -321,7 +321,7 @@
       "manifestDigest": "sha256:3f40a693a7fd97f03b4412a3e4db3d8c3b7e39268794503014428185974b2701",
       "name": "website-development",
       "skillId": "WEBSITE_DEVELOPMENT",
-      "skillMdSha256": "3ed41e2c2e7b4f8944938ad50e24dde50d56eb18a17d6f9c71083c73f5698182",
+      "skillMdSha256": "f56fc9a9409a17947a9585a7b9d361cf59b540fb30598aa86c332a66b26a1b6e",
       "skillVersion": "1.0.0"
     },
     {
