@@ -1,6 +1,6 @@
 {
   "schema": "waooaw.wc228-contract-simulation/v1",
-  "contractDigest": "303b6c3eb25ac3a3c6c2510596042864e5f0ee8dbdd42ae8ac03642d7279122f",
+  "contractDigest": "264688d70afc6a6cac022c1ecc9672eef82e3b106feaf7f5bb6b3d6b1a5882df",
   "cases": [
     {
       "case": "story counts",
