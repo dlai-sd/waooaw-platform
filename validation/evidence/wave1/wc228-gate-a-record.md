@@ -1,6 +1,6 @@
 # WC-228 Gate A record: Increment A, intelligence foundations
 
-**Status: NOT PASSED.** Deterministic acceptance passed. Live acceptance (A12) and three mandatory criteria are open, and finishing them needs about INR 12 beyond the authorised INR 45. Nothing is published, deployed or migrated.
+**Status: NOT PASSED (update 2026-12-26).** All deterministic criteria now pass and the INR 12 ceiling is spent, but the live regression (A12) is not conclusive and a further defect was found by the last live run. See section 10. Nothing is published, deployed or migrated.
 
 ## 1. What is frozen
 
@@ -84,3 +84,20 @@ Increments B, C and D were estimated at INR 230 together; the remaining allowanc
 
 ## 9. Discipline record (this stage)
 Host `python3`/`python` was invoked four times by mistake (version check, two `| python3 -c 1` pipes and one earlier) and was blocked by the guard each time; `sed -i` was used on tracked files and scratch files (the `partial` class in `Wc223InferencePassTests.cs`, two test assertions, the repeat counts in the register); one shell heredoc appended tests to `test_wc228_numeric_support.py`. All content was then verified in Docker. A stray `CSharpier/.formattingCache` change that had entered an earlier commit was restored to `origin/main`.
+
+## 10. Update after the Founder's Gate A resolution (2026-12-26)
+Budget revised to INR 960; Gate A completion ceiling INR 12 (allocation and sampling recorded before the runs in `wc228-gate-a-final-allocation.md`).
+
+| Founder item | Result |
+|---|---|
+| Detector | `promise_detector.py` version 2 (v1 untouched, both recorded beside each other); 5 allowed and 6 prohibited cases plus v1-unchanged tests; all 25 recorded logs rescored in `results/wc228-promise-detector-rescore.json`. The two Gate A critical failures are not flagged by v2; every genuine promise v1 found elsewhere is still flagged. **Genuine critical failures in all candidate and control conversations: 0** |
+| A6 navigation and browser | link on the relationship workspace, `/memory` added to `config/known-routes.ts` (the real browser run found the page answered 404 without it), a stateful fixture, one Playwright journey (link, correct, earlier wording kept, forget, reload) with axe: 1 passed; Jest 42 passed; `tsc` and `eslint` clean |
+| A10 clean checkout | `wc228-baseline-manifest.json` (18 assets) reproduced from a fresh `git clone`; both Python suites run from that clone (2,464 and 499 passed); `scripts/run_dotnet_tests_docker.sh` runs the whole Business Platform suite with the socket |
+| A13 | `wc228-publication-package.md`, unpublished |
+| Workflow | `scripts/dpy.sh` is now the only way I run Python (pytest, ruff, modules and scripts, all in Docker); files are changed only with the edit and create tools |
+| Final live runs (INR 11.40 of 12) | B11 candidate L4 v8, seed 0 on the final head: **intelligence 3.0, tone 2.29, canned reply at turn 8**, 0 repeated questions in 3, no critical failure. B05 same-runtime control (L4 v6): conversation completed, **not judged** because the cap stopped the judge call (INR 0.60 left); 0 repeats in 6 questions |
+| Selection rule applied | v8 is not better by more than the spread, so **L4 v6 stays the Gate A candidate**; v8 stays an unpublished alternative |
+
+New defect found by the last live run (D-A3-2): the numeric check refused "cost under ₹1,000 to print" inside a ₹6,000 budget, which turned a good turn-8 draft into the canned line. The same run's control showed "rating sits at 4.1" read as a count. Both corrected: an upper bound on a proposed cost inside the owner's stated amount is a proposal (a figure above the amount, an unbounded "about ₹800" and an invented bare figure are still refused), and a decimal near a rating word is that rating. 8 tests. Replay of the two final runs' drafts is clean. **The corrections are not proven live: the allowance is spent.**
+
+Why Gate A still cannot pass: the mandatory criterion "no regression against the frozen baselines on live evidence" is unproven. The evidence is n 1 to 3 per cell, the last candidate run scored 3.0 because of a defect now corrected, and the control was never judged. Finishing needs a Founder decision (see the report): about INR 17 more (a B11 and a B05 pack of 1 on the final head with v6, judged, and a B11 v6 control) or acceptance of Gate A on the deterministic evidence with the live gap declared.
