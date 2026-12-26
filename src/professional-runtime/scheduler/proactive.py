@@ -143,7 +143,8 @@ class ProactiveActivities:
 def _goals(snapshot: Mapping[str, Any]) -> list[dict[str, Any]]:
     from intelligence.continuity import read_continuity
 
-    kinds = snapshot.get("kinds") if isinstance(snapshot.get("kinds"), Mapping) else {}
+    raw_kinds = snapshot.get("kinds")
+    kinds: Any = raw_kinds if isinstance(raw_kinds, Mapping) else {}
     continuity = read_continuity(kinds, now=datetime.now(UTC))
     return [dict(goal) for goal in continuity.goals if goal.get("id")]
 

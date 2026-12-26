@@ -43,7 +43,7 @@ CLAIM_KEYS = {"text", "quote", "kind", "scope", "sourceDate", "supported"}
 
 
 class ModelCall(Protocol):
-    def __call__(self, text: str) -> str | None: ...
+    def __call__(self, text: str, /) -> str | None: ...
 
 
 class ModelClaimExtractor:

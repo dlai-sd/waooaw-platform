@@ -308,6 +308,7 @@ def scoped_verified_from_snapshot(snapshot: Mapping[str, Any] | None, now: datet
     if (
         not isinstance(rows, list)
         or not isinstance(snapshot, Mapping)
+        or not isinstance(section, Mapping)
         or not is_fresh(section.get("generatedAt", snapshot.get("generatedAt")), snapshot.get("maxAgeSeconds"), now)
     ):
         return []

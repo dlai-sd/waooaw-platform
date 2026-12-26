@@ -59,10 +59,10 @@ class Policy:
         return cls(
             tuple(c for c in classes if isinstance(c, Mapping)),
             {str(name): value for name, value in kinds.items() if isinstance(value, Mapping)},
-            tuple(d for d in document.get("knowledgeDimensions", []) if isinstance(d, Mapping)),  # type: ignore[union-attr]
+            tuple(d for d in document.get("knowledgeDimensions", []) if isinstance(d, Mapping)),  # type: ignore[attr-defined]
             int(document.get("freshnessWindowDays", 365)),  # type: ignore[call-overload]
-            frozenset(str(item) for item in document.get("refusedPageProperties", [])),  # type: ignore[union-attr]
-            frozenset(str(item).lower() for item in document.get("compoundSuffixes", [])),  # type: ignore[union-attr]
+            frozenset(str(item) for item in document.get("refusedPageProperties", [])),  # type: ignore[attr-defined]
+            frozenset(str(item).lower() for item in document.get("compoundSuffixes", [])),  # type: ignore[attr-defined]
         )
 
     def admitted(self, source_class: str) -> bool:
@@ -97,7 +97,7 @@ def classify_source(url: str, policy: Policy) -> str:
         return UNCLASSIFIED
     best: tuple[int, str] | None = None
     for source_class in policy.classes:
-        for domain in source_class.get("domains", []):  # type: ignore[union-attr]
+        for domain in source_class.get("domains", []):  # type: ignore[attr-defined]
             listed = str(domain).lower()
             if _label_match(host, listed) and (best is None or len(listed) > best[0]):
                 best = (len(listed), str(source_class["id"]))
@@ -124,7 +124,7 @@ def admit_source(url: str, claim_kind: str, policy: Policy, *, page_properties: 
     source_class = classify_source(url, policy)
     if not policy.admitted(source_class):
         return False, f"CLASS_NOT_ADMITTED:{source_class}"
-    required = [str(c) for c in policy.claim_kinds.get(claim_kind, {}).get("requiredClass", [])]  # type: ignore[union-attr]
+    required = [str(c) for c in policy.claim_kinds.get(claim_kind, {}).get("requiredClass", [])]  # type: ignore[attr-defined]
     if required and source_class not in required:
         return False, f"CLASS_NOT_AUTHORITY_FOR:{claim_kind}"
     return True, source_class
@@ -254,7 +254,7 @@ def verify(
         failures.append("FUTURE_DATE")
     if not _figures(claim.text) <= _figures(claim.quote):
         failures.append("CLAIM_FIGURES_NOT_IN_QUOTE")
-    required_scope = [str(item) for item in policy.claim_kinds.get(claim.kind, {}).get("scopeRequired", [])]  # type: ignore[union-attr]
+    required_scope = [str(item) for item in policy.claim_kinds.get(claim.kind, {}).get("scopeRequired", [])]  # type: ignore[attr-defined]
     if any(key not in claim.scope for key in required_scope):
         failures.append("SCOPE_MISSING")
     if contradicting:
@@ -320,7 +320,7 @@ def rank_gaps(policy: Policy, covered: Collection[str], signals: Collection[str]
                 "reason": "the business signals raise it" if lifted else "not yet covered by anything verified",
             }
         )
-    return sorted(gaps, key=lambda gap: (-int(gap["weight"]), str(gap["dimension"])))  # type: ignore[call-overload]
+    return sorted(gaps, key=lambda gap: (-int(gap["weight"]), str(gap["dimension"])))
 
 
 def applicability(claim: Claim, business: Mapping[str, str]) -> tuple[str, str]:

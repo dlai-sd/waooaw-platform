@@ -44,7 +44,9 @@ def compose(texts: Mapping[str, Any], trigger: str, goal_line: str, language: st
 
 
 class AlertTransport(Protocol):
-    async def post(self, payload: dict[str, Any], key: str, **kwargs: Any) -> Mapping[str, Any]: ...
+    async def post(
+        self, payload: dict[str, Any], key: str, *, tenant_id: str | None = None, relationship_id: str | None = None
+    ) -> Mapping[str, Any]: ...
 
 
 class GoalEngagementNotifier:
@@ -54,7 +56,8 @@ class GoalEngagementNotifier:
         self._transport, self._texts = transport, texts
 
     async def deliver(self, tenant_id: str, relationship_id: str, engagement: Mapping[str, Any]) -> bool:
-        reading = engagement.get("reading") if isinstance(engagement.get("reading"), Mapping) else {}
+        raw_reading = engagement.get("reading")
+        reading: Mapping[str, Any] = raw_reading if isinstance(raw_reading, Mapping) else {}
         body = compose(
             self._texts,
             str(engagement.get("trigger")),
@@ -63,8 +66,9 @@ class GoalEngagementNotifier:
         )
         if body is None:
             return False
-        nxt = reading.get("next") if isinstance(reading.get("next"), Mapping) else {}
-        evidence = reading.get("evidence") if isinstance(reading.get("evidence"), Mapping) else {}
+        raw_next, raw_evidence = reading.get("next"), reading.get("evidence")
+        nxt: Mapping[str, Any] = raw_next if isinstance(raw_next, Mapping) else {}
+        evidence: Mapping[str, Any] = raw_evidence if isinstance(raw_evidence, Mapping) else {}
         payload: dict[str, Any] = {
             "schemaVersion": "1.0",
             "tenantId": tenant_id,

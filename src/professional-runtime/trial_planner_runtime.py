@@ -272,7 +272,7 @@ class BpKnowledgeSink:
         }
         corroborated = evidence.get("corroboratedBy")
         if corroborated:
-            body["corroboratedBy"] = list(corroborated)  # type: ignore[call-overload]
+            body["corroboratedBy"] = list(corroborated)
         try:
             return self._client.write_knowledge(self._relationship_id, body).get("status") in ("RECORDED", "ALREADY_RECORDED")
         except PlannerStateUnavailable as error:
@@ -1216,7 +1216,7 @@ def _turn_knowledge(
         return None
     if pin is None or worker is None:
         return None
-    scope_keys = {str(name) for kind in policy.claim_kinds.values() for name in kind.get("scopeRequired", [])}  # type: ignore[union-attr]
+    scope_keys = {str(name) for kind in policy.claim_kinds.values() for name in kind.get("scopeRequired", [])}  # type: ignore[attr-defined]
 
     def business_of(facts: Sequence[Mapping[str, Any]]) -> dict[str, str]:
         found: dict[str, str] = {}

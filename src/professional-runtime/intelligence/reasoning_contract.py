@@ -327,7 +327,7 @@ class ReasoningRequestBuilder:
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
         # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
-        for goal in request["goals"]:
+        for goal in request["goals"]:  # type: ignore[attr-defined]
             for key in GOAL_OPTIONAL_KEYS:
                 if goal.get(key) is None:
                     goal.pop(key, None)

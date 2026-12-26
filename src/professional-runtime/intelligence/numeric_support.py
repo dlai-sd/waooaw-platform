@@ -94,7 +94,9 @@ def _counts_something(after: str, decimals: int) -> bool:
     if decimals:
         return False
     word = re.match(r"\s+([^\W\d_]+)", after)
-    return bool(word) and len(word.group(1)) >= 4 and word.group(1).lower() not in _NOT_A_COUNTED_THING
+    if word is None:
+        return False
+    return len(word.group(1)) >= 4 and word.group(1).lower() not in _NOT_A_COUNTED_THING
 
 
 _NOT_A_COUNTED_THING = frozenset(

@@ -144,7 +144,8 @@ class ExpertiseIndex:
             return cls({})
         if not isinstance(document, Mapping) or document.get("schema") != SCHEMA:
             return cls({})
-        limits = document.get("limits") if isinstance(document.get("limits"), Mapping) else {}
+        raw_limits = document.get("limits")
+        limits: Mapping[str, Any] = raw_limits if isinstance(raw_limits, Mapping) else {}
         assets: dict[str, ExpertiseAsset] = {}
         rejected: list[dict[str, str]] = []
         for item in document.get("skills", ()):

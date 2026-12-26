@@ -118,7 +118,8 @@ def _goal_payload(entry: Mapping[str, Any]) -> dict[str, Any]:
 
 def _pending_link(entry: Mapping[str, Any]) -> dict[str, Any]:
     """What a pending entry is about, as the platform served it: the goal, the workstream and the skill. A pending goal is about itself."""
-    value = entry.get("value") if isinstance(entry.get("value"), Mapping) else {}
+    raw_value = entry.get("value")
+    value: Mapping[str, Any] = raw_value if isinstance(raw_value, Mapping) else {}
     link = {
         "id": entry.get("id"),
         "goalRef": (entry.get("goalRef") or entry.get("id")) if entry.get("kind") == GOALS else entry.get("goalRef"),
