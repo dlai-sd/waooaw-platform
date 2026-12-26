@@ -243,6 +243,60 @@ def facts_from_html(html: str, status: int, elapsed_ms: int, size: int) -> list[
     return [{"key": key, "value": value} for key, value in raw.items()][:MAX_FACTS]
 
 
+@dataclass
+class TextPage:
+    text: str = ""
+    title: str = ""
+    properties: list[str] = field(default_factory=list)
+    last_modified: str | None = None
+
+
+MAX_TEXT_CHARACTERS = 20000
+_SKIPPED_TAGS = {"script", "style", "noscript", "template", "svg", "head", "iframe"}
+
+
+class _TextReader(HTMLParser):
+    """Visible text only: scripts, styles and hidden structure are skipped, and a login form marks the page `login`."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.title: list[str] = []
+        self.properties: set[str] = set()
+        self._skip = 0
+        self._in_title = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {key: (value or "").lower() for key, value in attrs}
+        if tag == "title":
+            self._in_title = True
+        if tag in _SKIPPED_TAGS and tag != "head":
+            self._skip += 1
+        if tag == "input" and values.get("type") == "password":
+            self.properties.add("login")
+        if any(word in values.get("class", "") + values.get("id", "") for word in ("paywall", "subscribe-wall", "metered")):
+            self.properties.add("paywall")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+        if tag in _SKIPPED_TAGS and tag != "head" and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title.append(data)
+        elif not self._skip:
+            self.parts.append(data)
+
+
+def page_text(html: str, last_modified: str | None = None) -> TextPage:
+    reader = _TextReader()
+    reader.feed(html)
+    text = re.sub(r"\s+", " ", " ".join(reader.parts)).strip()[:MAX_TEXT_CHARACTERS]
+    return TextPage(text, re.sub(r"\s+", " ", " ".join(reader.title)).strip()[:200], sorted(reader.properties), last_modified)
+
+
 class HostBucket:
     """One token bucket per host for everything that reaches the worker, whichever relationship asked: one noisy agent cannot get the shared
     WAOOAW reader identity blocked by a site. An empty bucket is a plain refusal (`host_rate_limited`) and nothing is fetched."""
@@ -359,7 +413,9 @@ class SafeFetcher:
             self._robots[host] = parser
         return parser.can_fetch(USER_AGENT, path)
 
-    def audit(self, url: str) -> AuditFacts:
+    def _page(self, url: str, *, screen: bool) -> tuple[str, int, int, int, dict[str, str]]:
+        """The text of one public page after every control (address validation, robots, size, type, redirects re-validated). With `screen` the hostile-page
+        screen is applied whatever the deployment flag says, because the text is about to be read by a model."""
         deadline = self._clock() + TOTAL_SECONDS
         started = self._clock()
         current = url
@@ -378,10 +434,19 @@ class SafeFetcher:
             elapsed = int((self._clock() - started) * 1000)
             text = response.body.decode("utf-8", "replace") if kind in ("text/html", "text/plain") else ""
             # R019: a page written to steer an assistant is refused whole, so no fact of it reaches the platform.
-            if self._hostile_screen and text and screen_page(text):
+            if (self._hostile_screen or screen) and text and screen_page(text):
                 raise RefusedError("hostile_page")
-            return AuditFacts(facts_from_html(text, response.status, elapsed, len(response.body)))
+            return text, response.status, elapsed, len(response.body), dict(response.headers)
         raise RefusedError("redirect_limit")
+
+    def audit(self, url: str) -> AuditFacts:
+        text, status, elapsed, size, _headers = self._page(url, screen=False)
+        return AuditFacts(facts_from_html(text, status, elapsed, size))
+
+    def read_text(self, url: str) -> TextPage:
+        """The visible text of a public page, bounded, for reading and quoting. The page is never executed and nothing is kept by the worker."""
+        text, _status, _elapsed, _size, headers = self._page(url, screen=True)
+        return page_text(text, headers.get("last-modified"))
 
 
 def url_digest(url: str) -> str:

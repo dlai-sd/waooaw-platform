@@ -14,6 +14,6 @@ case "${1:-}" in
     -m) set -- python "$@" ;;
     "") printf 'usage: %s pytest|ruff|script|-m ARGS\n' "$0" >&2; exit 2 ;;
 esac
-exec docker run --rm -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e GEMINI_API_KEY -e OPENAI_API_KEY \
+exec docker run --rm -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e GEMINI_API_KEY -e OPENAI_API_KEY -e PYTHONDONTWRITEBYTECODE=1 \
     -e PYTHONPATH=/workspace/scripts:/workspace/src/professional-runtime \
     -v "$root:/workspace" -w /workspace "$image" "$@"

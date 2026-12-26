@@ -48,7 +48,7 @@ class FetchWorkerClient:
         self._transport = transport or httpx.Client()
         self._clock = clock
 
-    def token(self, url: str, tenant: str, relationship: str) -> str:
+    def token(self, url: str, tenant: str, relationship: str, purpose: str | None = None) -> str:
         now = int(self._clock())
         header = _b64(json.dumps({"alg": "EdDSA", "typ": "JWT"}, separators=(",", ":")).encode())
         claims = _b64(
@@ -62,11 +62,42 @@ class FetchWorkerClient:
                     "jti": uuid.uuid4().hex,
                     "iat": now,
                     "exp": now + LIFETIME_SECONDS,
+                    **({"purpose": purpose} if purpose else {}),
                 },
                 separators=(",", ":"),
             ).encode()
         )
         return f"{header}.{claims}.{_b64(self._key.sign(f'{header}.{claims}'.encode('ascii')))}"
+
+    def read_text(self, url: str, tenant: str, relationship: str) -> dict[str, Any]:
+        """The visible text of a public page for reading and quoting, through the worker's text mode (a token made for that purpose). Refusals use the
+        same closed reasons as an audit."""
+        if self._base_url is None:
+            raise SourceDownError(WORKER_DOWN)
+        try:
+            response = self._transport.post(
+                f"{self._base_url}/v1/read-text",
+                json={"requestId": uuid.uuid4().hex, "url": url, "maxBytes": 2 * 1024 * 1024, "timeoutMs": 10000, "robots": True},
+                headers={"Authorization": f"Bearer {self.token(url, tenant, relationship, 'knowledge-text')}"},
+                timeout=12.0,
+            )
+        except httpx.TimeoutException as error:
+            raise SourceDownError(TIMEOUT) from error
+        except (httpx.HTTPError, OSError) as error:
+            raise SourceDownError(WORKER_DOWN) from error
+        if response.status_code == 429:
+            raise SourceDownError(HOST_BUSY)
+        if response.status_code != 200:
+            raise SourceDownError(WORKER_DOWN)
+        data = response.json()
+        if data.get("status") != "ok":
+            raise SourceDownError(reason_of(str(data.get("reason", ""))))
+        return {
+            "text": str(data.get("text", "")),
+            "title": str(data.get("title", "")),
+            "properties": [str(item) for item in data.get("properties", [])],
+            "lastModified": data.get("lastModified"),
+        }
 
     def audit(self, url: str, tenant: str, relationship: str) -> dict[str, Any]:
         if self._base_url is None:
