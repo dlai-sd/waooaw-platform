@@ -302,6 +302,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--turns", type=int, default=8)
     parser.add_argument("--cap-paise", type=float, default=float(pilot.PILOT_CAP_PAISE))
+    parser.add_argument(
+        "--scope",
+        default=pilot.PILOT_SCOPE,
+        help="the spend scope; --cap-paise is the absolute ceiling of this scope (default: the pilot scope, as before; name a fresh scope for a separate ceiling)",
+    )
     parser.add_argument("--judge", action="store_true")
     parser.add_argument(
         "--expert-judge",
@@ -362,6 +367,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_A,
             WAOOAW_VISIBLE_MIXED,
             WAOOAW_VISIBLE_CORRECTED_GD,
+            WAOOAW_VISIBLE_INTEGRATED,
             WAOOAW_MEMORY_ON,
             *GOAL_CONDITIONS,
         ),
@@ -371,9 +377,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True, help="the JSONL file of the run records")
     args = parser.parse_args(argv)
     ledger = SpendLedger(args.ledger, require_opening=True)
-    budget = EvaluationBudget(
-        ledger, real_provider=True, run_id="prompt-level", scope=pilot.PILOT_SCOPE, scope_cap_paise=args.cap_paise
-    )
+    budget = EvaluationBudget(ledger, real_provider=True, run_id="prompt-level", scope=args.scope, scope_cap_paise=args.cap_paise)
     if args.provider == "openai":
         from .openai_client import OpenAIModelClient
 
@@ -773,6 +777,12 @@ WAOOAW_VISIBLE_MIXED = "WAOOAW runtime, customer-visible, mixed pairing (reasone
 # The corrected goal-driven candidate on the ordinary regression scenarios (no goal data): what A12 compares with the frozen baselines. Unpublished.
 WAOOAW_VISIBLE_CORRECTED_GD = "WAOOAW runtime, customer-visible, corrected candidate (L4 @10, guard v6) on regression scenarios"
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
+# The integrated candidate (WC-228 `d5c997037`) on the ordinary regression scenarios: L3 v3, L4 @14, guard v6, goal focus, skill planning and expertise consultation on
+# (draft expertise status allowed for this evaluation only). No goal data is served, exactly as in the A12 baselines; what is compared is the layers and runtime.
+WAOOAW_VISIBLE_INTEGRATED = (
+    "WAOOAW runtime, customer-visible, integrated candidate (L4 @14, guard v6, expertise on) on regression scenarios"
+)
+L4_V14_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v14.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
 WAOOAW_MEMORY_ON = "WAOOAW runtime, owner memory enabled (L4 v7)"
@@ -1127,6 +1137,30 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(
             client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
+        )
+    if condition == WAOOAW_VISIBLE_INTEGRATED:
+        from .runtime_visible import VisibleRuntimeSubject
+
+        if str(RUNTIME_SOURCE) not in sys.path:
+            sys.path.insert(0, str(RUNTIME_SOURCE))
+        from intelligence.skill_expertise import ExpertiseIndex
+
+        contracts = ROOT / "src/digital-marketing-agent/contracts"
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8") + "\n\n" + L4_V14_FILE.read_text(encoding="utf-8"),
+            guard_file=GUARD_V6_FILE,
+            condition=condition,
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
+            intelligence={
+                "goalFocus": "on",
+                "skillPlanning": "on",
+                "expertise": "on",
+                "expertiseStatuses": ["DRAFT_NOT_REVIEWED"],
+            },
+            expertise=ExpertiseIndex.from_directory(contracts / "skill-expertise.v1.json", contracts / "prompt-layers"),
+            layer_pins=None,
         )
     if condition in GOAL_CONDITIONS:
         from .runtime_visible import VisibleRuntimeSubject
