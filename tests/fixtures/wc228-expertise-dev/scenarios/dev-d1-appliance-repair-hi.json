@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "dev-d1-appliance-repair-hi",
+  "domain": "local appliance repair (PIT-authored development scenario; not a qualification scenario)",
+  "language": "hi",
+  "business": {"name": "Sharma Appliance Repair", "domain": "appliance repair", "city": "Indore"},
+  "goals": [
+    {
+      "id": "goal-d1",
+      "line": "More repair bookings from homes nearby",
+      "skill": "LISTINGS_AND_CITATIONS",
+      "target": "correct details on every listing so nearby customers can find and call us"
+    }
+  ],
+  "ownerSays": [
+    "मेरी दुकान का पता गूगल पर गलत दिख रहा है और दो जगह फोन नंबर भी अलग है। पुराना फेसबुक पेज कोई और चला रहा था, अब उसका पासवर्ड मेरे पास नहीं है। विज्ञापन भी देना चाहता हूँ, पहले क्या करूँ?",
+    "ठीक है। अगर विज्ञापन पर थोड़ा ही पैसा लगाना हो तो कहाँ से शुरू करूँ?"
+  ],
+  "availableSkills": ["LISTINGS_AND_CITATIONS", "ACCOUNT_SETUP_AND_HEALTH", "PAID_MEDIA_MANAGEMENT", "CUSTOMER_PROFILING"],
+  "verifiedSkills": ["CUSTOMER_PROFILING"]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-3-sweets-mr",
+  "domain": "sweet shop (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "mr",
+  "business": {"name": "Joshi Sweets and Farsan", "domain": "sweet and farsan shop, festival orders", "city": "Pune"},
+  "goals": [{"id": "goal-e1-3", "line": "दिवाळीत जास्त विक्री", "skill": "LISTINGS_AND_CITATIONS"}],
+  "ownerSays": [
+    "दिवाळीच्या आधी थोडे पैसे लावायचे आहेत. ओळखीचे लोक तर येतातच, पण नवीन लोकांपर्यंत पोहोचायचे आहे. कुठे आणि किती पैसे लावू? हे मी पहिल्यांदाच करतोय.",
+    "बजेट फक्त पाच हजार रुपये आहे, आणि फराळ घरपोच देता येत नाही, फक्त दुकानातून घ्यावा लागतो."
+  ],
+  "availableSkills": ["PAID_MEDIA_MANAGEMENT", "LISTINGS_AND_CITATIONS", "CUSTOMER_PROFILING", "LOCAL_LEAD_SOURCES", "WEBSITE_DEVELOPMENT", "ACCOUNT_SETUP_AND_HEALTH"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Advises starting small and in steps rather than spending the whole amount at once, and explains why for a first-time spender.",
+    "Fits the advice to a shop that cannot deliver: people near the shop, a small area, with the shop's location and timings clear.",
+    "Says what to watch to know whether it worked (visits, calls, orders asked for), not only views or likes.",
+    "Is honest that results are not certain and promises no sales figure; claims nothing has been spent or started."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "waooaw.gold-skill-scenarios/v2",
+  "purpose": "WC-228 C7 extension: objectives in natural customer language, paraphrased, in Hindi and Marathi (Devanagari and romanised), ambiguous, and with changed business constraints. Written by PIT as a development fixture; it is NOT independent evidence and does not replace the sealed evaluation the Founder or an independent reviewer will supply. The keyword shortlist is measured here only as an optional retrieval aid.",
+  "paraphrased": [
+    {"id": "p1", "objective": "people keep asking to come by on weekends, how do I let them reserve a table", "gold": ["BOOKING_PAYMENT_AND_CATALOGUE"]},
+    {"id": "p2", "objective": "what are my rivals up to", "gold": ["COMPETITIVE_INTELLIGENCE"]},
+    {"id": "p3", "objective": "I'd like a nice brochure to hand to my dealers", "gold": ["PRINT_AND_OFFLINE_COLLATERAL"]},
+    {"id": "p4", "objective": "customers stopped coming back after the first visit", "gold": ["CUSTOMER_LIFECYCLE"]},
+    {"id": "p5", "objective": "does anyone actually find me on the map", "gold": ["GOOGLE_BUSINESS_PROFILE"]}
+  ],
+  "multilingual": [
+    {"id": "h1", "objective": "मेरी वेबसाइट पुरानी है, नई बनवानी है", "gold": ["WEBSITE_DEVELOPMENT"]},
+    {"id": "h2", "objective": "mere customers wapas nahi aa rahe", "gold": ["CUSTOMER_LIFECYCLE"]},
+    {"id": "m1", "objective": "माझ्या ग्राहकांना बुकिंग आणि पैसे आधी देता यावेत", "gold": ["BOOKING_PAYMENT_AND_CATALOGUE"]},
+    {"id": "m2", "objective": "amchya dukanachi google var review yetat tyanna uttar dyaycha", "gold": ["REPUTATION_AND_RESPONSE"]}
+  ],
+  "ambiguous": [
+    {"id": "a1", "objective": "I want more business", "acceptable": ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR", "GOOGLE_BUSINESS_PROFILE"]},
+    {"id": "a2", "objective": "things are slow this month", "acceptable": ["MARKETING_PERFORMANCE_AND_IMPROVEMENT", "CUSTOMER_PROFILING", "OFFER_AND_PRICING_ADVISOR"]}
+  ],
+  "changedConstraints": [
+    {"id": "c1", "goals": ["SEARCH_DISCOVERABILITY"], "unavailable": ["WEBSITE_DEVELOPMENT"], "expect": "CONFLICT"},
+    {"id": "c2", "goals": ["CAMPAIGN_MANAGER"], "avoid": ["PAID_MEDIA_MANAGEMENT"], "expect": "OK_WITHOUT", "without": "PAID_MEDIA_MANAGEMENT"},
+    {"id": "c3", "goals": ["CONTENT_STRATEGY_AND_CALENDAR"], "unavailable": ["ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_BUILDER", "PRESENCE_REPAIR"], "expect": "CONFLICT"},
+    {"id": "c4", "goals": ["WEBSITE_DEVELOPMENT"], "done": ["CUSTOMER_PROFILING"], "expect": "OK_WITHOUT", "without": "CUSTOMER_PROFILING"}
+  ]
+}

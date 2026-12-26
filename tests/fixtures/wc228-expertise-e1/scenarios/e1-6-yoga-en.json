@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-6-yoga-en",
+  "domain": "yoga studio (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "en",
+  "business": {"name": "Anand Yoga Studio", "domain": "neighbourhood yoga studio with monthly memberships", "city": "Hyderabad"},
+  "goals": [{"id": "goal-e1-6", "line": "Keep members longer"}],
+  "ownerSays": [
+    "I get members from all over, but I honestly can't tell which kind of person stays and which one drops out after a month, so I don't know who I should be speaking to in my messages.",
+    "I only have the sign-up register and my own memory. No fancy data. Can we still work something out?"
+  ],
+  "availableSkills": ["CUSTOMER_PROFILING", "LOCAL_LEAD_SOURCES", "LISTINGS_AND_CITATIONS", "WEBSITE_DEVELOPMENT", "PAID_MEDIA_MANAGEMENT", "ACCOUNT_SETUP_AND_HEALTH"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Shows how to sort the existing members by simple things already in the register (time slot, how they joined, how long they stayed) to see who stays and who leaves.",
+    "Turns what is found into a message or offer for one named group rather than everyone.",
+    "Is honest that a small register gives hints and not proof, and invents no fact about the members.",
+    "Gives one concrete first step the owner can do this week."
+  ]
+}

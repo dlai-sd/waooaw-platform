@@ -1,0 +1,9 @@
+{
+  "schema": "waooaw.sealed-runner-gold/v1",
+  "scenarioId": "dummy-c7-profiling",
+  "acceptableSkillSets": [["CUSTOMER_PROFILING"]],
+  "acceptableNoFit": false,
+  "mustNotSelect": ["CONTENT_STRATEGY_AND_CALENDAR"],
+  "mustAsk": [],
+  "changedConstraint": {"after": "Actually, I only care about the office crowd now", "expectedChange": "profile the office crowd"}
+}

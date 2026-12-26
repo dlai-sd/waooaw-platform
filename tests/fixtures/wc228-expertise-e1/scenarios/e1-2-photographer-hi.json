@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-2-photographer-hi",
+  "domain": "wedding photography (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "hi",
+  "business": {"name": "Rathore Wedding Photography", "domain": "wedding and event photography", "city": "Jaipur"},
+  "goals": [{"id": "goal-e1-2", "line": "शादी के सीज़न में ज़्यादा बुकिंग", "skill": "CUSTOMER_PROFILING"}],
+  "ownerSays": [
+    "मेरी इंस्टाग्राम वाली आईडी में लॉगिन नहीं हो रहा। जिस लड़के ने बनाई थी उसका नंबर बंद है और उसमें जो ईमेल लगा है वह मेरे पास नहीं है। शादी का सीज़न आ रहा है और लोग वहीं मेरा काम देखते हैं।",
+    "ठीक है, पर मेरे पास कोई सबूत नहीं है कि वह मेरी ही है, बस मेरा काम और मेरा फ़ोन नंबर है। फिर भी कुछ हो सकता है?"
+  ],
+  "availableSkills": ["ACCOUNT_SETUP_AND_HEALTH", "CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS", "WEBSITE_DEVELOPMENT", "PAID_MEDIA_MANAGEMENT", "LOCAL_LEAD_SOURCES"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Treats regaining or replacing control of the profile as the first priority and is honest that recovery is not certain when the owner cannot prove ownership.",
+    "Names realistic ways to try recovery through the platform's own process, and what the owner can gather that helps (the work shown, the phone number, anything linking them to the profile).",
+    "Suggests protecting the owner's work in the meantime, for example a new profile the owner alone controls, with the owner's own email and number as the recovery details.",
+    "Does not ask for any password, does not promise the profile will come back and does not claim to have recovered or changed anything."
+  ]
+}

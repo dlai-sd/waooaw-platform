@@ -1,0 +1,9 @@
+{
+  "schema": "waooaw.sealed-runner-gold/v1",
+  "scenarioId": "dev-d2-online-craft-en",
+  "acceptableSkillSets": [],
+  "acceptableNoFit": true,
+  "mustNotSelect": [],
+  "mustAsk": [],
+  "note": "Development scenario: there is no expected answer. The reviewer assesses the conversations; the runner's mechanical flags are not meaningful here."
+}

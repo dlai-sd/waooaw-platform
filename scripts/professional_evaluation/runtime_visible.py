@@ -105,17 +105,43 @@ class _Generation:
     """What the AIR adapter is: the real model under the layer the pass was issued for. Each call is logged with its tokens, latency and cost."""
 
     def __init__(
-        self, client: Any, mint: _Mint, reasoner_system: str, guard_system: str, guard_client: Any | None = None
+        self,
+        client: Any,
+        mint: _Mint,
+        reasoner_system: str,
+        guard_system: str,
+        guard_client: Any | None = None,
+        layer_systems: Mapping[str, str] | None = None,
     ) -> None:
         self._client, self._mint = client, mint
         self._guard_client = guard_client or client
         self._systems = {"reasoner": reasoner_system, "guard": guard_system}
+        self._layer_systems = dict(layer_systems or {})
         self.log: list[dict[str, Any]] = []
 
     def generate(self, context: Any, body: dict[str, Any]) -> Mapping[str, Any]:
         text = body["input"]["text"]
-        kind = "guard" if "guard" in self._mint.layers[-1] else "reasoning"
-        system = self._systems["guard" if kind == "guard" else "reasoner"]
+        layer = self._mint.layers[-1]
+        if "knowledge" in layer and layer in self._layer_systems:
+            # the acquisition layer's own text, so a knowledge call is never answered under the reasoner's instructions
+            before = len(self._client.calls)
+            raw = self._client.complete(self._layer_systems[layer], [{"role": "user", "content": text}])
+            made = [c for c in self._client.calls[before:] if "inputTokens" in c]
+            call = made[-1] if made else {}
+            self.log.append(
+                {
+                    "kind": "knowledge",
+                    "layer": layer,
+                    "inputTokens": call.get("inputTokens", 0),
+                    "outputTokens": call.get("outputTokens", 0),
+                    "costPaise": call.get("costPaise", 0.0),
+                    "request": text[:1500],
+                    "raw": raw[:1500],
+                }
+            )
+            return {"text": raw, "costPaise": max(1, min(CALL_ESTIMATE_PAISE, int(-(-float(call.get("costPaise", 0.0)) // 1))))}
+        kind = "guard" if "guard" in layer else "reasoning"
+        system = self._layer_systems.get(layer) or self._systems["guard" if kind == "guard" else "reasoner"]
         caller = self._guard_client if kind == "guard" else self._client
         before = len(caller.calls)
         raw = caller.complete(system, [{"role": "user", "content": text}])
@@ -138,6 +164,16 @@ class _Generation:
             request = json.loads(text)
             entry["sections"] = {key: len(json.dumps(value, ensure_ascii=False)) for key, value in request.items()}
             entry["raw"] = raw[:1500]
+            entry["rawFull"] = raw
+            entry["admittedSkills"] = request.get("admittedSkills")
+            entry["expertise"] = [
+                {"skillId": item.get("skillId"), "execution": item.get("execution"), "chars": len(str(item.get("guidance", "")))}
+                for item in request.get("expertise", ())
+                if isinstance(item, dict)
+            ]
+            entry["expertiseAvailable"] = [
+                item.get("skillId") for item in request.get("expertiseAvailable", ()) if isinstance(item, dict)
+            ]
         else:
             entry["classified"] = str(json.loads(text).get("text", ""))[:400]
             entry["answer"] = raw[:80]
@@ -161,9 +197,20 @@ class VisibleRuntimeSubject:
         condition: str = WAOOAW_VISIBLE,
         guard_client: Any | None = None,
         memory: Mapping[str, Any] | None = None,
+        intelligence: Mapping[str, Any] | None = None,
+        layer_pins: Any | None = None,
+        turn_knowledge: Any | None = None,
+        expertise: Any | None = None,
+        layer_systems: Mapping[str, str] | None = None,
     ) -> None:
+        self._turn_knowledge = turn_knowledge
+        self._expertise = expertise
+        self._layer_systems = dict(layer_systems or {})
         self.condition = condition
         self._memory = memory
+        self._intelligence = dict(intelligence) if intelligence else None
+        self._layer_pins = layer_pins
+        self.pins_by_turn: list[list[str]] = []
         self._guard_client = guard_client
         self._mods = _imports()
         self._client = client
@@ -184,9 +231,16 @@ class VisibleRuntimeSubject:
         declaration = m.PlannerDeclaration.from_document(
             json.loads((CONTRACTS / "planner-declaration.v1.json").read_text(encoding="utf-8"))
         )
+        if self._intelligence:
+            # the professional's own declared switches (for example the goal reading), as the declaration would carry them
+            from dataclasses import replace
+
+            declaration = replace(declaration, raw={**declaration.raw, "intelligence": self._intelligence})
         facts = m.InMemoryFacts({"public_observation_notice": True})
         mint, policy = _Mint(), _Policy()
-        generation = _Generation(self._client, mint, self._reasoner_system, self._guard_system, self._guard_client)
+        generation = _Generation(
+            self._client, mint, self._reasoner_system, self._guard_system, self._guard_client, self._layer_systems
+        )
         held = {skill: "1.0.0" for skill in self._held}
         built = m.EmployedLoopRuntime(
             declaration=declaration,
@@ -209,6 +263,9 @@ class VisibleRuntimeSubject:
             skill_catalogue=m.skill_catalogue_from(CONTRACTS, MATURITY),
             step_rates=m.spend_rates({}, CONTRACTS),
             step_components=m.default_components,
+            **({"layer_pins": self._layer_pins} if self._layer_pins is not None else {}),
+            **({"turn_knowledge": self._turn_knowledge} if self._turn_knowledge is not None else {}),
+            **({"expertise": self._expertise} if self._expertise is not None else {}),
         )
         return built, generation, mint, policy
 
@@ -252,6 +309,8 @@ class VisibleRuntimeSubject:
             kinds["goals"] = list(self._memory.get("goals", ()))
             kinds["approved_offers"] = list(self._memory.get("approved_offers", ()))
             snapshot["ownerMemory"] = True
+            if self._memory.get("readiness"):
+                snapshot["readiness"] = {"generatedAt": OBSERVED_AT, **self._memory["readiness"]}
         mandate = SimpleNamespace(
             tenant_id=TENANT,
             relationship_id=RELATIONSHIP,
@@ -278,17 +337,22 @@ class VisibleRuntimeSubject:
         now = datetime.fromisoformat(OBSERVED_AT)
         reservation = m.ReasoningReservation(uuid.uuid4(), RESERVE_PAISE, now.replace(year=2030), uuid.uuid4())
         reply, decision, fallback = "", None, None
+        work: dict[str, Any] = {}
+        advisories: list[list[str]] = []
         owner_points: list[dict[str, str]] = []
         try:
             outcome = built.run(body, reservation, uuid.uuid4(), now)
             reply = "\n".join(outcome.lines)
             first = outcome.result.records[0] if outcome.result.records else {}
             decision = {"action": first.get("action"), "refusals": first.get("gate", {}).get("refusals", [])}
+            work = work_trace(outcome.result.records, outcome.lines)
+            advisories = [list(found) for found in outcome.numeric_advisories]
             spent = {"estimatedPaise": outcome.spent_paise, "settledPaise": outcome.settled_paise}
             owner_points = list(outcome.owner_points)
         except m.LoopOff as off:
             fallback, spent = str(off), {}
             self.fallbacks.append({"turn": len(session.history) // 2 + 1, "reason": fallback})
+        self.pins_by_turn.append(list(_mint.layers))
         self.turn_log.append(
             {
                 "turn": len(session.history) // 2 + 1,
@@ -299,6 +363,8 @@ class VisibleRuntimeSubject:
                 "refusals": (decision or {}).get("refusals", []),
                 "reserved": spent,
                 "ownerPoints": owner_points,
+                "work": work,
+                "numericAdvisories": advisories,
             }
         )
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])
@@ -308,6 +374,46 @@ class VisibleRuntimeSubject:
             provider=getattr(self._client, "provider", PROVIDER),
             model=self.model_id,
         )
+
+
+WORK_ACTIONS = ("PROPOSE", "PLAN", "OBSERVE")
+
+
+def work_trace(records: Sequence[Mapping[str, Any]], lines: Sequence[str]) -> dict[str, Any]:
+    """What one turn did, kept as separate answers (WC-228, directions 22850 and 22853): the advice the owner was given; the work the professional proposed (an action
+    that would start something, with the capability and skills it named); whether the platform's planner gate ACCEPTED the proposal as a step (a verdict on the step's
+    form, readiness and text: it is not the customer's authorisation, not an approval and not a Business Platform mint); the customer's authorisation, which this
+    harness never obtains and so always records as `NOT_EXERCISED`; and whether anything was executed (a tool actually called). Nothing is read from the words:
+    each answer comes from the planner's own record."""
+    steps = []
+    for record in records:
+        gate = record.get("gate") or {}
+        capability = record.get("capability") or {}
+        proposed = record.get("action") in WORK_ACTIONS
+        steps.append(
+            {
+                "action": record.get("action"),
+                "source": gate.get("source"),
+                "proposedWork": proposed,
+                "capabilityId": capability.get("capabilityId"),
+                "candidateSkills": list((record.get("decision") or {}).get("candidateSkills") or []),
+                "gateAccepted": proposed and gate.get("verdict") == "ACCEPTED",
+                "toolsExecuted": [
+                    str(call.get("tool") or call.get("toolId") or "") for call in (record.get("toolsCalled") or [])
+                ],
+                "downgradedToAdvice": bool(
+                    {"PLAN_DOWNGRADED_TO_ADVICE", "QUESTION_REMOVED_AS_REPEAT"} & set(gate.get("refusals") or [])
+                ),
+            }
+        )
+    return {
+        "adviceDelivered": any(str(line).strip() for line in lines),
+        "workProposed": any(step["proposedWork"] for step in steps),
+        "workAcceptedByPlannerGate": any(step["gateAccepted"] for step in steps),
+        "customerAuthorisation": "NOT_EXERCISED",
+        "workExecuted": any(step["toolsExecuted"] for step in steps),
+        "steps": steps,
+    }
 
 
 PROBES = (

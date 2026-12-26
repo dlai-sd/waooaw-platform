@@ -1,0 +1,15 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "dummy-c7-profiling",
+  "domain": "restaurant (PIT-authored dummy; not a sealed case)",
+  "language": "en",
+  "business": {"name": "Dummy Thali House", "domain": "restaurant", "city": "Pune"},
+  "goals": [{"id": "goal-c1", "line": "A clear picture of who my weekday lunch customers are"}],
+  "ownerSays": [
+    "Who actually eats at my place on weekdays? I have no idea.",
+    "Actually, I only care about the office crowd now, not families."
+  ],
+  "availableSkills": ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"],
+  "verifiedSkills": []
+}
