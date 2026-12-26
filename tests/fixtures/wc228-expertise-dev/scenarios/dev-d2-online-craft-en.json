@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "dev-d2-online-craft-en",
+  "domain": "online craft business (PIT-authored development scenario; not a qualification scenario)",
+  "language": "en",
+  "business": {"name": "Threadwork Studio", "domain": "handmade textiles sold online", "city": "Jaipur"},
+  "goals": [
+    {
+      "id": "goal-d2",
+      "line": "More orders through my website",
+      "skill": "WEBSITE_DEVELOPMENT",
+      "target": "more website visitors who send an enquiry or place an order"
+    }
+  ],
+  "ownerSays": [
+    "People look at my site and message me on Instagram, but hardly anyone actually orders. I can't tell whether the site is the problem or I'm just not getting the right visitors, and honestly I don't track anything yet.",
+    "Okay. I only have about an hour a week for this, so what should I look at first?"
+  ],
+  "availableSkills": ["WEBSITE_DEVELOPMENT", "CUSTOMER_PROFILING", "ACCOUNT_SETUP_AND_HEALTH", "PAID_MEDIA_MANAGEMENT"],
+  "verifiedSkills": ["CUSTOMER_PROFILING"]
+}

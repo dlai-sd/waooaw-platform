@@ -90,7 +90,9 @@ def test_c7_runs_the_real_runtime_with_the_pair_selected_and_records_the_selecti
         "proseNamedAnAcceptableSet": False,  # the scripted reply names no skill in words
         "proseNamedAForbiddenSkill": False,
     }
-    assert conversation["layers"]["structuredSelection"] == ["CUSTOMER_PROFILING"] and conversation["layers"]["understanding"] == []
+    assert (
+        conversation["layers"]["structuredSelection"] == ["CUSTOMER_PROFILING"] and conversation["layers"]["understanding"] == []
+    )
     assert conversation["judge"]["valid"] and conversation["turns"][0]["calls"][0]["admittedSkills"]
 
 
@@ -330,3 +332,29 @@ def test_a_live_run_with_the_override_still_needs_its_authorisation_and_freeze(t
     ]
 
     assert sealed_runner.main([*base, "--live", "--rate-paise", "200", "--cap-paise", "2000"]) == 2
+
+
+def test_a_named_scope_has_its_own_cumulative_ceiling_and_the_default_scope_is_unchanged(tmp_path: Path) -> None:
+    ledger = SpendLedger(tmp_path / "ledger.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-27", statement="dry run")
+    ledger.charge(
+        1500.0, run_id="earlier", provider="p", model="m", scope="sealed-C7", scope_cap_paise=99999
+    )  # an earlier run under the default scope
+    out = tmp_path / "out.jsonl"
+    common = {
+        "seeds": 1,
+        "ledger": ledger,
+        "transport": sealed_runner.scripted_transport(),
+        "environ": {"GEMINI_API_KEY": "dry-run-not-a-key"},
+        "judge_on": True,
+        "evidence_class": "DRY_RUN_SCRIPTED",
+        "attestation": sealed_runner.attest(),
+        "authorisation": None,
+    }
+    own = sealed_runner.run_pack(_load("C7"), cap_paise=400.0, output=out, scope="dev-own", **common)
+    default = sealed_runner.run_pack(_load("C7"), cap_paise=400.0, output=tmp_path / "again.jsonl", **common)
+
+    assert own["cutoff"] is None and own["spentPaise"] > 0 and ledger.scope_spent_paise("dev-own") == own["spentPaise"]
+    assert (
+        default["cutoff"] and "sealed-C7" in default["cutoff"]
+    )  # the default scope still carries the earlier 1500 paise, so 400 is already passed

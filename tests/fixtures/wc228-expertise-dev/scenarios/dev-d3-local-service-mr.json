@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "dev-d3-local-service-mr",
+  "domain": "local service business, pest control (PIT-authored development scenario; not a qualification scenario)",
+  "language": "mr",
+  "business": {"name": "Joshi Pest Control", "domain": "pest control service", "city": "Pune"},
+  "goals": [
+    {
+      "id": "goal-d3",
+      "line": "A clear picture of who our customers are",
+      "skill": "CUSTOMER_PROFILING",
+      "target": "a one page picture of our customers that I confirm"
+    }
+  ],
+  "ownerSays": [
+    "माझी पुण्यात पेस्ट कंट्रोलची सेवा आहे. माझ्याकडे नेमके कोणते ग्राहक येतात हेच मला नीट माहीत नाही. जस्टडायलवरून फोन येतात, पण मला पटकन उत्तर देता येत नाही. जाहिरातीवर खूप पैसे खर्च करायचे नाहीत, काय करावं?",
+    "महिन्याला फक्त पाच हजार रुपये आहेत. ते कुठे वापरावेत?"
+  ],
+  "availableSkills": ["CUSTOMER_PROFILING", "LOCAL_LEAD_SOURCES", "PAID_MEDIA_MANAGEMENT", "LISTINGS_AND_CITATIONS"],
+  "verifiedSkills": []
+}

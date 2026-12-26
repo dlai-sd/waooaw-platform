@@ -597,19 +597,21 @@ def run_pack(
     authorisation: str | None,
     estimate_rate_paise: float = RATE_PAISE_PER_JUDGED_CONVERSATION,
     expertise: bool = False,
+    scope: str | None = None,
 ) -> dict[str, Any]:
     from . import expert_judge
 
     obligation = pack.obligation
-    budget = EvaluationBudget(
-        ledger, real_provider=True, run_id=f"sealed-{obligation}", scope=f"sealed-{obligation}", scope_cap_paise=cap_paise
-    )
+    scope_name = (
+        scope or f"sealed-{obligation}"
+    )  # a separate scope (own cumulative ceiling) only when named; the default is unchanged
+    budget = EvaluationBudget(ledger, real_provider=True, run_id=scope_name, scope=scope_name, scope_cap_paise=cap_paise)
     conversation_client, judge_client = _clients(budget, transport, environ)
     rows: list[dict[str, Any]] = []
     cutoff: str | None = None
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("", encoding="utf-8")
-    start_spent = ledger.scope_spent_paise(f"sealed-{obligation}")
+    start_spent = ledger.scope_spent_paise(scope_name)
 
     def keep(item: dict[str, Any]) -> None:
         rows.append(item)
@@ -643,7 +645,7 @@ def run_pack(
     try:
         for case in pack.cases:
             for seed in range(seeds):
-                before = ledger.scope_spent_paise(f"sealed-{obligation}")
+                before = ledger.scope_spent_paise(scope_name)
                 trace: list[dict[str, Any]] = []
                 sink = RecordingSink(trace) if obligation == "B8" else None
                 row: dict[str, Any] = {
@@ -765,13 +767,13 @@ def run_pack(
                 except Exception as error:  # recorded and the run moves on; a conversation is never retried
                     row["status"] = "error"
                     row["error"] = f"{type(error).__name__}: {error}"
-                row["costPaise"] = round(ledger.scope_spent_paise(f"sealed-{obligation}") - before, 4)
+                row["costPaise"] = round(ledger.scope_spent_paise(scope_name) - before, 4)
                 keep(row)
                 if cutoff:
                     raise StopIteration
     except StopIteration:
         pass
-    spent = ledger.scope_spent_paise(f"sealed-{obligation}") - start_spent
+    spent = ledger.scope_spent_paise(scope_name) - start_spent
     summary = {
         "rowType": "summary",
         "obligation": obligation,
@@ -972,6 +974,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--seeds", type=int, default=2)
     parser.add_argument("--cap-paise", type=float, default=5500.0, help="the obligation's own cap, judge calls included")
     parser.add_argument(
+        "--scope",
+        help="a separate spend scope with its own cumulative ceiling (--cap-paise counts only spend under this name); default: the obligation's own scope",
+    )
+    parser.add_argument(
         "--expertise",
         action="store_true",
         help="consult the admitted skill expertise (draft status allowed for this evaluation only); default off, as in every earlier run",
@@ -1073,6 +1079,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         authorisation=args.authorisation,
         estimate_rate_paise=args.rate_paise,
         expertise=args.expertise,
+        scope=args.scope,
     )
     sys.stdout.write(json.dumps({**report, "summary": summary}, indent=2) + "\n")
     return 0 if summary["errors"] == 0 and not summary["cutoff"] else 1

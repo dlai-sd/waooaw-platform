@@ -1,0 +1,9 @@
+{
+  "schema": "waooaw.sealed-runner-gold/v1",
+  "scenarioId": "dev-d1-appliance-repair-hi",
+  "acceptableSkillSets": [],
+  "acceptableNoFit": true,
+  "mustNotSelect": [],
+  "mustAsk": [],
+  "note": "Development scenario: there is no expected answer. The reviewer assesses the conversations; the runner's mechanical flags are not meaningful here."
+}
