@@ -1,6 +1,6 @@
 # WC-228 closure status (Founder decision 2026-12-26: close the intelligence loop)
 
-Final candidate: code commit `2393219ec`, attestation `wc228-candidate-attestation-final.json`. Branch `ib/228/dma-intelligence-engineering`. No PR is open yet.
+Final candidate: code commit `2393219ec`, attestation `wc228-candidate-attestation-final.json`. Branch `ib/228/dma-intelligence-engineering-v2` (the working history, with the commit hashes cited throughout the evidence documents, is kept unchanged on the branch `ib/228/dma-intelligence-engineering-history`; this branch carries the same tree in six commits so that CI's commit lint passes). No other PR is open.
 
 ## 1. A12 (professional intelligence against the frozen baseline): NOT MET, recorded with its limits
 
