@@ -130,7 +130,7 @@ def skill_views(
             execution = RECOMMEND_ONLY
         else:
             execution = RECOMMEND_ONLY if info.operations else NOT_IMPLEMENTED
-        view: dict[str, Any] = {"skillId": skill, "line": info.line, "execution": execution}
+        view: dict[str, Any] = {"skillId": skill, "line": info.line, "execution": execution, "state": state(skill)["state"]}
         if info.maturity:
             view["maturity"] = info.maturity
         if waiting:

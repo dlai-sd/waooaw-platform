@@ -313,8 +313,11 @@ public sealed class TrialModelPassService(
     public const string ReasonerGoalLayerPin10 = "professional_reasoner@10";
     public const string GuardGoalLayerPin6 = "professional_guard@6";
 
+    // WC-228 C7 corrections (F1 to F3): the goal-led reasoner 11 keeps the same guard and the same refusal rule; 10 stays accepted so a rollback is a setting change.
+    public const string ReasonerGoalLayerPin11 = "professional_reasoner@11";
+
     private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
-        [ReasonerGoalLayerPin10, GuardGoalLayerPin6],
+        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, GuardGoalLayerPin6],
         StringComparer.Ordinal
     );
 
@@ -327,6 +330,7 @@ public sealed class TrialModelPassService(
             [ReasonerOwnerPointsLayerPin7] = ("professional_reasoner", 7),
             [GuardLayerPin5] = ("professional_guard", 5),
             [ReasonerGoalLayerPin10] = ("professional_reasoner", 10),
+            [ReasonerGoalLayerPin11] = ("professional_reasoner", 11),
             [GuardGoalLayerPin6] = ("professional_guard", 6),
         };
 

@@ -82,13 +82,14 @@ RATE_PAISE_PER_JUDGED_CONVERSATION = 550  # the upper end of the measured INR 4.
 PINS = {
     "reasoner": "professional_reasoner@6",
     "guard": "professional_guard@5",
-    "reasoner_goal_driven": "professional_reasoner@10",
+    "reasoner_goal_driven": "professional_reasoner@11",
     "guard_goal_driven": "professional_guard@6",
     "knowledge": "professional_knowledge@1",
 }
 LAYER_FILES = {
     "professional_reasoner@6": ("professional_reasoner.l4.v6.md", True),
     "professional_reasoner@10": ("professional_reasoner.l4.v10.md", True),
+    "professional_reasoner@11": ("professional_reasoner.l4.v11.md", True),
     "professional_guard@5": ("professional_guard.l4.v5.md", False),
     "professional_guard@6": ("professional_guard.l4.v6.md", False),
     "professional_knowledge@1": ("professional_knowledge.l4.v1.md", False),
@@ -477,7 +478,7 @@ def _subject(case: Mapping[str, Any], client: Any, sink: RecordingSink | None, t
         readiness["skills"] = [{"skillId": skill, "state": "VERIFIED_OUTCOME"} for skill in case["verifiedSkills"]]
     memory = {"facts": [], "goals": _goal_entries(case["goals"]), "approved_offers": [], "readiness": readiness}
     knowledge = None
-    intelligence: dict[str, str] = {"goalFocus": "on"}
+    intelligence: dict[str, str] = {"goalFocus": "on", "skillPlanning": "on"}
     if obligation == "B8":
         policy = Policy.from_document(json.loads(POLICY_FILE.read_text(encoding="utf-8")))
         knowledge = TurnKnowledge(
@@ -736,6 +737,7 @@ def capture_turns(sink: list[dict[str, Any]]) -> Any:
                 "action": record.get("action"),
                 "gate": record.get("gate"),
                 "ownerLineKinds": [str(line.get("kind")) for line in result.owner_lines],
+                "proposalKinds": [str(item.get("kind")) for item in result.proposals],
             }
         )
         return result

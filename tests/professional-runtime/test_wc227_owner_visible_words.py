@@ -95,9 +95,19 @@ def test_a_question_is_delivered_without_a_registered_card_and_still_goes_throug
     )
 
 
-def test_a_question_that_names_an_unregistered_question_id_is_still_refused() -> None:
+def test_a_question_that_names_an_unregistered_question_id_is_asked_as_a_plain_question() -> None:
+    """WC-228 C7 F3: the request lists no question ids, so an id the model made up is dropped (and recorded) and its words reach the customer through the
+    same text gate. This replaces the earlier rule that the whole step was refused and the customer heard nothing."""
+    outcome, _generation, _policy = shown([v2("ASK", text=QUESTION, askId="ask_nobody_registered", reason="r")])
+
+    assert outcome.lines == (QUESTION,)
+    assert "ASK_ID_NOT_OFFERED" in outcome.result.records[0]["gate"]["refusals"]
+    assert [line["kind"] for line in outcome.result.owner_lines] == ["TEXT"] and not outcome.result.ask_card
+
+
+def test_a_question_with_an_unregistered_id_and_no_words_is_still_refused() -> None:
     with pytest.raises(LoopOff, match="NO_OWNER_WORDS"):
-        shown([v2("ASK", text=QUESTION, askId="ask_nobody_registered", reason="r")] * 2)
+        shown([v2("ASK", text=None, askId="ask_nobody_registered", reason="r")] * 2)
 
 
 def test_a_recommendation_of_an_eligible_capability_reaches_the_customer() -> None:

@@ -349,12 +349,22 @@ class EmployedLoopRuntime:
         self._kill_switch, self._verify_for, self._executor_for = kill_switch, verify_for, executor_for
         self._step_rates, self._step_components, self._credit_guard = step_rates, step_components, credit_guard
         self._guards_directory = guards_directory
-        self._declaration, self._scope, self._client = declaration, scope, client
+        self._declaration, self._scope, self._client = self._offering_plan(declaration), scope, client
         self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
         self._observation, self._contexts = observation, contexts
         self._mint, self._generation = layer_aware_mint(mint), ScopeGeneration(generation, scope, environment)
         self._policy_port, self._estimator, self._enabled = policy_port, estimator, enabled
         self._environment, self._domain, self._gateway, self._counter = environment, domain, gateway, counter
+
+    def _offering_plan(self, declaration: PlannerDeclaration) -> PlannerDeclaration:
+        """Skill planning (WC-228 C7 F2): when the professional declares `intelligence.skillPlanning` on and the runtime holds its skill catalogue, the
+        employed turn is offered the `PLAN` action, so a sequence of skills is a proposal the skill-plan check validates (known, available, prerequisites
+        earlier or verified) instead of a field no check reads. The trial planner reads its own declaration and keeps its five actions; with the switch
+        off, or no catalogue, the actions are exactly as declared."""
+        switched = declaration.raw.get("intelligence", {}).get("skillPlanning") == "on"
+        if not switched or not self._skill_catalogue or "PLAN" in declaration.actions:
+            return declaration
+        return replace(declaration, actions=(*declaration.actions, "PLAN"))
 
     def enabled(self) -> bool:
         return bool(self._enabled())

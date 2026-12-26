@@ -346,6 +346,9 @@ class ReasoningRequestBuilder:
         for key in ("execution", "maturity"):
             if isinstance(raw.get(key), str) and _REASON_WORD.fullmatch(str(raw[key])):
                 view[key] = raw[key]
+        if "state" in raw:
+            # the skill's own recorded outcome for this business (the platform's reading, never the model's): the same closed words as a prerequisite's state
+            view["state"] = _need_state(raw)
         waiting = [
             str(item)
             for item in list(raw.get("waitingFor") or ())[:MAXIMUM_SKILL_LINKS]

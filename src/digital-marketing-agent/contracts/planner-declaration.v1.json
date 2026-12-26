@@ -2,7 +2,7 @@
   "schemaVersion": "1.1",
   "contractVersion": "1.0.0",
   "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
-  "intelligence": {"goalFocus": "off"},
+  "intelligence": {"goalFocus": "off", "skillPlanning": "off"},
   "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md sections 6.2 to 6.13 (WC220-R016, R011, R019 to R021, R023, R025, R047, R052 to R054). The agent's planner declaration as data for the shared bounded planner of the Professional Runtime: the five actions, the step limits, the capabilities it may choose among, the closed screen for hostile page text, the chase cadence, the delight moment rules, the philosophy fit rules and the owner words. The shared code is generic and reads only this file. Constitutional basis: C-001, C-059, C-101.",
   "actions": ["OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"],
   "steps": { "default": 6, "hard": 12 },

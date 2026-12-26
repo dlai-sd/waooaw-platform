@@ -17,7 +17,7 @@ import re
 import time
 import uuid
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
@@ -159,6 +159,22 @@ class ProposedStep:
     workstream_ref: str | None = None
     escalate_to: str | None = None
     learned_from: tuple[str, ...] = ()
+
+
+def _conversational_ask(step: ProposedStep | None, context: PlannerContext) -> tuple[ProposedStep | None, list[str]]:
+    """A v2 ASK that carries the question in its own words is a conversational question even when the model also filled `askId` with an identifier the
+    platform never offered (the request lists none): the id is dropped, the words go through the same text gate, linter and policy, and no ask card is
+    created. An ASK with no words, or with an offered id, is untouched. The dropped id is recorded as `ASK_ID_NOT_OFFERED` so the record shows it."""
+    if (
+        step is None
+        or step.action != "ASK"
+        or step.schema_version != 2
+        or step.ask_id is None
+        or not (step.text and step.text.strip())
+        or step.ask_id in {ask.ask_id for ask in context.asks}
+    ):
+        return step, []
+    return replace(step, ask_id=None), ["ASK_ID_NOT_OFFERED"]
 
 
 def _parse_v2(raw: Mapping[str, Any], source: str) -> tuple[ProposedStep | None, list[str]]:
@@ -687,6 +703,8 @@ class TurnPlanner:
             )
             if raw is not None and self._model is not None:
                 proposed, shape = parse_proposal(raw, schema=self._schema)
+                proposed, dropped = _conversational_ask(proposed, context)
+                refusals += dropped
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
                 if verdict.accepted:
                     step = proposed
@@ -697,6 +715,8 @@ class TurnPlanner:
                         self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), verdict.reasons),
                         schema=self._schema,
                     )
+                    repaired, dropped = _conversational_ask(repaired, context)
+                    refusals += dropped
                     verdict = self._check(repaired, shape, wake, index, cap, context, known)
                     if verdict.accepted:
                         step = repaired
