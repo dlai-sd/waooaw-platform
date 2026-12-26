@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-10T06:30:00\u002B00:00",
+  "truncated": false,
+  "kinds": {
+    "facts": [
+      {
+        "id": "fact_e29a8869686d3174",
+        "kind": "facts",
+        "title": "industry.terminology.0123456789",
+        "value": {
+          "risk": "LOWER",
+          "text": "An aligner is a removable orthodontic appliance.",
+          "quote": "removable orthodontic appliance",
+          "support": "SUPPORTED",
+          "claimKind": "TERMINOLOGY",
+          "sourceUrl": "https://indiandentalassociation.org/glossary",
+          "retrievedOn": "2026-12-01",
+          "corroboratedBy": [],
+          "knowledgeClass": "PUBLIC_INDUSTRY",
+          "verificationLevel": 1
+        },
+        "provenance": "OBSERVED",
+        "sourceRef": "knowledge:indiandentalassociation.org:0123456789",
+        "confidence": null,
+        "state": "RECORDED",
+        "observedAt": "2026-12-10T06:30:00\u002B00:00",
+        "retention": {
+          "days": 365,
+          "reason": "relationship_life_plus_90_days"
+        }
+      },
+      {
+        "id": "fact_7def158761d69339",
+        "kind": "facts",
+        "title": "owner.engagement_preferences",
+        "value": {
+          "enabled": true,
+          "minimumHours": 24,
+          "maximumPerWeek": 3
+        },
+        "provenance": "SAID",
+        "sourceRef": "owner-memory:engagement-preferences:fb450afa0e9a4bb2ac2e771698aafea0",
+        "confidence": null,
+        "state": "RECORDED",
+        "observedAt": "2026-12-10T06:30:00\u002B00:00",
+        "retention": {
+          "days": null,
+          "reason": "relationship_life_plus_90_days"
+        }
+      }
+    ],
+    "profile": [],
+    "goals": [
+      {
+        "id": "\u003CgoalId\u003E",
+        "kind": "goals",
+        "title": "Get more enquiries",
+        "value": {
+          "text": "Get more enquiries",
+          "skill": "CUSTOMER_PROFILING",
+          "target": "10",
+          "cadence": "WEEKLY",
+          "unit": "enquiries",
+          "revision": 2,
+          "confirmedAt": "2026-12-10T06:30:00\u002B00:00",
+          "skillId": "CUSTOMER_PROFILING",
+          "measure": "enquiries_per_week",
+          "baseline": "4"
+        },
+        "provenance": "OWNER",
+        "sourceRef": "https://example.org/insights",
+        "confidence": 0.8,
+        "state": "CONFIRMED",
+        "observedAt": "2026-12-10T06:30:00\u002B00:00",
+        "retention": {
+          "days": null,
+          "reason": "relationship_life_plus_90_days"
+        },
+        "goalRef": "\u003CgoalId\u003E",
+        "skill": "CUSTOMER_PROFILING"
+      }
+    ],
+    "approved_offers": [],
+    "workstreams": []
+  },
+  "maxAgeSeconds": 300,
+  "ledger": {
+    "lessons": [],
+    "generatedAt": "2026-12-10T06:30:00\u002B00:00"
+  },
+  "readiness": {
+    "skills": [],
+    "generatedAt": "2026-12-10T06:30:00\u002B00:00",
+    "verifiedSkills": []
+  },
+  "ownerMemory": true,
+  "pendingApprovals": []
+}

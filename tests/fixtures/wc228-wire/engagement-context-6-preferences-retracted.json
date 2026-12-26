@@ -1,0 +1,144 @@
+{
+  "snapshot": {
+    "generatedAt": "2026-12-10T07:31:00\u002B00:00",
+    "truncated": false,
+    "kinds": {
+      "facts": [
+        {
+          "id": "fact_e29a8869686d3174",
+          "kind": "facts",
+          "title": "industry.terminology.0123456789",
+          "value": {
+            "risk": "LOWER",
+            "text": "An aligner is a removable orthodontic appliance.",
+            "quote": "removable orthodontic appliance",
+            "support": "SUPPORTED",
+            "claimKind": "TERMINOLOGY",
+            "sourceUrl": "https://indiandentalassociation.org/glossary",
+            "retrievedOn": "2026-12-01",
+            "corroboratedBy": [],
+            "knowledgeClass": "PUBLIC_INDUSTRY",
+            "verificationLevel": 1
+          },
+          "provenance": "OBSERVED",
+          "sourceRef": "knowledge:indiandentalassociation.org:0123456789",
+          "confidence": null,
+          "state": "RECORDED",
+          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "retention": {
+            "days": 365,
+            "reason": "relationship_life_plus_90_days"
+          }
+        }
+      ],
+      "profile": [],
+      "goals": [
+        {
+          "id": "\u003CgoalId\u003E",
+          "kind": "goals",
+          "title": "Get more enquiries",
+          "value": {
+            "text": "Get more enquiries",
+            "skill": "CUSTOMER_PROFILING",
+            "target": "10",
+            "cadence": "WEEKLY",
+            "unit": "enquiries",
+            "revision": 2,
+            "confirmedAt": "2026-12-10T06:30:00\u002B00:00",
+            "skillId": "CUSTOMER_PROFILING",
+            "measure": "enquiries_per_week",
+            "baseline": "4"
+          },
+          "provenance": "OWNER",
+          "sourceRef": "https://example.org/insights",
+          "confidence": 0.8,
+          "state": "CONFIRMED",
+          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "retention": {
+            "days": null,
+            "reason": "relationship_life_plus_90_days"
+          },
+          "goalRef": "\u003CgoalId\u003E",
+          "skill": "CUSTOMER_PROFILING"
+        }
+      ],
+      "approved_offers": [],
+      "workstreams": []
+    },
+    "maxAgeSeconds": 300,
+    "ledger": {
+      "lessons": [],
+      "generatedAt": "2026-12-10T07:31:00\u002B00:00"
+    },
+    "readiness": {
+      "skills": [
+        {
+          "skillId": "CUSTOMER_PROFILING",
+          "state": "VERIFIED_OUTCOME",
+          "basis": "ledger.reconciliation",
+          "verifiedAt": "2026-12-10T07:30:00\u002B00:00",
+          "goalRef": "\u003CgoalId\u003E"
+        }
+      ],
+      "generatedAt": "2026-12-10T07:31:00\u002B00:00",
+      "verifiedSkills": [
+        {
+          "skill": "CUSTOMER_PROFILING",
+          "goalRef": "\u003CgoalId\u003E",
+          "workstreamRef": null,
+          "verifiedAt": "2026-12-10T07:30:00\u002B00:00"
+        }
+      ]
+    },
+    "ownerMemory": true,
+    "pendingApprovals": [
+      {
+        "artifactId": "\u003CartifactId\u003E",
+        "kind": "CONTENT",
+        "skill": "CUSTOMER_PROFILING",
+        "goalRef": "\u003CgoalId\u003E",
+        "proposedAt": "2026-12-10T07:30:00\u002B00:00"
+      }
+    ]
+  },
+  "preferences": {
+    "enabled": false
+  },
+  "record": [
+    {
+      "goalId": "\u003CgoalId\u003E",
+      "key": "fedcba9876543210fedcba98",
+      "at": "2026-12-10T07:31:00\u002B00:00",
+      "state": "TARGET_MET",
+      "nextKind": "PROPOSE_SKILL",
+      "nextSkill": "CUSTOMER_PROFILING",
+      "evidenceValue": "9"
+    },
+    {
+      "goalId": "\u003CgoalId\u003E",
+      "key": "0123456789abcdef01234567",
+      "at": "2026-12-10T07:30:00\u002B00:00",
+      "state": "IN_PROGRESS",
+      "nextKind": "PROPOSE_SKILL",
+      "nextSkill": "CUSTOMER_PROFILING",
+      "evidenceValue": "9"
+    }
+  ],
+  "outcomes": [
+    {
+      "predictionId": "pr_3546eb8167c6c3fb",
+      "metric": "enquiries_per_week",
+      "low": 7.0000,
+      "high": 12.0000,
+      "unit": "enquiries",
+      "actual": 9.0000,
+      "inRange": true,
+      "errorSize": 0.0000,
+      "computedAt": "2026-12-10T07:30:00\u002B00:00",
+      "skill": "CUSTOMER_PROFILING",
+      "value": 9.0000,
+      "goalRef": "\u003CgoalId\u003E",
+      "goalRevision": 2
+    }
+  ]
+}
