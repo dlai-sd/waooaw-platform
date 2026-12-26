@@ -49,5 +49,14 @@ Suites at the frozen head: runtime 2,663 passed (11 skipped, 1 expected failure)
 | The switch between them | E1, E2, E4 and BP E3 (mechanism and real-service) | live evidence that mid-conversation layer changes do not harm a conversation (P2, not authorised) |
 | Combined configuration | **none**: no live run exercised both paths together, and A12 FAIL (goal-driven layers on goal-free scenarios) is preserved | the combined configuration is **not qualified**; B8 and C7 on the independent packs must run it as frozen here |
 
-## 6. Expenditure
-Nothing spent. Ledger INR 834.10 of 960.00, balance INR 125.90. **B8 reserve INR 60.00 and C7 reserve INR 55.00 intact.** **P1 is not authorised.** No publication, no deployment.
+## 6. Recorded limitations of the frozen candidate (accepted by the Founder; not to be fixed in WC-228)
+| Id | Limitation | Effect | Closure condition |
+|---|---|---|---|
+| **LIM-1 Owner-points capture regression** | The goal-driven layer (`@10`) is built on `@6` and does not carry the owner-points instruction (`@7`). While the goal-driven pair is selected the goal pair takes precedence, so the reasoner is not asked for owner points and **owner-memory capture from replies does not run for a relationship with an active confirmed goal**, although it runs for relationships without one when owner memory is on | owner statements in those conversations are not captured as owner points (the owner-memory page, corrections and retractions through the platform are unaffected) | a layer that carries both instructions, qualified; needs a prompt change and a paid check, neither authorised |
+| **LIM-2 Pending-revision window** | The platform stores a revision on the same goal item, which then reads PENDING_CONFIRMATION. Such an item is **not active** until the owner confirms it | a relationship whose only goal has a pending revision uses the existing layers, with no goal reading, until confirmation; if another goal is confirmed the goal-driven pair stays; the pending revision is never read as the goal. The layer can therefore change when a revision is proposed and again when it is confirmed | the platform serving a distinct "confirmed with pending revision" signal, which would be a goal-state change outside the frozen scope |
+| LIM-3 No completed or paused goal state | BP has neither; a completed or paused goal that is still CONFIRMED keeps the goal-driven pair | conservative, not a safety issue | backlog |
+| LIM-4 Repeated proposal | the layer text did not stop the goal-driven layer repeating one proposal; no proposal memory was built | judged scores did not show it; the transcripts do | backlog, with live evidence |
+These limitations are inputs to the consolidated qualification decision, not defects scheduled for correction.
+
+## 7. Expenditure
+Nothing spent. Ledger INR 834.10 of 960.00, balance INR 125.90. **B8 reserve INR 60.00 and C7 reserve INR 55.00 intact.** **P1 is not authorised.** No publication, no deployment. **Status: held; awaiting the independent evaluation packs and the consolidated qualification decision.** No further prompt correction, engineering iteration or paid evaluation is initiated.
