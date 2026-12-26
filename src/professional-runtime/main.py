@@ -283,8 +283,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                 run_contexts=application.state.scheduler_run_contexts,
                 proactive_build=proactive_builder(
                     directory=Path(
-                        os.getenv("TRIAL_PLANNER_DATA_DIR")
-                        or Path(__file__).resolve().parent / "agent-data" / "declared"  # noqa: ASYNC240 - one-time path resolution at start-up
+                        os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "declared"  # noqa: ASYNC240 - one-time path resolution at start-up
                     ),
                     credentials=credential_root,
                     business_platform_url=bp_base_url,

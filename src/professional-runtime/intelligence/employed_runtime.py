@@ -14,7 +14,7 @@ import logging
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
@@ -47,6 +47,7 @@ from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
     EMPLOYED_OPERATION,
     SnapshotContextPort,
@@ -80,6 +81,8 @@ def owner_language(raw: str | None) -> str:
 
 
 _PIN = re.compile(r"^[a-z][a-z_]{2,40}@[1-9][0-9]{0,3}$")
+MAXIMUM_KNOWLEDGE_CALLS = 12
+KNOWLEDGE_STEP = 90
 
 
 @dataclass(frozen=True)
@@ -91,6 +94,7 @@ class LayerPins:
     reasoner: str = LAYER
     reasoner_owner_points: str | None = None
     guard: str = GUARD_LAYER
+    knowledge: str | None = None
 
     def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
         if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
@@ -109,6 +113,7 @@ class LayerPins:
             reasoner=pin("EMPLOYED_REASONER_PIN", LAYER) or LAYER,
             reasoner_owner_points=pin("EMPLOYED_REASONER_OWNER_POINTS_PIN", None),
             guard=pin("EMPLOYED_GUARD_PIN", GUARD_LAYER) or GUARD_LAYER,
+            knowledge=pin("EMPLOYED_KNOWLEDGE_PIN", None),
         )
 
 
@@ -317,7 +322,9 @@ class EmployedLoopRuntime:
         clock: Callable[[], datetime] | None = None,
         skill_catalogue: Mapping[str, SkillInfo] | None = None,
         layer_pins: LayerPins | None = None,
+        turn_knowledge: TurnKnowledge | None = None,
     ) -> None:
+        self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
         self._skill_catalogue = dict(skill_catalogue or {})
         self._employed_hold = employed_hold
@@ -466,6 +473,45 @@ class EmployedLoopRuntime:
             ),
         )
 
+    def _with_turn_knowledge(
+        self, port: EmployedModelPort, inputs: TurnInputs, relationship_id: str, run_id: str, language: str, now: Any
+    ) -> TurnInputs:
+        """Dynamic domain knowledge for a customer-initiated turn, under the turn's own reservation (see turn_knowledge). Off unless the professional
+        declares `intelligence.knowledgeAcquisition` on, the step is composed and the acquisition layer is pinned; a turn it cannot help is unchanged."""
+        knowledge = self._turn_knowledge
+        if (
+            knowledge is None
+            or not knowledge.pin
+            or self._declaration.raw.get("intelligence", {}).get("knowledgeAcquisition") != "on"
+            or not inputs.goal_focus
+        ):
+            return inputs
+        calls = {"n": 0}
+
+        def complete(text: str) -> str | None:
+            calls["n"] += 1
+            if calls["n"] > MAXIMUM_KNOWLEDGE_CALLS:
+                raise TimeoutError
+            return port.complete(
+                text, language, relationship_id, run_id, KNOWLEDGE_STEP, calls["n"], layer=knowledge.pin, prefix="knowledge"
+            )
+
+        added, _acquired, _gaps = acquire_for_turn(
+            knowledge,
+            readings=inputs.goal_focus,
+            goals=inputs.goals,
+            facts=inputs.facts,
+            relationship_id=relationship_id,
+            today=(now if hasattr(now, "date") else datetime.now(timezone.utc)).date(),
+            now=now,
+            complete=complete,
+        )
+        if not added:
+            return inputs
+        inputs = replace(inputs, facts=(*added, *inputs.facts))
+        port.use_inputs(inputs)
+        return inputs
+
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
         if not self.enabled():
@@ -565,6 +611,7 @@ class EmployedLoopRuntime:
             actions=self._declaration.actions,
             layer=self._layer_pins.reasoner_for(served),
         )
+        inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         gate = TextGate(

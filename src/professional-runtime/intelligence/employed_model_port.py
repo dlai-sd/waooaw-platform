@@ -143,6 +143,10 @@ class EmployedModelPort:
     def spent_paise(self) -> int:
         return self._spent
 
+    def use_inputs(self, inputs: TurnInputs) -> None:
+        """The turn inputs the next requests are built from (verified knowledge acquired this turn joins them)."""
+        self._inputs = inputs
+
     @property
     def remaining_paise(self) -> int:
         return max(0, self._reservation.paise - self._spent - self._held)

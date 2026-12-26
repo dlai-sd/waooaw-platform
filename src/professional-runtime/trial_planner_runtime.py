@@ -23,7 +23,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import httpx
@@ -1172,6 +1172,55 @@ def _employed_loop(
         employed_hold=True,
         skill_catalogue=skill_catalogue_from(data_directory),
         layer_pins=LayerPins.from_environment(environ),
+        turn_knowledge=_turn_knowledge(environ, environment, data_directory, client, scope),
+    )
+
+
+class WorkerPageReader:
+    """PageReader over the safe fetch worker's text mode for one relationship."""
+
+    def __init__(self, client: Any, tenant: str, relationship: str) -> None:
+        self._client, self._tenant, self._relationship = client, tenant, relationship
+
+    def read(self, url: str) -> Mapping[str, Any]:
+        return cast(Mapping[str, Any], self._client.read_text(url, self._tenant, self._relationship))
+
+
+def _turn_knowledge(
+    environ: Mapping[str, str], environment: str, data_directory: Path, client: BpPlannerClient, scope: TenantScope
+) -> Any | None:
+    """The dynamic knowledge step of a customer-initiated turn, composed from the professional's knowledge policy, the worker's text mode and the signed
+    knowledge route; None when the policy, the worker or the pin is absent, so nothing runs."""
+    from intelligence.domain_knowledge import Policy
+    from intelligence.employed_runtime import LayerPins
+    from intelligence.turn_knowledge import TurnKnowledge
+    from trial_observation_chain import fetch_client
+
+    pin = LayerPins.from_environment(environ).knowledge
+    try:
+        policy = Policy.from_document(json.loads((data_directory / "knowledge-policy.v1.json").read_text(encoding="utf-8")))
+        worker = fetch_client(environ, environment)
+    except (OSError, ValueError):
+        return None
+    if pin is None or worker is None:
+        return None
+    scope_keys = {str(name) for kind in policy.claim_kinds.values() for name in kind.get("scopeRequired", [])}  # type: ignore[union-attr]
+
+    def business_of(facts: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+        found: dict[str, str] = {}
+        for fact in facts:
+            value = fact.get("value")
+            text = value.get("text") if isinstance(value, Mapping) else value
+            if fact.get("key") in scope_keys and isinstance(text, str):
+                found[str(fact["key"])] = text
+        return found
+
+    return TurnKnowledge(
+        policy=policy,
+        reader_for=lambda relationship: WorkerPageReader(worker, str(scope.tenant_for(relationship)), relationship),
+        sink_for=lambda relationship: BpKnowledgeSink(client, relationship),
+        business_of=business_of,
+        pin=pin,
     )
 
 
