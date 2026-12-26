@@ -1,0 +1,24 @@
+{
+  "note": "Attestation of the corrected candidate of direction 22853 (commit fb1954814ca5319dac304e741a4ce1c8f79a35e5): allocation words preserved through the guard merge, 'focus on' variants, the owner's refusal line taken from the last attempt, advice kept when a repeated question or a refused first attempt can be separated, exact untied-figure feedback, trace terminology. Supersedes wc228-candidate-attestation-22851.json (commit 0c73dd948, kept unchanged, the candidate Q2 ran on). Compared by --expected-candidate-digests; the adapter digest (891efd43f839b9a3819f0af275c9dabce2029a30096ee1c192db13525b640274) is passed separately. gitHead is not compared.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@14",
+    "guard_goal_driven": "professional_guard@7",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+    "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+    "professional_reasoner@13": "73fe7f6d6d201d2713d2819b36c0295e81b51b0067071f149a226420a03ee624",
+    "professional_reasoner@14": "a706e52c72033ff450d559c71b1f89ab4822b5230fdcadff8de57385f285186a",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_guard@7": "32bfff061fe58ccf4da3edcc557e039b298e2b50ae1bd5618622b99c7490833b",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "2db0d12a7492e78e7769bd31b077395f1836b569362ce8010a45491abf506d7a",
+  "contractDigest": "b06703e1d12014107a72ccb70717fbfef061f1c7b010fb704ecd579e784fde4e"
+}
