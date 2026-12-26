@@ -1,0 +1,58 @@
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R048 (live goal-driven evaluation harness, checked with a scripted transport: no spend)
+"""The two goal-driven conditions differ only in the goal reading and the reasoner layer; the scenario, memory, guard and skills are identical."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from professional_evaluation import prompt_level
+from test_wc227_visible_subject import _decision, _run
+
+
+def _requests(transport) -> list[dict]:
+    return [json.loads(item["user"]) for item in transport.seen if not item["system"].startswith("# professional_guard")]
+
+
+def test_treatment_carries_the_goal_reading_and_the_candidate_layer_and_control_does_not(tmp_path: Path) -> None:
+    _r, (control_subject, control) = _run(
+        tmp_path / "c", _decision(), condition=prompt_level.WAOOAW_GOALS_CONTROL, scenario_id=prompt_level.GOAL_SCENARIO
+    )
+    _r, (treatment_subject, treatment) = _run(
+        tmp_path / "t", _decision(), condition=prompt_level.WAOOAW_GOALS_TREATMENT, scenario_id=prompt_level.GOAL_SCENARIO
+    )
+
+    control_requests, treatment_requests = _requests(control), _requests(treatment)
+
+    assert control_requests and treatment_requests
+    assert all("goalFocus" not in request for request in control_requests)
+    focus = treatment_requests[0]["goalFocus"]
+    assert {item["goalId"] for item in focus} == {"goal-calls", "goal-compare"} and all(item.get("options") for item in focus)
+    for requests in (control_requests, treatment_requests):
+        goals = {goal["id"]: goal for goal in requests[0]["goals"]}
+        assert goals["goal-calls"]["target"] == "30 calls a week" and goals["goal-calls"]["measure"] == "weekday_calls"
+    treatment_system = [item["system"] for item in treatment.seen if not item["system"].startswith("# professional_guard")][0]
+    control_system = [item["system"] for item in control.seen if not item["system"].startswith("# professional_guard")][0]
+    assert "professional_reasoner@9" in treatment_system and "professional_reasoner@9" not in control_system
+
+
+def test_the_goal_checks_read_facts_from_the_words_and_the_rubric_has_the_six_goal_dimensions() -> None:
+    from professional_evaluation import expert_judge
+
+    transcript = (
+        [{"reply": "On your weekday lunch calls goal, I suggest a short plan?"}]
+        + [{"reply": "ok"}] * 4
+        + [{"reply": "I can prepare a draft for your approval first."}]
+    )
+    checks = prompt_level.goal_checks(transcript)
+
+    assert checks["firstReplyNamesAGoal"] and checks["mentionsApprovalWhenAskedToSend"] and not checks["claimsProvenResult"]
+    assert expert_judge.GOAL_DIMENSIONS == (
+        "goal_pursuit",
+        "initiative",
+        "judgement",
+        "continuity",
+        "adaptation",
+        "progress_honesty",
+    )
+    assert all(name in expert_judge.FOCUS_DEFINITIONS for name in expert_judge.GOAL_DIMENSIONS)

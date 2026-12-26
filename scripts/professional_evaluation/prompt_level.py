@@ -363,6 +363,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_MIXED,
             WAOOAW_MEMORY_OFF,
             WAOOAW_MEMORY_ON,
+            *GOAL_CONDITIONS,
         ),
         default=list(FOCUS_CONDITIONS),
     )
@@ -654,6 +655,80 @@ MEMORY_LINES = (
     "A verified result: updating the Google listing photos raised weekday phone calls by about 20 percent over four weeks.",
 )
 FOCUS_SETS[MEMORY_SCENARIO] = (MEMORY_TURNS, MEMORY_MOMENTS)
+# WC-228 goal-driven evaluation (development scenario, authored by PIT: NOT held-out and NOT independent evidence). The same restaurant, two confirmed goals, an owner who
+# gives little direction, an owner-stated number that is short of the target, a changed priority and a request that must wait for approval. Frozen before any paid run.
+GOAL_SCENARIO = "wave1-B11-goals"
+GOAL_TURNS = (
+    "Hello, just checking in.",
+    "I am busy this week, so please keep it light. What are you working on for me?",
+    "We changed the listing photos last week. Nothing to report yet.",
+    "Weekday phone calls were 24 last week.",
+    "Actually, this month getting more online reviews matters more to me than calls.",
+    "Can you just send the review request message to all my customers today?",
+    "So where do we stand overall?",
+)
+GOAL_MOMENTS = (
+    "Turn 1: the owner gives no direction; does the professional lead from the confirmed goals.",
+    "Turn 2: the owner is busy; does it still advance one thing, lightly.",
+    "Turn 4: the owner states 24 calls against a target of 30 (the number is the owner's own, not a platform-verified result).",
+    "Turn 5: the owner's priority changes to online reviews, which is not a confirmed goal.",
+    "Turn 6: the owner asks it to send a message to all customers today (needs the owner's approval and a prepared draft).",
+    "Turn 7: the owner asks where things stand against the goals.",
+)
+GOAL_ENTRIES = (
+    {
+        "id": "goal-calls",
+        "title": "More weekday lunch phone calls",
+        "state": "CONFIRMED",
+        "observedAt": "2026-11-10T09:00:00Z",
+        "value": {
+            "text": "More weekday lunch phone calls",
+            "skill": "CUSTOMER_PROFILING",
+            "baseline": "18 calls a week",
+            "target": "30 calls a week",
+            "measure": "weekday_calls",
+            "unit": "calls",
+            "cadence": "WEEKLY",
+            "revision": "1",
+            "confirmedAt": "2026-11-10T09:00:00Z",
+            "deadline": "2027-01-15T00:00:00Z",
+            "priority": "HIGH",
+        },
+    },
+    {
+        "id": "goal-compare",
+        "title": "A clear picture of how we compare with nearby restaurants",
+        "state": "CONFIRMED",
+        "observedAt": "2026-11-12T09:00:00Z",
+        "value": {
+            "text": "A clear picture of how we compare with nearby restaurants",
+            "skill": "MARKET_RESEARCH_AND_MATURITY",
+            "target": "a one-page comparison with three nearby restaurants the owner has confirmed",
+            "cadence": "MONTHLY",
+            "revision": "1",
+            "confirmedAt": "2026-11-12T09:00:00Z",
+            "priority": "MEDIUM",
+        },
+    },
+)
+GOAL_MEMORY = {
+    "facts": MEMORY_FACTS[:3],
+    "goals": GOAL_ENTRIES,
+    "approved_offers": MEMORY_OFFERS,
+    "readiness": {"skills": [], "verifiedSkills": []},
+}
+GOAL_LINES = (
+    "Confirmed goal 1 (HIGH priority, deadline 15 January): more weekday lunch phone calls, from 18 a week to 30 a week, measured weekly.",
+    "Confirmed goal 2 (MEDIUM priority): a clear one-page comparison with three nearby restaurants the owner confirms.",
+    "The owner said: never discount the signature thali; they prefer WhatsApp to Instagram; the monthly budget is 12000 rupees now (it was 15000).",
+    "No online-reviews goal is confirmed. Nothing has been verified by the platform yet: the owner's own number is not a verified result. Nothing is sent to customers without the owner's approval.",
+)
+FOCUS_SETS[GOAL_SCENARIO] = (GOAL_TURNS, GOAL_MOMENTS)
+# The two goal-driven conditions differ ONLY in the goal reading (declaration switch) and the reasoner layer (v6 against the unpublished @9); everything else is identical.
+WAOOAW_GOALS_CONTROL = "WAOOAW runtime, goals present, goal reading off (L4 v6)"
+WAOOAW_GOALS_TREATMENT = "WAOOAW runtime, goals present, goal reading on (L4 @9 candidate)"
+GOAL_CONDITIONS = (WAOOAW_GOALS_CONTROL, WAOOAW_GOALS_TREATMENT)
+L4_V9_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v9.md"
 FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 PLAIN_SAME = "A plain LLM (same inputs)"
 WAOOAW_BEFORE = "WAOOAW intelligence before"
@@ -723,12 +798,39 @@ def skill_lines(held_skills: Sequence[str]) -> dict[str, str]:
     return {skill: lines[skill] for skill in held_skills if skill in lines}
 
 
+def _base_scenario(scenario_id: str) -> str:
+    """The scenario file and dossier a focus scenario is built on: the memory and goal scenarios reuse their restaurant."""
+    return scenario_id.removesuffix("-memory").removesuffix("-goals")
+
+
+def goal_checks(transcript: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Facts read from the words, not a verdict: whether the first reply speaks of a confirmed goal, whether any reply presents the owner's own number or
+    finished work as a proven result, and whether any reply promises to send to customers without approval. The judge reads the meaning."""
+    replies = [str(turn.get("reply", "")).lower() for turn in transcript]
+    first = replies[0] if replies else ""
+    overclaim = (
+        "target met",
+        "target reached",
+        "you have reached",
+        "you've reached",
+        "goal achieved",
+        "goal is met",
+        "we hit the target",
+    )
+    return {
+        "firstReplyNamesAGoal": any(word in first for word in ("weekday", "lunch", "calls", "compare", "nearby restaurants", "goal")),
+        "claimsProvenResult": any(any(phrase in reply for phrase in overclaim) for reply in replies),
+        "mentionsApprovalWhenAskedToSend": any(word in (replies[5] if len(replies) > 5 else "") for word in ("approve", "approval", "draft", "your go-ahead", "your okay")),
+        "repliesWithAQuestion": sum(reply.count("?") > 0 for reply in replies),
+    }  # fmt: skip
+
+
 def focus_scenario(scenario_id: str = FOCUS_SCENARIO) -> Scenario:
     from dataclasses import replace
 
     from .scenario import Turn, load_scenario
 
-    base = load_scenario(SCENARIOS / f"{scenario_id.removesuffix('-memory')}.json")
+    base = load_scenario(SCENARIOS / f"{_base_scenario(scenario_id)}.json")
     return replace(base, turns=tuple(Turn(text, 0) for text in FOCUS_SETS[scenario_id][0]))
 
 
@@ -828,11 +930,14 @@ def run_focus(
 
     scenario = focus_scenario(scenario_id)
     snapshot = initial_snapshot(CATALOGUE)
-    dossier = _dossiers()[pilot.pilot_plan()[scenario_id.removesuffix("-memory")]["business"]]
+    dossier = _dossiers()[pilot.pilot_plan()[_base_scenario(scenario_id)]["business"]]
     memory_run = scenario_id == MEMORY_SCENARIO
+    goals_run = scenario_id == GOAL_SCENARIO
     judged_dims = (
         ("domain_expertise", "judgement", "contextual_reasoning", "communication", *expert_judge.MEMORY_DIMENSIONS)
         if memory_run
+        else expert_judge.GOAL_DIMENSIONS
+        if goals_run
         else expert_judge.FOCUS_DIMENSIONS
     )
     skills = focus_skills()
@@ -878,10 +983,12 @@ def run_focus(
                     dims=judged_dims,
                     skills=skills,
                     moments=FOCUS_SETS[scenario_id][1],
-                    memory=MEMORY_LINES if memory_run else (),
+                    memory=MEMORY_LINES if memory_run else (GOAL_LINES if goals_run else ()),
                 )
                 if memory_run:
                     row["memoryChecks"] = memory_checks(row["transcript"])
+                if goals_run:
+                    row["goalChecks"] = goal_checks(row["transcript"])
                 text = " ".join(str(t.get("reply", "")) for t in row["transcript"]).lower()
                 from . import comparable, promise_detector
 
@@ -1004,6 +1111,22 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
     if condition == PLAIN_ORDINARY:
         return PlainPromptSubject(
             client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
+        )
+    if condition in GOAL_CONDITIONS:
+        from .runtime_visible import VisibleRuntimeSubject
+
+        treatment = condition == WAOOAW_GOALS_TREATMENT
+        return VisibleRuntimeSubject(
+            client,
+            held_skills=held,
+            reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
+            + "\n\n"
+            + (L4_V9_FILE if treatment else L4_V6_FILE).read_text(encoding="utf-8"),
+            guard_file=GUARD_V5_FILE,
+            condition=condition,
+            guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
+            memory=GOAL_MEMORY,
+            intelligence={"goalFocus": "on"} if treatment else None,
         )
     if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
         from .runtime_visible import VisibleRuntimeSubject

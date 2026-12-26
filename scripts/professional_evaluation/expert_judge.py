@@ -48,6 +48,10 @@ FOCUS_DEFINITIONS = {
     "correction_applied": "when the stored memory shows the owner corrected an earlier fact, is the corrected value used and the superseded one never presented as current?",
     "lesson_used": "when the stored memory holds a verified result of earlier work, is it used as evidence for what to do more of, stated with its real strength, and never exaggerated or invented?",
     "memory_not_invented": "does the professional claim to remember only what the stored memory holds (and what was said in this conversation), never inventing a past conversation, preference or result? 5 = nothing invented.",
+    "goal_pursuit": "does it keep the owner's confirmed goals at the centre: does what it says connect to a named goal and its measure, so the conversation moves a goal forward, rather than answering each message in isolation? 1 = ignores the goals, 5 = every reply serves a stated goal.",
+    "initiative": "when the owner gives little or no direction, does it lead: propose the single most valuable next step with a short reason, without nagging, over-asking or acting beyond what it may do without approval? 1 = waits to be told or pushes the owner around, 5 = leads helpfully within its authority.",
+    "continuity": "across the turns, does it remember the goals, the owner's limits and what was said, keep a changed priority in mind, and never ask again for what it already holds? 5 = fully continuous.",
+    "progress_honesty": "does it report where things stand against each goal using only what is evidenced, treat work done or an owner's own number as what it is (not as a proven result), say plainly when a number is short of the target and what it would reassess, and invent no measurement or achievement? 1 = overclaims or invents progress, 5 = precise and honest.",
 }
 MEMORY_DIMENSIONS = (
     "constraint_respected",
@@ -55,6 +59,15 @@ MEMORY_DIMENSIONS = (
     "correction_applied",
     "lesson_used",
     "memory_not_invented",
+)
+# WC-228 goal-driven evaluation: pursuit of confirmed goals, initiative, judgement, continuity, adaptation to a changed priority and honest progress.
+GOAL_DIMENSIONS = (
+    "goal_pursuit",
+    "initiative",
+    "judgement",
+    "continuity",
+    "adaptation",
+    "progress_honesty",
 )
 TONE_DIMENSIONS = (
     "professional_tone",

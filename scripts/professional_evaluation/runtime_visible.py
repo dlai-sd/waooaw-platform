@@ -161,9 +161,11 @@ class VisibleRuntimeSubject:
         condition: str = WAOOAW_VISIBLE,
         guard_client: Any | None = None,
         memory: Mapping[str, Any] | None = None,
+        intelligence: Mapping[str, Any] | None = None,
     ) -> None:
         self.condition = condition
         self._memory = memory
+        self._intelligence = dict(intelligence) if intelligence else None
         self._guard_client = guard_client
         self._mods = _imports()
         self._client = client
@@ -184,6 +186,11 @@ class VisibleRuntimeSubject:
         declaration = m.PlannerDeclaration.from_document(
             json.loads((CONTRACTS / "planner-declaration.v1.json").read_text(encoding="utf-8"))
         )
+        if self._intelligence:
+            # the professional's own declared switches (for example the goal reading), as the declaration would carry them
+            from dataclasses import replace
+
+            declaration = replace(declaration, raw={**declaration.raw, "intelligence": self._intelligence})
         facts = m.InMemoryFacts({"public_observation_notice": True})
         mint, policy = _Mint(), _Policy()
         generation = _Generation(self._client, mint, self._reasoner_system, self._guard_system, self._guard_client)
@@ -252,6 +259,8 @@ class VisibleRuntimeSubject:
             kinds["goals"] = list(self._memory.get("goals", ()))
             kinds["approved_offers"] = list(self._memory.get("approved_offers", ()))
             snapshot["ownerMemory"] = True
+            if self._memory.get("readiness"):
+                snapshot["readiness"] = {"generatedAt": OBSERVED_AT, **self._memory["readiness"]}
         mandate = SimpleNamespace(
             tenant_id=TENANT,
             relationship_id=RELATIONSHIP,
