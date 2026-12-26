@@ -63,7 +63,7 @@ export function OwnerMemoryPanel({ copy, relationshipId }: Props) {
   }
 
   return (
-    <main aria-labelledby="owner-memory-title">
+    <section aria-labelledby="owner-memory-title">
       <h1 id="owner-memory-title">{copy.title}</h1>
       <p>{copy.intro}</p>
       {message ? <p role="alert">{message}</p> : null}
@@ -129,6 +129,6 @@ export function OwnerMemoryPanel({ copy, relationshipId }: Props) {
           </li>
         ))}
       </ul>
-    </main>
+    </section>
   );
 }

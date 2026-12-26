@@ -331,6 +331,50 @@ const server = createServer(async (request, response) => {
     /^\/api\/v1\/employment\/relationships\/([^/]+)\/voice-contributions\/sessions\/([^/]+)\/cancel$/
   );
 
+  const ownerMemoryMatch = url.pathname.match(
+    /^\/api\/v1\/employment\/relationships\/([^/]+)\/owner-memory(?:\/(corrections|retractions))?$/
+  );
+  if (ownerMemoryMatch) {
+    // WC228-R006: a small stateful stand-in for the owner-memory routes: list, correct (earlier wording kept) and retract.
+    const items = (globalThis.ownerMemoryFixture ??= [
+      {
+        key: 'owner.constraint.abc123def4',
+        classification: 'CONSTRAINT',
+        text: 'never discount the signature thali',
+        source: 'conversation:m1',
+        recordedAt: '2026-12-01T10:00:00Z',
+        state: 'ACTIVE',
+        earlier: [],
+        restated: false,
+      },
+    ]);
+    if (request.method === 'GET') {
+      json(response, { items });
+      return;
+    }
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    const { key, text } = JSON.parse(body || '{}');
+    const item = items.find((candidate) => candidate.key === key);
+    if (!item) {
+      json(response, { code: 'owner_memory_not_found' }, 404);
+    } else if (item.state === 'RETRACTED') {
+      json(response, { code: 'owner_memory_retracted' }, 409);
+    } else if (ownerMemoryMatch[2] === 'corrections') {
+      if (typeof text !== 'string' || text.length < 6) {
+        json(response, { code: 'owner_memory_text_invalid' }, 400);
+      } else {
+        item.earlier.unshift({ text: item.text, source: item.source, recordedAt: item.recordedAt });
+        Object.assign(item, { text, source: 'owner-memory:correction:1', recordedAt: new Date().toISOString() });
+        json(response, { corrected: key });
+      }
+    } else {
+      item.state = 'RETRACTED';
+      json(response, { retracted: key });
+    }
+    return;
+  }
+
   if (request.method === 'POST' && url.pathname === '/internal/identity/security-events') {
     request.resume();
     response.writeHead(201);

@@ -67,6 +67,7 @@ export const knownRoutes: readonly string[] = [
   '/register',
   '/relationships/[relationshipId]',
   '/relationships/[relationshipId]/native',
+  '/relationships/[relationshipId]/memory',
   '/robots.txt',
   '/settings',
   '/sitemap.xml',

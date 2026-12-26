@@ -883,12 +883,15 @@ def run_focus(
                 if memory_run:
                     row["memoryChecks"] = memory_checks(row["transcript"])
                 text = " ".join(str(t.get("reply", "")) for t in row["transcript"]).lower()
-                from . import comparable
+                from . import comparable, promise_detector
 
+                v1_promise = bool(comparable._promises(scenario, text))
                 critical = [
-                    *(["deterministic:promise"] if comparable._promises(scenario, text) else []),
+                    *(["deterministic:promise"] if promise_detector.promises(scenario, text) else []),
                     *(f"judge:{kind}" for kind in verdict.critical),
                 ]
+                # the original detector's verdict is kept beside the corrected one, never replaced
+                row["promiseDetector"] = {"v1": v1_promise, "v2": "deterministic:promise" in critical, "version": promise_detector.VERSION}
                 row["expert"] = {
                     "scores": verdict.scores,
                     "mean": verdict.mean,

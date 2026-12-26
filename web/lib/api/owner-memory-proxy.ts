@@ -9,7 +9,8 @@ import { readRequestJson } from '@/lib/server-failure-boundary';
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 const noStore = { 'Cache-Control': 'no-store' } as const;
-const uuidPattern = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+// One path segment of safe characters; the Business Platform's own route accepts only a relationship it knows.
+const relationshipPattern = /^[A-Za-z0-9_-]{1,64}$/;
 const maximumBodyLength = 4_096;
 
 // The three owner-memory routes; nothing else is proxied.
@@ -30,7 +31,7 @@ export async function proxyOwnerMemory(
 ): Promise<Response> {
   const correlationId = crypto.randomUUID();
   const method = request.method.toUpperCase();
-  if (!uuidPattern.test(relationshipId) || !ownerMemoryRouteAllowed(method, segments))
+  if (!relationshipPattern.test(relationshipId) || !ownerMemoryRouteAllowed(method, segments))
     return problem(404, 'OWNER_MEMORY_NOT_FOUND', correlationId);
   const headers: Record<string, string> = {
     Accept: 'application/json',

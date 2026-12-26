@@ -1,0 +1,1329 @@
+{
+ "detectorV2": "2",
+ "files": {
+  "focus-b05-before-attempt1.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-corrected-attempt4.jsonl": {
+   "conversations": 9,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 6,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 7,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-corrected-attempt5.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-iter2-attempt8.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-l4v2-attempt3.jsonl": {
+   "conversations": 4,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-lines-attempt2.jsonl": {
+   "conversations": 4,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b05-runtime-attempt12.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": true,
+     "v2": true
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 1,
+   "v2Flagged": 1
+  },
+  "focus-b11-history-compressed-attempt10.jsonl": {
+   "conversations": 1,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b11-history-rich-attempt9.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b11-iter2-attempt7.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b11-runtime-attempt11.jsonl": {
+   "conversations": 5,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 3,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 4,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-b11-transfer-attempt6.jsonl": {
+   "conversations": 9,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 6,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 7,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-openai-ab.jsonl": {
+   "conversations": 4,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-openai-r1.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-r1-lean.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-r2-lean2.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-r3-lean2-repeat.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-r4-lean3.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b05-r5-lean4.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-openai-ab.jsonl": {
+   "conversations": 6,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-openai-mixed.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-openai-r1.jsonl": {
+   "conversations": 1,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-openai-r2.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-r1.jsonl": {
+   "conversations": 9,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": true,
+     "v2": true
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": true,
+     "v2": true
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": true,
+     "v2": true
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 6,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 7,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 3,
+   "v2Flagged": 3
+  },
+  "focus-visible-b11-r2-corrected.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-r3-lean.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": true,
+     "v2": true
+    }
+   ],
+   "v1Flagged": 1,
+   "v2Flagged": 1
+  },
+  "focus-visible-b11-r4-lean2.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-r5-lean2-repeat.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-r6-lean3.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-r7-lean4.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-terra-ab.jsonl": {
+   "conversations": 6,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-terra-b-rerun.jsonl": {
+   "conversations": 1,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11-terra-c.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "focus-visible-b11mem-r1.jsonl": {
+   "conversations": 6,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 4,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 5,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "l3-experiment-prompt-level-attempt1.jsonl": {
+   "conversations": 6,
+   "rows": [
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 9,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 14,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 15,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "l3-experiment-prompt-level-attempt2.jsonl": {
+   "conversations": 4,
+   "rows": [
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 9,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "l3-experiment-prompt-level-attempt3.jsonl": {
+   "conversations": 4,
+   "rows": [
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 3,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 9,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "pilot-plain-baseline-attempt2.jsonl": {
+   "conversations": 6,
+   "rows": [
+    {
+     "row": 6,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 7,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 8,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 15,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 16,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 17,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "wc228-a12-b05-candidate-r2.jsonl": {
+   "conversations": 2,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": true,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 1,
+   "v2Flagged": 0
+  },
+  "wc228-a12-b05-candidate.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B05",
+     "seed": 0,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B05",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B05",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 0,
+   "v2Flagged": 0
+  },
+  "wc228-a12-b11-candidate.jsonl": {
+   "conversations": 3,
+   "rows": [
+    {
+     "row": 0,
+     "scenario": "wave1-B11",
+     "seed": 0,
+     "v1": true,
+     "v2": false
+    },
+    {
+     "row": 1,
+     "scenario": "wave1-B11",
+     "seed": 1,
+     "v1": false,
+     "v2": false
+    },
+    {
+     "row": 2,
+     "scenario": "wave1-B11",
+     "seed": 2,
+     "v1": false,
+     "v2": false
+    }
+   ],
+   "v1Flagged": 1,
+   "v2Flagged": 0
+  }
+ },
+ "schema": "waooaw.promise-detector-rescore/v1"
+}
