@@ -299,6 +299,9 @@ class EmployedOutcome:
     owner_points: list[dict[str, str]] = field(default_factory=list)
     # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
     expertise_consulted: list[dict[str, str]] = field(default_factory=list)
+    # The figures the numeric guard found unsupported but did not refuse in `advisory` mode, one list per text it read (what `enforce` would have refused): kept so
+    # an evaluation can measure enforce without running it. Figures only; never the owner's words.
+    numeric_advisories: list[list[str]] = field(default_factory=list)
 
 
 class EmployedLoopRuntime:
@@ -912,6 +915,7 @@ class EmployedLoopRuntime:
             reasoning_spend,
             list(port.owner_points),
             [item.for_record() for item in consulted],
+            [list(found) for found in getattr(gate, "advisories", [])],
         )
 
 

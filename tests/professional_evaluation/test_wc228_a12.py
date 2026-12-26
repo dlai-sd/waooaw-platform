@@ -53,11 +53,27 @@ def test_the_integrated_condition_is_the_confirmed_goal_path_reasoner_14_guard_6
     )
 
     assert "# professional_reasoner@14" in request["_system"]
-    assert any(call["system"].startswith("# professional_guard@6") for call in sent)
+    assert any(call["system"].startswith("# professional_guard@7") for call in sent)
     assert request.get("expertiseAvailable") or request.get("expertise")
     assert "PLAN" in request["actions"] and request["goals"], (
         "a confirmed goal is served and the goal-driven features are offered"
     )
+
+
+def test_the_goal_control_differs_from_the_integrated_condition_only_by_the_goal_driven_layers_and_features() -> None:
+    said = "People walk past my shop and nobody rings. What should I do?"
+    control, sent = _first_request(prompt_level.WAOOAW_VISIBLE_GOAL_CONTROL, said)
+    integrated, _ = _first_request(prompt_level.WAOOAW_VISIBLE_INTEGRATED, said)
+    base, _ = _first_request(prompt_level.WAOOAW_VISIBLE_BASE_ROUTING, said)
+
+    assert "# professional_reasoner@6" in control["_system"] and any(
+        c["system"].startswith("# professional_guard@5") for c in sent
+    )
+    assert control["goals"] and not base["goals"], "the goal is served to the control, as to the integrated condition"
+    assert control["goals"] == integrated["goals"]
+    for member in ("expertise", "expertiseAvailable", "goalFocus"):
+        assert member not in control and member not in base
+    assert "PLAN" not in control["actions"] and "PLAN" in integrated["actions"]
 
 
 def test_the_base_routing_condition_is_exactly_the_existing_configuration_although_the_demo_switches_are_on() -> None:

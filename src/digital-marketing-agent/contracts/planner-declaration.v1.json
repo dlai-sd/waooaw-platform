@@ -115,6 +115,10 @@
   },
   "guards": {
     "provenance": "AI-authored, not expert validated",
+    "allocationTerms": {
+      "verbs": ["focus", "focused", "focusing", "spend", "spending", "invest", "investing", "allocate", "allocating", "devote", "devoting", "concentrate", "dedicate", "rely", "relying", "put", "go"],
+      "nouns": ["focus", "budget", "spend", "spending", "time", "effort", "attention", "energy", "money", "resources", "marketing", "channels", "work"]
+    },
     "guaranteePhrases": [
       {
         "language": "en-IN",

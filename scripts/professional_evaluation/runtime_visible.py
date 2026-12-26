@@ -338,6 +338,7 @@ class VisibleRuntimeSubject:
         reservation = m.ReasoningReservation(uuid.uuid4(), RESERVE_PAISE, now.replace(year=2030), uuid.uuid4())
         reply, decision, fallback = "", None, None
         work: dict[str, Any] = {}
+        advisories: list[list[str]] = []
         owner_points: list[dict[str, str]] = []
         try:
             outcome = built.run(body, reservation, uuid.uuid4(), now)
@@ -345,6 +346,7 @@ class VisibleRuntimeSubject:
             first = outcome.result.records[0] if outcome.result.records else {}
             decision = {"action": first.get("action"), "refusals": first.get("gate", {}).get("refusals", [])}
             work = work_trace(outcome.result.records, outcome.lines)
+            advisories = [list(found) for found in outcome.numeric_advisories]
             spent = {"estimatedPaise": outcome.spent_paise, "settledPaise": outcome.settled_paise}
             owner_points = list(outcome.owner_points)
         except m.LoopOff as off:
@@ -362,6 +364,7 @@ class VisibleRuntimeSubject:
                 "reserved": spent,
                 "ownerPoints": owner_points,
                 "work": work,
+                "numericAdvisories": advisories,
             }
         )
         session.history.extend([{"role": "user", "content": owner_says}, {"role": "assistant", "content": reply}])

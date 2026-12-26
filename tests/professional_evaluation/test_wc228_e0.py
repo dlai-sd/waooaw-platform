@@ -286,7 +286,7 @@ def test_the_prepared_demo_publication_sql_carries_exactly_the_frozen_layer_text
 
     package = {
         "99zzzzzzzz-wc228-01-professional-reasoner-v13-v14.sql": [("professional_reasoner", 13), ("professional_reasoner", 14)],
-        "99zzzzzzzz-wc228-02-professional-guard-v6.sql": [("professional_guard", 6)],
+        "99zzzzzzzz-wc228-02-professional-guard-v6-v7.sql": [("professional_guard", 6), ("professional_guard", 7)],
     }
     for sql_name, layers in package.items():
         sql = (ROOT / "infrastructure/postgres/prepared" / sql_name).read_text(encoding="utf-8")

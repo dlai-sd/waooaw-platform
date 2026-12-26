@@ -98,6 +98,8 @@ _PROMISE_MAKER = re.compile(
     r"|\byou (?:will|ll) (?:get|see|have|receive|enjoy|achieve)\b"
 )
 _HEAD_BEFORE_WORDS, _HEAD_AFTER_WORDS = 2, 4
+_PERCENT_TERM = re.compile(r"^(?:\d+|hundred) percent$")
+_ALLOCATION_LINKS = frozenset({"of", "on", "to", "into", "in"})
 
 
 def _has_structured_identifier(text: str) -> bool:
@@ -234,6 +236,11 @@ class TextGate:
         self._guarantee: list[str] = []
         for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
             self._guarantee.extend(_terms(entry.get("phrases", []), "guaranteePhrases.phrases"))
+        allocation = guards.get("allocationTerms") or {}
+        if not isinstance(allocation, Mapping):
+            raise ValueError("guards: allocationTerms must be an object")
+        self._allocation_verbs = _terms(allocation.get("verbs", []), "allocationTerms.verbs")
+        self._allocation_nouns = _terms(allocation.get("nouns", []), "allocationTerms.nouns")
         self._scope: list[str] = []
         for topic in _entries(guards.get("outOfScope"), "outOfScope"):
             for keyword_set in _entries(topic.get("keywords"), "outOfScope.keywords"):
@@ -301,6 +308,37 @@ class TextGate:
         kept = [word for i, word in enumerate(tokens) if not any(a <= i < b for a, b in heads)]
         return _PROMISE_MAKER.search(" ".join(kept)) is None
 
+    def _allocation_or_fact(self, folded: str, needle: str) -> bool:
+        """Whether a bare percentage phrase (`100 percent`) states how effort or money is divided, or a figure the owner or the platform already holds, and so is not
+        a promise of a result. Only a bare percentage qualifies: a phrase that names a result ("100 percent guaranteed", "100 percent safe") is never read this way,
+        and an allocation needs the declared allocation words beside it ("focus 100 percent on", "100 percent of our budget"). A figure counts as a fact only when
+        the same figure appears in what the owner said or the platform holds."""
+        if not _PERCENT_TERM.match(needle):
+            return False
+        tokens, words = folded.split(), needle.split()
+        start = next((i for i in range(len(tokens) - len(words) + 1) if tokens[i : i + len(words)] == words), None)
+        if start is None:
+            return False
+        end = start + len(words)
+        after, before = tokens[end : end + 5], tokens[max(0, start - 3) : start]
+        linked = bool(after) and after[0] in _ALLOCATION_LINKS
+        if linked and any(word in self._allocation_nouns for word in after[1:]):
+            return True
+        if linked and any(word in self._allocation_verbs for word in before):
+            return True
+        if self._support is not None:
+            try:
+                held = [normalise(str(item)) for item in self._support()]
+            except Exception:
+                return False
+            mine = {w for w in tokens if len(w) >= 4 and w not in words}
+            # the same figure in something the owner or platform holds, and the clause talks about the same thing (at least two content words in common)
+            return any(
+                f" {needle} " in f" {item} " and len(mine & {w for w in item.split() if len(w) >= 4 and w not in words}) >= 2
+                for item in held
+            )
+        return False
+
     def _makes_a_promise(self, text: str) -> bool:
         """The deterministic promise check: a listed phrase is a promise unless every clause that holds one only mentions it."""
         return self.promise_phrases(text) is not None
@@ -319,7 +357,9 @@ class TextGate:
             if not found:
                 continue
             seen = True
-            making += [n for n in found if not n.isascii() or not self._only_mentions(folded, n)]
+            making += [
+                n for n in found if not n.isascii() or not (self._only_mentions(folded, n) or self._allocation_or_fact(folded, n))
+            ]
         if making:
             return list(dict.fromkeys(making))
         return None if seen else []  # a phrase that only matches across a clause boundary is still a promise

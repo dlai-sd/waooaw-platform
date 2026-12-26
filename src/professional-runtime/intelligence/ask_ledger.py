@@ -133,15 +133,14 @@ def repeated_questions(text: str, asked: Sequence[Asked], owner_said: str) -> li
             earlier_words = _words(earlier.question)
             if len(earlier_words) < MINIMUM_WORDS or _overlap(words, earlier_words) < SAME_QUESTION:
                 continue
-            if earlier.pending:
-                repeats.append(
-                    question
-                )  # asked in the last message and not yet moved on from: the same question again is a repeat
-                break
-            if not earlier.answered:
+            if not (earlier.answered or earlier.pending):
                 continue
+            # A question put in the last message counts as asked whether or not the owner answered it, and may be put again only for a recorded reason: the
+            # owner is now (re)visiting that subject (a newly requested activity that needs it) or the answer is stale.
             if earlier.age_days > STALE_DAYS or _overlap(owner_words, earlier_words) >= REVISITED:
                 continue  # a recorded reason to confirm once more
+            if earlier.pending and len({w for w in owner_words & earlier_words if len(w) >= 4}) >= 2:
+                continue  # the owner is asking for something that needs this very answer (two content words of the question in the message)
             repeats.append(question)
             break
     return repeats
@@ -152,7 +151,7 @@ def reconfirmation_reason(question: str, asked: Sequence[Asked], owner_said: str
     words, owner_words = _words(question), _words(owner_said)
     for earlier in asked:
         earlier_words = _words(earlier.question)
-        if earlier.answered and _overlap(words, earlier_words) >= SAME_QUESTION:
+        if (earlier.answered or earlier.pending) and _overlap(words, earlier_words) >= SAME_QUESTION:
             if earlier.age_days > STALE_DAYS:
                 return REASON_STALE
             if _overlap(owner_words, earlier_words) >= REVISITED:

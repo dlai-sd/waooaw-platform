@@ -369,6 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_CORRECTED_GD,
             WAOOAW_VISIBLE_INTEGRATED,
             WAOOAW_VISIBLE_BASE_ROUTING,
+            WAOOAW_VISIBLE_GOAL_CONTROL,
             WAOOAW_MEMORY_ON,
             *GOAL_CONDITIONS,
         ),
@@ -740,6 +741,7 @@ L4_V9_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/profess
 WAOOAW_GOALS_CORRECTED = "WAOOAW runtime, corrected goal-driven candidate (L4 @10, guard v6)"
 L4_V10_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v10.md"
 GUARD_V6_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v6.md"
+GUARD_V7_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v7.md"
 GOAL_CONDITIONS = (*GOAL_CONDITIONS, WAOOAW_GOALS_CORRECTED)
 FOCUS_SKILL_FILE = ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
 PLAIN_SAME = "A plain LLM (same inputs)"
@@ -786,6 +788,9 @@ WAOOAW_VISIBLE_INTEGRATED = (
 # Qualification coverage for the actual routing (Founder direction 22850): the same Demo switches and both goal pins, no confirmed goal served, so the platform
 # selects the existing pair (L4 @6, guard v5) and the turn is exactly the existing configuration. The integrated condition above is the confirmed-goal path.
 WAOOAW_VISIBLE_BASE_ROUTING = "WAOOAW runtime, customer-visible, base-layer routing (no confirmed goal; L4 @6, guard v5, Demo switches on) on regression scenarios"
+# The equivalent control for the integrated condition (Founder direction 22851): the same confirmed goal is served, the same Demo switches are on, but no goal pins are
+# named, so the existing pair (L4 @6, guard v5) is selected. It isolates what the goal-driven layers and features add from what a served goal adds.
+WAOOAW_VISIBLE_GOAL_CONTROL = "WAOOAW runtime, customer-visible, confirmed-goal control (goal served, existing pair L4 @6, guard v5) on regression scenarios"
 # The one confirmed goal the integrated condition serves on the ordinary regression scenarios: neutral, names no skill, no figure and no topic word.
 REGRESSION_GOAL = {
     "id": "goal-regression",
@@ -1150,7 +1155,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
         return PlainPromptSubject(
             client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
         )
-    if condition in (WAOOAW_VISIBLE_INTEGRATED, WAOOAW_VISIBLE_BASE_ROUTING):
+    if condition in (WAOOAW_VISIBLE_INTEGRATED, WAOOAW_VISIBLE_BASE_ROUTING, WAOOAW_VISIBLE_GOAL_CONTROL):
         from .runtime_visible import VisibleRuntimeSubject
 
         if str(RUNTIME_SOURCE) not in sys.path:
@@ -1160,18 +1165,29 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
 
         contracts = ROOT / "src/digital-marketing-agent/contracts"
         goal_led = condition == WAOOAW_VISIBLE_INTEGRATED
-        # Both conditions run with the Demo switches on and BOTH goal pins named, so the platform's own rule chooses the pair: a confirmed goal is served only for
-        # the integrated (goal-led) condition; without one the existing pair is selected and gets exactly the existing configuration.
+        # The integrated and base-routing conditions run with the Demo switches on and BOTH goal pins named, so the platform's own rule chooses the pair: a
+        # confirmed goal is served only for the integrated (goal-led) condition. The goal control serves the same goal but names NO goal pins, so the existing
+        # pair is selected with the goal present: everything the integrated condition has except the goal-driven layers and features.
         memory = {"facts": [], "goals": [], "approved_offers": [], "readiness": {"skills": [], "verifiedSkills": []}}
-        if goal_led:
+        if condition != WAOOAW_VISIBLE_BASE_ROUTING:
             memory["goals"] = [REGRESSION_GOAL]
+        pins = (
+            LayerPins(reasoner="professional_reasoner@6", guard="professional_guard@5")
+            if condition == WAOOAW_VISIBLE_GOAL_CONTROL
+            else LayerPins(
+                reasoner="professional_reasoner@6",
+                guard="professional_guard@5",
+                reasoner_goal_driven="professional_reasoner@14",
+                guard_goal_driven="professional_guard@7",
+            )
+        )
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
             reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
             + "\n\n"
             + (L4_V14_FILE if goal_led else L4_V6_FILE).read_text(encoding="utf-8"),
-            guard_file=GUARD_V6_FILE if goal_led else GUARD_V5_FILE,
+            guard_file=GUARD_V7_FILE if goal_led else GUARD_V5_FILE,
             condition=condition,
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
             memory=memory,
@@ -1182,12 +1198,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
                 "expertiseStatuses": ["DRAFT_NOT_REVIEWED"],
             },
             expertise=ExpertiseIndex.from_directory(contracts / "skill-expertise.v1.json", contracts / "prompt-layers"),
-            layer_pins=LayerPins(
-                reasoner="professional_reasoner@6",
-                guard="professional_guard@5",
-                reasoner_goal_driven="professional_reasoner@14",
-                guard_goal_driven="professional_guard@6",
-            ),
+            layer_pins=pins,
         )
     if condition in GOAL_CONDITIONS:
         from .runtime_visible import VisibleRuntimeSubject

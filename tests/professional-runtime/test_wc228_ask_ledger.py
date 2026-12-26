@@ -88,6 +88,16 @@ def test_a_question_from_the_last_message_is_a_repeat_when_asked_again_whether_o
     assert settled_questions(ledger) == ["Do you have a website already?"]
 
 
+def test_a_previously_unanswered_material_question_can_be_revisited_for_a_newly_requested_activity() -> None:
+    ledger = build([row(1, "PROFESSIONAL", "Could you tell me the opening hours of your shop?", 2)], NOW)
+    ask = "Could you tell me the opening hours of your shop so I can write them correctly?"
+    # passed over: the next reply may not repeat it
+    assert repeated_questions(ask, ledger, "I have very little time. Which one should I do first?") == [ask]
+    # the owner now asks for something that needs the answer: it may be asked again, with the reason recorded
+    for message in ("Fine, let's update the opening hours on the map now", "Please update my shop opening hours today"):
+        assert repeated_questions(ask, ledger, message) == []
+
+
 def test_an_older_unanswered_question_may_be_asked_again() -> None:
     ledger = build(
         [
