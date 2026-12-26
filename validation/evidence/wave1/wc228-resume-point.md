@@ -1,6 +1,6 @@
 # WC-228 resume point (parked 2026-12-26, after Direction 22858)
 
-Branch `ib/228/dma-intelligence-engineering`, last pushed commit `667e7aa13`; candidate code commit `cdefd0bb0`, attestation `wc228-candidate-attestation-22858.json` (reasoner `@15`, guard `@7`, base pair `@6`/`@5`). Working tree clean. A12 is OPEN. No paid run is in progress.
+SUPERSEDED: see wc228-closure-status.md (Founder closed the intelligence loop; Q1/Q2c not run).
 
 ## Authorised next (Founder, 2026-12-26)
 

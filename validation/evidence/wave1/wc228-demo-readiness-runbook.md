@@ -7,7 +7,7 @@ Every step is a separate Founder approval. Nothing below has been published, con
 |---|---|---|---|
 | 1 | `99zzzzzzzz-wc227-07-dma-l3-layer-v3.sql` | `digital_marketing_expertise@3` (the Founder's development selection) | digest equals the attestation |
 | 2 | `99zzzzzzzz-wc227-08-professional-reasoner-v6-v7.sql`, `-09-professional-guard-v5.sql` | base pair `@6/@5` (and owner-points `@7`) | digests equal the attestation |
-| 3 | `99zzzzzzzz-wc228-01-professional-reasoner-v13-v14.sql` | goal-led reasoner `@13` (rollback) and `@14` (integrated candidate) | digests equal the E0 and integrated attestations |
+| 3 | `99zzzzzzzz-wc228-01-professional-reasoner-v13-v14.sql`, `99zzzzzzzz-wc228-03-professional-reasoner-v15.sql` | goal-led reasoner `@13` and `@14` (rollback layers) and `@15` (final candidate) | digests equal the attestation `wc228-candidate-attestation-final.json` |
 | 4 | `99zzzzzzzz-wc228-02-professional-guard-v6-v7.sql` | goal-led guard `@6` (rollback) and `@7` | digests equal the attestation |
 Knowledge layer `professional_knowledge@1` is published the same way when B8 is approved to run. `@10` to `@12` are not published: `@13` is the rollback layer.
 
@@ -15,7 +15,7 @@ Knowledge layer `professional_knowledge@1` is published the same way when B8 is 
 | Setting | Value | Rollback |
 |---|---|---|
 | `EMPLOYED_REASONER_PIN` / `EMPLOYED_GUARD_PIN` (base) | `professional_reasoner@6` / `professional_guard@5` (code default is `@1`) | remove the setting |
-| `EMPLOYED_REASONER_GOALS_PIN` / `EMPLOYED_GUARD_GOALS_PIN` | `professional_reasoner@14` / `professional_guard@7` | set `@13` / `@6`, or remove |
+| `EMPLOYED_REASONER_GOALS_PIN` / `EMPLOYED_GUARD_GOALS_PIN` | `professional_reasoner@15` / `professional_guard@7` | set `@14` (or `@13`) / `@6`, or remove |
 | `EMPLOYED_KNOWLEDGE_PIN` | `professional_knowledge@1` | remove |
 | Declaration `intelligence.goalFocus`, `skillPlanning`, `expertise` | `on` for the synthetic Demo relationship first | `off` |
 | Declaration `intelligence.expertiseStatuses` | `["DRAFT_NOT_REVIEWED"]` for Demo only, never for a customer | `[]` |

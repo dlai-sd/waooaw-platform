@@ -1,0 +1,26 @@
+{
+  "note": "Attestation of the final WC-228 candidate (code commit 2393219ec4e8954c3d859295602ed58ca5294e7c): reasoner @15 with the guard @7 pair, bounded schema normalisation, neutral capability wording, numeric unit attribution, and the ask ledger and goal reading correction (ignored questions stay in view and count as asked until stale, reworded repeats caught, the ask move listed once). Supersedes wc228-candidate-attestation-22858.json (the runtime digest changed). NO live qualification (Q1, Q2) was run on this exact candidate: Q2 on @15 (cdefd0bb0) did not meet the frozen A12 reading and the Founder directed no requalification. gitHead is not compared.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@15",
+    "guard_goal_driven": "professional_guard@7",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+    "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+    "professional_reasoner@13": "73fe7f6d6d201d2713d2819b36c0295e81b51b0067071f149a226420a03ee624",
+    "professional_reasoner@14": "7d4905ac38174984705c9a90e3fa930115cf94bb71fdc1bf7f0e2b61b91904fd",
+    "professional_reasoner@15": "7e91ce2de127d8618b2035738011a87ace5374240654d6dee06d25219d9c55fc",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_guard@7": "32bfff061fe58ccf4da3edcc557e039b298e2b50ae1bd5618622b99c7490833b",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "1884e6e028f37e84baf72957869d73df51eeca7cc157c669bf7556355f6b29fc",
+  "contractDigest": "58d59d3973f4ab2f0566c384b7c01934c19d15157270524cc71eb401aa6d6f77",
+  "adapterSha256": "c5a54d0f75e8c3f6acc3557b9d54b514eb58272300197e6d3b290ad276099cb7"
+}
