@@ -1,0 +1,19 @@
+{
+  "note": "Frozen candidate attestation for the sealed B8/C7 runs (candidate ffd84be21; src/ identical at every later commit). Compared by --expected-candidate-digests; the adapter digest is passed separately.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@10",
+    "guard_goal_driven": "professional_guard@6",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "80fea43121dd42925d992ff12b69141002e28fb05b8e59dd60b8da8486058f5a",
+  "contractDigest": "215b41fa471d3ef20e1d6c65028b12e487c601cce3e62d126c9b472ef9fb3885"
+}

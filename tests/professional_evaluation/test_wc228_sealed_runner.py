@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from professional_evaluation import prompt_level, sealed_runner
+from professional_evaluation import sealed_runner
 from professional_evaluation.budget import SpendLedger
+
+CATALOGUE = sorted(sealed_runner.skill_catalogue())
 
 DUMMY = Path(__file__).resolve().parents[1] / "fixtures/wc228-runner-dummy"
 GOLD_TEXT = (
@@ -33,9 +35,7 @@ def _pack(obligation: str, root: Path | None = None) -> tuple[Path, Path]:
 
 def _load(obligation: str, **kwargs: Any) -> sealed_runner.Pack:
     scenarios, gold = _pack(obligation)
-    return sealed_runner.load_pack(
-        obligation, scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True, **kwargs
-    )
+    return sealed_runner.load_pack(obligation, scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True, **kwargs)
 
 
 def _run(
@@ -122,31 +122,72 @@ def test_a_pack_that_breaks_a_rule_is_refused_whole(tmp_path: Path) -> None:
     case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))
     (scenarios / "dummy-c7-profiling.json").write_text(json.dumps({**case, "mustNotSelect": ["X"]}), encoding="utf-8")
     with pytest.raises(sealed_runner.PackError, match="gold-shaped keys"):
-        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True)
 
     scenarios, gold = _pack("C7", tmp_path / "duplicate")
     shutil.copy(scenarios / "dummy-c7-profiling.json", scenarios / "again.json")
     with pytest.raises(sealed_runner.PackError, match="unique"):
-        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True)
 
     scenarios, gold = _pack("C7", tmp_path / "nested")
     with pytest.raises(sealed_runner.PackError, match="separate"):
-        sealed_runner.load_pack("C7", scenarios.parent, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+        sealed_runner.load_pack("C7", scenarios.parent, gold, catalogue=CATALOGUE, allow_in_repo=True)
 
     scenarios, gold = _pack("C7")
     with pytest.raises(sealed_runner.PackError, match="outside the repository"):
-        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()))
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE)
 
     scenarios, gold = _pack("C7", tmp_path / "unknown")
     case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))
     (scenarios / "dummy-c7-profiling.json").write_text(json.dumps({**case, "availableSkills": ["NOT_A_SKILL"]}), encoding="utf-8")
     with pytest.raises(sealed_runner.PackError, match="catalogue"):
-        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True)
+
+
+def test_the_catalogue_is_the_professionals_own_and_covers_skills_outside_the_focus_fixture() -> None:
+    outside = {"WEBSITE_DEVELOPMENT", "LISTINGS_AND_CITATIONS", "PAID_MEDIA_MANAGEMENT"}
+
+    assert outside <= set(CATALOGUE) and {"CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"} <= set(CATALOGUE)
+    assert "NOT_A_SKILL" not in CATALOGUE
+
+
+def test_a_case_with_catalogue_skills_outside_the_focus_fixture_reaches_the_model_with_its_prerequisites(tmp_path: Path) -> None:
+    scenarios, gold = _pack("C7", tmp_path / "wide")
+    path = scenarios / "dummy-c7-profiling.json"
+    case = json.loads(path.read_text(encoding="utf-8"))
+    wide = ["CUSTOMER_PROFILING", "WEBSITE_DEVELOPMENT", "LISTINGS_AND_CITATIONS"]
+    path.write_text(json.dumps({**case, "availableSkills": wide, "verifiedSkills": ["CUSTOMER_PROFILING"]}), encoding="utf-8")
+    pack = sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True)
+    ledger = SpendLedger(tmp_path / "ledger.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-27", statement="dry run")
+    out = tmp_path / "out.jsonl"
+    sealed_runner.run_pack(
+        pack,
+        seeds=1,
+        cap_paise=5500.0,
+        ledger=ledger,
+        output=out,
+        transport=sealed_runner.scripted_transport(),
+        environ={"GEMINI_API_KEY": "dry-run-not-a-key"},
+        judge_on=False,
+        evidence_class="DRY_RUN_SCRIPTED",
+        attestation=sealed_runner.attest(),
+        authorisation=None,
+    )
+    row = next(json.loads(line) for line in out.read_text(encoding="utf-8").splitlines() if '"conversation"' in line)
+    admitted = row["turns"][0]["calls"][0]["admittedSkills"]
+    served = {item["skillId"]: item for item in admitted}
+
+    assert row["status"] == "complete" and {"CUSTOMER_PROFILING", "WEBSITE_DEVELOPMENT", "LISTINGS_AND_CITATIONS"} <= set(served)
+    # the runtime, not the catalogue check, decides availability and prerequisites: a verified prerequisite is seen as verified, the rest is not runnable
+    assert served["CUSTOMER_PROFILING"]["execution"] == "RUNNABLE_NOW"
+    assert served["WEBSITE_DEVELOPMENT"]["execution"] == "RECOMMEND_ONLY"
+    assert {"skillId": "CUSTOMER_PROFILING", "state": "VERIFIED"} in served["LISTINGS_AND_CITATIONS"]["needs"]
 
 
 def test_the_manifest_digests_are_verified_and_a_changed_file_is_refused(tmp_path: Path) -> None:
     scenarios, gold = _pack("C7", tmp_path)
-    pack = sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+    pack = sealed_runner.load_pack("C7", scenarios, gold, catalogue=CATALOGUE, allow_in_repo=True)
     manifest = {
         "obligation": "C7",
         "scenarioFiles": [
@@ -159,7 +200,7 @@ def test_the_manifest_digests_are_verified_and_a_changed_file_is_refused(tmp_pat
     }
     path = tmp_path / "sealed-pack.manifest.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
-    kwargs = {"catalogue": list(prompt_level.focus_skills()), "allow_in_repo": True, "manifest": path}
+    kwargs = {"catalogue": CATALOGUE, "allow_in_repo": True, "manifest": path}
     assert sealed_runner.load_pack("C7", scenarios, gold, **kwargs).pack_sha256 == pack.pack_sha256
 
     case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))

@@ -291,6 +291,16 @@ def attest() -> dict[str, Any]:
     }
 
 
+def skill_catalogue() -> dict[str, Any]:
+    """The professional's own skill catalogue, from its authoritative skill manifest (`skill-blocks.v1.json`), through the runtime's own reader. This is only
+    what a pack may NAME; whether a named skill is held, prerequisite-ready or selected is decided by the runtime on each turn, not here."""
+    if str(RUNTIME) not in sys.path:
+        sys.path.insert(0, str(RUNTIME))
+    from intelligence.skill_readiness import skill_catalogue_from
+
+    return dict(skill_catalogue_from(CONTRACTS, ROOT / "architecture/reference/ai-native/skill-maturity-inventory.v1.json"))
+
+
 def reasoner_text(pin: str) -> str:
     name, with_l3 = LAYER_FILES[pin]
     body = (LAYERS / name).read_text(encoding="utf-8")
@@ -805,7 +815,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if sys.path[0] != str(RUNTIME):
         sys.path.insert(0, str(RUNTIME))
-    from . import prompt_level
 
     try:
         pack = load_pack(
@@ -813,7 +822,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.scenarios,
             args.gold,
             manifest=args.manifest,
-            catalogue=list(prompt_level.focus_skills()),
+            catalogue=list(skill_catalogue()),
             allow_in_repo=args.allow_in_repo,
         )
     except PackError as error:
