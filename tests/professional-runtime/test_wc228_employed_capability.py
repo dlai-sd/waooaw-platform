@@ -33,7 +33,7 @@ def test_switched_on_the_capability_is_declared_not_trial_safe_and_proposal_only
     document["intelligence"] = {**document.get("intelligence", {}), "employedCapabilities": "on"}
     path.write_text(json.dumps(document), "utf-8")
 
-    declaration, tools = load_agent_data(tmp_path / "c")
+    declaration, _tools = load_agent_data(tmp_path / "c")
 
     capability = declaration.capabilities["CONTENT_CALENDAR"]
     assert capability.trial_safe is False and capability.actions == ("PROPOSE",)

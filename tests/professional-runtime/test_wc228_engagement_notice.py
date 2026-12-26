@@ -52,7 +52,10 @@ def test_every_declared_line_exists_in_each_language_and_fits_the_alert() -> Non
 def test_no_declared_line_promises_or_states_a_result() -> None:
     for trigger in TRIGGERS:
         for language, line in TEXTS["texts"][trigger].items():
-            assert not promises(SimpleNamespace(language=language, script="Latn"), line.replace("{goal}", "the goal")), (trigger, language)
+            assert not promises(SimpleNamespace(language=language, script="Latn"), line.replace("{goal}", "the goal")), (
+                trigger,
+                language,
+            )
 
 
 def test_an_unknown_reason_or_language_falls_back_or_sends_nothing() -> None:

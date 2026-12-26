@@ -332,7 +332,16 @@ public sealed class TrialModelPassService(
     public const string ReasonerGoalLayerPin15 = "professional_reasoner@15";
 
     private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
-        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, ReasonerGoalLayerPin13, ReasonerGoalLayerPin14, ReasonerGoalLayerPin15, GuardGoalLayerPin6, GuardGoalLayerPin7],
+        [
+            ReasonerGoalLayerPin10,
+            ReasonerGoalLayerPin11,
+            ReasonerGoalLayerPin12,
+            ReasonerGoalLayerPin13,
+            ReasonerGoalLayerPin14,
+            ReasonerGoalLayerPin15,
+            GuardGoalLayerPin6,
+            GuardGoalLayerPin7,
+        ],
         StringComparer.Ordinal
     );
 

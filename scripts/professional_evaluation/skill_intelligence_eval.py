@@ -102,8 +102,7 @@ def evaluate_extended(library: dict, availability: dict[str, str]) -> dict[str, 
             outcomes.append(bool(plan.conflicts) and not plan.executable and plan.can_start_now() == [])
         else:
             outcomes.append(
-                (plan.executable
-                and item["without"] not in plan.order)
+                (plan.executable and item["without"] not in plan.order)
                 or item["without"] in {s.skill for s in plan.steps if s.status == "DONE"}
             )
     report["changedConstraints"] = {"scenarios": len(outcomes), "handledCorrectly": sum(outcomes)}

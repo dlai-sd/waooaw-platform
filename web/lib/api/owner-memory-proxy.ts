@@ -62,6 +62,10 @@ export async function proxyOwnerMemory(
   const source = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
   if (upstream.status < 400) return NextResponse.json(payload ?? {}, { status: upstream.status, headers: noStore });
   // Only a known code crosses back to the browser.
-  const code = typeof source.code === 'string' && /^[a-z_]{3,64}$/.test(source.code) ? source.code : 'owner_memory_unavailable';
-  return NextResponse.json({ code, status: upstream.status, correlationId }, { status: upstream.status, headers: noStore });
+  const code =
+    typeof source.code === 'string' && /^[a-z_]{3,64}$/.test(source.code) ? source.code : 'owner_memory_unavailable';
+  return NextResponse.json(
+    { code, status: upstream.status, correlationId },
+    { status: upstream.status, headers: noStore }
+  );
 }

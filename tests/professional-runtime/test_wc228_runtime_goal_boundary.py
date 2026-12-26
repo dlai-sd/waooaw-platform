@@ -88,7 +88,19 @@ class SimpleScope:
         from tool_handlers import ToolContext
 
         return ToolContext(
-            environment, "tenant-1", relationship_id, "agent-1", "SKILL", "1.0.0", "OP", "inv-1", 0, "ce-1", "ev-1", "corr-1", "LIVE"
+            environment,
+            "tenant-1",
+            relationship_id,
+            "agent-1",
+            "SKILL",
+            "1.0.0",
+            "OP",
+            "inv-1",
+            0,
+            "ce-1",
+            "ev-1",
+            "corr-1",
+            "LIVE",
         )
 
 
