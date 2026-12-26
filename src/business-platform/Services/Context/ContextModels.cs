@@ -76,7 +76,19 @@ public sealed record ContextEntry(
     double? Confidence,
     string State,
     DateTimeOffset? ObservedAt,
-    ContextRetention Retention
+    ContextRetention Retention,
+    // WC228 S3: the link between a goal, its workstream and its skill, read from the owner's own Agent Operation records. Absent when no record links them.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] string? GoalRef = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? WorkstreamRef = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? Skill = null
 );
 
 /// <summary>Per kind, the entries of one relationship. Withheld counts entries left out because they looked like a credential.</summary>

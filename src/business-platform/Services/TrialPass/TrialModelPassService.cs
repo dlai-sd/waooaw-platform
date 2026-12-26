@@ -239,7 +239,8 @@ public sealed class TrialModelPassService(
     ITrialModelPassStore store,
     TimeProvider clock,
     IEmployedReservationProof? employedReservations = null,
-    IDomainLayerSource? domainLayers = null
+    IDomainLayerSource? domainLayers = null,
+    IActiveGoalCheck? activeGoals = null
 )
 {
     // Read on every call, so a Founder switch turned off stops the next mint or check.
@@ -308,6 +309,42 @@ public sealed class TrialModelPassService(
     public const string ReasonerOwnerPointsLayerPin7 = "professional_reasoner@7";
     public const string GuardLayerPin5 = "professional_guard@5";
 
+    // WC-228: the goal-led reasoner (10) and its guard (6) are served only to a relationship that holds an active, owner-confirmed goal in the platform's own records.
+    public const string ReasonerGoalLayerPin10 = "professional_reasoner@10";
+    public const string GuardGoalLayerPin6 = "professional_guard@6";
+
+    // WC-228 A3: guard 7 is 6 with the difference between a promise and a hedged recommendation or a division of effort. Same refusal rule; 6 stays accepted so a rollback is a setting change.
+    public const string GuardGoalLayerPin7 = "professional_guard@7";
+
+    // WC-228 C7 corrections (F1 to F3): the goal-led reasoner 11 keeps the same guard and the same refusal rule; 10 stays accepted so a rollback is a setting change.
+    public const string ReasonerGoalLayerPin11 = "professional_reasoner@11";
+
+    // WC-228 expertise: reasoner 12 reads the `expertise` member of the request (admitted skill guidance, advice only). Same guard, same refusal rule; 10 and 11 stay accepted.
+    public const string ReasonerGoalLayerPin12 = "professional_reasoner@12";
+
+    // WC-228 E0: reasoner 13 is 12 with the owner points restored for a goal-led relationship, exact refusal notes and exact key spellings. Same guard; 10 to 12 stay accepted.
+    public const string ReasonerGoalLayerPin13 = "professional_reasoner@13";
+
+    // WC-228 direction 22845: reasoner 14 is 13 simplified (concern and objectives first, expertise by judgement, skills as capabilities, advice never waits for an action). Same guard; 10 to 13 stay accepted.
+    public const string ReasonerGoalLayerPin14 = "professional_reasoner@14";
+
+    // WC-228 direction 22858: reasoner 15 is 14 with the owner's concern answered from what is already held (including what the owner reported) before any work is proposed, future recommendations kept apart from proposals, and schemaVersion always stated. Same guard; 10 to 14 stay accepted.
+    public const string ReasonerGoalLayerPin15 = "professional_reasoner@15";
+
+    private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
+        [
+            ReasonerGoalLayerPin10,
+            ReasonerGoalLayerPin11,
+            ReasonerGoalLayerPin12,
+            ReasonerGoalLayerPin13,
+            ReasonerGoalLayerPin14,
+            ReasonerGoalLayerPin15,
+            GuardGoalLayerPin6,
+            GuardGoalLayerPin7,
+        ],
+        StringComparer.Ordinal
+    );
+
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> EmployedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
         {
@@ -316,6 +353,14 @@ public sealed class TrialModelPassService(
             [ReasonerLayerPin6] = ("professional_reasoner", 6),
             [ReasonerOwnerPointsLayerPin7] = ("professional_reasoner", 7),
             [GuardLayerPin5] = ("professional_guard", 5),
+            [ReasonerGoalLayerPin10] = ("professional_reasoner", 10),
+            [ReasonerGoalLayerPin11] = ("professional_reasoner", 11),
+            [ReasonerGoalLayerPin12] = ("professional_reasoner", 12),
+            [ReasonerGoalLayerPin13] = ("professional_reasoner", 13),
+            [ReasonerGoalLayerPin14] = ("professional_reasoner", 14),
+            [ReasonerGoalLayerPin15] = ("professional_reasoner", 15),
+            [GuardGoalLayerPin6] = ("professional_guard", 6),
+            [GuardGoalLayerPin7] = ("professional_guard", 7),
         };
 
     private static IReadOnlyDictionary<string, (string Name, int Version)> LayersFor(
@@ -340,6 +385,21 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         // The text that carries the owner points is served only while the platform records what the owner states: the two can never disagree.
         if (employed && request.Layer == ReasonerOwnerPointsLayerPin7 && !options.OwnerMemoryOn)
+            throw new TrialModelPassException(TrialModelPassCodes.LayerNotEnabled);
+        // The goal-led layers are served only where this relationship holds an active owner-confirmed goal, read from the platform's own records; with no way to
+        // check, they are not served.
+        if (
+            employed
+            && GoalLedPins.Contains(request.Layer)
+            && (
+                activeGoals is null
+                || !await activeGoals.HasActiveGoalAsync(
+                    request.TenantId,
+                    request.RelationshipId,
+                    ct
+                )
+            )
+        )
             throw new TrialModelPassException(TrialModelPassCodes.LayerNotEnabled);
         if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);

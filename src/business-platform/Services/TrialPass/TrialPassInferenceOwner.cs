@@ -46,13 +46,64 @@ public sealed record TrialPassInferenceOptions(
     );
 
     public static TrialPassInferenceOptions From(IConfiguration configuration) =>
+        From(configuration, "TrialModelPass");
+
+    /// <summary>The two layers of an employed professional's reasoning loop that may each be bound to their own model (WC228-R007). Every other layer uses the single binding.</summary>
+    public const string ReasonerLayer = "professional_reasoner";
+
+    public const string GuardLayer = "professional_guard";
+
+    /// <summary>
+    /// The binding of one layer. With no setting under <c>TrialModelPass:Reasoner:</c> or <c>TrialModelPass:Guard:</c> the layer uses today's single binding, so an
+    /// unset deployment is unchanged and removing the keys rolls the change back. A layer with any of its keys set takes everything from its own keys (no
+    /// half-inherited binding: a different model with the other model's rates would mis-state its cost), and is not <see cref="Complete"/> until every one is valid.
+    /// </summary>
+    public static TrialPassInferenceOptions For(IConfiguration configuration, string? layerName)
+    {
+        var section = layerName switch
+        {
+            ReasonerLayer => "Reasoner",
+            GuardLayer => "Guard",
+            _ => null,
+        };
+        return section is not null && HasLayerSettings(configuration, section)
+            ? From(configuration, $"TrialModelPass:{section}")
+            : From(configuration);
+    }
+
+    /// <summary>Whether the layer has its own binding in the settings, complete or not.</summary>
+    public static bool HasLayerSettings(IConfiguration configuration, string section) =>
+        new[]
+        {
+            "ProviderName",
+            "Model",
+            "Tier",
+            "Region",
+            "InputPaisePerMillion",
+            "OutputPaisePerMillion",
+        }.Any(name =>
+            !string.IsNullOrWhiteSpace(configuration[$"TrialModelPass:{section}:{name}"])
+        );
+
+    /// <summary>The single binding and every layer binding that is set: the trial model settings are met only when all of them are complete.</summary>
+    public static bool AllComplete(IConfiguration configuration) =>
+        From(configuration).Complete
+        && new[] { ReasonerLayer, GuardLayer }.All(layer => For(configuration, layer).Complete);
+
+    private static TrialPassInferenceOptions From(IConfiguration configuration, string prefix) =>
         new(
-            configuration[ProviderKey]?.Trim(),
-            configuration[ModelKey]?.Trim(),
-            configuration[TierKey]?.Trim() is { Length: > 0 } tier ? tier : DefaultTier,
-            configuration[RegionKey]?.Trim() is { Length: > 0 } region ? region : DefaultRegion,
-            long.TryParse(configuration[InputRateKey], out var input) ? input : 0,
-            long.TryParse(configuration[OutputRateKey], out var output) ? output : 0
+            configuration[$"{prefix}:ProviderName"]?.Trim(),
+            configuration[$"{prefix}:Model"]?.Trim(),
+            configuration[$"{prefix}:Tier"]?.Trim() is { Length: > 0 } tier ? tier : DefaultTier,
+            configuration[$"{prefix}:Region"]?.Trim() is { Length: > 0 } region
+                ? region
+                : DefaultRegion,
+            long.TryParse(configuration[$"{prefix}:InputPaisePerMillion"], out var input)
+                ? input
+                : 0,
+            long.TryParse(configuration[$"{prefix}:OutputPaisePerMillion"], out var output)
+                ? output
+                : 0
         );
 
     public bool Complete =>
@@ -154,9 +205,14 @@ public sealed class TrialPassInferenceOwner(
     ITrialPassEvidence evidence,
     Func<TrialPassInferenceOptions> optionsSource,
     ILogger<TrialPassInferenceOwner> logger,
-    TimeProvider clock
+    TimeProvider clock,
+    Func<string?, TrialPassInferenceOptions>? layerOptionsSource = null
 ) : ITrialPassInferenceOwner
 {
+    /// <summary>The binding for the layer the pass names: its own when the platform settings hold one (WC228-R007), otherwise the single binding.</summary>
+    private TrialPassInferenceOptions OptionsFor(TrialPassInferenceGrant grant) =>
+        layerOptionsSource is null ? optionsSource() : layerOptionsSource(grant.Layer.Name);
+
     public const string ReservationAction = "CONVERSATION_MODEL_RESERVATION";
     public const string UsageAction = "CONVERSATION_MODEL_USAGE";
     public const string ReleaseAction = "CONVERSATION_MODEL_PRE_DISPATCH_RELEASE";
@@ -219,6 +275,9 @@ public sealed class TrialPassInferenceOwner(
                 maximumInputTokens = MaximumInputTokens,
                 maximumOutputTokens = MaximumOutputTokens,
                 promptDigest = grant.PromptDigest,
+                layer = grant.Layer.Pin,
+                providerId = options.ProviderName,
+                model = options.Model,
                 bindingId = binding.GetProperty("bindingId").GetGuid(),
             },
             ct
@@ -265,7 +324,7 @@ public sealed class TrialPassInferenceOwner(
         decimal actual = 0;
         if (!release)
         {
-            var options = optionsSource();
+            var options = OptionsFor(grant);
             if (!options.Complete)
                 throw new ConversationExecutionUnavailableException();
             actual = ConversationInferenceOwner.Cost(
@@ -395,7 +454,7 @@ public sealed class TrialPassInferenceOwner(
         CancellationToken ct
     )
     {
-        var options = optionsSource();
+        var options = OptionsFor(grant);
         var hosted = HostedInferenceProviders.ForProvider(options.ProviderName);
         if (!options.Complete || hosted is null)
         {

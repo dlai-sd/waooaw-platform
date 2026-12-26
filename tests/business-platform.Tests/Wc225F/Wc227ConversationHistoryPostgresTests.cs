@@ -134,6 +134,62 @@ public sealed class Wc227ConversationHistoryPostgresTests
     }
 
     [Fact]
+    public async Task TheQuestionLedgerReadsBeyondTheWindowFromTheRealStoreAcrossConversationsWithoutTheMigration()
+    {
+        if (!Executing(nameof(TheQuestionLedgerReadsBeyondTheWindowFromTheRealStoreAcrossConversationsWithoutTheMigration)))
+            return;
+        var tenant = Guid.NewGuid();
+        var relationship = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        await using (var connection = await OpenAsync())
+            await ExecuteAsync(connection, "ALTER TABLE business.conversation_messages DROP COLUMN IF EXISTS goal_ref, DROP COLUMN IF EXISTS workstream_ref");
+        await SeedAsync(
+            tenant,
+            relationship,
+            other,
+            (1, "PROFESSIONAL", "What monthly budget can you set aside for marketing?", relationship),
+            (2, "CUSTOMER", "About 25000 rupees a month.", relationship),
+            (3, "PROFESSIONAL", "Another relationship's question?", other)
+        );
+        var filler = Enumerable
+            .Range(4, 120)
+            .Select(index => ((long)index, index % 2 == 0 ? "CUSTOMER" : "PROFESSIONAL", $"filler {index}", relationship))
+            .ToArray();
+        await SeedAsync(tenant, relationship, other, filler);
+        var reader = new ConversationHistoryReader(new Factory(Connection!), Wc225Kit.Config());
+
+        var window = await reader.ReadAsync(tenant, relationship, default);
+        var ledger = await reader.ReadQuestionsAsync(tenant, relationship, default);
+
+        Assert.DoesNotContain(window, entry => entry.Text.Contains("monthly budget"));
+        var question = Assert.Single(ledger.Questions);
+        Assert.Equal("What monthly budget can you set aside for marketing?", question.Question);
+        Assert.True(question.Answered);
+    }
+
+    [Fact]
+    public async Task RowsWrittenBeforeTheMigrationReadBackUnchangedWithNoReferencesAfterIt()
+    {
+        if (!Executing(nameof(RowsWrittenBeforeTheMigrationReadBackUnchangedWithNoReferencesAfterIt)))
+            return;
+        var tenant = Guid.NewGuid();
+        var relationship = Guid.NewGuid();
+        await using var connection = await OpenAsync();
+        await ExecuteAsync(connection, "ALTER TABLE business.conversation_messages DROP COLUMN IF EXISTS goal_ref, DROP COLUMN IF EXISTS workstream_ref");
+        await SeedAsync(tenant, relationship, Guid.NewGuid(), (1, "CUSTOMER", "Written before the upgrade.", relationship), (2, "PROFESSIONAL", "Understood.", relationship));
+        var before = await new ConversationHistoryReader(new Factory(Connection!), Wc225Kit.Config()).ReadAsync(tenant, relationship, default);
+
+        await ApplyMigrationAsync(connection);
+
+        var after = await new ConversationHistoryReader(
+            new Factory(Connection!),
+            Wc225Kit.Config((MemorySwitches.ConversationReferences, "true"))
+        ).ReadAsync(tenant, relationship, default);
+        Assert.Equal(before.Select(entry => entry.Text), after.Select(entry => entry.Text));
+        Assert.All(after, entry => Assert.True(entry.GoalRef is null && entry.WorkstreamRef is null));
+    }
+
+    [Fact]
     public async Task ThePreparedMigrationIsReplayableReversibleAndAddsOnlyTwoNullableColumns()
     {
         if (!Executing(nameof(ThePreparedMigrationIsReplayableReversibleAndAddsOnlyTwoNullableColumns)))

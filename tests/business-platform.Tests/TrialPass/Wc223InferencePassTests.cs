@@ -17,7 +17,7 @@ namespace Waooaw.BusinessPlatform.Tests;
 /// WC223-R001: a trial pass is sufficient authority for exactly one governed generation and for nothing else. These tests drive the pass owner with the
 /// real pass service and the in-memory pass store; each refusal is a request that must still be refused.
 /// </summary>
-public sealed class Wc223InferencePassTests
+public sealed partial class Wc223InferencePassTests
 {
     private static readonly Guid Tenant = Guid.NewGuid();
     private static readonly Guid Relationship = Guid.NewGuid();
@@ -99,17 +99,27 @@ public sealed class Wc223InferencePassTests
         public TrialPassProvider? Row { get; set; } =
             new(Guid.NewGuid(), null, "sarvam", "API_KEY", null, null, [], true, true);
 
+        public Dictionary<string, TrialPassProvider?> ByName { get; } = [];
+
+        public List<string> Asked { get; } = [];
+
         public Task<TrialPassProvider?> FindAsync(
             Guid tenantId,
             Guid relationshipId,
             string providerName,
             CancellationToken ct
-        ) => Task.FromResult(Row);
+        )
+        {
+            Asked.Add(providerName);
+            return Task.FromResult(ByName.TryGetValue(providerName, out var row) ? row : Row);
+        }
     }
 
     private sealed class Evidence : ITrialPassEvidence
     {
         public List<string> Actions { get; } = [];
+
+        public List<JsonElement> Recorded { get; } = [];
 
         public Task<Guid> RecordAsync(
             InferenceCaller caller,
@@ -121,6 +131,7 @@ public sealed class Wc223InferencePassTests
         )
         {
             Actions.Add(action);
+            Recorded.Add(JsonSerializer.SerializeToElement(parameters, Web));
             return Task.FromResult(Guid.NewGuid());
         }
     }
