@@ -37,6 +37,7 @@ class Continuity:
     decisions: tuple[Mapping[str, Any], ...] = ()
     workstreams: tuple[Mapping[str, Any], ...] = ()
     corrections: tuple[Mapping[str, Any], ...] = ()
+    outcomes: tuple[Mapping[str, Any], ...] = ()
     unavailable: tuple[str, ...] = ()
 
     def apply(self, inputs: TurnInputs) -> TurnInputs:
@@ -48,6 +49,7 @@ class Continuity:
             decisions=(*inputs.decisions, *self.decisions),
             workstreams=(*inputs.workstreams, *self.workstreams),
             corrections=(*inputs.corrections, *self.corrections),
+            outcomes=(*inputs.outcomes, *self.outcomes),
             unavailable=(*inputs.unavailable, *self.unavailable),
         )
 
@@ -85,6 +87,21 @@ def _pending(entry: Mapping[str, Any]) -> bool:
     return str(entry.get("state", "")).upper() in PENDING_STATES
 
 
+GOAL_PAYLOAD_KEYS = ("skill", "baseline", "target", "measure", "cadence")
+
+
+def _goal_payload(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """What the platform recorded about the goal itself (the skill it belongs to, where it started, what it aims for, how it is measured and how often it is
+    reviewed), so the professional's reasoning is about the goal and not only its title. Only keys the platform served are carried; none is invented."""
+    value = entry.get("value")
+    if not isinstance(value, Mapping):
+        return {}
+    carried = {key: value.get(key) for key in GOAL_PAYLOAD_KEYS if value.get(key) not in (None, "")}
+    if "measure" not in carried and value.get("metric") not in (None, ""):
+        carried["measure"] = value.get("metric")
+    return carried
+
+
 def read_continuity(
     snapshot: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
@@ -107,7 +124,12 @@ def read_continuity(
     return Continuity(
         facts=tuple(classified),
         goals=tuple(
-            {"id": entry.get("id"), "line": entry.get("title"), "status": entry.get("state")}
+            {
+                "id": entry.get("id"),
+                "line": entry.get("title"),
+                "status": entry.get("state"),
+                **_goal_payload(entry),
+            }
             for entry in goals
             if not _pending(entry)
         ),
@@ -122,6 +144,7 @@ def read_continuity(
             if not _pending(entry)
         ),
         corrections=tuple(corrections_from_facts(settled_facts, relationship_id)),
+        outcomes=tuple(row for row in outcomes if isinstance(row, Mapping)),
         unavailable=unavailable,
     )
 

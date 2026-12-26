@@ -30,6 +30,8 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
 MAXIMUM_ADMITTED_SKILLS = 60
 MAXIMUM_OBSERVABLE_TARGETS = 12  # what the planner offers to read this turn; an OBSERVE may name only one of these
 MAXIMUM_SETTLED_QUESTIONS = 8
+GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "cadence")
+MAXIMUM_GOAL_FOCUS = 5
 MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
@@ -80,13 +82,14 @@ REQUEST_KEYS = frozenset(
         "admittedSkills",
         "history",
         "settledQuestions",
+        "goalFocus",
         "limits",
         "policyContext",
     }
 )
 _FACT_KEYS = ("kind", "key", "value", "evidenceRef", "observedAt", "freshness")
 _ITEM_KEYS = {
-    "goals": ("id", "line", "status"),
+    "goals": ("id", "line", "status", "skill", "baseline", "target", "measure", "cadence"),
     "decisions": ("id", "line", "decidedAt"),
     "workstreams": ("id", "line", "state"),
     "lessons": ("lessonId", "line", "skill", "evidenceRef"),
@@ -205,6 +208,12 @@ class TurnInputs:
     settled_questions: Sequence[
         str
     ] = ()  # questions the owner already answered and that are still fresh: the reasoner must not ask them again
+    goal_focus: Sequence[
+        Mapping[str, Any]
+    ] = ()  # where each confirmed goal stands and the next meaningful step, derived from the platform's own records (goal_progress.goal_focus)
+    outcomes: Sequence[
+        Mapping[str, Any]
+    ] = ()  # the ledger's reconciled outcomes as the platform served them: read to derive goal focus, never sent as they are
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -301,6 +310,14 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
+        # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
+        for goal in request["goals"]:
+            for key in GOAL_OPTIONAL_KEYS:
+                if goal.get(key) is None:
+                    goal.pop(key, None)
+        focus = [self._focus(item, tokens) for item in list(inputs.goal_focus)[:MAXIMUM_GOAL_FOCUS] if isinstance(item, Mapping)]
+        if focus:
+            request["goalFocus"] = focus
         # present only when there is something settled, so a turn with none is byte for byte the request it was before
         settled = [tokens.scrub(str(item))[:MAXIMUM_SETTLED_QUESTION_CHARACTERS] for item in inputs.settled_questions][
             :MAXIMUM_SETTLED_QUESTIONS
@@ -407,6 +424,26 @@ class ReasoningRequestBuilder:
 
     def _item(self, raw: Mapping[str, Any], allowed: Sequence[str], tokens: ContactTokens) -> dict[str, Any]:
         return {name: self._scalar(raw.get(name), tokens, words=name in _WORD_KEYS) for name in allowed}
+
+    @staticmethod
+    def _focus(item: Mapping[str, Any], tokens: ContactTokens) -> dict[str, Any]:
+        """One goal reading, through the same scrub as every other member: closed state words, the goal's id, the next step and at most three reasons."""
+        reading: dict[str, Any] = {
+            key: item[key] for key in ("goalId", "state", "skill", "reason", "missing", "verifiedSteps", "plan") if item.get(key)
+        }
+        if isinstance(item.get("next"), Mapping):
+            reading["next"] = {key: str(value)[:64] for key, value in item["next"].items() if key in ("kind", "skill", "about")}
+        if isinstance(item.get("blockedBy"), list):
+            reading["blockedBy"] = [
+                {key: str(value)[:64] for key, value in block.items() if key in ("kind", "skill", "neededBy")}
+                for block in item["blockedBy"][:3]
+                if isinstance(block, Mapping)
+            ]
+        if item.get("line"):
+            reading["line"] = tokens.scrub(str(item["line"]))[:MAXIMUM_LINE_CHARACTERS]
+        if "evidence" in item and isinstance(item["evidence"], Mapping):
+            reading["evidence"] = {key: str(value)[:48] for key, value in item["evidence"].items() if key in ("metric", "value")}
+        return reading
 
 
 def decision_schema() -> dict[str, Any]:

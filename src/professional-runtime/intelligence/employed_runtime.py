@@ -22,6 +22,7 @@ from uuid import UUID
 from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
 from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
+from intelligence.goal_progress import availability_of, goal_focus
 from intelligence.skill_planning import skill_plan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
@@ -518,6 +519,15 @@ class EmployedLoopRuntime:
             observe_targets=tuple(offered),
             settled_questions=tuple(settled_questions(asked)),
         )
+        # Goal-driven reasoning (WC-228 D): a reading of where each confirmed goal stands, from the platform's own records. Declared by the professional
+        # (`intelligence.goalFocus`), off unless declared on; it adds no authority and no store.
+        if self._declaration.raw.get("intelligence", {}).get("goalFocus") == "on" and self._skill_catalogue:
+            inputs = replace(
+                inputs,
+                goal_focus=tuple(
+                    goal_focus(inputs.goals, self._skill_catalogue, availability_of(inputs.skills), verified, inputs.outcomes)
+                ),
+            )
         port = EmployedModelPort(
             reservation=reservation,
             identity={

@@ -27,7 +27,7 @@ BP_CONTEXT = ROOT / "src/business-platform/Services/Context"
 DOMAIN_GUARDS = ROOT / "src/digital-marketing-agent/contracts/domain-guards"
 BP_PASS = ROOT / "src/business-platform/Services/TrialPass"
 # The reusable mechanisms of increment A; each is driven by supplied data.
-CHANGED = ("numeric_support", "ask_ledger", "text_gate", "engagement_policy", "employed_model_port", "domain_knowledge", "skill_planning")
+CHANGED = ("numeric_support", "ask_ledger", "text_gate", "engagement_policy", "employed_model_port", "domain_knowledge", "skill_planning", "goal_progress")
 CHANGED_CS = ("OwnerMemoryService", "ConversationHistoryReader", "ContextSnapshotBuilder", "ContextReadService")
 DMA_WORDS = [word.lower() for word in CONFIG["dma_identifiers"]]
 
