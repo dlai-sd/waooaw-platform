@@ -25,6 +25,11 @@ export const pageRegistry: readonly PageRegistryEntry[] = [
     title: 'Our professional at work',
     description: 'We learn your business together on this board.',
   },
+  {
+    route: '/relationships/[id]/memory',
+    title: 'What I remember',
+    description: 'What I remember about your business; correct or forget it.',
+  },
   { route: '/alerts', title: 'Alerts', description: 'What needs your attention now.' },
   { route: '/settings', title: 'Settings', description: 'Language, look and feel, and your preferences.' },
   { route: '/profile', title: 'Profile', description: 'Your name, contact details and business.' },
