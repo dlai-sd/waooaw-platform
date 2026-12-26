@@ -186,10 +186,12 @@ def _conversational_ask(step: ProposedStep | None, context: PlannerContext) -> t
 
 
 def normalise_v2(raw: Any) -> tuple[Any, list[str]]:
-    """Two format slips that carry no ambiguity are put right before the closed schema is applied, and the correction is recorded: the singular
-    `evidenceRef` is the same field as `evidenceRefs` (a string becomes a one-item list; it is refused when both are present and differ), and a `reason`
-    over the length limit is cut at a word boundary (the rationale is internal, never shown, and still passes the linter). Nothing else is changed: an
-    unknown key, a wrong type, an action outside the closed list, or any evidence, safety or authority check is exactly as strict as before."""
+    """Format slips that carry no ambiguity are put right before the closed schema is applied, and each correction is recorded: the singular
+    `evidenceRef` is the same field as `evidenceRefs` (a string becomes a one-item list; it is refused when both are present and differ), a `reason`
+    over the length limit is cut at a word boundary (the rationale is internal, never shown, and still passes the linter), `candidateSkills` given as
+    objects that name a skill outright become the list of ids, and a payload that only left out `schemaVersion` is read as version 2 when everything else
+    is the v2 contract. None of this adds authority: an unknown key, a wrong type, another version number, an action outside the closed list, an object
+    that is not an explicit skill id, or any evidence, safety, prerequisite or authority check is exactly as strict as before."""
     if not isinstance(raw, Mapping):
         return raw, []
     fixed, notes = dict(raw), []
@@ -207,7 +209,37 @@ def normalise_v2(raw: Any) -> tuple[Any, list[str]]:
         cut = reason[:MAXIMUM_REASON_CHARACTERS]
         fixed["reason"] = (cut.rsplit(" ", 1)[0] if " " in cut[MAXIMUM_REASON_CHARACTERS // 2 :] else cut).rstrip(" ,;:-")
         notes.append("REASON_TRUNCATED")
+    skills = fixed.get("candidateSkills")
+    if isinstance(skills, (list, tuple)) and skills and any(isinstance(item, Mapping) for item in skills):
+        ids = [_explicit_skill_id(item) for item in skills]
+        if all(ids) and len(set(ids)) == len(ids):
+            fixed["candidateSkills"] = ids
+            notes.append("CANDIDATE_SKILLS_NORMALISED")
+    if "schemaVersion" not in fixed and _is_unambiguous_v2(fixed):
+        fixed["schemaVersion"] = 2
+        notes.append("SCHEMA_VERSION_ASSUMED")
     return fixed, notes
+
+
+_V2_MARKER_KEYS = ("reason", "expected", "uncertainty", "evidenceRefs")
+
+
+def _explicit_skill_id(item: Any) -> str | None:
+    """A skill given as an object is the same skill only when the object names it outright: a plain string `skillId` and nothing but the readiness `state`
+    the request showed beside it. Anything else (another key, a missing or empty id, a non-text id) is not read."""
+    if isinstance(item, str) and item.strip():
+        return item
+    if isinstance(item, Mapping) and set(item) <= {"skillId", "state"}:
+        value = item.get("skillId")
+        if isinstance(value, str) and value.strip() and value == value.strip():
+            return value
+    return None
+
+
+def _is_unambiguous_v2(raw: Mapping[str, Any]) -> bool:
+    """A payload that left out only `schemaVersion` is read as version 2 when everything else is the v2 contract: no key outside it, an action from the closed
+    list, and every v2-only key (`reason`, `expected`, `uncertainty`, `evidenceRefs`) present. A payload that names any other version is never rewritten."""
+    return not (set(raw) - PROPOSAL_V2_KEYS) and raw.get("action") in ACTIONS and all(key in raw for key in _V2_MARKER_KEYS)
 
 
 def _parse_v2(raw: Mapping[str, Any], source: str) -> tuple[ProposedStep | None, list[str]]:

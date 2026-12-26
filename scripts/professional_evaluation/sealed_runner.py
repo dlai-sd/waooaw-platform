@@ -86,7 +86,7 @@ RATE_PAISE_PER_JUDGED_CONVERSATION = 550  # the upper end of the measured INR 4.
 PINS = {
     "reasoner": "professional_reasoner@6",
     "guard": "professional_guard@5",
-    "reasoner_goal_driven": "professional_reasoner@14",
+    "reasoner_goal_driven": "professional_reasoner@15",
     "guard_goal_driven": "professional_guard@7",
     "knowledge": "professional_knowledge@1",
 }
@@ -97,6 +97,7 @@ LAYER_FILES = {
     "professional_reasoner@12": ("professional_reasoner.l4.v12.md", True),
     "professional_reasoner@13": ("professional_reasoner.l4.v13.md", True),
     "professional_reasoner@14": ("professional_reasoner.l4.v14.md", True),
+    "professional_reasoner@15": ("professional_reasoner.l4.v15.md", True),
     "professional_guard@5": ("professional_guard.l4.v5.md", False),
     "professional_guard@6": ("professional_guard.l4.v6.md", False),
     "professional_guard@7": ("professional_guard.l4.v7.md", False),

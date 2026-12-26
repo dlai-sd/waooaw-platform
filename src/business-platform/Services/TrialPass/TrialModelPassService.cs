@@ -328,8 +328,11 @@ public sealed class TrialModelPassService(
     // WC-228 direction 22845: reasoner 14 is 13 simplified (concern and objectives first, expertise by judgement, skills as capabilities, advice never waits for an action). Same guard; 10 to 13 stay accepted.
     public const string ReasonerGoalLayerPin14 = "professional_reasoner@14";
 
+    // WC-228 direction 22858: reasoner 15 is 14 with the owner's concern answered from what is already held (including what the owner reported) before any work is proposed, future recommendations kept apart from proposals, and schemaVersion always stated. Same guard; 10 to 14 stay accepted.
+    public const string ReasonerGoalLayerPin15 = "professional_reasoner@15";
+
     private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
-        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, ReasonerGoalLayerPin13, ReasonerGoalLayerPin14, GuardGoalLayerPin6, GuardGoalLayerPin7],
+        [ReasonerGoalLayerPin10, ReasonerGoalLayerPin11, ReasonerGoalLayerPin12, ReasonerGoalLayerPin13, ReasonerGoalLayerPin14, ReasonerGoalLayerPin15, GuardGoalLayerPin6, GuardGoalLayerPin7],
         StringComparer.Ordinal
     );
 
@@ -346,6 +349,7 @@ public sealed class TrialModelPassService(
             [ReasonerGoalLayerPin12] = ("professional_reasoner", 12),
             [ReasonerGoalLayerPin13] = ("professional_reasoner", 13),
             [ReasonerGoalLayerPin14] = ("professional_reasoner", 14),
+            [ReasonerGoalLayerPin15] = ("professional_reasoner", 15),
             [GuardGoalLayerPin6] = ("professional_guard", 6),
             [GuardGoalLayerPin7] = ("professional_guard", 7),
         };

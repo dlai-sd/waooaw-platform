@@ -585,7 +585,7 @@ def test_the_new_layer_tells_the_model_the_platforms_choice_is_a_head_start_and_
         and "still stands if the platform declines the plan" in new
     )
     assert new.startswith("# professional_reasoner@12") and old.splitlines()[2:4] == new.splitlines()[2:4]
-    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@14"
+    assert sealed_runner.PINS["reasoner_goal_driven"] == "professional_reasoner@15"
 
 
 def test_the_production_loader_serves_the_index_it_is_given_and_nothing_when_there_is_none(tmp_path: Path) -> None:

@@ -81,7 +81,7 @@ def test_c7_runs_the_real_runtime_with_the_pair_selected_and_records_the_selecti
     conversation = next(row for row in rows if row["rowType"] == "conversation")
 
     assert summary["complete"] == 1 and summary["errors"] == 0 and rows[0]["evidenceClass"] == "DRY_RUN_SCRIPTED"
-    assert all(turn["pins"] == ["professional_reasoner@14", "professional_guard@7"] for turn in conversation["turns"])
+    assert all(turn["pins"] == ["professional_reasoner@15", "professional_guard@7"] for turn in conversation["turns"])
     assert conversation["selectedSkills"] == ["CUSTOMER_PROFILING"]
     assert conversation["mechanicalSupplement"] == {
         "selectedAnAcceptableSet": True,
@@ -255,7 +255,7 @@ def test_the_attestation_names_the_frozen_pair_and_digests_the_adapter_separatel
     attestation = sealed_runner.attest()
 
     assert (
-        attestation["pins"]["reasoner_goal_driven"] == "professional_reasoner@14"
+        attestation["pins"]["reasoner_goal_driven"] == "professional_reasoner@15"
         and attestation["pins"]["guard_goal_driven"] == "professional_guard@7"
     )
     assert set(attestation["layerDigests"]) == set(sealed_runner.LAYER_FILES) and len(attestation["adapterSha256"]) == 64

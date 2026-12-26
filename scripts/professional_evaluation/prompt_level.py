@@ -368,6 +368,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_MIXED,
             WAOOAW_VISIBLE_CORRECTED_GD,
             WAOOAW_VISIBLE_INTEGRATED,
+            WAOOAW_VISIBLE_INTEGRATED_15,
             WAOOAW_VISIBLE_BASE_ROUTING,
             WAOOAW_VISIBLE_GOAL_CONTROL,
             WAOOAW_MEMORY_ON,
@@ -785,6 +786,11 @@ GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 WAOOAW_VISIBLE_INTEGRATED = (
     "WAOOAW runtime, customer-visible, integrated candidate (L4 @14, guard @7, expertise on) on regression scenarios"
 )
+# The corrected integrated candidate (Founder direction 22858): the same path with reasoner @15. The @14 condition above stays exactly as it was, so the Q2 evidence
+# remains reproducible and the two can be compared.
+WAOOAW_VISIBLE_INTEGRATED_15 = (
+    "WAOOAW runtime, customer-visible, integrated candidate (L4 @15, guard @7, expertise on) on regression scenarios"
+)
 # Qualification coverage for the actual routing (Founder direction 22850): the same Demo switches and both goal pins, no confirmed goal served, so the platform
 # selects the existing pair (L4 @6, guard v5) and the turn is exactly the existing configuration. The integrated condition above is the confirmed-goal path.
 WAOOAW_VISIBLE_BASE_ROUTING = "WAOOAW runtime, customer-visible, base-layer routing (no confirmed goal; L4 @6, guard v5, Demo switches on) on regression scenarios"
@@ -800,6 +806,7 @@ REGRESSION_GOAL = {
     "value": {"text": "Grow the business steadily", "revision": "1", "confirmedAt": "2026-11-10T09:00:00Z", "priority": "MEDIUM"},
 }
 L4_V14_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v14.md"
+L4_V15_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v15.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
 WAOOAW_MEMORY_ON = "WAOOAW runtime, owner memory enabled (L4 v7)"
@@ -1155,7 +1162,12 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
         return PlainPromptSubject(
             client, model_id=client.model, provider=getattr(client, "provider", PROVIDER), system=PLAIN_PROMPT
         )
-    if condition in (WAOOAW_VISIBLE_INTEGRATED, WAOOAW_VISIBLE_BASE_ROUTING, WAOOAW_VISIBLE_GOAL_CONTROL):
+    if condition in (
+        WAOOAW_VISIBLE_INTEGRATED,
+        WAOOAW_VISIBLE_INTEGRATED_15,
+        WAOOAW_VISIBLE_BASE_ROUTING,
+        WAOOAW_VISIBLE_GOAL_CONTROL,
+    ):
         from .runtime_visible import VisibleRuntimeSubject
 
         if str(RUNTIME_SOURCE) not in sys.path:
@@ -1164,7 +1176,9 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
         from intelligence.skill_expertise import ExpertiseIndex
 
         contracts = ROOT / "src/digital-marketing-agent/contracts"
-        goal_led = condition == WAOOAW_VISIBLE_INTEGRATED
+        goal_led = condition in (WAOOAW_VISIBLE_INTEGRATED, WAOOAW_VISIBLE_INTEGRATED_15)
+        goal_l4_file = L4_V15_FILE if condition == WAOOAW_VISIBLE_INTEGRATED_15 else L4_V14_FILE
+        goal_l4_pin = "professional_reasoner@15" if condition == WAOOAW_VISIBLE_INTEGRATED_15 else "professional_reasoner@14"
         # The integrated and base-routing conditions run with the Demo switches on and BOTH goal pins named, so the platform's own rule chooses the pair: a
         # confirmed goal is served only for the integrated (goal-led) condition. The goal control serves the same goal but names NO goal pins, so the existing
         # pair is selected with the goal present: everything the integrated condition has except the goal-driven layers and features.
@@ -1177,7 +1191,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
             else LayerPins(
                 reasoner="professional_reasoner@6",
                 guard="professional_guard@5",
-                reasoner_goal_driven="professional_reasoner@14",
+                reasoner_goal_driven=goal_l4_pin,
                 guard_goal_driven="professional_guard@7",
             )
         )
@@ -1186,7 +1200,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
             held_skills=held,
             reasoner_system=L3_V3_FILE.read_text(encoding="utf-8")
             + "\n\n"
-            + (L4_V14_FILE if goal_led else L4_V6_FILE).read_text(encoding="utf-8"),
+            + (goal_l4_file if goal_led else L4_V6_FILE).read_text(encoding="utf-8"),
             guard_file=GUARD_V7_FILE if goal_led else GUARD_V5_FILE,
             condition=condition,
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),

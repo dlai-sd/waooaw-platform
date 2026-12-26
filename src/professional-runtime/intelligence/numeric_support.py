@@ -87,6 +87,21 @@ def _nouns(after: str) -> frozenset[str]:
     return frozenset(w for w in words if w not in _NEUTRAL_WORDS and w + "s" not in _NEUTRAL_WORDS)
 
 
+def _counts_something(after: str, decimals: int) -> bool:
+    """A whole number that is followed at once by the thing it counts ("112 reviews") is a count, even when a rating word stands before it ("4.1 rating from
+    112 reviews"): the preposition there introduces the population the rating rests on, not a second rating. A decimal, or a number followed by a rating
+    word, a star word or a connective, is read as before."""
+    if decimals:
+        return False
+    word = re.match(r"\s+([^\W\d_]+)", after)
+    return bool(word) and len(word.group(1)) >= 4 and word.group(1).lower() not in _NOT_A_COUNTED_THING
+
+
+_NOT_A_COUNTED_THING = frozenset(
+    {"stars", "star", "rating", "ratings", "rated", "score", "scores", "points", "percent", "with", "when", "then", "that"}
+)
+
+
 def figures(text: str) -> list[Figure]:
     """Every figure of the text with its dimension and the words that name it; times of day are removed first."""
     cleaned = _TIME_OF_DAY.sub(" ", text or "")
@@ -103,7 +118,7 @@ def figures(text: str) -> list[Figure]:
             dimension = CURRENCY
         elif _HYPHEN_STAR.match(after) and value.is_integer() and value <= 5:
             dimension = PLAIN  # "a 5-star review": the scale of a review, not a rating the professional claims
-        elif _RATING_AFTER.match(after) or _RATING_BEFORE.search(before[-48:]):
+        elif _RATING_AFTER.match(after) or (_RATING_BEFORE.search(before[-48:]) and not _counts_something(after, decimals)):
             dimension = RATING
         elif _RATING_NEAR.search(before[-48:]) and (decimals > 0 or not _nouns(after)):
             dimension = RATING  # "rating sits at 4.1": a decimal near a rating word, or a bare figure there, is that rating

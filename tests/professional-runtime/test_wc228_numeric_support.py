@@ -220,3 +220,45 @@ def test_an_invented_or_mislabelled_figure_is_still_refused_with_the_same_suppor
     refusals = explain_figures(draft, _runtime_support(FACTS, OWNER), role_of)
 
     assert token in [item["token"].rstrip(",") for item in refusals]
+
+
+# Direction 22858 D: a supported figure is read for what it counts, not for the neighbouring metric before it. The rule is the unit that follows the
+# figure; no value is exempted and the numeric requirements are unchanged.
+@pytest.mark.parametrize(
+    "draft",
+    [
+        "Because your 4.1 rating from 112 reviews shows a solid base, start with the listing.",
+        "Your rating of 4.1 from 112 reviews and your 30 percent enquiry goal point the same way.",
+        "A 4.1 rating based on 112 reviews, on a budget of 10000, leaves room to spend on cards.",
+        "With 112 reviews behind a 4.1 rating and a 30 percent aim, keep asking happy patients.",
+    ],
+)
+def test_distinct_supported_metrics_in_one_sentence_are_each_read_for_what_they_count(draft: str) -> None:
+    assert explain_figures(draft, _runtime_support(FACTS, OWNER), role_of) == []
+    assert figures("your 4.1 rating from 112 reviews")[1].dimension == "COUNT"
+
+
+@pytest.mark.parametrize(
+    "draft,token",
+    [
+        ("Because your 4.1 rating from 150 reviews shows a solid base, start with the listing.", "150"),
+        ("Because your 3.9 rating from 112 reviews shows a solid base, start with the listing.", "3.9"),
+        ("Your 4.1 rating from 112 patients shows a solid base.", "112"),
+        ("Your rating from 4.1 to 4.9 shows a solid base.", "4.9"),
+        ("Your 4.1 rating from 112 reviews will bring 47 percent more enquiries.", "47 percent"),
+        ("Your 4.1 reviews are a solid base.", "4.1"),
+    ],
+)
+def test_a_neighbouring_metric_never_makes_an_unsupported_figure_pass(draft: str, token: str) -> None:
+    assert token in [item["token"].rstrip(",") for item in explain_figures(draft, _runtime_support(FACTS, OWNER), role_of)]
+
+
+def test_the_attribution_correction_changes_no_mode_and_no_guarantee_rule() -> None:
+    text = "We guarantee your 4.1 rating from 112 reviews will bring 100 percent more patients."
+    enforcing = gate({"numericSupport": "enforce"}, support=lambda: _runtime_support(FACTS, OWNER))
+    shadow = gate({"numericSupport": "advisory"}, support=lambda: _runtime_support(FACTS, OWNER))
+    assert UNSUPPORTED_CLAIM in enforcing.reasons(text, "en-IN", "native")
+    reasons = shadow.reasons(text, "en-IN", "native")
+    assert "GUARANTEE_PROMISE" in reasons or any("GUARANTEE" in item for item in reasons)
+    assert shadow.advisories == [["100 percent"]]
+    assert DECLARATION["guards"]["numericSupport"] == "advisory"

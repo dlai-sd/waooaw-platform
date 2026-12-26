@@ -245,7 +245,7 @@ def test_the_goal_pair_is_now_reasoner_11_with_the_unchanged_guard_and_the_earli
 ) -> None:
     _request, _gate, reply = turn(tmp_path, {**BASE, "action": "WAIT"}, intelligence=ON)
 
-    assert reply["pins"] == ["professional_reasoner@14", "professional_guard@7"]
+    assert reply["pins"] == ["professional_reasoner@15", "professional_guard@7"]
     assert "professional_reasoner@10" in sealed_runner.LAYER_FILES and PINS.pair_for is not None
 
 
