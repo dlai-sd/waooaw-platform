@@ -41832,6 +41832,1511 @@
       "provider": "google-gemini-api",
       "runId": "prompt-level",
       "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 32.427,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.83675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 35.0325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.45775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.485749999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.1135,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.1055,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.315,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.22025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.031500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 50.79375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.9225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 54.236250000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.449,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 52.623,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.45675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.6185,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 33.45975,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 33.33825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.890750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.18,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.397,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.902249999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.4105,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.497,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.99775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 42.005250000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.75475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.35525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.17325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 50.59125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.56475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 48.242250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.1935,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 42.63975,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 32.177249999999994,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 33.72975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.884,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 35.68725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.18775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.63425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.06625,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 40.810500000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.613,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 41.5125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.84925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 46.764,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.625499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 50.8545,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.15875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 48.053250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.0855,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 39.7305,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.55799999999999,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 32.79825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.7692499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 35.02575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.02575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.9765,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.4105,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 35.74125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.2755,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 41.046749999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.56575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.30125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.923499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 48.09375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.80775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 52.31925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.3545,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 49.16025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.02475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 45.103500000000004,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 38.65725,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 32.832,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.90425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.2135,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.14625,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 39.501,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.4915,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.69275,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.30825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 46.500750000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.44325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 50.017500000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.09125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 55.76175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.6515,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 52.569,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.126,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 45.50175,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 39.042,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.789500000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.079749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 39.258,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.6265,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 37.87425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.12025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.11925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.39025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 39.50775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.57925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 41.687999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.781749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 44.934749999999994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.625499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 48.9915,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.76725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 47.13524999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.099,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 46.86525,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.991,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 40.257000000000005,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 36.22725,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.742250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.944749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 38.5155,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.34975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 37.1115,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.72775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 42.03225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.57925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.497,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.01125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 46.001250000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.942499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.119250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 50.63175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.83475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 48.626999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.10575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 41.2425,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 37.2465,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.748999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 7.9312499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 34.1955,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.4105,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 37.4895,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.3025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 40.176,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 8.43075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 42.34949999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.34875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 49.032,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.02375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 51.448499999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 10.1925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 52.5285,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 9.612,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 43.78725,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 38.64375,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-base-routing"
     }
   ],
   "openingBalance": 0.0,
@@ -41847,5 +43352,5 @@
     "searchedOn": "2026-12-22"
   },
   "schema": "waooaw.evaluation-spend-ledger/v1",
-  "spentPaise": 106871.38
+  "spentPaise": 110997.88
 }
