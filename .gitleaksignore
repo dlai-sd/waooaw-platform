@@ -15,3 +15,20 @@ baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_
 baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_5.py:generic-api-key:398
 baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_4.py:generic-api-key:408
 baf219b4413e21a143e92b99cf3199afc97d0107:tests/fixtures/dma-mesh/wave2/skill-12-month-2-test.json:generic-api-key:15
+# WC-228: synthetic owner-memory and industry-knowledge keys in tests and fixtures (for example owner.constraint.abc123def4); they are identifiers, not credentials.
+3552491164b5e13b30f518c7d0cd47571641bdee:tests/business-platform.Tests/Wc225F/Wc228IndustryKnowledgeTests.cs:generic-api-key:119
+38f3e10b5605eddd8d1c3cbcbdb38380ec5d168a:tests/business-platform.Tests/Wc225F/Wc228ProactiveEngagementTests.cs:generic-api-key:118
+45328f4388bbfac9f1687b45a5754a2fa9bbbc07:web/components/owner-memory/OwnerMemoryPanel.test.tsx:generic-api-key:13
+4b52a289761e7f3f81fd6b34db8d8521f5e149be:web/tests/e2e/fixtures/f1-services.mjs:generic-api-key:341
+60d51d6351766fa7f500bee626c6b7d159cb57e3:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+60d51d6351766fa7f500bee626c6b7d159cb57e3:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+60d51d6351766fa7f500bee626c6b7d159cb57e3:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
+60d51d6351766fa7f500bee626c6b7d159cb57e3:tests/business-platform.Tests/Wc225F/Wc228GoalJourneyBpTests.cs:generic-api-key:49
+60d51d6351766fa7f500bee626c6b7d159cb57e3:tests/business-platform.Tests/Wc225F/Wc228GoalJourneyBpTests.cs:generic-api-key:50
+9b574ef963d93c5a8e7b9707847eb252f460d4cc:tests/fixtures/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+9b574ef963d93c5a8e7b9707847eb252f460d4cc:tests/fixtures/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+9b574ef963d93c5a8e7b9707847eb252f460d4cc:tests/fixtures/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
+c99fc21436806776b873cdcea6c6dcc1025ae249:tests/business-platform.Tests/Wc225F/Wc228OwnerMemoryTests.cs:generic-api-key:22
+dd66b3a41650001d4884a0deac4bb037fc2ca86c:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+dd66b3a41650001d4884a0deac4bb037fc2ca86c:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+dd66b3a41650001d4884a0deac4bb037fc2ca86c:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119

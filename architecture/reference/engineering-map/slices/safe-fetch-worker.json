@@ -10,12 +10,12 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "8b00b554aed4fa41",
-   "lines": 104,
+   "sha": "9fc72f1b6bf88a4c",
+   "lines": 147,
    "symbols": [
     "class FetchRequest:25",
     "def create_app:34",
-    "def build_from_environment:86"
+    "def build_from_environment:128"
    ]
   },
   {
@@ -45,8 +45,8 @@
   },
   {
    "path": "src/safe-fetch-worker/safe_fetch.py",
-   "sha": "ae02662ec81322fb",
-   "lines": 389,
+   "sha": "2cfe6af8876f97d3",
+   "lines": 454,
    "symbols": [
     "class RefusedError:53",
     "def is_public:62",
@@ -61,9 +61,12 @@
     "class _Extractor:178",
     "def _is_whatsapp_link:218",
     "def facts_from_html:224",
-    "class HostBucket:246",
-    "class SafeFetcher:272",
-    "def url_digest:387"
+    "class TextPage:247",
+    "class _TextReader:258",
+    "def page_text:293",
+    "class HostBucket:300",
+    "class SafeFetcher:326",
+    "def url_digest:452"
    ]
   },
   {
@@ -127,6 +130,28 @@
     "def test_t3_06_with_the_screen_on_a_clean_page_still_returns_its_facts:83",
     "def test_r056_with_the_screen_off_the_delivered_facts_only_answer_is_unchanged:89",
     "def test_t3_06_the_image_copies_the_screen_and_the_worker_reads_the_switch_from_its_environment:95"
+   ]
+  },
+  {
+   "path": "tests/safe-fetch-worker/test_wc228_text_mode.py",
+   "sha": "e4690ac45f33b7a6",
+   "lines": 179,
+   "symbols": [
+    "class Resolver:28",
+    "class Transport:33",
+    "def fetcher:43",
+    "def test_the_visible_text_is_returned_without_scripts_styles_or_markup:52",
+    "def test_a_hostile_page_is_refused_even_when_the_deployment_screen_flag_is_off:59",
+    "def test_a_login_page_and_a_paywalled_page_are_marked_and_the_text_is_bounded:68",
+    "def _worker:76",
+    "def _request:82",
+    "def test_the_text_route_exists_only_when_switched_on_and_needs_a_token_made_for_it:86",
+    "class Mapped:101",
+    "def _mapped:117",
+    "def test_text_mode_has_the_same_address_protection_as_the_audit:127",
+    "def test_a_redirect_is_revalidated_from_the_start_and_is_limited:139",
+    "def test_only_text_types_and_bounded_sizes_are_read:155",
+    "def test_nothing_of_the_page_is_logged_or_kept_by_the_worker:165"
    ]
   }
  ]
