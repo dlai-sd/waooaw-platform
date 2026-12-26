@@ -43337,6 +43337,1574 @@
       "provider": "google-gemini-api",
       "runId": "prompt-level",
       "scope": "a12-base-routing"
+    },
+    {
+      "costPaise": 46.716750000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.436499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 48.357,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.902250000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 47.3175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.0035,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 54.95175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.368,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 55.51875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.63125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.13975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.5435,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.8715,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.23875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 65.016,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 12.203999999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.151000000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.263999999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.98225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 41.04,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 35.8425,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 46.04175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.423,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.49675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.83475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 49.98375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.037249999999998,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 55.03950000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.901250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 58.75874999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.96875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 59.75775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.299500000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 65.15775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.920499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 62.572500000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 12.042,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.85975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 66.0825,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.42775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 44.63775,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 39.60900000000001,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 46.142999999999994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.476999999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.28075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.0305,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 48.424499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.963,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 54.162,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.45575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 52.245,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.482750000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 58.954499999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.405750000000005,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.360249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 65.637,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.95425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 64.75275,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.873249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 62.187749999999994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.82025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 39.879,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 37.21275000000001,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 45.765,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 43.503750000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.423,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 48.76875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.7875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 49.842000000000006,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.0575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.699999999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.53675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 59.710499999999996,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.043,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 61.37775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.5425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 65.90025,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 12.11625,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 65.2455,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.94075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 61.26975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.69875,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 42.66675,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 38.076750000000004,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 45.758250000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.4905,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 47.18925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.9495,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 51.79275,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.320749999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.457,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.719,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 55.41075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.854,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 55.42425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.86075,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 62.1675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.771999999999998,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 58.78575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.00925,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 42.714,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 37.5705,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 47.76975,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.45,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.085,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.02375,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.87475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.34775,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 54.34425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.64475,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.30175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.766250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.889,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.962,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 58.30649999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.083499999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 58.360499999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.854,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 41.802749999999996,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 35.78175,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 47.6145,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 49.06575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.612,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 49.79475000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.9495,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 47.479499999999994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.26675,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.5575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.60425,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.28150000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.813500000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 55.782,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 59.32575,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.313,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.453,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.3805,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 59.89275000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.52225,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 45.5355,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 41.2695,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 46.54125,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.531,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 50.53725,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 9.71325,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 48.654,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.5165,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 57.226499999999994,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 10.94175,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 56.68650000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.036249999999999,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 59.015249999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.387250000000002,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.000750000000004,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.236999999999995,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.279250000000001,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 60.7905,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 61.0605,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 11.022749999999998,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 0.0,
+      "model": "gemini-3.6-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 45.765,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
+    },
+    {
+      "costPaise": 33.466499999999996,
+      "model": "gemini-3.8-flash",
+      "provider": "google-gemini-api",
+      "runId": "prompt-level",
+      "scope": "a12-integrated-goals"
     }
   ],
   "openingBalance": 0.0,
@@ -43352,5 +44920,5 @@
     "searchedOn": "2026-12-22"
   },
   "schema": "waooaw.evaluation-spend-ledger/v1",
-  "spentPaise": 110997.88
+  "spentPaise": 116483.72
 }
