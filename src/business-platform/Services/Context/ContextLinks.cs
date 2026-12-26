@@ -38,12 +38,13 @@ internal sealed class ContextLinks
     public static string WorkstreamKeyOf(OperationItem item) =>
         Text(item.Payload, "workstreamId") ?? item.ItemId.ToString("N");
 
+    /// <summary>The one rule for a goal the owner stands behind: CONFIRMED, or APPROVED at the approved version. The context read serves a goal's target, cadence and confirmedAt only for these, and the goal-led layer check uses the same rule.</summary>
+    internal static bool IsStanding(OperationItem item) =>
+        item.State == OperationVocabulary.States.Confirmed
+        || (item.State == OperationVocabulary.States.Approved && item.IsApproved);
+
     private static bool StandingGoal(OperationItem item) =>
-        item.Kind == OperationVocabulary.Kinds.Goal
-        && (
-            item.State == OperationVocabulary.States.Confirmed
-            || (item.State == OperationVocabulary.States.Approved && item.IsApproved)
-        );
+        item.Kind == OperationVocabulary.Kinds.Goal && IsStanding(item);
 
     private static bool ApprovedNode(OperationItem item) =>
         item.Kind == OperationVocabulary.Kinds.PlanNode

@@ -239,7 +239,8 @@ public sealed class TrialModelPassService(
     ITrialModelPassStore store,
     TimeProvider clock,
     IEmployedReservationProof? employedReservations = null,
-    IDomainLayerSource? domainLayers = null
+    IDomainLayerSource? domainLayers = null,
+    IActiveGoalCheck? activeGoals = null
 )
 {
     // Read on every call, so a Founder switch turned off stops the next mint or check.
@@ -308,6 +309,15 @@ public sealed class TrialModelPassService(
     public const string ReasonerOwnerPointsLayerPin7 = "professional_reasoner@7";
     public const string GuardLayerPin5 = "professional_guard@5";
 
+    // WC-228: the goal-led reasoner (10) and its guard (6) are served only to a relationship that holds an active, owner-confirmed goal in the platform's own records.
+    public const string ReasonerGoalLayerPin10 = "professional_reasoner@10";
+    public const string GuardGoalLayerPin6 = "professional_guard@6";
+
+    private static readonly IReadOnlySet<string> GoalLedPins = new HashSet<string>(
+        [ReasonerGoalLayerPin10, GuardGoalLayerPin6],
+        StringComparer.Ordinal
+    );
+
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> EmployedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
         {
@@ -316,6 +326,8 @@ public sealed class TrialModelPassService(
             [ReasonerLayerPin6] = ("professional_reasoner", 6),
             [ReasonerOwnerPointsLayerPin7] = ("professional_reasoner", 7),
             [GuardLayerPin5] = ("professional_guard", 5),
+            [ReasonerGoalLayerPin10] = ("professional_reasoner", 10),
+            [GuardGoalLayerPin6] = ("professional_guard", 6),
         };
 
     private static IReadOnlyDictionary<string, (string Name, int Version)> LayersFor(
@@ -340,6 +352,21 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         // The text that carries the owner points is served only while the platform records what the owner states: the two can never disagree.
         if (employed && request.Layer == ReasonerOwnerPointsLayerPin7 && !options.OwnerMemoryOn)
+            throw new TrialModelPassException(TrialModelPassCodes.LayerNotEnabled);
+        // The goal-led layers are served only where this relationship holds an active owner-confirmed goal, read from the platform's own records; with no way to
+        // check, they are not served.
+        if (
+            employed
+            && GoalLedPins.Contains(request.Layer)
+            && (
+                activeGoals is null
+                || !await activeGoals.HasActiveGoalAsync(
+                    request.TenantId,
+                    request.RelationshipId,
+                    ct
+                )
+            )
+        )
             throw new TrialModelPassException(TrialModelPassCodes.LayerNotEnabled);
         if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);

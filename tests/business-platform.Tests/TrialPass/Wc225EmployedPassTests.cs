@@ -1,9 +1,11 @@
 // Implements: architecture/reference/components/professional-intelligence-4-reasoning-contract-and-loop-build-pack.md §3 SD-8 and §9 (WC225-R032)
 // Constitutional basis: C-001, C-023, C-059, C-063, C-101
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
 using Waooaw.BusinessPlatform.Services.PromptLayers;
 using Waooaw.BusinessPlatform.Services.TrialPass;
 using Xunit;
@@ -273,7 +275,8 @@ public sealed class Wc225EmployedPassTests
             bool used = false,
             string layerStatus = "PUBLISHED",
             IDomainLayerSource? domain = null,
-            bool ownerMemory = false
+            bool ownerMemory = false,
+            IActiveGoalCheck? goals = null
         )
         {
             Ledger = new InMemoryReasoningReservationLedger(Clock);
@@ -288,7 +291,13 @@ public sealed class Wc225EmployedPassTests
                 new Mandates(ParentMandate("ACTIVE", "LIVE")),
                 new Usage(used)
             );
-            var options = new TrialModelPassOptions(true, true, 1000, TimeSpan.FromSeconds(120), ownerMemory);
+            var options = new TrialModelPassOptions(
+                true,
+                true,
+                1000,
+                TimeSpan.FromSeconds(120),
+                ownerMemory
+            );
             Service = new TrialModelPassService(
                 () => options,
                 new Parents(new TrialPassParent(parent, false)),
@@ -297,7 +306,8 @@ public sealed class Wc225EmployedPassTests
                 new InMemoryTrialModelPassStore(),
                 Clock,
                 new EmployedReasoningReservationProof(Billing, Ledger, configuration, Clock),
-                domain
+                domain,
+                goals
             );
         }
 
@@ -370,16 +380,15 @@ public sealed class Wc225EmployedPassTests
         var heldOff = (await off.ReserveAsync())!;
         Assert.Equal(
             TrialModelPassCodes.LayerNotEnabled,
-            await RefusedAsync(
-                () =>
-                    off.Service.MintAsync(
-                        off.Request(
-                            heldOff,
-                            TrialModelPassService.ReasonerOwnerPointsLayerPin7,
-                            turn: "model:r1:0:7"
-                        ),
-                        default
-                    )
+            await RefusedAsync(() =>
+                off.Service.MintAsync(
+                    off.Request(
+                        heldOff,
+                        TrialModelPassService.ReasonerOwnerPointsLayerPin7,
+                        turn: "model:r1:0:7"
+                    ),
+                    default
+                )
             )
         );
 
@@ -408,6 +417,215 @@ public sealed class Wc225EmployedPassTests
         );
     }
 
+    private static async Task<string?> GoalLedOutcomeAsync(
+        string pin,
+        IActiveGoalCheck? goals,
+        string kind = TrialModelPassService.EmployedKind
+    )
+    {
+        var wired = new Wired(goals: goals);
+        var held = (await wired.ReserveAsync())!;
+        try
+        {
+            await wired.Service.MintAsync(
+                wired.Request(held, pin, kind, turn: "model:r1:0:10"),
+                default
+            );
+            return null;
+        }
+        catch (TrialModelPassException error)
+        {
+            return error.Code;
+        }
+    }
+
+    private static OperationItem Goal(
+        string state,
+        string authorState,
+        Guid? relationship = null,
+        int version = 1,
+        int approved = 0,
+        object? payload = null
+    ) =>
+        new(
+            Tenant,
+            relationship ?? Relationship,
+            Guid.NewGuid(),
+            OperationVocabulary.Kinds.Goal,
+            null,
+            null,
+            null,
+            "A goal",
+            null,
+            null,
+            null,
+            state,
+            authorState,
+            version,
+            approved,
+            OperationVocabulary.Origins.Agent,
+            null,
+            null,
+            null,
+            null,
+            null,
+            JsonSerializer.SerializeToElement(payload ?? new { skillId = "SKILL_ONE" }),
+            DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch,
+            "test"
+        );
+
+    private static async Task<IActiveGoalCheck> GoalsAsync(params OperationItem[] items)
+    {
+        var store = new InMemoryAgentOperationStore();
+        foreach (var item in items)
+            await store.InsertAsync(item, default);
+        return new OperationActiveGoalCheck(store);
+    }
+
+    private static readonly string Proposed = OperationVocabulary.States.Proposed;
+    private static readonly string Suggested = OperationVocabulary.AuthorStates.AgentSuggested;
+
+    [Theory]
+    [InlineData(TrialModelPassService.ReasonerGoalLayerPin10)]
+    [InlineData(TrialModelPassService.GuardGoalLayerPin6)]
+    public async Task TheGoalLedLayersAreRefusedWithNoGoalOrWithoutAnyWayToCheck(string pin)
+    {
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await GoalLedOutcomeAsync(pin, await GoalsAsync())
+        );
+        Assert.Equal(TrialModelPassCodes.LayerNotEnabled, await GoalLedOutcomeAsync(pin, null));
+    }
+
+    [Theory]
+    [InlineData("PROPOSED", "AGENT_SUGGESTED")]
+    [InlineData("SUGGESTED", "AGENT_SUGGESTED")]
+    [InlineData("PENDING_CONFIRMATION", "AGENT_SUGGESTED")]
+    [InlineData("PENDING_CONFIRMATION", "CUSTOMER_EDITED")]
+    [InlineData("HIDDEN", "CUSTOMER_EDITED")]
+    [InlineData("REJECTED", "AGENT_SUGGESTED")]
+    [InlineData("APPROVED", "AGENT_SUGGESTED")]
+    public async Task AGoalThatTheOwnerDoesNotStandBehindDoesNotCount(string state, string author)
+    {
+        var goals = await GoalsAsync(
+            Goal(state, author, payload: new { skillId = "S", pending = new { target = "9" } })
+        );
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin10, goals)
+        );
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await GoalLedOutcomeAsync(TrialModelPassService.GuardGoalLayerPin6, goals)
+        );
+    }
+
+    [Fact]
+    public async Task AConfirmedGoalOfAnotherRelationshipOfTheSameTenantDoesNotCount()
+    {
+        var goals = await GoalsAsync(
+            Goal("CONFIRMED", "CUSTOMER_EDITED", relationship: Guid.NewGuid())
+        );
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin10, goals)
+        );
+    }
+
+    [Fact]
+    public async Task AnActiveGoalIsEnoughConfirmedApprovedOrAConfirmedOneBesideAPendingGoal()
+    {
+        foreach (
+            var items in new[]
+            {
+                new[] { Goal("CONFIRMED", "CUSTOMER_EDITED") },
+                new[] { Goal("APPROVED", "APPROVED_VERSION", version: 2, approved: 2) },
+                new[]
+                {
+                    Goal("CONFIRMED", "CUSTOMER_EDITED"),
+                    Goal(
+                        "PENDING_CONFIRMATION",
+                        "CUSTOMER_EDITED",
+                        payload: new { skillId = "S2", pending = new { target = "12" } }
+                    ),
+                },
+            }
+        )
+        {
+            var goals = await GoalsAsync(items);
+            Assert.Null(
+                await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin10, goals)
+            );
+            Assert.Null(await GoalLedOutcomeAsync(TrialModelPassService.GuardGoalLayerPin6, goals));
+        }
+    }
+
+    [Fact]
+    public async Task OnceTheLastConfirmedGoalIsHiddenTheLayersAreRefusedAgain()
+    {
+        var store = new InMemoryAgentOperationStore();
+        var goal = Goal("CONFIRMED", "CUSTOMER_EDITED");
+        await store.InsertAsync(goal, default);
+        var check = new OperationActiveGoalCheck(store);
+        Assert.Null(await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin10, check));
+
+        await store.UpdateAsync(goal with { State = "HIDDEN", VersionNo = 2 }, 1, default);
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerNotEnabled,
+            await GoalLedOutcomeAsync(TrialModelPassService.ReasonerGoalLayerPin10, check)
+        );
+    }
+
+    [Fact]
+    public async Task AGoalLedPinThatIsNotPublishedIsStillRefusedByThePublicationGate()
+    {
+        var wired = new Wired(
+            layersPublished: false,
+            goals: await GoalsAsync(Goal("CONFIRMED", "CUSTOMER_EDITED"))
+        );
+        var held = new ReasoningReservation(
+            wired.Billing.ReservationId,
+            540,
+            wired.Clock.Now.AddMinutes(5),
+            Execution
+        );
+
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await RefusedAsync(() =>
+                wired.Service.MintAsync(
+                    wired.Request(
+                        held,
+                        TrialModelPassService.ReasonerGoalLayerPin10,
+                        turn: "model:r1:0:10"
+                    ),
+                    default
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public async Task TheEarlierPinsAndTheTrialKindDoNotAskForAGoal()
+    {
+        var none = await GoalsAsync();
+        Assert.Null(await GoalLedOutcomeAsync(TrialModelPassService.ReasonerLayerPin6, none));
+        Assert.Null(await GoalLedOutcomeAsync(TrialModelPassService.GuardLayerPin5, none));
+        // a trial pass never names an employed pin, with or without a goal
+        Assert.Equal(
+            TrialModelPassCodes.LayerUnknown,
+            await GoalLedOutcomeAsync(
+                TrialModelPassService.ReasonerGoalLayerPin10,
+                await GoalsAsync(Goal("CONFIRMED", "CUSTOMER_EDITED")),
+                TrialModelPassService.TrialKind
+            )
+        );
+    }
+
     [Fact]
     public async Task APinNobodyListedIsStillRefusedAndATrialPassNeverNamesAnEmployedPin()
     {
@@ -415,27 +633,25 @@ public sealed class Wc225EmployedPassTests
         var held = (await wired.ReserveAsync())!;
         Assert.Equal(
             TrialModelPassCodes.LayerUnknown,
-            await RefusedAsync(
-                () =>
-                    wired.Service.MintAsync(
-                        wired.Request(held, "professional_reasoner@5", turn: "model:r1:0:5"),
-                        default
-                    )
+            await RefusedAsync(() =>
+                wired.Service.MintAsync(
+                    wired.Request(held, "professional_reasoner@5", turn: "model:r1:0:5"),
+                    default
+                )
             )
         );
         Assert.Equal(
             TrialModelPassCodes.LayerUnknown,
-            await RefusedAsync(
-                () =>
-                    wired.Service.MintAsync(
-                        wired.Request(
-                            held,
-                            TrialModelPassService.ReasonerLayerPin6,
-                            TrialModelPassService.TrialKind,
-                            turn: "model:r1:0:6"
-                        ),
-                        default
-                    )
+            await RefusedAsync(() =>
+                wired.Service.MintAsync(
+                    wired.Request(
+                        held,
+                        TrialModelPassService.ReasonerLayerPin6,
+                        TrialModelPassService.TrialKind,
+                        turn: "model:r1:0:6"
+                    ),
+                    default
+                )
             )
         );
     }
@@ -757,7 +973,8 @@ public sealed class Wc225EmployedPassTests
         Assert.Empty(off.Billing.Calls);
     }
 
-    private sealed class DomainLayer(PromptLayer? layer, Exception? fault = null) : IDomainLayerSource
+    private sealed class DomainLayer(PromptLayer? layer, Exception? fault = null)
+        : IDomainLayerSource
     {
         public Task<PromptLayer?> FindPinnedL3Async(
             Guid tenantId,
@@ -767,7 +984,16 @@ public sealed class Wc225EmployedPassTests
     }
 
     private static PromptLayer L3(string text = "DOMAIN EXPERTISE", string status = "PUBLISHED") =>
-        new(Guid.NewGuid(), "L3", "dma_expertise", 1, text, "sha256:" + new string('e', 64), status, "founder");
+        new(
+            Guid.NewGuid(),
+            "L3",
+            "dma_expertise",
+            1,
+            text,
+            "sha256:" + new string('e', 64),
+            status,
+            "founder"
+        );
 
     private static async Task<(TrialPassInferenceGrant Grant, JsonObject Mandate)> AuthorizeAsync(
         Wired wired,
@@ -836,10 +1062,7 @@ public sealed class Wc225EmployedPassTests
     public async Task ACorruptedPinIsRefusedAndNeverServed()
     {
         var wired = new Wired(
-            domain: new DomainLayer(
-                null,
-                new TrialModelPassException(TrialModelPassCodes.Tampered)
-            )
+            domain: new DomainLayer(null, new TrialModelPassException(TrialModelPassCodes.Tampered))
         );
         var held = (await wired.ReserveAsync())!;
 

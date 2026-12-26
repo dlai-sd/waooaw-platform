@@ -554,6 +554,9 @@ public static class TrialPassRegistration
                 )
                 : new NoReasoningReservations()
         );
+        services.AddSingleton<IActiveGoalCheck>(provider => new OperationActiveGoalCheck(
+            provider.GetRequiredService<Waooaw.BusinessPlatform.Services.AgentOperation.IAgentOperationStore>()
+        ));
         services.AddSingleton(provider => new TrialModelPassService(
             provider.GetRequiredService<Func<TrialModelPassOptions>>(),
             provider.GetRequiredService<ITrialPassParents>(),
@@ -569,7 +572,8 @@ public static class TrialPassRegistration
                     provider.GetRequiredService<TimeProvider>()
                 )
                 : null,
-            provider.GetRequiredService<IDomainLayerSource>()
+            provider.GetRequiredService<IDomainLayerSource>(),
+            provider.GetRequiredService<IActiveGoalCheck>()
         ));
         services.AddSingleton(
             provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(

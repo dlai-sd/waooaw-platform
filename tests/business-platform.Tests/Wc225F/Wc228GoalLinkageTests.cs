@@ -234,6 +234,57 @@ public sealed class Wc228GoalLinkageTests
     }
 
     [Fact]
+    public async Task TheGoalLedLayerCheckCountsExactlyTheGoalsTheContextReadServesAsConfirmed()
+    {
+        var (service, items) = await RigAsync(
+            Item(
+                OperationVocabulary.Kinds.Goal,
+                Goal("S1"),
+                state: OperationVocabulary.States.Confirmed
+            ),
+            Item(OperationVocabulary.Kinds.Goal, Goal("S2"), version: 2, approved: 2),
+            Item(
+                OperationVocabulary.Kinds.Goal,
+                Goal("S3"),
+                state: OperationVocabulary.States.PendingConfirmation
+            ),
+            Item(
+                OperationVocabulary.Kinds.Goal,
+                Goal("S4"),
+                state: OperationVocabulary.States.Proposed,
+                approved: 0
+            ),
+            Item(OperationVocabulary.Kinds.Goal, Goal("S5"), version: 2, approved: 1)
+        );
+
+        var served = (await ReadAsync(service))
+            .Kinds[ContextKinds.Goals]
+            .Where(entry => entry.Value.TryGetProperty("confirmedAt", out _))
+            .Select(entry => entry.Skill)
+            .Order()
+            .ToArray();
+
+        Assert.Equal(["S1", "S2"], served);
+        var check = new Services.TrialPass.OperationActiveGoalCheck(items);
+        Assert.True(await check.HasActiveGoalAsync(Wc225Kit.TenantA, Wc225Kit.Rel1, default));
+        foreach (var skill in new[] { "S3", "S4", "S5" })
+        {
+            var (_, only) = await RigAsync(
+                (await items.ListAsync(Wc225Kit.TenantA, Wc225Kit.Rel1, default))
+                    .Where(item => ContextLinks.SkillOf(item) == skill)
+                    .ToArray()
+            );
+            Assert.False(
+                await new Services.TrialPass.OperationActiveGoalCheck(only).HasActiveGoalAsync(
+                    Wc225Kit.TenantA,
+                    Wc225Kit.Rel1,
+                    default
+                )
+            );
+        }
+    }
+
+    [Fact]
     public async Task AGoalEntryCarriesItsDefinitionRevisionAndConfirmationWhereTheRecordHoldsThem()
     {
         var (service, _) = await RigAsync(

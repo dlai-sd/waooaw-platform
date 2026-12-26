@@ -331,9 +331,7 @@ public sealed class ContextReadService(
     {
         if (ContextLinks.SkillOf(item) is { } skill)
             value["skill"] = skill;
-        var standing =
-            item.State == OperationVocabulary.States.Confirmed
-            || (item.State == OperationVocabulary.States.Approved && item.IsApproved);
+        var standing = ContextLinks.IsStanding(item);
         // What a goal aims for and how often it is reviewed is served only once the owner stands behind it; a proposal does not expose them.
         if (item.Payload.ValueKind == JsonValueKind.Object)
             foreach (
