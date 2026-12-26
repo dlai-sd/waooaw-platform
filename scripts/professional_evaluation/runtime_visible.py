@@ -162,10 +162,13 @@ class VisibleRuntimeSubject:
         guard_client: Any | None = None,
         memory: Mapping[str, Any] | None = None,
         intelligence: Mapping[str, Any] | None = None,
+        layer_pins: Any | None = None,
     ) -> None:
         self.condition = condition
         self._memory = memory
         self._intelligence = dict(intelligence) if intelligence else None
+        self._layer_pins = layer_pins
+        self.pins_by_turn: list[list[str]] = []
         self._guard_client = guard_client
         self._mods = _imports()
         self._client = client
@@ -216,6 +219,7 @@ class VisibleRuntimeSubject:
             skill_catalogue=m.skill_catalogue_from(CONTRACTS, MATURITY),
             step_rates=m.spend_rates({}, CONTRACTS),
             step_components=m.default_components,
+            **({"layer_pins": self._layer_pins} if self._layer_pins is not None else {}),
         )
         return built, generation, mint, policy
 
@@ -298,6 +302,7 @@ class VisibleRuntimeSubject:
         except m.LoopOff as off:
             fallback, spent = str(off), {}
             self.fallbacks.append({"turn": len(session.history) // 2 + 1, "reason": fallback})
+        self.pins_by_turn.append(list(_mint.layers))
         self.turn_log.append(
             {
                 "turn": len(session.history) // 2 + 1,

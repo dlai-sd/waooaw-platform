@@ -24,7 +24,9 @@ STALE = "STALE"
 LABELS = (CONFIRMED, SAID, OBSERVED, INFERRED, PROPOSED, DECIDED, SUPERSEDED, STALE)
 AUTHORITY = {"OWNER": 4, "SAID": 3, "OBSERVED": 2, "INFERRED": 1}
 DECIDED_KINDS = frozenset({"goals", "approved_offers", "workstreams"})
-PENDING_STATES = frozenset({"PENDING", "PROPOSED", "AWAITING_APPROVAL"})
+PENDING_STATES = frozenset(
+    {"PENDING", "PROPOSED", "AWAITING_APPROVAL", "PENDING_CONFIRMATION"}
+)  # the last is the platform's state for a goal or revision the owner has not yet confirmed
 EARLIER_VALUE = "earlier value: "
 _SUFFIX = {"d": timedelta(days=1), "h": timedelta(hours=1), "m": timedelta(minutes=1), "s": timedelta(seconds=1)}
 

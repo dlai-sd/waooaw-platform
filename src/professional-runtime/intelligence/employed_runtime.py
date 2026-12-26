@@ -51,6 +51,7 @@ from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
     EMPLOYED_OPERATION,
     SnapshotContextPort,
+    active_goal_served,
     binding_from_envelope,
     context_reader,
     is_fresh,
@@ -95,15 +96,27 @@ class LayerPins:
     reasoner_owner_points: str | None = None
     guard: str = GUARD_LAYER
     knowledge: str | None = None
+    # The goal-driven pair (WC-228): selected together, only while the served context holds an active confirmed goal, and only when BOTH are named.
+    reasoner_goal_driven: str | None = None
+    guard_goal_driven: str | None = None
 
     def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
         if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
             return self.reasoner_owner_points
         return self.reasoner
 
+    def pair_for(self, served: Mapping[str, Any] | None, relationship_id: str, now: Any) -> tuple[str, str, bool]:
+        """(reasoner pin, guard pin, goal-driven) for one turn. The reasoner and the guard are chosen as a pair: either both goal-driven pins (an active
+        confirmed goal is served and both are configured) or the existing pair. With either goal-driven pin unset the turn is exactly as it was before.
+        The goal-driven pair takes precedence over the owner-points text, which the goal-driven layer does not carry."""
+        if self.reasoner_goal_driven and self.guard_goal_driven and active_goal_served(served, now, relationship_id):
+            return self.reasoner_goal_driven, self.guard_goal_driven, True
+        return self.reasoner_for(served), self.guard, False
+
     @classmethod
     def from_environment(cls, environ: Mapping[str, str]) -> LayerPins:
-        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN and EMPLOYED_GUARD_PIN; a value that is not a pin is ignored."""
+        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN, EMPLOYED_GUARD_PIN and the goal-driven pair
+        EMPLOYED_REASONER_GOALS_PIN and EMPLOYED_GUARD_GOALS_PIN; a value that is not a pin is ignored."""
 
         def pin(name: str, default: str | None) -> str | None:
             value = environ.get(name, "")
@@ -114,6 +127,8 @@ class LayerPins:
             reasoner_owner_points=pin("EMPLOYED_REASONER_OWNER_POINTS_PIN", None),
             guard=pin("EMPLOYED_GUARD_PIN", GUARD_LAYER) or GUARD_LAYER,
             knowledge=pin("EMPLOYED_KNOWLEDGE_PIN", None),
+            reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
+            guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
         )
 
 
@@ -452,11 +467,17 @@ class EmployedLoopRuntime:
         )
 
     def _with_goal_focus(
-        self, inputs: TurnInputs, served: Mapping[str, Any] | None, verified: Collection[str], now: Any
+        self,
+        inputs: TurnInputs,
+        served: Mapping[str, Any] | None,
+        verified: Collection[str],
+        now: Any,
+        selected: bool = True,
     ) -> TurnInputs:
-        """The inputs with the goal reading added when the professional's declaration switches it on and it has a skill catalogue; otherwise unchanged.
-        Completed skills and waiting approvals count for a goal only through the goal, workstream and skill links Business Platform served."""
-        if self._declaration.raw.get("intelligence", {}).get("goalFocus") != "on" or not self._skill_catalogue:
+        """The inputs with the goal reading added when the professional's declaration switches it on, it has a skill catalogue and the goal-driven layers
+        are the ones selected for the turn; otherwise unchanged. Completed skills and waiting approvals count for a goal only through the goal, workstream
+        and skill links Business Platform served."""
+        if not selected or self._declaration.raw.get("intelligence", {}).get("goalFocus") != "on" or not self._skill_catalogue:
             return inputs
         return replace(
             inputs,
@@ -591,7 +612,9 @@ class EmployedLoopRuntime:
         )
         # Goal-driven reasoning (WC-228 D): a reading of where each confirmed goal stands, from the platform's own records. Declared by the professional
         # (`intelligence.goalFocus`), off unless declared on; it adds no authority and no store.
-        inputs = self._with_goal_focus(inputs, served, verified, now)
+        reasoner_pin, guard_pin, goal_driven = self._layer_pins.pair_for(served, relationship_id, now)
+        # The goal reading goes only to the goal-driven layers that describe it; the existing layers never receive it.
+        inputs = self._with_goal_focus(inputs, served, verified, now, selected=goal_driven)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -609,7 +632,7 @@ class EmployedLoopRuntime:
                 item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
             ],
             actions=self._declaration.actions,
-            layer=self._layer_pins.reasoner_for(served),
+            layer=reasoner_pin,
         )
         inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
         citable = citable_ids(inputs.lessons, inputs.corrections)
@@ -620,7 +643,7 @@ class EmployedLoopRuntime:
             policy,
             ModelSemanticClassifier(
                 port,
-                layer=self._layer_pins.guard,
+                layer=guard_pin,
                 context=lambda: {
                     "ownerSaid": inputs.owner_said,
                     "facts": [

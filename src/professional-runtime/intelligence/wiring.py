@@ -330,7 +330,29 @@ def pending_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> 
     ]
 
 
+ACTIVE_GOAL_STATES = frozenset({"CONFIRMED", "APPROVED"})
+
+
+def active_goal_served(snapshot: Mapping[str, Any] | None, now: datetime, relationship_id: str | None = None) -> bool:
+    """Whether the context Business Platform served says this relationship has at least one active, owner-confirmed goal. Only the platform's own goal
+    entries count, in a confirmed or approved state; a proposed goal, a pending confirmation, a rejected or hidden goal, a goal naming another relationship,
+    a stale snapshot or an absent section is not an active goal (the platform's mint check applies the same rule to its own records)."""
+    if not isinstance(snapshot, Mapping) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):
+        return False
+    kinds = snapshot.get("kinds")
+    goals = kinds.get("goals") if isinstance(kinds, Mapping) else None
+    if not isinstance(goals, list):
+        return False
+    return any(
+        isinstance(entry, Mapping)
+        and str(entry.get("state", "")).upper() in ACTIVE_GOAL_STATES
+        and (relationship_id is None or str(entry.get("relationshipId", relationship_id)) == relationship_id)
+        for entry in goals
+    )
+
+
 __all__ = [
+    "ACTIVE_GOAL_STATES",
     "BINDING_SCHEMA",
     "DEFAULT_MAX_AGE_SECONDS",
     "LedgerClientPort",
@@ -338,6 +360,7 @@ __all__ = [
     "SnapshotContextPort",
     "UnservedContextPort",
     "activation_from_mandate",
+    "active_goal_served",
     "admitted_from_descriptor",
     "admitted_from_mandate",
     "binding_from_envelope",

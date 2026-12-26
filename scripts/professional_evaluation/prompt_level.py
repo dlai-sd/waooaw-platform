@@ -1132,6 +1132,19 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
         from .runtime_visible import VisibleRuntimeSubject
 
         l4_file, goal_guard_file, goal_reading = GOAL_SETS[condition]
+        if str(RUNTIME_SOURCE) not in sys.path:
+            sys.path.insert(0, str(RUNTIME_SOURCE))
+        from intelligence.employed_runtime import LayerPins
+
+        # the goal-driven pair is selected by the platform's own rule (an active confirmed goal is served); the control names no pair
+        pins = (
+            LayerPins(
+                reasoner_goal_driven=f"professional_reasoner@{l4_file.stem.rsplit('.v', 1)[-1]}",
+                guard_goal_driven=f"professional_guard@{goal_guard_file.stem.rsplit('.v', 1)[-1]}",
+            )
+            if goal_reading
+            else None
+        )
         return VisibleRuntimeSubject(
             client,
             held_skills=held,
@@ -1141,6 +1154,7 @@ def focus_subject_for(condition: str, client: Any, skills: Mapping[str, str], gu
             guard_client=client.derive(temperature=0.0, max_output_tokens=64, json_response=True),
             memory=GOAL_MEMORY,
             intelligence={"goalFocus": "on"} if goal_reading else None,
+            layer_pins=pins,
         )
     if condition in (WAOOAW_MEMORY_OFF, WAOOAW_MEMORY_ON):
         from .runtime_visible import VisibleRuntimeSubject
