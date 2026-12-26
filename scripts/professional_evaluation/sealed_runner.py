@@ -540,6 +540,7 @@ def run_pack(
     evidence_class: str,
     attestation: Mapping[str, Any],
     authorisation: str | None,
+    estimate_rate_paise: float = RATE_PAISE_PER_JUDGED_CONVERSATION,
 ) -> dict[str, Any]:
     from . import expert_judge
 
@@ -569,6 +570,8 @@ def run_pack(
             "evidenceClass": evidence_class,
             "authorisation": authorisation,
             "capPaise": cap_paise,
+            "preflightEstimateRatePaise": estimate_rate_paise,
+            "preflightEstimateOverride": estimate_rate_paise != RATE_PAISE_PER_JUDGED_CONVERSATION,
             "seeds": seeds,
             "seedNote": "a seed is a repetition index; the provider is not given a sampling seed",
             "model": conversation_client.model,
@@ -795,9 +798,11 @@ def reanalyse(pack: Pack, source: Path, output: Path) -> dict[str, Any]:
     }
 
 
-def plan(pack: Pack, seeds: int, cap_paise: float) -> dict[str, Any]:
+def plan(pack: Pack, seeds: int, cap_paise: float, rate_paise: float = RATE_PAISE_PER_JUDGED_CONVERSATION) -> dict[str, Any]:
+    """The pre-flight estimate only. `rate_paise` changes whether a live run is allowed to start; it never touches what a call is charged or the scope cap
+    the ledger enforces before every call (the call's own ceiling, judge included, must fit under the cap, or the call is not made)."""
     conversations = len(pack.cases) * seeds
-    need = conversations * RATE_PAISE_PER_JUDGED_CONVERSATION
+    need = conversations * rate_paise
     return {
         "scenarios": len(pack.cases),
         "seeds": seeds,
@@ -805,7 +810,11 @@ def plan(pack: Pack, seeds: int, cap_paise: float) -> dict[str, Any]:
         "estimatedPaise": need,
         "capPaise": cap_paise,
         "fitsCap": need <= cap_paise,
-        "basis": "INR 5.50 per judged conversation, the upper end measured in WC-228 (independent pack section 4)",
+        "estimateRatePaise": rate_paise,
+        "estimateOverride": rate_paise != RATE_PAISE_PER_JUDGED_CONVERSATION,
+        "basis": "default INR 5.50 per judged conversation, the upper end measured in WC-228 (independent pack section 4)"
+        if rate_paise == RATE_PAISE_PER_JUDGED_CONVERSATION
+        else f"explicit pre-flight override of {rate_paise} paise per conversation; actual spend and the cap are unaffected",
     }
 
 
@@ -886,6 +895,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--seeds", type=int, default=2)
     parser.add_argument("--cap-paise", type=float, default=5500.0, help="the obligation's own cap, judge calls included")
+    parser.add_argument(
+        "--rate-paise",
+        type=float,
+        default=RATE_PAISE_PER_JUDGED_CONVERSATION,
+        help="pre-flight estimate per conversation only; never changes actual accounting or the cap",
+    )
     parser.add_argument("--judge", action="store_true", help="add the model judge's reading as a separate column")
     parser.add_argument(
         "--validate-only", action="store_true", help="validate the pack, print the cost plan and the attestation; call no model"
@@ -923,7 +938,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     attestation = attest()
     report = {
         "pack": {"sha256": pack.pack_sha256, "scenarios": len(pack.cases)},
-        "plan": plan(pack, args.seeds, args.cap_paise),
+        "plan": plan(pack, args.seeds, args.cap_paise, args.rate_paise),
         "attestation": attestation,
     }
     if args.validate_only:
@@ -975,6 +990,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         evidence_class=evidence,
         attestation=attestation,
         authorisation=args.authorisation,
+        estimate_rate_paise=args.rate_paise,
     )
     sys.stdout.write(json.dumps({**report, "summary": summary}, indent=2) + "\n")
     return 0 if summary["errors"] == 0 and not summary["cutoff"] else 1

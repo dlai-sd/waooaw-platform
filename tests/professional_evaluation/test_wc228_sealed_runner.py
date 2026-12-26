@@ -254,3 +254,76 @@ def test_the_attestation_names_the_frozen_pair_and_digests_the_adapter_separatel
         and attestation["pins"]["guard_goal_driven"] == "professional_guard@6"
     )
     assert set(attestation["layerDigests"]) == set(sealed_runner.LAYER_FILES) and len(attestation["adapterSha256"]) == 64
+
+
+# ---- the pre-flight estimate override (--rate-paise): estimation only, never accounting or the cap ------------------------------------------
+def test_the_default_estimate_is_unchanged_and_the_override_changes_only_the_pre_flight_answer() -> None:
+    pack = _load("C7")
+    default = sealed_runner.plan(pack, 10, 2000.0)
+    override = sealed_runner.plan(pack, 10, 2000.0, 200.0)
+
+    assert sealed_runner.RATE_PAISE_PER_JUDGED_CONVERSATION == 550
+    assert default["estimatedPaise"] == 5500 and default["fitsCap"] is False and default["estimateOverride"] is False
+    assert override["estimatedPaise"] == 2000 and override["fitsCap"] is True and override["estimateOverride"] is True
+    assert "actual spend and the cap are unaffected" in override["basis"]
+
+
+def test_an_overridden_estimate_cannot_let_a_call_through_that_would_pass_the_cap(tmp_path: Path) -> None:
+    seen: list[bytes] = []
+    inner = sealed_runner.scripted_transport()
+
+    def transport(url: str, body: bytes, headers: Any, timeout: float) -> Any:
+        seen.append(body)
+        return inner(url, body, headers, timeout)
+
+    ledger = SpendLedger(tmp_path / "ledger.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-27", statement="dry run")
+    out = tmp_path / "out.jsonl"
+    summary = sealed_runner.run_pack(
+        _load("C7"),
+        seeds=2,
+        cap_paise=30.0,  # below one conversation call's own ceiling (40 paise), so no call may be dispatched
+        ledger=ledger,
+        output=out,
+        transport=transport,
+        environ={"GEMINI_API_KEY": "dry-run-not-a-key"},
+        judge_on=True,
+        evidence_class="DRY_RUN_SCRIPTED",
+        attestation=sealed_runner.attest(),
+        authorisation=None,
+        estimate_rate_paise=1.0,
+    )
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+
+    assert seen == [] and summary["spentPaise"] == 0 and summary["cutoff"] and rows[1]["status"] == "cutoff"
+    assert rows[0]["preflightEstimateRatePaise"] == 1.0 and rows[0]["preflightEstimateOverride"] is True
+
+
+def test_the_cap_counts_guard_repair_and_judge_calls_and_stops_the_run_with_every_record_kept(tmp_path: Path) -> None:
+    summary, rows, seen = _run(tmp_path, "C7", cap=150.0, seeds=2)
+    conversations = [row for row in rows if row["rowType"] == "conversation"]
+    kinds = {
+        "guard" for body in seen if json.loads(body)["systemInstruction"]["parts"][0]["text"].startswith("# professional_guard")
+    }
+
+    assert (
+        kinds == {"guard"} and summary["spentPaise"] <= 150.0
+    )  # a call is refused before dispatch when its ceiling would pass the cap
+    assert summary["cutoff"] and conversations[-1]["status"] == "cutoff" and all("transcript" in row for row in conversations)
+
+
+def test_a_live_run_with_the_override_still_needs_its_authorisation_and_freeze(tmp_path: Path) -> None:
+    scenarios, gold = _pack("C7")
+    base = [
+        "--obligation",
+        "C7",
+        "--scenarios",
+        str(scenarios),
+        "--gold",
+        str(gold),
+        "--allow-in-repo",
+        "--output",
+        str(tmp_path / "o.jsonl"),
+    ]
+
+    assert sealed_runner.main([*base, "--live", "--rate-paise", "200", "--cap-paise", "2000"]) == 2
