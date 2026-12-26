@@ -168,6 +168,7 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
         "figureContexts": [],
         "romanisedLines": {},
         "allocationTerms": {"verbs": [], "nouns": []},
+        "commitmentTerms": [],
         "numericSupport": NUMERIC_ENFORCE,
     }
     for document in documents:
@@ -180,6 +181,7 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("guards: allocationTerms must be an object")
         for kind in ("verbs", "nouns"):
             merged["allocationTerms"][kind].extend(_terms(allocation.get(kind, []), f"allocationTerms.{kind}"))
+        merged["commitmentTerms"].extend(_terms(document.get("commitmentTerms", []), "commitmentTerms"))
         merged["figureContexts"].extend(_entries(document.get("figureContexts"), "figureContexts"))
         merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
         merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))

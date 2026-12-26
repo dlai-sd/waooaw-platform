@@ -119,6 +119,11 @@
       "verbs": ["focus", "focused", "focusing", "spend", "spending", "invest", "investing", "allocate", "allocating", "devote", "devoting", "concentrate", "dedicate", "rely", "relying", "put", "go"],
       "nouns": ["focus", "budget", "spend", "spending", "time", "effort", "attention", "energy", "money", "resources", "marketing", "channels", "work"]
     },
+    "commitmentTerms": [
+      "i will", "i ll", "we will", "we ll", "i am going to", "i m going to", "i can start", "i can review", "i can check", "i can look", "let me",
+      "करूँगा", "करूंगा", "देखूँगा", "देखूंगा", "देखूँगी", "देखूंगी", "करूँगी", "करूंगी", "करता हूँ", "करती हूँ", "देखता हूँ", "देखती हूँ",
+      "करतो", "करते", "पाहतो", "पाहते", "तपासतो", "तपासते"
+    ],
     "guaranteePhrases": [
       {
         "language": "en-IN",

@@ -783,7 +783,7 @@ GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/prof
 # The integrated candidate (WC-228 `d5c997037`) on the ordinary regression scenarios: L3 v3, L4 @14, guard v6, goal focus, skill planning and expertise consultation on
 # (draft expertise status allowed for this evaluation only). No goal data is served, exactly as in the A12 baselines; what is compared is the layers and runtime.
 WAOOAW_VISIBLE_INTEGRATED = (
-    "WAOOAW runtime, customer-visible, integrated candidate (L4 @14, guard v6, expertise on) on regression scenarios"
+    "WAOOAW runtime, customer-visible, integrated candidate (L4 @14, guard @7, expertise on) on regression scenarios"
 )
 # Qualification coverage for the actual routing (Founder direction 22850): the same Demo switches and both goal pins, no confirmed goal served, so the platform
 # selects the existing pair (L4 @6, guard v5) and the turn is exactly the existing configuration. The integrated condition above is the confirmed-goal path.

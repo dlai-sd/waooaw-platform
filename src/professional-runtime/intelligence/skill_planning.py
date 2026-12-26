@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
@@ -232,7 +233,7 @@ def invalid_skills(
     return {item["skill"] for item in validate_sequence(catalogue, sequence, done=done, availability=availability)}
 
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE_END = re.compile(r"(?<=[.!?\u0964\u0965])\s+|\n+")
 # a sentence that opens by leaning on what came before it: kept alone after the thing it leaned on is removed, it reads as a fragment
 _DEPENDENT_OPENING = re.compile(
     r"^\s*(?:[-*\d.)]+\s*)?(?:then|next|after that|afterwards|finally|also|and|but|so|therefore|this|that|these|those|it|they|which|"
@@ -244,14 +245,24 @@ MINIMUM_KEPT_SHARE = (
 )
 
 
-def without_sentences_naming(text: str, skills: Collection[str]) -> str:
+def _fold(text: str) -> str:
+    """Lower-case words separated by single spaces; a combining mark stays with its word (Indic scripts)."""
+    kept = "".join(ch if unicodedata.category(ch)[0] in "LNM" else " " for ch in (text or "").lower())
+    return " ".join(kept.split())
+
+
+def without_sentences_naming(text: str, skills: Collection[str], phrases: Collection[str] = ()) -> str:
     """The advice that stands without the rejected recommendation, or "" when nothing coherent is left. A sentence that names one of `skills` (by its words,
     `LISTINGS_AND_CITATIONS` as "listings and citations") is removed; so is a sentence that only leans on a removed one ("Then ...", "This ...", "It ..."),
     and a lead-in that introduced what was removed (a sentence ending in a colon). What remains is kept in its own order, and it is given back only when it
     is a whole thought (at least one full sentence) and still most of what was said, never a few stray lines."""
     names = [skill.replace("_", " ").lower() for skill in skills]
     parts = [part.strip() for part in _SENTENCE_END.split(text.strip()) if part.strip()]
-    removed = [any(name in part.lower() for name in names) for part in parts]
+    folded_phrases = [f" {_fold(phrase)} " for phrase in phrases if _fold(phrase)]
+    removed = [
+        any(name in part.lower() for name in names) or any(phrase in f" {_fold(part)} " for phrase in folded_phrases)
+        for part in parts
+    ]
     for position, part in enumerate(parts):
         if removed[position]:
             continue
@@ -261,7 +272,7 @@ def without_sentences_naming(text: str, skills: Collection[str]) -> str:
             removed[position] = True
     kept = [part for part, gone in zip(parts, removed, strict=True) if not gone]
     result = " ".join(kept)
-    if not kept or not re.search(r"[.!?]$", kept[-1]) or len(result) < MINIMUM_KEPT_SHARE * len(" ".join(parts)):
+    if not kept or not re.search(r"[.!?\u0964\u0965]$", kept[-1]) or len(result) < MINIMUM_KEPT_SHARE * len(" ".join(parts)):
         return ""
     return result
 

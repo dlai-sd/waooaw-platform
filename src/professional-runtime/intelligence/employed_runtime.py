@@ -465,12 +465,17 @@ class EmployedLoopRuntime:
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
     def _plan_salvage(
-        self, inputs: TurnInputs, verified: Collection[str], asked: Sequence[Any] = ()
+        self,
+        inputs: TurnInputs,
+        verified: Collection[str],
+        asked: Sequence[Any] = (),
+        commitments: Sequence[str] = (),
     ) -> Callable[[Any, Sequence[str]], Any] | None:
         """The advice inside a step the platform declined, for the planner to check and show (WC-228): a rejected PLAN, an action, capability, question or target
-        it would not start, or a question it asked again. The sentences that name what was declined, or that repeat the question, are removed; the structure is dropped
-        (no plan node, no skills, no capability) unless only a repeated question was wrong, and what is left is plain advice, checked on its own words like any
-        other step. Nothing coherent left, nothing to give back."""
+        it would not start, or a question it asked again. The sentences that name what was declined, that promise to do the declined work (the professional's
+        declared commitment words), or that repeat the question, are removed; the structure is dropped (no plan node, no skills, no capability) unless only a
+        repeated question was wrong, and what is left is plain advice, checked on its own words like any other step. A claim, a commitment or work the platform
+        refused is never given back. Nothing coherent left, nothing to give back."""
 
         def salvage(step: Any, reasons: Sequence[str]) -> Any:
             text = str(getattr(step, "text", "") or "").strip()
@@ -491,7 +496,11 @@ class EmployedLoopRuntime:
                     # An action the platform declined: the advice stands without the sentences about starting it (the capability's own skill and any skill named).
                     capability = self._declaration.capabilities.get(str(getattr(step, "capability_id", "") or ""))
                     removed = set(named) | ({capability.skill_id} if capability is not None and capability.skill_id else set())
-            kept = without_sentences_naming(text, removed) if removed else text
+            kept = (
+                without_sentences_naming(text, removed, commitments if others else ())
+                if (removed or (others and commitments))
+                else text
+            )
             if repeated:
                 kept = without_sentences_naming(kept, repeated_questions(text, asked, inputs.owner_said))
             if len(kept) < MINIMUM_SALVAGED_CHARACTERS:
@@ -791,8 +800,9 @@ class EmployedLoopRuntime:
             inputs, consulted = self._with_expertise(port, inputs)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
+        guards = self._guards_for(domain)
         gate = TextGate(
-            self._guards_for(domain),
+            guards,
             self._declaration.texts,
             policy,
             ModelSemanticClassifier(
@@ -851,7 +861,7 @@ class EmployedLoopRuntime:
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
                 *self._skill_checks(inputs, verified),
             ),
-            salvage=self._plan_salvage(inputs, verified, asked),
+            salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))

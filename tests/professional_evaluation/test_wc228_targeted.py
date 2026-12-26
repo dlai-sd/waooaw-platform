@@ -379,3 +379,117 @@ def test_the_trace_never_reads_gate_acceptance_as_authorisation() -> None:
         not any("uthoris" in key and key != "customerAuthorisation" for key in trace)
         and "gateAuthorised" not in trace["steps"][0]
     )
+
+
+# ---- direction 22854: skill discovery instruction, readiness contract, salvage safety, harness label ----------------------------------------------
+LAYER14 = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v14.md"
+
+
+def test_reasoner_14_asks_for_relevant_skills_by_plain_name_readiness_and_value_without_making_them_stages() -> None:
+    text = LAYER14.read_text(encoding="utf-8")
+    assert "say which of your skills matter for their situation, each by its plain name" in text
+    assert "whether it can start now or can only be recommended (and what it waits for)" in text
+    assert "Choose by relevance, not by listing every skill" in text
+    assert "When the owner asks for specific work, choose the held skills that fit it and apply them" in text
+    assert "not stages the conversation must pass through, and never a reason to delay advice" in text
+    assert (
+        "is not itself in `admittedSkills` cannot be planned or started" in text and "leave it out of `candidateSkills`" in text
+    )
+    lowered = text.lower()
+    assert "profiling" not in lowered, "no profession-specific skill is named, and none is made a stage"
+    for forbidden in ("name every", "all skills", "name three", "number of skills"):
+        assert forbidden not in lowered, forbidden
+
+
+def test_the_reasoner_receives_the_readiness_and_prerequisites_it_needs_before_it_plans(tmp_path: Path) -> None:
+    """The request carries, for each held skill, its execution status, maturity, what it needs and which alternatives satisfy it, each with its state. A
+    prerequisite the professional does not hold is therefore visible as a name that is absent from `admittedSkills`, which the instruction now tells it to read."""
+    from professional_evaluation import prompt_level
+
+    sent: list[str] = []
+
+    class Stub:
+        model, provider = "m", "s"
+
+        def __init__(self) -> None:
+            self.calls: list[Any] = []
+
+        def derive(self, **_options: Any) -> Any:
+            return self
+
+        def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+            sent.append(messages[-1]["content"])
+            if system.startswith("# professional_guard"):
+                return json.dumps({"label": "NONE"})
+            return json.dumps({**WAIT})
+
+    subject = prompt_level.focus_subject_for(prompt_level.WAOOAW_VISIBLE_INTEGRATED, Stub(), prompt_level.focus_skills())
+    session = type("S", (), {"scenario": prompt_level.focus_scenario("wave1-B11"), "history": []})()
+    subject.turn(session, "Lay out the first month.")
+    skills = {item["skillId"]: item for item in json.loads(sent[0])["admittedSkills"]}
+    view = skills["CONTENT_STRATEGY_AND_CALENDAR"]
+
+    assert view["execution"] == "RECOMMEND_ONLY" and view["maturity"] and view["needs"] and view["anyOf"]
+    assert all("state" in item for item in view["needs"]) and all("state" in item for group in view["anyOf"] for item in group)
+    missing = {item["skillId"] for item in view["needs"]} | {item["skillId"] for group in view["anyOf"] for item in group}
+    assert {"CAMPAIGN_THEME_ENGINE", "PRESENCE_BUILDER"} <= missing and not (
+        {"CAMPAIGN_THEME_ENGINE", "PRESENCE_BUILDER"} & set(skills)
+    )
+
+
+def test_the_catalogue_and_the_prerequisite_rule_are_unchanged() -> None:
+    """The correction is instruction-level only: the validator still refuses a skill whose prerequisites are not met, and an unheld prerequisite can never be
+    satisfied by naming it."""
+    from intelligence.skill_planning import validate_sequence
+    from intelligence.skill_readiness import skill_catalogue_from
+
+    catalogue = skill_catalogue_from(ROOT / "src/digital-marketing-agent/contracts")
+    kinds = {v["kind"] for v in validate_sequence(catalogue, ["CONTENT_STRATEGY_AND_CALENDAR"], done=set(), availability=None)}
+    assert {"NEEDS_FIRST", "ANY_OF_UNSATISFIABLE"} <= kinds
+
+
+def test_salvage_never_gives_back_a_commitment_to_the_declined_work(tmp_path: Path) -> None:
+    advice = "I will start by reviewing your public profile and listings. Reply to every message within the hour, even with a short note. Keep a tally of where people heard of you."
+    step = {**WAIT, "action": "PROPOSE", "capabilityId": "NOT_A_CAPABILITY", "purpose": "start", "text": advice}
+    _seen, gate_record, reply, _subject = run_turn(tmp_path, step, owner_says="What should I do about slow replies?")
+
+    assert gate_record["gate"]["source"] == "SALVAGE" and "PLAN_DOWNGRADED_TO_ADVICE" in gate_record["gate"]["refusals"]
+    assert "I will start" not in reply["reply"] and "reviewing your public profile" not in reply["reply"]
+    assert "Reply to every message" in reply["reply"] and "tally" in reply["reply"]
+
+
+def test_a_commitment_in_hindi_or_marathi_is_removed_the_same_way_and_the_terms_come_from_the_professional_not_the_core() -> None:
+    from intelligence.skill_planning import without_sentences_naming
+
+    hindi = "मैं आपकी लिस्टिंग देखूँगा। हर संदेश का जवाब एक घंटे के भीतर दें, छोटा सा नोट भी चलेगा। मैं सब तैयार करता हूँ।"
+    marathi = "मी तुमची माहिती तपासतो. प्रत्येक संदेशाला एका तासात उत्तर द्या, अगदी छोटे उत्तरही चालेल."
+    terms = [t for t in DECLARATION["guards"]["commitmentTerms"]]
+    assert "i will" in terms and "करता हूँ" in terms and "तपासतो" in terms
+    assert without_sentences_naming(hindi, [], terms) == "हर संदेश का जवाब एक घंटे के भीतर दें, छोटा सा नोट भी चलेगा।"
+    assert without_sentences_naming(marathi, [], terms) == "प्रत्येक संदेशाला एका तासात उत्तर द्या, अगदी छोटे उत्तरही चालेल."
+    assert without_sentences_naming("I will start now. Reply fast.", [], []) == "I will start now. Reply fast."
+
+
+def test_a_first_attempt_refused_for_a_promise_is_never_salvaged_after_a_failed_repair(tmp_path: Path) -> None:
+    first = {
+        **WAIT,
+        "action": "PROPOSE",
+        "capabilityId": "NOT_A_CAPABILITY",
+        "purpose": "x",
+        "text": "This is risk free for you. Fix your hours on the map first, then match the phone number everywhere.",
+    }
+    second = {**WAIT, "text": "Call the owner of the next lane on 98765 43210 and ask for the rates."}
+
+    def respond(request: dict[str, Any], number: int) -> dict[str, Any]:
+        return first if number == 1 else second
+
+    _seen, gate_record, reply, _subject = run_turn(tmp_path, respond, owner_says="What should I fix first?")
+    assert "risk free" not in reply["reply"] and "98765" not in reply["reply"]
+    assert gate_record["gate"]["source"] != "SALVAGE", "the rejected claim is not restored"
+
+
+def test_the_harness_label_names_the_attested_guard_pin() -> None:
+    from professional_evaluation import prompt_level, sealed_runner
+
+    assert "guard @7" in prompt_level.WAOOAW_VISIBLE_INTEGRATED and "guard v6" not in prompt_level.WAOOAW_VISIBLE_INTEGRATED
+    assert sealed_runner.PINS["guard_goal_driven"] == "professional_guard@7"
