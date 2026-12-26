@@ -334,21 +334,28 @@ ACTIVE_GOAL_STATES = frozenset({"CONFIRMED", "APPROVED"})
 
 
 def active_goal_served(snapshot: Mapping[str, Any] | None, now: datetime, relationship_id: str | None = None) -> bool:
-    """Whether the context Business Platform served says this relationship has at least one active, owner-confirmed goal. Only the platform's own goal
-    entries count, in a confirmed or approved state; a proposed goal, a pending confirmation, a rejected or hidden goal, a goal naming another relationship,
-    a stale snapshot or an absent section is not an active goal (the platform's mint check applies the same rule to its own records)."""
+    """Whether the context Business Platform served says this relationship has at least one active, owner-confirmed goal: the state CONFIRMED, or APPROVED
+    with the `confirmedAt` the platform serves only for an approved version. A proposed goal, a goal pending confirmation (including a pending revision of
+    a confirmed goal: the owner has not yet confirmed it), a rejected or hidden goal, a goal naming another relationship, a stale snapshot or an absent section
+    is not active. The platform's mint check applies the same rule to its own records, so the two cannot disagree."""
     if not isinstance(snapshot, Mapping) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):
         return False
     kinds = snapshot.get("kinds")
     goals = kinds.get("goals") if isinstance(kinds, Mapping) else None
     if not isinstance(goals, list):
         return False
-    return any(
-        isinstance(entry, Mapping)
-        and str(entry.get("state", "")).upper() in ACTIVE_GOAL_STATES
-        and (relationship_id is None or str(entry.get("relationshipId", relationship_id)) == relationship_id)
-        for entry in goals
-    )
+
+    def active(entry: Any) -> bool:
+        if not isinstance(entry, Mapping):
+            return False
+        state = str(entry.get("state", "")).upper()
+        value = entry.get("value")
+        confirmed = state == "CONFIRMED" or (
+            state == "APPROVED" and isinstance(value, Mapping) and bool(value.get("confirmedAt"))
+        )
+        return confirmed and (relationship_id is None or str(entry.get("relationshipId", relationship_id)) == relationship_id)
+
+    return any(active(entry) for entry in goals)
 
 
 __all__ = [

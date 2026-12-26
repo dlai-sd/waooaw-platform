@@ -37,10 +37,24 @@ UNSET = LayerPins(reasoner="professional_reasoner@6", guard="professional_guard@
 
 def served(*states: str, relationship_id: str | None = None, generated: str = GENERATED) -> dict[str, Any]:
     goals = [
-        {"id": f"g{index}", "title": "A goal", "state": state, **({"relationshipId": relationship_id} if relationship_id else {})}
+        {
+            "id": f"g{index}",
+            "title": "A goal",
+            "state": state,
+            # the platform serves confirmedAt only for a confirmed goal or an approved version
+            "value": {"confirmedAt": GENERATED} if state.upper() in ("CONFIRMED", "APPROVED") else {},
+            **({"relationshipId": relationship_id} if relationship_id else {}),
+        }
         for index, state in enumerate(states)
     ]
     return {"generatedAt": generated, "maxAgeSeconds": 300, "kinds": {"goals": goals, "facts": []}}
+
+
+def test_an_approved_goal_without_an_approved_version_is_not_active() -> None:
+    snapshot = served("APPROVED")
+    snapshot["kinds"]["goals"][0]["value"] = {}  # the platform omits confirmedAt when the approved version is not the current one
+
+    assert PINS.pair_for(snapshot, "rel-1", NOW)[:2] == BASE_PAIR
 
 
 # ---- E2: the selection table -------------------------------------------------------------------------------------------------------------
@@ -56,7 +70,10 @@ def served(*states: str, relationship_id: str | None = None, generated: str = GE
         (("CONFIRMED",), GOAL_PAIR),
         (("APPROVED",), GOAL_PAIR),
         (("confirmed",), GOAL_PAIR),
-        (("CONFIRMED", "PENDING_CONFIRMATION"), GOAL_PAIR),  # a revision is pending: the confirmed goal is still active
+        (
+            ("CONFIRMED", "PENDING_CONFIRMATION"),
+            GOAL_PAIR,
+        ),  # another goal is confirmed: the pair stays while a separate item is pending
         (("HIDDEN", "CONFIRMED"), GOAL_PAIR),
         (("HIDDEN", "REJECTED", "PROPOSED"), BASE_PAIR),  # the last confirmed goal is gone
     ],
@@ -197,7 +214,7 @@ def test_e4_a_goal_confirmed_mid_conversation_changes_the_pair_at_the_next_turn_
     assert all(len(reasoner) == 1 and len(guard) == 1 for reasoner, guard in chosen)
 
 
-def test_the_goal_reading_scopes_to_the_confirmed_goal_and_not_to_a_pending_revision(tmp_path: Path) -> None:
-    _layers, requests = drive(tmp_path, PINS, [("CONFIRMED", "PENDING_CONFIRMATION")])
+def test_a_lone_pending_revision_is_not_an_active_goal_so_the_existing_layers_stay(tmp_path: Path) -> None:
+    layers, requests = drive(tmp_path, PINS, [("PENDING_CONFIRMATION",)])
 
-    assert [item["goalId"] for item in requests[0]["goalFocus"]] == ["goal-0-0"]
+    assert pins_of(layers[0]) == ({"professional_reasoner@6"}, {"professional_guard@5"}) and "goalFocus" not in requests[0]
