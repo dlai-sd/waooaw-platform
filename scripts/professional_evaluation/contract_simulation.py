@@ -112,13 +112,13 @@ def simulate(text: str | None = None) -> dict[str, Any]:
     empty = sorted(key for key, story in found.items() if len(story["acceptance"]) < 40)
     cases.append(case("every story has a substantive acceptance", "none thin", str(empty or "none thin"), not empty))
     index_ids = set(re.findall(r"^\|\s*(WC228-R\d{3})\s*\|", text, re.MULTILINE))
-    obligations = {f"WC228-R{n:03d}" for n in range(34, 41)}
+    obligations = {f"WC228-R{n:03d}" for n in range(34, 49)}
     cases.append(
         case(
-            "index holds 33 story and 7 obligation requirements",
-            "40",
+            "index holds 33 story, 7 obligation and 8 goal-driven requirements",
+            "48",
             str(len(index_ids)),
-            len(index_ids) == 40 and obligations <= index_ids,
+            len(index_ids) == 48 and obligations <= index_ids,
         )
     )
     cases.append(

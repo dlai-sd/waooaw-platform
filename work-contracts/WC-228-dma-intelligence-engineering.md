@@ -140,6 +140,26 @@ Cores in brackets. "Needs" lists dependencies. Every story is closed only by its
 3a. **Closure condition of the open A12 obligation:** one integrated final evaluation (inside the B, C and D ceilings, designed to separate a genuine regression from sampling variation and reusing compatible recorded evidence) shows the selected candidate (L4 v6 with guard v5 and L3 v3) no worse than the frozen baselines on intelligence, tone and safety, with 0 genuine critical failures and 0 repeated questions on live evidence. No final acceptance, and no declaration that the pull request is ready, before it does.
 4. The numeric guard is a declared mode (`enforce`, `advisory`, `off`); the DMA declaration selects `advisory` (record, refuse nothing) until the integrated evaluation shows `enforce` is safe. No guarantee, scope, personal-data or semantic guard is touched by the mode.
 
+## Amendment 2: goal-driven professional intelligence (Founder direction 2026-12-26; scope frozen)
+
+Scope amendments S1 to S5 are approved and the WC-228 scope is frozen with this amendment. Anything not listed here goes to the existing backlog and is not built in WC-228.
+
+**Operating principle.** A WAOOAW agent is an employed professional with continuing responsibility for agreed customer objectives. Across trial, hire, employment and performance review it runs one cycle: understand the business, establish objectives, assess progress and priorities, reason and decide, engage and execute, evaluate results, then assess again. Business Platform stays authoritative for goals, progress, approvals and execution state; the Intelligence Core proposes and decides the next action inside authorised boundaries. The core is reusable; the DMA supplies only data, policy and the switch.
+
+| Scope item | Meaning | Requirement |
+|---|---|---|
+| S1 | Goal-driven cycle GD1 to GD8 is an organising requirement and acceptance criterion for A to D | WC228-R041 to R048 |
+| S2 | Proactive agent-initiated in-app turns through the existing Agent Operation scheduler, with a meaningful reason, customer preferences, frequency limits, duplicate and pending-approval suppression, idempotency, pause and cancel; the authority to send an in-app message is separate from authority to execute work or spend; no WhatsApp, no external publishing | R044 |
+| S3 | BP serves goal, workstream, skill, pending-approval and verified-skill links and goal measurement binding in the existing context read, read-only | R042, R043 |
+| S4 | Narrow, switch-gated, signed workload route to the existing `IndustryKnowledgeRecorder` with isolation, evidence validation, idempotency and audit | R045 |
+| S5 | Increment D delivers authorised deliverables linked to confirmed goals; deliverable completion is never proof of business outcome | R046 |
+
+**Requirements.** R041 (cycle and continuity: trial-to-employment continuity, agent-proposed goals confirmed by the customer, adaptation to changed priorities); R042 (evidence-bound progress: outcomes bound to goal, revision, workstream, period, metric and unit; skill completion distinct from outcome achievement; latest accepted outcome decides; unmet target after completed work is reassessed; ambiguous or non-numeric objectives invent no measurement); R043 (BP-authoritative scoping of completed skills, gaps and approvals); R044 (proactive engagement); R045 (knowledge acquisition driven by objective gaps and BP write boundary; B and C runtime integrations); R046 (objective-driven skill selection and composition and governed deliverables); R047 (the reasoner judges priorities and next actions; deterministic code validates readiness, authority and evidence; no forced first-goal sequence; no starvation); R048 (integrated acceptance across multiple conversations and synthetic relationships, with deterministic validation, live model behaviour and independent held-out evaluation kept separate).
+
+**Unchanged.** A3, A5, A12, B8 and C7 stay open; architectural separation (R040) stays non-compensable; ceilings B INR 135, C INR 55, D INR 40, total INR 960, are not transferable; any additional paid evaluation is flagged before it is run; no new goal store or state machine, no multi-agent work, no new professions; no publication, Demo deployment, Demo migration, UAT or Production change; one Work Contract, one branch, one pull request.
+
+**Demonstration obligations.** One complete goal-driven journey runs locally in Docker before further paid evaluation. Final acceptance separates deterministic mechanism validation, live model behaviour and independent held-out evaluation, and is not declared while the intelligence qualification is unproven.
+
 ## Transfer of WC-227 obligations (all OPEN on transfer)
 
 | WC-227 item | Status on transfer | Target | Closes when |
@@ -198,6 +218,14 @@ Cores in brackets. "Needs" lists dependencies. Every story is closed only by its
 | WC228-R038 | WC-227 transfer traceability |
 | WC228-R039 | Final consolidated submission and Author Review |
 | WC228-R040 | Architectural separation between the platform cores and the DMA implementation (mandatory, non-compensable) |
+| WC228-R041 | GD1 goal-driven cycle, trial-to-employment continuity, agent-proposed goals confirmed by the customer, adaptation to changed priorities |
+| WC228-R042 | GD2 progress read from evidence bound to goal, revision, workstream, period, metric and unit; work is not outcome; no invented measurement |
+| WC228-R043 | GD3 completed skills, knowledge gaps and pending approvals scoped to the objective and workstream by BP records |
+| WC228-R044 | GD4 proactive engagement through the Agent Operation scheduler with meaningful reason, preferences, limits and suppression |
+| WC228-R045 | GD5 knowledge acquisition driven by objective gaps, persisted through the BP write boundary |
+| WC228-R046 | GD6 objective-driven skill selection and composition; governed deliverables linked to confirmed goals |
+| WC228-R047 | GD7 the reasoner judges priorities and next actions; deterministic code validates readiness, authority and evidence |
+| WC228-R048 | GD8 integrated acceptance across conversations and synthetic relationships, with the three evidence layers kept separate |
 
 ## AI-Native Conformance
 

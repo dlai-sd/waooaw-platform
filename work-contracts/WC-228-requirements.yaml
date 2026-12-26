@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-228
 contract_path: work-contracts/WC-228-dma-intelligence-engineering.md
-contract_digest: 264688d70afc6a6cac022c1ecc9672eef82e3b106feaf7f5bb6b3d6b1a5882df
+contract_digest: 9e858b361a8a244d83ad957c8adb8e6e5cea2f603f5396577603807c60eeefad
 implementation_scope: true
 result: PLANNED
 
@@ -217,3 +217,43 @@ requirements:
     observable_outcome: Platform cores and the DMA implementation stay separate; reusable mechanisms live in their owning core; DMA expertise, skills, policies, operations and deliverable definitions stay in DMA; cores read them through contracts; every changed component is classified; no unjustified DMA-specific coupling is added to a reusable core; the criterion is non-compensable
     test_path_or_plan: An architectural-separation test that scans lines added to reusable core directories for DMA-specific identifiers and compares the diff with the declared classification; run in the Author Review, the contract simulation, each increment gate and the final review
     completion_rule: Complete only when the check passes at the recorded head with no unjustified coupling; no other score may compensate for a failure
+  - <<: *defaults
+    requirement_id: WC228-R041
+    source: Founder direction 2026-12-26 (Amendment 2, S1)
+    observable_outcome: The professional keeps goals across trial and employment, proposes measurable goals the customer confirms, and adapts when priorities change; the customer keeps authority over confirmation and material revision
+    test_path_or_plan: Goal-journey acceptance scenarios across conversations and synthetic relationships; BP goal lifecycle reused, no parallel store
+  - <<: *defaults
+    requirement_id: WC228-R042
+    source: Founder direction 2026-12-26 (Amendment 2, S1)
+    observable_outcome: Progress is read only from evidence bound to the goal, revision, workstream, period, metric and unit; skill completion is distinct from outcome achievement; the latest accepted outcome decides; ambiguous or non-numeric objectives invent no measurement; an unmet target after completed work is reassessed
+    test_path_or_plan: tests/professional-runtime/test_wc228_goal_driven_scenarios.py
+  - <<: *defaults
+    requirement_id: WC228-R043
+    source: Founder direction 2026-12-26 (Amendment 2, S3)
+    observable_outcome: BP serves goal, workstream, skill, pending-approval and verified-skill links in the existing context read, isolated by tenant and relationship, and the runtime scopes completion, gaps and approvals with them
+    test_path_or_plan: BP Wc228 context tests; runtime scoping tests
+  - <<: *defaults
+    requirement_id: WC228-R044
+    source: Founder direction 2026-12-26 (Amendment 2, S2)
+    observable_outcome: Agent-initiated in-app turns run through the Agent Operation scheduler only with a meaningful reason tied to an active objective, within customer preferences and frequency limits, with duplicate and pending-approval suppression, idempotency, pause and cancel; sending an in-app message is distinct from executing work or spending; no WhatsApp or external publishing
+    test_path_or_plan: Runtime and BP proactive-engagement tests; local journey without a customer message
+  - <<: *defaults
+    requirement_id: WC228-R045
+    source: Founder direction 2026-12-26 (Amendment 2, S4)
+    observable_outcome: Knowledge acquisition addresses gaps that obstruct objectives, and verified knowledge is persisted only through the signed, switch-gated BP route with isolation, evidence validation, idempotency and audit
+    test_path_or_plan: BP Wc228 knowledge-route tests; runtime acquisition tests with safe fetch
+  - <<: *defaults
+    requirement_id: WC228-R046
+    source: Founder direction 2026-12-26 (Amendment 2, S5)
+    observable_outcome: Skill selection and composition advance an objective, and an authorised deliverable is linked to a confirmed goal without being treated as proof of business outcome
+    test_path_or_plan: Skill-plan and deliverable-journey tests
+  - <<: *defaults
+    requirement_id: WC228-R047
+    source: Founder direction 2026-12-26 (Amendment 2, section 4)
+    observable_outcome: The reasoner weighs priorities and chooses the next action with a rationale; deterministic checks validate readiness, authority and evidence; no fixed first-goal sequence and no goal starvation
+    test_path_or_plan: Request-contract and reasoner-validation tests; live behaviour measured separately
+  - <<: *defaults
+    requirement_id: WC228-R048
+    source: Founder direction 2026-12-26 (Amendment 2, section 7)
+    observable_outcome: Goal-driven behaviour is shown across multiple conversations and synthetic relationships, with deterministic validation, live model behaviour and independent held-out evaluation reported separately; no stale, duplicate, unauthorised or cross-relationship action
+    test_path_or_plan: Integrated local journey; live pack inside the ceilings; sealed held-out evaluation supplied by the Founder or an independent reviewer

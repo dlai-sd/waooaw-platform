@@ -1,6 +1,6 @@
 {
   "schema": "waooaw.wc228-contract-simulation/v1",
-  "contractDigest": "264688d70afc6a6cac022c1ecc9672eef82e3b106feaf7f5bb6b3d6b1a5882df",
+  "contractDigest": "9e858b361a8a244d83ad957c8adb8e6e5cea2f603f5396577603807c60eeefad",
   "cases": [
     {
       "case": "story counts",
@@ -39,9 +39,9 @@
       "passed": true
     },
     {
-      "case": "index holds 33 story and 7 obligation requirements",
-      "expected": "40",
-      "actual": "40",
+      "case": "index holds 33 story, 7 obligation and 8 goal-driven requirements",
+      "expected": "48",
+      "actual": "48",
       "passed": true
     },
     {
