@@ -26,9 +26,34 @@ public sealed record OwnerMemoryRetractionRequest(string Key);
 public sealed class OwnerMemoryController(
     IConfiguration configuration,
     IInboxOwnerAccess access,
-    IOwnerMemoryService memory
+    IOwnerMemoryService memory,
+    EngagementPreferenceService preferences
 ) : ControllerBase
 {
+    [HttpGet("engagement-preferences")]
+    public Task<IActionResult> GetPreferencesAsync(Guid relationshipId, CancellationToken ct) =>
+        RunAsync(
+            relationshipId,
+            async tenantId => (object)await preferences.ReadAsync(tenantId, relationshipId, ct),
+            ct,
+            requireEngagement: true
+        );
+
+    [HttpPut("engagement-preferences")]
+    [RequestSizeLimit(1024)]
+    public Task<IActionResult> SetPreferencesAsync(
+        Guid relationshipId,
+        [FromBody] System.Text.Json.JsonElement body,
+        CancellationToken ct
+    ) =>
+        RunAsync(
+            relationshipId,
+            async tenantId =>
+                (object)await preferences.SetAsync(tenantId, relationshipId, body, ct),
+            ct,
+            requireEngagement: true
+        );
+
     [HttpGet]
     public Task<IActionResult> ListAsync(Guid relationshipId, CancellationToken ct) =>
         RunAsync(
@@ -72,11 +97,21 @@ public sealed class OwnerMemoryController(
     private async Task<IActionResult> RunAsync(
         Guid relationshipId,
         Func<Guid, Task<object>> work,
-        CancellationToken ct
+        CancellationToken ct,
+        bool requireEngagement = false
     )
     {
         if (!MemorySwitches.On(configuration, MemorySwitches.OwnerStatements))
             return NotFound(new { code = "owner_memory_not_enabled" });
+        if (
+            requireEngagement
+            && !string.Equals(
+                configuration[Waooaw.BusinessPlatform.Services.Alerts.EngagementSwitches.Enabled],
+                "true",
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+            return NotFound(new { code = "not_enabled" });
         if (
             HttpContext.Items[CustomerMembershipMiddleware.MembershipItem]
                 is not CustomerWorkspaceMembership membership

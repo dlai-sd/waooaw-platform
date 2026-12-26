@@ -57,6 +57,7 @@ from workflows.conversation_execution_workflow import ConversationExecutionWorkf
 from relationship_workspace import DATABASE_URL_ENVIRONMENT
 from routers.schedule import router as schedule_router
 from scheduler.owner_notice import build_owner_notification_declarer
+from scheduler.proactive_wiring import proactive_builder
 from scheduler.runtime import build_booking_store, build_scheduler_worker, compose_scheduler
 from scheduler.settings import ScheduleSettingsError, scheduler_enabled
 from media_wiring import build_media_tool_handlers
@@ -280,6 +281,21 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                 barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts) if gateway is not None else None,
                 notifier=getattr(application.state, "owner_notification_declarer", None),
                 run_contexts=application.state.scheduler_run_contexts,
+                proactive_build=proactive_builder(
+                    directory=Path(
+                        os.getenv("TRIAL_PLANNER_DATA_DIR")
+                        or Path(__file__).resolve().parent / "agent-data" / "declared"  # noqa: ASYNC240 - one-time path resolution at start-up
+                    ),
+                    credentials=credential_root,
+                    business_platform_url=bp_base_url,
+                    barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts)
+                    if gateway is not None
+                    else None,
+                    temporal_client=lambda: application.state.temporal_client,
+                    environment=live_environment,
+                )
+                if credential_root is not None and bp_base_url
+                else None,
             )
         except (ScheduleSettingsError, RuntimeError):
             # An environment that is on keeps today's rule (start-up stops). A switch turned on at runtime never stops the service.

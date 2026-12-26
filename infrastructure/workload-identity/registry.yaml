@@ -76,6 +76,8 @@ route_grants:
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/trial-model-pass/mint", operation: mintTrialModelPass, contract_major: 1 }
   - { caller: ai-runtime, target: business-platform, method: POST, route: "/internal/v1/trial-model-pass/verify", operation: verifyTrialModelPass, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/ledger/context", operation: readLedgerContext, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/knowledge/industry", operation: writeIndustryKnowledge, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/engagement-context", operation: readEngagementContext, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/publish-due", operation: publishDue, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/slot-proposals", operation: proposeSlot, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/facts", operation: readItemFacts, contract_major: 1 }

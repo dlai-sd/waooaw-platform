@@ -826,6 +826,18 @@ async def _dispatch_trial_induction(
     )
 
 
+async def _ensure_proactive_review(request: Request, body: StartExecutionRequestV1) -> None:
+    """After an employed turn the relationship has a proactive review on the scheduler's queue (one workflow per relationship, a repeat is a no-op). With
+    the scheduler or proactive engagement off there is no starter and nothing happens; a failure never touches the turn that already answered."""
+    starter = getattr(getattr(request.app.state, "scheduler_runtime", None), "review_starter", None)
+    if starter is None:
+        return
+    try:
+        await starter.ensure_started(body.operational_mandate.tenant_id, body.operational_mandate.relationship_id)
+    except Exception:
+        logger.warning("proactive review could not be started", exc_info=True)
+
+
 async def _dispatch_professional_loop(
     runtime: Any,
     handle: WorkflowHandle[Any, Any],
@@ -978,6 +990,7 @@ async def _dispatch_employment_proposal(
                 loop_runtime, handle, body, context, idempotency_key, execution_id, reasoning_reservation
             )
         ):
+            await _ensure_proactive_review(request, body)
             return
         if operation is not None and operation.kind == "PROFESSIONAL_RESPONSE":
             if employment_gateway is None:

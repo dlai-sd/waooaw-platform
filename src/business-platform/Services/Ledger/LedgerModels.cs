@@ -147,7 +147,19 @@ public sealed record LedgerContextReconciliation(
     decimal Actual,
     bool InRange,
     decimal ErrorSize,
-    DateTimeOffset ComputedAt
+    DateTimeOffset ComputedAt,
+    // WC228 S3: the skill of the prediction, the measured value under the name a goal reading uses, and the owner's goal (with its revision) the outcome measures,
+    // only when the owner's goal for that skill names this metric. All are read from records that exist; none is supplied by a skill.
+    string? Skill = null,
+    decimal? Value = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? GoalRef = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        int? GoalRevision = null
 );
 
 public sealed record LedgerCalibration(int Reconciled, int InRange);
@@ -186,7 +198,9 @@ public sealed record GoalBaseline(
     decimal Baseline,
     DateTimeOffset? AsOf,
     string? Source,
-    bool LowerIsBetter
+    bool LowerIsBetter,
+    string? GoalRef = null,
+    int? Revision = null
 );
 
 public sealed record OwnHistory(decimal? Last90Days, string? Unit, int Samples);

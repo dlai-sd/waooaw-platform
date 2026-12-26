@@ -34,7 +34,11 @@ public sealed record ContextSnapshot(
     // the owner points. Absent otherwise, so a snapshot without it reads as "memory off".
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )] bool? OwnerMemory = null
+    )] bool? OwnerMemory = null,
+    // Deliverables awaiting the owner's decision (SkillEngine:PendingApprovalsEnabled); absent when the switch is off or the read failed.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] IReadOnlyList<SnapshotPendingApproval>? PendingApprovals = null
 );
 
 /// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
@@ -50,6 +54,9 @@ public sealed record SnapshotLesson(
     string? EvidenceRef,
     string Derivation
 );
+
+/// <summary>The tenant and relationship a snapshot is built for.</summary>
+public readonly record struct ContextSubject(Guid TenantId, Guid RelationshipId);
 
 public interface IContextSnapshotBuilder
 {
@@ -69,7 +76,8 @@ public sealed class ContextSnapshotBuilder(
     Ledger.ImprovementLedgerService? ledger = null,
     IConversationHistoryReader? history = null,
     ISkillReadinessReader? readiness = null,
-    IOwnerMemoryService? ownerMemory = null
+    IOwnerMemoryService? ownerMemory = null,
+    IPendingApprovalReader? pendingApprovals = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -103,6 +111,27 @@ public sealed class ContextSnapshotBuilder(
             || !MemorySwitches.On(configuration, MemorySwitches.ContextRead)
         )
             return null;
+        return await BuildCoreAsync(
+            new ContextSubject(mandate.TenantId, mandate.RelationshipId),
+            ct
+        );
+    }
+
+    /// <summary>The same snapshot for one relationship with no mandate (the engagement context read): only the context switch applies; the caller owns every other gate.</summary>
+    public async Task<ContextSnapshot?> BuildForRelationshipAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) =>
+        MemorySwitches.On(configuration, MemorySwitches.ContextRead)
+            ? await BuildCoreAsync(new ContextSubject(tenantId, relationshipId), ct)
+            : null;
+
+    private async Task<ContextSnapshot?> BuildCoreAsync(
+        ContextSubject mandate,
+        CancellationToken ct
+    )
+    {
         try
         {
             var scope = new ContextScope(mandate.TenantId, mandate.RelationshipId);
@@ -113,6 +142,7 @@ public sealed class ContextSnapshotBuilder(
             {
                 Conversation = await ConversationAsync(mandate, now, ct),
                 Readiness = await ReadinessAsync(mandate, now, ct),
+                PendingApprovals = await PendingAsync(mandate, ct),
                 OwnerMemory = MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
                     ? true
                     : null,
@@ -137,7 +167,7 @@ public sealed class ContextSnapshotBuilder(
     /// withdrawn serves no history at all rather than the unfiltered one.
     /// </summary>
     private async Task<IReadOnlyList<SnapshotExchange>> WithoutWithdrawnWordingAsync(
-        OperationalMandateV1 mandate,
+        ContextSubject mandate,
         IReadOnlyList<SnapshotExchange> entries,
         CancellationToken ct
     )
@@ -167,9 +197,34 @@ public sealed class ContextSnapshotBuilder(
                 .ToArray();
     }
 
+    /// <summary>Only with its own switch on (SkillEngine:PendingApprovalsEnabled), only this relationship's artifacts the owner has not decided. A failed read leaves the section out.</summary>
+    private async Task<IReadOnlyList<SnapshotPendingApproval>?> PendingAsync(
+        ContextSubject mandate,
+        CancellationToken ct
+    )
+    {
+        if (
+            pendingApprovals is null
+            || !MemorySwitches.On(configuration, MemorySwitches.PendingApprovals)
+        )
+            return null;
+        try
+        {
+            return await pendingApprovals.ReadAsync(mandate.TenantId, mandate.RelationshipId, ct);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "No pending approvals in the snapshot: {Type}.",
+                error.GetType().Name
+            );
+            return null;
+        }
+    }
+
     /// <summary>Only with its own switch on (SkillEngine:SkillReadinessEnabled): which skills the platform has a verified outcome or an approved goal for, read from the ledger and the owner's goal items. A failed read leaves the section out.</summary>
     private async Task<SnapshotReadiness?> ReadinessAsync(
-        OperationalMandateV1 mandate,
+        ContextSubject mandate,
         DateTimeOffset now,
         CancellationToken ct
     )
@@ -195,7 +250,7 @@ public sealed class ContextSnapshotBuilder(
     /// so the runtime says there is no earlier conversation rather than guessing one.
     /// </summary>
     private async Task<SnapshotConversation?> ConversationAsync(
-        OperationalMandateV1 mandate,
+        ContextSubject mandate,
         DateTimeOffset now,
         CancellationToken ct
     )
@@ -240,7 +295,7 @@ public sealed class ContextSnapshotBuilder(
 
     /// <summary>Only with the improvement-ledger switch on, only this relationship's lessons that came from a platform-observed result, newest first and bounded. A failed read leaves the section out.</summary>
     private async Task<SnapshotLedger?> LessonsAsync(
-        OperationalMandateV1 mandate,
+        ContextSubject mandate,
         DateTimeOffset now,
         CancellationToken ct
     )

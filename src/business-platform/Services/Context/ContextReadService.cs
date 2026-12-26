@@ -96,9 +96,7 @@ public sealed class ContextReadService(
                 ContextKinds.Profile => (await ItemsAsync())
                     .Where(item => item.Kind == OperationVocabulary.Kinds.ProfileLabel)
                     .Select(item => ItemEntry(kind, item)),
-                ContextKinds.Goals => (await ItemsAsync())
-                    .Where(item => item.Kind == OperationVocabulary.Kinds.Goal)
-                    .Select(item => ItemEntry(kind, item)),
+                ContextKinds.Goals => await GoalEntriesAsync(ItemsAsync),
                 ContextKinds.Brand => (await ItemsAsync())
                     .Where(item =>
                         item.Kind == OperationVocabulary.Kinds.ProfileLabel
@@ -143,6 +141,7 @@ public sealed class ContextReadService(
             );
         said = said.Where(fact =>
                 !OwnerMemoryService.IsRetraction(fact.Value)
+                && !fact.Key.StartsWith(Alerts.EngagementRecord.KeyPrefix, StringComparison.Ordinal)
                 && !(retractedAt.TryGetValue(fact.Key, out var cutoff) && fact.ObservedAt <= cutoff)
             )
             .ToList();
@@ -172,6 +171,23 @@ public sealed class ContextReadService(
     /// <summary>Only an approved PLAN_NODE the owner's approval still stands on is a workstream. A change of state is a newer approved item of the same workstream: the latest is served as it is, earlier ones are labelled SUPERSEDED.</summary>
     private static IEnumerable<ContextEntry> WorkstreamEntries(
         IReadOnlyList<OperationItem> items
+    ) => WorkstreamEntries(items, new ContextLinks(items));
+
+    private static async Task<IEnumerable<ContextEntry>> GoalEntriesAsync(
+        Func<Task<IReadOnlyList<OperationItem>>> itemsAsync
+    )
+    {
+        var items = await itemsAsync();
+        var links = new ContextLinks(items);
+        return items
+            .Where(item => item.Kind == OperationVocabulary.Kinds.Goal)
+            .Select(item => ItemEntry(ContextKinds.Goals, item, links))
+            .ToArray();
+    }
+
+    private static IEnumerable<ContextEntry> WorkstreamEntries(
+        IReadOnlyList<OperationItem> items,
+        ContextLinks links
     ) =>
         items
             .Where(item =>
@@ -189,7 +205,7 @@ public sealed class ContextReadService(
                     .ToArray();
                 return ordered.Select(
                     (item, index) =>
-                        ItemEntry(ContextKinds.Workstreams, item) with
+                        ItemEntry(ContextKinds.Workstreams, item, links) with
                         {
                             State = index == 0 ? item.State : "SUPERSEDED",
                         }
@@ -230,19 +246,29 @@ public sealed class ContextReadService(
             new ContextRetention(null, LifeOfRelationship)
         ));
 
-    private static ContextEntry ItemEntry(string kind, OperationItem item) =>
-        new(
+    private static ContextEntry ItemEntry(
+        string kind,
+        OperationItem item,
+        ContextLinks? links = null
+    )
+    {
+        var (goalRef, workstreamRef, skill) = links?.Of(item) ?? default;
+        return new ContextEntry(
             IdOf(kind, item.ItemId.ToString("N")),
             kind,
             item.Title,
-            ValueOf(item),
+            ValueOf(item, kind == ContextKinds.Goals ? workstreamRef : null),
             ProvenanceOf(item),
             item.SourceRef,
             item.Confidence,
             item.State,
             item.UpdatedAt,
-            new ContextRetention(null, LifeOfRelationship)
+            new ContextRetention(null, LifeOfRelationship),
+            goalRef,
+            workstreamRef,
+            skill
         );
+    }
 
     /// <summary>The owner's words are SAID; what she confirmed or corrected is OWNER; what an agent proposed is what it declared, else INFERRED. An agent item is never OBSERVED: only the platform observes.</summary>
     internal static string ProvenanceOf(OperationItem item)
@@ -269,9 +295,15 @@ public sealed class ContextReadService(
     private static ProfileField? FieldOf(OperationItem item) =>
         ProfileFieldCatalog.FieldOf(item.Payload);
 
-    private static JsonElement ValueOf(OperationItem item)
+    /// <summary>
+    /// A goal's value also carries, where the owner's goal item holds them, its definition and standing: skill, unit, deadline, priority, the
+    /// revision (the item's version unless the payload names one), when it was confirmed and its workstream. Each is left out when no record holds it.
+    /// </summary>
+    private static JsonElement ValueOf(OperationItem item, string? goalWorkstreamRef = null)
     {
         var value = new Dictionary<string, object?> { ["text"] = item.Body ?? item.Title };
+        if (item.Kind == OperationVocabulary.Kinds.Goal)
+            AddGoalDefinition(value, item, goalWorkstreamRef);
         if (item.Payload.ValueKind == JsonValueKind.Object)
             foreach (
                 var name in new[]
@@ -289,6 +321,39 @@ public sealed class ContextReadService(
                 if (item.Payload.TryGetProperty(name, out var property))
                     value[name] = property.Clone();
         return JsonSerializer.SerializeToElement(value);
+    }
+
+    private static void AddGoalDefinition(
+        Dictionary<string, object?> value,
+        OperationItem item,
+        string? workstreamRef
+    )
+    {
+        if (ContextLinks.SkillOf(item) is { } skill)
+            value["skill"] = skill;
+        var standing =
+            item.State == OperationVocabulary.States.Confirmed
+            || (item.State == OperationVocabulary.States.Approved && item.IsApproved);
+        // What a goal aims for and how often it is reviewed is served only once the owner stands behind it; a proposal does not expose them.
+        if (item.Payload.ValueKind == JsonValueKind.Object)
+            foreach (
+                var name in standing
+                    ? new[] { "target", "cadence", "unit", "deadline", "priority" }
+                    : ["unit", "deadline", "priority"]
+            )
+                if (item.Payload.TryGetProperty(name, out var property))
+                    value[name] = property.Clone();
+        value["revision"] =
+            item.Payload.ValueKind == JsonValueKind.Object
+            && item.Payload.TryGetProperty("revision", out var revision)
+                ? revision.Clone()
+                : item.VersionNo;
+        if (standing)
+            value["confirmedAt"] = ContextLinks.Text(item.Payload, "confirmedAt") is { } confirmed
+                ? confirmed
+                : item.UpdatedAt;
+        if (workstreamRef is not null)
+            value["workstreamRef"] = workstreamRef;
     }
 
     private static bool Clean(ContextEntry entry) =>

@@ -66,6 +66,29 @@ public sealed class AlertDeclareController(
 
         try
         {
+            if (GoalEngagementParser.IsGoalEngagement(body))
+            {
+                var engagement = GoalEngagementParser.Parse(body);
+                if (
+                    !Guid.TryParse(envelope.TenantId, out var engagementTenant)
+                    || !Guid.TryParse(envelope.RelationshipId, out var engagementRelationship)
+                    || engagementTenant != engagement.TenantId
+                    || engagementRelationship != engagement.RelationshipId
+                )
+                    return StatusCode(403, new { code = "ALERT_AUTHORITY_DENIED" });
+                var raised = await alerts.DeclareGoalEngagementAsync(engagement, cancellationToken);
+                Response.Headers.CacheControl = "no-store";
+                return Ok(
+                    new
+                    {
+                        alertId = raised.AlertId,
+                        @class = raised.Class,
+                        channels = raised.Channels,
+                        whatsappDecision = raised.WhatsAppDecision,
+                        deduplicated = raised.Deduplicated,
+                    }
+                );
+            }
             var request = AlertDeclarationParser.Parse(body);
             if (
                 !Guid.TryParse(envelope.TenantId, out var signedTenant)
@@ -92,7 +115,10 @@ public sealed class AlertDeclareController(
             logger.LogInformation("An alert declaration was refused with {Code}.", error.Code);
             return error.Code switch
             {
-                "ALERT_DECLARATIONS_DISABLED" => StatusCode(404, new { code = error.Code }),
+                "ALERT_DECLARATIONS_DISABLED" or "not_enabled" => StatusCode(
+                    404,
+                    new { code = error.Code }
+                ),
                 "ALERT_NOTHING_WAITING" => StatusCode(409, new { code = error.Code }),
                 _ => StatusCode(400, new { code = error.Code }),
             };

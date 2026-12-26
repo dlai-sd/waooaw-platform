@@ -29,12 +29,24 @@ public static class Wc213BRegistration
         services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
         services.AddSingleton<ContextFactWriter>();
         services.AddScoped<ContextReadService>();
-        services.AddScoped<IContextSnapshotBuilder, ContextSnapshotBuilder>();
+        services.AddScoped<IContextSnapshotBuilder>(provider =>
+            provider.GetRequiredService<ContextSnapshotBuilder>()
+        );
+        services.AddScoped<ContextSnapshotBuilder>();
         services.AddScoped<IConversationHistoryReader, ConversationHistoryReader>();
         services.AddScoped<IOwnerStatementRecorder, OwnerStatementRecorder>();
         services.AddScoped<IOwnerMemoryService, OwnerMemoryService>();
-        services.AddScoped<IIndustryKnowledgeRecorder, IndustryKnowledgeRecorder>();
+        services.AddScoped<EngagementPreferenceService>();
+        services.AddScoped<Waooaw.BusinessPlatform.Services.Alerts.EngagementRecordReader>();
+        services.AddScoped<EngagementContextService>();
+        services.AddScoped<IndustryKnowledgeRecorder>();
+        services.AddScoped<IIndustryKnowledgeRecorder>(provider =>
+            provider.GetRequiredService<IndustryKnowledgeRecorder>()
+        );
+        services.AddSingleton<IKnowledgeWriteAudit, LoggingKnowledgeWriteAudit>();
+        services.AddScoped<IndustryKnowledgeSubmissionService>();
         services.AddScoped<ISkillReadinessReader, SkillReadinessReader>();
+        services.AddScoped<IPendingApprovalReader, PendingApprovalReader>();
         services.AddScoped<IMessageReferenceWriter, MessageReferenceWriter>();
         services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();
         services.AddScoped<IHeldSkillCandidates, AdmittedSkillCandidates>();

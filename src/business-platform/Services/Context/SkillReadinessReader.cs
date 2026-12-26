@@ -13,13 +13,51 @@ public static class SkillReadinessStates
     public const string ApprovedGoal = "APPROVED_GOAL";
 }
 
-/// <summary>One skill of this relationship the platform has a record for. The basis names the component whose record it is; nothing here is a verdict of its own.</summary>
-public sealed record SnapshotSkillReadiness(string SkillId, string State, string Basis);
+/// <summary>One skill of this relationship the platform has a record for. The basis names the component whose record it is; nothing here is a verdict of its own.
+/// For a verified outcome, the time of the latest reconciliation and the owner's goal and the workstream of that skill, each only where a record links them.</summary>
+public sealed record SnapshotSkillReadiness(
+    string SkillId,
+    string State,
+    string Basis,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? VerifiedAt = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? GoalRef = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? WorkstreamRef = null
+);
+
+/// <summary>A skill whose outcome the platform verified, with the goal and workstream it served where those are recorded.</summary>
+public sealed record SnapshotVerifiedSkill(
+    string Skill,
+    string? GoalRef,
+    string? WorkstreamRef,
+    DateTimeOffset? VerifiedAt
+);
 
 public sealed record SnapshotReadiness(
     IReadOnlyList<SnapshotSkillReadiness> Skills,
     DateTimeOffset GeneratedAt
-);
+)
+{
+    /// <summary>The verified rows of <see cref="Skills"/> by another name: the readiness rows stay as they were and nothing here is stored.</summary>
+    public IReadOnlyList<SnapshotVerifiedSkill> VerifiedSkills =>
+        Skills
+            .Where(row => row.State == SkillReadinessStates.VerifiedOutcome)
+            .Select(row => new SnapshotVerifiedSkill(
+                row.SkillId,
+                row.GoalRef,
+                row.WorkstreamRef,
+                row.VerifiedAt
+            ))
+            .ToArray();
+}
 
 public interface ISkillReadinessReader
 {
@@ -38,8 +76,9 @@ public interface ISkillReadinessReader
 /// <item>An approved decision: the owner's approved goal item (<see cref="IAgentOperationStore"/>, kind GOAL) names the skill in its payload. The skill is
 /// APPROVED_GOAL, which is a decision and not an outcome, and it never outranks a verified outcome.</item>
 /// </list>
-/// Workstream state, execution and verification records carry no skill reference in the stores that hold them today, so they are not read here and
-/// nothing is inferred from them. The reasoner consumes this; it cannot write it.
+/// Workstream state, execution and verification records carry no skill reference in the stores that hold them today, so they are not read as evidence of a
+/// skill. A verified skill is linked to the owner's goal and to its workstream only through the skill the owner's goal and plan items themselves name
+/// (<see cref="ContextLinks"/>); where none or several do, the link is left out. The reasoner consumes this; it cannot write it.
 /// </summary>
 public sealed class SkillReadinessReader(ILedgerStore ledger, IAgentOperationStore items)
     : ISkillReadinessReader
@@ -57,12 +96,17 @@ public sealed class SkillReadinessReader(ILedgerStore ledger, IAgentOperationSto
             StringComparer.Ordinal
         );
         var verified = (await ledger.ReconciliationsAsync(scope, ct))
-            .Select(row => predictions.GetValueOrDefault(row.PredictionId))
-            .Where(skill => !string.IsNullOrEmpty(skill))
-            .Select(skill => skill!)
-            .ToHashSet(StringComparer.Ordinal);
-        var approved = (await items.ListAsync(tenantId, relationshipId, ct))
-            .Where(item =>
+            .Select(row => (Skill: predictions.GetValueOrDefault(row.PredictionId), row.ComputedAt))
+            .Where(row => !string.IsNullOrEmpty(row.Skill))
+            .GroupBy(row => row.Skill!, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Max(row => row.ComputedAt),
+                StringComparer.Ordinal
+            );
+        var all = await items.ListAsync(tenantId, relationshipId, ct);
+        var links = new ContextLinks(all);
+        var approved = all.Where(item =>
                 item.Kind == OperationVocabulary.Kinds.Goal
                 && item.State == OperationVocabulary.States.Approved
                 && item.IsApproved
@@ -72,14 +116,17 @@ public sealed class SkillReadinessReader(ILedgerStore ledger, IAgentOperationSto
             .Select(skill => skill!)
             .ToHashSet(StringComparer.Ordinal);
         return verified
-            .Select(skill => new SnapshotSkillReadiness(
-                skill,
+            .Select(pair => new SnapshotSkillReadiness(
+                pair.Key,
                 SkillReadinessStates.VerifiedOutcome,
-                "ledger.reconciliation"
+                "ledger.reconciliation",
+                pair.Value,
+                links.GoalForSkill(pair.Key) is { } goal ? ContextLinks.GoalId(goal) : null,
+                links.WorkstreamRefForSkill(pair.Key)
             ))
             .Concat(
                 approved
-                    .Where(skill => !verified.Contains(skill))
+                    .Where(skill => !verified.ContainsKey(skill))
                     .Select(skill => new SnapshotSkillReadiness(
                         skill,
                         SkillReadinessStates.ApprovedGoal,

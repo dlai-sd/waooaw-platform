@@ -69,7 +69,23 @@ public sealed partial class IndustryKnowledgeRecorder(ContextFactWriter writer, 
         if (refusal is not null)
             throw new ContextRequestException(refusal);
         var host = new Uri(claim.SourceUrl).Host.ToLowerInvariant();
-        var value = JsonSerializer.SerializeToElement(
+        var value = ValueOf(claim);
+        return await writer.RecordAsync(
+            ContextWriter.Platform,
+            new ContextScope(tenantId, relationshipId),
+            claim.Key,
+            ContextProvenance.Observed,
+            value,
+            $"knowledge:{host}:{claim.Key[^10..]}",
+            clock.GetUtcNow(),
+            retentionDays: 365,
+            ct: ct
+        );
+    }
+
+    /// <summary>The value a stored claim carries; the same function builds what is written and what a replay is compared with.</summary>
+    public static JsonElement ValueOf(IndustryKnowledgeClaim claim) =>
+        JsonSerializer.SerializeToElement(
             new
             {
                 text = claim.Text.Trim(),
@@ -84,18 +100,6 @@ public sealed partial class IndustryKnowledgeRecorder(ContextFactWriter writer, 
                 corroboratedBy = claim.CorroboratedBy,
             }
         );
-        return await writer.RecordAsync(
-            ContextWriter.Platform,
-            new ContextScope(tenantId, relationshipId),
-            claim.Key,
-            ContextProvenance.Observed,
-            value,
-            $"knowledge:{host}:{claim.Key[^10..]}",
-            clock.GetUtcNow(),
-            retentionDays: 365,
-            ct: ct
-        );
-    }
 
     /// <summary>The first condition the claim fails, as a code, or null when it may be stored.</summary>
     public string? Refusal(IndustryKnowledgeClaim claim)

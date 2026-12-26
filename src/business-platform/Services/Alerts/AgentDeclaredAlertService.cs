@@ -228,10 +228,71 @@ public sealed class AgentDeclaredAlertService(
     IOwnerLanguageSource languages,
     IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
     IOptions<AgentDeclaredAlertOptions> options,
-    TimeProvider clock
+    TimeProvider clock,
+    IConfiguration? configuration = null,
+    Context.ContextFactWriter? facts = null
 )
 {
     private static readonly TimeSpan ServiceWindow = TimeSpan.FromHours(24);
+
+    /// <summary>
+    /// A goal-engagement message: an in-app alert the runtime asks to raise when it decides to start a conversation about a goal. Idempotent on the engagement key;
+    /// it never travels by WhatsApp or any other channel, a muted NUDGE category suppresses it, and the cancel-nudges barrier closes it. Raising it grants no
+    /// authority to execute work, commit the customer or spend. The structured detail is kept as the platform's own observed fact under the same key.
+    /// </summary>
+    public async Task<DeclareAlertResult> DeclareGoalEngagementAsync(
+        GoalEngagementDeclaration declaration,
+        CancellationToken cancellationToken
+    )
+    {
+        if (configuration is null || !EngagementSwitches.On(configuration))
+            throw new AlertDeclarationException("not_enabled");
+        var outcome = await policy.RaiseAsync(
+            new AlertEvent(
+                AlertSources.GoalEngagement,
+                declaration.TenantId,
+                declaration.RelationshipId,
+                AlertSignals.Nudge,
+                declaration.Severity,
+                declaration.Key,
+                declaration.Body,
+                "NUDGE",
+                declaration.DestinationSurface,
+                declaration.GoalRef
+            ),
+            false,
+            false,
+            cancellationToken
+        );
+        if (outcome.AlertId is not null && facts is not null)
+            await facts.RecordAsync(
+                Context.ContextWriter.Platform,
+                new Context.ContextScope(declaration.TenantId, declaration.RelationshipId),
+                EngagementRecord.FactKey(declaration.Key),
+                Context.ContextProvenance.Observed,
+                JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        goalId = declaration.GoalRef,
+                        key = declaration.Key,
+                        state = declaration.State,
+                        nextKind = declaration.NextKind,
+                        nextSkill = declaration.NextSkill,
+                        evidenceValue = declaration.EvidenceValue,
+                    }
+                ),
+                "alert:" + declaration.Key,
+                retentionDays: EngagementRecord.RetentionDays,
+                ct: cancellationToken
+            );
+        return new DeclareAlertResult(
+            outcome.AlertId,
+            outcome.AlertClass,
+            outcome.AlertId is null && !outcome.Folded ? [] : ["portal"],
+            outcome.WhatsAppDecision,
+            outcome.Folded
+        );
+    }
 
     public async Task<DeclareAlertResult> DeclareAsync(
         DeclareAlertRequest request,
@@ -296,7 +357,10 @@ public sealed class AgentDeclaredAlertService(
                 alert.TenantId == tenantId
                 && alert.RelationshipId == relationshipId
                 && alert.Category == "NUDGE"
-                && alert.Source == AlertSources.AgentDeclared
+                && (
+                    alert.Source == AlertSources.AgentDeclared
+                    || alert.Source == AlertSources.GoalEngagement
+                )
                 && alert.ReadState == "UNREAD"
             )
             .ToListAsync(cancellationToken);

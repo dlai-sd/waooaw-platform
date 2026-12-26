@@ -101,7 +101,9 @@ class ProactiveReviewWorkflow:
                 result_type=ProactiveWakeOutcome,
             )
             self._wakes += 1
-        workflow.continue_as_new(        ProactiveReviewInput(plan.tenant_id, plan.relationship_id, plan.interval_seconds, WAKES_PER_RUN, self._paused))
+        workflow.continue_as_new(
+            ProactiveReviewInput(plan.tenant_id, plan.relationship_id, plan.interval_seconds, WAKES_PER_RUN, self._paused)
+        )
         return "RENEWED"
 
 

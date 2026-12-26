@@ -76,8 +76,9 @@ class ProactiveActivities:
         complete_json: Callable[[str, str], Callable[[str], str | None] | None] | None = None,
         business: Callable[[Mapping[str, Any]], Mapping[str, str]] = lambda snapshot: {},
         availability: Callable[[Mapping[str, Any]], Mapping[str, str]],
+        language: Callable[[Mapping[str, Any]], str] = lambda snapshot: "en-IN",
     ) -> None:
-        self._availability = availability
+        self._availability, self._language = availability, language
         self._context, self._notifier, self._barrier = context, notifier, barrier
         self._catalogue, self._enabled, self._clock = catalogue, enabled, clock
         self._knowledge, self._complete_json, self._business = knowledge, complete_json, business
@@ -129,7 +130,11 @@ class ProactiveActivities:
         )
         if not result.should_engage:
             return ProactiveWakeOutcome(SUPPRESSED, str(result.engagement.get("suppressed", "NO_MEANINGFUL_REASON")))
-        engagement = {**result.engagement, "goalLine": _goal_line(goals, result.engagement["goalId"])}
+        engagement = {
+            **result.engagement,
+            "goalLine": _goal_line(goals, result.engagement["goalId"]),
+            "language": self._language(snapshot),
+        }
         if not await self._notifier.deliver(request.tenant_id, request.relationship_id, engagement):
             return ProactiveWakeOutcome(UNAVAILABLE, "ALERT_NOT_TAKEN", str(engagement["goalId"]), str(engagement["key"]))
         return ProactiveWakeOutcome(ENGAGED, str(engagement["trigger"]), str(engagement["goalId"]), str(engagement["key"]))

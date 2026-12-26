@@ -74,7 +74,9 @@ public sealed class OperationGoalBaselineSource(IAgentOperationStore items) : IG
                 : null,
             payload.TryGetProperty("direction", out var direction)
                 && direction.ValueKind == JsonValueKind.String
-                && direction.GetString() == "down"
+                && direction.GetString() == "down",
+            Context.ContextLinks.GoalId(goal),
+            goal.VersionNo
         );
     }
 
@@ -345,6 +347,31 @@ public sealed class ImprovementLedgerService(
     // ───────────────────────── reads ─────────────────────────
 
     /// <summary>What worked and failed before for this customer and this skill: its lessons and its reconciled predictions.</summary>
+    /// <summary>The newest reconciled outcomes of this relationship across its skills, each with the goal it measures where the owner's goal names the metric.</summary>
+    public async Task<IReadOnlyList<LedgerContextReconciliation>> OutcomesAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        int take,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.outcomes");
+        var skills = (await store.PredictionsAsync(scope, ct))
+            .Select(row => row.SkillId)
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        var all = new List<LedgerContextReconciliation>();
+        foreach (var skill in skills)
+            all.AddRange(
+                (await ContextAsync(scope, requestedRelationshipId, skill, ct)).Reconciliations
+            );
+        return all.OrderByDescending(row => row.ComputedAt)
+            .ThenBy(row => row.PredictionId, StringComparer.Ordinal)
+            .Take(take)
+            .ToArray();
+    }
+
     public async Task<LedgerContext> ContextAsync(
         LedgerScope scope,
         Guid requestedRelationshipId,
@@ -358,6 +385,7 @@ public sealed class ImprovementLedgerService(
             .ToDictionary(row => row.PredictionId, StringComparer.Ordinal);
         var results = await store.ResultsAsync(scope, ct);
         var logical = Logical(results);
+        var goal = await goals.FindAsync(scope.TenantId, scope.RelationshipId, skill, ct);
         var reconciled = (await store.ReconciliationsAsync(scope, ct))
             .Where(row =>
                 predictions.ContainsKey(row.PredictionId) && logical.ContainsKey(row.ResultId)
@@ -365,6 +393,13 @@ public sealed class ImprovementLedgerService(
             .Select(row =>
             {
                 var prediction = predictions[row.PredictionId];
+                var measures =
+                    goal?.GoalRef is not null
+                    && string.Equals(
+                        goal.Measure,
+                        prediction.Metric,
+                        StringComparison.OrdinalIgnoreCase
+                    );
                 return new LedgerContextReconciliation(
                     prediction.PredictionId,
                     prediction.Metric,
@@ -374,7 +409,11 @@ public sealed class ImprovementLedgerService(
                     logical[row.ResultId].Value,
                     row.InRange,
                     row.ErrorSize,
-                    row.ComputedAt
+                    row.ComputedAt,
+                    prediction.SkillId,
+                    logical[row.ResultId].Value,
+                    measures ? goal!.GoalRef : null,
+                    measures ? goal!.Revision : null
                 );
             })
             .OrderByDescending(row => row.ComputedAt)

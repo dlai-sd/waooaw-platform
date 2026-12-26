@@ -105,8 +105,9 @@ public sealed partial class OwnerMemoryService(
                 return new OwnerMemoryItem(
                     group.Key,
                     Classification(group.Key),
-                    shown.Value.ValueKind == JsonValueKind.String
-                        ? shown.Value.GetString() ?? ""
+                    shown.Value.ValueKind == JsonValueKind.String ? shown.Value.GetString() ?? ""
+                        : shown.Value.ValueKind == JsonValueKind.Object && !retracted
+                            ? shown.Value.GetRawText()
                         : "",
                     shown.Source,
                     shown.ObservedAt,
@@ -169,6 +170,8 @@ public sealed partial class OwnerMemoryService(
         CancellationToken ct
     )
     {
+        if (key == EngagementPreferenceService.Key)
+            throw new ContextRequestException("owner_memory_key_invalid");
         var normal = string.Join(
             ' ',
             (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)

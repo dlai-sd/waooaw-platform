@@ -18,6 +18,12 @@ public static class MemorySwitches
     public const string SkillReadiness = "SkillEngine:SkillReadinessEnabled";
     public const string ConversationReferences = "SkillEngine:ConversationReferencesEnabled";
 
+    // WC228 S4: the runtime may submit verified public industry knowledge. Off unless set to true.
+    public const string IndustryKnowledgeWrite = "SkillEngine:IndustryKnowledgeWriteEnabled";
+
+    // WC228 S3: the snapshot lists deliverables awaiting the owner's decision. Off unless set to true.
+    public const string PendingApprovals = "SkillEngine:PendingApprovalsEnabled";
+
     public static bool On(IConfiguration configuration, string key) =>
         string.Equals(configuration[key], "true", StringComparison.OrdinalIgnoreCase);
 }

@@ -37,6 +37,10 @@ public static class AlertClasses
 public static class AlertSources
 {
     public const string AgentDeclared = "AGENT_DECLARED";
+
+    // WC228 S2: an in-app professional message the runtime decided to start on its own initiative. Never a WhatsApp or external alert; not one of the policy's
+    // standing sources, so it is deliberately not in All.
+    public const string GoalEngagement = "GOAL_ENGAGEMENT";
     public const string BillingThreshold = "BILLING_THRESHOLD";
     public const string Operations = "OPERATIONS";
     public const string SpendDiscrepancy = "SPEND_DISCREPANCY";
@@ -241,6 +245,7 @@ public static class AlertPolicy
             AlertSources.EmergencyStop => AlertClasses.Floor,
             AlertSources.Operations => AlertClasses.Operations,
             AlertSources.SpendDiscrepancy => AlertClasses.ActionRequired,
+            AlertSources.GoalEngagement => AlertClasses.AtRisk,
             AlertSources.AgentDeclared
                 when DeclaredSignals.TryGetValue(alert.Signal, out var declared) => declared.Class,
             AlertSources.BillingThreshold or AlertSources.AgentDeclared => alert.Severity switch
@@ -254,13 +259,15 @@ public static class AlertPolicy
 
     /// <summary>One key per (tenant, relationship, family, period): the same problem seen by two sources is one alert.</summary>
     public static string DedupKey(AlertEvent alert) =>
-        string.Join(
-            ':',
-            alert.TenantId?.ToString("N") ?? "platform",
-            alert.RelationshipId?.ToString("N") ?? "-",
-            Family(alert),
-            alert.Period
-        );
+        alert.Source == AlertSources.GoalEngagement
+            ? $"{alert.RelationshipId?.ToString("N") ?? "-"}:{alert.Period}"
+            : string.Join(
+                ':',
+                alert.TenantId?.ToString("N") ?? "platform",
+                alert.RelationshipId?.ToString("N") ?? "-",
+                Family(alert),
+                alert.Period
+            );
 
     /// <summary>An event of a strictly higher class than the one already raised may escalate it once; nothing else is a second message.</summary>
     public static bool Escalates(string existingClass, string incomingClass) =>
