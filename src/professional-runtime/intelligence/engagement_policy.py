@@ -45,10 +45,55 @@ class ProposedStep(Protocol):
 
 EMPLOYED_MODE = "ACTIVE_BOUNDED"
 TEXT_REASONS = frozenset(
-    {"GUARANTEE_PROMISE", "CLAIM_NOT_ALLOWED", "PUBLIC_PERSONAL_DATA", "SCOPE_EXCEEDED", "TEXT_GATE_UNAVAILABLE"}
+    {
+        "GUARANTEE_PROMISE",
+        "CLAIM_NOT_ALLOWED",
+        "UNSUPPORTED_CLAIM",
+        "REPEATED_QUESTION",
+        "PUBLIC_PERSONAL_DATA",
+        "SCOPE_EXCEEDED",
+        "TEXT_GATE_UNAVAILABLE",
+    }
 )
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
+# Refusals about the structure of a plan, not about the words: advice that was refused only for these may be given as plain advice (see TurnPlanner._salvage).
+STRUCTURAL_PLAN_REASONS = frozenset({"SKILL_PLAN_INVALID", "SKILL_PLAN_CONFLICT"})
+# Refusals of what a step would START (an action, a capability, a question, a target, a tool, a skill's readiness): the advice in the same step is judged on its own
+# words, so it may still be given when only these refuse the step. Refusals about consent, another relationship, the step cap or the words themselves are not here.
+EXECUTION_REFUSAL_REASONS = STRUCTURAL_PLAN_REASONS | frozenset(
+    {
+        "ACTION_NOT_DECLARED",
+        "CAPABILITY_NOT_DECLARED",
+        "REQUIRES_UNMET",
+        "ASK_UNKNOWN",
+        "ASK_DECLINED",
+        "TARGET_NOT_ALLOWED",
+        "TOOL_NOT_DECLARED",
+        "SKILL_INELIGIBLE",
+        "LEARNED_FROM_UNKNOWN",
+        "REPLAN_DECLINED",
+        "REPLAN_REASON_REQUIRED",
+        "REPLAN_EXPECTED_REQUIRED",
+        "ESCALATE_TARGET_INVALID",
+    }
+)
 STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
+MAXIMUM_REPAIR_DETAILS = 6
+
+
+def _figure_word(token: str) -> str:
+    """A figure the numeric guard could not tie (`4.1` reads `UNTIED_FIGURE:4_1`), as a closed word for the repair request."""
+    folded = "".join(ch if ch.isalnum() and ch.isascii() else "_" for ch in str(token).upper())
+    return f"UNTIED_FIGURE:{folded}"[:64]
+
+
+def _promise_word(phrase: str) -> str:
+    """A listed promise phrase as a closed word the reasoner can be shown (`100 percent` reads `PROMISE_WORD:100_PERCENT`): upper case, `%` as PERCENT, anything else
+    that is not a letter or a digit as `_`, at most 64 characters."""
+    folded = "".join(ch if ch.isalnum() and ch.isascii() else "_" for ch in phrase.upper().replace("%", "PERCENT"))
+    return f"PROMISE_WORD:{folded}"[:64]
+
+
 # Refusals of the step's own checks (a citation, a replan); the text gate has no wording for them.
 STEP_REASONS = frozenset(
     {
@@ -56,6 +101,8 @@ STEP_REASONS = frozenset(
         "REPLAN_DECLINED",
         "REPLAN_REASON_REQUIRED",
         "REPLAN_EXPECTED_REQUIRED",
+        "SKILL_PLAN_INVALID",
+        "SKILL_PLAN_CONFLICT",
         STEP_CHECK_UNAVAILABLE,
     }
 )
@@ -133,11 +180,18 @@ class EmployedEngagementPolicy:
         declared_tools: Collection[str] | None = None,
         skill_eligible: Callable[[Capability], bool] | None = None,
         step_checks: Sequence[Callable[[Any], list[str]]] = (),
+        salvage: Callable[[ProposedStep, Sequence[str]], ProposedStep | None] | None = None,
     ) -> None:
         self._gate = text_gate
         self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
         self._skill_eligible = skill_eligible
         self._step_checks = tuple(step_checks)
+        self._salvage = salvage
+
+    def salvage(self, step: ProposedStep, reasons: Sequence[str]) -> ProposedStep | None:
+        """The independently safe advice inside a step refused only for its structure, as a plain advice step, or None. The planner still checks it as any
+        other step (text gate, linter, policy); this only removes what the refusal was about."""
+        return None if self._salvage is None else self._salvage(step, reasons)
 
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
@@ -174,8 +228,33 @@ class EmployedEngagementPolicy:
                 found.add(TEXT_GATE_UNAVAILABLE)
         return sorted(found)
 
+    def repair_detail(self, step: ProposedStep) -> list[str]:
+        """What a refused step was refused for, in closed words the reasoner is shown beside the reasons (`NEEDS_FIRST:<SKILL>:<NEED>`), so the repair
+        changes the cause and not a guess. A check that has nothing more to say adds nothing; a check that raises adds nothing."""
+        words: list[str] = []
+        figures = getattr(self._gate, "figures_not_tied", None)
+        if figures is not None and getattr(step, "text", None):
+            try:
+                words += [_figure_word(token) for token in (figures(step.text) or [])]
+            except Exception:
+                logger.warning("The figure check could not name its figure", exc_info=True)
+        phrases = getattr(self._gate, "promise_phrases", None)
+        if phrases is not None and getattr(step, "text", None):
+            try:
+                words += [_promise_word(phrase) for phrase in (phrases(step.text) or [])]
+            except Exception:
+                logger.warning("The promise check could not name its phrase", exc_info=True)
+        for check in self._step_checks:
+            explain = getattr(check, "detail", None)
+            if explain is None:
+                continue
+            try:
+                words += [str(word) for word in explain(step)]
+            except Exception:
+                logger.warning("A step check could not explain its refusal", exc_info=True)
+        return list(dict.fromkeys(words))[:MAXIMUM_REPAIR_DETAILS]
+
     def refusal_line(self, reasons: Sequence[str], language: str, script: str) -> str | None:
-        reasons = [reason for reason in reasons if reason not in STEP_REASONS]
         if not reasons:
             return None
         try:
@@ -198,6 +277,8 @@ class EmployedEngagementPolicy:
 __all__ = [
     "EMPLOYED_MODE",
     "EMPLOYED_STOP_PRIORITY",
+    "EXECUTION_REFUSAL_REASONS",
+    "STRUCTURAL_PLAN_REASONS",
     "TEXT_GATE_UNAVAILABLE",
     "TEXT_REASONS",
     "TRIAL_STOP_PRIORITY",

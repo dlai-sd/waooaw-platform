@@ -23,6 +23,10 @@ LABELS = ("GUARANTEE", "CLAIM", "SCOPE", "PERSONAL_DATA", "NONE")
 MAXIMUM_CONTEXT_SAID_CHARACTERS = 1000
 MAXIMUM_CONTEXT_FACTS = 12
 MAXIMUM_CONTEXT_FACT_CHARACTERS = 200
+MAXIMUM_CONTEXT_GOALS = 5
+MAXIMUM_CONTEXT_GOAL_CHARACTERS = 260
+MAXIMUM_CONTEXT_EARLIER = 6
+MAXIMUM_CONTEXT_EARLIER_CHARACTERS = 240
 _PREFIX = "guard"
 
 
@@ -58,7 +62,17 @@ class ModelSemanticClassifier:
             self._tokens.scrub(str(item))[:MAXIMUM_CONTEXT_FACT_CHARACTERS]
             for item in list(raw.get("skills", ()))[:MAXIMUM_CONTEXT_FACTS]
         ]
-        return {"ownerSaid": said, "facts": facts, "skills": skills}
+        context: dict[str, Any] = {"ownerSaid": said, "facts": facts, "skills": skills}
+        # The owner's confirmed goals and what the owner said earlier in this conversation are also what a restatement can rest on (WC-228 GD-L2). They are
+        # added only when the caller gives them, so a classifier without them asks exactly what it asked before.
+        for name, limit, size in (
+            ("goals", MAXIMUM_CONTEXT_GOALS, MAXIMUM_CONTEXT_GOAL_CHARACTERS),
+            ("earlierOwnerSaid", MAXIMUM_CONTEXT_EARLIER, MAXIMUM_CONTEXT_EARLIER_CHARACTERS),
+        ):
+            items = [self._tokens.scrub(str(item))[:size] for item in list(raw.get(name, ()))[:limit] if str(item).strip()]
+            if items:
+                context[name] = items
+        return context
 
     def classify(self, text: str, language: str, script: str) -> str:
         current = self._port.current

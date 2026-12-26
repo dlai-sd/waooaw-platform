@@ -14,12 +14,16 @@ import logging
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
+from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
+from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
+from intelligence.goal_progress import availability_of, goal_focus
+from intelligence.skill_planning import invalid_skills, skill_plan_check, without_sentences_naming
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
@@ -43,13 +47,18 @@ from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.skill_expertise import Consulted, ExpertiseIndex, Signals
+from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
     EMPLOYED_OPERATION,
     SnapshotContextPort,
+    active_goal_served,
     binding_from_envelope,
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    pending_from_snapshot,
+    scoped_verified_from_snapshot,
     skill_readiness_from_snapshot,
 )
 from owner_notifications import BusinessPlatformCallError
@@ -74,6 +83,9 @@ def owner_language(raw: str | None) -> str:
 
 
 _PIN = re.compile(r"^[a-z][a-z_]{2,40}@[1-9][0-9]{0,3}$")
+MAXIMUM_KNOWLEDGE_CALLS = 12
+KNOWLEDGE_STEP = 90
+MINIMUM_SALVAGED_CHARACTERS = 40  # advice shorter than this is not a response worth giving back
 
 
 @dataclass(frozen=True)
@@ -85,15 +97,28 @@ class LayerPins:
     reasoner: str = LAYER
     reasoner_owner_points: str | None = None
     guard: str = GUARD_LAYER
+    knowledge: str | None = None
+    # The goal-driven pair (WC-228): selected together, only while the served context holds an active confirmed goal, and only when BOTH are named.
+    reasoner_goal_driven: str | None = None
+    guard_goal_driven: str | None = None
 
     def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
         if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
             return self.reasoner_owner_points
         return self.reasoner
 
+    def pair_for(self, served: Mapping[str, Any] | None, relationship_id: str, now: Any) -> tuple[str, str, bool]:
+        """(reasoner pin, guard pin, goal-driven) for one turn. The reasoner and the guard are chosen as a pair: either both goal-driven pins (an active
+        confirmed goal is served and both are configured) or the existing pair. With either goal-driven pin unset the turn is exactly as it was before.
+        The goal-driven pair takes precedence over the owner-points text, which the goal-driven layer does not carry."""
+        if self.reasoner_goal_driven and self.guard_goal_driven and active_goal_served(served, now, relationship_id):
+            return self.reasoner_goal_driven, self.guard_goal_driven, True
+        return self.reasoner_for(served), self.guard, False
+
     @classmethod
     def from_environment(cls, environ: Mapping[str, str]) -> LayerPins:
-        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN and EMPLOYED_GUARD_PIN; a value that is not a pin is ignored."""
+        """The pins named by EMPLOYED_REASONER_PIN, EMPLOYED_REASONER_OWNER_POINTS_PIN, EMPLOYED_GUARD_PIN and the goal-driven pair
+        EMPLOYED_REASONER_GOALS_PIN and EMPLOYED_GUARD_GOALS_PIN; a value that is not a pin is ignored."""
 
         def pin(name: str, default: str | None) -> str | None:
             value = environ.get(name, "")
@@ -103,6 +128,9 @@ class LayerPins:
             reasoner=pin("EMPLOYED_REASONER_PIN", LAYER) or LAYER,
             reasoner_owner_points=pin("EMPLOYED_REASONER_OWNER_POINTS_PIN", None),
             guard=pin("EMPLOYED_GUARD_PIN", GUARD_LAYER) or GUARD_LAYER,
+            knowledge=pin("EMPLOYED_KNOWLEDGE_PIN", None),
+            reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
+            guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
         )
 
 
@@ -269,6 +297,11 @@ class EmployedOutcome:
     reasoning_spend: dict[str, Any] | None = None
     # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
     owner_points: list[dict[str, str]] = field(default_factory=list)
+    # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
+    expertise_consulted: list[dict[str, str]] = field(default_factory=list)
+    # The figures the numeric guard found unsupported but did not refuse in `advisory` mode, one list per text it read (what `enforce` would have refused): kept so
+    # an evaluation can measure enforce without running it. Figures only; never the owner's words.
+    numeric_advisories: list[list[str]] = field(default_factory=list)
 
 
 class EmployedLoopRuntime:
@@ -311,7 +344,11 @@ class EmployedLoopRuntime:
         clock: Callable[[], datetime] | None = None,
         skill_catalogue: Mapping[str, SkillInfo] | None = None,
         layer_pins: LayerPins | None = None,
+        turn_knowledge: TurnKnowledge | None = None,
+        expertise: ExpertiseIndex | None = None,
     ) -> None:
+        self._expertise = expertise
+        self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
         self._skill_catalogue = dict(skill_catalogue or {})
         self._employed_hold = employed_hold
@@ -321,12 +358,23 @@ class EmployedLoopRuntime:
         self._kill_switch, self._verify_for, self._executor_for = kill_switch, verify_for, executor_for
         self._step_rates, self._step_components, self._credit_guard = step_rates, step_components, credit_guard
         self._guards_directory = guards_directory
-        self._declaration, self._scope, self._client = declaration, scope, client
+        self._declared_actions = declaration.actions
+        self._declaration, self._scope, self._client = self._offering_plan(declaration), scope, client
         self._facts, self._timeline, self._store, self._chase = facts, timeline, store, chase
         self._observation, self._contexts = observation, contexts
         self._mint, self._generation = layer_aware_mint(mint), ScopeGeneration(generation, scope, environment)
         self._policy_port, self._estimator, self._enabled = policy_port, estimator, enabled
         self._environment, self._domain, self._gateway, self._counter = environment, domain, gateway, counter
+
+    def _offering_plan(self, declaration: PlannerDeclaration) -> PlannerDeclaration:
+        """Skill planning (WC-228 C7 F2): when the professional declares `intelligence.skillPlanning` on and the runtime holds its skill catalogue, the
+        employed turn is offered the `PLAN` action, so a sequence of skills is a proposal the skill-plan check validates (known, available, prerequisites
+        earlier or verified) instead of a field no check reads. The trial planner reads its own declaration and keeps its five actions; with the switch
+        off, or no catalogue, the actions are exactly as declared."""
+        switched = declaration.raw.get("intelligence", {}).get("skillPlanning") == "on"
+        if not switched or not self._skill_catalogue or "PLAN" in declaration.actions:
+            return declaration
+        return replace(declaration, actions=(*declaration.actions, "PLAN"))
 
     def enabled(self) -> bool:
         return bool(self._enabled())
@@ -416,6 +464,99 @@ class EmployedLoopRuntime:
             return []
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
+    def _plan_salvage(
+        self,
+        inputs: TurnInputs,
+        verified: Collection[str],
+        asked: Sequence[Any] = (),
+        commitments: Sequence[str] = (),
+    ) -> Callable[[Any, Sequence[str]], Any] | None:
+        """The advice inside a step the platform declined, for the planner to check and show (WC-228): a rejected PLAN, an action, capability, question or target
+        it would not start, or a question it asked again. The sentences that name what was declined, that promise to do the declined work (the professional's
+        declared commitment words), or that repeat the question, are removed; the structure is dropped (no plan node, no skills, no capability) unless only a
+        repeated question was wrong, and what is left is plain advice, checked on its own words like any other step. A claim, a commitment or work the platform
+        refused is never given back. Nothing coherent left, nothing to give back."""
+
+        def salvage(step: Any, reasons: Sequence[str]) -> Any:
+            text = str(getattr(step, "text", "") or "").strip()
+            action = getattr(step, "action", None)
+            repeated = "REPEATED_QUESTION" in reasons
+            others = set(reasons) - {"REPEATED_QUESTION"}
+            if not text or action in ("ESCALATE", "CELEBRATE") or (action == "WAIT" and not repeated):
+                return None
+            removed: set[str] = set()
+            if others:
+                if not self._skill_catalogue:
+                    return None
+                status = {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills}
+                named = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
+                if action == "PLAN":
+                    removed = invalid_skills(self._skill_catalogue, named, done=set(verified), availability=status)
+                else:
+                    # An action the platform declined: the advice stands without the sentences about starting it (the capability's own skill and any skill named).
+                    capability = self._declaration.capabilities.get(str(getattr(step, "capability_id", "") or ""))
+                    removed = set(named) | ({capability.skill_id} if capability is not None and capability.skill_id else set())
+            kept = (
+                without_sentences_naming(text, removed, commitments if others else ())
+                if (removed or (others and commitments))
+                else text
+            )
+            if repeated:
+                kept = without_sentences_naming(kept, repeated_questions(text, asked, inputs.owner_said))
+            if len(kept) < MINIMUM_SALVAGED_CHARACTERS:
+                return None
+            if not others and action not in ("ASK", "WAIT"):
+                return replace(
+                    step, text=kept, ask_id=None, source="SALVAGE"
+                )  # only a question was wrong: the proposal itself stands
+            return replace(
+                step,
+                action="WAIT",
+                text=kept,
+                candidate_skills=(),
+                workstream_ref=None,
+                capability_id=None,
+                target=None,
+                purpose=None,
+                ask_id=None,
+                source="SALVAGE",
+            )
+
+        return salvage
+
+    def _holding(self, result: Any, wake: Any) -> tuple[str, ...]:
+        """A turn whose decision was refused and left no words must not end in silence. The customer gets one honest line that says an answer could not
+        be put together and that nothing was started, and asks for the message again; the record carries `HOLDING_RESPONSE`. A turn with no refused
+        decision (no record to explain the silence) is not given a line: the delivered journey planner runs as before."""
+        notes = {"EVIDENCE_REF_NORMALISED", "REASON_TRUNCATED", "ASK_ID_NOT_OFFERED"}
+        refused = [record for record in result.records if set((record.get("gate") or {}).get("refusals") or ()) - notes]
+        if not refused:
+            return ()
+        try:
+            line = self._declaration.text("undecided.line", wake.text_language)
+        except Exception:
+            return ()
+        if not line:
+            return ()
+        result.owner_lines.append({"kind": "HOLDING", "text": line})
+        gate = refused[-1]["gate"]
+        if isinstance(gate.get("refusals"), list) and "HOLDING_RESPONSE" not in gate["refusals"]:
+            gate["refusals"].append("HOLDING_RESPONSE")
+        return (line,)
+
+    def _skill_checks(self, inputs: TurnInputs, verified: Collection[str]) -> tuple[Callable[[Any], list[str]], ...]:
+        """The skill-plan governance of WC-228 (C): the model's candidate skills are checked against the professional's catalogue and what the platform
+        reports as available and done. With no catalogue (a runtime without the manifest) there is nothing to check against and no check is added."""
+        if not self._skill_catalogue:
+            return ()
+        return (
+            skill_plan_check(
+                self._skill_catalogue,
+                lambda: {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills},
+                lambda: set(verified),
+            ),
+        )
+
     def _history(
         self, served: Mapping[str, Any] | None, now: Any, relationship_id: str, inputs: TurnInputs
     ) -> list[dict[str, Any]]:
@@ -424,6 +565,130 @@ class EmployedLoopRuntime:
         return select_history(
             entries, owner_said=inputs.owner_said, goals=inputs.goals, workstreams=inputs.workstreams, decisions=inputs.decisions
         )
+
+    def _with_goal_focus(
+        self,
+        inputs: TurnInputs,
+        served: Mapping[str, Any] | None,
+        verified: Collection[str],
+        now: Any,
+        selected: bool = True,
+    ) -> TurnInputs:
+        """The inputs with the goal reading added when the professional's declaration switches it on, it has a skill catalogue and the goal-driven layers
+        are the ones selected for the turn; otherwise unchanged. Completed skills and waiting approvals count for a goal only through the goal, workstream
+        and skill links Business Platform served."""
+        if not selected or self._declaration.raw.get("intelligence", {}).get("goalFocus") != "on" or not self._skill_catalogue:
+            return inputs
+        return replace(
+            inputs,
+            goal_focus=tuple(
+                goal_focus(
+                    inputs.goals,
+                    self._skill_catalogue,
+                    availability_of(inputs.skills),
+                    [*verified, *scoped_verified_from_snapshot(served, now)],
+                    inputs.outcomes,
+                    pending=[*inputs.pending_items, *pending_from_snapshot(served, now)],
+                    now=now,
+                )
+            ),
+        )
+
+    def _with_expertise(self, port: EmployedModelPort, inputs: TurnInputs) -> tuple[TurnInputs, list[Consulted]]:
+        """Admitted skill expertise for this turn (WC-228): on only when the professional declares `intelligence.expertise` on, holds an index of admitted
+        assets and names the review statuses it allows (`intelligence.expertiseStatuses`; none by default, so a draft is never consulted unless the
+        professional's declaration says so). Two routes, neither exclusive (see skill_expertise): a shortlist the platform pre-loads from the turn's own
+        signals (goals, the goal reading, the owner's words now and earlier, what the platform knows of the business, unverified prerequisites), and the
+        reasoner's own request, answered in the same turn through the port. Which skills are admitted and how ready they are is read, never changed: consulting
+        a skill never lets it run. The returned list is what was consulted, and keeps growing if the reasoner asks."""
+        intelligence = self._declaration.raw.get("intelligence", {})
+        statuses = intelligence.get("expertiseStatuses")
+        consulted: list[Consulted] = []
+        if (
+            self._expertise is None
+            or intelligence.get("expertise") != "on"
+            or not isinstance(statuses, list)
+            or not statuses
+            or not inputs.skills
+        ):
+            return inputs, consulted
+        allowed = [str(item) for item in statuses]
+        index, skills = self._expertise, inputs.skills
+        signals = Signals(
+            latest=inputs.owner_said,
+            earlier=[
+                str(item.get("text", ""))
+                for item in inputs.history
+                if isinstance(item, Mapping) and item.get("class") == "OWNER_SAID"
+            ],
+            goals=inputs.goals,
+            focus=inputs.goal_focus,
+            business=[
+                str(item.get("value", ""))
+                for item in inputs.facts
+                if isinstance(item, Mapping)
+                and isinstance(item.get("value"), str)
+                and item.get("kind") in ("SAID", "OBSERVED", "CONFIRMED", "OWNER_SAID")
+            ],
+        )
+        try:
+            consulted.extend(index.shortlist(signals, skills, allowed))
+            available = index.available(skills, allowed, [item.skill_id for item in consulted])
+        except Exception:
+            logger.warning("Expertise selection failed: the turn goes on without it", exc_info=True)
+            return inputs, []
+
+        def loader(requested: Sequence[str]) -> list[dict[str, str]]:
+            """The reasoner's own request: the guidance of the skills it named that are consultable and not yet loaded."""
+            fetched = index.fetch(requested, skills, allowed, [item.skill_id for item in consulted])
+            consulted.extend(fetched)
+            return [item.for_request() for item in fetched]
+
+        port.use_expertise(loader)
+        if not consulted and not available:
+            return inputs, consulted
+        inputs = replace(inputs, expertise=tuple(item.for_request() for item in consulted), expertise_available=tuple(available))
+        port.use_inputs(inputs)
+        return inputs, consulted
+
+    def _with_turn_knowledge(
+        self, port: EmployedModelPort, inputs: TurnInputs, relationship_id: str, run_id: str, language: str, now: Any
+    ) -> TurnInputs:
+        """Dynamic domain knowledge for a customer-initiated turn, under the turn's own reservation (see turn_knowledge). Off unless the professional
+        declares `intelligence.knowledgeAcquisition` on, the step is composed and the acquisition layer is pinned; a turn it cannot help is unchanged."""
+        knowledge = self._turn_knowledge
+        if (
+            knowledge is None
+            or not knowledge.pin
+            or self._declaration.raw.get("intelligence", {}).get("knowledgeAcquisition") != "on"
+            or not inputs.goal_focus
+        ):
+            return inputs
+        calls = {"n": 0}
+
+        def complete(text: str) -> str | None:
+            calls["n"] += 1
+            if calls["n"] > MAXIMUM_KNOWLEDGE_CALLS:
+                raise TimeoutError
+            return port.complete(
+                text, language, relationship_id, run_id, KNOWLEDGE_STEP, calls["n"], layer=knowledge.pin, prefix="knowledge"
+            )
+
+        added, _acquired, _gaps = acquire_for_turn(
+            knowledge,
+            readings=inputs.goal_focus,
+            goals=inputs.goals,
+            facts=inputs.facts,
+            relationship_id=relationship_id,
+            today=(now if hasattr(now, "date") else datetime.now(timezone.utc)).date(),
+            now=now,
+            complete=complete,
+        )
+        if not added:
+            return inputs
+        inputs = replace(inputs, facts=(*added, *inputs.facts))
+        port.use_inputs(inputs)
+        return inputs
 
     def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
         """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
@@ -492,13 +757,24 @@ class EmployedLoopRuntime:
         discovered = None if found is None else set(eligible_ids(found))
         remembered = self._remembered(relationship_id, now, owner_said, served)
         verified, approved = skill_readiness_from_snapshot(served, now)
+        served_entries, served_fresh = history_from_snapshot(served, now, relationship_id)
+        asked = ask_from_snapshot(served, served_entries, now, served_fresh)
         inputs = replace(
             remembered,
             capability_lines={name: item.line for name, item in self._declaration.capabilities.items() if item.line},
             skills=self._admitted_skills(mandate, found, verified, satisfied, approved),
             history=self._history(served, now, relationship_id, remembered),
             observe_targets=tuple(offered),
+            settled_questions=tuple(settled_questions(asked)),
         )
+        # Goal-driven reasoning (WC-228 D): a reading of where each confirmed goal stands, from the platform's own records. Declared by the professional
+        # (`intelligence.goalFocus`), off unless declared on; it adds no authority and no store.
+        reasoner_pin, guard_pin, goal_driven = self._layer_pins.pair_for(served, relationship_id, now)
+        # The existing layers are never offered what only the goal-driven layers describe: the goal reading, skill planning (the PLAN action) and expertise
+        # consultation go to the goal-driven path alone, so a relationship without a confirmed goal is served exactly the existing configuration.
+        declaration = self._declaration if goal_driven else replace(self._declaration, actions=self._declared_actions)
+        # The goal reading goes only to the goal-driven layers that describe it; the existing layers never receive it.
+        inputs = self._with_goal_focus(inputs, served, verified, now, selected=goal_driven)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -513,20 +789,25 @@ class EmployedLoopRuntime:
             builder=ReasoningRequestBuilder(str(self._declaration.raw.get("agentType", "")), str(mandate.professional_version)),
             inputs=inputs,
             eligible=lambda: [
-                item for item in eligible_capabilities(self._declaration, eligibility) if discovered is None or item in discovered
+                item for item in eligible_capabilities(declaration, eligibility) if discovered is None or item in discovered
             ],
-            actions=self._declaration.actions,
-            layer=self._layer_pins.reasoner_for(served),
+            actions=declaration.actions,
+            layer=reasoner_pin,
         )
+        inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
+        consulted: list[Consulted] = []
+        if goal_driven:
+            inputs, consulted = self._with_expertise(port, inputs)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
+        guards = self._guards_for(domain)
         gate = TextGate(
-            self._guards_for(domain),
+            guards,
             self._declaration.texts,
             policy,
             ModelSemanticClassifier(
                 port,
-                layer=self._layer_pins.guard,
+                layer=guard_pin,
                 context=lambda: {
                     "ownerSaid": inputs.owner_said,
                     "facts": [
@@ -538,9 +819,17 @@ class EmployedLoopRuntime:
                         for item in inputs.skills
                         if isinstance(item, Mapping) and item.get("skillId")
                     ],
+                    "goals": _goal_lines(inputs.goals),
+                    "earlierOwnerSaid": [
+                        str(item.get("text", ""))
+                        for item in inputs.history
+                        if isinstance(item, Mapping) and item.get("class") == "OWNER_SAID"
+                    ],
                 },
             ),
             self._counter,
+            support=lambda: _supporting_text(inputs),
+            repeats=lambda text: repeated_questions(text, asked, inputs.owner_said),
         )
         digesting = DigestingModel(port)
         spend: Any = NoCostedSteps()
@@ -554,7 +843,7 @@ class EmployedLoopRuntime:
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)
         planner = build_employed_planner(
-            self._declaration,
+            declaration,
             text_gate=gate,
             observation=self._observation,
             spend=spend,
@@ -570,11 +859,15 @@ class EmployedLoopRuntime:
             step_checks=(
                 learned_from_check(lambda: citable),
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
+                *self._skill_checks(inputs, verified),
             ),
+            salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
         lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
+        if not lines:
+            lines = self._holding(result, wake)
         if not lines:
             raise LoopOff("NO_OWNER_WORDS")
         binding = binding_from_envelope(
@@ -645,7 +938,87 @@ class EmployedLoopRuntime:
             verdicts,
             reasoning_spend,
             list(port.owner_points),
+            [item.for_record() for item in consulted],
+            [list(found) for found in getattr(gate, "advisories", [])],
         )
+
+
+_PERCENT_KEY_WORDS = frozenset({"rate", "percent", "percentage", "share", "ratio", "conversion"})
+_RATING_KEY_WORDS = frozenset({"rating", "ratings", "score", "stars"})
+_CURRENCY_KEY_WORDS = frozenset(
+    {"price", "prices", "cost", "costs", "fee", "fees", "budget", "revenue", "amount", "spend", "salary", "rent", "rupees"}
+)
+
+
+def _scalars(value: Any, depth: int = 0) -> list[str]:
+    """Every string and number a record value holds, however it is nested; a number is written as a number so a figure can be recognised in it."""
+    if isinstance(value, bool) or value is None or depth > 3:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (int, float)):
+        return [format(value, "g") if isinstance(value, float) else str(value)]
+    if isinstance(value, Mapping):
+        return [text for item in list(value.values())[:20] for text in _scalars(item, depth + 1)]
+    if isinstance(value, (list, tuple)):
+        return [text for item in list(value)[:20] for text in _scalars(item, depth + 1)]
+    return []
+
+
+def _fact_lines(item: Mapping[str, Any]) -> list[str]:
+    """A fact as the words a figure can be matched against, so the figure keeps the kind of quantity its key names: 'rating' 4.1 reads 'rating 4.1' (a
+    rating), 'review_count' 112 reads '112 review count' (a count of reviews, never of patients), a price-like key gives a currency amount and a
+    rate-like key a percentage."""
+    words = str(item.get("key", "")).replace("_", " ").replace(".", " ").strip()
+    named = set(words.lower().split())
+    lines = []
+    for scalar in _scalars(item.get("value")):
+        if not scalar.replace(",", "").replace(".", "", 1).isdigit():
+            lines.append(f"{words} {scalar}".strip())
+        elif named & _CURRENCY_KEY_WORDS:
+            lines.append(f"{words} \u20b9{scalar}")
+        elif named & _PERCENT_KEY_WORDS:
+            lines.append(f"{words} {scalar}%")
+        elif named & _RATING_KEY_WORDS:
+            lines.append(f"{words} {scalar}")
+        else:
+            lines.append(f"{scalar} {words}".strip())
+    return lines
+
+
+def _goal_lines(goals: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Each confirmed goal as one plain line of what the platform recorded about it, so a restatement of it is supported."""
+    lines = []
+    for goal in goals:
+        if not isinstance(goal, Mapping):
+            continue
+        parts = [str(goal.get("line") or "")]
+        for label, key in (
+            ("from", "baseline"),
+            ("target", "target"),
+            ("measured as", "measure"),
+            ("priority", "priority"),
+            ("by", "deadline"),
+        ):
+            if goal.get(key) not in (None, ""):
+                parts.append(f"{label} {goal[key]}")
+        lines.append(", ".join(part for part in parts if part))
+    return lines
+
+
+def _supporting_text(inputs: TurnInputs) -> list[str]:
+    """Everything this relationship's records can support a figure with: what the owner said now and earlier, and the facts, goals, workstreams,
+    decisions, lessons and corrections the platform holds, including figures held as numbers and figures inside a structured value."""
+    texts = [inputs.owner_said]
+    for item in inputs.facts:
+        if isinstance(item, Mapping):
+            texts += _fact_lines(item)
+            texts += [value for key, value in item.items() if key != "value" and isinstance(value, str)]
+    for group in (inputs.goals, inputs.workstreams, inputs.decisions, inputs.lessons, inputs.corrections, inputs.history):
+        for item in group:
+            if isinstance(item, Mapping):
+                texts += [text for value in item.values() for text in _scalars(value)]
+    return texts
 
 
 def lines_text(lines: Sequence[str]) -> str:

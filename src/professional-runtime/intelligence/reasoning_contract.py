@@ -29,6 +29,15 @@ MAXIMUM_SKILL_LINE_CHARACTERS = (
 )
 MAXIMUM_ADMITTED_SKILLS = 60
 MAXIMUM_OBSERVABLE_TARGETS = 12  # what the planner offers to read this turn; an OBSERVE may name only one of these
+MAXIMUM_SETTLED_QUESTIONS = 8
+GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "unit", "cadence", "deadline", "priority")
+MAXIMUM_GOAL_FOCUS = 15
+MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
+MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request can carry; the professional's own bound (default 3) is lower and is a resource default
+MAXIMUM_EXPERTISE_CHARACTERS = 4000
+MAXIMUM_EXPERTISE_AVAILABLE = 60
+MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
+MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS = 240
 MAXIMUM_SKILL_LINKS = 12
 # Earlier conversation is its own member: the fact-size limit above is unchanged and does not apply to it.
 MAXIMUM_HISTORY_ITEMS = 80  # the character budget is the real bound; this only stops a pathological store
@@ -77,13 +86,17 @@ REQUEST_KEYS = frozenset(
         "observableTargets",
         "admittedSkills",
         "history",
+        "settledQuestions",
+        "goalFocus",
+        "expertise",
+        "expertiseAvailable",
         "limits",
         "policyContext",
     }
 )
 _FACT_KEYS = ("kind", "key", "value", "evidenceRef", "observedAt", "freshness")
 _ITEM_KEYS = {
-    "goals": ("id", "line", "status"),
+    "goals": ("id", "line", "status", "skill", "baseline", "target", "measure", "unit", "cadence", "deadline", "priority"),
     "decisions": ("id", "line", "decidedAt"),
     "workstreams": ("id", "line", "state"),
     "lessons": ("lessonId", "line", "skill", "evidenceRef"),
@@ -199,6 +212,24 @@ class TurnInputs:
         Mapping[str, Any]
     ] = ()  # {target, capabilityId, purpose}: the sources the planner offers to read, none when it offers none
     unavailable: Sequence[str] = ()
+    settled_questions: Sequence[
+        str
+    ] = ()  # questions the owner already answered and that are still fresh: the reasoner must not ask them again
+    goal_focus: Sequence[
+        Mapping[str, Any]
+    ] = ()  # where each confirmed goal stands and the next meaningful step, derived from the platform's own records (goal_progress.goal_focus)
+    outcomes: Sequence[
+        Mapping[str, Any]
+    ] = ()  # the ledger's reconciled outcomes as the platform served them: read to derive goal focus, never sent as they are
+    pending_items: Sequence[
+        Mapping[str, Any]
+    ] = ()  # pending entries with the goal, workstream and skill they belong to, as the platform served them: read to scope approvals, never sent as they are
+    expertise: Sequence[
+        Mapping[str, Any]
+    ] = ()  # admitted guidance consulted for this turn ({skillId, execution, guidance}): advice only, it changes no skill's `execution` and grants no authority
+    expertise_available: Sequence[
+        Mapping[str, Any]
+    ] = ()  # the other skills whose expertise the reasoner may ask for in this turn ({skillId, about}): a catalogue, never guidance
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -295,7 +326,52 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
-        assert set(request) == REQUEST_KEYS
+        # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
+        for goal in request["goals"]:  # type: ignore[attr-defined]
+            for key in GOAL_OPTIONAL_KEYS:
+                if goal.get(key) is None:
+                    goal.pop(key, None)
+        focus = [self._focus(item, tokens) for item in list(inputs.goal_focus)[:MAXIMUM_GOAL_FOCUS] if isinstance(item, Mapping)]
+        if focus:
+            request["goalFocus"] = focus
+        # present only when there is something settled, so a turn with none is byte for byte the request it was before
+        settled = [tokens.scrub(str(item))[:MAXIMUM_SETTLED_QUESTION_CHARACTERS] for item in inputs.settled_questions][
+            :MAXIMUM_SETTLED_QUESTIONS
+        ]
+        if settled:
+            request["settledQuestions"] = settled
+        # present only when guidance was consulted, so a turn that consulted none is byte for byte the request it was before
+        guidance = [
+            {
+                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                "execution": str(item["execution"]) if _REASON_WORD.fullmatch(str(item.get("execution", ""))) else "UNKNOWN",
+                "guidance": tokens.scrub(str(item["guidance"]))[:MAXIMUM_EXPERTISE_CHARACTERS],
+            }
+            for item in list(inputs.expertise)[:MAXIMUM_EXPERTISE_SKILLS]
+            if isinstance(item, Mapping) and isinstance(item.get("skillId"), str) and str(item.get("guidance", "")).strip()
+        ]
+        if guidance:
+            request["expertise"] = guidance
+        available = [
+            {
+                "skillId": str(item["skillId"])[:MAXIMUM_LINE_CHARACTERS],
+                **(
+                    {"about": tokens.scrub(str(item["about"]))[:MAXIMUM_EXPERTISE_ABOUT_CHARACTERS]}
+                    if str(item.get("about", "")).strip()
+                    else {}
+                ),
+                **(
+                    {"consultWhen": tokens.scrub(str(item["consultWhen"]))[:MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS]}
+                    if str(item.get("consultWhen", "")).strip()
+                    else {}
+                ),
+            }
+            for item in list(inputs.expertise_available)[:MAXIMUM_EXPERTISE_AVAILABLE]
+            if isinstance(item, Mapping) and isinstance(item.get("skillId"), str)
+        ]
+        if available:
+            request["expertiseAvailable"] = available
+        assert set(request) <= REQUEST_KEYS
         return request
 
     @staticmethod
@@ -314,6 +390,9 @@ class ReasoningRequestBuilder:
         for key in ("execution", "maturity"):
             if isinstance(raw.get(key), str) and _REASON_WORD.fullmatch(str(raw[key])):
                 view[key] = raw[key]
+        if "state" in raw:
+            # the skill's own recorded outcome for this business (the platform's reading, never the model's): the same closed words as a prerequisite's state
+            view["state"] = _need_state(raw)
         waiting = [
             str(item)
             for item in list(raw.get("waitingFor") or ())[:MAXIMUM_SKILL_LINKS]
@@ -396,6 +475,43 @@ class ReasoningRequestBuilder:
     def _item(self, raw: Mapping[str, Any], allowed: Sequence[str], tokens: ContactTokens) -> dict[str, Any]:
         return {name: self._scalar(raw.get(name), tokens, words=name in _WORD_KEYS) for name in allowed}
 
+    @staticmethod
+    def _focus(item: Mapping[str, Any], tokens: ContactTokens) -> dict[str, Any]:
+        """One goal reading, through the same scrub as every other member: closed state words, the goal's id, the next step and at most three reasons."""
+        reading: dict[str, Any] = {
+            key: item[key] for key in ("goalId", "state", "skill", "reason", "missing", "verifiedSteps", "plan") if item.get(key)
+        }
+        # no default move is sent: the reasoner chooses among `options` (the platform keeps its own `next` for validation and ordering)
+        if item.get("observedOutcome") in ("NONE", "OBSERVED"):
+            reading["observedOutcome"] = item["observedOutcome"]
+        if isinstance(item.get("blockedBy"), list):
+            reading["blockedBy"] = [
+                {key: str(value)[:64] for key, value in block.items() if key in ("kind", "skill", "neededBy")}
+                for block in item["blockedBy"][:3]
+                if isinstance(block, Mapping)
+            ]
+        if item.get("line"):
+            reading["line"] = tokens.scrub(str(item["line"]))[:MAXIMUM_LINE_CHARACTERS]
+        for key in ("priority", "measurement", "deadlineInDays"):
+            if item.get(key) is not None:
+                reading[key] = str(item[key])[:24]
+        if item.get("summary"):
+            reading["summary"] = True
+        for key, names in (
+            ("blockers", ("kind", "skill", "about")),
+            ("options", ("kind", "skill", "about", "why")),
+            ("evidenceRejected", ("metric", "why")),
+        ):
+            if isinstance(item.get(key), list):
+                reading[key] = [
+                    {name: str(value)[:96] for name, value in entry.items() if name in names}
+                    for entry in item[key][:4]
+                    if isinstance(entry, Mapping)
+                ]
+        if "evidence" in item and isinstance(item["evidence"], Mapping):
+            reading["evidence"] = {key: str(value)[:48] for key, value in item["evidence"].items() if key in ("metric", "value")}
+        return reading
+
 
 def decision_schema() -> dict[str, Any]:
     """The closed shape of `waooaw.decision-proposal/v2` as the model is told it. Authority, entitlement and permission are never fields."""
@@ -420,6 +536,7 @@ def decision_schema() -> dict[str, Any]:
                 "escalateTo",
                 "learnedFrom",
                 "ownerPoints",
+                "needsExpertise",
             }
         ),
         "escalateTo": ["OWNER", "GUARDIAN", "OPERATOR"],

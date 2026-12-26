@@ -95,9 +95,23 @@ def test_a_question_is_delivered_without_a_registered_card_and_still_goes_throug
     )
 
 
-def test_a_question_that_names_an_unregistered_question_id_is_still_refused() -> None:
-    with pytest.raises(LoopOff, match="NO_OWNER_WORDS"):
-        shown([v2("ASK", text=QUESTION, askId="ask_nobody_registered", reason="r")] * 2)
+def test_a_question_that_names_an_unregistered_question_id_is_asked_as_a_plain_question() -> None:
+    """WC-228 C7 F3: the request lists no question ids, so an id the model made up is dropped (and recorded) and its words reach the customer through the
+    same text gate. This replaces the earlier rule that the whole step was refused and the customer heard nothing."""
+    outcome, _generation, _policy = shown([v2("ASK", text=QUESTION, askId="ask_nobody_registered", reason="r")])
+
+    assert outcome.lines == (QUESTION,)
+    assert "ASK_ID_NOT_OFFERED" in outcome.result.records[0]["gate"]["refusals"]
+    assert [line["kind"] for line in outcome.result.owner_lines] == ["TEXT"] and not outcome.result.ask_card
+
+
+HOLDING_START = "I could not put a clear answer together just now, and I have not started anything."
+
+
+def test_a_question_with_an_unregistered_id_and_no_words_gets_the_holding_line_not_silence() -> None:
+    outcome, _generation, _policy = shown([v2("ASK", text=None, askId="ask_nobody_registered", reason="r")] * 2)
+    assert len(outcome.lines) == 1 and outcome.lines[0].startswith(HOLDING_START) and not outcome.result.ask_card
+    assert "HOLDING_RESPONSE" in outcome.result.records[-1]["gate"]["refusals"]
 
 
 def test_a_recommendation_of_an_eligible_capability_reaches_the_customer() -> None:
@@ -108,8 +122,10 @@ def test_a_recommendation_of_an_eligible_capability_reaches_the_customer() -> No
 
 
 def test_a_recommendation_of_a_capability_that_is_not_eligible_is_refused_and_its_words_are_not_shown() -> None:
-    with pytest.raises(LoopOff, match="NO_OWNER_WORDS"):
-        shown([v2("PROPOSE", capabilityId="NOT_A_CAPABILITY", purpose="x", text=RECOMMENDATION, reason="r")] * 2)
+    outcome, _generation, _policy = shown(
+        [v2("PROPOSE", capabilityId="NOT_A_CAPABILITY", purpose="x", text=RECOMMENDATION, reason="r")] * 2
+    )
+    assert RECOMMENDATION not in " ".join(outcome.lines) and outcome.lines[0].startswith(HOLDING_START)
 
 
 def test_a_reply_that_is_not_a_json_object_is_repaired_once_and_not_treated_as_no_answer() -> None:
@@ -119,9 +135,27 @@ def test_a_reply_that_is_not_a_json_object_is_repaired_once_and_not_treated_as_n
     assert len(requests) == 2 and requests[1]["policyContext"]["notes"] == ["PROPOSAL_SHAPE"]
 
 
-def test_a_reply_that_stays_malformed_after_the_repair_still_hands_the_turn_back() -> None:
-    with pytest.raises(LoopOff, match="NO_OWNER_WORDS"):
-        shown(["not an object", "still not an object"])
+def test_a_reply_that_stays_malformed_after_the_repair_gets_the_holding_line_and_starts_nothing() -> None:
+    outcome, _generation, _policy = shown(["not an object", "still not an object"])
+    assert len(outcome.lines) == 1 and outcome.lines[0].startswith(HOLDING_START)
+    assert not outcome.result.ask_card and not any(record.get("tools") for record in outcome.result.records)
+
+
+def test_an_unambiguous_format_slip_is_put_right_and_recorded_and_the_advice_reaches_the_customer() -> None:
+    slipped = v2("WAIT", text=ADVICE, reason="r" * 400)
+    slipped["evidenceRef"] = []
+    outcome, _generation, _policy = shown([slipped])
+    gate = outcome.result.records[-1]["gate"]
+    assert outcome.lines == (ADVICE,) and gate["repairs"] == 0
+    assert {"REASON_TRUNCATED"} <= set(gate["refusals"])
+
+
+def test_an_ambiguous_or_unknown_key_is_still_refused() -> None:
+    sloppy = v2("WAIT", text=ADVICE, reason="r")
+    sloppy["evidenceRef"] = ["a"]
+    sloppy["evidenceRefs"] = ["b"]
+    outcome, _generation, _policy = shown([sloppy, v2("WAIT", text=ADVICE, reason="r", surprise="x")])
+    assert outcome.lines[0].startswith(HOLDING_START)
 
 
 def test_a_refused_answer_is_repaired_once_with_the_reasons_and_only_the_repair_reaches_the_customer() -> None:

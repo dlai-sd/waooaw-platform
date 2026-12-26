@@ -17,11 +17,16 @@ import re
 import time
 import uuid
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
-from intelligence.engagement_policy import TEXT_REASONS, EngagementPolicy, TrialEngagementPolicy
+from intelligence.engagement_policy import (
+    EXECUTION_REFUSAL_REASONS,
+    TEXT_REASONS,
+    EngagementPolicy,
+    TrialEngagementPolicy,
+)
 from planner_declaration import ACTIONS, Capability, PlannerDeclaration
 from trial_chase import ChaseDecision, ChasePolicy, ChasePrefs, MomentPolicy, MomentVerdict
 from trial_measure import KIND_OBSERVE, MEASURES
@@ -48,6 +53,9 @@ logger = logging.getLogger(__name__)
 
 EVENT_TYPE = "planner.turn"
 SCHEMA_VERSION = "1.0"
+# What a refused step may still give back as advice: what it would have started, or a question it asked again. Every other reason (consent, another
+# relationship, the step cap, the words themselves) leaves the refusal as it was.
+SALVAGEABLE_REASONS = EXECUTION_REFUSAL_REASONS | frozenset({"REPEATED_QUESTION"})
 FORBIDDEN_RECORD_KEYS = frozenset({"text", "message", "completion", "prompt"})
 STOP_REASONS = ("EMERGENCY_STOP", "KILL_SWITCH", "PLANNER_SWITCH_OFF", "STOP_UNKNOWN")
 _PROPOSAL_KEYS = frozenset({"action", "capabilityId", "target", "purpose", "askId", "moment", "text"})
@@ -159,6 +167,79 @@ class ProposedStep:
     workstream_ref: str | None = None
     escalate_to: str | None = None
     learned_from: tuple[str, ...] = ()
+
+
+def _conversational_ask(step: ProposedStep | None, context: PlannerContext) -> tuple[ProposedStep | None, list[str]]:
+    """A v2 ASK that carries the question in its own words is a conversational question even when the model also filled `askId` with an identifier the
+    platform never offered (the request lists none): the id is dropped, the words go through the same text gate, linter and policy, and no ask card is
+    created. An ASK with no words, or with an offered id, is untouched. The dropped id is recorded as `ASK_ID_NOT_OFFERED` so the record shows it."""
+    if (
+        step is None
+        or step.action != "ASK"
+        or step.schema_version != 2
+        or step.ask_id is None
+        or not (step.text and step.text.strip())
+        or step.ask_id in {ask.ask_id for ask in context.asks}
+    ):
+        return step, []
+    return replace(step, ask_id=None), ["ASK_ID_NOT_OFFERED"]
+
+
+def normalise_v2(raw: Any) -> tuple[Any, list[str]]:
+    """Format slips that carry no ambiguity are put right before the closed schema is applied, and each correction is recorded: the singular
+    `evidenceRef` is the same field as `evidenceRefs` (a string becomes a one-item list; it is refused when both are present and differ), a `reason`
+    over the length limit is cut at a word boundary (the rationale is internal, never shown, and still passes the linter), `candidateSkills` given as
+    objects that name a skill outright become the list of ids, and a payload that only left out `schemaVersion` is read as version 2 when everything else
+    is the v2 contract. None of this adds authority: an unknown key, a wrong type, another version number, an action outside the closed list, an object
+    that is not an explicit skill id, or any evidence, safety, prerequisite or authority check is exactly as strict as before."""
+    if not isinstance(raw, Mapping):
+        return raw, []
+    fixed, notes = dict(raw), []
+    if "evidenceRef" in fixed:
+        single = fixed["evidenceRef"]
+        items = [single] if isinstance(single, str) else single
+        if isinstance(items, (list, tuple)) and all(isinstance(item, str) for item in items):
+            existing = fixed.get("evidenceRefs")
+            if existing is None or list(existing) == list(items):
+                fixed["evidenceRefs"] = list(items)
+                del fixed["evidenceRef"]
+                notes.append("EVIDENCE_REF_NORMALISED")
+    reason = fixed.get("reason")
+    if isinstance(reason, str) and len(reason) > MAXIMUM_REASON_CHARACTERS:
+        cut = reason[:MAXIMUM_REASON_CHARACTERS]
+        fixed["reason"] = (cut.rsplit(" ", 1)[0] if " " in cut[MAXIMUM_REASON_CHARACTERS // 2 :] else cut).rstrip(" ,;:-")
+        notes.append("REASON_TRUNCATED")
+    skills = fixed.get("candidateSkills")
+    if isinstance(skills, (list, tuple)) and skills and any(isinstance(item, Mapping) for item in skills):
+        ids = [_explicit_skill_id(item) for item in skills]
+        if all(ids) and len(set(ids)) == len(ids):
+            fixed["candidateSkills"] = ids
+            notes.append("CANDIDATE_SKILLS_NORMALISED")
+    if "schemaVersion" not in fixed and _is_unambiguous_v2(fixed):
+        fixed["schemaVersion"] = 2
+        notes.append("SCHEMA_VERSION_ASSUMED")
+    return fixed, notes
+
+
+_V2_MARKER_KEYS = ("reason", "expected", "uncertainty", "evidenceRefs")
+
+
+def _explicit_skill_id(item: Any) -> str | None:
+    """A skill given as an object is the same skill only when the object names it outright: a plain string `skillId` and nothing but the readiness `state`
+    the request showed beside it. Anything else (another key, a missing or empty id, a non-text id) is not read."""
+    if isinstance(item, str) and item.strip():
+        return item
+    if isinstance(item, Mapping) and set(item) <= {"skillId", "state"}:
+        value = item.get("skillId")
+        if isinstance(value, str) and value.strip() and value == value.strip():
+            return value
+    return None
+
+
+def _is_unambiguous_v2(raw: Mapping[str, Any]) -> bool:
+    """A payload that left out only `schemaVersion` is read as version 2 when everything else is the v2 contract: no key outside it, an action from the closed
+    list, and every v2-only key (`reason`, `expected`, `uncertainty`, `evidenceRefs`) present. A payload that names any other version is never rewritten."""
+    return not (set(raw) - PROPOSAL_V2_KEYS) and raw.get("action") in ACTIONS and all(key in raw for key in _V2_MARKER_KEYS)
 
 
 def _parse_v2(raw: Mapping[str, Any], source: str) -> tuple[ProposedStep | None, list[str]]:
@@ -679,6 +760,9 @@ class TurnPlanner:
         refusals: list[str] = []
         repairs = 0
         step: ProposedStep | None = None
+        first_step: ProposedStep | None = None
+        first_reasons: list[str] = []
+        final_reasons: list[str] = []
         try:
             raw = (
                 self._model.propose(self._model_context(wake, run_id, index, context, declined, cap))
@@ -686,22 +770,42 @@ class TurnPlanner:
                 else None
             )
             if raw is not None and self._model is not None:
+                noted: list[str] = []
+                if self._schema == 2:
+                    raw, noted = normalise_v2(raw)
                 proposed, shape = parse_proposal(raw, schema=self._schema)
+                proposed, dropped = _conversational_ask(proposed, context)
+                refusals += [*noted, *dropped]
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
                 if verdict.accepted:
                     step = proposed
                 else:
                     refusals += verdict.reasons
+                    first_step, first_reasons = proposed, list(verdict.reasons)
+                    final_reasons = list(verdict.reasons)
                     repairs = 1
-                    repaired, shape = parse_proposal(
-                        self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), verdict.reasons),
-                        schema=self._schema,
-                    )
+                    detail = getattr(self._policy, "repair_detail", None)
+                    told = [*verdict.reasons, *(detail(proposed) if detail is not None and proposed is not None else ())]
+                    again = self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), told)
+                    noted = []
+                    if self._schema == 2:
+                        again, noted = normalise_v2(again)
+                    repaired, shape = parse_proposal(again, schema=self._schema)
+                    repaired, dropped = _conversational_ask(repaired, context)
+                    refusals += [*noted, *dropped]
                     verdict = self._check(repaired, shape, wake, index, cap, context, known)
                     if verdict.accepted:
                         step = repaired
                     else:
                         refusals += verdict.reasons
+                        final_reasons = list(verdict.reasons)
+                        step, extra = self._salvage(repaired or proposed, verdict.reasons, wake, index, cap, context, known)
+                        if step is None and first_step is not None and first_reasons:
+                            # the repair failed for a reason that cannot be salvaged: the first attempt's advice may still stand without what it was refused for
+                            step, again_extra = self._salvage(first_step, first_reasons, wake, index, cap, context, known)
+                            extra = extra or again_extra
+                        refusals += extra
+                        final_reasons += [reason for reason in extra if reason in TEXT_REASONS]
         except TimeoutError:
             return self._wait(wake, run_id, index, "TIMEOUT", context, result, "wait.line"), True
         except ModelStopped as stopped:
@@ -724,7 +828,8 @@ class TurnPlanner:
             late = self._stop.reason(relationship)
             if late is not None:
                 return self._stopped(wake, run_id, index, late, result), True
-        said = [reason for reason in dict.fromkeys(refusals) if reason in TEXT_REASONS]
+        # The owner is told about the LAST attempt: what the repair still broke, not what the first attempt did and the repair mended.
+        said = [reason for reason in dict.fromkeys(final_reasons if repairs else refusals) if reason in TEXT_REASONS]
         if step is None and said:
             return self._refuse_text(wake, run_id, index, said, context, result, refusals, repairs), True
         if step is None:
@@ -764,6 +869,35 @@ class TurnPlanner:
                 )
             step, verdict = ProposedStep("WAIT", source="SCORER"), GateVerdict(True)
         return await self._execute(wake, run_id, index, step, verdict, context, run_facts, observed, refusals, repairs, result)
+
+    def _salvage(
+        self,
+        refused: ProposedStep | None,
+        reasons: Sequence[str],
+        wake: Wake,
+        index: int,
+        cap: int,
+        context: PlannerContext,
+        known: Collection[str],
+    ) -> tuple[ProposedStep | None, list[str]]:
+        """A step refused ONLY for the structure of its plan (an invalid skill sequence) still held advice. The policy may give back that advice as a plain
+        advice step with what the refusal was about removed; it then passes the same gate as any step (text gate, linter, policy), so nothing the plan could
+        start is started and no unsafe wording is shown. Any other refusal, or a policy with no way to salvage, leaves the step refused as before.
+        Returns the step (or None) and the reasons to add to the record: the downgrade, or the text reasons that stopped it."""
+        hook = getattr(self._policy, "salvage", None)
+        if hook is None or refused is None or not reasons or not set(reasons) <= SALVAGEABLE_REASONS:
+            return None, []
+        try:
+            advice = hook(refused, reasons)
+        except Exception:
+            logger.warning("Plan salvage raised: the refusal stands", exc_info=True)
+            return None, []
+        if advice is None:
+            return None, []
+        verdict = self._check(advice, [], wake, index, cap, context, known)
+        if verdict.accepted:
+            return advice, ["QUESTION_REMOVED_AS_REPEAT" if "REPEATED_QUESTION" in reasons else "PLAN_DOWNGRADED_TO_ADVICE"]
+        return None, [reason for reason in verdict.reasons if reason in TEXT_REASONS]
 
     def _check(
         self,
