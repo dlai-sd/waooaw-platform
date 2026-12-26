@@ -13,7 +13,7 @@ from intelligence.skill_planning import plan_for, replan, shortlist, validate_se
 from intelligence.skill_readiness import RUNNABLE_NOW, skill_catalogue_from
 
 ROOT = Path(__file__).resolve().parents[2]
-GOLD = ROOT / "tests/fixtures/professional-evaluation/skills/wc228-gold-skill-scenarios.v1.json"
+GOLD = ROOT / "tests/fixtures/skill-intelligence/wc228-gold-skill-scenarios.v1.json"
 CONTRACTS = ROOT / "src/digital-marketing-agent/contracts"
 LIMIT = 5
 
