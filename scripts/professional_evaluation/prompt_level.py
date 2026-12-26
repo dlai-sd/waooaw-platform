@@ -361,7 +361,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             WAOOAW_VISIBLE_LEAN4,
             WAOOAW_VISIBLE_A,
             WAOOAW_VISIBLE_MIXED,
-            WAOOAW_MEMORY_OFF,
+            WAOOAW_VISIBLE_CORRECTED_GD,
             WAOOAW_MEMORY_ON,
             *GOAL_CONDITIONS,
         ),
@@ -770,6 +770,8 @@ WAOOAW_VISIBLE_A = "WAOOAW runtime, customer-visible, WC-228 increment A candida
 L4_V8_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v8.md"
 # Evaluation-only binding (second-provider diagnosis): the round-4 layers unchanged, the reasoner on the run's provider and the guard classifier on Gemini.
 WAOOAW_VISIBLE_MIXED = "WAOOAW runtime, customer-visible, mixed pairing (reasoner on the run provider, guard on Gemini)"
+# The corrected goal-driven candidate on the ordinary regression scenarios (no goal data): what A12 compares with the frozen baselines. Unpublished.
+WAOOAW_VISIBLE_CORRECTED_GD = "WAOOAW runtime, customer-visible, corrected candidate (L4 @10, guard v6) on regression scenarios"
 GUARD_V5_FILE = ROOT / "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md"
 # The owner-memory evaluation conditions: the same candidates (L3 v3, guard v5); memory off names L4 v6, memory on names L4 v7 (the owner-points text) and reads stored memory.
 WAOOAW_MEMORY_OFF = "WAOOAW runtime, owner memory disabled (L4 v6)"
@@ -786,6 +788,7 @@ LEAN_SETS = {
     WAOOAW_VISIBLE_LEAN4: (L4_V6_FILE, GUARD_V5_FILE),
     WAOOAW_VISIBLE_A: (L4_V8_FILE, GUARD_V5_FILE),
     WAOOAW_VISIBLE_MIXED: (L4_V6_FILE, GUARD_V5_FILE),
+    WAOOAW_VISIBLE_CORRECTED_GD: (L4_V10_FILE, GUARD_V6_FILE),
 }
 # The goal-driven conditions: (reasoner layer, guard, goal reading on).
 GOAL_SETS = {

@@ -72,4 +72,16 @@ def test_the_corrected_candidate_carries_the_new_layers_the_guard_context_and_no
     context = json.loads(guards[0]["user"])["context"]
     assert any("target 30 calls a week" in line for line in context["goals"])
     budgets = [fact for fact in json.loads(reasoning[0]["user"])["facts"] if fact["key"] == "monthly_budget_inr"]
-    assert {fact["value"]: fact["freshness"] for fact in budgets} == {"12000": "CURRENT"}  # the superseded 15000 is not sent at all
+    assert {fact["value"]: fact["freshness"] for fact in budgets} == {
+        "12000": "CURRENT"
+    }  # the superseded 15000 is not sent at all
+
+
+def test_the_corrected_candidate_runs_on_the_ordinary_regression_scenarios(tmp_path: Path) -> None:
+    record, (_subject, transport) = _run(
+        tmp_path, _decision(), condition=prompt_level.WAOOAW_VISIBLE_CORRECTED_GD, scenario_id="wave1-B11"
+    )
+
+    systems = {item["system"][:40] for item in transport.seen}
+    assert record["status"] == "COMPLETED" and any("professional_reasoner@10" in item["system"] for item in transport.seen)
+    assert any(system.startswith("# professional_guard@6") for system in systems)
