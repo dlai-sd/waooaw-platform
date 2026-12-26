@@ -49,6 +49,11 @@ def wire(name: str) -> dict[str, Any]:
     return json.loads(text.replace("<goalId>", "goal-1").replace("<artifactId>", "artifact-1"))
 
 
+def _goal_id(snapshot: dict[str, Any]) -> str:
+    """The goal's id as BP issued it (the fixtures carry real ids, which change when the BP test is run again)."""
+    return str(snapshot["kinds"]["goals"][0]["id"])
+
+
 class BpAlerts:
     """What the real BP declaration route enforces on the body (its closed key set), so a body BP would refuse fails here too."""
 
@@ -89,7 +94,7 @@ def test_the_wake_engages_on_what_bp_serves_and_the_declaration_is_a_body_bp_acc
     assert (
         body["source"] == "GOAL_ENGAGEMENT"
         and body["signal"] == "NUDGE"
-        and body["goalRef"] == "goal-1"
+        and body["goalRef"] == _goal_id(wire("engagement-context-2-preferences")["snapshot"])
         and body["nextKind"] == "PROPOSE_SKILL"
     )
     assert body["period"] == outcome.key
@@ -127,7 +132,7 @@ def _reading(name: str, minutes_after: int) -> dict[str, Any]:
     inputs = replace(inputs, skills=[{"skillId": skill, "execution": RUNNABLE_NOW} for skill in boundary.CATALOGUE])
     verified = {row["skillId"] for row in served["readiness"]["skills"] if row["state"] == "VERIFIED_OUTCOME"}
     reading = handler._with_goal_focus(inputs, served, verified, now).goal_focus
-    return next(item for item in reading if item["goalId"] == "goal-1")
+    return next(item for item in reading if item["goalId"] == _goal_id(served))
 
 
 def test_a_conversation_turn_reads_the_goal_exactly_as_bp_serves_it() -> None:

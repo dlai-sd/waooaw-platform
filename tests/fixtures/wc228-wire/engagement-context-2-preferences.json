@@ -1,11 +1,11 @@
 {
   "snapshot": {
-    "generatedAt": "2026-12-10T06:30:00\u002B00:00",
+    "generatedAt": "2026-12-10T06:30:00+00:00",
     "truncated": false,
     "kinds": {
       "facts": [
         {
-          "id": "fact_7def158761d69339",
+          "id": "fact_609d03acb42eb1a9",
           "kind": "facts",
           "title": "owner.engagement_preferences",
           "value": {
@@ -14,10 +14,10 @@
             "maximumPerWeek": 3
           },
           "provenance": "SAID",
-          "sourceRef": "owner-memory:engagement-preferences:fb450afa0e9a4bb2ac2e771698aafea0",
+          "sourceRef": "owner-memory:engagement-preferences:b7c73ad76cd54d5c94b9a0e6d4a47f98",
           "confidence": null,
           "state": "RECORDED",
-          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "observedAt": "2026-12-10T06:30:00+00:00",
           "retention": {
             "days": null,
             "reason": "relationship_life_plus_90_days"
@@ -27,7 +27,7 @@
       "profile": [],
       "goals": [
         {
-          "id": "\u003CgoalId\u003E",
+          "id": "fact_ff3c91e2823c9da4",
           "kind": "goals",
           "title": "Get more enquiries",
           "value": {
@@ -37,7 +37,7 @@
             "cadence": "WEEKLY",
             "unit": "enquiries",
             "revision": 2,
-            "confirmedAt": "2026-12-10T06:30:00\u002B00:00",
+            "confirmedAt": "2026-12-10T06:30:00+00:00",
             "skillId": "CUSTOMER_PROFILING",
             "measure": "enquiries_per_week",
             "baseline": "4"
@@ -46,12 +46,12 @@
           "sourceRef": "https://example.org/insights",
           "confidence": 0.8,
           "state": "CONFIRMED",
-          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "observedAt": "2026-12-10T06:30:00+00:00",
           "retention": {
             "days": null,
             "reason": "relationship_life_plus_90_days"
           },
-          "goalRef": "\u003CgoalId\u003E",
+          "goalRef": "fact_ff3c91e2823c9da4",
           "skill": "CUSTOMER_PROFILING"
         }
       ],
@@ -61,11 +61,11 @@
     "maxAgeSeconds": 300,
     "ledger": {
       "lessons": [],
-      "generatedAt": "2026-12-10T06:30:00\u002B00:00"
+      "generatedAt": "2026-12-10T06:30:00+00:00"
     },
     "readiness": {
       "skills": [],
-      "generatedAt": "2026-12-10T06:30:00\u002B00:00",
+      "generatedAt": "2026-12-10T06:30:00+00:00",
       "verifiedSkills": []
     },
     "ownerMemory": true,

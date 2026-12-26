@@ -172,10 +172,10 @@ public sealed class Wc228ProactiveEngagementTests(OwnerGatewayIdentityFixture fi
         Assert.Equal(["portal"], result.Channels);
         Assert.Equal(WhatsAppDecisions.ClassNotEligible, result.WhatsAppDecision);
         var alert = Assert.Single(await AlertRowsAsync());
-        Assert.Equal(AlertSources.GoalEngagement, alert.Source);
+        Assert.Equal(AlertSources.AgentDeclared, alert.Source);
         Assert.Equal("NUDGE", alert.Category);
         Assert.Equal("fact_goal_one", alert.DestinationSubjectId);
-        Assert.Equal($"{Rel1:N}:0123456789abcdef01234567", alert.DedupKey);
+        Assert.Equal($"ge:{Rel1:N}:0123456789abcdef01234567", alert.DedupKey);
         await using var db = _db.CreateDbContext();
         Assert.All(
             db.AlertDeliveries,

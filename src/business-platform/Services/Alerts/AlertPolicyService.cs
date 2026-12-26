@@ -179,7 +179,7 @@ public sealed class AlertPolicyService(
                 AlertClasses.AtRisk => "MEDIUM",
                 _ => "LOW",
             },
-            Source = alert.Source,
+            Source = inAppOnly ? AlertSources.AgentDeclared : alert.Source,
             RelationshipId = alert.RelationshipId,
             OccurredAt = now,
             DueMeaning = alert.DueMeaning.Length > 240 ? alert.DueMeaning[..240] : alert.DueMeaning,

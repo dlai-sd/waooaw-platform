@@ -194,6 +194,7 @@ public sealed class EngagementRecordReader(
         CancellationToken ct
     )
     {
+        var prefix = AlertSources.GoalEngagementKeyPrefix + relationshipId.ToString("N") + ":";
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var alerts = (
             await db
@@ -201,7 +202,9 @@ public sealed class EngagementRecordReader(
                 .Where(alert =>
                     alert.TenantId == tenantId
                     && alert.RelationshipId == relationshipId
-                    && alert.Source == AlertSources.GoalEngagement
+                    && alert.Source == AlertSources.AgentDeclared
+                    && alert.DedupKey != null
+                    && alert.DedupKey.StartsWith(prefix)
                 )
                 .ToListAsync(ct)
         )
@@ -217,7 +220,6 @@ public sealed class EngagementRecordReader(
             )
             .GroupBy(fact => fact.Key, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
-        var prefix = relationshipId.ToString("N") + ":";
         return alerts
             .Where(alert => alert.DedupKey is not null)
             .Select(alert =>

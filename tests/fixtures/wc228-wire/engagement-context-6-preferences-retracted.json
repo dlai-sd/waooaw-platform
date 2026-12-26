@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "generatedAt": "2026-12-10T07:31:00\u002B00:00",
+    "generatedAt": "2026-12-10T07:31:00+00:00",
     "truncated": false,
     "kinds": {
       "facts": [
@@ -24,7 +24,7 @@
           "sourceRef": "knowledge:indiandentalassociation.org:0123456789",
           "confidence": null,
           "state": "RECORDED",
-          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "observedAt": "2026-12-10T06:30:00+00:00",
           "retention": {
             "days": 365,
             "reason": "relationship_life_plus_90_days"
@@ -34,7 +34,7 @@
       "profile": [],
       "goals": [
         {
-          "id": "\u003CgoalId\u003E",
+          "id": "fact_ff3c91e2823c9da4",
           "kind": "goals",
           "title": "Get more enquiries",
           "value": {
@@ -44,7 +44,7 @@
             "cadence": "WEEKLY",
             "unit": "enquiries",
             "revision": 2,
-            "confirmedAt": "2026-12-10T06:30:00\u002B00:00",
+            "confirmedAt": "2026-12-10T06:30:00+00:00",
             "skillId": "CUSTOMER_PROFILING",
             "measure": "enquiries_per_week",
             "baseline": "4"
@@ -53,12 +53,12 @@
           "sourceRef": "https://example.org/insights",
           "confidence": 0.8,
           "state": "CONFIRMED",
-          "observedAt": "2026-12-10T06:30:00\u002B00:00",
+          "observedAt": "2026-12-10T06:30:00+00:00",
           "retention": {
             "days": null,
             "reason": "relationship_life_plus_90_days"
           },
-          "goalRef": "\u003CgoalId\u003E",
+          "goalRef": "fact_ff3c91e2823c9da4",
           "skill": "CUSTOMER_PROFILING"
         }
       ],
@@ -68,7 +68,7 @@
     "maxAgeSeconds": 300,
     "ledger": {
       "lessons": [],
-      "generatedAt": "2026-12-10T07:31:00\u002B00:00"
+      "generatedAt": "2026-12-10T07:31:00+00:00"
     },
     "readiness": {
       "skills": [
@@ -76,28 +76,28 @@
           "skillId": "CUSTOMER_PROFILING",
           "state": "VERIFIED_OUTCOME",
           "basis": "ledger.reconciliation",
-          "verifiedAt": "2026-12-10T07:30:00\u002B00:00",
-          "goalRef": "\u003CgoalId\u003E"
+          "verifiedAt": "2026-12-10T07:30:00+00:00",
+          "goalRef": "fact_ff3c91e2823c9da4"
         }
       ],
-      "generatedAt": "2026-12-10T07:31:00\u002B00:00",
+      "generatedAt": "2026-12-10T07:31:00+00:00",
       "verifiedSkills": [
         {
           "skill": "CUSTOMER_PROFILING",
-          "goalRef": "\u003CgoalId\u003E",
+          "goalRef": "fact_ff3c91e2823c9da4",
           "workstreamRef": null,
-          "verifiedAt": "2026-12-10T07:30:00\u002B00:00"
+          "verifiedAt": "2026-12-10T07:30:00+00:00"
         }
       ]
     },
     "ownerMemory": true,
     "pendingApprovals": [
       {
-        "artifactId": "\u003CartifactId\u003E",
+        "artifactId": "<artifactId>",
         "kind": "CONTENT",
         "skill": "CUSTOMER_PROFILING",
-        "goalRef": "\u003CgoalId\u003E",
-        "proposedAt": "2026-12-10T07:30:00\u002B00:00"
+        "goalRef": "fact_ff3c91e2823c9da4",
+        "proposedAt": "2026-12-10T07:30:00+00:00"
       }
     ]
   },
@@ -106,18 +106,18 @@
   },
   "record": [
     {
-      "goalId": "\u003CgoalId\u003E",
+      "goalId": "fact_ff3c91e2823c9da4",
       "key": "fedcba9876543210fedcba98",
-      "at": "2026-12-10T07:31:00\u002B00:00",
+      "at": "2026-12-10T07:31:00+00:00",
       "state": "TARGET_MET",
       "nextKind": "PROPOSE_SKILL",
       "nextSkill": "CUSTOMER_PROFILING",
       "evidenceValue": "9"
     },
     {
-      "goalId": "\u003CgoalId\u003E",
+      "goalId": "fact_ff3c91e2823c9da4",
       "key": "0123456789abcdef01234567",
-      "at": "2026-12-10T07:30:00\u002B00:00",
+      "at": "2026-12-10T07:30:00+00:00",
       "state": "IN_PROGRESS",
       "nextKind": "PROPOSE_SKILL",
       "nextSkill": "CUSTOMER_PROFILING",
@@ -134,10 +134,10 @@
       "actual": 9.0000,
       "inRange": true,
       "errorSize": 0.0000,
-      "computedAt": "2026-12-10T07:30:00\u002B00:00",
+      "computedAt": "2026-12-10T07:30:00+00:00",
       "skill": "CUSTOMER_PROFILING",
       "value": 9.0000,
-      "goalRef": "\u003CgoalId\u003E",
+      "goalRef": "fact_ff3c91e2823c9da4",
       "goalRevision": 2
     }
   ]

@@ -41,6 +41,12 @@ public static class AlertSources
     // WC228 S2: an in-app professional message the runtime decided to start on its own initiative. Never a WhatsApp or external alert; not one of the policy's
     // standing sources, so it is deliberately not in All.
     public const string GoalEngagement = "GOAL_ENGAGEMENT";
+
+    /// <summary>
+    /// A goal-engagement alert is stored with the source AGENT_DECLARED (the runtime declared it), because customer_alerts_source_check admits no other value from the
+    /// runtime and a schema change was not authorised. It is told apart by this dedup-key prefix, so the record and the in-app-only rule never depend on the column.
+    /// </summary>
+    public const string GoalEngagementKeyPrefix = "ge:";
     public const string BillingThreshold = "BILLING_THRESHOLD";
     public const string Operations = "OPERATIONS";
     public const string SpendDiscrepancy = "SPEND_DISCREPANCY";
@@ -260,7 +266,7 @@ public static class AlertPolicy
     /// <summary>One key per (tenant, relationship, family, period): the same problem seen by two sources is one alert.</summary>
     public static string DedupKey(AlertEvent alert) =>
         alert.Source == AlertSources.GoalEngagement
-            ? $"{alert.RelationshipId?.ToString("N") ?? "-"}:{alert.Period}"
+            ? $"{AlertSources.GoalEngagementKeyPrefix}{alert.RelationshipId?.ToString("N") ?? "-"}:{alert.Period}"
             : string.Join(
                 ':',
                 alert.TenantId?.ToString("N") ?? "platform",

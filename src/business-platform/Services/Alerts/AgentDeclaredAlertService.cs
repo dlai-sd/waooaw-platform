@@ -357,10 +357,7 @@ public sealed class AgentDeclaredAlertService(
                 alert.TenantId == tenantId
                 && alert.RelationshipId == relationshipId
                 && alert.Category == "NUDGE"
-                && (
-                    alert.Source == AlertSources.AgentDeclared
-                    || alert.Source == AlertSources.GoalEngagement
-                )
+                && alert.Source == AlertSources.AgentDeclared
                 && alert.ReadState == "UNREAD"
             )
             .ToListAsync(cancellationToken);
