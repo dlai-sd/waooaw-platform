@@ -45,6 +45,12 @@ def goal(**extra: Any) -> dict[str, Any]:
 DEFINED = {"baseline": "20 bookings a week", "target": "30 bookings a week", "measure": "weekly_bookings"}
 
 
+def finished(done: set[str], goal_id: str = "goal-1") -> list[Any]:
+    """Verified skills as the platform records them: the goal's own skill scoped to the goal, the prerequisites for the business."""
+    own = "CONTENT_STRATEGY_AND_CALENDAR"
+    return [{"skill": own, "goalRef": goal_id} if name == own else name for name in done]
+
+
 def outcome(value: float, **extra: Any) -> dict[str, Any]:
     now = datetime.now(UTC).isoformat()
     return {
@@ -126,8 +132,8 @@ def test_finished_work_is_not_a_met_target_and_an_unmet_target_is_reassessed_not
         "CONTENT_STRATEGY_AND_CALENDAR",
     }
 
-    nothing_yet = reading([goal(**DEFINED)], verified=done)
-    short = reading([goal(**DEFINED)], verified=done, outcomes=[outcome(22)])
+    nothing_yet = reading([goal(**DEFINED)], verified=finished(done))
+    short = reading([goal(**DEFINED)], verified=finished(done), outcomes=[outcome(22)])
 
     assert (nothing_yet["state"], nothing_yet["next"]["kind"]) == (WORK_DONE_AWAITING_EVIDENCE, "WAIT_FOR_EVIDENCE")
     assert (short["state"], short["next"]["kind"]) == (TARGET_NOT_MET_REASSESS, "REASSESS_WITH_OWNER")
@@ -154,7 +160,60 @@ def test_a_qualitative_or_ambiguous_objective_invents_no_measurement() -> None:
         "ACCOUNT_SETUP_AND_HEALTH",
         "CONTENT_STRATEGY_AND_CALENDAR",
     }
-    assert reading([qualitative], verified=done)["state"] == QUALITATIVE_REVIEW
+    assert reading([qualitative], verified=finished(done))["state"] == QUALITATIVE_REVIEW
+
+
+def test_a_skill_verified_for_another_goal_does_not_complete_this_one() -> None:
+    done = {"CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CAMPAIGN_THEME_ENGINE", "ACCOUNT_SETUP_AND_HEALTH"}
+    elsewhere = [
+        *done,
+        {"skill": "CONTENT_STRATEGY_AND_CALENDAR", "goalRef": "goal-2"},
+        {"skill": "CONTENT_STRATEGY_AND_CALENDAR"},
+    ]
+
+    result = reading([goal(**DEFINED)], verified=elsewhere)
+
+    assert result["next"] == {"kind": "PROPOSE_SKILL", "skill": "CONTENT_STRATEGY_AND_CALENDAR"}
+
+
+def test_the_latest_accepted_outcome_decides_and_an_earlier_success_does_not_survive_a_regression() -> None:
+    older = outcome(35, computedAt="2026-12-20T00:00:00+00:00")
+    newer = outcome(22, computedAt="2026-12-24T00:00:00+00:00")
+    now = datetime(2026, 12, 26, tzinfo=UTC)
+    mine = goal(**DEFINED, unit="bookings", cadence="MONTHLY")
+
+    regressed = goal_focus([mine], LIBRARY, RUNNABLE, outcomes=[newer, older], now=now)[0]
+    recovered = goal_focus(
+        [mine], LIBRARY, RUNNABLE, outcomes=[older, outcome(36, computedAt="2026-12-25T00:00:00+00:00")], now=now
+    )[0]
+
+    assert regressed["state"] != TARGET_MET and recovered["state"] == TARGET_MET
+
+
+def test_an_outcome_naming_no_goal_belongs_to_one_goal_only() -> None:
+    first = goal(id="g1", **DEFINED, unit="bookings", confirmedAt="2026-11-01T00:00:00+00:00")
+    second = goal(id="g2", **DEFINED, unit="bookings", confirmedAt="2026-12-01T00:00:00+00:00")
+    twin = goal(id="g3", **DEFINED, unit="bookings", confirmedAt="2026-12-01T00:00:00+00:00")
+    row = outcome(40)
+    now = datetime(2026, 12, 26, tzinfo=UTC)
+    row["computedAt"] = "2026-12-25T00:00:00+00:00"
+
+    two = {item["goalId"]: item for item in goal_focus([first, second], LIBRARY, RUNNABLE, outcomes=[row], now=now)}
+    tied = {item["goalId"]: item for item in goal_focus([second, twin], LIBRARY, RUNNABLE, outcomes=[row], now=now)}
+
+    assert two["g2"]["state"] == TARGET_MET and two["g1"]["state"] != TARGET_MET
+    assert all(item["state"] != TARGET_MET for item in tied.values())
+    assert tied["g2"]["evidenceRejected"][0]["why"] == "AMBIGUOUS_GOAL"
+
+
+def test_a_range_an_alternative_or_an_approximation_is_never_read_as_a_number() -> None:
+    for target in ("3 or 4 bookings a week", "10-15 a week", "about 30", "between 20 and 30"):
+        result = reading([goal(**{**DEFINED, "target": target})])
+        assert (result["measurement"], result["next"]) == ("INCOMPLETE", {"kind": "ASK", "about": "target"}), target
+    assert reading([goal(**{**DEFINED, "baseline": "somewhere between 15 and 20"})])["next"] == {
+        "kind": "ASK",
+        "about": "baseline",
+    }
 
 
 def test_gaps_and_approvals_count_only_against_the_goal_they_are_scoped_to() -> None:

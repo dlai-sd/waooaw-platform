@@ -46,9 +46,26 @@ _NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
+def _numbers(value: object) -> list[str]:
+    return _NUMBER.findall(str(value)) if value is not None else []
+
+
+_AMBIGUOUS_WORDS = re.compile(
+    r"\b(or|to|between|about|around|roughly|approximately|approx|maybe|ish)\b|[~–—]|\d\s*-\s*\d", re.IGNORECASE
+)
+
+
 def _number(value: object) -> float | None:
-    match = _NUMBER.search(str(value)) if value is not None else None
-    return float(match.group(0).replace(",", "")) if match else None
+    """A single unambiguous number, else None: a range, an alternative, an approximation or two figures is not read as one of its numbers."""
+    found = _numbers(value)
+    if len(found) != 1 or _AMBIGUOUS_WORDS.search(str(value)):
+        return None
+    return float(found[0].replace(",", ""))
+
+
+def _ambiguous_number(value: object) -> bool:
+    """Text that carries digits yet does not give one clear number."""
+    return bool(_numbers(value)) and _number(value) is None
 
 
 def _moment(value: object) -> datetime | None:
@@ -63,9 +80,12 @@ def _unit(value: object) -> str:
     return " ".join(str(value or "").casefold().split())
 
 
-def accept_outcome(goal: Mapping[str, Any], outcome: Mapping[str, Any], now: datetime) -> tuple[bool, str]:
-    """Whether an observed outcome may count as evidence for this goal, and why not. Binding first (this goal and revision, or its skill, metric and unit),
-    then the measure and unit, then the time: after the goal was confirmed and not stale for its cadence."""
+def accept_outcome(
+    goal: Mapping[str, Any], outcome: Mapping[str, Any], now: datetime, claimed_by: str | None = None
+) -> tuple[bool, str]:
+    """Whether an observed outcome may count as evidence for this goal, and why not. Binding first (this goal and revision, or its skill, metric and unit,
+    and for an outcome naming no goal only the one goal that claims it), then the measure and unit, then the time: after the goal was confirmed and not
+    stale for its cadence."""
     ref = outcome.get("goalRef")
     if ref and str(ref) != str(goal.get("id")):
         return False, "OTHER_GOAL"
@@ -77,6 +97,8 @@ def accept_outcome(goal: Mapping[str, Any], outcome: Mapping[str, Any], now: dat
         return False, "OTHER_METRIC"
     if goal.get("unit") and _unit(outcome.get("unit")) != _unit(goal.get("unit")):
         return False, "UNIT_MISMATCH"
+    if not ref and claimed_by != str(goal.get("id")):
+        return False, "OTHER_GOAL" if claimed_by else "AMBIGUOUS_GOAL"
     if _number(outcome.get("value", outcome.get("actual"))) is None:
         return False, "NOT_NUMERIC"
     measured = _moment(outcome.get("computedAt"))
@@ -106,9 +128,15 @@ def _definition(goal: Mapping[str, Any]) -> tuple[str, list[str]]:
     if goal.get("target") in (None, ""):
         return "INCOMPLETE", ["target", "baseline", "measure"]
     if _number(goal.get("target")) is None:
-        # a one- or two-word target ("more", "better") is ambiguous, not a stated qualitative outcome
+        # a one- or two-word target ("more", "better") or a range or approximation ("3 or 4", "10-15") is ambiguous, not a stated outcome
+        if _ambiguous_number(goal["target"]):
+            return "INCOMPLETE", ["target"]
         return ("QUALITATIVE", []) if len(str(goal["target"]).split()) >= 3 else ("INCOMPLETE", ["target"])
-    missing = [name for name in ("baseline", "measure") if goal.get(name) in (None, "")]
+    missing = [
+        name
+        for name in ("baseline", "measure")
+        if goal.get(name) in (None, "") or (name == "baseline" and _ambiguous_number(goal[name]))
+    ]
     return ("INCOMPLETE", missing) if missing else ("NUMERIC", [])
 
 
@@ -141,12 +169,43 @@ def _options(reading: dict[str, Any], waiting: str | None, gapped: str | None, g
     return options[:MAXIMUM_OPTIONS]
 
 
+def _claims(goals: Sequence[Mapping[str, Any]], outcomes: Sequence[Mapping[str, Any]]) -> dict[int, str | None]:
+    """Which one goal an outcome that names no goal belongs to: among goals with its skill, metric and unit, the single most recently confirmed one.
+    Two candidates confirmed at the same moment (or neither dated) make it ambiguous, and an ambiguous outcome belongs to no goal."""
+    claimed: dict[int, str | None] = {}
+    for index, outcome in enumerate(outcomes):
+        if outcome.get("goalRef"):
+            continue
+        candidates = [
+            goal
+            for goal in goals
+            if goal.get("id")
+            and outcome.get("skill")
+            and str(goal.get("skill") or "") == str(outcome["skill"])
+            and str(goal.get("measure") or "").casefold() == str(outcome.get("metric") or "").casefold()
+            and (not goal.get("unit") or _unit(goal["unit"]) == _unit(outcome.get("unit")))
+        ]
+        stamped = sorted(((_moment(goal.get("confirmedAt")) or _EPOCH, str(goal["id"])) for goal in candidates), reverse=True)
+        unique = len(stamped) == 1 or (len(stamped) > 1 and stamped[0][0] != stamped[1][0] and stamped[0][0] != _EPOCH)
+        claimed[index] = stamped[0][1] if stamped and unique else None
+    return claimed
+
+
+def _value_of(outcome: Mapping[str, Any]) -> object:
+    return outcome.get("value", outcome.get("actual"))
+
+
+def _own(entry: object, goal: Mapping[str, Any]) -> bool:
+    return isinstance(entry, Mapping) and _scoped(goal, entry)
+
+
 def _read_one(
     goal: Mapping[str, Any],
     catalogue: Mapping[str, SkillInfo],
     availability: Mapping[str, str],
-    verified: Collection[str],
+    verified: Collection[Any],
     outcomes: Sequence[Mapping[str, Any]],
+    claimed: Mapping[int, str | None],
     gaps: Sequence[str],
     pending: Sequence[Mapping[str, Any]],
     now: datetime,
@@ -159,20 +218,30 @@ def _read_one(
             reading[key] = goal[key]
     kind, missing = _definition(goal)
     reading["measurement"] = kind
+    # verified skills are the platform's records of work: a skill verified for the business counts as a prerequisite, but the goal's own skill counts as
+    # done for it only when the record is scoped to this goal or its workstream
+    prerequisites = {str(entry["skill"] if isinstance(entry, Mapping) else entry) for entry in verified if entry}
+    prerequisites.discard(str(skill))
+    own_done = any(_own(entry, goal) and str(entry.get("skill")) == skill for entry in verified)
     accepted, rejected = [], []
     if kind == "NUMERIC":
-        for outcome in outcomes:
-            ok, why = accept_outcome(goal, outcome, now)
-            (accepted if ok else rejected).append(outcome if ok else {"metric": outcome.get("metric"), "why": why})
+        for index, outcome in enumerate(outcomes):
+            ok, why = accept_outcome(goal, outcome, now, claimed.get(index))
+            if ok:
+                accepted.append(outcome)
+            else:
+                rejected.append({"metric": outcome.get("metric"), "why": why})
+    accepted.sort(key=lambda row: _moment(row.get("computedAt")) or _EPOCH)
+    latest = accepted[-1] if accepted else None
     if rejected:
         reading["evidenceRejected"] = [{"metric": str(item.get("metric")), "why": str(item["why"])} for item in rejected[:3]]
     waiting_skill = next((str(item.get("skill")) for item in pending if _scoped(goal, item) and item.get("skill")), None)
-    met = next((outcome for outcome in accepted if _reaches(goal, outcome)), None)
-    if met is not None:
+    if latest is not None and _reaches(goal, latest):
+        met = latest
         reading |= {
             "state": TARGET_MET,
             "next": {"kind": "REVIEW_WITH_OWNER"},
-            "evidence": {"metric": met.get("metric"), "value": met.get("value", met.get("actual"))},
+            "evidence": {"metric": met.get("metric"), "value": _value_of(met)},
         }
     elif missing:
         reading |= {"state": NEEDS_DEFINITION, "next": {"kind": "ASK", "about": missing[0]}, "missing": missing}
@@ -183,7 +252,7 @@ def _read_one(
             "next": {"kind": "REVISE_WITH_OWNER"},
         }
     else:
-        plan = plan_for(catalogue, [skill], availability=availability, done=set(verified))
+        plan = plan_for(catalogue, [skill], availability=availability, done=prerequisites | ({skill} if own_done else set()))
         done_steps = [step.skill for step in plan.steps if step.status == "DONE"]
         if done_steps:
             reading["verifiedSteps"] = done_steps
@@ -197,18 +266,15 @@ def _read_one(
             }
             if "UNAVAILABLE_PREREQUISITE" in kinds or "ANY_OF_UNSATISFIABLE" in kinds:
                 reading |= {"state": NEEDS_REVISION, "next": {"kind": "REVISE_WITH_OWNER"}}
-        elif skill in verified:
+        elif own_done:
             # the planned work is complete: whether the business result followed is a separate question, answered only by accepted evidence
             if kind == "QUALITATIVE":
                 reading |= {"state": QUALITATIVE_REVIEW, "next": {"kind": "REVIEW_WITH_OWNER"}}
-            elif accepted:
+            elif latest is not None:
                 reading |= {
                     "state": TARGET_NOT_MET_REASSESS,
                     "next": {"kind": "REASSESS_WITH_OWNER"},
-                    "evidence": {
-                        "metric": accepted[-1].get("metric"),
-                        "value": accepted[-1].get("value", accepted[-1].get("actual")),
-                    },
+                    "evidence": {"metric": latest.get("metric"), "value": _value_of(latest)},
                 }
             else:
                 reading |= {"state": WORK_DONE_AWAITING_EVIDENCE, "next": {"kind": "WAIT_FOR_EVIDENCE"}}
@@ -254,7 +320,7 @@ def goal_focus(
     goals: Sequence[Mapping[str, Any]],
     catalogue: Mapping[str, SkillInfo],
     availability: Mapping[str, str],
-    verified: Collection[str] = (),
+    verified: Collection[Any] = (),
     outcomes: Sequence[Mapping[str, Any]] = (),
     gaps_by_goal: Mapping[str, Sequence[str]] | None = None,
     pending: Sequence[Mapping[str, Any]] = (),
@@ -266,6 +332,7 @@ def goal_focus(
     count for nothing. Goals are ordered by urgency, an approaching deadline, the owner's priority and how long each has waited, so none starves; the first
     `MAXIMUM_GOALS` are read in full and the rest are still listed by state."""
     moment = now or datetime.now(UTC)
+    claimed = _claims(goals, outcomes)
     readings: list[dict[str, Any]] = []
     for goal in goals:
         if not goal.get("id"):
@@ -276,6 +343,7 @@ def goal_focus(
             availability,
             verified,
             outcomes,
+            claimed,
             list((gaps_by_goal or {}).get(str(goal["id"]), ())),
             pending,
             moment,
