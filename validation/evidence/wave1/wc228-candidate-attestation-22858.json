@@ -1,0 +1,26 @@
+{
+  "note": "Attestation of the candidate of direction 22858 (code commit cdefd0bb0ee160284b0a578dd8768b81eb0c24aa): reasoner @15 (answer first from held and owner-reported evidence, proposals only when material, recommendations kept apart from proposals, schemaVersion stated), bounded schema normalisation (missing schemaVersion, object-form candidateSkills, logged), neutral FIRST_PICTURE capability wording, numeric unit attribution (a whole number followed by what it counts is a count). Supersedes wc228-candidate-attestation-22854.json (candidate b2ab4de57, kept unchanged, the candidate Q1 and Q2 ran on). Compared by --expected-candidate-digests; the adapter digest is passed separately (it changed because prompt_level.py gained the @15 condition; the @14 condition is unchanged). gitHead is not compared. Reasoner @14 and guard @7 are untouched and remain the rollback layers.",
+  "pins": {
+    "reasoner": "professional_reasoner@6",
+    "guard": "professional_guard@5",
+    "reasoner_goal_driven": "professional_reasoner@15",
+    "guard_goal_driven": "professional_guard@7",
+    "knowledge": "professional_knowledge@1"
+  },
+  "layerDigests": {
+    "professional_reasoner@6": "10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+    "professional_reasoner@10": "e93a646554eb6663a57cca7e6785e322391f00246d06f3da30f84370f4e72226",
+    "professional_reasoner@11": "e2cd0f71fa14c31c862be2e3d3fba8d938f94c9280b393b9a5c80388cb0c8efd",
+    "professional_reasoner@12": "25b5eba1ffc76aa8ed35848dcf1d434ef3997b21cfe4c377abe18bdbbf85adc3",
+    "professional_reasoner@13": "73fe7f6d6d201d2713d2819b36c0295e81b51b0067071f149a226420a03ee624",
+    "professional_reasoner@14": "7d4905ac38174984705c9a90e3fa930115cf94bb71fdc1bf7f0e2b61b91904fd",
+    "professional_reasoner@15": "7e91ce2de127d8618b2035738011a87ace5374240654d6dee06d25219d9c55fc",
+    "professional_guard@5": "775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "professional_guard@6": "e1715f866af81081abb94d32b14e5f9cc45cb48c86ffa0eaa0182beea32b3376",
+    "professional_guard@7": "32bfff061fe58ccf4da3edcc557e039b298e2b50ae1bd5618622b99c7490833b",
+    "professional_knowledge@1": "3612116f185996d74bcbca430b1470678b3918ad18fa3f4e899c13204d0c2ea1"
+  },
+  "runtimeDigest": "eeec065f11c435fc927afb999e0d2cb363b4240402e548e06157734805b5e80e",
+  "contractDigest": "58d59d3973f4ab2f0566c384b7c01934c19d15157270524cc71eb401aa6d6f77",
+  "adapterSha256": "c5a54d0f75e8c3f6acc3557b9d54b514eb58272300197e6d3b290ad276099cb7"
+}
