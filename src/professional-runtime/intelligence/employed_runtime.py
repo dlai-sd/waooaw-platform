@@ -22,6 +22,7 @@ from uuid import UUID
 from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
 from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
+from intelligence.skill_planning import skill_plan_check
 from intelligence.continuity import read_continuity
 from intelligence.discovery import discover, discovery_record, eligible_ids
 from intelligence.employed_model_port import (
@@ -418,6 +419,19 @@ class EmployedLoopRuntime:
             return []
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
+    def _skill_checks(self, inputs: TurnInputs, verified: Collection[str]) -> tuple[Callable[[Any], list[str]], ...]:
+        """The skill-plan governance of WC-228 (C): the model's candidate skills are checked against the professional's catalogue and what the platform
+        reports as available and done. With no catalogue (a runtime without the manifest) there is nothing to check against and no check is added."""
+        if not self._skill_catalogue:
+            return ()
+        return (
+            skill_plan_check(
+                self._skill_catalogue,
+                lambda: {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills},
+                lambda: set(verified),
+            ),
+        )
+
     def _history(
         self, served: Mapping[str, Any] | None, now: Any, relationship_id: str, inputs: TurnInputs
     ) -> list[dict[str, Any]]:
@@ -577,6 +591,7 @@ class EmployedLoopRuntime:
             step_checks=(
                 learned_from_check(lambda: citable),
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
+                *self._skill_checks(inputs, verified),
             ),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)

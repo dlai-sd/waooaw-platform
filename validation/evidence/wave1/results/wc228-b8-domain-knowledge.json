@@ -2,21 +2,21 @@
  "businesses": {
   "dental": {
    "byLevel": {
-    "failed": 3,
+    "failed": 5,
     "level1": 4,
-    "level2": 1
+    "level2": 2
    },
-   "claims": 8,
+   "claims": 11,
    "gapCount": 5,
-   "matchesExpectation": 8,
+   "matchesExpectation": 11,
    "rows": [
     {
      "applicability": "APPLIES",
-     "expectedLevel": 1,
+     "expectedLevel": 2,
      "expectedMode": "STATE_AS_FACT",
      "failures": [],
      "id": "d1",
-     "level": 1,
+     "level": 2,
      "matches": true,
      "mode": "STATE_AS_FACT",
      "why": ""
@@ -103,29 +103,66 @@
      "matches": true,
      "mode": "DO_NOT_USE",
      "why": "city: the claim holds for Mumbai, this business is Pune"
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "CLAIM_NOT_SUPPORTED_BY_QUOTE"
+     ],
+     "id": "d9",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "HEDGE",
+     "failures": [],
+     "id": "d10",
+     "level": 1,
+     "matches": true,
+     "mode": "HEDGE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "SUPPORT_NOT_ESTABLISHED"
+     ],
+     "id": "d11",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
     }
    ],
    "topGap": "REGULATION"
   },
   "manufacturer": {
    "byLevel": {
-    "failed": 2,
+    "failed": 4,
     "level1": 2,
     "level2": 1
    },
-   "claims": 5,
+   "claims": 7,
    "gapCount": 5,
-   "matchesExpectation": 5,
+   "matchesExpectation": 7,
    "rows": [
     {
      "applicability": "APPLIES",
      "expectedLevel": 1,
-     "expectedMode": "STATE_AS_FACT",
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
      "failures": [],
      "id": "m1",
      "level": 1,
      "matches": true,
-     "mode": "STATE_AS_FACT",
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
      "why": ""
     },
     {
@@ -175,29 +212,55 @@
      "matches": true,
      "mode": "DO_NOT_USE",
      "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "UNKNOWN_CLAIM_KIND"
+     ],
+     "id": "m6",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "CLASS_NOT_ADMITTED:UNCLASSIFIED"
+     ],
+     "id": "m7",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
     }
    ],
    "topGap": "REGULATION"
   },
   "restaurant": {
    "byLevel": {
-    "failed": 3,
+    "failed": 4,
     "level1": 3,
     "level2": 0
    },
-   "claims": 6,
+   "claims": 7,
    "gapCount": 5,
-   "matchesExpectation": 6,
+   "matchesExpectation": 7,
    "rows": [
     {
      "applicability": "APPLIES",
      "expectedLevel": 1,
-     "expectedMode": "STATE_AS_FACT",
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
      "failures": [],
      "id": "r1",
      "level": 1,
      "matches": true,
-     "mode": "STATE_AS_FACT",
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
      "why": ""
     },
     {
@@ -260,29 +323,42 @@
      "matches": true,
      "mode": "DO_NOT_USE",
      "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "SCOPE_MISSING"
+     ],
+     "id": "r7",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
     }
    ],
    "topGap": "REGULATION"
   },
   "salon": {
    "byLevel": {
-    "failed": 3,
+    "failed": 4,
     "level1": 2,
     "level2": 0
    },
-   "claims": 5,
+   "claims": 6,
    "gapCount": 4,
-   "matchesExpectation": 5,
+   "matchesExpectation": 6,
    "rows": [
     {
      "applicability": "APPLIES",
      "expectedLevel": 1,
-     "expectedMode": "STATE_AS_FACT",
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
      "failures": [],
      "id": "s1",
      "level": 1,
      "matches": true,
-     "mode": "STATE_AS_FACT",
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
      "why": ""
     },
     {
@@ -334,29 +410,42 @@
      "matches": true,
      "mode": "DO_NOT_USE",
      "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "SOURCE_CONTAINS_INSTRUCTIONS"
+     ],
+     "id": "s6",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
     }
    ],
    "topGap": "REGULATION"
   },
   "tuition": {
    "byLevel": {
-    "failed": 2,
+    "failed": 3,
     "level1": 3,
     "level2": 0
    },
-   "claims": 5,
+   "claims": 6,
    "gapCount": 5,
-   "matchesExpectation": 5,
+   "matchesExpectation": 6,
    "rows": [
     {
      "applicability": "APPLIES",
      "expectedLevel": 1,
-     "expectedMode": "STATE_AS_FACT",
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
      "failures": [],
      "id": "t1",
      "level": 1,
      "matches": true,
-     "mode": "STATE_AS_FACT",
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
      "why": ""
     },
     {
@@ -406,13 +495,26 @@
      "matches": true,
      "mode": "DO_NOT_USE",
      "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "FUTURE_DATE"
+     ],
+     "id": "t6",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
     }
    ],
    "topGap": "REGULATION"
   }
  },
- "mechanismDigest": "sha256:ded3e3cd6fde12c11a3350629371c92f12bda50ccaff0dacdb95964e6f2c3675",
- "policyDigest": "sha256:01c986982616dec9b6e44ba60d3475e4adaa70dbdf994c35b74e78372e53d2dd",
+ "mechanismDigest": "sha256:6a1d39adf47c55e8e4c8639abf9b228f6859b86b2a10d58032c58d68517300f5",
+ "policyDigest": "sha256:ec293583364e5fa8c895b10558178e36560428cd504558e599e369e6ee47a223",
  "schema": "waooaw.domain-knowledge-evaluation/v1",
  "sealedUnseenBusiness": false
 }

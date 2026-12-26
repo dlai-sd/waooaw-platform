@@ -15,7 +15,7 @@ from intelligence import domain_knowledge as dk
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY_FILE = ROOT / "src/digital-marketing-agent/contracts/knowledge-policy.v1.json"
-CORPUS_FILE = ROOT / "tests/fixtures/domain-knowledge/wc228-corpus.v1.json"
+CORPUS_FILE = ROOT / "tests/fixtures/domain-knowledge/wc228-corpus.v2.json"
 
 
 def _claim(raw: dict[str, object], retrieved: date, page_date: date) -> dk.Claim:
@@ -41,8 +41,19 @@ def evaluate() -> dict[str, object]:
         for raw in business["claims"]:
             page = business["pages"][raw["url"]]
             claim = _claim(raw, today, date.fromisoformat(page["date"]))
-            corroborating = [(url, business["pages"][url]["text"]) for url in raw.get("corroborate", [])]
-            result = dk.verify(claim, page["text"], policy, today=today, corroborating=corroborating)
+            corroborating = [
+                dk.Evidence(
+                    url=item["url"],
+                    page_text=business["pages"][item["url"]]["text"],
+                    quote=item["quote"],
+                    source_date=date.fromisoformat(business["pages"][item["url"]]["date"]),
+                    support=item.get("support", dk.UNJUDGED),
+                )
+                for item in raw.get("corroborate", [])
+            ]
+            result = dk.verify(
+                claim, page["text"], policy, today=today, support=raw.get("support", dk.UNJUDGED), corroborating=corroborating
+            )
             fit, why = dk.applicability(claim, business["profile"])
             mode = dk.statement_mode(result, fit)
             verifications.append(result)

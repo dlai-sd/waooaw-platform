@@ -10,8 +10,9 @@ plan with no change here. It never marks a skill done or ready: those facts are 
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from intelligence.skill_readiness import (
@@ -31,7 +32,7 @@ CYCLE = "CYCLE"
 UNAVAILABLE_PREREQUISITE = "UNAVAILABLE_PREREQUISITE"
 ANY_OF_UNSATISFIABLE = "ANY_OF_UNSATISFIABLE"
 UNKNOWN_SKILL = "UNKNOWN_SKILL"
-NO_FIT = "NO_FIT"
+KEYWORD_MATCH, NO_KEYWORD_MATCH = "KEYWORD_MATCH", "NO_KEYWORD_MATCH"
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,9 @@ class Step:
     skill: str
     status: str  # DONE, RUNNABLE_NOW, NEEDS_PREREQUISITES, RECOMMEND_ONLY (it can be advised, not started)
     reason: str  # why the step is in the plan: the target itself, or the skill it feeds
+    waiting_on: tuple[
+        str, ...
+    ] = ()  # prerequisites that are not yet done: the step cannot start until each has a verified outcome
 
 
 @dataclass
@@ -58,8 +62,18 @@ class Plan:
     def order(self) -> list[str]:
         return [step.skill for step in self.steps]
 
+    @property
+    def executable(self) -> bool:
+        """A plan with an unresolved conflict or a missing skill is a diagnosis, never something to run. Even a clean plan only says what the library allows:
+        the Business Platform stays authoritative for whether a step may actually start."""
+        return self.ok and bool(self.steps)
+
     def can_start_now(self) -> list[str]:
-        return [step.skill for step in self.steps if step.status == RUNNABLE_NOW]
+        """Steps the library says could start now: runnable, every prerequisite already done, and the plan free of conflicts. An advisory list for the
+        professional to propose from; the Business Platform's own readiness decides."""
+        if not self.executable:
+            return []
+        return [step.skill for step in self.steps if step.status == RUNNABLE_NOW and not step.waiting_on]
 
 
 def _status(skill: str, availability: Mapping[str, str], done: Collection[str]) -> str:
@@ -138,10 +152,14 @@ def plan_for(
             return
         info = catalogue[skill]
         visiting.append(skill)
+        dependencies: list[str] = []
         for need in info.needs:
             place(need, skill)
+            dependencies.append(need)
         for group in info.any_of:
-            if any(member in placed for member in group):
+            already = next((member for member in group if member in placed), None)
+            if already is not None:
+                dependencies.append(already)
                 continue
             picked = choose(group)
             if picked is None:
@@ -149,9 +167,11 @@ def plan_for(
                 continue
             plan.alternatives[picked] = [member for member in group if member != picked and feasible(member)]
             place(picked, skill)
+            dependencies.append(picked)
         visiting.pop()
         if skill not in placed and not any(c.get("skill") == skill for c in plan.conflicts):
-            placed[skill] = Step(skill, _status(skill, availability, done), because)
+            waiting = tuple(dict.fromkeys(dep for dep in dependencies if dep not in done))
+            placed[skill] = Step(skill, _status(skill, availability, done), because, waiting)
             plan.steps.append(placed[skill])
 
     for target in targets:
@@ -165,17 +185,26 @@ def validate_sequence(
     *,
     done: Collection[str] = (),
     availability: Mapping[str, str] | None = None,
+    require_runnable: bool = False,
 ) -> list[dict[str, str]]:
-    """The violations of a proposed order (by the model or the owner): an unknown skill, an unavailable one, a skill placed before something it needs,
-    or an any-of group with no member before it. An empty list is a valid composition."""
+    """The violations of a proposed order (by the model or the owner): an unknown, repeated or unavailable skill, a skill placed before something it
+    needs, an any-of group with no valid member before it and, with `require_runnable`, a step that depends on a skill that can only be recommended. A
+    skill that is itself invalid does not satisfy anything after it. An empty list is a valid composition; it says nothing about whether the Business
+    Platform will let a step start."""
     violations: list[dict[str, str]] = []
     before: set[str] = set(done)
+    seen: set[str] = set()
     for skill in sequence:
         if skill not in catalogue:
             violations.append({"kind": UNKNOWN_SKILL, "skill": skill})
             continue
-        if availability is not None and skill not in done and _status(skill, availability, done) in UNAVAILABLE_STATES:
-            violations.append({"kind": UNAVAILABLE_PREREQUISITE, "skill": skill, "status": _status(skill, availability, done)})
+        if skill in seen:
+            violations.append({"kind": "DUPLICATE_STEP", "skill": skill})
+            continue
+        seen.add(skill)
+        status = _status(skill, availability, done) if availability is not None else None
+        if status in UNAVAILABLE_STATES and skill not in done:
+            violations.append({"kind": UNAVAILABLE_PREREQUISITE, "skill": skill, "status": str(status)})
         info = catalogue[skill]
         violations += [{"kind": "NEEDS_FIRST", "skill": skill, "needs": need} for need in info.needs if need not in before]
         violations += [
@@ -183,7 +212,12 @@ def validate_sequence(
             for group in info.any_of
             if not before & set(group)
         ]
-        before.add(skill)
+        if require_runnable and availability is not None:
+            for dependency in (*info.needs, *(member for group in info.any_of for member in group)):
+                if dependency in before and dependency not in done and availability.get(dependency) == RECOMMEND_ONLY:
+                    violations.append({"kind": "DEPENDS_ON_RECOMMEND_ONLY", "skill": skill, "needs": dependency})
+        if status not in UNAVAILABLE_STATES or skill in done:
+            before.add(skill)
     return violations
 
 
@@ -214,9 +248,9 @@ def _words(text: str) -> set[str]:
 def shortlist(
     catalogue: Mapping[str, SkillInfo], objective: str, *, limit: int = 5, include_prerequisites: bool = True
 ) -> dict[str, object]:
-    """A bounded shortlist of skills whose own description shares words with the objective, with the shared words as the reason, plus the prerequisites
-    those skills need so the model sees a runnable chain. `NO_FIT` when nothing shares a word: the professional should say so rather than force a skill. This
-    narrows what the model is shown; the model still chooses, and `validate_sequence` still checks."""
+    """An OPTIONAL retrieval aid: skills whose own description shares words with the objective, with the shared words as the reason. It is a keyword
+    match in the words of one language and **never an authoritative decision**: `NO_KEYWORD_MATCH` does not mean no skill fits (a paraphrase, another
+    language or an ambiguous objective shares no word), so the professional's model, reading the compact catalogue, decides whether anything fits."""
     wanted = _words(objective)
     scored = []
     for skill, info in catalogue.items():
@@ -226,7 +260,7 @@ def shortlist(
     scored.sort(key=lambda item: (-item[0], item[1]))
     chosen = scored[:limit]
     if not chosen:
-        return {"fit": NO_FIT, "skills": [], "reasons": {}}
+        return {"match": NO_KEYWORD_MATCH, "authoritative": False, "skills": [], "reasons": {}}
     names = [skill for _, skill, _ in chosen]
     extra: list[str] = []
     if include_prerequisites:
@@ -234,22 +268,74 @@ def shortlist(
             for need in catalogue[skill].needs:
                 if need not in names and need not in extra:
                     extra.append(need)
-    return {"fit": "FIT", "skills": names, "prerequisites": extra, "reasons": {skill: shared for _, skill, shared in chosen}}
+    return {
+        "match": KEYWORD_MATCH,
+        "authoritative": False,
+        "skills": names,
+        "prerequisites": extra,
+        "reasons": {skill: shared for _, skill, shared in chosen},
+    }
+
+
+def compact_catalogue(
+    catalogue: Mapping[str, SkillInfo], availability: Mapping[str, str], *, line_characters: int = 110
+) -> list[dict[str, str]]:
+    """The whole professional manifest in a form small enough to show the model every turn: skill id, a one-line purpose and its executable status. The
+    model reads it to find what is relevant, in any phrasing or language; prerequisites are not repeated here (the planner supplies them for the skills the
+    model names). Its size is measured by `catalogue_size`."""
+    return [
+        {"skillId": skill, "does": " ".join(info.line.split())[:line_characters], "status": availability.get(skill, UNKNOWN)}
+        for skill, info in sorted(catalogue.items())
+    ]
+
+
+def catalogue_size(entries: Sequence[Mapping[str, str]]) -> dict[str, int]:
+    """Characters of the catalogue as compact JSON and a token estimate (four characters a token, the same rule the request-size measurements used)."""
+    text = json.dumps(list(entries), ensure_ascii=False, separators=(",", ":"))
+    return {"skills": len(entries), "characters": len(text), "estimatedTokens": -(-len(text) // 4)}
+
+
+def skill_plan_check(
+    catalogue: Mapping[str, SkillInfo],
+    availability: Callable[[], Mapping[str, str]],
+    done: Callable[[], Collection[str]],
+) -> Callable[[object], list[str]]:
+    """A step check for the employed policy: what the model proposes about skills is governed by the planner, not by the model's own say-so. A PLAN that names
+    candidate skills must be a valid composition (known and available skills, every prerequisite earlier or done, a member of each any-of group) and its
+    goals must have no unresolved conflict; otherwise the proposal is refused with a reason the model is told and may repair. Whether a step may actually start
+    remains the Business Platform's decision."""
+
+    def check(step: object) -> list[str]:
+        candidates = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
+        if getattr(step, "action", None) != "PLAN" or not candidates:
+            return []
+        status, finished = availability(), done()
+        if validate_sequence(catalogue, candidates, done=finished, availability=status):
+            return ["SKILL_PLAN_INVALID"]
+        if not plan_for(catalogue, candidates, availability=status, done=finished).ok:
+            return ["SKILL_PLAN_CONFLICT"]
+        return []
+
+    return check
 
 
 __all__ = [
     "ANY_OF_UNSATISFIABLE",
     "CYCLE",
     "DONE",
+    "KEYWORD_MATCH",
     "NEEDS_PREREQUISITES",
-    "NO_FIT",
+    "NO_KEYWORD_MATCH",
     "RECOMMEND_ONLY",
     "UNAVAILABLE_PREREQUISITE",
     "UNKNOWN_SKILL",
     "Plan",
     "Step",
+    "catalogue_size",
+    "compact_catalogue",
     "plan_for",
     "replan",
     "shortlist",
+    "skill_plan_check",
     "validate_sequence",
 ]

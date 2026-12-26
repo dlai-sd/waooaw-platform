@@ -33,6 +33,7 @@ public static class Wc213BRegistration
         services.AddScoped<IConversationHistoryReader, ConversationHistoryReader>();
         services.AddScoped<IOwnerStatementRecorder, OwnerStatementRecorder>();
         services.AddScoped<IOwnerMemoryService, OwnerMemoryService>();
+        services.AddScoped<IIndustryKnowledgeRecorder, IndustryKnowledgeRecorder>();
         services.AddScoped<ISkillReadinessReader, SkillReadinessReader>();
         services.AddScoped<IMessageReferenceWriter, MessageReferenceWriter>();
         services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();

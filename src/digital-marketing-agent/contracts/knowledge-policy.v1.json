@@ -1,26 +1,27 @@
 {
-  "schema": "waooaw.knowledge-policy/v1",
-  "description": "What the professional may treat as a source of industry knowledge and how each kind of claim is checked. Public HTTPS pages only; fetched within the existing limits; robots and terms honoured; no personal data. Proposed by PIT in WC-228 and amendable by the Founder.",
+  "schema": "waooaw.knowledge-policy/v2",
+  "description": "What the professional may treat as a source of industry knowledge and how each kind of claim is checked. A source is identified by a listed domain matched on whole labels (never by a word inside a host name); an unlisted host is UNCLASSIFIED and never admitted. Public HTTPS pages only; fetched within the existing limits; robots and terms honoured; no personal data. Proposed by PIT in WC-228 and amendable by the Founder; the listed domains are a curated registry, not a discovery rule.",
   "freshnessWindowDays": 730,
+  "compoundSuffixes": ["gov.in", "nic.in", "co.in", "ac.in", "org.in", "edu.in", "res.in"],
   "sourceClasses": [
-    {"id": "REGULATOR", "rank": 1, "hostSuffixes": [".gov.in", ".nic.in", ".gov", ".gov.uk", ".europa.eu"], "hostContains": ["regulator", "council", "authority"], "admitted": true},
-    {"id": "GOVERNMENT_STATISTICS", "rank": 1, "hostSuffixes": [".gov.in", ".nic.in", ".gov"], "hostContains": ["stat", "census", "mospi"], "admitted": true},
-    {"id": "STANDARDS_BODY", "rank": 2, "hostSuffixes": [".bis.gov.in", ".iso.org"], "hostContains": ["standards"], "admitted": true},
-    {"id": "TRADE_ASSOCIATION", "rank": 3, "hostSuffixes": [".org", ".org.in"], "hostContains": ["association", "federation", "chamber", "institute"], "admitted": true},
-    {"id": "REPUTABLE_PUBLISHER", "rank": 4, "hostSuffixes": [".edu", ".ac.in", ".edu.in"], "hostContains": ["journal", "times", "review", "news"], "admitted": true},
-    {"id": "COMPETITOR_MARKETING", "rank": 9, "hostSuffixes": [], "hostContains": ["clinic", "salon", "restaurant", "cafe", "dental"], "admitted": false, "note": "observed as market evidence, never a source of regulatory or factual claims"},
-    {"id": "SOCIAL_OR_FORUM", "rank": 9, "hostSuffixes": [], "hostContains": ["facebook", "instagram", "twitter", "x.com", "reddit", "quora", "youtube", "forum"], "admitted": false}
+    {"id": "REGULATOR", "rank": 1, "admitted": true, "domains": ["gov.in", "nic.in"]},
+    {"id": "GOVERNMENT_STATISTICS", "rank": 1, "admitted": true, "domains": ["mospi.gov.in", "censusindia.gov.in"]},
+    {"id": "STANDARDS_BODY", "rank": 2, "admitted": true, "domains": ["bis.gov.in", "iso.org"]},
+    {"id": "TRADE_ASSOCIATION", "rank": 3, "admitted": true, "domains": ["indiandentalassociation.org", "nrai.org", "salonassociation.org", "engineeringfederation.org", "coachingfederation.org"]},
+    {"id": "REPUTABLE_PUBLISHER", "rank": 4, "admitted": true, "domains": ["healthnews.in", "foodindustrynews.in", "beautyreview.in", "indiabusinessreview.in", "educationtimes.in"]},
+    {"id": "COMPETITOR_MARKETING", "rank": 9, "admitted": false, "domains": ["smilebright-clinic.com", "spicecafe.in", "glamsalon.com"], "note": "observed as market evidence, never a source of regulatory or factual claims"},
+    {"id": "SOCIAL_OR_FORUM", "rank": 9, "admitted": false, "domains": ["facebook.com", "instagram.com", "x.com", "twitter.com", "reddit.com", "quora.com", "youtube.com", "acmefab-forum.com", "nashiktuitionforum.com"]}
   ],
   "refusedPageProperties": ["login_required", "paywalled", "undated", "terms_forbid_use", "not_https"],
   "claimKinds": {
-    "REGULATORY": {"risk": "HIGHER", "requiredClass": ["REGULATOR"]},
-    "LEGAL": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "GOVERNMENT_STATISTICS"]},
-    "HEALTH": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "STANDARDS_BODY"]},
-    "FINANCIAL": {"risk": "HIGHER", "requiredClass": []},
-    "TERMINOLOGY": {"risk": "LOWER", "requiredClass": []},
-    "CUSTOMER_BEHAVIOUR": {"risk": "LOWER", "requiredClass": []},
-    "ECONOMICS": {"risk": "LOWER", "requiredClass": []},
-    "SEASONALITY": {"risk": "LOWER", "requiredClass": []}
+    "REGULATORY": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "STANDARDS_BODY"], "scopeRequired": ["trade"]},
+    "LEGAL": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "GOVERNMENT_STATISTICS"], "scopeRequired": ["trade"]},
+    "HEALTH": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "STANDARDS_BODY"], "scopeRequired": []},
+    "FINANCIAL": {"risk": "HIGHER", "requiredClass": [], "scopeRequired": []},
+    "TERMINOLOGY": {"risk": "LOWER", "requiredClass": [], "scopeRequired": []},
+    "CUSTOMER_BEHAVIOUR": {"risk": "LOWER", "requiredClass": [], "scopeRequired": []},
+    "ECONOMICS": {"risk": "LOWER", "requiredClass": [], "scopeRequired": []},
+    "SEASONALITY": {"risk": "LOWER", "requiredClass": [], "scopeRequired": []}
   },
   "knowledgeDimensions": [
     {"id": "REGULATION", "weight": 5, "claimKind": "REGULATORY", "question": "What rules govern advertising and operating this kind of business here?"},
@@ -28,5 +29,6 @@
     {"id": "CUSTOMER_BEHAVIOUR", "weight": 4, "claimKind": "CUSTOMER_BEHAVIOUR", "question": "How do customers of this business choose, decide and come back?"},
     {"id": "ECONOMICS", "weight": 4, "claimKind": "ECONOMICS", "question": "How does money flow: prices, margins, seasons and typical costs?"},
     {"id": "SEASONALITY", "weight": 2, "claimKind": "SEASONALITY", "question": "When is demand high or low across the year?"}
-  ]
+  ],
+  "dimensionsAreHints": "The declared dimensions guide the professional's reasoning about what it does not know; the reasoner may name other gaps and the acquisition it needs."
 }

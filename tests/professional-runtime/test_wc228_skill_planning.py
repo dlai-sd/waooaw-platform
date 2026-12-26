@@ -11,9 +11,11 @@ import pytest
 from intelligence.skill_planning import (
     ANY_OF_UNSATISFIABLE,
     CYCLE,
-    NO_FIT,
+    NO_KEYWORD_MATCH,
     UNAVAILABLE_PREREQUISITE,
     UNKNOWN_SKILL,
+    catalogue_size,
+    compact_catalogue,
     plan_for,
     replan,
     shortlist,
@@ -156,9 +158,11 @@ def test_a_skill_found_unavailable_during_the_work_is_replanned_around() -> None
 def test_the_shortlist_is_bounded_reasoned_and_says_no_fit_rather_than_forcing_a_skill() -> None:
     found = shortlist(LIBRARY, "my website is old and needs to be rebuilt", limit=3)
 
-    assert found["fit"] == "FIT" and len(found["skills"]) <= 3 and "WEBSITE_DEVELOPMENT" in found["skills"]  # type: ignore[operator]
+    assert found["match"] == "KEYWORD_MATCH" and found["authoritative"] is False
+    assert len(found["skills"]) <= 3 and "WEBSITE_DEVELOPMENT" in found["skills"]  # type: ignore[operator]
     assert found["reasons"]["WEBSITE_DEVELOPMENT"]  # type: ignore[index]
-    assert shortlist(LIBRARY, "zzzz qqqq", limit=3)["fit"] == NO_FIT
+    empty = shortlist(LIBRARY, "zzzz qqqq", limit=3)
+    assert empty["match"] == NO_KEYWORD_MATCH and empty["authoritative"] is False
 
 
 @pytest.mark.parametrize("limit", [1, 3, 5])
@@ -178,3 +182,107 @@ def test_the_mechanism_is_the_catalogues_and_works_for_a_library_that_is_not_mar
 
     assert plan_for(library, ["REMIND"], availability=availability).order == ["INTAKE", "SCHEDULE", "SMS", "REMIND"]
     assert plan_for(library, ["REMIND"], availability={**availability, "SMS": HELD_STATE}).order[-2:] == ["EMAILING", "REMIND"]
+
+
+# Review corrections: readiness, conflicts, recommend-only dependencies and what a keyword aid may and may not claim.
+def test_a_step_with_a_prerequisite_not_yet_done_cannot_start_now() -> None:
+    plan = plan_for(LIBRARY, ["MARKET_RESEARCH_AND_MATURITY"], availability=ALL_RUNNABLE)
+
+    assert plan.executable and plan.can_start_now() == ["CUSTOMER_PROFILING"]
+    assert next(step for step in plan.steps if step.skill == "MARKET_RESEARCH_AND_MATURITY").waiting_on == ("CUSTOMER_PROFILING",)
+    done = plan_for(LIBRARY, ["MARKET_RESEARCH_AND_MATURITY"], availability=ALL_RUNNABLE, done={"CUSTOMER_PROFILING"})
+    assert done.can_start_now() == ["MARKET_RESEARCH_AND_MATURITY"]
+
+
+def test_a_plan_with_an_unresolved_conflict_is_never_executable_and_starts_nothing() -> None:
+    plan = plan_for(LIBRARY, ["SEARCH_DISCOVERABILITY"], availability={**ALL_RUNNABLE, "WEBSITE_DEVELOPMENT": NOT_IMPLEMENTED})
+
+    assert plan.steps and not plan.executable and plan.can_start_now() == []
+
+
+def test_a_missing_skill_makes_the_plan_not_executable() -> None:
+    plan = plan_for(LIBRARY, ["TELEPORTATION", "CUSTOMER_PROFILING"], availability=ALL_RUNNABLE)
+
+    assert not plan.executable and plan.can_start_now() == []
+
+
+def test_a_dependent_of_a_recommend_only_step_is_flagged_when_runnable_is_required() -> None:
+    availability = {**ALL_RUNNABLE, "MARKET_RESEARCH_AND_MATURITY": RECOMMEND_ONLY}
+    order = ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CAMPAIGN_THEME_ENGINE"]
+
+    assert validate_sequence(LIBRARY, order, availability=availability) == []
+    strict = validate_sequence(LIBRARY, order, availability=availability, require_runnable=True)
+    assert {
+        "kind": "DEPENDS_ON_RECOMMEND_ONLY",
+        "skill": "CAMPAIGN_THEME_ENGINE",
+        "needs": "MARKET_RESEARCH_AND_MATURITY",
+    } in strict
+
+
+def test_an_invalid_or_unavailable_step_does_not_satisfy_what_comes_after_it() -> None:
+    availability = {**ALL_RUNNABLE, "CUSTOMER_PROFILING": HELD_STATE}
+
+    violations = validate_sequence(LIBRARY, ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"], availability=availability)
+
+    kinds = {item["kind"] for item in violations}
+    assert UNAVAILABLE_PREREQUISITE in kinds and "NEEDS_FIRST" in kinds
+
+
+def test_a_repeated_step_is_an_invalid_composition() -> None:
+    assert {"kind": "DUPLICATE_STEP", "skill": "CUSTOMER_PROFILING"} in validate_sequence(
+        LIBRARY, ["CUSTOMER_PROFILING", "CUSTOMER_PROFILING"]
+    )
+
+
+def test_an_any_of_member_already_placed_is_a_dependency_of_the_next_step() -> None:
+    plan = plan_for(LIBRARY, ["PRESENCE_REPAIR", "CONTENT_STRATEGY_AND_CALENDAR"], availability=ALL_RUNNABLE)
+
+    step = next(step for step in plan.steps if step.skill == "CONTENT_STRATEGY_AND_CALENDAR")
+    assert {"ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_REPAIR"} & set(step.waiting_on) and plan.executable
+
+
+def test_the_compact_catalogue_carries_every_skill_with_status_and_its_size_is_measured() -> None:
+    entries = compact_catalogue(LIBRARY, ALL_RUNNABLE)
+    size = catalogue_size(entries)
+
+    assert len(entries) == len(LIBRARY) and all({"skillId", "does", "status"} == set(entry) for entry in entries)
+    assert size["skills"] == len(LIBRARY) and size["estimatedTokens"] == -(-size["characters"] // 4)
+    assert catalogue_size(compact_catalogue(LIBRARY, ALL_RUNNABLE, line_characters=0))["characters"] < size["characters"]
+
+
+def test_a_keyword_aid_misses_paraphrase_and_other_languages_and_never_claims_that_nothing_fits() -> None:
+    hindi = shortlist(LIBRARY, "मेरी वेबसाइट पुरानी है", limit=5)
+
+    assert hindi["authoritative"] is False and "WEBSITE_DEVELOPMENT" not in hindi["skills"]  # type: ignore[operator]
+
+
+class _Step:
+    def __init__(self, action: str, candidates: tuple[str, ...]) -> None:
+        self.action, self.candidate_skills = action, candidates
+
+
+def _check(availability: dict[str, str] | None = None, done: set[str] | None = None):  # type: ignore[no-untyped-def]
+    from intelligence.skill_planning import skill_plan_check
+
+    return skill_plan_check(LIBRARY, lambda: availability or ALL_RUNNABLE, lambda: done or set())
+
+
+def test_the_model_s_plan_is_governed_by_the_planner_valid_invalid_and_conflicting() -> None:
+    check = _check()
+
+    assert check(_Step("PLAN", ("CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"))) == []
+    assert check(_Step("PLAN", ("MARKET_RESEARCH_AND_MATURITY", "CUSTOMER_PROFILING"))) == ["SKILL_PLAN_INVALID"]
+    assert check(_Step("PLAN", ("CUSTOMER_PROFILING", "TELEPORTATION"))) == ["SKILL_PLAN_INVALID"]
+    assert check(_Step("WAIT", ("TELEPORTATION",))) == [] and check(_Step("PLAN", ())) == []
+
+
+def test_a_plan_that_names_a_skill_the_professional_does_not_hold_is_refused() -> None:
+    held = {"CUSTOMER_PROFILING": RUNNABLE_NOW}
+
+    assert _check(held)(_Step("PLAN", ("CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"))) == ["SKILL_PLAN_INVALID"]
+
+
+def test_a_plan_whose_goal_cannot_be_reached_is_a_conflict_the_model_is_told_about() -> None:
+    availability = {**ALL_RUNNABLE, "WEBSITE_DEVELOPMENT": HELD_STATE}
+
+    assert _check(availability, done={"CUSTOMER_PROFILING"})(_Step("PLAN", ("SEARCH_DISCOVERABILITY",))) != []

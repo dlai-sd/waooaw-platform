@@ -1,4 +1,21 @@
 {
+ "compactCatalogue": {
+  "lineCharacters0": {
+   "characters": 2967,
+   "estimatedTokens": 742,
+   "skills": 41
+  },
+  "lineCharacters110": {
+   "characters": 7477,
+   "estimatedTokens": 1870,
+   "skills": 41
+  },
+  "lineCharacters60": {
+   "characters": 5427,
+   "estimatedTokens": 1357,
+   "skills": 41
+  }
+ },
  "domains": {
   "dental": {
    "baselineRecallAt5": 0.0,
@@ -46,7 +63,29 @@
    "validPlans": "3/3"
   }
  },
+ "extended": {
+  "ambiguous": {
+   "keywordAidAnswered": 2,
+   "note": "an ambiguous objective is correct to ask a question about; not scored offline",
+   "scenarios": 2
+  },
+  "changedConstraints": {
+   "handledCorrectly": 4,
+   "scenarios": 4
+  },
+  "multilingual": {
+   "keywordRecallAt5": 0.25,
+   "retrievalAidOnly": true,
+   "scenarios": 4
+  },
+  "paraphrased": {
+   "keywordRecallAt5": 0.4,
+   "retrievalAidOnly": true,
+   "scenarios": 5
+  }
+ },
  "library": 41,
- "schema": "waooaw.skill-evaluation/v1",
+ "regressionFixtureNotIndependentEvidence": true,
+ "schema": "waooaw.skill-evaluation/v2",
  "shortlistLimit": 5
 }
