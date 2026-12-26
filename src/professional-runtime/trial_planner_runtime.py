@@ -78,6 +78,7 @@ STATE_ROUTE = ("/internal/v1/trial-planner/state", "trialPlannerState", "TRIAL_P
 CANCEL_ROUTE = ("/internal/v1/alerts/cancel-nudges", "cancelNudges", "ALERT_CANCEL_NUDGES")
 LEDGER_ROUTE = ("/internal/v1/ledger/context", "readLedgerContext", "LEDGER_READ")
 DATA_FILES = ("planner-declaration.v1.json", "trial-tools.v1.json", "tool-declarations.v1.json")
+EMPLOYED_CAPABILITIES_FILE = "employed-capabilities.v1.json"
 CONTEXT_KEY = "planner_context"
 EVENTS_KEY = "trial_events"
 REFS_KEY = "observation_refs"
@@ -753,9 +754,13 @@ def load_agent_data(directory: Path) -> tuple[PlannerDeclaration, TrialToolSet]:
     build, so the planner is never half configured."""
     documents = {name: json.loads((directory / name).read_text(encoding="utf-8")) for name in DATA_FILES}
     tools = TrialToolSet.from_document(documents["trial-tools.v1.json"])
-    declaration = PlannerDeclaration.from_document(
-        documents["planner-declaration.v1.json"], DocumentDeclarations(documents["tool-declarations.v1.json"]), tools
-    )
+    document = documents["planner-declaration.v1.json"]
+    overlay = directory / EMPLOYED_CAPABILITIES_FILE
+    if document.get("intelligence", {}).get("employedCapabilities") == "on" and overlay.is_file():
+        # Capabilities that serve an employed relationship join only when the declaration switches them on; absent, the declaration is unchanged.
+        extra = json.loads(overlay.read_text(encoding="utf-8")).get("capabilities", [])
+        document = {**document, "capabilities": [*document.get("capabilities", []), *extra]}
+    declaration = PlannerDeclaration.from_document(document, DocumentDeclarations(documents["tool-declarations.v1.json"]), tools)
     return declaration, tools
 
 

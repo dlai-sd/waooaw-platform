@@ -96,3 +96,83 @@ def test_the_text_route_exists_only_when_switched_on_and_needs_a_token_made_for_
     assert on.post("/v1/read-text", json=_request(url), headers={"Authorization": f"Bearer {audit_token}"}).status_code == 401
     ok = on.post("/v1/read-text", json=_request(url), headers={"Authorization": f"Bearer {knowledge}"})
     assert ok.status_code == 200 and ok.json()["text"].startswith("Fees Consultation") and ok.json()["status"] == "ok"
+
+
+class Mapped:
+    """Resolver and transport by host, so a redirect can point somewhere else."""
+
+    def __init__(self, addresses: dict[str, str], pages: dict[str, tuple[int, dict[str, str], str]]) -> None:
+        self.addresses, self.pages = addresses, pages
+
+    def resolve(self, host: str, timeout: float) -> list[str]:
+        return [self.addresses.get(host, "93.184.216.34")]
+
+    def get(self, ip, host, path, headers, timeout, max_bytes):
+        if path == "/robots.txt":
+            return Response(404, {}, b"", ip)
+        status, response_headers, body = self.pages[f"{host}{path}"]
+        return Response(status, response_headers, body.encode(), ip)
+
+
+def _mapped(addresses: dict[str, str], pages: dict[str, tuple[int, dict[str, str], str]]) -> SafeFetcher:
+    clock = type("C", (), {"now": 0.0})()
+
+    def sleep(seconds: float) -> None:
+        clock.now += seconds
+
+    world = Mapped(addresses, pages)
+    return SafeFetcher(world, world, clock=lambda: clock.now, sleep=sleep)
+
+
+def test_text_mode_has_the_same_address_protection_as_the_audit() -> None:
+    private = _mapped({"a.example.com": "10.0.0.5"}, {"a.example.com/": (200, {"content-type": "text/html"}, PAGE)})
+    metadata = _mapped({"a.example.com": "169.254.169.254"}, {"a.example.com/": (200, {"content-type": "text/html"}, PAGE)})
+
+    for fetcher_under_test in (private, metadata):
+        with pytest.raises(RefusedError) as refused:
+            fetcher_under_test.read_text("https://a.example.com/")
+        assert refused.value.reason == "target_forbidden"
+    with pytest.raises(RefusedError):
+        fetcher(PAGE).read_text("http://a.example.com/")
+
+
+def test_a_redirect_is_revalidated_from_the_start_and_is_limited() -> None:
+    to_private = _mapped(
+        {"inside.example.com": "10.1.1.1"},
+        {
+            "a.example.com/": (302, {"location": "https://inside.example.com/secret"}, ""),
+            "inside.example.com/secret": (200, {"content-type": "text/html"}, PAGE),
+        },
+    )
+    downgrade = _mapped({}, {"a.example.com/": (302, {"location": "http://a.example.com/plain"}, "")})
+    loop = _mapped({}, {"a.example.com/": (302, {"location": "https://a.example.com/"}, "")})
+
+    for fetcher_under_test in (to_private, downgrade, loop):
+        with pytest.raises(RefusedError):
+            fetcher_under_test.read_text("https://a.example.com/")
+
+
+def test_only_text_types_and_bounded_sizes_are_read() -> None:
+    binary = _mapped({}, {"a.example.com/": (200, {"content-type": "application/pdf"}, "%PDF")})
+
+    with pytest.raises(RefusedError) as refused:
+        binary.read_text("https://a.example.com/")
+
+    assert refused.value.reason == "bad_type"
+    assert len(page_text("<p>" + "x " * 100000 + "</p>").text) <= MAX_TEXT_CHARACTERS
+
+
+def test_nothing_of_the_page_is_logged_or_kept_by_the_worker(caplog: pytest.LogCaptureFixture) -> None:
+    from observation.fetch_client import FetchWorkerClient
+
+    key, url = Ed25519PrivateKey.generate(), "https://a.example.com/fees"
+    token = FetchWorkerClient("https://worker.invalid", key, "demo", clock=lambda: 1000.0).token(
+        url, "t1", "r1", "knowledge-text"
+    )
+    app = create_app(TokenVerifier(key.public_key(), "demo", clock=lambda: 1001.0), fetcher(PAGE), text_mode=True)
+
+    with caplog.at_level("DEBUG"):
+        TestClient(app).post("/v1/read-text", json=_request(url), headers={"Authorization": f"Bearer {token}"})
+
+    assert "800 rupees" not in caplog.text and "Consultation" not in caplog.text and "read-text host=a.example.com" in caplog.text
+    assert not [name for name in vars(SafeFetcher) if "cache" in name.lower() or "store" in name.lower()]
