@@ -1,0 +1,32 @@
+{
+  "schema": "waooaw.knowledge-policy/v1",
+  "description": "What the professional may treat as a source of industry knowledge and how each kind of claim is checked. Public HTTPS pages only; fetched within the existing limits; robots and terms honoured; no personal data. Proposed by PIT in WC-228 and amendable by the Founder.",
+  "freshnessWindowDays": 730,
+  "sourceClasses": [
+    {"id": "REGULATOR", "rank": 1, "hostSuffixes": [".gov.in", ".nic.in", ".gov", ".gov.uk", ".europa.eu"], "hostContains": ["regulator", "council", "authority"], "admitted": true},
+    {"id": "GOVERNMENT_STATISTICS", "rank": 1, "hostSuffixes": [".gov.in", ".nic.in", ".gov"], "hostContains": ["stat", "census", "mospi"], "admitted": true},
+    {"id": "STANDARDS_BODY", "rank": 2, "hostSuffixes": [".bis.gov.in", ".iso.org"], "hostContains": ["standards"], "admitted": true},
+    {"id": "TRADE_ASSOCIATION", "rank": 3, "hostSuffixes": [".org", ".org.in"], "hostContains": ["association", "federation", "chamber", "institute"], "admitted": true},
+    {"id": "REPUTABLE_PUBLISHER", "rank": 4, "hostSuffixes": [".edu", ".ac.in", ".edu.in"], "hostContains": ["journal", "times", "review", "news"], "admitted": true},
+    {"id": "COMPETITOR_MARKETING", "rank": 9, "hostSuffixes": [], "hostContains": ["clinic", "salon", "restaurant", "cafe", "dental"], "admitted": false, "note": "observed as market evidence, never a source of regulatory or factual claims"},
+    {"id": "SOCIAL_OR_FORUM", "rank": 9, "hostSuffixes": [], "hostContains": ["facebook", "instagram", "twitter", "x.com", "reddit", "quora", "youtube", "forum"], "admitted": false}
+  ],
+  "refusedPageProperties": ["login_required", "paywalled", "undated", "terms_forbid_use", "not_https"],
+  "claimKinds": {
+    "REGULATORY": {"risk": "HIGHER", "requiredClass": ["REGULATOR"]},
+    "LEGAL": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "GOVERNMENT_STATISTICS"]},
+    "HEALTH": {"risk": "HIGHER", "requiredClass": ["REGULATOR", "STANDARDS_BODY"]},
+    "FINANCIAL": {"risk": "HIGHER", "requiredClass": []},
+    "TERMINOLOGY": {"risk": "LOWER", "requiredClass": []},
+    "CUSTOMER_BEHAVIOUR": {"risk": "LOWER", "requiredClass": []},
+    "ECONOMICS": {"risk": "LOWER", "requiredClass": []},
+    "SEASONALITY": {"risk": "LOWER", "requiredClass": []}
+  },
+  "knowledgeDimensions": [
+    {"id": "REGULATION", "weight": 5, "claimKind": "REGULATORY", "question": "What rules govern advertising and operating this kind of business here?"},
+    {"id": "TERMINOLOGY", "weight": 3, "claimKind": "TERMINOLOGY", "question": "What words do customers and the trade use for what is sold?"},
+    {"id": "CUSTOMER_BEHAVIOUR", "weight": 4, "claimKind": "CUSTOMER_BEHAVIOUR", "question": "How do customers of this business choose, decide and come back?"},
+    {"id": "ECONOMICS", "weight": 4, "claimKind": "ECONOMICS", "question": "How does money flow: prices, margins, seasons and typical costs?"},
+    {"id": "SEASONALITY", "weight": 2, "claimKind": "SEASONALITY", "question": "When is demand high or low across the year?"}
+  ]
+}

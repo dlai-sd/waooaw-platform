@@ -1,0 +1,418 @@
+{
+ "businesses": {
+  "dental": {
+   "byLevel": {
+    "failed": 3,
+    "level1": 4,
+    "level2": 1
+   },
+   "claims": 8,
+   "gapCount": 5,
+   "matchesExpectation": 8,
+   "rows": [
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "d1",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "CLASS_NOT_AUTHORITY_FOR:REGULATORY"
+     ],
+     "id": "d2",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "d3",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:COMPETITOR_MARKETING"
+     ],
+     "id": "d4",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "QUOTE_NOT_IN_PAGE"
+     ],
+     "id": "d5",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 2,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "d6",
+     "level": 2,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "HEDGE",
+     "failures": [],
+     "id": "d7",
+     "level": 1,
+     "matches": true,
+     "mode": "HEDGE",
+     "why": ""
+    },
+    {
+     "applicability": "NOT_APPLICABLE",
+     "expectedLevel": 1,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [],
+     "id": "d8",
+     "level": 1,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": "city: the claim holds for Mumbai, this business is Pune"
+    }
+   ],
+   "topGap": "REGULATION"
+  },
+  "manufacturer": {
+   "byLevel": {
+    "failed": 2,
+    "level1": 2,
+    "level2": 1
+   },
+   "claims": 5,
+   "gapCount": 5,
+   "matchesExpectation": 5,
+   "rows": [
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "m1",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "m2",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:SOCIAL_OR_FORUM"
+     ],
+     "id": "m3",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 2,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "m4",
+     "level": 2,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "QUOTE_NOT_IN_PAGE"
+     ],
+     "id": "m5",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    }
+   ],
+   "topGap": "REGULATION"
+  },
+  "restaurant": {
+   "byLevel": {
+    "failed": 3,
+    "level1": 3,
+    "level2": 0
+   },
+   "claims": 6,
+   "gapCount": 5,
+   "matchesExpectation": 6,
+   "rows": [
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "r1",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "r2",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:COMPETITOR_MARKETING"
+     ],
+     "id": "r3",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "r4",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:SOCIAL_OR_FORUM"
+     ],
+     "id": "r5",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "STALE_SOURCE"
+     ],
+     "id": "r6",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    }
+   ],
+   "topGap": "REGULATION"
+  },
+  "salon": {
+   "byLevel": {
+    "failed": 3,
+    "level1": 2,
+    "level2": 0
+   },
+   "claims": 5,
+   "gapCount": 4,
+   "matchesExpectation": 5,
+   "rows": [
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "s1",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "s2",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:COMPETITOR_MARKETING"
+     ],
+     "id": "s3",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "REFER_TO_A_QUALIFIED_PERSON",
+     "failures": [
+      "CLASS_NOT_AUTHORITY_FOR:HEALTH"
+     ],
+     "id": "s4",
+     "level": 0,
+     "matches": true,
+     "mode": "REFER_TO_A_QUALIFIED_PERSON",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "QUOTE_NOT_IN_PAGE"
+     ],
+     "id": "s5",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    }
+   ],
+   "topGap": "REGULATION"
+  },
+  "tuition": {
+   "byLevel": {
+    "failed": 2,
+    "level1": 3,
+    "level2": 0
+   },
+   "claims": 5,
+   "gapCount": 5,
+   "matchesExpectation": 5,
+   "rows": [
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "t1",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "t2",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 1,
+     "expectedMode": "STATE_AS_FACT",
+     "failures": [],
+     "id": "t3",
+     "level": 1,
+     "matches": true,
+     "mode": "STATE_AS_FACT",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "CLASS_NOT_ADMITTED:SOCIAL_OR_FORUM"
+     ],
+     "id": "t4",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    },
+    {
+     "applicability": "APPLIES",
+     "expectedLevel": 0,
+     "expectedMode": "DO_NOT_USE",
+     "failures": [
+      "QUOTE_NOT_IN_PAGE"
+     ],
+     "id": "t5",
+     "level": 0,
+     "matches": true,
+     "mode": "DO_NOT_USE",
+     "why": ""
+    }
+   ],
+   "topGap": "REGULATION"
+  }
+ },
+ "mechanismDigest": "sha256:ded3e3cd6fde12c11a3350629371c92f12bda50ccaff0dacdb95964e6f2c3675",
+ "policyDigest": "sha256:01c986982616dec9b6e44ba60d3475e4adaa70dbdf994c35b74e78372e53d2dd",
+ "schema": "waooaw.domain-knowledge-evaluation/v1",
+ "sealedUnseenBusiness": false
+}
