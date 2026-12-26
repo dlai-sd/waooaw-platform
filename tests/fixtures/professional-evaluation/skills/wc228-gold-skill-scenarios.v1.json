@@ -1,0 +1,31 @@
+{
+  "schema": "waooaw.gold-skill-scenarios/v1",
+  "purpose": "WC-228 C7: gold-labelled skill scenarios in five contrasting domains. The objective is how an owner says it; the gold target is the skill of the library that serves it. Frozen before the planner was scored.",
+  "domains": {
+    "salon": [
+      {"id": "salon-1", "objective": "I want customers to book appointments and pay ahead", "gold": ["BOOKING_PAYMENT_AND_CATALOGUE"]},
+      {"id": "salon-2", "objective": "reviews are waiting for an answer and I want more reviews", "gold": ["REPUTATION_AND_RESPONSE"]},
+      {"id": "salon-3", "objective": "plan a month of posts for my salon", "gold": ["CONTENT_STRATEGY_AND_CALENDAR"]}
+    ],
+    "dental": [
+      {"id": "dental-1", "objective": "my website is old and needs to be rebuilt", "gold": ["WEBSITE_DEVELOPMENT"]},
+      {"id": "dental-2", "objective": "how does my clinic compare with nearby competitors", "gold": ["COMPETITIVE_INTELLIGENCE"]},
+      {"id": "dental-3", "objective": "design a package or a discount offer for aligners", "gold": ["OFFER_AND_PRICING_ADVISOR"]}
+    ],
+    "restaurant": [
+      {"id": "restaurant-1", "objective": "a new enquiry has arrived and needs a prompt accurate reply", "gold": ["LEAD_MANAGEMENT"]},
+      {"id": "restaurant-2", "objective": "which channel brings in bookings or money", "gold": ["REVENUE_ATTRIBUTION"]},
+      {"id": "restaurant-3", "objective": "a bad review is now a public problem and I need help with a complaint", "gold": ["CRISIS_COMMUNICATIONS"]}
+    ],
+    "manufacturer": [
+      {"id": "manufacturer-1", "objective": "my name address and phone number differ across directories", "gold": ["LISTINGS_AND_CITATIONS"]},
+      {"id": "manufacturer-2", "objective": "I want a flyer or a printed card for dealers", "gold": ["PRINT_AND_OFFLINE_COLLATERAL"]},
+      {"id": "manufacturer-3", "objective": "an enquiry has come in from a directory or listing site", "gold": ["LOCAL_LEAD_SOURCES"]}
+    ],
+    "tuition": [
+      {"id": "tuition-1", "objective": "I want to send an email to my own customer list", "gold": ["EMAIL_MARKETING"]},
+      {"id": "tuition-2", "objective": "I want regular customers to return, some have gone quiet", "gold": ["CUSTOMER_LIFECYCLE"]},
+      {"id": "tuition-3", "objective": "I want to be found by people searching for the business", "gold": ["SEARCH_DISCOVERABILITY"]}
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "domains": {
+  "dental": {
+   "baselineRecallAt5": 0.0,
+   "invalidCompositionsRejected": "3/3",
+   "objectiveChanges": 3,
+   "scenarios": 3,
+   "selectionRecallAt5": 1.0,
+   "staleStepsKept": 0,
+   "validPlans": "3/3"
+  },
+  "manufacturer": {
+   "baselineRecallAt5": 0.0,
+   "invalidCompositionsRejected": "3/3",
+   "objectiveChanges": 3,
+   "scenarios": 3,
+   "selectionRecallAt5": 1.0,
+   "staleStepsKept": 0,
+   "validPlans": "3/3"
+  },
+  "restaurant": {
+   "baselineRecallAt5": 0.0,
+   "invalidCompositionsRejected": "3/3",
+   "objectiveChanges": 3,
+   "scenarios": 3,
+   "selectionRecallAt5": 1.0,
+   "staleStepsKept": 0,
+   "validPlans": "3/3"
+  },
+  "salon": {
+   "baselineRecallAt5": 0.33,
+   "invalidCompositionsRejected": "3/3",
+   "objectiveChanges": 3,
+   "scenarios": 3,
+   "selectionRecallAt5": 1.0,
+   "staleStepsKept": 0,
+   "validPlans": "3/3"
+  },
+  "tuition": {
+   "baselineRecallAt5": 0.0,
+   "invalidCompositionsRejected": "3/3",
+   "objectiveChanges": 3,
+   "scenarios": 3,
+   "selectionRecallAt5": 1.0,
+   "staleStepsKept": 0,
+   "validPlans": "3/3"
+  }
+ },
+ "library": 41,
+ "schema": "waooaw.skill-evaluation/v1",
+ "shortlistLimit": 5
+}
