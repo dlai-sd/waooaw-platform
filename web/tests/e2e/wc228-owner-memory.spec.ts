@@ -28,7 +28,9 @@ test.beforeEach(async ({ context }, testInfo) => {
   await addSession(context, testInfo.project.name);
 });
 
-test('the owner reaches the memory page from the workspace, corrects an item and then forgets it', async ({ page }, testInfo) => {
+test('the owner reaches the memory page from the workspace, corrects an item and then forgets it', async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-expanded', 'One desktop run of the owner-memory journey.');
   await page.goto('/relationships/relationship-active');
   await page.getByRole('link', { name: 'What I remember from you' }).click();

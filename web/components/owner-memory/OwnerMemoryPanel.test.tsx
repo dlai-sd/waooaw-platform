@@ -62,7 +62,7 @@ describe('OwnerMemoryPanel', () => {
     expect(await screen.findByText('avoid weekday discounts')).toBeInTheDocument();
     expect(screen.getByText(copy.earlierHeading)).toBeInTheDocument();
     const post = calls.find((call) => call.url === `${base}/corrections`);
-    expect(JSON.parse(post!.body!)).toEqual({ key: active.key, text: 'avoid weekday discounts' });
+    expect(JSON.parse(post?.body ?? '{}')).toEqual({ key: active.key, text: 'avoid weekday discounts' });
   });
 
   it('forgets an item and offers no further edit on it', async () => {

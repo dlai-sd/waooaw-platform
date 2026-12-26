@@ -336,7 +336,7 @@ const server = createServer(async (request, response) => {
   );
   if (ownerMemoryMatch) {
     // WC228-R006: a small stateful stand-in for the owner-memory routes: list, correct (earlier wording kept) and retract.
-    const items = (globalThis.ownerMemoryFixture ??= [
+    globalThis.ownerMemoryFixture ??= [
       {
         key: 'owner.constraint.abc123def4',
         classification: 'CONSTRAINT',
@@ -347,7 +347,8 @@ const server = createServer(async (request, response) => {
         earlier: [],
         restated: false,
       },
-    ]);
+    ];
+    const items = globalThis.ownerMemoryFixture;
     if (request.method === 'GET') {
       json(response, { items });
       return;
