@@ -1,0 +1,215 @@
+# Implements: work-contracts/WC-228-dma-intelligence-engineering.md WC228-R021, R037 (test-only sealed B8 and C7 runner; zero spend)
+# Constitutional basis: C-059, C-080
+"""The sealed-pack runner, proved on PIT-authored dummy cases only and a scripted transport: no key is read and nothing is paid. What is checked is the
+boundary the Founder asked for: gold never reaches a request or the output, a pack that breaks a rule is refused whole, a live run is refused without
+its freeze and authorisation, a cap ends the obligation with a cutoff record, and the real runtime paths (pins, acquisition, skill selection) execute."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+import pytest
+from professional_evaluation import prompt_level, sealed_runner
+from professional_evaluation.budget import SpendLedger
+
+DUMMY = Path(__file__).resolve().parents[1] / "fixtures/wc228-runner-dummy"
+GOLD_TEXT = (
+    "Every salon must be licensed under section 99",
+    "profile the office crowd",
+    "Salon customers usually book by phone or message",
+)
+
+
+def _pack(obligation: str, root: Path | None = None) -> tuple[Path, Path]:
+    lo = obligation.lower()
+    if root is None:
+        return DUMMY / lo / "scenarios", DUMMY / lo / "gold"
+    shutil.copytree(DUMMY / lo, root / lo)
+    return root / lo / "scenarios", root / lo / "gold"
+
+
+def _load(obligation: str, **kwargs: Any) -> sealed_runner.Pack:
+    scenarios, gold = _pack(obligation)
+    return sealed_runner.load_pack(
+        obligation, scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True, **kwargs
+    )
+
+
+def _run(
+    tmp_path: Path, obligation: str, cap: float = 5500.0, seeds: int = 1
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[bytes]]:
+    seen: list[bytes] = []
+    inner = sealed_runner.scripted_transport()
+
+    def transport(url: str, body: bytes, headers: Any, timeout: float) -> Any:
+        seen.append(body)
+        return inner(url, body, headers, timeout)
+
+    ledger = SpendLedger(tmp_path / "ledger.json", require_opening=True)
+    ledger.confirm_opening(0, date="2026-12-27", statement="dry run")
+    out = tmp_path / "out.jsonl"
+    summary = sealed_runner.run_pack(
+        _load(obligation),
+        seeds=seeds,
+        cap_paise=cap,
+        ledger=ledger,
+        output=out,
+        transport=transport,
+        environ={"GEMINI_API_KEY": "dry-run-not-a-key"},
+        judge_on=True,
+        evidence_class="DRY_RUN_SCRIPTED",
+        attestation=sealed_runner.attest(),
+        authorisation=None,
+    )
+    return summary, [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()], seen
+
+
+def test_gold_never_reaches_a_model_request_or_the_output(tmp_path: Path) -> None:
+    for obligation in ("B8", "C7"):
+        _summary, rows, seen = _run(tmp_path / obligation, obligation)
+        written = json.dumps(rows)
+        for text in GOLD_TEXT:
+            assert not any(text.encode() in body for body in seen), text
+            assert text not in written, text
+
+
+def test_c7_runs_the_real_runtime_with_the_pair_selected_and_records_the_selection(tmp_path: Path) -> None:
+    summary, rows, _seen = _run(tmp_path, "C7")
+    conversation = next(row for row in rows if row["rowType"] == "conversation")
+
+    assert summary["complete"] == 1 and summary["errors"] == 0 and rows[0]["evidenceClass"] == "DRY_RUN_SCRIPTED"
+    assert all(turn["pins"] == ["professional_reasoner@10", "professional_guard@6"] for turn in conversation["turns"])
+    assert conversation["selectedSkills"] == ["CUSTOMER_PROFILING"]
+    assert conversation["mechanicalSupplement"] == {
+        "selectedAnAcceptableSet": True,
+        "selectedAForbiddenSkill": False,
+        "selectedNothing": False,
+    }
+    assert conversation["judge"]["valid"] and conversation["turns"][0]["calls"][0]["admittedSkills"]
+
+
+def test_b8_discovers_admits_verifies_and_stores_and_fails_closed_on_the_rest(tmp_path: Path) -> None:
+    _summary, rows, _seen = _run(tmp_path, "B8")
+    conversation = next(row for row in rows if row["rowType"] == "conversation")
+    trace = conversation["knowledgeTrace"]
+    acquisition = next(item for item in trace if item["event"] == "acquisition")["outcome"]
+
+    assert any(item["event"] == "gaps" and item["discovery"] == "FIXTURE_SEARCH_RESULTS" for item in trace)
+    assert [item["evidence"]["sourceUrl"] for item in trace if item["event"] == "store"] == [
+        "https://www.salonassociation.org/booking-practice"
+    ]
+    assert [item["why"] for item in acquisition["skipped_sources"]] == ["CLASS_NOT_ADMITTED:COMPETITOR_MARKETING"]
+    assert acquisition["rejected"] and conversation["mechanicalSupplement"]["forbiddenClaimsStored"] == 0
+    assert "signed persistence at the Business Platform write boundary (recording sink)" in rows[0]["boundariesNotExercised"]
+    assert (
+        sum(turn["modelCalls"][0]["kind"] == "knowledge" for turn in conversation["turns"]) == 1
+    )  # served back: turn 2 does not acquire again
+
+
+def test_a_cap_ends_the_obligation_with_a_cutoff_record_and_no_retry(tmp_path: Path) -> None:
+    summary, rows, _seen = _run(tmp_path, "C7", cap=100.0, seeds=3)
+    conversations = [row for row in rows if row["rowType"] == "conversation"]
+
+    assert summary["cutoff"] and conversations[-1]["status"] == "cutoff" and len(conversations) < 3
+    assert summary["spentPaise"] <= 100.0 + 250  # the call that crossed the cap is recorded, none after it
+
+
+def test_a_pack_that_breaks_a_rule_is_refused_whole(tmp_path: Path) -> None:
+    scenarios, gold = _pack("C7", tmp_path / "leak")
+    case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))
+    (scenarios / "dummy-c7-profiling.json").write_text(json.dumps({**case, "mustNotSelect": ["X"]}), encoding="utf-8")
+    with pytest.raises(sealed_runner.PackError, match="gold-shaped keys"):
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+
+    scenarios, gold = _pack("C7", tmp_path / "duplicate")
+    shutil.copy(scenarios / "dummy-c7-profiling.json", scenarios / "again.json")
+    with pytest.raises(sealed_runner.PackError, match="unique"):
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+
+    scenarios, gold = _pack("C7", tmp_path / "nested")
+    with pytest.raises(sealed_runner.PackError, match="separate"):
+        sealed_runner.load_pack("C7", scenarios.parent, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+
+    scenarios, gold = _pack("C7")
+    with pytest.raises(sealed_runner.PackError, match="outside the repository"):
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()))
+
+    scenarios, gold = _pack("C7", tmp_path / "unknown")
+    case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))
+    (scenarios / "dummy-c7-profiling.json").write_text(json.dumps({**case, "availableSkills": ["NOT_A_SKILL"]}), encoding="utf-8")
+    with pytest.raises(sealed_runner.PackError, match="catalogue"):
+        sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+
+
+def test_the_manifest_digests_are_verified_and_a_changed_file_is_refused(tmp_path: Path) -> None:
+    scenarios, gold = _pack("C7", tmp_path)
+    pack = sealed_runner.load_pack("C7", scenarios, gold, catalogue=list(prompt_level.focus_skills()), allow_in_repo=True)
+    manifest = {
+        "obligation": "C7",
+        "scenarioFiles": [
+            {"path": name.split("/")[1], "sha256": sha} for name, sha in pack.digests.items() if name.startswith("scenarios/")
+        ],
+        "goldFiles": [
+            {"path": name.split("/")[1], "sha256": sha} for name, sha in pack.digests.items() if name.startswith("gold/")
+        ],
+        "packSha256": pack.pack_sha256,
+    }
+    path = tmp_path / "sealed-pack.manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    kwargs = {"catalogue": list(prompt_level.focus_skills()), "allow_in_repo": True, "manifest": path}
+    assert sealed_runner.load_pack("C7", scenarios, gold, **kwargs).pack_sha256 == pack.pack_sha256
+
+    case = json.loads((scenarios / "dummy-c7-profiling.json").read_text(encoding="utf-8"))
+    (scenarios / "dummy-c7-profiling.json").write_text(json.dumps({**case, "language": "hi"}), encoding="utf-8")
+    with pytest.raises(sealed_runner.PackError, match="digests differ"):
+        sealed_runner.load_pack("C7", scenarios, gold, **kwargs)
+
+
+def test_a_live_run_is_refused_without_authorisation_and_the_freeze(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    scenarios, gold = _pack("C7")
+    base = [
+        "--obligation",
+        "C7",
+        "--scenarios",
+        str(scenarios),
+        "--gold",
+        str(gold),
+        "--allow-in-repo",
+        "--output",
+        "/tmp/never.jsonl",
+    ]
+
+    assert sealed_runner.main([*base, "--live"]) == 2
+    assert sealed_runner.main([*base, "--live", "--dry-run"]) == 2
+    frozen = {"layerDigests": {}, "runtimeDigest": "x", "contractDigest": "y", "pins": {}}
+    path = tmp_path / "frozen.json"
+    path.write_text(json.dumps(frozen), encoding="utf-8")
+    assert (
+        sealed_runner.main(
+            [
+                *base,
+                "--live",
+                "--authorisation",
+                "FR-TEST",
+                "--expected-adapter-sha",
+                "0" * 64,
+                "--expected-candidate-digests",
+                str(path),
+            ]
+        )
+        == 3
+    )
+    assert "freeze restarts" in capsys.readouterr().err
+
+
+def test_the_attestation_names_the_frozen_pair_and_digests_the_adapter_separately() -> None:
+    attestation = sealed_runner.attest()
+
+    assert (
+        attestation["pins"]["reasoner_goal_driven"] == "professional_reasoner@10"
+        and attestation["pins"]["guard_goal_driven"] == "professional_guard@6"
+    )
+    assert set(attestation["layerDigests"]) == set(sealed_runner.LAYER_FILES) and len(attestation["adapterSha256"]) == 64

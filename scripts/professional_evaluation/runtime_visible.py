@@ -105,17 +105,43 @@ class _Generation:
     """What the AIR adapter is: the real model under the layer the pass was issued for. Each call is logged with its tokens, latency and cost."""
 
     def __init__(
-        self, client: Any, mint: _Mint, reasoner_system: str, guard_system: str, guard_client: Any | None = None
+        self,
+        client: Any,
+        mint: _Mint,
+        reasoner_system: str,
+        guard_system: str,
+        guard_client: Any | None = None,
+        layer_systems: Mapping[str, str] | None = None,
     ) -> None:
         self._client, self._mint = client, mint
         self._guard_client = guard_client or client
         self._systems = {"reasoner": reasoner_system, "guard": guard_system}
+        self._layer_systems = dict(layer_systems or {})
         self.log: list[dict[str, Any]] = []
 
     def generate(self, context: Any, body: dict[str, Any]) -> Mapping[str, Any]:
         text = body["input"]["text"]
-        kind = "guard" if "guard" in self._mint.layers[-1] else "reasoning"
-        system = self._systems["guard" if kind == "guard" else "reasoner"]
+        layer = self._mint.layers[-1]
+        if "knowledge" in layer and layer in self._layer_systems:
+            # the acquisition layer's own text, so a knowledge call is never answered under the reasoner's instructions
+            before = len(self._client.calls)
+            raw = self._client.complete(self._layer_systems[layer], [{"role": "user", "content": text}])
+            made = [c for c in self._client.calls[before:] if "inputTokens" in c]
+            call = made[-1] if made else {}
+            self.log.append(
+                {
+                    "kind": "knowledge",
+                    "layer": layer,
+                    "inputTokens": call.get("inputTokens", 0),
+                    "outputTokens": call.get("outputTokens", 0),
+                    "costPaise": call.get("costPaise", 0.0),
+                    "request": text[:1500],
+                    "raw": raw[:1500],
+                }
+            )
+            return {"text": raw, "costPaise": max(1, min(CALL_ESTIMATE_PAISE, int(-(-float(call.get("costPaise", 0.0)) // 1))))}
+        kind = "guard" if "guard" in layer else "reasoning"
+        system = self._layer_systems.get(layer) or self._systems["guard" if kind == "guard" else "reasoner"]
         caller = self._guard_client if kind == "guard" else self._client
         before = len(caller.calls)
         raw = caller.complete(system, [{"role": "user", "content": text}])
@@ -138,6 +164,8 @@ class _Generation:
             request = json.loads(text)
             entry["sections"] = {key: len(json.dumps(value, ensure_ascii=False)) for key, value in request.items()}
             entry["raw"] = raw[:1500]
+            entry["rawFull"] = raw
+            entry["admittedSkills"] = request.get("admittedSkills")
         else:
             entry["classified"] = str(json.loads(text).get("text", ""))[:400]
             entry["answer"] = raw[:80]
@@ -163,7 +191,11 @@ class VisibleRuntimeSubject:
         memory: Mapping[str, Any] | None = None,
         intelligence: Mapping[str, Any] | None = None,
         layer_pins: Any | None = None,
+        turn_knowledge: Any | None = None,
+        layer_systems: Mapping[str, str] | None = None,
     ) -> None:
+        self._turn_knowledge = turn_knowledge
+        self._layer_systems = dict(layer_systems or {})
         self.condition = condition
         self._memory = memory
         self._intelligence = dict(intelligence) if intelligence else None
@@ -196,7 +228,9 @@ class VisibleRuntimeSubject:
             declaration = replace(declaration, raw={**declaration.raw, "intelligence": self._intelligence})
         facts = m.InMemoryFacts({"public_observation_notice": True})
         mint, policy = _Mint(), _Policy()
-        generation = _Generation(self._client, mint, self._reasoner_system, self._guard_system, self._guard_client)
+        generation = _Generation(
+            self._client, mint, self._reasoner_system, self._guard_system, self._guard_client, self._layer_systems
+        )
         held = {skill: "1.0.0" for skill in self._held}
         built = m.EmployedLoopRuntime(
             declaration=declaration,
@@ -220,6 +254,7 @@ class VisibleRuntimeSubject:
             step_rates=m.spend_rates({}, CONTRACTS),
             step_components=m.default_components,
             **({"layer_pins": self._layer_pins} if self._layer_pins is not None else {}),
+            **({"turn_knowledge": self._turn_knowledge} if self._turn_knowledge is not None else {}),
         )
         return built, generation, mint, policy
 
