@@ -464,28 +464,42 @@ class EmployedLoopRuntime:
             return []
         return skill_views(self._skill_catalogue, admitted, self._declaration.capabilities, found, verified, satisfied, approved)
 
-    def _plan_salvage(self, inputs: TurnInputs, verified: Collection[str]) -> Callable[[Any, Sequence[str]], Any] | None:
-        """The advice inside a step the platform declined (a rejected PLAN, or an action, capability, question or target it would not start), for the planner to check and show (WC-228): the sentences that name what was declined are removed, the structure is dropped (no plan node, no skills, no capability), and what is left is plain advice, checked on its own words like any other. With no
-        catalogue, or nothing left to say, there is nothing to give back."""
-        if not self._skill_catalogue:
-            return None
+    def _plan_salvage(
+        self, inputs: TurnInputs, verified: Collection[str], asked: Sequence[Any] = ()
+    ) -> Callable[[Any, Sequence[str]], Any] | None:
+        """The advice inside a step the platform declined, for the planner to check and show (WC-228): a rejected PLAN, an action, capability, question or target
+        it would not start, or a question it asked again. The sentences that name what was declined, or that repeat the question, are removed; the structure is dropped
+        (no plan node, no skills, no capability) unless only a repeated question was wrong, and what is left is plain advice, checked on its own words like any
+        other step. Nothing coherent left, nothing to give back."""
 
-        def salvage(step: Any, _reasons: Sequence[str]) -> Any:
+        def salvage(step: Any, reasons: Sequence[str]) -> Any:
             text = str(getattr(step, "text", "") or "").strip()
             action = getattr(step, "action", None)
-            if not text or action in ("WAIT", "ESCALATE", "CELEBRATE"):
+            repeated = "REPEATED_QUESTION" in reasons
+            others = set(reasons) - {"REPEATED_QUESTION"}
+            if not text or action in ("ESCALATE", "CELEBRATE") or (action == "WAIT" and not repeated):
                 return None
-            status = {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills}
-            named = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
-            if action == "PLAN":
-                removed = invalid_skills(self._skill_catalogue, named, done=set(verified), availability=status)
-            else:
-                # An action the platform declined: the advice stands without the sentences about starting it (the capability's own skill and any skill named).
-                capability = self._declaration.capabilities.get(str(getattr(step, "capability_id", "") or ""))
-                removed = set(named) | ({capability.skill_id} if capability is not None and capability.skill_id else set())
-            kept = without_sentences_naming(text, removed)
+            removed: set[str] = set()
+            if others:
+                if not self._skill_catalogue:
+                    return None
+                status = {str(view["skillId"]): str(view.get("execution", "")) for view in inputs.skills}
+                named = [str(skill) for skill in (getattr(step, "candidate_skills", ()) or ())]
+                if action == "PLAN":
+                    removed = invalid_skills(self._skill_catalogue, named, done=set(verified), availability=status)
+                else:
+                    # An action the platform declined: the advice stands without the sentences about starting it (the capability's own skill and any skill named).
+                    capability = self._declaration.capabilities.get(str(getattr(step, "capability_id", "") or ""))
+                    removed = set(named) | ({capability.skill_id} if capability is not None and capability.skill_id else set())
+            kept = without_sentences_naming(text, removed) if removed else text
+            if repeated:
+                kept = without_sentences_naming(kept, repeated_questions(text, asked, inputs.owner_said))
             if len(kept) < MINIMUM_SALVAGED_CHARACTERS:
                 return None
+            if not others and action not in ("ASK", "WAIT"):
+                return replace(
+                    step, text=kept, ask_id=None, source="SALVAGE"
+                )  # only a question was wrong: the proposal itself stands
             return replace(
                 step,
                 action="WAIT",
@@ -837,7 +851,7 @@ class EmployedLoopRuntime:
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),
                 *self._skill_checks(inputs, verified),
             ),
-            salvage=self._plan_salvage(inputs, verified),
+            salvage=self._plan_salvage(inputs, verified, asked),
         )
         wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))

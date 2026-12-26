@@ -53,6 +53,9 @@ logger = logging.getLogger(__name__)
 
 EVENT_TYPE = "planner.turn"
 SCHEMA_VERSION = "1.0"
+# What a refused step may still give back as advice: what it would have started, or a question it asked again. Every other reason (consent, another
+# relationship, the step cap, the words themselves) leaves the refusal as it was.
+SALVAGEABLE_REASONS = EXECUTION_REFUSAL_REASONS | frozenset({"REPEATED_QUESTION"})
 FORBIDDEN_RECORD_KEYS = frozenset({"text", "message", "completion", "prompt"})
 STOP_REASONS = ("EMERGENCY_STOP", "KILL_SWITCH", "PLANNER_SWITCH_OFF", "STOP_UNKNOWN")
 _PROPOSAL_KEYS = frozenset({"action", "capabilityId", "target", "purpose", "askId", "moment", "text"})
@@ -725,6 +728,9 @@ class TurnPlanner:
         refusals: list[str] = []
         repairs = 0
         step: ProposedStep | None = None
+        first_step: ProposedStep | None = None
+        first_reasons: list[str] = []
+        final_reasons: list[str] = []
         try:
             raw = (
                 self._model.propose(self._model_context(wake, run_id, index, context, declined, cap))
@@ -743,6 +749,8 @@ class TurnPlanner:
                     step = proposed
                 else:
                     refusals += verdict.reasons
+                    first_step, first_reasons = proposed, list(verdict.reasons)
+                    final_reasons = list(verdict.reasons)
                     repairs = 1
                     detail = getattr(self._policy, "repair_detail", None)
                     told = [*verdict.reasons, *(detail(proposed) if detail is not None and proposed is not None else ())]
@@ -758,8 +766,14 @@ class TurnPlanner:
                         step = repaired
                     else:
                         refusals += verdict.reasons
+                        final_reasons = list(verdict.reasons)
                         step, extra = self._salvage(repaired or proposed, verdict.reasons, wake, index, cap, context, known)
+                        if step is None and first_step is not None and first_reasons:
+                            # the repair failed for a reason that cannot be salvaged: the first attempt's advice may still stand without what it was refused for
+                            step, again_extra = self._salvage(first_step, first_reasons, wake, index, cap, context, known)
+                            extra = extra or again_extra
                         refusals += extra
+                        final_reasons += [reason for reason in extra if reason in TEXT_REASONS]
         except TimeoutError:
             return self._wait(wake, run_id, index, "TIMEOUT", context, result, "wait.line"), True
         except ModelStopped as stopped:
@@ -782,7 +796,8 @@ class TurnPlanner:
             late = self._stop.reason(relationship)
             if late is not None:
                 return self._stopped(wake, run_id, index, late, result), True
-        said = [reason for reason in dict.fromkeys(refusals) if reason in TEXT_REASONS]
+        # The owner is told about the LAST attempt: what the repair still broke, not what the first attempt did and the repair mended.
+        said = [reason for reason in dict.fromkeys(final_reasons if repairs else refusals) if reason in TEXT_REASONS]
         if step is None and said:
             return self._refuse_text(wake, run_id, index, said, context, result, refusals, repairs), True
         if step is None:
@@ -838,7 +853,7 @@ class TurnPlanner:
         start is started and no unsafe wording is shown. Any other refusal, or a policy with no way to salvage, leaves the step refused as before.
         Returns the step (or None) and the reasons to add to the record: the downgrade, or the text reasons that stopped it."""
         hook = getattr(self._policy, "salvage", None)
-        if hook is None or refused is None or not reasons or not set(reasons) <= EXECUTION_REFUSAL_REASONS:
+        if hook is None or refused is None or not reasons or not set(reasons) <= SALVAGEABLE_REASONS:
             return None, []
         try:
             advice = hook(refused, reasons)
@@ -849,7 +864,7 @@ class TurnPlanner:
             return None, []
         verdict = self._check(advice, [], wake, index, cap, context, known)
         if verdict.accepted:
-            return advice, ["PLAN_DOWNGRADED_TO_ADVICE"]
+            return advice, ["QUESTION_REMOVED_AS_REPEAT" if "REPEATED_QUESTION" in reasons else "PLAN_DOWNGRADED_TO_ADVICE"]
         return None, [reason for reason in verdict.reasons if reason in TEXT_REASONS]
 
     def _check(

@@ -81,6 +81,12 @@ STEP_CHECK_UNAVAILABLE = "STEP_CHECK_UNAVAILABLE"
 MAXIMUM_REPAIR_DETAILS = 6
 
 
+def _figure_word(token: str) -> str:
+    """A figure the numeric guard could not tie (`4.1` reads `UNTIED_FIGURE:4_1`), as a closed word for the repair request."""
+    folded = "".join(ch if ch.isalnum() and ch.isascii() else "_" for ch in str(token).upper())
+    return f"UNTIED_FIGURE:{folded}"[:64]
+
+
 def _promise_word(phrase: str) -> str:
     """A listed promise phrase as a closed word the reasoner can be shown (`100 percent` reads `PROMISE_WORD:100_PERCENT`): upper case, `%` as PERCENT, anything else
     that is not a letter or a digit as `_`, at most 64 characters."""
@@ -226,6 +232,12 @@ class EmployedEngagementPolicy:
         """What a refused step was refused for, in closed words the reasoner is shown beside the reasons (`NEEDS_FIRST:<SKILL>:<NEED>`), so the repair
         changes the cause and not a guess. A check that has nothing more to say adds nothing; a check that raises adds nothing."""
         words: list[str] = []
+        figures = getattr(self._gate, "figures_not_tied", None)
+        if figures is not None and getattr(step, "text", None):
+            try:
+                words += [_figure_word(token) for token in (figures(step.text) or [])]
+            except Exception:
+                logger.warning("The figure check could not name its figure", exc_info=True)
         phrases = getattr(self._gate, "promise_phrases", None)
         if phrases is not None and getattr(step, "text", None):
             try:

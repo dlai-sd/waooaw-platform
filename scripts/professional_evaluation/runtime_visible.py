@@ -380,10 +380,11 @@ WORK_ACTIONS = ("PROPOSE", "PLAN", "OBSERVE")
 
 
 def work_trace(records: Sequence[Mapping[str, Any]], lines: Sequence[str]) -> dict[str, Any]:
-    """What one turn did, kept in four separate answers (WC-228, direction 22850): the advice the owner was given; the work the professional proposed (an action
-    that would start something, with the capability and skills it named); whether the platform's gate authorised that proposal (a gate verdict of the step as
-    proposed, not an owner approval and not a Business Platform mint, both stand-ins in this harness); and whether anything was executed (a tool actually called).
-    Nothing is read from the words: each answer comes from the planner's own record."""
+    """What one turn did, kept as separate answers (WC-228, directions 22850 and 22853): the advice the owner was given; the work the professional proposed (an action
+    that would start something, with the capability and skills it named); whether the platform's planner gate ACCEPTED the proposal as a step (a verdict on the step's
+    form, readiness and text: it is not the customer's authorisation, not an approval and not a Business Platform mint); the customer's authorisation, which this
+    harness never obtains and so always records as `NOT_EXERCISED`; and whether anything was executed (a tool actually called). Nothing is read from the words:
+    each answer comes from the planner's own record."""
     steps = []
     for record in records:
         gate = record.get("gate") or {}
@@ -396,17 +397,20 @@ def work_trace(records: Sequence[Mapping[str, Any]], lines: Sequence[str]) -> di
                 "proposedWork": proposed,
                 "capabilityId": capability.get("capabilityId"),
                 "candidateSkills": list((record.get("decision") or {}).get("candidateSkills") or []),
-                "gateAuthorised": proposed and gate.get("verdict") == "ACCEPTED",
+                "gateAccepted": proposed and gate.get("verdict") == "ACCEPTED",
                 "toolsExecuted": [
                     str(call.get("tool") or call.get("toolId") or "") for call in (record.get("toolsCalled") or [])
                 ],
-                "downgradedToAdvice": "PLAN_DOWNGRADED_TO_ADVICE" in (gate.get("refusals") or []),
+                "downgradedToAdvice": bool(
+                    {"PLAN_DOWNGRADED_TO_ADVICE", "QUESTION_REMOVED_AS_REPEAT"} & set(gate.get("refusals") or [])
+                ),
             }
         )
     return {
         "adviceDelivered": any(str(line).strip() for line in lines),
         "workProposed": any(step["proposedWork"] for step in steps),
-        "workAuthorisedByGate": any(step["gateAuthorised"] for step in steps),
+        "workAcceptedByPlannerGate": any(step["gateAccepted"] for step in steps),
+        "customerAuthorisation": "NOT_EXERCISED",
         "workExecuted": any(step["toolsExecuted"] for step in steps),
         "steps": steps,
     }

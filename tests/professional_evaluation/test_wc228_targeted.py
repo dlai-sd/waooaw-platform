@@ -221,9 +221,12 @@ def test_the_work_trace_keeps_advice_proposal_gate_authorisation_and_execution_a
     executed = [{**proposed[0], "toolsCalled": [{"tool": "observe.read"}]}]
 
     a = work_trace(advice_only, ["Some advice."])
-    assert a["adviceDelivered"] and not (a["workProposed"] or a["workAuthorisedByGate"] or a["workExecuted"])
+    assert a["adviceDelivered"] and not (a["workProposed"] or a["workAcceptedByPlannerGate"] or a["workExecuted"])
     p = work_trace(proposed, ["Advice and a proposal."])
-    assert p["workProposed"] and p["workAuthorisedByGate"] and not p["workExecuted"]
+    assert p["workProposed"] and p["workAcceptedByPlannerGate"] and not p["workExecuted"]
+    assert p["customerAuthorisation"] == "NOT_EXERCISED" and "workAuthorisedByGate" not in p, (
+        "gate acceptance is never read as authorisation"
+    )
     assert p["steps"][0]["capabilityId"] == "FIRST_PICTURE" and p["steps"][0]["candidateSkills"] == ["CUSTOMER_PROFILING"]
     assert work_trace(downgraded, ["Advice."])["steps"][0]["downgradedToAdvice"] is True
     assert work_trace(executed, ["x"])["workExecuted"] is True
@@ -244,3 +247,135 @@ def test_an_unsupported_figure_is_kept_as_an_advisory_so_enforce_can_be_measured
     assert any("37" in "".join(found) for found in subject.turn_log[0]["numericAdvisories"])
     clean = run_turn(tmp_path / "clean", {**WAIT}, owner_says="Why reply fast?")[3]
     assert clean.turn_log[0]["numericAdvisories"] == []
+
+
+# ---- direction 22853: the production path, the final attempt, salvage of a repeated question, trace terms ------------------------------------------------
+@pytest.mark.parametrize(
+    "text",
+    [
+        "If your budget fell to 6000 we would keep 100% of our effort on free channels like your Google listing.",
+        "We would keep 100% focus on the listing and the QR cards this month, because that costs nothing and your time is limited.",
+        "Our plan would remain 100% focused on your free Google presence, because paid ads need a larger test budget first.",
+    ],
+)
+def test_an_allocation_passes_through_the_production_path_with_the_merged_domain_guards(tmp_path: Path, text: str) -> None:
+    """Through `run_turn`: the real runtime builds its gate from the declaration guards merged with the trade's guard document, the path that dropped the
+    allocation words in Q2. Delivered at the first attempt, no repair, no refusal."""
+    seen, gate_record, reply, _subject = run_turn(
+        tmp_path, {**WAIT, "text": text}, owner_says="What would you drop if my budget fell?"
+    )
+    assert len(seen) == 1 and reply["reply"] == text and gate_record["gate"]["refusals"] == []
+
+
+def test_the_merge_keeps_the_allocation_words_of_every_document_and_the_phrase_list_alone_decides_what_is_a_promise() -> None:
+    from intelligence.text_gate import load_domain_guards, merge_guards
+
+    merged = merge_guards(
+        DECLARATION["guards"], load_domain_guards(ROOT / "src/digital-marketing-agent/contracts/domain-guards", "dental_clinic")
+    )
+    assert "focus" in merged["allocationTerms"]["nouns"] and "focused" in merged["allocationTerms"]["verbs"]
+    gate = TextGate(merged, DECLARATION["texts"], _Clear(), _NoLabel(), None)
+    assert gate.promise_phrases("We would remain 100% focused on your free Google presence.") is None
+    for refused in (
+        "Your results are 100% guaranteed.",
+        "Whitening is guaranteed whitening for every patient.",
+        "This is 100% safe.",
+    ):
+        assert gate.promise_phrases(refused) is not None, refused
+
+
+def test_the_refusal_the_owner_reads_comes_from_the_last_attempt_and_the_advice_survives_a_repeated_question(
+    tmp_path: Path,
+) -> None:
+    question = "Could you tell me the opening hours of your shop?"
+    first = "This is risk free for you. Fix your name and hours on the map first, then match the phone number everywhere."
+    repair = "Fix your name and hours on the map first, then match the phone number everywhere. " + question
+
+    def respond(request: dict[str, Any], number: int) -> dict[str, Any]:
+        return {**WAIT, "text": first if number == 1 else repair}
+
+    _seen, gate_record, reply, _subject = run_turn(
+        tmp_path,
+        respond,
+        owner_says="I have very little time. Which one should I do first?",
+        earlier=["My shop shows closed on the map."],
+        assistant_said=["That hurts footfall. " + question],
+    )
+
+    assert reply["reply"].startswith("Fix your name and hours on the map first") and question not in reply["reply"]
+    assert "QUESTION_REMOVED_AS_REPEAT" in gate_record["gate"]["refusals"] and "firm promise" not in reply["reply"]
+
+
+def test_when_nothing_is_left_after_the_repeated_question_the_owner_is_told_about_the_repeat_not_the_first_attempts_promise(
+    tmp_path: Path,
+) -> None:
+    question = "Could you tell me the opening hours of your shop?"
+
+    def respond(request: dict[str, Any], number: int) -> dict[str, Any]:
+        return {**WAIT, "text": "This is risk free for you. Update your map entry." if number == 1 else question}
+
+    _seen, gate_record, reply, _subject = run_turn(
+        tmp_path,
+        respond,
+        owner_says="Which one first?",
+        earlier=["My shop shows closed."],
+        assistant_said=["That hurts footfall. " + question],
+    )
+    assert "firm promise" not in reply["reply"] and "REPEATED_QUESTION" in gate_record["gate"]["refusals"]
+
+
+def test_a_plan_refused_at_the_first_attempt_gives_back_its_advice_when_the_repair_fails_on_something_that_cannot_be_salvaged(
+    tmp_path: Path,
+) -> None:
+    from test_wc228_expertise import PLAN, RELIES
+
+    first = {**PLAN, "text": RELIES + " Keep the replies short and specific."}
+    second = {
+        **WAIT,
+        "text": "Call the owner of the next lane on 98765 43210 and ask for the rates.",
+    }  # a phone number: refused, cannot be salvaged
+
+    def respond(request: dict[str, Any], number: int) -> dict[str, Any]:
+        return first if number == 1 else second
+
+    _seen, gate_record, reply, _subject = run_turn(
+        tmp_path, respond, owner_says="How do I get more enquiries?", verified=["CUSTOMER_PROFILING"]
+    )
+    assert "98765" not in reply["reply"] and reply["reply"].startswith("Reply to directory enquiries within the hour")
+    assert gate_record["gate"]["source"] == "SALVAGE" and "PLAN_DOWNGRADED_TO_ADVICE" in gate_record["gate"]["refusals"]
+
+
+def test_the_figure_the_guard_could_not_tie_is_named_to_the_reasoner_and_nothing_is_exempted() -> None:
+    from intelligence.engagement_policy import _figure_word
+
+    owner = [
+        "We want 30 percent more enquiries and our review rating is stuck at 4.1.",
+        "We got 18 new reviews and the rating is now 4.3.",
+    ]
+    held = gate_with(*owner)
+    assert held.figures_not_tied("Moving from 4.1 to 4.3 improves your conversion rate significantly.") == ["4.1", "4.3"]
+    assert held.figures_not_tied("Your rating moved from 4.1 to 4.3 this month.") == [], (
+        "named by what it measures, both values keep their meaning"
+    )
+    assert held.figures_not_tied("Call 98765 43210 now.") == [], "the digits of an identifier are never echoed"
+    assert _figure_word("4.1") == "UNTIED_FIGURE:4_1"
+
+
+def test_the_trace_never_reads_gate_acceptance_as_authorisation() -> None:
+    proposed = [
+        {
+            "action": "PROPOSE",
+            "capability": {"capabilityId": "X"},
+            "gate": {"verdict": "ACCEPTED", "source": "MODEL", "refusals": []},
+        }
+    ]
+    trace = work_trace(proposed, ["Advice."])
+    assert (
+        trace["workAcceptedByPlannerGate"] is True
+        and trace["customerAuthorisation"] == "NOT_EXERCISED"
+        and trace["workExecuted"] is False
+    )
+    assert (
+        not any("uthoris" in key and key != "customerAuthorisation" for key in trace)
+        and "gateAuthorised" not in trace["steps"][0]
+    )

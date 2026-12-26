@@ -167,6 +167,7 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
         "personalDataPatterns": [],
         "figureContexts": [],
         "romanisedLines": {},
+        "allocationTerms": {"verbs": [], "nouns": []},
         "numericSupport": NUMERIC_ENFORCE,
     }
     for document in documents:
@@ -174,6 +175,11 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("guards: every document must be an object")
         if document.get("numericSupport") is not None:
             merged["numericSupport"] = document["numericSupport"]
+        allocation = document.get("allocationTerms") or {}
+        if not isinstance(allocation, Mapping):
+            raise ValueError("guards: allocationTerms must be an object")
+        for kind in ("verbs", "nouns"):
+            merged["allocationTerms"][kind].extend(_terms(allocation.get(kind, []), f"allocationTerms.{kind}"))
         merged["figureContexts"].extend(_entries(document.get("figureContexts"), "figureContexts"))
         merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
         merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))
@@ -326,6 +332,13 @@ class TextGate:
             return True
         if linked and any(word in self._allocation_verbs for word in before):
             return True
+        # "100 percent focus on", "100 percent focused on": the percentage qualifies a declared allocation word that is itself followed by a link word
+        if (
+            len(after) > 1
+            and after[1] in _ALLOCATION_LINKS
+            and (after[0] in self._allocation_nouns or after[0] in self._allocation_verbs)
+        ):
+            return True
         if self._support is not None:
             try:
                 held = [normalise(str(item)) for item in self._support()]
@@ -405,6 +418,18 @@ class TextGate:
             if self._figure_markers.get(role) and self._matches(folded, self._figure_markers[role]):
                 return role
         return "FACT"
+
+    def figures_not_tied(self, text: str) -> list[str]:
+        """The figures of a text the numeric guard could not tie to what the owner said or the platform holds, in any mode: only so the reasoner can be told
+        which figure to name (what it measures) or leave out. It decides nothing and exempts nothing."""
+        if self._support is None or self._numeric_mode == NUMERIC_OFF:
+            return []
+        if _has_structured_identifier(text) or self._has_declared_pattern(text):
+            return []  # the digit groups of an identifier are not figures, and are never echoed back
+        try:
+            return list(unsupported_figures(text, list(self._support()), self._figure_role))
+        except Exception:
+            return []
 
     def _figure_reasons(self, text: str) -> set[str]:
         """Numeric support (WC228-R003): a figure that is not supported, derived or structural, in the sense it is used, is an unsupported claim. A gate
