@@ -54,7 +54,7 @@ class Scripted:
 
 
 def gate(classifier: Any = None, support: Any = None, domain: str | None = None) -> TextGate:
-    guards = merge_guards(DECLARATION["guards"], load_domain_guards(DOMAIN_GUARDS, domain))
+    guards = merge_guards(DECLARATION["guards"], load_domain_guards(DOMAIN_GUARDS, domain), {"numericSupport": "enforce"})
     return TextGate(guards, DECLARATION["texts"], Clear(), classifier or Scripted({}), None, support=support)
 
 

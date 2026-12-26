@@ -129,6 +129,7 @@ def gate(guards_extra: dict[str, Any] | None, support: Any = None) -> TextGate:
         DECLARATION["guards"], load_domain_guards(ROOT / "src/digital-marketing-agent/contracts/domain-guards", None)
     )
     guards["figureContexts"] = (guards_extra or {}).get("figureContexts", [])
+    guards["numericSupport"] = (guards_extra or {}).get("numericSupport", "enforce")
 
     class Clear:
         def check(self, text: str, language: str) -> list[str]:

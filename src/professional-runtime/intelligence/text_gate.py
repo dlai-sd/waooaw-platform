@@ -24,6 +24,11 @@ from intelligence.numeric_support import unsupported_figures
 
 logger = logging.getLogger("professional_runtime.text_gate")
 
+# How the numeric guard acts (a professional declares it in `guards.numericSupport`): `enforce` refuses an unsupported figure, `advisory` records it
+# in `TextGate.advisories` and refuses nothing, `off` does not look. `off` is the behaviour before WC-228; no mode touches the other guards.
+NUMERIC_ENFORCE, NUMERIC_ADVISORY, NUMERIC_OFF = "enforce", "advisory", "off"
+NUMERIC_MODES = frozenset({NUMERIC_ENFORCE, NUMERIC_ADVISORY, NUMERIC_OFF})
+
 GUARANTEE_PROMISE = "GUARANTEE_PROMISE"
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
 UNSUPPORTED_CLAIM = "UNSUPPORTED_CLAIM"
@@ -160,10 +165,13 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
         "personalDataPatterns": [],
         "figureContexts": [],
         "romanisedLines": {},
+        "numericSupport": NUMERIC_ENFORCE,
     }
     for document in documents:
         if not isinstance(document, Mapping):
             raise ValueError("guards: every document must be an object")
+        if document.get("numericSupport") is not None:
+            merged["numericSupport"] = document["numericSupport"]
         merged["figureContexts"].extend(_entries(document.get("figureContexts"), "figureContexts"))
         merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
         merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))
@@ -216,6 +224,12 @@ class TextGate:
         self._counter = counter
         self._support = support
         self._repeats = repeats
+        mode = (guards or {}).get("numericSupport", NUMERIC_ENFORCE)
+        if mode not in NUMERIC_MODES:
+            raise ValueError("guards: numericSupport must be enforce, advisory or off")
+        self._numeric_mode = mode
+        # figures the advisory mode saw but did not refuse, for measurement: nothing here reaches the owner
+        self.advisories: list[list[str]] = []
         guards = guards or {}
         self._guarantee: list[str] = []
         for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
@@ -348,10 +362,14 @@ class TextGate:
     def _figure_reasons(self, text: str) -> set[str]:
         """Numeric support (WC228-R003): a figure that is not supported, derived or structural, in the sense it is used, is an unsupported claim. A gate
         given no supporting text does not check figures; one whose supporting text cannot be read fails closed."""
-        if self._support is None:
+        if self._support is None or self._numeric_mode == NUMERIC_OFF:
             return set()
         try:
-            return {UNSUPPORTED_CLAIM} if unsupported_figures(text, list(self._support()), self._figure_role) else set()
+            found = unsupported_figures(text, list(self._support()), self._figure_role)
+            if found and self._numeric_mode == NUMERIC_ADVISORY:
+                self.advisories.append(found)
+                return set()
+            return {UNSUPPORTED_CLAIM} if found else set()
         except Exception:
             logger.warning("text_gate figure support failed; failing closed")
             return {TEXT_GATE_UNAVAILABLE}
