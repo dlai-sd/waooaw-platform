@@ -224,7 +224,8 @@ public sealed class EngagementRecordReader(
             .Where(alert => alert.DedupKey is not null)
             .Select(alert =>
             {
-                var key = alert.DedupKey![..Math.Min(alert.DedupKey.Length, 200)];
+                var dedupKey = alert.DedupKey ?? string.Empty;
+                var key = dedupKey[..Math.Min(dedupKey.Length, 200)];
                 key = key.StartsWith(prefix, StringComparison.Ordinal) ? key[prefix.Length..] : key;
                 details.TryGetValue(EngagementRecord.FactKey(key), out var detail);
                 return new EngagementRecordEntry(
