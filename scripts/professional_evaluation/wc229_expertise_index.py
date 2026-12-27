@@ -90,6 +90,32 @@ ORIGINAL_SOURCES = {
 }
 
 
+# What owners call each kind of business, as the start of the words they use (matched at the start of a word). A text that matches none, or more than one
+# kind, resolves to nothing and so gets no business-type pack: an unclear business is never guessed.
+BUSINESS_TYPE_TERMS: dict[str, list[str]] = {
+    "beauty_artist": ["salon", "beauty", "makeup", "make up", "hair", "parlour", "parlor", "bridal"],
+    "dental_clinic": ["dental", "dentist", "orthodont"],
+    "restaurant": ["restaurant", "cafe", "dhaba", "eatery", "cloud kitchen", "food court"],
+    "sweet_shop": ["sweet", "mithai", "bakery", "confection"],
+    "photographer": ["photograph", "videograph", "photo studio"],
+    "yoga_studio": ["yoga"],
+    "fitness_chain": ["gym", "fitness"],
+    "coaching_institute": ["coaching", "tutor", "tuition", "academy", "classes"],
+    "manufacturer": ["manufactur", "factory", "fabricat", "industrial unit"],
+    "online_retailer": ["online store", "online shop", "ecommerce", "e commerce", "online retail", "d2c"],
+    "boutique": ["boutique", "clothing", "garment", "saree", "apparel", "fashion"],
+    "furniture_store": ["furniture", "carpenter", "modular kitchen"],
+    "appliance_repair": ["appliance", "repair", "washing machine", "ac service"],
+    "pest_control": ["pest", "termite", "fumigation"],
+    "jewellery": ["jewel", "gold shop", "ornament"],
+    "bicycle_shop": ["bicycle", "cycle shop", "bike shop", "cycles"],
+    "water_purifier": ["purifier", "water filter", "ro service"],
+    "craft_seller": ["craft", "handmade", "handicraft", "artisan"],
+    "real_estate": ["real estate", "realtor", "property dealer", "builder", "developer"],
+    "waooaw_platform": ["waooaw"],
+}
+
+
 def _digest(file: str) -> str:
     body = section_text((LAYERS / file).read_text(encoding="utf-8"), "EXPERTISE")
     if body is None:
@@ -156,6 +182,7 @@ def build() -> dict[str, Any]:
             gate={"refusePhrases": refused},
         )
     document["sharedPacks"] = list(packs.values())
+    document["businessTypes"] = {key: {"terms": terms} for key, terms in BUSINESS_TYPE_TERMS.items()}
     return document
 
 

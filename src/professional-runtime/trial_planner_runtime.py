@@ -1174,7 +1174,15 @@ def _employed_loop(
         layer_pins=LayerPins.from_environment(environ),
         turn_knowledge=_turn_knowledge(environ, environment, data_directory, client, scope),
         expertise=_expertise(data_directory),
+        work_checks=_work_checks(data_directory),
     )
+
+
+def _work_checks(data_directory: Path) -> Any:
+    """The professional's declared checks on structured proposals (see intelligence.work_product_checks); None when the file is absent or not of the schema."""
+    from intelligence.work_product_checks import WorkProductChecks
+
+    return WorkProductChecks.from_file(data_directory / "work-product-checks.v1.json")
 
 
 def _expertise(data_directory: Path) -> Any:

@@ -1,0 +1,33 @@
+{
+  "schema": "waooaw.work-product-checks/v1",
+  "description": "Deterministic checks on the structured proposals this professional makes, derived from its draft expertise (WC-229 P1.9). They only restrict or disclose: REFUSE keeps a proposal from being registered, HOLD marks it held for the owner where the proposal can carry that, NOTE adds a limitation the owner reads with it. They never edit a figure, supply a missing fact or approve anything. They are authored, not reviewed or qualified: the owner and the approval path stay the authority, and a named independent reviewer must confirm each check before it is relied on as expertise.",
+  "checks": [
+    {
+      "id": "CLAIMS_REFUSED_BY_APPLICABLE_EXPERTISE",
+      "source": "SH-COMPLIANCE-IN and the business-type packs (their gate.refusePhrases)",
+      "kind": "refusedPhrases",
+      "payloadType": "*",
+      "outcome": "REFUSE",
+      "code": "claim_refused_by_expertise"
+    },
+    {
+      "id": "OFFER_VARIABLE_COST_UNKNOWN",
+      "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "fact": "variable_cost",
+      "outcome": "NOTE",
+      "code": "contribution_unchecked"
+    },
+    {
+      "id": "OFFER_BASE_CONTRIBUTION_NOT_POSITIVE",
+      "source": "OFFER_AND_PRICING_ADVISOR and SH-MEASURE: unit contribution is price minus variable cost; reject a loss-making offer unless the owner weighs a separate strategic reason",
+      "kind": "arithmetic",
+      "payloadType": "OFFER_STRUCTURE",
+      "expression": [["+", {"path": "priceRef.value"}], ["-", {"fact": "variable_cost"}]],
+      "fails": {"op": "<=", "value": 0},
+      "outcome": "HOLD",
+      "code": "contribution_not_positive"
+    }
+  ]
+}
