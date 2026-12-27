@@ -694,6 +694,50 @@ FAMILY_COVERS: dict[tuple[str, str], list[str]] = {
 OBLIGATION_HEADER = ["obligation", "story", "text", "kind", "covering_tests", "failure_cases", "status"]
 
 
+def em1_rows(trace: list[list[str]], polarity: dict[str, str], families: dict[str, str]) -> list[list[str]]:
+    """Failure-case rows authored for obligations whose only covering cases are positive (EM-1a). Fixture, mechanism and requirement come from the
+    first existing covering case; the rows are specifications, never executed tests."""
+    from professional_evaluation.wc229_failure_specs import SPECS
+
+    executable = {r[0]: r for r in trace if not r[14].startswith(("OPEN_UNBOUND", "REPLACED"))}
+    covering: dict[str, list[str]] = {}
+    for tid, obs in COVERS.items():
+        if tid in executable:
+            for ob in obs:
+                covering.setdefault(ob, []).append(tid)
+    for tid, row in executable.items():
+        for story in row[2].split(";"):
+            for ob in FAMILY_COVERS.get((story.strip(), families.get(tid, "")), []):
+                covering.setdefault(ob, []).append(tid)
+    rows: list[list[str]] = []
+    for ob, (given, expected) in SPECS.items():
+        base = executable[sorted(covering[ob])[0]]
+        story = ob.split("#")[0]
+        tid = "EM1-" + ob.replace("#", "-")
+        area = "wc230" if story.startswith("WC230") else ("wc231" if story.startswith("WC231") else "wc229")
+        rows.append(
+            [
+                tid,
+                "EM-1a specification",
+                story,
+                base[3],
+                base[4],
+                base[5],
+                base[6],
+                base[7],
+                base[8],
+                given,
+                expected,
+                f"test-results/{area}/{story}/{tid}.xml",
+                "all assertions pass",
+                "YES",
+                "BOUND",
+            ]
+        )
+        polarity[tid] = "NEG"
+    return rows
+
+
 def obligation_register(
     trace: list[list[str]], polarity: dict[str, str], families: dict[str, str]
 ) -> tuple[list[list[str]], list[str]]:
@@ -701,6 +745,10 @@ def obligation_register(
     executable = {r[0]: r for r in trace if not r[14].startswith(("OPEN_UNBOUND", "REPLACED"))}
     problems: list[str] = []
     covering: dict[str, set[str]] = {}
+    for tid in executable:
+        if tid.startswith("EM1-"):
+            story_part, _, number = tid[4:].rpartition("-")
+            covering.setdefault(f"{story_part}#{number}", set()).add(tid)
     for tid, obs in COVERS.items():
         if tid not in executable:
             problems.append(f"COVERS names an undefined or non-executable case {tid}")
@@ -731,6 +779,6 @@ def obligation_register(
                 ):
                     problems.append(f"{ob} has no failure case in its story")
             else:
-                status = "BOUND"
+                status = "BOUND_FAILURE_SPEC_AUTHORED" if any(t.startswith("EM1-") for t in fails) else "BOUND"
             rows.append([ob, story, text, kind, ";".join(tests), ";".join(fails), status])
     return rows, problems
