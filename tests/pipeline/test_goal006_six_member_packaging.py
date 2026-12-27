@@ -89,8 +89,13 @@ def test_ci_publishes_only_main_with_attestations_and_digest_artifacts() -> None
     assert "load: true" in workflow
     assert "sbom: false" in workflow
     assert "provenance: false" in workflow
-    # Exactly two publication points, both main-only: the exact-seven release and the runner images.
-    assert workflow.count("push: true") == 2
+    # Exactly three publication points: the exact-seven release and the runner images (both main-only), and the validated pull-request candidate
+    # (Founder decision: build once, promote by digest). The candidate is pushed only after the image was smoke-tested and scanned, only for a pull request
+    # from this repository, only while the repository variable WAOOAW_IMAGE_PROMOTION is `on`, and only as cand-<git tree>; it never blocks the pull request.
+    assert workflow.count("push: true") == 3
+    candidate = workflow.split("name: Publish the validated candidate image", 1)[1].split("\n  publish:", 1)[0]
+    assert "push: true" in candidate and "continue-on-error: true" in candidate and ":cand-${{ steps.candidate-key.outputs.key }}" in candidate
+    assert "vars.WAOOAW_IMAGE_PROMOTION == 'on' && github.event.pull_request.head.repo.full_name == github.repository" in workflow
     assert "publish-runner-images:" in workflow
     assert workflow.count("if: github.event_name == 'push' && github.ref == 'refs/heads/main'") >= 2
     assert "sbom: true" in workflow
@@ -131,7 +136,7 @@ def test_ci_has_deterministic_spec_and_fixable_vulnerability_gates() -> None:
 def test_hosted_builds_refresh_runtime_security_layers() -> None:
     workflow = CI_WORKFLOW.read_text(encoding="utf-8")
     # WC-145: the refresh key is stable within a UTC day so unchanged layers hit the build cache.
-    assert workflow.count("SECURITY_REFRESH=${{ steps.security-refresh.outputs.value }}") == 2
+    assert workflow.count("SECURITY_REFRESH=${{ steps.security-refresh.outputs.value }}") == 3  # pull-request build, validated candidate, main publish
     assert "SECURITY_REFRESH=${{ github.run_id }}" not in workflow
     assert workflow.count("name: Resolve image security refresh key") == 2
     assert workflow.count("REFRESH_EPOCH: ${{ vars.WAOOAW_IMAGE_REFRESH_EPOCH }}") == 2

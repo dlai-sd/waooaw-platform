@@ -40,7 +40,7 @@ python "$REPO_ROOT/scripts/bootstrap_workload_identity.py" \
   --output "$WORKLOAD_CREDENTIALS"
 docker network create "$NETWORK" >/dev/null
 "$REPO_ROOT/scripts/validation_control/run_docker_build.sh" \
-  docker build --quiet --build-arg "SECURITY_REFRESH=$(date +%s%N)" \
+  docker build --quiet --build-arg "SECURITY_REFRESH=${WAOOAW_IMAGE_REFRESH_EPOCH:-daily}-$(date -u +%Y%m%d)" \
   -t "$RUNTIME_IMAGE" -f "$REPO_ROOT/src/professional-runtime/Dockerfile" "$REPO_ROOT" >/dev/null
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \

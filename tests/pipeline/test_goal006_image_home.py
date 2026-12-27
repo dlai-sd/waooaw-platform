@@ -454,7 +454,11 @@ def test_database_provisioner_job_pulls_from_the_selected_home(tmp_path: Path, i
 
 
 def test_ci_mirrors_each_image_immediately_after_publish_without_blocking_release() -> None:
-    for job_name, member in (("publish", "matrix.service.name"), ("publish-runner-images", "matrix.image.name")):
+    # the service images mirror the digest that was published (built here or promoted from the validated pull-request candidate); the runner images are built here
+    for job_name, member, digest_step in (
+        ("publish", "matrix.service.name", "published"),
+        ("publish-runner-images", "matrix.image.name", "image"),
+    ):
         steps = CI["jobs"][job_name]["steps"]
         names = [step.get("name") for step in steps]
         mirror_index = next(index for index, name in enumerate(names) if name and name.startswith("Mirror"))
@@ -465,7 +469,7 @@ def test_ci_mirrors_each_image_immediately_after_publish_without_blocking_releas
         assert step["continue-on-error"] is True
         assert "goal006_image_mirror.py publish" in step["run"]
         assert "--config infrastructure/image-registry/acr-mirrors.json" in step["run"]
-        assert step["env"]["IMAGE"].endswith("@${{ steps.image.outputs.digest }}")
+        assert step["env"]["IMAGE"].endswith("@${{ steps." + digest_step + ".outputs.digest }}")
         assert member in step["env"]["MEMBER"]
         assert CI["jobs"][job_name]["permissions"]["id-token"] == "write"
 
