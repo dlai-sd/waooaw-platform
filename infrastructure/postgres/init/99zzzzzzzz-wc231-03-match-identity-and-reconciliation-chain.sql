@@ -46,7 +46,9 @@ CREATE TABLE IF NOT EXISTS business.ledger_governed_comparisons (
     CHECK (from_revision <> to_revision)
 );
 
--- A figure the owner was shown (so a later correction of it is owed to them) and the correction already told. Both are content-free: reconciliation ids only.
+-- A figure the owner was shown (so a later correction of it is owed to them), the correction obligation that creates, and every attempt to tell the owner. All
+-- three are content-free (reconciliation ids and closed words). An obligation is delivered only when an attempt says DELIVERED, which the delivery code records
+-- only after the notice was really accepted by the alert machinery; a FAILED or REFUSED attempt leaves the obligation pending for a retry.
 CREATE TABLE IF NOT EXISTS business.ledger_figures_shown (
     tenant_id UUID NOT NULL,
     relationship_id UUID NOT NULL,
@@ -54,13 +56,28 @@ CREATE TABLE IF NOT EXISTS business.ledger_figures_shown (
     shown_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (tenant_id, relationship_id, reconciliation_id)
 );
-CREATE TABLE IF NOT EXISTS business.ledger_correction_disclosures (
+CREATE TABLE IF NOT EXISTS business.ledger_correction_obligations (
     tenant_id UUID NOT NULL,
     relationship_id UUID NOT NULL,
     successor_reconciliation_id TEXT NOT NULL REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
-    disclosed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (tenant_id, relationship_id, successor_reconciliation_id)
 );
+CREATE TABLE IF NOT EXISTS business.ledger_correction_attempts (
+    attempt_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    successor_reconciliation_id TEXT NOT NULL REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
+    outcome TEXT NOT NULL CHECK (outcome IN ('DELIVERED', 'FAILED', 'REFUSED')),
+    error_code TEXT CHECK (error_code IS NULL OR error_code ~ '^[A-Z0-9_]{1,64}$'),
+    alert_ref TEXT CHECK (alert_ref IS NULL OR length(alert_ref) <= 100),
+    attempted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- At most one DELIVERED attempt per obligation: a second delivery of the same logical notice is impossible at the database.
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_ledger_correction_attempts_delivered
+    ON business.ledger_correction_attempts (tenant_id, relationship_id, successor_reconciliation_id) WHERE outcome = 'DELIVERED';
+CREATE INDEX IF NOT EXISTS idx_ledger_correction_attempts_obligation
+    ON business.ledger_correction_attempts (tenant_id, relationship_id, successor_reconciliation_id, attempted_at DESC);
 
 CREATE OR REPLACE TRIGGER trg_ledger_match_identities_append_only
     BEFORE UPDATE OR DELETE ON business.ledger_match_identities
@@ -74,8 +91,11 @@ CREATE OR REPLACE TRIGGER trg_ledger_governed_comparisons_append_only
 CREATE OR REPLACE TRIGGER trg_ledger_figures_shown_append_only
     BEFORE UPDATE OR DELETE ON business.ledger_figures_shown
     FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
-CREATE OR REPLACE TRIGGER trg_ledger_correction_disclosures_append_only
-    BEFORE UPDATE OR DELETE ON business.ledger_correction_disclosures
+CREATE OR REPLACE TRIGGER trg_ledger_correction_obligations_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_correction_obligations
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+CREATE OR REPLACE TRIGGER trg_ledger_correction_attempts_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_correction_attempts
     FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
 
 ALTER TABLE business.ledger_figures_shown ENABLE ROW LEVEL SECURITY;
@@ -88,16 +108,48 @@ CREATE POLICY ledger_figures_shown_relationship_isolation ON business.ledger_fig
         AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
 DROP POLICY IF EXISTS ledger_figures_shown_owner ON business.ledger_figures_shown;
 CREATE POLICY ledger_figures_shown_owner ON business.ledger_figures_shown TO bp_owner USING (true) WITH CHECK (true);
-ALTER TABLE business.ledger_correction_disclosures ENABLE ROW LEVEL SECURITY;
-ALTER TABLE business.ledger_correction_disclosures FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS ledger_correction_disclosures_relationship_isolation ON business.ledger_correction_disclosures;
-CREATE POLICY ledger_correction_disclosures_relationship_isolation ON business.ledger_correction_disclosures TO business_app
+ALTER TABLE business.ledger_correction_obligations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_correction_obligations FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_correction_obligations_relationship_isolation ON business.ledger_correction_obligations;
+CREATE POLICY ledger_correction_obligations_relationship_isolation ON business.ledger_correction_obligations TO business_app
     USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
         AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
     WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
         AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
-DROP POLICY IF EXISTS ledger_correction_disclosures_owner ON business.ledger_correction_disclosures;
-CREATE POLICY ledger_correction_disclosures_owner ON business.ledger_correction_disclosures TO bp_owner USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS ledger_correction_obligations_owner ON business.ledger_correction_obligations;
+CREATE POLICY ledger_correction_obligations_owner ON business.ledger_correction_obligations TO bp_owner USING (true) WITH CHECK (true);
+ALTER TABLE business.ledger_correction_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_correction_attempts FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_correction_attempts_relationship_isolation ON business.ledger_correction_attempts;
+CREATE POLICY ledger_correction_attempts_relationship_isolation ON business.ledger_correction_attempts TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_correction_attempts_owner ON business.ledger_correction_attempts;
+CREATE POLICY ledger_correction_attempts_owner ON business.ledger_correction_attempts TO bp_owner USING (true) WITH CHECK (true);
+
+-- The delivery worker has no relationship in hand, so it asks the database (as the retention job does) which obligations are still pending across relationships:
+-- not delivered, and not attempted within the retry interval. It returns identifiers only; the worker then works inside each relationship's own scope.
+CREATE OR REPLACE FUNCTION business.wc231_pending_correction_obligations(p_limit integer, p_retry_after interval)
+RETURNS TABLE (tenant_id uuid, relationship_id uuid, successor_reconciliation_id text, attempts bigint)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, business
+AS $function$
+    SELECT o.tenant_id, o.relationship_id, o.successor_reconciliation_id,
+           (SELECT count(*) FROM business.ledger_correction_attempts a
+             WHERE a.tenant_id = o.tenant_id AND a.relationship_id = o.relationship_id AND a.successor_reconciliation_id = o.successor_reconciliation_id) AS attempts
+      FROM business.ledger_correction_obligations o
+     WHERE NOT EXISTS (SELECT 1 FROM business.ledger_correction_attempts a
+                        WHERE a.tenant_id = o.tenant_id AND a.relationship_id = o.relationship_id
+                          AND a.successor_reconciliation_id = o.successor_reconciliation_id AND a.outcome = 'DELIVERED')
+       AND NOT EXISTS (SELECT 1 FROM business.ledger_correction_attempts a
+                        WHERE a.tenant_id = o.tenant_id AND a.relationship_id = o.relationship_id
+                          AND a.successor_reconciliation_id = o.successor_reconciliation_id AND a.attempted_at > now() - p_retry_after)
+     ORDER BY o.created_at, o.successor_reconciliation_id
+     LIMIT LEAST(GREATEST(p_limit, 1), 500)
+$function$;
+REVOKE ALL ON FUNCTION business.wc231_pending_correction_obligations(integer, interval) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION business.wc231_pending_correction_obligations(integer, interval) TO business_app;
 
 ALTER TABLE business.ledger_governed_comparisons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE business.ledger_governed_comparisons FORCE ROW LEVEL SECURITY;
@@ -162,4 +214,4 @@ CREATE OR REPLACE TRIGGER trg_ledger_lessons_identity_cleanup
 
 RESET ROLE;
 GRANT SELECT, INSERT ON business.ledger_match_identities, business.ledger_reconciliation_chain, business.ledger_governed_comparisons,
-    business.ledger_figures_shown, business.ledger_correction_disclosures TO business_app;
+    business.ledger_figures_shown, business.ledger_correction_obligations, business.ledger_correction_attempts TO business_app;

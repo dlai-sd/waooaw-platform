@@ -44,3 +44,44 @@ def test_a_period_that_cannot_be_named_or_a_zero_payment_writes_no_entry() -> No
         subscription_entry("pay_1", START, START, 11_800, 1800)
     with pytest.raises(ValueError):
         subscription_entry("pay_1", START, END, 0, 1800)
+
+
+class _Result:
+    def __init__(self, value: int = 0, rowcount: int = 1) -> None:
+        self._value, self.rowcount = value, rowcount
+
+    def scalar_one(self) -> int:
+        return self._value
+
+
+class _Session:
+    """Answers the cap sum and records the entries written."""
+
+    def __init__(self, existing: int) -> None:
+        self.existing, self.written = existing, []
+
+    async def execute(self, statement, parameters=None):  # noqa: ANN001
+        if "SUM(cap_increment_paise)" in str(statement):
+            return _Result(self.existing)
+        self.written.append(parameters)
+        return _Result(rowcount=1)
+
+
+@pytest.mark.asyncio
+async def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it() -> None:
+    from meter.period_cost_cap import sync_period_cap
+
+    session = _Session(existing=0)
+    assert await sync_period_cap(session, "t", "r", START, END, 11_800, 0, 1800)
+    assert session.written[0]["increment"] == 4_000 and session.written[0]["source"] == "SUBSCRIPTION_PERIOD"
+
+    # the same state again writes nothing: the cap already equals the target
+    again = _Session(existing=4_000)
+    assert not await sync_period_cap(again, "t", "r", START, END, 11_800, 0, 1800) and again.written == []
+
+    # half the fee refunded (5,900 gross, 5,000 net): the target falls to 2,000, so exactly 2,000 is taken back as a REFUND entry
+    refunded = _Session(existing=4_000)
+    assert await sync_period_cap(refunded, "t", "r", START, END, 11_800, 5_900, 1800)
+    assert refunded.written[0]["increment"] == -2_000 and refunded.written[0]["source"] == "REFUND"
+    # the id names the target total, so a replay of this state is a no-op at the database
+    assert refunded.written[0]["event"].endswith(":2000")

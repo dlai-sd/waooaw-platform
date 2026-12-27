@@ -15,7 +15,8 @@ public sealed record AlertBodyInput(
     string? Language,
     int Count = 0,
     int EstimatedMinutes = 0,
-    IReadOnlyList<AlertBodyItem>? Items = null
+    IReadOnlyList<AlertBodyItem>? Items = null,
+    Ledger.CorrectionDisclosure? Correction = null
 );
 
 public sealed record AlertBody(
@@ -143,6 +144,14 @@ public static partial class AlertBodyComposer
                 Marathi => "तुमची साप्ताहिक नोंद तयार आहे. आठवडा कसा गेला ते वाचण्यासाठी उघडा.",
                 _ => "Your weekly note is ready. Open it to read how the week went.",
             },
+            AlertSignals.FigureCorrected => input.Correction is { } correction
+                ? Ledger.CorrectionNotice.Compose(correction, language).Text
+                : language switch
+                {
+                    Hindi => "पहले दिखाया गया एक आँकड़ा सुधारा गया है। सही आँकड़ा और कारण देखने के लिए खोलें।",
+                    Marathi => "आधी दाखवलेला एक आकडा दुरुस्त केला आहे. बरोबर आकडा आणि कारण पाहण्यासाठी उघडा.",
+                    _ => "A figure I showed you earlier has been corrected. Open it to see the right figure and why.",
+                },
             _ => language switch
             {
                 Hindi =>

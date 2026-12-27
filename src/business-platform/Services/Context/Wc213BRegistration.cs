@@ -69,6 +69,12 @@ public static class Wc213BRegistration
             provider.GetRequiredService<TimeProvider>()
         ));
         services.AddHostedService<MemoryRetentionHostedService>();
+        // Corrections owed to the owner (WC231-R009): recorded as obligations, delivered through the owner alert declare path, retried until delivered. The worker
+        // does nothing unless Ledger:CorrectionDelivery:Enabled is true.
+        services.AddSingleton<ICorrectionObligationDirectory>(_ => new PostgresCorrectionDirectory(connection));
+        services.AddSingleton<ICorrectionNoticeSink, Alerts.ScopedCorrectionAlertSink>();
+        services.AddScoped<CorrectionDisclosureService>();
+        services.AddHostedService<Alerts.CorrectionDeliveryHostedService>();
         return services;
     }
 }

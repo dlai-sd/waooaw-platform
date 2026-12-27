@@ -214,7 +214,7 @@ class PeriodStore:
         self._session = session
 
     async def insert(self, period: RelationshipPeriod, at: datetime) -> None:
-        await self._session.execute(
+        inserted = await self._session.execute(
             _stmt(
                 """
                 INSERT INTO business.relationship_periods
@@ -242,6 +242,8 @@ class PeriodStore:
                 "payment_reference": period.payment_reference,
             },
         )
+        if inserted.rowcount:
+            await self._sync_cap(period, fee=period.fee_paid_paise, refunded=0)
 
     async def starting_at(self, tenant_id: UUID, relationship_id: UUID, period_start: datetime) -> RelationshipPeriod | None:
         rows = (
@@ -336,6 +338,30 @@ class PeriodStore:
                 "grace": None if clear_grace else (grace_until or period.grace_until),
                 "at": as_utc(at),
             },
+        )
+        await self._sync_cap(
+            period,
+            fee=period.fee_paid_paise if fee_paid_paise is None else fee_paid_paise,
+            refunded=period.refunded_fee_paise if refunded_fee_paise is None else refunded_fee_paise,
+        )
+
+    async def _sync_cap(self, period: RelationshipPeriod, *, fee: int, refunded: int) -> None:
+        """P6.1: the period's cost cap follows its fee and refunds. Off unless PERIOD_COST_CAP_WRITE_ENABLED is on; the reserve statement reads the cap only
+        when PERIOD_COST_CAP_ENFORCED is also on, so writing entries early changes no behaviour."""
+        if getattr(settings, "PERIOD_COST_CAP_WRITE_ENABLED", False) is not True:
+            return
+        from invoicing.identity import DEFAULT_RATE_PERCENT
+        from meter.period_cost_cap import sync_period_cap
+
+        await sync_period_cap(
+            self._session,
+            period.tenant_id,
+            period.relationship_id,
+            as_utc(period.period_start),
+            as_utc(period.period_end),
+            fee,
+            refunded,
+            DEFAULT_RATE_PERCENT * 100,
         )
 
     async def due_for_suspension(self, at: datetime) -> list[RelationshipPeriod]:
