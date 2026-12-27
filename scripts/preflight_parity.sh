@@ -57,6 +57,14 @@ WEB
   add "web-gate" "${RUN[*]} -v $ROOT:/workspace:ro -v $OUT/web-gate.sh:/tmp/web-gate.sh:ro $TS_IMAGE sh /tmp/web-gate.sh"
 fi
 add "static-preflight" "scripts/preflight_changed.sh $BASE"
+if has '^(architecture/reference/api-specs/|work-contracts/|validation/|scripts/validation_control/|scripts/image_promotion\.sh|\.github/)'; then
+  # the digest-bound contracts that a hosted-only run used to be the first to check (for example the WC-123 manifest pins the sha256 of the OpenAPI specs)
+  add "pipeline-contracts" "${RUN[*]} -v $ROOT:/workspace -w /workspace $PY_IMAGE sh -c 'pytest -q -p no:cacheprovider tests/pipeline/test_wc123_impact_manifest.py tests/validation_control/test_catalog_contract.py tests/validation_control/test_qualification_change_scope.py tests/validation_control/test_image_promotion.py && python scripts/validation_control/gate_equivalence.py --repository /workspace --baseline validation/authoritative-gate-baseline.yaml'"
+fi
+if has '^\.github/workflows/'; then
+  workflows="$(printf '%s\n' "$changed" | grep -E '^\.github/workflows/.*\.ya?ml$' | tr '\n' ' ')"
+  add "actionlint" "docker run --rm -v $ROOT:/repo:ro -w /repo rhysd/actionlint:latest $workflows"
+fi
 
 echo "Parity preflight against $BASE: ${#names[@]} gate(s), $JOBS at a time, logs in $OUT"
 started="$(date +%s)"

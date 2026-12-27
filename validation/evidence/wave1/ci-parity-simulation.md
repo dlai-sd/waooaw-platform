@@ -29,6 +29,31 @@ Founder request: review the proposal against industry practice, apply fixes, sim
 
 Modelled time to deployable after a green local run for a typical single-component fix: prepare run about 15 min today (not changed here; the evidence-reuse design is a separate approval) plus selective CI about 4 to 7 min. The 15-minute target is met only if the prepare run is also shortened or skipped for evidence already produced locally; that is the next step and needs the Founder.
 
+## Failed merge run (52033687004) and its fix
+
+Cause: `tests/pipeline/test_wc123_impact_manifest.py::test_accepted_source_digests_are_current`. The WC-123 impact manifest pins the sha256 of `business-platform.openapi.yaml`; #766 added the missing 403 responses to that file without refreshing the pin. The PR preparation and my local gates did not run `tests/pipeline`, so the first run to check it was the hosted merge run. Fixed by refreshing the pinned digest; the local parity script now runs this test (and the catalogue and promotion tests and gate equivalence) whenever specs, work contracts, validation files, `scripts/validation_control`, or `.github` change. Reproduced: with the stale digest the parity run fails in 29 s on exactly this test.
+
+## Build once, validate once, promote the same image
+
+Where an image was built more than once:
+
+| Stage | Before | After |
+|---|---|---|
+| Local lifecycle gate (and every prepare run) | `SECURITY_REFRESH=$(date +%s%N)` busts the pip and apt layers every run: 47 s for the runtime image, every time | the CI's daily key: 45 s once, then **0 s** (measured on the real image) |
+| PR CI | builds, smoke-tests and scans each service, then throws the image away | same validation, then publishes the validated image as `cand-<git tree>` (sbom and provenance included, layers from the same job's cache) |
+| Merge CI (`main`) | builds every service again from a cold cache (a cache written on a PR branch is not readable from `main`); business-platform alone about 3.5 min | looks up `cand-<tree of the checked-out commit>`; if present, **promotes that digest** with a registry-side copy (228 ms measured, identical digest) and attests it for the merge commit as before; if not, builds exactly as before |
+| Deploy | pulls `sha-<merge>` | unchanged; it is the same digest that was scanned in the PR |
+
+Safety properties (each pinned by a test in `tests/validation_control/test_image_promotion.py`):
+- Off unless the repository variable `WAOOAW_IMAGE_PROMOTION` is `on` (default off, so merging this changes nothing until the Founder enables it).
+- Only for PRs from this repository; a fork token cannot write packages.
+- Neither the candidate publish nor the lookup can fail a run (`continue-on-error`); no candidate means the existing build step runs.
+- The lookup is by git tree: a squash merge of an up-to-date branch has the tree the PR merge ref had; if `main` moved, nothing resolves and the merge job builds. The script can only skip a build, never substitute a different image.
+- The release attestation (`attest-build-provenance`, SBOM and provenance collection, ACR mirror, digest artifact) now reads the digest that was actually published, and is bound to the merge commit as before. Runner images are untouched.
+- Simulated end to end against a local registry: publish candidate, resolve digest, promote (228 ms, same digest), miss returns empty, malformed digest rejected. actionlint is clean on the changed workflow. The hosted behaviour itself can only be proven by a real PR and merge with the variable on.
+
+Limits: if `main` advances between the PR run and the merge, the tree differs and the merge builds (safe, but no saving). `cand-*` tags accumulate in GHCR and need a retention rule. The merge run's matrix still builds in parallel jobs; promotion replaces only the build step.
+
 ## Not changed, and why
 
 - CI still does not consume the precheck evidence (design change to the signed-build chain: Founder approval).
