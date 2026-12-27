@@ -12,6 +12,7 @@ There are **44 canonical decisions** (WD-01 to WD-44). Each historical decision 
 - **Decide after evidence:** AFTER_READBACK (the read-only read-back, WD-39) and AFTER_COUNSEL (counsel, WD-43).
 - **Authorise a later Work Contract or increment:** WORK_CONTRACT_GATE.
 - **Future gates (not needed to close preparation):** GATE: spend, vendor, reviewers, pilot, Winner, activation.
+- **Implementation execution methodology is an instruction, not a decision.** The Founder-directed method for executing the authorised scope (strategic plan before code, consolidated workstreams, requirement-level accountability, consolidated Docker testing, qualification only after deterministic gates) is recorded in the integration plan, sections 8 to 11. It asks nothing of you and authorises nothing.
 - **No established Founder decision is reopened.** The fee range, the 60 percent minimum margin (its recording and definition remain), optimise across skills, no assumed ad spend, D6, D7 and ADR-068 retention stand. Where I found a conflict (D2 and D4 against C-038 and AD-014) the Constitutional Analyst's determination is the basis.
 
 ## 2. Where a later determination supersedes an earlier proposal

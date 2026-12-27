@@ -73,10 +73,111 @@ Preparation closes when the 19 integration-blocking decisions are made (placehol
 4. Run the generators in `--check` mode and the contract simulation; run `scripts/run_platform_state_refresh.sh`.
 5. Commit the integration to the preparation branch; independent research-alignment review by the independent reviewer named at WD-33 or by the Founder's chosen reviewer.
 6. Open the separate corrective and read-only investigation work (WD-39, WD-40, WD-41, WD-27) under their own authorisations.
-7. At the implementation gate, authorise the P6.8 spike first.
+7. At the implementation gate, authorise the P6.8 spike first, then follow the execution methodology of section 8 (strategic plan before code).
 
 ## 7. Risks to the plan
 - Counsel answers may change refund, election and retention wording: the specification carries placeholders and does not wait for them.
 - The read-back may change pool sizes, top-up contents and the early-use ceiling: all are configuration, not architecture.
 - The two PIE refinements need the CSA's confirmation at the contract review; they are not institutional answers.
 - Corrective Work Contracts may be authorised later than WC-229 stories that depend on them; the dependency table in section 4 prevents those stories starting early.
+
+## 8. Implementation execution methodology (Founder-directed instruction, 2026-12-27)
+
+**Nature.** An execution instruction from the Founder, not a decision to be asked. It applies after implementation authorisation and does not itself authorise implementation, spend, deployment, publication, admission or activation. The complete DMA target is not reduced to the first increment, and no institutional decision is reopened without material new evidence.
+
+### 8.1 Rules
+| Id | Rule |
+|---|---|
+| EM-1 | **Strategic plan before code.** On authorisation, the PIE reviews the approved contract, requirements, specification, institutional decisions and acceptance specifications; inspects the existing implementation and reusable mechanisms; and prepares one strategic implementation plan for the entire authorised scope before any productive code |
+| EM-2 | **Cohesive workstreams.** Related stories, requirements and component changes are consolidated into engineering workstreams (8.3), grouped across BP, CE, PR, AIR, WBE, Web and DMA assets wherever that is more efficient; shared foundations (8.4) are built once; a component is not modified repeatedly by isolated story-by-story work |
+| EM-3 | **Optimise cost without lowering quality or scope.** The plan minimises engineering time, inference expenditure, Docker execution, integration effort and delivery cost (levers in 8.9) |
+| EM-4 | **Requirement-level accountability.** Consolidation removes no story obligation. Every story and requirement stays traceable to workstream, changed components, implementation evidence, acceptance specifications, qualification result and final disposition (8.5) |
+| EM-5 | **Consolidated Docker testing.** No routine Docker build and test cycle after each story. Implement the whole authorised scope, perform a consolidated author review, then run the planned Docker programme (8.6). Lightweight syntax, lint, type, schema and interface checks are allowed during implementation |
+| EM-6 | **Early Docker only by exception.** Permitted for an explicitly approved feasibility spike or a demonstrated material dependency that cannot safely be resolved otherwise; the exception and its evidence are recorded. P6.8 stays the proposed early billing feasibility gate, subject to Founder authorisation (WD-42) |
+| EM-7 | **Defect resolution.** After the consolidated run, failures are classified by root cause, related corrections are consolidated, affected tests re-run, and a final regression completed (8.7) |
+| EM-8 | **Qualification order.** Professional intelligence qualification starts only after the deterministic and integration gates pass, and paid evaluation or external execution needs separate written authorisation |
+| EM-9 | **Completion honesty.** Written code is not story completion and is not qualification (8.8) |
+| EM-10 | **PIE owns the outcome.** The PIE owns the complete implementation outcome, proactively identifies conflicts, reusable mechanisms, integration defects and efficiency gains, and reports conflicts with institutional decisions rather than resolving them silently |
+
+### 8.2 Contents of the strategic implementation plan (deliverable of EM-1)
+1. Review record: contract, requirements, specification, decisions made (WD register), acceptance specifications; open placeholders and the evidence that fills each.
+2. Inspection record of existing implementation and reusable mechanisms, per component (read-only, with paths).
+3. Workstream design: scope, components touched once, order inside each component, interfaces, migrations (additive, flag, rollback), shared foundations.
+4. Dependency graph and parallel plan: which workstreams can proceed concurrently and which wait for a foundation.
+5. Docker testing programme (8.6) with the exact commands per suite, expected duration, and the lightweight check set for use during implementation.
+6. Evidence plan: the evidence path and acceptance specification for every story.
+7. Cost plan: inference and Docker budget, with no paid call without authorisation.
+8. Risk and conflict register: conflicts found with institutional decisions, reported with evidence.
+The plan is reviewed by the Founder before productive code begins only if the Founder asks for that; it never delays a Founder-authorised start.
+
+### 8.3 Workstreams (every story belongs to exactly one primary workstream)
+| Workstream | Components | Stories | Notes |
+|---|---|---|---|
+| WS-1 Foundations and evidence binding | read-only: DMA, WBE, evaluation | P0.1, P0.2, P0.3, P0.4 | Read-only; precedes code; P0.2 is the read-back (WD-39) |
+| WS-2 Billing, capacity and cost core | WBE, PR, BP dispatch | P6.8, P6.1, P6.2, P6.7, P1.4 | Spike first (WD-42); owns SF-1 |
+| WS-3 Employment and commercial lifecycle | BP, WBE, DMA | P6.6, P6.4 | Depends on the lifecycle Work Contract (WD-41) |
+| WS-4 Observation, learning, memory and consent | PR, BP, scheduler | P4.1 to P4.7, P6.5 | Owns SF-2 and SF-3; P4.7 depends on WD-27 |
+| WS-5 Capacity planning, conversation and customer experience | PR, BP, Web, DMA | P1.1, P1.7, P1.8, P6.9 | Owns SF-5 |
+| WS-6 Creative production, media and claims | AIR, PR, DMA | P1.6, P2.2, P2.3, P2.4, P2.5, P2.6, P5.5 | P2.4 and video depend on WD-26 |
+| WS-7 Approval, publication and receipts | BP | P3.1, P3.2, P3.4 | Format rules inside the existing preflight |
+| WS-8 Campaign and calendar operations | BP, DMA | P2.1, P3.3, P3.5 | Derived campaign projection |
+| WS-9 Professional assets and skill content | DMA | P1.2, P1.3, P1.5, P1.9, P5.1 to P5.4 | Expertise programme (WD-28); domain-neutral defaults first |
+| WS-10 Qualification and evaluation | evaluation | P6.3, P6.10 | After deterministic gates; paid runs need WD-32 |
+| WS-X Governance rules | all | WC229-R033 to R038, R053 | Apply to every workstream; checked at each review |
+Machine-checked map: `registers/implementation-workstream-map.csv` (53 rows: 46 stories and 7 rules) from `scripts/professional_evaluation/wc229_workstream_map.py`; the check fails if a story or requirement is missing, duplicated or unassigned.
+
+### 8.4 Shared foundations and parallel execution
+| Foundation | Content | Consumed by |
+|---|---|---|
+| SF-1 | Pooled reservation, cost events, period exposure, restore | WS-2, WS-3, WS-6, WS-7, WS-9 |
+| SF-2 | Observation record, metric identity, scheduler collection activity | WS-4, WS-5, WS-8 |
+| SF-3 | Erasable payload store, consent state, export | WS-4, WS-9 |
+| SF-4 | Plan, lifecycle and projection state tables | WS-3, WS-5, WS-7, WS-8 |
+| SF-5 | Owner-language rules, essential-intent table, vocabulary linter | WS-5, WS-9 |
+| SF-6 | Fixtures, Docker harness, evidence layout | all |
+Parallel plan: wave 0, WS-1 (read-only) and the P6.8 spike if authorised; wave 1, SF-1 to SF-6 built once; wave 2, WS-2, WS-3, WS-4, WS-5, WS-6, WS-7 in parallel (they touch different component areas; shared files change once, in the foundation); wave 3, WS-8 and WS-9; wave 4, consolidated author review, Docker programme, defects, regression; wave 5, WS-10 after the gates.
+
+### 8.5 Requirement-level traceability
+Every row of the workstream map carries: workstream, contributing workstreams, components changed, shared foundations, governing decisions, acceptance specification count and sample (from `csa-acceptance-traceability.csv`), evidence path (`test-results/wc229/<story>/`), qualification result and final disposition. Final disposition vocabulary: NOT_STARTED, IMPLEMENTED_UNVERIFIED, VERIFIED_DETERMINISTIC, VERIFIED_INTEGRATED, QUALIFIED, DEFERRED_WITH_DEPENDENCY, NOT_APPLICABLE (rules only). A story's disposition changes only on evidence. No story may be omitted because its code shares a workstream.
+
+### 8.6 Docker testing programme (planned, run after consolidated author review)
+| Tier | When | Content | Docker |
+|---|---|---|---|
+| T0 | During implementation | Syntax, `ruff`, `mypy --strict`, schema and interface-contract checks, generator `--check` runs | Lightweight runner only; no build per story |
+| T1 | After implementation of the authorised scope and the consolidated author review | Component suites: WBE, PR, BP, AIR, DMA, Web; the CSA test register (CT-C, CT-L, CT-K, CT-V, CT-X, CT-O, CT-P, CT-M, CT-E, CT-S) | One consolidated build and run per component |
+| T2 | After T1 passes | Cross-component integration on PostgreSQL: reservation to settlement to cost events; lifecycle to refund; ledger chain; publication preflight; erasure and export | Compose profile, one run |
+| T3 | After corrections | Final regression: existing suites plus affected tests; known failures stay recorded, not hidden | One run |
+| T4 | After T3 | Acceptance traceability run: every bound specification executed and its evidence written | One run |
+| T5 | Only after T1 to T4 pass and separate authorisation | Professional intelligence qualification and any paid or external execution | Authorised only |
+Exception: the P6.8 spike (Docker, PostgreSQL, no live spend) may run early if the Founder authorises WD-42, and any dependency exception under EM-6 is recorded with the evidence that no safe alternative existed.
+
+### 8.7 Defect resolution
+Classify each failure by root cause (specification defect, institutional-decision conflict, shared-foundation defect, component defect, test or fixture defect, environment defect); consolidate corrections by root cause; re-run the affected tests, then the dependent tier; finish with the T3 regression. A specification defect or a conflict with an institutional decision is reported with evidence to the owning office; it is not patched silently.
+
+### 8.8 Completion definitions
+**Story implemented:** code exists and lightweight checks pass (disposition IMPLEMENTED_UNVERIFIED). **Story verified:** its bound deterministic acceptance specifications pass in T1 or T2 with evidence (VERIFIED_DETERMINISTIC or VERIFIED_INTEGRATED). **Qualified:** the professional intelligence qualification gates pass (T5) after WC-228 obligations close; paid evaluation separately authorised. Code written is never reported as completion or qualification.
+
+### 8.9 Cost levers (no loss of quality or scope)
+Build shared foundations once; batch migrations and schema changes per component; reuse the existing fixtures, harness and generators; one consolidated Docker build per component; run only affected suites after corrections; use deterministic and offline checks before any inference; no paid or external call without authorisation; cache read-only investigation results in the evidence folder; keep inference for qualification only.
+
+## 9. Provisions to incorporate into the controlling contract after the Founder decisions
+Propose one new requirement **WC229-R054 Execution methodology** (the contract and ledger digest change only in the integration pass) and the following contract provisions. They record an instruction already given and are not additional decisions.
+
+| Provision | Contract placement | Content |
+|---|---|---|
+| EM-P1 | New section "Implementation execution" | The ten rules of 8.1 |
+| EM-P2 | Story table | Add the workstream, components, shared foundation and evidence path columns from the workstream map; stories stay individually listed |
+| EM-P3 | Ledger | Add WC229-R054; add per-requirement fields `workstream` and `disposition`; revalidate the ledger |
+| EM-P4 | Acceptance section | The Docker programme T0 to T5 and the early-Docker exception rule |
+| EM-P5 | Completion definitions | The 8.8 definitions; the disposition vocabulary |
+| EM-P6 | Authorisation boundaries | Implementation authorisation, spike authorisation, paid evaluation and external execution are separate (WC229-R038 extended) |
+| EM-P7 | Dependencies | The dependency table of section 4 and the corrective Work Contracts |
+| EM-P8 | Risks | The conflict register duty (EM-10) |
+| EM-P9 | Scope guard | The complete DMA target is not reduced to the first increment (existing R033 and R034 extended) |
+Artifacts that change with it: contract, requirements ledger (digest recomputed), specification section 8 (rollout) and T20.5 (release gates), `wc229_contract_simulation.py` (new checks: workstream map complete; Docker programme present; disposition vocabulary), `registers/implementation-workstream-map.csv`.
+
+## 10. Acceptance gaps found while building the map
+The workstream map counts bound acceptance specifications per story from `csa-acceptance-traceability.csv`. Twenty-one stories have **none bound yet**: P0.1, P0.2, P0.3, P0.4 and P2.4 (read-only or decision stories: their evidence is a recorded artifact or decision), and P1.1, P1.2, P1.3, P1.5, P1.6, P1.8, P1.9, P2.2, P2.5, P3.3, P3.5, P5.1, P5.3, P5.4, P6.4, P6.7. The integration pass binds each of the 16 other stories to fixtures, mechanisms and evidence (or states why a story is verified by another story's specification) before the contract closes; this is an integration task, not a Founder decision. The stories remain listed and accountable meanwhile.
+
+## 11. Effect on the integration sequence (section 6)
+Step 7 becomes: at the implementation gate, the Founder authorises the P6.8 spike (WD-42) and the implementation scope; the PIE then prepares the strategic implementation plan (8.2) before productive code, and executes the workstreams (8.3), the consolidated author review and the Docker programme (8.6).

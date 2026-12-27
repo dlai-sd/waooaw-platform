@@ -42,3 +42,6 @@ Reviewer: the Platform IT Expert as author; not independent. Reviewed: `wc229-fo
 4. No Founder decision is simulated; no instrument is issued; the contract, ledger digest, ADRs, Constitution, Procurement Ledger and prices are unchanged.
 
 Preparation only: no implementation, expenditure, deployment, publication, pricing change, admission or activation is authorised.
+
+## Addendum: execution methodology update
+Added integration plan sections 8 to 11 and `registers/implementation-workstream-map.csv` (generator `wc229_workstream_map.py`). Checks (Docker): `--write` then `--check` current, 53 rows (46 stories and 7 rules) each assigned once; `ruff` and `mypy --strict` clean; the decision generator `--check` still current. Defect found and corrected: the first count of stories without bound acceptance specifications included P2.4 as an implementation story; it is a Founder decision story and is now grouped with the read-only stories (21 stories without a bound specification, 16 needing binding at integration). Limits: workstream assignments are a PIE proposal for the strategic plan, confirmed or changed by the inspection in EM-1; no implementation was started and no institutional decision reopened.
