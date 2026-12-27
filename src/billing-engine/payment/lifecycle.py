@@ -44,7 +44,9 @@ from wallet.ledger import WalletLedger
 from payment.lifecycle_policy import export_available_until, pause_window_end, paused_fee_credit_paise, service_ends_at
 from payment.price_protection import PriceProtection
 from payment.prorata import (
+    period_seconds,
     prorated_component_quantity,
+    prorated_share,
     refund_fee_paise,
     remaining_seconds,
     upgrade_fee_difference_paise,
@@ -1182,6 +1184,15 @@ class LifecycleService:
             await self._marks.set(
                 period, at, terminates_at=at, service_failure_evidence_id=service_failure_evidence_id
             )
+            credit_back = 0
+            if self._wc230:
+                # WC230-S03: an unredeemed pause credit is refunded as money at termination, never lost.
+                credit_back = await self._adjustments.available_credit_paise(period.tenant_id, period.relationship_id)
+                if credit_back > 0:
+                    await self._adjustments.apply_credit(
+                        period.tenant_id, period.relationship_id, credit_back, f"TERMINATION_REFUND:{command_id}"
+                    )
+            refund += credit_back
             await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, refund)
             account = await self._ledger.find_account(
                 period.tenant_id, "SUBSCRIPTION", relationship_id=period.relationship_id
@@ -1226,6 +1237,8 @@ class LifecycleService:
         if not upgrade and dearer:
             raise LifecycleError(NOT_A_DOWNGRADE)
         timing = policy.upgrade_timing if upgrade else policy.downgrade_timing
+        if not upgrade and self._wc230:
+            timing = "IMMEDIATE"
         if timing == "AT_RENEWAL":
             await self._periods.update(period, at, scheduled_package_version_id=target.version_id)
             return LifecycleOutcome("PENDING", effective_at=period.period_end)
@@ -1240,6 +1253,18 @@ class LifecycleService:
         await self._apply_package(period, current, target, difference, at)
         if upgrade:
             await self._adjustments.record_upgrade_charge(period.tenant_id, period.relationship_id, command_id, difference)
+        elif self._wc230:
+            # WC230-S04: removing a skill stops its billing at this instant; the unused part of the price difference goes back as money.
+            price_drop = current.body.price_incl_gst_paise - target.body.price_incl_gst_paise
+            share = prorated_share(
+                period.fee_paid_paise * price_drop // max(current.body.price_incl_gst_paise, 1),
+                remaining_seconds(period.period_start, period.period_end, at),
+                period_seconds(period.period_start, period.period_end),
+            )
+            credit = max(0, min(share, period.fee_paid_paise - period.refunded_fee_paise))
+            await self._periods.update(period, at, refunded_fee_paise=period.refunded_fee_paise + credit)
+            await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, credit)
+            return LifecycleOutcome("COMPLETED", effective_at=at, credit_fee_paise=credit)
         return LifecycleOutcome(
             "COMPLETED", effective_at=at, prorated_fee_difference_paise=difference if upgrade else None
         )
