@@ -97,6 +97,12 @@ def accept_outcome(
         return False, "OTHER_METRIC"
     if goal.get("unit") and _unit(outcome.get("unit")) != _unit(goal.get("unit")):
         return False, "UNIT_MISMATCH"
+    # Population and the kind of count are part of what a measure is: when the goal and the outcome both say them and they differ, the numbers are not
+    # comparable (WC229-R018). A side that does not say leaves the check where it was.
+    if goal.get("population") and outcome.get("population") and _unit(goal["population"]) != _unit(outcome["population"]):
+        return False, "POPULATION_MISMATCH"
+    if goal.get("countKind") and outcome.get("countKind") and _unit(goal["countKind"]) != _unit(outcome["countKind"]):
+        return False, "COUNT_KIND_MISMATCH"
     if not ref and claimed_by != str(goal.get("id")):
         return False, "OTHER_GOAL" if claimed_by else "AMBIGUOUS_GOAL"
     if _number(outcome.get("value", outcome.get("actual"))) is None:
