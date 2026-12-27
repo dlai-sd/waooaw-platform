@@ -21,6 +21,9 @@ public sealed record LedgerContextRequest(Guid RelationshipId, string Skill);
 public sealed record LedgerScoreRequest(Guid RelationshipId, string Skill, int? Days = null);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FiguresShownRequest(Guid RelationshipId, IReadOnlyList<string> ReconciliationIds);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record BenchmarkRequest(
     Guid RelationshipId,
     string Domain,
@@ -103,6 +106,29 @@ public sealed class MemoryReadController(
                     request.Days,
                     ct
                 ),
+            ct
+        );
+
+    [HttpPost("ledger/figures-shown")]
+    [RequestSizeLimit(4096)]
+    public Task<IActionResult> RecordFiguresShownAsync(
+        [FromBody] JsonElement body,
+        CancellationToken ct
+    ) =>
+        RunAsync<FiguresShownRequest>(
+            body,
+            MemoryWorkloadAuthority.FiguresShownRoute,
+            MemorySwitches.ImprovementLedger,
+            async (scope, request) =>
+                new
+                {
+                    recorded = await ledger.RecordFiguresShownAsync(
+                        new LedgerScope(scope.TenantId, scope.RelationshipId),
+                        request.RelationshipId,
+                        request.ReconciliationIds,
+                        ct
+                    ),
+                },
             ct
         );
 

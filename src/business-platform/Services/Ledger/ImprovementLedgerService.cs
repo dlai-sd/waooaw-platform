@@ -520,10 +520,11 @@ public sealed class ImprovementLedgerService(
     }
 
     /// <summary>
-    /// The corrections the owner is owed now: a governed successor whose original figure was shown to them, not yet told, with a stated reason. A figure never
-    /// shown yields nothing. Oldest first.
+    /// The corrections the owner is owed and has not yet been told. First it records an obligation for each governed successor whose original figure was shown to
+    /// the owner and that states a reason (idempotent; a figure never shown creates none), then it returns the obligations that no DELIVERED attempt has closed,
+    /// oldest first. An obligation, once recorded, is never lost to a failure.
     /// </summary>
-    public async Task<IReadOnlyList<CorrectionDisclosure>> CorrectionDisclosuresDueAsync(
+    public async Task<IReadOnlyList<CorrectionDisclosure>> PendingCorrectionsAsync(
         LedgerScope scope,
         Guid requestedRelationshipId,
         CancellationToken ct
@@ -531,25 +532,33 @@ public sealed class ImprovementLedgerService(
     {
         Guard(scope, requestedRelationshipId, "ledger.corrections");
         var shown = await store.FiguresShownAsync(scope, ct);
-        var told = await store.CorrectionsDisclosedAsync(scope, ct);
+        var links = await store.ChainLinksAsync(scope, ct);
+        var owed = links
+            .Where(link => shown.Contains(link.SupersedesReconciliationId) && !string.IsNullOrWhiteSpace(link.Reason))
+            .Select(link => link.ReconciliationId)
+            .ToArray();
+        if (owed.Length > 0)
+            await store.EnsureCorrectionObligationsAsync(scope, owed, ct);
+        var closed = (await store.CorrectionAttemptsAsync(scope, ct))
+            .Where(attempt => attempt.Outcome == CorrectionOutcomes.Delivered)
+            .Select(attempt => attempt.SuccessorReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
+        var obligations = (await store.CorrectionObligationsAsync(scope, ct)).Where(id => !closed.Contains(id)).ToHashSet(StringComparer.Ordinal);
         var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(row => row.ReconciliationId, StringComparer.Ordinal);
         var results = (await store.ResultsAsync(scope, ct)).ToDictionary(row => row.ResultId, StringComparer.Ordinal);
         var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(row => row.PredictionId, StringComparer.Ordinal);
-        var due = new List<(DateTimeOffset At, CorrectionDisclosure Item)>();
-        foreach (var link in await store.ChainLinksAsync(scope, ct))
+        var pending = new List<(DateTimeOffset At, CorrectionDisclosure Item)>();
+        foreach (var link in links.Where(link => obligations.Contains(link.ReconciliationId)))
         {
             if (
-                !shown.Contains(link.SupersedesReconciliationId)
-                || told.Contains(link.ReconciliationId)
-                || string.IsNullOrWhiteSpace(link.Reason)
-                || !reconciliations.TryGetValue(link.SupersedesReconciliationId, out var original)
+                !reconciliations.TryGetValue(link.SupersedesReconciliationId, out var original)
                 || !reconciliations.TryGetValue(link.ReconciliationId, out var successor)
                 || !results.TryGetValue(original.ResultId, out var was)
                 || !results.TryGetValue(successor.ResultId, out var now)
                 || !predictions.TryGetValue(successor.PredictionId, out var prediction)
             )
                 continue;
-            due.Add(
+            pending.Add(
                 (
                     link.RecordedAt,
                     new CorrectionDisclosure(
@@ -564,7 +573,7 @@ public sealed class ImprovementLedgerService(
                 )
             );
         }
-        return due.OrderBy(pair => pair.At).ThenBy(pair => pair.Item.SuccessorReconciliationId, StringComparer.Ordinal).Select(pair => pair.Item).ToArray();
+        return pending.OrderBy(pair => pair.At).ThenBy(pair => pair.Item.SuccessorReconciliationId, StringComparer.Ordinal).Select(pair => pair.Item).ToArray();
     }
 
     /// <summary>

@@ -179,12 +179,13 @@ public sealed class Wc231MatchingAndChainTests
         var corrected = await ledger.RecordResultAsync(Scope, Result("second", 15m, Identity()), default);
         await ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, corrected.ResultId!, "the measurement window was wrong", Owner, default);
 
-        Assert.Empty(await ledger.CorrectionDisclosuresDueAsync(Scope, Relationship, default)); // never shown: nothing to say
+        Assert.Empty(await ledger.PendingCorrectionsAsync(Scope, Relationship, default)); // never shown: nothing owed
         Assert.Equal(0, await ledger.RecordFiguresShownAsync(Scope, Relationship, ["rc_notaknownid"], default)); // unknown id is not recorded
         Assert.Equal(1, await ledger.RecordFiguresShownAsync(Scope, Relationship, [original.ReconciliationId], default));
 
-        var due = Assert.Single(await ledger.CorrectionDisclosuresDueAsync(Scope, Relationship, default));
+        var due = Assert.Single(await ledger.PendingCorrectionsAsync(Scope, Relationship, default));
         Assert.Equal((25m, 15m, "the measurement window was wrong"), (due.Was, due.Now, due.Reason));
+        Assert.Single(await _store.CorrectionObligationsAsync(Scope, default)); // recorded as an obligation before any attempt
 
         var (text, language) = CorrectionNotice.Compose(due, "hi-IN");
         Assert.Equal("hi-IN", language);
@@ -195,28 +196,92 @@ public sealed class Wc231MatchingAndChainTests
         Assert.True(english.Length <= CorrectionNotice.MaximumLength);
         Assert.Contains("was 25", english);
         Assert.Contains("now 15", english);
+        Assert.Contains("a correction you approved", CorrectionNotice.Compose(due with { Reason = "see www.example.com" }, null).Text);
 
-        var silent = new CorrectionDisclosureService(ledger, _store, null);
-        Assert.Equal(0, await silent.DeliverDueAsync(Scope, Relationship, "en-IN", default));
-        Assert.Single(await ledger.CorrectionDisclosuresDueAsync(Scope, Relationship, default)); // no sink: not marked told
+        var clock = new MutableClock(T0);
+        var silent = new CorrectionDisclosureService(ledger, _store, clock, null);
+        Assert.Equal(0, await silent.DeliverPendingAsync(Scope, Relationship, default));
+        Assert.Single(await ledger.PendingCorrectionsAsync(Scope, Relationship, default)); // no sink: still owed, not marked told
+        Assert.Empty(await _store.CorrectionAttemptsAsync(Scope, default));
 
-        var sink = new RecordingSink();
-        var service = new CorrectionDisclosureService(ledger, _store, sink);
-        Assert.Equal(1, await service.DeliverDueAsync(Scope, Relationship, "en-IN", default));
-        Assert.Equal(0, await service.DeliverDueAsync(Scope, Relationship, "en-IN", default)); // once
-        Assert.Single(sink.Bodies);
-        Assert.Empty(await ledger.CorrectionDisclosuresDueAsync(Scope, Relationship, default));
+        // a failing sink: the obligation survives, the attempt is logged, no retry before the wait, a retry after it
+        var sink = new ScriptedSink(CorrectionDelivery.Failed("ALERT_DECLARE_FAILED"), CorrectionDelivery.Declined("NOTICE_NOT_STORED"), CorrectionDelivery.Done("alert_1"));
+        var service = new CorrectionDisclosureService(ledger, _store, clock, sink);
+        Assert.Equal(0, await service.DeliverPendingAsync(Scope, Relationship, default));
+        Assert.Equal(0, await service.DeliverPendingAsync(Scope, Relationship, default)); // inside the wait: not retried
+        Assert.Equal(1, sink.Calls);
+        Assert.Single(await ledger.PendingCorrectionsAsync(Scope, Relationship, default));
+
+        clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(0, await service.DeliverPendingAsync(Scope, Relationship, default)); // refused: still pending, longer wait
+        Assert.Equal(2, sink.Calls);
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(0, await service.DeliverPendingAsync(Scope, Relationship, default)); // the wait after two attempts is two minutes
+        Assert.Equal(2, sink.Calls);
+
+        // a restart: a new service instance over the same records carries on and delivers only when the sink says the notice exists
+        clock.Advance(TimeSpan.FromMinutes(2));
+        var restarted = new CorrectionDisclosureService(ledger, _store, clock, sink);
+        Assert.Equal(1, await restarted.DeliverPendingAsync(Scope, Relationship, default));
+        Assert.Equal(3, sink.Calls);
+        clock.Advance(TimeSpan.FromHours(7));
+        Assert.Equal(0, await restarted.DeliverPendingAsync(Scope, Relationship, default)); // once: nothing more is sent
+        Assert.Equal(3, sink.Calls);
+        Assert.Empty(await ledger.PendingCorrectionsAsync(Scope, Relationship, default));
+        var attempts = await _store.CorrectionAttemptsAsync(Scope, default);
+        Assert.Equal(
+            new[] { CorrectionOutcomes.Failed, CorrectionOutcomes.Refused, CorrectionOutcomes.Delivered },
+            attempts.Select(a => a.Outcome)
+        );
+        // the database rule behind it: a second DELIVERED for the same logical notice is refused
+        Assert.False(await _store.AddCorrectionAttemptAsync(Scope, new CorrectionAttempt(due.SuccessorReconciliationId, CorrectionOutcomes.Delivered, null, "x", T0), default));
     }
 
-    private sealed class RecordingSink : ICorrectionNoticeSink
+    [Fact]
+    public async Task A_sink_that_throws_is_a_failed_attempt_and_the_worker_pass_finds_what_is_still_owed_across_relationships()
     {
-        public List<string> Bodies { get; } = [];
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var original = (await ledger.RecordResultAsync(Scope, Result("first", 25m, Identity()), default)).Reconciliation!;
+        var corrected = await ledger.RecordResultAsync(Scope, Result("second", 15m, Identity()), default);
+        await ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, corrected.ResultId!, "the measurement window was wrong", Owner, default);
+        await ledger.RecordFiguresShownAsync(Scope, Relationship, [original.ReconciliationId], default);
+        await ledger.PendingCorrectionsAsync(Scope, Relationship, default); // records the obligation
 
-        public Task<bool> DeliverAsync(LedgerScope scope, CorrectionDisclosure correction, string body, string language, CancellationToken ct)
-        {
-            Bodies.Add(body);
-            return Task.FromResult(true);
-        }
+        var clock = new MutableClock(T0);
+        var throwing = new CorrectionDisclosureService(ledger, _store, clock, new ThrowingSink());
+        Assert.Equal(0, await throwing.RunPassAsync(_store, 10, default));
+        var attempt = Assert.Single(await _store.CorrectionAttemptsAsync(Scope, default));
+        Assert.Equal((CorrectionOutcomes.Failed, "SINK_EXCEPTION"), (attempt.Outcome, attempt.ErrorCode));
+        Assert.Single(await _store.PendingAsync(10, TimeSpan.Zero, clock.GetUtcNow(), default)); // still owed
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+        var sink = new ScriptedSink(CorrectionDelivery.Done("alert_9"));
+        Assert.Equal(1, await new CorrectionDisclosureService(ledger, _store, clock, sink).RunPassAsync(_store, 10, default));
+        Assert.Empty(await _store.PendingAsync(10, TimeSpan.Zero, clock.GetUtcNow(), default));
+    }
+
+    private sealed class MutableClock(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
+    }
+
+    private sealed class ScriptedSink(params CorrectionDelivery[] script) : ICorrectionNoticeSink
+    {
+        public int Calls { get; private set; }
+
+        public Task<CorrectionDelivery> DeliverAsync(LedgerScope scope, CorrectionDisclosure correction, CancellationToken ct) =>
+            Task.FromResult(script[Math.Min(Calls++, script.Length - 1)]);
+    }
+
+    private sealed class ThrowingSink : ICorrectionNoticeSink
+    {
+        public Task<CorrectionDelivery> DeliverAsync(LedgerScope scope, CorrectionDisclosure correction, CancellationToken ct) =>
+            throw new InvalidOperationException("alert machinery down");
     }
 
     [Fact]

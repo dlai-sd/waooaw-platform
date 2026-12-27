@@ -62,6 +62,44 @@ def refund_entry(event_id: str, period_start: datetime, period_end: datetime, re
     return CapEntry(event_id, period_start, period_end, -share_paise(refunded_net_paise), "REFUND")
 
 
+async def sync_period_cap(
+    session: AsyncSession,
+    tenant_id: object,
+    relationship_id: object,
+    period_start: datetime,
+    period_end: datetime,
+    gross_fee_paise: int,
+    refunded_gross_paise: int,
+    rate_basis_points: int,
+) -> bool:
+    """Make the period's cap entries sum to the share of its net revenue after refunds (P6.1 attribution: a captured payment belongs to the period it opened,
+    which `business.relationship_periods` records with its fee and refunds). Convergent and replay-safe: the entry id names the target total, so the same state
+    writes nothing twice and a changed state writes exactly the difference. A positive difference is SUBSCRIPTION_PERIOD, a negative one REFUND. Returns True
+    when an entry was written."""
+    net, _gst = gst_split_paise(max(gross_fee_paise - refunded_gross_paise, 0), rate_basis_points)
+    desired = share_paise(net)
+    existing = (
+        await session.execute(
+            text(
+                """SELECT COALESCE(SUM(cap_increment_paise), 0) FROM business.relationship_period_cost_cap_entries
+                   WHERE tenant_id=:tenant AND relationship_id=:relationship AND period_start=:start"""
+            ),
+            {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
+        )
+    ).scalar_one()
+    difference = desired - int(existing)
+    if difference == 0:
+        return False
+    entry = CapEntry(
+        f"period-sync:{tenant_id}:{relationship_id}:{period_start.isoformat()}:{desired}",
+        period_start,
+        period_end,
+        difference,
+        "SUBSCRIPTION_PERIOD" if difference > 0 else "REFUND",
+    )
+    return await record_entry(session, tenant_id, relationship_id, entry)
+
+
 async def record_entry(session: AsyncSession, tenant_id: object, relationship_id: object, entry: CapEntry) -> bool:
     """Append one entry; False when the event was already recorded (a replay). Nothing is changed or deleted."""
     inserted = await session.execute(
