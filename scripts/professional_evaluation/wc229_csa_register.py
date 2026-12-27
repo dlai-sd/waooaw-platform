@@ -31,7 +31,7 @@ from professional_evaluation.wc229_acceptance_extension import (
     extra_trace_rows,
     story_binding,
 )
-from professional_evaluation.wc229_obligations import OBLIGATION_HEADER, obligation_register
+from professional_evaluation.wc229_obligations import OBLIGATION_HEADER, em1_rows, obligation_register
 from professional_evaluation.wc229_research import verified_research_dir
 from professional_evaluation.wc229_traceability import COMPETENCIES
 
@@ -1072,6 +1072,7 @@ def build(research: Path) -> dict[str, str]:
     extra_rows, polarity = extra_trace_rows()
     trace.extend(extra_rows)
     classify_existing(trace, polarity)
+    trace.extend(em1_rows(trace, polarity, families))
     out["csa-acceptance-traceability.csv"] = to_csv(
         [
             "test_id",
