@@ -2,7 +2,32 @@
   "description": "The `restrictions` section of the policy rule set for this professional (WC-229 P1.9), for the rule-set owner to publish through the governed rule-set admin path. Business Platform's restrictions.facts check reads it at the check before the owner sees an item and again, being dynamic, at dispatch, against the owner's current figures; a restriction that applies makes the item BLOCK (REFUSE) or HOLD_FOR_OWNER (HOLD) and the execution gate lets only ALLOW through. It is data, authored and not reviewed: publishing it is a governed act that carries its own counsel status, and nothing here publishes it. Each entry mirrors the check of the same id in work-product-checks.v1.json, which the Professional Runtime applies earlier in the same words; a test keeps the two equal.",
   "restrictions": [
     {
+      "id": "OFFER_DISCOUNT_NEEDS_KNOWN_COST",
+      "rule": "A discounted offer cannot be judged until you have said what a sale costs you.",
+      "necessity": "MANDATORY",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "when": {"path": "discountValue", "exists": true},
+      "fact": "figure.variable_cost",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "discount_without_known_cost"
+    },
+    {
+      "id": "CAMPAIGN_BUDGET_NEEDS_KNOWN_SPEND_CAP",
+      "rule": "A campaign budget cannot be checked until you have said the most you will spend.",
+      "necessity": "MANDATORY",
+      "kind": "requiresFact",
+      "payloadType": "CAMPAIGN_BRIEF_PLAN",
+      "when": {"path": "budgetFromOwner.value", "exists": true},
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "budget_without_known_spend_cap"
+    },
+    {
       "id": "OFFER_DISCOUNT_UNIT_UNKNOWN",
+      "necessity": "MANDATORY",
       "rule": "A discount is an amount or a percentage and the owner has not said which, so the offer cannot be judged.",
       "kind": "requiresFact",
       "payloadType": "OFFER_STRUCTURE",

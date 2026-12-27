@@ -158,6 +158,9 @@ class WorkProductChecks:
     ) -> None:
         self._unclear = unclear
         self._checks = [dict(check) for check in checks if self._valid(check)]
+        # A restriction that is not well formed is never dropped quietly (that would be a weaker rule set than the one published): while any is malformed,
+        # nothing is registered, and the notes say why.
+        self.malformed = len(self._checks) != len(checks)
         self._refused = refused
         # The figures this professional needs from the owner, key -> the units each allows (what an owner point may carry; see owner_points)
         self.figures: dict[str, list[str]] = {key: list(units) for key, units in (figures or {}).items()}
@@ -170,6 +173,13 @@ class WorkProductChecks:
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
             and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext")
+            # A needed fact is either a prerequisite of the work (MANDATORY: missing or unknown holds or refuses) or merely useful (OPTIONAL: disclosed); a
+            # file must say which, and an optional one can only disclose, a mandatory one can only restrict.
+            and (
+                check.get("kind") != "requiresFact"
+                or (check.get("necessity") == "OPTIONAL" and check.get("outcome") == NOTE)
+                or (check.get("necessity") == "MANDATORY" and check.get("outcome") != NOTE)
+            )
             and check.get("outcome") in OUTCOMES
             and (check.get("outcome") != NOTE or check.get("kind") == "requiresFact")
             and isinstance(check.get("code"), str)
@@ -197,6 +207,7 @@ class WorkProductChecks:
     ) -> WorkProductChecks:
         clone = WorkProductChecks([], refused, self.figures, unclear)
         clone._checks = list(self._checks)
+        clone.malformed = self.malformed
         return clone
 
     def _unresolvedContext(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
@@ -306,6 +317,8 @@ class WorkProductChecks:
         `heldForOwner` set in the content the owner approves, and a proposal that cannot carry that flag cannot be held, so it is refused instead of being
         let through with a note."""
         findings = self.evaluate(proposal, facts)
+        if self.malformed:
+            findings.append(Finding("RESTRICTIONS_FILE", REFUSE, "restrictions_malformed"))
         payload = _body(proposal)
         if any(f.outcome == HOLD for f in findings) and "heldForOwner" not in payload:
             findings = [Finding(f.check_id, REFUSE, "hold_not_expressible") if f.outcome == HOLD else f for f in findings]

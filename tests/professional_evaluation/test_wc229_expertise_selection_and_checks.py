@@ -211,7 +211,7 @@ def test_spend_beyond_the_owners_cap_and_a_message_without_consent_are_refused_n
     brief = {"kind": "CAMPAIGN_BRIEF", "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "budgetFromOwner": {"value": 9000, "evidenceId": "e"}, "limitations": []}}
     assert review(brief, facts(customer_spend_cap=5000))[0] is None
     assert review(brief, facts(customer_spend_cap=20000))[0] is not None
-    assert review(brief, [])[0] is not None
+    assert review(brief, [])[0] is None  # no cap stated: spend waits (a hold the brief cannot carry is a refusal)
     reminder = {"kind": "MESSAGE_OUTBOUND", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reminder", "consentRef": None}}
     assert review(reminder, [])[0] is None
     reply = {"kind": "MESSAGE_REPLY", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reply_to_enquiry", "consentRef": None}}
@@ -231,7 +231,7 @@ def test_a_hold_that_the_proposal_cannot_carry_is_a_refusal_and_never_a_note() -
 
 def test_a_restriction_cannot_be_declared_advisory_and_one_that_cannot_run_refuses() -> None:
     advisory = {"id": "A", "kind": "arithmetic", "payloadType": "T", "expression": [["+", {"const": 1}]], "fails": {"op": ">", "value": 0}, "outcome": "NOTE", "code": "advisory_only"}
-    assert WorkProductChecks([advisory])._checks == []
+    assert WorkProductChecks([advisory])._checks == [] and WorkProductChecks([advisory]).malformed
     broken = {"id": "B", "kind": "arithmetic", "payloadType": "T", "expression": "not a list", "fails": {"op": ">", "value": 0}, "outcome": "REFUSE", "code": "never_runs"}
     assert WorkProductChecks([broken]).review({"kind": "X", "payload": {"type": "T"}}, [])[0] is None
 
@@ -277,3 +277,30 @@ def test_truncation_never_drops_the_mandatory_compliance_guidance_even_under_a_t
         assert carried and carried[0] == "SH-COMPLIANCE-IN", budget
         section = item.text.split("[SH-COMPLIANCE-IN]\n", 1)[1].split("\n\n[", 1)[0]
         assert "source and freshness" in section.lower() and len(section) <= max(budget, 1000), budget
+
+
+# ---- mandatory prerequisites versus optional information; malformed rules; contradictory facts -----------------------------------------------------
+def test_a_discounted_offer_and_a_budget_wait_for_the_facts_they_cannot_be_judged_without_but_an_undiscounted_offer_only_discloses() -> None:
+    held, _ = review(offer(100.0, discountValue=10), [])
+    assert held["payload"]["heldForOwner"] is True and "discount_without_known_cost" in held["payload"]["limitations"]
+    plain, _ = review(offer(100.0), [])
+    assert plain["payload"]["heldForOwner"] is False and plain["payload"]["limitations"] == ["contribution_unchecked"]
+    brief = {"kind": "CAMPAIGN_BRIEF", "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "heldForOwner": False, "budgetFromOwner": {"value": 900, "evidenceId": "e"}, "limitations": []}}
+    waiting, _ = review(brief, [])
+    assert waiting["payload"]["heldForOwner"] is True and "budget_without_known_spend_cap" in waiting["payload"]["limitations"]
+    # a cap that is contradictory (two statements at once) is as unknown as none
+    clash = [*facts(customer_spend_cap=5000), *facts(customer_spend_cap=50000)]
+    still, _ = review(brief, clash)
+    assert still["payload"]["heldForOwner"] is True
+
+
+def test_a_declared_need_must_say_whether_it_is_mandatory_and_a_malformed_rule_stops_all_registration_rather_than_vanishing() -> None:
+    optional_hold = {"id": "O", "kind": "requiresFact", "necessity": "OPTIONAL", "fact": "figure.x", "outcome": "HOLD", "code": "bad_combo"}
+    unsaid = {"id": "U", "kind": "requiresFact", "fact": "figure.x", "outcome": "NOTE", "code": "no_necessity"}
+    mandatory_note = {"id": "M", "kind": "requiresFact", "necessity": "MANDATORY", "fact": "figure.x", "outcome": "NOTE", "code": "weak_mandatory"}
+    for bad in (optional_hold, unsaid, mandatory_note):
+        engine = WorkProductChecks([bad])
+        assert engine.malformed and engine._checks == []
+        assert engine.review({"kind": "X", "payload": {"type": "T"}}, [])[0] is None
+    assert not WorkProductChecks([]).malformed
+    assert CHECKS is not None and not CHECKS.malformed

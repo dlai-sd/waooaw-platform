@@ -49,7 +49,7 @@ public sealed class Wc229RestrictionsFactsCheckTests
             key,
             ContextProvenance.Said,
             JsonSerializer.SerializeToElement(new { value, unit, quote = "the owner's words" }),
-            $"conversation:{key}:{at.Ticks}",
+            $"conversation:{key}:{value}:{at.Ticks}",
             at
         );
 
@@ -99,6 +99,31 @@ public sealed class Wc229RestrictionsFactsCheckTests
         Assert.Equal(PolicyVerdict.Block, (await check.CheckAsync(Request(reminder), RuleSet(), default)).Verdict);
         var reply = """{"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reply_to_enquiry", "consentRef": null}""";
         Assert.Equal(PolicyVerdict.Allow, (await check.CheckAsync(Request(reply), RuleSet(), default)).Verdict);
+    }
+
+    [Fact]
+    public async Task AMandatoryPrerequisiteHoldsTheWorkUntilTheFactIsKnownAndAContradictoryFactIsAsUnknownAsNone()
+    {
+        const string rules = """
+            {"restrictions": [
+              {"id": "DISCOUNT_NEEDS_COST", "kind": "requiresFact", "necessity": "MANDATORY", "payloadType": "OFFER_STRUCTURE",
+               "when": {"path": "discountValue", "exists": true}, "fact": "figure.variable_cost", "unit": "INR", "outcome": "HOLD", "code": "discount_without_known_cost"}
+            ]}
+            """;
+        var discounted = """{"type": "OFFER_STRUCTURE", "priceRef": {"ref": "p", "value": 100}, "discountValue": 10}""";
+        var (check, _, writer, _) = Rig(Wc225Kit.Now);
+
+        Assert.Equal(PolicyVerdict.Allow, (await check.CheckAsync(Request(Offer), RuleSet(rules), default)).Verdict); // no discount: not a prerequisite here
+        Assert.Equal(PolicyVerdict.HoldForOwner, (await check.CheckAsync(Request(discounted), RuleSet(rules), default)).Verdict);
+
+        await Say(writer, "figure.variable_cost", 40, "INR", Wc225Kit.Now.AddHours(-1));
+        Assert.Equal(PolicyVerdict.Allow, (await check.CheckAsync(Request(discounted), RuleSet(rules), default)).Verdict);
+
+        await Say(writer, "figure.variable_cost", 90, "INR", Wc225Kit.Now.AddHours(-1)); // a different figure at the same moment: contradictory
+        Assert.Equal(PolicyVerdict.HoldForOwner, (await check.CheckAsync(Request(discounted), RuleSet(rules), default)).Verdict);
+
+        var optional = rules.Replace("MANDATORY", "OPTIONAL");
+        Assert.NotEqual(PolicyVerdict.Allow, (await check.CheckAsync(Request(discounted), RuleSet(optional), default)).Verdict); // not read as optional: malformed, so held
     }
 
     [Fact]
