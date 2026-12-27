@@ -280,7 +280,9 @@ public sealed class ImprovementLedgerService(
         var reconciliations = await store.ReconciliationsAsync(scope, ct);
         var identities = await store.IdentitiesAsync(scope, ct);
         IReadOnlyList<GovernedComparison> governed =
-            comparisons is null ? Array.Empty<GovernedComparison>() : await comparisons.ForAsync(scope, ct);
+            comparisons is null
+                ? await store.GovernedComparisonsAsync(scope, ct)
+                : await comparisons.ForAsync(scope, ct);
         if (same is not null)
         {
             // A result stored without its reconciliation (by an older writer) is repaired exactly once: the reconciliation id is derived from the pair. A
@@ -451,6 +453,121 @@ public sealed class ImprovementLedgerService(
     }
 
     /// <summary>
+    /// Records the one governed comparison that lets a result of goal revision B answer a prediction of revision A (WC231-R008). The authority is validated
+    /// here, never assumed: the approver must be the relationship's owner as the authenticated caller (a delegate, an agent, a skill or the Founder's tooling
+    /// cannot approve a comparison of the owner's own figures); both revisions must already exist on this goal's records in this relationship (a prediction
+    /// carries the earlier, a result the later); the reason must be plain words. It is append-only and replaying it changes nothing.
+    /// </summary>
+    public async Task<GovernedComparison> RecordGovernedComparisonAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        string goalId,
+        int fromRevision,
+        int toRevision,
+        string reason,
+        ComparisonApprover approver,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.comparison");
+        if (
+            approver.Role != "owner"
+            || approver.RelationshipId != scope.RelationshipId
+            || approver.TenantId != scope.TenantId
+            || !OperationVocabulary.IsPlainText(approver.PrincipalId, 120)
+        )
+            throw new LedgerException(LedgerErrors.ScopeDenied);
+        if (
+            !OperationVocabulary.IsPlainText(goalId, 100)
+            || !OperationVocabulary.IsPlainText(reason, 300)
+            || fromRevision < 0
+            || toRevision < 0
+            || fromRevision == toRevision
+        )
+            throw new LedgerException(LedgerErrors.ResultInvalid);
+        var identities = await store.IdentitiesAsync(scope, ct);
+        bool Has(string kind, int revision) =>
+            identities.Any(pair =>
+                pair.Key.StartsWith(kind + ":", StringComparison.Ordinal)
+                && pair.Value.GoalId == goalId
+                && pair.Value.GoalRevision == revision
+            );
+        if (!Has("prediction", fromRevision) || !Has("result", toRevision))
+            throw new LedgerException(LedgerErrors.ReconciliationNotFound);
+        var comparison = new GovernedComparison(goalId, fromRevision, toRevision, reason.Trim(), "owner:" + approver.PrincipalId);
+        await store.AddGovernedComparisonAsync(scope, comparison, ct);
+        return comparison;
+    }
+
+    /// <summary>
+    /// Records that the owner was shown these reconciled figures (WC231-R009): the delivery point that put a figure in front of the owner calls this with the
+    /// reconciliation ids it showed. Only ids that are reconciliations of this relationship are kept; an unknown id is ignored, so nothing can be claimed shown
+    /// that the ledger does not hold. Returns how many were new.
+    /// </summary>
+    public async Task<int> RecordFiguresShownAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        IReadOnlyList<string> reconciliationIds,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.shown");
+        var known = (await store.ReconciliationsAsync(scope, ct))
+            .Select(row => row.ReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
+        var ids = reconciliationIds.Where(known.Contains).Distinct(StringComparer.Ordinal).Take(50).ToArray();
+        return ids.Length == 0 ? 0 : await store.AddFiguresShownAsync(scope, ids, ct);
+    }
+
+    /// <summary>
+    /// The corrections the owner is owed now: a governed successor whose original figure was shown to them, not yet told, with a stated reason. A figure never
+    /// shown yields nothing. Oldest first.
+    /// </summary>
+    public async Task<IReadOnlyList<CorrectionDisclosure>> CorrectionDisclosuresDueAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.corrections");
+        var shown = await store.FiguresShownAsync(scope, ct);
+        var told = await store.CorrectionsDisclosedAsync(scope, ct);
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(row => row.ReconciliationId, StringComparer.Ordinal);
+        var results = (await store.ResultsAsync(scope, ct)).ToDictionary(row => row.ResultId, StringComparer.Ordinal);
+        var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(row => row.PredictionId, StringComparer.Ordinal);
+        var due = new List<(DateTimeOffset At, CorrectionDisclosure Item)>();
+        foreach (var link in await store.ChainLinksAsync(scope, ct))
+        {
+            if (
+                !shown.Contains(link.SupersedesReconciliationId)
+                || told.Contains(link.ReconciliationId)
+                || string.IsNullOrWhiteSpace(link.Reason)
+                || !reconciliations.TryGetValue(link.SupersedesReconciliationId, out var original)
+                || !reconciliations.TryGetValue(link.ReconciliationId, out var successor)
+                || !results.TryGetValue(original.ResultId, out var was)
+                || !results.TryGetValue(successor.ResultId, out var now)
+                || !predictions.TryGetValue(successor.PredictionId, out var prediction)
+            )
+                continue;
+            due.Add(
+                (
+                    link.RecordedAt,
+                    new CorrectionDisclosure(
+                        link.ReconciliationId,
+                        link.SupersedesReconciliationId,
+                        prediction.Metric,
+                        prediction.Unit,
+                        was.Value,
+                        now.Value,
+                        link.Reason
+                    )
+                )
+            );
+        }
+        return due.OrderBy(pair => pair.At).ThenBy(pair => pair.Item.SuccessorReconciliationId, StringComparer.Ordinal).Select(pair => pair.Item).ToArray();
+    }
+
+    /// <summary>
     /// A governed successor of a reconciliation (WC231-R007): the original row is never changed, a successor names the one it supersedes, a plain reason and
     /// the authority it was made under, and a reconciliation can have only one successor (a second is refused as a fork). The successor answers the same
     /// prediction with a different result; the figure it replaces is no longer counted, and lessons learned from it stop being offered.
@@ -461,15 +578,19 @@ public sealed class ImprovementLedgerService(
         string supersedesReconciliationId,
         string correctedResultId,
         string reason,
-        string governedBy,
+        ComparisonApprover approver,
         CancellationToken ct
     )
     {
         Guard(scope, requestedRelationshipId, "ledger.supersede");
         if (
-            !OperationVocabulary.IsPlainText(reason, 300)
-            || !OperationVocabulary.IsPlainText(governedBy, 200)
+            approver.Role != "owner"
+            || approver.RelationshipId != scope.RelationshipId
+            || approver.TenantId != scope.TenantId
+            || !OperationVocabulary.IsPlainText(approver.PrincipalId, 120)
         )
+            throw new LedgerException(LedgerErrors.ScopeDenied);
+        if (!OperationVocabulary.IsPlainText(reason, 300))
             throw new LedgerException(LedgerErrors.ResultInvalid);
         var original = (await store.ReconciliationsAsync(scope, ct)).FirstOrDefault(row =>
             row.ReconciliationId == supersedesReconciliationId
@@ -482,12 +603,30 @@ public sealed class ImprovementLedgerService(
             : (await store.PredictionsAsync(scope, ct)).FirstOrDefault(row => row.PredictionId == original.PredictionId);
         if (original is null || result is null || prediction is null || correctedResultId == original.ResultId)
             throw new LedgerException(LedgerErrors.ReconciliationNotFound);
+        // The corrected result must answer this prediction under the same matching rules as the first (WC231-R008): a successor cannot smuggle in another goal,
+        // population, unit, work item or window.
+        var identities = await store.IdentitiesAsync(scope, ct);
+        IReadOnlyList<GovernedComparison> governed =
+            comparisons is null
+                ? await store.GovernedComparisonsAsync(scope, ct)
+                : await comparisons.ForAsync(scope, ct);
+        if (
+            !MatchRules.Pairs(
+                prediction,
+                identities.GetValueOrDefault($"prediction:{prediction.PredictionId}"),
+                result,
+                identities.GetValueOrDefault($"result:{result.ResultId}"),
+                governed,
+                settings.StrictMatching
+            )
+        )
+            throw new LedgerException(LedgerErrors.ResultInvalid);
         var now = clock.GetUtcNow();
         var successor = Reconcile(prediction, result.ResultId, result.Value, now);
         var outcome = await store.AddChainLinkAsync(
             scope,
             successor,
-            new ChainLink(successor.ReconciliationId, original.ReconciliationId, reason.Trim(), governedBy.Trim(), now),
+            new ChainLink(successor.ReconciliationId, original.ReconciliationId, reason.Trim(), "owner:" + approver.PrincipalId, now),
             ct
         );
         if (outcome == "FORK")

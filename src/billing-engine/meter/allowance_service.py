@@ -387,27 +387,24 @@ class OfferingAllowanceService(IOfferingAllowanceService):
         """Refuse a reservation whose unit-cost ceiling would take the relationship's period exposure above its cap. Decided under one advisory lock per
         relationship and period, so concurrent reservations of different components cannot each pass on a stale total. Exposure is the actual of a settled
         reservation, the unresolved maximum of a reserved one, and, for an expired reservation, the unresolved maximum until a late settlement records the actual
-        or an authorised write-off resolves it (an expiry releases nothing by itself; ADR-066 Addendum 1 point 12). The cap row is absent means refused, never unlimited."""
-        cap = (
-            (
-                await session.execute(
-                    text(
-                        """SELECT period_start, period_end, cap_paise FROM business.relationship_period_cost_caps
-                           WHERE tenant_id=:tenant AND relationship_id=:relationship
-                             AND :now >= period_start AND :now < period_end"""
-                    ),
-                    {"tenant": str(identity.tenant_id), "relationship": str(identity.relationship_id), "now": now},
-                )
-            )
-            .mappings()
-            .one_or_none()
+        or an authorised write-off resolves it (an expiry releases nothing by itself; ADR-066 Addendum 1 point 12). The cap is the sum of the period's append-only
+        cap entries; a period with no entries has no cap and is refused, never unlimited."""
+        cap_sql = text(
+            """SELECT period_start, period_end, SUM(cap_increment_paise) AS cap_paise
+               FROM business.relationship_period_cost_cap_entries
+               WHERE tenant_id=:tenant AND relationship_id=:relationship AND :now >= period_start AND :now < period_end
+               GROUP BY period_start, period_end ORDER BY period_start DESC LIMIT 1"""
         )
+        cap_parameters = {"tenant": str(identity.tenant_id), "relationship": str(identity.relationship_id), "now": now}
+        cap = (await session.execute(cap_sql, cap_parameters)).mappings().one_or_none()
         if cap is None:
             raise AllowanceDenied("ALLOWANCE_PERIOD_CAP_UNSET")
         await session.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
             {"key": f"period-cost-cap:{identity.tenant_id}:{identity.relationship_id}:{cap.period_start.isoformat()}"},
         )
+        # read again under the lock: the decision uses the cap as it stands now, not as it stood before the wait
+        cap = (await session.execute(cap_sql, cap_parameters)).mappings().one()
         exposure = (
             await session.execute(
                 text(

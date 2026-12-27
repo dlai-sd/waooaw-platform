@@ -81,6 +81,21 @@ public interface ILedgerStore
 
     Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct);
 
+    /// <summary>A governed comparison between two revisions of one goal (WC231-R008). False when the same comparison already exists. Nothing here validates authority; the service does.</summary>
+    Task<bool> AddGovernedComparisonAsync(LedgerScope scope, GovernedComparison comparison, CancellationToken ct);
+
+    /// <summary>Records that the owner was shown these reconciled figures (WC231-R009). Returns how many were new.</summary>
+    Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct);
+
+    Task<IReadOnlySet<string>> FiguresShownAsync(LedgerScope scope, CancellationToken ct);
+
+    /// <summary>Records that the correction (named by its successor reconciliation) was told to the owner. False when it already was.</summary>
+    Task<bool> AddCorrectionDisclosedAsync(LedgerScope scope, string successorReconciliationId, CancellationToken ct);
+
+    Task<IReadOnlySet<string>> CorrectionsDisclosedAsync(LedgerScope scope, CancellationToken ct);
+
+    Task<IReadOnlyList<GovernedComparison>> GovernedComparisonsAsync(LedgerScope scope, CancellationToken ct);
+
     /// <summary>
     /// One transaction for a result, its identity and the reconciliation it produces (WC231-R010): all are stored or none. False when the result already existed
     /// (nothing is then written). A reconciliation on its own, for repairing a result stored without one, goes through <see cref="AddReconciliationAsync"/>.
@@ -343,6 +358,72 @@ public sealed class InMemoryLedgerStore : ILedgerStore
         lock (gate)
             return Task.FromResult<IReadOnlyList<ChainLink>>(
                 chain.Where(pair => pair.Scope == scope).Select(pair => pair.Link).ToArray()
+            );
+    }
+
+    private readonly HashSet<(LedgerScope Scope, string Id)> figuresShown = [];
+    private readonly HashSet<(LedgerScope Scope, string Id)> correctionsDisclosed = [];
+
+    public Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct)
+    {
+        lock (gate)
+            return Task.FromResult(reconciliationIds.Count(id => figuresShown.Add((scope, id))));
+    }
+
+    public Task<IReadOnlySet<string>> FiguresShownAsync(LedgerScope scope, CancellationToken ct)
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlySet<string>>(
+                figuresShown.Where(pair => pair.Scope == scope).Select(pair => pair.Id).ToHashSet(StringComparer.Ordinal)
+            );
+    }
+
+    public Task<bool> AddCorrectionDisclosedAsync(LedgerScope scope, string successorReconciliationId, CancellationToken ct)
+    {
+        lock (gate)
+            return Task.FromResult(correctionsDisclosed.Add((scope, successorReconciliationId)));
+    }
+
+    public Task<IReadOnlySet<string>> CorrectionsDisclosedAsync(LedgerScope scope, CancellationToken ct)
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlySet<string>>(
+                correctionsDisclosed.Where(pair => pair.Scope == scope).Select(pair => pair.Id).ToHashSet(StringComparer.Ordinal)
+            );
+    }
+
+    private readonly List<(LedgerScope Scope, GovernedComparison Row)> governedComparisons = [];
+
+    public Task<bool> AddGovernedComparisonAsync(
+        LedgerScope scope,
+        GovernedComparison comparison,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            if (
+                governedComparisons.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Row.GoalId == comparison.GoalId
+                    && pair.Row.FromRevision == comparison.FromRevision
+                    && pair.Row.ToRevision == comparison.ToRevision
+                )
+            )
+                return Task.FromResult(false);
+            governedComparisons.Add((scope, comparison));
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<GovernedComparison>> GovernedComparisonsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<GovernedComparison>>(
+                governedComparisons.Where(pair => pair.Scope == scope).Select(pair => pair.Row).ToArray()
             );
     }
 
@@ -1004,6 +1085,123 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                             reader.GetString(2),
                             reader.GetString(3),
                             reader.GetFieldValue<DateTimeOffset>(4)
+                        )
+                    );
+                return rows;
+            },
+            ct
+        );
+
+    public Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                var added = 0;
+                foreach (var id in reconciliationIds)
+                {
+                    await using var insert = Command(
+                        connection,
+                        transaction,
+                        "INSERT INTO business.ledger_figures_shown (tenant_id, relationship_id, reconciliation_id) VALUES (@t,@r,@id) ON CONFLICT DO NOTHING",
+                        scope
+                    );
+                    insert.Parameters.AddWithValue("id", id);
+                    added += await insert.ExecuteNonQueryAsync(ct);
+                }
+                return added;
+            },
+            ct
+        );
+
+    public Task<IReadOnlySet<string>> FiguresShownAsync(LedgerScope scope, CancellationToken ct) =>
+        ReadIdSetAsync(scope, "SELECT reconciliation_id FROM business.ledger_figures_shown WHERE tenant_id=@t AND relationship_id=@r", ct);
+
+    public Task<bool> AddCorrectionDisclosedAsync(LedgerScope scope, string successorReconciliationId, CancellationToken ct) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_correction_disclosures (tenant_id, relationship_id, successor_reconciliation_id) VALUES (@t,@r,@id) ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("id", successorReconciliationId);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlySet<string>> CorrectionsDisclosedAsync(LedgerScope scope, CancellationToken ct) =>
+        ReadIdSetAsync(scope, "SELECT successor_reconciliation_id FROM business.ledger_correction_disclosures WHERE tenant_id=@t AND relationship_id=@r", ct);
+
+    private Task<IReadOnlySet<string>> ReadIdSetAsync(LedgerScope scope, string sql, CancellationToken ct) =>
+        InScopeAsync<IReadOnlySet<string>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(connection, transaction, sql, scope);
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    ids.Add(reader.GetString(0));
+                return ids;
+            },
+            ct
+        );
+
+    public Task<bool> AddGovernedComparisonAsync(
+        LedgerScope scope,
+        GovernedComparison comparison,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_governed_comparisons (tenant_id, relationship_id, goal_id, from_revision, to_revision, reason, governed_by) "
+                        + "VALUES (@t,@r,@goal,@from,@to,@reason,@by) ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("goal", comparison.GoalId);
+                insert.Parameters.AddWithValue("from", comparison.FromRevision);
+                insert.Parameters.AddWithValue("to", comparison.ToRevision);
+                insert.Parameters.AddWithValue("reason", comparison.Reason);
+                insert.Parameters.AddWithValue("by", comparison.GovernedBy);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<GovernedComparison>> GovernedComparisonsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyList<GovernedComparison>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT goal_id, from_revision, to_revision, reason, governed_by FROM business.ledger_governed_comparisons WHERE tenant_id=@t AND relationship_id=@r ORDER BY recorded_at, goal_id, from_revision, to_revision",
+                    scope
+                );
+                var rows = new List<GovernedComparison>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows.Add(
+                        new GovernedComparison(
+                            reader.GetString(0),
+                            reader.GetInt32(1),
+                            reader.GetInt32(2),
+                            reader.GetString(3),
+                            reader.GetString(4)
                         )
                     );
                 return rows;
