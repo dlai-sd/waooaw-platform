@@ -30,16 +30,18 @@ Status is requirement-level and honest: code written, verified, qualified, admit
 
 Rule from now: lightweight checks only (reading, static review, `git diff --check`) until the consolidated T1 to T4 programme; any further early run needs a row above with its dependency justification first.
 
-## Story-level status (only items past NOT_STARTED; every other canonical story is NOT_STARTED)
+| 2026-12-27 | P6.8 rerun on throwaway Postgres | Authorised early Docker: the reference model changed under Founder decision WD-52 | 20 passed (11 Postgres, 9 in-process); log `files/wc229-p68-wd52.log` |
+| 2026-12-27 | Compile-only `dotnet build` of the BP test project | Necessary to proceed safely: about 1,100 lines of C# across WC-231 stories were written uncompiled and later stories build on them. No test was run | Build succeeded, 0 warnings; log `files/wc231-build.log` |
+| 2026-12-27 | pytest of `test_wc231_correction_disclosure.py` (0.06 s) and `wc229_run_all.sh --write` then `--check` | Cheap; the run_all is the supported generator the Founder required before author review | 4 passed; reproducibility PASS; logs `files/wc231-r009.log`, `files/wc229-run-all-write.log`, `files/wc229-run-all-check.log` |
 
-| Story | Status |
+## Story-level status
+
+The generated `registers/strategic-plan-traceability.csv` carries each story's status; its only source is `registers/story-implementation-status.csv` (story, status, evidence), read by `wc229_strategic_plan.py`, and `scripts/professional_evaluation/wc229_run_all.sh --write` then `--check` regenerates and verifies it (last run: PASS). A story not in the source is NOT_STARTED. The notes below are the exceptions that need words.
+
+| Story | Note |
 |---|---|
-| P6.8 | SPIKE_PASSED (real throwaway Postgres, 9 of 9); production proof of the reserve statement still in the consolidated programme |
-| P6.11 | PARTIAL, unverified: arithmetic module; period cost cap in reserve; uncertain exposure held (expiry never releases exposure or units); authorised write-off `resolve_exposure`; escalation after the 72-hour horizon (releases nothing). Cap rows (P6.1, P6.7), top-up lot wiring and attribution not built |
-| P1.9 | PARTIAL: applicability wired into the consult path and unit-verified; no content authored |
-| WC230-S01, S03, S04 | IMPLEMENTED_UNVERIFIED_IN_CONSOLIDATED_PROGRAMME (behind `WC230_LIFECYCLE_CONFORMANCE`) |
-| WC230-S02 | PARTIAL (service parameter only; counsel gate on the API) |
-| WC231-S01, S02, S03, S04, S12 | DB layer verified on a throwaway Postgres; C# writer, erasure, consent events and gate IMPLEMENTED_UNVERIFIED |
-| WC231-S05, S06 | PARTIAL: lessons and consent events in the export, relationship-erasure cleanup of payload and erasure events; reconciliation chain, supersession and memory facts export not built |
-
-Next executable work: WC-230 S06, S07, S08, S10; P6.1 and P6.7 cap-row writers; Postgres tests for the exposure statements; WC-231 R007 to R011; DMA shared foundations (goal revision, evidence and metric identity, approval pins) and the competency workstreams that consume them.
+| P6.8 | SPIKE_PASSED on a real throwaway Postgres, 11 of 11 plus 9 of 9 in-process, reconciled to WD-52 (late success restores the held units once, actual cost stays in exposure and the cap, a write-off restores once, settled chargeable work never takes this path); production proof of the reserve statement is in the consolidated programme |
+| P6.11 | PARTIAL, unverified: arithmetic; period cost cap in reserve; uncertain exposure held and its units recorded in `offering_held_units`; units come back once, on the first resolution (late settlement or authorised write-off) and only if they were held (WD-52); escalation after the 72-hour horizon releases nothing. Cap rows (P6.1, P6.7), top-up lot wiring and attribution not built |
+| P1.9 | PARTIAL_UNIT_VERIFIED: applicability wired into the consult path; no content authored |
+| WC230-S01, S03, S04 | IMPLEMENTED_UNVERIFIED (behind `WC230_LIFECYCLE_CONFORMANCE`) |
+| WC231 | C# (about 1,100 lines across the ledger service, stores, match rules, tests) compiles: `dotnet build` of the BP test project succeeded with 0 warnings (log `files/wc231-build.log`); no test has been run. R007 chain, R008 matching (governed comparison records are an interface only, persistence not built), R010 one transaction, repair and deterministic selection are written; R009 is a pure module, unit-verified, not yet wired into the turn; R011 regression is the consolidated programme |

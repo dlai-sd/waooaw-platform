@@ -594,8 +594,7 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                     ),
                     {"allocation": str(row.allocation_id)},
                 )
-                if uncertain_exposure_held(self._settings):
-                    await self._release_held_units(session, row)
+                await self._resolve(session, row, "SETTLEMENT_EVIDENCE", "LATE_SETTLEMENT", str(settlement_evidence_id))
             return bool(inserted.rowcount)
 
     async def resolve_exposure(
@@ -621,35 +620,45 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 )
             ).first() is not None:
                 raise AllowanceConflict("ALLOWANCE_WRITE_OFF_ALREADY_SETTLED")
-            inserted = await session.execute(
-                text(
-                    """INSERT INTO business.offering_exposure_resolutions
-                       (reservation_id,tenant_id,relationship_id,kind,authorised_by,authority_ref,recorded_at)
-                       VALUES (:reservation,:tenant,:relationship,'AUTHORISED_WRITE_OFF',:by,:ref,:now)
-                       ON CONFLICT (reservation_id) DO NOTHING"""
-                ),
-                {
-                    "reservation": str(reservation_id),
-                    "tenant": str(row.tenant_id),
-                    "relationship": str(row.relationship_id),
-                    "by": authorised_by.strip()[:128],
-                    "ref": authority_ref.strip()[:256],
-                    "now": datetime.now(timezone.utc),
-                },
+            return await self._resolve(
+                session, row, "AUTHORISED_WRITE_OFF", authorised_by.strip()[:128], authority_ref.strip()[:256]
             )
-            if inserted.rowcount and uncertain_exposure_held(self._settings):
-                await self._release_held_units(session, row)
-            return bool(inserted.rowcount)
 
     @staticmethod
-    async def _release_held_units(session: AsyncSession, row: Any) -> None:
-        """Units held by an unresolved expired reservation come back only when its exposure is resolved."""
+    async def _resolve(session: AsyncSession, row: Any, kind: str, authorised_by: str, authority_ref: str) -> bool:
+        """Resolve the exposure of an expired reservation once (the resolution row is the once-only marker). Only if the reservation's units were held at expiry
+        (an `offering_held_units` row) are they restored to the customer's allocation, once, on this first resolution (Founder decision WD-52). Restoring units
+        never touches exposure: the actual cost of a late settlement stays against the platform and inside the period cost cap. A reservation that was not held
+        (settled, chargeable work, or expired before holding was on) restores nothing."""
+        inserted = await session.execute(
+            text(
+                """INSERT INTO business.offering_exposure_resolutions
+                   (reservation_id,tenant_id,relationship_id,kind,authorised_by,authority_ref,recorded_at)
+                   VALUES (:reservation,:tenant,:relationship,:kind,:by,:ref,:now)
+                   ON CONFLICT (reservation_id) DO NOTHING"""
+            ),
+            {
+                "reservation": str(row.reservation_id),
+                "tenant": str(row.tenant_id),
+                "relationship": str(row.relationship_id),
+                "kind": kind,
+                "by": authorised_by,
+                "ref": authority_ref,
+                "now": datetime.now(timezone.utc),
+            },
+        )
+        if not inserted.rowcount:
+            return False
         await session.execute(
             text(
-                "UPDATE business.offering_component_allocations SET reserved_units=reserved_units-:maximum WHERE allocation_id=:allocation"
+                """UPDATE business.offering_component_allocations a
+                   SET reserved_units = a.reserved_units - h.units
+                   FROM business.offering_held_units h
+                   WHERE h.reservation_id=:reservation AND a.allocation_id=h.allocation_id"""
             ),
-            {"maximum": row.maximum_units, "allocation": str(row.allocation_id)},
+            {"reservation": str(row.reservation_id)},
         )
+        return True
 
     async def release(
         self,

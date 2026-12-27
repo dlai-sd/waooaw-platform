@@ -129,14 +129,38 @@ def test_ct_c06_uncertain_exposure_stays_inside_the_cap_and_blocks_further_reser
     assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 4  # nothing is released while the outcome is unknown
 
 
-def test_ct_c07_late_success_replaces_the_maximum_with_the_actual_once_under_concurrency(db) -> None:
+def test_ct_c07_late_success_restores_held_units_once_records_the_actual_cost_once_and_keeps_exposure_under_concurrency(db) -> None:
     _pool(db, 100, 2_000)
     _call("SELECT wc229_spike.reserve('p', 'u', 4)")
     _call("SELECT wc229_spike.unknown_outcome('u')")
     assert Counter(_parallel("SELECT wc229_spike.late_success('u', 1200)", [()] * 6)) == {"LATE_SETTLED": 1, "REPLAY": 5}
-    assert _one(db, "SELECT wc229_spike.pool_exposure('p')") == 1_200  # counted once, not 2,000 + 1,200
+    assert _one(db, "SELECT wc229_spike.pool_exposure('p')") == 1_200  # the actual cost, counted once, not 2,000 + 1,200
     assert _one(db, "SELECT count(*) FROM wc229_spike.cost_event WHERE step_id = 'u'") == 1
-    assert _call("SELECT wc229_spike.reserve('p', 'y', 1)") == "RESERVED"  # the freed headroom is usable
+    assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 0  # WD-52: the held units came back exactly once
+    # the restored units do not authorise extra exposure: 800 paise of cap headroom remain, so a 2-unit (1,000 paise) reserve is refused
+    assert _call("SELECT wc229_spike.reserve('p', 'y', 2)") == "PERIOD_COST_CAP"
+    assert _call("SELECT wc229_spike.reserve('p', 'z', 1)") == "RESERVED"
+
+
+def test_ct_c10_a_write_off_restores_the_units_once_and_a_late_success_after_it_records_cost_without_a_second_restore(db) -> None:
+    _pool(db, 10, 10_000)
+    _call("SELECT wc229_spike.reserve('p', 'w', 3)")
+    _call("SELECT wc229_spike.unknown_outcome('w')")
+    assert Counter(_parallel("SELECT wc229_spike.write_off('w')", [()] * 5)) == {"WRITTEN_OFF": 1, "REPLAY": 4}
+    assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 0
+    assert _one(db, "SELECT wc229_spike.pool_exposure('p')") == 0
+    assert _call("SELECT wc229_spike.late_success('w', 900)") == "LATE_SETTLED"
+    assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 0  # no second restore
+    assert _one(db, "SELECT wc229_spike.pool_exposure('p')") == 900  # the real cost is still recorded
+
+
+def test_ct_c11_settled_chargeable_work_never_takes_the_late_success_restore_path(db) -> None:
+    _pool(db, 10, 10_000)
+    _call("SELECT wc229_spike.reserve('p', 'c', 4)")
+    _call("SELECT wc229_spike.settle('c', 4)")
+    assert _call("SELECT wc229_spike.late_success('c', 2000)") == "REPLAY"
+    assert _call("SELECT wc229_spike.write_off('c')") == "REPLAY"
+    assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 4
 
 
 def test_ct_c08_restore_returns_the_units_once_and_leaves_the_settlement_event_unchanged(db) -> None:
@@ -161,7 +185,7 @@ def test_ct_c09_the_database_refuses_a_direct_over_allocation_and_a_mixed_storm_
     _parallel("SELECT wc229_spike.unknown_outcome(%s)", [(s,) for s, _ in steps[1::4]])
     used, units, exposure, cap = _one_row(db)
     assert 0 <= used <= units and exposure <= cap
-    assert _one(db, "SELECT COALESCE(SUM(units), 0) FROM wc229_spike.reservation WHERE state <> 'restored'") == used
+    assert _one(db, "SELECT COALESCE(SUM(units), 0) FROM wc229_spike.reservation WHERE state NOT IN ('restored', 'late_settled', 'written_off')") == used
 
 
 def _one_row(db):

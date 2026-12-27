@@ -42,7 +42,7 @@ class Pool:
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def used_units(self) -> int:
-        return sum(r.units for r in self.reserved.values() if r.work_state != "RELEASED") - sum(self.restores.values())
+        return sum(r.units for r in self.reserved.values() if r.work_state not in {"RELEASED", "LATE_SETTLED"}) - sum(self.restores.values())
 
     def period_exposure_paise(self) -> int:
         return sum(exposure_paise(r) for r in self.exposure.values())
@@ -84,7 +84,8 @@ class Pool:
             self.exposure[step_id] = expire_unknown(self.exposure[step_id])
 
     def late_success(self, step_id: str, actual_paise: int) -> None:
-        """A late success after expiry: a late settlement row, absorbed by the platform, counted once, not charged to the allocation."""
+        """A late success after expiry: a late settlement row, the actual cost absorbed by the platform and counted once in exposure, and the customer's held
+        units restored exactly once (Founder decision WD-52). The restore never changes exposure, so it cannot authorise extra cost."""
         with self._lock:
             if any(s == step_id for s, _ in self.late_settlements):
                 return

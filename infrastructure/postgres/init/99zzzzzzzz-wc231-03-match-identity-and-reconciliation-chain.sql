@@ -1,0 +1,92 @@
+-- wc177-apply: update
+-- Implements: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md WC231-R006, WC231-R007, WC231-R008, WC231-R010
+-- Constitutional basis: C-023, C-049, C-059, C-063, FD-22, ADR-068 Amendment 1 (accepted by the Founder 2026-12-27)
+-- WC-231 (additive, after 99zzzzzzzz-wc231-02): what a prediction, result or lesson is about (goal id and revision, population, work item, observation window,
+-- and for a lesson the metric and unit) is kept beside the record in ledger_match_identities, and a governed successor of a reconciliation is kept in
+-- ledger_reconciliation_chain. Neither table changes an existing row or column. A reconciliation has at most one successor (no fork: the supersedes column is
+-- unique) and the original is never changed. Both tables are append-only and row-secured by relationship like the ledger. When a ledger row is removed by the
+-- WC-213 relationship erasure, its identity and chain rows go with it. The update job wraps this file in one transaction, so it carries no BEGIN or COMMIT.
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+SET LOCAL ROLE bp_owner;
+
+CREATE TABLE IF NOT EXISTS business.ledger_match_identities (
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('prediction', 'result', 'lesson')),
+    record_id TEXT NOT NULL CHECK (length(record_id) BETWEEN 1 AND 100),
+    identity JSONB NOT NULL,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, relationship_id, kind, record_id)
+);
+
+CREATE TABLE IF NOT EXISTS business.ledger_reconciliation_chain (
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    reconciliation_id TEXT PRIMARY KEY REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
+    supersedes_reconciliation_id TEXT NOT NULL REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (length(reason) BETWEEN 1 AND 300),
+    governed_by TEXT NOT NULL CHECK (length(governed_by) BETWEEN 1 AND 200),
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (reconciliation_id <> supersedes_reconciliation_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_ledger_reconciliation_chain_no_fork
+    ON business.ledger_reconciliation_chain (supersedes_reconciliation_id);
+
+CREATE OR REPLACE TRIGGER trg_ledger_match_identities_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_match_identities
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+CREATE OR REPLACE TRIGGER trg_ledger_reconciliation_chain_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_reconciliation_chain
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+
+ALTER TABLE business.ledger_match_identities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_match_identities FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_match_identities_relationship_isolation ON business.ledger_match_identities;
+CREATE POLICY ledger_match_identities_relationship_isolation ON business.ledger_match_identities TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_match_identities_owner ON business.ledger_match_identities;
+CREATE POLICY ledger_match_identities_owner ON business.ledger_match_identities TO bp_owner USING (true) WITH CHECK (true);
+
+ALTER TABLE business.ledger_reconciliation_chain ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_reconciliation_chain FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_reconciliation_chain_relationship_isolation ON business.ledger_reconciliation_chain;
+CREATE POLICY ledger_reconciliation_chain_relationship_isolation ON business.ledger_reconciliation_chain TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_reconciliation_chain_owner ON business.ledger_reconciliation_chain;
+CREATE POLICY ledger_reconciliation_chain_owner ON business.ledger_reconciliation_chain TO bp_owner USING (true) WITH CHECK (true);
+
+-- Relationship erasure removes ledger rows through the WC-213 function; the identity and chain rows of a removed row go with it, so none is left orphaned.
+CREATE OR REPLACE FUNCTION business.wc231_ledger_row_deleted()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, business
+AS $function$
+BEGIN
+    IF TG_TABLE_NAME = 'ledger_predictions' THEN
+        DELETE FROM business.ledger_match_identities WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id AND kind = 'prediction' AND record_id = OLD.prediction_id;
+    ELSIF TG_TABLE_NAME = 'ledger_results' THEN
+        DELETE FROM business.ledger_match_identities WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id AND kind = 'result' AND record_id = OLD.result_id;
+    ELSIF TG_TABLE_NAME = 'ledger_lessons' THEN
+        DELETE FROM business.ledger_match_identities WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id AND kind = 'lesson' AND record_id = OLD.lesson_id;
+    ELSIF TG_TABLE_NAME = 'ledger_reconciliations' THEN
+        NULL; -- the chain rows of a removed reconciliation are removed by the cascade of their foreign keys
+    END IF;
+    RETURN NULL;
+END
+$function$;
+REVOKE ALL ON FUNCTION business.wc231_ledger_row_deleted() FROM PUBLIC;
+CREATE OR REPLACE TRIGGER trg_ledger_predictions_identity_cleanup
+    AFTER DELETE ON business.ledger_predictions FOR EACH ROW EXECUTE FUNCTION business.wc231_ledger_row_deleted();
+CREATE OR REPLACE TRIGGER trg_ledger_results_identity_cleanup
+    AFTER DELETE ON business.ledger_results FOR EACH ROW EXECUTE FUNCTION business.wc231_ledger_row_deleted();
+CREATE OR REPLACE TRIGGER trg_ledger_lessons_identity_cleanup
+    AFTER DELETE ON business.ledger_lessons FOR EACH ROW EXECUTE FUNCTION business.wc231_ledger_row_deleted();
+
+RESET ROLE;
+GRANT SELECT, INSERT ON business.ledger_match_identities, business.ledger_reconciliation_chain TO business_app;

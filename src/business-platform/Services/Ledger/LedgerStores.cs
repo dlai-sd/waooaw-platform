@@ -64,6 +64,35 @@ public interface ILedgerStore
         CancellationToken ct
     );
 
+    /// <summary>Keeps what a prediction, result or lesson is about beside it (kind: prediction, result or lesson). False on a replay.</summary>
+    Task<bool> AddIdentityAsync(
+        LedgerScope scope,
+        string kind,
+        string recordId,
+        MatchIdentity identity,
+        CancellationToken ct
+    );
+
+    /// <summary>Every identity of the relationship, keyed <c>kind:recordId</c>.</summary>
+    Task<IReadOnlyDictionary<string, MatchIdentity>> IdentitiesAsync(LedgerScope scope, CancellationToken ct);
+
+    /// <summary>ADDED, REPLAY (the same successor again) or FORK (the reconciliation already has a different successor, or the link is invalid). Never changes an existing row.</summary>
+    Task<string> AddChainLinkAsync(LedgerScope scope, ReconciliationRecord successor, ChainLink link, CancellationToken ct);
+
+    Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct);
+
+    /// <summary>
+    /// One transaction for a result, its identity and the reconciliation it produces (WC231-R010): all are stored or none. False when the result already existed
+    /// (nothing is then written). A reconciliation on its own, for repairing a result stored without one, goes through <see cref="AddReconciliationAsync"/>.
+    /// </summary>
+    Task<bool> AddResultWithReconciliationAsync(
+        LedgerScope scope,
+        ResultRecord result,
+        MatchIdentity? identity,
+        ReconciliationRecord? reconciliation,
+        CancellationToken ct
+    );
+
     /// <summary>Public benchmark rows. They hold no customer data and have no relationship.</summary>
     Task<IReadOnlyList<BenchmarkRow>> BenchmarksAsync(
         string domain,
@@ -258,6 +287,94 @@ public sealed class InMemoryLedgerStore : ILedgerStore
     private bool ConsentGranted(LedgerScope scope) =>
         consents.Where(pair => pair.Scope == scope).OrderByDescending(pair => pair.Row.Epoch).FirstOrDefault().Row?.State
         == "GRANTED";
+
+    private readonly Dictionary<(LedgerScope Scope, string Key), MatchIdentity> identities = [];
+    private readonly List<(LedgerScope Scope, ChainLink Link)> chain = [];
+
+    public Task<bool> AddIdentityAsync(
+        LedgerScope scope,
+        string kind,
+        string recordId,
+        MatchIdentity identity,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult(identities.TryAdd((scope, $"{kind}:{recordId}"), identity));
+    }
+
+    public Task<IReadOnlyDictionary<string, MatchIdentity>> IdentitiesAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyDictionary<string, MatchIdentity>>(
+                identities.Where(pair => pair.Key.Scope == scope).ToDictionary(pair => pair.Key.Key, pair => pair.Value)
+            );
+    }
+
+    public Task<string> AddChainLinkAsync(
+        LedgerScope scope,
+        ReconciliationRecord successor,
+        ChainLink link,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            var known = reconciliations.Where(pair => pair.Scope == scope).Select(pair => pair.Row).ToArray();
+            var original = known.FirstOrDefault(row => row.ReconciliationId == link.SupersedesReconciliationId);
+            if (original is null || successor.PredictionId != original.PredictionId || link.ReconciliationId != successor.ReconciliationId)
+                return Task.FromResult("FORK");
+            if (chain.Any(pair => pair.Scope == scope && pair.Link.ReconciliationId == link.ReconciliationId
+                    && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId))
+                return Task.FromResult("REPLAY");
+            if (chain.Any(pair => pair.Scope == scope && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId))
+                return Task.FromResult("FORK");
+            reconciliations.Add((scope, successor));
+            chain.Add((scope, link));
+            return Task.FromResult("ADDED");
+        }
+    }
+
+    public Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct)
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<ChainLink>>(
+                chain.Where(pair => pair.Scope == scope).Select(pair => pair.Link).ToArray()
+            );
+    }
+
+    public async Task<bool> AddResultWithReconciliationAsync(
+        LedgerScope scope,
+        ResultRecord result,
+        MatchIdentity? identity,
+        ReconciliationRecord? reconciliation,
+        CancellationToken ct
+    )
+    {
+        if (!await AddResultAsync(scope, result, ct))
+            return false;
+        if (identity is not null)
+            await AddIdentityAsync(scope, "result", result.ResultId, identity, ct);
+        if (reconciliation is not null)
+        {
+            bool originalExists;
+            lock (gate)
+                originalExists = reconciliations.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Row.PredictionId == reconciliation.PredictionId
+                    && !chain.Any(link => link.Scope == scope && link.Link.ReconciliationId == pair.Row.ReconciliationId)
+                    && results.Any(known =>
+                        known.Scope == scope && known.Row.ResultId == pair.Row.ResultId && known.Row.EventId != result.EventId
+                    )
+                );
+            if (!originalExists)
+                await AddReconciliationAsync(scope, reconciliation, ct);
+        }
+        return true;
+    }
 
     public Task<IReadOnlyList<BenchmarkRow>> BenchmarksAsync(
         string domain,
@@ -745,6 +862,228 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                         )
                     );
                 return rows;
+            },
+            ct
+        );
+
+    public Task<bool> AddIdentityAsync(
+        LedgerScope scope,
+        string kind,
+        string recordId,
+        MatchIdentity identity,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(scope, (connection, transaction) => InsertIdentityAsync(connection, transaction, scope, kind, recordId, identity, ct), ct);
+
+    private static async Task<bool> InsertIdentityAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        LedgerScope scope,
+        string kind,
+        string recordId,
+        MatchIdentity identity,
+        CancellationToken ct
+    )
+    {
+        await using var insert = Command(
+            connection,
+            transaction,
+            "INSERT INTO business.ledger_match_identities (tenant_id, relationship_id, kind, record_id, identity) VALUES (@t,@r,@kind,@id,@identity::jsonb) ON CONFLICT DO NOTHING",
+            scope
+        );
+        insert.Parameters.AddWithValue("kind", kind);
+        insert.Parameters.AddWithValue("id", recordId);
+        insert.Parameters.AddWithValue("identity", JsonSerializer.Serialize(identity));
+        return await insert.ExecuteNonQueryAsync(ct) > 0;
+    }
+
+    public Task<IReadOnlyDictionary<string, MatchIdentity>> IdentitiesAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyDictionary<string, MatchIdentity>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT kind, record_id, identity::text FROM business.ledger_match_identities WHERE tenant_id=@t AND relationship_id=@r",
+                    scope
+                );
+                var rows = new Dictionary<string, MatchIdentity>(StringComparer.Ordinal);
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    if (JsonSerializer.Deserialize<MatchIdentity>(reader.GetString(2)) is { } identity)
+                        rows[$"{reader.GetString(0)}:{reader.GetString(1)}"] = identity;
+                return rows;
+            },
+            ct
+        );
+
+    public Task<string> AddChainLinkAsync(
+        LedgerScope scope,
+        ReconciliationRecord successor,
+        ChainLink link,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var check = Command(
+                    connection,
+                    transaction,
+                    "SELECT prediction_id FROM business.ledger_reconciliations WHERE tenant_id=@t AND relationship_id=@r AND reconciliation_id=@original",
+                    scope
+                );
+                check.Parameters.AddWithValue("original", link.SupersedesReconciliationId);
+                var predictionId = await check.ExecuteScalarAsync(ct) as string;
+                if (predictionId is null || predictionId != successor.PredictionId || link.ReconciliationId != successor.ReconciliationId)
+                    return "FORK";
+                await using var replay = Command(
+                    connection,
+                    transaction,
+                    "SELECT supersedes_reconciliation_id, reconciliation_id FROM business.ledger_reconciliation_chain WHERE tenant_id=@t AND relationship_id=@r AND supersedes_reconciliation_id=@original",
+                    scope
+                );
+                replay.Parameters.AddWithValue("original", link.SupersedesReconciliationId);
+                await using (var reader = await replay.ExecuteReaderAsync(ct))
+                    if (await reader.ReadAsync(ct))
+                        return reader.GetString(1) == link.ReconciliationId ? "REPLAY" : "FORK";
+                await using var insertRow = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_reconciliations (reconciliation_id, tenant_id, relationship_id, prediction_id, result_id, in_range, error_size, computed_at) "
+                        + "VALUES (@id,@t,@r,@prediction,@result,@in,@err,@at)",
+                    scope
+                );
+                insertRow.Parameters.AddWithValue("id", successor.ReconciliationId);
+                insertRow.Parameters.AddWithValue("prediction", successor.PredictionId);
+                insertRow.Parameters.AddWithValue("result", successor.ResultId);
+                insertRow.Parameters.AddWithValue("in", successor.InRange);
+                insertRow.Parameters.AddWithValue("err", successor.ErrorSize);
+                insertRow.Parameters.AddWithValue("at", successor.ComputedAt);
+                await insertRow.ExecuteNonQueryAsync(ct);
+                await using var insertLink = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_reconciliation_chain (tenant_id, relationship_id, reconciliation_id, supersedes_reconciliation_id, reason, governed_by, recorded_at) "
+                        + "VALUES (@t,@r,@id,@original,@reason,@by,@at)",
+                    scope
+                );
+                insertLink.Parameters.AddWithValue("id", link.ReconciliationId);
+                insertLink.Parameters.AddWithValue("original", link.SupersedesReconciliationId);
+                insertLink.Parameters.AddWithValue("reason", link.Reason);
+                insertLink.Parameters.AddWithValue("by", link.GovernedBy);
+                insertLink.Parameters.AddWithValue("at", link.RecordedAt);
+                await insertLink.ExecuteNonQueryAsync(ct);
+                return "ADDED";
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct) =>
+        InScopeAsync<IReadOnlyList<ChainLink>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT reconciliation_id, supersedes_reconciliation_id, reason, governed_by, recorded_at FROM business.ledger_reconciliation_chain WHERE tenant_id=@t AND relationship_id=@r ORDER BY recorded_at, reconciliation_id",
+                    scope
+                );
+                var rows = new List<ChainLink>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows.Add(
+                        new ChainLink(
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            reader.GetString(2),
+                            reader.GetString(3),
+                            reader.GetFieldValue<DateTimeOffset>(4)
+                        )
+                    );
+                return rows;
+            },
+            ct
+        );
+
+    public Task<bool> AddResultWithReconciliationAsync(
+        LedgerScope scope,
+        ResultRecord result,
+        MatchIdentity? identity,
+        ReconciliationRecord? reconciliation,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_results (result_id, tenant_id, relationship_id, event_id, sequence, metric, value, unit, measured_at, source, work_item_id, evidence_id, derivation, prediction_missing, recorded_at) "
+                        + "VALUES (@id,@t,@r,@event,@seq,@metric,@value,@unit,@at,@source,@work,@evidence,@deriv,@missing,@rec) ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("id", result.ResultId);
+                insert.Parameters.AddWithValue("event", result.EventId);
+                insert.Parameters.AddWithValue("seq", result.Sequence);
+                insert.Parameters.AddWithValue("metric", result.Metric);
+                insert.Parameters.AddWithValue("value", result.Value);
+                insert.Parameters.AddWithValue("unit", result.Unit);
+                insert.Parameters.AddWithValue("at", result.MeasuredAt);
+                insert.Parameters.AddWithValue("source", result.Source);
+                insert.Parameters.AddWithValue("work", result.WorkItemId);
+                insert.Parameters.AddWithValue("evidence", result.EvidenceId);
+                insert.Parameters.AddWithValue("deriv", result.Derivation);
+                insert.Parameters.AddWithValue("missing", result.PredictionMissing);
+                insert.Parameters.AddWithValue("rec", result.RecordedAt);
+                if (await insert.ExecuteNonQueryAsync(ct) == 0)
+                    return false;
+                if (identity is not null)
+                    await InsertIdentityAsync(connection, transaction, scope, "result", result.ResultId, identity, ct);
+                if (reconciliation is not null)
+                {
+                    // One original reconciliation per prediction, even when two results race for it: the lock orders them and the later one stores its result only.
+                    await using var lockCommand = new NpgsqlCommand(
+                        "SELECT pg_advisory_xact_lock(hashtextextended(@key, 0))",
+                        connection,
+                        transaction
+                    );
+                    lockCommand.Parameters.AddWithValue("key", $"wc231-original:{scope.RelationshipId}:{reconciliation.PredictionId}");
+                    await lockCommand.ExecuteNonQueryAsync(ct);
+                    await using var existing = Command(
+                        connection,
+                        transaction,
+                        "SELECT 1 FROM business.ledger_reconciliations r JOIN business.ledger_results x ON x.result_id = r.result_id "
+                            + "WHERE r.tenant_id=@t AND r.relationship_id=@r AND r.prediction_id=@prediction AND x.event_id <> @event "
+                            + "AND NOT EXISTS (SELECT 1 FROM business.ledger_reconciliation_chain c WHERE c.reconciliation_id = r.reconciliation_id)",
+                        scope
+                    );
+                    existing.Parameters.AddWithValue("prediction", reconciliation.PredictionId);
+                    existing.Parameters.AddWithValue("event", result.EventId);
+                    if (await existing.ExecuteScalarAsync(ct) is not null)
+                        return true;
+                    await using var rec = Command(
+                        connection,
+                        transaction,
+                        "INSERT INTO business.ledger_reconciliations (reconciliation_id, tenant_id, relationship_id, prediction_id, result_id, in_range, error_size, computed_at) "
+                            + "VALUES (@id,@t,@r,@prediction,@result,@in,@err,@at) ON CONFLICT DO NOTHING",
+                        scope
+                    );
+                    rec.Parameters.AddWithValue("id", reconciliation.ReconciliationId);
+                    rec.Parameters.AddWithValue("prediction", reconciliation.PredictionId);
+                    rec.Parameters.AddWithValue("result", reconciliation.ResultId);
+                    rec.Parameters.AddWithValue("in", reconciliation.InRange);
+                    rec.Parameters.AddWithValue("err", reconciliation.ErrorSize);
+                    rec.Parameters.AddWithValue("at", reconciliation.ComputedAt);
+                    await rec.ExecuteNonQueryAsync(ct);
+                }
+                return true;
             },
             ct
         );

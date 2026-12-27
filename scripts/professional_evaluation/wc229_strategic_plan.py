@@ -21,6 +21,29 @@ from professional_evaluation.wc229_dependency_graph import CONTRACTS, ROW, analy
 ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "validation/evidence/wc229/registers"
 OUT = REG / "strategic-plan-traceability.csv"
+STATUS_SOURCE = REG / "story-implementation-status.csv"
+STATUS_VALUES = {
+    "NOT_STARTED",
+    "PARTIAL_UNVERIFIED",
+    "IMPLEMENTED_UNVERIFIED",
+    "SPIKE_PASSED",
+    "PARTIAL_UNIT_VERIFIED",
+    "IMPLEMENTED_UNIT_VERIFIED",
+    "BLOCKED",
+}
+
+
+def implementation_status() -> dict[str, str]:
+    """The only place implementation progress enters the generated register: story, status, evidence path. A story not listed is NOT_STARTED; a status outside
+    the closed set is a defect, so progress cannot be claimed in words the register does not define."""
+    if not STATUS_SOURCE.exists():
+        return {}
+    statuses: dict[str, str] = {}
+    for row in csv.DictReader(STATUS_SOURCE.read_text(encoding="utf-8").splitlines()):
+        if row["status"] not in STATUS_VALUES:
+            raise ValueError(f"unknown implementation status {row['status']} for {row['story']}")
+        statuses[row["story"]] = row["status"]
+    return statuses
 LEDGERS = {
     "WC-229": ROOT / "work-contracts/WC-229-requirements.yaml",
     "WC-230": ROOT / "work-contracts/WC-230-requirements.yaml",
@@ -139,6 +162,7 @@ def build() -> tuple[str, list[str]]:
     if len(requirements) != 77 or len(set(requirements)) != 77:
         problems.append(f"expected 77 distinct requirements, found {len(requirements)}")
     buf = io.StringIO()
+    progress = implementation_status()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(
         [
@@ -179,7 +203,7 @@ def build() -> tuple[str, list[str]]:
                 f"test-results/{area}/{story}/",
                 GATES.get(story, "none beyond dependencies"),
                 owner,
-                "NOT_STARTED",
+                progress.get(story, "NOT_STARTED"),
             ]
         )
     for req in requirements:
