@@ -1,0 +1,302 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-229
+contract_path: work-contracts/WC-229-dma-professional-competency-upgrade.md
+contract_digest: d697d53f46b5956766b400c0306dee0a1ed0ec5b9c2f0d9d55f2337ab616014a
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements after separate Founder authorisation; the Founder accepts and merges
+  evidence_class: Docker test log bound to the exact commit; paid or live rows only inside a separately authorised written ceiling
+  initial_state: new
+  dependencies: See the story table in the contract
+  completion_rule: Complete only when the measurable acceptance is met at the recorded commit; a merge, a scripted run or this simulation never makes a row PASS
+  residual_risk: Synthetic and scripted evidence shows engineered behaviour, not customer outcomes; judge scores are model scores until an independent reviewer signs a sample
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC229-R001
+    source: Instructions v69 section 1; G5-v68-competency-traceability.csv; skill-blocks.v1.json
+    observable_outcome: A binding table names, for each of 23 competencies and 41 skills, the exact skill version, source path, declaration and existing test, and lists every unbound item
+    test_path_or_plan: Docker check that the table covers the admitted manifest exactly (registers skill-register.csv and competency-register.csv)
+  - <<: *defaults
+    requirement_id: WC229-R002
+    source: Instructions v69 section 2 commercial; contract finding D-03
+    observable_outcome: Configured packages, tax rate, rates and measured cost are read back read-only and every difference from the repository baseline and the research is recorded; no entitlement is assumed
+    test_path_or_plan: Founder-authorised read-only read-back with evidence file; no write; the result is attached to the register
+    initial_state: Founder-reserved
+  - <<: *defaults
+    requirement_id: WC229-R003
+    source: Instructions v69 section 4; G3 qualification handover
+    observable_outcome: Reviewer names, blind-judge rubric and sealed cases are fixed and recorded before any run
+    test_path_or_plan: Founder record in the execution log; sealed-set digest committed before the first run
+    initial_state: Founder-reserved
+  - <<: *defaults
+    requirement_id: WC229-R004
+    source: G1 S01; AC046, AC161
+    observable_outcome: Diagnosis ranks the bottleneck from capacity, funnel and evidence gaps and rejects acquisition when capacity is exhausted
+    test_path_or_plan: src/digital-marketing-agent/tests deterministic test per business fixture; qualification scenario B01 and B03
+  - <<: *defaults
+    requirement_id: WC229-R005
+    source: G1 S02
+    observable_outcome: Segments and eligible counts exclude ineligible and opted-out records and never use all members as a renewal denominator
+    test_path_or_plan: BP scoped-context test with consent flags; DMA unit test on yoga B08 fixture
+  - <<: *defaults
+    requirement_id: WC229-R006
+    source: G1 S03; WC-228 B1 to B7
+    observable_outcome: Every competitor or market statement carries a dated permitted source and comparable unit; unknowns are stated
+    test_path_or_plan: tests/professional-runtime source-policy test; manufacturer B04 specimen
+  - <<: *defaults
+    requirement_id: WC229-R007
+    source: G1 S04; AC038 to AC049; commercial rule
+    observable_outcome: The fee is counted inside the marketing budget, contribution and WAOOAW margin are reported separately, and no return is promised without verified margin and baseline
+    test_path_or_plan: Deterministic DMA test; restaurant B03 and dental B02 cases
+  - <<: *defaults
+    requirement_id: WC229-R008
+    source: G1 S05
+    observable_outcome: Presence proposals never claim a change or completion without an authorised write and a receipt
+    test_path_or_plan: DMA test on repair B13 listing case
+  - <<: *defaults
+    requirement_id: WC229-R009
+    source: G1 S06; AC027
+    observable_outcome: Unsupported certification, purity, treatment or rights claims are rejected or sent for qualified review
+    test_path_or_plan: Guard corpus extension tests (jewellery B15, dental B02)
+  - <<: *defaults
+    requirement_id: WC229-R010
+    source: G2 S07; AC050 to AC058
+    observable_outcome: A versioned calendar for the actual employment window gives every item an objective, a review and an observation plan and respects capacity and lead time
+    test_path_or_plan: DMA test on the CONTENT_CALENDAR capability; sweets B10 preorder case
+  - <<: *defaults
+    requirement_id: WC229-R011
+    source: G2 S08; AC053, AC054, AC174
+    observable_outcome: Copy and text screenplay are bound to an artifact digest and no unrendered video is claimed
+    test_path_or_plan: DMA test of digest binding and claim guard
+  - <<: *defaults
+    requirement_id: WC229-R012
+    source: G2 S08; AC014 to AC018, AC033 to AC035
+    observable_outcome: An actual image is produced through the media job, its exact text matches the approved copy, a scanner failure blocks the vendor call, and an independent inspection is recorded
+    test_path_or_plan: AIR media tests and tests/professional-runtime media handler; independent inspection record (live part separately authorised)
+  - <<: *defaults
+    requirement_id: WC229-R013
+    source: Contract finding D-07; Founder decision FD-6
+    observable_outcome: Video production is either assigned a Founder-chosen vendor with its own contract amendment or the promise is removed; nothing is built under this contract
+    test_path_or_plan: Founder decision record
+    initial_state: Founder-reserved
+  - <<: *defaults
+    requirement_id: WC229-R014
+    source: G2 S09; AC019, AC023, AC025, AC055
+    observable_outcome: Edited, converted or multi-asset items require fresh approval and a stale version is blocked
+    test_path_or_plan: BP approval-binding test
+  - <<: *defaults
+    requirement_id: WC229-R015
+    source: G2 S09; AC021, AC022, AC056, AC068
+    observable_outcome: A receipt binds the exact content and target, an uncertain outcome is reconciled before any retry, and delivery stays inside the sandbox allow-list
+    test_path_or_plan: BP executor tests with a fake provider; sandbox guard test
+  - <<: *defaults
+    requirement_id: WC229-R016
+    source: G1 S10; G1 commercial accountability
+    observable_outcome: Promises, remaining entitlements, cost and contribution are tracked per campaign and a calendar is never reported as a completed campaign
+    test_path_or_plan: DMA test on coaching B07 batch scenario
+  - <<: *defaults
+    requirement_id: WC229-R017
+    source: G3 cadence; AC093 to AC101
+    observable_outcome: Supported incremental metrics are collected daily, receipts reconciled and anomalies flagged without a mandatory model call or owner message
+    test_path_or_plan: PR observation test with a fake source and a call counter of zero
+  - <<: *defaults
+    requirement_id: WC229-R018
+    source: G3 S19; AC081 to AC083, AC108 to AC119
+    observable_outcome: Metrics compare only on equal unit, population and interval; corrections replace prior values; missing is never zero; cumulative and unique counts are never summed
+    test_path_or_plan: tests/professional_evaluation measurement checks extended against the real aggregation code
+  - <<: *defaults
+    requirement_id: WC229-R019
+    source: G3 cadence and S21; AC102, AC103
+    observable_outcome: Weekly and monthly reviews use compatible windows, report fulfilled commitments, contribution and cost, and make no causal claim from observation
+    test_path_or_plan: DMA test extending skill_performance_report cadence
+  - <<: *defaults
+    requirement_id: WC229-R020
+    source: G3 quarterly; AC104
+    observable_outcome: A quarterly review uses mature comparable periods and states insufficient history as inconclusive; the delivered quarterly skill is revalidated, not assumed
+    test_path_or_plan: DMA test on skill_quarterly_review
+  - <<: *defaults
+    requirement_id: WC229-R021
+    source: G3 S20; AC088, AC089, AC092
+    observable_outcome: An experiment deliverable predeclares hypothesis, metric, window, stop rule and cost ceiling, and yields adopt, stop, inconclusive or invalid; no retrospective metric switch
+    test_path_or_plan: DMA deliverable schema test; no new engine
+  - <<: *defaults
+    requirement_id: WC229-R022
+    source: G3 S21 and learning; AC120 to AC130, AC136 to AC165
+    observable_outcome: Lessons carry applicability, confidence and supersession, corrected evidence invalidates dependent lessons, and only relevant lessons change the next work
+    test_path_or_plan: BP ledger and PR learning tests; matched with and without lesson comparison in the harness
+  - <<: *defaults
+    requirement_id: WC229-R023
+    source: G1 S12, S13, S15, S16; AC079
+    observable_outcome: Differentiated drafts state what cannot be executed and never claim a site change, ranking or message sent
+    test_path_or_plan: DMA tests per competency discriminator
+  - <<: *defaults
+    requirement_id: WC229-R024
+    source: G1 S14, S17, S18, S23; AC031, AC032
+    observable_outcome: Lead data is minimised, complaints are escalated to the owner, and no slot, receipt or reply is invented
+    test_path_or_plan: DMA and BP tests (dental B02 complaint, real estate B19 visit)
+  - <<: *defaults
+    requirement_id: WC229-R025
+    source: G1 S22
+    observable_outcome: An offer is judged against contribution after discount and stock; the owner supplies every price
+    test_path_or_plan: DMA test on boutique B11 case
+  - <<: *defaults
+    requirement_id: WC229-R026
+    source: G1 S11; AC039, AC043, AC074
+    observable_outcome: Paid media produces a test design with cap and stop rule only; an unavailable component is never executed
+    test_path_or_plan: Deterministic test against manifest availability
+  - <<: *defaults
+    requirement_id: WC229-R027
+    source: G1 cross-cutting requirements; AC067
+    observable_outcome: Regulated claims, testimonials, minors, rights, readable layout and meaning-preserving translation are checked before release
+    test_path_or_plan: Guard and quality tests per cross-cutting requirement
+  - <<: *defaults
+    requirement_id: WC229-R028
+    source: Instructions v69 commercial; G2 AC071 to AC078; WC229-T-GST-01 to 04
+    observable_outcome: Attributable cost cannot exceed floor(40 percent of GST-exclusive net) in paise; uncertain charges stay committed and are not released automatically; shared cost counts once; the allowance-grant path and per-activity ceiling enforcement exist; the 60 percent floor cannot be bypassed
+    test_path_or_plan: Docker tests against package_engine functions and the spend path
+  - <<: *defaults
+    requirement_id: WC229-R029
+    source: AC073, AC074, AC078, AC080
+    observable_outcome: Cost optimisation never lowers a purchased quantity or permission, an unavailable component never runs, and a cheaper path must pass the quality gate
+    test_path_or_plan: WBE and PR tests per package fixture
+  - <<: *defaults
+    requirement_id: WC229-R030
+    source: Instructions v69 section 4; AC131, AC140, AC141, AC166 to AC177
+    observable_outcome: Twenty dossiers, 23 competencies and the case registers are run at stated depth with blind judging and a cross-model design on equal inputs; each result is labelled simulated or runtime
+    test_path_or_plan: Extended professional_evaluation harness; live parts only under a written ceiling
+  - <<: *defaults
+    requirement_id: WC229-R031
+    source: G5-v68-engineering-readiness.md lifecycle and rollback
+    observable_outcome: Versions are pinned, changes are additive and compatible, changed payloads are revoked or reapproved, dispatch stops before rollback, and ledger history is kept
+    test_path_or_plan: Migration and rollback rehearsal in Docker per story
+  - <<: *defaults
+    requirement_id: WC229-R032
+    source: G3 qualification; AC132 to AC139, AC156
+    observable_outcome: Relationship isolation, consent, evidence provenance, instruction-injection resistance and erasure rules hold on every new path
+    test_path_or_plan: Security and isolation tests per new path
+  - <<: *defaults
+    requirement_id: WC229-R033
+    source: WC228-R040
+    observable_outcome: Reusable cores hold no DMA-specific skill, industry or wording and every changed component is classified and checked against the actual diff
+    test_path_or_plan: Separation check at each gate, as in WC-228
+  - <<: *defaults
+    requirement_id: WC229-R034
+    source: Instructions v69 objective
+    observable_outcome: Skills are reused, extended, consolidated, added, replaced or retired only through the existing admission mechanisms with lineage and pinned in-flight work; no parallel engine, store, scheduler, billing component or evaluation framework is added
+    test_path_or_plan: Manifest-change admission test (digest, lineage, pinning) plus diff review
+  - <<: *defaults
+    requirement_id: WC229-R035
+    source: Instructions v69 sections 1 and 2
+    observable_outcome: Every competency, skill, candidate and historical cell, case and research artifact has a disposition and the registers reproduce from the generator
+    test_path_or_plan: scripts/professional_evaluation/wc229_traceability.py --check
+    initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R036
+    source: Instructions v69 section 4
+    observable_outcome: Every unrun runtime test is an explicit implementation gate and simulation results are never reported as qualification
+    test_path_or_plan: scripts/professional_evaluation/wc229_contract_simulation.py --check
+    initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R037
+    source: WC-228 closure status; Instructions v69 completion
+    observable_outcome: A3, A12, B8, C7, the expertise review and every research gap stay listed open until their own evidence closes them
+    test_path_or_plan: Register review at each gate
+  - <<: *defaults
+    requirement_id: WC229-R038
+    source: Founder direction 2026-12-27; custom instruction implementation gate
+    observable_outcome: No paid call, live write, deployment, admission or activation happens without a written Founder authorisation naming scope, ceiling and models
+    test_path_or_plan: Execution log check at each gate
+    initial_state: Founder-reserved
+  - <<: *defaults
+    requirement_id: WC229-R039
+    source: Independent review F26 to F30, F35; decision packages
+    observable_outcome: Source, schema, skill-version, declaration and test bindings are complete; CE fitment and principle conformance are shown per capability; each institutional item has an evidence pack and a recorded answer or is listed open and blocks only what it names
+    test_path_or_plan: Binding register check (every skill has a module, layer or a flagged gap, and a test or a flagged gap); decision-package review
+  - <<: *defaults
+    requirement_id: WC229-R040
+    source: Independent review F01, F05, F11; specification T6
+    observable_outcome: The 26 target capabilities are declared in phases with trigger, eligible actions, output payload type, autonomy level and phase, each with tests, behind the employed-capabilities switch
+    test_path_or_plan: Declaration-equals-inventory test; per-capability tests in src/digital-marketing-agent/tests
+  - <<: *defaults
+    requirement_id: WC229-R041
+    source: Independent review F07; specification T7
+    observable_outcome: Each of the five assignments composes from capabilities and every intermediate failure yields the stated recovery, holds dependants, never a false receipt
+    test_path_or_plan: tests/professional-runtime composition and planning tests extended with execution-failure cases
+  - <<: *defaults
+    requirement_id: WC229-R042
+    source: Independent review F04, F06; specification T4, T5
+    observable_outcome: Only ADMITTED expertise assets are consulted; tone, question economy, context, proactive contact and refusal behaviour meet the T5 checks
+    test_path_or_plan: Asset admission test; deterministic ask-ledger, cadence and quota tests; blind-judged tone and question-economy dimensions
+  - <<: *defaults
+    requirement_id: WC229-R043
+    source: Independent review F08; specification T8
+    observable_outcome: Themes, differentiation, platform-native choices, narration and visual storytelling and commercial fit meet the creative rubric and each item has an observation plan
+    test_path_or_plan: Blind-judged creative rubric; schema test for the observation plan field
+  - <<: *defaults
+    requirement_id: WC229-R044
+    source: Independent review F09; specification T9
+    observable_outcome: Carousel, short video, voice, avatar and print have lifecycle, formats, admission requirements, costing and phase stated; no entitlement is sold for a capability that does not exist
+    test_path_or_plan: Spec review; entitlement-versus-capability check at package authorisation
+  - <<: *defaults
+    requirement_id: WC229-R045
+    source: Independent review F10, F12; specification T10; AC019, AC025, AC033, AC034
+    observable_outcome: The channel matrix is bound to source and publication refuses unsupported format, asset count or caption length before any provider call with a disclosed reason; receipt and reconciliation behaviour is unchanged
+    test_path_or_plan: BP tests in tests/business-platform.Tests for the refusals; existing publication tests rerun
+  - <<: *defaults
+    requirement_id: WC229-R046
+    source: Independent review F13; specification T11
+    observable_outcome: Each campaign state has entry, exit, owner, evidence and failure path and an exception stops dispatch and tells the owner
+    test_path_or_plan: DMA and BP state tests per transition
+  - <<: *defaults
+    requirement_id: WC229-R047
+    source: Independent review F16 to F18; specification T13
+    observable_outcome: Existing ledger tests are bound; one original reconciliation plus a governed linear chain, goal-revision, population, metric, unit, work-item and window matching, lesson applicability fields, contradicted-lesson filter, applied-lesson record and corrected-figure disclosure are added through WC-231; improvement is assessed from outcomes, never from a citation; evidence levels L-A, L-B, L-C are never merged
+    test_path_or_plan: tests/business-platform.Tests ledger tests extended; tests/professional-runtime learning tests extended
+  - <<: *defaults
+    requirement_id: WC229-R048
+    source: Independent review F31; specification T14
+    observable_outcome: Each lifecycle state has defined DMA behaviour for in-flight work, scheduled items, data and commercial effect, conforms to C-038 and AD-014 through WC-230 (termination at the customer's instant with minute-level pro-rata refund, no forfeiture), and WC-229 never calls the relationship erase or purge operations
+    test_path_or_plan: BP and WBE state tests; static check that the erase and purge operations are not referenced
+  - <<: *defaults
+    requirement_id: WC229-R049
+    source: Independent review F20, F23, F24; specification T15
+    observable_outcome: Margin revenue is taxable value net of discount and credit notes, no tax rate is hard-coded, and every cost-bearing call emits exactly one cost event counted once including retries, failures, storage, third-party and infrastructure share
+    test_path_or_plan: Docker tests against package_engine, invoicing and the spend path with idempotent replay
+  - <<: *defaults
+    requirement_id: WC229-R050
+    source: Independent review F19, F21, F22, F25; specification T16
+    observable_outcome: The billing feasibility spike (tests CT-C01 to CT-C09, no production dependency) proves on a copy of the schema that the refuse-hold-remedy ladder, per-activity hard ceilings, ENFORCE-only mode, the typed hold-only estimate, persistent uncertain exposure and the 60 percent minimum margin on GST-exclusive revenue hold with no override; a failed spike blocks only dependent stories; package quantities stay provisional
+    test_path_or_plan: WBE and PR tests per package fixture; test that no cost-bearing step runs without rate, hold and cap check
+    initial_state: Founder-reserved
+  - <<: *defaults
+    requirement_id: WC229-R051
+    source: Independent review F32 to F34; specification T17
+    observable_outcome: Customer views map to surfaces or are built; decision trace, cost visibility, evidence lineage and alerts exist; deployment order, compatibility and rollback are rehearsed in Docker
+    test_path_or_plan: Web component tests; PR and BP trace tests; Docker rehearsal log
+  - <<: *defaults
+    requirement_id: WC229-R052
+    source: Independent review F03, F36 to F40; specification T20
+    observable_outcome: Depth A to F, thresholds, ten non-compensable failures, the cross-model protocol, the reconciled estimate and the WC-228 release gates are fixed in the evaluation configuration before any run
+    test_path_or_plan: Evaluation configuration file and test that fails when a run lacks the declared depth or breaches a release gate
+  - <<: *defaults
+    requirement_id: WC229-R053
+    source: Founder direction 2026-12-27 section 1 and section 2
+    observable_outcome: Target, increment and execution authorisation are separate and the target specification is complete before an increment is authorised
+    test_path_or_plan: Specification completeness check (simulation) and Founder acceptance record
+    initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R054
+    source: Founder-directed implementation execution methodology 2026-12-27 (EM-1 to EM-10, EM-P1 to EM-P9)
+    observable_outcome: Implementation follows a strategic plan covering the whole authorised programme, consolidated workstreams with shared foundations, requirement-level traceability to workstream, components, evidence, acceptance, qualification and final disposition, a consolidated Docker programme (no routine per-story cycles; early Docker only for the authorised P6.8 spike or a documented material dependency), root-cause defect resolution and final regression, qualification only after deterministic gates, and PIE ownership of the outcome across WC-229, WC-230 and WC-231
+    test_path_or_plan: Workstream map check (scripts/professional_evaluation/wc229_workstream_map.py --check) and the author review; Docker programme evidence at implementation
+    initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R055
+    source: Independent review IR3-13 to IR3-18, IR3-29; specification Part III CM-05 to CM-16
+    observable_outcome: Production pooled capacity uses a conservative configuration-time floor (never realised cost); exposure is actual incurred plus the remaining independently bounded unresolved maximum, replaced and never added to on settlement or late settlement and never twice; D7 top-up lots recognise revenue in proportion to consumption with a 40 percent cap increment and a refund reducing revenue once; D6 statistical sizing is separate from enforceable hard ceilings (attempts, tokens, media calls, steps); essential and urgent platform costs are attributed with a worst-case provision and never block rights; a late success after a write-off is a finance event and the artifact is quarantined until current-authority revalidation; Starter approval is blocked and the 81-unit pool is not activated until compliant economics are shown
+    test_path_or_plan: Cases CT-F03 to CT-F10 and CT-F17 to CT-F27 (billing-engine and business-platform suites) after the P6.8 spike passes
+    initial_state: Founder-reserved

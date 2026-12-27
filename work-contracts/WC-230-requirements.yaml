@@ -1,0 +1,77 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-230
+contract_path: work-contracts/WC-230-employment-lifecycle-pro-rata-conformance.md
+contract_digest: de6e4fc9e59fb138d62f5348c7415028a66a581055a83153e08972aa50312516
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements after separate Founder authorisation; the Founder accepts and merges
+  evidence_class: Docker test log bound to the exact commit (consolidated programme); no live payment
+  initial_state: new
+  dependencies: See the story table in the contract
+  completion_rule: Complete only when the measurable acceptance is met at the recorded commit; a merge or a scripted run never makes a row PASS
+  residual_risk: Counsel-dependent values (refund period, processor fee, GST treatment, claim period, election lawfulness) stay configuration until advice is recorded
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC230-R001
+    source: C-038; AD-014; Art. IX; Founder disposition WD-01; Constitutional Analyst section 1; technical investigation item 5
+    observable_outcome: Termination ends service at the customer's instant and refunds the unused fee pro rata to the second with a timestamped billing event; no fee, minimum period or forfeiture; export 90 days; nothing deleted
+    test_path_or_plan: tests/billing-engine/test_wc230_termination.py (WC230-T01 to T03)
+  - <<: *defaults
+    requirement_id: WC230-R002
+    source: Draft instrument I-1 paragraph 4; WD-01
+    observable_outcome: The customer may elect to keep service to the period end without refund; never preselected; revocable with pro-rata refund from that instant
+    test_path_or_plan: tests/billing-engine/test_wc230_election.py (WC230-T04, T05)
+    dependencies: WC230-R001
+  - <<: *defaults
+    requirement_id: WC230-R003
+    source: Draft instrument I-1 paragraph 6; WD-02
+    observable_outcome: An unredeemed fee credit is refunded as money at termination and no earned credit lapses on suspension
+    test_path_or_plan: tests/billing-engine/test_wc230_credits.py (WC230-T06, T07)
+    dependencies: WC230-R001
+  - <<: *defaults
+    requirement_id: WC230-R004
+    source: C-038; C-036; WD-01
+    observable_outcome: Removing a skill stops its billing at that instant with a pro-rata credit; a next-period change applies only by choice
+    test_path_or_plan: tests/billing-engine/test_wc230_skill_removal.py (WC230-T08, T09)
+    dependencies: WC230-R001
+  - <<: *defaults
+    requirement_id: WC230-R005
+    source: Draft instrument I-1 paragraph 8; WD-02; WD-11
+    observable_outcome: A top-up lot carries over while the hire lives and its unused part is refunded at termination in proportion to unused capacity
+    test_path_or_plan: tests/billing-engine/test_wc230_topup_lifecycle.py (WC230-T10, T16)
+    dependencies: WC230-R001; WC-229 P6.8
+  - <<: *defaults
+    requirement_id: WC230-R006
+    source: C-034; WD-03
+    observable_outcome: Failed payment, grace and suspension preserve evidence, allow termination, accrue no charge while suspended, and credit a platform suspension beyond 24 hours
+    test_path_or_plan: tests/billing-engine/test_wc230_suspension.py (WC230-T11, T17)
+    dependencies: WC230-R003
+  - <<: *defaults
+    requirement_id: WC230-R007
+    source: Invoicing hooks; WD-01; WD-02; commercial read-back items 3 and 11
+    observable_outcome: One credit note per refund linked to the original invoice, tax reversed in proportion from configuration, credit above the invoice refused, platform-borne processing cost recorded
+    test_path_or_plan: tests/billing-engine/test_wc230_credit_notes.py (WC230-T12, T18)
+    dependencies: WC230-R001
+  - <<: *defaults
+    requirement_id: WC230-R008
+    source: WD-41; Constitutional Analyst section 1.4
+    observable_outcome: Pending terminations under the old rule keep their scheduled end and are offered the election; no completed period or issued tax document is altered
+    test_path_or_plan: tests/billing-engine/test_wc230_migration.py (WC230-T13, T19)
+    dependencies: WC230-R002
+  - <<: *defaults
+    requirement_id: WC230-R009
+    source: Refund policy v1.0 inconsistencies; WD-43
+    observable_outcome: The published Refund Policy and the pause window match the Resolution; evidence is counsel advice and the Founder's approval
+    test_path_or_plan: Recorded artifact check (WC230-T14, T20)
+    initial_state: Founder-reserved
+    dependencies: counsel engagement (separate authorisation)
+  - <<: *defaults
+    requirement_id: WC230-R010
+    source: Execution methodology EM-5 to EM-9
+    observable_outcome: Existing lifecycle, invoicing and pro-rata suites pass with the corrected behaviour; rollback never deletes billing events or refunds
+    test_path_or_plan: tests/billing-engine/test_wc230_regression.py (WC230-T15, T21) and the existing suites listed in the technical report
+    dependencies: WC230-R001 to WC230-R008

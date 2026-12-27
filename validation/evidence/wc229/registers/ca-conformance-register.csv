@@ -1,0 +1,51 @@
+id,item,source,authority_rank,artifact_reviewed,determination,required_action,owner,status
+CA-01,Termination billing,"C-038; AD-014; Art. IX",2,"lifecycle-commercial-policy D2",CONFLICT_IMPLEMENTATION_DEFECT,"Withdraw D2; Instrument 1",Founder,PROPOSED
+CA-02,Billing to the minute,"AD-014",3,"D2 service to period end",CONFLICT_IMPLEMENTATION_DEFECT,"Billing event at the customer's instant",PIE via Work Contract,PROPOSED
+CA-03,Minimum period and forfeiture,"C-038",2,"D2 no mid-period refund",CONFLICT_IMPLEMENTATION_DEFECT,"Pro-rata refund; election to keep service is optional",Founder,PROPOSED
+CA-04,Immediate termination,"Art. IX",1,"D2 service continues",CONFLICT_IMPLEMENTATION_DEFECT,"Service ends at the customer's instant",Founder,PROPOSED
+CA-05,Individual skill termination,"C-038; C-036",2,"D4 downgrade at next period",CONFLICT_IMPLEMENTATION_DEFECT,"Skill removal is pro-rata; next-period downgrade only by election",Founder,PROPOSED
+CA-06,Pause credit,"C-038",2,"D1 credit to next invoice",CONFORMANT_WITH_CONDITION,"Refund unredeemed credit at termination",Founder; counsel,PROPOSED
+CA-07,Credit lapse on suspension,"C-038; C-034",2,"saga: credit lapses",COUNSEL_AND_CONDITION,"No lapse; claim period by counsel",Counsel,OPEN
+CA-08,Refund policy text,"C-038; legal/refund-policy.md",2,"sections 1, 3.2, 3.4, 4.1",CONFLICT_INTERNAL,"Counsel to correct",Counsel,OPEN
+CA-09,Burst then terminate exposure,"C-038; C-089 reading",2,"CBA model",RISK_RECORDED,"Capacity release pacing (CFR-2) or record TERMINATION_REFUND",Founder,OPEN
+CA-10,Top-up refund and carry-over,"C-038; C-090",2,"CBA section 19",CONFORMANT_WITH_CONDITION,"Refund unused part at termination; carry over while the hire lives",CBA; PIE,PROPOSED
+CA-11,Lesson text location,"ADR-068 d7; ADR-044; C-078; C-063",3,"business.ledger_lessons",NON_CONFORMANT_IMPLEMENTATION,"Move free text to erasable store (Work Contract)",PIE,PROPOSED
+CA-12,Selective erasure,"C-078; C-063",2,"append-only trigger; whole-relationship delete only",NON_CONFORMANT_IMPLEMENTATION,"Payload purge with deletion record",PIE,PROPOSED
+CA-13,Consent withdrawal for learning,"C-078; DPDP (counsel)",2,"no consent read",GAP,"Consent check at read; append-only suspension marker",PIE; counsel,PROPOSED
+CA-14,Append-only integrity,"Art. XI",1,"ledger triggers",CONFORMANT,"Preserved by moving text to payload store",PIE,PROPOSED
+CA-15,Chain and supersession model,"Art. XI; C-052; C-002",1,"CSA design 5.2",CONFORMANT_WITH_CONDITIONS,"Disclose corrected figures; no cross-customer movement",CSA,PROPOSED
+CA-16,EA single-use prediction text,"INV-13 as amended",5,"ADR-068 Am.1 item 3",CORRECTION_REQUIRED,"Replace by original plus successors rule",EA,PROPOSED
+CA-17,Customer-owned memory export,"Art. VI; Art. IX portability",1,"evidence export",UNVERIFIED,"PIE verifies lessons are exported",PIE,OPEN
+CA-18,Cross-customer learning,"ADR-068 d8; Amendment 002; C-052",3,"EA and CSA designs",CONFORMANT,"Customer-scoped only; stricter than A002.2",EA; CSA,CLOSED
+CA-19,Evidence floor against erasure,"Art. XI; A-004; ADR-044",1,"interpretation",INTERPRETATION_PROPOSED,"Instrument 3",Founder,OPEN
+CA-20,Retention after termination,"ADR-068 FD-21",3,"relationship + 90 days",COUNSEL,"Counsel confirms FD-21",Counsel,OPEN
+CA-21,60 percent recorded,"C-089; FA-025",2,"FA-025 records 55 percent",GOVERNANCE_ACTION,"Instrument 2",Founder,OPEN
+CA-22,Margin definition and basis,"C-089 text; WC-027 derive_price",2,"markup versus margin; GST basis",UNRESOLVED_INTERPRETATION,"Define in Instrument 2",Founder,OPEN
+CA-23,No margin override,"C-089",2,"INV-06; CBA-D08",CONFORMANT,"none",EA; CBA,CLOSED
+CA-24,Promotional prices,"C-089",2,"CBA-D07 list price before coupon",CONDITION,"Test promotional price against the floor",CBA; PIE,PROPOSED
+CA-25,Entitlement protection at ceilings,"C-049; C-051",2,"CBA-D18",CONFORMANT_WITH_CONDITIONS,"Tell the owner; pay owed entitlement as money at termination",CBA,PROPOSED
+CA-26,Lawful credits and shortfalls,"C-089; FD-18",2,"CBA section 11",CONFORMANT_INTERPRETATION,"Record FD-18 reading; report shortfalls",Founder,OPEN
+CA-27,Winner pool and credit absorption,"C-089",2,"model 641 PWU",CONDITION,"Pool not above 641 unless shortfall accepted",CBA; Founder,OPEN
+CA-28,Overrun handling,"C-090",2,"CBA section 22",CONFORMANT,"Absorbed and recorded; never billed",CBA,CLOSED
+CA-29,D6 interpretation,"ADR-066 d9; C-090",3,"CBA section 20",CONFORMANT,"none",CBA,CLOSED
+CA-30,D7 top-up standing arrangements,"C-090",2,"CBA section 19",CONDITION,"Standing top-up changes only at renewal with notice",CBA; EA,PROPOSED
+CA-31,Weight changes,"C-090",2,"CBA section 20",CONDITION,"Lower weight at once; raised weight only at renewal",CBA,PROPOSED
+CA-32,Delegated reallocation,"Art. XI; C-036",1,"CBA section 6; CSA 4",CONFORMANT_WITH_CONDITIONS,"Owner veto binding; 25 percent bound",CSA,PROPOSED
+CA-33,External effects authority,"C-001; C-043",2,"INV-17",CONFORMANT,"none",EA; CSA,CLOSED
+CA-34,Top-up advice,"C-048; C-049",2,"DMA allocation and offers",CONDITION,"Evidence of need and alternatives in every offer",CBA; CSA,PROPOSED
+CA-35,Capacity in the owner's language,"C-051",2,"CBA 18.1",CONFORMANT,"none",CBA,CLOSED
+CA-36,Fallback disclosure,"C-051; C-049; AD-022",2,"CBA section 21",CONFORMANT,"none",CBA,CLOSED
+CA-37,Emergency advisory exempt from budgets,"C-051",2,"continuity reserve meters urgent advice",UNRESOLVED_INTERPRETATION,"Unmetered urgent path (CFR-4)",Founder; EA,OPEN
+CA-38,Essential communication,"C-001",2,"INV-09",CONFORMANT,"none",CSA,CLOSED
+CA-39,Capability admission and activation,"C-088; ADR-069 Add.1 proposed",2,"EA section D",CONFORMANT_WITH_CONDITIONS,"Founder-reserved; billing profile independent gate",Founder,OPEN
+CA-40,Skill evolution,"C-036; C-031; Art. XI",2,"Founder direction on skills",CONDITION,"Preserve entitlement mapping; customer scope confirmation",CBA; PIE,PROPOSED
+CA-41,Competence claims,"C-049; C-037; C-048",2,"CBA EX-1..EX-10",CONFORMANT_WITH_CONDITIONS,"EX-9 and EX-10 binding",CBA,PROPOSED
+CA-42,Unsupported business types,"C-049",2,"CBA EX-9",CONDITION,"Declared before hire",CBA,PROPOSED
+CA-43,Thread Catalog proxy,"C-091; C-089",2,"CSA FR-D; CBA CFD-3",CONFLICT_UNLESS_TYPED,"Estimate parameter or HOLD_ONLY entry (Instrument 4)",Founder,OPEN
+CA-44,New real cost threads,"C-091",2,"WC-229 new threads",GOVERNANCE_ACTION,"Founder-authorised entry before cost; onboarding gated",Founder,OPEN
+CA-45,Agent Billing Profile,"C-088",2,"WC-229 billing profile",GOVERNANCE_ACTION,"Founder authorisation, not delegable",Founder,OPEN
+CA-46,Proposed ADR amendments,"C-031",3,"EA section A to F",CONFORMANT_WITH_CORRECTIONS,"Corrections in response section 6; Founder acceptance",Founder,OPEN
+CA-47,17-pillar register,"design principle derivation",5,"strategy record",ROUTE_RECOMMENDED,"CBA derivation then Founder ratification",Founder; CBA,OPEN
+CA-48,M5 constitutional conflict,"C-038; AD-014; D2",2,"EA M5",DETERMINED,"CA-01 to CA-05",Founder,PROPOSED
+CA-49,Existing price configurations at 60 percent,"C-090; C-089",2,"FA-025 prices",UNRESOLVED_INTERPRETATION,"Transition clause in Instrument 2",Founder,OPEN
+CA-50,Free election to keep service,"consumer law",external,"Instrument 1 paragraph 4",COUNSEL,"Counsel",Counsel,OPEN

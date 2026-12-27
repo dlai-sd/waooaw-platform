@@ -1,0 +1,33 @@
+fixture_id,title,location_to_author,shape,owner_story
+FX-DOSSIER,Wave 1 business dossier (B01 to B20),tests/fixtures/professional-evaluation/wc229/dossiers/B01.json to B20.json,"driver-only synthetic business: facts, capacity, contribution, consent flags, channels, goal and baseline; B01 to B06 reuse the six repository dossiers, B07 to B20 are new data in the same schema",P6.3
+FX-PKG,Package body with pooled capacity,"tests/fixtures/billing/wc229/package-starter.json, package-runner.json, package-winner.json","package body: fee, gstRatePercent, components (WORK_CAPACITY, CONVERSATION, CONTINUITY, DUTY), activity catalogue with weights and thread recipes, caps",P6.8
+FX-ALLOC,Relationship allocation rows,tests/fixtures/billing/wc229/allocations.sql,business.offering_component_allocations rows per component and period; reservation rows in each state; late settlement rows,P6.1
+FX-LEDGER,Ledger event sets,tests/fixtures/business-platform/wc229/ledger-events.json,"predictions with goal, work item, metric, unit, population, window; results with sequences; corrections; replays; interruptions",P4.7
+FX-OBS,Observation source records,tests/fixtures/professional-runtime/wc229/observation-records.json,"per-source records with pagination, cumulative counters, resets, revisions, owner-stated counts, expired freshness",P4.1
+FX-METRIC,Metric record pairs,tests/fixtures/professional-runtime/wc229/metric-pairs.json,"metric records with unit, population, interval, zone, aggregation type for compatibility checks",P4.2
+FX-PLAN,Capacity plan fixtures,tests/fixtures/professional-runtime/wc229/capacity-plans.json,"six archetype plans with pool, reserve, bounds, phase gates, vetoes, corrected-evidence revisions",P1.7
+FX-PUB,Publication requests,tests/fixtures/business-platform/wc229/publication-requests.json,"approved item versions, digests, assets, captions, channels, sandbox allow-list, provider fake with timeout and unknown outcomes",P3.2
+FX-FORMAT,Format rule cases,tests/fixtures/business-platform/wc229/format-rules.json,"asset type, count, caption length per channel; expected refusal codes",P3.4
+FX-MEDIA,Media job cases,tests/fixtures/ai-runtime/wc229/media-jobs.json,"image jobs with scanner healthy and failing, wrong text, wrong format, fake vendor outcomes",P2.3
+FX-CLAIM,Claims and rights cases,tests/fixtures/professional-evaluation/wc229/claims.json,"drafts with supported, unsupported, regulated claims and rights states",P5.5
+FX-ECON,Economics cases,tests/fixtures/professional-evaluation/wc229/economics.json,"fee, contribution, capacity, baseline, missing figures",P1.4
+FX-CAL,Calendar cases,tests/fixtures/professional-evaluation/wc229/calendar.json,"employment window, capacity changes, edited items, format and channel availability",P2.1
+FX-LEAD,Lead cases,tests/fixtures/professional-evaluation/wc229/leads.json,"enquiries with missing fields, consent, escalation classes",P5.2
+FX-LEARN,Learning cases,tests/fixtures/professional-runtime/wc229/learning.json,"lessons, corrections, applicability, supersession, distractors, applied-lesson citations and later outcomes",P4.6
+FX-VOCAB,Owner-language phrases,tests/fixtures/professional-runtime/wc229/vocabulary.json,"phrases that must be flagged (PWU, work units left, capacity units) and must not be flagged (apartment unit, unit price, per unit)",P6.9
+FX-LIFE,Lifecycle event sequences,tests/fixtures/business-platform/wc229/lifecycle.json,"trial, hire, renewal, failed payment, pause, suspension, upgrade, downgrade, termination with timestamps",P6.6
+FX-ISO,Two-relationship isolation,tests/fixtures/business-platform/wc229/isolation.sql,two tenants and relationships with overlapping identifiers,P6.5
+FX-XMODEL,Cross-model arms,tests/fixtures/professional-evaluation/wc229/cross-model.json,"equal inputs, arms A, B, D with frozen configurations and input digests",P6.3
+FX-HARNESS,Harness runs,tests/fixtures/professional-evaluation/wc229/harness.json,"judge, cost-scope and interruption cases for the existing harness",P6.10
+FX-NONE,No fixture (unbound or superseded),none,retained open or replaced; no fixture is authored,P6.3
+FX-SKILLRUN,Skill composition runs,tests/fixtures/professional-runtime/wc229/skill-runs.json,"five T7 assignments with injected intermediate failures, expected recovery and held dependants",P1.8
+FX-EXPERT,Expertise asset set,tests/fixtures/digital-marketing-agent/wc229/expertise-assets.json,"assets in each status (DRAFT_NOT_REVIEWED, REVIEWED, ADMITTED, RETIRED) with digests and provenance; tone and refusal prompts",P1.9
+FX-CAMPAIGN,Campaign state sequences,tests/fixtures/business-platform/wc229/campaign-states.json,"item-state sets from briefed to closed with exceptions, edits, pauses and failed publications",P3.5
+FX-VERSION,Version pin and rollback set,tests/fixtures/business-platform/wc229/version-pins.json,"admitted skill and declaration versions, a changed payload, an in-flight publication and cost hold",P6.4
+FX-COSTEV,Cost event sets,tests/fixtures/billing/wc229/cost-events.json,"reservations with failed, retried, uncertain, late and overrun provider outcomes and thread rates",P6.7
+FX-LIFEBILL,Billing period sequences,tests/fixtures/billing/wc230/lifecycle-periods.json,"paid periods with termination, election, pause, suspension, skill removal, top-up and credit events at minute precision",WC230-S01
+FX-PAYSTORE,Payload store rows,tests/fixtures/business-platform/wc231/payload-store.sql,"lessons, hypotheses and outcomes in the ledger and the erasable store before and after migration",WC231-S01
+FX-CONSENT,Learning consent states,tests/fixtures/business-platform/wc231/consent.json,"grant, withdrawal and re-grant sequences per relationship",WC231-S04
+FX-EXPORT,Evidence export set,tests/fixtures/business-platform/wc231/export.json,"a relationship with evidence, lessons, predictions, results and facts",WC231-S05
+FX-GOAL,Goal revision set,tests/fixtures/business-platform/wc231/goals.json,"goals with revisions, populations, metrics, units, work items and windows",WC231-S08
+FX-PACING,Exposure pacing cases,tests/fixtures/billing/wc229/pacing.json,"plans with front-loaded launches, owner requests, duties and early termination at minute precision",P6.8

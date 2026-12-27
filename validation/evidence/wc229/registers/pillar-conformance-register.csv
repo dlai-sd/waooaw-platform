@@ -1,0 +1,18 @@
+pillar,pillar_name,strategy_record_status,design_principle_status,wc229_conformance,evidence_or_story,acceptance
+P-01,Constitutional Engine,Strategic record 2026-08-07 (status column stale),AWAITING_RATIFICATION (WD-25),CE unchanged; every external effect passes REAL_WORK_EXECUTE_STEP,INV-17; P3.2,CT-X01 CT-X02
+P-02,Evidence First Enforcer,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Every receipt and plan has evidence; no outcome claimed without it,R004 R008 R014,CS-P15-02 CS-P33-02
+P-03,Emergency Stop,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Stop is in the deterministic essential set and never metered,INV-09; P6.9,CT-K01
+P-04,Constitutional Audit Trail Sink,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Proof and payload split honoured; lesson text moves to the payload store (WC-231),ADR-044; WC231-S01..S03,WC231-T01 WC231-T04
+P-05,Professional Runtime,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Planner continuity mode plan validation observation,P1.7 P1.8 P4.1,CT-P01..P05 CT-O01..O04
+P-06,AI Runtime,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Tier rules media jobs PII scrub before dispatch,ADR-065; P2.3,CT-M02
+P-07,Compile gate,Strategic record (stale),AWAITING_RATIFICATION (WD-25),No change,none,none
+P-08,Trust Layer,Strategic record (stale),AWAITING_RATIFICATION (WD-25),New sources media kinds and operations are registry rows through the gateway,P4.1 P3.4,CT-O01 CS-P34-01
+P-09,Billing Engine,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Pooled component floor test cost events margin read model lifecycle conformance,P6.1 P6.7 P6.8 WC-230,CT-C01..C09 CT-F01..F10 WC230-T*
+P-10,Agency and Reseller Engine,Strategic record (stale),AWAITING_RATIFICATION (WD-25),AGENCY_OPERATIONS stays one client at a time; outside the 23-competency lens,skill register,none new
+P-11,Skill Architecture,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Skills evolve by evidence through admission; no frozen count; competencies are a lens,WD-30; R034,CT-F16
+P-12,DMA Agent,Strategic record (stale),AWAITING_RATIFICATION (WD-25),The target professional,all stories,P6.3 P6.10
+P-13,DPDPA Compliance Spine,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Purpose consent checked before approval and at dispatch; selective erasure; withdrawal; retention pending counsel,P6.5; WC231-S03 S04; WD-06,CT-S01..S03 WC231-T04..T07
+P-14,Customer Evidence Window,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Plan and decision trace visible; evidence export includes learning data,P6.9; WC231-S05,WC231-T08
+P-15,Web Portal,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Plan capacity statement approvals billing; termination election,P6.9; WC230-S02,CT-F12 WC230-T04
+P-16,WhatsApp Hiring,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Not changed,none,none
+P-17,Learning Flywheel,Strategic record (stale),AWAITING_RATIFICATION (WD-25),Per-relationship only; no pooling; chain of corrections; improvement assessed from outcomes,P4.6 P4.7; WC231-S07..S10,CT-L01..L07 CT-F13 CT-F14

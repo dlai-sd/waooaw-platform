@@ -1,0 +1,87 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-231
+contract_path: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md
+contract_digest: cbe93c5194884461c5e4a920c56726f112fa0926f971bb4af5d8b6c27a311491
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements after separate Founder authorisation; the Founder accepts and merges
+  evidence_class: Docker test log bound to the exact commit (consolidated programme, PostgreSQL); no paid call
+  initial_state: new
+  dependencies: See the story table in the contract
+  completion_rule: Complete only when the measurable acceptance is met at the recorded commit; a merge or a scripted run never makes a row PASS
+  residual_risk: Retention, consent wording, withdrawal timing and the personal-data status of a text digest await counsel and stay configuration
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC231-R001
+    source: ADR-068 decision 7; ADR-044; C-078; C-063; WD-27; Constitutional Analyst section 2
+    observable_outcome: New lesson free text is stored only in the erasable payload store; the ledger row carries identifiers, a payload reference, a digest and erasure status; a direct text write to the ledger is refused
+    test_path_or_plan: tests/business-platform.Tests/Wc231LessonStorageTests.cs (WC231-T01, T16)
+    dependencies: WC231-R002
+  - <<: *defaults
+    requirement_id: WC231-R002
+    source: Technical investigation item 6 (append-only guard refuses every UPDATE)
+    observable_outcome: Text columns become nullable additively; existing text moves to the payload store through a flagged exception limited to the text and payload columns, idempotently, with a migration record; any other UPDATE is refused
+    test_path_or_plan: tests/business-platform.Tests/Wc231LessonStorageTests.cs (WC231-T02, T03)
+  - <<: *defaults
+    requirement_id: WC231-R003
+    source: C-078; C-063; WD-05; draft interpretive note I-3
+    observable_outcome: One lesson's text is purged on request with an erased timestamp, a deletion record and a CE erasure record; the proof row remains; cross-relationship requests are refused
+    test_path_or_plan: tests/business-platform.Tests/Wc231SelectiveErasureTests.cs (WC231-T04, T05)
+    dependencies: WC231-R001; WC231-R002
+  - <<: *defaults
+    requirement_id: WC231-R004
+    source: C-052; C-078; counsel on consent wording
+    observable_outcome: An append-only learning-consent marker gates lesson reads; withdrawal stops use at once and text is purged on request
+    test_path_or_plan: tests/business-platform.Tests/Wc231ConsentTests.cs (WC231-T06, T07)
+    dependencies: WC231-R001
+  - <<: *defaults
+    requirement_id: WC231-R005
+    source: Art. IX data portability; technical investigation item 9
+    observable_outcome: The evidence export includes lessons, predictions, results, the reconciliation chain, supersession history, memory facts and consent events, with erased text shown as erased and no other relationship's data
+    test_path_or_plan: tests/business-platform.Tests/Wc231ExportTests.cs (WC231-T08, T17)
+    dependencies: WC231-R001
+  - <<: *defaults
+    requirement_id: WC231-R006
+    source: ADR-068 retention; WD-06
+    observable_outcome: Relationship erasure and the retention purge remove payload and ledger rows with deletion records and leave no orphan payload; the whole-relationship path is not presented as selective erasure
+    test_path_or_plan: tests/business-platform.Tests/Wc231ErasureTests.cs (WC231-T09, T18)
+    dependencies: WC231-R001
+  - <<: *defaults
+    requirement_id: WC231-R007
+    source: CSA INV-13 as amended; WD-22
+    observable_outcome: Each prediction has one original reconciliation and a linear append-only chain of governed successors; no fork; the original is never changed
+    test_path_or_plan: tests/business-platform.Tests/Wc231ChainTests.cs (WC231-T10, T19)
+  - <<: *defaults
+    requirement_id: WC231-R008
+    source: CSA INV-23; Founder direction on goal identity and revision
+    observable_outcome: Results pair only on equal goal id, goal revision, population, metric, unit, work item and window; cross-revision comparison only through an explicit governed comparison record
+    test_path_or_plan: tests/business-platform.Tests/Wc231MatchingTests.cs (WC231-T11, T12)
+    dependencies: WC231-R007
+  - <<: *defaults
+    requirement_id: WC231-R009
+    source: Constitutional Analyst section 2.4(a); C-002; C-049
+    observable_outcome: A corrected figure previously shown to the owner is disclosed with its reason; nothing is disclosed for a figure never shown
+    test_path_or_plan: tests/professional-runtime/test_wc231_correction_disclosure.py (WC231-T13, T20)
+    dependencies: WC231-R007
+  - <<: *defaults
+    requirement_id: WC231-R010
+    source: Technical investigation item 10 (separate transactions)
+    observable_outcome: Result insert and reconciliation commit in one transaction; replay repairs a missing reconciliation exactly once; prediction selection is deterministic
+    test_path_or_plan: tests/business-platform.Tests/Wc231ChainTests.cs (WC231-T14, T21)
+    dependencies: WC231-R007; WC231-R008
+  - <<: *defaults
+    requirement_id: WC231-R011
+    source: Execution methodology EM-5 to EM-9
+    observable_outcome: Existing WC-213 suites pass; rollback never deletes evidence nor writes text back into the ledger
+    test_path_or_plan: tests/business-platform.Tests/Wc231RegressionTests.cs (WC231-T15, T22)
+    dependencies: WC231-R001 to WC231-R010
+  - <<: *defaults
+    requirement_id: WC231-R012
+    source: Independent review IR3-05
+    observable_outcome: The digest of lesson text lives only in the erasable payload store and is erased with it; the ledger holds only a random payload reference and no content-derived value
+    test_path_or_plan: tests/business-platform.Tests/Wc231LessonStorageTests.cs (WC231-T28, T34)
+    dependencies: WC231-R001

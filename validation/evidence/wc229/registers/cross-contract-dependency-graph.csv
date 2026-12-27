@@ -1,0 +1,143 @@
+consumer,consumer_contract,provider,provider_contract,reason
+P0.4,WC-229,P0.1,WC-229,declared
+P1.1,WC-229,P0.1,WC-229,declared
+P1.2,WC-229,P0.1,WC-229,declared
+P1.3,WC-229,P0.1,WC-229,declared
+P1.4,WC-229,P0.1,WC-229,declared
+P1.4,WC-229,P0.2,WC-229,declared
+P1.5,WC-229,P0.1,WC-229,declared
+P1.6,WC-229,P0.1,WC-229,declared
+P1.7,WC-229,G-04-074,ADR gate,ADR acceptance gate
+P1.7,WC-229,P0.1,WC-229,declared
+P1.7,WC-229,P0.4,WC-229,declared
+P1.8,WC-229,P1.7,WC-229,declared
+P1.9,WC-229,P0.1,WC-229,declared
+P2.1,WC-229,P1.1,WC-229,declared
+P2.1,WC-229,P1.4,WC-229,declared
+P2.2,WC-229,P1.6,WC-229,declared
+P2.2,WC-229,P2.1,WC-229,declared
+P2.2,WC-229,P6.1,WC-229,declared
+P2.3,WC-229,P2.2,WC-229,declared
+P2.3,WC-229,P6.1,WC-229,declared
+P2.4,WC-229,P2.3,WC-229,declared
+P2.5,WC-229,P1.6,WC-229,declared
+P2.5,WC-229,P1.9,WC-229,declared
+P2.5,WC-229,P2.1,WC-229,declared
+P2.6,WC-229,P2.3,WC-229,declared
+P2.6,WC-229,P6.1,WC-229,declared
+P3.1,WC-229,P2.2,WC-229,declared
+P3.2,WC-229,P2.3,WC-229,declared
+P3.2,WC-229,P3.1,WC-229,declared
+P3.3,WC-229,P2.1,WC-229,declared
+P3.3,WC-229,P3.2,WC-229,declared
+P3.4,WC-229,G-04-069,ADR gate,ADR acceptance gate
+P3.4,WC-229,P3.1,WC-229,declared
+P3.5,WC-229,P3.3,WC-229,declared
+P3.5,WC-229,P3.4,WC-229,declared
+P4.1,WC-229,P0.1,WC-229,declared
+P4.1,WC-229,P3.2,WC-229,declared
+P4.2,WC-229,P4.1,WC-229,declared
+P4.3,WC-229,P1.4,WC-229,declared
+P4.3,WC-229,P4.2,WC-229,declared
+P4.3,WC-229,P6.1,WC-229,declared
+P4.4,WC-229,P4.3,WC-229,declared
+P4.5,WC-229,P1.4,WC-229,declared
+P4.5,WC-229,P4.2,WC-229,declared
+P4.5,WC-229,P6.1,WC-229,declared
+P4.6,WC-229,P4.3,WC-229,declared
+P4.6,WC-229,P4.5,WC-229,declared
+P4.6,WC-229,WC231-S01,WC-231,Learning storage: payload write path
+P4.6,WC-229,WC231-S04,WC-231,Learning storage: consent gate
+P4.6,WC-229,WC231-S05,WC-231,Learning storage: export
+P4.6,WC-229,WC231-S12,WC-231,ADR acceptance gate
+P4.7,WC-229,P4.3,WC-229,declared
+P4.7,WC-229,P4.5,WC-229,declared
+P4.7,WC-229,P4.6,WC-229,declared
+P4.7,WC-229,WC231-S07,WC-231,Reconciliation chain
+P4.7,WC-229,WC231-S08,WC-231,Matching
+P4.7,WC-229,WC231-S09,WC-231,Corrected-figure disclosure
+P4.7,WC-229,WC231-S10,WC-231,Atomic add-and-reconcile
+P5.1,WC-229,P1.1,WC-229,declared
+P5.2,WC-229,P1.2,WC-229,declared
+P5.3,WC-229,P1.4,WC-229,declared
+P5.4,WC-229,P1.4,WC-229,declared
+P5.4,WC-229,P3.3,WC-229,declared
+P5.4,WC-229,P6.1,WC-229,declared
+P5.5,WC-229,P0.1,WC-229,declared
+P6.1,WC-229,P0.2,WC-229,declared
+P6.1,WC-229,P6.8,WC-229,declared
+P6.10,WC-229,P0.3,WC-229,declared
+P6.10,WC-229,P0.4,WC-229,declared
+P6.11,WC-229,G-04-066,ADR gate,ADR acceptance gate
+P6.11,WC-229,P6.1,WC-229,declared
+P6.11,WC-229,P6.7,WC-229,declared
+P6.11,WC-229,P6.8,WC-229,declared
+P6.2,WC-229,P6.1,WC-229,declared
+P6.3,WC-229,P0.3,WC-229,declared
+P6.3,WC-229,P2.3,WC-229,declared
+P6.3,WC-229,P3.2,WC-229,declared
+P6.3,WC-229,P4.6,WC-229,declared
+P6.3,WC-229,P5.5,WC-229,declared
+P6.3,WC-229,P6.10,WC-229,declared
+P6.3,WC-229,P6.2,WC-229,declared
+P6.4,WC-229,P0.1,WC-229,declared
+P6.5,WC-229,P0.1,WC-229,declared
+P6.6,WC-229,P0.4,WC-229,declared
+P6.6,WC-229,WC230-S01,WC-230,Lifecycle: P6.6 consumes the WC-230 termination event
+P6.6,WC-229,WC230-S02,WC-230,Lifecycle: election state
+P6.6,WC-229,WC230-S03,WC-230,Lifecycle: credits
+P6.6,WC-229,WC230-S04,WC-230,Lifecycle: skill removal
+P6.6,WC-229,WC230-S06,WC-230,Lifecycle: grace and suspension
+P6.6,WC-229,WC230-S07,WC-230,Lifecycle: credit notes
+P6.6,WC-229,WC230-S08,WC-230,Lifecycle: migration
+P6.7,WC-229,P0.2,WC-229,declared
+P6.7,WC-229,P6.1,WC-229,declared
+P6.8,WC-229,G-04-066,ADR gate,ADR acceptance gate
+P6.8,WC-229,P0.2,WC-229,declared
+P6.9,WC-229,G-04-074,ADR gate,ADR acceptance gate
+P6.9,WC-229,P0.4,WC-229,declared
+P6.9,WC-229,P6.6,WC-229,declared
+WC230-S02,WC-230,WC230-S01,WC-230,declared
+WC230-S03,WC-230,WC230-S01,WC-230,declared
+WC230-S04,WC-230,WC230-S01,WC-230,declared
+WC230-S05,WC-230,P6.11,WC-229,Top-up lots are produced by WC-229 P6.11
+WC230-S05,WC-230,P6.11,WC-229,declared
+WC230-S05,WC-230,WC230-S01,WC-230,declared
+WC230-S06,WC-230,WC230-S03,WC-230,declared
+WC230-S07,WC-230,WC230-S01,WC-230,declared
+WC230-S08,WC-230,WC230-S02,WC-230,declared
+WC230-S10,WC-230,WC230-S01,WC-230,declared
+WC230-S10,WC-230,WC230-S02,WC-230,declared
+WC230-S10,WC-230,WC230-S03,WC-230,declared
+WC230-S10,WC-230,WC230-S04,WC-230,declared
+WC230-S10,WC-230,WC230-S05,WC-230,declared
+WC230-S10,WC-230,WC230-S06,WC-230,declared
+WC230-S10,WC-230,WC230-S07,WC-230,declared
+WC230-S10,WC-230,WC230-S08,WC-230,declared
+WC231-S01,WC-231,G-04-068,ADR gate,ADR acceptance gate
+WC231-S01,WC-231,WC231-S02,WC-231,declared
+WC231-S02,WC-231,G-04-068,ADR gate,ADR acceptance gate
+WC231-S03,WC-231,G-04-068,ADR gate,ADR acceptance gate
+WC231-S03,WC-231,WC231-S01,WC-231,declared
+WC231-S03,WC-231,WC231-S02,WC-231,declared
+WC231-S04,WC-231,G-04-069,ADR gate,ADR acceptance gate
+WC231-S04,WC-231,WC231-S01,WC-231,declared
+WC231-S05,WC-231,WC231-S01,WC-231,declared
+WC231-S06,WC-231,WC231-S01,WC-231,declared
+WC231-S07,WC-231,G-04-068,ADR gate,ADR acceptance gate
+WC231-S08,WC-231,WC231-S07,WC-231,declared
+WC231-S09,WC-231,WC231-S07,WC-231,declared
+WC231-S10,WC-231,G-04-068,ADR gate,ADR acceptance gate
+WC231-S10,WC-231,WC231-S07,WC-231,declared
+WC231-S10,WC-231,WC231-S08,WC-231,declared
+WC231-S11,WC-231,WC231-S01,WC-231,declared
+WC231-S11,WC-231,WC231-S02,WC-231,declared
+WC231-S11,WC-231,WC231-S03,WC-231,declared
+WC231-S11,WC-231,WC231-S04,WC-231,declared
+WC231-S11,WC-231,WC231-S05,WC-231,declared
+WC231-S11,WC-231,WC231-S06,WC-231,declared
+WC231-S11,WC-231,WC231-S07,WC-231,declared
+WC231-S11,WC-231,WC231-S08,WC-231,declared
+WC231-S11,WC-231,WC231-S09,WC-231,declared
+WC231-S11,WC-231,WC231-S10,WC-231,declared
+WC231-S12,WC-231,WC231-S01,WC-231,declared
