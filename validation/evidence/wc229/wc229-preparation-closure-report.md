@@ -4,13 +4,13 @@
 
 | Item | Result |
 |---|---|
-| **Final contract revision** | WC-229 revision 3; contract digest `f52edb9922f049b561e499c292570feb9cf8e22013b2d9608bc3a43e5250c02e` (recorded in the ledger, validated) |
-| **Stories and requirements** | WC-229: 46 stories, 54 requirements (R001 to R054; 8 governance rules apply to every workstream). WC-230: 10 stories and requirements. WC-231: 11 stories and requirements. All three ledgers validate |
-| **Acceptance coverage** | 336 acceptance rows (305 bound, 14 verified replacement cases WC229-T-EARLY-01 to 14, 13 open historical AC001 to AC013 preserved as unresolved provenance, 4 replaced by the GST tests); 67 story bindings: 62 with at least one positive and one failure case, fixture, mechanism and evidence location; 5 (P0.1 to P0.4, P2.4) with defined completion evidence; 32 fixtures specified. Mechanism paths are locations the implementation will author |
+| **Final contract revision** | WC-229 revision 4 (independent review IR3 closure); digests are recorded in each ledger and validated (`sha256sum` of the contract) |
+| **Stories and requirements** | WC-229: 47 stories, 55 requirements (R001 to R055; 8 governance rules apply to every workstream). WC-230: 10 stories and requirements. WC-231: 12 stories and requirements. All three ledgers validate |
+| **Acceptance coverage** | 384 acceptance rows; AC001 to AC013 (OPEN_UNBOUND) and AC059 to AC062 (REPLACED) are excluded from executable coverage; 69 story bindings: 63 adequate, 6 governance completion evidence; 211 atomic obligations (`wc229-acceptance-coverage-report.md`). Mechanism paths are locations the implementation will author |
 | **Competency and skill coverage** | 23 competencies and 41 skills bound; each skill has a governed disposition (19 retain with shared expertise, 11 retain and extend expertise, 6 retain and review existing expertise, 3 retain with a domain-neutral default, 2 retain outside the 23-competency lens); 20 business profiles accounted for |
 | **Expertise scope (initial)** | 7 shared packs, 6 archetype packs, 20 business-type appendices, 6 existing entries to review, 13 new skill-specific entries, 3 domain-neutral defaults; not fixed architecture; sourcing deferred |
-| **Corrective contract dependencies** | P6.6 depends on WC-230; P4.6 and P4.7 depend on WC-231; WC-230 S05 depends on WC-229 P6.8 top-up; the three contracts share SF-1 to SF-6 and one regression run |
-| **Commercial verification status** | Read-back done at source `eef75e34d`: no live DMA price, no measured cost, no payment-fee rate; Thread Catalog markup is a cost buffer; margin formula already on GST-exclusive revenue; minimum margin is a 55 percent seed. Model reconciled: package quantities **unchanged and provisional**; Runner and Winner keep 60 percent in every sensitivity scenario; **Starter is thin** (59.39 percent under the combined catalogue and trial-rate sensitivity). 27 parameters classed in the assumptions register (5 unresolved) |
+| **Corrective contract dependencies** | P6.6 consumes WC-230 S01 to S04 and S06 to S08; WC-230 does not depend on P6.6; WC-230 S05 depends on WC-229 P6.11 (P6.8 is the feasibility spike only); P4.6 and P4.7 depend on WC-231; graph in `wc229-cross-contract-dependency-graph.md` |
+| **Commercial verification status** | Read-back done at source `eef75e34d`: no DMA price in the repository (deployed prices unread), no measured cost, no payment-fee rate; Thread Catalog markup is a cost buffer; margin formula already on GST-exclusive revenue; minimum margin is a 55 percent seed. Model reconciled: package quantities **unchanged and provisional**; Runner and Winner keep 60 percent in every sensitivity scenario; **Starter is thin** (59.39 percent under the combined catalogue and trial-rate sensitivity). 27 parameters classed in the assumptions register (5 unresolved) |
 | **Institutional conformance status** | EA, CSA, CBA and Constitutional Analyst determinations integrated; M1 to M5 and M7 resolved, M6 awaits the margin Founder Action; INV-01 to INV-26 with INV-13 amended; Constitutional Analyst findings carried (D2 and D4 correction, lesson-storage correction, hold-only typing, top-up and coupon conditions, urgent advisory, pillar route); ADR texts proposed for exact-text review, none accepted; instruments I-1 to I-12 drafts |
 | **Founder decisions** | 44 of 44 dispositions recorded accurately (principles, placeholders, scopes, deferrals, investigations, reserved); 195 historical identifiers mapped |
 
@@ -34,8 +34,9 @@ Qualification: WC-228 gates A12, A3, B8, C7 and expertise review (G-18); determi
 | Check | Result |
 |---|---|
 | `wc229_traceability --check`, `wc229_csa_register --check`, `wc229_cba_model --check` and `--check-doc`, `wc229_founder_package --check`, `wc229_workstream_map --check` | all current |
-| `wc229_contract_simulation --check` | PASS, 0 failures, 46 stories, 54 requirements, ledger digest matches the contract |
-| `validate_requirement_ledger.py` for WC-229, WC-230, WC-231 | passed (54, 10, 11 requirements) |
+| `wc229_contract_simulation --check` | PASS, 0 failures, 47 stories, 55 requirements, ledger digest matches the contract |
+| `validate_requirement_ledger.py` for WC-229, WC-230, WC-231 | passed (55, 10, 12 requirements) |
+| `wc229_run_all.sh --check`, `wc229_consistency_check`, `wc229_financial_state --check`, dependency graph | PASS; graph acyclic (73 nodes) |
 | `ruff format --check`, `ruff check`, `mypy --strict` on `scripts/professional_evaluation/wc229_*.py` | format and lint clean; mypy clean except the existing missing YAML stub note in `wc229_contract_simulation.py` (unchanged) |
 | CSV shape checks for the new registers | passed |
 | Stale-term scan of controlling artifacts | only marked-history occurrences remain |

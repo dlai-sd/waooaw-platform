@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-230
 contract_path: work-contracts/WC-230-employment-lifecycle-pro-rata-conformance.md
-contract_digest: bd60ca3ca7a973cfea3a30398dde39514cbff8cd9355288263fcf46d6ca7c76d
+contract_digest: 8c8591ed234f2115081b8b3d243a3b548c87f90d0bbf54e188a2891c22d5125b
 implementation_scope: true
 result: PLANNED
 

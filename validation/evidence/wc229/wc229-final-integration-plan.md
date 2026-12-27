@@ -124,7 +124,7 @@ The plan is reviewed by the Founder before productive code begins only if the Fo
 | WS-9 Professional assets and skill content | DMA | P1.2, P1.3, P1.5, P1.9, P5.1 to P5.4 | Expertise programme (WD-28); domain-neutral defaults first |
 | WS-10 Qualification and evaluation | evaluation | P6.3, P6.10 | After deterministic gates; paid runs need WD-32 |
 | WS-X Governance rules | all | WC229-R033 to R038, R053, R054 | Apply to every workstream; checked at each review |
-Machine-checked map: `registers/implementation-workstream-map.csv` (54 rows: 46 stories and 8 rules) from `scripts/professional_evaluation/wc229_workstream_map.py`; the check fails if a story or requirement is missing, duplicated or unassigned.
+Machine-checked map: `registers/implementation-workstream-map.csv` (55 rows: 47 stories and 8 rules) from `scripts/professional_evaluation/wc229_workstream_map.py`; the check fails if a story or requirement is missing, duplicated or unassigned. Preparation sequence (IR3-46): independent review closure, preparation-only pull request, CI and governance checks, Founder merge approval, merge, a recorded merged-main baseline, then separate implementation authorisation; merging issues no instrument. P6.8 is the feasibility spike; production capacity is P6.11 (EM-6a applies).
 
 ### 8.4 Shared foundations and parallel execution
 | Foundation | Content | Consumed by |

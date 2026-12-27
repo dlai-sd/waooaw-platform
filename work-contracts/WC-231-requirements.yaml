@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-231
 contract_path: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md
-contract_digest: b40ae43b449a4febbf264acfbbf6c85df151fce5e3731aa0fdc587bdf9d5c7b4
+contract_digest: 894339674bd8778a0d62095c3035db9dec5c8502896c5670c391849bc2df6b9d
 implementation_scope: true
 result: PLANNED
 
@@ -79,3 +79,9 @@ requirements:
     observable_outcome: Existing WC-213 suites pass; rollback never deletes evidence nor writes text back into the ledger
     test_path_or_plan: tests/business-platform.Tests/Wc231RegressionTests.cs (WC231-T15, T22)
     dependencies: WC231-R001 to WC231-R010
+  - <<: *defaults
+    requirement_id: WC231-R012
+    source: Independent review IR3-05
+    observable_outcome: The digest of lesson text lives only in the erasable payload store and is erased with it; the ledger holds only a random payload reference and no content-derived value
+    test_path_or_plan: tests/business-platform.Tests/Wc231LessonStorageTests.cs (WC231-T28, T34)
+    dependencies: WC231-R001

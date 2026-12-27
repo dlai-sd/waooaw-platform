@@ -813,7 +813,12 @@ def build(research: Path) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--research", type=Path, default=None, help="optional extracted bundle; default is the committed, checksum-verified archive")
+    parser.add_argument(
+        "--research",
+        type=Path,
+        default=None,
+        help="optional extracted bundle; default is the committed, checksum-verified archive",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")

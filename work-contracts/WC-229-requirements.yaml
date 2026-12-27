@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-229
 contract_path: work-contracts/WC-229-dma-professional-competency-upgrade.md
-contract_digest: f52edb9922f049b561e499c292570feb9cf8e22013b2d9608bc3a43e5250c02e
+contract_digest: 31081a9c23ead30c0dd28d97d549d52c8f7a157b79bfd1153e53a553a6000a22
 implementation_scope: true
 result: PLANNED
 
@@ -269,7 +269,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC229-R050
     source: Independent review F19, F21, F22, F25; specification T16
-    observable_outcome: Packages are authorised only when worst-case cost at declared hard ceilings is within the cap (60 percent minimum margin on GST-exclusive revenue, no override); the refuse-hold-remedy ladder is enforced; capacity is pooled, weighted and paced by exposure; cost events and a typed hold-only estimate never double count; uncertain exposure persists after expiry; D7 top-ups carry a configurable limit; ENFORCE is the only production mode and rollback switches the capability off; package quantities stay provisional
+    observable_outcome: The billing feasibility spike (tests CT-C01 to CT-C09, no production dependency) proves on a copy of the schema that the refuse-hold-remedy ladder, per-activity hard ceilings, ENFORCE-only mode, the typed hold-only estimate, persistent uncertain exposure and the 60 percent minimum margin on GST-exclusive revenue hold with no override; a failed spike blocks only dependent stories; package quantities stay provisional
     test_path_or_plan: WBE and PR tests per package fixture; test that no cost-bearing step runs without rate, hold and cap check
     initial_state: Founder-reserved
   - <<: *defaults
@@ -294,3 +294,9 @@ requirements:
     observable_outcome: Implementation follows a strategic plan covering the whole authorised programme, consolidated workstreams with shared foundations, requirement-level traceability to workstream, components, evidence, acceptance, qualification and final disposition, a consolidated Docker programme (no routine per-story cycles; early Docker only for the authorised P6.8 spike or a documented material dependency), root-cause defect resolution and final regression, qualification only after deterministic gates, and PIE ownership of the outcome across WC-229, WC-230 and WC-231
     test_path_or_plan: Workstream map check (scripts/professional_evaluation/wc229_workstream_map.py --check) and the author review; Docker programme evidence at implementation
     initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R055
+    source: Independent review IR3-13 to IR3-18, IR3-29; specification Part III CM-05 to CM-16
+    observable_outcome: Production pooled capacity uses a conservative configuration-time floor (never realised cost); exposure is counted in disjoint states (open, partial, uncertain, late, excess) and never twice; D7 top-up lots recognise revenue in proportion to consumption with a 40 percent cap increment and a refund reducing revenue once; D6 statistical sizing is separate from enforceable hard ceilings (attempts, tokens, media calls, steps); essential and urgent platform costs are attributed with a worst-case provision and never block rights; a late success after a write-off is a finance event and the artifact is quarantined until current-authority revalidation; Starter approval is blocked and the 81-unit pool is not activated until compliant economics are shown
+    test_path_or_plan: Cases CT-F03 to CT-F10 and CT-F17 to CT-F27 (billing-engine and business-platform suites) after the P6.8 spike passes
+    initial_state: Founder-reserved

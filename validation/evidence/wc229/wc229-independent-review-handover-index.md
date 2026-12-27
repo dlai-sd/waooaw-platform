@@ -5,7 +5,8 @@ One index of the controlling artifacts and the evidence the independent reviewer
 ## 1. Read these, in this order
 | # | Artifact | Purpose |
 |---|---|---|
-| 1 | `work-contracts/WC-229-dma-professional-competency-upgrade.md` and `WC-229-requirements.yaml` | Controlling contract: 46 stories, 54 requirements, digest-bound |
+| 1 | `work-contracts/WC-229-dma-professional-competency-upgrade.md` and `WC-229-requirements.yaml` | Controlling contract: 47 stories, 55 requirements, digest-bound |
+| 1a | `registers/independent-review-r3-disposition.csv`, `wc229-cross-contract-dependency-graph.md`, `wc229-financial-state-specification.md`, `wc229-acceptance-coverage-report.md`, `wc229-reproducibility-procedure.md` | Independent review IR3 closure (52 findings) |
 | 2 | `architecture/reference/components/dma-professional-competency-wc229-specification.md` **Part III** (Parts I and II are history where Part III differs; banners mark each superseded section) | Complete target and final integrated rules (PI-01 to PI-12, CM-01 to CM-30) |
 | 3 | `work-contracts/WC-230-*.md` and `WC-231-*.md` with their ledgers | Corrective contracts |
 | 4 | `validation/evidence/wc229/wc229-founder-decision-integration-report.md` and `registers/founder-decision-record.csv` | The Founder's 44 dispositions and what stays open |
@@ -18,7 +19,7 @@ One index of the controlling artifacts and the evidence the independent reviewer
 | What exists today? | `wc229-technical-investigation-report.md`, `wc229-commercial-readback-report.md` (source `eef75e34d`) |
 | Are all commercial numbers honest? | `registers/commercial-assumptions-register.csv`, `registers/cba-commercial-model.json` (`readBack` block) |
 | Is every story testable? | `registers/story-acceptance-binding.csv`, `registers/csa-acceptance-traceability.csv`, `registers/csa-fixtures.csv`, `registers/csa-early-case-verification.csv` |
-| Is every story accountable? | `registers/implementation-workstream-map.csv` (54 rows) |
+| Is every story accountable? | `registers/implementation-workstream-map.csv` (55 rows) |
 | Are the six cores bound without parallel mechanisms? | `registers/six-core-integration-register.csv`; `registers/pillar-conformance-register.csv` |
 | Is the professional complete? | `registers/competency-register.csv`, `registers/skill-disposition-register.csv`, `registers/cba-expertise-authoring-register.csv`, `registers/csa-skill-binding-register.csv` |
 | Are findings and decisions closed? | `registers/finding-disposition.csv` (F01 to F40), `registers/cba-r-disposition*.csv`, `registers/ea-disposition.csv`, `registers/ca-conformance-register.csv`, `registers/founder-decision-crosswalk.csv` (195 mappings) |

@@ -89,6 +89,7 @@ M: dict[str, tuple[str, str, str, str, str]] = {
     "P6.6": ("WS-3", "WS-2", "BP;WBE;DMA", "SF-4", "WD-01;WD-02;WD-03;WD-41"),
     "P6.7": ("WS-2", "WS-3", "WBE;PR", "SF-1", "WD-07;WD-08;WD-09"),
     "P6.8": ("WS-2", "WS-3", "WBE;PR", "SF-1", "WD-42;WD-10;WD-11;WD-13"),
+    "P6.11": ("WS-2", "WS-3", "WBE;PR", "SF-1", "WD-42;WD-10;WD-11;WD-13"),
     "P6.9": ("WS-5", "WS-3;WS-4", "Web;BP;PR", "SF-5", "WD-18;WD-19"),
     "P6.10": ("WS-10", "", "Evaluation", "SF-6", "WD-31;WD-32"),
 }
