@@ -81,3 +81,16 @@ def test_an_interval_that_ends_before_it_starts_or_a_nan_value_cannot_be_a_measu
         Measurement("m", "u", "p", DAY0, DAY0, 1)
     with pytest.raises(ValueError):
         week(0, float("nan"))
+
+
+def test_an_outcome_counts_for_a_goal_only_on_the_same_population_and_kind_of_count_when_both_say_them() -> None:
+    from intelligence.goal_progress import accept_outcome
+
+    now = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    goal = {"id": "g1", "measure": "bookings", "unit": "bookings", "skill": "S", "population": "all customers", "countKind": "incremental", "confirmedAt": "2026-12-01T00:00:00+00:00", "cadence": "WEEKLY"}
+    outcome = {"goalRef": "g1", "metric": "bookings", "unit": "bookings", "value": 12, "computedAt": "2026-12-19T00:00:00+00:00", "population": "all customers", "countKind": "incremental"}
+    assert accept_outcome(goal, outcome, now) == (True, "")
+    assert accept_outcome(goal, {**outcome, "population": "walk-ins"}, now) == (False, "POPULATION_MISMATCH")
+    assert accept_outcome(goal, {**outcome, "countKind": "cumulative"}, now) == (False, "COUNT_KIND_MISMATCH")
+    stated_only_by_the_goal = {k: v for k, v in outcome.items() if k not in ("population", "countKind")}
+    assert accept_outcome(goal, stated_only_by_the_goal, now) == (True, "")  # an outcome that does not say leaves the check where it was
