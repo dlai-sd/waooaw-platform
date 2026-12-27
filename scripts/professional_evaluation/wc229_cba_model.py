@@ -27,6 +27,9 @@ DOC = ROOT / "validation/evidence/wc229/wc229-cba-institutional-response.md"
 
 GST = 18
 CALL = 540
+AUTO_ATTEMPTS = (
+    2  # ADR-066 section 4: the initial attempt plus one controlled retry; a third needs the owner's yes and is a new PWU (EA M4)
+)
 IMAGE = 230
 CLIP = 1725
 AVATAR_MIN = 1438
@@ -52,12 +55,12 @@ PWU_ACTIVITIES: list[tuple[str, str, int, int]] = [
     ("BRAND_OPTIONS", "S06", 8 * CALL, 1),
     ("CALENDAR_REVISION", "S07", 4 * CALL, 1),
     ("POST_DRAFT", "S08", 4 * CALL, 1),
-    ("IMAGE", "S08", 3 * (IMAGE + CALL), 1),
+    ("IMAGE", "S08", AUTO_ATTEMPTS * (IMAGE + CALL), 1),
     ("SCREENPLAY", "S08", 6 * CALL, 1),
     ("PRINT_PIECE", "S08", 6 * CALL, 2),
-    ("REEL", "S08", 2 * CLIP + 6 * CALL, 2),
+    ("REEL", "S08", AUTO_ATTEMPTS * CLIP + 6 * CALL, 2),
     ("VOICE_NARRATION", "S08", 4 * CALL, 3),
-    ("AVATAR_MINUTE", "S08", 2 * AVATAR_MIN + 6 * CALL, 3),
+    ("AVATAR_MINUTE", "S08", AUTO_ATTEMPTS * AVATAR_MIN + 6 * CALL, 3),
     ("CAMPAIGN_PLAN", "S10", 10 * CALL, 1),
     ("CAMPAIGN_CLOSING_DIGEST", "S10", 5 * CALL, 1),
     ("PAID_MEDIA_TEST_DESIGN", "S11", 8 * CALL, 1),
@@ -300,8 +303,8 @@ def competency_map() -> list[dict[str, Any]]:
     return rows
 
 
-def topup() -> dict[str, Any]:
-    """Smallest whole-rupee price for a 50-PWU pack that keeps 60 percent margin after the payment fee and a contingency for non-model costs."""
+def topup_fixed_pack_withdrawn() -> dict[str, Any]:
+    """The revision-2 fixed 50-PWU pack (INR 865). Retained only as the withdrawn proposal: EA M2 and ADR-066 section 8 (D7) require a price-led pack."""
     units = 50
     base_cost = units * PWU_PAISE
     out: dict[str, Any] = {"packUnits": units, "ceilingCostPaise": base_cost}
@@ -339,6 +342,250 @@ def topup() -> dict[str, Any]:
         "marginPct": round((net_paise(75000) - base_cost - 75000 * PAYMENT_PCT // 100) * 100 / net_paise(75000), 2),
     }
     return out
+
+
+TOPUP_PRICE_PCT = (
+    25  # ADR-066 section 8 (Founder decision D7): a top-up costs 25 percent of the monthly hire; contents are derived
+)
+D6_UPLIFT_PCT = 150  # ADR-066 section 9 (D6): allowance is the reverse-journey estimate plus 50 percent
+D6_MIN_SAMPLE = 30  # settled activities per activity and package version before a measured estimate replaces the assumed ceiling
+
+
+def topup_derived() -> dict[str, Any]:
+    """D7: price is 25 percent of the monthly hire; contents are the largest PWU count that keeps 60 percent after the payment fee and a contingency."""
+    per_unit = PWU_PAISE * (100 + TOPUP_CONTINGENCY_PCT) // 100
+    tiers: dict[str, Any] = {}
+    for name, t in TIERS.items():
+        tiers[name] = _pack(t["gross"] * TOPUP_PRICE_PCT // 100, per_unit)
+        tiers[name]["monthlyHireInr"] = t["gross"] // 100
+    sweep = {fee: _pack(fee * 100 * TOPUP_PRICE_PCT // 100, per_unit) for fee in (5000, 7500, 10000, 12500, 15000, 17500, 20000)}
+    return {
+        "rule": "price = 25 percent of the monthly hire (GST-inclusive); contents = largest whole PWU count with margin at least 60 percent on GST-exclusive revenue after the 2 percent payment fee and a 10 percent contingency on ceiling cost; derived at purchase, recorded on the purchase, never a stored table",
+        "perUnitCostWithContingencyPaise": per_unit,
+        "tiers": tiers,
+        "feeSweep": {str(k): v for k, v in sweep.items()},
+        "withdrawn": {
+            "fixedPackInr": 865,
+            "units": 50,
+            "reason": "price-led rule D7 prevails (EA M2); the fixed pack also had a different price from 25 percent of any package fee",
+        },
+    }
+
+
+def _pack(price_paise: int, per_unit: int) -> dict[str, Any]:
+    net = net_paise(price_paise)
+    payment = price_paise * PAYMENT_PCT // 100
+    units = max(0, (net * 40 // 100 - payment) // per_unit)
+    cost = units * per_unit + payment
+    return {
+        "priceInr": price_paise // 100,
+        "netPaise": net,
+        "pwu": units,
+        "costPaise": cost,
+        "marginPct": round((net - cost) * 100 / net, 2),
+        "meetsFloor": (net - cost) * 100 >= 60 * net,
+        "pricePerPwuInr": round(price_paise / 100 / units, 2) if units else 0.0,
+        "periodCostCapIncreasePaise": net * CAP_PCT // 100,
+    }
+
+
+def d6_basis(pool: dict[str, Any]) -> dict[str, Any]:
+    """M3: how ADR-066 D6 (estimate plus 50 percent) and the margin-capacity bound (WBE-3) combine. Illustrative until the read-back."""
+    illustration = {}
+    for a, v in PWU.items():
+        estimate = v["ceilingPaise"] * EXPECTED_USE_PCT // 100
+        d6_ceiling = min(v["ceilingPaise"], estimate * D6_UPLIFT_PCT // 100)
+        illustration[a] = {
+            "assumedCeilingPaise": v["ceilingPaise"],
+            "assumedWeight": v["weight"],
+            "illustrativeEstimatePaise": estimate,
+            "illustrativeD6CeilingPaise": d6_ceiling,
+            "illustrativeWeightIfMeasured": max(1, math.ceil(d6_ceiling / PWU_PAISE)),
+        }
+    coverage = {tier: {a: round(pool[tier]["poolPwuPhase1And2"] / d, 2) for a, d in ARCH_DEMAND_PWU.items()} for tier in TIERS}
+    return {
+        "rule": "Activity level: ceiling = the lesser of the assumed hard ceiling and 1.5 times the measured reverse-journey estimate; weight = ceiling divided by INR 5.00, rounded up. Pool level: the pool is the margin-capacity bound (WBE-3). Component call-equivalent allowances: the lesser of the D6 allowance and the margin bound. A measured value can only lower a weight, which gives an existing customer more work for the same PWU and lowers cost per PWU; a reduction of any customer-facing allowance applies to new package versions only, because a cut for an existing customer is a price change (C-090).",
+        "measurementBasis": {
+            "source": "append-only per-reservation cost events (reservation id, thread id, units, paise) at settle, including failed and uncertain attempts of the same journey",
+            "estimate": "mean actual journey cost per activity per package version",
+            "minimumSample": D6_MIN_SAMPLE,
+            "fallbackBelowSample": "the assumed hard ceiling stays; the pool stays provisional",
+            "estimateIdRecordedOnComponent": "ASSUMED-CBA-REV3 until a measured estimate id replaces it",
+        },
+        "illustrativeNotAdopted": illustration,
+        "poolCoverageOfAssumedDemand": coverage,
+    }
+
+
+def cost_accounting() -> dict[str, Any]:
+    """Customer consumption (PWU, clamped at the hold) and actual delivery cost (thread cost events) are separate ledgers; the proxy is a hold, never a cost."""
+    hold_pwu = PWU["IMAGE"]["weight"]
+    proxy_ceiling = hold_pwu * PWU_PAISE
+    cases = {
+        "delivered_one_attempt": {
+            "customerPwuConsumed": hold_pwu,
+            "actualCostPaise": IMAGE + CALL,
+            "overrunPaise": 0,
+            "cause": "NONE",
+        },
+        "delivered_second_attempt": {
+            "customerPwuConsumed": hold_pwu,
+            "actualCostPaise": 2 * (IMAGE + CALL),
+            "overrunPaise": 0,
+            "cause": "NONE",
+        },
+        "failed_platform_fault": {
+            "customerPwuConsumed": 0,
+            "pwuRestored": hold_pwu,
+            "actualCostPaise": IMAGE + CALL,
+            "overrunPaise": 0,
+            "cause": "FAILED_ATTEMPT_COST",
+        },
+        "provider_charge_above_ceiling": {
+            "customerPwuConsumed": hold_pwu,
+            "actualCostPaise": 2 * (IMAGE + CALL) + 760,
+            "overrunPaise": 760,
+            "cause": "OVERRUN_ABSORBED",
+            "note": "customer consumption is clamped at the hold; the actual cost is recorded in full, the allocation is fenced and the overrun is alerted, never hidden",
+        },
+        "uncertain_outcome": {
+            "customerPwuConsumed": hold_pwu,
+            "actualCostPaise": 0,
+            "exposureAtCeilingPaise": proxy_ceiling,
+            "cause": "UNCERTAIN_PENDING",
+        },
+        "late_success_after_expiry": {
+            "customerPwuConsumed": 0,
+            "actualCostPaise": IMAGE + CALL,
+            "overrunPaise": 0,
+            "cause": "LATE_SETTLEMENT",
+        },
+    }
+    period = {
+        "openReservedCeilingPaise": proxy_ceiling,
+        "settledActualPaise": IMAGE + CALL,
+        "periodExposurePaise": proxy_ceiling + IMAGE + CALL,
+        "rule": "period exposure = settled actual of closed reservations + reserved ceiling of open reservations; settle releases the ceiling and adds the actual; the proxy is never added to the actual of the same reservation",
+    }
+    return {
+        "proxyPerPwuPaise": PWU_PAISE,
+        "holdExample": {"activity": "IMAGE", "weight": hold_pwu, "reservedCeilingPaise": proxy_ceiling},
+        "cases": cases,
+        "periodExposureExample": period,
+        "doubleCountRule": "the Thread Catalog price proxy prices the estimate and the hold only; the margin ledger and the period cost record sum thread cost events, so no reservation is costed twice",
+    }
+
+
+def continuity_costs(pool: dict[str, Any]) -> dict[str, Any]:
+    """M7: continuity runs at the tier AD-022 permits for its prompt class. Sensitivity if that tier costs more than the assumed planner call."""
+    out: dict[str, Any] = {}
+    for name, t in TIERS.items():
+        net = net_paise(t["gross"])
+        cont = t["continuity_calls"] * CALL
+        conv = t["conv_calls"] * CALL
+        row: dict[str, Any] = {
+            "continuityCeilingPaise": cont,
+            "conversationEnvelopePaise": conv,
+            "essentialCommunicationCostPaise": 0,
+        }
+        for pct in (100, 150, 200):
+            extra = (cont + conv) * (pct - 100) // 100
+            row[f"tierCostFactor{pct}ExtraPaise"] = extra
+            row[f"tierCostFactor{pct}ExtraMarginPointsOnNet"] = round(extra * 100 / net, 2)
+        p = pool[name]
+        slack = p["capPaise"] - (p["fixedPaise"] + p["duties"]["total"] + p["poolPwuPhase1And2"] * PWU_PAISE)
+        row["slackToFloorPaise"] = slack
+        row["maxTierCostFactorPctKeepingFloor"] = 100 + slack * 100 // (cont + conv)
+        out[name] = row
+    return out
+
+
+def expertise_register() -> list[dict[str, str]]:
+    """Content-authoring requirement for each of the 41 skills; derived from the committed CSA skill-binding register."""
+    import csv
+
+    path = ROOT / "validation/evidence/wc229/registers/csa-skill-binding-register.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        skills = list(csv.DictReader(handle))
+    specific = {
+        "PAID_MEDIA_MANAGEMENT": "platform policy, budget safety, no assumed spend",
+        "WHATSAPP_BUSINESS_ENGAGEMENT": "template, 24-hour window, opt-in and STOP rules",
+        "EMAIL_MARKETING": "consent, deliverability, unsubscribe",
+        "CRISIS_COMMUNICATIONS": "holding statements, escalation, no admission of liability",
+        "REPUTATION_AND_RESPONSE": "review reply doctrine, defamation and platform rules",
+        "LEAD_MANAGEMENT": "enquiry handling, escalation classes, consent",
+        "BOOKING_PAYMENT_AND_CATALOGUE": "slot and payment request rules, refunds wording",
+        "WEBSITE_DEVELOPMENT": "page copy, structure, accessibility, change package",
+        "CUSTOMER_PROFILING": "profiling questions and evidence discipline",
+        "LISTINGS_AND_CITATIONS": "listing consistency and citation sources",
+        "ACCOUNT_SETUP_AND_HEALTH": "account verification and health checks",
+        "LOCAL_LEAD_SOURCES": "local source discovery and ranking",
+        "VISUAL_AND_VIDEO_CONTENT": "visual craft, text-in-image, rights",
+        "SCREENPLAY_AND_NARRATION": "script and narration craft, claims",
+        "GENERATIVE_ENGINE_OPTIMISATION": "answer-engine content patterns",
+        "REVENUE_ATTRIBUTION": "attribution limits and honest claims",
+        "ADVANCED_CREATIVE_OPTIMIZATION": "experiment validity",
+        "AGENCY_OPERATIONS": "multi-client isolation rules",
+        "MULTI_LOCATION_OPERATIONS": "per-location facts and isolation",
+    }
+    shared_of = {
+        "S01": "SH-STRATEGY",
+        "S02": "SH-STRATEGY",
+        "S03": "SH-STRATEGY",
+        "S04": "SH-STRATEGY",
+        "S10": "SH-STRATEGY",
+        "S22": "SH-STRATEGY",
+        "S06": "SH-CREATIVE",
+        "S07": "SH-CREATIVE",
+        "S08": "SH-CREATIVE",
+        "S09": "SH-CREATIVE",
+        "S05": "SH-PRESENCE",
+        "S12": "SH-PRESENCE",
+        "S13": "SH-PRESENCE",
+        "S11": "SH-MEASURE",
+        "S15": "SH-MEASURE",
+        "S19": "SH-MEASURE",
+        "S20": "SH-MEASURE",
+        "S21": "SH-MEASURE",
+        "S14": "SH-CONVERSATION",
+        "S23": "SH-CONVERSATION",
+        "S16": "SH-RETENTION",
+        "S17": "SH-RETENTION",
+        "S18": "SH-RETENTION",
+    }
+    external = {"S09", "S11", "S14", "S16", "S17", "S23", "S13"}
+    rows: list[dict[str, str]] = []
+    for s in skills:
+        comps = [c for c in s["competencies"].split(";") if c.startswith("S")]
+        packs = sorted({shared_of[c] for c in comps if c in shared_of})
+        if any(c in external for c in comps) or s["skill_id"] in specific:
+            packs.append("SH-COMPLIANCE-IN")
+        sid = s["skill_id"]
+        if s["expertise_entry"] == "YES":
+            cls = "SKILL_ENTRY_EXISTS_REVIEW_REQUIRED"
+        elif sid in specific:
+            cls = "SKILL_SPECIFIC_REQUIRED"
+        else:
+            cls = "SHARED_ONLY_UNTIL_GOLD_CASES_FAIL"
+        industry = (
+            "DOMAIN_NEUTRAL_DEFAULT_REQUIRED"
+            if "DEFAULT_L3_IS_BEAUTY_ARTIST_DOMAIN" in s["gaps"]
+            else "ARCHETYPE_PACK_PER_BUSINESS_TYPE"
+        )
+        rows.append(
+            {
+                "skill_id": sid,
+                "competencies": s["competencies"],
+                "l4_layer_present": "YES" if s["l4_layer_names"] else "NO",
+                "expertise_entry_today": s["expertise_entry"],
+                "expertise_class": cls,
+                "skill_specific_focus": specific.get(sid, ""),
+                "shared_packs": ";".join(packs) or "NONE",
+                "industry_requirement": industry,
+                "competence_proof": "NOT_ESTABLISHED_BY_L4_PRESENCE",
+            }
+        )
+    return rows
 
 
 def credits_by_work_state(pool: dict[str, Any]) -> dict[str, Any]:
@@ -393,6 +640,7 @@ def stress(pool: dict[str, Any]) -> list[dict[str, Any]]:
             credit_pct: int = 0,
             extra_payment_pct: int = 0,
             enforce: bool = True,
+            overrun_pct: int = 0,
             *,
             t: dict[str, int] = t,
             cap: int = cap,
@@ -403,10 +651,12 @@ def stress(pool: dict[str, Any]) -> list[dict[str, Any]]:
             net = half_up(t["gross"] * 100, 100 + gst)
             revenue = net - net * credit_pct // 100
             variable = variable_full * rate_pct // 100 + pool_cost * carried_pct // 100 * rate_pct // 100
+            # Settled provider charges above the reserved ceiling cannot be refused after the fact: the platform absorbs them (50 percent above ceiling on this share of the pool).
+            overrun = pool_cost * overrun_pct // 100 * 50 // 100
             cap_variable = cap - fixed
             unenforced = fixed + t["gross"] * extra_payment_pct // 100 + variable
             capped_variable = min(variable, cap_variable) if enforce else variable
-            cost = fixed + t["gross"] * extra_payment_pct // 100 + capped_variable
+            cost = fixed + t["gross"] * extra_payment_pct // 100 + capped_variable + overrun
             m = margin(revenue, cost) if revenue else -100.0
             return {
                 "costPaise": cost,
@@ -433,6 +683,11 @@ def stress(pool: dict[str, Any]) -> list[dict[str, Any]]:
                     rate_pct=150, gst=28, carried_pct=10, credit_pct=50, extra_payment_pct=1, enforce=False
                 ),
                 "fullCredit": scenario(credit_pct=100),
+                "overrun10pctAbsorbed": scenario(overrun_pct=10),
+                "overrun30pctAbsorbed": scenario(overrun_pct=30),
+                "combinedAdversePlusOverrun10": scenario(
+                    rate_pct=125, gst=28, carried_pct=10, credit_pct=50, extra_payment_pct=1, overrun_pct=10
+                ),
             }
         )
     return rows
@@ -607,7 +862,7 @@ def build(research: Path) -> dict[str, Any]:
     pool = pool_sizes()
     alloc = allocations(pool)
     return {
-        "schema": "waooaw.wc229-cba-commercial-model/v2",
+        "schema": "waooaw.wc229-cba-commercial-model/v3",
         "basis": "ASSUMED upper-bound unit costs; not prices; no package applied; provisional until the authorised read-back and Founder approval",
         "pwuPaise": PWU_PAISE,
         "activities": PWU,
@@ -617,7 +872,12 @@ def build(research: Path) -> dict[str, Any]:
         "pool": pool,
         "allocations": alloc,
         "workloadCosting": workload_costing(pool, alloc),
-        "topUp": topup(),
+        "topUp": topup_derived(),
+        "topUpWithdrawnFixedPack": topup_fixed_pack_withdrawn(),
+        "d6Basis": d6_basis(pool),
+        "costAccounting": cost_accounting(),
+        "continuityCosts": continuity_costs(pool),
+        "automaticAttempts": AUTO_ATTEMPTS,
         "remedies": credits_by_work_state(pool),
         "stress": stress(pool),
         "survivalSizing": survival_sizing(pool),
@@ -637,9 +897,10 @@ def check_doc(model: dict[str, Any]) -> list[str]:
             if f"**{pool[tier][key]} PWU**" not in text and f"| {pool[tier][key]} " not in text:
                 problems.append(f"{tier} pool {pool[tier][key]} missing from the response")
     top = model["topUp"]
-    for needle in (f"INR {top['recommendedPriceInr']}", f"INR {top['noContingency']['minimumPriceInr']}"):
-        if needle not in text:
-            problems.append(f"top-up figure {needle} missing")
+    for name, tier in top["tiers"].items():
+        for needle in (f"INR {tier['priceInr']:,}", f"{tier['pwu']} PWU"):
+            if needle not in text:
+                problems.append(f"top-up figure {needle} ({name}) missing")
     for row in model["launch"]:
         if f"| {row['id']} " not in text or row["launchPackage"].title() not in text:
             problems.append(f"launch row {row['id']} missing")
@@ -648,6 +909,21 @@ def check_doc(model: dict[str, Any]) -> list[str]:
         if row["launchPackage"] not in line.upper():
             problems.append(f"launch package for {row['id']} disagrees with the model")
     return problems
+
+
+def expertise_csv() -> str:
+    import csv
+    import io
+
+    rows = expertise_register()
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
+EXPERTISE_CSV = ROOT / "validation/evidence/wc229/registers/cba-expertise-authoring-register.csv"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -662,7 +938,8 @@ def main(argv: list[str] | None = None) -> int:
     text = json.dumps(model, indent=2, sort_keys=True) + "\n"
     if args.write:
         RESULT.write_text(text, encoding="utf-8")
-        print("wrote model")
+        EXPERTISE_CSV.write_text(expertise_csv(), encoding="utf-8")
+        print("wrote model and expertise register")
         return 0
     if args.check_doc:
         problems = check_doc(model)
@@ -670,6 +947,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
     if not RESULT.exists() or RESULT.read_text(encoding="utf-8") != text:
         print("STALE")
+        return 1
+    if not EXPERTISE_CSV.exists() or EXPERTISE_CSV.read_text(encoding="utf-8") != expertise_csv():
+        print("STALE expertise register")
         return 1
     print("model current")
     return 0
