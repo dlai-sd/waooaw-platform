@@ -50,7 +50,8 @@ def validate_figure(item: Mapping[str, Any], said: str, figures: Mapping[str, Co
     if set(item) - FIGURE_KEYS or not isinstance(quote, str) or not isinstance(key, str) or not isinstance(unit, str):
         return None
     quote = _normal(quote)
-    if key not in figures or unit not in figures[key] or unit not in FIGURE_UNITS:
+    full = f"figure.{key}"  # the owner point names the figure without the custody prefix; the platform adds it
+    if full not in figures or unit not in figures[full] or unit not in FIGURE_UNITS:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value or value in (float("inf"),):
         return None

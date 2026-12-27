@@ -85,6 +85,8 @@ def _figure(facts: Sequence[Any], key: str, unit: str | None = None) -> float | 
     for item in facts or ():
         if _field(item, "key") != key or str(_field(item, "kind") or "SAID") not in _FIGURE_PROVENANCE:
             continue
+        if str(_field(item, "freshness") or "CURRENT") != "CURRENT":
+            continue  # a stale figure is no longer what the owner holds true: unknown until they say it again
         raw = _field(item, "value")
         value = _number(raw.get("value")) if isinstance(raw, Mapping) else _number(raw)
         if value is None or value < 0:
@@ -127,13 +129,34 @@ def _strings(value: Any, key: str = "") -> list[str]:
     return []
 
 
+def _body_key(proposal: Mapping[str, Any]) -> str | None:
+    """Where a proposal carries its structured content: `payload` (the skill's own form) or `content` (the form the approval path takes)."""
+    for key in ("payload", "content"):
+        if isinstance(proposal.get(key), Mapping):
+            return key
+    return None
+
+
+def _body(proposal: Mapping[str, Any]) -> Mapping[str, Any]:
+    key = _body_key(proposal)
+    return proposal[key] if key else {}
+
+
+def _payload_type(proposal: Mapping[str, Any]) -> str | None:
+    body = _body(proposal)
+    found = body.get("type") or body.get("payloadType") or proposal.get("payloadType")
+    return found if isinstance(found, str) else None
+
+
 class WorkProductChecks:
     def __init__(
         self,
         checks: Sequence[Mapping[str, Any]],
         refused: Callable[[], Sequence[str]] | None = None,
         figures: Mapping[str, Sequence[str]] | None = None,
+        unclear: Callable[[], Sequence[str]] | None = None,
     ) -> None:
+        self._unclear = unclear
         self._checks = [dict(check) for check in checks if self._valid(check)]
         self._refused = refused
         # The figures this professional needs from the owner, key -> the units each allows (what an owner point may carry; see owner_points)
@@ -146,7 +169,7 @@ class WorkProductChecks:
         return (
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
-            and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic")
+            and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext")
             and check.get("outcome") in OUTCOMES
             and (check.get("outcome") != NOTE or check.get("kind") == "requiresFact")
             and isinstance(check.get("code"), str)
@@ -169,18 +192,27 @@ class WorkProductChecks:
         }
         return cls(document["checks"], refused, figures)
 
-    def with_refused(self, refused: Callable[[], Sequence[str]]) -> WorkProductChecks:
-        clone = WorkProductChecks([], refused, self.figures)
+    def with_refused(
+        self, refused: Callable[[], Sequence[str]], unclear: Callable[[], Sequence[str]] | None = None
+    ) -> WorkProductChecks:
+        clone = WorkProductChecks([], refused, self.figures, unclear)
         clone._checks = list(self._checks)
         return clone
+
+    def _unresolvedContext(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
+        """Outward work of the listed proposal kinds waits while the business could be one of several kinds that carry regulated guidance and the owner has not
+        said which: the restrictions of every candidate apply meanwhile, but safe work needs the right one, so the owner is asked first."""
+        kinds = check.get("proposalKinds")
+        if isinstance(kinds, list) and proposal.get("kind") not in kinds:
+            return False
+        return bool(self._unclear and self._unclear())
 
     @staticmethod
     def _applies(check: Mapping[str, Any], proposal: Mapping[str, Any]) -> bool:
         wanted = check.get("payloadType")
         if wanted in (None, "*"):
             return True
-        payload = proposal.get("payload")
-        return isinstance(payload, Mapping) and payload.get("type") == wanted
+        return bool(_payload_type(proposal) == wanted)
 
     @staticmethod
     def _when(check: Mapping[str, Any], proposal: Mapping[str, Any]) -> bool:
@@ -188,8 +220,7 @@ class WorkProductChecks:
         condition = check.get("when")
         if not isinstance(condition, Mapping):
             return True
-        raw_payload = proposal.get("payload")
-        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
+        payload: Mapping[str, Any] = _body(proposal)
         value = _path(payload, str(condition.get("path", "")))
         if "in" in condition:
             return value in condition["in"]
@@ -213,15 +244,14 @@ class WorkProductChecks:
         return findings
 
     def _requiresField(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
-        raw_payload = proposal.get("payload")
-        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
+        payload: Mapping[str, Any] = _body(proposal)
         return _path(payload, str(check.get("path", ""))) in (None, "", [], {})
 
     def _refusedPhrases(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         terms = [term for term in (normalise(str(item)) for item in (self._refused() if self._refused else ())) if term]
         if not terms:
             return False
-        texts = _strings({key: value for key, value in proposal.items() if key != "payload"}) + _strings(proposal.get("payload"))
+        texts = _strings(dict(proposal))
         for text in texts:
             for clause in re.split(r"[.,;:!?\n]", text):
                 folded = normalise(clause)
@@ -260,8 +290,7 @@ class WorkProductChecks:
         return _number(operand.get("const"))
 
     def _arithmetic(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:
-        raw_payload = proposal.get("payload")
-        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
+        payload: Mapping[str, Any] = _body(proposal)
         total = 0.0
         for sign, operand in check.get("expression", ()):
             value = self._operand(operand, payload, facts)
@@ -277,27 +306,23 @@ class WorkProductChecks:
         `heldForOwner` set in the content the owner approves, and a proposal that cannot carry that flag cannot be held, so it is refused instead of being
         let through with a note."""
         findings = self.evaluate(proposal, facts)
-        payload = proposal.get("payload")
-        if isinstance(payload, Mapping):
-            findings = [
-                Finding(f.check_id, REFUSE, "hold_not_expressible") if f.outcome == HOLD and "heldForOwner" not in payload else f
-                for f in findings
-            ]
-        elif any(f.outcome == HOLD for f in findings):
+        payload = _body(proposal)
+        if any(f.outcome == HOLD for f in findings) and "heldForOwner" not in payload:
             findings = [Finding(f.check_id, REFUSE, "hold_not_expressible") if f.outcome == HOLD else f for f in findings]
         notes = [f"{finding.outcome.lower()}:{finding.check_id}:{finding.code}" for finding in findings]
         if any(finding.outcome == REFUSE for finding in findings):
             return None, notes
         adjusted = copy.deepcopy(dict(proposal))
-        payload = adjusted.get("payload")
-        if isinstance(payload, dict):
+        key = _body_key(adjusted)
+        body = adjusted.get(key) if key else None
+        if isinstance(body, dict):
             for finding in findings:
                 if finding.outcome == HOLD:
-                    payload["heldForOwner"] = True
-                    if "ready" in payload:
-                        payload["ready"] = False
-                if isinstance(payload.get("limitations"), list) and finding.code not in payload["limitations"]:
-                    payload["limitations"].append(finding.code)
+                    body["heldForOwner"] = True
+                    if "ready" in body:
+                        body["ready"] = False
+                if isinstance(body.get("limitations"), list) and finding.code not in body["limitations"]:
+                    body["limitations"].append(finding.code)
         return adjusted, notes
 
 

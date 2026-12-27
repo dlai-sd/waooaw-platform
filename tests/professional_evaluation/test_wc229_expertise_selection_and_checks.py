@@ -139,7 +139,7 @@ def test_the_executor_registers_only_what_the_checks_leave_and_never_what_the_ca
     registered: list[Any] = []
 
     class Applier:
-        async def apply(self, tenant_id: Any, relationship_id: Any, invocation_id: str, proposals: Any) -> list[Any]:
+        async def apply(self, tenant_id: Any, relationship_id: Any, invocation_id: str, proposals: Any, **keys: Any) -> list[Any]:
             registered.extend(proposals)
             return [SimpleNamespace(artifact_id=f"a{i}") for i, _ in enumerate(proposals)]
 
@@ -242,12 +242,12 @@ def test_an_owner_figure_point_must_be_declared_unit_correct_and_written_in_the_
 
     said = "Each haircut costs me about 120 rupees in products and time."
     declared = {"figure.variable_cost": ["INR"]}
-    good = {"kind": "FIGURE", "quote": "costs me about 120 rupees", "figureKey": "figure.variable_cost", "value": 120, "unit": "INR"}
+    good = {"kind": "FIGURE", "quote": "costs me about 120 rupees", "figureKey": "variable_cost", "value": 120, "unit": "INR"}
     assert validate_owner_points([good], owner_said=said, known_keys=[], figures=declared)[0]["value"] == 120
     for bad in (
         {**good, "value": 150},  # a number the owner did not say
         {**good, "unit": "PERCENT"},  # a unit the key does not allow
-        {**good, "figureKey": "figure.secret_margin"},  # a key the professional does not declare
+        {**good, "figureKey": "secret_margin"},  # a key the professional does not declare
         {**good, "quote": "costs me about 150 rupees"},  # words the owner did not say
         {**good, "value": -5},
     ):

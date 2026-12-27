@@ -102,6 +102,9 @@ class LayerPins:
     # The goal-driven pair (WC-228): selected together, only while the served context holds an active confirmed goal, and only when BOTH are named.
     reasoner_goal_driven: str | None = None
     guard_goal_driven: str | None = None
+    # The reasoner pins whose text describes `figuresWanted` and the FIGURE owner point. Empty until a layer that does is published and has passed its own
+    # evaluation; the request carries no figure list to any other pin, so a turn on the existing pins is exactly as it was.
+    figure_aware: tuple[str, ...] = ()
 
     def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
         if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
@@ -132,6 +135,9 @@ class LayerPins:
             knowledge=pin("EMPLOYED_KNOWLEDGE_PIN", None),
             reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
             guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
+            figure_aware=tuple(
+                item for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(",")) if _PIN.fullmatch(item)
+            ),
         )
 
 
@@ -597,6 +603,13 @@ class EmployedLoopRuntime:
             ),
         )
 
+    def _expertise_unclear(self, inputs: TurnInputs, domain: str | None) -> list[str]:
+        """The kinds of business, carrying regulated guidance, that the owner's words could mean when they fit several (see ExpertiseIndex)."""
+        if self._expertise is None or self._declaration.raw.get("intelligence", {}).get("expertise") != "on":
+            return []
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        return list(self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today).unclear_regulated)
+
     def _expertise_refusals(self, inputs: TurnInputs, domain: str | None) -> list[str]:
         """The claims the expertise packs that apply to this relationship refuse (see ExpertiseIndex.refusals); none unless expertise is declared on."""
         if self._expertise is None or self._declaration.raw.get("intelligence", {}).get("expertise") != "on":
@@ -794,6 +807,9 @@ class EmployedLoopRuntime:
         declaration = self._declaration if goal_driven else replace(self._declaration, actions=self._declared_actions)
         # The goal reading goes only to the goal-driven layers that describe it; the existing layers never receive it.
         inputs = self._with_goal_focus(inputs, served, verified, now, selected=goal_driven)
+        figure_aware = self._work_checks is not None and reasoner_pin in self._layer_pins.figure_aware
+        if figure_aware and self._work_checks is not None:
+            inputs = replace(inputs, figures_wanted=self._work_checks.figures)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -860,10 +876,12 @@ class EmployedLoopRuntime:
         if executor is None and self._executor_for is not None:
             executor = self._executor_for(mandate, execution_id)
         if executor is not None and self._work_checks is not None and hasattr(executor, "use_checks"):
-            checks = self._work_checks.with_refused(lambda: self._expertise_refusals(inputs, domain))
+            checks = self._work_checks.with_refused(
+                lambda: self._expertise_refusals(inputs, domain), lambda: self._expertise_unclear(inputs, domain)
+            )
             executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
         if self._work_checks is not None:
-            port.use_figures(self._work_checks.figures)
+            port.use_figures(self._work_checks.figures if figure_aware else None)
         verify = self._verify
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)

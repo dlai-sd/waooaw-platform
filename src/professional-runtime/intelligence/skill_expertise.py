@@ -292,6 +292,8 @@ class ExpertiseIndex:
     business_types: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     # Set by `for_relationship` when the owner's words fit several kinds: which, and the refusals of all of them (a restriction is never lost to ambiguity)
     unclear_business_types: tuple[str, ...] = ()
+    # Of those, the kinds that carry regulated guidance: while the business could be one of them, outward work waits for the owner to say which it is
+    unclear_regulated: tuple[str, ...] = ()
     held_refusals: tuple[str, ...] = ()
 
     def candidate_business_types(self, stated: str) -> list[str]:
@@ -369,8 +371,20 @@ class ExpertiseIndex:
         # kind it could be still apply, and the reasoner is told the business is unclear so it can ask the owner.
         held_refusals: list[str] = []
         unclear: tuple[str, ...] = ()
+        unclear_regulated: tuple[str, ...] = ()
         if len(candidates) > 1:
             unclear = tuple(candidates)
+            unclear_regulated = tuple(
+                sorted(
+                    {
+                        business_type
+                        for pack in self.packs.values()
+                        if pack.regulated and pack.scope is not None
+                        for business_type in pack.scope.business_types
+                        if business_type in candidates
+                    }
+                )
+            )
             held_refusals = [
                 phrase
                 for pack in self.packs.values()
@@ -387,6 +401,7 @@ class ExpertiseIndex:
             disclosures=disclosures,
             packs=kept_packs,
             unclear_business_types=unclear,
+            unclear_regulated=unclear_regulated,
             held_refusals=tuple(held_refusals),
         )
 
