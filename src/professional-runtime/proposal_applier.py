@@ -56,8 +56,30 @@ def idempotency_key(invocation_id: str, index: int) -> str:
     return f"proposal:{invocation_id}:{index}"
 
 
+def canonical_proposal(proposal: Mapping[str, Any]) -> Mapping[str, Any]:
+    """One meaning for a proposal on every path. The approval path takes `summary` and `content` (with `payloadType`); a skill states its work as `title`,
+    `body` and `payload`. Both are accepted and the second is read as the first: the payload is the content, unchanged and unextended (so the digest covers
+    exactly what the skill produced), its `type` is the payload type, and the title (else the body) is the plain-language summary the owner reads. A
+    proposal already in the approval form is returned as it is, and the original mapping is never modified."""
+    if isinstance(proposal.get("content"), Mapping) and isinstance(proposal.get("summary"), str):
+        return proposal
+    payload = proposal.get("payload")
+    if not isinstance(payload, Mapping):
+        return proposal
+    title, body = proposal.get("title"), proposal.get("body")
+    summary = title if isinstance(title, str) and title.strip() else body if isinstance(body, str) else None
+    canonical: dict[str, Any] = {key: value for key, value in proposal.items() if key not in ("payload", "title", "body")}
+    canonical["content"] = dict(payload)
+    if summary is not None:
+        canonical["summary"] = summary[:300]
+    if isinstance(payload.get("type"), str) and "payloadType" not in canonical:
+        canonical["payloadType"] = payload["type"]
+    return canonical
+
+
 def to_artifact_proposal(proposal: Mapping[str, Any]) -> dict[str, Any]:
     """Field by field per pack F 4.1. The payload type travels inside ``content``, so the digest BP computes covers it."""
+    proposal = canonical_proposal(proposal)
     kind = proposal.get("kind")
     if not isinstance(kind, str) or kind not in PROPOSAL_KINDS or not _KIND_PATTERN.fullmatch(kind):
         raise ProposalRefusedError(UNKNOWN_KIND, f"{kind!r} is outside the closed list of kinds")

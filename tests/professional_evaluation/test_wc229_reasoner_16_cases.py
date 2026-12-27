@@ -175,3 +175,45 @@ def test_outward_work_waits_while_a_regulated_business_type_is_unclear() -> None
     assert len(clear.keys) == 1
     finding = executor_with([post], [], "dental clinic and gym", Gateway())
     assert any("business_type_unclear" in note for note in run(finding).notes)
+
+
+# ---- one meaning for a proposal across the skill, the runtime and the approval path --------------------------------------------------------------
+def test_a_skill_form_proposal_is_read_as_the_approval_form_without_changing_its_payload_or_the_original() -> None:
+    from proposal_applier import ProposalRefusedError, canonical_proposal, to_artifact_proposal
+
+    skill = {"proposalKey": "k", "kind": "OFFER", "title": "Festival offer", "body": "Two for one", "payload": {"type": "OFFER_STRUCTURE", "limit": 20}}
+    before = json.dumps(skill, sort_keys=True)
+    mapped = to_artifact_proposal(skill)
+    assert mapped["artifactType"] == "OFFER" and mapped["plainLanguageSummary"] == "Festival offer"
+    assert mapped["content"] == {"type": "OFFER_STRUCTURE", "limit": 20, "payloadType": "OFFER_STRUCTURE"}
+    assert json.dumps(skill, sort_keys=True) == before and canonical_proposal(skill) is not skill
+    approval_form = {"kind": "CONTENT", "summary": "s", "content": {"text": "t"}}
+    assert canonical_proposal(approval_form) is approval_form
+    for bad in ({"kind": "OFFER", "title": "x"}, {"kind": "OFFER", "payload": {"type": "OFFER_STRUCTURE"}, "digest": "x" * 64}):
+        try:
+            to_artifact_proposal(bad)
+        except ProposalRefusedError:
+            continue
+        raise AssertionError("a proposal with no content, or one claiming a digest, must still be refused")
+
+
+def test_the_checks_see_a_skill_form_and_an_approval_form_proposal_alike() -> None:
+    skill = offer(100.0)
+    approval = wrap(skill)
+    facts = runtime_facts()
+    held_a, _ = CHECKS.review(skill, facts)  # type: ignore[union-attr]
+    held_b, _ = CHECKS.review(approval, facts)  # type: ignore[union-attr]
+    assert held_a is not None and held_b is not None
+    assert held_a["payload"]["heldForOwner"] is True and held_b["content"]["heldForOwner"] is True
+
+
+def test_the_rule_set_restrictions_business_platform_enforces_equal_the_runtime_checks_of_the_same_id() -> None:
+    runtime = {c["id"]: c for c in json.loads((CONTRACTS / "work-product-checks.v1.json").read_text(encoding="utf-8"))["checks"]}
+    platform = json.loads((CONTRACTS / "policy-restrictions.v1.json").read_text(encoding="utf-8"))["restrictions"]
+    assert platform
+    for entry in platform:
+        twin = runtime[entry["id"]]
+        for member in ("kind", "payloadType", "when", "expression", "fails", "path", "fact", "unit", "anyUnit", "outcome", "code"):
+            assert entry.get(member) == twin.get(member), (entry["id"], member)
+    structured = {cid for cid, c in runtime.items() if c["kind"] in ("arithmetic", "requiresField") or (c["kind"] == "requiresFact" and c["outcome"] != "NOTE")}
+    assert structured == {e["id"] for e in platform}
