@@ -16,7 +16,7 @@ import json
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, String, Uuid, bindparam, text
@@ -58,6 +58,12 @@ def reservation_hold_minutes(settings: object | None = None) -> int:
 def period_cost_cap_enforced(settings: object | None = None) -> bool:
     """WC-229 P6.11 (ADR-066 Addendum 1): off by default, so reserve behaves as before until the cap rows are written by the pricing and capacity process."""
     return _setting(settings, "PERIOD_COST_CAP_ENFORCED", False) is True
+
+
+def uncertain_exposure_held(settings: object | None = None) -> bool:
+    """WC-229 P6.11 (ADR-066 Addendum 1 point 12): off by default (the WC-212 expiry then frees units as before). On, an expired reservation keeps its units and its
+    exposure until a late settlement, authoritative settlement evidence or an authorised write-off resolves it; elapsed time never does."""
+    return _setting(settings, "UNCERTAIN_EXPOSURE_HELD", False) is True
 
 
 @dataclass(frozen=True)
@@ -381,7 +387,7 @@ class OfferingAllowanceService(IOfferingAllowanceService):
         """Refuse a reservation whose unit-cost ceiling would take the relationship's period exposure above its cap. Decided under one advisory lock per
         relationship and period, so concurrent reservations of different components cannot each pass on a stale total. Exposure is the actual of a settled
         reservation, the unresolved maximum of a reserved one, and, for an expired reservation, the unresolved maximum until a late settlement records the actual
-        (an expiry with an unknown outcome releases the units but not the exposure; ADR-066 Addendum 1). The cap row is absent means refused, never unlimited."""
+        or an authorised write-off resolves it (an expiry releases nothing by itself; ADR-066 Addendum 1 point 12). The cap row is absent means refused, never unlimited."""
         cap = (
             (
                 await session.execute(
@@ -408,10 +414,14 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                     """SELECT COALESCE(SUM(CASE r.state
                                   WHEN 'RESERVED' THEN r.reserved_raw_paise
                                   WHEN 'SETTLED' THEN r.actual_raw_paise
-                                  WHEN 'EXPIRED' THEN COALESCE(late.actual_raw_paise, r.reserved_raw_paise)
+                                  WHEN 'EXPIRED' THEN CASE
+                                      WHEN late.actual_raw_paise IS NOT NULL THEN late.actual_raw_paise
+                                      WHEN resolved.reservation_id IS NOT NULL THEN 0
+                                      ELSE r.reserved_raw_paise END
                                   ELSE 0 END), 0)
                        FROM business.offering_component_reservations r
                        LEFT JOIN business.offering_late_settlements late ON late.reservation_id = r.reservation_id
+                       LEFT JOIN business.offering_exposure_resolutions resolved ON resolved.reservation_id = r.reservation_id
                        WHERE r.tenant_id=:tenant AND r.relationship_id=:relationship
                          AND r.reserved_at >= :start AND r.reserved_at < :end"""
                 ),
@@ -584,7 +594,62 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                     ),
                     {"allocation": str(row.allocation_id)},
                 )
+                if uncertain_exposure_held(self._settings):
+                    await self._release_held_units(session, row)
             return bool(inserted.rowcount)
+
+    async def resolve_exposure(
+        self,
+        identity: AllowanceIdentity,
+        reservation_id: UUID,
+        authorised_by: str,
+        authority_ref: str,
+    ) -> bool:
+        """An authorised write-off of the exposure of an expired reservation whose outcome was never established (ADR-066 Addendum 1 point 12). The only other
+        ways exposure leaves an expired reservation are a late settlement and authoritative settlement evidence; elapsed time never does. The authority reference
+        names the Founder instrument or decision that permits it; without both fields nothing is written. Idempotent: a second call returns False."""
+        if not authorised_by.strip() or not authority_ref.strip():
+            raise AllowanceDenied("ALLOWANCE_WRITE_OFF_AUTHORITY_REQUIRED")
+        async with self._sessions() as session, session.begin():
+            row = await self._locked(session, identity, reservation_id)
+            if row.state != "EXPIRED":
+                raise AllowanceConflict("ALLOWANCE_WRITE_OFF_NOT_EXPIRED")
+            if (
+                await session.execute(
+                    text("SELECT 1 FROM business.offering_late_settlements WHERE reservation_id=:reservation"),
+                    {"reservation": str(reservation_id)},
+                )
+            ).first() is not None:
+                raise AllowanceConflict("ALLOWANCE_WRITE_OFF_ALREADY_SETTLED")
+            inserted = await session.execute(
+                text(
+                    """INSERT INTO business.offering_exposure_resolutions
+                       (reservation_id,tenant_id,relationship_id,kind,authorised_by,authority_ref,recorded_at)
+                       VALUES (:reservation,:tenant,:relationship,'AUTHORISED_WRITE_OFF',:by,:ref,:now)
+                       ON CONFLICT (reservation_id) DO NOTHING"""
+                ),
+                {
+                    "reservation": str(reservation_id),
+                    "tenant": str(row.tenant_id),
+                    "relationship": str(row.relationship_id),
+                    "by": authorised_by.strip()[:128],
+                    "ref": authority_ref.strip()[:256],
+                    "now": datetime.now(timezone.utc),
+                },
+            )
+            if inserted.rowcount and uncertain_exposure_held(self._settings):
+                await self._release_held_units(session, row)
+            return bool(inserted.rowcount)
+
+    @staticmethod
+    async def _release_held_units(session: AsyncSession, row: Any) -> None:
+        """Units held by an unresolved expired reservation come back only when its exposure is resolved."""
+        await session.execute(
+            text(
+                "UPDATE business.offering_component_allocations SET reserved_units=reserved_units-:maximum WHERE allocation_id=:allocation"
+            ),
+            {"maximum": row.maximum_units, "allocation": str(row.allocation_id)},
+        )
 
     async def release(
         self,
