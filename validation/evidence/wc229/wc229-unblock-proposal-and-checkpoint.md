@@ -35,10 +35,11 @@ Work that is dependency-cleared and still to do, in consolidated order: WC-230 S
 - **Branch and commit:** `ib/229/dma-professional-competency-implementation`, commit recorded in git after this file (see `git log -1`).
 - **Read first:** `wc229-strategic-implementation-plan.md`, `registers/strategic-plan-traceability.csv`, `wc229-implementation-progress.md`, this file.
 - **Rules to keep:** edit with the editing tools only (no `sed -i`, no `rm`); do not run `ruff format` on whole existing files (it reflowed `payment/lifecycle.py` and had to be reverted; run `ruff check --select F,E9,I001` and fix import order only); the repo test settings stub `config.settings` as a `MagicMock`, so read flags as `getattr(settings, "NAME", False) is True`; moving untracked files makes the tree dirty for the AI-native ratchet, so use `.git/info/exclude` instead; after adding scripts regenerate `tests/fixtures/professional-evaluation/closure-simulation-results.v1.json` with `python -m professional_evaluation.closure_simulation --write`; run `scripts/professional_evaluation/wc229_run_all.sh --check` before a push.
-- **Exact next actions:**
-  1. WC230-S03 and S04 in `payment/lifecycle.py` (`_terminate` credit expiry under the flag; `_change_package` for immediate skill removal), with tests in `tests/billing-engine/test_wc230_*.py`.
-  2. WC230-S06, S07 (credit note linkage and `REFUND_PROCESSING_COST` record in `invoicing/hooks.py`).
-  3. WC231 migration `infrastructure/postgres/init/99zzzzzzzz-wc231-01-*.sql` (additive; follow the `-- wc177-apply: update` header and `SET LOCAL ROLE bp_owner` convention of `99zzzzzzzz-wc213-04`), validated in a throwaway Postgres container before commit.
+- **Exact next actions (updated after commit `5a55143f6`; S03, S04, P1.9 applicability and P6.11 arithmetic are done):**
+  1. WC230-S06 platform-fault suspension credit beyond 24 hours; WC230-S07 credit-note linkage and cost record (amounts counsel-gated); WC230-S08 notice and S10 rollback fence (both need an additive migration).
+  2. WC231 migration `infrastructure/postgres/init/99zzzzzzzz-wc231-01-*.sql` (additive; follow the `-- wc177-apply: update` header and `SET LOCAL ROLE bp_owner` convention of `99zzzzzzzz-wc213-04`), validated in a throwaway Postgres container before commit; the consent read gate waits for ADR-069 and counsel wording because missing consent state must fail closed without breaking existing relationships.
+  3. Wire `intelligence/expertise_applicability.py` into `skill_expertise.py` and `meter/capacity_state.py` into reserve and settle once ADR-066 is accepted and the P6.8 spike has run.
   4. P6.8 spike harness under `tests/billing-engine/` on a schema copy.
-  5. Then one consolidated Docker programme (T1 to T4) for all of it, root-cause classification, final regression, and the implementation PR.
+  5. Python tests for the professional runtime need `-e PYTHONPATH=/workspace/src/professional-runtime:/workspace/scripts`.
+  6. Then one consolidated Docker programme (T1 to T4), root-cause classification, final regression, and the implementation PR.
 - **Never:** merge, deploy, spend, bypass a gate, or record a Founder decision.
