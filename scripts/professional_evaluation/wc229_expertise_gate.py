@@ -76,17 +76,45 @@ def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path) 
         findings.append(f"{label}: NO_EXPERTISE_SECTION")
     elif digest_of(body) != item.get("sha256"):
         findings.append(f"{label}: DIGEST_MISMATCH")
+    elif str(item.get("file", "")).startswith("expertise_") and not _states_source_and_unknown(body):
+        findings.append(f"{label}: SOURCE_AND_UNKNOWN_STATEMENT_MISSING")
     parsed = _applicability(label, item.get("applicability"))
     if parsed is False:
         findings.append(f"{label}: APPLICABILITY_MALFORMED")
     scope, regulated = parsed if isinstance(parsed, tuple) else (None, False)
     if regulated and (scope is None or scope.level != "COMPLIANCE" or scope.review_by is None):
         findings.append(f"{label}: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY")
+    if regulated:
+        findings.extend(_provenance_findings(label, item.get("provenance")))
+    refusals = item.get("gate", {}).get("refusePhrases") if isinstance(item.get("gate"), dict) else None
+    if refusals is not None and (not isinstance(refusals, list) or not all(isinstance(p, str) and 3 <= len(p.strip()) <= 60 for p in refusals)):
+        findings.append(f"{label}: REFUSE_PHRASES_MALFORMED")
     if status == ADMITTING:
         findings.extend(_review_findings(label, item.get("review"), root))
         if regulated and scope is not None and scope.review_by is not None and scope.review_by < date.today():
             findings.append(f"{label}: REVIEW_BY_PASSED")
     return findings
+
+
+VERIFICATION_STATES = ("WEB_CHECKED_2026-12", "RECALLED_NOT_RECHECKED", "REPOSITORY_RESEARCH", "OFFICIAL_TEXT_READ")
+
+
+def _states_source_and_unknown(body: str) -> bool:
+    """Authored expertise says where it came from and what it does not know (the originals of WC-228 predate this rule and are listed as a gap in the coverage note)."""
+    lowered = body.lower()
+    marker = lowered.find("source and freshness")
+    return marker >= 0 and "unknown" in lowered[marker:]
+
+
+def _provenance_findings(label: str, raw: Any) -> list[str]:
+    """A regulated asset says where each rule came from and how far it was checked, so sourced fact, recalled summary and authoring judgement stay apart."""
+    if not isinstance(raw, dict) or not str(raw.get("basis", "")).strip():
+        return [f"{label}: PROVENANCE_MISSING"]
+    sources = raw.get("sources")
+    if not isinstance(sources, list) or not sources:
+        return [f"{label}: PROVENANCE_SOURCES_MISSING"]
+    bad = [s for s in sources if not isinstance(s, dict) or not str(s.get("source", "")).strip() or s.get("verification") not in VERIFICATION_STATES]
+    return [f"{label}: PROVENANCE_SOURCE_INCOMPLETE"] if bad else []
 
 
 def _review_findings(skill: str, review: Any, root: Path) -> list[str]:

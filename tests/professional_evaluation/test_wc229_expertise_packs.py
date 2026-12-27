@@ -67,7 +67,7 @@ def test_the_most_specific_applicable_pack_is_never_crowded_out_by_the_general_o
 def test_every_skill_in_the_index_can_be_reached_with_its_packs_present_in_the_index() -> None:
     for skill, asset in INDEX.assets.items():
         assert set(asset.packs) <= set(INDEX.packs), skill
-    assert len(INDEX.assets) == 36
+    assert len(INDEX.assets) == 41
 
 
 def test_a_proposal_that_names_skills_for_work_asks_for_their_expertise_and_a_wait_asks_for_nothing() -> None:
@@ -88,3 +88,21 @@ def test_a_pack_already_sent_this_turn_is_not_sent_again_with_the_next_skill() -
     assert "[SH-COMPLIANCE-IN]" not in second.text and "SH-COMPLIANCE-IN" not in [p[0] for p in third.packs]
     alone = applied.fetch(["REPUTATION_AND_RESPONSE"], skills, DRAFT)[0]
     assert len(second.text) < len(alone.text)
+
+
+def test_a_pack_refusal_applies_only_to_the_business_type_it_belongs_to_and_is_restrictive() -> None:
+    dental = INDEX.for_relationship(RelationshipContext("IN", "dental_clinic"), TODAY).refusals()
+    salon = INDEX.for_relationship(RelationshipContext("IN", "beauty_artist"), TODAY).refusals()
+    assert "before and after" in dental and "before and after" not in salon
+    assert "risk free" in dental and "risk free" in salon
+
+
+def test_the_text_gate_refuses_a_claim_the_applicable_packs_refuse_and_nothing_else() -> None:
+    from intelligence.text_gate import CLAIM_NOT_ALLOWED, TextGate
+
+    refused = INDEX.for_relationship(RelationshipContext("IN", "dental_clinic"), TODAY).refusals()
+    gate = TextGate({}, {}, None, None, expertise_claims=lambda: refused)
+    assert CLAIM_NOT_ALLOWED in gate.reasons("See our before and after photos this week.", "en-IN", "native")
+    assert CLAIM_NOT_ALLOWED not in gate.reasons("Come in for a check-up this week.", "en-IN", "native")
+    broken = TextGate({}, {}, None, None, expertise_claims=lambda: (_ for _ in ()).throw(RuntimeError("x")))
+    assert CLAIM_NOT_ALLOWED not in broken.reasons("See our before and after photos.", "en-IN", "native")

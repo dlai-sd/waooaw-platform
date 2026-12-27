@@ -331,6 +331,46 @@
       "packs": ["SH-STRATEGY"],
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "topics": ["competitor", "competitors", "nearby salon", "rival", "प्रतिस्पर्धी"]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "consultWhen": "The owner wants one idea or theme to tie a season, festival or launch together across posts, offers and materials.",
+      "layer": "shared-only@1",
+      "packs": ["SH-STRATEGY", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["theme", "campaign idea", "festival theme", "concept", "launch idea", "थीम"]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "consultWhen": "The owner wants to use their own customer list or enquiries for ads, messages or lookalike reach.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-RETENTION"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["customer list", "upload list", "custom audience", "lookalike", "retarget", "remarketing", "ग्राहक सूची"]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "consultWhen": "The owner wants local creators, influencers or customers' own posts to promote the business.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE", "SH-RETENTION"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["influencer", "creator", "ugc", "collaboration", "barter", "tag us", "इन्फ्लुएंसर"]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "consultWhen": "The owner wants to understand the local market, how developed their marketing is, or where to begin.",
+      "layer": "shared-only@1",
+      "packs": ["SH-STRATEGY", "SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["market research", "local market", "where to start", "how mature", "assessment", "बाज़ार"]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "consultWhen": "The owner needs to plan staff or chair availability, home visits, travel time or event days around bookings.",
+      "layer": "shared-only@1",
+      "packs": ["ARCH-APPOINTMENT-SERVICES", "SH-STRATEGY"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["availability", "travel", "home visit", "on location", "event day", "staff schedule", "उपलब्धता"]
     }
   ],
   "sharedPacks": [
@@ -341,7 +381,18 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:93567363e3ff12f14c9e9c4828db86a3a520a8490ea2ad0341aa3684bf7f61fb",
-      "applicability": {"level": "COMPLIANCE", "topic": "SH-COMPLIANCE-IN", "position": "v1", "regulated": true, "reviewBy": "2027-03-31"}
+      "applicability": {"level": "COMPLIANCE", "topic": "SH-COMPLIANCE-IN", "position": "v1", "regulated": true, "reviewBy": "2027-03-31"},
+      "provenance": {
+        "basis": "SOURCED_PUBLIC_RULES_AND_AUTHORING_JUDGEMENT",
+        "sources": [
+          {"source": "ASCI Code for Self-Regulation of Advertising Content in India", "verification": "RECALLED_NOT_RECHECKED"},
+          {"source": "Consumer Protection Act 2019 and Guidelines for Prevention of Misleading Advertisements 2022 (CCPA)", "verification": "RECALLED_NOT_RECHECKED"},
+          {"source": "Digital Personal Data Protection Act 2023; DPDP Rules notified 13 Nov 2025, staged commencement to about May 2027", "verification": "WEB_CHECKED_2026-12"},
+          {"source": "WhatsApp Business Platform pricing and 24-hour customer service window (per-message pricing from 1 Jul 2025)", "verification": "WEB_CHECKED_2026-12"},
+          {"source": "TRAI telecom commercial communications regulations (registered senders, templates, do-not-disturb)", "verification": "RECALLED_NOT_RECHECKED"}
+        ]
+      },
+      "gate": {"refusePhrases": ["risk free", "100 percent safe", "lowest price guaranteed"]}
     },
     {
       "packId": "SH-STRATEGY",
@@ -365,7 +416,7 @@
       "file": "expertise_arch_appointment_services.md",
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
-      "sha256": "sha256:1aeb46e60f34e680b61852fd1c0de4edcd3f8877c700ec893226d5764b8d673c",
+      "sha256": "sha256:dbe8e035e149916a08254512865eab83e1191bbba55ac67f6a82a4a9d926820c",
       "applicability": {"level": "ARCHETYPE", "topic": "ARCH-APPOINTMENT-SERVICES", "position": "v1", "businessTypes": ["beauty_artist", "dental_clinic"]}
     },
     {
@@ -399,7 +450,16 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:76bafdc94f994b9e403daa7fa0778c4e0fb306961eb7bab4154f7efa305f7b47",
-      "applicability": {"level": "COMPLIANCE", "topic": "APX-DENTAL-CLINIC", "position": "v1", "businessTypes": ["dental_clinic"], "regulated": true, "reviewBy": "2027-06-30"}
+      "applicability": {"level": "COMPLIANCE", "topic": "APX-DENTAL-CLINIC", "position": "v1", "businessTypes": ["dental_clinic"], "regulated": true, "reviewBy": "2027-06-30"},
+      "provenance": {
+        "basis": "SUMMARISED_PROFESSIONAL_ETHICS_AND_AUTHORING_JUDGEMENT",
+        "sources": [
+          {"source": "Dental Council of India Revised Dentists Code of Ethics Regulations 2014 (advertising limits), summarised; exact current wording not rechecked", "verification": "RECALLED_NOT_RECHECKED"},
+          {"source": "Consumer Protection Act 2019 and CCPA misleading-advertisement guidelines 2022 as they bear on health claims", "verification": "RECALLED_NOT_RECHECKED"},
+          {"source": "DMA research appointment-services and dental profile (author hypotheses, not validated benchmarks)", "verification": "REPOSITORY_RESEARCH"}
+        ]
+      },
+      "gate": {"refusePhrases": ["before and after", "best dentist", "number one dentist", "no 1 dentist", "painless treatment guaranteed", "100 percent painless", "cure guaranteed"]}
     },
     {
       "packId": "APX-BEAUTY-ARTIST",
@@ -417,7 +477,15 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:ac9c60aa49630ff8de91c373428bf2e20c784359316f7b81392350974f4a3ce0",
-      "applicability": {"level": "APPENDIX", "topic": "APX-RESTAURANT", "position": "v1", "businessTypes": ["restaurant"]}
+      "applicability": {"level": "APPENDIX", "topic": "APX-RESTAURANT", "position": "v1", "businessTypes": ["restaurant"]},
+      "provenance": {
+        "basis": "AUTHORING_JUDGEMENT_WITH_PUBLIC_LABELLING_PRACTICE",
+        "sources": [
+          {"source": "FSSAI licence display and labelling practice (summary), not rechecked against the current regulation text", "verification": "RECALLED_NOT_RECHECKED"},
+          {"source": "DMA research restaurant profile (author hypotheses)", "verification": "REPOSITORY_RESEARCH"}
+        ]
+      },
+      "gate": {"refusePhrases": ["detox dish", "immunity booster", "cures", "guaranteed fresh"]}
     }
   ]
 }

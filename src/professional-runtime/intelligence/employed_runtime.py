@@ -595,6 +595,13 @@ class EmployedLoopRuntime:
             ),
         )
 
+    def _expertise_refusals(self, inputs: TurnInputs, domain: str | None) -> list[str]:
+        """The claims the expertise packs that apply to this relationship refuse (see ExpertiseIndex.refusals); none unless expertise is declared on."""
+        if self._expertise is None or self._declaration.raw.get("intelligence", {}).get("expertise") != "on":
+            return []
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        return self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today).refusals()
+
     def _with_expertise(
         self, port: EmployedModelPort, inputs: TurnInputs, domain: str | None = None
     ) -> tuple[TurnInputs, list[Consulted]]:
@@ -840,6 +847,7 @@ class EmployedLoopRuntime:
             self._counter,
             support=lambda: _supporting_text(inputs),
             repeats=lambda text: repeated_questions(text, asked, inputs.owner_said),
+            expertise_claims=lambda: self._expertise_refusals(inputs, domain),
         )
         digesting = DigestingModel(port)
         spend: Any = NoCostedSteps()
