@@ -22,6 +22,10 @@ public sealed class WC213MemoryDatabase : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+        // the ledger erasure now also removes the WC-231 payload, identity and chain rows, so those tables must exist as they do in every real database
+        "infrastructure/postgres/init/99zzzzzzzz-wc231-01-lesson-payload-erasure-and-consent-events.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql",
     ];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
@@ -37,7 +41,7 @@ public sealed class WC213MemoryDatabase : IAsyncLifetime
         await _postgres.StartAsync();
         await ExecuteAsync(
             "CREATE ROLE bp_owner; CREATE ROLE business_app LOGIN PASSWORD 'app-password'; CREATE SCHEMA business AUTHORIZATION bp_owner; "
-                + "GRANT USAGE ON SCHEMA business TO business_app;"
+                + "GRANT USAGE ON SCHEMA business TO business_app; CREATE SCHEMA payload_store;"
         );
         foreach (var migration in Migrations)
         {

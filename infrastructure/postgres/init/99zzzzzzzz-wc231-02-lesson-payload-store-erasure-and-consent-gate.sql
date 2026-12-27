@@ -10,6 +10,7 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
 GRANT USAGE, CREATE ON SCHEMA payload_store TO bp_owner;
+GRANT USAGE ON SCHEMA payload_store TO business_app;
 SET LOCAL ROLE bp_owner;
 
 CREATE TABLE IF NOT EXISTS payload_store.lesson_payloads (
