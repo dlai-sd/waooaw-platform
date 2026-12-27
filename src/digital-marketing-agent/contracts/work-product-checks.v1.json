@@ -26,7 +26,32 @@
       "code": "business_type_unclear"
     },
     {
+      "id": "OFFER_DISCOUNT_NEEDS_KNOWN_COST",
+      "necessity": "MANDATORY",
+      "source": "OFFER_AND_PRICING_ADVISOR: reject a loss-making offer; a discount cannot be judged without what a sale costs, so it is a prerequisite for a discounted offer and merely useful for an undiscounted one (OFFER_VARIABLE_COST_UNKNOWN)",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "when": {"path": "discountValue", "exists": true},
+      "fact": "figure.variable_cost",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "discount_without_known_cost"
+    },
+    {
+      "id": "CAMPAIGN_BUDGET_NEEDS_KNOWN_SPEND_CAP",
+      "necessity": "MANDATORY",
+      "source": "CAMPAIGN_MANAGER: never commit past the owner's cap; a budget cannot be checked against a cap the owner has not stated, so spend waits for it",
+      "kind": "requiresFact",
+      "payloadType": "CAMPAIGN_BRIEF_PLAN",
+      "when": {"path": "budgetFromOwner.value", "exists": true},
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "budget_without_known_spend_cap"
+    },
+    {
       "id": "OFFER_VARIABLE_COST_UNKNOWN",
+      "necessity": "OPTIONAL",
       "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
       "kind": "requiresFact",
       "payloadType": "OFFER_STRUCTURE",
@@ -37,6 +62,7 @@
     },
     {
       "id": "OFFER_DISCOUNT_UNIT_UNKNOWN",
+      "necessity": "MANDATORY",
       "source": "OFFER_AND_PRICING_ADVISOR: a discount is an amount or a percentage; neither is assumed",
       "kind": "requiresFact",
       "payloadType": "OFFER_STRUCTURE",

@@ -213,7 +213,7 @@ def test_the_rule_set_restrictions_business_platform_enforces_equal_the_runtime_
     assert platform
     for entry in platform:
         twin = runtime[entry["id"]]
-        for member in ("kind", "payloadType", "when", "expression", "fails", "path", "fact", "unit", "anyUnit", "outcome", "code"):
+        for member in ("kind", "payloadType", "when", "expression", "fails", "path", "fact", "unit", "anyUnit", "necessity", "outcome", "code"):
             assert entry.get(member) == twin.get(member), (entry["id"], member)
     structured = {cid for cid, c in runtime.items() if c["kind"] in ("arithmetic", "requiresField") or (c["kind"] == "requiresFact" and c["outcome"] != "NOTE")}
     assert structured == {e["id"] for e in platform}

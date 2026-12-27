@@ -122,6 +122,8 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
                 break;
             case "requiresField" when PolicyJson.String(entry, "path") is null:
             case "requiresFact" when PolicyJson.String(entry, "fact") is null:
+            // the platform enforces prerequisites only: an entry that does not say it is MANDATORY is malformed here, never read as optional
+            case "requiresFact" when PolicyJson.String(entry, "necessity") != "MANDATORY":
                 throw new InvalidOperationException();
         }
         if (!Applies(entry, content))
