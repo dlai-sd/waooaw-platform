@@ -40,6 +40,15 @@ MAXIMUM_EXPERTISE_REQUESTS = (
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
+def _skills_in_work(proposal: Mapping[str, Any]) -> list[str]:
+    """The skills a proposed piece of work names (`candidateSkills`) when it is work that runs or proposes (PROPOSE, OBSERVE), not a wait, a question or a
+    plan: their expertise is consulted before the work is settled, so doing is informed by the same guidance as advising. A proposal that names no skill
+    asks for nothing, so a turn that needs no skill costs nothing more; whether an id is consultable and not yet loaded is still the loader's decision."""
+    if str(proposal.get("action", "")) not in ("PROPOSE", "OBSERVE"):
+        return []
+    return requested_expertise(proposal.get("candidateSkills"))
+
+
 def requested_expertise(raw: Any) -> list[str]:
     """The skill ids the reasoner asked for in `needsExpertise`. A list of ids is the form; a single id written as a bare string is the same request and is
     read as a one-item list (the one unambiguous format slip). Anything else (a number, an object, an empty or blank string, items that are not text) names
@@ -199,6 +208,8 @@ class EmployedModelPort:
         added to the inputs and the reasoner is asked again, once, in the same turn and under the same reservation (the second call is estimated and
         charged like any other, and is skipped when the allowance does not cover it). The request travels beside the step, never through it."""
         proposal, requested = self._ask_once(context, reasons)
+        if proposal is not None and not requested:
+            requested = _skills_in_work(proposal)
         loader = getattr(self, "_expertise_loader", None)
         if proposal is None or not requested or loader is None or getattr(self, "_expertise_asked", False):
             return proposal
