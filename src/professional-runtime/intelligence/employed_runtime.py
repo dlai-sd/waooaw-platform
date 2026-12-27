@@ -22,7 +22,6 @@ from uuid import UUID
 from intelligence.ask_ledger import from_snapshot as ask_from_snapshot
 from intelligence.ask_ledger import repeated_questions, settled_questions
 from intelligence.composition import cumulative_skill_versions, replan_check
-from intelligence.figures_shown import report as report_figures
 from intelligence.goal_progress import availability_of, goal_focus
 from intelligence.skill_planning import invalid_skills, skill_plan_check, without_sentences_naming
 from intelligence.continuity import read_continuity
@@ -348,9 +347,7 @@ class EmployedLoopRuntime:
         layer_pins: LayerPins | None = None,
         turn_knowledge: TurnKnowledge | None = None,
         expertise: ExpertiseIndex | None = None,
-        figures_shown: Callable[[str, Sequence[str]], None] | None = None,
     ) -> None:
-        self._figures_shown = figures_shown
         self._expertise = expertise
         self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
@@ -924,13 +921,6 @@ class EmployedLoopRuntime:
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
             log_turn(built, METRICS)
             records.append(built)
-        # The figures this delivered turn verifiably cited are reported to the ledger's owner, so a later correction of one is owed to the owner (WC231-R009).
-        report_figures(
-            self._figures_shown,
-            relationship_id,
-            [cited for built in records for cited in built.get("learnedFrom", ())],
-            inputs.lessons,
-        )
         logger.info(
             "Professional loop turn done: steps=%d lines=%d spent_paise=%d", len(result.records), len(lines), port.spent_paise
         )

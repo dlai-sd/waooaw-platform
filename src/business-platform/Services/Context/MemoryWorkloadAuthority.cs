@@ -23,14 +23,12 @@ public sealed class MemoryWorkloadAuthority(InferenceWorkloadValidator validator
     public const string LedgerScoreRoute = "/internal/v1/ledger/score";
     public const string BenchmarkRoute = "/internal/v1/benchmarks/read";
     public const string KnowledgeRoute = "/internal/v1/knowledge/industry";
-    public const string FiguresShownRoute = "/internal/v1/ledger/figures-shown";
 
     public static string PurposeOf(string route) =>
         route switch
         {
             ContextRoute => "CONTEXT_READ",
             KnowledgeRoute => "KNOWLEDGE_WRITE",
-            FiguresShownRoute => "LEDGER_WRITE",
             _ => "LEDGER_READ",
         };
 
@@ -41,7 +39,6 @@ public sealed class MemoryWorkloadAuthority(InferenceWorkloadValidator validator
             LedgerContextRoute => "readLedgerContext",
             LedgerScoreRoute => "readLedgerScore",
             KnowledgeRoute => "writeIndustryKnowledge",
-            FiguresShownRoute => "recordFiguresShown",
             _ => "readBenchmarks",
         };
 

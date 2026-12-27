@@ -295,6 +295,14 @@ public static class AlertPolicy
         "SAFETY"
     );
 
+    /// <summary>
+    /// Categories of material obligations to the owner (WC231-R009: a correction of a figure they were shown). The alert is always kept in the owner's inbox; the
+    /// owner's mute of the category is refused, an existing mute does not apply to it, and it cannot be snoozed, so a correction cannot be silenced into oblivion.
+    /// </summary>
+    public static readonly IReadOnlySet<string> MaterialCategories = Set("FIGURE_CORRECTION");
+
+    public static bool IsMaterialCategory(string category) => MaterialCategories.Contains(category);
+
     public static bool IsValidCategory(string category) =>
         category.Length is >= 3 and <= 40
         && char.IsAsciiLetterUpper(category[0])

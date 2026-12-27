@@ -74,6 +74,7 @@ public static class Wc213BRegistration
         services.AddSingleton<ICorrectionObligationDirectory>(_ => new PostgresCorrectionDirectory(connection));
         services.AddSingleton<ICorrectionNoticeSink, Alerts.ScopedCorrectionAlertSink>();
         services.AddScoped<CorrectionDisclosureService>();
+        services.AddScoped<TrialPlanner.ITurnCitationRecorder, LedgerTurnCitationRecorder>();
         services.AddHostedService<Alerts.CorrectionDeliveryHostedService>();
         return services;
     }
