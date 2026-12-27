@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # WC-220 (pack 6): the Founder switch trial_end_hire_enabled, off unless a Founder-authorized setting turns it on. Off means the
     # delivered conversion: an active trial only, the server's clock, and the "under 15 days" offer boundary.
     TRIAL_END_HIRE_ENABLED: bool = False
+    # WC-230 (employment lifecycle conformance): off keeps the delivered period-end termination; on terminates at the customer's instant with a
+    # second-precision pro-rata refund (C-038, AD-014). Authorised implementation only; enabling it is a Founder-authorised setting.
+    WC230_LIFECYCLE_CONFORMANCE: bool = False
     # WC-220 R018 (pack 4): the Founder switch for the 200-rupee trial cap. Off means the delivered trial grant and no spend routes.
     # The cap is a ceiling in paise; the shares open the cap in tranches that follow engagement and must sum to 100. The split is a
     # starting value until the first measured trials (R039, FR-13).
