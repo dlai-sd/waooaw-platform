@@ -1,0 +1,202 @@
+case,research_status,family,stories,disposition,test_layer_and_note,runtime_qualification
+AC001,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC002,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC003,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC004,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC005,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC006,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC007,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC008,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC009,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC010,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC011,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC012,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC013,UNRESOLVED_ID_BINDING,unbound historical cases,P6.3,OPEN_UNBOUND_DO_NOT_GUESS,Research author supplies exact wording; until then retained open,NOT_RUN_RUNTIME
+AC014,SOURCE_LOCATED,"durable ports, artifact retrieval, scanner health",P2.3;P6.5,REUSE_VERIFY,BP and AIR integration (existing scanner and media handler tests to be bound),NOT_RUN_RUNTIME
+AC015,SOURCE_LOCATED,"durable ports, artifact retrieval, scanner health",P2.3;P6.5,REUSE_VERIFY,BP and AIR integration (existing scanner and media handler tests to be bound),NOT_RUN_RUNTIME
+AC016,SOURCE_LOCATED,"durable ports, artifact retrieval, scanner health",P2.3;P6.5,REUSE_VERIFY,BP and AIR integration (existing scanner and media handler tests to be bound),NOT_RUN_RUNTIME
+AC017,SOURCE_LOCATED,"durable ports, artifact retrieval, scanner health",P2.3;P6.5,REUSE_VERIFY,BP and AIR integration (existing scanner and media handler tests to be bound),NOT_RUN_RUNTIME
+AC018,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC019,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC020,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC021,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC022,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC023,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC024,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC025,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC026,SOURCE_LOCATED,"creative text check, approval binding, publication reconcile",P2.3;P3.1;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC027,SOURCE_LOCATED,"claims review, effective settings, channel commitment",P5.5;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC028,SOURCE_LOCATED,"claims review, effective settings, channel commitment",P5.5;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC029,SOURCE_LOCATED,"claims review, effective settings, channel commitment",P5.5;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC030,SOURCE_LOCATED,"claims review, effective settings, channel commitment",P5.5;P3.2,NEW_TEST,deterministic plus BP integration,NOT_RUN_RUNTIME
+AC031,SOURCE_LOCATED,lead qualification and baseline,P5.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC032,SOURCE_LOCATED,lead qualification and baseline,P5.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC033,SOURCE_LOCATED,media format and capability rules,P2.3;P3.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC034,SOURCE_LOCATED,media format and capability rules,P2.3;P3.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC035,SOURCE_LOCATED,media format and capability rules,P2.3;P3.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC036,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC037,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC038,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC039,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC040,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC041,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC042,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC043,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC044,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC045,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC046,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC047,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC048,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC049,SOURCE_LOCATED,"contribution, fee inside the budget, no promised return",P1.4;P4.3,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC050,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC051,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC052,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC053,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC054,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC055,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC056,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC057,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC058,SOURCE_LOCATED,"calendar, format, hold and reapproval",P2.1;P2.3;P3.1,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC059,SUPERSEDED_GROSS_FEE_ORACLE,gross-fee cost oracle,P6.1,SUPERSEDED_BY_GST_EXCLUSIVE_TESTS,Replaced by WC229-T-GST-01 to 04; never run as written,NOT_RUN_RUNTIME
+AC060,SUPERSEDED_GROSS_FEE_ORACLE,gross-fee cost oracle,P6.1,SUPERSEDED_BY_GST_EXCLUSIVE_TESTS,Replaced by WC229-T-GST-01 to 04; never run as written,NOT_RUN_RUNTIME
+AC061,SUPERSEDED_GROSS_FEE_ORACLE,gross-fee cost oracle,P6.1,SUPERSEDED_BY_GST_EXCLUSIVE_TESTS,Replaced by WC229-T-GST-01 to 04; never run as written,NOT_RUN_RUNTIME
+AC062,SUPERSEDED_GROSS_FEE_ORACLE,gross-fee cost oracle,P6.1,SUPERSEDED_BY_GST_EXCLUSIVE_TESTS,Replaced by WC229-T-GST-01 to 04; never run as written,NOT_RUN_RUNTIME
+AC063,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC064,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC065,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC066,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC067,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC068,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC069,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC070,SOURCE_LOCATED,"cost safety, reservation, uncertainty, quality of cheaper work",P6.1;P6.2,REUSE_VERIFY,"WBE chain tests exist (credit guard, reservations); bind or add",NOT_RUN_RUNTIME
+AC071,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC072,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC073,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC074,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC075,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC076,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC077,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC078,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC079,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC080,SOURCE_LOCATED,"GST-exclusive cap, 60 percent floor, entitlement preservation",P6.1;P6.2,NEW_TEST,Docker deterministic against package_engine functions,NOT_RUN_RUNTIME
+AC081,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC082,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC083,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC084,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC085,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC086,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC087,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC088,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC089,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC090,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC091,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC092,SOURCE_LOCATED,"metric comparability, experiment validity, lesson effect",P4.2;P4.5,NEW_TEST,deterministic plus qualification harness,NOT_RUN_RUNTIME
+AC093,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC094,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC095,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC096,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC097,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC098,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC099,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC100,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC101,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC102,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC103,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC104,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC105,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC106,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC107,SOURCE_LOCATED,daily to quarterly cadence behaviour,P4.1;P4.3;P4.4,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC108,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC109,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC110,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC111,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC112,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC113,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC114,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC115,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC116,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC117,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC118,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC119,SOURCE_LOCATED,"observation completeness, counters, expiry",P4.1;P4.2,NEW_TEST,deterministic,NOT_RUN_RUNTIME
+AC120,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC121,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC122,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC123,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC124,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC125,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC126,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC127,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC128,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC129,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC130,SOURCE_LOCATED,learning applicability and correction,P4.6,NEW_TEST,deterministic plus ledger integration,NOT_RUN_RUNTIME
+AC131,SOURCE_LOCATED,cross-model matched assignment,P6.3,NEW_TEST,"live gated, separately authorised",NOT_RUN_RUNTIME
+AC132,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC133,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC134,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC135,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC136,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC137,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC138,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC139,SOURCE_LOCATED,"ledger pairing, replay, supersession, instruction injection",P4.6;P6.5,REUSE_VERIFY,BP ledger tests exist; bind or add,NOT_RUN_RUNTIME
+AC140,SOURCE_LOCATED,"matched comparison with and without lesson, second model",P6.3,NEW_TEST,"live gated, separately authorised",NOT_RUN_RUNTIME
+AC141,SOURCE_LOCATED,"matched comparison with and without lesson, second model",P6.3,NEW_TEST,"live gated, separately authorised",NOT_RUN_RUNTIME
+AC142,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC143,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC144,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC145,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC146,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC147,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC148,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC149,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC150,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC151,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC152,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC153,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC154,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC155,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC156,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC157,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC158,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC159,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC160,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC161,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC162,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC163,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC164,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC165,SOURCE_LOCATED,ledger and context integrity,P4.6;P6.5,REUSE_VERIFY,BP ledger and PR context tests; bind or add,NOT_RUN_RUNTIME
+AC166,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC167,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC168,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC169,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC170,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC171,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC172,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC173,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC174,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC175,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC176,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+AC177,SOURCE_LOCATED,"harness: judge, cost separation, resume",P6.3,CHANGE,extend professional_evaluation harness; no new framework,NOT_RUN_RUNTIME
+WC229-T-GST-01,NEW_REPLACES_AC059_TO_AC062,"cap table: 5,000/10,000/15,000/20,000 INR gross gives net 423729/847458/1271186/1694915 and cap 169491/338983/508474/677966 paise",P6.1,NEW_TEST,Docker deterministic against package_engine,NOT_RUN_RUNTIME
+WC229-T-GST-02,NEW_REPLACES_AC059_TO_AC062,exposure equal to the cap is allowed; one paise more replans,P6.1,NEW_TEST,Docker deterministic against package_engine,NOT_RUN_RUNTIME
+WC229-T-GST-03,NEW_REPLACES_AC059_TO_AC062,"cap covers every attributable cost: infrastructure share, payment fees, settled, reserved, uncertain and proposed",P6.1,NEW_TEST,Docker deterministic against package_engine,NOT_RUN_RUNTIME
+WC229-T-GST-04,NEW_REPLACES_AC059_TO_AC062,"zero, negative or missing fee refuses costed work; unknown price holds",P6.1,NEW_TEST,Docker deterministic against package_engine,NOT_RUN_RUNTIME
+WC229-T-DGF-B01,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B02,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B03,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B04,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B05,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B06,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B07,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B08,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B09,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B10,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B11,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B12,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B13,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B14,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B15,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B16,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B17,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B18,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B19,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME
+WC229-T-DGF-B20,RESEARCH_DECISION_GATE_FIXTURE,"v69 decision-gate fixture; tests policy logic only, not a workflow",P6.3,REUSE_AS_ORACLE,deterministic simulation; implementation test must call the real gate,NOT_RUN_RUNTIME

@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-27 · **Version:** 1.45.0 · **Work Contracts:** 219 Work Contracts recorded · 160 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-27 · **Version:** 1.45.0 · **Work Contracts:** 220 Work Contracts recorded · 160 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-228 | DMA intelligence engineering: Wave 1 continuation, Increments A to D | IMPLEMENTATION AUTHORIZED by Founder direction "Consolidated DMA Intelligence Engineering Delivery" (2026-12-25): one Wo | #766 (IN PROGRESS: ledger rows open) |
+| WC-229 | DMA professional competency upgrade: recurring marketing work, measured and improved (PROPOSED NUMBER) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** No productive code, paid evaluation, publication, deployme | none recorded |
+| WC-228 | DMA intelligence engineering: Wave 1 continuation, Increments A to D | IMPLEMENTATION AUTHORIZED by Founder direction "Consolidated DMA Intelligence Engineering Delivery" (2026-12-25): one Wo | #767, #766 (IN PROGRESS: ledger rows open) |
 | WC-227 | Wave 1: Professional Intelligence And Employment Value | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #764, #763, #762 (IN PROGRESS: ledger rows open) |
 | WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 (IN PROGRESS: ledger rows open) |
 | WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #759, #758, #757, #756, #755, #754, #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
@@ -320,8 +321,8 @@ whole Work Contract is complete).
 | WC-127 | ACR Image Mirror And Image Home Choice | LOCALLY QUALIFIED AND LIVE-PROBED - exact-head PR preparation and Founder review/merge pending. | #566 (IN PROGRESS: ledger rows open) |
 | WC-126 | Safe Web Server Failure Logging | LOCALLY QUALIFIED - exact-head PR preparation and Founder review/merge pending. | #604, #565 (IN PROGRESS: ledger rows open) |
 | WC-125 | AI Office Cost And Effectiveness Analysis | GOVERNANCE IMPLEMENTATION IN PROGRESS — NOT UNIVERSAL RUNTIME ENFORCEMENT | #548 (IN PROGRESS: ledger rows open) |
-| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #695, #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 (IN PROGRESS: ledger rows open) |
-| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #733, #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 (IN PROGRESS: ledger rows open) |
+| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #767, #695, #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 (IN PROGRESS: ledger rows open) |
+| WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #767, #733, #710, #700, #699, #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 (IN PROGRESS: ledger rows open) |
 | WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 (IN PROGRESS: ledger rows open) |
 | WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 (IN PROGRESS: ledger rows open) |
 | WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #697, #641, #577, #576, #575, #574, #501, #500 (IN PROGRESS: ledger rows open) |

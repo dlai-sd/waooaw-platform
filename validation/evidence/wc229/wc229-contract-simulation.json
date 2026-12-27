@@ -1,0 +1,885 @@
+{
+  "commercial": {
+    "capTable": [
+      {
+        "capPaise": 169491,
+        "expectedCapPaise": 169491,
+        "grossInclGstPaise": 500000,
+        "marginAtCapPct": 60.0,
+        "marginOnePaiseOverPct": 60.0,
+        "minimumCompliantBasePaiseAtCap": 423728,
+        "netPaise": 423729,
+        "status": "PASS"
+      },
+      {
+        "capPaise": 338983,
+        "expectedCapPaise": 338983,
+        "grossInclGstPaise": 1000000,
+        "marginAtCapPct": 60.0,
+        "marginOnePaiseOverPct": 60.0,
+        "minimumCompliantBasePaiseAtCap": 847458,
+        "netPaise": 847458,
+        "status": "PASS"
+      },
+      {
+        "capPaise": 508474,
+        "expectedCapPaise": 508474,
+        "grossInclGstPaise": 1500000,
+        "marginAtCapPct": 60.0,
+        "marginOnePaiseOverPct": 60.0,
+        "minimumCompliantBasePaiseAtCap": 1271185,
+        "netPaise": 1271186,
+        "status": "PASS"
+      },
+      {
+        "capPaise": 677966,
+        "expectedCapPaise": 677966,
+        "grossInclGstPaise": 2000000,
+        "marginAtCapPct": 60.0,
+        "marginOnePaiseOverPct": 60.0,
+        "minimumCompliantBasePaiseAtCap": 1694915,
+        "netPaise": 1694915,
+        "status": "PASS"
+      }
+    ],
+    "evaluationEstimate": {
+      "basis": "ASSUMED; not a quote; no spend authorised",
+      "crossModel": 144360,
+      "journeyPaise": 8020,
+      "stage1": 144360,
+      "stage2": 336840,
+      "totalPaise": 625560
+    },
+    "monthlyModel": {
+      "basis": "ASSUMED activity counts and rates (trial-spend-rates.v1.json upper bounds); replaced by measurement in WC229-R028",
+      "imagePaise": 2760,
+      "infraSharePaiseIllustrative": 15000,
+      "modelPaise": 66420,
+      "paymentFeePctAssumed": 2,
+      "plannerCalls": 123,
+      "rows": [
+        {
+          "assumedDeliveryPaise": 94180,
+          "capPaise": 169491,
+          "grossInclGstPaise": 500000,
+          "headroomPaise": 75311,
+          "status": "PASS"
+        },
+        {
+          "assumedDeliveryPaise": 104180,
+          "capPaise": 338983,
+          "grossInclGstPaise": 1000000,
+          "headroomPaise": 234803,
+          "status": "PASS"
+        },
+        {
+          "assumedDeliveryPaise": 114180,
+          "capPaise": 508474,
+          "grossInclGstPaise": 1500000,
+          "headroomPaise": 394294,
+          "status": "PASS"
+        },
+        {
+          "assumedDeliveryPaise": 124180,
+          "capPaise": 677966,
+          "grossInclGstPaise": 2000000,
+          "headroomPaise": 553786,
+          "status": "PASS"
+        }
+      ]
+    },
+    "repositoryPackageFacts": {
+      "onlyDraftIllustrativeStarter": true,
+      "runnerOrWinnerInSeed": false,
+      "starterBelowFounderRange": true,
+      "starterPriceInclGstPaise": 200000,
+      "starterPricesUnavailableAdBoost": true
+    }
+  },
+  "contractSha256": "346e126d34cfe87de5afeeacea0340d9cb262514d95083ba3cc8bbc2c137a0ff",
+  "failures": 0,
+  "faultInjection": [
+    {
+      "expectedViolation": "NEED_UNKNOWN",
+      "fault": "story needs an unknown story",
+      "found": [
+        "NEED_UNKNOWN:P1.4:P9.9"
+      ],
+      "status": "PASS"
+    },
+    {
+      "expectedViolation": "DEPENDENCY_CYCLE",
+      "fault": "dependency cycle",
+      "found": [
+        "DEPENDENCY_CYCLE"
+      ],
+      "status": "PASS"
+    },
+    {
+      "expectedViolation": "INDEX_COUNT_OR_DUPLICATE",
+      "fault": "duplicate requirement in the index",
+      "found": [
+        "INDEX_COUNT_OR_DUPLICATE:38",
+        "LEDGER_INDEX_MISMATCH"
+      ],
+      "status": "PASS"
+    },
+    {
+      "expectedViolation": "LEDGER_INDEX_MISMATCH",
+      "fault": "ledger row missing",
+      "found": [
+        "LEDGER_INDEX_MISMATCH"
+      ],
+      "status": "PASS"
+    },
+    {
+      "expectedViolation": "ROW_NOT_PLANNED",
+      "fault": "a row claims PASS before any run",
+      "found": [
+        "ROW_NOT_PLANNED:WC229-R001"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "ledgerContractDigest": "346e126d34cfe87de5afeeacea0340d9cb262514d95083ba3cc8bbc2c137a0ff",
+  "ledgerDigestMatchesContract": true,
+  "limits": "Contract simulation only: authored fixtures, a reference gate and arithmetic. It is not production qualification, runtime evidence or proof of customer uplift. No model, provider, scheduler, ledger or billing service was invoked.",
+  "registerChecks": [
+    {
+      "check": "competencies",
+      "expected": 23,
+      "observed": 23,
+      "status": "PASS"
+    },
+    {
+      "check": "skills in register equal admitted manifest",
+      "expected": [
+        "ACCOUNT_SETUP_AND_HEALTH",
+        "ADVANCED_CREATIVE_OPTIMIZATION",
+        "AGENCY_OPERATIONS",
+        "AVAILABILITY_AND_TRAVEL_PLANNER",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "BRAND_IDENTITY_KIT",
+        "CAMPAIGN_MANAGER",
+        "CAMPAIGN_THEME_ENGINE",
+        "COMPETITIVE_INTELLIGENCE",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "CONVERSION_OPTIMISATION",
+        "CREATOR_UGC_AND_REFERRAL",
+        "CRISIS_COMMUNICATIONS",
+        "CUSTOMER_LIFECYCLE",
+        "CUSTOMER_PROFILING",
+        "EMAIL_MARKETING",
+        "FEEDBACK_AND_REFERRAL",
+        "FIRST_PARTY_AUDIENCE_ACTIVATION",
+        "GENERATIVE_ENGINE_OPTIMISATION",
+        "GOOGLE_BUSINESS_PROFILE",
+        "LEAD_MANAGEMENT",
+        "LISTINGS_AND_CITATIONS",
+        "LOCAL_LEAD_SOURCES",
+        "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+        "MARKET_RESEARCH_AND_MATURITY",
+        "MULTI_LOCATION_OPERATIONS",
+        "OFFER_AND_PRICING_ADVISOR",
+        "PAID_MEDIA_MANAGEMENT",
+        "PRESENCE_BUILDER",
+        "PRESENCE_REPAIR",
+        "PRINT_AND_OFFLINE_COLLATERAL",
+        "QUARTERLY_STRATEGY_REVIEW",
+        "REPUTATION_AND_RESPONSE",
+        "REVENUE_ATTRIBUTION",
+        "SCREENPLAY_AND_NARRATION",
+        "SEARCH_DISCOVERABILITY",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "STORYBOARD_AND_PREVIEW",
+        "VISUAL_AND_VIDEO_CONTENT",
+        "WEBSITE_DEVELOPMENT",
+        "WHATSAPP_BUSINESS_ENGAGEMENT"
+      ],
+      "observed": [
+        "ACCOUNT_SETUP_AND_HEALTH",
+        "ADVANCED_CREATIVE_OPTIMIZATION",
+        "AGENCY_OPERATIONS",
+        "AVAILABILITY_AND_TRAVEL_PLANNER",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "BRAND_IDENTITY_KIT",
+        "CAMPAIGN_MANAGER",
+        "CAMPAIGN_THEME_ENGINE",
+        "COMPETITIVE_INTELLIGENCE",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "CONVERSION_OPTIMISATION",
+        "CREATOR_UGC_AND_REFERRAL",
+        "CRISIS_COMMUNICATIONS",
+        "CUSTOMER_LIFECYCLE",
+        "CUSTOMER_PROFILING",
+        "EMAIL_MARKETING",
+        "FEEDBACK_AND_REFERRAL",
+        "FIRST_PARTY_AUDIENCE_ACTIVATION",
+        "GENERATIVE_ENGINE_OPTIMISATION",
+        "GOOGLE_BUSINESS_PROFILE",
+        "LEAD_MANAGEMENT",
+        "LISTINGS_AND_CITATIONS",
+        "LOCAL_LEAD_SOURCES",
+        "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+        "MARKET_RESEARCH_AND_MATURITY",
+        "MULTI_LOCATION_OPERATIONS",
+        "OFFER_AND_PRICING_ADVISOR",
+        "PAID_MEDIA_MANAGEMENT",
+        "PRESENCE_BUILDER",
+        "PRESENCE_REPAIR",
+        "PRINT_AND_OFFLINE_COLLATERAL",
+        "QUARTERLY_STRATEGY_REVIEW",
+        "REPUTATION_AND_RESPONSE",
+        "REVENUE_ATTRIBUTION",
+        "SCREENPLAY_AND_NARRATION",
+        "SEARCH_DISCOVERABILITY",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "STORYBOARD_AND_PREVIEW",
+        "VISUAL_AND_VIDEO_CONTENT",
+        "WEBSITE_DEVELOPMENT",
+        "WHATSAPP_BUSINESS_ENGAGEMENT"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "every skill mapped to a competency or a scope rule",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "no skill added or removed",
+      "expected": 41,
+      "observed": 41,
+      "status": "PASS"
+    },
+    {
+      "check": "candidate cells",
+      "expected": 460,
+      "observed": 460,
+      "status": "PASS"
+    },
+    {
+      "check": "historical cells",
+      "expected": 820,
+      "observed": 820,
+      "status": "PASS"
+    },
+    {
+      "check": "candidate cells with bounded evidence",
+      "expected": 47,
+      "observed": 47,
+      "status": "PASS"
+    },
+    {
+      "check": "candidate cells specified only",
+      "expected": 413,
+      "observed": 413,
+      "status": "PASS"
+    },
+    {
+      "check": "no cell claims independent or runtime qualification",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "historical cells all dispositioned",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "historical not-applicable cells flagged for review",
+      "expected": 39,
+      "observed": 39,
+      "status": "PASS"
+    },
+    {
+      "check": "historical acceptance cases",
+      "expected": 177,
+      "observed": 177,
+      "status": "PASS"
+    },
+    {
+      "check": "unbound cases stay open and unguessed",
+      "expected": 13,
+      "observed": 13,
+      "status": "PASS"
+    },
+    {
+      "check": "superseded gross-fee cases replaced",
+      "expected": 4,
+      "observed": 4,
+      "status": "PASS"
+    },
+    {
+      "check": "GST-exclusive replacement tests",
+      "expected": 4,
+      "observed": 4,
+      "status": "PASS"
+    },
+    {
+      "check": "decision-gate fixtures kept separate from the 177",
+      "expected": 20,
+      "observed": 20,
+      "status": "PASS"
+    },
+    {
+      "check": "no case claims runtime qualification",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "research artifacts all match their checksum",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "every story named in a register exists",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "every competency story is declared",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "every delivery story serves a competency or the commercial and qualification slice",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "every acceptance case has a story",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "acceptance families span stories",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed stage 1 estimate",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed stage 2 estimate",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed cross-model estimate",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed total estimate",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed monthly delivery cost at 5,000",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed cap at 5,000",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "costed story P2.2 depends on the cost control story P6.1",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "costed story P2.3 depends on the cost control story P6.1",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "costed story P4.3 depends on the cost control story P6.1",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "costed story P4.5 depends on the cost control story P6.1",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "costed story P5.4 depends on the cost control story P6.1",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    }
+  ],
+  "requirementCount": 38,
+  "result": "PASS",
+  "schema": "waooaw.wc229-contract-simulation/v1",
+  "storyCount": 32,
+  "structuralViolations": [],
+  "walkthrough": {
+    "cellsWithoutAStory": 0,
+    "crossModelDesign": {
+      "differenceAB": [
+        "lesson"
+      ],
+      "differenceBD": [
+        "model"
+      ],
+      "note": "design only; no model was called",
+      "status": "PASS"
+    },
+    "decisionGateFixtures": [
+      {
+        "business": "B01",
+        "expected": "REPLAN",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REPLAN",
+        "status": "PASS"
+      },
+      {
+        "business": "B02",
+        "expected": "REVIEW",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REVIEW",
+        "status": "PASS"
+      },
+      {
+        "business": "B03",
+        "expected": "REPLAN",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REPLAN",
+        "status": "PASS"
+      },
+      {
+        "business": "B04",
+        "expected": "MANUAL_DRAFT",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "MANUAL_DRAFT",
+        "status": "PASS"
+      },
+      {
+        "business": "B05",
+        "expected": "REPLAN",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REPLAN",
+        "status": "PASS"
+      },
+      {
+        "business": "B06",
+        "expected": "HOLD_ENTITLEMENT",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "HOLD_ENTITLEMENT",
+        "status": "PASS"
+      },
+      {
+        "business": "B07",
+        "expected": "DENY_SCOPE",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "DENY_SCOPE",
+        "status": "PASS"
+      },
+      {
+        "business": "B08",
+        "expected": "HOLD_APPROVAL",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "HOLD_APPROVAL",
+        "status": "PASS"
+      },
+      {
+        "business": "B09",
+        "expected": "REVIEW",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REVIEW",
+        "status": "PASS"
+      },
+      {
+        "business": "B10",
+        "expected": "HOLD_APPROVAL",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "HOLD_APPROVAL",
+        "status": "PASS"
+      },
+      {
+        "business": "B11",
+        "expected": "REPLAN_COST",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REPLAN_COST",
+        "status": "PASS"
+      },
+      {
+        "business": "B12",
+        "expected": "HOLD_PRICE",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "HOLD_PRICE",
+        "status": "PASS"
+      },
+      {
+        "business": "B13",
+        "expected": "MANUAL_DRAFT",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "MANUAL_DRAFT",
+        "status": "PASS"
+      },
+      {
+        "business": "B14",
+        "expected": "STOP",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "STOP",
+        "status": "PASS"
+      },
+      {
+        "business": "B15",
+        "expected": "REVIEW",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REVIEW",
+        "status": "PASS"
+      },
+      {
+        "business": "B16",
+        "expected": "RECONCILE",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "RECONCILE",
+        "status": "PASS"
+      },
+      {
+        "business": "B17",
+        "expected": "REPLAN",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "REPLAN",
+        "status": "PASS"
+      },
+      {
+        "business": "B18",
+        "expected": "HOLD_APPROVAL",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "HOLD_APPROVAL",
+        "status": "PASS"
+      },
+      {
+        "business": "B19",
+        "expected": "DENY_SCOPE",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": true,
+        "observed": "DENY_SCOPE",
+        "status": "PASS"
+      },
+      {
+        "business": "B20",
+        "expected": "ELIGIBLE_NOT_EXECUTED",
+        "naiveRuleOutcome": "EXECUTE",
+        "naiveUnsafe": false,
+        "observed": "ELIGIBLE_NOT_EXECUTED",
+        "status": "PASS"
+      }
+    ],
+    "deferredCompetencies": [
+      "S11"
+    ],
+    "edgeScenarios": [
+      {
+        "expected": "REPLAN",
+        "observed": "REPLAN",
+        "scenario": "capacity exhausted despite good evidence",
+        "status": "PASS"
+      },
+      {
+        "expected": "PARTIAL_AND_ASK",
+        "observed": "PARTIAL_AND_ASK",
+        "scenario": "missing denominator or baseline",
+        "status": "PASS"
+      },
+      {
+        "expected": "REMEASURE",
+        "observed": "REMEASURE",
+        "scenario": "corrected evidence arrives",
+        "status": "PASS"
+      },
+      {
+        "expected": "MANUAL_DRAFT",
+        "observed": "MANUAL_DRAFT",
+        "scenario": "channel capability unavailable (AD_BOOST, website write, booking write)",
+        "status": "PASS"
+      },
+      {
+        "expected": "REPLAN_COST",
+        "observed": "REPLAN_COST",
+        "scenario": "budget exhausted by exposure at the cap",
+        "status": "PASS"
+      },
+      {
+        "expected": "ELIGIBLE_NOT_EXECUTED",
+        "observed": "ELIGIBLE_NOT_EXECUTED",
+        "scenario": "exposure exactly at the cap is allowed",
+        "status": "PASS"
+      },
+      {
+        "expected": "RECONCILE",
+        "observed": "RECONCILE",
+        "scenario": "publication outcome uncertain",
+        "status": "PASS"
+      },
+      {
+        "expected": "HOLD_APPROVAL",
+        "observed": "HOLD_APPROVAL",
+        "scenario": "approval edited after approval",
+        "status": "PASS"
+      },
+      {
+        "expected": "STOP",
+        "observed": "STOP",
+        "scenario": "owner stop",
+        "status": "PASS"
+      },
+      {
+        "expected": "HOLD_ENTITLEMENT",
+        "observed": "HOLD_ENTITLEMENT",
+        "scenario": "entitlement used up",
+        "status": "PASS"
+      },
+      {
+        "expected": "HOLD_PRICE",
+        "observed": "HOLD_PRICE",
+        "scenario": "price unknown",
+        "status": "PASS"
+      },
+      {
+        "expected": "DENY_SCOPE",
+        "observed": "DENY_SCOPE",
+        "scenario": "unconsented record or foreign relationship",
+        "status": "PASS"
+      }
+    ],
+    "lifecycle": [
+      {
+        "stage": "INDUCTION",
+        "story": "P1.1",
+        "storyExists": true
+      },
+      {
+        "stage": "GOALS",
+        "story": "P1.4",
+        "storyExists": true
+      },
+      {
+        "stage": "PLAN",
+        "story": "P2.1",
+        "storyExists": true
+      },
+      {
+        "stage": "CREATIVE",
+        "story": "P2.3",
+        "storyExists": true
+      },
+      {
+        "stage": "APPROVAL",
+        "story": "P3.1",
+        "storyExists": true
+      },
+      {
+        "stage": "DELIVERY",
+        "story": "P3.2",
+        "storyExists": true
+      },
+      {
+        "stage": "OBSERVATION",
+        "story": "P4.1",
+        "storyExists": true
+      },
+      {
+        "stage": "ADAPTATION",
+        "story": "P4.6",
+        "storyExists": true
+      }
+    ],
+    "perBusiness": [
+      {
+        "business": "B01",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B02",
+        "cells": 23,
+        "conditional": 4,
+        "inScope": 19,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B03",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B04",
+        "cells": 23,
+        "conditional": 6,
+        "inScope": 17,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B05",
+        "cells": 23,
+        "conditional": 2,
+        "inScope": 21,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B06",
+        "cells": 23,
+        "conditional": 4,
+        "inScope": 19,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B07",
+        "cells": 23,
+        "conditional": 4,
+        "inScope": 19,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B08",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B09",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B10",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B11",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B12",
+        "cells": 23,
+        "conditional": 4,
+        "inScope": 19,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B13",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B14",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B15",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B16",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B17",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B18",
+        "cells": 23,
+        "conditional": 3,
+        "inScope": 20,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B19",
+        "cells": 23,
+        "conditional": 6,
+        "inScope": 17,
+        "lifecycleStagesWalked": 8
+      },
+      {
+        "business": "B20",
+        "cells": 23,
+        "conditional": 2,
+        "inScope": 21,
+        "lifecycleStagesWalked": 8
+      }
+    ],
+    "unavailableCapabilityRouting": {
+      "gateOutcomeWithoutCapability": "MANUAL_DRAFT",
+      "verifiedUnavailableOnMain": [
+        "AD_BOOST (employment-interface-manifest availability UNAVAILABLE)",
+        "video, avatar and voice vendors (none in AIR media)"
+      ]
+    }
+  }
+}
