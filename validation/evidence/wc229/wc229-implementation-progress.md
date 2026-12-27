@@ -30,4 +30,16 @@ Status is requirement-level and honest: code written, verified, qualified, admit
 
 Rule from now: lightweight checks only (reading, static review, `git diff --check`) until the consolidated T1 to T4 programme; any further early run needs a row above with its dependency justification first.
 
-Next executable work: WC-230 S03 (credit refund), S04 (skill removal), S06, S07 (credit notes and cost records), S08, S10; WC-231 S01/S02/S12 migrations and payload write path; P6.8 synthetic spike.
+## Story-level status (only items past NOT_STARTED; every other canonical story is NOT_STARTED)
+
+| Story | Status |
+|---|---|
+| P6.8 | SPIKE_PASSED (real throwaway Postgres, 9 of 9); production proof of the reserve statement still in the consolidated programme |
+| P6.11 | PARTIAL, unverified: arithmetic module; period cost cap in reserve; uncertain exposure held (expiry never releases exposure or units); authorised write-off `resolve_exposure`; escalation after the 72-hour horizon (releases nothing). Cap rows (P6.1, P6.7), top-up lot wiring and attribution not built |
+| P1.9 | PARTIAL: applicability wired into the consult path and unit-verified; no content authored |
+| WC230-S01, S03, S04 | IMPLEMENTED_UNVERIFIED_IN_CONSOLIDATED_PROGRAMME (behind `WC230_LIFECYCLE_CONFORMANCE`) |
+| WC230-S02 | PARTIAL (service parameter only; counsel gate on the API) |
+| WC231-S01, S02, S03, S04, S12 | DB layer verified on a throwaway Postgres; C# writer, erasure, consent events and gate IMPLEMENTED_UNVERIFIED |
+| WC231-S05, S06 | PARTIAL: lessons and consent events in the export, relationship-erasure cleanup of payload and erasure events; reconciliation chain, supersession and memory facts export not built |
+
+Next executable work: WC-230 S06, S07, S08, S10; P6.1 and P6.7 cap-row writers; Postgres tests for the exposure statements; WC-231 R007 to R011; DMA shared foundations (goal revision, evidence and metric identity, approval pins) and the competency workstreams that consume them.
