@@ -2241,5 +2241,165 @@
         "refusePhrases": []
       }
     }
-  ]
+  ],
+  "businessTypes": {
+    "beauty_artist": {
+      "terms": [
+        "salon",
+        "beauty",
+        "makeup",
+        "make up",
+        "hair",
+        "parlour",
+        "parlor",
+        "bridal"
+      ]
+    },
+    "dental_clinic": {
+      "terms": [
+        "dental",
+        "dentist",
+        "orthodont"
+      ]
+    },
+    "restaurant": {
+      "terms": [
+        "restaurant",
+        "cafe",
+        "dhaba",
+        "eatery",
+        "cloud kitchen",
+        "food court"
+      ]
+    },
+    "sweet_shop": {
+      "terms": [
+        "sweet",
+        "mithai",
+        "bakery",
+        "confection"
+      ]
+    },
+    "photographer": {
+      "terms": [
+        "photograph",
+        "videograph",
+        "photo studio"
+      ]
+    },
+    "yoga_studio": {
+      "terms": [
+        "yoga"
+      ]
+    },
+    "fitness_chain": {
+      "terms": [
+        "gym",
+        "fitness"
+      ]
+    },
+    "coaching_institute": {
+      "terms": [
+        "coaching",
+        "tutor",
+        "tuition",
+        "academy",
+        "classes"
+      ]
+    },
+    "manufacturer": {
+      "terms": [
+        "manufactur",
+        "factory",
+        "fabricat",
+        "industrial unit"
+      ]
+    },
+    "online_retailer": {
+      "terms": [
+        "online store",
+        "online shop",
+        "ecommerce",
+        "e commerce",
+        "online retail",
+        "d2c"
+      ]
+    },
+    "boutique": {
+      "terms": [
+        "boutique",
+        "clothing",
+        "garment",
+        "saree",
+        "apparel",
+        "fashion"
+      ]
+    },
+    "furniture_store": {
+      "terms": [
+        "furniture",
+        "carpenter",
+        "modular kitchen"
+      ]
+    },
+    "appliance_repair": {
+      "terms": [
+        "appliance",
+        "repair",
+        "washing machine",
+        "ac service"
+      ]
+    },
+    "pest_control": {
+      "terms": [
+        "pest",
+        "termite",
+        "fumigation"
+      ]
+    },
+    "jewellery": {
+      "terms": [
+        "jewel",
+        "gold shop",
+        "ornament"
+      ]
+    },
+    "bicycle_shop": {
+      "terms": [
+        "bicycle",
+        "cycle shop",
+        "bike shop",
+        "cycles"
+      ]
+    },
+    "water_purifier": {
+      "terms": [
+        "purifier",
+        "water filter",
+        "ro service"
+      ]
+    },
+    "craft_seller": {
+      "terms": [
+        "craft",
+        "handmade",
+        "handicraft",
+        "artisan"
+      ]
+    },
+    "real_estate": {
+      "terms": [
+        "real estate",
+        "realtor",
+        "property dealer",
+        "builder",
+        "developer"
+      ]
+    },
+    "waooaw_platform": {
+      "terms": [
+        "waooaw"
+      ]
+    }
+  }
 }

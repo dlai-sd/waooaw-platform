@@ -347,7 +347,9 @@ class EmployedLoopRuntime:
         layer_pins: LayerPins | None = None,
         turn_knowledge: TurnKnowledge | None = None,
         expertise: ExpertiseIndex | None = None,
+        work_checks: Any = None,
     ) -> None:
+        self._work_checks = work_checks
         self._expertise = expertise
         self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
@@ -857,6 +859,9 @@ class EmployedLoopRuntime:
         executor = self._executor
         if executor is None and self._executor_for is not None:
             executor = self._executor_for(mandate, execution_id)
+        if executor is not None and self._work_checks is not None and hasattr(executor, "use_checks"):
+            checks = self._work_checks.with_refused(lambda: self._expertise_refusals(inputs, domain))
+            executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
         verify = self._verify
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)

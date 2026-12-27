@@ -13,7 +13,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -38,6 +38,12 @@ class ProposalExecutor:
     def __init__(self, declaration: PlannerDeclaration, call: AdapterCall, applier: Applier, tenant_id: str) -> None:
         self._declaration, self._call, self._applier, self._tenant = declaration, call, applier, tenant_id
         self.calls = 0
+        self._checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None = None
+
+    def use_checks(self, checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None) -> None:
+        """Checks run on each proposal before it is registered (see work_product_checks): a refused one is never registered, a held or noted one is registered
+        as the checked copy. They only restrict; none can register what the capability did not return."""
+        self._checks = checks
 
     async def execute(self, step: Any, wake: Any, context: Any, facts: Sequence[Any]) -> StepResult:
         capability = self._declaration.capabilities.get(str(step.capability_id))
@@ -49,14 +55,25 @@ class ProposalExecutor:
         proposals = [item for item in (answer or {}).get("proposals", ()) if isinstance(item, dict)]
         if not proposals:
             return StepResult(status=NO_PROPOSAL)
+        check_notes: list[str] = []
+        if self._checks is not None:
+            reviewed: list[dict[str, Any]] = []
+            for item in proposals:
+                kept, notes = self._checks(item)
+                check_notes.extend(notes)
+                if kept is not None:
+                    reviewed.append(kept)
+            if not reviewed:
+                return StepResult(status=REFUSED, tools_called=[{"tool": PROPOSAL_TOOL, "outcome": REFUSED}], notes=check_notes)
+            proposals = reviewed
         applied = await self._applier.apply(UUID(self._tenant), UUID(wake.relationship_id), reference, proposals)
         registered = [item for item in applied if getattr(item, "artifact_id", None)]
         tools = [
             {"tool": PROPOSAL_TOOL, "outcome": REGISTERED if getattr(item, "artifact_id", None) else REFUSED} for item in applied
         ]
         if not registered:
-            return StepResult(status=REFUSED, tools_called=tools)
-        return StepResult(tools_called=tools, notes=[f"{len(registered)} proposal(s) registered for the owner's decision"])
+            return StepResult(status=REFUSED, tools_called=tools, notes=check_notes)
+        return StepResult(tools_called=tools, notes=[f"{len(registered)} proposal(s) registered for the owner's decision", *check_notes])
 
 
 __all__ = ["CAPABILITY_REFUSED", "NO_PROPOSAL", "PROPOSAL_TOOL", "REFUSED", "REGISTERED", "Applier", "ProposalExecutor"]

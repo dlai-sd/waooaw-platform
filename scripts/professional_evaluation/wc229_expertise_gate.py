@@ -51,6 +51,13 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
         packs.add(pack)
         findings.extend(_asset_findings(pack, item, layers, root, register))
         findings.extend(f"{pack}: ATTACH_TO_UNKNOWN_SKILL:{skill}" for skill in item.get("attachTo", ()) if skill not in seen)
+        scope = item.get("applicability") if isinstance(item.get("applicability"), dict) else {}
+        vocabulary = document.get("businessTypes") if isinstance(document.get("businessTypes"), dict) else {}
+        findings.extend(
+            f"{pack}: BUSINESS_TYPE_WITHOUT_VOCABULARY:{business_type}"
+            for business_type in scope.get("businessTypes", ())
+            if business_type not in vocabulary
+        )
     for item in document.get("skills", ()):
         if isinstance(item, dict):
             for named in item.get("packs", ()):

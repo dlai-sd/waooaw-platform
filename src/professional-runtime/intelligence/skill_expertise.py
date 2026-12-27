@@ -48,6 +48,43 @@ DEFAULT_MAXIMUM_REQUESTED = 3
 DEFAULT_MAXIMUM_CHARACTERS = 1800
 DEFAULT_MAXIMUM_PACK_CHARACTERS = 1800
 _PACK_ORDER = {"COMPLIANCE": 0, "APPENDIX": 1, "ARCHETYPE": 2}
+_PACK_WEIGHT = {"COMPLIANCE": 1.5, "APPENDIX": 1.25, "ARCHETYPE": 1.0}
+
+
+def _words(text: str) -> list[str]:
+    return [word for word in re.findall(r"[a-z0-9]+", str(text).lower()) if len(word) >= 4]
+
+
+def _cues(asset: ExpertiseAsset, extra: Collection[str]) -> set[str]:
+    """What the task is about, as words: the skill's own topics and name, and the words of the owner's turn when there is one."""
+    cues = {word for topic in asset.topics for word in _words(topic)}
+    cues |= set(_words(asset.skill_id.replace("_", " ")))
+    return cues | set(extra)
+
+
+def _excerpt(text: str, limit: int, cues: Collection[str]) -> tuple[str, bool]:
+    """`text` when it fits `limit`; otherwise its opening bullet and its source-and-unknowns bullet (always kept, so a cut pack still says where it came from
+    and what it does not know) plus the other bullets that mention the task's cues, most relevant first, back in their own order. Never invents or rewrites."""
+    if len(text) <= limit:
+        return text, False
+    lines = text.split("\n")
+    bullets = [i for i, line in enumerate(lines) if line.startswith("- ")]
+    if not bullets:
+        return text[:limit].rsplit("\n", 1)[0], True
+    mandatory = {bullets[0], *(i for i in bullets if "source and freshness" in lines[i].lower())}
+    chosen = set(mandatory)
+    used = sum(len(lines[i]) + 1 for i in chosen)
+    scored = sorted(
+        (i for i in bullets if i not in chosen),
+        key=lambda i: (-sum(1 for cue in cues if cue in lines[i].lower()), i),
+    )
+    for i in scored:
+        if used + len(lines[i]) + 1 <= limit:
+            chosen.add(i)
+            used += len(lines[i]) + 1
+    if used > limit:
+        return "\n".join(lines[i] for i in sorted(chosen))[:limit].rsplit("\n", 1)[0], True
+    return "\n".join(lines[i] for i in sorted(chosen)), True
 CEILING_SKILLS = 12
 CEILING_CHARACTERS = 4000
 CEILING_PACK_CHARACTERS = 6000  # skill text (at most 4000) plus pack text must stay under the request's own guidance ceiling (9000)
@@ -103,6 +140,7 @@ class Consulted:
     text: str
     disclosures: tuple[str, ...] = ()
     packs: tuple[tuple[str, str, str], ...] = ()  # (pack id, digest, status) of every pack whose text was added
+    excerpted: tuple[str, ...] = ()  # the packs of which only the bullets relevant to the task were sent (the digest is still the whole pack's)
 
     def for_request(self) -> dict[str, Any]:
         request: dict[str, Any] = {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
@@ -122,7 +160,9 @@ class Consulted:
         if self.disclosures:
             record["disclosures"] = list(self.disclosures)
         if self.packs:
-            record["packs"] = [{"packId": pid, "digest": digest, "status": status} for pid, digest, status in self.packs]
+            record["packs"] = [
+                {"packId": pid, "digest": digest, "status": status, "excerpt": pid in self.excerpted} for pid, digest, status in self.packs
+            ]
         return record
 
 
@@ -235,6 +275,24 @@ class ExpertiseIndex:
     disclosures: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     packs: Mapping[str, ExpertisePack] = field(default_factory=dict)
     maximum_pack_characters: int = DEFAULT_MAXIMUM_PACK_CHARACTERS
+    # The kinds of business the index knows by the words owners use for them: id -> terms. Data of the professional, resolved here without naming any of them.
+    business_types: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def resolve_business_type(self, stated: str) -> str:
+        """The business-type id for what the owner said (a free-text business type), by the index's own vocabulary: an id spelled out, or exactly one id
+        whose terms appear at the start of a word. Several ids, or none, leave the text unchanged, so scoped packs fail closed for an unclear business."""
+        folded = re.sub(r"[^a-z0-9]+", " ", stated.lower()).strip()
+        if not folded or not self.business_types:
+            return stated
+        for business_type in self.business_types:
+            if folded == business_type.replace("_", " "):
+                return business_type
+        matches = [
+            business_type
+            for business_type, terms in self.business_types.items()
+            if any(re.search(rf"\b{re.escape(term)}", folded) for term in terms)
+        ]
+        return matches[0] if len(matches) == 1 else stated
 
     def for_relationship(self, context: RelationshipContext | None, on: date) -> ExpertiseIndex:
         """The index as it applies to one relationship on one date (WC229-R042). An asset that declares no applicability is kept as it is. A declared one is kept
@@ -242,6 +300,9 @@ class ExpertiseIndex:
         between equal assets, or a stale asset for a regulated claim, removes the topic's assets (the reasoner then has no guidance to quote, never a guess); a stale
         asset for an ordinary claim stays with a disclosure. An unknown context matches only assets with no jurisdiction or business-type limit."""
         known = context if context is not None else RelationshipContext("", "")
+        resolved = self.resolve_business_type(known.business_type)
+        if resolved != known.business_type:
+            known = RelationshipContext(known.jurisdiction, resolved)
         kept: dict[str, ExpertiseAsset] = {}
         topics: dict[str, list[ExpertiseAsset]] = {}
         for skill, asset in self.assets.items():
@@ -383,6 +444,13 @@ class ExpertiseIndex:
             except (TypeError, ValueError):
                 return default
 
+        raw_types = document.get("businessTypes")
+        business_types = {
+            str(key): tuple(str(term).lower() for term in value.get("terms", ()) if isinstance(term, str) and term.strip())
+            for key, value in (raw_types.items() if isinstance(raw_types, Mapping) else ())
+            if isinstance(value, Mapping)
+        }
+
         return cls(
             assets,
             bound("maximumSkills", DEFAULT_MAXIMUM_SKILLS, CEILING_SKILLS),
@@ -391,6 +459,7 @@ class ExpertiseIndex:
             rejected,
             packs=packs,
             maximum_pack_characters=bound("maximumPackCharacters", DEFAULT_MAXIMUM_PACK_CHARACTERS, CEILING_PACK_CHARACTERS, 200),
+            business_types=business_types,
         )
 
     # ---- what may be consulted -----------------------------------------------------------------------------------------------------------
@@ -419,6 +488,7 @@ class ExpertiseIndex:
         reason: str,
         statuses: Collection[str] = (),
         held_packs: Collection[str] = (),
+        extra_cues: Collection[str] = (),
     ) -> Consulted:
         text = (
             asset.text if len(asset.text) <= self.maximum_characters else asset.text[: self.maximum_characters].rsplit("\n", 1)[0]
@@ -434,16 +504,32 @@ class ExpertiseIndex:
         # archetype, shared) so a truncated budget never drops the narrower knowledge for the general.
         named_packs = [*asset.packs, *(pid for pid, pack in self.packs.items() if asset.skill_id in pack.attach_to and pid not in asset.packs)]
         named_packs.sort(key=lambda pid: _PACK_ORDER.get(self.packs[pid].scope.level, 3) if pid in self.packs and self.packs[pid].scope else 3)
-        for pack_id in named_packs:
-            pack = self.packs.get(pack_id)
-            if pack is None or pack.status not in allowed or budget < 200 or pack_id in held_packs:
+        eligible = [
+            pack_id
+            for pack_id in named_packs
+            if (pack := self.packs.get(pack_id)) is not None and pack.status in allowed and pack_id not in held_packs
+        ]
+        # The budget is shared by weight, compliance first, and what a pack does not use passes on to the next. A pack larger than its share is cut down to
+        # the bullets that matter for this task (never to its opening lines alone), so a regulated business keeps its compliance and its business knowledge
+        # without a larger request.
+        weights = [_PACK_WEIGHT.get(self.packs[pid].scope.level if self.packs[pid].scope else "", 1.0) for pid in eligible]
+        remaining_weight = sum(weights)
+        excerpted: list[str] = []
+        cues = _cues(asset, extra_cues)
+        for pack_id, weight in zip(eligible, weights):
+            pack = self.packs[pack_id]
+            share = int(budget * weight / remaining_weight) if remaining_weight else 0
+            remaining_weight -= weight
+            if share < 200:
                 continue
-            body = pack.text if len(pack.text) <= budget else pack.text[:budget].rsplit("\n", 1)[0]
+            body, partial = _excerpt(pack.text, share, cues)
             if not body.strip():
                 continue
             text += f"\n\n[{pack_id}]\n{body}" if text else f"[{pack_id}]\n{body}"
             budget -= len(body)
             carried.append((pack_id, pack.digest, pack.status))
+            if partial:
+                excerpted.append(pack_id)
             notes.extend(f"{pack_id}:{note}" for note in self.disclosures.get(pack_id, ()))
         return Consulted(
             asset.skill_id,
@@ -455,6 +541,7 @@ class ExpertiseIndex:
             text,
             tuple(notes),
             tuple(carried),
+            tuple(excerpted),
         )
 
     # ---- route 1: the shortlist (an assist) ----------------------------------------------------------------------------------------------
@@ -498,7 +585,7 @@ class ExpertiseIndex:
         chosen: list[Consulted] = []
         held: set[str] = set()
         for skill in ranked:
-            item = self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses, held)
+            item = self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses, held, _words(signals.latest))
             held.update(pack[0] for pack in item.packs)
             chosen.append(item)
         return chosen
