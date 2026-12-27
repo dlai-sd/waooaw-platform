@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-25 · **Version:** 1.45.0 · **Work Contracts:** 219 Work Contracts recorded · 159 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-27 · **Version:** 1.45.0 · **Work Contracts:** 219 Work Contracts recorded · 160 with merged-PR evidence · 59 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-228 | DMA intelligence engineering: Wave 1 continuation, Increments A to D | IMPLEMENTATION AUTHORIZED by Founder direction "Consolidated DMA Intelligence Engineering Delivery" (2026-12-25): one Wo | none recorded |
+| WC-228 | DMA intelligence engineering: Wave 1 continuation, Increments A to D | IMPLEMENTATION AUTHORIZED by Founder direction "Consolidated DMA Intelligence Engineering Delivery" (2026-12-25): one Wo | #766 (IN PROGRESS: ledger rows open) |
 | WC-227 | Wave 1: Professional Intelligence And Employment Value | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #764, #763, #762 (IN PROGRESS: ledger rows open) |
 | WC-226 | Commercial And Operational Readiness For Paying Customers | **ARCHITECTURAL DIRECTION ACCEPTED BY THE FOUNDER (2026-12-22); IMPLEMENTATION NOT AUTHORIZED.** This contract grants no | #752 (IN PROGRESS: ledger rows open) |
 | WC-225 | Common Professional Intelligence Engine For Employed Digital Professionals | **APPROVED FOR PHASED IMPLEMENTATION (Founder, 2026-12-22).** Pull requests B, A and C are authorised for the Platform I | #759, #758, #757, #756, #755, #754, #753, #751, #750, #748, #749, #747, #744, #746 (IN PROGRESS: ledger rows open) |
