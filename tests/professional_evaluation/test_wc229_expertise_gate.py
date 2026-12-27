@@ -64,7 +64,9 @@ def test_a_regulated_asset_needs_a_compliance_scope_and_a_review_by_date(tmp_pat
     loose = {"level": "SHARED", "topic": "claims", "position": "A", "regulated": True}
     assert "A: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY" in _run(tmp_path, _entry(applicability=loose))
     tight = {"level": "COMPLIANCE", "topic": "claims", "position": "A", "regulated": True, "reviewBy": "2099-01-01"}
-    assert _run(tmp_path, _entry(applicability=tight)) == []
+    sourced = {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "a rule", "verification": "RECALLED_NOT_RECHECKED"}]}
+    assert _run(tmp_path, _entry(applicability=tight)) == ["A: PROVENANCE_MISSING"]
+    assert _run(tmp_path, _entry(applicability=tight, provenance=sourced)) == []
     assert "A: APPLICABILITY_MALFORMED" in _run(tmp_path, _entry(applicability={"level": "SHARED"}))
 
 
@@ -77,3 +79,23 @@ def test_a_declaration_may_list_only_reviewed(tmp_path: Path) -> None:
 
 def test_the_committed_dma_index_passes_as_it_stands() -> None:
     assert check(DMA / "skill-expertise.v1.json", DMA / "prompt-layers", DMA / "planner-declaration.v1.json", ROOT) == []
+
+
+def test_a_regulated_asset_without_declared_sources_and_how_far_each_was_checked_is_refused(tmp_path: Path) -> None:
+    import json
+    import shutil
+
+    from professional_evaluation.wc229_expertise_gate import check
+
+    layers = tmp_path / "layers"
+    shutil.copytree(DMA / "prompt-layers", layers)
+    index = json.loads((DMA / "skill-expertise.v1.json").read_text(encoding="utf-8"))
+    for pack in index["sharedPacks"]:
+        if pack["packId"] == "SH-COMPLIANCE-IN":
+            pack["provenance"]["sources"][0].pop("verification")
+        if pack["packId"] == "APX-DENTAL-CLINIC":
+            del pack["provenance"]
+    (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
+
+    found = check(tmp_path / "index.json", layers, DMA / "planner-declaration.v1.json", ROOT)
+    assert "SH-COMPLIANCE-IN: PROVENANCE_SOURCE_INCOMPLETE" in found and "APX-DENTAL-CLINIC: PROVENANCE_MISSING" in found

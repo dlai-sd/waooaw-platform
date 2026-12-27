@@ -83,6 +83,8 @@ class ExpertisePack:
     text: str
     scope: AssetScope | None = None
     regulated: bool = False
+    # Phrases the platform refuses in owner-facing text while this pack applies to the relationship (a restrictive guard, never a permission)
+    refuse: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,14 @@ def _words(text: str) -> str:
 def _hits(asset: ExpertiseAsset, text: str) -> int:
     said = _words(text)
     return sum(1 for topic in asset.topics if f" {_words(topic).strip()} " in said)
+
+
+def _refusals(raw: Any) -> tuple[str, ...]:
+    """`gate.refusePhrases` of a pack entry: at most 40 short phrases; anything else names none."""
+    phrases = raw.get("refusePhrases") if isinstance(raw, Mapping) else None
+    if not isinstance(phrases, list):
+        return ()
+    return tuple(item.strip() for item in phrases if isinstance(item, str) and 3 <= len(item.strip()) <= 60)[:40]
 
 
 def _applicability(skill: str, raw: Any) -> tuple[AssetScope, bool] | None | bool:
@@ -360,6 +370,7 @@ class ExpertiseIndex:
                 pack_body,
                 pack_scope,
                 pack_regulated,
+                _refusals(item.get("gate")),
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -379,6 +390,11 @@ class ExpertiseIndex:
         )
 
     # ---- what may be consulted -----------------------------------------------------------------------------------------------------------
+    def refusals(self, statuses: Collection[str] | None = None) -> list[str]:
+        """The phrases the applicable packs refuse in owner-facing text (every review status unless named: a refusal is restrictive, so a draft's holds too).
+        Independent of what was consulted: a prohibition that applies to the relationship holds whether or not the guidance was loaded this turn."""
+        return [phrase for pack in self.packs.values() if statuses is None or pack.status in set(statuses) for phrase in pack.refuse]
+
     def consultable(
         self, skills: Sequence[Mapping[str, Any]], statuses: Collection[str]
     ) -> dict[str, tuple[ExpertiseAsset, Mapping[str, Any]]]:
