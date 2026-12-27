@@ -282,9 +282,23 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
             new ResultInput("e2", 1, "weekly_enquiries", 15m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_2", ResultDerivations.Independent, identity),
             default
         );
-        var successor = await ledger.SupersedeReconciliationAsync(scope, scope.RelationshipId, first.Reconciliation!.ReconciliationId, second.ResultId!, "measurement window was wrong", "owner confirmation", default);
+        var owner = new ComparisonApprover(scope.TenantId, scope.RelationshipId, "owner_1", "owner");
+        var successor = await ledger.SupersedeReconciliationAsync(scope, scope.RelationshipId, first.Reconciliation!.ReconciliationId, second.ResultId!, "measurement window was wrong", owner, default);
         Assert.Equal(first.Reconciliation.PredictionId, successor.PredictionId);
         Assert.Equal("FORK", await store.AddChainLinkAsync(scope, successor with { ReconciliationId = "rc_forkfork0001" }, new ChainLink("rc_forkfork0001", first.Reconciliation.ReconciliationId, "x", "y", at), default));
+        await ledger.RecordPredictionAsync(
+            scope,
+            new PredictionInput("marketing.plan", "1.0.0", "ledger.prediction", "inv_2", "weekly_enquiries", 10m, 20m, "enquiries", "low", 28, ["last month"], identity with { GoalRevision = 2 }),
+            "k2",
+            default
+        );
+        await ledger.RecordResultAsync(
+            scope,
+            new ResultInput("e3", 1, "weekly_enquiries", 12m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_3", ResultDerivations.Independent, identity with { GoalRevision = 2 }),
+            default
+        );
+        await ledger.RecordGovernedComparisonAsync(scope, scope.RelationshipId, "goal_a", 1, 2, "target reworded, same meaning", owner, default);
+        Assert.Single(await store.GovernedComparisonsAsync(scope, default));
 
         await database.AsAppAsync(
             scope.TenantId,
@@ -293,5 +307,6 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         );
         Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_match_identities WHERE relationship_id='{scope.RelationshipId}'"));
         Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_reconciliation_chain WHERE relationship_id='{scope.RelationshipId}'"));
+        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_governed_comparisons WHERE relationship_id='{scope.RelationshipId}'"));
     }
 }

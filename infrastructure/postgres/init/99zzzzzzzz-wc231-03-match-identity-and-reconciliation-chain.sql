@@ -33,12 +33,82 @@ CREATE TABLE IF NOT EXISTS business.ledger_reconciliation_chain (
 CREATE UNIQUE INDEX IF NOT EXISTS uidx_ledger_reconciliation_chain_no_fork
     ON business.ledger_reconciliation_chain (supersedes_reconciliation_id);
 
+CREATE TABLE IF NOT EXISTS business.ledger_governed_comparisons (
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    goal_id TEXT NOT NULL CHECK (length(goal_id) BETWEEN 1 AND 100),
+    from_revision INTEGER NOT NULL CHECK (from_revision >= 0),
+    to_revision INTEGER NOT NULL CHECK (to_revision >= 0),
+    reason TEXT NOT NULL CHECK (length(reason) BETWEEN 1 AND 300),
+    governed_by TEXT NOT NULL CHECK (governed_by ~ '^owner:.{1,120}$'),
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, relationship_id, goal_id, from_revision, to_revision),
+    CHECK (from_revision <> to_revision)
+);
+
+-- A figure the owner was shown (so a later correction of it is owed to them) and the correction already told. Both are content-free: reconciliation ids only.
+CREATE TABLE IF NOT EXISTS business.ledger_figures_shown (
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    reconciliation_id TEXT NOT NULL REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
+    shown_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, relationship_id, reconciliation_id)
+);
+CREATE TABLE IF NOT EXISTS business.ledger_correction_disclosures (
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    successor_reconciliation_id TEXT NOT NULL REFERENCES business.ledger_reconciliations (reconciliation_id) ON DELETE CASCADE,
+    disclosed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, relationship_id, successor_reconciliation_id)
+);
+
 CREATE OR REPLACE TRIGGER trg_ledger_match_identities_append_only
     BEFORE UPDATE OR DELETE ON business.ledger_match_identities
     FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
 CREATE OR REPLACE TRIGGER trg_ledger_reconciliation_chain_append_only
     BEFORE UPDATE OR DELETE ON business.ledger_reconciliation_chain
     FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+CREATE OR REPLACE TRIGGER trg_ledger_governed_comparisons_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_governed_comparisons
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+CREATE OR REPLACE TRIGGER trg_ledger_figures_shown_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_figures_shown
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+CREATE OR REPLACE TRIGGER trg_ledger_correction_disclosures_append_only
+    BEFORE UPDATE OR DELETE ON business.ledger_correction_disclosures
+    FOR EACH ROW EXECUTE FUNCTION business.wc213_append_only();
+
+ALTER TABLE business.ledger_figures_shown ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_figures_shown FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_figures_shown_relationship_isolation ON business.ledger_figures_shown;
+CREATE POLICY ledger_figures_shown_relationship_isolation ON business.ledger_figures_shown TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_figures_shown_owner ON business.ledger_figures_shown;
+CREATE POLICY ledger_figures_shown_owner ON business.ledger_figures_shown TO bp_owner USING (true) WITH CHECK (true);
+ALTER TABLE business.ledger_correction_disclosures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_correction_disclosures FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_correction_disclosures_relationship_isolation ON business.ledger_correction_disclosures;
+CREATE POLICY ledger_correction_disclosures_relationship_isolation ON business.ledger_correction_disclosures TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_correction_disclosures_owner ON business.ledger_correction_disclosures;
+CREATE POLICY ledger_correction_disclosures_owner ON business.ledger_correction_disclosures TO bp_owner USING (true) WITH CHECK (true);
+
+ALTER TABLE business.ledger_governed_comparisons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE business.ledger_governed_comparisons FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_governed_comparisons_relationship_isolation ON business.ledger_governed_comparisons;
+CREATE POLICY ledger_governed_comparisons_relationship_isolation ON business.ledger_governed_comparisons TO business_app
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant_id', TRUE), '')::UUID
+        AND relationship_id = NULLIF(current_setting('app.current_relationship_id', TRUE), '')::UUID);
+DROP POLICY IF EXISTS ledger_governed_comparisons_owner ON business.ledger_governed_comparisons;
+CREATE POLICY ledger_governed_comparisons_owner ON business.ledger_governed_comparisons TO bp_owner USING (true) WITH CHECK (true);
 
 ALTER TABLE business.ledger_match_identities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE business.ledger_match_identities FORCE ROW LEVEL SECURITY;
@@ -69,6 +139,8 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, business
 AS $function$
 BEGIN
     IF TG_TABLE_NAME = 'ledger_predictions' THEN
+        -- Governed comparisons name goal revisions of the relationship, not one prediction; they are removed when the relationship's ledger rows are (the only way a prediction is deleted).
+        DELETE FROM business.ledger_governed_comparisons WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id;
         DELETE FROM business.ledger_match_identities WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id AND kind = 'prediction' AND record_id = OLD.prediction_id;
     ELSIF TG_TABLE_NAME = 'ledger_results' THEN
         DELETE FROM business.ledger_match_identities WHERE tenant_id = OLD.tenant_id AND relationship_id = OLD.relationship_id AND kind = 'result' AND record_id = OLD.result_id;
@@ -89,4 +161,5 @@ CREATE OR REPLACE TRIGGER trg_ledger_lessons_identity_cleanup
     AFTER DELETE ON business.ledger_lessons FOR EACH ROW EXECUTE FUNCTION business.wc231_ledger_row_deleted();
 
 RESET ROLE;
-GRANT SELECT, INSERT ON business.ledger_match_identities, business.ledger_reconciliation_chain TO business_app;
+GRANT SELECT, INSERT ON business.ledger_match_identities, business.ledger_reconciliation_chain, business.ledger_governed_comparisons,
+    business.ledger_figures_shown, business.ledger_correction_disclosures TO business_app;

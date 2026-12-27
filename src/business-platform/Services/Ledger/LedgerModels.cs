@@ -184,6 +184,9 @@ public sealed record GovernedComparison(
     string GovernedBy
 );
 
+/// <summary>The authenticated caller of a comparison or correction: who, in which relationship, in which role (only <c>owner</c> is accepted).</summary>
+public sealed record ComparisonApprover(Guid TenantId, Guid RelationshipId, string PrincipalId, string Role);
+
 public interface IGovernedComparisonSource
 {
     Task<IReadOnlyList<GovernedComparison>> ForAsync(LedgerScope scope, CancellationToken ct);

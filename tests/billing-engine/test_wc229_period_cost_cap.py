@@ -1,0 +1,46 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md WC229-R055 (P6.11 period cost cap entries)
+# Constitutional basis: C-059, C-088, C-089
+"""The derivation of period cost cap entries: net basis, one 40 percent source, exact reversal by a refund, replay safety. Pure arithmetic; the SQL is proven in
+the consolidated Postgres programme."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+import pytest
+
+from meter.capacity_state import Lot
+from meter.period_cost_cap import refund_entry, share_paise, subscription_entry, top_up_recognition_entry
+
+START = datetime(2026, 12, 1, tzinfo=timezone.utc)
+END = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+
+def test_a_subscription_period_cap_is_the_share_of_the_net_amount_not_the_gross() -> None:
+    entry = subscription_entry("pay_1", START, END, 11_800, 1800)  # 10,000 net + 1,800 GST
+    assert entry.cap_increment_paise == 4_000 and entry.source == "SUBSCRIPTION_PERIOD"
+    assert (entry.period_start, entry.period_end) == (START, END)
+
+
+def test_a_refund_reverses_exactly_the_share_it_was_granted() -> None:
+    granted = subscription_entry("pay_1", START, END, 11_800, 1800).cap_increment_paise
+    assert refund_entry("refund_1", START, END, 10_000).cap_increment_paise == -granted
+    assert share_paise(3) == 1  # floored: 40 percent of 3 is 1.2
+
+
+def test_a_top_up_recognises_by_cumulative_flooring_and_a_replayed_consumption_adds_nothing() -> None:
+    lot = Lot(gross_paid_paise=11_800, units=3, rate_basis_points=1800)
+    first = top_up_recognition_entry("use_1", START, END, lot, 1)
+    again = top_up_recognition_entry("use_1", START, END, lot, 1)
+    rest = top_up_recognition_entry("use_2", START, END, lot, 2)
+    assert again.cap_increment_paise == 0
+    # net 10,000 over 3 units: recognised 3,333 then the rest to 10,000, so the shares sum to the share of the whole within flooring
+    assert first.cap_increment_paise + rest.cap_increment_paise <= share_paise(10_000)
+    assert first.cap_increment_paise + rest.cap_increment_paise >= share_paise(10_000) - 1
+
+
+def test_a_period_that_cannot_be_named_or_a_zero_payment_writes_no_entry() -> None:
+    with pytest.raises(ValueError):
+        subscription_entry("pay_1", START, START, 11_800, 1800)
+    with pytest.raises(ValueError):
+        subscription_entry("pay_1", START, END, 0, 1800)

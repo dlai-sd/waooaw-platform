@@ -1,0 +1,84 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md WC229-R055 (P6.11: the period cost cap and its writers), WC229-R028, WC229-R030
+# Constitutional basis: C-059, C-088, C-089
+"""The period cost cap of one relationship, and the only code that writes it (financial-state specification sections 3 and 4, ADR-066 Addendum 1).
+
+The cap is the 40 percent of GST-exclusive revenue that attributes to the period, as append-only entries the reserve statement sums (see allowance_service).
+Entries are integer paise and carry an event id, so a replayed payment, consumption or refund changes nothing. No percentage is a literal here: the share is
+`capacity_state.CAP_NUMERATOR` over `CAP_DENOMINATOR`, the one place the specification's 40 percent lives, which the I-2 margin record (60 percent) fixes.
+
+What this module does not know is which period a captured payment belongs to: that attribution (P6.1) is the caller's, and a caller that cannot name the period
+writes nothing, so a missing period leaves the cap unset and the reserve refuses rather than spending against a cap that was never established."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from meter.capacity_state import CAP_DENOMINATOR, CAP_NUMERATOR, Lot, gst_split_paise
+
+CapSource = Literal["SUBSCRIPTION_PERIOD", "TOP_UP_RECOGNITION", "TOP_UP_EARMARK", "REFUND"]
+
+
+@dataclass(frozen=True)
+class CapEntry:
+    event_id: str
+    period_start: datetime
+    period_end: datetime
+    cap_increment_paise: int
+    source: CapSource
+
+
+def share_paise(net_paise: int) -> int:
+    """The cap share of a net amount, floored: a refund of the same net amount reverses it exactly."""
+    return net_paise * CAP_NUMERATOR // CAP_DENOMINATOR
+
+
+def subscription_entry(
+    event_id: str, period_start: datetime, period_end: datetime, gross_paid_paise: int, rate_basis_points: int
+) -> CapEntry:
+    """A subscription period's cap: the share of the period's net revenue, which the period owns whole (period attribution)."""
+    if gross_paid_paise <= 0 or period_end <= period_start:
+        raise ValueError("a period cap needs a positive payment and a period that ends after it starts")
+    net, _gst = gst_split_paise(gross_paid_paise, rate_basis_points)
+    return CapEntry(event_id, period_start, period_end, share_paise(net), "SUBSCRIPTION_PERIOD")
+
+
+def top_up_recognition_entry(
+    event_id: str, period_start: datetime, period_end: datetime, lot: Lot, consumed_units: int
+) -> CapEntry:
+    """The cap increment of consuming `consumed_units` of a top-up lot in the period. The lot applies the event once; a replay returns a zero entry."""
+    increment = lot.consume(event_id, consumed_units)
+    return CapEntry(event_id, period_start, period_end, share_paise(increment), "TOP_UP_RECOGNITION")
+
+
+def refund_entry(event_id: str, period_start: datetime, period_end: datetime, refunded_net_paise: int) -> CapEntry:
+    """A refund lowers the cap by the share of the net amount refunded (refund principal reduces revenue once); never below what was granted for it."""
+    if refunded_net_paise < 0:
+        raise ValueError("a refund amount cannot be negative")
+    return CapEntry(event_id, period_start, period_end, -share_paise(refunded_net_paise), "REFUND")
+
+
+async def record_entry(session: AsyncSession, tenant_id: object, relationship_id: object, entry: CapEntry) -> bool:
+    """Append one entry; False when the event was already recorded (a replay). Nothing is changed or deleted."""
+    inserted = await session.execute(
+        text(
+            """INSERT INTO business.relationship_period_cost_cap_entries
+               (event_id,tenant_id,relationship_id,period_start,period_end,cap_increment_paise,source)
+               VALUES (:event,:tenant,:relationship,:start,:end,:increment,:source)
+               ON CONFLICT (event_id) DO NOTHING"""
+        ),
+        {
+            "event": entry.event_id,
+            "tenant": str(tenant_id),
+            "relationship": str(relationship_id),
+            "start": entry.period_start,
+            "end": entry.period_end,
+            "increment": entry.cap_increment_paise,
+            "source": entry.source,
+        },
+    )
+    return bool(inserted.rowcount)
