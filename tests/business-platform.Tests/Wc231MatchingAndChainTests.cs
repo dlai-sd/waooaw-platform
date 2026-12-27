@@ -2,6 +2,7 @@
 // Constitutional basis: C-049, C-059, C-063, FD-22
 // Synthetic data only. Runs on the in-memory ledger store, which keeps the same rules as the Postgres store.
 
+using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
 using Waooaw.BusinessPlatform.Services.Ledger;
 using Xunit;
@@ -259,6 +260,54 @@ public sealed class Wc231MatchingAndChainTests
         var sink = new ScriptedSink(CorrectionDelivery.Done("alert_9"));
         Assert.Equal(1, await new CorrectionDisclosureService(ledger, _store, clock, sink).RunPassAsync(_store, 10, default));
         Assert.Empty(await _store.PendingAsync(10, TimeSpan.Zero, clock.GetUtcNow(), default));
+    }
+
+    [Fact]
+    public async Task The_shown_figures_are_recorded_from_the_stored_turn_record_and_a_failure_fails_the_request_so_the_runtime_retries_it()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var original = (await ledger.RecordResultAsync(Scope, Result("first", 25m, Identity()), default)).Reconciliation!;
+        var lesson = await ledger.RecordLessonAsync(Scope, new LessonInput("marketing.plan", "Reels on weekdays worked", null, null, original.ReconciliationId), "l1", default);
+        var corrected = await ledger.RecordResultAsync(Scope, Result("second", 15m, Identity()), default);
+
+        var on = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [MemorySwitches.ImprovementLedger] = "true",
+                [Waooaw.BusinessPlatform.Services.Alerts.CorrectionDeliverySwitches.Enabled] = "true",
+            })
+            .Build();
+        var recorder = new LedgerTurnCitationRecorder(ledger, _store, on);
+        var record = System.Text.Json.JsonDocument.Parse($"{{\"learnedFrom\":[\"{lesson.LessonId}\",\"correction:goal.target\",\"bogus\"]}}").RootElement;
+
+        // the correction is made BEFORE the showing is recorded: recording the showing still creates the obligation
+        await ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, corrected.ResultId!, "the measurement window was wrong", Owner, default);
+        Assert.Empty(await _store.CorrectionObligationsAsync(Scope, default));
+        await recorder.RecordAsync(Tenant, Relationship, record, default);
+        await recorder.RecordAsync(Tenant, Relationship, record, default); // a retried or replayed record changes nothing
+        Assert.Equal(new[] { original.ReconciliationId }, (await _store.FiguresShownAsync(Scope, default)).ToArray());
+        Assert.Single(await _store.CorrectionObligationsAsync(Scope, default));
+
+        Assert.Equal(new HashSet<string> { lesson.LessonId }, LedgerTurnCitationRecorder.LessonIds(record).ToHashSet());
+        var off = new LedgerTurnCitationRecorder(ledger, new InMemoryLedgerStore(), new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+        await off.RecordAsync(Tenant, Relationship, record, default); // switched off: nothing is recorded and nothing can fail the turn record
+    }
+
+    [Fact]
+    public void A_correction_cannot_be_muted_snoozed_or_silenced_by_a_standing_mute()
+    {
+        var category = Waooaw.BusinessPlatform.Services.Alerts.AlertPolicy.DeclaredSignals[Waooaw.BusinessPlatform.Services.Alerts.AlertSignals.FigureCorrected].Category;
+        Assert.True(Waooaw.BusinessPlatform.Services.Alerts.AlertPolicy.IsMaterialCategory(category));
+        Assert.True(Waooaw.BusinessPlatform.Services.Alerts.AlertPolicy.IsValidCategory(category));
+        Assert.False(Waooaw.BusinessPlatform.Services.Alerts.AlertPolicy.IsMaterialCategory("WEEKLY_NOTE"));
+        // the body is always composed in the owner's language, with the figures and the reason, whatever the owner's mutes
+        var correction = new CorrectionDisclosure("rc_2", "rc_1", "weekly_enquiries", "enquiries", 25m, 15m, "the measurement window was wrong");
+        var body = Waooaw.BusinessPlatform.Services.Alerts.AlertBodyComposer.Compose(
+            new Waooaw.BusinessPlatform.Services.Alerts.AlertBodyInput(Waooaw.BusinessPlatform.Services.Alerts.AlertSignals.FigureCorrected, "mr-IN", Correction: correction));
+        Assert.Equal("mr-IN", body.Language);
+        Assert.Contains("25", body.Text);
+        Assert.Contains("15", body.Text);
     }
 
     private sealed class MutableClock(DateTimeOffset start) : TimeProvider

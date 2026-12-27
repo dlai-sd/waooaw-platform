@@ -77,7 +77,6 @@ T = TypeVar("T")
 STATE_ROUTE = ("/internal/v1/trial-planner/state", "trialPlannerState", "TRIAL_PLANNER_STATE")
 CANCEL_ROUTE = ("/internal/v1/alerts/cancel-nudges", "cancelNudges", "ALERT_CANCEL_NUDGES")
 LEDGER_ROUTE = ("/internal/v1/ledger/context", "readLedgerContext", "LEDGER_READ")
-FIGURES_SHOWN_ROUTE = ("/internal/v1/ledger/figures-shown", "recordFiguresShown", "LEDGER_WRITE")
 KNOWLEDGE_ROUTE = ("/internal/v1/knowledge/industry", "writeIndustryKnowledge", "KNOWLEDGE_WRITE")
 DATA_FILES = ("planner-declaration.v1.json", "trial-tools.v1.json", "tool-declarations.v1.json")
 EMPLOYED_CAPABILITIES_FILE = "employed-capabilities.v1.json"
@@ -207,11 +206,9 @@ class BpPlannerClient:
         cancel: SignedBusinessPlatformPost,
         ledger: SignedBusinessPlatformPost,
         knowledge: SignedBusinessPlatformPost | None = None,
-        figures: SignedBusinessPlatformPost | None = None,
     ) -> None:
         self._bridge, self._scope = bridge, scope
         self._state, self._cancel, self._ledger, self._knowledge = state, cancel, ledger, knowledge
-        self._figures = figures
 
     def _key(self, kind: str, payload: Mapping[str, Any]) -> str:
         canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
@@ -242,15 +239,6 @@ class BpPlannerClient:
     def ledger_context(self, relationship_id: str, skill: str) -> dict[str, Any]:
         # The ledger route's body is closed: it carries the relationship and the skill only; the tenant travels in the signed envelope.
         return self._call(self._ledger, "ledger-context", relationship_id, {"relationshipId": relationship_id, "skill": skill})
-
-    def report_figures_shown(self, relationship_id: str, reconciliation_ids: Sequence[str]) -> None:
-        """Tell the ledger's owner which reconciled figures a delivered turn showed the owner (the body is closed: the relationship and the ids; the tenant
-        travels in the signed envelope). With no route held nothing is sent, and a correction of those figures is then not owed, never wrongly owed."""
-        if self._figures is None:
-            raise PlannerStateUnavailable("FIGURES_ROUTE_NOT_HELD")
-        self._call(
-            self._figures, "figures-shown", relationship_id, {"relationshipId": relationship_id, "reconciliationIds": list(reconciliation_ids)}
-        )
 
     def write_knowledge(self, relationship_id: str, body: dict[str, Any]) -> dict[str, Any]:
         """One verified industry claim to the Business Platform write boundary. The body is closed and carries no tenant or relationship: both travel in
@@ -961,7 +949,6 @@ def build_trial_planner_hook(
         cancel=_bp_post(bp_base_url, http, credentials, CANCEL_ROUTE, holder),
         ledger=_bp_post(bp_base_url, http, credentials, LEDGER_ROUTE, holder),
         knowledge=_bp_post(bp_base_url, http, credentials, KNOWLEDGE_ROUTE, holder),
-        figures=_bp_post(bp_base_url, http, credentials, FIGURES_SHOWN_ROUTE, holder),
     )
     facts = BpFactsPort(client)
     events = TrialEvents(facts)
@@ -1187,7 +1174,6 @@ def _employed_loop(
         layer_pins=LayerPins.from_environment(environ),
         turn_knowledge=_turn_knowledge(environ, environment, data_directory, client, scope),
         expertise=_expertise(data_directory),
-        figures_shown=client.report_figures_shown,
     )
 
 

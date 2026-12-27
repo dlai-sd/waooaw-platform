@@ -400,6 +400,50 @@ class PeriodStore:
         )
 
 
+class PeriodRuleMarks:
+    """The lifecycle rule that governed one termination, kept beside its period (WC230-R010 rollback fence). A period carrying a mark stays governed by it, so
+    switching the conformance setting off never reinterprets a decision already taken. Used only when the fence setting WC230_LIFECYCLE_FENCE is on."""
+
+    V2 = "WC230_V2"
+    ELECTED = "WC230_V2_ELECTED_PERIOD_END"
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, period: RelationshipPeriod) -> str | None:
+        rows = (
+            await self._session.execute(
+                _stmt(
+                    """SELECT rule_version FROM business.relationship_period_rule_marks
+                       WHERE tenant_id = :tenant AND relationship_id = :relationship AND period_start = :start""",
+                    "start",
+                ),
+                {"tenant": str(period.tenant_id), "relationship": str(period.relationship_id), "start": as_utc(period.period_start)},
+            )
+        ).mappings().all()
+        return None if not rows else str(rows[0]["rule_version"])
+
+    async def mark(self, period: RelationshipPeriod, rule_version: str, command_id: UUID, at: datetime) -> None:
+        await self._session.execute(
+            _stmt(
+                """INSERT INTO business.relationship_period_rule_marks
+                   (tenant_id, relationship_id, period_start, rule_version, command_id, applied_at)
+                   VALUES (:tenant, :relationship, :start, :rule, :command, :at)
+                   ON CONFLICT (tenant_id, relationship_id, period_start) DO NOTHING""",
+                "start",
+                "at",
+            ),
+            {
+                "tenant": str(period.tenant_id),
+                "relationship": str(period.relationship_id),
+                "start": as_utc(period.period_start),
+                "rule": rule_version,
+                "command": str(command_id),
+                "at": as_utc(at),
+            },
+        )
+
+
 class PeriodMarks:
     """A pause end and a termination date kept beside the period they belong to (D1, D2)."""
 
@@ -879,9 +923,12 @@ class LifecycleService:
         now: Callable[[], datetime] | None = None,
         overrun_tolerance_paise: int = 0,
         wc230_conformance: bool | None = None,
+        wc230_fence: bool | None = None,
     ) -> None:
         self._session = session
         self._wc230 = (getattr(settings, "WC230_LIFECYCLE_CONFORMANCE", False) is True) if wc230_conformance is None else wc230_conformance
+        self._fence = (getattr(settings, "WC230_LIFECYCLE_FENCE", False) is True) if wc230_fence is None else wc230_fence
+        self._rule_marks = PeriodRuleMarks(session)
         self._rates = rates
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._periods = PeriodStore(session)
@@ -1197,7 +1244,14 @@ class LifecycleService:
         if period.status == "TERMINATED":
             return LifecycleOutcome("COMPLETED", effective_at=at, refund_fee_paise=0)
         failure = service_failure_evidence_id is not None and service_failure_evidence_id != UUID(int=0)
-        if failure or (self._wc230 and not keep_to_period_end):
+        # Rollback fence: a period already decided under the corrected rule stays under it even when the setting is later switched off.
+        decided = await self._rule_marks.get(period) if self._fence else None
+        corrected = self._wc230 or decided is not None
+        if decided == PeriodRuleMarks.ELECTED:
+            keep_to_period_end = True
+        if failure or (corrected and not keep_to_period_end):
+            if self._fence and not failure and decided is None:
+                await self._rule_marks.mark(period, PeriodRuleMarks.V2, command_id, at)
             package = await self._package(period)
             owed = refund_fee_paise(
                 package.body, period.fee_paid_paise, None, period.period_start, period.period_end, at
@@ -1211,7 +1265,7 @@ class LifecycleService:
                 period, at, terminates_at=at, service_failure_evidence_id=service_failure_evidence_id
             )
             credit_back = 0
-            if self._wc230:
+            if corrected:
                 # WC230-S03: an unredeemed pause credit is refunded as money at termination, never lost.
                 credit_back = await self._adjustments.available_credit_paise(period.tenant_id, period.relationship_id)
                 if credit_back > 0:
@@ -1229,6 +1283,8 @@ class LifecycleService:
                 "COMPLETED", effective_at=at, refund_fee_paise=refund, export_available_until=export_available_until(at)
             )
         ends_at = service_ends_at(period.period_end)
+        if self._fence and self._wc230 and keep_to_period_end and decided is None:
+            await self._rule_marks.mark(period, PeriodRuleMarks.ELECTED, command_id, at)
         await self._marks.set(period, at, terminates_at=ends_at)
         await self._periods.update(period, at, clear_scheduled=True, clear_grace=True)
         return LifecycleOutcome(

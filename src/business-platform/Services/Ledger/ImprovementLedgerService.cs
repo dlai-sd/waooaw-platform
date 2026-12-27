@@ -516,7 +516,11 @@ public sealed class ImprovementLedgerService(
             .Select(row => row.ReconciliationId)
             .ToHashSet(StringComparer.Ordinal);
         var ids = reconciliationIds.Where(known.Contains).Distinct(StringComparer.Ordinal).Take(50).ToArray();
-        return ids.Length == 0 ? 0 : await store.AddFiguresShownAsync(scope, ids, ct);
+        if (ids.Length == 0)
+            return 0;
+        var added = await store.AddFiguresShownAsync(scope, ids, ct);
+        await EnsureCorrectionObligationsAsync(scope, ct); // a figure shown after its correction was made is still owed the correction
+        return added;
     }
 
     /// <summary>
@@ -640,7 +644,22 @@ public sealed class ImprovementLedgerService(
         );
         if (outcome == "FORK")
             throw new LedgerException(LedgerErrors.ResultInvalid);
+        // The obligation to tell the owner is recorded here, in the same step that made the correction, if the figure was already shown; if it is shown later,
+        // recording the showing creates it. Neither depends on a later pass finding the relationship.
+        await EnsureCorrectionObligationsAsync(scope, ct);
         return successor;
+    }
+
+    /// <summary>Records an obligation for every governed successor whose original figure was shown to the owner and that states a reason. Idempotent.</summary>
+    private async Task EnsureCorrectionObligationsAsync(LedgerScope scope, CancellationToken ct)
+    {
+        var shown = await store.FiguresShownAsync(scope, ct);
+        var owed = (await store.ChainLinksAsync(scope, ct))
+            .Where(link => shown.Contains(link.SupersedesReconciliationId) && !string.IsNullOrWhiteSpace(link.Reason))
+            .Select(link => link.ReconciliationId)
+            .ToArray();
+        if (owed.Length > 0)
+            await store.EnsureCorrectionObligationsAsync(scope, owed, ct);
     }
 
     /// <summary>
