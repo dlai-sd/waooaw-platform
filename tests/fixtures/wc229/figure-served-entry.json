@@ -5,7 +5,7 @@
     "kind": "facts",
     "title": "figure.variable_cost",
     "value": {"value": 120, "unit": "INR", "quote": "costs me about 120 rupees"},
-    "provenance": "Said",
+    "provenance": "SAID",
     "state": "RECORDED"
   }
 }
