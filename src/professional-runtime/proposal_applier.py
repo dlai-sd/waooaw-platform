@@ -122,16 +122,24 @@ class ProposalApplier:
         relationship_id: UUID,
         invocation_id: str,
         proposals: Sequence[Mapping[str, Any]],
+        *,
+        indexes: Sequence[int] | None = None,
+        variants: Sequence[str] | None = None,
     ) -> list[AppliedProposal]:
+        """`indexes` are the proposals' positions in what the capability returned (a proposal kept back by a check must not shift the others' keys, or a retry
+        would hand one proposal another's artifact); `variants` add the verdict of the checks to a key, so a retry that is now restricted asks for its own
+        artifact instead of being given the unrestricted one it was answered with before."""
         applied: list[AppliedProposal] = []
-        for index, proposal in enumerate(proposals):
+        for position, proposal in enumerate(proposals):
+            index = indexes[position] if indexes is not None else position
+            variant = variants[position] if variants is not None else ""
             try:
                 mapped = to_artifact_proposal(proposal)
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
             response = await self._gateway.propose_artifact(
-                tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index)
+                tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
             )
             body = response.json()
             applied.append(AppliedProposal(index, str(body["artifactId"]), str(body["digest"])))

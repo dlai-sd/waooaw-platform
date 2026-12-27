@@ -164,6 +164,61 @@ public sealed class Wc227OwnerMemoryAndReadinessTests
     }
 
     [Fact]
+    public async Task AStatedFigureIsServedToTheRuntimeAsTheSharedFixtureRecordsItAndASupersededOneIsNot()
+    {
+        var (recorder, store, _) = Recorder(On(MemorySwitches.OwnerStatements));
+        var clock = new Wc225Clock(Wc225Kit.Now);
+        var fixture = JsonDocument.Parse(
+            File.ReadAllText(RepositoryPaths.Resolve("tests/fixtures/wc229/figure-served-entry.json"))
+        ).RootElement;
+        var said = fixture.GetProperty("ownerSaid").GetString()!;
+        var expected = fixture.GetProperty("entry");
+        var value = expected.GetProperty("value");
+
+        await recorder.RecordAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            Message,
+            said,
+            Completion(
+                new
+                {
+                    kind = "FIGURE",
+                    quote = value.GetProperty("quote").GetString(),
+                    figureKey = "variable_cost",
+                    value = value.GetProperty("value").GetDouble(),
+                    unit = value.GetProperty("unit").GetString(),
+                }
+            ),
+            default
+        );
+        var service = new ContextReadService(
+            store,
+            new Wc213FakeObserved(),
+            new InMemoryAgentOperationStore(),
+            new FakeConnections(),
+            new Wc213RecordingDenials(),
+            clock
+        );
+
+        var read = await service.ReadAsync(
+            new ContextScope(Wc225Kit.TenantA, Wc225Kit.Rel1),
+            Wc225Kit.Rel1,
+            [ContextKinds.Facts],
+            default
+        );
+
+        var entry = Assert.Single(read.Kinds[ContextKinds.Facts]);
+        var served = JsonSerializer.SerializeToElement(entry, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        foreach (var member in new[] { "kind", "title", "provenance", "state" })
+            Assert.Equal(expected.GetProperty(member).GetString(), served.GetProperty(member).GetString());
+        var servedValue = served.GetProperty("value");
+        Assert.Equal(value.GetProperty("value").GetDouble(), servedValue.GetProperty("value").GetDouble());
+        Assert.Equal(value.GetProperty("unit").GetString(), servedValue.GetProperty("unit").GetString());
+        Assert.Equal(value.GetProperty("quote").GetString(), servedValue.GetProperty("quote").GetString());
+    }
+
+    [Fact]
     public async Task ACorrectionIsALaterFactUnderTheKeyItCorrectsSoTheEarlierStatementStaysOnRecord()
     {
         var (recorder, store, writer) = Recorder(On(MemorySwitches.OwnerStatements));

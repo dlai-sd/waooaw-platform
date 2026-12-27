@@ -36,6 +36,7 @@ MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request can carry; the professional's own bound (default 3) is lower and is a resource default
 MAXIMUM_EXPERTISE_CHARACTERS = 9000  # one skill's guidance (its own text, at most 4000) plus the packs it is consulted with (at most 6000 more in total)
 MAXIMUM_EXPERTISE_AVAILABLE = 60
+MAXIMUM_FIGURES_WANTED = 8
 MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
 MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS = 240
 MAXIMUM_SKILL_LINKS = 12
@@ -90,6 +91,7 @@ REQUEST_KEYS = frozenset(
         "goalFocus",
         "expertise",
         "expertiseAvailable",
+        "figuresWanted",
         "limits",
         "policyContext",
     }
@@ -230,6 +232,8 @@ class TurnInputs:
     expertise_available: Sequence[
         Mapping[str, Any]
     ] = ()  # the other skills whose expertise the reasoner may ask for in this turn ({skillId, about}): a catalogue, never guidance
+    # The business figures the owner may state that this professional can use ({figure key: units}); sent only to a reasoner layer that describes them
+    figures_wanted: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -371,6 +375,13 @@ class ReasoningRequestBuilder:
         ]
         if available:
             request["expertiseAvailable"] = available
+        wanted = [
+            {"figureKey": key.removeprefix("figure."), "units": list(units)[:4]}
+            for key, units in list(inputs.figures_wanted.items())[:MAXIMUM_FIGURES_WANTED]
+            if isinstance(key, str) and key.startswith("figure.")
+        ]
+        if wanted:
+            request["figuresWanted"] = wanted
         assert set(request) <= REQUEST_KEYS
         return request
 
@@ -463,6 +474,10 @@ class ReasoningRequestBuilder:
         if not isinstance(raw, Mapping) or raw.get("kind") not in FACT_KINDS or not isinstance(raw.get("evidenceRef"), str):
             return None
         value = raw.get("value")
+        if isinstance(value, Mapping) and isinstance(value.get("value"), (int, float)) and isinstance(value.get("unit"), str):
+            # An owner's typed business figure (value, unit) reaches the reasoner as one short line, "120 INR"; the stored quote and any other member stay out.
+            raw = {**raw, "value": f"{value['value']:g} {value['unit']}"}
+            value = raw["value"]
         if isinstance(value, str) and len(value) > MAXIMUM_FACT_CHARACTERS:
             return None
         if value is not None and not isinstance(value, (str, bool, int, float)):

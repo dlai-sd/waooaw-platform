@@ -17,6 +17,15 @@
       "code": "claim_refused_by_expertise"
     },
     {
+      "id": "BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK",
+      "source": "SH-COMPLIANCE-IN and the regulated business-type packs: which rules apply depends on the kind of business, so outward work waits until the owner says which kind it is",
+      "kind": "unresolvedContext",
+      "payloadType": "*",
+      "proposalKinds": ["CONTENT", "MESSAGE_REPLY", "MESSAGE_OUTBOUND", "OFFER", "CAMPAIGN_BRIEF"],
+      "outcome": "REFUSE",
+      "code": "business_type_unclear"
+    },
+    {
       "id": "OFFER_VARIABLE_COST_UNKNOWN",
       "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
       "kind": "requiresFact",

@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 from uuid import UUID
@@ -29,7 +30,9 @@ PROPOSAL_TOOL = "proposal.register"
 
 
 class Applier(Protocol):  # pragma: no cover
-    async def apply(self, tenant_id: UUID, relationship_id: UUID, invocation_id: str, proposals: Sequence[Any]) -> list[Any]: ...
+    async def apply(
+        self, tenant_id: UUID, relationship_id: UUID, invocation_id: str, proposals: Sequence[Any], **keys: Any
+    ) -> list[Any]: ...
 
 
 class ProposalExecutor:
@@ -56,17 +59,24 @@ class ProposalExecutor:
         if not proposals:
             return StepResult(status=NO_PROPOSAL)
         check_notes: list[str] = []
+        extra: dict[str, Any] = {}
         if self._checks is not None:
             reviewed: list[dict[str, Any]] = []
-            for item in proposals:
+            indexes: list[int] = []
+            variants: list[str] = []
+            for index, item in enumerate(proposals):
                 kept, notes = self._checks(item)
                 check_notes.extend(notes)
                 if kept is not None:
                     reviewed.append(kept)
+                    indexes.append(index)
+                    # the verdict is part of the request's identity: the same proposal under a different verdict is a different request, never a replay
+                    variants.append(":" + hashlib.sha256("|".join(sorted(notes)).encode()).hexdigest()[:8] if notes else "")
             if not reviewed:
                 return StepResult(status=REFUSED, tools_called=[{"tool": PROPOSAL_TOOL, "outcome": REFUSED}], notes=check_notes)
             proposals = reviewed
-        applied = await self._applier.apply(UUID(self._tenant), UUID(wake.relationship_id), reference, proposals)
+            extra = {"indexes": indexes, "variants": variants}
+        applied = await self._applier.apply(UUID(self._tenant), UUID(wake.relationship_id), reference, proposals, **extra)
         registered = [item for item in applied if getattr(item, "artifact_id", None)]
         tools = [
             {"tool": PROPOSAL_TOOL, "outcome": REGISTERED if getattr(item, "artifact_id", None) else REFUSED} for item in applied
