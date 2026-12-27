@@ -405,7 +405,7 @@ class TextGate:
         else:  # a draft already refused for an identifier is not also read for figures: the digit groups of a phone number are not figures
             found |= self._figure_reasons(text)
         found |= self._policy_reasons(text, language)
-        found |= self._expertise_claim_reasons(normalised)
+        found |= self._expertise_claim_reasons(text)
         found |= self._repeat_reasons(text)
         for reason in sorted(found):
             self._count(LAYER_DETERMINISTIC, language, script, reason)
@@ -416,16 +416,25 @@ class TextGate:
             self._count(LAYER_SEMANTIC, language, script, reason)
         return sorted(found)
 
-    def _expertise_claim_reasons(self, normalised: str) -> set[str]:
-        """A claim the applicable expertise packs refuse (restrictive only). A provider that fails refuses nothing extra here: the other layers still run."""
+    def _expertise_claim_reasons(self, text: str) -> set[str]:
+        """A claim the applicable expertise packs refuse (restrictive only, and a supplement to judgement: the semantic layer reads meaning, this list only
+        catches known wording). A clause that merely mentions a refused phrase beside a prohibition (\"we do not show before and after photos\") is not a claim,
+        by the same test the promise check uses. A provider that fails refuses nothing extra here: the other layers still run."""
         if self._expertise_claims is None:
             return set()
         try:
-            terms = [normalise(str(item)) for item in self._expertise_claims()]
+            terms = [term for term in (normalise(str(item)) for item in self._expertise_claims()) if term]
         except Exception:
             logger.warning("text_gate expertise claims unavailable", exc_info=True)
             return set()
-        return {CLAIM_NOT_ALLOWED} if self._matches(normalised, [term for term in terms if term]) else set()
+        for clause in _CLAUSE_SPLIT.split(text):
+            folded = normalise(clause)
+            padded = f" {folded} "
+            for term in terms:
+                present = (f" {term} " in padded) if term.isascii() else (term in folded)
+                if present and not self._only_mentions(folded, term):
+                    return {CLAIM_NOT_ALLOWED}
+        return set()
 
     def _figure_role(self, clause: str) -> str:
         """FACT, TARGET or BUDGET for one clause, from the professional's own declared markers (none declared: every clause is a fact)."""

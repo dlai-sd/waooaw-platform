@@ -34,13 +34,14 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
     if not isinstance(document, dict) or document.get("schema") != SCHEMA:
         return ["INDEX: SCHEMA"]
     seen: set[str] = set()
+    register = _load_sources(index_file)
     for item in document.get("skills", ()):
         skill = str(item.get("skillId", "")) if isinstance(item, dict) else ""
         if not skill or skill in seen:
             findings.append(f"{skill or '?'}: SKILL_ID_MISSING_OR_DUPLICATE")
             continue
         seen.add(skill)
-        findings.extend(_asset_findings(skill, item, layers, root))
+        findings.extend(_asset_findings(skill, item, layers, root, register))
     packs: set[str] = set()
     for item in document.get("sharedPacks", ()):
         pack = str(item.get("packId", "")) if isinstance(item, dict) else ""
@@ -48,7 +49,8 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
             findings.append(f"{pack or '?'}: PACK_ID_MISSING_OR_DUPLICATE")
             continue
         packs.add(pack)
-        findings.extend(_asset_findings(pack, item, layers, root))
+        findings.extend(_asset_findings(pack, item, layers, root, register))
+        findings.extend(f"{pack}: ATTACH_TO_UNKNOWN_SKILL:{skill}" for skill in item.get("attachTo", ()) if skill not in seen)
     for item in document.get("skills", ()):
         if isinstance(item, dict):
             for named in item.get("packs", ()):
@@ -59,7 +61,7 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
     return findings
 
 
-def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path) -> list[str]:
+def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path, register: dict[str, dict[str, Any]] | None = None) -> list[str]:
     """The findings for one skill entry or one shared pack: the same evidence rules for both."""
     findings: list[str] = []
     status = item.get("reviewStatus")
@@ -85,7 +87,10 @@ def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path) 
     if regulated and (scope is None or scope.level != "COMPLIANCE" or scope.review_by is None):
         findings.append(f"{label}: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY")
     if regulated:
-        findings.extend(_provenance_findings(label, item.get("provenance")))
+        findings.extend(_provenance_findings(label, item.get("provenance"), register, True))
+    elif not str(item.get("file", "")).startswith("expertise_") or item.get("provenance") is not None:
+        # the WC-228 originals carry no in-file source statement, so their provenance is declared in the index
+        findings.extend(_provenance_findings(label, item.get("provenance"), register, False))
     refusals = item.get("gate", {}).get("refusePhrases") if isinstance(item.get("gate"), dict) else None
     if refusals is not None and (not isinstance(refusals, list) or not all(isinstance(p, str) and 3 <= len(p.strip()) <= 60 for p in refusals)):
         findings.append(f"{label}: REFUSE_PHRASES_MALFORMED")
@@ -96,25 +101,61 @@ def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path) 
     return findings
 
 
-VERIFICATION_STATES = ("WEB_CHECKED_2026-12", "RECALLED_NOT_RECHECKED", "REPOSITORY_RESEARCH", "OFFICIAL_TEXT_READ")
+VERIFICATION_STATES = (
+    "OFFICIAL_TEXT_READ",
+    "OFFICIAL_TEXT_EXCERPT_CHECKED",
+    "SECONDARY_SUMMARY_CHECKED",
+    "RECALLED_NOT_RECHECKED",
+    "REPOSITORY_RESEARCH",
+    "AUTHORING_JUDGEMENT",
+)
+CHECKED_STATES = ("OFFICIAL_TEXT_READ", "OFFICIAL_TEXT_EXCERPT_CHECKED", "SECONDARY_SUMMARY_CHECKED")
 
 
 def _states_source_and_unknown(body: str) -> bool:
-    """Authored expertise says where it came from and what it does not know (the originals of WC-228 predate this rule and are listed as a gap in the coverage note)."""
+    """Authored expertise says where it came from and what it does not know."""
     lowered = body.lower()
     marker = lowered.find("source and freshness")
     return marker >= 0 and "unknown" in lowered[marker:]
 
 
-def _provenance_findings(label: str, raw: Any) -> list[str]:
-    """A regulated asset says where each rule came from and how far it was checked, so sourced fact, recalled summary and authoring judgement stay apart."""
+def _provenance_findings(label: str, raw: Any, register: dict[str, dict[str, Any]] | None, regulated: bool) -> list[str]:
+    """Where each rule came from and how far it was checked, so sourced fact, third-party summary, recalled summary and authoring judgement stay apart. A source
+    is an id in the dated source register (or, without a register, an inline record). A regulated asset must cite at least one source that was actually checked,
+    with an https address and a date; nothing here says the guidance was reviewed."""
     if not isinstance(raw, dict) or not str(raw.get("basis", "")).strip():
         return [f"{label}: PROVENANCE_MISSING"]
     sources = raw.get("sources")
     if not isinstance(sources, list) or not sources:
         return [f"{label}: PROVENANCE_SOURCES_MISSING"]
-    bad = [s for s in sources if not isinstance(s, dict) or not str(s.get("source", "")).strip() or s.get("verification") not in VERIFICATION_STATES]
-    return [f"{label}: PROVENANCE_SOURCE_INCOMPLETE"] if bad else []
+    findings: list[str] = []
+    resolved: list[dict[str, Any]] = []
+    for source in sources:
+        record = register.get(source) if isinstance(source, str) and register is not None else source
+        if not isinstance(record, dict):
+            findings.append(f"{label}: PROVENANCE_SOURCE_UNKNOWN:{source if isinstance(source, str) else '?'}")
+            continue
+        resolved.append(record)
+        name = str(record.get("source") or record.get("title") or "").strip()
+        state = record.get("verification")
+        if not name or state not in VERIFICATION_STATES:
+            findings.append(f"{label}: PROVENANCE_SOURCE_INCOMPLETE")
+        elif state in CHECKED_STATES and (not str(record.get("url", "")).startswith("https://") or not str(record.get("checkedOn", "")).strip()):
+            findings.append(f"{label}: PROVENANCE_SOURCE_NEEDS_URL_AND_DATE")
+    if regulated and not any(r.get("verification") in CHECKED_STATES for r in resolved):
+        findings.append(f"{label}: REGULATED_CITES_NO_CHECKED_SOURCE")
+    return findings
+
+
+def _load_sources(index_file: Path) -> dict[str, dict[str, Any]] | None:
+    path = index_file.parent / "expertise-sources.v1.json"
+    if not path.is_file():
+        return None
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return {str(item["id"]): item for item in document.get("sources", ()) if isinstance(item, dict) and "id" in item}
 
 
 def _review_findings(skill: str, review: Any, root: Path) -> list[str]:
