@@ -29,13 +29,19 @@ from datetime import datetime, timedelta, timezone
 from typing import Final, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
-from sqlalchemy import DateTime, bindparam, text
-from sqlalchemy.ext.asyncio import AsyncSession
-
+from config import settings
 from markup.package_engine import ThreadRate, parse_package_body, project_package
 from markup.package_models import PackageBody
 from meter.component_units import ComponentUnitService
-from payment.lifecycle_policy import export_available_until, paused_fee_credit_paise, pause_window_end, service_ends_at
+from pricing.models import PolicyBody, PricingKind
+from pricing.repository import SqlPricingRepository
+from promotions.coupon_versions import CouponError, redeem_coupon
+from sqlalchemy import DateTime, bindparam, text
+from sqlalchemy.ext.asyncio import AsyncSession
+from wallet.entity_models import as_utc
+from wallet.ledger import WalletLedger
+
+from payment.lifecycle_policy import export_available_until, pause_window_end, paused_fee_credit_paise, service_ends_at
 from payment.price_protection import PriceProtection
 from payment.prorata import (
     prorated_component_quantity,
@@ -43,11 +49,6 @@ from payment.prorata import (
     remaining_seconds,
     upgrade_fee_difference_paise,
 )
-from pricing.models import PolicyBody, PricingKind
-from pricing.repository import SqlPricingRepository
-from promotions.coupon_versions import CouponError, redeem_coupon
-from wallet.entity_models import as_utc
-from wallet.ledger import WalletLedger
 
 logger = logging.getLogger(__name__)
 
@@ -849,8 +850,10 @@ class LifecycleService:
         policy: PolicySource | None = None,
         now: Callable[[], datetime] | None = None,
         overrun_tolerance_paise: int = 0,
+        wc230_conformance: bool | None = None,
     ) -> None:
         self._session = session
+        self._wc230 = (getattr(settings, "WC230_LIFECYCLE_CONFORMANCE", False) is True) if wc230_conformance is None else wc230_conformance
         self._rates = rates
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._periods = PeriodStore(session)
@@ -872,6 +875,7 @@ class LifecycleService:
         component_ids: Sequence[str] | None = None,
         target_package_code: str | None = None,
         service_failure_evidence_id: UUID | None = None,
+        keep_to_period_end: bool = False,
     ) -> LifecycleOutcome:
         at = self._now()
         policy = await self._policy(at)
@@ -886,7 +890,7 @@ class LifecycleService:
             if command_kind == "RESUME_RELATIONSHIP":
                 return await self._resume(period, component_ids, at)
             if command_kind == "TERMINATE_RELATIONSHIP":
-                return await self._terminate(period, command_id, at, service_failure_evidence_id)
+                return await self._terminate(period, command_id, at, service_failure_evidence_id, keep_to_period_end)
             if command_kind == "RENEW_RELATIONSHIP":
                 return await self._renew_command(period)
             if command_kind in {"UPGRADE_PACKAGE", "DOWNGRADE_PACKAGE"}:
@@ -1157,12 +1161,15 @@ class LifecycleService:
         command_id: UUID,
         at: datetime,
         service_failure_evidence_id: UUID | None = None,
+        keep_to_period_end: bool = False,
     ) -> LifecycleOutcome:
-        """Service ends at the paid period end with no mid-period refund (D2). A documented service failure, cited
-        by its evidence id, ends service now and refunds the unused fee pro rata."""
+        """Under WC-230 conformance service ends at the customer's request instant (server UTC) and the unused fee is refunded pro rata to the
+        second, rounded half up once (C-038, AD-014); keeping service to the period end is an explicit election only. Otherwise (the delivered
+        rule, D2) service ends at the paid period end with no mid-period refund, except a documented service failure, cited by its evidence id."""
         if period.status == "TERMINATED":
             return LifecycleOutcome("COMPLETED", effective_at=at, refund_fee_paise=0)
-        if service_failure_evidence_id is not None and service_failure_evidence_id != UUID(int=0):
+        failure = service_failure_evidence_id is not None and service_failure_evidence_id != UUID(int=0)
+        if failure or (self._wc230 and not keep_to_period_end):
             package = await self._package(period)
             owed = refund_fee_paise(
                 package.body, period.fee_paid_paise, None, period.period_start, period.period_end, at

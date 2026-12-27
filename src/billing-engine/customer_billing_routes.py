@@ -19,11 +19,9 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import DateTime, bindparam, text
-
+from config import settings
 from database import get_session_factory
+from fastapi import APIRouter, HTTPException, Request
 from markup.package_engine import SqlPackageReferenceData
 from payment.lifecycle import (
     COMPONENT_NOT_IN_PACKAGE,
@@ -52,7 +50,9 @@ from payment.lifecycle_policy import (
     paused_fee_credit_paise,
     service_ends_at,
 )
-from payment.prorata import upgrade_fee_difference_paise
+from payment.prorata import refund_fee_paise, upgrade_fee_difference_paise
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import DateTime, bindparam, text
 from wallet import private_routes as _private
 from wallet.entity_models import as_utc
 from workload_identity import ServiceAuthError
@@ -351,7 +351,7 @@ class CustomerBilling:
                 elif kind == "RESUME_RELATIONSHIP":
                     figures = await self._resume(session, period, at)
                 elif kind == "TERMINATE_RELATIONSHIP":
-                    figures = await self._terminate(session, period, at)
+                    figures = await self._terminate(session, period, at, resolver)
                 else:
                     if policy is None:
                         return {**base, "status": "BLOCKED", "blockedReason": POLICY_ABSENT}
@@ -394,9 +394,22 @@ class CustomerBilling:
         marked = (await PeriodMarks(session).get(period)).get("pause_ends_at")
         return {"status": "PENDING", "effectiveAt": _iso(as_utc(marked) if marked else period.period_end)}
 
-    async def _terminate(self, session: Any, period: RelationshipPeriod, at: datetime) -> dict[str, Any]:
+    async def _terminate(
+        self, session: Any, period: RelationshipPeriod, at: datetime, resolver: PackageResolver | None = None
+    ) -> dict[str, Any]:
         if period.status == "TERMINATED":
             return {"status": "COMPLETED", "effectiveAt": _iso(at), "refundFeePaise": 0}
+        if getattr(settings, "WC230_LIFECYCLE_CONFORMANCE", False) is True and resolver is not None:
+            package = await self._package(resolver, period)
+            owed = refund_fee_paise(package.body, period.fee_paid_paise, None, period.period_start, period.period_end, at)
+            refund = max(0, min(owed - period.refunded_fee_paise, period.fee_paid_paise - period.refunded_fee_paise))
+            return {
+                "status": "COMPLETED",
+                "effectiveAt": _iso(at),
+                "refundFeePaise": refund,
+                "exportAvailableUntil": _iso(export_available_until(at)),
+                "alreadyScheduled": False,
+            }
         marked = await PeriodMarks(session).terminates_at(period)
         ends_at = service_ends_at(period.period_end)
         return {
