@@ -1,9 +1,9 @@
 gate_id,gate,type,blocks,depends_on_decisions,evidence_required,owner,status
 G-01,Implementation authorisation,AUTHORISATION,Any productive code,"WD-37 WD-22 and the blocking decisions recorded",Founder written authorisation naming scope,Founder,NOT_GIVEN
 G-02,P6.8 spike authorisation,AUTHORISATION,P6.8 execution,WD-42,Founder authorisation after G-01; Docker only; no live spend,Founder,NOT_GIVEN
-G-03,Exact-text review of ADR amendments,REVIEW,ADR acceptance,WD-22,Reviewed text of ADR-066 Add.1 ADR-068 Am.1 ADR-074 Am.1 ADR-069 Add.1,EA then Founder,OPEN
-G-04,ADR acceptance,ACCEPTANCE,Increments that use each amendment,WD-22,Founder acceptance record per ADR (C-031),Founder,NOT_GIVEN
-G-05,Margin record and cost-floor treatment,GOVERNANCE,Package authorisation,WD-07 WD-08 WD-09,Founder Action I-2 completed (60 percent definition and treatment),Founder,PLACEHOLDERS_OPEN
+G-03,Exact-text review of ADR amendments,REVIEW,ADR acceptance,WD-22,Reviewed text of ADR-066 Add.1 ADR-068 Am.1 ADR-074 Am.1 ADR-069 Add.1,EA then Founder,SATISFIED 2026-12-27 (WD-45)
+G-04,ADR acceptance,ACCEPTANCE,Increments that use each amendment,WD-22,Founder acceptance record per ADR (C-031),Founder,ACCEPTED 2026-12-27 for ADR-066 ADR-068 ADR-069 ADR-074 (WD-45)
+G-05,Margin record and cost-floor treatment,GOVERNANCE,Package authorisation,WD-07 WD-08 WD-09,Founder Action I-2 completed (60 percent definition and treatment),Founder,ISSUED 2026-12-27 (FA-056; WD-46); runtime Procurement Ledger entry pending Founder-authorised deployment; Starter stays blocked (WD-47)
 G-06,Thread Catalog hold-only parameter,GOVERNANCE,Pricing estimate,WD-23,Founder Action I-4a; validation against measurement,Founder,NOT_GIVEN
 G-07,Thread Catalog real threads,GOVERNANCE,Each cost-incurring story; onboarding,WD-24,One Founder Action per thread set before the cost,Founder,NOT_GIVEN
 G-08,Lifecycle corrective Work Contract authorisation,AUTHORISATION,WC-230 and P6.6 build,WD-41 WD-01,Founder authorisation and recorded I-1,Founder,NOT_GIVEN

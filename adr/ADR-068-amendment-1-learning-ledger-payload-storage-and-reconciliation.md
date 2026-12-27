@@ -1,0 +1,26 @@
+# 2. ADR-068 Amendment 1: ACCEPTED
+
+**Status: ACCEPTED by the Founder on 2026-12-27** (C-031). Parent: ADR-068. Acceptance statement: "I explicitly accept the four reviewed architectural amendments prepared under WC-229: ADR-066 Addendum 1, ADR-068 Amendment 1, ADR-069 Addendum 1 and ADR-074 Amendment 1. (Founder decision of 2026-12-27, recorded in the session; no unreviewed substantive change.)"
+
+**Text provenance:** the exact reviewed text of `validation/evidence/wc229/wc229-adr-amendment-texts-for-review.md` (SHA-256 `cb356ccc0b29691b49fee79a5c332852a26891ee139ecddecd59b5f1ed3ed209`), merged by pull request #768. Extracted verbatim by `scripts/professional_evaluation/wc229_adr_acceptance.py`; no wording was changed. Acceptance of this text issues no price, package, instrument or admission, and authorises no deployment.
+
+## Text: 2. ADR-068 Amendment 1: lesson storage, reconciliation chain, goal matching, consent and observation metrics (amends ADR-068 decisions 7 and 9)
+
+**Authority:** C-049, C-052, C-059, C-063, C-078, DP-005, DP-007, Art. VI, Art. IX, the interpretive note on Art. XI (draft I-3).
+1. **Free text lives only in the erasable operational store** (ADR-044). The ledger holds numbers, identifiers, metadata and a random payload reference only. The digest of the text lives only in the payload store and is erased with it (no content-derived value stays in the ledger); erasure state is derived from the payload `erased_at` and an append-only erasure-events record, with no mutable status column. This restates decision 7; a ledger row that carries free text is non-conformant.
+2. **Selective erasure.** One lesson's text can be purged on request, with an erased timestamp, a deletion record and a CE erasure record; the proof row remains. Whole-relationship erasure and the retention purge remain the only row deletions (with deletion records) and are **not** the selective-erasure mechanism.
+3. **Consent.** An append-only learning-consent marker gates lesson reads; withdrawal stops use at once and text is purged on request. [Counsel: wording and timing.]
+4. **Export.** The customer's evidence export includes lessons, predictions, results, the reconciliation chain, supersession history, memory facts and consent events.
+5. **Lesson metadata** (additive, optional): `applicability`, `confidence`, `measurementScopeRef`, `supersedes`. Existing rows read as null.
+6. **Append-only supersession.** A superseded or contradicted lesson is a new referencing row; activity is a computed filter; no update or delete path is added. Retention of superseded text is a policy value [counsel].
+7. **Reconciliation chain.** A prediction has **one original reconciliation**, enforced by a partial unique index, followed by governed **successor corrections** in a linear append-only chain (`supersedes_reconciliation_id`; unique per predecessor, so no fork). The original is never changed. The chain head is the active reconciliation. (This replaces the earlier "reconciled at most once".)
+8. **Matching.** A result pairs with a prediction only when goal identity, goal revision, measurement population, metric, unit, work item and measurement window all match; otherwise the result is stored unpaired with a closed mismatch code. A comparison across goal revisions is permitted only through an explicit governed comparison record and is never a reconciliation.
+9. **Atomicity.** Result insert and reconciliation commit in one transaction; replay repairs a missing reconciliation exactly once; candidate predictions are selected deterministically: the lowest (window end, created, id) unanswered matching prediction under a blocking `FOR UPDATE` taken in that fixed order with bounded retry (not `SKIP LOCKED`, which can pick a different prediction under contention).
+10. **Corrected figures.** A correction that changes a figure or statement previously shown to the owner is disclosed with its reason; dependent lessons are flagged and excluded from later requests.
+11. **Applied-lesson link.** `learnedFrom` ids must be a subset of the lesson ids in the request, checked by PR and by BP; a lesson-application record is written at proposal time. An improvement is assessed only from later independent outcomes against a comparator on the same metric, unit and window; a citation alone never yields an improvement.
+12. **Observation metric record** (additive): `metric`, `unit`, `population`, `numerator`, `denominator`, `interval_start`, `interval_end`, `time_zone`, `aggregation_type`, `revision`, `collection_state`; a correction is a successor fact; owner-stated counts carry provenance `OWNER` or `SAID`, never `OBSERVED`.
+13. **Unchanged:** no cross-customer pooling, even anonymised (decision 8); retention (decision 6, counsel to confirm); the minimum-data rule.
+
+### Review closure additions to this amendment (part of the reviewed text)
+
+- **ADR-068 Amendment 1.** (a) The digest lives only in the payload store. (b) Consent is enforced at the database level, fails closed and survives application rollback; withdrawal invalidates loaded context, queued work and in-flight inference by a consent epoch. (c) Historical records without goal revision are legacy and non-pairable. (d) Chain identity uses composite keys and a monotone chain index.
