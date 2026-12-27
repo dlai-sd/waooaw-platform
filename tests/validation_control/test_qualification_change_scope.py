@@ -223,3 +223,60 @@ def test_a_component_sharing_the_runtime_paths_would_force_the_full_inventory() 
     assert classify_paths(deepcopy(CATALOG), [shared])["full"] is False
     forced = classify_paths(candidate, [shared])
     assert forced["full"] is True and any("conflicting owners" in reason for reason in forced["reasons"])
+
+
+# CI/CD parity: paths that used to fall through to a full run ("unknown path" or "conflicting owners") select their own gates, and nothing here weakens the
+# full run for a path that can change pipeline behaviour.
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".gitleaksignore",
+        "scripts/professional_evaluation/prompt_level.py",
+        "tests/professional_evaluation/test_x.py",
+        "tests/professional-runtime/test_x.py",
+        "src/safe-fetch-worker/fetch_app.py",
+        "validation/evidence/wave1/wc228-closure-status.md",
+        "architecture/reference/engineering-map/index.json",
+        "ROADMAP.md",
+        "SPRINT-REGISTRY.md",
+        "infrastructure/postgres/prepared/99zzzzzzzz-x.sql",
+    ],
+)
+def test_evidence_generated_state_and_evaluation_paths_no_longer_force_a_full_run(path: str) -> None:
+    selection = classify_paths(CATALOG, [path])
+
+    assert selection["full"] is False, selection["reasons"]
+    assert len(selection["selected_gates"]) < 43
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "validation/engineering-validation.yaml",
+        "validation/process-control.yaml",
+        "validation/authoritative-gate-baseline.yaml",
+        "validation/runner-supply.json",
+        ".github/workflows/ci.yaml",
+        "scripts/prepare_pr_body.py",
+        "pyproject.toml",
+        "docker-compose.yml",
+    ],
+)
+def test_a_path_that_changes_the_pipeline_itself_still_forces_the_full_run(path: str) -> None:
+    assert classify_paths(CATALOG, [path])["full"] is True
+
+
+def test_every_tracked_validation_file_is_either_a_trigger_or_recorded_evidence() -> None:
+    import subprocess
+
+    tracked = subprocess.run(
+        ["git", "ls-files", "validation"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.split()
+    stray = [
+        path
+        for path in tracked
+        if not path.startswith(("validation/evidence/", "validation/acceptance/"))
+        and classify_paths(CATALOG, [path])["full"] is False
+    ]
+
+    assert stray == [], f"a pipeline file under validation/ no longer forces the full run: {stray}"

@@ -1,0 +1,38 @@
+# CI/CD parity: simulation and result (branch ib/228/ci-local-gate-parity)
+
+Founder request: review the proposal against industry practice, apply fixes, simulate; goal: deploy within 15 minutes of a green local run.
+
+## Industry practice checked against
+
+- **Shift-left parity** (one gate definition, same commands locally and in CI): the local script reuses the CI gate commands (`run_python_quality_gate.sh`, `customer_forbidden_responses.py`, `-warnaserror` build, the web gate checks and thresholds).
+- **Fail-all, not fail-fast, for pre-merge feedback** (Google/Meta pre-submit, trunk-based practice): the script runs every selected gate to the end and prints all failures in one list.
+- **Change-based test selection with a safe fallback** (Bazel and Nx affected-graph; fail closed on unknown inputs): the existing policy already does this; the fix is to teach it paths it did not know, not to loosen the fallback.
+- **Hermetic, content-addressed evidence** (SLSA-style provenance bound to inputs): already present (`inputs` and `reusable` on prechecks); CI not consuming it is the remaining gap and is not changed here (needs the Founder and a design review).
+- **Parallelism in the test runner**: the web gate ran jest serially (`--runInBand`) on an 8-core machine.
+
+## Changes (this branch)
+
+1. `scripts/preflight_parity.sh` (new): selects the CI-only gates that can run locally by changed path, runs them concurrently, prints every failure with its log tail. Gates: mypy strict, OpenAPI forbidden-response rule, OpenAPI validation, strict .NET build, web gate (tsc, eslint, jest with the same coverage thresholds), and the existing static preflight.
+2. `validation/engineering-validation.yaml`: ten paths that forced a full 43-gate run now have an owner (`.gitleaksignore`, evaluation and safe-fetch code and tests, the shared professional-runtime tests, recorded evidence, the generated engineering map, `ROADMAP.md`, `SPRINT-REGISTRY.md`, the AGENT-ENTRY file, the delivery ledger, the agent-skills index, prepared SQL). The blanket `validation/**` global trigger is replaced by the explicit list of pipeline files (every tracked file under `validation/` except evidence and acceptance still forces a full run; a test enforces it).
+3. `tests/validation_control/test_qualification_change_scope.py`: 25 new cases: the released paths select a subset; pipeline files still force the full run; no tracked pipeline file under `validation/` can slip out of the trigger list.
+4. The frozen web gate script is **not** changed (it is pinned in `validation/authoritative-gate-baseline.yaml`); the local script runs the same checks with jest on parallel workers.
+
+## Simulation results
+
+| Measure | Before | After |
+|---|---|---|
+| Local CI-parity run for the whole #766 change set (7 gates) | not available; defects found one at a time | **118 s**, one failure list |
+| Web gate alone | 307 s (serial jest) | 113 s with 3 gates running concurrently; about 65 s alone (tsc 17, eslint 13, jest 35) |
+| Fault injection: a type error plus a missing 403 together | found in two separate cycles | both reported in **12 s** in one pass |
+| CI selection over the 11 fix events of #766 | 11 of 11 full (96.8 min of CI wall time) | 11 of 11 selective, **70.0 min** (the mypy fix is 7.0 min, not 8.8) |
+| Local gate run plus prepare (about 15 min) plus CI | repeated per defect | one local pass (2 min), then prepare once, then CI once |
+
+Modelled time to deployable after a green local run for a typical single-component fix: prepare run about 15 min today (not changed here; the evidence-reuse design is a separate approval) plus selective CI about 4 to 7 min. The 15-minute target is met only if the prepare run is also shortened or skipped for evidence already produced locally; that is the next step and needs the Founder.
+
+## Not changed, and why
+
+- CI still does not consume the precheck evidence (design change to the signed-build chain: Founder approval).
+- CodeQL, container builds, deployment and hosted checks stay in CI.
+- Selective CI still needs a full run at the merge boundary.
+- The web gate in CI still runs serially (frozen baseline); moving it to workers is a governed baseline change.
+- Flaky tests (for example the timestamp test) can still cost a cycle.
