@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-229
 contract_path: work-contracts/WC-229-dma-professional-competency-upgrade.md
-contract_digest: 388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176
+contract_digest: f52edb9922f049b561e499c292570feb9cf8e22013b2d9608bc3a43e5250c02e
 implementation_scope: true
 result: PLANNED
 
@@ -156,7 +156,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC229-R028
     source: Instructions v69 commercial; G2 AC071 to AC078; WC229-T-GST-01 to 04
-    observable_outcome: Attributable cost cannot exceed floor(40 percent of GST-exclusive net) in paise; uncertain charges stay committed; shared cost counts once; the 60 percent floor cannot be bypassed
+    observable_outcome: Attributable cost cannot exceed floor(40 percent of GST-exclusive net) in paise; uncertain charges stay committed and are not released automatically; shared cost counts once; the allowance-grant path and per-activity ceiling enforcement exist; the 60 percent floor cannot be bypassed
     test_path_or_plan: Docker tests against package_engine functions and the spend path
   - <<: *defaults
     requirement_id: WC229-R029
@@ -254,12 +254,12 @@ requirements:
   - <<: *defaults
     requirement_id: WC229-R047
     source: Independent review F16 to F18; specification T13
-    observable_outcome: Existing ledger tests are bound; concurrency, interruption, unit and work-item alignment, lesson applicability fields, contradicted-lesson filter and applied-lesson link are added; evidence levels L-A, L-B, L-C are never merged
+    observable_outcome: Existing ledger tests are bound; one original reconciliation plus a governed linear chain, goal-revision, population, metric, unit, work-item and window matching, lesson applicability fields, contradicted-lesson filter, applied-lesson record and corrected-figure disclosure are added through WC-231; improvement is assessed from outcomes, never from a citation; evidence levels L-A, L-B, L-C are never merged
     test_path_or_plan: tests/business-platform.Tests ledger tests extended; tests/professional-runtime learning tests extended
   - <<: *defaults
     requirement_id: WC229-R048
     source: Independent review F31; specification T14
-    observable_outcome: Each lifecycle state has defined DMA behaviour for in-flight work, scheduled items, data and commercial effect, and WC-229 never calls the relationship erase or purge operations
+    observable_outcome: Each lifecycle state has defined DMA behaviour for in-flight work, scheduled items, data and commercial effect, conforms to C-038 and AD-014 through WC-230 (termination at the customer's instant with minute-level pro-rata refund, no forfeiture), and WC-229 never calls the relationship erase or purge operations
     test_path_or_plan: BP and WBE state tests; static check that the erase and purge operations are not referenced
   - <<: *defaults
     requirement_id: WC229-R049
@@ -269,7 +269,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC229-R050
     source: Independent review F19, F21, F22, F25; specification T16
-    observable_outcome: Packages are authorised only when worst-case entitlement cost is within the cap, the refuse-hold-remedy ladder is enforced, ENFORCE is the only production mode and rollback switches the capability off
+    observable_outcome: Packages are authorised only when worst-case cost at declared hard ceilings is within the cap (60 percent minimum margin on GST-exclusive revenue, no override); the refuse-hold-remedy ladder is enforced; capacity is pooled, weighted and paced by exposure; cost events and a typed hold-only estimate never double count; uncertain exposure persists after expiry; D7 top-ups carry a configurable limit; ENFORCE is the only production mode and rollback switches the capability off; package quantities stay provisional
     test_path_or_plan: WBE and PR tests per package fixture; test that no cost-bearing step runs without rate, hold and cap check
     initial_state: Founder-reserved
   - <<: *defaults
@@ -287,4 +287,10 @@ requirements:
     source: Founder direction 2026-12-27 section 1 and section 2
     observable_outcome: Target, increment and execution authorisation are separate and the target specification is complete before an increment is authorised
     test_path_or_plan: Specification completeness check (simulation) and Founder acceptance record
+    initial_state: existing-pass
+  - <<: *defaults
+    requirement_id: WC229-R054
+    source: Founder-directed implementation execution methodology 2026-12-27 (EM-1 to EM-10, EM-P1 to EM-P9)
+    observable_outcome: Implementation follows a strategic plan covering the whole authorised programme, consolidated workstreams with shared foundations, requirement-level traceability to workstream, components, evidence, acceptance, qualification and final disposition, a consolidated Docker programme (no routine per-story cycles; early Docker only for the authorised P6.8 spike or a documented material dependency), root-cause defect resolution and final regression, qualification only after deterministic gates, and PIE ownership of the outcome across WC-229, WC-230 and WC-231
+    test_path_or_plan: Workstream map check (scripts/professional_evaluation/wc229_workstream_map.py --check) and the author review; Docker programme evidence at implementation
     initial_state: existing-pass

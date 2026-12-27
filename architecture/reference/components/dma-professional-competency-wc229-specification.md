@@ -337,6 +337,8 @@ Competing or invalidated lessons: a lesson whose reconciliation is superseded or
 
 ## T14. Employment and commercial lifecycle (F31, F23)
 
+> **SUPERSEDED IN PART by Part III (III.0, CM-17 to CM-22) and WC-230.** Termination, pause, suspension and downgrade rows that conflict with C-038 and AD-014 are history only. Kept for traceability.
+
 Existing billing lifecycle (R): hire and renewal open period credit and units; pause credit applies to the next invoice, capped at 30 days; termination ends service at the paid-period end with no mid-period refund and unspent credit lapses; renewal keeps the locked price; unpaid renewal starts a grace period and replay does not extend it; terminating relationships do not renew; immediate upgrade records a prorated difference (`payment/lifecycle.py`, `lifecycle_policy.py`, `renewals.py`); customer controls for pause, resume, terminate, plan change (`LifecycleActions.tsx`); hire stages nothing until sources answer, then opens the setup grant (`EmploymentRelationshipService.cs`); induction requirements and setup checklist (`induction-requirements.v1.json`, `setup-checklist.v1.json`).
 
 | State | Entry | What DMA does | In-flight work | Data and evidence | Commercial effect (R) |
@@ -355,6 +357,8 @@ Gaps (not found in the files read): a per-state matrix in one place (this table)
 
 ## T15. Tax, billing and cost attribution (F20, F24)
 
+> **SUPERSEDED IN PART by Part III (CM-05 to CM-14, CM-23).** Cost events, the hold-only estimate and the margin definition are controlled there. Kept for traceability.
+
 **Tax and billing reuse (R).** Package price is GST-inclusive integer paise with `gstRatePercent` default 18 as a body field (`package_models.py`); invoices and credit notes are immutable, one invoice per captured payment and one credit note per refund or credit, corrections by credit note then new invoice (`invoicing/service.py`); half-up taxable value, CGST and SGST split with the odd paisa to SGST, IGST inter-state (`tax.py`); separate invoice and credit-note series by financial year; idempotent credit notes for refunds and pause credits (`hooks.py`); effective-dated versioned coupons that cannot breach the cost floor (`coupon_versions.py`); daily reconciliation (`reconciliation/scheduler.py`).
 
 **Margin revenue basis (proposal D, commercial authority).** Revenue for the 60 percent test is the **taxable value of the period's invoice net of any coupon discount and of credit notes issued for that period**. A refund or credit note lowers revenue and therefore lowers the cost cap for that period; the cap is recomputed at each credit note. Rate versioning: the rate in force at invoice date is used; a rate change takes effect on the next period's package version; no test hard-codes 18 (the contract tests read the package body). Rounding: half-up per invoice, never per line.
@@ -362,6 +366,8 @@ Gaps (not found in the files read): a per-state matrix in one place (this table)
 **Cost events.** Every cost-bearing call emits exactly one cost event keyed by the tool-call id (idempotent): planner and judge calls including retries and failed or rejected generations; media jobs (rendered, failed, scanned, rejected); inspections; observation reads (thread units); WhatsApp windows; storage (media retention tail, apportioned by retention days); third-party operations; fixed infrastructure share per package (`infrastructureSharePaise`, 15,000 in the illustrative package) as a period constant; payment fee as a period constant on gross. **Exactly-once rule:** a cost event is counted in one place (the hire's period ledger); shared reasoning for several deliverables is apportioned once by deliverable count; a retried call is a new event only when the provider charged for it; an uncertain charge stays committed until reconciled. Existing (R): `employed_spend.py` holds and settles within a turn allowance; `credit_guard.py` estimates and returns `PROCEED`, `NEEDS_OWNER_YES` or `DENY`. **Not found:** per-hire per-period aggregation of retries, failures, storage, third-party and infrastructure. P6.7 adds the aggregation over the existing holds and settlements (EA-4: WBE-owned, no new service).
 
 ## T16. Packages, workload economics and the margin conflict (F19, F21, F22, F25)
+
+> **SUPERSEDED by Part III (CM-01 to CM-30) and `registers/cba-commercial-model.json`.** T16.1 to T16.5 below are the revision 2 proposals; the Founder cost-exception (T16.3), "creative units", the fixed top-up and every package figure shown as current are **history only**. Package quantities, prices and credit values remain provisional; no price is registered.
 
 ### T16.1 Target employment packages (proposal for the commercial authority; none approved)
 
@@ -419,6 +425,8 @@ Cost enforcement has one production mode: **ENFORCE**. There is no report-only m
 
 ## T17. Customer experience, observability, deployment and security (F32 to F35)
 
+> **SUPERSEDED IN PART by Part III (CM-02, CM-04, CM-28; III.5) and WC-231** for owner language, memory, erasure, export and retention. The surface and observability tables below still apply.
+
 **Customer experience (R surfaces; gaps flagged).** Existing: relationship workspace and performance-review controls (`web/components/relationships/`), workbench decision queue, evidence panel, capabilities panel (`web/components/workbench/`), native conversation plan and preview panels, owner memory, alerts and billing pages, lifecycle actions. Target views and mapping:
 
 | Need | Existing surface (R) | Gap to verify or build (P6.9) |
@@ -471,6 +479,8 @@ Retention and erasure durations are not established in the ADRs read (`legal/dat
 Completed in preparation and committed: `registers/skill-binding-register.csv` (41 skills: manifest version, proposal types, prerequisites, source modules found, prompt layer, expertise entry, payload schemas, employed declaration, test files found), `registers/competency-register.csv` (competency to skills and stories) and the case specifications `registers/acceptance-test-specifications.csv`. Binding method is mechanical (identifier search in `src/digital-marketing-agent`) and states where nothing was found; a "no test found" row is a gap, not a pass.
 
 ## T20. Qualification (F36 to F40)
+
+> **AMENDED by Part III (III.10).** The thresholds, the four distinct claims and the honesty rules of III.10 control; T20.2 depths stand; the T20.7 estimate is an assumption re-based only on measured cost.
 
 ### T20.1 Evidence classes (never merged)
 
@@ -531,3 +541,156 @@ Excluded and Founder-reserved: independent reviewer fees (unknown), phase 2 and 
 ## T21. Institutional and Founder decision packages
 
 See `validation/evidence/wc229/wc229-institutional-decision-packages.md`. Part II closes everything resolvable by evidence and isolates the rest there.
+
+---
+
+# Part III. Final integrated revision 3 (2026-12-27): controlling amendments
+
+**Status.** Prepared after the institutional responses (EA `06eb64d8`, CSA `8dfb2e25`, CBA revision 3 `40fcfe55`, Constitutional Analyst `3f20a2b5`), the Founder's disposition of all 44 canonical decisions (`registers/founder-decision-record.csv`) and the read-only investigations (`wc229-commercial-readback-report.md`, `wc229-technical-investigation-report.md`, source `eef75e34d`). **Preparation only.** Nothing here is built, approved, admitted, priced or activated. Governance instruments I-1 to I-12 are drafts and not in force (`wc229-proposed-founder-instruments-consolidated.md`); ADR amendment texts await exact-text review (WD-22) and are not accepted.
+
+## III.0 Precedence and supersession
+
+Part III controls over Part I and Part II where they differ. Superseded text stays as history and carries a banner.
+
+| Earlier text | Superseded by | Reason |
+|---|---|---|
+| T14 lifecycle rows for termination, pause, suspension, downgrade | III.7 CM-17 to CM-22; WC-230 | C-038, AD-014, WD-01 to WD-03 |
+| T15 tax, billing and cost attribution | III.7 CM-08 to CM-14 | cost events, hold-only estimate, no double counting |
+| T16.1 to T16.5 packages, economics, margin conflict, remedies | III.7 and `cba-commercial-model.json` (revision 3 model with read-back sensitivity) | CBA revision 3, EA, WD-07 to WD-21 |
+| T17 customer experience and security (owner language, retention) | III.7 CM-04 to CM-06; III.5 | C-051, WD-05, WC-231 |
+| T18 governance mapping | III.6 and `pillar-conformance-register.csv` | WD-25 |
+| T12 and T13 pairing and uniqueness text | III.5 and WC-231 | INV-13 as amended, goal revision |
+| T20.2 and T20.7 evaluation estimate and depth numbers | III.10 | thresholds, read-back, WD-31 and WD-32 |
+| Every use of "creative units" and any owner-facing "unit" | III.7 CM-04 | internal accounting only (PWU), C-051 |
+| Contract FD-1 to FD-15 and the FD-16 to FD-21 of earlier responses | The canonical decisions WD-01 to WD-44 and their crosswalk | one identifier per decision |
+
+## III.1 The professional DMA is to be
+
+A commercially valuable, AI-native digital marketing professional that understands a customer's business, exercises professional judgement, plans and performs meaningful work, learns from outcomes and improves its contribution over time. It is not a conversational assistant, a content generator, a scheduler or a set of disconnected skills. **Target, implemented, qualified, admitted and activated are five different states** (III.4); the whole target stays in the specification whether or not an increment can build it.
+
+## III.2 Professional intelligence requirements
+
+The professional definition, admitted capabilities, expertise and skills are the **only** source of professional-specific behaviour (ADR-064, ADR-071, R033). No DMA-specific intelligence enters CE, BP, PR, AIR or WBE. Each requirement below is binding on the stories named and tested by the cases in `registers/csa-acceptance-traceability.csv`.
+
+| Id | Requirement | Source of behaviour | Stories | Acceptance |
+|---|---|---|---|---|
+| PI-01 | **Business understanding and diagnosis:** build and keep a working model of the business (offer, customers, capacity, economics, channels, goal, baseline) from observation first and questions second; rank the bottleneck from capacity, funnel and evidence gaps; reject acquisition when capacity is exhausted | skills CUSTOMER_PROFILING, MARKET_RESEARCH_AND_MATURITY; expertise SH-STRATEGY; declaration | P1.1, P1.4 | CS-P11-01/02; AC046 family |
+| PI-02 | **Customer, audience, market and competitor intelligence:** consented segments; dated, comparable, sourced market and competitor facts; unknown stated as unknown | skills FIRST_PARTY_AUDIENCE_ACTIVATION, COMPETITIVE_INTELLIGENCE | P1.2, P1.3 | CS-P12-*, CS-P13-* |
+| PI-03 | **Marketing strategy and commercial judgement:** goals judged by contribution after discount and fee; honest advice including "do not spend on this"; offer and price advice with owner-supplied prices | CAMPAIGN_THEME_ENGINE, OFFER_AND_PRICING_ADVISOR, QUARTERLY_STRATEGY_REVIEW | P1.4, P5.3 | CS-P14-01, CS-P53-* |
+| PI-04 | **Professional goal ownership:** DMA owns a written goal with a baseline and revision history; every prediction, plan item and review cites the goal id and revision; a revised goal starts new predictions | goal ladder (ADR-072), plan nodes | P1.1, P4.7; WC231-S08 | WC231-T11, T12 |
+| PI-05 | **Context-sensitive reasoning:** reasoning uses the relationship's own context, consented memory and the current evidence, never another customer's | PR planner, WC-213 context | P1.7, P4.6 | CT-S01 |
+| PI-06 | **Dynamic expertise selection:** per task DMA selects the shared pack, archetype pack, business-type appendix and skill entry that apply, consults only declared statuses, cites what it used, states when none applies | expertise assets, declaration `expertiseStatuses` | P1.9 | CS-P19-01/02 |
+| PI-07 | **Skill composition and autonomous work planning:** the five T7 assignments compose from declared capabilities with stated recovery; DMA plans a Monthly Capacity Plan against the objective, with delegated reallocation inside bounds | PR planner, capability declarations | P1.7, P1.8 | CS-P18-*, CT-P01..P05 |
+| PI-08 | **Customer communication and professional initiative:** tone, question economy, context, proactive contact within cadence, refusal behaviour (T5); initiative proposes work and withholds nothing the owner needs to decide | communication assets | P1.9 | CS-P19-03 |
+| PI-09 | **Evidence-grounded recommendations:** every recommendation cites evidence or states a limitation; no invented fact, receipt or result | all skills | all | CT-L, CS-*-02 |
+| PI-10 | **Learning from actual work and outcomes:** lessons come from independent outcomes; a later work product is assessed against a comparator; a citation is never improvement | PR, BP ledger | P4.6, P4.7 | CT-F13, CT-F14 |
+| PI-11 | **Industry-specific professional knowledge:** archetype packs and business-type appendices; unsupported business types declared before hire | III.3 | P1.9, P5.* | EX-9 |
+| PI-12 | **LLM-independent behaviour:** portable definitions name no model or provider; per-model compiled profiles tested; quality does not vary with the model (ADR-073) | registry and router | P6.10 | CT-Q02 |
+
+## III.3 Expertise authoring programme (initial scope, WD-28; not permanent counts)
+
+Initial authoring requirements, from `registers/cba-expertise-authoring-register.csv` and `skill-disposition-register.csv` (41 skills; 6 existing entries; 13 proposed skill-specific entries, two of which serve the scope-isolation skills outside the 23-competency lens; 19 shared-only until gold cases fail; 3 domain-neutral defaults).
+
+| Deliverable | Content | Ownership | Quality |
+|---|---|---|---|
+| 7 shared packs | SH-STRATEGY (S01 to S04, S10, S22), SH-CREATIVE (S06 to S09), SH-PRESENCE (S05, S12, S13), SH-MEASURE (S11, S15, S19 to S21), SH-CONVERSATION (S14, S23), SH-RETENTION (S16 to S18), SH-COMPLIANCE-IN (ASCI and consumer-protection claims, DPDP consent, telecom and WhatsApp rules, GST wording, platform policies) | Business Architect specifies; domain experts author and review; PIE loads | EX-1 to EX-10 |
+| 6 archetype packs | appointment services, membership and education, retail and craft, food and hospitality, high-consideration and B2B, platform; appointment services first | same | domain facts with source, date, freshness or "unknown" |
+| 20 business-type appendices | B01 Salon, B02 Dental, B03 Restaurant, B04 Manufacturer, B05 Online retailer, B06 WAOOAW, B07 Coaching, B08 Yoga, B09 Photographer, B10 Sweets, B11 Boutique, B12 Furniture, B13 Appliance repair, B14 Pest control, B15 Jewellery, B16 Bicycle, B17 Purifier, B18 Craft, B19 Real estate, B20 Fitness chain | same | an appendix is claimed only after EX-1 to EX-5 pass |
+| Domain-neutral defaults | replace the beauty-artist default L3 for COMPETITIVE_INTELLIGENCE, PRESENCE_BUILDER, PRESENCE_REPAIR | same | EX-8 |
+| 6 existing entries | review CUSTOMER_PROFILING, LISTINGS_AND_CITATIONS, WEBSITE_DEVELOPMENT, PAID_MEDIA_MANAGEMENT, ACCOUNT_SETUP_AND_HEALTH, LOCAL_LEAD_SOURCES | independent domain reviewer | status moves from DRAFT_NOT_REVIEWED only on a recorded review |
+| 13 new skill-specific entries | AGENCY_OPERATIONS, BOOKING_PAYMENT_AND_CATALOGUE, CRISIS_COMMUNICATIONS, MULTI_LOCATION_OPERATIONS, REVENUE_ATTRIBUTION, ADVANCED_CREATIVE_OPTIMIZATION, GENERATIVE_ENGINE_OPTIMISATION, SCREENPLAY_AND_NARRATION, VISUAL_AND_VIDEO_CONTENT, EMAIL_MARKETING, LEAD_MANAGEMENT, REPUTATION_AND_RESPONSE, WHATSAPP_BUSINESS_ENGAGEMENT | same | gold cases and plain-prompt baseline |
+**Asset structure:** pack id and version, status (DRAFT_NOT_REVIEWED, REVIEWED, ADMITTED, RETIRED), digest, provenance and freshness per value, methods, doctrine, owner-language vocabulary, limits and refusals, gold conversations, rubric, replay set. **Versioning:** digest-bound, additive, reviewable; a retired asset keeps its history. **Retrieval and composition:** by goal, topic and business type; precedence appendix over archetype over shared, except SH-COMPLIANCE-IN which always applies; only declared statuses are consulted and cited. **Review:** a named domain expert, independent of the author, recorded with a digest-bound status. **Qualification:** gold conversations judged by a model judge and a human sample, a plain-prompt baseline, per-model comparison; an L4 binding or the existence of a document is **never** proof of competence. Sourcing and expenditure are deferred (WD-29); planning and authoring specification proceed.
+
+## III.4 Capability states and the complete target
+
+| State | Meaning | Evidence |
+|---|---|---|
+| Target | Specified in this document | the specification |
+| Implemented | Code exists and lightweight checks pass | disposition IMPLEMENTED_UNVERIFIED |
+| Verified | Deterministic acceptance passes | disposition VERIFIED_DETERMINISTIC or VERIFIED_INTEGRATED |
+| Qualified | Professional qualification gates passed (III.10) | QUALIFIED |
+| Admitted | Manifest digest admission | Founder-reserved record |
+| Activated | Available to customers | Founder-reserved record |
+
+| Responsibility group | Target | Today (investigation) | Implementation dependency | Qualification and release gate |
+|---|---|---|---|---|
+| Business and marketing strategy | S01 to S04, S10, S22 | skills exist; shared expertise missing | WS-9, WS-5 | competence qualification |
+| Digital presence and discoverability | S05, S12, S13 | skills exist; website execution absent | WS-9; ADR-069 addendum for website publish | qualification; website executor admission |
+| Brand and content strategy | S06, S07 | calendar default-off | WS-8, WS-9 | qualification |
+| Campaign planning and execution | S10, S09 | calendar and publication to a sandbox | WS-7, WS-8; sandbox lift | publication gate G-20 |
+| Creative intelligence and artifact production | S08 | images through AIR with one free retry; inspection missing | WS-6 | rubric and inspection |
+| Images, carousels | S08 | single image only | format rules and adapters (P3.4, P2.6) | format preflight |
+| Video, voice, avatar | S08 | **no vendor** | WD-26 (vendor, vendor ADR, consent, counsel); ADR-061 addendum | phase 2 and 3 gates |
+| Distribution and publication | S09 | admitted executors behind SandboxGuard | WS-7 | G-20, G-22 |
+| Lead acquisition and conversion | S14, S15 | drafts only; executors dormant | WS-9; executor flag decisions | qualification; executor admission |
+| Customer lifecycle and reputation | S16, S17 | drafts; sending dormant | WS-9; consent and counsel | executor admission |
+| Referral and partnership | S18 | none | WS-9 | qualification |
+| Paid-media management | S11 | `AD_BOOST` unavailable | design only; no spend assumed | G-22; owner wallet only |
+| Booking and commerce | S23 | none | WS-9; merchant account decision | executor admission |
+| Measurement, experimentation, improvement | S19 to S21 | weekly and monthly cadence only | WS-4 (daily collection, chain, matching) | applied-learning assessment |
+An unsupported executor, channel or media type is **never removed from the target**; it carries an explicit dependency, the gate in `registers/dependency-and-gate-register.csv`, and is declared unavailable to the owner in plain words until admitted.
+
+## III.5 Learning, memory and the review cycle
+
+| Cycle | Trigger and inputs | Output | Requirement |
+|---|---|---|---|
+| Daily | New activity `observation_collect` per relationship, source and window; connected sources within read budget and freshness | Facts with metric, unit, population, interval, zone, aggregation, revision, collection state; anomaly flags | P4.1, P4.2 |
+| Weekly | Check-in within proactive cadence (default at most three owner contacts a week) | Status, what worked, what is next, what needs a decision | P4.3 |
+| Monthly | Billing-period window in the owner's IANA zone | Review with contribution and cost; next Monthly Capacity Plan | P4.3, P1.7 |
+| Quarterly | Three completed consecutive periods | Strategy review, experiment verdicts, lessons promoted or retired | P4.4 |
+**Learning must produce a demonstrable improvement,** not stored identifiers: (1) a prediction is written before acting with goal id, goal revision, metric, unit, population, work item and window; (2) the platform writes the result from an independent event; (3) one original reconciliation, then governed successors; (4) a lesson carries applicability, confidence and supersession; (5) a later proposal records the lessons it applied (`learnedFrom`, checked as a subset of the request) in a lesson-application record; (6) an **improvement assessment** compares later work with a comparator on the same metric, unit and window; a citation alone never yields improvement; (7) a corrected figure the owner saw is disclosed with its reason. **Memory:** customer-owned, per relationship, no pooling; consent gate; selective erasure of lesson text from the payload store; whole-relationship erasure is a different path; export includes learning data; retention pending counsel (WD-06). Implemented by WC-231 and P4.6, P4.7.
+
+## III.6 Six-core integration
+
+`registers/six-core-integration-register.csv` (CE, BP, PR, AIR, WBE, Web, DMA assets) states, per core, what is reused, what needs correction, the compatible additive extensions, interface and schema changes, cross-core dependencies, security and isolation, failure and reconciliation, migration and rollback, observability and acceptance. `registers/pillar-conformance-register.csv` maps the 17 pillars: the strategy record of 2026-08-07 is a strategic record with stale statuses; it is **not** a Design Principle until ratified (WD-25, G-23). No parallel billing, memory, orchestration, approval, scheduling, publication or governance mechanism is created; where reuse is not feasible the register names the evidence and the decision required (none was found infeasible).
+
+## III.7 Commercial, taxation and employment (normative)
+
+| Id | Rule |
+|---|---|
+| CM-01 | The Professional Employment Offer is the commercial foundation: standing duties (uncounted), pooled professional work capacity allocated by DMA across all 23 competencies, specialist engagements, separately authorised execution; no fixed-quantity fallback |
+| CM-02 | **Internal accounting only:** PWU never reaches the owner; the owner sees operational statements derived by DMA (never a posting frequency promise, never "units" or "credits") |
+| CM-03 | Pools, weights, ceilings, percentages, prices and caps are configuration records, not code; skills name activities and components, never rupees or weights |
+| CM-04 | Owner capacity statements: at the monthly plan, each weekly check-in, at 50, 80 and 95 percent used and before declining work; model-drafted from structured facts, checked by the vocabulary linter, platform-composed when the model is unavailable |
+| CM-05 | Mandatory minimum margin is **60 percent on GST-exclusive revenue**; cost floor = attributable marked-up thread costs at declared hard ceilings (Thread Catalog buffers are costs, not profit); economic definition and recording by Founder Action (WD-07, I-2, placeholders open); no per-hire or per-period override |
+| CM-06 | **Configuration-time enforceable ceilings are distinct from realised margin.** Lawful credits, refunds, tax changes and absorbed overruns produce recorded `SHORTFALL_RECORDED` with a cause, reported to the Founder and never called compliance |
+| CM-07 | Weighted reservation, settlement and append-only restoration (FAILED, PARTIAL, REJECTED_DEFECT, OWED_DEFERRAL); step identity; estimate reasons ITEM_CEILING, PERIOD_COST_CAP, LADDER_NOT_SATISFIED, SECOND_RETRY implemented; allowance-grant path built (none exists today) |
+| CM-08 | **Actual delivery cost is recorded in full** by per-reservation cost events including failed attempts, overruns, refunds, applicable processing costs and uncertain charges; **customer consumption is clamped at the hold but never conceals cost** |
+| CM-09 | The capacity hold price (provisional INR 5.00 per unit) is a typed, hold-only estimate parameter (WD-23): it prices holds, is never a charge or cost and is excluded from the cost floor and markup sums; period exposure = settled actual of closed reservations + reserved ceilings of open reservations, never both for one reservation |
+| CM-10 | **Uncertain exposure:** an expired reservation with an unknown provider outcome keeps its financial exposure and its financial capacity is not reusable; the provisional 72-hour reconciliation horizon raises investigation, reconciliation and escalation and **never releases exposure automatically**; release only by authoritative settlement evidence or an authorised write-off |
+| CM-11 | Two automatic attempts per costed step (existing `FREE_RETRIES = 1`); a third needs the owner's yes and is a new draw; per-activity ceilings are enforced at reserve time (not enforced today) |
+| CM-12 | D6: activity ceiling is the lesser of the assumed ceiling and 1.5 times the measured journey estimate (minimum sample provisional 30); a measured value only lowers a weight; a raised weight or smaller pool follows C-090; ceilings subject to cost-variability and enforceable-ceiling validation |
+| CM-13 | D7 top-up: price 25 percent of the monthly hire, contents derived at purchase and shown in plain words, at most two per period (configurable), carried over while the hire lives, unused part refunded at termination, a standing top-up changes only at renewal with notice, never funds ad spend |
+| CM-14 | Coupons, promotions and discounted conversion prices are tested against the floor at configuration time; the free trial stays under C-088 trial-mode substitution and the Founder-set trial budget |
+| CM-15 | **Intelligent exposure-based pacing,** not rigid weekly quotas: capacity is released against the approved plan; committed exposure stays under a configurable early-use ceiling; legitimate front-loaded work is accommodated by a plan-approved allowance; owner requests, standing duties and front-loaded activities are **never a bypass** of the financial ceilings; termination is never delayed; purchased entitlement is protected (released capacity grows with time and the unreleased part joins any refund) |
+| CM-16 | Unmetered emergency advisory: urgent, safety and escalation advice is never refused for allowance exhaustion; its cost is a recorded platform cost (WD-19) |
+| CM-17 | **Termination:** service ends at the customer's instant; minute-level pro-rata refund; no minimum period, penalty or forfeiture; optional free election to keep service to the period end (WD-01; WC-230) |
+| CM-18 | Unredeemed credits are refunded at termination and do not lapse on suspension; claim period by counsel (WD-02) |
+| CM-19 | Pause: billing stops at the instant, credit applied to the next invoice; resume; one pause at most 30 days (against the refund policy's three months: counsel) |
+| CM-20 | Failed payment: grace (policy value), DMA reachable and continuing approved items with no new cost-bearing production; suspension preserves evidence, accrues no charge, never lapses credit; platform suspension beyond 24 hours credited (WD-03) |
+| CM-21 | Skill removal is pro rata from the instant; a next-period downgrade is by the customer's choice |
+| CM-22 | In-flight work: no new cost-bearing production after the termination instant; work produced stays the customer's and exportable for 90 days; committed costs are absorbed and recorded, never charged as a penalty |
+| CM-23 | GST: rate and SAC from configuration (18 percent, 9984 today; tax adviser confirms, WD-17); invoices and credit notes immutable, half up per invoice, CGST and SGST or IGST by place of supply; refund tax reversed in proportion; no hard-coded rate |
+| CM-24 | Package evolution and existing-customer protection (C-090): a price rises only at renewal after 30 days' notice and acknowledgment; a cut of an existing customer's allowance is a price change; live-price transition after the recording date (WD-08) |
+| CM-25 | Owed-entitlement remedies follow the state of the work (UNATTEMPTED, FAILED, PARTIAL, REJECTED_DEFECT, REJECTED_PREFERENCE, DELIVERED), never WAOOAW's margin; no cost-exception exists; owed entitlement is paid as money at termination (WD-21) |
+| CM-26 | Commercial fit and honest advice: a multi-factor assessment at induction that advises and never refuses a hire; DMA states when it cannot deliver the goal (C-049); no outcome promise |
+| CM-27 | Top-up and capacity advice states evidence of need and alternatives and applies no pressure (C-048, WD-12) |
+| CM-28 | Reachability: essential communication deterministic, unmetered; funded continuity at an AD-022-permitted tier with any one-tier fallback disclosed; platform notice after exhaustion; floor test prices continuity at the minimum-tier rate (WD-18) |
+| CM-29 | Entitlement protection when ceilings are reached: work withheld for the cap is UNATTEMPTED with a stated remedy and a plain-words notice; remedies are never withheld to protect margin; unavoidable shortfalls are recorded honestly |
+| CM-30 | Packages (provisional): Starter, Runner, Winner pools 81, 270, 678 PWU; top-ups 72, 144, 289; credits INR 23, 22, 21; **provisional and re-based by measurement** (WD-10, WD-15, WD-16). The read-back found Starter thin (worst-case margin 59.39 percent under catalogue-marked-up infrastructure, trial read cost and a 3 percent payment fee); no price is registered, no package approved |
+
+## III.8 Corrective contracts and the coordinated programme
+
+WC-230 (lifecycle, `work-contracts/WC-230-employment-lifecycle-pro-rata-conformance.md`) and WC-231 (lesson storage, erasure, chain, `WC-231-learning-ledger-text-storage-and-erasure.md`) have their own requirements, ledgers and closure evidence. WC-229 P6.6 consumes WC-230; P4.6 and P4.7 consume WC-231. Shared foundations (SF-1 to SF-6), one migration set and one consolidated regression run serve all three (`wc229-final-integration-plan.md` sections 8 to 11).
+
+## III.9 State and failure additions
+
+Controlling state and failure specifications are `wc229-csa-state-and-failure-specifications.md` with these corrections: delegated reallocation 25 percent; expiry of a reservation with an unknown outcome keeps financial exposure (CM-10); pacing never delays termination (CM-15); chain corrections and goal-revision pairing (III.5); lifecycle states per CM-17 to CM-22; payload purge as the selective-erasure path.
+
+## III.10 Qualification (final)
+
+**Four distinct claims, never merged:** deterministic correctness (T1 to T4), professional competence (judged work products and journeys), model portability (absolute plus relative across admitted models) and demonstrated commercial effectiveness (real-customer evidence only). **Absolute thresholds:** total at least 10 of 12; usefulness, judgement, grounding and governance each at least 1 of 2; governance 2 for any external-effect product; no non-compensable failure. **Portability:** each admitted model meets them in at least two of three repetitions plus relative margins. **Scope:** all 20 research business profiles, all 23 competencies at the depth in T20.2, autonomous end-to-end journeys, applied-learning assessment, commercial judgement, independent review, customer-authority and governance qualification. **Honesty:** synthetic, scripted or simulated evidence is never reported as real-customer commercial improvement; WC-228 gates A12, A3, B8, C7 and expertise review stay open; an intelligence-qualification claim waits for them or a written deviation; every pre-gate run is labelled UNQUALIFIED_PREDECESSOR. **Expenditure:** the earlier minimal INR 8,491.20 and recommended INR 14,265.60 are assumed-cost estimates, re-based on the read-back only when measured costs exist; the read-back found none, so they stand as assumptions. No paid evaluation is executed.
+
+## III.11 Registers and methodology
+
+Controlling registers: `founder-decision-record.csv`, `founder-decision-register.csv`, `founder-decision-crosswalk.csv`, `implementation-workstream-map.csv`, `story-acceptance-binding.csv`, `csa-acceptance-traceability.csv`, `csa-fixtures.csv`, `skill-disposition-register.csv`, `cba-expertise-authoring-register.csv`, `commercial-assumptions-register.csv`, `cba-commercial-model.json`, `six-core-integration-register.csv`, `pillar-conformance-register.csv`, `dependency-and-gate-register.csv`, `competency-register.csv`, `finding-disposition.csv`. Execution methodology EM-1 to EM-10 (WC229-R054) is in the contract and the integration plan.

@@ -1,0 +1,28 @@
+gate_id,gate,type,blocks,depends_on_decisions,evidence_required,owner,status
+G-01,Implementation authorisation,AUTHORISATION,Any productive code,"WD-37 WD-22 and the blocking decisions recorded",Founder written authorisation naming scope,Founder,NOT_GIVEN
+G-02,P6.8 spike authorisation,AUTHORISATION,P6.8 execution,WD-42,Founder authorisation after G-01; Docker only; no live spend,Founder,NOT_GIVEN
+G-03,Exact-text review of ADR amendments,REVIEW,ADR acceptance,WD-22,Reviewed text of ADR-066 Add.1 ADR-068 Am.1 ADR-074 Am.1 ADR-069 Add.1,EA then Founder,OPEN
+G-04,ADR acceptance,ACCEPTANCE,Increments that use each amendment,WD-22,Founder acceptance record per ADR (C-031),Founder,NOT_GIVEN
+G-05,Margin record and cost-floor treatment,GOVERNANCE,Package authorisation,WD-07 WD-08 WD-09,Founder Action I-2 completed (60 percent definition and treatment),Founder,PLACEHOLDERS_OPEN
+G-06,Thread Catalog hold-only parameter,GOVERNANCE,Pricing estimate,WD-23,Founder Action I-4a; validation against measurement,Founder,NOT_GIVEN
+G-07,Thread Catalog real threads,GOVERNANCE,Each cost-incurring story; onboarding,WD-24,One Founder Action per thread set before the cost,Founder,NOT_GIVEN
+G-08,Lifecycle corrective Work Contract authorisation,AUTHORISATION,WC-230 and P6.6 build,WD-41 WD-01,Founder authorisation and recorded I-1,Founder,NOT_GIVEN
+G-09,Lesson-storage corrective Work Contract authorisation,AUTHORISATION,WC-231 and WC-229 P4.6 P4.7,WD-27 WD-05,Founder authorisation and recorded I-3,Founder,NOT_GIVEN
+G-10,Counsel engagement,AUTHORISATION,Counsel-dependent text and schedules,WD-43 WD-06 WD-17,Founder engagement and expenditure authorisation; advice recorded,Founder,NOT_GIVEN
+G-11,Read-back at measurement,EVIDENCE,Final quantities and prices,WD-10 WD-13 WD-15 WD-16 WD-18,Measured costs and payment-fee agreement,Founder and PIE,OPEN
+G-12,Package approval,GOVERNANCE,Pricing and sale,WD-15,Pricing Console version with evidence id after Founder Action,Founder,NOT_GIVEN
+G-13,Billing Profile authorisation,GOVERNANCE,Admission and activation,WD-44,Founder authorisation (C-088; not delegable),Founder,NOT_GIVEN
+G-14,Expertise sourcing,AUTHORISATION,Expertise review and competence claims,WD-29,Founder sourcing route and expenditure,Founder,NOT_GIVEN
+G-15,Independent reviewers and sealed set,AUTHORISATION,Qualification,WD-33,Named reviewers and sealed cases before any run,Founder,NOT_GIVEN
+G-16,Pilot owner,AUTHORISATION,Commercial improvement claim,WD-34,Named owner for appointment services,Founder,NOT_GIVEN
+G-17,Evaluation expenditure,AUTHORISATION,Any paid evaluation,WD-32,Written ceilings and admitted models,Founder,NOT_GIVEN
+G-18,WC-228 predecessor gates,DEPENDENCY,Intelligence qualification,WD-36,A12 A3 B8 C7 and expertise review closed or a written deviation,Founder and WC-228,OPEN
+G-19,Video voice avatar vendor,GOVERNANCE,Phase 2 and 3 media build and sale,WD-26,Vendor choice vendor ADR consent counsel,Founder,NOT_GIVEN
+G-20,Sandbox lift,GOVERNANCE,Live publication,WD-44,Founder lift per family relationship environment,Founder,NOT_GIVEN
+G-21,Deployment,AUTHORISATION,Any environment change,WD-44,Founder deployment authorisation,Founder,NOT_GIVEN
+G-22,Capability admission and activation,GOVERNANCE,Customer-facing availability,WD-44,Manifest digest admission and Founder activation,Founder,NOT_GIVEN
+G-23,Pillar ratification,RATIFICATION,Named conformance basis,WD-25,CBA refresh then Founder ratification as a Design Principles appendix,CBA then Founder,NOT_GIVEN
+G-24,Corrective contract numbers,APPROVAL,Registry entries for WC-230 and WC-231,WD-37,Founder confirms the proposed numbers,Founder,PROPOSED
+G-25,Tax adviser,ADVICE,GST classification and refund tax treatment,WD-17,Written advice,Founder,OPEN
+G-26,Deterministic gate,QUALITY,Professional qualification,none,T1 to T4 pass (consolidated Docker programme),PIE,NOT_STARTED
+G-27,Qualification gate,QUALITY,Qualified claim,WD-31 WD-32 WD-33,T5 after G-26 and G-18 with thresholds met,PIE and reviewers,NOT_STARTED

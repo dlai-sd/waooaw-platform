@@ -1,5 +1,7 @@
 # WC-229 — Chief Solution Architect institutional response
 
+> **Revision 3 integration note (PIE, 2026-12-27).** Superseded or corrected since this response: FR-C (accept `lesson_text` where it is) is **rejected** by the Constitutional Analyst and replaced by corrective contract WC-231; the delegated reallocation figure is **25 percent** (20 percent is the on-demand reserve); expiry of a reservation with an unknown provider outcome **keeps financial exposure** and the 72-hour horizon escalates but never auto-releases it; the pairing key adds **goal revision**; the capacity hold price is a **typed hold-only parameter**, not an ordinary Thread Catalog entry. Controlling text: specification Part III and `wc229-adr-amendment-texts-for-review.md`.
+
 Office: Chief Solution Architect (CSA). Status: **PREPARATION ONLY, PROPOSED to the Founder.** No implementation, expenditure, deployment, publication, admission, pricing change or activation is authorised or performed.
 Baselines: Revision 2 `f94320a4a02d4ef71f29f9a5431be0147faf861d`; revised CBA `bcf3285ca1f5e933e3d50507b62c60e0ae2bc02c`; EA `06eb64d8122ffcb429e3239300e7a69151d1022d`. Branch `ib/229/dma-professional-competency-preparation`.
 Companions: [solution design](wc229-csa-solution-design.md), [state and failure specifications](wc229-csa-state-and-failure-specifications.md), [author review](wc229-csa-response-author-review.md); registers `registers/csa-*.csv`; generator `scripts/professional_evaluation/wc229_csa_register.py`.

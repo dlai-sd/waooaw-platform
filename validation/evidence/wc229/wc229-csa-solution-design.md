@@ -1,5 +1,7 @@
 # WC-229 — CSA solution design, schema and interface bindings
 
+> **Revision 3 corrections (PIE).** Section 3.2: `offering_period_costs` exposure persists for expired reservations with unknown outcome (72-hour horizon escalates, never releases); the capacity hold price is a typed HOLD_ONLY estimate parameter; top-up per specification Part III CM-13. Section 4: delegated reallocation 25 percent. Section 5: ledger columns add `goal_revision`; lesson free text moves to the erasable payload store (WC-231); chain and matching per ADR-068 Amendment 1 as corrected. Section 13: amendments applied in specification Part III.
+
 Companion to [the CSA response](wc229-csa-institutional-response.md). PROPOSED; preparation only. Facts from `src/` are **[PIE-evidence]** (read-only). All names below are design proposals for the implementer; every extension is **additive** (new columns, tables, enum values, activity types) and sits behind a default-off flag. No new service, store, scheduler or framework (INV-01).
 
 ## 1. Principles used
@@ -70,9 +72,9 @@ Payload `waooaw.capacity-plan/v1` (JSON, schema-validated in PR, stored through 
 ```
 planId, version, supersedesVersion?, period{start,end}, pool{totalUnits,reserveUnits},
 items[{activityId, competency, skillId, plannedUnits, objectiveRef, phase, rationale}],
-bounds{reallocateWithoutApproval:0.20, experimentCap, vetoed[]}, evidenceRefs[], externalEffects[] , digest
+bounds{reallocateWithoutApproval:0.25, onDemandReserve:0.20, experimentCap:0.15, vetoed[]}, evidenceRefs[], externalEffects[] , digest
 ```
-Validation (INV-16): items + reserve ≤ pool; every skill declared and enabled; phase and consent gates satisfied; no vetoed activity; no skill states rupees or weights (INV-03); externalEffects empty or each with a pre-flight reference. Versioning: a revision is a new version; approval binds `(planId, version, digest)`. Delegated reallocation: ≤20% of pool between items without approval, notified at the next check-in; >20% or any external effect requires approval. Corrected evidence after approval produces a new version (CT-P04). Owner text for the plan is plain language (INV-02).
+Validation (INV-16): items + reserve ≤ pool; every skill declared and enabled; phase and consent gates satisfied; no vetoed activity; no skill states rupees or weights (INV-03); externalEffects empty or each with a pre-flight reference. Versioning: a revision is a new version; approval binds `(planId, version, digest)`. Delegated reallocation: ≤25% of pool between items without approval (configurable declaration parameter; corrected from 20% in revision 3, where 20% is the on-demand reserve), notified at the next check-in; >25% or any external effect requires approval. Corrected evidence after approval produces a new version (CT-P04). Owner text for the plan is plain language (INV-02).
 
 ## 5. Observation and learning
 

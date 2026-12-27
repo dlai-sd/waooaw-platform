@@ -1,6 +1,6 @@
 # WC-229 — Final integration plan (after Founder decisions)
 
-**Status.** Plan only. Nothing here integrates, edits the controlling contract or ledger digest, accepts an ADR, or authorises implementation. Decision identifiers refer to [the decision package](wc229-founder-decision-package.md); the register is `registers/founder-decision-register.csv`.
+**Status.** Plan only until implementation is authorised. **Revision 3:** the integration this plan described is complete (see `wc229-preparation-closure-report.md`); sections 1 to 3 and 6 are retained as the record of what changed; sections 8 to 11 are the execution methodology now incorporated in the contract (WC229-R054). Decision identifiers refer to [the decision package](wc229-founder-decision-package.md); the register is `registers/founder-decision-register.csv`.
 
 ## 1. Corrections already determined (integrate regardless of the open decisions)
 These follow ratified law, accepted ADRs or an institutional determination and need no further Founder choice (the Founder may still decline the related decision, which changes only the instrument, not the correction's direction).
@@ -123,8 +123,8 @@ The plan is reviewed by the Founder before productive code begins only if the Fo
 | WS-8 Campaign and calendar operations | BP, DMA | P2.1, P3.3, P3.5 | Derived campaign projection |
 | WS-9 Professional assets and skill content | DMA | P1.2, P1.3, P1.5, P1.9, P5.1 to P5.4 | Expertise programme (WD-28); domain-neutral defaults first |
 | WS-10 Qualification and evaluation | evaluation | P6.3, P6.10 | After deterministic gates; paid runs need WD-32 |
-| WS-X Governance rules | all | WC229-R033 to R038, R053 | Apply to every workstream; checked at each review |
-Machine-checked map: `registers/implementation-workstream-map.csv` (53 rows: 46 stories and 7 rules) from `scripts/professional_evaluation/wc229_workstream_map.py`; the check fails if a story or requirement is missing, duplicated or unassigned.
+| WS-X Governance rules | all | WC229-R033 to R038, R053, R054 | Apply to every workstream; checked at each review |
+Machine-checked map: `registers/implementation-workstream-map.csv` (54 rows: 46 stories and 8 rules) from `scripts/professional_evaluation/wc229_workstream_map.py`; the check fails if a story or requirement is missing, duplicated or unassigned.
 
 ### 8.4 Shared foundations and parallel execution
 | Foundation | Content | Consumed by |

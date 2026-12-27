@@ -265,6 +265,54 @@ RECORD: dict[str, tuple[str, str, str, str]] = {
 }
 HEADER = ["id", "founder_disposition_verbatim", "type", "pending_or_provisional", "instrument_status"]
 
+# Where each disposition is integrated in the controlling artifacts.
+INTEGRATED: dict[str, str] = {
+    "WD-01": "Spec Part III CM-17 to CM-22; contract P6.6; WC-230 S01, S02, S04",
+    "WD-02": "CM-13, CM-18; WC-230 S03, S05",
+    "WD-03": "CM-20; WC-230 S06",
+    "WD-04": "CM-15; contract P6.8; tests CT-F03 to CT-F05",
+    "WD-05": "Spec III.5; WC-231 scope; ADR-068 Am.1 text item 2; instrument I-3",
+    "WD-06": "Gate G-10; ADR-068 Am.1 items 3 and 6; counsel brief I-8",
+    "WD-07": "CM-05; instrument I-2; read-back report rows 4, 5, 6, 14; gate G-05",
+    "WD-08": "CM-24; instrument I-2 clause 5",
+    "WD-09": "CM-14; test CT-F01",
+    "WD-10": "CM-30; commercial model; assumptions register",
+    "WD-11": "CM-13; tests CT-F08, CT-F09; ADR-066 Add.1 item 17",
+    "WD-12": "CM-27; test CT-F12 family and CS-P53",
+    "WD-13": "CM-11, CM-12; test CT-F10; ADR-066 Add.1 items 8 and 16",
+    "WD-14": "CM-08; tests CT-F07, CS-P67-02; ADR-066 Add.1 item 10",
+    "WD-15": "CM-30; gate G-12; model launch table (provisional)",
+    "WD-16": "CM-30; model pool (641 PWU is an illustration only)",
+    "WD-17": "CM-23; gate G-25",
+    "WD-18": "CM-28; ADR-074 Am.1 items 1 to 4; ADR-066 Add.1 item 6",
+    "WD-19": "CM-16; test CT-F11; ADR-074 Am.1 item 3",
+    "WD-20": "CM-04 plan bounds; CSA design and state spec corrected to 25 percent; ADR-074 Am.1 item 5",
+    "WD-21": "CM-25; contract Commercial control; ADR-066 Add.1 item 13",
+    "WD-22": "`wc229-adr-amendment-texts-for-review.md`; gates G-03 and G-04",
+    "WD-23": "CM-09; ADR-066 Add.1 item 5; instrument I-4a; gate G-06",
+    "WD-24": "Gate G-07; instrument I-4b",
+    "WD-25": "Spec III.6; `pillar-conformance-register.csv`; gate G-23; instrument I-9",
+    "WD-26": "Spec III.4 (target kept); gate G-19; contract P2.4, P2.6",
+    "WD-27": "WC-231 (all stories); contract P4.6, P4.7",
+    "WD-28": "Spec III.3; `cba-expertise-authoring-register.csv`; `skill-disposition-register.csv`",
+    "WD-29": "Gate G-14; spec III.3 (sourcing deferred)",
+    "WD-30": "Spec III.2 PI-07; test CT-F16; `skill-disposition-register.csv`",
+    "WD-31": "Spec III.10; tests CT-Q01 to CT-Q03, CS-P610-01, CT-F13 to CT-F15",
+    "WD-32": "Gate G-17; contract Expenditure",
+    "WD-33": "Gate G-15; contract P0.3",
+    "WD-34": "Gate G-16; contract P6.3 pilot archetype",
+    "WD-35": "Contract P6.9, P6.10 (value after measurement)",
+    "WD-36": "Spec III.10; gate G-18; contract Gates item 2",
+    "WD-37": "Contract Record Control; ROADMAP decision-log entry; gate G-24",
+    "WD-38": "Contract Gates item 3; `csa-early-case-verification.csv`; traceability register",
+    "WD-39": "`wc229-commercial-readback-report.md`; `commercial-assumptions-register.csv`",
+    "WD-40": "`wc229-technical-investigation-report.md`",
+    "WD-41": "WC-230 (all stories); contract P6.6",
+    "WD-42": "Contract P6.8 (first story); plan section 8.6; gate G-02",
+    "WD-43": "Instrument I-8 (brief prepared; engagement and expenditure not authorised); gate G-10",
+    "WD-44": "Dependency and gate register G-13, G-20 to G-22",
+}
+
 
 def record_rows() -> list[list[str]]:
     return [[k, *v] for k, v in RECORD.items()]

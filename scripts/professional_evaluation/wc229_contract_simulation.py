@@ -38,7 +38,7 @@ STORY_ROW = re.compile(
 )
 REQUIREMENT_ROW = re.compile(r"^\|\s*(WC229-R\d{3})\s*\|", re.MULTILINE)
 EXPECTED_STORIES = 46
-EXPECTED_REQUIREMENTS = 53
+EXPECTED_REQUIREMENTS = 54
 FEE_CAPS = {500000: 169491, 1000000: 338983, 1500000: 508474, 2000000: 677966}
 PLANNER_CALL_PAISE = 540
 IMAGE_PAISE = 230
@@ -73,7 +73,9 @@ def parse_stories(contract: str) -> dict[str, dict[str, Any]]:
     stories: dict[str, dict[str, Any]] = {}
     for match in STORY_ROW.finditer(contract):
         needs = [
-            part.strip() for part in re.split(r"[,;]", match.group("needs")) if part.strip() and part.strip().lower() != "none"
+            part.strip()
+            for part in re.split(r"[,;]", re.sub(r"\([^)]*\)", "", match.group("needs")))
+            if part.strip() and part.strip().lower() != "none"
         ]
         stories[match.group("id")] = {"requirement": match.group("req"), "needs": needs, "owner": match.group("owner").strip()}
     return stories
@@ -115,7 +117,7 @@ def structural_violations(contract: str, ledger: dict[str, Any]) -> list[str]:
         if story["requirement"] not in index_ids:
             violations.append(f"STORY_REQUIREMENT_UNKNOWN:{story_id}")
         for need in story["needs"]:
-            if not (need in stories or need.startswith("FD-")):
+            if not (need in stories or need.startswith(("FD-", "WD-", "WC-23"))):
                 violations.append(f"NEED_UNKNOWN:{story_id}:{need}")
     if has_cycle(stories):
         violations.append("DEPENDENCY_CYCLE")

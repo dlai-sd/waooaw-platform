@@ -1,5 +1,7 @@
 # WC-229 — CSA state-transition and failure-handling specifications
 
+> **Revision 3 corrections (PIE).** (1) Reservation row `EXPIRED`: the customer's units return only when there is no delivery evidence, but the **financial exposure stays counted** and the financial capacity is not reusable while the provider outcome is unknown; after the provisional 72-hour horizon an investigation and escalation are raised and exposure is released **only** by authoritative settlement evidence or an authorised write-off, never automatically (test CT-F06). (2) Reallocation bound is 25 percent. (3) Pairing key adds goal revision. (4) Pacing never delays termination (CT-F05). (5) Lifecycle states follow specification Part III CM-17 to CM-22 and WC-230. (6) Selective erasure is the payload purge of WC-231, not whole-relationship erasure.
+
 PROPOSED; preparation only. Test ids refer to `registers/csa-acceptance-traceability.csv`. "Refuse" means a closed reason code is returned and nothing downstream runs.
 
 ## 1. Pooled reservation (P6.8, P6.1)
@@ -46,8 +48,8 @@ Two automatic attempts; a third needs the owner's "yes" and is a new capacity dr
 |---|---|
 | validate | fail → DRAFT with closed reason; never shown to owner |
 | approve | binds `(planId, version, digest)` |
-| reallocation ≤20% | applied, notified at next check-in |
-| reallocation >20% or external effect | back to PROPOSED for approval |
+| reallocation ≤25% (configurable; corrected from 20%) | applied, notified at next check-in |
+| reallocation >25% or external effect | back to PROPOSED for approval |
 | owner veto | activity recorded in `vetoed`; not re-proposed |
 | corrected evidence | new version; prior retained |
 | period end | EXPIRED; carry-over only if the package says so |

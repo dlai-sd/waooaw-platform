@@ -1,5 +1,7 @@
 # WC-229 proposed ADR amendments and addenda (Enterprise Architect)
 
+> **SUPERSEDED for text by `wc229-adr-amendment-texts-for-review.md`** (revision 3, corrected for the chain model, free-text storage, hold-only estimate, uncertain exposure, top-up conditions and the urgent advisory path). Retained as history. Nothing here is accepted.
+
 **Status of every item: PROPOSED.** Author: Chief Enterprise Architect (INST-004). **Acceptance belongs to the Founder (C-031); an ADR cannot be self-accepted.** Nothing below is in force, built or approved. Text is written to be pasted under the named ADR as a dated amendment when the Founder accepts it. All values named (ceilings, percentages, prices) are configuration records, not decisions of these amendments.
 
 ## A. ADR-066 Addendum 1: pooled work capacity (amends ADR-066; extends ADR-034 and the package model of WC-136)

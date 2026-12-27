@@ -1,5 +1,7 @@
 # WC-229 — Constitutional Analyst institutional response (final institutional conformance)
 
+> **Revision 3 integration note (PIE).** The Founder accepted the dispositions recommended on this response's determinations (WD-01 to WD-05, WD-07 to WD-09, WD-12, WD-19, WD-23, WD-27). The weekly-tranche control proposed in 1.4 (CFR-2) is replaced, as the Founder directed, by **intelligent exposure-based pacing** (WD-04, specification Part III CM-15). Instruments remain drafts; counsel placeholders remain.
+
 Office: Constitutional Analyst (INST-002, Office 02). Status: **PREPARATION ONLY; every determination below is a proposed institutional determination for the Founder.** Nothing here amends or ratifies the Constitution, accepts an ADR (C-031), records a Founder decision, registers a price or authorises implementation, expenditure, deployment, publication, admission or activation.
 Baselines: Revision 2 `f94320a4a02d4ef71f29f9a5431be0147faf861d`; EA `06eb64d8122ffcb429e3239300e7a69151d1022d`; CSA `8dfb2e2571a6af33544986bd87303690f5aff1e1`; CBA revision 3 `40fcfe55cf82955cc838b5e19aaf9180535b6ce3`. Branch `ib/229/dma-professional-competency-preparation`.
 Companions: [proposed Founder instruments](wc229-ca-proposed-founder-instruments.md), [conformance register](registers/ca-conformance-register.csv), [author review](wc229-ca-response-author-review.md).

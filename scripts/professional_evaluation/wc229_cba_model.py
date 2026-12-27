@@ -1053,6 +1053,65 @@ def assumptions_csv() -> str:
 ASSUMPTIONS_CSV = ROOT / "validation/evidence/wc229/registers/commercial-assumptions-register.csv"
 
 
+def skill_disposition_csv() -> str:
+    """Governed disposition of every historical skill. Dispositions are reuse-and-qualify by default; consolidation, split or retirement need evidence through the governed mechanism (WD-30)."""
+    import csv
+    import io
+
+    with (ROOT / "validation/evidence/wc229/registers/csa-skill-binding-register.csv").open(
+        encoding="utf-8", newline=""
+    ) as handle:
+        binding = {r["skill_id"]: r for r in csv.DictReader(handle)}
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(
+        [
+            "skill_id",
+            "competencies",
+            "governed_disposition",
+            "expertise_class",
+            "shared_packs",
+            "industry_requirement",
+            "catalogue_codes",
+            "legacy_aliases",
+            "governing_decisions",
+            "qualification_gate",
+            "evolution_note",
+        ]
+    )
+    for e in expertise_register():
+        b = binding[e["skill_id"]]
+        if "SCOPE_ISOLATION" in e["competencies"]:
+            disp = "RETAIN_OUTSIDE_23_COMPETENCY_LENS"
+        elif e["industry_requirement"] == "DOMAIN_NEUTRAL_DEFAULT_REQUIRED":
+            disp = "RETAIN_WITH_DOMAIN_NEUTRAL_DEFAULT"
+        elif e["expertise_class"] == "SKILL_ENTRY_EXISTS_REVIEW_REQUIRED":
+            disp = "RETAIN_REVIEW_EXISTING_EXPERTISE"
+        elif e["expertise_class"] == "SKILL_SPECIFIC_REQUIRED":
+            disp = "RETAIN_AND_EXTEND_EXPERTISE_ENTRY"
+        else:
+            disp = "RETAIN_SHARED_EXPERTISE_QUALIFY"
+        writer.writerow(
+            [
+                e["skill_id"],
+                e["competencies"],
+                disp,
+                e["expertise_class"],
+                e["shared_packs"],
+                e["industry_requirement"],
+                b["catalogue_codes"],
+                b["legacy_aliases"],
+                "WD-28;WD-30",
+                "Deterministic gates then WC-229 qualification (P6.3, P6.10); an L4 binding is not proof of competence",
+                "Consolidate, split, replace or retire only on qualification evidence through the admission mechanism; entitlement mapping and aliases preserved",
+            ]
+        )
+    return buffer.getvalue()
+
+
+SKILL_DISPOSITION_CSV = ROOT / "validation/evidence/wc229/registers/skill-disposition-register.csv"
+
+
 def build(research: Path) -> dict[str, Any]:
     pool = pool_sizes()
     alloc = allocations(pool)
@@ -1136,6 +1195,7 @@ def main(argv: list[str] | None = None) -> int:
         RESULT.write_text(text, encoding="utf-8")
         EXPERTISE_CSV.write_text(expertise_csv(), encoding="utf-8")
         ASSUMPTIONS_CSV.write_text(assumptions_csv(), encoding="utf-8")
+        SKILL_DISPOSITION_CSV.write_text(skill_disposition_csv(), encoding="utf-8")
         print("wrote model, expertise register and assumptions register")
         return 0
     if args.check_doc:
@@ -1150,6 +1210,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if not ASSUMPTIONS_CSV.exists() or ASSUMPTIONS_CSV.read_text(encoding="utf-8") != assumptions_csv():
         print("STALE assumptions register")
+        return 1
+    if not SKILL_DISPOSITION_CSV.exists() or SKILL_DISPOSITION_CSV.read_text(encoding="utf-8") != skill_disposition_csv():
+        print("STALE skill disposition register")
         return 1
     print("model current")
     return 0

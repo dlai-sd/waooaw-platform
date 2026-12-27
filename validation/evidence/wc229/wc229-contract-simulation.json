@@ -187,7 +187,7 @@
       }
     }
   },
-  "contractSha256": "388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176",
+  "contractSha256": "f52edb9922f049b561e499c292570feb9cf8e22013b2d9608bc3a43e5250c02e",
   "failures": 0,
   "faultInjection": [
     {
@@ -210,7 +210,7 @@
       "expectedViolation": "INDEX_COUNT_OR_DUPLICATE",
       "fault": "duplicate requirement in the index",
       "found": [
-        "INDEX_COUNT_OR_DUPLICATE:53",
+        "INDEX_COUNT_OR_DUPLICATE:54",
         "LEDGER_INDEX_MISMATCH"
       ],
       "status": "PASS"
@@ -232,7 +232,7 @@
       "status": "PASS"
     }
   ],
-  "ledgerContractDigest": "388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176",
+  "ledgerContractDigest": "f52edb9922f049b561e499c292570feb9cf8e22013b2d9608bc3a43e5250c02e",
   "ledgerDigestMatchesContract": true,
   "limits": "Contract simulation only: authored fixtures, a reference gate and arithmetic. It is not production qualification, runtime evidence or proof of customer uplift. No model, provider, scheduler, ledger or billing service was invoked.",
   "registerChecks": [
@@ -921,7 +921,7 @@
       "status": "PASS"
     }
   ],
-  "requirementCount": 53,
+  "requirementCount": 54,
   "result": "PASS",
   "schema": "waooaw.wc229-contract-simulation/v1",
   "storyCount": 46,

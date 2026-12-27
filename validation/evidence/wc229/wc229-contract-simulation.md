@@ -1,5 +1,9 @@
 # WC-229 contract simulation report
 
+## Revision 3 (2026-12-27, final integration)
+
+Re-run after integration: **PASS, 0 failures; 46 stories, 54 requirements; 73 register and completeness checks; 5 of 5 injected faults caught; ledger digest matches the contract** (`wc229-contract-simulation.json`; the script now accepts WD and corrective-contract dependencies). Same limit as before: structural consistency and traceability only; not specification quality, not qualification.
+
 ## Revision 2 (2026-12-27)
 
 Result file `wc229-contract-simulation.json`; script `scripts/professional_evaluation/wc229_contract_simulation.py` (run `PYTHONPATH=scripts python -m professional_evaluation.wc229_contract_simulation --check` in the Docker runner). Contract digest `388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176`. Still deterministic: no model, network, spend or publication.
