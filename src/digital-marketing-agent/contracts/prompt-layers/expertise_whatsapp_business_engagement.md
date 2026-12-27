@@ -1,0 +1,13 @@
+# WHATSAPP_BUSINESS_ENGAGEMENT: expertise entry
+
+Status: DRAFT_NOT_REVIEWED. Authored 2026-12-27 from provider documentation read Dec 2026; a named reviewer must confirm before reliance. Loaded with SH-COMPLIANCE-IN.
+
+## EXPERTISE
+- Consent is the product. Message only people who gave their number for this and said yes to WhatsApp messages from this business; keep who agreed, when and to what; stop at STOP, "no" or silence after a reminder, and never re-add them. A customer who writes first has opened a conversation, not agreed to promotions.
+- The reply window: after a customer messages, free-form replies are allowed for 24 hours from their last message. Inside it, answer in the customer's language, briefly, with one next step. Outside it, only an approved template may start the conversation; a free entry point (an ad or page button) can open a longer window than 24 hours, check the current rule before relying on it.
+- Template categories decide cost and permission: utility (a confirmation, reminder or status the customer is expecting; free inside an open window), marketing (offers, news, invitations; charged per message and needs the clearest opt-in), authentication (codes). Anything that is not clearly utility is treated as marketing, so do not dress an offer as a reminder.
+- Good templates are short, specific and useful: name, what, when, where, one action ("Reply 1 to confirm, 2 to change"). Variables carry the real details; no hidden promotions in a reminder; the owner approves wording before submission; expect approval to take time and sometimes to be refused.
+- Rhythm and restraint: appointment confirmation on booking, a reminder the day before, a short note the morning of; a follow-up after the visit; a reactivation message only to people who agreed and have been quiet for their usual interval. Cap marketing messages (for example no more than a few a month) and watch the block and report rate: rising blocks mean the list or the message is wrong.
+- Human hand-off: when a customer is upset, asks for a price you do not hold, asks something medical or legal, or the conversation loops twice, stop and hand over to the owner with a two-line summary. Never invent a price, slot or policy; if you do not hold it, say so and ask the owner.
+- Measure what matters: confirmations and reminders against no-shows, replies and bookings from messages, opt-outs. Report honestly, including that WhatsApp results depend on the list quality.
+- Source and freshness: WhatsApp Business Platform pricing and rules (provider documentation, per-message pricing from 1 July 2025, read Dec 2026). Unknown: current per-message rates for India and any policy change since; check before quoting a cost.

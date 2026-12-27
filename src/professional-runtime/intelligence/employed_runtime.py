@@ -595,7 +595,9 @@ class EmployedLoopRuntime:
             ),
         )
 
-    def _with_expertise(self, port: EmployedModelPort, inputs: TurnInputs) -> tuple[TurnInputs, list[Consulted]]:
+    def _with_expertise(
+        self, port: EmployedModelPort, inputs: TurnInputs, domain: str | None = None
+    ) -> tuple[TurnInputs, list[Consulted]]:
         """Admitted skill expertise for this turn (WC-228): on only when the professional declares `intelligence.expertise` on, holds an index of admitted
         assets and names the review statuses it allows (`intelligence.expertiseStatuses`; none by default, so a draft is never consulted unless the
         professional's declaration says so). Two routes, neither exclusive (see skill_expertise): a shortlist the platform pre-loads from the turn's own
@@ -615,7 +617,7 @@ class EmployedLoopRuntime:
             return inputs, consulted
         allowed = [str(item) for item in statuses]
         today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
-        index, skills = self._expertise.for_relationship(_relationship_context(inputs.facts), today), inputs.skills
+        index, skills = self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today), inputs.skills
         signals = Signals(
             latest=inputs.owner_said,
             earlier=[
@@ -799,7 +801,7 @@ class EmployedLoopRuntime:
         inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
         consulted: list[Consulted] = []
         if goal_driven:
-            inputs, consulted = self._with_expertise(port, inputs)
+            inputs, consulted = self._with_expertise(port, inputs, self._domain or snapshot_domain)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         guards = self._guards_for(domain)
@@ -952,8 +954,9 @@ _CURRENCY_KEY_WORDS = frozenset(
 )
 
 
-def _relationship_context(facts: Any) -> RelationshipContext | None:
-    """Where and what the business is, from the owner's confirmed or said facts (`jurisdiction`, `business_type`); None when neither is known."""
+def _relationship_context(facts: Any, domain: str | None = None) -> RelationshipContext | None:
+    """Where and what the business is: `jurisdiction` and `business_type` from the owner's confirmed or said facts; when no business type is stated, the domain
+    the platform resolved for the relationship stands in for it (an archetype pack lists the domains it covers). None when nothing is known."""
     found: dict[str, str] = {}
     for item in facts or ():
         if (
@@ -964,6 +967,8 @@ def _relationship_context(facts: Any) -> RelationshipContext | None:
             key = str(item.get("key", "")).strip().lower()
             if key in ("jurisdiction", "business_type"):
                 found[key] = str(item["value"]).strip()
+    if "business_type" not in found and domain:
+        found["business_type"] = domain
     if not found:
         return None
     return RelationshipContext(found.get("jurisdiction", ""), found.get("business_type", ""))

@@ -40,30 +40,52 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
             findings.append(f"{skill or '?'}: SKILL_ID_MISSING_OR_DUPLICATE")
             continue
         seen.add(skill)
-        status = item.get("reviewStatus")
-        if status not in STATUSES:
-            findings.append(f"{skill}: REVIEW_STATUS_UNKNOWN")
-        try:
-            body = section_text((layers / str(item["file"])).read_text(encoding="utf-8"), str(item.get("section", "EXPERTISE")))
-        except (OSError, KeyError):
-            findings.append(f"{skill}: ASSET_MISSING")
+        findings.extend(_asset_findings(skill, item, layers, root))
+    packs: set[str] = set()
+    for item in document.get("sharedPacks", ()):
+        pack = str(item.get("packId", "")) if isinstance(item, dict) else ""
+        if not pack or pack in packs or pack in seen:
+            findings.append(f"{pack or '?'}: PACK_ID_MISSING_OR_DUPLICATE")
             continue
-        if body is None:
-            findings.append(f"{skill}: NO_EXPERTISE_SECTION")
-        elif digest_of(body) != item.get("sha256"):
-            findings.append(f"{skill}: DIGEST_MISMATCH")
-        parsed = _applicability(skill, item.get("applicability"))
-        if parsed is False:
-            findings.append(f"{skill}: APPLICABILITY_MALFORMED")
-        scope, regulated = parsed if isinstance(parsed, tuple) else (None, False)
-        if regulated and (scope is None or scope.level != "COMPLIANCE" or scope.review_by is None):
-            findings.append(f"{skill}: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY")
-        if status == ADMITTING:
-            findings.extend(_review_findings(skill, item.get("review"), root))
-            if regulated and scope is not None and scope.review_by is not None and scope.review_by < date.today():
-                findings.append(f"{skill}: REVIEW_BY_PASSED")
+        packs.add(pack)
+        findings.extend(_asset_findings(pack, item, layers, root))
+    for item in document.get("skills", ()):
+        if isinstance(item, dict):
+            for named in item.get("packs", ()):
+                if named not in packs:
+                    findings.append(f"{item.get('skillId', '?')}: PACK_UNKNOWN:{named}")
     if declaration_file is not None:
         findings.extend(_declaration_findings(declaration_file))
+    return findings
+
+
+def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path) -> list[str]:
+    """The findings for one skill entry or one shared pack: the same evidence rules for both."""
+    findings: list[str] = []
+    status = item.get("reviewStatus")
+    if status not in STATUSES:
+        findings.append(f"{label}: REVIEW_STATUS_UNKNOWN")
+    if "file" not in item and isinstance(item.get("packs"), list) and item.get("packs"):
+        # A shared-only entry has no text of its own to pin; its packs carry the digests. It is still a claim of review when it says REVIEWED.
+        return [*findings, *_review_findings(label, item.get("review"), root)] if status == ADMITTING else findings
+    try:
+        body = section_text((layers / str(item["file"])).read_text(encoding="utf-8"), str(item.get("section", "EXPERTISE")))
+    except (OSError, KeyError):
+        return [*findings, f"{label}: ASSET_MISSING"]
+    if body is None:
+        findings.append(f"{label}: NO_EXPERTISE_SECTION")
+    elif digest_of(body) != item.get("sha256"):
+        findings.append(f"{label}: DIGEST_MISMATCH")
+    parsed = _applicability(label, item.get("applicability"))
+    if parsed is False:
+        findings.append(f"{label}: APPLICABILITY_MALFORMED")
+    scope, regulated = parsed if isinstance(parsed, tuple) else (None, False)
+    if regulated and (scope is None or scope.level != "COMPLIANCE" or scope.review_by is None):
+        findings.append(f"{label}: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY")
+    if status == ADMITTING:
+        findings.extend(_review_findings(label, item.get("review"), root))
+        if regulated and scope is not None and scope.review_by is not None and scope.review_by < date.today():
+            findings.append(f"{label}: REVIEW_BY_PASSED")
     return findings
 
 
