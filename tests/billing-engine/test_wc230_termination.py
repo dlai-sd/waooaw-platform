@@ -141,3 +141,18 @@ async def test_wc230_t06_an_unredeemed_pause_credit_is_refunded_as_money_at_term
     outcome = await service.execute("TERMINATE_RELATIONSHIP", TENANT, RELATIONSHIP, uuid4())
     assert outcome.refund_fee_paise is not None and outcome.refund_fee_paise >= paused.credit_fee_paise
     assert await BillingAdjustments(env.session, now=env.clock).available_credit_paise(TENANT, RELATIONSHIP) == 0
+
+
+@pytest.mark.asyncio
+async def test_wc230_t17_suspension_expires_only_the_period_allowance_and_never_a_paid_fee(env) -> None:
+    from wallet.ledger import WalletLedger
+
+    env.clock.at = START + timedelta(days=31)
+    await _service(env, conformance=True).record_payment_failure(TENANT, RELATIONSHIP)
+    env.clock.at = START + timedelta(days=34)
+    assert await _service(env, conformance=True).suspend_expired_grace() == 1
+    period = await _period(env)
+    assert period.status == "SUSPENDED" and period.refunded_fee_paise == 0 and period.fee_paid_paise == FEE
+    ledger = WalletLedger(env.session, now=env.clock)
+    account = await ledger.find_account(TENANT, "SUBSCRIPTION", relationship_id=RELATIONSHIP)
+    assert (await ledger.balance(account, env.clock.at)).available_paise == 0
