@@ -47,6 +47,7 @@ from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.expertise_applicability import RelationshipContext
 from intelligence.skill_expertise import Consulted, ExpertiseIndex, Signals
 from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
@@ -298,7 +299,7 @@ class EmployedOutcome:
     # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
     owner_points: list[dict[str, str]] = field(default_factory=list)
     # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
-    expertise_consulted: list[dict[str, str]] = field(default_factory=list)
+    expertise_consulted: list[dict[str, Any]] = field(default_factory=list)
     # The figures the numeric guard found unsupported but did not refuse in `advisory` mode, one list per text it read (what `enforce` would have refused): kept so
     # an evaluation can measure enforce without running it. Figures only; never the owner's words.
     numeric_advisories: list[list[str]] = field(default_factory=list)
@@ -613,7 +614,8 @@ class EmployedLoopRuntime:
         ):
             return inputs, consulted
         allowed = [str(item) for item in statuses]
-        index, skills = self._expertise, inputs.skills
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        index, skills = self._expertise.for_relationship(_relationship_context(inputs.facts), today), inputs.skills
         signals = Signals(
             latest=inputs.owner_said,
             earlier=[
@@ -638,7 +640,7 @@ class EmployedLoopRuntime:
             logger.warning("Expertise selection failed: the turn goes on without it", exc_info=True)
             return inputs, []
 
-        def loader(requested: Sequence[str]) -> list[dict[str, str]]:
+        def loader(requested: Sequence[str]) -> list[dict[str, Any]]:
             """The reasoner's own request: the guidance of the skills it named that are consultable and not yet loaded."""
             fetched = index.fetch(requested, skills, allowed, [item.skill_id for item in consulted])
             consulted.extend(fetched)
@@ -948,6 +950,23 @@ _RATING_KEY_WORDS = frozenset({"rating", "ratings", "score", "stars"})
 _CURRENCY_KEY_WORDS = frozenset(
     {"price", "prices", "cost", "costs", "fee", "fees", "budget", "revenue", "amount", "spend", "salary", "rent", "rupees"}
 )
+
+
+def _relationship_context(facts: Any) -> RelationshipContext | None:
+    """Where and what the business is, from the owner's confirmed or said facts (`jurisdiction`, `business_type`); None when neither is known."""
+    found: dict[str, str] = {}
+    for item in facts or ():
+        if (
+            isinstance(item, Mapping)
+            and isinstance(item.get("value"), str)
+            and item.get("kind") in ("SAID", "OBSERVED", "CONFIRMED", "OWNER_SAID")
+        ):
+            key = str(item.get("key", "")).strip().lower()
+            if key in ("jurisdiction", "business_type"):
+                found[key] = str(item["value"]).strip()
+    if not found:
+        return None
+    return RelationshipContext(found.get("jurisdiction", ""), found.get("business_type", ""))
 
 
 def _scalars(value: Any, depth: int = 0) -> list[str]:

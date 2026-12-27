@@ -32,9 +32,12 @@ import logging
 import re
 import unicodedata
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
+
+from intelligence.expertise_applicability import ADMITTED, AssetScope, RelationshipContext, resolve
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +62,9 @@ class ExpertiseAsset:
     text: str
     topics: tuple[str, ...]
     consult_when: str = ""
+    # Present only when the asset declares where it applies (jurisdiction, business type, dates, topic, level); an asset without it is unchanged
+    scope: AssetScope | None = None
+    regulated: bool = False
 
 
 @dataclass(frozen=True)
@@ -72,12 +78,16 @@ class Consulted:
     execution: str
     reason: str
     text: str
+    disclosures: tuple[str, ...] = ()
 
-    def for_request(self) -> dict[str, str]:
-        return {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
+    def for_request(self) -> dict[str, Any]:
+        request: dict[str, Any] = {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
+        if self.disclosures:
+            request["disclosures"] = list(self.disclosures)
+        return request
 
-    def for_record(self) -> dict[str, str]:
-        return {
+    def for_record(self) -> dict[str, Any]:
+        record: dict[str, Any] = {
             "skillId": self.skill_id,
             "layer": self.layer,
             "digest": self.digest,
@@ -85,6 +95,9 @@ class Consulted:
             "execution": self.execution,
             "why": self.reason,
         }
+        if self.disclosures:
+            record["disclosures"] = list(self.disclosures)
+        return record
 
 
 @dataclass(frozen=True)
@@ -125,6 +138,56 @@ def _hits(asset: ExpertiseAsset, text: str) -> int:
     return sum(1 for topic in asset.topics if f" {_words(topic).strip()} " in said)
 
 
+def _applicability(skill: str, raw: Any) -> tuple[AssetScope, bool] | None | bool:
+    """The optional `applicability` block of an index entry: None when absent, False when malformed (the asset is then not served), otherwise its scope."""
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        return False
+
+    def names(key: str) -> tuple[str, ...] | None:
+        value = raw.get(key, ())
+        if not isinstance(value, (list, tuple)) or not all(isinstance(entry, str) for entry in value):
+            return None
+        return tuple(str(entry) for entry in value)
+
+    def day(key: str) -> date | None | bool:
+        value = raw.get(key)
+        if value is None:
+            return None
+        try:
+            return date.fromisoformat(str(value))
+        except ValueError:
+            return False
+
+    jurisdictions, business_types = names("jurisdictions"), names("businessTypes")
+    dates = [day(key) for key in ("effectiveFrom", "effectiveUntil", "reviewBy")]
+    level, topic, position = raw.get("level"), raw.get("topic"), raw.get("position")
+    if (
+        jurisdictions is None
+        or business_types is None
+        or any(value is False for value in dates)
+        or not all(isinstance(value, str) and value for value in (level, topic, position))
+    ):
+        return False
+    effective_from, effective_until, review_by = (value if isinstance(value, date) else None for value in dates)
+    return (
+        AssetScope(
+            skill,
+            str(level),
+            ADMITTED,
+            str(topic),
+            str(position),
+            jurisdictions,
+            business_types,
+            effective_from,
+            effective_until,
+            review_by,
+        ),
+        raw.get("regulated") is True,
+    )
+
+
 @dataclass
 class ExpertiseIndex:
     """The professional's admitted expertise assets. Loading is fail-closed per asset: an asset that is missing, has no expertise section or does not match its
@@ -135,6 +198,40 @@ class ExpertiseIndex:
     maximum_requested: int = DEFAULT_MAXIMUM_REQUESTED
     maximum_characters: int = DEFAULT_MAXIMUM_CHARACTERS
     rejected: list[dict[str, str]] = field(default_factory=list)
+    disclosures: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def for_relationship(self, context: RelationshipContext | None, on: date) -> ExpertiseIndex:
+        """The index as it applies to one relationship on one date (WC229-R042). An asset that declares no applicability is kept as it is. A declared one is kept
+        only when its jurisdiction, business type and dates match, and per topic the precedence of the applicability rules picks the governing asset: a conflict
+        between equal assets, or a stale asset for a regulated claim, removes the topic's assets (the reasoner then has no guidance to quote, never a guess); a stale
+        asset for an ordinary claim stays with a disclosure. An unknown context matches only assets with no jurisdiction or business-type limit."""
+        known = context if context is not None else RelationshipContext("", "")
+        kept: dict[str, ExpertiseAsset] = {}
+        topics: dict[str, list[ExpertiseAsset]] = {}
+        for skill, asset in self.assets.items():
+            if asset.scope is None:
+                kept[skill] = asset
+            else:
+                topics.setdefault(asset.scope.topic_key, []).append(asset)
+        rejected = list(self.rejected)
+        disclosures: dict[str, tuple[str, ...]] = dict(self.disclosures)
+        for topic, members in topics.items():
+            scopes = [replace(asset.scope, status=ADMITTED) for asset in members if asset.scope is not None]
+            result = resolve(scopes, known, on, topic, regulated_claim=any(asset.regulated for asset in members))
+            for asset_id, why in result.rejected:
+                rejected.append({"skillId": asset_id, "why": why})
+            if result.asset_id is None:
+                for asset in members:
+                    if asset.skill_id not in {asset_id for asset_id, _ in result.rejected}:
+                        rejected.append({"skillId": asset.skill_id, "why": result.outcome})
+                continue
+            kept[result.asset_id] = self.assets[result.asset_id]
+            if result.disclosures:
+                disclosures[result.asset_id] = result.disclosures
+            for asset in members:
+                if asset.skill_id != result.asset_id and asset.skill_id not in {asset_id for asset_id, _ in result.rejected}:
+                    rejected.append({"skillId": asset.skill_id, "why": "OUTRANKED"})
+        return replace(self, assets=kept, rejected=rejected, disclosures=disclosures)
 
     @classmethod
     def from_directory(cls, index_file: Path, layers_directory: Path) -> ExpertiseIndex:
@@ -164,6 +261,11 @@ class ExpertiseIndex:
             if digest_of(body) != item.get("sha256"):
                 rejected.append({"skillId": skill, "why": "DIGEST_MISMATCH"})
                 continue
+            parsed = _applicability(skill, item.get("applicability"))
+            if parsed is False:
+                rejected.append({"skillId": skill, "why": "BAD_APPLICABILITY"})
+                continue
+            scope, regulated = parsed if parsed else (None, False)
             assets[skill] = ExpertiseAsset(
                 skill,
                 str(item.get("layer", "")),
@@ -172,6 +274,8 @@ class ExpertiseIndex:
                 body,
                 tuple(str(topic).lower() for topic in item.get("topics", ()) if isinstance(topic, str) and topic.strip()),
                 str(item.get("consultWhen", "")).strip()[:MAXIMUM_CONSULT_WHEN_CHARACTERS],
+                scope,
+                regulated,
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -206,7 +310,16 @@ class ExpertiseIndex:
         text = (
             asset.text if len(asset.text) <= self.maximum_characters else asset.text[: self.maximum_characters].rsplit("\n", 1)[0]
         )
-        return Consulted(asset.skill_id, asset.layer, asset.digest, asset.status, str(view.get("execution", "")), reason, text)
+        return Consulted(
+            asset.skill_id,
+            asset.layer,
+            asset.digest,
+            asset.status,
+            str(view.get("execution", "")),
+            reason,
+            text,
+            self.disclosures.get(asset.skill_id, ()),
+        )
 
     # ---- route 1: the shortlist (an assist) ----------------------------------------------------------------------------------------------
     def shortlist(self, signals: Signals, skills: Sequence[Mapping[str, Any]], statuses: Collection[str]) -> list[Consulted]:
