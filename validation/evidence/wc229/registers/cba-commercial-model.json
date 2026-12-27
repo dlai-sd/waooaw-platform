@@ -1,0 +1,475 @@
+{
+  "archetypes": {
+    "AP": {
+      "businesses": [
+        "B01",
+        "B02",
+        "B09",
+        "B13",
+        "B14"
+      ],
+      "name": "Appointment services"
+    },
+    "FH": {
+      "businesses": [
+        "B03",
+        "B10"
+      ],
+      "name": "Food and hospitality"
+    },
+    "HC": {
+      "businesses": [
+        "B04",
+        "B12",
+        "B17",
+        "B19"
+      ],
+      "name": "High-consideration and B2B"
+    },
+    "MB": {
+      "businesses": [
+        "B07",
+        "B08",
+        "B20"
+      ],
+      "name": "Membership and education"
+    },
+    "PL": {
+      "businesses": [
+        "B06"
+      ],
+      "name": "Platform (WAOOAW employing itself)"
+    },
+    "RP": {
+      "businesses": [
+        "B05",
+        "B11",
+        "B15",
+        "B16",
+        "B18"
+      ],
+      "name": "Retail, products and craft"
+    }
+  },
+  "basis": "ASSUMED upper-bound unit costs; not prices; no package applied; replaced by measurement after the authorised read-back",
+  "ceilingsPaise": {
+    "avatar_minute": 6116,
+    "experiment": 6480,
+    "image": 2310,
+    "paid_media_design": 4320,
+    "post_draft": 2160,
+    "reel": 6690,
+    "reply_draft": 1080,
+    "screenplay": 3240
+  },
+  "commercialFit": [
+    {
+      "archetype": "AP",
+      "breakEvenOutcomesPerPeriod": 7,
+      "business": "Salon",
+      "contributionPerOutcomeInr": 800,
+      "fitClass": "GREEN",
+      "id": "B01",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "AP",
+      "breakEvenOutcomesPerPeriod": 6,
+      "business": "Dental",
+      "contributionPerOutcomeInr": 1800,
+      "fitClass": "GREEN",
+      "id": "B02",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "FH",
+      "breakEvenOutcomesPerPeriod": 72,
+      "business": "Restaurant",
+      "contributionPerOutcomeInr": 140,
+      "fitClass": "RED",
+      "id": "B03",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "HC",
+      "breakEvenOutcomesPerPeriod": 1,
+      "business": "Manufacturer",
+      "contributionPerOutcomeInr": 35000,
+      "fitClass": "GREEN",
+      "id": "B04",
+      "indicatedPackage": "WINNER",
+      "researchFeeInr": 20000
+    },
+    {
+      "archetype": "RP",
+      "breakEvenOutcomesPerPeriod": 34,
+      "business": "Online retailer",
+      "contributionPerOutcomeInr": 300,
+      "fitClass": "RED",
+      "id": "B05",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "PL",
+      "breakEvenOutcomesPerPeriod": 12,
+      "business": "WAOOAW",
+      "contributionPerOutcomeInr": 1800,
+      "fitClass": "AMBER",
+      "id": "B06",
+      "indicatedPackage": "WINNER",
+      "researchFeeInr": 20000
+    },
+    {
+      "archetype": "MB",
+      "breakEvenOutcomesPerPeriod": 3,
+      "business": "Coaching",
+      "contributionPerOutcomeInr": 4000,
+      "fitClass": "GREEN",
+      "id": "B07",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "MB",
+      "breakEvenOutcomesPerPeriod": 5,
+      "business": "Yoga",
+      "contributionPerOutcomeInr": 1200,
+      "fitClass": "GREEN",
+      "id": "B08",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "AP",
+      "breakEvenOutcomesPerPeriod": 1,
+      "business": "Photographer",
+      "contributionPerOutcomeInr": 5000,
+      "fitClass": "GREEN",
+      "id": "B09",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "FH",
+      "breakEvenOutcomesPerPeriod": 50,
+      "business": "Sweets",
+      "contributionPerOutcomeInr": 100,
+      "fitClass": "RED",
+      "id": "B10",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "RP",
+      "breakEvenOutcomesPerPeriod": 9,
+      "business": "Boutique",
+      "contributionPerOutcomeInr": 600,
+      "fitClass": "GREEN",
+      "id": "B11",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "HC",
+      "breakEvenOutcomesPerPeriod": 1,
+      "business": "Furniture",
+      "contributionPerOutcomeInr": 12000,
+      "fitClass": "GREEN",
+      "id": "B12",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "AP",
+      "breakEvenOutcomesPerPeriod": 15,
+      "business": "Appliance repair",
+      "contributionPerOutcomeInr": 350,
+      "fitClass": "AMBER",
+      "id": "B13",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "AP",
+      "breakEvenOutcomesPerPeriod": 5,
+      "business": "Pest control",
+      "contributionPerOutcomeInr": 1200,
+      "fitClass": "GREEN",
+      "id": "B14",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "RP",
+      "breakEvenOutcomesPerPeriod": 3,
+      "business": "Jewellery",
+      "contributionPerOutcomeInr": 3500,
+      "fitClass": "GREEN",
+      "id": "B15",
+      "indicatedPackage": "RUNNER",
+      "researchFeeInr": 10000
+    },
+    {
+      "archetype": "RP",
+      "breakEvenOutcomesPerPeriod": 6,
+      "business": "Bicycle",
+      "contributionPerOutcomeInr": 900,
+      "fitClass": "GREEN",
+      "id": "B16",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "HC",
+      "breakEvenOutcomesPerPeriod": 4,
+      "business": "Purifier",
+      "contributionPerOutcomeInr": 1500,
+      "fitClass": "GREEN",
+      "id": "B17",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "RP",
+      "breakEvenOutcomesPerPeriod": 20,
+      "business": "Craft",
+      "contributionPerOutcomeInr": 250,
+      "fitClass": "AMBER",
+      "id": "B18",
+      "indicatedPackage": "STARTER",
+      "researchFeeInr": 5000
+    },
+    {
+      "archetype": "HC",
+      "breakEvenOutcomesPerPeriod": 1,
+      "business": "Real estate",
+      "contributionPerOutcomeInr": 45000,
+      "fitClass": "GREEN",
+      "id": "B19",
+      "indicatedPackage": "WINNER",
+      "researchFeeInr": 20000
+    },
+    {
+      "archetype": "MB",
+      "breakEvenOutcomesPerPeriod": 10,
+      "business": "Fitness chain",
+      "contributionPerOutcomeInr": 1500,
+      "fitClass": "GREEN",
+      "id": "B20",
+      "indicatedPackage": "WINNER",
+      "researchFeeInr": 15000
+    }
+  ],
+  "creativeUnitPaise": 500,
+  "creativeUnitWeights": {
+    "avatar_minute": 13,
+    "experiment": 13,
+    "image": 5,
+    "paid_media_design": 9,
+    "post_draft": 5,
+    "reel": 14,
+    "reply_draft": 3,
+    "screenplay": 7
+  },
+  "pool": {
+    "RUNNER": {
+      "capPaise": 338983,
+      "fixedPaise": 35000,
+      "grossPaise": 1000000,
+      "mixes": {
+        "phase1": {
+          "capPaise": 338983,
+          "creativeUnits": 252,
+          "mix": {
+            "experiment": 2,
+            "image": 20,
+            "post_draft": 20,
+            "reply_draft": 4,
+            "screenplay": 2
+          },
+          "poolUnits": 271,
+          "withinPool": true,
+          "worstCaseMarginPct": 70.66,
+          "worstCasePaise": 248660,
+          "worstCaseWithinCap": true
+        },
+        "phase2": {
+          "capPaise": 338983,
+          "creativeUnits": 270,
+          "mix": {
+            "experiment": 2,
+            "image": 16,
+            "post_draft": 16,
+            "reel": 4,
+            "screenplay": 4
+          },
+          "poolUnits": 271,
+          "withinPool": true,
+          "worstCaseMarginPct": 69.36,
+          "worstCasePaise": 259700,
+          "worstCaseWithinCap": true
+        }
+      },
+      "netPaise": 847458,
+      "poolUnitsPhase1And2": 271,
+      "poolUnitsPhase3": 271,
+      "rateShockFactorAtFullPool": 1.29,
+      "sizingBudgetPaise": 271186,
+      "standingDutiesCeilingPaise": 100500
+    },
+    "STARTER": {
+      "capPaise": 169491,
+      "fixedPaise": 25000,
+      "grossPaise": 500000,
+      "mixes": {
+        "phase1": {
+          "capPaise": 169491,
+          "creativeUnits": 79,
+          "mix": {
+            "experiment": 1,
+            "image": 6,
+            "post_draft": 6,
+            "reply_draft": 2
+          },
+          "poolUnits": 83,
+          "withinPool": true,
+          "worstCaseMarginPct": 69.52,
+          "worstCasePaise": 129160,
+          "worstCaseWithinCap": true
+        }
+      },
+      "netPaise": 423729,
+      "poolUnitsPhase1And2": 83,
+      "poolUnitsPhase3": 83,
+      "rateShockFactorAtFullPool": 1.31,
+      "sizingBudgetPaise": 135592,
+      "standingDutiesCeilingPaise": 68700
+    },
+    "WINNER": {
+      "capPaise": 677966,
+      "fixedPaise": 55000,
+      "grossPaise": 2000000,
+      "mixes": {
+        "phase2": {
+          "capPaise": 677966,
+          "creativeUnits": 538,
+          "mix": {
+            "experiment": 4,
+            "image": 30,
+            "paid_media_design": 2,
+            "post_draft": 30,
+            "reel": 8,
+            "screenplay": 8
+          },
+          "poolUnits": 684,
+          "withinPool": true,
+          "worstCaseMarginPct": 73.55,
+          "worstCasePaise": 448300,
+          "worstCaseWithinCap": true
+        },
+        "phase3": {
+          "capPaise": 677966,
+          "creativeUnits": 564,
+          "mix": {
+            "avatar_minute": 2,
+            "experiment": 4,
+            "image": 30,
+            "paid_media_design": 2,
+            "post_draft": 30,
+            "reel": 8,
+            "screenplay": 8
+          },
+          "poolUnits": 629,
+          "withinPool": true,
+          "worstCaseMarginPct": 71.21,
+          "worstCasePaise": 488032,
+          "worstCaseWithinCap": true
+        }
+      },
+      "netPaise": 1694915,
+      "poolUnitsPhase1And2": 684,
+      "poolUnitsPhase3": 629,
+      "rateShockFactorAtFullPool": 1.28,
+      "sizingBudgetPaise": 542372,
+      "standingDutiesCeilingPaise": 145200
+    }
+  },
+  "scenarios": [
+    {
+      "creditAfterFullCost": {
+        "realisedMarginPct": 36.0,
+        "status": "SHORTFALL_RECORDED"
+      },
+      "gstRiseTo28": {
+        "marginAtSizingBudgetPct": 65.29,
+        "netPaise": 390625,
+        "status": "COMPLIANT"
+      },
+      "pauseDay15": {
+        "realisedMarginPct": 79.07,
+        "status": "COMPLIANT"
+      },
+      "rates125AtFullPool": {
+        "capPaise": 169491,
+        "costPaise": 163240,
+        "status": "WITHIN_CAP"
+      },
+      "tier": "STARTER"
+    },
+    {
+      "creditAfterFullCost": {
+        "realisedMarginPct": 36.0,
+        "status": "SHORTFALL_RECORDED"
+      },
+      "gstRiseTo28": {
+        "marginAtSizingBudgetPct": 65.29,
+        "netPaise": 781250,
+        "status": "COMPLIANT"
+      },
+      "pauseDay15": {
+        "realisedMarginPct": 81.99,
+        "status": "COMPLIANT"
+      },
+      "rates125AtFullPool": {
+        "capPaise": 338983,
+        "costPaise": 330232,
+        "status": "WITHIN_CAP"
+      },
+      "tier": "RUNNER"
+    },
+    {
+      "creditAfterFullCost": {
+        "realisedMarginPct": 36.0,
+        "status": "SHORTFALL_RECORDED"
+      },
+      "gstRiseTo28": {
+        "marginAtSizingBudgetPct": 65.29,
+        "netPaise": 1562500,
+        "status": "COMPLIANT"
+      },
+      "pauseDay15": {
+        "realisedMarginPct": 83.45,
+        "status": "COMPLIANT"
+      },
+      "rates125AtFullPool": {
+        "capPaise": 677966,
+        "costPaise": 664215,
+        "status": "WITHIN_CAP"
+      },
+      "tier": "WINNER"
+    }
+  ],
+  "schema": "waooaw.wc229-cba-commercial-model/v1",
+  "topUp": {
+    "ceilingCostPaise": 25000,
+    "marginPct": 60.67,
+    "meetsFloor": true,
+    "netPaise": 63559,
+    "packUnits": 50,
+    "priceInclGstPaise": 75000
+  }
+}

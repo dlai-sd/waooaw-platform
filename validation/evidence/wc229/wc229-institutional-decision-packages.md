@@ -37,6 +37,8 @@ One reply per item: (1) decision, (2) evidence read, (3) contract or specificati
 
 ## C. Chief Business Architect (Office 03)
 
+> **Answered 2026-12-27:** see `wc229-cba-institutional-response.md` (decisions CBA-D01 to D12, recommended Founder decisions FD-16 to FD-19, exact amendments). It is an office recommendation, not Founder approval, and nothing is applied. The table below is the original request and is kept for traceability.
+
 Authority found in the repository: the DMA billing profile and bundle definitions (`architecture/reference/billing/`), Authority INST-003, C-088 to C-091.
 
 | # | Item | Author evidence and proposal | Decision requested |
