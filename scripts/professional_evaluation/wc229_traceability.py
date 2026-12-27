@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 from professional_evaluation.wc229_findings import ALLOWED_STATUSES, FINDINGS
+from professional_evaluation.wc229_research import verified_research_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "validation/evidence/wc229/registers"
@@ -812,12 +813,12 @@ def build(research: Path) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--research", required=True, type=Path)
+    parser.add_argument("--research", type=Path, default=None, help="optional extracted bundle; default is the committed, checksum-verified archive")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    outputs = build(args.research)
+    outputs = build(verified_research_dir(args.research))
     if args.write:
         OUT.mkdir(parents=True, exist_ok=True)
         for name, content in outputs.items():

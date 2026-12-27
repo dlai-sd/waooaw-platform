@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from professional_evaluation.wc229_research import verified_research_dir
+
 ROOT = Path(__file__).resolve().parents[2]
 RESULT = ROOT / "validation/evidence/wc229/registers/cba-commercial-model.json"
 DOC = ROOT / "validation/evidence/wc229/wc229-cba-institutional-response.md"
@@ -1183,13 +1185,13 @@ EXPERTISE_CSV = ROOT / "validation/evidence/wc229/registers/cba-expertise-author
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--research", required=True, type=Path)
+    parser.add_argument("--research", type=Path, default=None, help="optional extracted bundle; default is the committed, checksum-verified archive")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--check-doc", action="store_true")
     args = parser.parse_args(argv)
-    model = build(args.research)
+    model = build(verified_research_dir(args.research))
     text = json.dumps(model, indent=2, sort_keys=True) + "\n"
     if args.write:
         RESULT.write_text(text, encoding="utf-8")

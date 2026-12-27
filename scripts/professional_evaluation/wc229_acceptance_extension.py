@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import re
 
+from professional_evaluation.wc229_acceptance_ir3 import IR3_TESTS
+
 EXTRA_FIXTURES: dict[str, tuple[str, str, str, str]] = {
     "FX-SKILLRUN": (
         "Skill composition runs",
@@ -1274,13 +1276,19 @@ EXTRA_TESTS: list[tuple[str, str, str, str, str, str, str, str, str, str]] = [
     ),
 ]
 
+EXTRA_TESTS = [t for t in EXTRA_TESTS + IR3_TESTS if t[0] not in {"WC230-T14", "WC230-T20"}]
+# Production capacity cases belong to P6.11 (requirement WC229-R055); P6.8 stays the feasibility spike.
+P611_TESTS = {"CT-F03", "CT-F04", "CT-F05", "CT-F06", "CT-F07", "CT-F08", "CT-F09", "CT-F10"}
+NON_EXECUTABLE_PREFIXES = ("OPEN_UNBOUND", "REPLACED")
+
 # Completion evidence for stories whose closure is an artifact or a decision, not a test.
 COMPLETION_EVIDENCE: dict[str, str] = {
     "P0.1": "Binding tables `skill-binding-register.csv`, `csa-skill-binding-register.csv`, `competency-register.csv`: every competency and skill bound or listed unbound; generator `--check` current",
     "P0.2": "`wc229-commercial-readback-report.md` and `commercial-assumptions-register.csv` at the recorded source revision; every difference from the research recorded; unresolved items preserved",
     "P0.3": "Founder record naming reviewers, the blind-judge rubric and the sealed case set before any run (deferred, WD-33)",
     "P0.4": "`founder-decision-record.csv`, institutional disposition registers and the six-core register: each EA, CSA, CBA and CA item has a recorded answer or is listed open and blocks only what it names",
-    "P2.4": "Founder decision record: vendor chosen with a contract amendment, or the promise removed (deferred, WD-26); nothing built under this contract",
+    "P2.4": "Founder decision record: the multimedia target (video, voice, avatar) is retained and vendor selection and expenditure are deferred (WD-26); availability is disclosed until a vendor, vendor ADR, consent and counsel gates exist; nothing is built or removed under this contract",
+    "WC230-S09": "Counsel advice recorded and the Founder's approval of the published Refund Policy and pause window matching the issued Resolution; a published text that still states cancellation at the end of the billing month or no refund after day 15 blocks closure (governance evidence, not a test)",
 }
 
 
@@ -1308,6 +1316,8 @@ def extra_trace_rows() -> tuple[list[list[str]], dict[str, str]]:
     rows: list[list[str]] = []
     polarity: dict[str, str] = {}
     for tid, req, story, fixture, mech, eclass, pol, given, expected, nc in EXTRA_TESTS:
+        if tid in P611_TESTS:
+            story, req = "P6.11", "WC229-R055"
         runner = "dotnet test" if mech.endswith(".cs") else "pytest"
         env = "Docker, PostgreSQL" if (mech.endswith(".cs") or eclass == "E2") else "Docker"
         rule = "all assertions pass"
@@ -1360,9 +1370,12 @@ def story_binding(trace: list[list[str]], polarity: dict[str, str], story_req: d
     """One row per story and corrective story: fixtures, mechanisms, positive and failure cases, evidence location, completion evidence and adequacy."""
     by_story: dict[str, list[list[str]]] = {}
     for row in trace:
+        if row[14].startswith(NON_EXECUTABLE_PREFIXES):
+            continue
         for s in row[2].split(";"):
             by_story.setdefault(s.strip(), []).append(row)
     corrective_req = {t[2]: t[1] for t in EXTRA_TESTS if t[2].startswith("WC23")}
+    corrective_req.setdefault("WC230-S09", "WC230-R009")
     out: list[list[str]] = []
     for s in list(story_req) + sorted(corrective_req):
         rows_s = by_story.get(s, [])
@@ -1372,8 +1385,8 @@ def story_binding(trace: list[list[str]], polarity: dict[str, str], story_req: d
         mechs = sorted({r[5] for r in rows_s if r[5] != "none"})
         completion = COMPLETION_EVIDENCE.get(s, "")
         if completion:
-            adequacy = "EVIDENCE_ARTIFACT_DEFINED"
-        elif pos and negs and mechs and (fixtures or all(r[8] == "E5" for r in rows_s)):
+            adequacy = "GOVERNANCE_COMPLETION_EVIDENCE"
+        elif pos and negs and mechs and fixtures:
             adequacy = "ADEQUATE"
         else:
             adequacy = "GAP"

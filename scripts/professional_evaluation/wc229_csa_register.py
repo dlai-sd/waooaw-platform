@@ -31,6 +31,8 @@ from professional_evaluation.wc229_acceptance_extension import (
     extra_trace_rows,
     story_binding,
 )
+from professional_evaluation.wc229_obligations import OBLIGATION_HEADER, obligation_register
+from professional_evaluation.wc229_research import verified_research_dir
 from professional_evaluation.wc229_traceability import COMPETENCIES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -977,8 +979,10 @@ def build(research: Path) -> dict[str, str]:
     contract = CONTRACT.read_text(encoding="utf-8")
     story_req = {m.group("id"): m.group("req") for m in STORY_ROW.finditer(contract)}
     trace: list[list[str]] = []
+    families: dict[str, str] = {}
     for row in read_csv(OUT / "acceptance-test-specifications.csv"):
         family = row["family"]
+        families[row["test_id"]] = family
         if row["test_id"].startswith("WC229-T-EARLY-"):
             number = int(row["test_id"].rsplit("-", 1)[1])
             key = f"EARLY-{number:02d}"
@@ -1089,7 +1093,10 @@ def build(research: Path) -> dict[str, str]:
         trace,
     )
     out["story-acceptance-binding.csv"] = to_csv(BINDING_HEADER, story_binding(trace, polarity, story_req))
-
+    ob_rows, ob_problems = obligation_register(trace, polarity, families)
+    if ob_problems:
+        raise SystemExit("obligation register problems:\n" + "\n".join(ob_problems))
+    out["atomic-obligation-register.csv"] = to_csv(OBLIGATION_HEADER, ob_rows)
     plan = (research / "DMA-Research-Plan-v69.md").read_text(encoding="utf-8").splitlines()
     ver_rows = []
     for key, line, text in EARLY:
@@ -1113,12 +1120,17 @@ def build(research: Path) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--research", required=True, type=Path)
+    parser.add_argument(
+        "--research",
+        type=Path,
+        default=None,
+        help="optional extracted bundle; default is the committed, checksum-verified archive",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    outputs = build(args.research)
+    outputs = build(verified_research_dir(args.research))
     if args.write:
         for name, content in outputs.items():
             (OUT / name).write_text(content, encoding="utf-8")
