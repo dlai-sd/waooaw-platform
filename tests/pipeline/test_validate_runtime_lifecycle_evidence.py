@@ -60,7 +60,10 @@ def test_database_readiness_uses_the_temporal_network_endpoint() -> None:
 
 def test_runtime_gate_refreshes_and_scans_before_starting_application() -> None:
     script = (ROOT / "scripts/run_goal006_runtime_lifecycle_gate.sh").read_text()
-    assert '--build-arg "SECURITY_REFRESH=$(date +%s%N)"' in script
+    # the refresh key is the CI's own (one per UTC day, WC-145): the pip and apt layers are refreshed daily and reused within the day, instead of a
+    # nanosecond key that rebuilt them on every run; the mandatory Trivy scan below still fails the gate on any fixable HIGH or CRITICAL finding
+    assert '--build-arg "SECURITY_REFRESH=${WAOOAW_IMAGE_REFRESH_EPOCH:-daily}-$(date -u +%Y%m%d)"' in script
+    assert "date +%s%N" not in script
     assert "--scanners vuln --severity HIGH,CRITICAL" in script
     assert "--ignore-unfixed --exit-code 1" in script
     assert script.index('"$TRIVY_IMAGE" image') < script.index('--name "$RUNTIME"')

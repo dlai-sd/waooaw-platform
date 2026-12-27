@@ -66,6 +66,12 @@ if has '^\.github/workflows/'; then
   workflows="$(printf '%s\n' "$changed" | grep -E '^\.github/workflows/.*\.ya?ml$' | tr '\n' ' ')"
   add "actionlint" "docker run --rm -v $ROOT:/repo:ro -w /repo rhysd/actionlint:latest $workflows"
 fi
+if has '^(\.github/|scripts/|infrastructure/|tests/pipeline/|validation/|work-contracts/|architecture/reference/api-specs/)'; then
+  # The hosted WC-124 gate: the pipeline contract tests, selected from ci.yaml itself so there is one source of truth (these pin workflow and script shapes
+  # that a hosted-only run used to be the first to check), plus the packaging test. Run through compose exactly as the workflow does.
+  wc124_tests="$(sed -n '/PST authority, topology, runner, lifecycle, security, and rollback gates/,/PST-SEC-EVIDENCE-01/p' .github/workflows/ci.yaml | grep -o 'tests/[A-Za-z0-9_/.-]*\.py' | grep -v 'tests/billing-engine' | tr '\n' ' ')"
+  add "wc124-pipeline-gate" "docker compose --profile test-python run --rm -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 --pull never test-runner-python sh -lc 'pytest -p pytest_asyncio.plugin -p _hypothesis_pytestplugin -o asyncio_default_fixture_loop_scope=function -q -p no:cacheprovider $wc124_tests tests/pipeline/test_goal006_six_member_packaging.py'"
+fi
 
 echo "Parity preflight against $BASE: ${#names[@]} gate(s), $JOBS at a time, logs in $OUT"
 started="$(date +%s)"
