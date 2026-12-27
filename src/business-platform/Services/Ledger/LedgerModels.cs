@@ -76,7 +76,16 @@ public sealed record LessonRecord(
     string? Hypothesis,
     string? Outcome,
     string? CreatedFromReconciliationId,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    bool Erased = false
+);
+
+/// <summary>One append-only learning-consent event; the highest epoch of a relationship is its current state.</summary>
+public sealed record LearningConsentEvent(
+    string State,
+    long Epoch,
+    string RecordedBy,
+    DateTimeOffset RecordedAt
 );
 
 public sealed record BenchmarkRow(
