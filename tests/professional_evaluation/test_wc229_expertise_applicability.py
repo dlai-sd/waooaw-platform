@@ -87,3 +87,54 @@ def test_cs_p19_10_and_em1_p1_9_2_skeleton_and_unreviewed_assets_are_never_consu
 
 def test_a_topic_with_no_asset_resolves_to_none_applicable() -> None:
     assert resolve([_asset("a", "SHARED")], SALON, TODAY, "other_topic").outcome == "NONE_APPLICABLE"
+
+
+def _skill_asset(skill: str, level: str, position: str, **kw):
+    from intelligence.skill_expertise import ExpertiseAsset
+
+    regulated = kw.pop("regulated", False)
+    return ExpertiseAsset(skill, "L", "REVIEWED", "d", f"guidance {skill}", (), "", _asset(skill, level, position, **kw), regulated)
+
+
+def _views(*skills: str) -> list[dict[str, str]]:
+    return [{"skillId": s, "execution": "RECOMMEND_ONLY", "line": s} for s in skills]
+
+
+def test_the_index_serves_only_the_asset_that_applies_to_this_relationship_and_date() -> None:
+    from intelligence.skill_expertise import ExpertiseAsset, ExpertiseIndex
+
+    plain = ExpertiseAsset("plain", "L", "REVIEWED", "d", "plain", ())
+    index = ExpertiseIndex(
+        {
+            "plain": plain,
+            "sh": _skill_asset("sh", "SHARED", "A"),
+            "ap": _skill_asset("ap", "APPENDIX", "B", business_types=("SALON",)),
+            "uk": _skill_asset("uk", "COMPLIANCE", "C", jurisdictions=("UK",)),
+        }
+    )
+    served = index.for_relationship(SALON, TODAY)
+    assert set(served.assets) == {"plain", "ap"}  # unscoped kept; appendix outranks shared; the UK rule does not apply in IN
+    assert {"skillId": "uk", "why": "JURISDICTION_MISMATCH"} in served.rejected
+    usable = served.consultable(_views("plain", "sh", "ap", "uk"), ["REVIEWED"])
+    assert set(usable) == {"plain", "ap"}
+
+
+def test_an_unknown_context_fails_closed_for_scoped_assets_and_a_conflict_or_regulated_stale_asset_is_withheld() -> None:
+    from intelligence.skill_expertise import ExpertiseIndex
+
+    scoped = ExpertiseIndex({"ap": _skill_asset("ap", "APPENDIX", "B", business_types=("SALON",))})
+    assert scoped.for_relationship(None, TODAY).assets == {}
+    conflict = ExpertiseIndex({"x": _skill_asset("x", "APPENDIX", "A"), "y": _skill_asset("y", "APPENDIX", "B")})
+    assert conflict.for_relationship(SALON, TODAY).assets == {}
+    stale = date(2026, 1, 1)
+    regulated = ExpertiseIndex({"r": _skill_asset("r", "COMPLIANCE", "A", review_by=stale, regulated=True)})
+    assert regulated.for_relationship(SALON, TODAY).assets == {}
+
+
+def test_a_stale_ordinary_asset_is_served_with_its_disclosure_in_the_request_and_the_record() -> None:
+    from intelligence.skill_expertise import ExpertiseIndex
+
+    index = ExpertiseIndex({"s": _skill_asset("s", "SHARED", "A", review_by=date(2026, 1, 1))}).for_relationship(SALON, TODAY)
+    consulted = index.fetch(["s"], _views("s"), ["REVIEWED"])
+    assert consulted[0].for_request()["disclosures"] == ["STALE_DISCLOSED"]
+    assert consulted[0].for_record()["disclosures"] == ["STALE_DISCLOSED"]
