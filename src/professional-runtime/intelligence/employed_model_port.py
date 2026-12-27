@@ -161,7 +161,7 @@ class EmployedModelPort:
         self.calls = 0
         self.current: tuple[str, str, int] | None = None
         self.request_digests: dict[int, str] = {}
-        self.owner_points: list[dict[str, str]] = []
+        self.owner_points: list[dict[str, Any]] = []
         self._expertise_loader: Callable[[Sequence[str]], Sequence[Mapping[str, Any]]] | None = None
         self._expertise_asked = False
 
@@ -278,9 +278,16 @@ class EmployedModelPort:
     def _collect_owner_points(self, raw: Any) -> None:
         known = {str(fact.get("key")) for fact in self._inputs.facts if isinstance(fact, Mapping) and fact.get("key")}
         known |= {str(item.get("key")) for item in self._inputs.corrections if isinstance(item, Mapping) and item.get("key")}
-        for point in validate_owner_points(raw, owner_said=self._inputs.owner_said, known_keys=known):
+        for point in validate_owner_points(
+            raw, owner_said=self._inputs.owner_said, known_keys=known, figures=getattr(self, "_figures", None)
+        ):
             if all((point["kind"], point["quote"]) != (seen["kind"], seen["quote"]) for seen in self.owner_points):
                 self.owner_points.append(point)
+
+    def use_figures(self, figures: Mapping[str, Sequence[str]] | None) -> None:
+        """The figure keys, and the units each allows, that the professional declares it needs from the owner (see work_product_checks): the only figures an
+        owner point may carry. Without any, a FIGURE point is dropped like any other point that is not what the owner said."""
+        self._figures = dict(figures or {})
 
     def complete(
         self,

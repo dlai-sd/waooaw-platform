@@ -297,7 +297,7 @@ class EmployedOutcome:
     # The additive `reasoningSpend` of the terminal event: Business Platform settles min(units, held) and releases the rest.
     reasoning_spend: dict[str, Any] | None = None
     # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
-    owner_points: list[dict[str, str]] = field(default_factory=list)
+    owner_points: list[dict[str, Any]] = field(default_factory=list)
     # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
     expertise_consulted: list[dict[str, Any]] = field(default_factory=list)
     # The figures the numeric guard found unsupported but did not refuse in `advisory` mode, one list per text it read (what `enforce` would have refused): kept so
@@ -862,6 +862,8 @@ class EmployedLoopRuntime:
         if executor is not None and self._work_checks is not None and hasattr(executor, "use_checks"):
             checks = self._work_checks.with_refused(lambda: self._expertise_refusals(inputs, domain))
             executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
+        if self._work_checks is not None:
+            port.use_figures(self._work_checks.figures)
         verify = self._verify
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)

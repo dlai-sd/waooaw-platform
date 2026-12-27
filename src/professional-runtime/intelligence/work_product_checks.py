@@ -70,13 +70,49 @@ def _path(payload: Mapping[str, Any], dotted: str) -> Any:
     return current
 
 
-def _fact(facts: Sequence[Any], key: str) -> float | None:
+_FIGURE_PROVENANCE = ("SAID", "OWNER_SAID", "CONFIRMED", "OWNER")
+
+
+def _field(item: Any, name: str) -> Any:
+    return item.get(name) if isinstance(item, Mapping) else getattr(item, name, None)
+
+
+def _figure(facts: Sequence[Any], key: str, unit: str | None = None) -> float | None:
+    """The owner's figure under `key`, or None (unknown). Only what the owner said or confirmed counts, never an inference; the latest statement wins and two
+    different figures stated at the same moment are unknown; when a unit is required the figure must carry exactly that unit (a bare number is unknown).
+    A figure is held as {"value": n, "unit": u} (the custody form) or, for the older keys, as a bare number."""
+    seen: list[tuple[str, float, str | None]] = []
     for item in facts or ():
-        item_key = item.get("key") if isinstance(item, Mapping) else getattr(item, "key", None)
-        if item_key == key:
-            value = item.get("value") if isinstance(item, Mapping) else getattr(item, "value", None)
-            return _number(value)
-    return None
+        if _field(item, "key") != key or str(_field(item, "kind") or "SAID") not in _FIGURE_PROVENANCE:
+            continue
+        raw = _field(item, "value")
+        value = _number(raw.get("value")) if isinstance(raw, Mapping) else _number(raw)
+        if value is None or value < 0:
+            continue
+        seen.append((str(_field(item, "observedAt") or ""), value, str(raw.get("unit")) if isinstance(raw, Mapping) and raw.get("unit") else None))
+    if not seen:
+        return None
+    latest = max(stamp for stamp, _, _ in seen)
+    current = {(value, found_unit) for stamp, value, found_unit in seen if stamp == latest}
+    if len(current) != 1:
+        return None
+    value, found_unit = next(iter(current))
+    if unit is not None and found_unit != unit:
+        return None
+    return value
+
+
+def _fact(facts: Sequence[Any], key: str) -> float | None:
+    return _figure(facts, key)
+
+
+def _unit_of(facts: Sequence[Any], key: str) -> str | None:
+    units = {
+        str(_field(item, "value").get("unit"))
+        for item in facts or ()
+        if _field(item, "key") == key and isinstance(_field(item, "value"), Mapping) and _field(item, "value").get("unit")
+    }
+    return next(iter(units)) if len(units) == 1 else None
 
 
 def _strings(value: Any, key: str = "") -> list[str]:
@@ -92,17 +128,27 @@ def _strings(value: Any, key: str = "") -> list[str]:
 
 
 class WorkProductChecks:
-    def __init__(self, checks: Sequence[Mapping[str, Any]], refused: Callable[[], Sequence[str]] | None = None) -> None:
+    def __init__(
+        self,
+        checks: Sequence[Mapping[str, Any]],
+        refused: Callable[[], Sequence[str]] | None = None,
+        figures: Mapping[str, Sequence[str]] | None = None,
+    ) -> None:
         self._checks = [dict(check) for check in checks if self._valid(check)]
         self._refused = refused
+        # The figures this professional needs from the owner, key -> the units each allows (what an owner point may carry; see owner_points)
+        self.figures: dict[str, list[str]] = {key: list(units) for key, units in (figures or {}).items()}
 
     @staticmethod
     def _valid(check: Mapping[str, Any]) -> bool:
+        """A check names its kind, an outcome and a closed code. A restriction is never advisory: only a disclosure (`requiresFact`) may be a NOTE, so a
+        refused-claim, arithmetic or field check can only REFUSE or HOLD; a check file that says otherwise loses that check rather than weakening it."""
         return (
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
-            and check.get("kind") in ("refusedPhrases", "requiresFact", "arithmetic")
+            and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic")
             and check.get("outcome") in OUTCOMES
+            and (check.get("outcome") != NOTE or check.get("kind") == "requiresFact")
             and isinstance(check.get("code"), str)
             and bool(_CODE.fullmatch(check["code"]))
         )
@@ -115,10 +161,16 @@ class WorkProductChecks:
             return None
         if not isinstance(document, Mapping) or document.get("schema") != SCHEMA or not isinstance(document.get("checks"), list):
             return None
-        return cls(document["checks"], refused)
+        raw_figures = document.get("figures")
+        figures = {
+            str(key): [str(unit) for unit in spec.get("units", ()) if isinstance(unit, str)]
+            for key, spec in (raw_figures.items() if isinstance(raw_figures, Mapping) else ())
+            if isinstance(spec, Mapping)
+        }
+        return cls(document["checks"], refused, figures)
 
     def with_refused(self, refused: Callable[[], Sequence[str]]) -> WorkProductChecks:
-        clone = WorkProductChecks([], refused)
+        clone = WorkProductChecks([], refused, self.figures)
         clone._checks = list(self._checks)
         return clone
 
@@ -130,19 +182,40 @@ class WorkProductChecks:
         payload = proposal.get("payload")
         return isinstance(payload, Mapping) and payload.get("type") == wanted
 
+    @staticmethod
+    def _when(check: Mapping[str, Any], proposal: Mapping[str, Any]) -> bool:
+        """Optional condition on the proposal's own fields: `{"path": p, "exists": true}` or `{"path": p, "in": [...]}`; a check without one always applies."""
+        condition = check.get("when")
+        if not isinstance(condition, Mapping):
+            return True
+        raw_payload = proposal.get("payload")
+        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
+        value = _path(payload, str(condition.get("path", "")))
+        if "in" in condition:
+            return value in condition["in"]
+        return (value not in (None, "", [], {})) == bool(condition.get("exists", True))
+
     def evaluate(self, proposal: Mapping[str, Any], facts: Sequence[Any]) -> list[Finding]:
         findings: list[Finding] = []
         for check in self._checks:
-            if not self._applies(check, proposal):
+            if not self._applies(check, proposal) or not self._when(check, proposal):
                 continue
             try:
                 hit = getattr(self, f"_{check['kind']}")(check, proposal, facts)
             except Exception:
                 logger.warning("work product check %s could not be evaluated", check.get("id"), exc_info=True)
+                if check["outcome"] != NOTE:
+                    # A restriction that cannot be evaluated is not waved through: the proposal is not registered.
+                    findings.append(Finding(str(check["id"]), REFUSE, "check_unavailable"))
                 continue
             if hit:
                 findings.append(Finding(str(check["id"]), str(check["outcome"]), str(check["code"])))
         return findings
+
+    def _requiresField(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
+        raw_payload = proposal.get("payload")
+        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
+        return _path(payload, str(check.get("path", ""))) in (None, "", [], {})
 
     def _refusedPhrases(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         terms = [term for term in (normalise(str(item)) for item in (self._refused() if self._refused else ())) if term]
@@ -160,27 +233,58 @@ class WorkProductChecks:
         return False
 
     def _requiresFact(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
-        return _fact(facts, str(check.get("fact", ""))) is None
+        key = str(check.get("fact", ""))
+        if check.get("anyUnit"):
+            return _figure(facts, key) is None or _unit_of(facts, key) is None
+        return _figure(facts, key, check.get("unit")) is None
+
+    @staticmethod
+    def _operand(operand: Mapping[str, Any], payload: Mapping[str, Any], facts: Sequence[Any]) -> float | None:
+        """One figure of an expression, or None (unknown): a field of the proposal, an owner figure (with the unit the check requires), a constant, or the
+        effective price after a discount, which needs the discount's unit from the owner's own figure and is unknown without it."""
+        if "path" in operand:
+            return _number(_path(payload, str(operand["path"])))
+        if "fact" in operand:
+            return _figure(facts, str(operand["fact"]), operand.get("unit"))
+        if "effectivePrice" in operand:
+            spec = operand["effectivePrice"]
+            price = WorkProductChecks._operand(spec["price"], payload, facts)
+            discount_spec = spec.get("discount")
+            if discount_spec is None or _path(payload, str(discount_spec.get("path", ""))) in (None, ""):
+                return price  # no discount is offered: the price stands
+            discount = WorkProductChecks._operand(discount_spec, payload, facts)
+            unit = _unit_of(facts, str(spec.get("unitFact", "")))
+            if price is None or discount is None or unit not in ("AMOUNT_INR", "INR", "PERCENT"):
+                return None
+            return price * (1 - discount / 100) if unit == "PERCENT" else price - discount
+        return _number(operand.get("const"))
 
     def _arithmetic(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:
-        payload = proposal.get("payload") if isinstance(proposal.get("payload"), Mapping) else {}
+        raw_payload = proposal.get("payload")
+        payload: Mapping[str, Any] = raw_payload if isinstance(raw_payload, Mapping) else {}
         total = 0.0
         for sign, operand in check.get("expression", ()):
-            if "path" in operand:
-                value = _number(_path(payload, str(operand["path"])))
-            elif "fact" in operand:
-                value = _fact(facts, str(operand["fact"]))
-            else:
-                value = _number(operand.get("const"))
+            value = self._operand(operand, payload, facts)
             if value is None:
-                return False  # not evaluable: nothing is guessed
+                return False  # not evaluable: nothing is guessed, and the matching requiresFact check makes the gap visible
             total += value if sign == "+" else -value
         compare = _OPERATORS[str(check["fails"]["op"])]
         return compare(total, float(check["fails"]["value"]))
 
     def review(self, proposal: Mapping[str, Any], facts: Sequence[Any]) -> tuple[dict[str, Any] | None, list[str]]:
-        """(the proposal to register or None when refused, closed notes). A held or noted proposal is a copy: the original is never edited."""
+        """(the proposal to register or None when refused, closed notes). A held or noted proposal is a copy: the original is never edited. One meaning for
+        every restriction: REFUSE means the proposal is never registered, so nothing can be approved or executed from it; HOLD means it is registered only with
+        `heldForOwner` set in the content the owner approves, and a proposal that cannot carry that flag cannot be held, so it is refused instead of being
+        let through with a note."""
         findings = self.evaluate(proposal, facts)
+        payload = proposal.get("payload")
+        if isinstance(payload, Mapping):
+            findings = [
+                Finding(f.check_id, REFUSE, "hold_not_expressible") if f.outcome == HOLD and "heldForOwner" not in payload else f
+                for f in findings
+            ]
+        elif any(f.outcome == HOLD for f in findings):
+            findings = [Finding(f.check_id, REFUSE, "hold_not_expressible") if f.outcome == HOLD else f for f in findings]
         notes = [f"{finding.outcome.lower()}:{finding.check_id}:{finding.code}" for finding in findings]
         if any(finding.outcome == REFUSE for finding in findings):
             return None, notes
@@ -188,7 +292,7 @@ class WorkProductChecks:
         payload = adjusted.get("payload")
         if isinstance(payload, dict):
             for finding in findings:
-                if finding.outcome == HOLD and "heldForOwner" in payload:
+                if finding.outcome == HOLD:
                     payload["heldForOwner"] = True
                     if "ready" in payload:
                         payload["ready"] = False

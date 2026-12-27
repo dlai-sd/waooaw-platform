@@ -93,8 +93,16 @@ def offer(price: float | None, **extra: Any) -> dict[str, Any]:
     return {"kind": "OFFER", "title": "Festival offer", "payload": payload}
 
 
-def facts(**values: float) -> list[dict[str, Any]]:
-    return [{"key": key, "value": str(value)} for key, value in values.items()]
+UNITS = {"variable_cost": "INR", "capacity_per_period": "COUNT", "approved_discount": "INR", "customer_spend_cap": "INR"}
+
+
+def facts(unit_of: dict[str, str] | None = None, **values: float) -> list[dict[str, Any]]:
+    """Owner figures in the custody form: key `figure.<name>`, {value, unit}, said by the owner."""
+    units = {**UNITS, **(unit_of or {})}
+    return [
+        {"key": f"figure.{key}", "kind": "SAID", "observedAt": "2026-12-27T10:00:00Z", "value": {"value": value, "unit": units[key]}}
+        for key, value in values.items()
+    ]
 
 
 def checks_for(business_type: str) -> WorkProductChecks:
@@ -151,3 +159,121 @@ def test_the_executor_registers_only_what_the_checks_leave_and_never_what_the_ca
 
     assert len(registered) == 1 and registered[0]["payload"]["type"] == "OFFER_STRUCTURE" and registered[0]["payload"]["heldForOwner"] is True
     assert any(note.startswith("refuse:") for note in result.notes) and any("contribution_not_positive" in note for note in result.notes)
+
+
+# ---- commercial logic: effective price, units, capacity, spend, consent; unknown stays unknown ------------------------------------------------
+def review(proposal: dict[str, Any], owner_facts: list[dict[str, Any]], business_type: str = "restaurant") -> tuple[Any, list[str]]:
+    return checks_for(business_type).review(proposal, owner_facts)
+
+
+def test_a_percentage_discount_is_applied_as_a_percentage_and_an_amount_as_an_amount() -> None:
+    percent = facts({"approved_discount": "PERCENT"}, variable_cost=90, approved_discount=40)
+    amount = facts(variable_cost=90, approved_discount=40)
+    kept, _ = review(offer(100.0, discountValue=40), percent)  # 60 left, above the cost of 90? no: 60 < 90, so held
+    assert kept["payload"]["heldForOwner"] is True and "contribution_not_positive" in kept["payload"]["limitations"]
+    kept_amount, _ = review(offer(200.0, discountValue=40), amount)  # 160 after an amount off, above the cost
+    assert kept_amount["payload"]["heldForOwner"] is False
+    kept_percent_ok, _ = review(offer(200.0, discountValue=10), facts({"approved_discount": "PERCENT"}, variable_cost=90, approved_discount=10))
+    assert kept_percent_ok["payload"]["heldForOwner"] is False
+
+
+def test_a_discount_whose_unit_the_owner_has_not_given_is_held_not_assumed() -> None:
+    bare = [*facts(variable_cost=90), {"key": "figure.approved_discount", "kind": "SAID", "observedAt": "2026-12-27T10:00:00Z", "value": {"value": 10}}]
+    kept, notes = review(offer(100.0, discountValue=10), bare)
+    assert kept["payload"]["heldForOwner"] is True and "discount_unit_unknown" in kept["payload"]["limitations"] and notes
+
+
+def test_a_figure_that_is_inferred_contradictory_or_in_the_wrong_unit_is_unknown() -> None:
+    inferred = [{**facts(variable_cost=200)[0], "kind": "INFERRED"}]
+    kept, _ = review(offer(100.0), inferred)
+    assert "contribution_unchecked" in kept["payload"]["limitations"] and kept["payload"]["heldForOwner"] is False
+    clash = [*facts(variable_cost=200), *facts(variable_cost=50)]
+    kept2, _ = review(offer(100.0), clash)
+    assert "contribution_unchecked" in kept2["payload"]["limitations"]
+    wrong_unit = facts({"variable_cost": "PERCENT"}, variable_cost=200)
+    kept3, _ = review(offer(100.0), wrong_unit)
+    assert "contribution_unchecked" in kept3["payload"]["limitations"]
+    later = [*facts(variable_cost=200), {**facts(variable_cost=50)[0], "observedAt": "2026-12-28T10:00:00Z"}]
+    kept4, _ = review(offer(100.0), later)
+    assert kept4["payload"]["heldForOwner"] is False
+
+
+def test_an_offer_larger_than_the_stated_capacity_is_held_and_an_unknown_capacity_is_not_assumed() -> None:
+    held, _ = review(offer(300.0, limit=50), facts(variable_cost=100, capacity_per_period=30))
+    assert held["payload"]["heldForOwner"] is True and "offer_limit_exceeds_capacity" in held["payload"]["limitations"]
+    fine, _ = review(offer(300.0, limit=20), facts(variable_cost=100, capacity_per_period=30))
+    assert fine["payload"]["heldForOwner"] is False
+    unknown, _ = review(offer(300.0, limit=500), facts(variable_cost=100))
+    assert unknown["payload"]["heldForOwner"] is False
+
+
+def test_spend_beyond_the_owners_cap_and_a_message_without_consent_are_refused_not_noted() -> None:
+    brief = {"kind": "CAMPAIGN_BRIEF", "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "budgetFromOwner": {"value": 9000, "evidenceId": "e"}, "limitations": []}}
+    assert review(brief, facts(customer_spend_cap=5000))[0] is None
+    assert review(brief, facts(customer_spend_cap=20000))[0] is not None
+    assert review(brief, [])[0] is not None
+    reminder = {"kind": "MESSAGE_OUTBOUND", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reminder", "consentRef": None}}
+    assert review(reminder, [])[0] is None
+    reply = {"kind": "MESSAGE_REPLY", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reply_to_enquiry", "consentRef": None}}
+    assert review(reply, [])[0] is not None
+    lifecycle = {"kind": "MESSAGE_OUTBOUND", "payload": {"type": "LIFECYCLE_MESSAGE_DRAFT", "consent": {"ref": ""}}}
+    assert review(lifecycle, [])[0] is None
+
+
+# ---- one meaning for every restriction ------------------------------------------------------------------------------------------------------
+def test_a_hold_that_the_proposal_cannot_carry_is_a_refusal_and_never_a_note() -> None:
+    check = {"id": "H", "kind": "arithmetic", "payloadType": "T", "expression": [["+", {"const": 1}]], "fails": {"op": ">", "value": 0}, "outcome": "HOLD", "code": "held_thing"}
+    engine = WorkProductChecks([check])
+    assert engine.review({"kind": "X", "payload": {"type": "T", "limitations": []}}, [])[0] is None
+    kept, _ = engine.review({"kind": "X", "payload": {"type": "T", "heldForOwner": False, "limitations": []}}, [])
+    assert kept["payload"]["heldForOwner"] is True
+
+
+def test_a_restriction_cannot_be_declared_advisory_and_one_that_cannot_run_refuses() -> None:
+    advisory = {"id": "A", "kind": "arithmetic", "payloadType": "T", "expression": [["+", {"const": 1}]], "fails": {"op": ">", "value": 0}, "outcome": "NOTE", "code": "advisory_only"}
+    assert WorkProductChecks([advisory])._checks == []
+    broken = {"id": "B", "kind": "arithmetic", "payloadType": "T", "expression": "not a list", "fails": {"op": ">", "value": 0}, "outcome": "REFUSE", "code": "never_runs"}
+    assert WorkProductChecks([broken]).review({"kind": "X", "payload": {"type": "T"}}, [])[0] is None
+
+
+# ---- figures enter through the existing owner-statement custody ----------------------------------------------------------------------------
+def test_an_owner_figure_point_must_be_declared_unit_correct_and_written_in_the_owners_own_words() -> None:
+    from intelligence.owner_points import validate_owner_points
+
+    said = "Each haircut costs me about 120 rupees in products and time."
+    declared = {"figure.variable_cost": ["INR"]}
+    good = {"kind": "FIGURE", "quote": "costs me about 120 rupees", "figureKey": "figure.variable_cost", "value": 120, "unit": "INR"}
+    assert validate_owner_points([good], owner_said=said, known_keys=[], figures=declared)[0]["value"] == 120
+    for bad in (
+        {**good, "value": 150},  # a number the owner did not say
+        {**good, "unit": "PERCENT"},  # a unit the key does not allow
+        {**good, "figureKey": "figure.secret_margin"},  # a key the professional does not declare
+        {**good, "quote": "costs me about 150 rupees"},  # words the owner did not say
+        {**good, "value": -5},
+    ):
+        assert validate_owner_points([bad], owner_said=said, known_keys=[], figures=declared) == []
+    assert validate_owner_points([good], owner_said=said, known_keys=[]) == []
+
+
+# ---- ambiguity and truncation ---------------------------------------------------------------------------------------------------------------------
+def test_an_unclear_business_gets_no_kinds_knowledge_but_every_possible_kinds_restrictions_and_is_flagged_for_clarification() -> None:
+    applied = INDEX.for_relationship(RelationshipContext("IN", "dental clinic and gym"), TODAY)
+    assert set(applied.unclear_business_types) == {"dental_clinic", "fitness_chain"}
+    assert not [p for p in applied.packs if p.startswith("APX-")]
+    refused = applied.refusals()
+    assert "before and after" in refused and "guaranteed weight loss" in refused
+    item = applied._consulted(applied.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT)
+    assert any(note.startswith("BUSINESS_TYPE_UNCLEAR:") for note in item.disclosures)
+    clear = INDEX.for_relationship(RelationshipContext("IN", "fitness studio"), TODAY)
+    assert not clear.unclear_business_types and "before and after" not in clear.refusals()
+
+
+def test_truncation_never_drops_the_mandatory_compliance_guidance_even_under_a_tiny_budget() -> None:
+    for budget in (400, 700, 1200, 2000):
+        tight = INDEX.for_relationship(RelationshipContext("IN", "dental_clinic"), TODAY)
+        tight = type(tight)(**{**tight.__dict__, "maximum_pack_characters": budget})
+        item = tight._consulted(tight.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT)
+        carried = [pack[0] for pack in item.packs]
+        assert carried and carried[0] == "SH-COMPLIANCE-IN", budget
+        section = item.text.split("[SH-COMPLIANCE-IN]\n", 1)[1].split("\n\n[", 1)[0]
+        assert "source and freshness" in section.lower() and len(section) <= max(budget, 1000), budget

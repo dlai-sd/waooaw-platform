@@ -51,15 +51,28 @@ _PACK_ORDER = {"COMPLIANCE": 0, "APPENDIX": 1, "ARCHETYPE": 2}
 _PACK_WEIGHT = {"COMPLIANCE": 1.5, "APPENDIX": 1.25, "ARCHETYPE": 1.0}
 
 
-def _words(text: str) -> list[str]:
+def _level(pack: ExpertisePack | None) -> str:
+    return pack.scope.level if pack is not None and pack.scope is not None else ""
+
+
+def _cue_words(text: str) -> list[str]:
     return [word for word in re.findall(r"[a-z0-9]+", str(text).lower()) if len(word) >= 4]
 
 
 def _cues(asset: ExpertiseAsset, extra: Collection[str]) -> set[str]:
     """What the task is about, as words: the skill's own topics and name, and the words of the owner's turn when there is one."""
-    cues = {word for topic in asset.topics for word in _words(topic)}
-    cues |= set(_words(asset.skill_id.replace("_", " ")))
+    cues = {word for topic in asset.topics for word in _cue_words(topic)}
+    cues |= set(_cue_words(asset.skill_id.replace("_", " ")))
     return cues | set(extra)
+
+
+def _mandatory_length(text: str) -> int:
+    lines = text.split("\n")
+    bullets = [i for i, line in enumerate(lines) if line.startswith("- ")]
+    if not bullets:
+        return min(len(text), 400)
+    chosen = {bullets[0], *(i for i in bullets if "source and freshness" in lines[i].lower())}
+    return sum(len(lines[i]) + 1 for i in chosen)
 
 
 def _excerpt(text: str, limit: int, cues: Collection[str]) -> tuple[str, bool]:
@@ -277,6 +290,20 @@ class ExpertiseIndex:
     maximum_pack_characters: int = DEFAULT_MAXIMUM_PACK_CHARACTERS
     # The kinds of business the index knows by the words owners use for them: id -> terms. Data of the professional, resolved here without naming any of them.
     business_types: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # Set by `for_relationship` when the owner's words fit several kinds: which, and the refusals of all of them (a restriction is never lost to ambiguity)
+    unclear_business_types: tuple[str, ...] = ()
+    held_refusals: tuple[str, ...] = ()
+
+    def candidate_business_types(self, stated: str) -> list[str]:
+        """Every kind the owner's words could mean (more than one when the business is unclear), by the same vocabulary as `resolve_business_type`."""
+        folded = re.sub(r"[^a-z0-9]+", " ", stated.lower()).strip()
+        if not folded:
+            return []
+        return [
+            business_type
+            for business_type, terms in self.business_types.items()
+            if folded == business_type.replace("_", " ") or any(re.search(rf"\b{re.escape(term)}", folded) for term in terms)
+        ]
 
     def resolve_business_type(self, stated: str) -> str:
         """The business-type id for what the owner said (a free-text business type), by the index's own vocabulary: an id spelled out, or exactly one id
@@ -287,11 +314,7 @@ class ExpertiseIndex:
         for business_type in self.business_types:
             if folded == business_type.replace("_", " "):
                 return business_type
-        matches = [
-            business_type
-            for business_type, terms in self.business_types.items()
-            if any(re.search(rf"\b{re.escape(term)}", folded) for term in terms)
-        ]
+        matches = self.candidate_business_types(stated)
         return matches[0] if len(matches) == 1 else stated
 
     def for_relationship(self, context: RelationshipContext | None, on: date) -> ExpertiseIndex:
@@ -301,6 +324,7 @@ class ExpertiseIndex:
         asset for an ordinary claim stays with a disclosure. An unknown context matches only assets with no jurisdiction or business-type limit."""
         known = context if context is not None else RelationshipContext("", "")
         resolved = self.resolve_business_type(known.business_type)
+        candidates = self.candidate_business_types(known.business_type) if resolved == known.business_type else []
         if resolved != known.business_type:
             known = RelationshipContext(known.jurisdiction, resolved)
         kept: dict[str, ExpertiseAsset] = {}
@@ -341,7 +365,30 @@ class ExpertiseIndex:
             kept_packs[pack_id] = pack
             if result.disclosures:
                 disclosures[pack_id] = result.disclosures
-        return replace(self, assets=kept, rejected=rejected, disclosures=disclosures, packs=kept_packs)
+        # An unclear business (the words fit several kinds) gets no kind's knowledge, but it must not slip past a kind's restrictions: the refusals of every
+        # kind it could be still apply, and the reasoner is told the business is unclear so it can ask the owner.
+        held_refusals: list[str] = []
+        unclear: tuple[str, ...] = ()
+        if len(candidates) > 1:
+            unclear = tuple(candidates)
+            held_refusals = [
+                phrase
+                for pack in self.packs.values()
+                if pack.scope is not None and set(pack.scope.business_types) & set(candidates)
+                for phrase in pack.refuse
+            ]
+            note = f"BUSINESS_TYPE_UNCLEAR:{'|'.join(candidates)}"
+            for asset_id in kept:
+                disclosures[asset_id] = (*disclosures.get(asset_id, ()), note)
+        return replace(
+            self,
+            assets=kept,
+            rejected=rejected,
+            disclosures=disclosures,
+            packs=kept_packs,
+            unclear_business_types=unclear,
+            held_refusals=tuple(held_refusals),
+        )
 
     @classmethod
     def from_directory(cls, index_file: Path, layers_directory: Path) -> ExpertiseIndex:
@@ -390,7 +437,7 @@ class ExpertiseIndex:
             if parsed is False:
                 rejected.append({"skillId": skill, "why": "BAD_APPLICABILITY"})
                 continue
-            scope, regulated = parsed if parsed else (None, False)
+            scope, regulated = parsed if isinstance(parsed, tuple) else (None, False)
             named = item.get("packs", ())
             assets[skill] = ExpertiseAsset(
                 skill,
@@ -425,7 +472,7 @@ class ExpertiseIndex:
             if pack_parsed is False:
                 rejected.append({"skillId": pack_id, "why": "BAD_APPLICABILITY"})
                 continue
-            pack_scope, pack_regulated = pack_parsed if pack_parsed else (None, False)
+            pack_scope, pack_regulated = pack_parsed if isinstance(pack_parsed, tuple) else (None, False)
             packs[pack_id] = ExpertisePack(
                 pack_id,
                 str(item.get("layer", "")),
@@ -466,7 +513,12 @@ class ExpertiseIndex:
     def refusals(self, statuses: Collection[str] | None = None) -> list[str]:
         """The phrases the applicable packs refuse in owner-facing text (every review status unless named: a refusal is restrictive, so a draft's holds too).
         Independent of what was consulted: a prohibition that applies to the relationship holds whether or not the guidance was loaded this turn."""
-        return [phrase for pack in self.packs.values() if statuses is None or pack.status in set(statuses) for phrase in pack.refuse]
+        return [
+            phrase
+            for pack in self.packs.values()
+            if statuses is None or pack.status in set(statuses)
+            for phrase in pack.refuse
+        ] + list(self.held_refusals)
 
     def consultable(
         self, skills: Sequence[Mapping[str, Any]], statuses: Collection[str]
@@ -503,7 +555,7 @@ class ExpertiseIndex:
         # Packs a pack attaches to this skill join the skill's own; the most specific applicable level comes first (compliance, business-type appendix,
         # archetype, shared) so a truncated budget never drops the narrower knowledge for the general.
         named_packs = [*asset.packs, *(pid for pid, pack in self.packs.items() if asset.skill_id in pack.attach_to and pid not in asset.packs)]
-        named_packs.sort(key=lambda pid: _PACK_ORDER.get(self.packs[pid].scope.level, 3) if pid in self.packs and self.packs[pid].scope else 3)
+        named_packs.sort(key=lambda pid: _PACK_ORDER.get(_level(self.packs.get(pid)), 3))
         eligible = [
             pack_id
             for pack_id in named_packs
@@ -512,7 +564,7 @@ class ExpertiseIndex:
         # The budget is shared by weight, compliance first, and what a pack does not use passes on to the next. A pack larger than its share is cut down to
         # the bullets that matter for this task (never to its opening lines alone), so a regulated business keeps its compliance and its business knowledge
         # without a larger request.
-        weights = [_PACK_WEIGHT.get(self.packs[pid].scope.level if self.packs[pid].scope else "", 1.0) for pid in eligible]
+        weights = [_PACK_WEIGHT.get(_level(self.packs[pid]), 1.0) for pid in eligible]
         remaining_weight = sum(weights)
         excerpted: list[str] = []
         cues = _cues(asset, extra_cues)
@@ -520,7 +572,11 @@ class ExpertiseIndex:
             pack = self.packs[pack_id]
             share = int(budget * weight / remaining_weight) if remaining_weight else 0
             remaining_weight -= weight
-            if share < 200:
+            mandatory = pack.scope is not None and pack.scope.level == "COMPLIANCE"
+            if mandatory:
+                # Mandatory guidance is never dropped for want of budget: its opening and its source-and-unknowns bullets are carried whatever the share.
+                share = max(share, _mandatory_length(pack.text))
+            if share < 200 and not mandatory:
                 continue
             body, partial = _excerpt(pack.text, share, cues)
             if not body.strip():
@@ -585,7 +641,7 @@ class ExpertiseIndex:
         chosen: list[Consulted] = []
         held: set[str] = set()
         for skill in ranked:
-            item = self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses, held, _words(signals.latest))
+            item = self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses, held, _cue_words(signals.latest))
             held.update(pack[0] for pack in item.packs)
             chosen.append(item)
         return chosen
