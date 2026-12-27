@@ -24,6 +24,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from professional_evaluation.wc229_acceptance_extension import (
+    BINDING_HEADER,
+    EXTRA_FIXTURES,
+    classify_existing,
+    extra_trace_rows,
+    story_binding,
+)
 from professional_evaluation.wc229_traceability import COMPETENCIES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -963,7 +970,8 @@ def build(research: Path) -> dict[str, str]:
     )
 
     out["csa-fixtures.csv"] = to_csv(
-        ["fixture_id", "title", "location_to_author", "shape", "owner_story"], [[k, *v] for k, v in FIXTURES.items()]
+        ["fixture_id", "title", "location_to_author", "shape", "owner_story"],
+        [[k, *v] for k, v in {**FIXTURES, **EXTRA_FIXTURES}.items()],
     )
 
     contract = CONTRACT.read_text(encoding="utf-8")
@@ -1057,6 +1065,9 @@ def build(research: Path) -> dict[str, str]:
                 "BOUND",
             ]
         )
+    extra_rows, polarity = extra_trace_rows()
+    trace.extend(extra_rows)
+    classify_existing(trace, polarity)
     out["csa-acceptance-traceability.csv"] = to_csv(
         [
             "test_id",
@@ -1077,6 +1088,7 @@ def build(research: Path) -> dict[str, str]:
         ],
         trace,
     )
+    out["story-acceptance-binding.csv"] = to_csv(BINDING_HEADER, story_binding(trace, polarity, story_req))
 
     plan = (research / "DMA-Research-Plan-v69.md").read_text(encoding="utf-8").splitlines()
     ver_rows = []

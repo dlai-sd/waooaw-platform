@@ -20,3 +20,14 @@ FX-ISO,Two-relationship isolation,tests/fixtures/business-platform/wc229/isolati
 FX-XMODEL,Cross-model arms,tests/fixtures/professional-evaluation/wc229/cross-model.json,"equal inputs, arms A, B, D with frozen configurations and input digests",P6.3
 FX-HARNESS,Harness runs,tests/fixtures/professional-evaluation/wc229/harness.json,"judge, cost-scope and interruption cases for the existing harness",P6.10
 FX-NONE,No fixture (unbound or superseded),none,retained open or replaced; no fixture is authored,P6.3
+FX-SKILLRUN,Skill composition runs,tests/fixtures/professional-runtime/wc229/skill-runs.json,"five T7 assignments with injected intermediate failures, expected recovery and held dependants",P1.8
+FX-EXPERT,Expertise asset set,tests/fixtures/digital-marketing-agent/wc229/expertise-assets.json,"assets in each status (DRAFT_NOT_REVIEWED, REVIEWED, ADMITTED, RETIRED) with digests and provenance; tone and refusal prompts",P1.9
+FX-CAMPAIGN,Campaign state sequences,tests/fixtures/business-platform/wc229/campaign-states.json,"item-state sets from briefed to closed with exceptions, edits, pauses and failed publications",P3.5
+FX-VERSION,Version pin and rollback set,tests/fixtures/business-platform/wc229/version-pins.json,"admitted skill and declaration versions, a changed payload, an in-flight publication and cost hold",P6.4
+FX-COSTEV,Cost event sets,tests/fixtures/billing/wc229/cost-events.json,"reservations with failed, retried, uncertain, late and overrun provider outcomes and thread rates",P6.7
+FX-LIFEBILL,Billing period sequences,tests/fixtures/billing/wc230/lifecycle-periods.json,"paid periods with termination, election, pause, suspension, skill removal, top-up and credit events at minute precision",WC230-S01
+FX-PAYSTORE,Payload store rows,tests/fixtures/business-platform/wc231/payload-store.sql,"lessons, hypotheses and outcomes in the ledger and the erasable store before and after migration",WC231-S01
+FX-CONSENT,Learning consent states,tests/fixtures/business-platform/wc231/consent.json,"grant, withdrawal and re-grant sequences per relationship",WC231-S04
+FX-EXPORT,Evidence export set,tests/fixtures/business-platform/wc231/export.json,"a relationship with evidence, lessons, predictions, results and facts",WC231-S05
+FX-GOAL,Goal revision set,tests/fixtures/business-platform/wc231/goals.json,"goals with revisions, populations, metrics, units, work items and windows",WC231-S08
+FX-PACING,Exposure pacing cases,tests/fixtures/billing/wc229/pacing.json,"plans with front-loaded launches, owner requests, duties and early termination at minute precision",P6.8

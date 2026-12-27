@@ -1815,6 +1815,86 @@
     }
   },
   "pwuPaise": 500,
+  "readBack": {
+    "RUNNER": {
+      "infraMarkedUpAndWatchReads100": {
+        "slackToCapPaise": 36143,
+        "withinCap": true,
+        "worstCaseCostPaise": 302840,
+        "worstCaseMarginPct": 64.26
+      },
+      "infraMarkedUpWatchReads100AndPaymentFee3pct": {
+        "slackToCapPaise": 26143,
+        "withinCap": true,
+        "worstCaseCostPaise": 312840,
+        "worstCaseMarginPct": 63.08
+      },
+      "infraShareMarkedUp18000": {
+        "slackToCapPaise": 64943,
+        "withinCap": true,
+        "worstCaseCostPaise": 274040,
+        "worstCaseMarginPct": 67.66
+      },
+      "modelAssumption": {
+        "slackToCapPaise": 67943,
+        "withinCap": true,
+        "worstCaseCostPaise": 271040,
+        "worstCaseMarginPct": 68.02
+      }
+    },
+    "STARTER": {
+      "infraMarkedUpAndWatchReads100": {
+        "slackToCapPaise": 2411,
+        "withinCap": true,
+        "worstCaseCostPaise": 167080,
+        "worstCaseMarginPct": 60.57
+      },
+      "infraMarkedUpWatchReads100AndPaymentFee3pct": {
+        "slackToCapPaise": -2589,
+        "withinCap": false,
+        "worstCaseCostPaise": 172080,
+        "worstCaseMarginPct": 59.39
+      },
+      "infraShareMarkedUp18000": {
+        "slackToCapPaise": 31211,
+        "withinCap": true,
+        "worstCaseCostPaise": 138280,
+        "worstCaseMarginPct": 67.37
+      },
+      "modelAssumption": {
+        "slackToCapPaise": 34211,
+        "withinCap": true,
+        "worstCaseCostPaise": 135280,
+        "worstCaseMarginPct": 68.07
+      }
+    },
+    "WINNER": {
+      "infraMarkedUpAndWatchReads100": {
+        "slackToCapPaise": 104266,
+        "withinCap": true,
+        "worstCaseCostPaise": 573700,
+        "worstCaseMarginPct": 66.15
+      },
+      "infraMarkedUpWatchReads100AndPaymentFee3pct": {
+        "slackToCapPaise": 84266,
+        "withinCap": true,
+        "worstCaseCostPaise": 593700,
+        "worstCaseMarginPct": 64.97
+      },
+      "infraShareMarkedUp18000": {
+        "slackToCapPaise": 133066,
+        "withinCap": true,
+        "worstCaseCostPaise": 544900,
+        "worstCaseMarginPct": 67.85
+      },
+      "modelAssumption": {
+        "slackToCapPaise": 136066,
+        "withinCap": true,
+        "worstCaseCostPaise": 541900,
+        "worstCaseMarginPct": 68.03
+      }
+    }
+  },
   "remedies": {
     "creditPerOwedPwuInclGstPaise": {
       "RUNNER": 2200,

@@ -858,6 +858,201 @@ def wbe_requirements() -> list[dict[str, str]]:
     ]
 
 
+def readback_sensitivity(pool: dict[str, Any]) -> dict[str, Any]:
+    """Read-back reconciliation: the repository sources differ from some model parameters. Each scenario shows the worst-case margin and cap slack at the unchanged provisional pool."""
+    out: dict[str, Any] = {}
+    infra_marked_up = 18000  # thread-catalog.md infra_share marked-up (INR 180 at a 10-customer baseline)
+    reads_catalog = 100  # trial-spend-rates.v1.json public-page observation read, assumed pending measurement
+    for name, t in TIERS.items():
+        p = pool[name]
+        net = p["netPaise"]
+        cap = p["capPaise"]
+        pool_cost = p["poolPwuPhase1And2"] * PWU_PAISE
+        base = p["fixedPaise"] + p["duties"]["total"] + pool_cost
+        reads_model = p["duties"]["dailyWatchReads"]
+        reads_alt = 30 * 12 * reads_catalog
+        scen = {
+            "modelAssumption": base,
+            "infraShareMarkedUp18000": base + (infra_marked_up - INFRA),
+            "infraMarkedUpAndWatchReads100": base + (infra_marked_up - INFRA) + (reads_alt - reads_model),
+            "infraMarkedUpWatchReads100AndPaymentFee3pct": base
+            + (infra_marked_up - INFRA)
+            + (reads_alt - reads_model)
+            + t["gross"] * 1 // 100,
+        }
+        out[name] = {
+            k: {
+                "worstCaseCostPaise": v,
+                "worstCaseMarginPct": round((net - v) * 100 / net, 2),
+                "slackToCapPaise": cap - v,
+                "withinCap": v <= cap,
+            }
+            for k, v in scen.items()
+        }
+    return out
+
+
+def assumptions_rows() -> list[list[str]]:
+    """Commercial assumptions register: every parameter, its value, class and source. Classes: MEASURED, CONFIGURED_RATE, AUTHORISED_CEILING, ESTIMATED, UNRESOLVED."""
+    return [
+        [
+            "minimum_margin_pct",
+            "60",
+            "FOUNDER_DECISION_UNRECORDED",
+            "Founder decision 2026-12-26; code seed 55 percent SEED_UNCONFIRMED (infrastructure/postgres/init/99zzzzzzzz-wc136-11-demo-pricing-baseline.sql:78); FA-025 records 55",
+            "Recording pending (WD-07)",
+        ],
+        [
+            "margin_basis",
+            "GST-exclusive revenue",
+            "CONFIGURED_RATE",
+            "src/billing-engine/markup/package_engine.py:127-148,272-288",
+            "Matches the Founder decision",
+        ],
+        [
+            "gst_rate_pct",
+            str(GST),
+            "CONFIGURED_RATE",
+            "src/billing-engine/invoicing/identity.py:20-21",
+            "Tax adviser confirms (WD-17)",
+        ],
+        ["sac", "9984", "CONFIGURED_RATE", "src/billing-engine/invoicing/identity.py:20-21", "Tax adviser confirms (WD-17)"],
+        [
+            "call_cost_paise",
+            str(CALL),
+            "ESTIMATED",
+            "src/digital-marketing-agent/contracts/trial-spend-rates.v1.json:5-18 (ASSUMED_PENDING_MEASUREMENT); catalogue-derived values are lower (llm_frontier_gemini 21 paise per 1K tokens, 6K tokens per call gives 126)",
+            "Conservative; replaced by measurement",
+        ],
+        [
+            "image_generation_paise",
+            str(IMAGE),
+            "CONFIGURED_RATE",
+            "architecture/reference/billing/thread-catalog.md image_gen_per_image marked-up 230",
+            "Thread Catalog activation needs Founder Action (WD-24)",
+        ],
+        [
+            "clip_paise",
+            str(CLIP),
+            "CONFIGURED_RATE",
+            "thread-catalog.md video_kling_clip marked-up 1725",
+            "Vendor not chosen (WD-26)",
+        ],
+        [
+            "avatar_minute_paise",
+            str(AVATAR_MIN),
+            "CONFIGURED_RATE",
+            "thread-catalog.md video_heygen_minute marked-up 1438",
+            "Vendor not chosen (WD-26)",
+        ],
+        ["whatsapp_window_paise", str(WA_WINDOW), "CONFIGURED_RATE", "thread-catalog.md whatsapp_window marked-up 70", ""],
+        [
+            "infra_share_paise",
+            str(INFRA),
+            "ESTIMATED",
+            "Model uses the raw INR 150; thread-catalog.md infra_share marked-up is 18000 (10-customer baseline)",
+            "Sensitivity in the model (readBack); cost floor under C-089 uses marked-up cost",
+        ],
+        [
+            "voice_plan_share_paise",
+            str(VOICE_PLAN),
+            "ESTIMATED",
+            "thread-catalog.md voice_elevenlabs_monthly marked-up 55000; FA-025 amortisation base 10 Winner customers gives 5500",
+            "Model is conservative (half the plan)",
+        ],
+        [
+            "observation_read_paise",
+            str(READ_PAISE),
+            "ESTIMATED",
+            "Model 20; trial-spend-rates.v1.json public-page read 100 (ASSUMED_PENDING_MEASUREMENT)",
+            "Sensitivity in the model; material for Starter",
+        ],
+        [
+            "payment_fee_pct",
+            str(PAYMENT_PCT),
+            "UNRESOLVED",
+            "No configured payment-processing rate found in the sources searched",
+            "Read-back from the payment provider agreement is needed",
+        ],
+        [
+            "refund_processing_cost",
+            "unknown",
+            "UNRESOLVED",
+            "No refund-cost rate found",
+            "Borne by the platform until counsel rules (WD-02)",
+        ],
+        [
+            "pwu_hold_price_paise",
+            str(PWU_PAISE),
+            "PROVISIONAL_ASSUMPTION",
+            "CBA weight rule; typed hold-only estimate parameter (WD-23)",
+            "Validate against measured cost",
+        ],
+        ["sizing_pct_of_cap", str(SIZING_PCT), "FOUNDER_APPROVED_METHOD_PROVISIONAL_VALUE", "WD-10", "Final quantities deferred"],
+        ["cost_cap_pct_of_net", str(CAP_PCT), "DERIVED", "100 minus the 60 percent floor", ""],
+        ["on_demand_reserve_pct", str(ON_DEMAND_RESERVE_PCT), "FOUNDER_APPROVED_DEFAULT", "WD-20", "Configurable"],
+        ["expected_use_pct", str(EXPECTED_USE_PCT), "ESTIMATED", "CBA model assumption", "Replaced by measurement"],
+        ["topup_contingency_pct", str(TOPUP_CONTINGENCY_PCT), "ESTIMATED", "CBA model assumption", "Replaced by measurement"],
+        [
+            "topup_price_pct_of_monthly_hire",
+            str(TOPUP_PRICE_PCT),
+            "FOUNDER_DECISION",
+            "ADR-066 section 8 (D7); WD-11",
+            "Configurable limit of two per period",
+        ],
+        ["d6_uplift_pct", str(D6_UPLIFT_PCT), "FOUNDER_DECISION", "ADR-066 section 9 (D6)", ""],
+        [
+            "payment_grace_days",
+            "7",
+            "CONFIGURED_RATE",
+            "infrastructure/postgres/init/99zzzzzzzz-wc136-11-demo-pricing-baseline.sql:78",
+            "Billing policy",
+        ],
+        [
+            "pause_window_days",
+            "30",
+            "CONFIGURED_RATE",
+            "src/billing-engine/payment/lifecycle_policy.py:7-12",
+            "Refund policy says 3 months: counsel",
+        ],
+        [
+            "dma_package_prices",
+            "none live",
+            "UNRESOLVED",
+            "Only the illustrative INR 2,000 Starter (ILLUSTRATIVE_NOT_FOR_SALE) is seeded; FA-025 lists INR 999, 1,999, 3,499 (not evidence of a live sale)",
+            "Package approval deferred (WD-15)",
+        ],
+        [
+            "measured_costs",
+            "none",
+            "UNRESOLVED",
+            "No measured actual cost found for inference, media, vision, storage, communications, payment or refunds",
+            "Measurement is a later gate; no cost incurred to obtain it",
+        ],
+        [
+            "minimum_model_tier_costs",
+            "not configured",
+            "UNRESOLVED",
+            "ADR-024 routing exists; no per-tier cost schedule found",
+            "Continuity floor test needs it (WD-18)",
+        ],
+    ]
+
+
+def assumptions_csv() -> str:
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(["parameter", "value", "class", "source", "status_or_consequence"])
+    writer.writerows(assumptions_rows())
+    return buffer.getvalue()
+
+
+ASSUMPTIONS_CSV = ROOT / "validation/evidence/wc229/registers/commercial-assumptions-register.csv"
+
+
 def build(research: Path) -> dict[str, Any]:
     pool = pool_sizes()
     alloc = allocations(pool)
@@ -877,6 +1072,7 @@ def build(research: Path) -> dict[str, Any]:
         "d6Basis": d6_basis(pool),
         "costAccounting": cost_accounting(),
         "continuityCosts": continuity_costs(pool),
+        "readBack": readback_sensitivity(pool),
         "automaticAttempts": AUTO_ATTEMPTS,
         "remedies": credits_by_work_state(pool),
         "stress": stress(pool),
@@ -939,7 +1135,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         RESULT.write_text(text, encoding="utf-8")
         EXPERTISE_CSV.write_text(expertise_csv(), encoding="utf-8")
-        print("wrote model and expertise register")
+        ASSUMPTIONS_CSV.write_text(assumptions_csv(), encoding="utf-8")
+        print("wrote model, expertise register and assumptions register")
         return 0
     if args.check_doc:
         problems = check_doc(model)
@@ -950,6 +1147,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if not EXPERTISE_CSV.exists() or EXPERTISE_CSV.read_text(encoding="utf-8") != expertise_csv():
         print("STALE expertise register")
+        return 1
+    if not ASSUMPTIONS_CSV.exists() or ASSUMPTIONS_CSV.read_text(encoding="utf-8") != assumptions_csv():
+        print("STALE assumptions register")
         return 1
     print("model current")
     return 0

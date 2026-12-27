@@ -17,6 +17,9 @@ import re
 import sys
 from pathlib import Path
 
+from professional_evaluation.wc229_founder_record import HEADER as RECORD_HEADER
+from professional_evaluation.wc229_founder_record import RECORD, record_rows
+
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "validation/evidence/wc229"
 REG = EV / "registers"
@@ -395,6 +398,10 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(problems))
         return 1
     csv_text = to_csv(["historical_id", "source", "title", "status", "canonical_ids", "note"], cross)
+    record_text = to_csv(RECORD_HEADER, record_rows())
+    if {r["id"] for r in reg} != set(RECORD):
+        print("founder record ids differ from the register")
+        return 1
     generated = blocks(reg, cross)
     text = PACKAGE.read_text(encoding="utf-8")
     head, rest = text.split(BEGIN, 1)
@@ -402,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
     new_text = head + generated + tail
     if args.write:
         (REG / "founder-decision-crosswalk.csv").write_text(csv_text, encoding="utf-8")
+        (REG / "founder-decision-record.csv").write_text(record_text, encoding="utf-8")
         PACKAGE.write_text(new_text, encoding="utf-8")
         print(f"wrote {len(reg)} decisions and {len(cross)} crosswalk rows")
         return 0
@@ -410,7 +418,12 @@ def main(argv: list[str] | None = None) -> int:
         if (REG / "founder-decision-crosswalk.csv").exists()
         else ""
     )
-    if current != csv_text or text != new_text:
+    rec_current = (
+        (REG / "founder-decision-record.csv").read_text(encoding="utf-8")
+        if (REG / "founder-decision-record.csv").exists()
+        else ""
+    )
+    if current != csv_text or rec_current != record_text or text != new_text:
         print("STALE")
         return 1
     print(f"current: {len(reg)} decisions, {len(cross)} crosswalk rows, no duplicates")
