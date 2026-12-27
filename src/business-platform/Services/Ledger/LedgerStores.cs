@@ -37,7 +37,32 @@ public interface ILedgerStore
         CancellationToken ct
     );
 
+    /// <summary>Lessons that may be used: erased lessons, and lessons hidden by a withdrawn or missing consent when the gate is on, are not returned.</summary>
     Task<IReadOnlyList<LessonRecord>> LessonsAsync(LedgerScope scope, CancellationToken ct);
+
+    /// <summary>The evidence export: every lesson of the relationship, an erased one shown as erased with no text.</summary>
+    Task<IReadOnlyList<LessonRecord>> LessonsForExportAsync(LedgerScope scope, CancellationToken ct);
+
+    /// <summary>ERASED, ALREADY_ERASED, NOT_FOUND or LEGACY_INLINE_TEXT (a lesson whose text is still in the append-only ledger row cannot be erased selectively).</summary>
+    Task<string> EraseLessonAsync(
+        LedgerScope scope,
+        string lessonId,
+        string reason,
+        string requestedBy,
+        CancellationToken ct
+    );
+
+    Task RecordLearningConsentAsync(
+        LedgerScope scope,
+        string state,
+        string recordedBy,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<LearningConsentEvent>> LearningConsentEventsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
 
     /// <summary>Public benchmark rows. They hold no customer data and have no relationship.</summary>
     Task<IReadOnlyList<BenchmarkRow>> BenchmarksAsync(
@@ -55,6 +80,9 @@ public sealed class InMemoryLedgerStore : ILedgerStore
     private readonly List<(LedgerScope Scope, ResultRecord Row)> results = [];
     private readonly List<(LedgerScope Scope, ReconciliationRecord Row)> reconciliations = [];
     private readonly List<(LedgerScope Scope, LessonRecord Row)> lessons = [];
+    private readonly HashSet<(LedgerScope Scope, string LessonId)> erasedLessons = [];
+    private readonly List<(LedgerScope Scope, LearningConsentEvent Row)> consents = [];
+    private long consentEpoch;
     private readonly List<BenchmarkRow> benchmarks = [];
 
     public void AddBenchmark(BenchmarkRow row)
@@ -118,6 +146,8 @@ public sealed class InMemoryLedgerStore : ILedgerStore
     {
         lock (gate)
         {
+            if (EnforceConsent && !ConsentGranted(scope))
+                return Task.FromResult(false);
             if (lessons.Any(pair => pair.Row.LessonId == row.LessonId))
                 return Task.FromResult(false);
             lessons.Add((scope, row));
@@ -143,7 +173,91 @@ public sealed class InMemoryLedgerStore : ILedgerStore
     public Task<IReadOnlyList<LessonRecord>> LessonsAsync(
         LedgerScope scope,
         CancellationToken ct
-    ) => Task.FromResult(Read(lessons, scope, row => row.CreatedAt));
+    )
+    {
+        lock (gate)
+        {
+            var allowed = !EnforceConsent || ConsentGranted(scope);
+            return Task.FromResult<IReadOnlyList<LessonRecord>>(
+                allowed
+                    ? Read(lessons, scope, row => row.CreatedAt)
+                        .Where(row => !erasedLessons.Contains((scope, row.LessonId)))
+                        .ToArray()
+                    : []
+            );
+        }
+    }
+
+    public Task<IReadOnlyList<LessonRecord>> LessonsForExportAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<LessonRecord>>(
+                Read(lessons, scope, row => row.CreatedAt)
+                    .Select(row =>
+                        erasedLessons.Contains((scope, row.LessonId))
+                            ? row with
+                            {
+                                Text = string.Empty,
+                                Hypothesis = null,
+                                Outcome = null,
+                                Erased = true,
+                            }
+                            : row
+                    )
+                    .ToArray()
+            );
+    }
+
+    public Task<string> EraseLessonAsync(
+        LedgerScope scope,
+        string lessonId,
+        string reason,
+        string requestedBy,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            if (!lessons.Any(pair => pair.Scope == scope && pair.Row.LessonId == lessonId))
+                return Task.FromResult("NOT_FOUND");
+            return Task.FromResult(erasedLessons.Add((scope, lessonId)) ? "ERASED" : "ALREADY_ERASED");
+        }
+    }
+
+    public Task RecordLearningConsentAsync(
+        LedgerScope scope,
+        string state,
+        string recordedBy,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            consents.Add(
+                (scope, new LearningConsentEvent(state, ++consentEpoch, recordedBy, DateTimeOffset.UtcNow))
+            );
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<LearningConsentEvent>> LearningConsentEventsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<LearningConsentEvent>>(
+                consents.Where(pair => pair.Scope == scope).Select(pair => pair.Row).OrderBy(e => e.Epoch).ToArray()
+            );
+    }
+
+    /// <summary>When true, a relationship without a granted latest consent event has no usable lessons (the in-memory twin of the database gate).</summary>
+    public bool EnforceConsent { get; set; }
+
+    private bool ConsentGranted(LedgerScope scope) =>
+        consents.Where(pair => pair.Scope == scope).OrderByDescending(pair => pair.Row.Epoch).FirstOrDefault().Row?.State
+        == "GRANTED";
 
     public Task<IReadOnlyList<BenchmarkRow>> BenchmarksAsync(
         string domain,
@@ -181,7 +295,8 @@ public sealed class InMemoryLedgerStore : ILedgerStore
     }
 }
 
-public sealed class PostgresLedgerStore(string connectionString) : ILedgerStore
+public sealed class PostgresLedgerStore(string connectionString, bool lessonPayloadStore = false)
+    : ILedgerStore
 {
     private async Task<T> InScopeAsync<T>(
         LedgerScope scope,
@@ -313,24 +428,77 @@ public sealed class PostgresLedgerStore(string connectionString) : ILedgerStore
             scope,
             async (connection, transaction) =>
             {
+                if (lessonPayloadStore)
+                {
+                    await using var allowed = Command(
+                        connection,
+                        transaction,
+                        "SELECT business.wc231_learning_allowed(@t,@r)",
+                        scope
+                    );
+                    if (await allowed.ExecuteScalarAsync(ct) is not true)
+                        return false;
+                }
+                var payloadRef = lessonPayloadStore ? Guid.NewGuid() : (Guid?)null;
                 await using var insert = Command(
                     connection,
                     transaction,
-                    "INSERT INTO business.ledger_lessons (lesson_id, tenant_id, relationship_id, skill_id, lesson_text, hypothesis, outcome, created_from_reconciliation_id, created_at) "
-                        + "VALUES (@id,@t,@r,@skill,@text,@hyp,@out,@rec,@at) ON CONFLICT DO NOTHING",
+                    "INSERT INTO business.ledger_lessons (lesson_id, tenant_id, relationship_id, skill_id, lesson_text, hypothesis, outcome, created_from_reconciliation_id, created_at"
+                        + (lessonPayloadStore ? ", payload_ref_id) " : ") ")
+                        + "VALUES (@id,@t,@r,@skill,@text,@hyp,@out,@rec,@at"
+                        + (lessonPayloadStore ? ",@ref) ON CONFLICT DO NOTHING" : ") ON CONFLICT DO NOTHING"),
                     scope
                 );
                 insert.Parameters.AddWithValue("id", row.LessonId);
                 insert.Parameters.AddWithValue("skill", row.SkillId);
-                insert.Parameters.AddWithValue("text", row.Text);
-                insert.Parameters.AddWithValue("hyp", (object?)row.Hypothesis ?? DBNull.Value);
-                insert.Parameters.AddWithValue("out", (object?)row.Outcome ?? DBNull.Value);
+                insert.Parameters.AddWithValue(
+                    "text",
+                    payloadRef is null ? row.Text : (object)DBNull.Value
+                );
+                insert.Parameters.AddWithValue(
+                    "hyp",
+                    payloadRef is null ? (object?)row.Hypothesis ?? DBNull.Value : DBNull.Value
+                );
+                insert.Parameters.AddWithValue(
+                    "out",
+                    payloadRef is null ? (object?)row.Outcome ?? DBNull.Value : DBNull.Value
+                );
                 insert.Parameters.AddWithValue(
                     "rec",
                     (object?)row.CreatedFromReconciliationId ?? DBNull.Value
                 );
                 insert.Parameters.AddWithValue("at", row.CreatedAt);
-                return await insert.ExecuteNonQueryAsync(ct) > 0;
+                if (payloadRef is not null)
+                    insert.Parameters.AddWithValue("ref", NpgsqlTypes.NpgsqlDbType.Uuid, payloadRef.Value);
+                if (await insert.ExecuteNonQueryAsync(ct) == 0)
+                    return false;
+                if (payloadRef is not null)
+                {
+                    // The digest lives only in the erasable payload, so erasing the payload erases it too.
+                    await using var payload = Command(
+                        connection,
+                        transaction,
+                        "INSERT INTO payload_store.lesson_payloads (payload_ref_id, tenant_id, relationship_id, lesson_id, lesson_text, hypothesis, outcome, text_digest, created_at) "
+                            + "VALUES (@ref,@t,@r,@id,@text,@hyp,@out,@digest,@at)",
+                        scope
+                    );
+                    payload.Parameters.AddWithValue("ref", payloadRef.Value);
+                    payload.Parameters.AddWithValue("id", row.LessonId);
+                    payload.Parameters.AddWithValue("text", row.Text);
+                    payload.Parameters.AddWithValue("hyp", (object?)row.Hypothesis ?? DBNull.Value);
+                    payload.Parameters.AddWithValue("out", (object?)row.Outcome ?? DBNull.Value);
+                    payload.Parameters.AddWithValue(
+                        "digest",
+                        Convert.ToHexString(
+                            System.Security.Cryptography.SHA256.HashData(
+                                System.Text.Encoding.UTF8.GetBytes(row.Text)
+                            )
+                        )
+                    );
+                    payload.Parameters.AddWithValue("at", row.CreatedAt);
+                    await payload.ExecuteNonQueryAsync(ct);
+                }
+                return true;
             },
             ct
         );
@@ -451,30 +619,129 @@ public sealed class PostgresLedgerStore(string connectionString) : ILedgerStore
     public Task<IReadOnlyList<LessonRecord>> LessonsAsync(
         LedgerScope scope,
         CancellationToken ct
+    ) => ReadLessonsAsync(scope, forExport: false, ct);
+
+    public Task<IReadOnlyList<LessonRecord>> LessonsForExportAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) => ReadLessonsAsync(scope, forExport: true, ct);
+
+    private Task<IReadOnlyList<LessonRecord>> ReadLessonsAsync(
+        LedgerScope scope,
+        bool forExport,
+        CancellationToken ct
     ) =>
         InScopeAsync<IReadOnlyList<LessonRecord>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                var sql = lessonPayloadStore
+                    ? "SELECT l.lesson_id, l.skill_id, COALESCE(p.lesson_text, l.lesson_text, ''), COALESCE(p.hypothesis, l.hypothesis), COALESCE(p.outcome, l.outcome), "
+                        + "l.created_from_reconciliation_id, l.created_at, "
+                        + "EXISTS (SELECT 1 FROM business.ledger_lesson_erasure_events e WHERE e.tenant_id=l.tenant_id AND e.relationship_id=l.relationship_id AND e.lesson_id=l.lesson_id), "
+                        + "(l.payload_ref_id IS NOT NULL AND p.lesson_text IS NOT NULL) OR (l.payload_ref_id IS NULL AND l.lesson_text IS NOT NULL AND business.wc231_learning_allowed(l.tenant_id, l.relationship_id)) "
+                        + "FROM business.ledger_lessons l LEFT JOIN payload_store.lesson_payloads p ON p.payload_ref_id = l.payload_ref_id "
+                        + "WHERE l.tenant_id=@t AND l.relationship_id=@r ORDER BY l.created_at, l.lesson_id"
+                    : "SELECT lesson_id, skill_id, lesson_text, hypothesis, outcome, created_from_reconciliation_id, created_at, false, true "
+                        + "FROM business.ledger_lessons WHERE tenant_id=@t AND relationship_id=@r ORDER BY created_at, lesson_id";
+                await using var select = Command(connection, transaction, sql, scope);
+                var rows = new List<LessonRecord>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                {
+                    var erased = reader.GetBoolean(7);
+                    if (!forExport && (erased || !reader.GetBoolean(8)))
+                        continue;
+                    rows.Add(
+                        new LessonRecord(
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            erased ? string.Empty : reader.GetString(2),
+                            erased || reader.IsDBNull(3) ? null : reader.GetString(3),
+                            erased || reader.IsDBNull(4) ? null : reader.GetString(4),
+                            reader.IsDBNull(5) ? null : reader.GetString(5),
+                            reader.GetFieldValue<DateTimeOffset>(6),
+                            erased
+                        )
+                    );
+                }
+                return rows;
+            },
+            ct
+        );
+
+    public Task<string> EraseLessonAsync(
+        LedgerScope scope,
+        string lessonId,
+        string reason,
+        string requestedBy,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var erase = Command(
+                    connection,
+                    transaction,
+                    "SELECT business.wc231_erase_lesson(@t,@r,@lesson,@reason,@by)",
+                    scope
+                );
+                erase.Parameters.AddWithValue("lesson", lessonId);
+                erase.Parameters.AddWithValue("reason", reason);
+                erase.Parameters.AddWithValue("by", requestedBy);
+                return (string)(await erase.ExecuteScalarAsync(ct))!;
+            },
+            ct
+        );
+
+    public Task RecordLearningConsentAsync(
+        LedgerScope scope,
+        string state,
+        string recordedBy,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.learning_consent_events (tenant_id, relationship_id, state, recorded_by) VALUES (@t,@r,@state,@by)",
+                    scope
+                );
+                insert.Parameters.AddWithValue("state", state);
+                insert.Parameters.AddWithValue("by", recordedBy);
+                await insert.ExecuteNonQueryAsync(ct);
+                return true;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<LearningConsentEvent>> LearningConsentEventsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyList<LearningConsentEvent>>(
             scope,
             async (connection, transaction) =>
             {
                 await using var select = Command(
                     connection,
                     transaction,
-                    "SELECT lesson_id, skill_id, lesson_text, hypothesis, outcome, created_from_reconciliation_id, created_at "
-                        + "FROM business.ledger_lessons WHERE tenant_id=@t AND relationship_id=@r ORDER BY created_at, lesson_id",
+                    "SELECT state, epoch, recorded_by, recorded_at FROM business.learning_consent_events WHERE tenant_id=@t AND relationship_id=@r ORDER BY epoch",
                     scope
                 );
-                var rows = new List<LessonRecord>();
+                var rows = new List<LearningConsentEvent>();
                 await using var reader = await select.ExecuteReaderAsync(ct);
                 while (await reader.ReadAsync(ct))
                     rows.Add(
-                        new LessonRecord(
+                        new LearningConsentEvent(
                             reader.GetString(0),
-                            reader.GetString(1),
+                            reader.GetInt64(1),
                             reader.GetString(2),
-                            reader.IsDBNull(3) ? null : reader.GetString(3),
-                            reader.IsDBNull(4) ? null : reader.GetString(4),
-                            reader.IsDBNull(5) ? null : reader.GetString(5),
-                            reader.GetFieldValue<DateTimeOffset>(6)
+                            reader.GetFieldValue<DateTimeOffset>(3)
                         )
                     );
                 return rows;

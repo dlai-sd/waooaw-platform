@@ -25,7 +25,10 @@ public static class Wc213BRegistration
         services.AddSingleton<IObservationFactSource>(_ => new PostgresObservationFactSource(
             connection
         ));
-        services.AddSingleton<ILedgerStore>(_ => new PostgresLedgerStore(connection));
+        services.AddSingleton<ILedgerStore>(_ => new PostgresLedgerStore(
+            connection,
+            configuration.GetValue<bool>("SkillEngine:LessonPayloadStoreEnabled")
+        ));
         services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
         services.AddSingleton<ContextFactWriter>();
         services.AddScoped<ContextReadService>();
