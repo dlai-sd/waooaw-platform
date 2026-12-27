@@ -131,6 +131,10 @@ lives; PR's observation handler reaches it through a BP internal route and the g
 | No pause without a CE decision under any condition | Leaves spend running when the platform is least able to say so; the cap alone is a blunt bound |
 | Pause under any CE outage including a discretionary owner pause | Stretches the Emergency Stop precedent beyond the halt already latched |
 
+## Accepted amendment (2026-12-27)
+
+Addendum 1 (capability admission procedure) was accepted by the Founder on 2026-12-27: `adr/ADR-069-addendum-1-capability-admission-and-consent-controls.md`. It admits no capability.
+
 ## Consequences
 
 - One addendum covers five executors; each still builds behind its own flag with a fake provider client first.

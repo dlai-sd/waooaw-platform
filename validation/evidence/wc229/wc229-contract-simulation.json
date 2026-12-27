@@ -187,7 +187,7 @@
       }
     }
   },
-  "contractSha256": "d697d53f46b5956766b400c0306dee0a1ed0ec5b9c2f0d9d55f2337ab616014a",
+  "contractSha256": "dcdb44909556121a589963a3e3f71740e422d4ddf07946b3a6c9d3361c5d9f10",
   "failures": 0,
   "faultInjection": [
     {
@@ -232,7 +232,7 @@
       "status": "PASS"
     }
   ],
-  "ledgerContractDigest": "d697d53f46b5956766b400c0306dee0a1ed0ec5b9c2f0d9d55f2337ab616014a",
+  "ledgerContractDigest": "dcdb44909556121a589963a3e3f71740e422d4ddf07946b3a6c9d3361c5d9f10",
   "ledgerDigestMatchesContract": true,
   "limits": "Contract simulation only: authored fixtures, a reference gate and arithmetic. It is not production qualification, runtime evidence or proof of customer uplift. No model, provider, scheduler, ledger or billing service was invoked.",
   "registerChecks": [

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-229
 contract_path: work-contracts/WC-229-dma-professional-competency-upgrade.md
-contract_digest: d697d53f46b5956766b400c0306dee0a1ed0ec5b9c2f0d9d55f2337ab616014a
+contract_digest: dcdb44909556121a589963a3e3f71740e422d4ddf07946b3a6c9d3361c5d9f10
 implementation_scope: true
 result: PLANNED
 
