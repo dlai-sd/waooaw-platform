@@ -16,7 +16,15 @@ from fetch_auth import TokenVerifier, UnauthorizedError
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from safe_fetch import HOST_BUCKET_CAPACITY, HOST_BUCKET_REFILL_PER_MINUTE, HOST_INTERVAL_SECONDS, HostBucket, RefusedError, SafeFetcher, url_digest
+from safe_fetch import (
+    HOST_BUCKET_CAPACITY,
+    HOST_BUCKET_REFILL_PER_MINUTE,
+    HOST_INTERVAL_SECONDS,
+    HostBucket,
+    RefusedError,
+    SafeFetcher,
+    url_digest,
+)
 
 logger = logging.getLogger("safe-fetch-worker")
 MAX_CONCURRENT = 20
@@ -31,7 +39,7 @@ class FetchRequest(BaseModel):
     robots: bool = True
 
 
-def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
+def create_app(verifier: TokenVerifier, fetcher: SafeFetcher, text_mode: bool = False) -> FastAPI:
     app = FastAPI(title="WAOOAW safe fetch worker", docs_url=None, redoc_url=None, openapi_url=None)
     state = {"active": 0}
 
@@ -80,6 +88,48 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
         )
         return payload
 
+    if text_mode:
+
+        @app.post("/v1/read-text")
+        def read_text(body: FetchRequest, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+            """Visible text of one public page for reading and quoting. Off unless the deployment turns it on; needs a token made for this purpose."""
+            digest = url_digest(body.url)
+            try:
+                if not authorization or not authorization.startswith("Bearer "):
+                    raise UnauthorizedError
+                claims = verifier.verify(authorization[7:], digest)
+                if claims.get("purpose") != "knowledge-text":
+                    raise UnauthorizedError
+            except UnauthorizedError:
+                raise HTTPException(status_code=401, detail="unauthorized") from None
+            if state["active"] >= MAX_CONCURRENT:
+                raise HTTPException(status_code=429, detail="busy")
+            state["active"] += 1
+            try:
+                page = fetcher.read_text(body.url)
+                payload = {
+                    "requestId": body.request_id,
+                    "status": "ok",
+                    "text": page.text,
+                    "title": page.title,
+                    "properties": page.properties,
+                    "lastModified": page.last_modified,
+                }
+                outcome, reason = "ok", None
+            except RefusedError as refusal:
+                outcome, reason = "refused", refusal.reason
+                payload = {"requestId": body.request_id, "status": "refused", "reason": refusal.reason}
+            finally:
+                state["active"] -= 1
+            logger.info(
+                "read-text host=%s path_hash=%s outcome=%s reason=%s",
+                re.sub(r"[^a-z0-9.-]", "_", (urlsplit(body.url).hostname or "").lower())[:253],
+                digest[-16:],
+                outcome,
+                re.sub(r"[^A-Za-z0-9_.:-]", "_", str(reason))[:100] if reason else None,
+            )
+            return payload
+
     return app
 
 
@@ -100,4 +150,5 @@ def build_from_environment() -> FastAPI:  # pragma: no cover
             host_interval=interval,
             bucket=bucket,
         ),
+        text_mode=os.environ.get("SAFE_FETCH_TEXT_MODE", "").strip() == "true",
     )  # type: ignore[arg-type]

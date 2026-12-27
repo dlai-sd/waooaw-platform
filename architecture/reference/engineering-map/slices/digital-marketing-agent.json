@@ -479,9 +479,19 @@
    "lines": 130
   },
   {
+   "path": "src/digital-marketing-agent/contracts/employed-capabilities.v1.json",
+   "sha": "6a7ce640bf9230ee",
+   "lines": 16
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json",
    "sha": "23bd681e65b3d3b3",
    "lines": 525
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/engagement-texts.v1.json",
+   "sha": "73013a16271af3e6",
+   "lines": 33
   },
   {
    "path": "src/digital-marketing-agent/contracts/experience-components.v1.json",
@@ -514,6 +524,11 @@
    "lines": 22
   },
   {
+   "path": "src/digital-marketing-agent/contracts/knowledge-policy.v1.json",
+   "sha": "ec293583364e5fa8",
+   "lines": 35
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/outcome-contract.v1.json",
    "sha": "7c28f88caf5407b0",
    "lines": 22
@@ -525,8 +540,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/planner-declaration.v1.json",
-   "sha": "0e797ed298b95e18",
-   "lines": 458
+   "sha": "41eda74a15e12d03",
+   "lines": 514
   },
   {
    "path": "src/digital-marketing-agent/contracts/planning-contract.v1.json",
@@ -1297,6 +1312,11 @@
    "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
    "sha": "3f40a693a7fd97f0",
    "lines": 1940
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/skill-expertise.v1.json",
+   "sha": "8ea66b0cf34f6d91",
+   "lines": 68
   },
   {
    "path": "src/digital-marketing-agent/contracts/tool-declarations.v1.json",

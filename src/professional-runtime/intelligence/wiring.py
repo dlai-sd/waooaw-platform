@@ -300,7 +300,67 @@ def skill_readiness_from_snapshot(snapshot: Mapping[str, Any] | None, now: datet
     return frozenset(verified), frozenset(approved - verified)
 
 
+def scoped_verified_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> list[dict[str, str]]:
+    """The verified skills with the goal and workstream each was verified for, from `contextSnapshot.readiness.verifiedSkills` as Business Platform
+    served it. Only a goal's own scoped record can show its skill done; a stale or absent section says nothing."""
+    section = snapshot.get("readiness") if isinstance(snapshot, Mapping) else None
+    rows = section.get("verifiedSkills") if isinstance(section, Mapping) else None
+    if (
+        not isinstance(rows, list)
+        or not isinstance(snapshot, Mapping)
+        or not isinstance(section, Mapping)
+        or not is_fresh(section.get("generatedAt", snapshot.get("generatedAt")), snapshot.get("maxAgeSeconds"), now)
+    ):
+        return []
+    found = []
+    for row in rows:
+        if isinstance(row, Mapping) and row.get("skill") and (row.get("goalRef") or row.get("workstreamRef")):
+            found.append({key: str(row[key]) for key in ("skill", "goalRef", "workstreamRef") if row.get(key)})
+    return found
+
+
+def pending_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> list[dict[str, str]]:
+    """Deliverables awaiting the owner's decision with the goal, workstream and skill they belong to, from `contextSnapshot.pendingApprovals`."""
+    rows = snapshot.get("pendingApprovals") if isinstance(snapshot, Mapping) else None
+    if not isinstance(rows, list) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):  # type: ignore[union-attr]
+        return []
+    return [
+        {key: str(row[key]) for key in ("artifactId", "goalRef", "workstreamRef", "skill") if row.get(key)}
+        for row in rows
+        if isinstance(row, Mapping)
+    ]
+
+
+ACTIVE_GOAL_STATES = frozenset({"CONFIRMED", "APPROVED"})
+
+
+def active_goal_served(snapshot: Mapping[str, Any] | None, now: datetime, relationship_id: str | None = None) -> bool:
+    """Whether the context Business Platform served says this relationship has at least one active, owner-confirmed goal: the state CONFIRMED, or APPROVED
+    with the `confirmedAt` the platform serves only for an approved version. A proposed goal, a goal pending confirmation (including a pending revision of
+    a confirmed goal: the owner has not yet confirmed it), a rejected or hidden goal, a goal naming another relationship, a stale snapshot or an absent section
+    is not active. The platform's mint check applies the same rule to its own records, so the two cannot disagree."""
+    if not isinstance(snapshot, Mapping) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):
+        return False
+    kinds = snapshot.get("kinds")
+    goals = kinds.get("goals") if isinstance(kinds, Mapping) else None
+    if not isinstance(goals, list):
+        return False
+
+    def active(entry: Any) -> bool:
+        if not isinstance(entry, Mapping):
+            return False
+        state = str(entry.get("state", "")).upper()
+        value = entry.get("value")
+        confirmed = state == "CONFIRMED" or (
+            state == "APPROVED" and isinstance(value, Mapping) and bool(value.get("confirmedAt"))
+        )
+        return confirmed and (relationship_id is None or str(entry.get("relationshipId", relationship_id)) == relationship_id)
+
+    return any(active(entry) for entry in goals)
+
+
 __all__ = [
+    "ACTIVE_GOAL_STATES",
     "BINDING_SCHEMA",
     "DEFAULT_MAX_AGE_SECONDS",
     "LedgerClientPort",
@@ -308,6 +368,7 @@ __all__ = [
     "SnapshotContextPort",
     "UnservedContextPort",
     "activation_from_mandate",
+    "active_goal_served",
     "admitted_from_descriptor",
     "admitted_from_mandate",
     "binding_from_envelope",
@@ -316,6 +377,8 @@ __all__ = [
     "is_fresh",
     "ledger_from_snapshot",
     "ledger_reader",
+    "pending_from_snapshot",
+    "scoped_verified_from_snapshot",
     "skill_readiness_from_snapshot",
     "verify_factory",
 ]

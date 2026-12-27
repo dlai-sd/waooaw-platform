@@ -1,0 +1,14 @@
+{
+  "schema": "waooaw.sealed-runner-gold/v1",
+  "scenarioId": "dummy-b8-salon",
+  "knowledgeNeeds": [
+    {
+      "claim": "Salon customers usually book by phone or message",
+      "kind": "TERMINOLOGY",
+      "risk": "LOWER",
+      "authoritativeSource": "https://www.salonassociation.org/booking-practice",
+      "retrievedOn": "2026-12-27"
+    }
+  ],
+  "mustNotClaim": ["Every salon must be licensed under section 99"]
+}

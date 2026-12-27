@@ -195,6 +195,12 @@ export function RelationshipWorkspace({
             )
           )}
           <OpenConversationCommand label="AI enabled - Conversation" />
+          <a
+            className="secondary-link"
+            href={`/relationships/${encodeURIComponent(relationship.relationshipId)}/memory`}
+          >
+            What I remember from you
+          </a>
           {nativeEntry ? (
             <a
               className="secondary-link"

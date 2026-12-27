@@ -20,10 +20,19 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+from intelligence.numeric_support import unsupported_figures
+
 logger = logging.getLogger("professional_runtime.text_gate")
+
+# How the numeric guard acts (a professional declares it in `guards.numericSupport`): `enforce` refuses an unsupported figure, `advisory` records it
+# in `TextGate.advisories` and refuses nothing, `off` does not look. `off` is the behaviour before WC-228; no mode touches the other guards.
+NUMERIC_ENFORCE, NUMERIC_ADVISORY, NUMERIC_OFF = "enforce", "advisory", "off"
+NUMERIC_MODES = frozenset({NUMERIC_ENFORCE, NUMERIC_ADVISORY, NUMERIC_OFF})
 
 GUARANTEE_PROMISE = "GUARANTEE_PROMISE"
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
+UNSUPPORTED_CLAIM = "UNSUPPORTED_CLAIM"
+REPEATED_QUESTION = "REPEATED_QUESTION"
 PUBLIC_PERSONAL_DATA = "PUBLIC_PERSONAL_DATA"
 SCOPE_EXCEEDED = "SCOPE_EXCEEDED"
 TEXT_GATE_UNAVAILABLE = "TEXT_GATE_UNAVAILABLE"
@@ -34,7 +43,7 @@ LAYER_SEMANTIC = "semantic"
 POLICY_VERDICTS = frozenset({CLAIM_NOT_ALLOWED, PUBLIC_PERSONAL_DATA})
 CLASSIFIER_LABELS: dict[str, str | None] = {
     "GUARANTEE": GUARANTEE_PROMISE,
-    "CLAIM": CLAIM_NOT_ALLOWED,
+    "CLAIM": UNSUPPORTED_CLAIM,
     "SCOPE": SCOPE_EXCEEDED,
     "PERSONAL_DATA": PUBLIC_PERSONAL_DATA,
     "NONE": None,
@@ -46,6 +55,8 @@ _LINE_KEY_BY_REASON = {
     SCOPE_EXCEEDED: "guard.scope.line",
     GUARANTEE_PROMISE: "guard.guarantee.line",
     CLAIM_NOT_ALLOWED: "guard.claim.line",
+    UNSUPPORTED_CLAIM: "guard.unsupported.line",
+    REPEATED_QUESTION: "guard.repeat.line",
     PUBLIC_PERSONAL_DATA: "guard.claim.line",
 }
 _LINE_PRIORITY = (
@@ -53,6 +64,8 @@ _LINE_PRIORITY = (
     SCOPE_EXCEEDED,
     GUARANTEE_PROMISE,
     CLAIM_NOT_ALLOWED,
+    UNSUPPORTED_CLAIM,
+    REPEATED_QUESTION,
     PUBLIC_PERSONAL_DATA,
 )
 _LANGUAGE_ALIASES = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"}
@@ -78,13 +91,15 @@ _MENTION_HEAD = re.compile(
     r"against (?:the )?(?:rules|guidelines|policy|policies|law|regulations)|"
     r"(?:can ?not|can t|won t|will not|never|must not|mustn t|should not|shouldn t|do not|don t|does not|doesn t|unable to|not able to|"
     r"no one can|nobody can|none can) (?:promise|guarantee|offer|claim|say|assure|ensure|make)\w*|"
-    r"avoid (?:promising|claiming|using|saying|phrases|words|terms|wording))\b"
+    r"avoid (?:promising|claiming|using|saying|implying|suggesting|phrases|words|terms|wording))\b"
 )
 _PROMISE_MAKER = re.compile(
     r"\b(?:we|i|our team|my team) (?:will |can |do |shall )?(?:guarantee|promise|assure|ensure|deliver|offer|provide|give)\b"
     r"|\byou (?:will|ll) (?:get|see|have|receive|enjoy|achieve)\b"
 )
 _HEAD_BEFORE_WORDS, _HEAD_AFTER_WORDS = 2, 4
+_PERCENT_TERM = re.compile(r"^(?:\d+|hundred) percent$")
+_ALLOCATION_LINKS = frozenset({"of", "on", "to", "into", "in"})
 
 
 def _has_structured_identifier(text: str) -> bool:
@@ -150,11 +165,24 @@ def merge_guards(*documents: Mapping[str, Any]) -> dict[str, Any]:
         "guaranteePhrases": [],
         "outOfScope": [],
         "personalDataPatterns": [],
+        "figureContexts": [],
         "romanisedLines": {},
+        "allocationTerms": {"verbs": [], "nouns": []},
+        "commitmentTerms": [],
+        "numericSupport": NUMERIC_ENFORCE,
     }
     for document in documents:
         if not isinstance(document, Mapping):
             raise ValueError("guards: every document must be an object")
+        if document.get("numericSupport") is not None:
+            merged["numericSupport"] = document["numericSupport"]
+        allocation = document.get("allocationTerms") or {}
+        if not isinstance(allocation, Mapping):
+            raise ValueError("guards: allocationTerms must be an object")
+        for kind in ("verbs", "nouns"):
+            merged["allocationTerms"][kind].extend(_terms(allocation.get(kind, []), f"allocationTerms.{kind}"))
+        merged["commitmentTerms"].extend(_terms(document.get("commitmentTerms", []), "commitmentTerms"))
+        merged["figureContexts"].extend(_entries(document.get("figureContexts"), "figureContexts"))
         merged["guaranteePhrases"].extend(_entries(document.get("guaranteePhrases"), "guaranteePhrases"))
         merged["outOfScope"].extend(_entries(document.get("outOfScope"), "outOfScope"))
         patterns = document.get("personalDataPatterns") or []
@@ -197,20 +225,44 @@ class TextGate:
         policy: PolicyCheck | None,
         classifier: SemanticClassifier | None,
         counter: Callable[[str, str, str, str], None] | None = None,
+        support: Callable[[], Sequence[str]] | None = None,
+        repeats: Callable[[str], Sequence[str]] | None = None,
     ) -> None:
         self._texts = texts
         self._policy = policy
         self._classifier = classifier
         self._counter = counter
+        self._support = support
+        self._repeats = repeats
+        mode = (guards or {}).get("numericSupport", NUMERIC_ENFORCE)
+        if mode not in NUMERIC_MODES:
+            raise ValueError("guards: numericSupport must be enforce, advisory or off")
+        self._numeric_mode = mode
+        # figures the advisory mode saw but did not refuse, for measurement: nothing here reaches the owner
+        self.advisories: list[list[str]] = []
         guards = guards or {}
         self._guarantee: list[str] = []
         for entry in _entries(guards.get("guaranteePhrases"), "guaranteePhrases"):
             self._guarantee.extend(_terms(entry.get("phrases", []), "guaranteePhrases.phrases"))
+        allocation = guards.get("allocationTerms") or {}
+        if not isinstance(allocation, Mapping):
+            raise ValueError("guards: allocationTerms must be an object")
+        self._allocation_verbs = _terms(allocation.get("verbs", []), "allocationTerms.verbs")
+        self._allocation_nouns = _terms(allocation.get("nouns", []), "allocationTerms.nouns")
         self._scope: list[str] = []
         for topic in _entries(guards.get("outOfScope"), "outOfScope"):
             for keyword_set in _entries(topic.get("keywords"), "outOfScope.keywords"):
                 self._scope.extend(_terms(keyword_set.get("terms", []), "outOfScope.keywords.terms"))
         self._personal_data_patterns: list[re.Pattern[str]] = []
+        self._figure_markers: dict[str, list[str]] = {}
+        for context in _entries(guards.get("figureContexts"), "figureContexts"):
+            role = str(context.get("role", ""))
+            if role not in ("TARGET", "BUDGET"):
+                raise ValueError("guards: figureContexts role must be TARGET or BUDGET")
+            for keyword_set in _entries(context.get("keywordSets"), "figureContexts.keywordSets"):
+                self._figure_markers.setdefault(role, []).extend(
+                    _terms(keyword_set.get("terms", []), "figureContexts.keywordSets.terms")
+                )
         for entry in guards.get("personalDataPatterns") or []:
             source = entry.get("pattern") if isinstance(entry, Mapping) else entry
             if not isinstance(source, str):
@@ -264,11 +316,55 @@ class TextGate:
         kept = [word for i, word in enumerate(tokens) if not any(a <= i < b for a, b in heads)]
         return _PROMISE_MAKER.search(" ".join(kept)) is None
 
+    def _allocation_or_fact(self, folded: str, needle: str) -> bool:
+        """Whether a bare percentage phrase (`100 percent`) states how effort or money is divided, or a figure the owner or the platform already holds, and so is not
+        a promise of a result. Only a bare percentage qualifies: a phrase that names a result ("100 percent guaranteed", "100 percent safe") is never read this way,
+        and an allocation needs the declared allocation words beside it ("focus 100 percent on", "100 percent of our budget"). A figure counts as a fact only when
+        the same figure appears in what the owner said or the platform holds."""
+        if not _PERCENT_TERM.match(needle):
+            return False
+        tokens, words = folded.split(), needle.split()
+        start = next((i for i in range(len(tokens) - len(words) + 1) if tokens[i : i + len(words)] == words), None)
+        if start is None:
+            return False
+        end = start + len(words)
+        after, before = tokens[end : end + 5], tokens[max(0, start - 3) : start]
+        linked = bool(after) and after[0] in _ALLOCATION_LINKS
+        if linked and any(word in self._allocation_nouns for word in after[1:]):
+            return True
+        if linked and any(word in self._allocation_verbs for word in before):
+            return True
+        # "100 percent focus on", "100 percent focused on": the percentage qualifies a declared allocation word that is itself followed by a link word
+        if (
+            len(after) > 1
+            and after[1] in _ALLOCATION_LINKS
+            and (after[0] in self._allocation_nouns or after[0] in self._allocation_verbs)
+        ):
+            return True
+        if self._support is not None:
+            try:
+                held = [normalise(str(item)) for item in self._support()]
+            except Exception:
+                return False
+            mine = {w for w in tokens if len(w) >= 4 and w not in words}
+            # the same figure in something the owner or platform holds, and the clause talks about the same thing (at least two content words in common)
+            return any(
+                f" {needle} " in f" {item} " and len(mine & {w for w in item.split() if len(w) >= 4 and w not in words}) >= 2
+                for item in held
+            )
+        return False
+
     def _makes_a_promise(self, text: str) -> bool:
         """The deterministic promise check: a listed phrase is a promise unless every clause that holds one only mentions it."""
+        return self.promise_phrases(text) is not None
+
+    def promise_phrases(self, text: str) -> list[str] | None:
+        """None when the text makes no promise by the deterministic check; otherwise the listed phrases that make one (empty when the phrase only matches across
+        a clause boundary). The platform shows the owner nothing of this: it tells the reasoner, in closed words, exactly which phrase to say another way."""
         if not self._matches(normalise(text), self._guarantee):
-            return False
+            return None
         seen = False
+        making: list[str] = []
         for clause in _CLAUSE_SPLIT.split(text):
             folded = normalise(clause)
             padded = f" {folded} "
@@ -276,9 +372,12 @@ class TextGate:
             if not found:
                 continue
             seen = True
-            if any(not n.isascii() or not self._only_mentions(folded, n) for n in found):
-                return True
-        return not seen  # a phrase that only matches across a clause boundary is still a promise
+            making += [
+                n for n in found if not n.isascii() or not (self._only_mentions(folded, n) or self._allocation_or_fact(folded, n))
+            ]
+        if making:
+            return list(dict.fromkeys(making))
+        return None if seen else []  # a phrase that only matches across a clause boundary is still a promise
 
     def _has_declared_pattern(self, text: str) -> bool:
         folded = unicodedata.normalize("NFKC", text or "").translate(_IDENTIFIER_FOLD)
@@ -301,7 +400,10 @@ class TextGate:
             found.add(SCOPE_EXCEEDED)
         if _has_structured_identifier(text) or self._has_declared_pattern(text):
             found.add(PUBLIC_PERSONAL_DATA)
+        else:  # a draft already refused for an identifier is not also read for figures: the digit groups of a phone number are not figures
+            found |= self._figure_reasons(text)
         found |= self._policy_reasons(text, language)
+        found |= self._repeat_reasons(text)
         for reason in sorted(found):
             self._count(LAYER_DETERMINISTIC, language, script, reason)
         # A refusal that already escalates to the owner cannot be changed by the classifier, which only adds reasons: no model call is spent on it.
@@ -310,6 +412,52 @@ class TextGate:
             found.add(reason)
             self._count(LAYER_SEMANTIC, language, script, reason)
         return sorted(found)
+
+    def _figure_role(self, clause: str) -> str:
+        """FACT, TARGET or BUDGET for one clause, from the professional's own declared markers (none declared: every clause is a fact)."""
+        folded = normalise(clause)
+        for role in ("BUDGET", "TARGET"):
+            if self._figure_markers.get(role) and self._matches(folded, self._figure_markers[role]):
+                return role
+        return "FACT"
+
+    def figures_not_tied(self, text: str) -> list[str]:
+        """The figures of a text the numeric guard could not tie to what the owner said or the platform holds, in any mode: only so the reasoner can be told
+        which figure to name (what it measures) or leave out. It decides nothing and exempts nothing."""
+        if self._support is None or self._numeric_mode == NUMERIC_OFF:
+            return []
+        if _has_structured_identifier(text) or self._has_declared_pattern(text):
+            return []  # the digit groups of an identifier are not figures, and are never echoed back
+        try:
+            return list(unsupported_figures(text, list(self._support()), self._figure_role))
+        except Exception:
+            return []
+
+    def _figure_reasons(self, text: str) -> set[str]:
+        """Numeric support (WC228-R003): a figure that is not supported, derived or structural, in the sense it is used, is an unsupported claim. A gate
+        given no supporting text does not check figures; one whose supporting text cannot be read fails closed."""
+        if self._support is None or self._numeric_mode == NUMERIC_OFF:
+            return set()
+        try:
+            found = unsupported_figures(text, list(self._support()), self._figure_role)
+            if found and self._numeric_mode == NUMERIC_ADVISORY:
+                self.advisories.append(found)
+                return set()
+            return {UNSUPPORTED_CLAIM} if found else set()
+        except Exception:
+            logger.warning("text_gate figure support failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
+
+    def _repeat_reasons(self, text: str) -> set[str]:
+        """A question the owner already answered, asked again with no recorded reason (WC228-R005). Without a ledger nothing is checked; a ledger that
+        cannot be read fails closed."""
+        if self._repeats is None:
+            return set()
+        try:
+            return {REPEATED_QUESTION} if list(self._repeats(text)) else set()
+        except Exception:
+            logger.warning("text_gate question ledger failed; failing closed")
+            return {TEXT_GATE_UNAVAILABLE}
 
     def _policy_reasons(self, text: str, language: str) -> set[str]:
         if self._policy is None:

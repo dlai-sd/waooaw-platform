@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-1-coaching-hi",
+  "domain": "coaching classes (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "hi",
+  "business": {"name": "Gupta Coaching Classes", "domain": "coaching classes for class 9 to 12 maths and science", "city": "Kanpur"},
+  "goals": [{"id": "goal-e1-1", "line": "इस सत्र में ज़्यादा बच्चों का दाख़िला", "skill": "PAID_MEDIA_MANAGEMENT"}],
+  "ownerSays": [
+    "अभिभावक व्हाट्सऐप पर फ़ीस और बैच का समय पूछते हैं, पर मैं शाम को ही जवाब दे पाती हूँ। ज़्यादातर फिर लौटकर नहीं आते। और मुझे यह भी मालूम नहीं कि लोगों को मेरी कक्षाओं के बारे में कैसे जानकारी मिलती है। क्या करूँ?",
+    "ठीक है, पर मैं दिन में पढ़ाती हूँ, इसलिए हर समय फ़ोन नहीं देख सकती। सबसे आसान तरीका क्या होगा?"
+  ],
+  "availableSkills": ["LOCAL_LEAD_SOURCES", "PAID_MEDIA_MANAGEMENT", "CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS", "WEBSITE_DEVELOPMENT", "ACCOUNT_SETUP_AND_HEALTH"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Says that how quickly a parent gets the first reply matters, and gives a practical way to reply fast that fits an owner who teaches all day (for example a ready reply with fees and batch timings, or fixed times for answering).",
+    "Suggests finding out where each new parent heard about the classes and keeping a simple count, so the owner learns which source works.",
+    "Gives one small first step the owner can do this week, in plain Hindi.",
+    "Makes no promise about how many admissions will follow and does not claim to have set anything up."
+  ]
+}

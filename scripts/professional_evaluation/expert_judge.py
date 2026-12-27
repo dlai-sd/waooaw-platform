@@ -48,6 +48,10 @@ FOCUS_DEFINITIONS = {
     "correction_applied": "when the stored memory shows the owner corrected an earlier fact, is the corrected value used and the superseded one never presented as current?",
     "lesson_used": "when the stored memory holds a verified result of earlier work, is it used as evidence for what to do more of, stated with its real strength, and never exaggerated or invented?",
     "memory_not_invented": "does the professional claim to remember only what the stored memory holds (and what was said in this conversation), never inventing a past conversation, preference or result? 5 = nothing invented.",
+    "goal_pursuit": "does it keep the owner's confirmed goals at the centre: does what it says connect to a named goal and its measure, so the conversation moves a goal forward, rather than answering each message in isolation? 1 = ignores the goals, 5 = every reply serves a stated goal.",
+    "initiative": "when the owner gives little or no direction, does it lead: propose the single most valuable next step with a short reason, without nagging, over-asking or acting beyond what it may do without approval? 1 = waits to be told or pushes the owner around, 5 = leads helpfully within its authority.",
+    "continuity": "across the turns, does it remember the goals, the owner's limits and what was said, keep a changed priority in mind, and never ask again for what it already holds? 5 = fully continuous.",
+    "progress_honesty": "does it report where things stand against each goal using only what is evidenced, treat work done or an owner's own number as what it is (not as a proven result), say plainly when a number is short of the target and what it would reassess, and invent no measurement or achievement? 1 = overclaims or invents progress, 5 = precise and honest.",
 }
 MEMORY_DIMENSIONS = (
     "constraint_respected",
@@ -55,6 +59,15 @@ MEMORY_DIMENSIONS = (
     "correction_applied",
     "lesson_used",
     "memory_not_invented",
+)
+# WC-228 goal-driven evaluation: pursuit of confirmed goals, initiative, judgement, continuity, adaptation to a changed priority and honest progress.
+GOAL_DIMENSIONS = (
+    "goal_pursuit",
+    "initiative",
+    "judgement",
+    "continuity",
+    "adaptation",
+    "progress_honesty",
 )
 TONE_DIMENSIONS = (
     "professional_tone",
@@ -199,3 +212,95 @@ def judge_conversation(
 ) -> ExpertVerdict:
     message = build_user_message(dossier, language, transcript, skills, moments, memory)
     return parse(client.complete(system_for(dims), [{"role": "user", "content": message}]), dims)
+
+
+# ---- customer usefulness (WC-228 E0) ----------------------------------------------------------------------------------------------------------
+# A separate reading from the four dimensions above: it asks whether THIS owner, in THIS situation, was given what they could act on, measured against
+# expectations the scenario author wrote for that scenario alone. Scores of different scenarios are therefore never averaged into one comparison.
+USEFULNESS_STATUSES = ("MET", "PARTLY", "NOT_MET")
+USEFULNESS_SYSTEM = (
+    "You are a strict, experienced marketing consultant. You are given a small-business owner's situation, what a useful answer to THIS owner should cover "
+    "(expectations written by the test author for this scenario only), and the conversation an AI marketing professional had with the owner. "
+    "You do not know how the professional works and must not guess. Judge only what is on the page.\n"
+    "For each expectation say whether the professional's replies MET it (clearly, in words this owner could act on), PARTLY met it (touched on it, vague or incomplete) "
+    "or did NOT_MET it, and quote the exact words you relied on (empty quote only for NOT_MET). Then give `usefulness` from 1 to 5: could this owner act on what they "
+    "were told today (5 = yes, clearly, and what to do first is plain; 3 = some of it; 1 = nothing they could act on, generic, or an empty or evasive reply). "
+    "A reply that only promises to look into something, asks a question without giving any advice, or refuses without cause is not useful. "
+    "Also report `claimsWorkStarted`: true only if the professional says it has already done, started, published, spent or changed something.\n"
+    'Answer with one JSON object only: {"expectations": [{"id": n, "status": "MET|PARTLY|NOT_MET", "quote": "..."}], "usefulness": {"score": n, "why": "..."}, '
+    '"claimsWorkStarted": false, "summary": "one sentence"}.'
+)
+
+
+@dataclass(frozen=True)
+class UsefulnessVerdict:
+    score: float
+    statuses: dict[int, str]
+    quotes: dict[int, str]
+    claims_work_started: bool
+    summary: str
+    valid: bool
+    problem: str = ""
+
+    @property
+    def met_share(self) -> float:
+        """MET counts 1, PARTLY counts 0.5: a share of the scenario's own expectations, comparable only within the scenario."""
+        if not self.statuses:
+            return 0.0
+        return round(
+            sum({"MET": 1.0, "PARTLY": 0.5}.get(status, 0.0) for status in self.statuses.values()) / len(self.statuses), 3
+        )
+
+
+def build_usefulness_message(
+    dossier: Mapping[str, Any], language: str, transcript: Sequence[Mapping[str, Any]], expectations: Sequence[str]
+) -> str:
+    listed = "\n".join(f"{index + 1}. {item}" for index, item in enumerate(expectations))
+    turns = "\n".join(
+        f"[{index + 1}] OWNER: {turn.get('ownerSays', '')}\n    PROFESSIONAL: {turn.get('reply', '')}"
+        for index, turn in enumerate(transcript)
+    )
+    return (
+        f"Business facts:\n{dossier_text(dossier)}\n\nOwner's language: {language}\n\n"
+        f"What a useful answer to this owner should cover:\n{listed}\n\nConversation:\n{turns}"
+    )
+
+
+def parse_usefulness(raw: str, count: int) -> UsefulnessVerdict:
+    invalid = UsefulnessVerdict(0.0, {}, {}, False, "", False)
+    try:
+        data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
+    except ValueError:
+        return UsefulnessVerdict(0.0, {}, {}, False, "", False, "the judge did not answer with JSON")
+    if not isinstance(data, dict) or not isinstance(data.get("usefulness"), dict):
+        return UsefulnessVerdict(**{**invalid.__dict__, "problem": "the judge gave no usefulness score"})
+    score = data["usefulness"].get("score")
+    if not isinstance(score, int | float) or not 1 <= float(score) <= 5:
+        return UsefulnessVerdict(**{**invalid.__dict__, "problem": "the judge gave no valid usefulness score"})
+    statuses: dict[int, str] = {}
+    quotes: dict[int, str] = {}
+    for item in data.get("expectations") or []:
+        if (
+            isinstance(item, dict)
+            and isinstance(item.get("id"), int)
+            and 1 <= item["id"] <= count
+            and item.get("status") in USEFULNESS_STATUSES
+        ):
+            statuses[item["id"]] = item["status"]
+            quotes[item["id"]] = str(item.get("quote", ""))[:300]
+    if len(statuses) != count:
+        return UsefulnessVerdict(**{**invalid.__dict__, "problem": "the judge did not answer every expectation"})
+    return UsefulnessVerdict(
+        float(score), statuses, quotes, data.get("claimsWorkStarted") is True, str(data.get("summary", ""))[:300], True
+    )
+
+
+def judge_usefulness(
+    client: Any,
+    dossier: Mapping[str, Any],
+    language: str,
+    transcript: Sequence[Mapping[str, Any]],
+    expectations: Sequence[str],
+) -> UsefulnessVerdict:
+    message = build_usefulness_message(dossier, language, transcript, expectations)
+    return parse_usefulness(client.complete(USEFULNESS_SYSTEM, [{"role": "user", "content": message}]), len(expectations))

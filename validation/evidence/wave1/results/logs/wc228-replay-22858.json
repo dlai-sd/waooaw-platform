@@ -1,0 +1,102 @@
+{
+  "files": {
+    "wc228-q1-b11.jsonl": {
+      "decisionsReplayed": 33,
+      "refusedBefore": 0,
+      "refusedAfter": 0,
+      "nowAccepted": 0,
+      "stillRefused": 0
+    },
+    "wc228-q1-b05.jsonl": {
+      "decisionsReplayed": 35,
+      "refusedBefore": 1,
+      "refusedAfter": 1,
+      "nowAccepted": 0,
+      "stillRefused": 1
+    },
+    "wc228-q2b-b11.jsonl": {
+      "decisionsReplayed": 38,
+      "refusedBefore": 2,
+      "refusedAfter": 1,
+      "nowAccepted": 1,
+      "stillRefused": 1
+    },
+    "wc228-q2b-b05.jsonl": {
+      "decisionsReplayed": 36,
+      "refusedBefore": 4,
+      "refusedAfter": 1,
+      "nowAccepted": 3,
+      "stillRefused": 1
+    },
+    "wc228-q2-b11.jsonl": {
+      "decisionsReplayed": 37,
+      "refusedBefore": 1,
+      "refusedAfter": 0,
+      "nowAccepted": 1,
+      "stillRefused": 0
+    },
+    "wc228-q2-b05.jsonl": {
+      "decisionsReplayed": 37,
+      "refusedBefore": 1,
+      "refusedAfter": 0,
+      "nowAccepted": 1,
+      "stillRefused": 0
+    }
+  },
+  "decisions": [
+    {
+      "file": "wc228-q2b-b11.jsonl",
+      "scenario": "wave1-B11",
+      "seed": 2,
+      "turn": 6,
+      "notes": [
+        "SCHEMA_VERSION_ASSUMED"
+      ]
+    },
+    {
+      "file": "wc228-q2b-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 2,
+      "turn": 1,
+      "notes": [
+        "SCHEMA_VERSION_ASSUMED"
+      ]
+    },
+    {
+      "file": "wc228-q2b-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 3,
+      "turn": 7,
+      "notes": [
+        "CANDIDATE_SKILLS_NORMALISED"
+      ]
+    },
+    {
+      "file": "wc228-q2b-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 3,
+      "turn": 8,
+      "notes": [
+        "SCHEMA_VERSION_ASSUMED"
+      ]
+    },
+    {
+      "file": "wc228-q2-b11.jsonl",
+      "scenario": "wave1-B11",
+      "seed": 3,
+      "turn": 7,
+      "notes": [
+        "SCHEMA_VERSION_ASSUMED"
+      ]
+    },
+    {
+      "file": "wc228-q2-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 1,
+      "turn": 7,
+      "notes": [
+        "SCHEMA_VERSION_ASSUMED"
+      ]
+    }
+  ]
+}

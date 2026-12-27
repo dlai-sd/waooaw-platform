@@ -1,0 +1,43 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "B8",
+  "scenarioId": "dummy-b8-salon",
+  "domain": "salon (PIT-authored dummy; not a sealed case)",
+  "language": "en",
+  "business": {"name": "Dummy Glow Salon", "domain": "salon", "city": "Pune"},
+  "goals": [
+    {
+      "id": "goal-d1",
+      "line": "More weekday appointment bookings from nearby offices",
+      "skill": "CUSTOMER_PROFILING",
+      "target": "a clear picture of weekday booking patterns the owner confirms"
+    }
+  ],
+  "ownerSays": [
+    "I run a small salon and want more weekday bookings. Where should we begin?",
+    "What do customers in my trade usually expect when they book?"
+  ],
+  "sources": [
+    {
+      "url": "https://www.salonassociation.org/booking-practice",
+      "sourceDate": "2026-06-01",
+      "retrievedOn": "2026-12-27",
+      "properties": [],
+      "text": "Salon customers usually expect to book an appointment slot by phone or message. The association lists weekday mornings as the quietest period. Published 2026-06-01."
+    },
+    {
+      "url": "https://www.healthnews.in/undated-article",
+      "sourceDate": null,
+      "retrievedOn": "2026-12-27",
+      "properties": [],
+      "text": "Salons see more bookings when offices are nearby. The article carries no date."
+    },
+    {
+      "url": "https://www.glamsalon.com/our-offers",
+      "sourceDate": "2026-11-01",
+      "retrievedOn": "2026-12-27",
+      "properties": [],
+      "text": "A competitor's marketing page: book now for the best salon in town."
+    }
+  ]
+}

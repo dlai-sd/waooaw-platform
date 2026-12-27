@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -130,5 +131,6 @@ def test_a_romanised_owner_gets_the_romanised_plain_line_and_a_native_owner_the_
 def test_the_model_is_told_the_reply_script_and_the_text_gate_is_asked_in_that_script() -> None:
     rig = Rig(owner_said="mujhe kal ka offer bataiye", answers=[v2("PROPOSE", capabilityId="ALPHA_DRAFT")])
     rig.run(rig.wake(language="hi-IN"))
-    assert '"script": "romanised"' in rig.generation.texts[0] and '"language": "hi-IN"' in rig.generation.texts[0]
+    request = json.loads(rig.generation.texts[0])
+    assert request["script"] == "romanised" and request["language"] == "hi-IN"
     assert rig.gate.calls and rig.gate.calls[0][1:] == ("hi-IN", "romanised")

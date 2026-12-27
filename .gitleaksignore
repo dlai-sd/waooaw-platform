@@ -15,3 +15,14 @@ baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_
 baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_5.py:generic-api-key:398
 baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_4.py:generic-api-key:408
 baf219b4413e21a143e92b99cf3199afc97d0107:tests/fixtures/dma-mesh/wave2/skill-12-month-2-test.json:generic-api-key:15
+# WC-228: synthetic owner-memory and industry-knowledge keys in tests and fixtures (for example owner.constraint.abc123def4); they are identifiers, not credentials.
+0ed62f4b004ede528101515b7db170bd648f61b5:web/components/owner-memory/OwnerMemoryPanel.test.tsx:generic-api-key:13
+0ed62f4b004ede528101515b7db170bd648f61b5:web/tests/e2e/fixtures/f1-services.mjs:generic-api-key:341
+d09d8ab9b4ccfcf312ae825d2547fb72277d5f86:tests/fixtures/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+d09d8ab9b4ccfcf312ae825d2547fb72277d5f86:tests/fixtures/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+d09d8ab9b4ccfcf312ae825d2547fb72277d5f86:tests/fixtures/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
+e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228GoalJourneyBpTests.cs:generic-api-key:49
+e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228GoalJourneyBpTests.cs:generic-api-key:50
+e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228IndustryKnowledgeTests.cs:generic-api-key:119
+e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228OwnerMemoryTests.cs:generic-api-key:22
+e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228ProactiveEngagementTests.cs:generic-api-key:118

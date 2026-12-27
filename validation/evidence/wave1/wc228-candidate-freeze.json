@@ -1,0 +1,20 @@
+{
+  "purpose": "WC-228 Increment A candidate freeze, made before the paid regression packs (A12): these texts are evaluated as they are. A change to any of them is a new version, not an edit; test_wc228_gate_a_freeze refuses a changed digest.",
+  "frozenOn": "2026-12-25",
+  "gate": "A",
+  "published": false,
+  "candidates": {
+    "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v8.md": "sha256:d03daf9304621250c395be2b9e266de048b77dd67fabf876e9473ad5762e12f6",
+    "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md": "sha256:775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+    "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md": "sha256:1bad9661a0fbecf1e87ca5fab1a06944cb8f13f32f6e6c80e9df978bd27f9df3"
+  },
+  "declarationAtFreeze": {
+    "src/digital-marketing-agent/contracts/planner-declaration.v1.json": "sha256:16b8706d400bf539c182c4dda1caf072b58bc003951970cb1d1ec4163f7dcfef",
+    "note": "informational: the declaration is data the DMA implementation owns and later increments extend it; the digest records what the Gate A packs ran against"
+  },
+  "frozenBaselines": {
+    "validation/evidence/wave1/results/logs/focus-visible-b11-r7-lean4.jsonl": "frozen WC-227 round 4, B11, 3 seeds",
+    "validation/evidence/wave1/results/logs/focus-visible-b05-r5-lean4.jsonl": "frozen WC-227 round 4, B05, 2 seeds"
+  },
+  "condition": "WAOOAW runtime, customer-visible, WC-228 increment A candidate"
+}

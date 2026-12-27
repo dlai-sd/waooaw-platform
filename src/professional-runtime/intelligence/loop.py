@@ -89,6 +89,7 @@ def build_employed_planner(
     declared_tools: Collection[str] | None = None,
     skill_eligible: Any | None = None,
     step_checks: Sequence[Any] = (),
+    salvage: Any | None = None,
 ) -> TurnPlanner:
     """The delivered planner with the employed policy. `declared_tools` defaults to the tools the professional's own declaration names."""
     tools = (
@@ -96,7 +97,9 @@ def build_employed_planner(
         if declared_tools is not None
         else frozenset(tool for capability in declaration.capabilities.values() for tool in capability.tools)
     )
-    policy = EmployedEngagementPolicy(text_gate, declared_tools=tools, skill_eligible=skill_eligible, step_checks=step_checks)
+    policy = EmployedEngagementPolicy(
+        text_gate, declared_tools=tools, skill_eligible=skill_eligible, step_checks=step_checks, salvage=salvage
+    )
     return TurnPlanner(
         declaration,
         NO_TRIAL_TOOLS,

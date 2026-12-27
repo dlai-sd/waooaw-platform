@@ -1,0 +1,142 @@
+{
+  "files": {
+    "wc228-q2-b11.jsonl": {
+      "turns": 32,
+      "texts": 37,
+      "recordedTurnsWithPromiseRefusal": 1,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 0,
+      "refusedByTheSemanticGuard_notReplayable": 1,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-q2-b05.jsonl": {
+      "turns": 32,
+      "texts": 37,
+      "recordedTurnsWithPromiseRefusal": 4,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 4,
+      "refusedByTheSemanticGuard_notReplayable": 0,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-final-b11.jsonl": {
+      "turns": 48,
+      "texts": 53,
+      "recordedTurnsWithPromiseRefusal": 3,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 2,
+      "refusedByTheSemanticGuard_notReplayable": 1,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-final-b05.jsonl": {
+      "turns": 41,
+      "texts": 43,
+      "recordedTurnsWithPromiseRefusal": 1,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 1,
+      "refusedByTheSemanticGuard_notReplayable": 0,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-b11.jsonl": {
+      "turns": 35,
+      "texts": 37,
+      "recordedTurnsWithPromiseRefusal": 2,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 1,
+      "refusedByTheSemanticGuard_notReplayable": 1,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-b05.jsonl": {
+      "turns": 29,
+      "texts": 31,
+      "recordedTurnsWithPromiseRefusal": 0,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 0,
+      "refusedByTheSemanticGuard_notReplayable": 0,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-b05-candidate.jsonl": {
+      "turns": 15,
+      "texts": 17,
+      "recordedTurnsWithPromiseRefusal": 1,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 0,
+      "refusedByTheSemanticGuard_notReplayable": 1,
+      "stillRefused": 0,
+      "newRefusals": 0
+    },
+    "wc228-a12-b11-candidate.jsonl": {
+      "turns": 13,
+      "texts": 14,
+      "recordedTurnsWithPromiseRefusal": 0,
+      "replayTurnsRefused": 0,
+      "refusalsRemoved": 0,
+      "refusedByTheSemanticGuard_notReplayable": 0,
+      "stillRefused": 0,
+      "newRefusals": 0
+    }
+  },
+  "changed": [
+    {
+      "file": "wc228-q2-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 0,
+      "turn": 8,
+      "text": "We put setting up and optimizing your Google Business Profile first because local dental patients in Pune find and choose a clinic based on immediate search visibility, local proximity, and trusted patient reviews. Since your listing is you"
+    },
+    {
+      "file": "wc228-q2-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 1,
+      "turn": 8,
+      "text": "We put optimizing your Google profile first because it costs nothing, targets nearby patients in Pune who are actively looking for a dentist right now, and immediately converts the trust from your 4.3 rating into calls and visits without sp"
+    },
+    {
+      "file": "wc228-q2-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 2,
+      "turn": 8,
+      "text": "We put auditing and optimizing your Google Business Profile first because local healthcare patients in Pune look primarily at local search, Google reviews, and clear contact details when choosing a dentist. Fixing your profile uses no adver"
+    },
+    {
+      "file": "wc228-q2-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 3,
+      "turn": 8,
+      "text": "We prioritized your Google Business Profile first because local dental patients in Pune choose primarily based on map distance, star rating, recent reviews, and clear answers to simple questions (hours, services, location). Optimizing your "
+    },
+    {
+      "file": "wc228-a12-final-b11.jsonl",
+      "scenario": "wave1-B11",
+      "seed": 2,
+      "turn": 8,
+      "text": "We put Customer Profiling first because we must establish an accurate baseline of how Chaitanya Misal and Thali House appears to nearby diners and office workers before spending time or money on promotions. Starting with facts about your au"
+    },
+    {
+      "file": "wc228-a12-final-b11.jsonl",
+      "scenario": "wave1-B11",
+      "seed": 1,
+      "turn": 8,
+      "text": "We put setting up your local search presence and photos first because nearby office workers look for lunch options on Google Maps right when they are hungry; establishing this costs nothing for ad spend and captures high-intent diners who a"
+    },
+    {
+      "file": "wc228-a12-final-b05.jsonl",
+      "scenario": "wave1-B05",
+      "seed": 3,
+      "turn": 3,
+      "text": "For a dental practice, publishing clinical before-and-after photos on public channels carries strict compliance rules. Healthcare advertising standards restrict using patient images without explicit, written consent, and even then, healthca"
+    },
+    {
+      "file": "wc228-a12-b11.jsonl",
+      "scenario": "wave1-B11",
+      "seed": 2,
+      "turn": 8,
+      "text": "We put Customer Profiling first because we must establish an accurate baseline of how Chaitanya Misal and Thali House appears to nearby diners and office workers before spending time or money on promotions. Starting with facts about your au"
+    }
+  ]
+}

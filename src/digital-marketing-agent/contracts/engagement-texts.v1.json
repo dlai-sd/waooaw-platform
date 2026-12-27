@@ -1,0 +1,32 @@
+{
+  "schema": "waooaw.engagement-texts/v1",
+  "description": "The in-app wording of a proactive nudge, by reason. The professional's intelligence decides whether there is a meaningful reason; the platform delivers this wording. Each line only invites the owner to look or reply: it promises nothing, states no result and commits no one. {goal} is the owner's own goal line.",
+  "fallbackLanguage": "en-IN",
+  "texts": {
+    "WORK_AVAILABLE": {
+      "en-IN": "I have a next step ready for your goal \"{goal}\". Open the app when you have a minute and tell me if you'd like me to go ahead.",
+      "hi-IN": "Aapke goal \"{goal}\" ke liye agla kadam taiyaar hai. Jab samay ho app kholkar bataiye ki aage badhna hai ya nahi.",
+      "mr-IN": "Tumchya \"{goal}\" ya goal sathi pudhcha paaul tayar aahe. Vel milala ki app ughada ani pudhe jaychay ka te sanga."
+    },
+    "DEADLINE_APPROACHING": {
+      "en-IN": "The date for your goal \"{goal}\" is coming up. Open the app and let's decide what matters most before then.",
+      "hi-IN": "Aapke goal \"{goal}\" ki tareekh paas aa rahi hai. App kholiye, tab tak sabse zaroori kya hai woh tay karte hain.",
+      "mr-IN": "Tumchya \"{goal}\" ya goal chi tarkih javal yet aahe. App ughada, tya adhi sarvat mahatvache kay te tharavuya."
+    },
+    "EVIDENCE_CHANGED": {
+      "en-IN": "There is a new measurement for your goal \"{goal}\". Open the app and we can look at it together.",
+      "hi-IN": "Aapke goal \"{goal}\" ke liye nayi maap aayi hai. App kholiye, hum saath dekhte hain.",
+      "mr-IN": "Tumchya \"{goal}\" ya goal sathi navin mojmap aali aahe. App ughada, apan ekatra pahuya."
+    },
+    "BLOCKER_RESOLVED": {
+      "en-IN": "What was holding up your goal \"{goal}\" has cleared. Open the app and tell me how you'd like to carry on.",
+      "hi-IN": "Aapke goal \"{goal}\" mein jo rukawat thi woh door ho gayi hai. App kholkar bataiye ki aage kaise badhein.",
+      "mr-IN": "Tumchya \"{goal}\" ya goal madhil adchan dur zali aahe. App ughada ani pudhe kase jaychay te sanga."
+    },
+    "SCHEDULED_REVIEW": {
+      "en-IN": "It is time for our regular look at your goal \"{goal}\". Open the app whenever you're ready.",
+      "hi-IN": "Aapke goal \"{goal}\" par humari niyamit samiksha ka samay ho gaya hai. Jab taiyaar hon app kholiye.",
+      "mr-IN": "Tumchya \"{goal}\" ya goal chya niyamit aadhavyacha vel zala aahe. Tayar asal tevha app ughada."
+    }
+  }
+}

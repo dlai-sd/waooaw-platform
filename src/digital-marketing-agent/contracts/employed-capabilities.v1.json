@@ -1,0 +1,15 @@
+{
+  "schema": "waooaw.employed-capabilities/v1",
+  "description": "Capabilities that serve an employed relationship and are not trial-safe. They join the planner declaration only when the declaration says intelligence.employedCapabilities is \"on\"; absent, the declaration is exactly what the trial and the frozen baselines run. Turning it on for Demo is a separately approved activation step (WC-228 Amendment 2).",
+  "capabilities": [
+    {
+      "capabilityId": "CONTENT_CALENDAR",
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_CONTENT_CALENDAR",
+      "actions": ["PROPOSE"],
+      "trialSafe": false,
+      "line": "Content strategy and calendar: draft a dated content calendar for the month toward the owner's goal and put it to the owner for approval; nothing is published."
+    }
+  ]
+}

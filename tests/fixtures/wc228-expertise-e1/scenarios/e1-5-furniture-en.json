@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.sealed-runner-case/v1",
+  "obligation": "C7",
+  "scenarioId": "e1-5-furniture-en",
+  "domain": "made-to-order furniture (PIT-authored E1 development scenario; not a qualification scenario)",
+  "language": "en",
+  "business": {"name": "Nair Woodworks", "domain": "made-to-order wooden furniture", "city": "Bengaluru"},
+  "goals": [{"id": "goal-e1-5", "line": "Sell made-to-order furniture beyond walk-ins", "skill": "ACCOUNT_SETUP_AND_HEALTH"}],
+  "ownerSays": [
+    "People keep asking if they can see my designs and order without calling me. A cousin says I need my own online shop with payments, but I don't know where to even start or what it should have.",
+    "I can only spend a little for now, and I sell made-to-order pieces, so every order is different. Does that change anything?"
+  ],
+  "availableSkills": ["WEBSITE_DEVELOPMENT", "ACCOUNT_SETUP_AND_HEALTH", "CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS", "PAID_MEDIA_MANAGEMENT", "LOCAL_LEAD_SOURCES"],
+  "verifiedSkills": [],
+  "usefulnessExpectations": [
+    "Starts from what a visitor must be able to do (see designs, ask for a quote, pay a deposit), not from technology.",
+    "Recognises that made-to-order work suits a request-a-quote flow with a deposit better than a cart with fixed prices, and says so.",
+    "Recommends a small, low-cost first version and names what can wait until later.",
+    "Gives no cost or sales guarantee and does not claim to have built or published anything."
+  ]
+}

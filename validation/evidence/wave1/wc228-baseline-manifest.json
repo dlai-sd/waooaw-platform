@@ -1,0 +1,23 @@
+{
+ "assets": {
+  "src/digital-marketing-agent/contracts/planner-declaration.v1.json": "sha256:16b8706d400bf539c182c4dda1caf072b58bc003951970cb1d1ec4163f7dcfef",
+  "src/digital-marketing-agent/contracts/prompt-layers/digital_marketing_expertise.l3.v3.md": "sha256:1bad9661a0fbecf1e87ca5fab1a06944cb8f13f32f6e6c80e9df978bd27f9df3",
+  "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v2.md": "sha256:d0d196f2df157b511d9fdf356b3164488799d58461de6148d03742fca3f970e6",
+  "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v3.md": "sha256:ff13a5248c01ab78db313bc08e4ec6963675f63da0b8d2ed61821d548137a08a",
+  "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v4.md": "sha256:b79d8345f3ca5d947eb3d54ab421e83478acd3bb61e8e2003927b3ba8731cad2",
+  "src/professional-runtime/intelligence/prompt-layers/professional_guard.l4.v5.md": "sha256:775c84c6698073eae0ad4d490e7ff709cf1ec8f8caa8009dea8a7c566b50930c",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v3.md": "sha256:cfffdc11a554048271d506219a4c186ad778a8169c4aecf5a46055696623c368",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v4.md": "sha256:58887cd9434d45ad10620810b927c6d48c7179da2c03880bf80ddcac07311f60",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v5.md": "sha256:2d05a2262f86dd408cda8c96ca187432b502b74f14f7d228231b3917d2bd725d",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v6.md": "sha256:10ed6ad029ce13a41a01442706435d26f28bbc759e9bf475b4d794c282bcdc6a",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v7.md": "sha256:b27aa4125b1af54e911d8c55e0b6e6e1634d3c62fd8d121f2696f2320cb74e12",
+  "src/professional-runtime/intelligence/prompt-layers/professional_reasoner.l4.v8.md": "sha256:d03daf9304621250c395be2b9e266de048b77dd67fabf876e9473ad5762e12f6",
+  "tests/fixtures/professional-evaluation/guard/wc228-corpus-freeze.json": "sha256:9ee30f596f7e640b20231c399d8e8fcdd1525f05910af9ac0114b897f859907e",
+  "tests/fixtures/professional-evaluation/guard/wc228-recorded-drafts.v1.json": "sha256:b6925e6266042e2d281ff19fcefa111712c00d2151d132c52fcf5e858cf0a19f",
+  "validation/evidence/wave1/candidate-freeze.json": "sha256:9b33c60bae45bcbfbbd19db7d2c305ad67c47f54e7304b5e39dd4fd5dd99a6a6",
+  "validation/evidence/wave1/results/logs/focus-visible-b05-r5-lean4.jsonl": "sha256:0046f5a19203ea05f80f9d3aebf0b80359f0bac0b6a0a2372d56e85976330d5d",
+  "validation/evidence/wave1/results/logs/focus-visible-b11-r7-lean4.jsonl": "sha256:c2b2c355acab75481988770e58479191bb498ec0c519c511294225907693a695",
+  "validation/evidence/wave1/wc228-candidate-freeze.json": "sha256:5d154d6df363a6ff596583e4bb32987b837aa5bb8e9d34a39f98807665bdeb7a"
+ },
+ "schema": "waooaw.baseline-manifest/v1"
+}

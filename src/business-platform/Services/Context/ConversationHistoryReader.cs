@@ -34,7 +34,18 @@ public sealed record SnapshotConclusion(
 
 public sealed record SnapshotConversation(
     IReadOnlyList<SnapshotExchange> Entries,
-    DateTimeOffset GeneratedAt
+    DateTimeOffset GeneratedAt,
+    IReadOnlyList<SnapshotQuestion>? Questions = null,
+    DateTimeOffset? QuestionsCoveredFrom = null
+);
+
+/// <summary>A question the professional put to the owner and whether any owner message followed it. Read from the same conversation store as the exchanges, over a wider span.</summary>
+public sealed record SnapshotQuestion(string Question, DateTimeOffset AskedAt, bool Answered);
+
+/// <summary>The questions found and, when the scan stopped before the beginning of the relationship, the time it reaches back to; null means it covers everything.</summary>
+public sealed record QuestionLedger(
+    IReadOnlyList<SnapshotQuestion> Questions,
+    DateTimeOffset? CoveredFrom
 );
 
 public interface IConversationHistoryReader
@@ -45,6 +56,13 @@ public interface IConversationHistoryReader
         Guid relationshipId,
         CancellationToken ct
     );
+
+    /// <summary>The questions the professional asked this relationship, across its conversations and beyond the recent window, with whether each was answered.</summary>
+    Task<QuestionLedger> ReadQuestionsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) => Task.FromResult(new QuestionLedger([], null));
 }
 
 /// <summary>
@@ -59,6 +77,94 @@ public sealed class ConversationHistoryReader(
     public const int MaximumMessages = 40;
     public const int MaximumTextCharacters = 1500;
     public const int MaximumTotalCharacters = 24576;
+    public const int MaximumQuestionScan = 400;
+    public const int MaximumQuestions = 60;
+    public const int MaximumQuestionCharacters = 300;
+
+    private static readonly System.Text.RegularExpressions.Regex QuestionSentence = new(
+        @"[^?\uFF1F.!\n]*[?\uFF1F]",
+        System.Text.RegularExpressions.RegexOptions.Compiled
+    );
+
+    /// <summary>
+    /// Every question the professional asked this relationship that the scan reaches, across all of its conversations, with whether an owner message came
+    /// after it. It reads the same store as <see cref="ReadAsync"/> over a wider span (so a question does not become unanswered when it falls out of the
+    /// recent window), writes nothing and keeps no state, so a restart of the runtime loses nothing.
+    /// </summary>
+    public async Task<QuestionLedger> ReadQuestionsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    )
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var rows = await db
+            .Messages.AsNoTracking()
+            .Where(message =>
+                message.TenantId == tenantId
+                && message.RelationshipId == relationshipId
+                && (message.Actor == "CUSTOMER" || message.Actor == "PROFESSIONAL")
+            )
+            .OrderByDescending(message => message.AcceptedAt)
+            .ThenByDescending(message => message.Sequence)
+            .Take(MaximumQuestionScan)
+            .ToListAsync(ct);
+        return QuestionsOf(rows, rows.Count >= MaximumQuestionScan);
+    }
+
+    /// <summary>The questions in stored rows (any order) with their answered state; <paramref name="truncated"/> says the scan stopped before the first message.</summary>
+    public static QuestionLedger QuestionsOf(
+        IReadOnlyList<ConversationMessage> rows,
+        bool truncated
+    )
+    {
+        var ordered = rows.OrderBy(message => message.AcceptedAt)
+            .ThenBy(message => message.Sequence)
+            .ToList();
+        ConversationMessage? latestCustomer = null;
+        foreach (var message in ordered)
+            if (message.Actor == "CUSTOMER" && TextOf(message.ContentJson).Length > 0)
+                latestCustomer = message;
+        var questions = new List<SnapshotQuestion>();
+        foreach (var message in ordered.Where(message => message.Actor == "PROFESSIONAL"))
+        {
+            var answered =
+                latestCustomer is not null
+                && (
+                    latestCustomer.AcceptedAt > message.AcceptedAt
+                    || (
+                        latestCustomer.AcceptedAt == message.AcceptedAt
+                        && latestCustomer.Sequence > message.Sequence
+                    )
+                );
+            foreach (
+                System.Text.RegularExpressions.Match match in QuestionSentence.Matches(
+                    TextOf(message.ContentJson)
+                )
+            )
+            {
+                var sentence = match.Value.Trim();
+                if (sentence.Length > 4)
+                    questions.Add(
+                        new SnapshotQuestion(
+                            sentence.Length > MaximumQuestionCharacters
+                                ? sentence[..MaximumQuestionCharacters]
+                                : sentence,
+                            message.AcceptedAt,
+                            answered
+                        )
+                    );
+            }
+        }
+        var kept =
+            questions.Count > MaximumQuestions
+                ? questions.Skip(questions.Count - MaximumQuestions).ToList()
+                : questions;
+        return new QuestionLedger(
+            kept,
+            truncated && ordered.Count > 0 ? ordered[0].AcceptedAt : null
+        );
+    }
 
     public async Task<IReadOnlyList<SnapshotExchange>> ReadAsync(
         Guid tenantId,

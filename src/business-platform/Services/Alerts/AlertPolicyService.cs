@@ -152,6 +152,10 @@ public sealed class AlertPolicyService(
                     cancellationToken
                 );
         var now = clock.GetUtcNow();
+        // A goal-engagement message is in-app only and honours the category mute: a muted category writes nothing at all.
+        var inAppOnly = alert.Source == AlertSources.GoalEngagement;
+        if (inAppOnly && muted)
+            return new AlertOutcome(null, false, false, alertClass, WhatsAppDecisions.Muted);
         var facts = new DeliveryFacts(
             options.Value.ProactiveWhatsAppEnabled && sender.Available,
             whatsAppConsent,
@@ -159,7 +163,9 @@ public sealed class AlertPolicyService(
             muted,
             (now + IstOffset).TimeOfDay
         );
-        var decision = AlertPolicy.DecideWhatsApp(alertClass, facts);
+        var decision = inAppOnly
+            ? WhatsAppDecisions.ClassNotEligible
+            : AlertPolicy.DecideWhatsApp(alertClass, facts);
         var record = new CustomerAlert
         {
             TenantId = tenantId,
@@ -173,7 +179,7 @@ public sealed class AlertPolicyService(
                 AlertClasses.AtRisk => "MEDIUM",
                 _ => "LOW",
             },
-            Source = alert.Source,
+            Source = inAppOnly ? AlertSources.AgentDeclared : alert.Source,
             RelationshipId = alert.RelationshipId,
             OccurredAt = now,
             DueMeaning = alert.DueMeaning.Length > 240 ? alert.DueMeaning[..240] : alert.DueMeaning,

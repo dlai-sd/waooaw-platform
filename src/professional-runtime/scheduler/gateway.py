@@ -29,6 +29,9 @@ ITEM_FACTS_ROUTE = "/internal/v1/agent-operation/items/facts"
 ITEM_FACTS_OPERATION = "readItemFacts"
 ITEM_FACTS_PURPOSE = "ITEM_FACTS_READ"
 RUN_CONTEXT_ROUTE = "/internal/v1/agent-operation/run-context"
+ENGAGEMENT_CONTEXT_ROUTE = "/internal/v1/agent-operation/engagement-context"
+ENGAGEMENT_CONTEXT_OPERATION = "readEngagementContext"
+ENGAGEMENT_CONTEXT_PURPOSE = "ENGAGEMENT_CONTEXT_READ"
 RUN_CONTEXT_OPERATION = "readRunContext"
 RUN_CONTEXT_PURPOSE = "RUN_CONTEXT_READ"
 # The calendar states that mean the owner took the item out of the plan.
@@ -238,6 +241,24 @@ class BusinessPlatformRunContextGateway:
         except ValueError:
             return None
         return RunContext(contract, tenant, version, actor)
+
+
+class BusinessPlatformEngagementGateway:
+    """What the proactive review reads for one relationship: the context snapshot, the owner's engagement preferences and the record of earlier
+    engagements, from one signed Business Platform call. Anything but a clean answer is no context, and the wake does nothing."""
+
+    def __init__(self, transport: ScopedSignedPost) -> None:
+        self._transport = transport
+
+    async def read(self, tenant_id: str, relationship_id: str) -> dict[str, Any] | None:
+        request_id = str(uuid4())
+        try:
+            status, answer = await self._transport.post(tenant_id, relationship_id, {"requestId": request_id}, request_id)
+        except BusinessPlatformUnreachableError:
+            return None
+        if status != 200 or not isinstance(answer.get("snapshot"), dict):
+            return None
+        return dict(answer)
 
 
 class BusinessPlatformPublishDueGateway:
