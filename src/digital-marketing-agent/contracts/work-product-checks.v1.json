@@ -1,6 +1,12 @@
 {
   "schema": "waooaw.work-product-checks/v1",
-  "description": "Deterministic checks on the structured proposals this professional makes, derived from its draft expertise (WC-229 P1.9). They only restrict or disclose: REFUSE keeps a proposal from being registered, HOLD marks it held for the owner where the proposal can carry that, NOTE adds a limitation the owner reads with it. They never edit a figure, supply a missing fact or approve anything. They are authored, not reviewed or qualified: the owner and the approval path stay the authority, and a named independent reviewer must confirm each check before it is relied on as expertise.",
+  "description": "Deterministic checks on the structured proposals this professional makes, derived from its draft expertise (WC-229 P1.9). They only restrict or disclose: REFUSE means a proposal is never registered (so nothing can be approved or executed from it); HOLD registers it only with heldForOwner set in the content the owner approves, and a proposal that cannot carry that flag is refused instead; NOTE (disclosures only) adds a limitation the owner reads with it. They never edit a figure, supply a missing fact or approve anything, and a figure that is missing, unitless where a unit is required, inferred or contradictory is unknown, never guessed. They are authored, not reviewed or qualified: the owner and the approval path stay the authority, and a named independent reviewer must confirm each check before it is relied on as expertise.",
+  "figures": {
+    "figure.variable_cost": {"units": ["INR"], "meaning": "what one sale of the service or item costs the owner to deliver, from the owner's own words"},
+    "figure.capacity_per_period": {"units": ["COUNT"], "meaning": "how many sales, bookings or visits the business can serve in the period of an offer, from the owner's own words"},
+    "figure.approved_discount": {"units": ["INR", "PERCENT"], "meaning": "the largest discount the owner has approved, and whether it is an amount or a percentage"},
+    "figure.customer_spend_cap": {"units": ["INR"], "meaning": "the most the owner has said they will spend on promotion in the period"}
+  },
   "checks": [
     {
       "id": "CLAIMS_REFUSED_BY_APPLICABLE_EXPERTISE",
@@ -15,19 +21,73 @@
       "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
       "kind": "requiresFact",
       "payloadType": "OFFER_STRUCTURE",
-      "fact": "variable_cost",
+      "fact": "figure.variable_cost",
+      "unit": "INR",
       "outcome": "NOTE",
       "code": "contribution_unchecked"
     },
     {
-      "id": "OFFER_BASE_CONTRIBUTION_NOT_POSITIVE",
-      "source": "OFFER_AND_PRICING_ADVISOR and SH-MEASURE: unit contribution is price minus variable cost; reject a loss-making offer unless the owner weighs a separate strategic reason",
+      "id": "OFFER_DISCOUNT_UNIT_UNKNOWN",
+      "source": "OFFER_AND_PRICING_ADVISOR: a discount is an amount or a percentage; neither is assumed",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "when": {"path": "discountValue", "exists": true},
+      "fact": "figure.approved_discount",
+      "anyUnit": true,
+      "outcome": "HOLD",
+      "code": "discount_unit_unknown"
+    },
+    {
+      "id": "OFFER_EFFECTIVE_CONTRIBUTION_NOT_POSITIVE",
+      "source": "OFFER_AND_PRICING_ADVISOR and SH-MEASURE: unit contribution is the effective price after the discount minus variable cost; reject a loss-making offer unless the owner weighs a separate strategic reason",
       "kind": "arithmetic",
       "payloadType": "OFFER_STRUCTURE",
-      "expression": [["+", {"path": "priceRef.value"}], ["-", {"fact": "variable_cost"}]],
+      "expression": [
+        ["+", {"effectivePrice": {"price": {"path": "priceRef.value"}, "discount": {"path": "discountValue"}, "unitFact": "figure.approved_discount"}}],
+        ["-", {"fact": "figure.variable_cost", "unit": "INR"}]
+      ],
       "fails": {"op": "<=", "value": 0},
       "outcome": "HOLD",
       "code": "contribution_not_positive"
+    },
+    {
+      "id": "OFFER_LIMIT_EXCEEDS_CAPACITY",
+      "source": "OFFER_AND_PRICING_ADVISOR and SH-STRATEGY: an offer that fills more than the business can serve moves existing customers or breaks promises",
+      "kind": "arithmetic",
+      "payloadType": "OFFER_STRUCTURE",
+      "expression": [["+", {"path": "limit"}], ["-", {"fact": "figure.capacity_per_period", "unit": "COUNT"}]],
+      "fails": {"op": ">", "value": 0},
+      "outcome": "HOLD",
+      "code": "offer_limit_exceeds_capacity"
+    },
+    {
+      "id": "CAMPAIGN_BUDGET_EXCEEDS_SPEND_CAP",
+      "source": "CAMPAIGN_MANAGER: never commit past the owner's cap",
+      "kind": "arithmetic",
+      "payloadType": "CAMPAIGN_BRIEF_PLAN",
+      "expression": [["+", {"path": "budgetFromOwner.value"}], ["-", {"fact": "figure.customer_spend_cap", "unit": "INR"}]],
+      "fails": {"op": ">", "value": 0},
+      "outcome": "REFUSE",
+      "code": "budget_exceeds_spend_cap"
+    },
+    {
+      "id": "CUSTOMER_MESSAGE_NEEDS_CONSENT",
+      "source": "SH-COMPLIANCE-IN and SH-RETENTION: a reminder, review request or follow-up goes only to someone who agreed to hear from the business",
+      "kind": "requiresField",
+      "payloadType": "CUSTOMER_MESSAGE_DRAFT",
+      "when": {"path": "consentPurpose", "in": ["reminder", "review_request", "follow_up"]},
+      "path": "consentRef",
+      "outcome": "REFUSE",
+      "code": "consent_missing"
+    },
+    {
+      "id": "LIFECYCLE_MESSAGE_NEEDS_CONSENT",
+      "source": "SH-RETENTION: no contact when consent is unknown",
+      "kind": "requiresField",
+      "payloadType": "LIFECYCLE_MESSAGE_DRAFT",
+      "path": "consent.ref",
+      "outcome": "REFUSE",
+      "code": "consent_missing"
     }
   ]
 }

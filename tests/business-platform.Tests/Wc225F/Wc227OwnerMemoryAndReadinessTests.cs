@@ -125,6 +125,45 @@ public sealed class Wc227OwnerMemoryAndReadinessTests
     }
 
     [Fact]
+    public async Task AFigureIsStoredTypedAsSaidOnlyWhenItsNumberIsWrittenInTheOwnersWordsWithAKnownUnit()
+    {
+        var (recorder, store, _) = Recorder(On(MemorySwitches.OwnerStatements));
+        const string said = "Each haircut costs me about 120 rupees in products and time.";
+        object Figure(string key, object value, string unit, string quote) =>
+            new
+            {
+                kind = "FIGURE",
+                quote,
+                figureKey = key,
+                value,
+                unit,
+            };
+
+        var written = await recorder.RecordAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            Message,
+            said,
+            Completion(
+                Figure("variable_cost", 120, "INR", "costs me about 120 rupees"),
+                Figure("variable_cost", 150, "INR", "costs me about 120 rupees"),
+                Figure("variable_cost", 120, "DOLLARS", "costs me about 120 rupees"),
+                Figure("Bad Key", 120, "INR", "costs me about 120 rupees"),
+                Figure("variable_cost", -120, "INR", "costs me about 120 rupees")
+            ),
+            default
+        );
+
+        var facts = await store.ListAsync(Wc225Kit.TenantA, Wc225Kit.Rel1, Wc225Kit.Now, default);
+        Assert.Equal(1, written);
+        var fact = Assert.Single(facts);
+        Assert.Equal("figure.variable_cost", fact.Key);
+        Assert.Equal(ContextProvenance.Said, fact.Provenance);
+        Assert.Equal(120, fact.Value.GetProperty("value").GetDouble());
+        Assert.Equal("INR", fact.Value.GetProperty("unit").GetString());
+    }
+
+    [Fact]
     public async Task ACorrectionIsALaterFactUnderTheKeyItCorrectsSoTheEarlierStatementStaysOnRecord()
     {
         var (recorder, store, writer) = Recorder(On(MemorySwitches.OwnerStatements));
