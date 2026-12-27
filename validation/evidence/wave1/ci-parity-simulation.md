@@ -69,3 +69,15 @@ Change: the buildx builder is now created only on a miss (`if: steps.resolve.out
 - Selective CI still needs a full run at the merge boundary.
 - The web gate in CI still runs serially (frozen baseline); moving it to workers is a governed baseline change.
 - Flaky tests (for example the timestamp test) can still cost a cycle.
+
+## Publication policy decision (Founder, 2026-12-27)
+
+`tests/pipeline/test_goal006_six_member_packaging.py` pinned "exactly two publication points, both main-only". Build-once promotion needs the pull request to push its validated image, so the Founder chose to allow a third publication point: the PR-side candidate (`cand-<git tree>`), only after smoke test and scan, only for a pull request from this repository, only while `WAOOAW_IMAGE_PROMOTION` is `on`, never blocking. The policy test now names the three points and pins those conditions. Two other pinned tests were updated for the same change: the mirror step reads the digest that was published, and the local lifecycle gate pins the daily refresh key (the Trivy scan before start is unchanged).
+
+## What the hosted merge and PR runs found that local gates had not (and the parity gate now covers)
+
+| Hosted failure | Cause | Parity gate that now reproduces it |
+|---|---|---|
+| Merge run 52033687004: `test_accepted_source_digests_are_current` | stale pinned OpenAPI digest | `pipeline-contracts` (29 s) |
+| PR run: a test that shells out to git failed in the runner image (no `.git`) | my own test | `pipeline-contracts` now runs in a copy without `.git` |
+| PR run: WC-124 gate, two pinned pipeline tests | tests pinned the old publication and refresh behaviour | `wc124-pipeline-gate`, built from the same file list in `ci.yaml` (745 tests, 60 s) |
