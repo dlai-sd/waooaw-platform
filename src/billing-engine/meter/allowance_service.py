@@ -55,6 +55,11 @@ def reservation_hold_minutes(settings: object | None = None) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 15
 
 
+def period_cost_cap_enforced(settings: object | None = None) -> bool:
+    """WC-229 P6.11 (ADR-066 Addendum 1): off by default, so reserve behaves as before until the cap rows are written by the pricing and capacity process."""
+    return _setting(settings, "PERIOD_COST_CAP_ENFORCED", False) is True
+
+
 @dataclass(frozen=True)
 class AllowanceIdentity:
     tenant_id: UUID
@@ -281,6 +286,8 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 )
             if maximum_units > available and wallet_authority(self._settings) != "WALLET":
                 raise AllowanceDenied("ALLOWANCE_EXHAUSTED")
+            if period_cost_cap_enforced(self._settings):
+                await self._enforce_period_cost_cap(session, identity, now, maximum_units * resolved.raw_cost_inr_paise)
 
             reservation_id = uuid4()
             expires_at = (
@@ -367,6 +374,57 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 UUID(str(resolved.provider_account_id)),
                 rate_version,
             )
+
+    async def _enforce_period_cost_cap(
+        self, session: AsyncSession, identity: AllowanceIdentity, now: datetime, ceiling_paise: int
+    ) -> None:
+        """Refuse a reservation whose unit-cost ceiling would take the relationship's period exposure above its cap. Decided under one advisory lock per
+        relationship and period, so concurrent reservations of different components cannot each pass on a stale total. Exposure is the actual of a settled
+        reservation, the unresolved maximum of a reserved one, and, for an expired reservation, the unresolved maximum until a late settlement records the actual
+        (an expiry with an unknown outcome releases the units but not the exposure; ADR-066 Addendum 1). The cap row is absent means refused, never unlimited."""
+        cap = (
+            (
+                await session.execute(
+                    text(
+                        """SELECT period_start, period_end, cap_paise FROM business.relationship_period_cost_caps
+                           WHERE tenant_id=:tenant AND relationship_id=:relationship
+                             AND :now >= period_start AND :now < period_end"""
+                    ),
+                    {"tenant": str(identity.tenant_id), "relationship": str(identity.relationship_id), "now": now},
+                )
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if cap is None:
+            raise AllowanceDenied("ALLOWANCE_PERIOD_CAP_UNSET")
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"period-cost-cap:{identity.tenant_id}:{identity.relationship_id}:{cap.period_start.isoformat()}"},
+        )
+        exposure = (
+            await session.execute(
+                text(
+                    """SELECT COALESCE(SUM(CASE r.state
+                                  WHEN 'RESERVED' THEN r.reserved_raw_paise
+                                  WHEN 'SETTLED' THEN r.actual_raw_paise
+                                  WHEN 'EXPIRED' THEN COALESCE(late.actual_raw_paise, r.reserved_raw_paise)
+                                  ELSE 0 END), 0)
+                       FROM business.offering_component_reservations r
+                       LEFT JOIN business.offering_late_settlements late ON late.reservation_id = r.reservation_id
+                       WHERE r.tenant_id=:tenant AND r.relationship_id=:relationship
+                         AND r.reserved_at >= :start AND r.reserved_at < :end"""
+                ),
+                {
+                    "tenant": str(identity.tenant_id),
+                    "relationship": str(identity.relationship_id),
+                    "start": cap.period_start,
+                    "end": cap.period_end,
+                },
+            )
+        ).scalar_one()
+        if int(exposure) + ceiling_paise > int(cap.cap_paise):
+            raise AllowanceDenied("ALLOWANCE_PERIOD_COST_CAP")
 
     async def settle(
         self,
