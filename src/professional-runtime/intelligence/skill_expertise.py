@@ -46,8 +46,10 @@ SECTION_HEADER = re.compile(r"^## (?P<name>.+?)\s*$", re.MULTILINE)
 DEFAULT_MAXIMUM_SKILLS = 3
 DEFAULT_MAXIMUM_REQUESTED = 3
 DEFAULT_MAXIMUM_CHARACTERS = 1800
+DEFAULT_MAXIMUM_PACK_CHARACTERS = 1800
 CEILING_SKILLS = 12
 CEILING_CHARACTERS = 4000
+CEILING_PACK_CHARACTERS = 6000  # skill text (at most 4000) plus pack text must stay under the request's own guidance ceiling (9000)
 MAXIMUM_ABOUT_CHARACTERS = 160
 MAXIMUM_CONSULT_WHEN_CHARACTERS = 240
 VERIFIED = "VERIFIED"
@@ -65,6 +67,22 @@ class ExpertiseAsset:
     # Present only when the asset declares where it applies (jurisdiction, business type, dates, topic, level); an asset without it is unchanged
     scope: AssetScope | None = None
     regulated: bool = False
+    # The shared and archetype packs this skill's guidance is consulted with, in priority order (compliance first)
+    packs: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ExpertisePack:
+    """Craft or domain knowledge several skills share (a shared pack) or that belongs to one kind of business (an archetype or business-type pack). It is never
+    consulted on its own: it travels with the skill guidance that names it, under the same review status and applicability rules."""
+
+    pack_id: str
+    layer: str
+    status: str
+    digest: str
+    text: str
+    scope: AssetScope | None = None
+    regulated: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,6 +97,7 @@ class Consulted:
     reason: str
     text: str
     disclosures: tuple[str, ...] = ()
+    packs: tuple[tuple[str, str, str], ...] = ()  # (pack id, digest, status) of every pack whose text was added
 
     def for_request(self) -> dict[str, Any]:
         request: dict[str, Any] = {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
@@ -97,6 +116,8 @@ class Consulted:
         }
         if self.disclosures:
             record["disclosures"] = list(self.disclosures)
+        if self.packs:
+            record["packs"] = [{"packId": pid, "digest": digest, "status": status} for pid, digest, status in self.packs]
         return record
 
 
@@ -199,6 +220,8 @@ class ExpertiseIndex:
     maximum_characters: int = DEFAULT_MAXIMUM_CHARACTERS
     rejected: list[dict[str, str]] = field(default_factory=list)
     disclosures: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    packs: Mapping[str, ExpertisePack] = field(default_factory=dict)
+    maximum_pack_characters: int = DEFAULT_MAXIMUM_PACK_CHARACTERS
 
     def for_relationship(self, context: RelationshipContext | None, on: date) -> ExpertiseIndex:
         """The index as it applies to one relationship on one date (WC229-R042). An asset that declares no applicability is kept as it is. A declared one is kept
@@ -231,7 +254,20 @@ class ExpertiseIndex:
             for asset in members:
                 if asset.skill_id != result.asset_id and asset.skill_id not in {asset_id for asset_id, _ in result.rejected}:
                     rejected.append({"skillId": asset.skill_id, "why": "OUTRANKED"})
-        return replace(self, assets=kept, rejected=rejected, disclosures=disclosures)
+        kept_packs: dict[str, ExpertisePack] = {}
+        for pack_id, pack in self.packs.items():
+            if pack.scope is None:
+                kept_packs[pack_id] = pack
+                continue
+            result = resolve([replace(pack.scope, status=ADMITTED)], known, on, pack.scope.topic_key, regulated_claim=pack.regulated)
+            if result.asset_id is None:
+                reason = result.rejected[0][1] if result.rejected else result.outcome
+                rejected.append({"skillId": pack_id, "why": reason})
+                continue
+            kept_packs[pack_id] = pack
+            if result.disclosures:
+                disclosures[pack_id] = result.disclosures
+        return replace(self, assets=kept, rejected=rejected, disclosures=disclosures, packs=kept_packs)
 
     @classmethod
     def from_directory(cls, index_file: Path, layers_directory: Path) -> ExpertiseIndex:
@@ -249,6 +285,21 @@ class ExpertiseIndex:
             if not isinstance(item, Mapping) or not isinstance(item.get("skillId"), str):
                 continue
             skill = str(item["skillId"])
+            if "file" not in item and isinstance(item.get("packs"), (list, tuple)) and item.get("packs"):
+                # A skill with no entry of its own that is consulted with its shared packs only (the shared-only tier): no text of its own, so no digest to pin.
+                assets[skill] = ExpertiseAsset(
+                    skill,
+                    str(item.get("layer", "")),
+                    str(item.get("reviewStatus", "")),
+                    digest_of(""),
+                    "",
+                    tuple(str(topic).lower() for topic in item.get("topics", ()) if isinstance(topic, str) and topic.strip()),
+                    str(item.get("consultWhen", "")).strip()[:MAXIMUM_CONSULT_WHEN_CHARACTERS],
+                    None,
+                    False,
+                    tuple(str(pack) for pack in item["packs"] if isinstance(pack, str)),
+                )
+                continue
             try:
                 text = (layers_directory / str(item["file"])).read_text(encoding="utf-8")
             except (OSError, KeyError):
@@ -266,6 +317,7 @@ class ExpertiseIndex:
                 rejected.append({"skillId": skill, "why": "BAD_APPLICABILITY"})
                 continue
             scope, regulated = parsed if parsed else (None, False)
+            named = item.get("packs", ())
             assets[skill] = ExpertiseAsset(
                 skill,
                 str(item.get("layer", "")),
@@ -276,6 +328,38 @@ class ExpertiseIndex:
                 str(item.get("consultWhen", "")).strip()[:MAXIMUM_CONSULT_WHEN_CHARACTERS],
                 scope,
                 regulated,
+                tuple(str(pack) for pack in named if isinstance(pack, str)) if isinstance(named, (list, tuple)) else (),
+            )
+        packs: dict[str, ExpertisePack] = {}
+        for item in document.get("sharedPacks", ()):
+            if not isinstance(item, Mapping) or not isinstance(item.get("packId"), str):
+                continue
+            pack_id = str(item["packId"])
+            try:
+                pack_text = (layers_directory / str(item["file"])).read_text(encoding="utf-8")
+            except (OSError, KeyError):
+                rejected.append({"skillId": pack_id, "why": "ASSET_MISSING"})
+                continue
+            pack_body = section_text(pack_text, str(item.get("section", "EXPERTISE")))
+            if pack_body is None:
+                rejected.append({"skillId": pack_id, "why": "NO_EXPERTISE_SECTION"})
+                continue
+            if digest_of(pack_body) != item.get("sha256"):
+                rejected.append({"skillId": pack_id, "why": "DIGEST_MISMATCH"})
+                continue
+            pack_parsed = _applicability(pack_id, item.get("applicability"))
+            if pack_parsed is False:
+                rejected.append({"skillId": pack_id, "why": "BAD_APPLICABILITY"})
+                continue
+            pack_scope, pack_regulated = pack_parsed if pack_parsed else (None, False)
+            packs[pack_id] = ExpertisePack(
+                pack_id,
+                str(item.get("layer", "")),
+                str(item.get("reviewStatus", "")),
+                digest_of(pack_body),
+                pack_body,
+                pack_scope,
+                pack_regulated,
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -290,6 +374,8 @@ class ExpertiseIndex:
             bound("maximumRequested", DEFAULT_MAXIMUM_REQUESTED, CEILING_SKILLS),
             bound("maximumCharacters", DEFAULT_MAXIMUM_CHARACTERS, CEILING_CHARACTERS, 200),
             rejected,
+            packs=packs,
+            maximum_pack_characters=bound("maximumPackCharacters", DEFAULT_MAXIMUM_PACK_CHARACTERS, CEILING_PACK_CHARACTERS, 200),
         )
 
     # ---- what may be consulted -----------------------------------------------------------------------------------------------------------
@@ -306,10 +392,28 @@ class ExpertiseIndex:
             skill: (asset, views[skill]) for skill, asset in self.assets.items() if skill in views and asset.status in allowed
         }
 
-    def _consulted(self, asset: ExpertiseAsset, view: Mapping[str, Any], reason: str) -> Consulted:
+    def _consulted(self, asset: ExpertiseAsset, view: Mapping[str, Any], reason: str, statuses: Collection[str] = ()) -> Consulted:
         text = (
             asset.text if len(asset.text) <= self.maximum_characters else asset.text[: self.maximum_characters].rsplit("\n", 1)[0]
         )
+        # The packs this skill names travel with its guidance, in the order the skill names them (compliance first), under the same review status and the
+        # relationship's applicability, within one shared budget so the request stays bounded. A pack that is not admitted, not applicable or not found is
+        # simply absent; the reasoner is never told it exists.
+        allowed = set(statuses)
+        carried: list[tuple[str, str, str]] = []
+        notes = list(self.disclosures.get(asset.skill_id, ()))
+        budget = self.maximum_pack_characters
+        for pack_id in asset.packs:
+            pack = self.packs.get(pack_id)
+            if pack is None or pack.status not in allowed or budget < 200:
+                continue
+            body = pack.text if len(pack.text) <= budget else pack.text[:budget].rsplit("\n", 1)[0]
+            if not body.strip():
+                continue
+            text += f"\n\n[{pack_id}]\n{body}" if text else f"[{pack_id}]\n{body}"
+            budget -= len(body)
+            carried.append((pack_id, pack.digest, pack.status))
+            notes.extend(f"{pack_id}:{note}" for note in self.disclosures.get(pack_id, ()))
         return Consulted(
             asset.skill_id,
             asset.layer,
@@ -318,7 +422,8 @@ class ExpertiseIndex:
             str(view.get("execution", "")),
             reason,
             text,
-            self.disclosures.get(asset.skill_id, ()),
+            tuple(notes),
+            tuple(carried),
         )
 
     # ---- route 1: the shortlist (an assist) ----------------------------------------------------------------------------------------------
@@ -359,7 +464,7 @@ class ExpertiseIndex:
         # A prerequisite is a readiness fact about authority, not a reason to load its guidance: a skill is a capability, never a stage of the conversation.
         # The prerequisite stays on the catalogue and the reasoner asks for it when the owner's concern needs it.
         ranked = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
-        return [self._consulted(usable[skill][0], usable[skill][1], why[skill]) for skill in ranked]
+        return [self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses) for skill in ranked]
 
     # ---- route 2: the reasoner's own request ---------------------------------------------------------------------------------------------
     def available(
@@ -395,8 +500,8 @@ class ExpertiseIndex:
         chosen: list[Consulted] = []
         for skill in dict.fromkeys(requested):
             if skill in usable and skill not in skip and len(chosen) < self.maximum_requested:
-                chosen.append(self._consulted(usable[skill][0], usable[skill][1], "REASONER_REQUEST"))
+                chosen.append(self._consulted(usable[skill][0], usable[skill][1], "REASONER_REQUEST", statuses))
         return chosen
 
 
-__all__ = ["Consulted", "ExpertiseAsset", "ExpertiseIndex", "Signals", "digest_of", "section_text"]
+__all__ = ["Consulted", "ExpertiseAsset", "ExpertiseIndex", "ExpertisePack", "Signals", "digest_of", "section_text"]

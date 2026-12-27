@@ -1,13 +1,14 @@
 {
   "schema": "waooaw.skill-expertise/v1",
   "description": "The skill expertise the professional may consult while advising (WC228-R049). Each entry points at the `## EXPERTISE` section of the skill's own instruction layer, pins it by digest, and carries the owner's review status. All six are DRAFT_NOT_REVIEWED: nothing here is published or promoted, and the professional consults a draft only when its own declaration lists that status in `intelligence.expertiseStatuses` (it lists none in the committed declaration). Consulting is advice only: it never changes whether a skill can run. `topics` are the plain words an owner uses when the skill is relevant; a skill with no goal and no topic match is not loaded.",
-  "limits": {"maximumSkills": 3, "maximumCharacters": 1800},
+  "limits": {"maximumSkills": 3, "maximumCharacters": 2600, "maximumPackCharacters": 5600},
   "skills": [
     {
       "skillId": "CUSTOMER_PROFILING",
       "consultWhen": "The owner is unsure who their buyers or members actually are, which kind stay or leave, who to speak to in messages, or how they compare with nearby competitors, whatever the words used.",
       "layer": "skill_customer_profiling@1",
       "file": "skill_customer_profiling.l4.md",
+      "packs": ["SH-STRATEGY", "ARCH-APPOINTMENT-SERVICES"],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:5cd8e3e4ca0a985e7c664b4398fa6d4be7365f300d5de6f71f0a9b6ee2113d15",
@@ -38,6 +39,7 @@
       "consultWhen": "The owner wants to put money behind reaching new people, asks where and how much to spend, or what a small first budget should do, however it is phrased.",
       "layer": "skill_paid_advertising@1",
       "file": "skill_paid_advertising.l4.md",
+      "packs": ["SH-COMPLIANCE-IN", "SH-STRATEGY"],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:6002711c0138179c83dde631edbe2f9fe9d1823aa798752f8233b759c8cd4990",
@@ -62,6 +64,91 @@
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:156e345f84727b9e15ab9a39ae43186cc8770eeef29d35b28b8eabff67f8439b",
       "topics": ["leads", "lead", "enquiries", "enquiry", "inquiries", "directory leads", "marketplace", "urbanclap", "indiamart", "sulekha", "reply fast", "new customers", "पूछताछ", "नए ग्राहक", "चौकशी", "नवीन ग्राहक"]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "consultWhen": "The owner wants to message customers on WhatsApp (confirmations, reminders, offers, follow-ups), asks what is allowed, what it costs, or how to avoid being blocked or reported.",
+      "layer": "expertise_whatsapp_business_engagement@1",
+      "file": "expertise_whatsapp_business_engagement.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:96867152ac0b1cc610b5b5d92bb2282e566b885504818c399682817102dd4db2",
+      "topics": ["whatsapp", "whatsapp message", "broadcast", "reminder", "reminders", "confirmation", "template", "opt in", "stop", "blocked", "व्हाट्सएप", "व्हॉट्सॲप", "रिमाइंडर"]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "consultWhen": "The owner has reviews to answer, a bad or unfair review, a suspected fake, few reviews, or asks how to get more or protect their rating.",
+      "layer": "expertise_reputation_and_response@1",
+      "file": "expertise_reputation_and_response.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:1e6b55dd5cf2905478c749609fc6a0402569ed09590ddba02cf68d74c25dc16f",
+      "topics": ["review", "reviews", "rating", "ratings", "bad review", "fake review", "reply to review", "google reviews", "stars", "complaint", "रिव्यू", "समीक्षा", "रेटिंग"]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "consultWhen": "Enquiries arrive by call, message or form and the owner wants them answered quickly, sorted, followed up or handed over, or does not know which enquiries turn into bookings.",
+      "layer": "expertise_lead_management@1",
+      "file": "expertise_lead_management.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ca1cb9210b9fd2a2b96a40e99a622c0f8cafb9bd95ba62b8d6604824001e6a0c",
+      "topics": ["enquiry", "enquiries", "inquiry", "follow up", "follow-up", "hand over", "who called", "missed calls", "booking rate", "पूछताछ", "फॉलो अप", "चौकशी"]
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "consultWhen": "The owner wants a plan for what to post and when, a monthly or festival calendar, or does not know what to share to bring customers in.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-STRATEGY", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["content plan", "content calendar", "what to post", "festival", "diwali", "monthly plan", "posting schedule", "कंटेंट", "क्या पोस्ट", "पोस्ट"]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "consultWhen": "The owner wants a post, caption, picture or short video made or improved, or asks how to make their posts work better.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["post", "caption", "reel", "video", "poster", "picture", "photo", "instagram", "facebook", "story", "पोस्ट", "रील", "फोटो"]
+    }
+  ],
+  "sharedPacks": [
+    {
+      "packId": "SH-COMPLIANCE-IN",
+      "layer": "expertise_sh_compliance_in@1",
+      "file": "expertise_sh_compliance_in.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:93567363e3ff12f14c9e9c4828db86a3a520a8490ea2ad0341aa3684bf7f61fb",
+      "applicability": {"level": "COMPLIANCE", "topic": "SH-COMPLIANCE-IN", "position": "v1", "regulated": true, "reviewBy": "2027-03-31"}
+    },
+    {
+      "packId": "SH-STRATEGY",
+      "layer": "expertise_sh_strategy@1",
+      "file": "expertise_sh_strategy.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:4ed3febc4f25fff0eb8fc6f556f37c495b39f1c57824dd7b68a8231640325490"
+    },
+    {
+      "packId": "SH-CREATIVE",
+      "layer": "expertise_sh_creative@1",
+      "file": "expertise_sh_creative.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:5319fd807a8a2c2d3e542681984c2c2e9763a295d16a6a1ecd50f8dbba30eb4d"
+    },
+    {
+      "packId": "ARCH-APPOINTMENT-SERVICES",
+      "layer": "expertise_arch_appointment_services@1",
+      "file": "expertise_arch_appointment_services.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:1aeb46e60f34e680b61852fd1c0de4edcd3f8877c700ec893226d5764b8d673c",
+      "applicability": {"level": "ARCHETYPE", "topic": "ARCH-APPOINTMENT-SERVICES", "position": "v1", "businessTypes": ["beauty_artist", "dental_clinic"]}
     }
   ]
 }

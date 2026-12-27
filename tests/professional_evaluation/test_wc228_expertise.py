@@ -49,6 +49,14 @@ SIX = {
     "ACCOUNT_SETUP_AND_HEALTH",
     "LOCAL_LEAD_SOURCES",
 }
+NEW = {
+    "WHATSAPP_BUSINESS_ENGAGEMENT",
+    "REPUTATION_AND_RESPONSE",
+    "LEAD_MANAGEMENT",
+    "CONTENT_STRATEGY_AND_CALENDAR",
+    "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+}  # WC-229: three authored skill entries and two shared-only entries
+EVERY = SIX | NEW
 HELD = sorted(SIX)
 WAIT = {
     "schemaVersion": 2, "reason": "r", "text": "Start with your Google listing so people can find you and call.", "evidenceRefs": ["e1"],
@@ -179,9 +187,12 @@ def ids(request: dict[str, Any], key: str = "expertise") -> list[str]:
 def test_the_six_admitted_assets_load_at_their_pinned_digests_and_the_rest_of_each_layer_is_never_read() -> None:
     index = real_index()
 
-    assert set(index.assets) == SIX and index.rejected == []
+    assert set(index.assets) == EVERY and index.rejected == []
     for skill, asset in index.assets.items():
-        layer = (DMA_LAYERS / f"{asset.layer.split('@')[0]}.l4.md").read_text(encoding="utf-8")
+        name = asset.layer.split("@")[0]
+        if name == "shared-only":
+            continue
+        layer = next(p for p in (DMA_LAYERS / f"{name}.l4.md", DMA_LAYERS / f"{name}.md") if p.exists()).read_text(encoding="utf-8")
         assert asset.text == section_text(layer, "EXPERTISE") and asset.digest == digest_of(asset.text)
         assert asset.status == "DRAFT_NOT_REVIEWED" and len(asset.text) <= index.maximum_characters, skill
         # advice, not an execution contract: nothing from the output contract or the operations sections is in the consulted text
@@ -194,7 +205,7 @@ def test_an_asset_that_is_missing_changed_or_has_no_expertise_section_is_not_ser
     shutil.copy(INDEX_FILE, tmp_path / "index.json")
     layers = tmp_path / "layers"
     layers.mkdir()
-    for path in DMA_LAYERS.glob("skill_*.l4.md"):
+    for path in [*DMA_LAYERS.glob("skill_*.l4.md"), *DMA_LAYERS.glob("expertise_*.md")]:
         shutil.copy(path, layers / path.name)
     changed = layers / "skill_customer_profiling.l4.md"
     changed.write_text(
@@ -211,7 +222,7 @@ def test_an_asset_that_is_missing_changed_or_has_no_expertise_section_is_not_ser
         "LOCAL_LEAD_SOURCES": "NO_EXPERTISE_SECTION",
         "PAID_MEDIA_MANAGEMENT": "ASSET_MISSING",
     }
-    assert set(index.assets) == SIX - set(why)
+    assert set(index.assets) == EVERY - set(why)
     assert ExpertiseIndex.from_directory(tmp_path / "nothing.json", layers).assets == {}
 
 
@@ -594,19 +605,24 @@ def test_the_production_loader_serves_the_index_it_is_given_and_nothing_when_the
     declared = tmp_path / "declared"
     (declared / "skill-layers").mkdir(parents=True)
     shutil.copy(INDEX_FILE, declared / "skill-expertise.v1.json")
-    for path in DMA_LAYERS.glob("skill_*.l4.md"):
+    for path in [*DMA_LAYERS.glob("skill_*.l4.md"), *DMA_LAYERS.glob("expertise_*.md")]:
         shutil.copy(path, declared / "skill-layers" / path.name)
 
-    assert set(trial_planner_runtime._expertise(declared).assets) == SIX
+    assert set(trial_planner_runtime._expertise(declared).assets) == EVERY
     assert trial_planner_runtime._expertise(tmp_path / "absent") is None
 
 
-def test_the_dockerfile_copies_the_index_and_exactly_the_six_layers() -> None:
+def test_the_dockerfile_copies_the_index_the_six_layers_and_the_authored_expertise_files() -> None:
     dockerfile = (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8")
 
     assert "skill-expertise.v1.json" in dockerfile and "./agent-data/declared/skill-layers/" in dockerfile
+    assert "prompt-layers/expertise_*.md" in dockerfile
     for asset in real_index().assets.values():
-        assert f"{asset.layer.split('@')[0]}.l4.md" in dockerfile
+        name = asset.layer.split("@")[0]
+        if name.startswith("skill_"):
+            assert f"{name}.l4.md" in dockerfile
+        else:
+            assert name.startswith("expertise_") or name == "shared-only"
 
 
 # ---- the evaluation keeps the layers apart ---------------------------------------------------------------------------------------------------
