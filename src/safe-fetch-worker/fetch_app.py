@@ -16,7 +16,15 @@ from fetch_auth import TokenVerifier, UnauthorizedError
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from safe_fetch import HOST_BUCKET_CAPACITY, HOST_BUCKET_REFILL_PER_MINUTE, HOST_INTERVAL_SECONDS, HostBucket, RefusedError, SafeFetcher, url_digest
+from safe_fetch import (
+    HOST_BUCKET_CAPACITY,
+    HOST_BUCKET_REFILL_PER_MINUTE,
+    HOST_INTERVAL_SECONDS,
+    HostBucket,
+    RefusedError,
+    SafeFetcher,
+    url_digest,
+)
 
 logger = logging.getLogger("safe-fetch-worker")
 MAX_CONCURRENT = 20
@@ -118,7 +126,7 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher, text_mode: bool = 
                 re.sub(r"[^a-z0-9.-]", "_", (urlsplit(body.url).hostname or "").lower())[:253],
                 digest[-16:],
                 outcome,
-                reason,
+                re.sub(r"[^A-Za-z0-9_.:-]", "_", str(reason))[:100] if reason else None,
             )
             return payload
 

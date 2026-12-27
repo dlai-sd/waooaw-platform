@@ -61,12 +61,12 @@ def test_a_dearer_guard_is_charged_no_more_than_the_estimate_so_the_allowance_st
 
 def test_the_allowance_of_both_layers_together_stops_the_turn_and_spend_never_exceeds_it() -> None:
     rig, models = _rig(reasoner=40, guard=45)
-    steps = 0
+    made: list[int] = []
     with pytest.raises(ModelStopped):
-        while steps < 40:
-            _call(rig, models, "professional_reasoner" if steps % 2 == 0 else "professional_guard", steps)
-            steps += 1
+        for step in range(40):
+            _call(rig, models, "professional_reasoner" if step % 2 == 0 else "professional_guard", step)
+            made.append(step)
 
     assert rig.port.spent_paise <= 500
     assert rig.port.remaining_paise < 50
-    assert 8 <= steps <= 12
+    assert 8 <= len(made) <= 12

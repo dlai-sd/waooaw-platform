@@ -27,6 +27,8 @@ CLOSED_KEYS = {
 
 class Client(BpPlannerClient):
     def __init__(self, answer: dict[str, Any] | Exception, knowledge: Any = object()) -> None:
+        # the planner client's own constructor needs a bridge and a scope; this stand-in replaces every call, so it holds only what its own methods read
+        super().__init__(None, None, state=None, cancel=None, ledger=None, knowledge=None)  # type: ignore[arg-type]
         self._knowledge, self.answer, self.sent = knowledge, answer, []
 
     def _call(self, post: Any, kind: str, relationship_id: str, payload: dict[str, Any]) -> dict[str, Any]:

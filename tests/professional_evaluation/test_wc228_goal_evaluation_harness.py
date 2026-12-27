@@ -15,10 +15,10 @@ def _requests(transport) -> list[dict]:
 
 
 def test_treatment_carries_the_goal_reading_and_the_candidate_layer_and_control_does_not(tmp_path: Path) -> None:
-    _r, (control_subject, control) = _run(
+    _control_row, (control_subject, control) = _run(
         tmp_path / "c", _decision(), condition=prompt_level.WAOOAW_GOALS_CONTROL, scenario_id=prompt_level.GOAL_SCENARIO
     )
-    _r, (treatment_subject, treatment) = _run(
+    _treatment_row, (treatment_subject, treatment) = _run(
         tmp_path / "t", _decision(), condition=prompt_level.WAOOAW_GOALS_TREATMENT, scenario_id=prompt_level.GOAL_SCENARIO
     )
 
@@ -59,7 +59,7 @@ def test_the_goal_checks_read_facts_from_the_words_and_the_rubric_has_the_six_go
 
 
 def test_the_corrected_candidate_carries_the_new_layers_the_guard_context_and_no_default_move(tmp_path: Path) -> None:
-    _r, (_subject, corrected) = _run(
+    _corrected_row, (_subject, corrected) = _run(
         tmp_path, _decision(), condition=prompt_level.WAOOAW_GOALS_CORRECTED, scenario_id=prompt_level.GOAL_SCENARIO
     )
 
