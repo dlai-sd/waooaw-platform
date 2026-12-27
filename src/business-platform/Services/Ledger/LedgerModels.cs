@@ -112,7 +112,8 @@ public sealed record PredictionInput(
     string Unit,
     string Confidence,
     int HorizonDays,
-    IReadOnlyList<string> Basis
+    IReadOnlyList<string> Basis,
+    MatchIdentity? Identity = null
 );
 
 public sealed record LessonInput(
@@ -120,7 +121,8 @@ public sealed record LessonInput(
     string Text,
     string? Hypothesis,
     string? Outcome,
-    string? ReconciliationId
+    string? ReconciliationId,
+    MatchIdentity? Identity = null
 );
 
 /// <summary>A result as the platform observed it. Only the platform builds one; there is no route for a skill to supply it.</summary>
@@ -134,7 +136,8 @@ public sealed record ResultInput(
     string Source,
     string WorkItemId,
     string EvidenceId,
-    string Derivation
+    string Derivation,
+    MatchIdentity? Identity = null
 );
 
 /// <summary>What recording a result did. A replay or a superseded earlier sequence changes nothing; a result with no earlier prediction is flagged.</summary>
@@ -146,6 +149,45 @@ public sealed record ResultOutcome(
     ReconciliationRecord? Reconciliation,
     string? RefusalCode
 );
+
+/// <summary>
+/// What a prediction, a result or a lesson is about, kept beside the record (WC231-R008): the owner's goal, its revision, the population measured, the work item
+/// and the observation window. A lesson also names the metric and unit it was learned on. Absent on a record that predates it; two absent identities
+/// are compared by the original rules only.
+/// </summary>
+public sealed record MatchIdentity(
+    string? GoalId,
+    int? GoalRevision,
+    string? Population,
+    string? WorkItemId,
+    DateTimeOffset? WindowStart,
+    DateTimeOffset? WindowEnd,
+    string? Metric = null,
+    string? Unit = null
+);
+
+/// <summary>A governed successor of a reconciliation (WC231-R007). The original row is never changed; a successor names what it supersedes, why, and under what authority.</summary>
+public sealed record ChainLink(
+    string ReconciliationId,
+    string SupersedesReconciliationId,
+    string Reason,
+    string GovernedBy,
+    DateTimeOffset RecordedAt
+);
+
+/// <summary>The only way a result of one goal revision may be compared with a prediction of another (WC231-R008).</summary>
+public sealed record GovernedComparison(
+    string GoalId,
+    int FromRevision,
+    int ToRevision,
+    string Reason,
+    string GovernedBy
+);
+
+public interface IGovernedComparisonSource
+{
+    Task<IReadOnlyList<GovernedComparison>> ForAsync(LedgerScope scope, CancellationToken ct);
+}
 
 public sealed record LedgerContextReconciliation(
     string PredictionId,

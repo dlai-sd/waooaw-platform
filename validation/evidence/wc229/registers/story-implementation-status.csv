@@ -1,0 +1,19 @@
+story,status,evidence
+P6.8,SPIKE_PASSED,tests/billing-engine/test_wc229_p68_postgres_spike.py (11 passed on throwaway Postgres 16 with WD-52 reconciled); test_wc229_p68_spike.py (9 passed)
+P6.11,PARTIAL_UNVERIFIED,src/billing-engine/meter/allowance_service.py and reservation_sweeper.py; infrastructure/postgres/init/99zzzzzzzz-wc229-01 and 02; capacity_state.py (unit tested)
+P1.9,PARTIAL_UNIT_VERIFIED,src/professional-runtime/intelligence/expertise_applicability.py and skill_expertise.py; tests/professional_evaluation/test_wc229_expertise_applicability.py (94 passed with WC-228 expertise suites)
+WC230-S01,IMPLEMENTED_UNVERIFIED,src/billing-engine/payment/lifecycle.py; tests/billing-engine/test_wc230_termination.py
+WC230-S02,PARTIAL_UNVERIFIED,service parameter only; API gated on counsel
+WC230-S03,IMPLEMENTED_UNVERIFIED,payment/lifecycle.py; test_wc230_termination.py t06 t17
+WC230-S04,IMPLEMENTED_UNVERIFIED,payment/lifecycle.py _change_package; tests/billing-engine/test_wc230_skill_removal.py
+WC231-S01,IMPLEMENTED_UNVERIFIED,infrastructure/postgres/init/99zzzzzzzz-wc231-01 and 02; LedgerStores.cs payload writer; tests/business-platform.Tests/Wc231LessonStorageTests.cs (compiled; not run)
+WC231-S02,IMPLEMENTED_UNVERIFIED,business.wc231_move_lesson_text (DB verified on throwaway Postgres: tests/postgres/wc231_lesson_payload_verification.sql)
+WC231-S03,IMPLEMENTED_UNVERIFIED,99zzzzzzzz-wc231-02 wc231_erase_lesson; LedgerStores.cs EraseLessonAsync; Wc231LessonStorageTests.cs (compiled; not run)
+WC231-S04,IMPLEMENTED_UNVERIFIED,99zzzzzzzz-wc231-01 and 02 consent events and gate (gate default off); Wc231LessonStorageTests.cs (compiled; not run)
+WC231-S05,PARTIAL_UNVERIFIED,export of lessons (erased shown as erased) and consent events; reconciliation chain supersession and memory facts export not built
+WC231-S06,PARTIAL_UNVERIFIED,cleanup triggers in 99zzzzzzzz-wc231-02 and 03 on the WC-213 erase path; not selective erasure
+WC231-S07,IMPLEMENTED_UNVERIFIED,99zzzzzzzz-wc231-03 ledger_reconciliation_chain (no fork); ImprovementLedgerService.SupersedeReconciliationAsync; Wc231MatchingAndChainTests.cs (compiled; not run)
+WC231-S08,PARTIAL_UNVERIFIED,MatchRules.cs and identity side table; governed comparison record persistence not built (source interface only)
+WC231-S09,PARTIAL_UNIT_VERIFIED,src/professional-runtime/intelligence/correction_disclosure.py; tests/professional-runtime/test_wc231_correction_disclosure.py (4 passed); not yet wired into the turn
+WC231-S10,IMPLEMENTED_UNVERIFIED,ILedgerStore.AddResultWithReconciliationAsync (one transaction); repair on replay; deterministic selection; Wc231MatchingAndChainTests.cs (compiled; not run)
+WC231-S12,IMPLEMENTED_UNVERIFIED,digest only in the erasable payload (99zzzzzzzz-wc231-02); Wc231LessonStorageTests.cs (compiled; not run)

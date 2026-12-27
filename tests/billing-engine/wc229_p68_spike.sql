@@ -21,7 +21,7 @@ CREATE TABLE wc229_spike.reservation (
     ceiling_paise bigint NOT NULL CHECK (ceiling_paise >= 0),
     incurred_paise bigint NOT NULL DEFAULT 0 CHECK (incurred_paise >= 0),
     unresolved_max_paise bigint NOT NULL DEFAULT 0 CHECK (unresolved_max_paise >= 0),
-    state text NOT NULL CHECK (state IN ('open', 'settled', 'partial', 'uncertain', 'late_settled', 'restored'))
+    state text NOT NULL CHECK (state IN ('open', 'settled', 'partial', 'uncertain', 'late_settled', 'written_off', 'restored'))
 );
 
 CREATE TABLE wc229_spike.cost_event (
@@ -86,17 +86,36 @@ BEGIN
     RETURN 'UNCERTAIN';
 END $$;
 
--- A late success replaces the unresolved maximum with the actual, once; the units stay consumed and the cost is platform-absorbed.
+-- A late success replaces the unresolved maximum with the actual, once; the platform absorbs the actual cost (it stays in exposure and inside the cap) and the
+-- customer's held units come back exactly once (Founder decision WD-52). Only an UNCERTAIN reservation can take this path, so settled chargeable work never does.
+-- A reservation already resolved by a write-off records its actual cost but restores nothing a second time.
 CREATE FUNCTION wc229_spike.late_success(p_step text, p_actual_paise bigint) RETURNS text LANGUAGE plpgsql AS $$
-DECLARE v_pool text;
+DECLARE v_pool text; v_units integer; v_resolved boolean;
 BEGIN
-    SELECT pool_id INTO v_pool FROM wc229_spike.reservation WHERE step_id = p_step;
+    SELECT pool_id, units INTO v_pool, v_units FROM wc229_spike.reservation WHERE step_id = p_step;
+    IF NOT FOUND THEN RETURN 'NO_RESERVATION'; END IF;
+    PERFORM 1 FROM wc229_spike.pool WHERE pool_id = v_pool FOR UPDATE;
+    SELECT (state = 'written_off') INTO v_resolved FROM wc229_spike.reservation WHERE step_id = p_step;
+    IF NOT EXISTS (SELECT 1 FROM wc229_spike.reservation WHERE step_id = p_step AND state IN ('uncertain', 'written_off')) THEN RETURN 'REPLAY'; END IF;
+    UPDATE wc229_spike.reservation SET incurred_paise = p_actual_paise, unresolved_max_paise = 0, state = 'late_settled' WHERE step_id = p_step;
+    IF NOT v_resolved THEN
+        UPDATE wc229_spike.pool SET used_units = used_units - v_units WHERE pool_id = v_pool;
+    END IF;
+    INSERT INTO wc229_spike.cost_event (event_id, step_id, paise) VALUES ('late:' || p_step, p_step, p_actual_paise);
+    RETURN 'LATE_SETTLED';
+END $$;
+
+-- An authorised write-off resolves the exposure of an uncertain reservation without a settlement and restores its held units once.
+CREATE FUNCTION wc229_spike.write_off(p_step text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_pool text; v_units integer;
+BEGIN
+    SELECT pool_id, units INTO v_pool, v_units FROM wc229_spike.reservation WHERE step_id = p_step;
     IF NOT FOUND THEN RETURN 'NO_RESERVATION'; END IF;
     PERFORM 1 FROM wc229_spike.pool WHERE pool_id = v_pool FOR UPDATE;
     IF NOT EXISTS (SELECT 1 FROM wc229_spike.reservation WHERE step_id = p_step AND state = 'uncertain') THEN RETURN 'REPLAY'; END IF;
-    UPDATE wc229_spike.reservation SET incurred_paise = p_actual_paise, unresolved_max_paise = 0, state = 'late_settled' WHERE step_id = p_step;
-    INSERT INTO wc229_spike.cost_event (event_id, step_id, paise) VALUES ('late:' || p_step, p_step, p_actual_paise);
-    RETURN 'LATE_SETTLED';
+    UPDATE wc229_spike.reservation SET unresolved_max_paise = 0, state = 'written_off' WHERE step_id = p_step;
+    UPDATE wc229_spike.pool SET used_units = used_units - v_units WHERE pool_id = v_pool;
+    RETURN 'WRITTEN_OFF';
 END $$;
 
 -- A compensating restore: returns the units once and removes the reservation from exposure; the settlement cost event is left unchanged.

@@ -88,6 +88,19 @@ class ReservationSweeper:
                     ),
                     {"maximum": row["maximum_units"], "allocation": str(row["allocation_id"])},
                 )
+            else:
+                await session.execute(
+                    text(
+                        """INSERT INTO business.offering_held_units (reservation_id,allocation_id,units,held_at)
+                           VALUES (:reservation,:allocation,:units,:now) ON CONFLICT (reservation_id) DO NOTHING"""
+                    ),
+                    {
+                        "reservation": str(reservation_id),
+                        "allocation": str(row["allocation_id"]),
+                        "units": row["maximum_units"],
+                        "now": now,
+                    },
+                )
             await self._allowance._mirror(session, tenant_id, reservation_id, "expire")
             return True
 

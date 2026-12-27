@@ -1,0 +1,158 @@
+// Implements: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md WC231-R007, WC231-R008, WC231-R010
+// Constitutional basis: C-049, C-059, C-063, FD-22
+// Synthetic data only. Runs on the in-memory ledger store, which keeps the same rules as the Postgres store.
+
+using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Ledger;
+using Xunit;
+
+namespace Waooaw.BusinessPlatform.Tests.AgentOperation;
+
+public sealed class Wc231MatchingAndChainTests
+{
+    private static readonly Guid Tenant = Harness.Tenant;
+    private static readonly Guid Relationship = Harness.Relationship;
+    private static readonly DateTimeOffset T0 = new(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+    private static readonly LedgerScope Scope = new(Tenant, Relationship);
+    private static readonly DateTimeOffset W0 = T0.AddDays(1);
+    private static readonly DateTimeOffset W1 = T0.AddDays(8);
+    private const string Metric = "weekly_enquiries";
+
+    private readonly Wc213FixedClock _clock = new(T0);
+    private readonly InMemoryLedgerStore _store = new();
+
+    private ImprovementLedgerService Ledger(IGovernedComparisonSource? comparisons = null) =>
+        new(
+            _store,
+            new OperationGoalBaselineSource(new InMemoryAgentOperationStore()),
+            new Wc213RecordingDenials(),
+            _clock,
+            new LedgerOptions(StrictMatching: true),
+            comparisons
+        );
+
+    private static MatchIdentity Identity(int revision = 1, string population = "all customers", string work = "wk_1", DateTimeOffset? start = null, DateTimeOffset? end = null) =>
+        new("goal_a", revision, population, work, start ?? W0, end ?? W1);
+
+    private static PredictionInput Prediction(MatchIdentity? identity, string unit = "enquiries") =>
+        new("marketing.plan", "1.0.0", "ledger.prediction", "inv_1", Metric, 10m, 20m, unit, "low", 28, ["last month"], identity);
+
+    private static ResultInput Result(string eventId, decimal value, MatchIdentity? identity, string unit = "enquiries", long sequence = 1) =>
+        new(eventId, sequence, Metric, value, unit, W1, "platform.observation", "wk_1", "ev_" + eventId, ResultDerivations.Independent, identity);
+
+    [Fact]
+    public async Task A_result_pairs_only_on_equal_goal_revision_population_metric_unit_work_and_window()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+
+        foreach (var (name, identity, unit) in new (string, MatchIdentity, string)[]
+        {
+            ("revision", Identity(revision: 2), "enquiries"),
+            ("population", Identity(population: "new customers"), "enquiries"),
+            ("work", Identity(work: "wk_2"), "enquiries"),
+            ("window", Identity(end: W1.AddDays(1)), "enquiries"),
+            ("unit", Identity(), "visits"),
+        })
+        {
+            var outcome = await ledger.RecordResultAsync(Scope, Result("miss_" + name, 15m, identity, unit), default);
+            Assert.True(outcome.PredictionMissing, name);
+            Assert.Null(outcome.Reconciliation);
+        }
+
+        var paired = await ledger.RecordResultAsync(Scope, Result("match", 15m, Identity()), default);
+        Assert.False(paired.PredictionMissing);
+        Assert.True(paired.Reconciliation!.InRange);
+    }
+
+    [Fact]
+    public async Task A_difference_of_revision_is_bridged_only_by_a_governed_comparison_record()
+    {
+        var bridge = new FixedComparisons(new GovernedComparison("goal_a", 1, 2, "target reworded, same meaning", "founder decision"));
+        var ledger = Ledger(bridge);
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity(revision: 1)), "k1", default);
+        var outcome = await ledger.RecordResultAsync(Scope, Result("rev2", 15m, Identity(revision: 2)), default);
+        Assert.False(outcome.PredictionMissing);
+
+        var store = new InMemoryLedgerStore();
+        var isolated = new ImprovementLedgerService(store, new OperationGoalBaselineSource(new InMemoryAgentOperationStore()), new Wc213RecordingDenials(), _clock,
+            new LedgerOptions(StrictMatching: true), new FixedComparisons(new GovernedComparison("goal_a", 1, 3, "x", "y")));
+        await isolated.RecordPredictionAsync(Scope, Prediction(Identity(revision: 1)), "k1", default);
+        // a comparison for revisions 1 to 3 does not bridge 1 to 2
+        Assert.True((await isolated.RecordResultAsync(Scope, Result("rev2", 15m, Identity(revision: 2)), default)).PredictionMissing);
+    }
+
+    [Fact]
+    public async Task Prediction_selection_is_deterministic_when_two_predictions_tie()
+    {
+        var ledger = Ledger();
+        var first = await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "tie_a", default);
+        var second = await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "tie_b", default);
+        var outcome = await ledger.RecordResultAsync(Scope, Result("tie", 15m, Identity()), default);
+        var lowest = string.CompareOrdinal(first.PredictionId, second.PredictionId) < 0 ? first : second;
+        Assert.Equal(lowest.PredictionId, outcome.Reconciliation!.PredictionId);
+    }
+
+    [Fact]
+    public async Task A_governed_successor_keeps_the_original_forbids_a_fork_and_replaces_the_figure_that_is_counted()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var original = (await ledger.RecordResultAsync(Scope, Result("first", 25m, Identity()), default)).Reconciliation!;
+        Assert.False(original.InRange);
+        var correctedResult = await ledger.RecordResultAsync(Scope, Result("second", 15m, Identity()), default);
+        Assert.True(correctedResult.PredictionMissing); // the prediction is already answered; the corrected figure is stored, not paired
+
+        var successor = await ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, correctedResult.ResultId!, "measurement window was wrong", "owner confirmation", default);
+        Assert.True(successor.InRange);
+        Assert.Equal(original.PredictionId, successor.PredictionId);
+
+        var all = await _store.ReconciliationsAsync(Scope, default);
+        Assert.Contains(all, row => row.ReconciliationId == original.ReconciliationId && !row.InRange); // the original is unchanged
+        var again = await ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, correctedResult.ResultId!, "measurement window was wrong", "owner confirmation", default);
+        Assert.Equal(successor.ReconciliationId, again.ReconciliationId); // replay adds nothing
+        Assert.Single(await _store.ChainLinksAsync(Scope, default));
+
+        var third = await ledger.RecordResultAsync(Scope, Result("third", 12m, Identity()), default);
+        await Assert.ThrowsAsync<LedgerException>(() =>
+            ledger.SupersedeReconciliationAsync(Scope, Relationship, original.ReconciliationId, third.ResultId!, "another correction", "owner confirmation", default));
+    }
+
+    [Fact]
+    public async Task A_lesson_applies_only_to_the_goal_revision_population_metric_and_unit_it_was_learned_on()
+    {
+        var ledger = Ledger();
+        var learned = new MatchIdentity("goal_a", 1, "all customers", null, null, null, Metric, "enquiries");
+        await ledger.RecordLessonAsync(Scope, new LessonInput("marketing.plan", "Reels on weekdays worked", null, null, null, learned), "l1", default);
+        await ledger.RecordLessonAsync(Scope, new LessonInput("marketing.plan", "An older note with no identity", null, null, null), "l2", default);
+
+        Assert.Single(await ledger.ApplicableLessonsAsync(Scope, Relationship, "marketing.plan", learned, 10, default));
+        Assert.Empty(await ledger.ApplicableLessonsAsync(Scope, Relationship, "marketing.plan", learned with { GoalRevision = 2 }, 10, default));
+        Assert.Empty(await ledger.ApplicableLessonsAsync(Scope, Relationship, "marketing.plan", learned with { Population = "new customers" }, 10, default));
+        Assert.Empty(await ledger.ApplicableLessonsAsync(Scope, Relationship, "marketing.plan", learned with { Unit = "visits" }, 10, default));
+    }
+
+    [Fact]
+    public async Task A_result_stored_without_its_reconciliation_is_repaired_exactly_once_on_replay()
+    {
+        var ledger = Ledger();
+        var prediction = await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var input = Result("repair", 15m, Identity());
+        var stored = new ResultRecord("rs_repair0001", input.EventId, input.Sequence, input.Metric, input.Value, input.Unit, input.MeasuredAt,
+            input.Source, input.WorkItemId, input.EvidenceId, input.Derivation, false, T0);
+        await _store.AddResultAsync(Scope, stored, default);
+        await _store.AddIdentityAsync(Scope, "result", stored.ResultId, Identity(), default);
+
+        var repaired = await ledger.RecordResultAsync(Scope, input, default);
+        Assert.Equal(prediction.PredictionId, repaired.Reconciliation!.PredictionId);
+        var replay = await ledger.RecordResultAsync(Scope, input, default);
+        Assert.Null(replay.Reconciliation);
+        Assert.Single(await _store.ReconciliationsAsync(Scope, default));
+    }
+
+    private sealed class FixedComparisons(params GovernedComparison[] rows) : IGovernedComparisonSource
+    {
+        public Task<IReadOnlyList<GovernedComparison>> ForAsync(LedgerScope scope, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<GovernedComparison>>(rows);
+    }
+}

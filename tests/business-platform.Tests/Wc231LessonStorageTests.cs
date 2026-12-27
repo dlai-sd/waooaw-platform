@@ -19,6 +19,7 @@ public sealed class Wc231Database : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc231-01-lesson-payload-erasure-and-consent-events.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql",
     ];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
@@ -247,5 +248,50 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_lessons WHERE relationship_id='{scope.RelationshipId}'"));
         Assert.Equal(0L, await Owner($"SELECT count(*) FROM payload_store.lesson_payloads WHERE relationship_id='{scope.RelationshipId}'"));
         Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_lesson_erasure_events WHERE relationship_id='{scope.RelationshipId}'"));
+    }
+
+    [Fact]
+    public async Task Identities_and_the_reconciliation_chain_persist_forbid_a_fork_and_go_with_a_relationship_erasure()
+    {
+        var scope = NewScope();
+        var store = Store();
+        var at = DateTimeOffset.UtcNow;
+        var identity = new MatchIdentity("goal_a", 1, "all customers", "wk_1", at, at.AddDays(7));
+        var ledger = new ImprovementLedgerService(
+            store,
+            new OperationGoalBaselineSource(new Waooaw.BusinessPlatform.Services.AgentOperation.InMemoryAgentOperationStore()),
+            new Waooaw.BusinessPlatform.Tests.AgentOperation.Wc213RecordingDenials(),
+            TimeProvider.System,
+            new LedgerOptions(StrictMatching: true)
+        );
+        var prediction = await ledger.RecordPredictionAsync(
+            scope,
+            new PredictionInput("marketing.plan", "1.0.0", "ledger.prediction", "inv_1", "weekly_enquiries", 10m, 20m, "enquiries", "low", 28, ["last month"], identity),
+            "k1",
+            default
+        );
+        Assert.Equal(identity.GoalId, (await store.IdentitiesAsync(scope, default))[$"prediction:{prediction.PredictionId}"].GoalId);
+
+        var first = await ledger.RecordResultAsync(
+            scope,
+            new ResultInput("e1", 1, "weekly_enquiries", 25m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_1", ResultDerivations.Independent, identity),
+            default
+        );
+        var second = await ledger.RecordResultAsync(
+            scope,
+            new ResultInput("e2", 1, "weekly_enquiries", 15m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_2", ResultDerivations.Independent, identity),
+            default
+        );
+        var successor = await ledger.SupersedeReconciliationAsync(scope, scope.RelationshipId, first.Reconciliation!.ReconciliationId, second.ResultId!, "measurement window was wrong", "owner confirmation", default);
+        Assert.Equal(first.Reconciliation.PredictionId, successor.PredictionId);
+        Assert.Equal("FORK", await store.AddChainLinkAsync(scope, successor with { ReconciliationId = "rc_forkfork0001" }, new ChainLink("rc_forkfork0001", first.Reconciliation.ReconciliationId, "x", "y", at), default));
+
+        await database.AsAppAsync(
+            scope.TenantId,
+            scope.RelationshipId,
+            $"SELECT business.wc213_erase_relationship('{scope.TenantId}','{scope.RelationshipId}','owner_request', now())"
+        );
+        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_match_identities WHERE relationship_id='{scope.RelationshipId}'"));
+        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_reconciliation_chain WHERE relationship_id='{scope.RelationshipId}'"));
     }
 }
