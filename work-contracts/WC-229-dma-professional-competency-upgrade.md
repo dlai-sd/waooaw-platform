@@ -11,9 +11,10 @@
 | Main baseline | `origin/main` = `eef75e34d4dc2cea5f1fbbff3dc0cf18824b6bd6` (2026-12-27, after PR #767). Research baseline named in the bundle: `35bcb725e` (PR #766 merge); the only later change is CI parity (PR #767), which touches no DMA, billing or runtime source |
 | Research input | `DMA-PIT-Handover-v69.zip` (57 files, every checksum in `SHA256SUMS.txt` recomputed and matching; register `validation/evidence/wc229/registers/research-artifact-register.csv`). Controlling mandate: `PIT-DMA-Work-Contract-Instructions-v69.md` |
 | Predecessors | WC-227 and WC-228 (merged: PR #760 to #764, #766, #767). Their open obligations stay with them; this contract never reports them closed (WC229-R037) |
-| Specification | `architecture/reference/components/dma-professional-competency-wc229-specification.md` (controls where this contract is silent on detail) |
-| Registers | `validation/evidence/wc229/registers/` (competencies, skills, 460 candidate and 820 historical cells, 177 historical cases plus new tests, research artifacts) |
-| Review and simulation | `validation/evidence/wc229/wc229-author-review.md`, `wc229-contract-simulation.md`, `wc229-contract-simulation.json`; review requests `wc229-ea-csa-review-requests.md` |
+| Specification | `architecture/reference/components/dma-professional-competency-wc229-specification.md`: Part I (reconciliation, competencies, ownership, lifecycle) and **Part II, the consolidated target DMA professional specification (T1 to T21)**. It controls where this contract is silent on detail |
+| Registers | `validation/evidence/wc229/registers/` (competencies, 41-skill binding, 460 candidate and 820 historical cells, 177 historical cases as test specifications plus new tests, research artifacts, **finding disposition F01 to F40**) |
+| Review and simulation | `validation/evidence/wc229/wc229-author-review.md`, `wc229-contract-simulation.md`, `wc229-contract-simulation.json`; `wc229-finding-disposition-register.md`; `wc229-institutional-decision-packages.md`; review requests `wc229-ea-csa-review-requests.md` |
+| Revision | **Revision 2 (2026-12-27)** answers the independent review `tests/WC-229-independent-review-F01-F40.md` of commit `f9571f0aaca92221ea8b67d0d99370a4136aaea2`. The earlier verdict (implementation-readiness NOT MET) stands until the institutional decisions listed in the decision packages are supplied; this revision completes what the Platform IT Expert can complete and isolates the rest |
 | Implementing office | Platform IT Expert, only after the Founder separately authorises implementation in the current conversation |
 
 ## Outcome
@@ -22,15 +23,19 @@ Turn the research into an implementable, evidence-driven upgrade so that a hired
 
 The hiring fee (INR 5,000 to 20,000 inclusive of GST) is **part of the customer's marketing expenditure, not an extra budget**; no ad spend is assumed. WAOOAW keeps at least **60 percent margin on GST-exclusive revenue**, so attributable delivery cost is at most `floor(40% x net)` in paise (169,491 / 338,983 / 508,474 / 677,966 at 5,000 / 10,000 / 15,000 / 20,000), computed with the delivered `package_engine` functions, never with illustrative prices.
 
-Neither "23 competencies" nor "41 skills" is a target. The research competencies are an **assessment lens over the existing 41 admitted skills**; no skill is added, removed or renamed (WC229-R034).
+Neither "23 competencies" nor "41 skills" is a target. The research competencies are an **assessment lens**. Skills are reused, extended, consolidated, added, replaced or retired by evidence through the existing admission mechanisms (ADR-064, ADR-071) with institutional approval; no skill identity or count is frozen (WC229-R034).
+
+## Target, increment and authorisation
+
+Three layers are kept apart (specification T1). **Target:** the complete DMA professional, including video, avatar, voice, paid marketing and every responsibility the research and the Founder expect, specified in Part II whether or not it can be built now. **Increment:** the part a Work Contract authorises to build; each target capability carries a phase in specification T6, and a phase later than 1, or a block on a decision, never removes it from the target. **Execution authorisation:** paid calls, publication, sandbox lift, deployment, activation, admission and pricing are Founder acts and are not granted by the target or an increment (WC229-R053, R038).
 
 ## Authority And Scope
 
-**Proposed behavior (not authorized until the Founder says so).** Six slices, 32 stories, sequenced P0 to P6 in the story table. P0 is preparation evidence with no code. P1 to P5 deliver competencies. P6 delivers commercial control and qualification.
+**Proposed behavior (not authorized until the Founder says so).** Slices P0 to P6 and 46 stories in the story table. P0 is preparation and decision evidence with no code. P1 to P5 deliver competencies and the target inventory. P6 delivers commercial control, lifecycle, customer experience and qualification.
 
 **Owning components.** Digital Marketing Agent (DMA: expertise, skill declarations, deliverables), Professional Runtime (PR: orchestration, observation, learning, spend path), Business Platform (BP: custody, approvals, executors, ledger), AI Runtime (AIR: inference, media jobs), Billing Engine (WBE: packages, cost, margin), Web (review surfaces, only where a story says so), evaluation harness (`scripts/professional_evaluation`), CI. Constitutional Engine (CE) is read-only. No new service is introduced.
 
-**Exclusions.** New professions; new skills or competency entities in the manifest; a parallel engine, store, scheduler, billing component or evaluation framework; paid-media execution (AD_BOOST is `UNAVAILABLE`); video rendering (no vendor exists, see D-07); lifting `PublishSandboxOnly`; live publication; changing any package, price, margin policy or entitlement; Production and UAT; publication of any prompt layer; Demo deployment, migration or activation; any paid model call or evaluation (each needs its own authorisation, WC229-R038); closing any WC-228 obligation (A3, A12, B8, C7, expertise review).
+**Not authorised by this contract (execution, not target).** New professions; a parallel engine, store, scheduler, billing component or evaluation framework; paid-media execution (AD_BOOST is `UNAVAILABLE`); video, avatar and voice production (no vendor exists, D-07; specified as target in T9, built only after FD-6); lifting `PublishSandboxOnly`; live publication; changing any package, price, margin policy or entitlement (proposals are made, not applied); Production and UAT; publication of any prompt layer; Demo deployment, migration or activation; any paid model call or evaluation (each needs its own authorisation, WC229-R038); closing any WC-228 obligation (A3, A12, B8, C7, expertise review).
 
 **Upstream approvals.** Founder direction of 2026-12-27 (preparation only). Founder commercial decisions of 2026-12-26 as recorded in the research (fee range, GST-inclusive, 60 percent floor, optimise across skills): **the repository holds no record of them**, so they are Founder decisions to be recorded (FD-3, FD-5).
 
@@ -54,6 +59,10 @@ Research bundle v69 (above); `origin/main` at the baseline; the admitted DMA con
 | D-10 | 13 historical cases (AC001-AC013) have no recoverable wording; AC059-AC062 use a superseded gross-fee oracle (the research CSV flags only three of the four; review F69-04 names all four) | AC001-013 stay OPEN, not guessed; AC059-062 are all replaced by WC229-T-GST-01 to 04 |
 | D-11 | The v69 decision-gate fixtures run a research function, not DMA, BP or WBE code | They are an oracle for the real gate's tests, not evidence of it (R030, R036) |
 | D-12 | The research cost cap names no payment fee or infrastructure share. The illustrative Starter carries INR 150 infrastructure share | The cap governs **all** attributable cost; both items are measured (P6.1) |
+| D-13 | Revision 1 said publication needed "qualification only". Source confirms JPEG-only Meta media and receipt replay, but **no rejection of multi-asset, non-JPEG or over-length requests** was found | P3.4 adds pre-provider validation (R045); existing receipt and reconciliation behaviour verified, unchanged |
+| D-14 | The improvement ledger already implements prediction idempotency, matching, replay, supersession and corrected sequences with tests (`WC213LedgerTests.cs`), but stores **no lesson applicability, confidence or supersession**, has no contradicted-lesson filter and no applied-lesson link | Existing behaviour bound, not rebuilt; the gaps are P4.7 (R047); the field extension is EA-3 |
+| D-15 | ADR-071 section A.1: a new payload type needs no new kind; 145 payload schemas exist (including `CREATIVE_ROTATION`, `PREDICTION_RANGE`, `STOP_RECOMMENDATION`, `SCALE_RECOMMENDATION`, `LEDGER_LESSON`) | New deliverables (economics envelope, experiment brief) are payload types in DMA governed assets; no kind amendment unless a new platform behaviour is needed |
+| D-16 | No document listing "architectural pillars" exists in the repository | Conformance is stated against design principles, AI-Native rules, six cores and claims; a pillar set is requested (EA-8) |
 
 ## Existing Versus Proposed
 
@@ -81,25 +90,34 @@ Classification: R = reusable platform capability, D = DMA-specific, Q = qualific
 | P0.1 Current-source binding | WC229-R001 | PIT with CSA; F | Each of 23 competencies and 41 skills bound to exact skill version, source path, declaration and existing test; unbound items listed, none guessed | none |
 | P0.2 Commercial baseline read-back | WC229-R002 | PIT; F | Founder-authorised read-only read-back of configured packages, tax rate, rates and measured cost; every difference from D-03 recorded; no value assumed | FD-3, FD-4 |
 | P0.3 Independent reviewers and sealed set | WC229-R003 | Founder; F | Named domain reviewer(s), blind-judge rubric and sealed cases fixed before any run; none of this is claimed done | FD-7 |
+| P0.4 Institutional bindings and decision closure | WC229-R039 | PIT with EA, CSA and the commercial authority; F | Source, schema, skill-version, declaration and test bindings complete (skill binding register); CE fitment and principle conformance matrix filled (T18); each EA, CSA and commercial item has an evidence pack and a recorded answer, or is listed open and blocks only what it names | P0.1 |
 | P1.1 Diagnosis with capacity | WC229-R004 | DMA; D | Bottleneck ranked from capacity, funnel and evidence gaps; acquisition rejected when capacity is exhausted (S01) | P0.1 |
 | P1.2 Consented audience | WC229-R005 | BP and DMA; R filter, D use | Segments and eligible counts exclude ineligible and opted-out records (S02) | P0.1 |
 | P1.3 Evidence-linked market view | WC229-R006 | PR reused, DMA templates; D | Dated sources, comparable units, no invented competitor fact (S03) | P0.1 |
 | P1.4 Economics envelope | WC229-R007 | DMA over WBE read-only; D | Fee counted inside the marketing budget, customer contribution separate from WAOOAW margin, no promised return (S04) | P0.1, P0.2 |
 | P1.5 Presence audit | WC229-R008 | DMA; D | Audit and correction proposals; no write or completion claim without receipt (S05) | P0.1 |
 | P1.6 Brand and claims review | WC229-R009 | DMA; D | Unsupported certification, rights and claims rejected (S06) | P0.1 |
+| P1.7 Target employed capability inventory | WC229-R040 | DMA with PR; D declaration over R mechanism | The 26 capabilities of T6 (trigger, eligible actions, output payload type, autonomy level, phase) are declared in the employed-capability declaration in phases, each with its tests, behind `intelligence.employedCapabilities`; a capability not yet buildable is listed TARGET with its blocking decision | P0.1, P0.4 |
+| P1.8 Skill composition and recovery | WC229-R041 | PR reused, DMA assignments; R over D | The five assignments of T7 compose from capabilities; each intermediate failure gives the stated recovery, holds dependants, never a false receipt | P1.7 |
+| P1.9 Expertise assets and communication intelligence | WC229-R042 | DMA assets; D | Expertise assets follow the status lifecycle of T4 (only ADMITTED consulted); tone, question economy, context, proactive contact and refusal behaviour meet the T5 checks | P0.1, FD-7 |
 | P2.1 Monthly calendar | WC229-R010 | DMA and BP; D | Versioned calendar for the actual employment window; each item has objective, review and observation plan (S07) | P1.1, P1.4 |
 | P2.2 Copy and screenplay | WC229-R011 | DMA; D | Exact copy and text screenplay bound to an artifact digest; no rendered-video claim (S08) | P2.1, P1.6, P6.1 |
 | P2.3 Image production and inspection | WC229-R012 | AIR and DMA; R path, D use | Actual image produced through the media job, exact text checked against approved copy, independent inspection recorded | P2.2, P6.1 |
-| P2.4 Video production decision | WC229-R013 | Founder; F | Deferred: vendor chosen or promise removed; nothing built | P2.3, FD-6 |
+| P2.4 Video production decision | WC229-R013 | Founder; F | Vendor chosen (then a contract amendment builds it under T9) or the promise removed; nothing built under this contract | P2.3, FD-6 |
+| P2.5 Creative intelligence | WC229-R043 | DMA; D | Themes, brand differentiation, platform-native choices, narration and visual storytelling and commercial fit meet the T8 blind-judged rubric; each item carries an observation plan | P1.9, P2.1, P1.6 |
+| P2.6 Multimedia target, phased | WC229-R044 | DMA, AIR; D over R | For carousel, short video, voice, avatar and print the T9 lifecycle, formats, admission requirements, costing and phase are stated and tested as far as the phase allows; no entitlement is sold for a capability that does not exist | P2.3, P6.1, FD-6 |
 | P3.1 Exact approval binding | WC229-R014 | BP; R | Edited, converted or multi-asset items need fresh approval; stale version blocked (S09) | P2.2 |
 | P3.2 Receipts and uncertainty | WC229-R015 | BP; R | Receipt binds exact content and target; ambiguous outcome reconciled before retry; sandbox only | P3.1, P2.3 |
 | P3.3 Campaign accountability | WC229-R016 | DMA over BP; D | Promises, remaining entitlements, cost and contribution tracked; a calendar is not a completed campaign (S10) | P2.1, P3.2 |
-| P4.1 Daily collection | WC229-R017 | PR with BP; R | Supported incremental metrics collected, receipts reconciled, anomalies flagged; no mandatory daily model call or message | P0.1, P3.2 |
+| P3.4 Channel operations and publication contract | WC229-R045 | BP; R | The T10 matrix is bound to source; format, asset-count and caption-limit validation refuses before any provider call with a disclosed reason; existing receipt and reconciliation behaviour is verified unchanged | P3.1 |
+| P3.5 Campaign operating lifecycle | WC229-R046 | DMA over BP; D | The T11 states (briefed to closed) each have entry, exit, owner, evidence and failure path; exception handling stops dispatch and tells the owner | P3.3, P3.4 |
+| P4.1 Daily collection | WC229-R017 | PR with BP; R | Metrics collected source by source as in T12 (freshness, read budget, retention class), owner-stated counts and connected insights added through the source registry, counters incremental only, incomplete pagination partial; receipts reconciled, anomalies flagged; no mandatory daily model call or message | P0.1, P3.2 |
 | P4.2 Metric identity and corrections | WC229-R018 | PR and BP; R | Unit, population, interval compared; corrections replace prior values; missing is never zero; no summed cumulative or unique counts | P4.1 |
-| P4.3 Weekly and monthly review | WC229-R019 | DMA over PR; D | Compatible windows, fulfilled commitments, contribution and cost; no causal claim | P4.2, P1.4, P6.1 |
-| P4.4 Quarterly review | WC229-R020 | DMA; D | Mature comparable periods; insufficient history stated as inconclusive | P4.3 |
+| P4.3 Weekly and monthly review | WC229-R019 | DMA over PR; D | Windows follow the billing period in the owner's IANA zone (T12), partial periods flagged, compatible windows only; fulfilled commitments, contribution and cost; no causal claim | P4.2, P1.4, P6.1 |
+| P4.4 Quarterly review | WC229-R020 | DMA; D | Quarter is three completed consecutive periods; fewer is inconclusive; the delivered quarterly skill is revalidated | P4.3 |
 | P4.5 Experiments | WC229-R021 | DMA; D | Predeclared hypothesis, metric, window, stop rule, cost ceiling; verdict adopt, stop, inconclusive or invalid; no engine | P4.2, P1.4, P6.1 |
 | P4.6 Persistent learning | WC229-R022 | PR and BP; R, DMA expertise | Lessons carry applicability, confidence and supersession; corrected evidence invalidates; only relevant lessons change next work | P4.3, P4.5 |
+| P4.7 Closed loop and commercial learning | WC229-R047 | PR and BP; R | Existing ledger behaviour bound to its tests; concurrency, interruption, unit and work-item alignment, lesson fields, contradicted-lesson filter and applied-lesson link added; evidence levels L-A, L-B, L-C kept apart | P4.6, P4.3, P4.5 |
 | P5.1 Search, website, conversion, lifecycle | WC229-R023 | DMA; D | Differentiated drafts with unsupported execution stated, no false receipt (S12, S13, S15, S16) | P1.1 |
 | P5.2 Lead, reputation, referral, booking | WC229-R024 | DMA with BP; D | Minimised lead data, escalation to the owner, no invented slot, receipt or reply (S14, S17, S18, S23) | P1.2 |
 | P5.3 Offer advice | WC229-R025 | DMA; D | Offer judged against contribution after discount; owner supplies prices (S22) | P1.4 |
@@ -107,13 +125,18 @@ Classification: R = reusable platform capability, D = DMA-specific, Q = qualific
 | P5.5 Rights, claims, accessibility, localisation | WC229-R027 | DMA and PR; D over R guard | Regulated claims, testimonials, minors, rights, readable layout and meaning-preserving language checked | P0.1 |
 | P6.1 Cost attribution and margin floor | WC229-R028 | WBE and PR; R | Cap from GST-exclusive net with all attributable cost, uncertain charges held, shared cost once; 60 percent floor cannot be bypassed | P0.2 |
 | P6.2 Entitlement preservation | WC229-R029 | WBE and PR; R | Optimisation never lowers purchased quantity or permission; unavailable component never runs; cheaper path must pass quality | P6.1 |
-| P6.3 Qualification across businesses | WC229-R030 | evaluation; Q | 20 dossiers, 23 competencies, 177 cases plus new tests dispositioned and run at stated depth; cross-model design with equal inputs | P0.3, P2.3, P3.2, P4.6, P5.5, P6.2 |
+| P6.3 Qualification across businesses | WC229-R030 | evaluation; Q | 20 dossiers, 23 competencies, 177 cases plus new tests dispositioned and run at the depth fixed in P6.10; cross-model comparison with equal inputs | P0.3, P2.3, P3.2, P4.6, P5.5, P6.2, P6.10 |
 | P6.4 Lifecycle, migration, rollback | WC229-R031 | DMA, BP, WBE; R | Version pins, additive compatible change, revoke or reapprove changed payloads, stop dispatch before rollback, ledger history kept | P0.1 |
-| P6.5 Security, consent, provenance | WC229-R032 | PR, BP; R | Relationship isolation, consent, evidence provenance, injection and erasure rules hold on every new path | P0.1 |
+| P6.5 Security, consent, provenance | WC229-R032 | PR, BP; R | Relationship isolation, consent, evidence provenance, injection and erasure rules hold on every new path; the T17 data-flow table has a passing test per row; no call to the relationship erase or purge operations | P0.1 |
+| P6.6 Employment lifecycle | WC229-R048 | BP, WBE, DMA; R | Each T14 state (trial, hire and induction, recurring, renewal, failed payment, pause, suspension, upgrade or downgrade, termination) has DMA behaviour for in-flight work, scheduled items, data and commercial effect, tested | P0.4 |
+| P6.7 Commercial lifecycle, tax and cost attribution | WC229-R049 | WBE, PR; R | Margin revenue basis applied after discount and credit notes; one cost event per cost-bearing call counted once including retries, failures, storage, third-party and infrastructure share; no hard-coded tax rate | P0.2, P6.1 |
+| P6.8 Packages, entitlement versus margin, safe enforcement | WC229-R050 | WBE, PR; R | Target package schedule T16.1 validated at worst case under the cap; the T16.3 ladder (refuse, hold and carry, authorised remedy) is enforced; ENFORCE is the only production mode and rollback switches the capability off | P0.2, P6.1, P6.7, FD-3, FD-5 |
+| P6.9 Customer experience, observability, deployment design | WC229-R051 | Web, BP, PR; R | The T17 views map to surfaces or are built; decision trace, cost visibility, evidence lineage and alerts exist; deployment order, compatibility and rollback are written and rehearsed in Docker | P0.4, P6.6 |
+| P6.10 Qualification depth, cross-model protocol, estimate, predecessor gates | WC229-R052 | evaluation; Q | Depth A to F, thresholds, ten non-compensable failures, cross-model protocol, reconciled estimate and the WC-228 release gates (T20) are fixed in the evaluation configuration before any run | P0.3, P0.4, FD-8 |
 
 ## Implementation sequence
 
-P0 first and gated; then P1; P2 and P3 (each strictly in story order); P4 (needs P3 receipts); P5 can start after P1 and in parallel with P2 to P4 where dependencies allow, because advice and drafts do not need publication; P6.1 and P6.2 early enough to bound every costed story; P6.3 last. A slice is accepted only when its stories pass in Docker; a merge or a scripted run never makes a requirement PASS.
+P0 first and gated (P0.4 closes the bindings and institutional items); then P1 (P1.7 inventory first, then P1.8, P1.9); P2 and P3 each strictly in story order (P2.5 after P1.9, P3.4 before P3.5); P4 (needs P3 receipts; P4.7 last); P5 can start after P1 and in parallel with P2 to P4 where dependencies allow, because advice and drafts do not need publication; P6.1 and P6.7 early enough to bound every costed story, P6.8 before any package is proposed for authorisation, P6.10 before any evaluation run, P6.3 last. A slice is accepted only when its stories pass in Docker; a merge or a scripted run never makes a requirement PASS.
 
 ## Skill lifecycle, migration and rollback
 
@@ -121,21 +144,27 @@ Pin the admitted DMA and skill versions per assignment; change additively and co
 
 ## Commercial control
 
-Net revenue = half-up `round(gross x 100 / (100 + rate))` paise, with the rate read from the package body's `gstRatePercent` (default constant in `package_models.py`) and checked equal to the invoicing rate (`invoicing/tax.py`), never hard-coded (the simulation uses 18 percent as the configured value because that is the only value in source); cap = `floor(40 percent x net)`; the cap covers delivery cost including infrastructure share, payment fees, settled, reserved, uncertain and proposed exposure, counted once. Evaluation spend is separate from delivery cost. Entitlements are preserved; an unknown price holds the action; an unavailable component never executes; no new commercial component per competency (AC080).
+Net revenue = half-up `round(gross x 100 / (100 + rate))` paise, with the rate read from the package body's `gstRatePercent` (default constant in `package_models.py`) and checked equal to the invoicing rate (`invoicing/tax.py`), never hard-coded (the simulation uses 18 percent as the configured value because that is the only value in source); revenue for the test is the taxable value net of coupon discount and credit notes for the period (a commercial-authority ruling is requested, T15); cap = `floor(40 percent x net)`; the cap covers delivery cost including infrastructure share, payment fees, retries, failed generations, storage, third-party operations, settled, reserved, uncertain and proposed exposure, counted once. Evaluation spend is separate from delivery cost. Entitlements are preserved; an unknown price holds the action; an unavailable component never executes; no new commercial component per competency (AC080).
+
+**Entitlement versus margin (T16.3).** Both are mandatory. A package is authorised only if its worst-case entitlement cost is within the cap; at run time DMA forecasts, then switches to the lowest-cost compliant path, then refuses the step that would breach the cap; it never lowers a purchased quantity silently and never overrides the floor. An owed entitlement is resolved only by a recorded Founder cost-exception, a customer-agreed deferral or a credit; until decided the default is hold, carry and alert.
+
+**Enforcement and rollback (T16.4).** ENFORCE is the only production mode for a cost-bearing capability. Rollback switches the capability off, fail closed; it never switches enforcement off or to report-only.
 
 ## Expenditure and cost estimates (assumptions, not quotes or approvals)
 
-Basis: `trial-spend-rates.v1.json` assumes INR 5.40 (540 paise) per planner call and 230 paise per image; both are **assumed upper bounds**, replaced by measured values in P6.1. A journey is 12 planner calls, 2 judge calls and 2 images (8,020 paise).
+Basis: `trial-spend-rates.v1.json` assumes INR 5.40 (540 paise) per planner call and 230 paise per image; both are **assumed upper bounds**, replaced by measured values in P0.2 and P6.7. Revision 2 replaces the earlier INR 6,255.60 figure, which had no repetitions and no work-product depth (finding F40). A depth B run is 4 planner calls and 2 judge calls (3,240 paise); a journey is 12 planner calls, 2 judge calls and 2 images (8,020 paise).
 
-| Stage | Journeys | Estimate (INR) | Status |
+| Item | Runs | Estimate (INR) | Status |
 |---|---|---|---|
-| Deterministic checks, registers, simulation | n/a | 0 | Done in Docker, no spend |
-| Stage 1: six repository dossiers, three journeys each, one model | 18 | 1,443.60 | Not authorised |
-| Stage 2: remaining 14 businesses, three journeys each | 42 | 3,368.40 | Not authorised |
-| Cross-model repeat on the six dossiers, second admitted model, same inputs | 18 | 1,443.60 | Not authorised |
-| Total upper bound before reuse of recorded evidence | 78 | 6,255.60 | Founder sets ceilings per stage (FD-8) |
+| Deterministic and integration tests, registers, simulation | all | 0 | Docker, no spend |
+| Depth B: 23 competencies on 3 businesses each, one model | 69 | 2,235.60 | Not authorised |
+| Depth C: 20 businesses, 3 journeys each, one model | 60 | 4,812.00 | Not authorised |
+| Depth D minimal: six dossiers, second model, one repetition | 18 | 1,443.60 | Not authorised |
+| **Minimal total** | | **8,491.20** | Founder sets ceilings per stage (FD-8) |
+| Depth D recommended: three repetitions, two models (90 new journeys, 18 reused) | 90 | 7,218.00 | Not authorised |
+| **Recommended total** | | **14,265.60** | Founder sets ceilings per stage (FD-8) |
 
-Estimated monthly delivery cost per hire at 5,000 INR: about INR 941.80 against a cap of INR 1,694.91 (assumed activity counts in the specification section 7; to be replaced by measurement). Independent reviewer fees are unknown and Founder-reserved.
+Excluded and Founder-reserved: independent reviewer fees (unknown), video, avatar and voice production (only after FD-6), the pilot owner period, and any reduction from reusing recorded WC-228 evidence. Workload-derived delivery cost per hire at the target packages is in specification T16.2: INR 1,044.88 (Starter), 1,840.86 (Runner) and 3,376.43 (Winner) against caps of INR 1,694.91, 3,389.83 and 6,779.66, assumed unit costs, replaced by measurement.
 
 ## Gates, safeguards and obligations
 
@@ -157,11 +186,18 @@ Estimated monthly delivery cost per hire at 5,000 INR: about INR 941.80 against 
 | FD-7 | Name independent reviewers and approve the sealed set |
 | FD-8 | Evaluation ceilings per stage and the admitted models |
 | FD-9 | Sandbox lift, publication, deployment, activation (all reserved, none requested here) |
-| FD-10 | Order against WC-228 open obligations |
+| FD-10 | Order against WC-228 open obligations; release gates of specification T20.5 |
+| FD-11 | Remedy for an entitlement the margin cap would leave owed (Founder cost-exception, deferral or credit), after the commercial authority advises |
+| FD-12 | Approve, amend or reject the target package schedule of T16.1 (with the Chief Business Architect) |
+| FD-13 | Retention and erasure schedule for relationship data (with counsel) |
+| FD-14 | Owner-facing latency threshold and expertise-asset review cadence |
+| FD-15 | Name the pilot owner for evidence level L-C (commercial improvement) |
+
+Decisions the Founder has **already made** and that need formal recording (not re-asking): fee range and GST-inclusive fee inside marketing expenditure (Pricing Console versions with evidence ids); 60 percent minimum margin (C-089 Procurement Ledger entry); optimise across skills inside package and authority (billing profile amendment). Genuinely **new** decisions: FD-1, FD-2, FD-4 to FD-15.
 
 ## Institutional involvement
 
-Enterprise Architect and Chief Solution Architect are engaged once, after this iteration, with the specific requests in `wc229-ea-csa-review-requests.md`. Their answers are inputs to this contract, not approvals of it. The Founder decides approval.
+Evidence-backed decision packages for the Enterprise Architect, the Chief Solution Architect, the Chief Business Architect and the Founder are in `validation/evidence/wc229/wc229-institutional-decision-packages.md`. The author answered what repository evidence settles (for example EA-2 by ADR-071 section A.1) and isolated the remainder. **No office has answered yet; none of their answers is simulated here.** Their answers are inputs to this contract, not approvals of it. The Founder decides approval.
 
 ## Canonical Requirement Index
 
@@ -200,11 +236,26 @@ Enterprise Architect and Chief Solution Architect are engaged once, after this i
 | WC229-R031 | P6.4 lifecycle, migration and rollback |
 | WC229-R032 | P6.5 security, consent and provenance |
 | WC229-R033 | Architectural separation, non-compensable |
-| WC229-R034 | No parallel engine, store, framework, or catalogue-size target; no skill added or removed |
+| WC229-R034 | Evidence-driven skill lifecycle through existing admission (reuse, extend, consolidate, add, replace, retire; ADR-064, ADR-071); no parallel catalogue, engine, store, scheduler, billing component or evaluation framework |
 | WC229-R035 | Traceability registers complete: every competency, skill, cell, case and research artifact dispositioned |
 | WC229-R036 | Simulation obligations carried as explicit implementation gates; simulation is not qualification |
 | WC229-R037 | WC-228 and research obligations stay open and separate |
 | WC229-R038 | Approval and spend boundaries: no paid call, write, deployment or activation without written authority |
+| WC229-R039 | P0.4 institutional bindings complete, CE fitment and principle conformance shown, decision packages recorded |
+| WC229-R040 | P1.7 target employed capability inventory declared in phases with tests |
+| WC229-R041 | P1.8 skill composition and intermediate-failure recovery |
+| WC229-R042 | P1.9 expertise assets and communication intelligence |
+| WC229-R043 | P2.5 creative intelligence, blind-judged |
+| WC229-R044 | P2.6 multimedia target, phased, no entitlement without capability |
+| WC229-R045 | P3.4 channel operations matrix and publication pre-validation |
+| WC229-R046 | P3.5 campaign operating lifecycle |
+| WC229-R047 | P4.7 closed loop, ledger gaps and commercial learning evidence levels |
+| WC229-R048 | P6.6 employment lifecycle behaviour per state |
+| WC229-R049 | P6.7 commercial lifecycle, tax basis and exactly-once cost attribution |
+| WC229-R050 | P6.8 packages, entitlement versus margin ladder, ENFORCE-only enforcement |
+| WC229-R051 | P6.9 customer experience, observability and deployment design |
+| WC229-R052 | P6.10 qualification depth, non-compensable failures, cross-model protocol, estimate, predecessor gates |
+| WC229-R053 | Target, increment and execution authorisation kept separate; the target specification is complete before an increment is authorised |
 
 ## AI-Native Conformance
 

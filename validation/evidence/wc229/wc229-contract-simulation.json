@@ -42,15 +42,57 @@
         "status": "PASS"
       }
     ],
-    "evaluationEstimate": {
-      "basis": "ASSUMED; not a quote; no spend authorised",
-      "crossModel": 144360,
+    "evaluationDepthEstimate": {
+      "basis": "ASSUMED upper bounds; not a quote; no spend authorised; reviewer fees and phase 2 and 3 media excluded",
+      "depthBPaise": 223560,
+      "depthBRunPaise": 3240,
+      "depthBRuns": 69,
+      "depthCPaise": 481200,
+      "depthDMinimalPaise": 144360,
+      "depthDRecommendedPaise": 721800,
       "journeyPaise": 8020,
-      "stage1": 144360,
-      "stage2": 336840,
-      "totalPaise": 625560
+      "minimalTotalPaise": 849120,
+      "recommendedTotalPaise": 1426560
     },
-    "monthlyModel": {
+    "ladder": [
+      {
+        "expected": "CONTINUE",
+        "observed": "CONTINUE",
+        "scenario": "forecast under 80 percent",
+        "status": "PASS"
+      },
+      {
+        "expected": "CHEAPER_COMPLIANT_PATH_AND_ALERT",
+        "observed": "CHEAPER_COMPLIANT_PATH_AND_ALERT",
+        "scenario": "80 percent forecast with entitlements unfulfilled",
+        "status": "PASS"
+      },
+      {
+        "expected": "CONTINUE",
+        "observed": "CONTINUE",
+        "scenario": "80 percent forecast, nothing owed",
+        "status": "PASS"
+      },
+      {
+        "expected": "REFUSE_HOLD_CARRY_ALERT",
+        "observed": "REFUSE_HOLD_CARRY_ALERT",
+        "scenario": "next step breaches the cap",
+        "status": "PASS"
+      },
+      {
+        "expected": "CHEAPER_COMPLIANT_PATH_AND_ALERT",
+        "observed": "CHEAPER_COMPLIANT_PATH_AND_ALERT",
+        "scenario": "step exactly reaches the cap",
+        "status": "PASS"
+      },
+      {
+        "expected": "15 produced, 5 owed, none silently dropped",
+        "observed": "15 produced, 5 owed",
+        "scenario": "twenty images purchased, allowance for fifteen",
+        "status": "PASS"
+      }
+    ],
+    "legacyMonthlyModel": {
       "basis": "ASSUMED activity counts and rates (trial-spend-rates.v1.json upper bounds); replaced by measurement in WC229-R028",
       "imagePaise": 2760,
       "infraSharePaiseIllustrative": 15000,
@@ -94,9 +136,58 @@
       "starterBelowFounderRange": true,
       "starterPriceInclGstPaise": 200000,
       "starterPricesUnavailableAdBoost": true
+    },
+    "supersededEvaluationEstimate": {
+      "basis": "ASSUMED; not a quote; no spend authorised",
+      "crossModel": 144360,
+      "journeyPaise": 8020,
+      "stage1": 144360,
+      "stage2": 336840,
+      "totalPaise": 625560
+    },
+    "tierModel": {
+      "RUNNER": {
+        "breakEvenCostFactor": 2.04,
+        "capPaise": 338983,
+        "headroomPaise": 154897,
+        "infrastructurePaise": 15000,
+        "paymentFeePaise": 20000,
+        "plannerCalls": 211,
+        "plannerCallsFromBreakdown": 211,
+        "reservePaise": 19446,
+        "status": "PASS",
+        "totalPaise": 184086,
+        "variablePaise": 129640
+      },
+      "STARTER": {
+        "breakEvenCostFactor": 1.82,
+        "capPaise": 169491,
+        "headroomPaise": 65003,
+        "infrastructurePaise": 15000,
+        "paymentFeePaise": 10000,
+        "plannerCalls": 119,
+        "plannerCallsFromBreakdown": 119,
+        "reservePaise": 10368,
+        "status": "PASS",
+        "totalPaise": 104488,
+        "variablePaise": 69120
+      },
+      "WINNER": {
+        "breakEvenCostFactor": 2.2,
+        "capPaise": 677966,
+        "headroomPaise": 340323,
+        "infrastructurePaise": 15000,
+        "paymentFeePaise": 40000,
+        "plannerCalls": 345,
+        "plannerCallsFromBreakdown": 345,
+        "reservePaise": 36867,
+        "status": "PASS",
+        "totalPaise": 337643,
+        "variablePaise": 245776
+      }
     }
   },
-  "contractSha256": "346e126d34cfe87de5afeeacea0340d9cb262514d95083ba3cc8bbc2c137a0ff",
+  "contractSha256": "388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176",
   "failures": 0,
   "faultInjection": [
     {
@@ -119,7 +210,7 @@
       "expectedViolation": "INDEX_COUNT_OR_DUPLICATE",
       "fault": "duplicate requirement in the index",
       "found": [
-        "INDEX_COUNT_OR_DUPLICATE:38",
+        "INDEX_COUNT_OR_DUPLICATE:53",
         "LEDGER_INDEX_MISMATCH"
       ],
       "status": "PASS"
@@ -141,7 +232,7 @@
       "status": "PASS"
     }
   ],
-  "ledgerContractDigest": "346e126d34cfe87de5afeeacea0340d9cb262514d95083ba3cc8bbc2c137a0ff",
+  "ledgerContractDigest": "388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176",
   "ledgerDigestMatchesContract": true,
   "limits": "Contract simulation only: authored fixtures, a reference gate and arithmetic. It is not production qualification, runtime evidence or proof of customer uplift. No model, provider, scheduler, ledger or billing service was invoked.",
   "registerChecks": [
@@ -368,37 +459,55 @@
       "status": "PASS"
     },
     {
-      "check": "contract states the computed stage 1 estimate",
+      "check": "contract states the computed depth B estimate",
       "expected": true,
       "observed": true,
       "status": "PASS"
     },
     {
-      "check": "contract states the computed stage 2 estimate",
+      "check": "contract states the computed depth C estimate",
       "expected": true,
       "observed": true,
       "status": "PASS"
     },
     {
-      "check": "contract states the computed cross-model estimate",
+      "check": "contract states the computed depth D minimal estimate",
       "expected": true,
       "observed": true,
       "status": "PASS"
     },
     {
-      "check": "contract states the computed total estimate",
+      "check": "contract states the computed depth D recommended estimate",
       "expected": true,
       "observed": true,
       "status": "PASS"
     },
     {
-      "check": "contract states the computed monthly delivery cost at 5,000",
+      "check": "contract states the computed minimal total",
       "expected": true,
       "observed": true,
       "status": "PASS"
     },
     {
-      "check": "contract states the computed cap at 5,000",
+      "check": "contract states the computed recommended total",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed Starter workload cost",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed Runner workload cost",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "contract states the computed Winner workload cost",
       "expected": true,
       "observed": true,
       "status": "PASS"
@@ -432,12 +541,390 @@
       "expected": true,
       "observed": true,
       "status": "PASS"
+    },
+    {
+      "check": "specification Part II sections T1 to T21 present",
+      "expected": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21"
+      ],
+      "observed": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "finding register has F01 to F40",
+      "expected": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F20",
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28",
+        "F29",
+        "F30",
+        "F31",
+        "F32",
+        "F33",
+        "F34",
+        "F35",
+        "F36",
+        "F37",
+        "F38",
+        "F39",
+        "F40"
+      ],
+      "observed": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F20",
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28",
+        "F29",
+        "F30",
+        "F31",
+        "F32",
+        "F33",
+        "F34",
+        "F35",
+        "F36",
+        "F37",
+        "F38",
+        "F39",
+        "F40"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "every finding status is allowed",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "no finding row has an empty field",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "every finding story exists in the contract",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "every finding requirement exists in the ledger",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "every corrected section named by a finding exists in Part II",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "closure is never assignment alone: every row names corrected text or a decision package",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "findings still open on a decision are only F19, F28 and F29",
+      "expected": [
+        "F19",
+        "F28",
+        "F29"
+      ],
+      "observed": [
+        "F19",
+        "F28",
+        "F29"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "capability inventory has 26 rows",
+      "expected": 26,
+      "observed": 26,
+      "status": "PASS"
+    },
+    {
+      "check": "every capability row is complete and names only existing payload types",
+      "expected": [],
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check": "historical case specifications: 7 live, 14 work-product, 13 open, 4 superseded, 139 deterministic or integration",
+      "expected": {
+        "E1_E2": 139,
+        "E3": 14,
+        "E4": 7,
+        "OPEN": 13,
+        "SUPERSEDED": 4
+      },
+      "observed": {
+        "E1_E2": 139,
+        "E3": 14,
+        "E4": 7,
+        "OPEN": 13,
+        "SUPERSEDED": 4
+      },
+      "status": "PASS"
+    },
+    {
+      "check": "fourteen candidate early specifications carry the unbound wording",
+      "expected": 14,
+      "observed": 14,
+      "status": "PASS"
+    },
+    {
+      "check": "every runnable specification has a given and an expected assertion",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "binding register covers 41 skills",
+      "expected": 41,
+      "observed": 41,
+      "status": "PASS"
+    },
+    {
+      "check": "every skill has a source module",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "skills without a test are listed as gaps, not passed",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "every target tier is within its cap",
+      "expected": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "observed": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "break-even cost factors",
+      "expected": {
+        "RUNNER": 2.04,
+        "STARTER": 1.82,
+        "WINNER": 2.2
+      },
+      "observed": {
+        "RUNNER": 2.04,
+        "STARTER": 1.82,
+        "WINNER": 2.2
+      },
+      "status": "PASS"
+    },
+    {
+      "check": "ladder scenarios pass",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Starter break-even factor",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Runner break-even factor",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Winner break-even factor",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Starter headroom",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Runner headroom",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed Winner headroom",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed minimal evaluation total",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification states the computed recommended evaluation total",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "specification has no report-only rollback",
+      "expected": false,
+      "observed": false,
+      "status": "PASS"
+    },
+    {
+      "check": "contract has no frozen skill catalogue",
+      "expected": false,
+      "observed": false,
+      "status": "PASS"
+    },
+    {
+      "check": "predecessor gate A12 stated in T20.5",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "predecessor gate A3 stated in T20.5",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "predecessor gate B8 stated in T20.5",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "predecessor gate C7 stated in T20.5",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "predecessor gate Independent expertise review stated in T20.5",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check": "ten non-compensable failures",
+      "expected": 10,
+      "observed": 10,
+      "status": "PASS"
     }
   ],
-  "requirementCount": 38,
+  "requirementCount": 53,
   "result": "PASS",
   "schema": "waooaw.wc229-contract-simulation/v1",
-  "storyCount": 32,
+  "storyCount": 46,
   "structuralViolations": [],
   "walkthrough": {
     "cellsWithoutAStory": 0,

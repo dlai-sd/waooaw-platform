@@ -1,5 +1,7 @@
 # WC-229 review requests to the Enterprise Architect and the Chief Solution Architect
 
+> **Revision 2 note.** This file is the original request. The evidence-backed, item-by-item decision packages (including EA-8 and EA-9, which are new, and the Chief Business Architect and Founder items) are in `wc229-institutional-decision-packages.md`, which supersedes it for answering. EA-2 and EA-6 are answered by repository evidence (ADR-071 section A.1; R034 rewritten) and now only need confirmation; CSA-1 bindings were produced by the author and need confirmation. **No office has answered.**
+
 **Requested by:** the Founder (direction of 2026-12-27: "engage EA and CSA ... one single pass ... clear and loud specific review requests").
 **Prepared by:** Platform IT Expert (Office 10), as author. This file asks; it does not answer for either office and records no decision of theirs.
 **Contract under review:** `work-contracts/WC-229-dma-professional-competency-upgrade.md` (proposed number) with its specification, registers and simulation. Baseline `origin/main` `eef75e34d`.

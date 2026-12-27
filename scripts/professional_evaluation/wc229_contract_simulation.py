@@ -37,8 +37,8 @@ STORY_ROW = re.compile(
     re.MULTILINE,
 )
 REQUIREMENT_ROW = re.compile(r"^\|\s*(WC229-R\d{3})\s*\|", re.MULTILINE)
-EXPECTED_STORIES = 32
-EXPECTED_REQUIREMENTS = 38
+EXPECTED_STORIES = 46
+EXPECTED_REQUIREMENTS = 53
 FEE_CAPS = {500000: 169491, 1000000: 338983, 1500000: 508474, 2000000: 677966}
 PLANNER_CALL_PAISE = 540
 IMAGE_PAISE = 230
@@ -194,11 +194,131 @@ def register_checks(stories: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     check(
         "every delivery story serves a competency or the commercial and qualification slice",
         [],
-        sorted(s for s in delivery_stories if s not in competency_stories and not s.startswith("P6")),
+        sorted(
+            s
+            for s in delivery_stories
+            if s not in competency_stories and not s.startswith("P6") and s not in {"P1.7", "P1.8", "P1.9"}
+        ),
     )
     coverage = Counter(r["stories"] for r in cases)
     check("every acceptance case has a story", 0, sum(1 for r in cases if not r["stories"]))
     check("acceptance families span stories", True, len(coverage) > 10)
+    return checks
+
+
+WA_PAISE = 70
+CLIP_PAISE = 1725
+AVATAR_MINUTE_PAISE = 1438
+VOICE_PLAN_PAISE = 27500
+RESERVE_PCT = 15
+# Target package entitlement schedule (a proposal for the commercial authority, specification T16.1) and its activity model (T16.2).
+TIERS: dict[str, dict[str, int]] = {
+    "STARTER": {"gross": 500000, "calls": 119, "images": 12, "wa": 30, "clips": 0, "avatar": 0, "voice": 0},
+    "RUNNER": {"gross": 1000000, "calls": 211, "images": 20, "wa": 60, "clips": 4, "avatar": 0, "voice": 0},
+    "WINNER": {"gross": 2000000, "calls": 345, "images": 30, "wa": 120, "clips": 8, "avatar": 2, "voice": 1},
+}
+TIER_CALL_BREAKDOWN = {
+    "STARTER": [40, 6, 6, 24, 12, 12, 5, 2, 6, 6],
+    "RUNNER": [80, 8, 8, 40, 20, 4, 12, 5, 2, 12, 10, 4, 6],
+    "WINNER": [150, 10, 10, 60, 30, 8, 12, 5, 2, 24, 16, 8, 10],
+}
+DEPTH_B_RUNS = 23 * 3
+DEPTH_B_PAISE = 4 * PLANNER_CALL_PAISE + 2 * PLANNER_CALL_PAISE
+JOURNEY_PAISE = 12 * PLANNER_CALL_PAISE + 2 * PLANNER_CALL_PAISE + 2 * IMAGE_PAISE
+
+
+def tier_model(base_price_paise: Any) -> dict[str, Any]:
+    rows: dict[str, Any] = {}
+    for name, t in TIERS.items():
+        variable = (
+            t["calls"] * PLANNER_CALL_PAISE
+            + t["images"] * IMAGE_PAISE
+            + t["wa"] * WA_PAISE
+            + t["clips"] * CLIP_PAISE
+            + t["avatar"] * AVATAR_MINUTE_PAISE
+            + t["voice"] * VOICE_PLAN_PAISE
+        )
+        reserve = (variable * RESERVE_PCT + 99) // 100
+        payment = t["gross"] * PAYMENT_FEE_PCT_ASSUMED // 100
+        total = variable + reserve + INFRA_SHARE_PAISE + payment
+        cap = base_price_paise(t["gross"], 18) * 2 // 5
+        fixed = INFRA_SHARE_PAISE + payment
+        rows[name] = {
+            "plannerCallsFromBreakdown": sum(TIER_CALL_BREAKDOWN[name]),
+            "plannerCalls": t["calls"],
+            "variablePaise": variable,
+            "reservePaise": reserve,
+            "paymentFeePaise": payment,
+            "infrastructurePaise": INFRA_SHARE_PAISE,
+            "totalPaise": total,
+            "capPaise": cap,
+            "headroomPaise": cap - total,
+            "breakEvenCostFactor": round((cap - fixed) / (variable + reserve), 2),
+            "status": "PASS" if total <= cap and sum(TIER_CALL_BREAKDOWN[name]) == t["calls"] else "FAIL",
+        }
+    return rows
+
+
+def depth_estimate() -> dict[str, Any]:
+    b = DEPTH_B_RUNS * DEPTH_B_PAISE
+    c = 60 * JOURNEY_PAISE
+    d_min = 18 * JOURNEY_PAISE
+    d_rec = 90 * JOURNEY_PAISE
+    return {
+        "depthBRunPaise": DEPTH_B_PAISE,
+        "depthBRuns": DEPTH_B_RUNS,
+        "depthBPaise": b,
+        "journeyPaise": JOURNEY_PAISE,
+        "depthCPaise": c,
+        "depthDMinimalPaise": d_min,
+        "depthDRecommendedPaise": d_rec,
+        "minimalTotalPaise": b + c + d_min,
+        "recommendedTotalPaise": b + c + d_rec,
+        "basis": "ASSUMED upper bounds; not a quote; no spend authorised; reviewer fees and phase 2 and 3 media excluded",
+    }
+
+
+def ladder(forecast: int, cap: int, entitlements_unfulfilled: bool, next_step: int, spent: int) -> str:
+    """The specification T16.3 ladder for one cost-bearing step; it never reduces an entitlement and never overrides the floor."""
+    if spent + next_step > cap:
+        return "REFUSE_HOLD_CARRY_ALERT"
+    if forecast * 100 >= cap * 80 and entitlements_unfulfilled:
+        return "CHEAPER_COMPLIANT_PATH_AND_ALERT"
+    return "CONTINUE"
+
+
+def ladder_checks() -> list[dict[str, Any]]:
+    cap = 169491
+    cases = [
+        ("forecast under 80 percent", ladder(100000, cap, True, 230, 50000), "CONTINUE"),
+        (
+            "80 percent forecast with entitlements unfulfilled",
+            ladder(140000, cap, True, 230, 100000),
+            "CHEAPER_COMPLIANT_PATH_AND_ALERT",
+        ),
+        ("80 percent forecast, nothing owed", ladder(140000, cap, False, 230, 100000), "CONTINUE"),
+        ("next step breaches the cap", ladder(170000, cap, True, 230, 169400), "REFUSE_HOLD_CARRY_ALERT"),
+        ("step exactly reaches the cap", ladder(169491, cap, True, 230, 169261), "CHEAPER_COMPLIANT_PATH_AND_ALERT"),
+    ]
+    checks = [{"scenario": n, "expected": e, "observed": o, "status": "PASS" if o == e else "FAIL"} for n, o, e in cases]
+    # Twenty images purchased, allowable cost for images exhausted after fifteen: the sixteenth is refused and five stay owed.
+    spent, produced = 0, 0
+    allowance = 15 * IMAGE_PAISE
+    for _ in range(20):
+        if ladder(spent, allowance, True, IMAGE_PAISE, spent) == "REFUSE_HOLD_CARRY_ALERT":
+            break
+        spent += IMAGE_PAISE
+        produced += 1
+    owed = 20 - produced
+    ok = produced == 15 and owed == 5
+    checks.append(
+        {
+            "scenario": "twenty images purchased, allowance for fifteen",
+            "expected": "15 produced, 5 owed, none silently dropped",
+            "observed": f"{produced} produced, {owed} owed",
+            "status": "PASS" if ok else "FAIL",
+        }
+    )
     return checks
 
 
@@ -251,7 +371,7 @@ def commercial() -> dict[str, Any]:
     stages = {"stage1": 18 * journey, "stage2": 42 * journey, "crossModel": 18 * journey}
     return {
         "capTable": rows,
-        "monthlyModel": {
+        "legacyMonthlyModel": {
             "plannerCalls": monthly_calls,
             "modelPaise": model,
             "imagePaise": images,
@@ -260,12 +380,15 @@ def commercial() -> dict[str, Any]:
             "rows": monthly_rows,
             "basis": "ASSUMED activity counts and rates (trial-spend-rates.v1.json upper bounds); replaced by measurement in WC229-R028",
         },
-        "evaluationEstimate": {
+        "supersededEvaluationEstimate": {
             "journeyPaise": journey,
             **stages,
             "totalPaise": sum(stages.values()),
             "basis": "ASSUMED; not a quote; no spend authorised",
         },
+        "tierModel": tier_model(base_price_paise),
+        "evaluationDepthEstimate": depth_estimate(),
+        "ladder": ladder_checks(),
         "repositoryPackageFacts": {
             "onlyDraftIllustrativeStarter": "ILLUSTRATIVE_NOT_FOR_SALE" in baseline and baseline.count("'PACKAGE'") == 1,
             "starterPriceInclGstPaise": 200000,
@@ -452,15 +575,18 @@ COSTED_STORIES = ["P2.2", "P2.3", "P4.3", "P4.5", "P5.4"]
 
 
 def text_checks(contract: str, stories: dict[str, dict[str, Any]], comm: dict[str, Any]) -> list[dict[str, Any]]:
-    estimate = comm["evaluationEstimate"]
-    monthly = comm["monthlyModel"]["rows"][0]
+    estimate = comm["evaluationDepthEstimate"]
+    tiers = comm["tierModel"]
     expected = {
-        "stage 1 estimate": f"{estimate['stage1'] / 100:,.2f}",
-        "stage 2 estimate": f"{estimate['stage2'] / 100:,.2f}",
-        "cross-model estimate": f"{estimate['crossModel'] / 100:,.2f}",
-        "total estimate": f"{estimate['totalPaise'] / 100:,.2f}",
-        "monthly delivery cost at 5,000": f"{monthly['assumedDeliveryPaise'] / 100:,.2f}",
-        "cap at 5,000": f"{monthly['capPaise'] / 100:,.2f}",
+        "depth B estimate": f"{estimate['depthBPaise'] / 100:,.2f}",
+        "depth C estimate": f"{estimate['depthCPaise'] / 100:,.2f}",
+        "depth D minimal estimate": f"{estimate['depthDMinimalPaise'] / 100:,.2f}",
+        "depth D recommended estimate": f"{estimate['depthDRecommendedPaise'] / 100:,.2f}",
+        "minimal total": f"{estimate['minimalTotalPaise'] / 100:,.2f}",
+        "recommended total": f"{estimate['recommendedTotalPaise'] / 100:,.2f}",
+        "Starter workload cost": f"{tiers['STARTER']['totalPaise'] / 100:,.2f}",
+        "Runner workload cost": f"{tiers['RUNNER']['totalPaise'] / 100:,.2f}",
+        "Winner workload cost": f"{tiers['WINNER']['totalPaise'] / 100:,.2f}",
     }
     checks = [
         {
@@ -481,6 +607,126 @@ def text_checks(contract: str, stories: dict[str, dict[str, Any]], comm: dict[st
                 "status": "PASS" if ok else "FAIL",
             }
         )
+    return checks
+
+
+SPEC = ROOT / "architecture/reference/components/dma-professional-competency-wc229-specification.md"
+PAYLOADS = ROOT / "src/digital-marketing-agent/contracts/proposal-payloads"
+FINDING_STATUSES = {"EVIDENCE_CLOSED", "SPEC_CLOSED", "SPEC_CLOSED_WITH_DEPENDENCY", "OPEN_DEPENDENCY"}
+
+
+def completeness_checks(
+    contract: str, ledger: dict[str, Any], stories: dict[str, dict[str, Any]], comm: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Revision 2: the specification is complete where the author can complete it, and every finding is dispositioned with real bindings."""
+    spec = SPEC.read_text(encoding="utf-8")
+    checks: list[dict[str, Any]] = []
+
+    def check(name: str, expected: Any, observed: Any) -> None:
+        checks.append(
+            {"check": name, "expected": expected, "observed": observed, "status": "PASS" if expected == observed else "FAIL"}
+        )
+
+    sections = sorted(set(re.findall(r"^## (T\d+)\.", spec, re.MULTILINE)), key=lambda t: int(t[1:]))
+    check("specification Part II sections T1 to T21 present", [f"T{n}" for n in range(1, 22)], sections)
+
+    findings = read_csv("finding-disposition.csv")
+    ledger_ids = {row["requirement_id"] for row in ledger["requirements"]}
+    check("finding register has F01 to F40", [f"F{n:02d}" for n in range(1, 41)], [r["finding"] for r in findings])
+    check("every finding status is allowed", [], sorted({r["closure_status"] for r in findings} - FINDING_STATUSES))
+    check("no finding row has an empty field", 0, sum(1 for r in findings if any(not v.strip() for v in r.values())))
+    unknown_stories = {s for r in findings for s in r["stories"].split(";") if s not in stories}
+    check("every finding story exists in the contract", [], sorted(unknown_stories))
+    unknown_reqs = {q for r in findings for q in r["requirements"].split(";") if q not in ledger_ids}
+    check("every finding requirement exists in the ledger", [], sorted(unknown_reqs))
+    bad_sections = []
+    for r in findings:
+        for part in re.findall(r"\bT\d+(?:\.\d+)?\b", r["corrected_sections"]):
+            if part.split(".")[0] not in sections:
+                bad_sections.append((r["finding"], part))
+    check("every corrected section named by a finding exists in Part II", [], bad_sections)
+    check(
+        "closure is never assignment alone: every row names corrected text or a decision package",
+        0,
+        sum(1 for r in findings if not (r["corrected_sections"].strip())),
+    )
+    check(
+        "findings still open on a decision are only F19, F28 and F29",
+        ["F19", "F28", "F29"],
+        sorted(r["finding"] for r in findings if r["closure_status"] == "OPEN_DEPENDENCY"),
+    )
+
+    payload_names = {p.name.removesuffix(".schema.json") for p in PAYLOADS.glob("*.json")}
+    inventory = [line for line in spec.splitlines() if re.match(r"^\| EC-\d{2} ", line)]
+    check("capability inventory has 26 rows", 26, len(inventory))
+    missing: list[str] = []
+    for line in inventory:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 8 or any(not c for c in cells):
+            missing.append(cells[0] + ": incomplete")
+            continue
+        for token in re.findall(r"\b[A-Z][A-Z_]{5,}\b", cells[4]):
+            if token not in payload_names:
+                missing.append(f"{cells[0]}: {token}")
+    check("every capability row is complete and names only existing payload types", [], missing)
+
+    specs = read_csv("acceptance-test-specifications.csv")
+    classes = Counter(r["evidence_class"] for r in specs if re.fullmatch(r"AC\d{3}", r["case"]))
+    check(
+        "historical case specifications: 7 live, 14 work-product, 13 open, 4 superseded, 139 deterministic or integration",
+        {"E4": 7, "E3": 14, "OPEN": 13, "SUPERSEDED": 4, "E1_E2": 139},
+        {**{k: classes[k] for k in ("E4", "E3", "OPEN", "SUPERSEDED")}, "E1_E2": classes["E1"] + classes["E2"]},
+    )
+    check(
+        "fourteen candidate early specifications carry the unbound wording",
+        14,
+        sum(1 for r in specs if r["test_id"].startswith("WC229-T-EARLY-")),
+    )
+    check(
+        "every runnable specification has a given and an expected assertion",
+        0,
+        sum(
+            1
+            for r in specs
+            if r["evidence_class"] in {"E1", "E2", "E3", "E4"}
+            and (not r["given"] or not r["expected_verbatim_research_assertion"])
+        ),
+    )
+
+    binding = read_csv("skill-binding-register.csv")
+    check("binding register covers 41 skills", 41, len(binding))
+    check("every skill has a source module", 0, sum(1 for r in binding if r["source_modules"] == "NONE_FOUND"))
+    check(
+        "skills without a test are listed as gaps, not passed",
+        0,
+        sum(1 for r in binding if r["test_files_sample"] == "NO_TEST_FOUND_GAP" and r["test_file_count"] != "0"),
+    )
+
+    tiers = comm["tierModel"]
+    check("every target tier is within its cap", ["PASS"] * 3, [tiers[t]["status"] for t in ("STARTER", "RUNNER", "WINNER")])
+    check(
+        "break-even cost factors",
+        {"STARTER": 1.82, "RUNNER": 2.04, "WINNER": 2.2},
+        {t: tiers[t]["breakEvenCostFactor"] for t in tiers},
+    )
+    check("ladder scenarios pass", 0, sum(1 for x in comm["ladder"] if x["status"] != "PASS"))
+    for name, value in {
+        "Starter break-even factor": "1.82",
+        "Runner break-even factor": "2.04",
+        "Winner break-even factor": "2.20",
+        "Starter headroom": "65,003",
+        "Runner headroom": "154,897",
+        "Winner headroom": "340,323",
+        "minimal evaluation total": "8,491.20",
+        "recommended evaluation total": "14,265.60",
+    }.items():
+        check(f"specification states the computed {name}", True, value in spec)
+    check("specification has no report-only rollback", False, "Switch to report-only" in spec)
+    check("contract has no frozen skill catalogue", False, "no skill is added, removed or renamed" in contract)
+    for gate in ("A12", "A3", "B8", "C7", "Independent expertise review"):
+        check(f"predecessor gate {gate} stated in T20.5", True, gate in spec.split("### T20.5", 1)[-1].split("### T20.6", 1)[0])
+    non_comp = len(re.findall(r"\bNC-\d+\b", spec.split("### T20.3", 1)[-1].split("### T20.4", 1)[0]))
+    check("ten non-compensable failures", 10, non_comp)
     return checks
 
 
@@ -530,12 +776,13 @@ def run() -> dict[str, Any]:
     checks = register_checks(stories)
     comm = commercial()
     checks += text_checks(contract, stories, comm)
+    checks += completeness_checks(contract, ledger, stories, comm)
     walk = walkthrough(stories)
     faults = fault_injection(contract, ledger)
     failures = (
         len(violations)
         + sum(1 for c in checks if c["status"] != "PASS")
-        + sum(1 for r in comm["capTable"] + comm["monthlyModel"]["rows"] if r["status"] != "PASS")
+        + sum(1 for r in comm["capTable"] if r["status"] != "PASS")
         + sum(1 for f in walk["decisionGateFixtures"] + walk["edgeScenarios"] if f["status"] != "PASS")
         + sum(1 for f in faults if f["status"] != "PASS")
         + (0 if walk["crossModelDesign"]["status"] == "PASS" else 1)

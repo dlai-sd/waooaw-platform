@@ -1,5 +1,31 @@
 # WC-229 contract simulation report
 
+## Revision 2 (2026-12-27)
+
+Result file `wc229-contract-simulation.json`; script `scripts/professional_evaluation/wc229_contract_simulation.py` (run `PYTHONPATH=scripts python -m professional_evaluation.wc229_contract_simulation --check` in the Docker runner). Contract digest `388f310754a9fc7e5dfd1fcaafef01219e240cf9041c0e1e9dc0327a47563176`. Still deterministic: no model, network, spend or publication.
+
+**Result: PASS, 0 failures; 46 stories, 53 requirements; 73 register and completeness checks; 5 of 5 injected faults caught.** This measures that the package is internally consistent and traceable. **It is not specification-readiness, qualification or evidence that the professional works.** Implementation readiness is NOT MET pending the institutional answers.
+
+New in revision 2:
+
+| Check | Result |
+|---|---|
+| Part II sections T1 to T21 present; finding register F01 to F40 complete, statuses allowed, every story and requirement named exists, every named Part II section exists | PASS |
+| Findings open on a decision are exactly F19, F28, F29 | PASS |
+| Capability inventory: 26 rows, 8 complete cells each, every payload type named exists in the 145 DMA payload schemas | PASS |
+| Case specifications: 7 live, 14 work-product, 13 open, 4 superseded, 139 deterministic or integration; 14 early candidates carry the unbound wording | PASS |
+| Skill binding register: 41 skills, each with a source module; no skill without a test is passed | PASS |
+| Target tiers within cap: Starter total 104,488 of 169,491 paise, Runner 184,086 of 338,983, Winner 337,643 of 677,966; break-even cost factors 1.82, 2.04, 2.20 | PASS (assumed unit costs) |
+| Entitlement-versus-margin ladder: continue under 80 percent; cheaper compliant path at 80 percent with entitlements owed; refuse, hold, carry and alert at the cap; 20 images purchased with allowance for 15 gives 15 produced, 5 owed, none dropped | PASS |
+| Spec states the computed headrooms, break-even factors and estimates; no report-only rollback; no frozen skill catalogue; predecessor gates A12, A3, B8, C7 and expertise review named; ten non-compensable failures | PASS |
+| Evaluation estimate by depth: B 69 runs INR 2,235.60; C 60 journeys INR 4,812.00; D minimal INR 1,443.60 (total INR 8,491.20); D recommended INR 7,218.00 (total INR 14,265.60) | Arithmetic only; no spend |
+
+Defects found by revision 2 runs: the case-class check initially counted the 14 early candidates among the 177 (corrected by matching only `ACnnn` ids); a first import approach failed under strict typing (corrected to the package import). Reruns passed.
+
+Not tested: everything in section 6 below, plus the behaviour of any capability in Part II T6, real concurrency, real cost events, real surfaces, real tests against the research cases, and any institutional answer.
+
+## Revision 1 report (retained)
+
 Result file: `wc229-contract-simulation.json`; script: `scripts/professional_evaluation/wc229_contract_simulation.py` (Docker runner, deterministic, no model, no network, no spend). Contract digest `346e126d34cfe87de5afeeacea0340d9cb262514d95083ba3cc8bbc2c137a0ff`. Baseline `origin/main` `eef75e34d`.
 
 **What this is.** A simulation of the contract and of a reference decision gate. **What it is not.** Production qualification, runtime evidence, a test of DMA, BP or WBE code, or proof of customer uplift. No provider, scheduler, ledger, billing service or model was invoked, and nothing was published.

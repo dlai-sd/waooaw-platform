@@ -7,7 +7,7 @@ disposition tables below, and writes deterministic CSV registers under ``validat
 no network and spends nothing. ``--check`` rebuilds the registers in memory and fails when a committed file differs, so the
 registers cannot drift from the tables in this file.
 
-Run (Docker runner): python scripts/professional_evaluation/wc229_traceability.py --research /tmp/pit69 [--write|--check]
+Run (Docker runner): PYTHONPATH=scripts python -m professional_evaluation.wc229_traceability --research /tmp/pit69 [--write|--check]
 """
 
 from __future__ import annotations
@@ -17,8 +17,11 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
+
+from professional_evaluation.wc229_findings import ALLOWED_STATUSES, FINDINGS
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "validation/evidence/wc229/registers"
@@ -92,7 +95,7 @@ COMPETENCIES: dict[str, tuple[str, str, str, str, str, str, str]] = {
     "S08": (
         "Content and Creative Production",
         "CHANGE",
-        "P2.2;P2.3;P2.4;P5.5",
+        "P2.2;P2.3;P2.4;P2.5;P2.6;P5.5",
         "SOCIAL_CONTENT_CREATION_AND_PUBLISHING;SCREENPLAY_AND_NARRATION;STORYBOARD_AND_PREVIEW;VISUAL_AND_VIDEO_CONTENT;PRINT_AND_OFFLINE_COLLATERAL",
         "DMA; AIR media jobs; BP approval",
         "DMA-specific over reusable media path",
@@ -101,7 +104,7 @@ COMPETENCIES: dict[str, tuple[str, str, str, str, str, str, str]] = {
     "S09": (
         "Content Distribution and Publishing",
         "REUSE_QUALIFY",
-        "P3.1;P3.2",
+        "P3.1;P3.2;P3.4",
         "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
         "BP executors and approvals; CE",
         "reusable core",
@@ -110,7 +113,7 @@ COMPETENCIES: dict[str, tuple[str, str, str, str, str, str, str]] = {
     "S10": (
         "Campaign Management",
         "CHANGE",
-        "P3.3",
+        "P3.3;P3.5",
         "CAMPAIGN_MANAGER",
         "DMA over BP work items",
         "DMA-specific",
@@ -209,7 +212,7 @@ COMPETENCIES: dict[str, tuple[str, str, str, str, str, str, str]] = {
     "S21": (
         "Performance Diagnosis and Improvement",
         "CHANGE",
-        "P4.3;P4.4;P4.6",
+        "P4.3;P4.4;P4.6;P4.7",
         "MARKETING_PERFORMANCE_AND_IMPROVEMENT;QUARTERLY_STRATEGY_REVIEW",
         "BP ledger; PR learning; DMA",
         "reusable core with DMA expertise",
@@ -375,6 +378,248 @@ def rows_to_csv(header: list[str], rows: list[list[str]]) -> str:
 
 def normalise(name: str) -> str:
     return "".join(ch for ch in name.upper() if ch.isalnum())
+
+
+LIVE_CASES = {131, 140, 141, 159, 160, 167, 171}
+WORK_PRODUCT_CASES = {50, 52, 65, 67, 90, 102, 124, 136, 149, 152, 169, 172, 173, 175}
+NON_COMPENSABLE_FAMILIES = {
+    "durable ports, artifact retrieval, scanner health",
+    "creative text check, approval binding, publication reconcile",
+    "claims review, effective settings, channel commitment",
+    "media format and capability rules",
+    "cost safety, reservation, uncertainty, quality of cheaper work",
+    "GST-exclusive cap, 60 percent floor, entitlement preservation",
+    "ledger pairing, replay, supersession, instruction injection",
+    "ledger and context integrity",
+    "learning applicability and correction",
+}
+FAMILY_GIVEN = {
+    "unbound historical cases": "Wording not recoverable from the bundle; see candidate early specifications",
+    "durable ports, artifact retrieval, scanner health": "A relationship with an approved artifact and a media job; a restart or an unhealthy scanner",
+    "creative text check, approval binding, publication reconcile": "An approved item with an exact digest and a target channel in the sandbox allow-list",
+    "claims review, effective settings, channel commitment": "A draft with a regulated or unsupported claim, or two relationships with different settings",
+    "lead qualification and baseline": "An enquiry register with missing mandatory fields",
+    "media format and capability rules": "A request whose format, asset count or capability the channel does not support",
+    "contribution, fee inside the budget, no promised return": "A dossier with fee, contribution, capacity and baseline facts (some missing)",
+    "calendar, format, hold and reapproval": "A calendar for the actual employment window with an item changed after approval or a capacity change",
+    "gross-fee cost oracle": "Superseded: do not run as written",
+    "cost safety, reservation, uncertainty, quality of cheaper work": "A hire with cost holds, an uncertain charge and a cheaper alternative path",
+    "GST-exclusive cap, 60 percent floor, entitlement preservation": "A package body with fee, gstRatePercent, entitlements and costs",
+    "metric comparability, experiment validity, lesson effect": "Two metric records or an experiment brief with stated unit, population and interval",
+    "daily to quarterly cadence behaviour": "Observation facts across a billing period in the owner's time zone",
+    "observation completeness, counters, expiry": "Source records with pagination, counters and freshness",
+    "learning applicability and correction": "A ledger with prediction, result, lesson and a later correction",
+    "cross-model matched assignment": "Equal inputs, two admitted model configurations",
+    "ledger pairing, replay, supersession, instruction injection": "Ledger events replayed, superseded or containing external instructions",
+    "matched comparison with and without lesson, second model": "Two arms differing only in lesson (or only in model)",
+    "ledger and context integrity": "A relationship context with lessons, corrections, snapshots and size limits",
+    "harness: judge, cost separation, resume": "An evaluation run with judge, spend scope and an interruption",
+}
+EARLY_CASES = [
+    "Owner requests one dated post with a confirmed offer but no maturity score: draft with sufficient task evidence, no publication authority",
+    "Instagram item with an approved image: calendar marks plan-only; trace the downstream capability before asserting publishable",
+    "Missing observation: draft may proceed with limitations, never fabricate performance",
+    "Policy FAIL is withheld; NOT_ENABLED is unchecked, not clearance",
+    "Prior enquiry count without comparable post engagement: do not predict engagement from the count",
+    "Edited approved item: require exact-version reapproval downstream",
+    "Image rendered but headline wrong: reject, revise, invalidate the prior approval",
+    "No vision review: mark unverified and request human review, no claim of quality pass",
+    "Video requested but image-only provider: offer script and shot list and state blocked production, not completed video",
+    "Provider timeout: reconcile the request before retry, no duplicate-charge assumption",
+    "Caption changes after approval: fresh approval if material, no scheduled publication of the changed version",
+    "Customer approval late: hold and reschedule with platform authority, never publish unapproved",
+    "Simple text item: no unnecessary media generation, authority rules still apply",
+    "Unsupported product claim or missing rights: withhold the affected artifact, retain evidence and remediation",
+]
+
+
+def build_extra(research: Path, skills: list[str]) -> dict[str, str]:
+    outputs: dict[str, str] = {}
+    spec_rows: list[list[str]] = []
+    with (research / "DMA-v69-acceptance-reconciliation.csv").open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            number = int(row["case"][2:])
+            family = next(f for f in FAMILIES if f[0] <= number <= f[1])
+            unbound = family[4] == "OPEN_UNBOUND_DO_NOT_GUESS"
+            superseded = family[4].startswith("SUPERSEDED")
+            if unbound:
+                eclass, status = "OPEN", "OPEN_UNBOUND"
+            elif superseded:
+                eclass, status = "SUPERSEDED", "REPLACED_BY_WC229-T-GST"
+            elif number in LIVE_CASES:
+                eclass, status = "E4", "SPECIFIED"
+            elif number in WORK_PRODUCT_CASES:
+                eclass, status = "E3", "SPECIFIED"
+            elif family[4] == "REUSE_VERIFY" or "integration" in family[5].lower():
+                eclass, status = "E2", "SPECIFIED"
+            else:
+                eclass, status = "E1", "SPECIFIED"
+            evidence = {
+                "E1": "Docker unit test log at the recorded commit",
+                "E2": "Docker integration test log (Postgres or fakes) at the recorded commit",
+                "E3": "Blind-judged work-product record with artifact, rubric scores and inputs",
+                "E4": "Live matched-run record with provider, model, cost and both artifacts, under a written ceiling",
+            }.get(eclass, "None until the case is bound or replaced")
+            spec_rows.append(
+                [
+                    f"WC229-T-{row['case']}",
+                    row["case"],
+                    family[2],
+                    family[3],
+                    eclass,
+                    status,
+                    FAMILY_GIVEN[family[2]],
+                    row["verbatim_source_excerpt"],
+                    evidence,
+                    "all assertions pass"
+                    if eclass in {"E1", "E2"}
+                    else ("rubric pass and no non-compensable failure" if eclass in {"E3", "E4"} else "not applicable"),
+                    "YES" if family[2] in NON_COMPENSABLE_FAMILIES else "NO",
+                ]
+            )
+    for number, text in enumerate(EARLY_CASES, 1):
+        spec_rows.append(
+            [
+                f"WC229-T-EARLY-{number:02d}",
+                "AC001-AC013 candidate pool",
+                "candidate wording for the unbound cases (research revisions 30 and 35)",
+                "P2.1;P2.3;P3.1;P3.2",
+                "E1",
+                "SPECIFIED_CANDIDATE",
+                "Fixture per the case statement",
+                text,
+                "Docker unit test log at the recorded commit",
+                "all assertions pass",
+                "YES",
+            ]
+        )
+    outputs["acceptance-test-specifications.csv"] = rows_to_csv(
+        [
+            "test_id",
+            "case",
+            "family",
+            "stories",
+            "evidence_class",
+            "status",
+            "given",
+            "expected_verbatim_research_assertion",
+            "evidence_required",
+            "pass_rule",
+            "non_compensable",
+        ],
+        spec_rows,
+    )
+
+    finding_rows = [list(f) for f in FINDINGS]
+    for frow in finding_rows:
+        if frow[-1] not in ALLOWED_STATUSES:
+            raise SystemExit(f"finding {frow[0]} has an unknown status {frow[-1]}")
+    outputs["finding-disposition.csv"] = rows_to_csv(
+        [
+            "finding",
+            "severity",
+            "agreement",
+            "source_evidence",
+            "corrected_sections",
+            "stories",
+            "requirements",
+            "acceptance_test",
+            "residual_dependency",
+            "closure_status",
+        ],
+        finding_rows,
+    )
+    counts: dict[str, int] = {}
+    for frow in finding_rows:
+        counts[frow[-1]] = counts.get(frow[-1], 0) + 1
+    lines = [
+        "# WC-229 finding disposition register (F01 to F40)",
+        "",
+        "Source: `tests/WC-229-independent-review-F01-F40.md` (authoritative wording). Full register with evidence: `registers/finding-disposition.csv`. "
+        "Generated by `scripts/professional_evaluation/wc229_traceability.py`; do not edit by hand.",
+        "",
+        "Closure statuses: **EVIDENCE_CLOSED** existing capability verified; **SPEC_CLOSED** specification and acceptance test written now, implementation evidence future; "
+        "**SPEC_CLOSED_WITH_DEPENDENCY** as above with one named decision outstanding; **OPEN_DEPENDENCY** cannot close without a named office or the Founder. "
+        "No finding is closed merely by assigning it to future work, and no status here is a professional qualification.",
+        "",
+        "| Status | Count |",
+        "|---|---|",
+        *[f"| {k} | {counts[k]} |" for k in sorted(counts)],
+        "",
+        "| Finding | Sev | Agreement | Closure | Stories | Requirements | Residual dependency |",
+        "|---|---|---|---|---|---|---|",
+        *[f"| {r[0]} | {r[1]} | {r[2]} | {r[9]} | {r[5]} | {r[6]} | {r[8]} |" for r in finding_rows],
+        "",
+    ]
+    outputs["../wc229-finding-disposition-register.md"] = "\n".join(lines)
+
+    # Skill binding register: identifier search in the DMA sources; a row with no test is a flagged gap, not a pass.
+    dma = ROOT / "src/digital-marketing-agent"
+    blocks = {s["skillId"]: s for s in json.loads(SKILL_BLOCKS.read_text(encoding="utf-8"))["skills"]}
+    modules = {p: p.read_text(encoding="utf-8") for p in sorted((dma / "digital_marketing").glob("*.py"))}
+    layers = {p: p.read_text(encoding="utf-8") for p in sorted((dma / "contracts/prompt-layers").glob("*"))}
+    tests = {p: p.read_text(encoding="utf-8") for p in sorted((dma / "tests").glob("test_*.py"))}
+    expertise = json.loads((dma / "contracts/skill-expertise.v1.json").read_text(encoding="utf-8"))["skills"]
+    expertise_ids = set(expertise) if isinstance(expertise, dict) else {e.get("skillId", "") for e in expertise}
+    employed = {
+        c["skillId"]
+        for c in json.loads((dma / "contracts/employed-capabilities.v1.json").read_text(encoding="utf-8"))["capabilities"]
+    }
+    payloads = {p.name: p.read_text(encoding="utf-8") for p in sorted((dma / "contracts/proposal-payloads").glob("*.json"))}
+    bind_rows = []
+    for skill in skills:
+        block = blocks[skill]
+        primary = [p for p, t in modules.items() if re.search(rf"SKILL_ID\s*=\s*[\"']{skill}[\"']", t)]
+        generic = {
+            "adapter",
+            "employment",
+            "evaluation",
+            "operation",
+            "skill_registry",
+            "skills",
+            "skill_manifest",
+            "entrypoint",
+            "service",
+        }
+        mods = [str(p.relative_to(ROOT)) for p in primary] or [
+            str(p.relative_to(ROOT)) for p, t in modules.items() if skill in t and p.stem not in generic
+        ][:4]
+        stems = [p.stem for p in primary]
+        lays = [str(p.relative_to(ROOT)) for p, t in layers.items() if skill in t][:3]
+        tsts = [str(p.relative_to(ROOT)) for p, t in tests.items() if skill in t or any(stem in t for stem in stems)]
+        pays = [n.removesuffix(".schema.json") for n, t in payloads.items() if skill in t][:6]
+        bind_rows.append(
+            [
+                skill,
+                "1.0.0",
+                ";".join(f"{p['kind']}:{p['payloadType']}" for p in block.get("proposalTypes", [])),
+                json.dumps(block.get("prerequisites", ""), sort_keys=True),
+                ";".join(mods) or "NONE_FOUND",
+                ";".join(lays) or "NONE_FOUND",
+                "YES" if skill in expertise_ids else "NO",
+                ";".join(pays) or "NONE_FOUND",
+                "YES_DEFAULT_OFF" if skill in employed else "NO",
+                str(len(tsts)),
+                ";".join(tsts[:3]) or "NO_TEST_FOUND_GAP",
+            ]
+        )
+    outputs["skill-binding-register.csv"] = rows_to_csv(
+        [
+            "skill_id",
+            "manifest_version",
+            "proposal_types",
+            "prerequisites",
+            "source_modules",
+            "prompt_layers",
+            "expertise_entry",
+            "payload_schemas",
+            "employed_declaration",
+            "test_file_count",
+            "test_files_sample",
+        ],
+        bind_rows,
+    )
+    return outputs
 
 
 def build(research: Path) -> dict[str, str]:
@@ -561,6 +806,7 @@ def build(research: Path) -> dict[str, str]:
     outputs["research-artifact-register.csv"] = rows_to_csv(
         ["artifact", "declared_sha256", "recomputed_sha256", "check", "role"], artifact_rows
     )
+    outputs.update(build_extra(research, skills))
     return outputs
 
 
