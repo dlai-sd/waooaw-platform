@@ -60,7 +60,7 @@ Acceptance specifications: tests `WC231-T01` to `WC231-T34` in `registers/csa-ac
 5. No new service or store.
 
 ## Migration and rollback
-Additive, flagged (`wc231_ledger_text_storage` default off); migration is idempotent and can be re-run; rollback disables the new write path and read gate but never writes text back into the ledger and never deletes evidence; payload-store rows persist until erased.
+Additive, flagged (`wc231_ledger_text_storage` default off); migration is idempotent and can be re-run; rollback disables the new write path only; it never re-opens the consent gate (the database-level gate stays in force and fails closed), never writes text back into the ledger and never deletes evidence; payload-store rows persist until erased.
 
 ## Gates and safeguards
 No implementation, real-data migration, deployment or publication without separate written authorisation. I-3 is not effective until the Founder issues it. Docker only.

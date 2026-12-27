@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-229
 contract_path: work-contracts/WC-229-dma-professional-competency-upgrade.md
-contract_digest: 31081a9c23ead30c0dd28d97d549d52c8f7a157b79bfd1153e53a553a6000a22
+contract_digest: d697d53f46b5956766b400c0306dee0a1ed0ec5b9c2f0d9d55f2337ab616014a
 implementation_scope: true
 result: PLANNED
 
@@ -297,6 +297,6 @@ requirements:
   - <<: *defaults
     requirement_id: WC229-R055
     source: Independent review IR3-13 to IR3-18, IR3-29; specification Part III CM-05 to CM-16
-    observable_outcome: Production pooled capacity uses a conservative configuration-time floor (never realised cost); exposure is counted in disjoint states (open, partial, uncertain, late, excess) and never twice; D7 top-up lots recognise revenue in proportion to consumption with a 40 percent cap increment and a refund reducing revenue once; D6 statistical sizing is separate from enforceable hard ceilings (attempts, tokens, media calls, steps); essential and urgent platform costs are attributed with a worst-case provision and never block rights; a late success after a write-off is a finance event and the artifact is quarantined until current-authority revalidation; Starter approval is blocked and the 81-unit pool is not activated until compliant economics are shown
+    observable_outcome: Production pooled capacity uses a conservative configuration-time floor (never realised cost); exposure is actual incurred plus the remaining independently bounded unresolved maximum, replaced and never added to on settlement or late settlement and never twice; D7 top-up lots recognise revenue in proportion to consumption with a 40 percent cap increment and a refund reducing revenue once; D6 statistical sizing is separate from enforceable hard ceilings (attempts, tokens, media calls, steps); essential and urgent platform costs are attributed with a worst-case provision and never block rights; a late success after a write-off is a finance event and the artifact is quarantined until current-authority revalidation; Starter approval is blocked and the 81-unit pool is not activated until compliant economics are shown
     test_path_or_plan: Cases CT-F03 to CT-F10 and CT-F17 to CT-F27 (billing-engine and business-platform suites) after the P6.8 spike passes
     initial_state: Founder-reserved

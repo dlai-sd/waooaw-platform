@@ -255,8 +255,8 @@ IR3_TESTS: list[tuple[str, str, str, str, str, str, str, str, str, str]] = [
         "tests/billing-engine/test_wc229_topup.py",
         "E2",
         "NEG",
-        "A carried top-up lot consumed across two periods then partly refunded",
-        "Revenue is recognised in proportion to consumption, the cap increment is 40 percent of recognised lot revenue, the refund of the unused part reduces revenue once and no revenue is counted twice",
+        "A carried top-up lot (paid 100, 3 units, GST-inclusive invoices) consumed across several periods, partly refunded, closed out and replayed",
+        "Revenue and cap are on the GST-exclusive net; recognition is cumulative so period increments telescope; the rounding residual goes to the refund side once; recognised plus refunded equals net paid exactly; replayed events change nothing; a reservation before consumption uses an earmark equal to the later cap increment",
         "YES",
     ),
     (
@@ -267,8 +267,8 @@ IR3_TESTS: list[tuple[str, str, str, str, str, str, str, str, str, str]] = [
         "tests/billing-engine/test_wc229_cost_attribution.py",
         "E2",
         "NEG",
-        "A partially settled reservation, an open overrun, an uncertain and a late reservation",
-        "Each reservation is in exactly one exposure state: actual of the completed part plus the ceiling of the unsettled remainder, actual above the ceiling as excess, uncertain at its ceiling, late as actual; none is counted twice",
+        "A partially settled reservation, an overrun above the ceiling, an expired uncertain reservation, a late settlement below the maximum and a late actual above it",
+        "Exposure is actual incurred plus the independently bounded remaining unresolved maximum; overrun is excess inside incurred; settlement and late settlement replace the maximum and never add to it; nothing is counted twice",
         "YES",
     ),
     (

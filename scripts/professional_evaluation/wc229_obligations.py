@@ -725,7 +725,7 @@ def obligation_register(
                 status = "UNBOUND"
                 problems.append(f"{ob} has no covering case")
             elif kind == "REQUIRES_FAILURE_CASE" and not fails:
-                status = "BOUND_STORY_FAILURE_CASE_ONLY"
+                status = "EM1_PENDING_FAILURE_SPEC"
                 if not any(
                     polarity.get(r[0]) == "NEG" for r in executable.values() if story in [s.strip() for s in r[2].split(";")]
                 ):

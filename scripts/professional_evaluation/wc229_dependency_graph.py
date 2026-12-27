@@ -62,9 +62,59 @@ ADR_EDGES = [
     ("P6.8", "G-04-066"),
     ("WC231-S01", "G-04-068"),
     ("WC231-S02", "G-04-068"),
+    ("WC231-S03", "G-04-068"),
+    ("WC231-S07", "G-04-068"),
+    ("WC231-S10", "G-04-068"),
     ("WC231-S04", "G-04-069"),
+    ("P3.4", "G-04-069"),
     ("P1.7", "G-04-074"),
+    ("P6.9", "G-04-074"),
+    ("P4.6", "WC231-S12"),
 ]
+# Gate kinds. Only implementation gates (an ADR a story uses) are graph prerequisites. Evidence, qualification and activation gates (counsel, measurement,
+# reviewers, vendor, admission, activation, deployment) are in registers/dependency-and-gate-register.csv and never block unrelated engineering.
+GATE_KINDS = {
+    "G-04-066": "implementation",
+    "G-04-068": "implementation",
+    "G-04-069": "implementation",
+    "G-04-074": "implementation",
+}
+
+
+def expand_ranges(text: str, story: str) -> list[str]:
+    """Every member of ranges such as 'S01 to S08' or 'P6.1 to P6.3', then single tokens, in the owning contract's namespace."""
+    prefix = story.split("-")[0] if story.startswith("WC23") else ""
+    out: list[str] = []
+
+    def full(tok: str) -> str:
+        return f"{prefix}-{tok}" if re.fullmatch(r"S\d+", tok) else tok
+
+    for m in re.finditer(r"(WC23[01]-S|S)(\d+) to (?:WC23[01]-S|S)(\d+)", text):
+        width = len(m.group(2))
+        for n in range(int(m.group(2)), int(m.group(3)) + 1):
+            out.append(full(f"S{n:0{width}d}"))
+    text = re.sub(r"(WC23[01]-S|S)(\d+) to (?:WC23[01]-S|S)(\d+)", " ", text)
+    for m in re.finditer(r"(P\d)\.(\d+) to (P\d)\.(\d+)", text):
+        for n in range(int(m.group(2)), int(m.group(4)) + 1):
+            out.append(f"{m.group(1)}.{n}")
+    text = re.sub(r"P\d\.\d+ to P\d\.\d+", " ", text)
+    out.extend(full(t) for t in TOKEN.findall(text))
+    return sorted(set(out))
+
+
+def self_test() -> list[str]:
+    errors: list[str] = []
+    got = expand_ranges("S01 to S04", "WC230-S10")
+    if got != ["WC230-S01", "WC230-S02", "WC230-S03", "WC230-S04"]:
+        errors.append(f"range expansion wrong: {got}")
+    if expand_ranges("P6.1 to P6.3, WD-07", "P6.9") != ["P6.1", "P6.2", "P6.3"]:
+        errors.append("story range expansion wrong")
+    if expand_ranges("S01; WC-229 P6.11", "WC230-S05") != ["P6.11", "WC230-S01"]:
+        errors.append("mixed tokens wrong")
+    for needed in (("P3.4", "G-04-069"), ("P4.6", "WC231-S12"), ("P1.7", "G-04-074"), ("WC231-S04", "G-04-069")):
+        if needed not in ADR_EDGES:
+            errors.append(f"missing gate edge {needed}")
+    return errors
 
 
 def parse() -> tuple[dict[str, str], list[tuple[str, str, str]]]:
@@ -77,8 +127,7 @@ def parse() -> tuple[dict[str, str], list[tuple[str, str, str]]]:
                 continue
             story = m.group("id")
             nodes[story] = contract
-            for tok in TOKEN.findall(m.group("needs")):
-                dep = f"{story.split('-')[0]}-{tok}" if re.fullmatch(r"S\d+", tok) else tok
+            for dep in expand_ranges(m.group("needs"), story):
                 edges.append((story, dep, "declared"))
     return nodes, edges
 
@@ -159,6 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     args = p.parse_args(argv)
+    test_errors = self_test()
+    if test_errors:
+        print("\n".join(test_errors))
+        return 1
     csv_text, md, problems = render()
     if problems:
         print("\n".join(problems))

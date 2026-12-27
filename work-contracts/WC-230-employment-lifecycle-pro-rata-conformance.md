@@ -13,7 +13,7 @@
 | Coordination | One coordinated engineering programme with WC-229 and WC-231 (shared foundations, consolidated Docker programme), separate contractual accountability (execution methodology EM-1 to EM-10) |
 | Technical evidence | `validation/evidence/wc229/wc229-technical-investigation-report.md` item 5 |
 | Preparation pull request | Preparation-only pull request, CI and governance checks, Founder merge approval and a recorded merged-main baseline precede any implementation authorisation; merging issues no instrument. The number WC-230 is confirmed free on `origin/main` and awaits Founder confirmation. Dependency: S05 needs WC-229 P6.11; WC-230 does not depend on WC-229 P6.6 (WC-230 emits the termination event and WBE refuses reserves; P6.6 stops DMA production) |
-| Counsel-dependent values | Never defaulted by invention: the dependent operation reports BLOCKED while customer rights proceed (the customer-favourable rule applies) |
+| Counsel-dependent values | Never defaulted by invention: the dependent operations (listed in Authority And Scope) report BLOCKED while the customer rights fixed by C-038 and AD-014 proceed |
 
 ## Outcome
 
@@ -22,8 +22,8 @@ A customer can end an engagement, or any skill, at the instant they choose, and 
 ## Authority And Scope
 
 **In scope:** `src/billing-engine/payment/lifecycle.py`, `lifecycle_policy.py`, `prorata.py`, the lifecycle commands and API, `invoicing/hooks.py`, adjustments and the lifecycle migration, BP lifecycle surfaces that carry the customer's election (through the existing BP-to-WBE path), and the tests listed per story.
-**Not in scope (reserved):** changing prices or packages; publishing legal text (counsel); real-customer migration or deployment (Founder); a change of tax treatment (tax adviser); WC-229's top-up product (P6.8; this contract supplies the lifecycle side and an interface).
-**Placeholders preserved, not guessed:** refund period (days), payment-processor fee treatment, GST treatment of refunds, credit-claim period, lawfulness of the keep-to-period-end election, the 30-day pause limit against the refund policy's three months. Each is read from configuration and defaults to the customer-favourable value until counsel advises.
+**Not in scope (reserved):** changing prices or packages; publishing legal text (counsel); real-customer migration or deployment (Founder); a change of tax treatment (tax adviser); WC-229's top-up product (P6.11; this contract supplies the lifecycle side and an interface).
+**Placeholders preserved, not guessed:** refund period (days), payment-processor fee treatment, GST treatment of refunds, credit-claim period, lawfulness of the keep-to-period-end election, the 30-day pause limit against the refund policy's three months. No value is invented. Customer rights that C-038 and AD-014 already fix are never delayed: termination at the customer's instant, the pro-rata refund of the unused fee, no penalty or forfeiture, and export. Only the dependent operations are gated and report BLOCKED until counsel or the tax adviser answers: refund period and cooling-off beyond pro rata (S01 extra refunds), processor-fee treatment (S07 cost record amount), GST treatment of refunds (S07 tax reversal), credit-claim period (S03 expiry), the keep-to-period-end election (S02, offered only when counsel confirms it is lawful; otherwise termination stays immediate), and the pause limit (S06).
 
 ## Existing versus proposed (evidence)
 | Behaviour | Existing (`eef75e34d`) | Proposed |
@@ -53,7 +53,7 @@ Acceptance specifications: `registers/csa-acceptance-traceability.csv` (tests `W
 
 ## Implementation notes (for the strategic plan; confirmed by inspection at EM-1)
 1. Reuse `refund_fee_paise(package.body, fee_paid, None, period_start, period_end, at)` for ordinary termination (as in the service-failure branch); remove the `service_ends_at(period.period_end)` default for the no-evidence branch.
-2. The election is an explicit command field; absence of a choice is rejected, never defaulted.
+2. The election is an explicit command field for continuing to the period end only; the absence of a choice means immediate termination and is accepted, never rejected and never defaulted to continuation.
 3. Credit-note issuing stays in the existing hooks; the processing-cost record is a margin-ledger event, not an invoice line.
 4. S05 ships the lot interface and tests with a fixture top-up lot; closure needs the WC-229 top-up purchase records.
 5. No new service, store or scheduler.
@@ -62,7 +62,7 @@ Acceptance specifications: `registers/csa-acceptance-traceability.csv` (tests `W
 Additive: new columns or tables only for election state and cause codes; flag `wc230_lifecycle_conformance` default off until authorised. Rollback is a fenced code rollback for defects only: operations are queued with the request instant preserved, never processed under the old rule, and never delete a billing event, refund or credit note; terminations processed under the corrected rule stay valid.
 
 ## Gates and safeguards
-No implementation, real-customer data change, deployment or publication without separate written authorisation. The Resolution (I-1) is not effective until the Founder issues it. Counsel-dependent values remain configuration with customer-favourable defaults. Docker only; no live payment.
+No implementation, real-customer data change, deployment or publication without separate written authorisation. The Resolution (I-1) is not effective until the Founder issues it. Counsel-dependent values are configuration with no invented default: the dependent operations listed in Authority And Scope report BLOCKED, while the customer rights fixed by C-038 and AD-014 proceed. Docker only; no live payment.
 
 ## Expenditure
 No external expenditure. Docker execution inside the consolidated programme (EM-5); no paid call.

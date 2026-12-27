@@ -28,6 +28,10 @@ STALE = [
     (r"the promise removed", "the multimedia promise is never removed (IR3-25)"),
     (r"P6\.8 top-up", "top-up behaviour is P6.11 (IR3-29)"),
     (r"absent choice (is )?rejected", "absent choice means immediate termination (IR3-02)"),
+    (r"absence of a choice is rejected", "absence of a choice means immediate termination and is accepted (RC-02)"),
+    (r"rollback disables the new write path and read gate", "rollback never re-opens the consent gate (RC-01)"),
+    (r"customer-favourable (value|default|rule)", "counsel placeholders have no invented default (RC-03)"),
+    (r"top-up product \(P6\.8", "the top-up product is P6.11 (RC-03)"),
     (r"CE stays read-only", "CE is invoked and governance bound, not modified (IR3-35)"),
     (r"\bno live DMA price\b", "repository-only evidence (IR3-12)"),
 ]
@@ -39,10 +43,45 @@ def strip_history(text: str) -> str:
     return text
 
 
+REQUIRED = {
+    "WC-230-employment-lifecycle-pro-rata-conformance.md": [
+        "absence of a choice means immediate termination",
+        "no invented default",
+    ],
+    "WC-231-learning-ledger-text-storage-and-erasure.md": ["never re-opens the consent gate"],
+}
+# Exact stale sentences the checker must detect (proves the patterns match the defects, not only the new wording).
+STALE_SAMPLES = [
+    "rollback disables the new write path and read gate but never writes text back",
+    "absence of a choice is rejected, never defaulted",
+    "defaults to the customer-favourable value until counsel advises",
+    "WC-229's top-up product (P6.8; this contract",
+    "Counsel-dependent values remain configuration with customer-favourable defaults",
+]
+
+
+def story_needs(text: str, story: str) -> str:
+    m = re.search(rf"^\| {re.escape(story)} [^\n]*\|([^|\n]*)\|\s*$", text, flags=re.M)
+    return m.group(1) if m else ""
+
+
+def self_test() -> list[str]:
+    missed = [s for s in STALE_SAMPLES if not any(re.search(p, s) for p, _ in STALE)]
+    return [f"checker would miss: {s}" for s in missed]
+
+
 def main() -> int:
-    problems: list[str] = []
+    problems: list[str] = self_test()
     for path in CONTRACTS:
         text = strip_history(path.read_text(encoding="utf-8"))
+        for needle in REQUIRED.get(path.name, []):
+            if needle not in text:
+                problems.append(f"{path.name}: required wording missing: {needle}")
+        if path.name.startswith("WC-229"):
+            needs = story_needs(text, "P6.8")
+            for forbidden in ("P6.1", "P6.7", "P6.11"):
+                if re.search(rf"\b{re.escape(forbidden)}\b", needs):
+                    problems.append(f"{path.name}: P6.8 spike must not depend on {forbidden} (RC-04)")
         for pattern, why in STALE:
             for m in re.finditer(pattern, text):
                 line = text.count("\n", 0, m.start()) + 1

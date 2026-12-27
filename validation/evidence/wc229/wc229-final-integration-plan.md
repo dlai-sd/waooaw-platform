@@ -114,7 +114,7 @@ The plan is reviewed by the Founder before productive code begins only if the Fo
 | Workstream | Components | Stories | Notes |
 |---|---|---|---|
 | WS-1 Foundations and evidence binding | read-only: DMA, WBE, evaluation | P0.1, P0.2, P0.3, P0.4 | Read-only; precedes code; P0.2 is the read-back (WD-39) |
-| WS-2 Billing, capacity and cost core | WBE, PR, BP dispatch | P6.8, P6.1, P6.2, P6.7, P1.4 | Spike first (WD-42); owns SF-1 |
+| WS-2 Billing, capacity and cost core | WBE, PR, BP dispatch | P6.8 (spike first), then P6.1, P6.2, P6.7, P6.11, P1.4 | Spike first (WD-42); owns SF-1 |
 | WS-3 Employment and commercial lifecycle | BP, WBE, DMA | P6.6, P6.4 | Depends on the lifecycle Work Contract (WD-41) |
 | WS-4 Observation, learning, memory and consent | PR, BP, scheduler | P4.1 to P4.7, P6.5 | Owns SF-2 and SF-3; P4.7 depends on WD-27 |
 | WS-5 Capacity planning, conversation and customer experience | PR, BP, Web, DMA | P1.1, P1.7, P1.8, P6.9 | Owns SF-5 |

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-231
 contract_path: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md
-contract_digest: 894339674bd8778a0d62095c3035db9dec5c8502896c5670c391849bc2df6b9d
+contract_digest: cbe93c5194884461c5e4a920c56726f112fa0926f971bb4af5d8b6c27a311491
 implementation_scope: true
 result: PLANNED
 

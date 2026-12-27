@@ -9,7 +9,7 @@ Preparation only. Generated registers are authoritative; counts below were taken
 | Acceptance rows in `registers/csa-acceptance-traceability.csv` | 384 (353 BOUND, 14 accepted candidates pending research-author mapping, 13 OPEN_UNBOUND, 4 REPLACED) |
 | Rows excluded from executable coverage | 17: AC001 to AC013 (provenance not recoverable, OPEN_UNBOUND) and AC059 to AC062 (REPLACED by the GST-exclusive tests) |
 | Stories bound in `registers/story-acceptance-binding.csv` | 69 (47 WC-229, 10 WC-230, 12 WC-231): 63 ADEQUATE, 6 governance completion evidence, 0 GAP |
-| Atomic obligations in `registers/atomic-obligation-register.csv` | 211: 155 BOUND with an obligation-level failure case where required, 42 BOUND with a story-level failure case only, 14 governance evidence |
+| Atomic obligations in `registers/atomic-obligation-register.csv` | 211: 155 BOUND with an obligation-level failure case where required, 42 `EM1_PENDING_FAILURE_SPEC` (not fully covered), 14 governance evidence |
 
 ## How the IR3 findings are met
 
@@ -21,6 +21,6 @@ Preparation only. Generated registers are authoritative; counts below were taken
 
 ## Residual limits (stated, not hidden)
 
-- The 42 obligations listed in the register with status `BOUND_STORY_FAILURE_CASE_ONLY` are asserted by positive cases and the story has failure cases, but the obligation itself has no dedicated failure case; they must receive one when the implementation authors the tests (a strategic-plan task at EM-1).
+- The 42 obligations with status `EM1_PENDING_FAILURE_SPEC` are asserted by positive cases and their story has failure cases, but the obligation has no dedicated failure case. They are **not reported as fully covered**: contract rule EM-1a requires their obligation-specific failure specifications to be authored in the strategic plan before productive implementation of those obligations.
 - The 14 accepted candidate rows await research-author mapping.
 - No test exists yet: every mechanism path names a file the implementation will author. Nothing here is runtime evidence.

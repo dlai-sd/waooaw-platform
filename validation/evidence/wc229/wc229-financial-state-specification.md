@@ -10,23 +10,28 @@ Preparation only. This specifies behaviour for the implementation to build; it c
 
 The pooled floor is a conservative, configuration-time bound computed from hard ceilings. It is never presented as realised cost.
 
-## 3. Exposure states (IR3-14)
+## 3. Exposure (IR3-14, RC-06)
 
-Each reservation is in exactly one state and contributes one amount:
+Exposure of a reservation is **actual incurred plus the remaining unresolved maximum**. The remaining maximum is set independently by the component that knows the unfinished work (never inferred as ceiling minus actual, because actual can exceed the ceiling), and it is replaced, never added to, when the work resolves.
 
-| State | Amount |
-|---|---|
-| open | its ceiling |
-| partial | actual of the completed part plus the ceiling of the unsettled remainder |
-| uncertain (expired without settlement) | its ceiling, persisting until resolved |
-| late (success after write-off) | its actual |
-| excess (actual above ceiling) | its actual |
+| Situation | Incurred | Unresolved maximum | Exposure |
+|---|---|---|---|
+| open | 0 | its ceiling | its ceiling |
+| partial | actual of the completed part | the independently bounded remainder | sum |
+| uncertain (expired, outcome unknown) | known actual | unchanged; nothing is released | sum, persisting until resolved |
+| overrun | actual above the ceiling (reported as excess, inside incurred, so counted once) | remainder | sum |
+| settled or late settled | known actual plus the actual of the resolved part | 0 | incurred; a late actual above the maximum raises exposure to the actual |
 
-Settled reservations contribute their actual. No reservation is counted in two states.
+No reservation is counted twice. The reference model proves the overrun, expiry, late-settlement and late-actual-above-maximum cases.
 
-## 4. Top-up lots (IR3-15, IR3-17)
+## 4. Top-up lots (IR3-15, IR3-17, RC-07)
 
-A carried lot recognises revenue in proportion to consumption (paid times consumed over units). The cap increment is 40 percent of recognised lot revenue. A refund of the unused part reduces revenue once; the processing fee of a refund is a separate cost. The model proves recognised revenue equals net revenue after full use and refund, and a second refund is zero.
+- **Net basis.** Revenue and the cap are computed on the net (GST-exclusive) amount of the invoice, with GST split half up once per invoice; the gross payment is never the revenue.
+- **Recognition.** `recognised(c) = net_paid * c // units` cumulatively; each period's increment is the difference of two cumulative values, so increments telescope and the total over all consumption is exact. Cap increment is 40 percent of recognised revenue.
+- **Rounding residual.** At close-out the refund is the complement `net_paid - recognised - refunded so far`, so the residual goes to the refund side (the customer) and is allocated once; recognised plus refunded equals net paid exactly (the review case: paid 100, 3 units, 1 consumed gives recognised 33, refund 67). Partial refunds use cumulative flooring over refunded units from the unused end.
+- **Reserving before consumption.** A funded lot may earmark capacity for a reservation: the earmark equals the cap share of the funded units (the same cumulative formula), taken from the funded amount and not from recognition, so a reservation cannot raise its own cap. When the units are consumed, the earmark equals the cap increment, so nothing is recognised or capped twice.
+- **Replay.** Every consumption, partial refund and close-out carries an event id; replaying an applied id changes nothing.
+- The processing fee of a refund is a separate cost; refund principal reduces revenue once. A second refund is zero.
 
 ## 5. D6 sizing and ceilings (IR3-16)
 
