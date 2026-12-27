@@ -105,3 +105,17 @@ def test_the_local_lifecycle_gate_builds_with_the_daily_refresh_key_so_unchanged
 
     assert "date +%s%N" not in gate
     assert "SECURITY_REFRESH=${WAOOAW_IMAGE_REFRESH_EPOCH:-daily}-$(date -u +%Y%m%d)" in gate
+
+
+def test_the_runner_supply_creates_a_builder_only_when_it_has_to_build() -> None:
+    supply = yaml.safe_load((ROOT / ".github/workflows/validation-runner-supply.yaml").read_text(encoding="utf-8"))
+    steps = supply["jobs"]["supply"]["steps"]
+    names = [item.get("name", item.get("uses")) for item in steps]
+    builder = next(item for item in steps if str(item.get("uses", "")).startswith("docker/setup-buildx-action@"))
+
+    assert builder["if"] == "steps.resolve.outputs.hit != 'true'"
+    assert (
+        names.index("Resolve trusted immutable runner")
+        < names.index(builder["name"])
+        < names.index("Build and publish one runner on trusted miss")
+    )

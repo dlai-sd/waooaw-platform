@@ -54,6 +54,14 @@ Safety properties (each pinned by a test in `tests/validation_control/test_image
 
 Limits: if `main` advances between the PR run and the merge, the tree differs and the merge builds (safe, but no saving). `cand-*` tags accumulate in GHCR and need a retention rule. The merge run's matrix still builds in parallel jobs; promotion replaces only the build step.
 
+## Runner supply ("Supply <runner> validation runner" jobs)
+
+These are not prechecks: reusable-workflow CI jobs that make sure each digest-pinned validation runner image (python, dotnet, typescript, full, azure) exists, verified by attestation, before any gate runs inside it. They were already build-once by content identity (resolve the trusted identity tag, verify the attestation, build only on a miss; a hit reports `build_count=0`).
+
+Measured on #767 (10 supply jobs per push, because `ci.yaml` and `code-quality.yaml` each call the workflow for the same runners): a hit costs 20 to 35 s per job, of which checkout 3 s, creating a buildx builder 6 s (+1 s post), resolve and attestation verify 5 s, upload 1 s. The supply sits in front of every gate (`needs`), but it is about 35 s of wall time and about 4 runner-minutes per push, not the long pole (the longest CI job is 6 min).
+
+Change: the buildx builder is now created only on a miss (`if: steps.resolve.outputs.hit != 'true'`, after the resolve step); a hit resolves with the preinstalled buildx CLI. Saves about 7 s per job (about 70 s of runner time per push), changes nothing about what is trusted, and is pinned by a test. Not changed: the two callers still supply the same runners twice per push; one supply per push would need the two workflows to share a manifest across a workflow boundary, a redesign of the runner-identity chain.
+
 ## Not changed, and why
 
 - CI still does not consume the precheck evidence (design change to the signed-build chain: Founder approval).
