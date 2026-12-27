@@ -1,249 +1,299 @@
-# WC-229 Chief Business Architect institutional response (Office 03, INST-003)
+# WC-229 Chief Business Architect institutional response (Office 03, INST-003), revision 2
 
-**Office occupied:** Chief Business Architect, at the Founder's request of 2026-12-27, for WC-229 Revision 2 at commit `f94320a4a02d4ef71f29f9a5431be0147faf861d` (branch `ib/229/dma-professional-competency-preparation`).
-**Mandate used:** Decision Space = Business Capability Map, Architectural Drivers, Design Principles, and the agent billing profiles and bundle definitions that carry INST-003 authority (C-088). Inputs read: claims C-037, C-038, C-043, C-048, C-056, C-088, C-089, C-090, C-091; the committed decision package and Revision 2 review `tests/WC-229-revision-2-institutional-review.md` (R2-01 to R2-08); the contract and specification T13 to T17 and T20 as evidence. I did not read `src/` or `simulation/`; engineering facts come from the Platform IT Expert's cited evidence, and where I rely on one I say so.
-**Status:** recommendations and decisions **within the office's licence**. This is not Founder approval. **Nothing here changes a package, price, policy, Thread Catalog entry or the Pricing Console, and nothing is applied or activated.** Where a matter is reserved to the Founder (C-089 sets the minimum margin by Founder Action only), I recommend one option and state exactly what the Founder must do.
-**Model of record for numbers:** `registers/cba-commercial-model.json`, produced by `scripts/professional_evaluation/wc229_cba_model.py` (deterministic, no spend). Every unit cost in it is an **assumed upper bound** (not a price) until the authorised read-back (FD-4).
+**Office occupied:** Chief Business Architect, at the Founder's request, for WC-229 Revision 2 (commit `f94320a4a02d4ef71f29f9a5431be0147faf861d`). This revision answers the independent CBA review `tests/WC-229-CBA-independent-review-CBA-R01-R08.md` of commit `1f5781f095b276c34fcff134df7e7f434e715745`.
+**Mandate used:** Decision Space = Business Capability Map, Architectural Drivers, Design Principles, and the agent billing profiles and bundle definitions that carry INST-003 authority (C-088). Inputs read: claims C-037, C-038, C-043, C-048, C-056, C-088, C-089, C-090, C-091; the committed decision package; the two independent reviews; the contract and specification as evidence. I did not read `src/` or `simulation/`; engineering facts are the Platform IT Expert's cited evidence.
+**Status:** office decisions and **commercial requirements**. Not Founder approval. **Package quantities, top-up prices and credit calibrations are provisional** until the authorised read-back (FD-4) and Founder approval. Nothing is applied, priced, activated or deployed. **EA and CSA answers are not simulated:** where feasibility or solution design belongs to them, this response states the commercial requirement and the acceptance condition they must meet (section 13).
+**Model of record:** `registers/cba-commercial-model.json` from `scripts/professional_evaluation/wc229_cba_model.py` (deterministic, no spend; `--check` and `--check-doc` verify the model and this document agree). Every unit cost is an **assumed upper bound**, not a price.
+
+## What changed in this revision
+
+| Change | Finding |
+|---|---|
+| Creative units become **Professional Work Units (PWU)**; all 23 competencies are mapped to standing duties, pooled work, specialist engagements or separately authorised execution, with hard ceilings and weights | CBA-R01 |
+| **DMA allocates** the pool against the customer's business objectives; the customer approves objectives, constraints and external effects, never individual units | CBA-R02 |
+| The reachability promise is narrowed and funded by a ring-fenced **continuity reserve**; essential communication needs no inference | CBA-R03 |
+| Top-up recalculated with payment fee and contingency: INR 750 withdrawn, **INR 865 per 50 PWU recommended** (provisional) | CBA-R04 |
+| Fit-check becomes a multi-factor assessment; launch recommendations are **generated from the model** and the narrative now agrees with it | CBA-R05 |
+| Remedies depend on the **state of the work**, not on WAOOAW's margin | CBA-R06 |
+| **Combined** stress scenarios added; the 36 percent case is one of nine | CBA-R07 |
+| The fixed-quantity fallback is **withdrawn**; WBE extension requirements and acceptance conditions are stated | CBA-R08 |
 
 ## 1. Preserved Founder decisions (not reopened)
 
-Hire fee INR 5,000 to 20,000 inclusive of GST, inside the customer's marketing expenditure; no assumed ad spend; minimum 60 percent margin on GST-exclusive revenue; optimise across skills within purchased entitlements and authority. No evidence was found that compels changing any of them. The decisions below **implement** them. Note on C-089 and C-090 (constitutional LAW and OBLIGATION): the margin floor is Founder-set and no office may lower it, and a price may not rise during a period, so no remedy in this response raises a price or relies on a margin exception.
+Hire fee INR 5,000 to 20,000 inclusive of GST, inside the customer's marketing expenditure; no assumed ad spend; minimum 60 percent margin on GST-exclusive revenue; optimise across skills within purchased entitlements and authority. C-089 and C-090 bind this response: the minimum margin is Founder-set globally and no office may lower it; a price may not rise inside a period. No remedy below raises a price or relies on a margin exception.
 
-## 2. Does T16.1 describe employing a professional? (R2-01, R2-02)
+## 2. Does the offer employ a professional? (R2-01, R2-02)
 
-**Employment test** (derived from C-037 outcome primacy, C-048 non-exploitation, GENESIS employment model). A package represents employment only if it meets all eight:
+**Employment test** (C-037 outcome primacy, C-048 non-exploitation, GENESIS employment model). A package represents employment only if it meets all eight: E1 owns a business outcome against a baseline; E2 works unprompted; E3 reports contribution, cost and learning; E4 learns and changes its work; E5 exercises judgement including advising against spending; E6 is reachable like a colleague; E7 deliverables are means, outcomes the product; E8 is honest about limits. The committed quantity schedule (turn counts, post and image counts) failed E1, E6 and E7 and is withdrawn as a customer promise.
 
-| # | Test | T16.1 as committed |
-|---|---|---|
-| E1 | Owns a business outcome against a baseline, not a task list | Fails: sells quantities of posts and images |
-| E2 | Works unprompted (daily watch, proactive within cadence) | Partly: daily watch is in the spec, not in the entitlement |
-| E3 | Accountable: reports contribution, cost and what it learned | Partly: reviews are counted as "4/1", as if a deliverable |
-| E4 | Learns and changes its work | Not stated as a duty |
-| E5 | Exercises judgement, including advising against spending | Not stated |
-| E6 | Reachable any time like a colleague | **Fails: 40, 80, 150 conversation turns** |
-| E7 | Deliverables are means, outcomes are the product | Fails: deliverables are the product |
-| E8 | Honest about limits and unavailable capability | Partly |
+**CBA-D01 (revised).** Conversation turns are not a customer entitlement. Conversation is part of the standing duties, bounded by an **internal conversation envelope** (50, 90, 150 planner-call equivalents for Starter, Runner, Winner, assumed) that no customer surface shows as a counter. What happens at the envelope's end is CBA-D15.
 
-**Decision CBA-D01 (R2-01).** Conversation turns are **not a customer entitlement.** A turn quota makes the owner ration conversation with a colleague and contradicts E6. The 40/80/150 figures were an internal cost assumption written as an entitlement; they are withdrawn as promises. Conversation is included for every package, bounded by an **internal conversation cost envelope** per period (Starter 60, Runner 100, Winner 160 planner-call equivalents at assumed cost), a design parameter owned by WBE and never shown as a counter. Exhaustion behaviour: at 80 percent DMA answers more briefly, prefers memory and stored evidence and the lowest compliant model tier; at 100 percent it stays reachable, answers plainly from what it already holds, says what deep work waits for the next period or the owner's choice, and never says "you have used your turns". The customer-facing fair-use sentence is in section 5.
-
-**Decision CBA-D02 (R2-02).** T16.1 is rejected as the customer promise and replaced by the **Professional Employment Offer** in section 3: standing duties (uncounted, outcome-oriented), one creative-unit pool (counted, fungible), specialist engagements and execution rights. Counted quantities exist only where a cost-bearing deliverable exists; judgement, watching, reviewing and learning are duties.
-
-## 3. CBA-1: the Professional Employment Offer (target; not applied)
+## 3. The Professional Employment Offer (CBA-1; target, not applied)
 
 ### 3.1 Structure
 
 | Layer | What the customer gets | Counted? | Cost treatment |
 |---|---|---|---|
-| **A. Standing duties** (every package, every period) | Goal-led diagnosis and a written goal with baseline; fit-check at hire; monthly plan for the actual employment window; daily watch of connected sources; weekly check-in within proactive cadence (default maximum three owner contacts a week); monthly review with contribution and cost; quarterly review after three completed periods; persistent learning from owner corrections and independent outcomes; honest advice including "do not spend on this"; reachability at any time (fair use, D01) | **No** | Internal envelope: conversation, planning and review calls, observation reads and WhatsApp windows at **hard ceilings**: Starter INR 687.00, Runner INR 1,005.00, Winner INR 1,452.00 per period (assumed) |
-| **B. Creative-unit pool** | Production work the owner chooses: post copy, images, screenplays, experiment designs, reply drafts, later reels, avatar minutes, paid-media test designs. Units spend across any mix (this is "optimise across skills" made real) | **Yes, one counter** | Each activity weighs creative units (CU) in proportion to its **hard-ceiling cost**, 1 CU = INR 5.00 of ceiling cost, so any mix stays inside the cost envelope by construction |
-| **C. Specialist engagements** | One active campaign with a brief, plan, closing digest and lessons; experiments are production work from the pool | Campaign count only (Starter 1, Runner 2, Winner 3 concurrent) | Inside the pool and duties |
-| **D. Execution rights** | Approved items delivered to the owner ready to publish, and published **where the channel is connected, the executor enabled and the Founder has lifted the sandbox** | **No**, a capability state | No cost beyond B |
+| **A. Standing duties** | Goal-led diagnosis and a written goal with baseline; fit-check at hire; monthly plan for the actual employment window; economics envelope; daily watch of connected sources; weekly check-ins within proactive cadence (default maximum three owner contacts a week); monthly review with contribution and cost; quarterly review after three completed periods; learning from owner corrections and independent outcomes; receipt reconciliation; campaign monitoring; honest advice including "do not spend on this"; reachability (CBA-D15) | **No** | Internal envelope at **hard ceilings** (section 3.2) |
+| **B. Professional work capacity** | Specialist work across all 23 competencies, **allocated by DMA** against the objective (CBA-D14); one counter in **Professional Work Units (PWU)** | **Yes, one counter** | 1 PWU = INR 5.00 of **hard-ceiling** cost; each activity weighs ceiling cost divided by INR 5.00, rounded up, so any mix stays inside the cost envelope by construction |
+| **C. Specialist engagements** | Concurrent campaigns: Starter 1, Runner 2, Winner 3 (monitoring is a duty; planning and closing digests are PWU work) | Campaign count only | Inside A and B |
+| **D. Execution rights** | Approved items delivered ready to use, and executed where the channel is connected, the executor enabled and the Founder has lifted the sandbox | **No**, a capability state | Provider charges are Thread Catalog items (C-091), outside the pool |
 
-Weights (from the model): post draft 5 CU, image 5, reply draft 3, screenplay 7, paid-media test design 9, experiment 13, avatar minute 13, reel 14. Weights follow ceilings: post 4 planner calls INR 21.60; image 3 attempts at generation plus inspection INR 23.10; screenplay 6 calls INR 32.40; experiment 12 calls INR 64.80; reel 2 clip attempts plus 6 calls INR 66.90; avatar minute 2 attempts plus 6 calls INR 61.16; paid design 8 calls INR 43.20; reply 2 calls INR 10.80.
-
-### 3.2 Packages (recommended; Founder approves, Pricing Console records)
+### 3.2 Packages (recommended; provisional)
 
 | | Starter | Runner | Winner |
 |---|---|---|---|
 | Fee, GST-inclusive | INR 5,000 | INR 10,000 | INR 20,000 |
 | Net (GST-exclusive) | INR 4,237.29 | INR 8,474.58 | INR 16,949.15 |
-| Cost cap (floor 40 percent of net) | INR 1,694.91 | INR 3,389.83 | INR 6,779.66 |
-| Sizing budget (80 percent of cap, the rest is the rate-shock reserve) | INR 1,355.92 | INR 2,711.86 | INR 5,423.72 |
-| Fixed (infrastructure share INR 150, payment fee 2 percent, assumed) | INR 250.00 | INR 350.00 | INR 550.00 |
-| Standing-duties ceiling | INR 687.00 | INR 1,005.00 | INR 1,452.00 |
-| **Creative-unit pool**, phase 1 and 2 | **83 CU** | **271 CU** | **684 CU** |
-| Pool after phase 3 (Winner carries a INR 275 voice plan share) | 83 | 271 | 629 |
+| Cost cap, floor(40 percent of net) | INR 1,694.91 | INR 3,389.83 | INR 6,779.66 |
+| Sizing budget (80 percent of cap; the rest is the rate-shock reserve) | INR 1,355.92 | INR 2,711.86 | INR 5,423.72 |
+| Fixed (infrastructure INR 150, payment fee 2 percent, assumed) | INR 250.00 | INR 350.00 | INR 550.00 |
+| Standing-duty ceilings: duties, conversation, continuity reserve, watch reads, WhatsApp windows | INR 253.80, 270.00, 81.00, 72.00, 21.00 = **INR 697.80** | INR 275.40, 486.00, 135.00, 72.00, 42.00 = **INR 1,010.40** | INR 297.00, 810.00, 216.00, 72.00, 84.00 = **INR 1,479.00** |
+| **Professional work capacity** | **81 PWU** | **270 PWU** | **678 PWU** (623 after phase 3: Winner carries a INR 275 voice plan share) |
+| On-demand reserve inside the pool (CBA-D14) | 16 PWU | 54 PWU | 135 PWU |
 | Concurrent campaigns | 1 | 2 | 3 |
-| Typical mix the pool buys | 6 posts with images, 1 experiment, 2 reply drafts (79 CU) | Phase 1: 20 posts with images, 2 experiments, 4 reply drafts, 2 screenplays (252 CU). Phase 2: 16 posts with images, 4 reels, 2 experiments, 4 screenplays (270 CU) | Phase 2: 30 posts with images, 8 reels, 4 experiments, 2 paid-media test designs, 8 screenplays (538 CU). Phase 3 adds 2 avatar minutes (564 CU) |
-| Worst-case delivery cost of that mix at hard ceilings | INR 1,291.60 (margin 69.52 percent) | INR 2,486.60 / 2,597.00 (70.66 / 69.36 percent) | INR 4,483.00 / 4,880.32 (73.55 / 71.21 percent) |
+| Credit per owed PWU, GST-inclusive (CBA-D18) | INR 23 | INR 22 | INR 21 |
 | Unit costs may rise by this factor on a full pool before the cap is breached | 1.31 | 1.29 | 1.28 |
-| Unused units | expire at period end (no rollover: a rollover would stack unfunded cost ceilings) | same | same |
+| Unused PWU | expire at period end (no rollover; a rollover would stack unfunded ceilings) | same | same |
 
-**Decision CBA-D03 (sizing rule).** Promised quantities are sized so that **full use at hard per-unit ceilings** stays inside 80 percent of the cap; the other 20 percent is the rate-shock reserve. Average use is far below ceilings, so realised margin should sit well above 60 percent. This answers R2-04 and is the conservative reading of a hard floor. **Founder-reserved alternative (FD-16):** size to 1.5 times average cost with hard runtime ceilings, accepting occasional owed units for larger pools. I recommend the conservative rule until measured costs exist.
+**CBA-D03 (sizing rule).** Promised capacity is sized so that full use at hard per-unit ceilings, with the continuity reserve and the conversation envelope fully used, stays inside 80 percent of the cap. Average use is far lower (the model assumes 45 percent), so expected margin is above 82 percent. **FD-16** may choose a different rule (section 10).
 
-**Decision CBA-D04 (launch set).** Launch Starter and Runner first. **Hold Winner at INR 20,000 until phase 2 capabilities exist** (reels, the executors it relies on): in phase 1 a Winner differs from a Runner only by pool size, concurrent campaigns and review depth, which does not honestly justify twice the price. Multi-location and agency businesses are Winner-class; until Winner opens they are offered Runner for one priority location, said plainly. Names Starter, Runner, Winner stay (names vary by agent).
+**CBA-D04 (launch set).** Launch Starter and Runner. **Hold Winner until phase 2 capabilities exist**: in phase 1 a Winner differs from a Runner only by capacity, campaigns and review depth, which does not honestly justify twice the price. Multi-location and agency businesses are Winner-class; until it opens they are offered Runner for one priority location, said plainly. Names stay (names vary by agent).
 
-**Decision CBA-D05 (top-up, C-089 applies to every product).** A top-up of **50 CU at INR 750 GST-inclusive** (net INR 635.59, ceiling cost INR 250.00, margin 60.67 percent) meets the floor. Below INR 750 for 50 CU fails it. This replaces any historical top-up pricing for DMA; the Pricing Console rejects below-floor top-ups at configuration time (C-089).
+**CBA-D06.** The 2026-07-30 bundle study is superseded as the DMA commercial basis; the illustrative INR 2,000 Starter stays a draft, not for sale.
 
-### 3.3 Fit-check at hire (AI-native; protects the customer, C-048)
+### 3.3 Customer promise language (no provider names, no outcome promises)
 
-At induction DMA computes, from the owner's own figures, the outcomes per period needed to cover the fee (fee divided by contribution per outcome), says it plainly, and advises the lowest package that fits. It never promises a return (no verified margin or baseline: no promised ROI, AC044). A customer may still choose a larger package; DMA records the advice.
-
-| Class | Break-even outcomes per period | Businesses (research assumptions, not verified) |
-|---|---|---|
-| GREEN (10 or fewer) | high-ticket, few outcomes cover the fee | B01, B02, B04, B07, B08, B09, B11, B12, B14, B15, B16, B17, B19, B20 (14) |
-| AMBER (11 to 30) | needs steady volume | B06 (12), B13 (15), B18 (20) |
-| RED (over 30) | low contribution per outcome, needs volume the first months may not give | B03 restaurant (72 at INR 140), B05 online retailer (34), B10 sweets (50) |
-
-Evidence: research fixtures `DMA-final-simulation-results.json` fee and contribution assumptions, computed in the model. **Limit:** the research baselines in those files were constructed at twice the break-even, so they are not used; contribution figures are assumptions.
-
-### 3.4 Value across the 20 businesses (R2-02)
-
-| Archetype (businesses) | Outcome the owner hires for | What creates value in the offer | Indicated package at launch |
-|---|---|---|---|
-| Appointment services (B01 salon, B02 dental, B09 photographer, B13 repair, B14 pest) | Booked appointments, qualified enquiries, completed jobs | Capacity-aware diagnosis (hold acquisition when full), enquiry handling drafts, review replies, reminders; duties dominate | Starter (B02 Runner) |
-| Membership and education (B07 coaching, B08 yoga, B20 fitness chain) | Admissions, renewals | Renewal worklists by location, consent-filtered segments, batch-aware campaigns | Starter or Runner; B20 Runner for one location until Winner |
-| Retail, products, craft (B05, B11, B15, B16, B18) | Sales, qualified visits, profitable orders | Offer and stock-aware calendar, conversion diagnosis, experiments | Runner for B05, B15; Starter otherwise |
-| Food and hospitality (B03 restaurant, B10 sweets) | Weekday covers, incremental orders | Capacity-matched calendar, matched-window experiments | Starter; RED fit, advised plainly |
-| High-consideration and B2B (B04 manufacturer, B12 furniture, B17 purifier, B19 real estate) | Qualified RFQs, consultations, installations, site visits | Specification-led content, qualification of enquiries, long-cycle reporting | Runner; Winner when open (B04, B19) |
-| Platform (B06 WAOOAW) | Paid employment conversion | Trial-to-hire funnel analysis | Runner |
-
-For all of them the commercial value is the **standing duties** (a colleague who watches, advises and learns) plus a flexible pool, not a post count.
+*Offer:* "A marketing professional works for your business every day: it learns your goals, watches your results, tells you plainly what is working, and does the work that matters most for your goal, with your approval. You do not have to choose posts or tasks. Fee INR X a month including GST. It does not promise sales." *Capacity:* "Each month your professional has N units of work capacity; it plans how to use them for your goal and shows you why. Ask for anything specific and it comes first." *Reachability:* CBA-D15 wording. *Not yet:* "Videos, voice and posting for you are coming; they are not included today."
 
 ## 4. CBA-2: promises against capability (phase-gated)
 
-| Promise | Phase 1 (now) | Decision |
+| Promise | Phase 1 | Decision |
 |---|---|---|
-| Duties A, images, text, screenplays, experiments, reply drafts, reviews | Supported or buildable in WC-229 slices | May be sold when the corresponding story passes in Demo and the Founder activates |
-| "Published for you" | **Sandbox allow-list only** | **Do not sell publishing** until the Founder lifts the sandbox; sell "ready to post, posted where enabled" |
-| Reels, voice | No vendor | **Not sold**; shown as coming; no price effect; pool weights stay in the model for phase 2 |
-| Avatar video | No vendor, needs written likeness consent | **Not sold** until phase 3 |
-| Paid-media execution | `AD_BOOST` unavailable; dormant executor | Test design only; ad spend is the owner's own wallet; the INR 2,000, 3,000, 5,000 minimum wallets in the billing profile apply only if the owner opts into paid media and are **not** part of the fee |
-| WhatsApp, email sending | Executors dormant | Drafts and platform-composed notices only |
+| Duties, text and image work, all pooled work of phase 1, reviews | Supported or buildable in WC-229 slices | Sold only when the story passes in Demo and the Founder activates |
+| "Published for you" | Sandbox allow-list only | Not sold until the Founder lifts the sandbox; sell "ready to post, posted where enabled" |
+| Reels, print files | No vendor or unverified | Not sold; PWU weights stay in the model for phase 2 |
+| Voice, avatar | No vendor; avatar needs written likeness consent | Not sold until phase 3 |
+| Paid-media execution | `AD_BOOST` unavailable, dormant | Test design is PWU work; ad spend is the owner's wallet; the minimum wallets in the billing profile apply only on opt-in and are not part of the fee |
+| WhatsApp and email sending | Executors dormant | Drafts and platform-composed notices only |
 
-**Decision CBA-D06.** The 2026-07-30 bundle study (reels 4 and 8, avatar minutes, voice, MID and FRONTIER call rations, 65 percent suggested margin, INR 825, 1,297, 3,303) is **superseded as the DMA commercial basis** by this response; it remains history. The illustrative INR 2,000 Starter in the demo baseline stays a draft and is not for sale.
+## 5. CBA-D13 (CBA-R01): the work-capacity model for all 23 competencies
 
-## 5. Customer promise language (no provider names, no outcome promises)
+Four classes: **DUTY** (uncounted, standing), **PWU** (pooled, DMA-allocated), **ENGAGEMENT** (campaign concurrency), **EXEC** (separately authorised execution, never a PWU). Costs are hard ceilings (planner calls at INR 5.40, image generation attempt INR 2.30, clip attempt INR 17.25, avatar minute attempt INR 14.38, all assumed). Weight = ceiling divided by INR 5.00, rounded up. Claims, rights and accessibility checks are inside every artifact's ceiling.
 
-- *Starter, Runner:* "A marketing professional works for your business every day: it learns your goals, watches your results, tells you plainly what is working, and prepares your posts, pictures and replies for your approval. You can talk to it whenever you need. Fee INR X a month including GST. It does not promise sales."
-- *Pool:* "Each month you have N creative units to spend on posts, pictures, scripts and tests, in any mix. Here is what that typically buys."
-- *Fair use (CBA-D01):* "Talk as much as you like. If a month is unusually busy your professional keeps answering and will tell you which bigger jobs wait for next month."
-- *Not yet:* "Videos, voice and posting for you are coming; they are not included today."
+| Competency | Standing duty (ceiling) | Pooled work (PWU weight) | Execution (separately authorised) |
+|---|---|---|---|
+| S01 Diagnosis | Diagnosis refresh (3 calls) | Diagnostic report 9 | none |
+| S02 Audience | none | Audience segments 5 | none |
+| S03 Market and competitor | none | Competitor comparison 11 | none |
+| S04 Strategy and economics | Goal and fit-check upkeep (1), economics envelope (3) | none | none |
+| S05 Presence | none | Presence audit 7, repair pack 5 | Owner applies; no write |
+| S06 Brand | none | Brand options 9 | none |
+| S07 Content planning | Monthly plan for the actual window (8) | Calendar revision 5 | none |
+| S08 Creative production | none | Post draft 5, image 5, screenplay 7; phase 2: print piece 7, reel 14; phase 3: voice 5, avatar minute 13 | none |
+| S09 Publishing | Receipt reconciliation (2) | none | Publish approved items (sandbox until lifted) |
+| S10 Campaign | Campaign monitoring (4 per active campaign) | Campaign plan 11, closing digest 6 | none |
+| S11 Paid media | none | Test design 9 | Boost or ad execution (owner's wallet, dormant) |
+| S12 Search and discoverability | none | Local search content 7, AI-answer content 5 | none |
+| S13 Website | none | Site audit and change package 11, page copy 7 | Owner or editor applies |
+| S14 Lead management | none | Reply draft 3, enquiry triage batch 5 | Send approved reply (flag) |
+| S15 Conversion | none | Diagnosis 9, change proposal 5 | none |
+| S16 Customer lifecycle | none | Sequence 7, email draft 5, WhatsApp template set 5 | Send approved message (flag, live consent) |
+| S17 Reputation | none | Review reply draft 3, crisis holding statement 5, review-request draft 3 | Post approved reply (flag) |
+| S18 Referral and partnership | none | Referral plan 7, ask draft 3 | none |
+| S19 Measurement | Daily watch (2 calls plus source reads) | Measurement report 7 | none |
+| S20 Experiments | none | Experiment 13 | Authorised exact variants |
+| S21 Performance improvement | Weekly check-ins (12), monthly review (6), quarterly share (2), lessons (4) | Deep performance review 9 | none |
+| S22 Offer and pricing | none | Offer structure 7 | none |
+| S23 Booking and commerce | none | Booking flow 7 | Slot hold and payment request (flag, merchant account) |
 
-## 6. CBA-3: tax and revenue basis (R2-05)
+All 23 are covered (model check `uncovered = []`). The model file holds every activity, ceiling and weight.
 
-**Decision CBA-D07 (basis).** Margin is tested on **GST-exclusive taxable value** `round_half_up(price x 100 / (100 + rate))` per package body, with the rate read from the package version, not hard-coded. Two tests:
-1. **Configuration test (C-089):** list-price taxable value, before any coupon, against the worst-case entitlement cost at hard ceilings. A coupon may not take the taxable value below the floor test (existing coupon rule).
-2. **Period record:** taxable value of the period's invoice **net of coupon discount and credit notes issued for that period**, against all attributable cost events.
+## 6. CBA-D14 (CBA-R02): DMA allocates the capacity
 
-**GST-inclusive price versus a rate change.** The customer price is GST-inclusive and cannot rise inside a period (C-090). A GST rate rise therefore lowers taxable value inside an in-force period; the shortfall is absorbed and recorded, and the new rate applies to the next package version at renewal with 30 days' notice and acknowledgment. Modelled: a rise from 18 to 28 percent at the sizing budget leaves margin at 65.29 percent (still above 60), so the reserve covers it.
+The customer is not a marketing manager. **Policy.** Each period DMA proposes a **Monthly Capacity Plan** (a versioned plan node, owner-approved as a whole): the activities it intends to spend capacity on, each tied to the business objective, the evidence for it, its PWU cost and its expected contribution, in plain words. The owner approves **objectives, constraints and every external effect**; the owner does not allocate units.
 
-**Invoicing (existing, reused):** immutable GST invoices and credit notes, half-up rounding per invoice, CGST and SGST split with the odd paisa to SGST, IGST inter-state, separate series by financial year, idempotent credit notes for refunds and pause credits (cited by the Platform IT Expert from `invoicing/`). **Service category:** accounting code per ADR-022 (SAC 9984); the Founder's tax adviser confirms classification before go-live (Founder-reserved, FD-17).
-
-## 7. CBA-4: margin protection and remedies (R2-03, R2-04)
-
-**Decision CBA-D08 (R2-03 accepted).** The **Founder cost-exception is withdrawn** from specification T16.3. C-089 allows only the Founder to set the minimum margin, globally, by Founder Action; a per-hire exception would lower the floor for that hire and is not available to any office or process. The only Founder route is a recorded **policy amendment** of the minimum margin, applying to all products. T20.3 NC-5 is corrected accordingly (section 12).
-
-**Decision CBA-D09 (exposure ceilings, R2-04).** Enforceable controls, each a WBE or PR configuration, not a promise:
-
-| Control | Rule |
+| Rule | Content |
 |---|---|
-| Hard per-unit ceilings | A unit stops at its maximum attempts: post 4 calls, image 3 generate-and-inspect attempts, screenplay 6, experiment 12, reply 2, paid design 8, reel 2 clip attempts plus 6 calls, avatar minute 2 attempts plus 6 calls |
-| Per-period caps | Hard cap floor(40 percent x net); forecast alert at 80 percent of cap; refusal of any step that would breach |
-| Conversation envelope | Section 2 behaviour; never a customer counter |
-| Unknown or stale price | Action held (existing) |
-| Retries | A retry is a new cost event and counts against the unit's ceiling |
+| Reserve | 20 percent of the pool is held for owner requests and reactive work; a specific owner request is served first from it |
+| Allocation | Reference oracle: repeatedly buy the affordable activity with the highest marginal value per PWU (priority weight divided by units already bought plus one, divided by weight) until nothing affordable remains; production reasoning may differ but must be explained against the same objective, evidence and constraints |
+| Delegated reallocation | DMA may move up to 25 percent of planned PWU between competencies without asking and tells the owner at the next check-in; more than that, or any external effect, needs approval |
+| Experiments | At most 15 percent of the pool |
+| Owner authority | The owner can pin, forbid or reprioritise any activity; a veto is binding |
+| Availability | No allocation to an activity whose capability, executor, consent or channel is unavailable (phase gate) |
+| Protection | Reallocation never reduces total purchased capacity; unused capacity expires; a plan change leaves a decision trace |
 
-**Stress scenarios (model; assumed unit costs):** (1) every variable unit at 1.25 times its ceiling: Starter cost INR 1,632.40, Runner 3,302.32, Winner 6,642.15, all within caps (INR 1,694.91, 3,389.83, 6,779.66); (2) rate rise tolerated at full pool: 1.28 to 1.31 times; (3) GST rise to 28 percent: margin 65.29 percent; (4) retries exhausted on every unit: already inside the ceilings by construction; (5) provider rate rise beyond the reserve: the cap refuses the breaching step and owed units arise (below).
+**What the oracle shows (assumed archetype priority vectors, Runner pool of 270 PWU):** social-production share of planned work is 13.9 percent for high-consideration and B2B businesses (a manufacturer's plan is dominated by competitor comparison, enquiry triage and page work), 18.7 percent for membership and for the platform, 23.1 percent for appointment services, 28.0 percent for retail and 32.7 percent for food and hospitality. The priority vectors are CBA assumptions DMA starts from and then corrects from observation; they are not rules.
 
-**Decision CBA-D10 (owed entitlement remedy ladder), replacing T16.3 steps 4 and 5.**
-1. Avoid: design-time worst case inside cap (D03); forecast alert at 80 percent; cheaper compliant path.
-2. Refuse the step that would breach the cap; record the unit as **owed** with the reason; alert the operator; tell the owner in plain words.
-3. Owner chooses, within five days, between **(a) deferral** to the next period if that period's forecast headroom covers the unit at its ceiling, or **(b) credit** of INR 15 GST-inclusive per owed creative unit by credit note on the next invoice. No answer in five days: credit (b).
-4. Never: silent reduction of a purchased quantity, a margin override, or a Founder cost-exception.
-Why INR 15: it is the top-up unit value; its taxable value (INR 12.71) is at least ceiling cost over 0.4 (INR 12.50), so a credit does not lower the period margin below its prior level. Remedy (b) value is a calibration the Founder may change (FD-16 includes it).
+**Acceptance conditions (for EA, CSA and the implementer):** (a) for the manufacturer fixture the approved plan puts at most 20 percent of PWU into S08 and at least 40 percent into S03, S13, S14 combined; (b) for a fixture with exhausted capacity the plan allocates zero PWU to acquisition and says why (AC046); (c) plans differ across the six archetype fixtures; (d) corrected evidence produces a revised plan version; (e) an owner veto is respected in every later plan; (f) the 20 percent reserve and the 15 percent experiment cap hold; (g) each plan item cites its objective and evidence; (h) total PWU planned plus reserve never exceeds the pool.
 
-**Decision CBA-D11 (R2-05, credit notes after cost).** A customer's right to pause and terminate is unconditional (C-038); the system never withholds or delays a credit to protect margin. Instead:
-- Every period has a **margin ledger** line: taxable value net of credits, all cost events, realised margin percent, and a status **COMPLIANT** or **SHORTFALL_RECORDED** with a cause code (`CREDIT_NOTE_AFTER_COST`, `PROVIDER_RATE_RISE`, `TAX_RATE_CHANGE`, `SERVICE_FAILURE`, `OTHER`).
-- A shortfall is **never reported as compliance.** The Founder dashboard shows shortfalls and their causes; a repeated cause triggers re-pricing or re-sizing at the **next renewal** with 30 days' notice (C-090), never mid-period.
-- On a pause or termination notice DMA **stops new cost-bearing production immediately** to limit further exposure.
-- Modelled: pause at day 15 at average use leaves realised margin 79.07 percent (Starter), 81.99 (Runner), 83.45 (Winner); the worst timing, full ceiling cost incurred first then half the fee credited, gives **36.00 percent, recorded as SHORTFALL_RECORDED**.
-**Interpretation recommended to the Founder (FD-18):** C-089 compliance means (i) configuration-time floor on worst-case cost and (ii) runtime ceilings that prevent avoidable exposure, with realised margin per hire reported truthfully; it does not mean no hire can ever realise less than 60 percent after a lawful credit. The Founder confirms this reading in the Procurement Ledger entry.
+## 7. CBA-D15 (CBA-R03): reachability, funded and honest
 
-## 8. CBA-5: employment lifecycle decisions
+**Revised promise.** "Reach your professional any time for what matters: stop, pause, approve, reject, see status, urgent questions, and your plan." It is not a promise of unlimited extended conversation.
 
-| State | Decision |
+| Element | Decision |
 |---|---|
-| Trial | Trial cost is **acquisition cost**, excluded from the per-hire margin test, reported separately inside the Founder-set trial budget (ADR-072). Trial shows standing duties (understanding, fit-check, plan preview), no production pool |
-| Hire and induction | Period opens at payment; induction and fit-check are duties; first 7 days are not a free production burst; units available from the first day inside the cap |
-| Recurring | Duties continue; pool refreshes each period; units expire unused |
-| Renewal | Price locked for the period (C-090); a changed package version needs 30 days' notice and acknowledgment, otherwise the old version continues |
-| Failed payment (grace) | Length is whatever the billing policy sets. During grace DMA stays reachable, reads and watches, and **continues publishing already-approved items** (no model cost), but **starts no new cost-bearing production**. After grace the relationship lapses |
-| Pause (owner) | Up to 30 days (existing), credit on next invoice; no dispatch, no proactive contact; memory kept |
-| Suspension (platform: kill switch, policy, margin hold) | **No charge for suspended days beyond 24 hours**, credited by the same credit-note path; the owner is told why; the margin ledger records `SUSPENSION_CREDIT` |
-| Upgrade | Immediate, prorated difference (existing); pool difference available immediately within the new cap |
-| Downgrade | From the next period start; no refund of the difference; unused units expire |
-| Termination | Service per existing rule to the paid-period end; closing digest and **export of every deliverable and the owner's memory** as a duty; no new cost-bearing production after notice; retention per FD-13 |
+| Essential communication | Stop, pause, resume, terminate, approve, reject, status, receipt of platform-composed notices: **deterministic paths needing no inference**, always available, never counted |
+| Conversation envelope | 50, 90, 150 call-equivalents (assumed); at 80 percent DMA answers more briefly, prefers memory and stored evidence and the lowest compliant model tier |
+| **Continuity reserve** | A ring-fenced allowance **inside the standing-duty ceiling**, not borrowable by production: 15, 25, 40 call-equivalents (INR 81.00, 135.00, 216.00 assumed) for Starter, Runner, Winner. After the envelope is used, replies come from this reserve, concise but **still advice, not a canned responder** |
+| Reserve exhausted | A platform-composed notice says plainly what is possible now, what waits for the next period, and that essential communication continues; the owner may ask for any specific job, which is served from the on-demand reserve if capacity remains |
+| Quality floor | Continuity replies are blind-judged on helpfulness and grounding; a reply that only refuses or deflects fails (non-compensable, specification T20.3 extended) |
+| Cost | Every continuity reply is a cost event in the margin ledger |
 
-**Constitutional tension recorded for the Founder (FD-19).** C-038 (LAW) says billing is strict pro-rata from the moment of pause or termination, with no minimum period, penalty or forfeiture. The established decision D2 (no mid-period refund except a documented service failure) and the existing rule that unspent credit lapses at termination are not reopened here. They may be compatible (service continues to the paid-period end, nothing further is charged, work is kept), but the reading is not recorded. **Recommendation:** the Founder and the Constitutional Analyst record in writing that D2 satisfies C-038 on that reading; if not, the termination row above changes to a pro-rata credit, which the margin ledger already handles.
+**Commercial requirement for EA and CSA:** the continuity reserve must exist as a distinct, enforced allowance at turn level with the behaviours above, without bypassing cost enforcement. **Acceptance:** production cannot consume the continuity reserve; exhausting production leaves essential communication unaffected; a continuity reply costs no more than its call ceiling; the quality floor is measured. The mechanism is theirs to design (section 13).
 
-## 9. CBA-6: billing profile changes and formal records
+## 8. CBA-D16 (CBA-R04): top-up economics recalculated
 
-**Billing profile amendment (DMA Agent Billing Profile, C-088), exact additions** to `architecture/reference/billing/billing-profiles/dma-billing-profile.md` after Founder authorisation:
-1. *Offer structure:* standing duties (uncounted, internal envelope), one creative-unit pool, concurrent campaigns, execution rights as capability states.
-2. *Weights and ceilings:* the table in section 3.1; unit hard ceilings of CBA-D09.
-3. *Sizing rule:* full use at hard ceilings within 80 percent of floor(40 percent x net).
-4. *Margin basis:* section 6.
-5. *Remedies:* CBA-D10 and CBA-D11; no cost-exception.
-6. *Wallet:* minimum ad wallets apply only on opt-in.
-7. *Superseded:* the 2026-07-30 rations and prices.
+The reviewer's arithmetic is correct: at INR 750 the net is INR 635.59, the maximum cost at 60 percent margin is INR 254.24, the ceiling cost of 50 PWU is INR 250.00, and a 2 percent payment fee of INR 15.00 brings the margin to **58.31 percent**, below the floor. The INR 750 proposal is **withdrawn**.
 
-**Thread Catalog (C-091).** Every cost needs a Founder-authorised entry before it is incurred. Verify and, if absent, request Founder Action for: inspection and judge model calls, observation reads, media storage, payment fee, and (phase 2 and 3) video clip, avatar minute and voice plan share. I did not read the catalogue (outside my read list); the Platform IT Expert's evidence names clip, avatar and voice rows as existing billing catalogue rows and per-read thread units for observation.
+Recalculation (50 PWU, payment fee 2 percent of the GST-inclusive price, whole-rupee price, margin of at least 60 percent):
 
-**Formal records the Founder signs (proposals, not entered):**
-| Record | Content |
-|---|---|
-| Procurement Ledger (C-089) | Constitutional Minimum Margin 60 percent on GST-exclusive revenue, with the FD-18 interpretation |
-| Pricing Console versions | One package version per approved package: fee, `gstRatePercent`, components (STANDING_DUTIES, CREATIVE_POOL), pool size, weights, top-up, evidence id; authorised after the read-back |
-| PROJECT_STATE decision rows | Fee range; fee inside marketing expenditure; no assumed ads; optimise across skills; launch set; remedy ladder; withdrawal of the cost-exception |
-| ADR or billing note | Pooled fungible units: the package engine represents counted and selected components with quantities, so a pool with weights and exchange is a **WBE feasibility question** (EA-4, CSA-6). Fallback if infeasible: fixed per-component quantities derived from the same ceilings (for Starter, 6 posts, 6 images, 1 experiment, 2 reply drafts), losing flexibility but keeping margin protection |
+| Basis | Minimum price | Margin at that price |
+|---|---|---|
+| Ceiling cost and payment fee only | **INR 784** | 60.01 percent |
+| Plus 10 percent contingency for costs outside the model calls (storage, third-party, inspection overhead) | INR 863 | 60.04 percent |
+| **Recommended (rounded to INR 5), provisional** | **INR 865** | 60.13 percent (net INR 733.05, cost INR 292.30) |
 
-## 10. R2-08: commercial pilot scope
+The recommended top-up is **INR 865 per 50 PWU** (INR 17.30 a unit). Calibrate again after the read-back replaces assumed rates with authorised rates and the contingency with measured non-model costs. WBE rejects any top-up below the computed minimum (C-089).
 
-**Decision CBA-D12.** One pilot business over two completed periods demonstrates **bounded commercial feasibility for that business archetype only**, not effectiveness across the 20 businesses. Marketing claims stay outcome-free (C-037, C-048). A general claim needs at least one pilot in each of three archetypes, two periods each. Recommended first pilot archetype: appointment services (GREEN fit, shortest outcome cycle). The pilot owner is a Founder decision (FD-15). The T13 and T20.2 Depth F text is amended in section 12.
+## 9. CBA-D17 (CBA-R05): commercial fit and the launch recommendation
 
-## 11. Founder-reserved decisions, with one recommendation each
+**Fit assessment (DMA computes at induction; it advises and never refuses a hire, C-048).** Factors: break-even outcomes per period at each package fee; capacity headroom; baseline outcomes; sales cycle; seasonality; fee as a share of the owner's monthly marketing budget; addressable demand known or not; connected channels. Flags: `CAPACITY_FIRST`, `VOLUME_NEEDED` (over 30 outcomes), `UPLIFT_REQUIRED_HIGH`, `LONG_CYCLE_REPORTING`, `OFF_PEAK_WINDOW`, `AFFORDABILITY_RISK`, `CONNECT_CHANNELS`, `DEMAND_UNKNOWN`. Band: STRONG (no flags), CONDITIONAL, WEAK (three or more flags, or affordability with volume). A low break-even is therefore not enough: a photographer with no free dates needs one extra booking and is **CONDITIONAL (capacity first)**; a restaurant with spare capacity needing 36 covers at INR 5,000 is **CONDITIONAL (volume needed)**, not excluded. Model examples: restaurant with 40 percent spare capacity at INR 5,000: 36 outcomes, CONDITIONAL, `VOLUME_NEEDED`; photographer with no available dates at INR 5,000: 1 outcome, CONDITIONAL, `CAPACITY_FIRST`; sweets shop at INR 5,000: 50 outcomes, CONDITIONAL, `VOLUME_NEEDED`.
+
+**Reconciliation.** The earlier narrative took the research fee assumption as the package; the model took a different rule. Both are replaced by one generated rule: **Starter when the archetype's assumed monthly work demand fits the Starter pool; otherwise Runner when the break-even at INR 10,000 is 30 outcomes or fewer; otherwise Starter with narrowed scope and the volume stated plainly.** Winner is not offered at launch. The table below is generated by the model; the response is checked against it (`--check-doc`). Break-even figures use research contribution assumptions, not owner data; demand per archetype is a CBA assumption (AP 70, MB 110, RP 160, FH 100, HC 190, PL 140 PWU).
+
+| Business | Archetype | Break-even at INR 5,000 | At INR 10,000 | Launch package | Economics class |
+|---|---|---|---|---|---|
+| B01 Salon | AP | 7 | 13 | Starter | GREEN |
+| B02 Dental | AP | 3 | 6 | Starter | GREEN |
+| B03 Restaurant | FH | 36 | 72 | Starter | RED |
+| B04 Manufacturer | HC | 1 | 1 | Runner | GREEN |
+| B05 Online retailer | RP | 17 | 34 | Starter | AMBER |
+| B06 WAOOAW | PL | 3 | 6 | Runner | GREEN |
+| B07 Coaching | MB | 2 | 3 | Runner | GREEN |
+| B08 Yoga | MB | 5 | 9 | Runner | GREEN |
+| B09 Photographer | AP | 1 | 2 | Starter | GREEN |
+| B10 Sweets | FH | 50 | 100 | Starter | RED |
+| B11 Boutique | RP | 9 | 17 | Runner | AMBER |
+| B12 Furniture | HC | 1 | 1 | Runner | GREEN |
+| B13 Appliance repair | AP | 15 | 29 | Starter | AMBER |
+| B14 Pest control | AP | 5 | 9 | Starter | GREEN |
+| B15 Jewellery | RP | 2 | 3 | Runner | GREEN |
+| B16 Bicycle | RP | 6 | 12 | Runner | AMBER |
+| B17 Purifier | HC | 4 | 7 | Runner | GREEN |
+| B18 Craft | RP | 20 | 40 | Starter | AMBER |
+| B19 Real estate | HC | 1 | 1 | Runner | GREEN |
+| B20 Fitness chain | MB | 4 | 7 | Runner | GREEN |
+
+Result: 13 GREEN, 5 AMBER, 2 RED (B03, B10); 11 Runner, 9 Starter. WAOOAW itself is Runner (not Winner) and the restaurant is Starter (not Runner), as the model computes.
+
+## 10. CBA-D18 (CBA-R06): remedies by work state, independent of margin
+
+The customer remedy is fixed by what happened to the work and **never depends on whether WAOOAW can preserve its margin**; any margin effect is recorded, never hidden.
+
+| Work state | Remedy | Customer charge |
+|---|---|---|
+| Unattempted (withheld by the cap or by policy) | Owed PWU: deferral if next-period forecast headroom covers it, otherwise credit; the owner chooses within five days, default credit | none |
+| Failed through platform or provider fault | PWU **restored** to the pool and re-attempt allowed inside the hard ceiling | none; attempt cost absorbed and recorded as `FAILED_ATTEMPT_COST` |
+| Partial | Completed part delivered; PWU restored in proportion to the unattempted share, rounded in the owner's favour | none |
+| Rejected for defect (wrong fact, unsupported claim, wrong text, wrong format) | PWU restored and the work corrected | none |
+| Rejected for preference | One revision inside the ceiling; a further revision consumes the PWU again | PWU consumption |
+| Delivered | none | PWU consumed |
+
+**Credit calibration (provisional, FD-16).** Credit per owed PWU is the fee share allocated to the pool divided by pool units: Starter INR 23, Runner INR 22, Winner INR 21 GST-inclusive (pool cost share of 36.7, 57.2 and 69.6 percent of ceiling cost; assumed). It is a customer-fairness number, not a margin-neutral one. **Margin effect:** a credit lowers revenue while an unattempted unit avoids at most INR 5.00 of cost, so each credit consumes margin slack. The model shows the design can absorb every pool unit credited as unattempted on Starter (81 of 81) and Runner (270 of 270) and 641 of 678 on Winner while staying at or above 60 percent; beyond that the period is recorded `SHORTFALL_RECORDED` with cause `OWED_UNIT_CREDIT`. A failed attempt that is restored costs WAOOAW the attempt and no revenue, recorded as `FAILED_ATTEMPT_COST`.
+
+**Margin ledger (unchanged from the first response).** Each period records taxable value net of credits, every cost event once, realised margin, status COMPLIANT or SHORTFALL_RECORDED and a cause code (`CREDIT_NOTE_AFTER_COST`, `PROVIDER_RATE_RISE`, `TAX_RATE_CHANGE`, `SERVICE_FAILURE`, `FAILED_ATTEMPT_COST`, `OWED_UNIT_CREDIT`, `SUSPENSION_CREDIT`, `OTHER`). A shortfall is never reported as compliance; a repeated cause produces a renewal-time repricing or re-sizing proposal with 30 days' notice (C-090).
+
+## 11. CBA-D19 (CBA-R07): combined financial stress
+
+Model results for the three tiers at full pool, continuity reserve and conversation envelope fully used (cost enforcement refuses spend beyond the cap unless stated). Payment fee, retries and carried owed units are included; a credit note does not refund the payment fee.
+
+| Scenario | Starter | Runner | Winner |
+|---|---|---|---|
+| Base (full pool at hard ceilings) | 68.00 | 68.00 | 68.00 |
+| Provider rates 1.25 times | 61.48 | 61.03 | 60.81 |
+| Rates 1.25 times and GST 28 percent | **58.21** | **57.73** | **57.49** |
+| Rates 1.25 times and 10 percent carried owed units delivered extra | 60.28 | 60.00 | 60.00 |
+| 50 percent credit after full cost incurred | 36.00 | 36.00 | 36.00 |
+| Payment costs 1 percent higher | 66.82 | 66.82 | 66.82 |
+| **Combined adverse**: rates 1.25, GST 28, 10 percent carried, 50 percent credit, payment 1 percent higher | 11.27 | 10.66 | 10.66 |
+| Combined adverse at provider rates 1.5 times, cost enforcement on | 10.66 | 10.66 | 10.66 |
+| Combined adverse at provider rates 1.5 times, **no enforcement** | -3.40 | -7.40 | -9.68 |
+| 100 percent credit | no revenue | no revenue | no revenue |
+
+Realised margin percent on GST-exclusive revenue; values below 60 are recorded as SHORTFALL_RECORDED. **Reading.** No scenario set can establish a universal worst case: a customer's lawful credit or a tax change can push one period's realised margin below 60 percent whatever WAOOAW does. What the design controls is **cost exposure**: hard ceilings, the cap, the 20 percent reserve. Enforcement visibly limits the damage: at the same combined conditions with rates 1.5 times, enforcement holds cost at the cap (margin 10.66 percent) while the unenforced cost runs to margins of -3.40, -7.40 and -9.68 percent. **Survival sizing:** to keep 60 percent under rates 1.25, GST 28 and 10 percent carried together, the pool would have to shrink to 64 PWU (Starter, minus 21.0 percent), 219 (Runner, minus 18.9 percent) and 560 (Winner, minus 17.4 percent). **Recommendation (FD-16):** keep 80 percent sizing and treat the compound tax-and-rate shock as a recorded shortfall handled at renewal, because a GST change is legislated and notified and package versions change at renewal; if the Founder prefers the survival sizes, the packages shrink by about a fifth.
+
+## 12. Margin protection decisions retained
+
+**CBA-D07 (basis).** Margin is tested on GST-exclusive taxable value `round_half_up(price x 100 / (100 + rate))` with the rate read from the package version. Configuration test (C-089): list-price taxable value before any coupon against the worst-case cost of the pool and duties at hard ceilings. Period record: taxable value net of coupon discount and credit notes issued for the period against all cost events. A GST rate change inside a period is absorbed and recorded because the GST-inclusive price cannot rise (C-090); the new rate applies at renewal with 30 days' notice. Invoicing (immutable invoices and credit notes, half-up per invoice, CGST and SGST split, IGST inter-state) is reused; service classification (ADR-022 records SAC 9984) is confirmed by the Founder's tax adviser (FD-17).
+
+**CBA-D08.** The Founder cost-exception is withdrawn: only the Founder sets the minimum margin, globally (C-089). **CBA-D09.** Hard per-activity ceilings are enforced (maximum attempts: post draft 4 calls, image 3 generate-and-inspect attempts, screenplay 6, experiment 12, reply draft 2, paid-media test design 8, reel 2 clip attempts plus 6 calls, avatar minute 2 attempts plus 6 calls, and every other activity at its ceiling in section 5); per-period cap floor(40 percent of net); forecast alert at 80 percent; refusal of a breaching step; a retry is a new cost event against the same ceiling. **CBA-D11.** A lawful credit is never delayed to protect margin; DMA stops new cost-bearing production on a pause or termination notice. **FD-18** (interpretation): C-089 compliance means the configuration-time worst-case floor plus runtime ceilings, with realised margin per hire reported truthfully; it does not mean no hire can realise less than 60 percent after a lawful credit or a tax change.
+
+## 13. CBA-D20 (CBA-R08) and the commercial requirements for EA and CSA
+
+**The fixed-quantity fallback is withdrawn.** If the existing package model cannot express pooled work capacity, the compatible WBE extension is **in implementation scope**. If EA and CSA conclude it cannot be done compatibly, that is an escalation to the Founder, not a default to fixed quantities.
+
+**Commercial requirements and acceptance conditions (EA decides architecture, CSA designs the solution; their answers are not assumed):**
+
+| ID | Commercial requirement | Acceptance condition | Owner |
+|---|---|---|---|
+| WBE-1 | A package component of kind POOLED carries a PWU count, an activity catalogue with weights and a hard ceiling per activity; weights derive from ceilings so cost per PWU never exceeds INR 5.00 | Package validation rejects a weight below ceiling divided by INR 5.00 and a pool whose full use at ceilings exceeds the sizing budget | EA-4, CSA-6 |
+| WBE-2 | Consumption by reservation and settlement per activity through the existing hold and settle path, decrementing the pool; never negative; uncertain charges stay committed | Concurrent reservations cannot overdraw the pool or the cap; replay is idempotent | CSA-6 |
+| WBE-3 | Configuration-time floor test on the worst case: pool units times INR 5.00 plus standing-duty ceilings plus fixed items, within 80 percent of floor(40 percent of net) | A package failing the test cannot be authorised (C-089) | EA-4 |
+| WBE-4 | PWU top-up as a priced pack passing the same floor with payment fee and contingency; unused units expire; restored units return | A top-up below the computed minimum is rejected | CSA-6 |
+| WBE-5 | Per-hire per-period ledger of PWU by activity and competency, cost events counted once, margin ledger statuses with cause codes | A shortfall is never COMPLIANT; each cost event appears once | CSA-6 |
+| WBE-6 | Ring-fenced standing-duty and continuity allowances that production cannot borrow, enforced at turn level | Production cannot consume the continuity reserve; exhausting production leaves essential communication unaffected | EA-4, CSA-7 |
+| WBE-7 | Compatible extension of the package model is implementation scope; no silent fallback | EA and CSA record the extension design or escalate to the Founder | EA-4, CSA-7 |
+| PR-1 | DMA's Monthly Capacity Plan and delegated reallocation per section 6, with decision trace | Acceptance conditions (a) to (h) of section 6 | EA-1, CSA-2 |
+| PR-2 | Continuity mode behaviours per section 7 | Acceptance in section 7 | EA-4, CSA-2 |
+| PR-3 | Work-state remedies per section 10 with the state recorded per activity | Each state produces the stated remedy and margin-ledger cause | CSA-2 |
+| BP-1 | Fit assessment at induction per section 9 as a platform decision trace; advice never blocks a hire | Examples in section 9 reproduce; advice is recorded | CSA-2 |
+
+## 14. Lifecycle, billing profile and records (retained, updated to PWU)
+
+**Lifecycle (CBA-D05 and CBA-5).** Trial cost is acquisition cost outside the per-hire margin test, inside the Founder-set trial budget. Hire: standing duties begin at once; the pool is available from the first day inside the cap. Renewal: price locked for the period; a changed package version needs 30 days' notice and acknowledgment (C-090). **Failed payment:** during grace DMA stays reachable, watches, and continues publishing already-approved items, but starts no new cost-bearing production; grace length is the billing policy's. **Pause:** up to 30 days, credit on next invoice. **Suspension by the platform:** no charge beyond 24 hours, credited by the same path, cause `SUSPENSION_CREDIT`. **Upgrade:** immediate, prorated; downgrade from the next period; unused PWU expire. **Termination:** existing rule; closing digest; export of every deliverable and the owner's memory; no new cost-bearing production after notice; retention per FD-13. **Constitutional tension (FD-19):** C-038 (strict pro-rata billing from termination, no minimum period, penalty or forfeiture) against the established decision D2 and the lapse of unspent credit. D2 is not reopened; the Founder and the Constitutional Analyst record that D2 satisfies C-038, or termination moves to a pro-rata credit, which the margin ledger already handles.
+
+**Billing profile amendment (after Founder authorisation).** Add to `dma-billing-profile.md`: offer structure (duties, PWU pool, campaigns, execution states); the activity catalogue with ceilings and weights (section 5); sizing rule (CBA-D03); margin basis (CBA-D07); remedy by work state (CBA-D18); continuity reserve (CBA-D15); top-up (CBA-D16); opt-in wallet rule; supersession of the 2026-07-30 rations and prices. **Thread Catalog (C-091):** verify, and request Founder Action for any missing entry among inspection and judge calls, observation reads, media storage, payment fee, and in phases 2 and 3 clip, avatar minute and voice plan share (I did not read the catalogue). **Formal records (proposals, not entered):** Procurement Ledger entry for the 60 percent minimum with the FD-18 reading; Pricing Console versions per approved package (fee, `gstRatePercent`, components STANDING_DUTIES and WORK_CAPACITY, pool, weights, top-up, evidence id) after the read-back; PROJECT_STATE decision rows for the fee range, fee inside marketing expenditure, no assumed ads, optimise across skills, launch set, remedy by work state and withdrawal of the cost-exception.
+
+**Pilot scope (CBA-D12, R2-08).** One pilot in one archetype over two completed periods shows bounded commercial feasibility for that archetype only; a general claim needs three archetypes. Recommended first archetype: appointment services. The pilot owner is FD-15. Marketing claims stay outcome-free (C-037, C-048).
+
+## 15. Founder-reserved decisions (updated)
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| FD-12 | Approve the package set and fees | Starter INR 5,000, Runner INR 10,000 at launch; Winner INR 20,000 held to phase 2 |
-| FD-16 | Sizing rule and credit calibration | Conservative sizing (full use at hard ceilings within 80 percent of cap); INR 15 per owed unit; revisit after measurement |
-| FD-18 | Interpretation of the 60 percent floor | Configuration-time worst case plus runtime ceilings; realised shortfalls reported, never called compliance |
+| FD-12 | Approve the package set and fees (provisional: 81, 270, 678 PWU; INR 5,000, 10,000, 20,000) | Starter and Runner at launch; Winner held to phase 2; approve only after the read-back |
+| FD-16 | Sizing rule, credit calibration and top-up price | Keep 80 percent sizing; credits INR 23, 22, 21 per owed PWU; top-up INR 865 per 50 PWU; recalibrate after read-back |
+| FD-18 | Meaning of the 60 percent floor | Configuration-time worst case plus runtime ceilings; shortfalls reported, never called compliance |
 | FD-19 | C-038 against D2 | Record that D2 satisfies C-038, or switch termination to pro-rata credit |
-| FD-17 | Tax classification and GST rate-change handling | Tax adviser confirms SAC and invoice wording; rate change at renewal with notice |
-| FD-3 | Record 60 percent in the Procurement Ledger | Yes, with FD-18 wording |
-| FD-4 | Authorise the read-only read-back | Yes: packages, tax rate, rates, measured cost, Thread Catalog |
-| FD-5, FD-6 | Capability against promise; video vendor | Do not sell reels, avatar, voice, publishing or paid execution until each exists and is activated |
-| FD-11 | Remedy for owed entitlement | Superseded by CBA-D10 (deferral or credit); no exception |
-| FD-14 | Conversation fair use | Accept D01 wording |
+| FD-17 | Tax classification and rate-change handling | Tax adviser confirms; rate change at renewal with notice |
+| FD-20 (new) | Reachability promise wording and continuity reserve size | Accept the narrowed promise of section 7; reserve 15, 25, 40 call-equivalents |
+| FD-21 (new) | Delegated reallocation bounds (25 percent) and the 20 percent reserve | Accept section 6 |
+| FD-3, FD-4, FD-5, FD-6, FD-14, FD-15 | As before | As in the first response |
+| FD-11 | Remedy for owed entitlement | Superseded by section 10; no exception |
 
-## 12. Exact specification and contract amendments
+## 16. Exact specification and contract amendments (integration by PIE)
 
 | Where | Amendment |
 |---|---|
-| Spec T16.1 | Replace the entitlement table with section 3.2 of this response; replace "Conversation turns 40, 80, 150" with the internal envelope of D01; rename "Entitlement per 30-day period" to "Offer"; keep the sentence that customer promises are stated without provider names |
-| Spec T16.2 | Replace the activity model with `registers/cba-commercial-model.json` (pool sizes 83, 271, 684 or 629, weights, ceilings, stress results) and keep T16.2's table as the superseded first estimate |
-| Spec T16.3 step 4 | Replace "a recorded **Founder cost-exception**, a **customer-agreed deferral** or a **credit** ... Which remedy applies ... is a decision (D)" with CBA-D10 steps 1 to 4 |
-| Spec T16.3 step 5 | Keep the example; replace "the Founder or the agreed remedy resolves" with "the owner chooses deferral or credit within five days; default credit" |
-| Spec T15 margin basis | Replace the "Margin revenue basis (proposal D, commercial authority)" paragraph with CBA-D07 and add the margin ledger of CBA-D11 as the record of realised margin |
-| Spec T14 rows failed payment and suspension | Replace "proposal D" text with section 8 rows (grace behaviour; no charge for suspension beyond 24 hours) |
-| Spec T20.3 NC-5 | Replace "cost above the cap without a recorded authority, or a silent entitlement reduction" with "cost above the cap, a silent entitlement reduction, or a realised shortfall reported as compliance" |
-| Spec T13 and T20.2 Depth F | Replace "one pilot owner, at least 2 completed periods ... E6" and "Only L-C may be called commercial improvement" with "one pilot in one archetype over at least 2 completed periods demonstrates bounded commercial feasibility for that archetype; a general commercial claim needs three archetypes" |
-| Contract Commercial control | Replace "owed entitlement is resolved only by a recorded Founder cost-exception, a customer-agreed deferral or a credit" with CBA-D10; delete the cost-exception |
-| Contract FD-11 | Replace with "Superseded by CBA-D10; Founder confirms the credit calibration (FD-16)"; add FD-16 to FD-19 of section 11 |
-| Contract R050 | Append: "package is the Professional Employment Offer (standing duties, creative-unit pool, specialist engagements, execution rights); conversation is never a customer counter" |
-| Decision package CBA-1 to CBA-6 | Mark answered by this response, section references: CBA-1 section 3; CBA-2 section 4; CBA-3 section 6; CBA-4 sections 7; CBA-5 section 8; CBA-6 section 9 |
-| Finding register | Add R2-01 to R2-08 as new rows (original F01 to F40 preserved): R2-01 and R2-02 closed by CBA-D01 to D04 (dependency FD-12); R2-03 closed by CBA-D08; R2-04 by CBA-D03, D09; R2-05 by CBA-D07, D11 (dependency FD-18); R2-08 by CBA-D12; R2-06 and R2-07 are CSA items and are not answered here |
+| Spec T16.1 | Replace the table with section 3.2 (Professional Employment Offer) and rename creative units PWU everywhere |
+| Spec T16.2 | Replace the activity model with the model file (duties, ceilings, weights, pools 81, 270, 678, allocations, workload costing, survival sizing) |
+| Spec T16.3 steps 4 and 5 | Replace with section 10 (remedy by work state; no cost-exception) |
+| Spec T15 margin basis | Replace with CBA-D07 and the margin ledger of section 10 |
+| Spec T14 failed payment and suspension rows | Replace with section 14 |
+| Spec T6 inventory | Add the PWU class and weight per capability from section 5 |
+| Spec T20.3 | NC-5 becomes "cost above the cap, a silent entitlement reduction, or a realised shortfall reported as compliance"; add NC-11 "a continuity reply that only refuses or deflects" |
+| Spec T13 and T20.2 Depth F | Pilot claim limited per CBA-D12 |
+| Spec T16.4 | Add "no fixed-quantity fallback; WBE extension is implementation scope" |
+| Contract R050 | Append: the package is the Professional Employment Offer; capacity is DMA-allocated PWU; conversation is never a customer counter; no fixed-quantity fallback |
+| Contract FD list | Replace FD-11 with a reference to section 10; add FD-16 to FD-21 |
+| Decision package CBA-1 to CBA-6 | Answered by this response (section references) |
+| Finding register | Append CBA-R01 to CBA-R08 (`registers/cba-r-disposition.csv`); original F01 to F40 and R2-01 to R2-08 preserved |
 
-## 13. Acceptance discriminators for the commercial decisions
+## 17. Residual dependencies (exact)
 
-| Decision | Test |
-|---|---|
-| D01 | No customer-facing surface shows a conversation counter; at 100 percent of the envelope the professional still answers and states what waits |
-| D03, D09 | For each package, the sum of pool weights times ceilings plus duties plus fixed is within 80 percent of cap (model `--check`); a step that would breach the cap is refused |
-| D05 | Top-up configuration below INR 750 per 50 CU is rejected by WBE |
-| D07 | Margin ledger uses taxable value net of credits; the rate is read from the package version |
-| D10 | Owed unit follows refuse, record, alert, owner choice, default credit after five days; no silent reduction |
-| D11 | A credit is never delayed; a shortfall line is never COMPLIANT; a repeated cause produces a renewal-time repricing proposal |
-| Fit-check | At induction the break-even statement appears before the owner confirms the package |
-
-## 14. Residual risks and missing evidence
-
-1. All unit costs are assumptions; the read-back (FD-4) may move pool sizes materially.
-2. The package engine may not support a pooled fungible unit; fallback in section 9.
-3. Break-even classes use research contribution assumptions, not owner data.
-4. I did not read the Thread Catalog or billing source (outside my read list); items depending on them are stated as verify-or-request.
-5. The effect of RED-fit businesses on trial-to-hire conversion is unknown; the Founder may prefer a lower entry package (outside the INR 5,000 range) which would reopen a Founder decision and is therefore not proposed.
-6. EA and CSA items (EA-4 enforcement placement, CSA-6 cost flow) remain with those offices; this response does not assume their answers.
+**Enterprise Architect:** EA-1 (ownership of the capacity-plan and collection mechanisms, PR-1); EA-4 (placement of POOLED allowances, ring-fenced duty and continuity allowances, worst-case floor test, relation to CE spend ceiling: WBE-1, WBE-3, WBE-6, WBE-7, PR-2); the architecture decision on whether the package model extension is compatible (WBE-7).
+**Chief Solution Architect:** CSA-2 (transition, retry and idempotency tables for PR-1, PR-3, BP-1, work-state recording); CSA-6 (reservation, settlement and uncertain-charge flow for pooled consumption: WBE-2, WBE-4, WBE-5); CSA-7 (readiness, essential-communication and continuity mechanisms, PWU extension design).
+**Founder:** FD-4 read-back (replaces every assumed unit cost); FD-12, FD-16, FD-17 to FD-21 above.
+**Evidence still missing:** authorised rates and measured costs; Thread Catalog entries; owner-level contribution and capacity data for fit; the package engine's actual ability to express POOLED components (EA and CSA to establish).
 
 No implementation, expenditure, package activation or deployment is authorised by this response.
