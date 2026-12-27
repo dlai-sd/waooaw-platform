@@ -27,6 +27,7 @@ def _entry(**overrides: object) -> dict[str, object]:
         "reviewStatus": "DRAFT_NOT_REVIEWED",
         "sha256": digest_of(BODY),
         "topics": ["buyers"],
+        "provenance": {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "authoring", "verification": "AUTHORING_JUDGEMENT"}]},
     }
     entry.update(overrides)
     return entry
@@ -64,9 +65,15 @@ def test_a_regulated_asset_needs_a_compliance_scope_and_a_review_by_date(tmp_pat
     loose = {"level": "SHARED", "topic": "claims", "position": "A", "regulated": True}
     assert "A: REGULATED_NEEDS_COMPLIANCE_SCOPE_AND_REVIEW_BY" in _run(tmp_path, _entry(applicability=loose))
     tight = {"level": "COMPLIANCE", "topic": "claims", "position": "A", "regulated": True, "reviewBy": "2099-01-01"}
-    sourced = {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "a rule", "verification": "RECALLED_NOT_RECHECKED"}]}
-    assert _run(tmp_path, _entry(applicability=tight)) == ["A: PROVENANCE_MISSING"]
-    assert _run(tmp_path, _entry(applicability=tight, provenance=sourced)) == []
+    recalled = {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "a rule", "verification": "RECALLED_NOT_RECHECKED"}]}
+    checked = {
+        "basis": "SOURCED",
+        "sources": [{"source": "a rule", "verification": "OFFICIAL_TEXT_EXCERPT_CHECKED", "url": "https://example.org/rule", "checkedOn": "2026-12-27"}],
+    }
+    assert _run(tmp_path, _entry(applicability=tight)) == ["A: REGULATED_CITES_NO_CHECKED_SOURCE"]
+    assert _run(tmp_path, _entry(applicability=tight, provenance=None)) == ["A: PROVENANCE_MISSING"]
+    assert _run(tmp_path, _entry(applicability=tight, provenance=recalled)) == ["A: REGULATED_CITES_NO_CHECKED_SOURCE"]
+    assert _run(tmp_path, _entry(applicability=tight, provenance=checked)) == []
     assert "A: APPLICABILITY_MALFORMED" in _run(tmp_path, _entry(applicability={"level": "SHARED"}))
 
 
@@ -90,12 +97,22 @@ def test_a_regulated_asset_without_declared_sources_and_how_far_each_was_checked
     layers = tmp_path / "layers"
     shutil.copytree(DMA / "prompt-layers", layers)
     index = json.loads((DMA / "skill-expertise.v1.json").read_text(encoding="utf-8"))
+    register = json.loads((DMA / "expertise-sources.v1.json").read_text(encoding="utf-8"))
+    for source in register["sources"]:
+        if source["id"] == "SRC-CCPA-2022":
+            source.pop("verification")
+        if source["id"] == "SRC-DCI-ETHICS-2014":
+            source["url"] = ""
+    (tmp_path / "expertise-sources.v1.json").write_text(json.dumps(register), encoding="utf-8")
     for pack in index["sharedPacks"]:
-        if pack["packId"] == "SH-COMPLIANCE-IN":
-            pack["provenance"]["sources"][0].pop("verification")
-        if pack["packId"] == "APX-DENTAL-CLINIC":
+        if pack["packId"] == "APX-REAL-ESTATE":
             del pack["provenance"]
+        if pack["packId"] == "APX-PEST-CONTROL":
+            pack["provenance"]["sources"] = ["SRC-AUTHORING"]
     (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
 
     found = check(tmp_path / "index.json", layers, DMA / "planner-declaration.v1.json", ROOT)
-    assert "SH-COMPLIANCE-IN: PROVENANCE_SOURCE_INCOMPLETE" in found and "APX-DENTAL-CLINIC: PROVENANCE_MISSING" in found
+    assert "SH-COMPLIANCE-IN: PROVENANCE_SOURCE_INCOMPLETE" in found
+    assert "APX-DENTAL-CLINIC: PROVENANCE_SOURCE_NEEDS_URL_AND_DATE" in found
+    assert "APX-REAL-ESTATE: PROVENANCE_MISSING" in found
+    assert "APX-PEST-CONTROL: REGULATED_CITES_NO_CHECKED_SOURCE" in found

@@ -47,6 +47,7 @@ DEFAULT_MAXIMUM_SKILLS = 3
 DEFAULT_MAXIMUM_REQUESTED = 3
 DEFAULT_MAXIMUM_CHARACTERS = 1800
 DEFAULT_MAXIMUM_PACK_CHARACTERS = 1800
+_PACK_ORDER = {"COMPLIANCE": 0, "APPENDIX": 1, "ARCHETYPE": 2}
 CEILING_SKILLS = 12
 CEILING_CHARACTERS = 4000
 CEILING_PACK_CHARACTERS = 6000  # skill text (at most 4000) plus pack text must stay under the request's own guidance ceiling (9000)
@@ -85,6 +86,8 @@ class ExpertisePack:
     regulated: bool = False
     # Phrases the platform refuses in owner-facing text while this pack applies to the relationship (a restrictive guard, never a permission)
     refuse: tuple[str, ...] = ()
+    # The skills this pack travels with without each skill naming it (a business-type pack is attached by the pack, not listed by every skill)
+    attach_to: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -371,6 +374,7 @@ class ExpertiseIndex:
                 pack_scope,
                 pack_regulated,
                 _refusals(item.get("gate")),
+                tuple(str(skill) for skill in item.get("attachTo", ()) if isinstance(skill, str)) if isinstance(item.get("attachTo"), list) else (),
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -426,7 +430,11 @@ class ExpertiseIndex:
         carried: list[tuple[str, str, str]] = []
         notes = list(self.disclosures.get(asset.skill_id, ()))
         budget = self.maximum_pack_characters
-        for pack_id in asset.packs:
+        # Packs a pack attaches to this skill join the skill's own; the most specific applicable level comes first (compliance, business-type appendix,
+        # archetype, shared) so a truncated budget never drops the narrower knowledge for the general.
+        named_packs = [*asset.packs, *(pid for pid, pack in self.packs.items() if asset.skill_id in pack.attach_to and pid not in asset.packs)]
+        named_packs.sort(key=lambda pid: _PACK_ORDER.get(self.packs[pid].scope.level, 3) if pid in self.packs and self.packs[pid].scope else 3)
+        for pack_id in named_packs:
             pack = self.packs.get(pack_id)
             if pack is None or pack.status not in allowed or budget < 200 or pack_id in held_packs:
                 continue

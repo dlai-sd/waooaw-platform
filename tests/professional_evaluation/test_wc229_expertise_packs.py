@@ -84,7 +84,8 @@ def test_a_pack_already_sent_this_turn_is_not_sent_again_with_the_next_skill() -
     skills = [{"skillId": s, "execution": "RECOMMEND_ONLY"} for s in ("LEAD_MANAGEMENT", "REPUTATION_AND_RESPONSE", "BOOKING_PAYMENT_AND_CATALOGUE")]
     first, second, third = applied.fetch([s["skillId"] for s in skills], skills, DRAFT)
     assert first.packs and "SH-COMPLIANCE-IN" in [p[0] for p in first.packs]
-    assert second.packs == ()
+    assert "SH-COMPLIANCE-IN" in [p[0] for p in first.packs]
+    assert "SH-COMPLIANCE-IN" not in [p[0] for p in second.packs] and "APX-DENTAL-CLINIC" not in [p[0] for p in second.packs]
     assert "[SH-COMPLIANCE-IN]" not in second.text and "SH-COMPLIANCE-IN" not in [p[0] for p in third.packs]
     alone = applied.fetch(["REPUTATION_AND_RESPONSE"], skills, DRAFT)[0]
     assert len(second.text) < len(alone.text)
