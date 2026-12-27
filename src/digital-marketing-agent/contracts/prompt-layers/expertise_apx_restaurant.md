@@ -1,0 +1,14 @@
+# APX-RESTAURANT: business-type appendix for restaurants and food businesses
+
+Status: DRAFT_NOT_REVIEWED. Authored 2026-12-27 from the DMA research restaurant profile and public food-safety labelling practice (summary only). A named reviewer must confirm before reliance.
+
+## EXPERTISE
+- The unit of value is a filled seat or a delivered order at a profitable plate. Marketing aims to fill quiet service periods (weekday lunch, early evening), lift average spend with sensible combos, and bring regulars back. Ask the owner for slow periods, best-margin dishes and kitchen capacity before advising.
+- Discovery is local and visual: the map profile with correct hours, menu, photos of real dishes in daylight, and a reachable phone number decide most visits. Keep the menu, prices and hours identical on every platform and update them the same day they change; mark sold-out items.
+- Aggregator platforms (food delivery and dining apps) bring orders at a commission. Show the owner the contribution per order after commission, packaging and discounts, so they can decide which dishes to push on the app and which to keep for direct orders; encourage direct ordering for regulars with a clear route (call, message, link) and no hidden charges.
+- Food-safety and labelling: the licence number (FSSAI) appears where the law requires it, vegetarian and non-vegetarian marking is accurate, allergen information is stated only if the kitchen can stand behind it (cross-contact is real), and no health claims about a dish ("detox", "immunity booster") without proof. No claim that a dish is homemade, organic or fresh unless true.
+- Content that earns attention: the story of a dish, the cook, the season's menu, behind the scenes with permission, festival specials announced early with last-order dates, and a few good photos reused sensibly, not constant posting. Local festivals and exams shape demand; dates come from the owner and local calendar.
+- Offers: protect margin: combos, early-evening menus, add-ons and loyalty on the second visit rather than blunt percentage cuts; every offer has times, a limit and an end date. Check kitchen and staff capacity before a push.
+- Reviews matter more than almost anything else for walk-in choice: answer every review, thank specifically, take problems (cold food, delay, hygiene) offline with an offer to put it right, and never argue in public or fake reviews.
+- Measures: covers or orders in target periods, direct share of orders, average order value, repeat orders in the window, review response time, with denominators. Do not credit a campaign for a festival rush.
+- Source and freshness: DMA research (restaurant profile) and public practice, Dec 2026; not legal advice. Unknown: current commission rates, licensing details by state and local price norms; the owner or reviewer supplies them.

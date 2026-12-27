@@ -644,7 +644,13 @@ class EmployedLoopRuntime:
 
         def loader(requested: Sequence[str]) -> list[dict[str, Any]]:
             """The reasoner's own request: the guidance of the skills it named that are consultable and not yet loaded."""
-            fetched = index.fetch(requested, skills, allowed, [item.skill_id for item in consulted])
+            fetched = index.fetch(
+                requested,
+                skills,
+                allowed,
+                [item.skill_id for item in consulted],
+                [pack[0] for item in consulted for pack in item.packs],
+            )
             consulted.extend(fetched)
             return [item.for_request() for item in fetched]
 

@@ -8,7 +8,7 @@
       "consultWhen": "The owner is unsure who their buyers or members actually are, which kind stay or leave, who to speak to in messages, or how they compare with nearby competitors, whatever the words used.",
       "layer": "skill_customer_profiling@1",
       "file": "skill_customer_profiling.l4.md",
-      "packs": ["SH-STRATEGY", "ARCH-APPOINTMENT-SERVICES"],
+      "packs": ["SH-STRATEGY", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT", "ARCH-APPOINTMENT-SERVICES"],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:5cd8e3e4ca0a985e7c664b4398fa6d4be7365f300d5de6f71f0a9b6ee2113d15",
@@ -39,7 +39,7 @@
       "consultWhen": "The owner wants to put money behind reaching new people, asks where and how much to spend, or what a small first budget should do, however it is phrased.",
       "layer": "skill_paid_advertising@1",
       "file": "skill_paid_advertising.l4.md",
-      "packs": ["SH-COMPLIANCE-IN", "SH-STRATEGY"],
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT", "SH-STRATEGY"],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:6002711c0138179c83dde631edbe2f9fe9d1823aa798752f8233b759c8cd4990",
@@ -82,7 +82,7 @@
       "layer": "expertise_reputation_and_response@1",
       "file": "expertise_reputation_and_response.md",
       "section": "EXPERTISE",
-      "packs": ["SH-COMPLIANCE-IN"],
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT"],
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:1e6b55dd5cf2905478c749609fc6a0402569ed09590ddba02cf68d74c25dc16f",
       "topics": ["review", "reviews", "rating", "ratings", "bad review", "fake review", "reply to review", "google reviews", "stars", "complaint", "रिव्यू", "समीक्षा", "रेटिंग"]
@@ -93,7 +93,7 @@
       "layer": "expertise_lead_management@1",
       "file": "expertise_lead_management.md",
       "section": "EXPERTISE",
-      "packs": ["SH-COMPLIANCE-IN"],
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT"],
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:ca1cb9210b9fd2a2b96a40e99a622c0f8cafb9bd95ba62b8d6604824001e6a0c",
       "topics": ["enquiry", "enquiries", "inquiry", "follow up", "follow-up", "hand over", "who called", "missed calls", "booking rate", "पूछताछ", "फॉलो अप", "चौकशी"]
@@ -102,7 +102,7 @@
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
       "consultWhen": "The owner wants a plan for what to post and when, a monthly or festival calendar, or does not know what to share to bring customers in.",
       "layer": "shared-only@1",
-      "packs": ["SH-COMPLIANCE-IN", "SH-STRATEGY", "SH-CREATIVE"],
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT", "SH-STRATEGY", "SH-CREATIVE"],
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "topics": ["content plan", "content calendar", "what to post", "festival", "diwali", "monthly plan", "posting schedule", "कंटेंट", "क्या पोस्ट", "पोस्ट"]
     },
@@ -110,9 +110,227 @@
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
       "consultWhen": "The owner wants a post, caption, picture or short video made or improved, or asks how to make their posts work better.",
       "layer": "shared-only@1",
-      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE"],
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT", "SH-CREATIVE"],
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "topics": ["post", "caption", "reel", "video", "poster", "picture", "photo", "instagram", "facebook", "story", "पोस्ट", "रील", "फोटो"]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "consultWhen": "The owner is deciding on a discount, package, price change or festival offer, or asks whether an offer will pay for itself.",
+      "layer": "expertise_offer_and_pricing@1",
+      "file": "expertise_offer_and_pricing.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN", "APX-DENTAL-CLINIC", "APX-BEAUTY-ARTIST", "APX-RESTAURANT"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:58bbd74a1d32dc54b876b69bff6a08ef694b6790e6f7ce615403382a5c20a416",
+      "topics": ["discount", "offer", "price", "pricing", "package", "combo", "festival offer", "margin", "छूट", "ऑफर", "किंमत", "सवलत"]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "consultWhen": "The owner wants to run a push for a season, festival or goal, with a budget, dates and a way to tell whether it worked.",
+      "layer": "expertise_campaign_manager@1",
+      "file": "expertise_campaign_manager.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN", "SH-STRATEGY"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:01efc2d80d64c4f7fc6e32b4f6cef17a08f687c7ad84a91a33e690484e575abb",
+      "topics": ["campaign", "launch", "season", "festival", "budget", "promotion", "cap", "कैंपेन", "अभियान", "मोहीम"]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "consultWhen": "The owner wants customers to book slots, pay a deposit or order online, or has double bookings, no-shows, refunds or an out-of-date menu or catalogue.",
+      "layer": "expertise_booking_payment_catalogue@1",
+      "file": "expertise_booking_payment_catalogue.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:71e3c2091cc4009ff6aa68748cb64120969346513224eb04dc86425c8f940938",
+      "topics": ["booking", "appointment", "slot", "deposit", "payment", "no show", "no-show", "refund", "menu", "catalogue", "double booking", "बुकिंग", "अपॉइंटमेंट", "भुगतान"]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "consultWhen": "Something has gone publicly wrong: a viral complaint, a safety or hygiene incident, a wrong post, a false accusation or a data leak.",
+      "layer": "expertise_crisis_communications@1",
+      "file": "expertise_crisis_communications.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-COMPLIANCE-IN"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:704cedc25baa6c6632fbddc22f335252f7abf780ffb81a6750e3fa17c1264388",
+      "topics": ["crisis", "viral", "complaint", "scandal", "food poisoning", "data leak", "wrong post", "apology", "false accusation", "संकट", "वायरल", "माफी"]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "consultWhen": "The business has more than one branch or outlet and the owner wants consistent, correct listings, offers, reviews or reporting across them.",
+      "layer": "expertise_multi_location@1",
+      "file": "expertise_multi_location.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:80f9e91a6998c7b3b813812255691666888c4c632df4312351593c320ea9e275",
+      "topics": ["branch", "branches", "outlet", "outlets", "second location", "franchise", "multiple locations", "शाखा", "आउटलेट"]
+    },
+    {
+      "skillId": "AGENCY_OPERATIONS",
+      "consultWhen": "The owner runs marketing for several client businesses and needs separated workspaces, approvals, reporting or capacity planning.",
+      "layer": "expertise_agency_operations@1",
+      "file": "expertise_agency_operations.md",
+      "section": "EXPERTISE",
+      "packs": ["SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:7e1037441c0113711296d2ee2447fc4945fbd24ccbac542c85297e75ec2b4ba9",
+      "topics": ["agency", "clients", "client report", "client approval", "white label", "एजेंसी", "क्लाइंट"]
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "consultWhen": "The owner asks where bookings or sales come from, which channel pays, or whether the numbers are reliable.",
+      "layer": "shared-only@1",
+      "packs": ["SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["attribution", "where do bookings come from", "which channel", "source", "roi", "return", "tracking", "कहाँ से", "स्रोत"]
+    },
+    {
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "consultWhen": "The owner wants to know how marketing is doing, why results dropped, or what to change next.",
+      "layer": "shared-only@1",
+      "packs": ["SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["performance", "results", "report", "why dropped", "sales fell", "not working", "improve", "परिणाम", "रिपोर्ट"]
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "consultWhen": "Plenty of people reach the business but few enquire, book or buy, and the owner wants to know where they are lost.",
+      "layer": "shared-only@1",
+      "packs": ["SH-MEASURE", "SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["conversion", "visitors but no", "not booking", "drop off", "funnel", "enquiries not converting"]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "consultWhen": "The owner wants customers to come back: reminders, win-back, membership or loyalty at the right time.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-RETENTION"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["repeat", "come back", "win back", "loyalty", "membership", "retention", "reminder", "regulars", "वापस", "लॉयल्टी"]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "consultWhen": "The owner wants to send emails or a newsletter, build a list or understand email rules.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-RETENTION"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["email", "newsletter", "mailing list", "unsubscribe", "ईमेल", "न्यूज़लेटर"]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "consultWhen": "The owner wants more reviews or referrals, or a way to ask customers how they found the service.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-RETENTION"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["referral", "refer a friend", "feedback", "testimonial", "more reviews", "word of mouth", "रेफरल", "सिफारिश"]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "consultWhen": "The owner wants the map and search profile claimed, completed or fixed, with correct details and photos.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["google profile", "google business", "claim profile", "maps profile", "verify business", "गूगल प्रोफाइल"]
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "consultWhen": "The owner wants to be found when people search nearby, or asks about search ranking, local SEO or assistants recommending the business.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["seo", "search", "ranking", "rank", "near me", "found online", "ai search", "chatgpt", "सर्च", "रैंक"]
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "consultWhen": "The owner asks whether AI assistants and answer engines mention or recommend the business.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["ai assistant", "answer engine", "chatgpt recommend", "gemini", "ai overview", "generative"]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "consultWhen": "The business has little or no online presence and the owner wants a sensible first set of profiles and pages.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE", "SH-STRATEGY"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["no online presence", "start online", "set up profiles", "new business online", "ऑनलाइन शुरू"]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "consultWhen": "Existing profiles or pages are inconsistent, duplicated, outdated or unclaimed and need correcting.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["outdated", "inconsistent", "duplicate profile", "old number", "wrong name", "repair", "सुधार"]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "consultWhen": "The owner wants a consistent look and voice: logo use, colours, fonts, tone, or a simple brand guide.",
+      "layer": "shared-only@1",
+      "packs": ["SH-PRESENCE", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["brand", "logo", "colours", "colors", "fonts", "brand kit", "brand guide", "ब्रांड", "लोगो"]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "consultWhen": "The owner wants pictures, posters, short videos or reels produced or improved.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["video", "reel", "poster", "banner", "design", "edit photo", "वीडियो", "पोस्टर"]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "consultWhen": "Creative is running but the owner wants to know which version works and what to make next.",
+      "layer": "shared-only@1",
+      "packs": ["SH-CREATIVE", "SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["which creative", "a/b", "ab test", "which post works", "creative test", "best performing post"]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "consultWhen": "The owner wants a script, voice-over or story for a video, reel or announcement.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["script", "voice over", "voiceover", "narration", "story for video", "स्क्रिप्ट"]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "consultWhen": "The owner wants to see a planned video or creative sequence before it is made.",
+      "layer": "shared-only@1",
+      "packs": ["SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["storyboard", "preview", "shot list", "draft video"]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "consultWhen": "The owner wants flyers, menus, hoardings, cards or other print and offline material.",
+      "layer": "shared-only@1",
+      "packs": ["SH-COMPLIANCE-IN", "SH-CREATIVE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["flyer", "pamphlet", "banner print", "hoarding", "visiting card", "menu card", "पैम्फलेट"]
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "consultWhen": "The owner wants a periodic review of what worked and a plan for the next quarter.",
+      "layer": "shared-only@1",
+      "packs": ["SH-STRATEGY", "SH-MEASURE"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["quarter", "quarterly review", "next quarter", "strategy review", "तिमाही"]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "consultWhen": "The owner wants to know what nearby competitors do, charge or are known for.",
+      "layer": "shared-only@1",
+      "packs": ["SH-STRATEGY"],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": ["competitor", "competitors", "nearby salon", "rival", "प्रतिस्पर्धी"]
     }
   ],
   "sharedPacks": [
@@ -149,6 +367,57 @@
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:1aeb46e60f34e680b61852fd1c0de4edcd3f8877c700ec893226d5764b8d673c",
       "applicability": {"level": "ARCHETYPE", "topic": "ARCH-APPOINTMENT-SERVICES", "position": "v1", "businessTypes": ["beauty_artist", "dental_clinic"]}
+    },
+    {
+      "packId": "SH-MEASURE",
+      "layer": "expertise_sh_measure@1",
+      "file": "expertise_sh_measure.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:dd249db388cdae8de072f21e7c875243298f2648357bd7e08bb21a2be74ab1a9"
+    },
+    {
+      "packId": "SH-PRESENCE",
+      "layer": "expertise_sh_presence@1",
+      "file": "expertise_sh_presence.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:b7d4842f96ea1a9ef327d1a55ecf307af53a4eee4127aeb9557808d4fcd54262"
+    },
+    {
+      "packId": "SH-RETENTION",
+      "layer": "expertise_sh_retention@1",
+      "file": "expertise_sh_retention.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:38ef6f0f129211b1839447488cef327ebfce3802168d0d316f2440de39a1eb40"
+    },
+    {
+      "packId": "APX-DENTAL-CLINIC",
+      "layer": "expertise_apx_dental_clinic@1",
+      "file": "expertise_apx_dental_clinic.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:76bafdc94f994b9e403daa7fa0778c4e0fb306961eb7bab4154f7efa305f7b47",
+      "applicability": {"level": "COMPLIANCE", "topic": "APX-DENTAL-CLINIC", "position": "v1", "businessTypes": ["dental_clinic"], "regulated": true, "reviewBy": "2027-06-30"}
+    },
+    {
+      "packId": "APX-BEAUTY-ARTIST",
+      "layer": "expertise_apx_beauty_artist@1",
+      "file": "expertise_apx_beauty_artist.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:a3b3f9555e276676ba32f745920e341ebea0792b2ca6694065131ece15fd647b",
+      "applicability": {"level": "APPENDIX", "topic": "APX-BEAUTY-ARTIST", "position": "v1", "businessTypes": ["beauty_artist"]}
+    },
+    {
+      "packId": "APX-RESTAURANT",
+      "layer": "expertise_apx_restaurant@1",
+      "file": "expertise_apx_restaurant.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ac9c60aa49630ff8de91c373428bf2e20c784359316f7b81392350974f4a3ce0",
+      "applicability": {"level": "APPENDIX", "topic": "APX-RESTAURANT", "position": "v1", "businessTypes": ["restaurant"]}
     }
   ]
 }

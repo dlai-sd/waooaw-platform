@@ -392,7 +392,14 @@ class ExpertiseIndex:
             skill: (asset, views[skill]) for skill, asset in self.assets.items() if skill in views and asset.status in allowed
         }
 
-    def _consulted(self, asset: ExpertiseAsset, view: Mapping[str, Any], reason: str, statuses: Collection[str] = ()) -> Consulted:
+    def _consulted(
+        self,
+        asset: ExpertiseAsset,
+        view: Mapping[str, Any],
+        reason: str,
+        statuses: Collection[str] = (),
+        held_packs: Collection[str] = (),
+    ) -> Consulted:
         text = (
             asset.text if len(asset.text) <= self.maximum_characters else asset.text[: self.maximum_characters].rsplit("\n", 1)[0]
         )
@@ -405,7 +412,7 @@ class ExpertiseIndex:
         budget = self.maximum_pack_characters
         for pack_id in asset.packs:
             pack = self.packs.get(pack_id)
-            if pack is None or pack.status not in allowed or budget < 200:
+            if pack is None or pack.status not in allowed or budget < 200 or pack_id in held_packs:
                 continue
             body = pack.text if len(pack.text) <= budget else pack.text[:budget].rsplit("\n", 1)[0]
             if not body.strip():
@@ -464,7 +471,13 @@ class ExpertiseIndex:
         # A prerequisite is a readiness fact about authority, not a reason to load its guidance: a skill is a capability, never a stage of the conversation.
         # The prerequisite stays on the catalogue and the reasoner asks for it when the owner's concern needs it.
         ranked = sorted(score, key=lambda skill: (-score[skill], skill))[: self.maximum_skills]
-        return [self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses) for skill in ranked]
+        chosen: list[Consulted] = []
+        held: set[str] = set()
+        for skill in ranked:
+            item = self._consulted(usable[skill][0], usable[skill][1], why[skill], statuses, held)
+            held.update(pack[0] for pack in item.packs)
+            chosen.append(item)
+        return chosen
 
     # ---- route 2: the reasoner's own request ---------------------------------------------------------------------------------------------
     def available(
@@ -492,15 +505,19 @@ class ExpertiseIndex:
         skills: Sequence[Mapping[str, Any]],
         statuses: Collection[str],
         loaded: Collection[str] = (),
+        held_packs: Collection[str] = (),
     ) -> list[Consulted]:
         """The guidance for the skills the reasoner named: only skills that are consultable and not yet loaded, in the order named, up to the professional's
-        bound for requests. A name that is not on the catalogue returns nothing."""
+        bound for requests. A name that is not on the catalogue returns nothing. A pack already sent this turn (`held_packs`) is not sent again."""
         usable = self.consultable(skills, statuses)
         skip = set(loaded)
+        held = set(held_packs)
         chosen: list[Consulted] = []
         for skill in dict.fromkeys(requested):
             if skill in usable and skill not in skip and len(chosen) < self.maximum_requested:
-                chosen.append(self._consulted(usable[skill][0], usable[skill][1], "REASONER_REQUEST", statuses))
+                item = self._consulted(usable[skill][0], usable[skill][1], "REASONER_REQUEST", statuses, held)
+                held.update(pack[0] for pack in item.packs)
+                chosen.append(item)
         return chosen
 
 
