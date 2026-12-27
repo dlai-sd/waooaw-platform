@@ -127,3 +127,17 @@ async def test_the_delivered_period_end_rule_stays_when_the_setting_is_off(env) 
     env.clock.at = START + timedelta(days=12)
     outcome = await _service(env, conformance=False).execute("TERMINATE_RELATIONSHIP", TENANT, RELATIONSHIP, uuid4())
     assert outcome.status == "PENDING" and outcome.refund_fee_paise == 0
+
+
+@pytest.mark.asyncio
+async def test_wc230_t06_an_unredeemed_pause_credit_is_refunded_as_money_at_termination(env) -> None:
+    from payment.lifecycle import BillingAdjustments
+
+    env.clock.at = START + timedelta(days=5)
+    service = _service(env, conformance=True)
+    paused = await service.execute("PAUSE_RELATIONSHIP", TENANT, RELATIONSHIP, uuid4())
+    assert paused.credit_fee_paise and paused.credit_fee_paise > 0
+    env.clock.at = START + timedelta(days=6)
+    outcome = await service.execute("TERMINATE_RELATIONSHIP", TENANT, RELATIONSHIP, uuid4())
+    assert outcome.refund_fee_paise is not None and outcome.refund_fee_paise >= paused.credit_fee_paise
+    assert await BillingAdjustments(env.session, now=env.clock).available_credit_paise(TENANT, RELATIONSHIP) == 0
