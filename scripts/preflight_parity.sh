@@ -59,7 +59,8 @@ fi
 add "static-preflight" "scripts/preflight_changed.sh $BASE"
 if has '^(architecture/reference/api-specs/|work-contracts/|validation/|scripts/validation_control/|scripts/image_promotion\.sh|\.github/)'; then
   # the digest-bound contracts that a hosted-only run used to be the first to check (for example the WC-123 manifest pins the sha256 of the OpenAPI specs)
-  add "pipeline-contracts" "${RUN[*]} -v $ROOT:/workspace -w /workspace $PY_IMAGE sh -c 'pytest -q -p no:cacheprovider tests/pipeline/test_wc123_impact_manifest.py tests/validation_control/test_catalog_contract.py tests/validation_control/test_qualification_change_scope.py tests/validation_control/test_image_promotion.py && python scripts/validation_control/gate_equivalence.py --repository /workspace --baseline validation/authoritative-gate-baseline.yaml'"
+  # run in a copy without .git, as the hosted validation runner sees the sources (a test that shells out to git passes locally and fails there)
+  add "pipeline-contracts" "${RUN[*]} -e PYTHONDONTWRITEBYTECODE=1 -v $ROOT:/src:ro $PY_IMAGE sh -c 'cp -r /src /tmp/ws && rm -rf /tmp/ws/.git && cd /tmp/ws && pytest -q -p no:cacheprovider tests/pipeline/test_wc123_impact_manifest.py tests/validation_control/test_catalog_contract.py tests/validation_control/test_qualification_change_scope.py tests/validation_control/test_image_promotion.py && python scripts/validation_control/gate_equivalence.py --repository /tmp/ws --baseline validation/authoritative-gate-baseline.yaml'"
 fi
 if has '^\.github/workflows/'; then
   workflows="$(printf '%s\n' "$changed" | grep -E '^\.github/workflows/.*\.ya?ml$' | tr '\n' ' ')"

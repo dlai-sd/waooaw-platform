@@ -267,16 +267,16 @@ def test_a_path_that_changes_the_pipeline_itself_still_forces_the_full_run(path:
 
 
 def test_every_tracked_validation_file_is_either_a_trigger_or_recorded_evidence() -> None:
-    import subprocess
-
-    tracked = subprocess.run(
-        ["git", "ls-files", "validation"], cwd=ROOT, check=True, capture_output=True, text=True
-    ).stdout.split()
+    present = sorted(
+        str(path.relative_to(ROOT))
+        for path in (ROOT / "validation").rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
     stray = [
         path
-        for path in tracked
+        for path in present
         if not path.startswith(("validation/evidence/", "validation/acceptance/"))
         and classify_paths(CATALOG, [path])["full"] is False
     ]
 
-    assert stray == [], f"a pipeline file under validation/ no longer forces the full run: {stray}"
+    assert present and stray == [], f"a pipeline file under validation/ no longer forces the full run: {stray}"
