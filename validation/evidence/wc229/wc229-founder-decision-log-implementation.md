@@ -11,6 +11,8 @@ Recorded 2026-12-27 by the Platform IT Expert from the Founder's written decisio
 | WD-47 | "Starter package approval remains blocked until compliant economics and adequate customer value are demonstrated." | Reconfirms CM-30 and WC229-R055; Starter and its 81-unit pool stay inactive | WC-229 contract P6.11 |
 | WD-48 | "Counsel-dependent policy values must not block unrelated technical implementation." | Counsel-dependent operations stay disabled with no invented values; all other implementation proceeds | WC-230 and WC-231 Record Control |
 | WD-49 | "Paid evaluation, external counsel expenditure, vendor procurement, live pricing, deployment, admission and activation remain separately gated." | Reconfirms gates G-10, G-14 to G-17, G-19 to G-22 | `registers/dependency-and-gate-register.csv` |
+| WD-50 | Founder confirmation 2026-12-27: all applicable Thread Catalog buffers remain included in the conservative configuration floor, but are not realised economic expenses | Confirms the reading of FA-056 clause 2: no buffer excluded from the floor; buffers are never reported as realised cost | `security/FOUNDER-ACTIONS.md` FA-056 |
+| WD-51 | Founder confirmation 2026-12-27: the FA-056 transition date is 27 December 2026 for new or renewed price configurations, preserving existing contractual and notice obligations | Confirms the derived date in clause 5; C-090 notice and acknowledgment for existing configurations unchanged | `security/FOUNDER-ACTIONS.md` FA-056 |
 
 ## How I-2 was recorded (exact reading, no new substance)
 
