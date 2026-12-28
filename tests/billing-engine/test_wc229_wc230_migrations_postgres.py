@@ -152,3 +152,33 @@ def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_rese
             f"SELECT has_table_privilege('wbe_app', 'business.{table}', 'UPDATE'), has_table_privilege('wbe_app', 'business.{table}', 'DELETE')"
         )
         assert cursor.fetchone() == (False, False), table
+
+
+def suspension(cur: psycopg2.extensions.cursor, sid: str, event: str, at: str, evidence: str = "incident-2027-01-03") -> str | None:
+    return attempt(
+        cur,
+        "INSERT INTO business.platform_suspension_events (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref) VALUES (%s, %s, %s, %s, %s, %s)",
+        TENANT,
+        RELATIONSHIP,
+        sid,
+        event,
+        at,
+        evidence,
+    )
+
+
+def test_a_platform_suspension_is_recorded_once_per_event_with_its_evidence_and_can_be_neither_rewritten_nor_removed(
+    cursor: psycopg2.extensions.cursor,
+) -> None:
+    sid = str(uuid.uuid4())
+    assert suspension(cursor, sid, "STARTED", "2027-01-03T00:00:00Z") is None
+    assert suspension(cursor, sid, "STARTED", "2027-01-03T01:00:00Z") == "UniqueViolation"
+    assert suspension(cursor, sid, "ENDED", "2027-01-06T00:00:00Z") is None
+    assert suspension(cursor, str(uuid.uuid4()), "PAUSED", "2027-01-06T00:00:00Z") == "CheckViolation"
+    assert suspension(cursor, str(uuid.uuid4()), "STARTED", "2027-01-06T00:00:00Z", evidence="  ") == "CheckViolation"
+    assert attempt(cursor, "UPDATE business.platform_suspension_events SET evidence_ref = 'x' WHERE suspension_id = %s", sid) is not None
+    assert attempt(cursor, "DELETE FROM business.platform_suspension_events WHERE suspension_id = %s", sid) is not None
+    cursor.execute("SELECT count(*) FROM business.platform_suspension_events WHERE suspension_id = %s", (sid,))
+    assert cursor.fetchone() == (2,)
+    cursor.execute("SELECT has_table_privilege('wbe_app', 'business.platform_suspension_events', 'UPDATE'), has_table_privilege('business_app', 'business.platform_suspension_events', 'INSERT')")
+    assert cursor.fetchone() == (False, False)
