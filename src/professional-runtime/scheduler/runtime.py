@@ -48,6 +48,7 @@ from scheduler.gateway import (
     BusinessPlatformSlotProposer,
     ScopedSignedPost,
 )
+from scheduler.observation_daily import ObservationDailyActivities, ObservationDailyStarter
 from scheduler.ports import ItemFactsPort, ProviderReconciler
 from scheduler.proactive import ProactiveActivities, ProactiveReviewStarter
 from scheduler.service import ScheduleProposalService, TemporalWorkflowStarter
@@ -62,6 +63,7 @@ logger = logging.getLogger(__name__)
 
 POLICY_CHECKS_ENABLED_KEY = "DMA_POLICY_CHECKS_ENABLED"
 PROACTIVE_ENABLED_KEY = "ProactiveEngagement__Enabled"
+OBSERVATION_DAILY_ENABLED_KEY = "ObservationDaily__Enabled"
 # Platform architect request 1, item 1.1: the scheduler's own concurrency, so it cannot starve the conversation worker.
 MAX_CONCURRENT_WORKFLOW_TASKS = 20
 MAX_CONCURRENT_ACTIVITIES = 10
@@ -75,6 +77,8 @@ class SchedulerRuntime:
     activities: SchedulerActivities
     proactive: ProactiveActivities | None = None
     review_starter: ProactiveReviewStarter | None = None
+    observation: ObservationDailyActivities | None = None
+    observation_starter: ObservationDailyStarter | None = None
 
 
 def policy_checks_enabled(environment: Mapping[str, str]) -> bool:
@@ -96,6 +100,7 @@ def compose_scheduler(
     run_contexts: RunContextRegistry | None = None,
     proactive_build: Callable[[Callable[[str, str, str], ScopedSignedPost]], tuple[ProactiveActivities, ProactiveReviewStarter]]
     | None = None,
+    observation_build: Callable[[Callable[[str, str, str], ScopedSignedPost]], tuple[ObservationDailyActivities, ObservationDailyStarter]] | None = None,
 ) -> SchedulerRuntime | None:
     """None while the scheduler is off. While it is on, a missing or malformed setting raises here and start-up stops (GK-R011)."""
     settings = load_scheduler_settings(environment)
@@ -146,7 +151,12 @@ def compose_scheduler(
     if proactive_build is not None and environment.get(PROACTIVE_ENABLED_KEY, "").strip().lower() == "true":
         # Off unless its own switch is exactly true; the scheduler switch above is already required to get here.
         proactive, starter = proactive_build(transport)
-    return SchedulerRuntime(settings, ports, proposals, activities, proactive, starter)
+    observation: ObservationDailyActivities | None = None
+    observation_starter: ObservationDailyStarter | None = None
+    if observation_build is not None and environment.get(OBSERVATION_DAILY_ENABLED_KEY, "").strip().lower() == "true":
+        # Off unless its own switch is exactly true; the scheduler switch above is already required to get here.
+        observation, observation_starter = observation_build(transport)
+    return SchedulerRuntime(settings, ports, proposals, activities, proactive, starter, observation, observation_starter)
 
 
 def build_scheduler_worker(client: Client, runtime: SchedulerRuntime) -> Worker:

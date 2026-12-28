@@ -15,7 +15,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import UUID
 
 from temporalio import activity
@@ -97,7 +97,35 @@ class ObservationDailyActivities:
         return ObservationDailyOutcome(COLLECTED, "NONE", len(collected.recorded), len(collected.pending), len(collected.anomalies))
 
 
+
+class ObservationDailyStarter:
+    """Starts `DailyObservationWorkflow` for a relationship on `scheduler-queue`; the relationship is the workflow id, so a repeat is a no-op."""
+
+    def __init__(self, client_provider: Callable[[], Any]) -> None:
+        self._client_provider = client_provider
+
+    async def ensure_started(self, tenant_id: str, relationship_id: str) -> bool:
+        from temporalio.exceptions import WorkflowAlreadyStartedError
+
+        from workflows.daily_observation_workflow import DailyObservationInput, DailyObservationWorkflow, observation_workflow_id
+
+        client = self._client_provider()
+        if client is None:
+            return False
+        try:
+            await client.start_workflow(
+                DailyObservationWorkflow.run,
+                DailyObservationInput(tenant_id, relationship_id),
+                id=observation_workflow_id(relationship_id),
+                task_queue="scheduler-queue",
+            )
+        except WorkflowAlreadyStartedError:
+            return True
+        return True
+
+
 __all__ = [
+    "ObservationDailyStarter",
     "ACTIVITY_OBSERVATION_DAILY",
     "ObservationDailyActivities",
     "ObservationDailyOutcome",

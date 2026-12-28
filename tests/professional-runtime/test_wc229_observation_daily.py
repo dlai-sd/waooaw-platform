@@ -83,3 +83,25 @@ def test_there_is_no_model_or_owner_message_path_and_the_workflow_wakes_once_a_d
     assert not any(word in text for word in ("model_port", "complete_json", "notifier", "deliver(", "send_message"))
     assert INTERVAL_SECONDS == 86400 and observation_workflow_id(REL) == f"daily-observation:{REL}"
     assert hasattr(DailyObservationWorkflow, "run")
+
+
+def test_the_starter_starts_one_workflow_per_relationship_and_a_repeat_or_a_missing_client_is_safe() -> None:
+    from temporalio.exceptions import WorkflowAlreadyStartedError
+
+    from scheduler.observation_daily import ObservationDailyStarter
+
+    class Client:
+        def __init__(self, error: Exception | None = None) -> None:
+            self.error, self.started = error, []  # type: ignore[var-annotated]
+
+        async def start_workflow(self, run: Any, plan: Any, *, id: str, task_queue: str) -> None:
+            self.started.append((id, task_queue))
+            if self.error:
+                raise self.error
+
+    client = Client()
+    assert asyncio.run(ObservationDailyStarter(lambda: client).ensure_started(TENANT, REL)) is True
+    assert client.started == [(f"daily-observation:{REL}", "scheduler-queue")]
+    again = Client(WorkflowAlreadyStartedError("w", "r"))
+    assert asyncio.run(ObservationDailyStarter(lambda: again).ensure_started(TENANT, REL)) is True
+    assert asyncio.run(ObservationDailyStarter(lambda: None).ensure_started(TENANT, REL)) is False
