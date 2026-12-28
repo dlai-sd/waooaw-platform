@@ -109,14 +109,15 @@ class PlatformSuspensionStore:
         reported_by: str | None = None,
         reporter_role: str | None = None,
         affected_scope: str | None = None,
+        correction_reason: str | None = None,
     ) -> bool:
         if not evidence_ref or not evidence_ref.strip():
             raise ValueError("SUSPENSION_EVIDENCE_REQUIRED")
         result = await self._session.execute(
             text(
                 """INSERT INTO business.platform_suspension_events
-                   (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope)
-                   VALUES (:tenant, :relationship, :suspension, :event, :at, :evidence, :by, :role, :scope)
+                   (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope, correction_reason)
+                   VALUES (:tenant, :relationship, :suspension, :event, :at, :evidence, :by, :role, :scope, :reason)
                    ON CONFLICT DO NOTHING"""
             ),
             {
@@ -129,6 +130,7 @@ class PlatformSuspensionStore:
                 "by": reported_by,
                 "role": reporter_role,
                 "scope": affected_scope,
+                "reason": correction_reason,
             },
         )
         return bool(result.rowcount)
@@ -146,14 +148,17 @@ class PlatformSuspensionStore:
     async def voided(
         self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str, **who: str | None
     ) -> bool:
-        """A correction by an authorised role: the suspension is withdrawn (a new row; the original rows stay as the audit history)."""
+        """A correction: the suspension is withdrawn by a NEW row; the original rows, their evidence and reporter stay as the audit history. It needs a stated reason and an authorising
+        identity, and no caller is authorised for it yet (the route gates it); it must not be used to reverse a credit already calculated, communicated or issued."""
+        if not who.get("correction_reason") or not who.get("reported_by"):
+            raise ValueError("SUSPENSION_CORRECTION_NEEDS_REASON_AND_IDENTITY")
         return await self._record("VOIDED", tenant_id, relationship_id, suspension_id, at, evidence_ref, **who)
 
     async def events(self, tenant_id: UUID, relationship_id: UUID) -> list[dict[str, Any]]:
         rows = (
             await self._session.execute(
                 text(
-                    """SELECT suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope FROM business.platform_suspension_events
+                    """SELECT suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope, correction_reason FROM business.platform_suspension_events
                        WHERE tenant_id = :tenant AND relationship_id = :relationship ORDER BY occurred_at, event"""
                 ),
                 {"tenant": str(tenant_id), "relationship": str(relationship_id)},

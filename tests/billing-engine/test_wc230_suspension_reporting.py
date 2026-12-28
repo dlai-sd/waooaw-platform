@@ -21,20 +21,20 @@ def context(role: str, purpose: str = PURPOSE):
     return SimpleNamespace(effective_role=role, purpose=purpose)
 
 
-def test_authentication_alone_is_not_authority_the_role_and_purpose_are_checked() -> None:
+def test_only_a_system_identity_bound_to_the_purpose_may_report_and_no_human_role_is_given_the_authority() -> None:
     assert authorised_role(context("SYSTEM"), "STARTED") == "SYSTEM"
-    assert authorised_role(context("pricing_admin"), "ENDED") == "PRICING_ADMIN"
-    for role in ("EMPLOYER", "PROFESSIONAL", ""):
+    assert authorised_role(context("system"), "ENDED") == "SYSTEM"
+    for role in ("PRICING_ADMIN", "FOUNDER", "EMPLOYER", "PROFESSIONAL", ""):
         with pytest.raises(ServiceAuthError):
             authorised_role(context(role), "STARTED")
     with pytest.raises(ServiceAuthError):
         authorised_role(context("SYSTEM", "someOtherPurpose"), "STARTED")
 
 
-def test_a_correction_is_for_the_operational_roles_only_a_system_report_cannot_void() -> None:
-    with pytest.raises(ServiceAuthError):
-        authorised_role(context("SYSTEM"), "VOIDED")
-    assert authorised_role(context("FOUNDER"), "VOIDED") == "FOUNDER"
+def test_a_correction_is_gated_for_every_caller_including_system() -> None:
+    for role in ("SYSTEM", "FOUNDER", "PRICING_ADMIN"):
+        with pytest.raises(ServiceAuthError):
+            authorised_role(context(role), "VOIDED")
 
 
 def _events(sid, hours: int, *extra):
