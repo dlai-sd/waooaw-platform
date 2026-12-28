@@ -77,8 +77,46 @@ public sealed record LessonRecord(
     string? Outcome,
     string? CreatedFromReconciliationId,
     DateTimeOffset CreatedAt,
-    bool Erased = false
+    bool Erased = false,
+    // WC229-R046: what is asserted about the lesson beyond its text. Each is present only when it was recorded; an absent one is absent, never a default, so a reader that
+    // needs it must treat the lesson as not established. Absent on a lesson with none, so an envelope without them keeps its hash.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] string? Kind = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? ValidUntil = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? CausalBasis = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? SupersededBy = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        IReadOnlyList<string>? ContradictedBy = null
 );
+
+/// <summary>One thing asserted about a lesson (WC229-R046). The names are closed; a value is a plain token, an instant, or another lesson's id.</summary>
+public sealed record LessonAssertion(
+    string LessonId,
+    string Assertion,
+    string Value,
+    DateTimeOffset RecordedAt
+);
+
+public static class LessonAssertions
+{
+    public const string Kind = "KIND";
+    public const string ValidUntil = "VALID_UNTIL";
+    public const string CausalBasis = "CAUSAL_BASIS";
+    public const string SupersededBy = "SUPERSEDED_BY";
+    public const string ContradictedBy = "CONTRADICTED_BY";
+}
 
 /// <summary>A lesson applied to a piece of work, written when the work was proposed (WC229-R047). The baseline is the result of the lesson's own reconciliation.</summary>
 public sealed record LessonApplicationRecord(
@@ -155,7 +193,10 @@ public sealed record LessonInput(
     string? Hypothesis,
     string? Outcome,
     string? ReconciliationId,
-    MatchIdentity? Identity = null
+    MatchIdentity? Identity = null,
+    string? Kind = null,
+    DateTimeOffset? ValidUntil = null,
+    string? CausalBasis = null
 );
 
 /// <summary>A result as the platform observed it. Only the platform builds one; there is no route for a skill to supply it.</summary>

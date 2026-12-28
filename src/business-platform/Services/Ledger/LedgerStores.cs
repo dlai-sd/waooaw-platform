@@ -125,6 +125,21 @@ public interface ILedgerStore
         CancellationToken ct
     );
 
+    /// <summary>Records one assertion about a lesson of this relationship (WC229-R046), once. False when the lesson is not one of this relationship's or the same assertion was already recorded.</summary>
+    Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
+
     /// <summary>Makes sure each of these corrections is an obligation to the owner (idempotent: one per successor). Returns how many were new.</summary>
     Task<int> EnsureCorrectionObligationsAsync(
         LedgerScope scope,
@@ -588,6 +603,49 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
             }
             return Task.FromResult(added);
         }
+    }
+
+    private readonly List<(LedgerScope Scope, LessonAssertion Row)> assertions = [];
+
+    public Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            if (
+                !lessons.Any(pair => pair.Scope == scope && pair.Row.LessonId == lessonId)
+                || assertions.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Row.LessonId == lessonId
+                    && pair.Row.Assertion == assertion
+                    && pair.Row.Value == value
+                )
+            )
+                return Task.FromResult(false);
+            assertions.Add((scope, new LessonAssertion(lessonId, assertion, value, at)));
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<LessonAssertion>>(
+                assertions
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Row)
+                    .OrderBy(row => row.RecordedAt)
+                    .ToArray()
+            );
     }
 
     public Task<IReadOnlyList<LessonApplicationRecord>> LessonApplicationsAsync(
@@ -1391,6 +1449,66 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                     added += await insert.ExecuteNonQueryAsync(ct);
                 }
                 return added;
+            },
+            ct
+        );
+
+    public Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                // Only a lesson of this relationship is asserted about: row security hides every other relationship's lessons from the select.
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_lesson_assertions (tenant_id, relationship_id, lesson_id, assertion, assertion_value, recorded_at) "
+                        + "SELECT @t, @r, lesson_id, @assertion, @value, @at FROM business.ledger_lessons WHERE tenant_id=@t AND relationship_id=@r AND lesson_id=@id "
+                        + "ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("id", lessonId);
+                insert.Parameters.AddWithValue("assertion", assertion);
+                insert.Parameters.AddWithValue("value", value);
+                insert.Parameters.AddWithValue("at", at);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyList<LessonAssertion>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT lesson_id, assertion, assertion_value, recorded_at FROM business.ledger_lesson_assertions WHERE tenant_id=@t AND relationship_id=@r ORDER BY recorded_at, lesson_id",
+                    scope
+                );
+                var rows = new List<LessonAssertion>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows.Add(
+                        new LessonAssertion(
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            reader.GetString(2),
+                            reader.GetFieldValue<DateTimeOffset>(3)
+                        )
+                    );
+                return rows;
             },
             ct
         );

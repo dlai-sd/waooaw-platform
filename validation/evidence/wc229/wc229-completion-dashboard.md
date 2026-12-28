@@ -7,6 +7,17 @@ claim: **no story is qualified**. "Unit verified" means deterministic Docker tes
 Effort figures are **UNAPPROVED engineer-day estimates** (one engineer, Docker only, including tests, gates and register upkeep); they carry no commitment and will be
 replaced by measured burn.
 
+## 00. Execution mode (Founder direction 2026-12-28): implementation first, verification consolidated
+
+Implementation completeness and verification completeness are tracked separately and the dashboard statistics below are not pursued during implementation. Since this direction no test, regression or quality-gate suite has been executed (one compile of the Business Platform with warnings as errors, which passed, is the only check). Code and tests authored in this phase and **not yet executed**: customer escalation controls (portal action, documented WhatsApp control word, floor alert, web component), hire-ended notice, refund processing cost record, lesson assertions (record, relate, serve, export), plus the notice v2 wording.
+
+| Track | Remaining effort (my unapproved estimate, engineer-days) |
+|---|---|
+| Productive implementation of dependency-cleared work (version-pin stamping, essential-capability declaration, P5.2 person facts, P1 to P3 live-figure wiring, P6.1 shared cost and grant writer, WC-230 call sites and top-up persistence, termination handling of scheduled slots, learning serving of the remaining metadata, creative digest binding, disclosure) | about 24 |
+| Consolidated verification (all suites, quality gates, real-PostgreSQL scripts, web gate) | about 4 |
+| Defect correction from consolidated verification (three real defects were found in about twenty earlier verification runs, so allow for roughly ten across the deferred batch) | about 8 |
+| Total | about 36 (down from about 40; the saving is the avoided per-increment verification overhead, not less scope) |
+
 ## 0. Progress since the baseline (bdefb77f4)
 
 | Milestone | Stories moved | Effort re-estimate |

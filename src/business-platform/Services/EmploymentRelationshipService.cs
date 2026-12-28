@@ -119,6 +119,7 @@ public sealed class EmploymentRelationshipService
     private readonly ILogger<EmploymentRelationshipService> _logger;
     private readonly IPlatformAccountGateway? _platformAccounts;
     private readonly IProviderConnectionPurge? _connectionPurge;
+    private readonly IServiceProvider? _services;
     private readonly IEmploymentPinWriter? _pinWriter;
 
     public EmploymentRelationshipService(
@@ -127,9 +128,11 @@ public sealed class EmploymentRelationshipService
         ILogger<EmploymentRelationshipService> logger,
         IPlatformAccountGateway? platformAccounts = null,
         IProviderConnectionPurge? connectionPurge = null,
-        IEmploymentPinWriter? pinWriter = null
+        IEmploymentPinWriter? pinWriter = null,
+        IServiceProvider? services = null
     )
     {
+        _services = services;
         _dbFactory = dbFactory;
         _constitutionalGateway = constitutionalGateway;
         _logger = logger;
@@ -969,13 +972,51 @@ public sealed class EmploymentRelationshipService
 
         await db.SaveChangesAsync(cancellationToken);
         if (targetState == EmploymentRelationshipState.Terminated)
+        {
             await PurgeConnectionsAfterTerminationAsync(
                 db,
                 tenantId,
                 relationshipId,
                 cancellationToken
             );
+            await TellOwnerHireEndedAsync(tenantId, relationshipId, cancellationToken);
+        }
         return relationship;
+    }
+
+    /// <summary>
+    /// The platform's own notice that the hire has ended. Resolved when needed so the employment service does not depend on the conversation stack, and best
+    /// effort: the termination is already committed and the notice never changes it. It states only what the lifecycle already guarantees (nothing new is produced,
+    /// scheduled or published, and a stopped relationship cannot publish what was scheduled); it makes no retention, export or refund promise.
+    /// </summary>
+    private async Task TellOwnerHireEndedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            if (
+                _services?.GetService(typeof(PlatformNotices.IPlatformNotices))
+                is PlatformNotices.IPlatformNotices notices
+            )
+                await notices.PostOnceAsync(
+                    tenantId,
+                    relationshipId,
+                    PlatformNotices.PlatformNoticeKinds.HireEnded,
+                    relationshipId.ToString("N"),
+                    cancellationToken
+                );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.LogWarning(
+                "The hire-ended notice was not posted: relationship={RelationshipId} reason={Reason}",
+                relationshipId,
+                exception.GetType().Name
+            );
+        }
     }
 
     /// <summary>

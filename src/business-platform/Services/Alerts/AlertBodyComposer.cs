@@ -128,6 +128,15 @@ public static partial class AlertBodyComposer
                 _ =>
                     "Something that may affect someone's safety needs your attention now. Open the alert to see what to do.",
             },
+            AlertSignals.EscalationRequested => language switch
+            {
+                Hindi =>
+                    "आपने मदद माँगी है। यह अनुरोध आपके खाते में एक ज़रूरी अलर्ट के रूप में दर्ज है। इससे आपकी कोई सीमा या मंज़ूरी नहीं बदली है।",
+                Marathi =>
+                    "तुम्ही मदत मागितली आहे. ही विनंती तुमच्या खात्यात एक तातडीचा अलर्ट म्हणून नोंदवली आहे. यामुळे तुमची कोणतीही मर्यादा किंवा मंजुरी बदललेली नाही.",
+                _ =>
+                    "You asked for help. The request is recorded as an urgent alert in your account. It does not change any limit or approval.",
+            },
             AlertSignals.ExecutionSlipped => Slipped(language, titles, shown),
             AlertSignals.ConnectionAction => language switch
             {

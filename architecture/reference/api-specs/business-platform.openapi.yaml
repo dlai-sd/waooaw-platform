@@ -1834,6 +1834,31 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /api/v1/employment/relationships/{relationshipId}/escalation:
+    post:
+      tags: [Employment]
+      summary: Ask for help
+      description: >-
+        The customer's explicit request for help. It raises a floor-class alert in the account through the existing alert policy and nothing else: no model call,
+        no professional capacity used, no limit lifted, no work authorised, and no promise that a person will contact the customer. Not found unless
+        Escalation:Enabled is true.
+      operationId: requestEscalation
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The request was raised
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [raised]
+                properties:
+                  raised: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/employment/relationships/{relationshipId}/expert-name:
     parameters:
       - $ref: "#/components/parameters/RelationshipId"

@@ -16,6 +16,7 @@ public enum PlanCommandKind
     Confirm,
     SecureOnly,
     EmploymentControl,
+    Escalate,
 }
 
 /// <summary>What a customer asked for on WhatsApp about the plan. A decision always names the item number and its version.</summary>
@@ -139,6 +140,11 @@ public static partial class WhatsAppPlanCommands
     )]
     private static partial Regex EmploymentControlPattern();
 
+    // The documented control word for asking for help, like STOP and EMERGENCY STOP: that exact word and nothing else. It is a control the customer invokes, never an interpretation of what a
+    // free-text message means (that is the professional's judgement, through the intelligence mesh).
+    [GeneratedRegex(@"^ESCALATE$", RegexOptions.CultureInvariant)]
+    private static partial Regex EscalatePattern();
+
     public static string LanguageOf(string text)
     {
         var devanagari = text.Any(character => character is >= '\u0900' and <= '\u097F');
@@ -184,6 +190,8 @@ public static partial class WhatsAppPlanCommands
             );
         if (EmploymentControlPattern().IsMatch(normalized))
             return new PlanCommand(PlanCommandKind.EmploymentControl, language);
+        if (EscalatePattern().IsMatch(normalized))
+            return new PlanCommand(PlanCommandKind.Escalate, language);
         if (SecureOnlyPattern().IsMatch(normalized))
             return new PlanCommand(PlanCommandKind.SecureOnly, language);
         if (
@@ -247,6 +255,14 @@ public sealed class WhatsAppPlanChannel(
             if (request.Command.Kind == PlanCommandKind.EmploymentControl)
                 return Reply(
                     PlanText.EmploymentControl(language),
+                    await LinkAsync(context, null, ct),
+                    "SECURE_PORTAL_REQUIRED",
+                    false
+                );
+            // Without the escalation service configured the request is still answered at once: it points to the portal and says nothing was raised.
+            if (request.Command.Kind == PlanCommandKind.Escalate)
+                return Reply(
+                    PlanText.EscalationUnavailable(language),
                     await LinkAsync(context, null, ct),
                     "SECURE_PORTAL_REQUIRED",
                     false
@@ -476,6 +492,22 @@ internal static class PlanText
             "I need you to confirm your business profile before I can plan. Please do it in the workbench.",
             "योजना बनाने से पहले मुझे आपके व्यवसाय की प्रोफ़ाइल की पुष्टि चाहिए। कृपया वर्कबेंच में करें।",
             "योजना करण्यापूर्वी मला तुमच्या व्यवसाय प्रोफाइलची पुष्टी हवी आहे. कृपया वर्कबेंचमध्ये करा."
+        );
+
+    public static string Escalated(string language) =>
+        Pick(
+            language,
+            "Your request for help is recorded and raised as an urgent alert in your account. It does not change any limit or approval, and no work is started by it. To stop all work at once, reply EMERGENCY STOP.",
+            "आपकी मदद की माँग दर्ज हो गई है और आपके खाते में ज़रूरी अलर्ट के रूप में उठाई गई है। इससे कोई सीमा या मंज़ूरी नहीं बदलती और कोई काम शुरू नहीं होता। सब काम तुरंत रोकने के लिए लिखें: EMERGENCY STOP",
+            "तुमची मदतीची विनंती नोंदवली आहे आणि तुमच्या खात्यात तातडीचा अलर्ट म्हणून उठवली आहे. यामुळे कोणतीही मर्यादा किंवा मंजुरी बदलत नाही आणि कोणतेही काम सुरू होत नाही. सर्व काम लगेच थांबवण्यासाठी लिहा: EMERGENCY STOP"
+        );
+
+    public static string EscalationUnavailable(string language) =>
+        Pick(
+            language,
+            "Your request for help could not be raised from here. Nothing was changed. Please use the secure portal. To stop all work at once, reply EMERGENCY STOP.",
+            "आपकी मदद की माँग यहाँ से दर्ज नहीं हो सकी। कुछ नहीं बदला। कृपया सुरक्षित पोर्टल का उपयोग करें। सब काम तुरंत रोकने के लिए लिखें: EMERGENCY STOP",
+            "तुमची मदतीची विनंती येथून नोंदवता आली नाही. काहीही बदललेले नाही. कृपया सुरक्षित पोर्टल वापरा. सर्व काम लगेच थांबवण्यासाठी लिहा: EMERGENCY STOP"
         );
 
     public static string EmploymentControl(string language) =>

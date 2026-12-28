@@ -489,4 +489,115 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
             }
         }
     }
+
+    [Fact]
+    public async Task LessonMetadataIsServedOnlyWhenRecordedAndALaterLessonCanSupersedeOrContradict()
+    {
+        // Authored with the implementation; executed in the consolidated verification phase (WC229-R046).
+        var scope = NewScope();
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var ledger = Service(store);
+        await Predict(ledger, scope, "k1");
+        var baseline = await Result(ledger, scope, "base", value: 11m);
+        var identity = Identity with { Metric = "weekly_enquiries", Unit = "enquiries" };
+        LessonInput Input(
+            string text,
+            string? kind = null,
+            string? basis = null,
+            DateTimeOffset? until = null
+        ) =>
+            new(
+                "marketing.plan",
+                text,
+                null,
+                null,
+                baseline.Reconciliation!.ReconciliationId,
+                identity,
+                kind,
+                until,
+                basis
+            );
+        var plain = await ledger.RecordLessonAsync(scope, Input("a plain lesson"), "p1", default);
+        var rich = await ledger.RecordLessonAsync(
+            scope,
+            Input(
+                "a described lesson",
+                "PERFORMANCE_HYPOTHESIS",
+                "CONTROLLED_COMPARISON",
+                At.AddDays(90)
+            ),
+            "r1",
+            default
+        );
+        var later = await ledger.RecordLessonAsync(scope, Input("a later lesson"), "l1", default);
+        Assert.True(
+            await ledger.RelateLessonsAsync(
+                scope,
+                scope.RelationshipId,
+                rich.LessonId,
+                LessonAssertions.ContradictedBy,
+                later.LessonId,
+                default
+            )
+        );
+        Assert.False(
+            await ledger.RelateLessonsAsync(
+                scope,
+                scope.RelationshipId,
+                rich.LessonId,
+                LessonAssertions.ContradictedBy,
+                later.LessonId,
+                default
+            )
+        );
+
+        var served = (
+            await ledger.ContextAsync(scope, scope.RelationshipId, "marketing.plan", default)
+        ).Lessons;
+
+        var unmarked = served.Single(row => row.LessonId == plain.LessonId);
+        Assert.Null(unmarked.Kind); // an absent assertion is absent, never a default
+        Assert.Null(unmarked.ValidUntil);
+        Assert.Null(unmarked.ContradictedBy);
+        var described = served.Single(row => row.LessonId == rich.LessonId);
+        Assert.Equal("PERFORMANCE_HYPOTHESIS", described.Kind);
+        Assert.Equal("CONTROLLED_COMPARISON", described.CausalBasis);
+        Assert.Equal(At.AddDays(90), described.ValidUntil);
+        Assert.Equal([later.LessonId], described.ContradictedBy);
+
+        await Assert.ThrowsAsync<LedgerException>(() =>
+            ledger.RecordLessonAsync(scope, Input("bad kind", "not a token"), "b1", default)
+        );
+        await Assert.ThrowsAsync<LedgerException>(() =>
+            ledger.RelateLessonsAsync(
+                scope,
+                scope.RelationshipId,
+                rich.LessonId,
+                LessonAssertions.ContradictedBy,
+                "ls_unknown000001",
+                default
+            )
+        );
+        await Assert.ThrowsAsync<LedgerException>(() =>
+            ledger.RelateLessonsAsync(
+                scope,
+                scope.RelationshipId,
+                rich.LessonId,
+                LessonAssertions.SupersededBy,
+                rich.LessonId,
+                default
+            )
+        );
+        var other = NewScope();
+        Assert.False(
+            await store.AddLessonAssertionAsync(
+                other,
+                rich.LessonId,
+                LessonAssertions.Kind,
+                "FOREIGN",
+                At,
+                default
+            )
+        ); // another relationship's lesson is never asserted about
+    }
 }

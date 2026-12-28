@@ -122,6 +122,13 @@ public sealed class ImprovementLedgerService(
         "^[A-Za-z0-9_.-]{1,100}$",
         RegexOptions.Compiled
     );
+
+    /// <summary>A kind or a causal basis is a closed-vocabulary token, not prose: the words are the professional definition's, this only keeps the shape.</summary>
+    private static readonly Regex AssertionToken = new(
+        "^[A-Z][A-Z0-9_]{1,39}$",
+        RegexOptions.CultureInvariant
+    );
+
     private static readonly Regex MetricPattern = new(
         "^[a-z][a-z0-9_]{1,63}$",
         RegexOptions.Compiled
@@ -222,6 +229,8 @@ public sealed class ImprovementLedgerService(
             || (input.Outcome is not null && !OperationVocabulary.IsPlainText(input.Outcome, 300))
             || !OperationVocabulary.IsPlainText(idempotencyKey, 120)
             || !ValidIdentity(input.Identity)
+            || (input.Kind is not null && !AssertionToken.IsMatch(input.Kind))
+            || (input.CausalBasis is not null && !AssertionToken.IsMatch(input.CausalBasis))
         )
             throw new LedgerException(LedgerErrors.LessonInvalid);
         if (
@@ -242,7 +251,114 @@ public sealed class ImprovementLedgerService(
         );
         if (await store.AddLessonAsync(scope, row, ct) && input.Identity is not null)
             await store.AddIdentityAsync(scope, "lesson", row.LessonId, input.Identity, ct);
+        var at = clock.GetUtcNow();
+        if (input.Kind is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.Kind,
+                input.Kind,
+                at,
+                ct
+            );
+        if (input.ValidUntil is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.ValidUntil,
+                input.ValidUntil.Value.UtcDateTime.ToString("O"),
+                at,
+                ct
+            );
+        if (input.CausalBasis is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.CausalBasis,
+                input.CausalBasis,
+                at,
+                ct
+            );
         return row;
+    }
+
+    /// <summary>
+    /// A later lesson supersedes or contradicts an earlier one (WC229-R046). Both are lessons of this relationship; a lesson cannot relate to itself; the relation is
+    /// recorded once and never undone, and the earlier lesson's text is untouched. The reader decides what a superseded or contradicted lesson is worth.
+    /// </summary>
+    public async Task<bool> RelateLessonsAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        string earlierLessonId,
+        string relation,
+        string laterLessonId,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.lesson-relation");
+        if (
+            relation is not (LessonAssertions.SupersededBy or LessonAssertions.ContradictedBy)
+            || earlierLessonId == laterLessonId
+        )
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        var known = (await store.LessonsAsync(scope, ct)).Select(row => row.LessonId).ToHashSet();
+        if (!known.Contains(earlierLessonId) || !known.Contains(laterLessonId))
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        return await store.AddLessonAssertionAsync(
+            scope,
+            earlierLessonId,
+            relation,
+            laterLessonId,
+            clock.GetUtcNow(),
+            ct
+        );
+    }
+
+    /// <summary>The lessons with what is asserted about each laid on them; a lesson with no assertion is returned unchanged.</summary>
+    private async Task<IReadOnlyList<LessonRecord>> WithAssertionsAsync(
+        LedgerScope scope,
+        IReadOnlyList<LessonRecord> lessons,
+        CancellationToken ct
+    )
+    {
+        var assertions = (await store.LessonAssertionsAsync(scope, ct))
+            .GroupBy(row => row.LessonId, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
+        return lessons
+            .Select(lesson =>
+            {
+                if (!assertions.TryGetValue(lesson.LessonId, out var rows))
+                    return lesson;
+                string? Single(string name) =>
+                    rows.Where(row => row.Assertion == name)
+                        .OrderBy(row => row.RecordedAt)
+                        .Select(row => row.Value)
+                        .FirstOrDefault();
+                var until = Single(LessonAssertions.ValidUntil);
+                var contradicted = rows.Where(row =>
+                        row.Assertion == LessonAssertions.ContradictedBy
+                    )
+                    .Select(row => row.Value)
+                    .ToArray();
+                return lesson with
+                {
+                    Kind = Single(LessonAssertions.Kind),
+                    ValidUntil =
+                        until is not null
+                        && DateTimeOffset.TryParse(
+                            until,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            System.Globalization.DateTimeStyles.AssumeUniversal,
+                            out var parsed
+                        )
+                            ? parsed
+                            : null,
+                    CausalBasis = Single(LessonAssertions.CausalBasis),
+                    SupersededBy = Single(LessonAssertions.SupersededBy),
+                    ContradictedBy = contradicted.Length == 0 ? null : contradicted,
+                };
+            })
+            .ToArray();
     }
 
     // ───────────────────────── results (from the platform's own events) ─────────────────────────
@@ -846,7 +962,7 @@ public sealed class ImprovementLedgerService(
             .ToArray();
         return new LedgerContext(
             skill,
-            lessons,
+            await WithAssertionsAsync(scope, lessons, ct),
             reconciled,
             new LedgerCalibration(reconciled.Length, reconciled.Count(row => row.InRange)),
             logical.Values.Count(row => row.PredictionMissing)

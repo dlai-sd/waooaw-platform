@@ -72,6 +72,9 @@ public static class AlertSignals
     public const string WeeklyNote = "WEEKLY_NOTE";
     public const string Nudge = "NUDGE";
     public const string FigureCorrected = "FIGURE_CORRECTED";
+
+    /// <summary>The owner explicitly asked for help (P6.9). Floor class: it is never muted, and the policy's own ladder decides who else sees it.</summary>
+    public const string EscalationRequested = "ESCALATION_REQUESTED";
 }
 
 /// <summary>What the policy fixes for one declared signal: the class, the category and the event family it folds into.</summary>
@@ -228,6 +231,11 @@ public static class AlertPolicy
                 "APPROVAL_DIGEST"
             ),
             [AlertSignals.SafetyConcern] = new(AlertClasses.Floor, "SAFETY", "SAFETY"),
+            [AlertSignals.EscalationRequested] = new(
+                AlertClasses.Floor,
+                "ESCALATION",
+                "ESCALATION"
+            ),
             [AlertSignals.ExecutionSlipped] = new(
                 AlertClasses.AtRisk,
                 "EXECUTION",

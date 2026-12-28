@@ -699,6 +699,19 @@ builder.Services.AddScoped<
     WhatsAppRegistrationEvidenceGateway
 >();
 builder.Services.AddScoped<WhatsAppJourneyService>();
+
+// The customer's explicit request for help (P6.9); off unless Escalation:Enabled is true, so activation stays a separate decision.
+if (
+    string.Equals(
+        builder.Configuration["Escalation:Enabled"],
+        "true",
+        StringComparison.OrdinalIgnoreCase
+    )
+)
+    builder.Services.AddScoped<
+        Waooaw.BusinessPlatform.Services.PlatformNotices.IOwnerEscalation,
+        Waooaw.BusinessPlatform.Services.PlatformNotices.OwnerEscalationService
+    >();
 builder.Services.AddScoped<WhatsAppGuestSessionService>();
 builder.Services.AddScoped<WhatsAppRelationshipStopAcknowledgementService>();
 builder

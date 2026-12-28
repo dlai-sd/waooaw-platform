@@ -254,3 +254,32 @@ def test_platform_suspension_events_are_recorded_once_and_the_credit_due_is_read
         ).refunded_fee_paise == 0  # reading the credit issues nothing
 
     _run(body)
+
+
+def test_a_refund_processing_cost_is_recorded_once_unknown_is_not_zero_and_a_replay_keeps_the_first_amount() -> None:
+    """Authored with the implementation; executed in the consolidated verification phase (WC230-R007)."""
+    from payment.refund_processing_cost import (
+        RefundProcessingCostError,
+        record_refund_processing_cost,
+        refund_processing_cost_paise,
+    )
+
+    async def body(session) -> None:
+        adjustment, tenant, relationship = uuid4(), uuid4(), uuid4()
+        assert await refund_processing_cost_paise(session, adjustment) is None  # unknown is not zero
+        assert await record_refund_processing_cost(
+            session, adjustment_id=adjustment, tenant_id=tenant, relationship_id=relationship, cost_paise=236, cost_source="provider statement"
+        )
+        assert not await record_refund_processing_cost(
+            session, adjustment_id=adjustment, tenant_id=tenant, relationship_id=relationship, cost_paise=999, cost_source="again"
+        )
+        assert await refund_processing_cost_paise(session, adjustment) == 236  # the first amount stands
+        with pytest.raises(RefundProcessingCostError):
+            await record_refund_processing_cost(
+                session, adjustment_id=uuid4(), tenant_id=tenant, relationship_id=relationship, cost_paise=-1, cost_source="x"
+            )
+        with pytest.raises(RefundProcessingCostError):
+            await record_refund_processing_cost(
+                session, adjustment_id=uuid4(), tenant_id=tenant, relationship_id=relationship, cost_paise=1, cost_source=" "
+            )
+    _run(body)

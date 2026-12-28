@@ -14,6 +14,9 @@ public static class PlatformNoticeKinds
 
     /// <summary>The conversation allowance is spent and replies now come from the bounded continuity reserve (ADR-074 Amendment 1 decision 1).</summary>
     public const string ContinuityActive = "CONTINUITY_ACTIVE";
+
+    /// <summary>The hire has ended at the customer's request (P6.6). Said once, when the relationship becomes Terminated.</summary>
+    public const string HireEnded = "HIRE_ENDED";
 }
 
 /// <summary>One catalogue row: the fixed words, their version and the dialogue act. Composition is a lookup; nothing is generated.</summary>
@@ -34,18 +37,24 @@ public static class PlatformNoticeCatalogue
     [
         new(
             PlatformNoticeKinds.AllowanceExhausted,
-            1,
+            2,
             "DISCLOSE_LIMITATION",
             "Your professional has used its conversation allowance for this period, so it cannot reply in conversation for now. You can still stop messages, "
-                + "use the emergency stop, pause, resume or end the hire, approve or reject what is waiting for you, and check status at any time. Conversation resumes "
-                + "when the allowance renews."
+                + "use the emergency stop, pause, resume or end the hire, approve or reject what is waiting for you, and check status at any time. To ask for help, use Ask for help in your account, or reply ESCALATE on WhatsApp. Conversation "
+                + "resumes when the allowance renews."
         ),
         new(
             PlatformNoticeKinds.ContinuityActive,
-            1,
+            2,
             "DISCLOSE_LIMITATION",
             "Your professional has used its usual conversation allowance for this period. Until it renews, replies are shorter and limited to essential help. "
-                + "Your controls and approvals are not affected."
+                + "Your controls and approvals are not affected, and you can ask for help in your account or by replying ESCALATE on WhatsApp."
+        ),
+        new(
+            PlatformNoticeKinds.HireEnded,
+            1,
+            "INFORM",
+            "Your hire has ended as you asked. Nothing new will be produced, scheduled or published, and posts that were scheduled will not go out."
         ),
     ];
 
