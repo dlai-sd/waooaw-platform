@@ -67,8 +67,11 @@ HISTORY_WHY = frozenset(
 )  # why the selector chose an item: for tests and telemetry, never sent to the model
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
+TRIGGER_KINDS = frozenset({"OBSERVATION_RESULT", "EXECUTION_RESULT", "BUSINESS_EVENT", "LEARNED_EVIDENCE", "SCHEDULER_TICK"})  # an owner turn names none: it has the owner's words
+_TRIGGER_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{3,63}")
 REQUEST_KEYS = frozenset(
     {
+        "trigger",
         "schema",
         "professional",
         "relationshipRef",
@@ -265,6 +268,7 @@ class ReasoningRequestBuilder:
         steps_left: int,
         allowance_left_paise: int,
         refused: Sequence[str] = (),
+        trigger: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         tokens = ContactTokens(inputs.contacts)
         detected = detect_script(inputs.owner_said, language)
@@ -384,6 +388,13 @@ class ReasoningRequestBuilder:
         ]
         if wanted:
             request["figuresWanted"] = wanted
+        if trigger is not None:
+            # Reasoning may start from something other than an owner turn (a scheduled observation, an execution result, a business event, learned evidence). The trigger is a closed
+            # kind and an identifier of the platform record, never free text; absent, the request is exactly what it was.
+            kind, ref = str(trigger.get("kind")), str(trigger.get("ref"))
+            if kind not in TRIGGER_KINDS or not _TRIGGER_REF.fullmatch(ref):
+                raise ValueError("REASONING_TRIGGER_INVALID")
+            request["trigger"] = {"kind": kind, "ref": ref}
         assert set(request) <= REQUEST_KEYS
         return request
 

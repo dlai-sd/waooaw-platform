@@ -94,3 +94,18 @@ Recorded once here so that every later session and every compaction recovers the
 | EM10 | Own the complete outcome. Continue autonomously across authorised stories, integrations and dependencies; working professional capabilities come before isolated modules, documentation or PR administration. |
 
 Standing direction of the same date: pull request 769 stays a draft; no PR preparation, preflight, final author review or history rewriting during implementation; the PR is prepared once, against the final candidate.
+
+## 11. Architectural clarification: the professional intelligence mesh (Founder, 2026-12-28)
+
+Observe, Reason, Plan, Act, Measure and Learn are interconnected professional capabilities, not mandatory sequential stages. The target is an AI-native professional intelligence mesh: free-form, context-driven reasoning with governed execution. Deterministic governance (approval, consent, capacity, financial controls) stays mandatory; the architecture stays profession-neutral and LLM-agnostic; no parallel orchestration engine is introduced.
+
+Assessment of the existing mesh against that requirement (2026-12-28, from the code):
+
+| Requirement | Finding | Disposition |
+|---|---|---|
+| Dynamic discovery, selection and composition of capabilities from goals, context, evidence, expertise | MET. The model chooses among `eligibleCapabilities` (declared and passing the employed policy); `requires` is only a hard prerequisite; discovery, readiness and expertise selection are data-driven. | None. |
+| Capabilities revisited, skipped, combined or invoked independently | MET. The planner steps freely within its step limits; replanning keeps completed work (`skill_planning`, `composition`). | None. |
+| Conversations, scheduled observations, execution results, business events and learned evidence can each trigger reasoning | GAP (genuine). The planner's `Wake` already carries a kind, but the employed side constructs only `OWNER_TURN`; `EmployedLoopRuntime.run` requires owner words (`NO_OWNER_WORDS`); the proactive wake is a deterministic cycle and a nudge, not model reasoning. Foundation now added: closed trigger kinds, `employed_event_wake`, and an optional `trigger` (closed kind plus a platform record id) in the reasoning request. | PARTIAL. Open: an employed event entry that reuses `run` rather than a second engine; emitters that raise a wake from the observation result, execution result, business event and learned-evidence records; the reasoner layer text that tells the model what a trigger means (a layer revision, evaluation-gated, paid); the governed way the outcome reaches the owner (proposal for approval, or a platform notice under consent and mute, never a conversational reply). |
+| Plans and assignments are products of professional judgement, not substitutes | REFRAMED. `assignments.v1.json` and `assignment_recovery` are now declared advisory (a lens for the recovery rule on steps the professional chose); a test fails if any planner, loop or intelligence module reads them. The capacity plan is governance over a plan the professional proposes. | Done. |
+| Deterministic governance remains mandatory | MET. Approval-time and dispatch-time policy, consent checks, capacity and cost ceilings, the stop fence. | None. |
+| Profession-neutral and LLM-agnostic | MET for the intelligence package: no module names a model provider (a test now guards it); profession content lives in DMA contracts and the shared engines take data. | Guarded by test. |
