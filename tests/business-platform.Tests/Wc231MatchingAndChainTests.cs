@@ -450,6 +450,24 @@ public sealed class Wc231MatchingAndChainTests
     }
 
     [Fact]
+    public async Task The_independent_lessons_are_served_with_the_identity_they_were_learned_under_and_a_lesson_without_one_has_none()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var recorded = await ledger.RecordResultAsync(Scope, Result("ind", 15m, Identity()), default);
+        var reconciliation = recorded.Reconciliation!.ReconciliationId;
+        var learned = new MatchIdentity("goal_a", 1, "all customers", null, null, null, Metric, "enquiries");
+        await ledger.RecordLessonAsync(Scope, new LessonInput("marketing.plan", "Reels on weekdays worked", null, null, reconciliation, learned), "l1", default);
+        await ledger.RecordLessonAsync(Scope, new LessonInput("marketing.plan", "An older note with no identity", null, null, reconciliation), "l2", default);
+
+        var served = await ledger.IndependentLessonsWithIdentityAsync(Scope, Relationship, 10, default);
+
+        Assert.Equal(2, served.Count);
+        Assert.Equal("goal_a", served.Single(pair => pair.Lesson.Text.StartsWith("Reels", StringComparison.Ordinal)).Identity!.GoalId);
+        Assert.Null(served.Single(pair => pair.Lesson.Text.StartsWith("An older", StringComparison.Ordinal)).Identity);
+    }
+
+    [Fact]
     public async Task A_lesson_applies_only_to_the_goal_revision_population_metric_and_unit_it_was_learned_on()
     {
         var ledger = Ledger();

@@ -37,7 +37,7 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
-from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
+from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_from_ledger, verified_citations
 from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
@@ -441,6 +441,10 @@ class EmployedLoopRuntime:
             except Exception:
                 snapshot = {}
             inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
+        # Only a lesson learned under an active goal may change the next work; none is applied by assumption (WC229-R022).
+        lessons, not_applicable = applicable_to_goals(lessons, inputs.goals)
+        if not_applicable:
+            unavailable.append("LESSONS_NOT_APPLICABLE")
         return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
 
     def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:

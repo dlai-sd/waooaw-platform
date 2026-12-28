@@ -143,6 +143,7 @@ def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> C
                 "skillId": row.get("skill"),
                 "derivation": "INDEPENDENT",
                 **({"createdFromReconciliationId": reference.removeprefix("ledger:")} if reference.startswith("ledger:") else {}),
+                **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
             }
         )
 

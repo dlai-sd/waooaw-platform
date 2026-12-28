@@ -57,9 +57,43 @@ def lessons_from_ledger(answer: Mapping[str, Any], relationship_id: str, skill: 
                 "line": text,
                 "skill": applies,
                 "evidenceRef": f"ledger:{reconciliation}" if reconciliation else f"ledger:{lesson_id}",
+                **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
             }
         )
     return lessons[:MAXIMUM_LESSONS]
+
+
+def _same(a: Any, b: Any) -> bool:
+    return str(a).strip().casefold() == str(b).strip().casefold()
+
+
+def lesson_applies(lesson: Mapping[str, Any], goal: Mapping[str, Any]) -> bool:
+    """Whether a lesson was learned under this goal: the goal, its revision, the metric, and the unit and population where the lesson states them. Nothing is assumed
+    for a field the goal does not state: a lesson that states a unit or population the goal does not carry does not apply, and a lesson with no identity cannot be shown
+    to apply to any goal (WC229-R022)."""
+    identity = lesson.get("identity")
+    if not isinstance(identity, Mapping):
+        return False
+    if not identity.get("goalRef") or not _same(identity["goalRef"], goal.get("id")):
+        return False
+    if identity.get("goalRevision") is not None and (goal.get("revision") is None or not _same(identity["goalRevision"], goal["revision"])):
+        return False
+    if not identity.get("metric") or not goal.get("measure") or not _same(identity["metric"], goal["measure"]):
+        return False
+    for name, goal_field in (("unit", "unit"), ("population", "population")):
+        if identity.get(name) and (not goal.get(goal_field) or not _same(identity[name], goal[goal_field])):
+            return False
+    return True
+
+
+def applicable_to_goals(lessons: Sequence[Mapping[str, Any]], goals: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """The lessons that apply to at least one active goal, and how many were withheld. With no active goal nothing is filtered: the lessons are then the relationship's
+    general ones and the existing behaviour stands; once a goal is active, only a lesson learned under it may change the next work."""
+    active = [goal for goal in goals if isinstance(goal, Mapping)]
+    if not active:
+        return [dict(lesson) for lesson in lessons], 0
+    kept = [dict(lesson) for lesson in lessons if any(lesson_applies(lesson, goal) for goal in active)]
+    return kept, len(lessons) - len(kept)
 
 
 def corrections_from_facts(entries: Sequence[Mapping[str, Any]], relationship_id: str | None = None) -> list[dict[str, Any]]:
@@ -113,6 +147,8 @@ def verified_citations(cited: Sequence[str], citable: Collection[str]) -> list[s
 
 
 __all__ = [
+    "applicable_to_goals",
+    "lesson_applies",
     "AGENT_STATED",
     "CORRECTION_PREFIX",
     "INDEPENDENT",

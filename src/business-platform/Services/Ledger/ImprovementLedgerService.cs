@@ -871,6 +871,24 @@ public sealed class ImprovementLedgerService(
             .ToArray();
     }
 
+    /// <summary>
+    /// The same lessons as <see cref="IndependentLessonsAsync"/>, each with the identity it was learned under (goal, revision, metric, unit, population), or none for a
+    /// lesson recorded without one. A reader decides applicability from this; the identity is never invented for a lesson that has none (WC229-R022).
+    /// </summary>
+    public async Task<IReadOnlyList<(LessonRecord Lesson, MatchIdentity? Identity)>> IndependentLessonsWithIdentityAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        int take,
+        CancellationToken ct
+    )
+    {
+        var lessons = await IndependentLessonsAsync(scope, requestedRelationshipId, take, ct);
+        var identities = await store.IdentitiesAsync(scope, ct);
+        return lessons
+            .Select(lesson => (lesson, identities.GetValueOrDefault($"lesson:{lesson.LessonId}")))
+            .ToArray();
+    }
+
     /// <summary>The change against the owner's baseline, or <c>not_enough_data</c>. Below the minimum days of measured results, or without a baseline, no score exists.</summary>
     public async Task<ImprovementScore> ScoreAsync(
         LedgerScope scope,

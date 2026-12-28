@@ -52,7 +52,20 @@ public sealed record SnapshotLesson(
     string Line,
     string Skill,
     string? EvidenceRef,
-    string Derivation
+    string Derivation,
+    // WC229-R022: what the lesson was learned under, so the runtime applies it only to the active goal it matches. Absent for a lesson recorded without an identity.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        SnapshotLessonIdentity? Identity = null
+);
+
+public sealed record SnapshotLessonIdentity(
+    string? GoalRef,
+    int? GoalRevision,
+    string? Metric,
+    string? Unit,
+    string? Population
 );
 
 /// <summary>The tenant and relationship a snapshot is built for.</summary>
@@ -304,7 +317,7 @@ public sealed class ContextSnapshotBuilder(
             return null;
         try
         {
-            var lessons = await ledger.IndependentLessonsAsync(
+            var lessons = await ledger.IndependentLessonsWithIdentityAsync(
                 new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
                 mandate.RelationshipId,
                 MaximumLessons,
@@ -312,12 +325,21 @@ public sealed class ContextSnapshotBuilder(
             );
             return new SnapshotLedger(
                 lessons
-                    .Select(lesson => new SnapshotLesson(
-                        lesson.LessonId,
-                        lesson.Text,
-                        lesson.SkillId,
-                        lesson.CreatedFromReconciliationId,
-                        Ledger.ResultDerivations.Independent
+                    .Select(pair => new SnapshotLesson(
+                        pair.Lesson.LessonId,
+                        pair.Lesson.Text,
+                        pair.Lesson.SkillId,
+                        pair.Lesson.CreatedFromReconciliationId,
+                        Ledger.ResultDerivations.Independent,
+                        pair.Identity is null
+                            ? null
+                            : new SnapshotLessonIdentity(
+                                pair.Identity.GoalId,
+                                pair.Identity.GoalRevision,
+                                pair.Identity.Metric,
+                                pair.Identity.Unit,
+                                pair.Identity.Population
+                            )
                     ))
                     .ToArray(),
                 now
