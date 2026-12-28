@@ -4,7 +4,7 @@
   "type": "object",
   "required": [
     "type", "reviewChecks", "tone", "hashtags", "channel", "format", "imageBrief", "media", "aiGenerated", "evidence", "limitations",
-    "planOnly", "publishable", "approvalClass", "itemScope", "ownerActs", "policyVerdict", "heldForOwner", "modelUsed"
+    "planOnly", "publishable", "approvalClass", "itemScope", "ownerActs", "policyVerdict", "heldForOwner", "modelUsed", "plan"
   ],
   "additionalProperties": false,
   "properties": {

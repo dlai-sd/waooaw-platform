@@ -58,3 +58,12 @@ def test_a_quarterly_prediction_answers_a_result_only_when_metric_unit_and_popul
     for changed in ({"unit": "visits"}, {"population": "web"}, {"metric": "followers"}):
         assert _analyse(goal, [prediction(**changed)], [older, result], [], as_of)["state"] == "UNPREDICTED", changed
     assert _analyse(goal, [prediction()], [older], [], date(2026, 10, 15))["state"] == "NOT_ENOUGH_DATA"
+
+
+def test_the_calendar_post_schema_requires_the_plan_so_no_item_lacks_an_objective_a_review_and_an_observation_plan() -> None:
+    import json
+    from pathlib import Path
+
+    schema = json.loads((Path(__file__).resolve().parents[1] / "contracts/proposal-payloads/CALENDAR_POST_DRAFT.schema.json").read_text(encoding="utf-8"))
+    assert "plan" in schema["required"]
+    assert set(schema["properties"]["plan"]["required"]) == {"objective", "leadDays", "observe", "reviewOn"}
