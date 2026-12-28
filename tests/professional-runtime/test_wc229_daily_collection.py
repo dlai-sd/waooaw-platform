@@ -45,7 +45,9 @@ def test_a_day_is_collected_once_recorded_with_its_receipt_and_nothing_can_call_
     again = collector.collect([TARGET], DAY)
     assert first.recorded == [("calls", DAY)] and ledger.rows == {DAY: 12} and again.recorded == [] and source.calls == 1
     parameters = set(inspect.signature(DailyCollector.__init__).parameters) - {"self"}
-    assert parameters == {"source", "ledger"} and not any(word in inspect.getsource(cadence).lower() for word in ("model_port", "notify(", "send_message"))
+    assert parameters == {"source", "ledger"} and not any(
+        word in inspect.getsource(cadence).lower() for word in ("model_port", "notify(", "send_message")
+    )
 
 
 def test_an_unusual_value_is_flagged_only_against_a_history_that_gives_a_scale() -> None:
@@ -72,7 +74,9 @@ def test_a_missing_value_is_recorded_missing_never_zero_and_a_down_source_or_una
 
 def test_cumulative_and_unique_metrics_are_not_collected_per_day_and_the_window_is_one_whole_day() -> None:
     source = Source({DAY: 3})
-    out = DailyCollector(source, Ledger([])).collect([Target("rel-1", "gbp", "followers", "count", "all", kind="CUMULATIVE")], DAY)
+    out = DailyCollector(source, Ledger([])).collect(
+        [Target("rel-1", "gbp", "followers", "count", "all", kind="CUMULATIVE")], DAY
+    )
     assert out.skipped == [("followers", "NOT_INCREMENTAL")] and source.calls == 0
     start, end = day_window(DAY)
     assert end - start == timedelta(days=1)

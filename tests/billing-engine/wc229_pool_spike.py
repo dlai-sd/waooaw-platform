@@ -42,7 +42,9 @@ class Pool:
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def used_units(self) -> int:
-        return sum(r.units for r in self.reserved.values() if r.work_state not in {"RELEASED", "LATE_SETTLED"}) - sum(self.restores.values())
+        return sum(r.units for r in self.reserved.values() if r.work_state not in {"RELEASED", "LATE_SETTLED"}) - sum(
+            self.restores.values()
+        )
 
     def period_exposure_paise(self) -> int:
         return sum(exposure_paise(r) for r in self.exposure.values())

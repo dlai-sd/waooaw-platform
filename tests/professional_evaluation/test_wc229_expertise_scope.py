@@ -69,7 +69,9 @@ def test_an_unknown_or_unmatched_business_type_gets_no_business_specific_pack() 
 
 
 def test_a_phrase_that_only_mentions_a_refused_claim_beside_a_prohibition_is_not_a_claim() -> None:
-    assert CLAIM_NOT_ALLOWED not in reasons("We do not claim best dentist status, we only describe our services.", "dental_clinic")
+    assert CLAIM_NOT_ALLOWED not in reasons(
+        "We do not claim best dentist status, we only describe our services.", "dental_clinic"
+    )
     assert CLAIM_NOT_ALLOWED in reasons("We are the best dentist in the area.", "dental_clinic")
     assert CLAIM_NOT_ALLOWED in reasons("Come and see our before and after photos.", "dental_clinic")
 

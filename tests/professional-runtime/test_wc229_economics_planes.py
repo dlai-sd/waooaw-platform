@@ -32,7 +32,13 @@ def test_no_customer_plane_module_mentions_a_commercial_plane_term_or_imports_a_
         source = path.read_text(encoding="utf-8")
         assert not [term for term in COMMERCIAL if term in source.lower()], path.name
         for node in ast.walk(ast.parse(source)):
-            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            names = (
+                [alias.name for alias in node.names]
+                if isinstance(node, ast.Import)
+                else [node.module or ""]
+                if isinstance(node, ast.ImportFrom)
+                else []
+            )
             assert not [n for n in names if n.split(".")[0] in COMMERCIAL_MODULES and not n.startswith(".")], (path.name, names)
 
 
@@ -41,7 +47,13 @@ def test_the_commercial_plane_does_not_import_the_customer_plane() -> None:
         if "generated" in path.parts:
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            names = (
+                [alias.name for alias in node.names]
+                if isinstance(node, ast.Import)
+                else [node.module or ""]
+                if isinstance(node, ast.ImportFrom)
+                else []
+            )
             assert not [n for n in names if n.split(".")[0] in ("digital_marketing", "intelligence")], (path.name, names)
 
 
@@ -52,7 +64,9 @@ def test_no_customer_plane_line_applies_a_sixty_percent_margin_threshold() -> No
             assert not pattern.search(line), (path.name, number, line.strip())
 
 
-def test_the_customer_envelope_takes_only_customer_figures_and_its_result_does_not_change_kind_across_the_internal_threshold() -> None:
+def test_the_customer_envelope_takes_only_customer_figures_and_its_result_does_not_change_kind_across_the_internal_threshold() -> (
+    None
+):
     import sys
 
     sys.path.insert(0, str(DMA))

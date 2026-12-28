@@ -222,7 +222,9 @@ def test_the_six_admitted_assets_load_at_their_pinned_digests_and_the_rest_of_ea
         name = asset.layer.split("@")[0]
         if name == "shared-only":
             continue
-        layer = next(p for p in (DMA_LAYERS / f"{name}.l4.md", DMA_LAYERS / f"{name}.md") if p.exists()).read_text(encoding="utf-8")
+        layer = next(p for p in (DMA_LAYERS / f"{name}.l4.md", DMA_LAYERS / f"{name}.md") if p.exists()).read_text(
+            encoding="utf-8"
+        )
         assert asset.text == section_text(layer, "EXPERTISE") and asset.digest == digest_of(asset.text)
         assert asset.status == "DRAFT_NOT_REVIEWED" and len(asset.text) <= index.maximum_characters, skill
         # advice, not an execution contract: nothing from the output contract or the operations sections is in the consulted text

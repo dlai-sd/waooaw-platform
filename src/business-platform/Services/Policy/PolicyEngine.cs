@@ -107,7 +107,10 @@ public sealed class PolicyCheckService(
     public bool Enabled => options.Enabled;
 
     /// <summary>Only the restriction check, on the artifact as it stands now. Off with the policy; an unpublished rule set or a failing check holds.</summary>
-    public async Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(PolicyCheckRequest request, CancellationToken ct)
+    public async Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(
+        PolicyCheckRequest request,
+        CancellationToken ct
+    )
     {
         if (!options.Enabled)
             return new ApprovalPolicyVerdict(PolicyVerdict.Allow, []);
@@ -115,12 +118,28 @@ public sealed class PolicyCheckService(
         if (ruleSet is null)
             return new ApprovalPolicyVerdict(
                 PolicyVerdict.HoldForOwner,
-                [new PolicyFinding(PolicyCodes.ServiceCheckId, "unavailable", null, null, failure ?? PolicyCodes.NoRuleSet)]
+                [
+                    new PolicyFinding(
+                        PolicyCodes.ServiceCheckId,
+                        "unavailable",
+                        null,
+                        null,
+                        failure ?? PolicyCodes.NoRuleSet
+                    ),
+                ]
             );
-        var restrictions = checks.Where(check => check.Id == Checks.RestrictionsFactsCheck.CheckId).ToArray();
+        var restrictions = checks
+            .Where(check => check.Id == Checks.RestrictionsFactsCheck.CheckId)
+            .ToArray();
         var ran = await RunAsync(restrictions, request, ruleSet, ct);
-        var verdict = ran.Aggregate(PolicyVerdict.Allow, (worst, item) => item.Outcome.Verdict > worst ? item.Outcome.Verdict : worst);
-        return new ApprovalPolicyVerdict(verdict, ran.SelectMany(item => item.Outcome.Findings).ToArray());
+        var verdict = ran.Aggregate(
+            PolicyVerdict.Allow,
+            (worst, item) => item.Outcome.Verdict > worst ? item.Outcome.Verdict : worst
+        );
+        return new ApprovalPolicyVerdict(
+            verdict,
+            ran.SelectMany(item => item.Outcome.Findings).ToArray()
+        );
     }
 
     public async Task<PolicyCheckResult> CheckAsync(

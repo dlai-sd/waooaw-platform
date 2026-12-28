@@ -9,9 +9,14 @@ from pathlib import Path
 import digital_marketing
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
-INVENTORY = {row["id"]: row for row in json.loads((CONTRACTS / "capability-inventory.v1.json").read_text(encoding="utf-8"))["capabilities"]}
+INVENTORY = {
+    row["id"]: row for row in json.loads((CONTRACTS / "capability-inventory.v1.json").read_text(encoding="utf-8"))["capabilities"]
+}
 DECLARED = json.loads((CONTRACTS / "employed-capabilities.v1.json").read_text(encoding="utf-8"))["capabilities"]
-TOOLS = {(e["skillId"], e["skillVersion"], e["operation"]) for e in json.loads((CONTRACTS / "tool-declarations.v1.json").read_text(encoding="utf-8"))["declarations"]}
+TOOLS = {
+    (e["skillId"], e["skillVersion"], e["operation"])
+    for e in json.loads((CONTRACTS / "tool-declarations.v1.json").read_text(encoding="utf-8"))["declarations"]
+}
 
 
 def operation_payload_types() -> dict[tuple[str, str], set[str]]:

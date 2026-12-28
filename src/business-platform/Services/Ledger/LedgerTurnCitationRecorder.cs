@@ -22,7 +22,12 @@ public sealed class LedgerTurnCitationRecorder(
 {
     private const int MaximumCitations = 50;
 
-    public async Task RecordAsync(Guid tenantId, Guid relationshipId, JsonElement turnRecord, CancellationToken ct)
+    public async Task RecordAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        JsonElement turnRecord,
+        CancellationToken ct
+    )
     {
         if (!CorrectionDeliverySwitches.On(configuration))
             return;
@@ -31,7 +36,9 @@ public sealed class LedgerTurnCitationRecorder(
             return;
         var scope = new LedgerScope(tenantId, relationshipId);
         var reconciliations = (await store.LessonsForExportAsync(scope, ct))
-            .Where(lesson => cited.Contains(lesson.LessonId) && lesson.CreatedFromReconciliationId is not null)
+            .Where(lesson =>
+                cited.Contains(lesson.LessonId) && lesson.CreatedFromReconciliationId is not null
+            )
             .Select(lesson => lesson.CreatedFromReconciliationId!)
             .Distinct(StringComparer.Ordinal)
             .ToArray();

@@ -42,8 +42,8 @@ public static class Wc216P1Registration
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IPolicyCheck, ReviewFairAskCheck>());
         // The professional's own restrictions, as data in the rule set; with none declared the check passes. Needs the fact store and a clock.
         services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<IPolicyCheck, RestrictionsFactsCheck>(provider =>
-                new RestrictionsFactsCheck(
+            ServiceDescriptor.Singleton<IPolicyCheck, RestrictionsFactsCheck>(
+                provider => new RestrictionsFactsCheck(
                     provider.GetService<IContextFactStore>(),
                     provider.GetService<TimeProvider>() ?? TimeProvider.System
                 )

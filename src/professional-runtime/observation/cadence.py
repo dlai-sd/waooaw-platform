@@ -119,4 +119,4 @@ def day_window(day: date) -> tuple[datetime, datetime]:
     return start, start + timedelta(days=1)
 
 
-__all__ = ["DailyCollector", "Collected", "Target", "anomaly", "day_window"]
+__all__ = ["Collected", "DailyCollector", "Target", "anomaly", "day_window"]

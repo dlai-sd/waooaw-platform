@@ -27,7 +27,10 @@ def _entry(**overrides: object) -> dict[str, object]:
         "reviewStatus": "DRAFT_NOT_REVIEWED",
         "sha256": digest_of(BODY),
         "topics": ["buyers"],
-        "provenance": {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "authoring", "verification": "AUTHORING_JUDGEMENT"}]},
+        "provenance": {
+            "basis": "AUTHORING_JUDGEMENT",
+            "sources": [{"source": "authoring", "verification": "AUTHORING_JUDGEMENT"}],
+        },
     }
     entry.update(overrides)
     return entry
@@ -68,7 +71,14 @@ def test_a_regulated_asset_needs_a_compliance_scope_and_a_review_by_date(tmp_pat
     recalled = {"basis": "AUTHORING_JUDGEMENT", "sources": [{"source": "a rule", "verification": "RECALLED_NOT_RECHECKED"}]}
     checked = {
         "basis": "SOURCED",
-        "sources": [{"source": "a rule", "verification": "OFFICIAL_TEXT_EXCERPT_CHECKED", "url": "https://example.org/rule", "checkedOn": "2026-12-27"}],
+        "sources": [
+            {
+                "source": "a rule",
+                "verification": "OFFICIAL_TEXT_EXCERPT_CHECKED",
+                "url": "https://example.org/rule",
+                "checkedOn": "2026-12-27",
+            }
+        ],
     }
     assert _run(tmp_path, _entry(applicability=tight)) == ["A: REGULATED_CITES_NO_CHECKED_SOURCE"]
     assert _run(tmp_path, _entry(applicability=tight, provenance=None)) == ["A: PROVENANCE_MISSING"]

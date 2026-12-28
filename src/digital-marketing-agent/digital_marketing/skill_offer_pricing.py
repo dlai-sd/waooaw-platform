@@ -547,7 +547,9 @@ def _finish_review(payload: dict[str, Any], res: Results) -> dict[str, Any]:
     return finish_review(payload, res, kind="OFFER_RESULTS_REVIEW", finding_type="OFFER_FINDING", skill_id=SKILL_ID)
 
 
-def _plan_envelope(payload: dict[str, Any], request: Callable[..., dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+def _plan_envelope(
+    payload: dict[str, Any], request: Callable[..., dict[str, Any]]
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
     requests = [context_request(request, ["facts"])]
     return requests, _ids(requests)
 
@@ -582,8 +584,19 @@ def _finish_envelope(payload: dict[str, Any], res: Results) -> dict[str, Any]:
         envelope,
     )
     unknown = [item("nei.not_enough_data")] if envelope["unknown"] else []
-    message = owner_message(observed=[item("report.ready", {"rows": 1, "measured": 1 if not envelope["unknown"] else 0, "period": "envelope"})], unknown=unknown, next_step=item("report.read"), evidence_refs=evidence)
-    return result_body("ECONOMICS_ENVELOPE", "COMPLETE" if not envelope["unknown"] else "PARTIAL", [proposal], list(envelope["limitations"]), message)
+    message = owner_message(
+        observed=[item("report.ready", {"rows": 1, "measured": 1 if not envelope["unknown"] else 0, "period": "envelope"})],
+        unknown=unknown,
+        next_step=item("report.read"),
+        evidence_refs=evidence,
+    )
+    return result_body(
+        "ECONOMICS_ENVELOPE",
+        "COMPLETE" if not envelope["unknown"] else "PARTIAL",
+        [proposal],
+        list(envelope["limitations"]),
+        message,
+    )
 
 
 _OFFERS, _OFFERS_STEPS = stepped("PROPOSE_OFFERS", _validate("PROPOSE_OFFERS"), _plan_offers, _finish_offers)

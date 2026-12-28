@@ -185,7 +185,12 @@ public sealed record GovernedComparison(
 );
 
 /// <summary>The authenticated caller of a comparison or correction: who, in which relationship, in which role (only <c>owner</c> is accepted).</summary>
-public sealed record ComparisonApprover(Guid TenantId, Guid RelationshipId, string PrincipalId, string Role);
+public sealed record ComparisonApprover(
+    Guid TenantId,
+    Guid RelationshipId,
+    string PrincipalId,
+    string Role
+);
 
 public interface IGovernedComparisonSource
 {
@@ -218,8 +223,7 @@ public sealed record LedgerContextReconciliation(
     // thing over the same length of time. Absent on a result recorded without them; a reader must then treat it as not comparable, never as a window.
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )]
-        string? Population = null,
+    )] string? Population = null,
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]

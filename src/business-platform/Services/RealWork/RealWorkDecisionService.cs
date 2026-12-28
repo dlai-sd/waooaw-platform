@@ -117,7 +117,13 @@ public sealed class RealWorkDecisionService(
             );
             return existing;
         }
-        await RefuseIfRestrictedNowAsync(tenantId, relationshipId, artifact, commandId, cancellationToken);
+        await RefuseIfRestrictedNowAsync(
+            tenantId,
+            relationshipId,
+            artifact,
+            commandId,
+            cancellationToken
+        );
         var evidenceId = await constitutional.AuthorizeAndRecordAsync(
             tenantId,
             relationshipId,

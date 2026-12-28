@@ -216,7 +216,12 @@ public static partial class TrialPlannerParser
 /// </summary>
 public interface ITurnCitationRecorder
 {
-    Task RecordAsync(Guid tenantId, Guid relationshipId, JsonElement turnRecord, CancellationToken ct);
+    Task RecordAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        JsonElement turnRecord,
+        CancellationToken ct
+    );
 }
 
 /// <summary>
@@ -256,7 +261,12 @@ public sealed class TrialPlannerService(
             {
                 var large = IsLarge(call.Record!.Value);
                 if (citations is not null)
-                    await citations.RecordAsync(call.TenantId, call.RelationshipId, call.Record!.Value, ct);
+                    await citations.RecordAsync(
+                        call.TenantId,
+                        call.RelationshipId,
+                        call.Record!.Value,
+                        ct
+                    );
                 var appended = await store.AppendTurnAsync(
                     call.TenantId,
                     call.RelationshipId,

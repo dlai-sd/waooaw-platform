@@ -136,7 +136,9 @@ class LayerPins:
             reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
             guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
             figure_aware=tuple(
-                item for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(",")) if _PIN.fullmatch(item)
+                item
+                for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(","))
+                if _PIN.fullmatch(item)
             ),
         )
 

@@ -77,13 +77,29 @@ public sealed partial class OwnerStatementRecorder(
             return null;
         var written = NumberToken()
             .Matches(quote)
-            .Select(token => double.TryParse(token.Value.Replace(",", ""), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : double.NaN)
+            .Select(token =>
+                double.TryParse(
+                    token.Value.Replace(",", ""),
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var number
+                )
+                    ? number
+                    : double.NaN
+            )
             .Contains(value);
         if (!written)
             return null;
         return (
             FigureKeyPrefix + name,
-            JsonSerializer.SerializeToElement(new { value, unit, quote })
+            JsonSerializer.SerializeToElement(
+                new
+                {
+                    value,
+                    unit,
+                    quote,
+                }
+            )
         );
     }
 

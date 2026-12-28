@@ -98,9 +98,13 @@ def _excerpt(text: str, limit: int, cues: Collection[str]) -> tuple[str, bool]:
     if used > limit:
         return "\n".join(lines[i] for i in sorted(chosen))[:limit].rsplit("\n", 1)[0], True
     return "\n".join(lines[i] for i in sorted(chosen)), True
+
+
 CEILING_SKILLS = 12
 CEILING_CHARACTERS = 4000
-CEILING_PACK_CHARACTERS = 6000  # skill text (at most 4000) plus pack text must stay under the request's own guidance ceiling (9000)
+CEILING_PACK_CHARACTERS = (
+    6000  # skill text (at most 4000) plus pack text must stay under the request's own guidance ceiling (9000)
+)
 MAXIMUM_ABOUT_CHARACTERS = 160
 MAXIMUM_CONSULT_WHEN_CHARACTERS = 240
 VERIFIED = "VERIFIED"
@@ -153,7 +157,9 @@ class Consulted:
     text: str
     disclosures: tuple[str, ...] = ()
     packs: tuple[tuple[str, str, str], ...] = ()  # (pack id, digest, status) of every pack whose text was added
-    excerpted: tuple[str, ...] = ()  # the packs of which only the bullets relevant to the task were sent (the digest is still the whole pack's)
+    excerpted: tuple[
+        str, ...
+    ] = ()  # the packs of which only the bullets relevant to the task were sent (the digest is still the whole pack's)
 
     def for_request(self) -> dict[str, Any]:
         request: dict[str, Any] = {"skillId": self.skill_id, "execution": self.execution, "guidance": self.text}
@@ -174,7 +180,8 @@ class Consulted:
             record["disclosures"] = list(self.disclosures)
         if self.packs:
             record["packs"] = [
-                {"packId": pid, "digest": digest, "status": status, "excerpt": pid in self.excerpted} for pid, digest, status in self.packs
+                {"packId": pid, "digest": digest, "status": status, "excerpt": pid in self.excerpted}
+                for pid, digest, status in self.packs
             ]
         return record
 
@@ -225,7 +232,7 @@ def _refusals(raw: Any) -> tuple[str, ...]:
     return tuple(item.strip() for item in phrases if isinstance(item, str) and 3 <= len(item.strip()) <= 60)[:40]
 
 
-def _applicability(skill: str, raw: Any) -> tuple[AssetScope, bool] | None | bool:
+def _applicability(skill: str, raw: Any) -> tuple[AssetScope, bool] | bool | None:
     """The optional `applicability` block of an index entry: None when absent, False when malformed (the asset is then not served), otherwise its scope."""
     if raw is None:
         return None
@@ -238,7 +245,7 @@ def _applicability(skill: str, raw: Any) -> tuple[AssetScope, bool] | None | boo
             return None
         return tuple(str(entry) for entry in value)
 
-    def day(key: str) -> date | None | bool:
+    def day(key: str) -> date | bool | None:
         value = raw.get(key)
         if value is None:
             return None
@@ -359,7 +366,9 @@ class ExpertiseIndex:
             if pack.scope is None:
                 kept_packs[pack_id] = pack
                 continue
-            result = resolve([replace(pack.scope, status=ADMITTED)], known, on, pack.scope.topic_key, regulated_claim=pack.regulated)
+            result = resolve(
+                [replace(pack.scope, status=ADMITTED)], known, on, pack.scope.topic_key, regulated_claim=pack.regulated
+            )
             if result.asset_id is None:
                 reason = result.rejected[0][1] if result.rejected else result.outcome
                 rejected.append({"skillId": pack_id, "why": reason})
@@ -497,7 +506,9 @@ class ExpertiseIndex:
                 pack_scope,
                 pack_regulated,
                 _refusals(item.get("gate")),
-                tuple(str(skill) for skill in item.get("attachTo", ()) if isinstance(skill, str)) if isinstance(item.get("attachTo"), list) else (),
+                tuple(str(skill) for skill in item.get("attachTo", ()) if isinstance(skill, str))
+                if isinstance(item.get("attachTo"), list)
+                else (),
             )
 
         def bound(name: str, default: int, ceiling: int, floor: int = 1) -> int:
@@ -529,10 +540,7 @@ class ExpertiseIndex:
         """The phrases the applicable packs refuse in owner-facing text (every review status unless named: a refusal is restrictive, so a draft's holds too).
         Independent of what was consulted: a prohibition that applies to the relationship holds whether or not the guidance was loaded this turn."""
         return [
-            phrase
-            for pack in self.packs.values()
-            if statuses is None or pack.status in set(statuses)
-            for phrase in pack.refuse
+            phrase for pack in self.packs.values() if statuses is None or pack.status in set(statuses) for phrase in pack.refuse
         ] + list(self.held_refusals)
 
     def consultable(
@@ -569,7 +577,10 @@ class ExpertiseIndex:
         budget = self.maximum_pack_characters
         # Packs a pack attaches to this skill join the skill's own; the most specific applicable level comes first (compliance, business-type appendix,
         # archetype, shared) so a truncated budget never drops the narrower knowledge for the general.
-        named_packs = [*asset.packs, *(pid for pid, pack in self.packs.items() if asset.skill_id in pack.attach_to and pid not in asset.packs)]
+        named_packs = [
+            *asset.packs,
+            *(pid for pid, pack in self.packs.items() if asset.skill_id in pack.attach_to and pid not in asset.packs),
+        ]
         named_packs.sort(key=lambda pid: _PACK_ORDER.get(_level(self.packs.get(pid)), 3))
         eligible = [
             pack_id
@@ -583,7 +594,7 @@ class ExpertiseIndex:
         remaining_weight = sum(weights)
         excerpted: list[str] = []
         cues = _cues(asset, extra_cues)
-        for pack_id, weight in zip(eligible, weights):
+        for pack_id, weight in zip(eligible, weights, strict=True):
             pack = self.packs[pack_id]
             share = int(budget * weight / remaining_weight) if remaining_weight else 0
             remaining_weight -= weight

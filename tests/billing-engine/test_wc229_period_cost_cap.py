@@ -60,7 +60,7 @@ class _Session:
     def __init__(self, existing: int) -> None:
         self.existing, self.written = existing, []
 
-    async def execute(self, statement, parameters=None):  # noqa: ANN001
+    async def execute(self, statement, parameters=None):
         if "SUM(cap_increment_paise)" in str(statement):
             return _Result(self.existing)
         self.written.append(parameters)

@@ -44,6 +44,8 @@ def implementation_status() -> dict[str, str]:
             raise ValueError(f"unknown implementation status {row['status']} for {row['story']}")
         statuses[row["story"]] = row["status"]
     return statuses
+
+
 LEDGERS = {
     "WC-229": ROOT / "work-contracts/WC-229-requirements.yaml",
     "WC-230": ROOT / "work-contracts/WC-230-requirements.yaml",

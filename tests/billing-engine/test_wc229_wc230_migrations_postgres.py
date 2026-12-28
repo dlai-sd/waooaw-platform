@@ -30,7 +30,9 @@ def cursor() -> Iterator[psycopg2.extensions.cursor]:
         connection.close()
 
 
-def cap(cur: psycopg2.extensions.cursor, event: str, paise: int = 1000, source: str = "SUBSCRIPTION_PERIOD", end: str = "2027-01-31") -> None:
+def cap(
+    cur: psycopg2.extensions.cursor, event: str, paise: int = 1000, source: str = "SUBSCRIPTION_PERIOD", end: str = "2027-01-31"
+) -> None:
     cur.execute(
         "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
         "VALUES (%s, %s, %s, '2027-01-01', %s, %s, %s)",
@@ -49,18 +51,36 @@ def attempt(cur: psycopg2.extensions.cursor, sql: str, *params: object) -> str |
     return None
 
 
-def test_a_cap_entry_is_written_once_by_event_id_and_the_application_role_cannot_rewrite_or_remove_it(cursor: psycopg2.extensions.cursor) -> None:
+def test_a_cap_entry_is_written_once_by_event_id_and_the_application_role_cannot_rewrite_or_remove_it(
+    cursor: psycopg2.extensions.cursor,
+) -> None:
     event = f"evt-{uuid.uuid4()}"
     cap(cursor, event)
-    assert attempt(cursor, "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
-                   "VALUES (%s, %s, %s, '2027-01-01', '2027-01-31', 5, 'REFUND')", event, TENANT, RELATIONSHIP) == "UniqueViolation"
-    assert attempt(cursor, "UPDATE business.relationship_period_cost_cap_entries SET cap_increment_paise = 1 WHERE event_id = %s", event) is not None
+    assert (
+        attempt(
+            cursor,
+            "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
+            "VALUES (%s, %s, %s, '2027-01-01', '2027-01-31', 5, 'REFUND')",
+            event,
+            TENANT,
+            RELATIONSHIP,
+        )
+        == "UniqueViolation"
+    )
+    assert (
+        attempt(
+            cursor, "UPDATE business.relationship_period_cost_cap_entries SET cap_increment_paise = 1 WHERE event_id = %s", event
+        )
+        is not None
+    )
     assert attempt(cursor, "DELETE FROM business.relationship_period_cost_cap_entries WHERE event_id = %s", event) is not None
     cursor.execute("SELECT cap_increment_paise FROM business.relationship_period_cost_cap_entries WHERE event_id = %s", (event,))
     assert cursor.fetchone() == (1000,)
 
 
-def test_the_cap_is_the_sum_of_entries_so_a_refund_lowers_it_and_a_bad_source_or_period_is_refused(cursor: psycopg2.extensions.cursor) -> None:
+def test_the_cap_is_the_sum_of_entries_so_a_refund_lowers_it_and_a_bad_source_or_period_is_refused(
+    cursor: psycopg2.extensions.cursor,
+) -> None:
     cap(cursor, f"e-{uuid.uuid4()}", 8000)
     cap(cursor, f"e-{uuid.uuid4()}", -3000, "REFUND")
     cursor.execute(
@@ -68,10 +88,26 @@ def test_the_cap_is_the_sum_of_entries_so_a_refund_lowers_it_and_a_bad_source_or
         (TENANT, RELATIONSHIP),
     )
     assert cursor.fetchone() == (5000,)
-    assert attempt(cursor, "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
-                   "VALUES ('x1', %s, %s, '2027-01-01', '2027-01-31', 1, 'GIFT')", TENANT, RELATIONSHIP) == "CheckViolation"
-    assert attempt(cursor, "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
-                   "VALUES ('x2', %s, %s, '2027-02-01', '2027-01-01', 1, 'REFUND')", TENANT, RELATIONSHIP) == "CheckViolation"
+    assert (
+        attempt(
+            cursor,
+            "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
+            "VALUES ('x1', %s, %s, '2027-01-01', '2027-01-31', 1, 'GIFT')",
+            TENANT,
+            RELATIONSHIP,
+        )
+        == "CheckViolation"
+    )
+    assert (
+        attempt(
+            cursor,
+            "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
+            "VALUES ('x2', %s, %s, '2027-02-01', '2027-01-01', 1, 'REFUND')",
+            TENANT,
+            RELATIONSHIP,
+        )
+        == "CheckViolation"
+    )
 
 
 def test_a_period_is_marked_with_its_rule_version_once_and_the_mark_cannot_be_changed(cursor: psycopg2.extensions.cursor) -> None:
@@ -79,19 +115,40 @@ def test_a_period_is_marked_with_its_rule_version_once_and_the_mark_cannot_be_ch
     cursor.execute(insert, (TENANT, RELATIONSHIP, "WC230_V2", str(uuid.uuid4())))
     assert attempt(cursor, insert, TENANT, RELATIONSHIP, "WC230_V2_ELECTED_PERIOD_END", str(uuid.uuid4())) == "UniqueViolation"
     assert attempt(cursor, insert, TENANT, str(uuid.uuid4()), "WC230_V1", str(uuid.uuid4())) == "CheckViolation"
-    assert attempt(cursor, "UPDATE business.relationship_period_rule_marks SET rule_version = 'WC230_V2_ELECTED_PERIOD_END' WHERE tenant_id = %s", TENANT) is not None
+    assert (
+        attempt(
+            cursor,
+            "UPDATE business.relationship_period_rule_marks SET rule_version = 'WC230_V2_ELECTED_PERIOD_END' WHERE tenant_id = %s",
+            TENANT,
+        )
+        is not None
+    )
     assert attempt(cursor, "DELETE FROM business.relationship_period_rule_marks WHERE tenant_id = %s", TENANT) is not None
 
 
-def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_reservation_and_are_append_only(cursor: psycopg2.extensions.cursor) -> None:
+def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_reservation_and_are_append_only(
+    cursor: psycopg2.extensions.cursor,
+) -> None:
     ghost = str(uuid.uuid4())
     for table, columns, values in (
-        ("offering_exposure_resolutions", "(reservation_id, tenant_id, relationship_id, kind, authorised_by, authority_ref)", (ghost, TENANT, RELATIONSHIP, "AUTHORISED_WRITE_OFF", "founder", "ref")),
+        (
+            "offering_exposure_resolutions",
+            "(reservation_id, tenant_id, relationship_id, kind, authorised_by, authority_ref)",
+            (ghost, TENANT, RELATIONSHIP, "AUTHORISED_WRITE_OFF", "founder", "ref"),
+        ),
         ("offering_held_units", "(reservation_id, allocation_id, units)", (ghost, str(uuid.uuid4()), 3)),
-        ("offering_exposure_escalations", "(reservation_id, tenant_id, relationship_id, horizon_hours)", (ghost, TENANT, RELATIONSHIP, 72)),
+        (
+            "offering_exposure_escalations",
+            "(reservation_id, tenant_id, relationship_id, horizon_hours)",
+            (ghost, TENANT, RELATIONSHIP, 72),
+        ),
     ):
         marks = ", ".join(["%s"] * len(values))
-        assert attempt(cursor, f"INSERT INTO business.{table} {columns} VALUES ({marks})", *values) == "ForeignKeyViolation", table
+        assert attempt(cursor, f"INSERT INTO business.{table} {columns} VALUES ({marks})", *values) == "ForeignKeyViolation", (
+            table
+        )
     for table in ("offering_exposure_resolutions", "offering_held_units", "offering_exposure_escalations"):
-        cursor.execute(f"SELECT has_table_privilege('wbe_app', 'business.{table}', 'UPDATE'), has_table_privilege('wbe_app', 'business.{table}', 'DELETE')")
+        cursor.execute(
+            f"SELECT has_table_privilege('wbe_app', 'business.{table}', 'UPDATE'), has_table_privilege('wbe_app', 'business.{table}', 'DELETE')"
+        )
         assert cursor.fetchone() == (False, False), table

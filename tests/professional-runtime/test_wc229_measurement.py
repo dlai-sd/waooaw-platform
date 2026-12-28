@@ -25,7 +25,17 @@ DAY0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
 def week(n: int, value: float | None, **extra: object) -> Measurement:
     start = DAY0 + timedelta(days=7 * n)
-    return Measurement(**{"metric": "bookings", "unit": "COUNT", "population": "all", "start": start, "end": start + timedelta(days=7), "value": value, **extra})  # type: ignore[arg-type]
+    return Measurement(
+        **{
+            "metric": "bookings",
+            "unit": "COUNT",
+            "population": "all",
+            "start": start,
+            "end": start + timedelta(days=7),
+            "value": value,
+            **extra,
+        }
+    )  # type: ignore[arg-type]
 
 
 def test_two_measurements_compare_only_when_they_are_the_same_thing_over_equal_intervals() -> None:
@@ -40,11 +50,16 @@ def test_two_measurements_compare_only_when_they_are_the_same_thing_over_equal_i
         (week(1, 15, unit="INR"), UNIT_DIFFERS),
         (week(1, 15, population="walk_ins"), POPULATION_DIFFERS),
         (week(1, 15, kind="CUMULATIVE"), KIND_DIFFERS),
-        (Measurement("bookings", "COUNT", "all", DAY0 + timedelta(days=7), DAY0 + timedelta(days=21), 15), INTERVAL_LENGTH_DIFFERS),
+        (
+            Measurement("bookings", "COUNT", "all", DAY0 + timedelta(days=7), DAY0 + timedelta(days=21), 15),
+            INTERVAL_LENGTH_DIFFERS,
+        ),
         (week(1, None), VALUE_MISSING),
     ],
 )
-def test_a_difference_in_unit_population_kind_interval_length_or_a_missing_value_is_not_comparable_and_says_why(other: Measurement, reason: str) -> None:
+def test_a_difference_in_unit_population_kind_interval_length_or_a_missing_value_is_not_comparable_and_says_why(
+    other: Measurement, reason: str
+) -> None:
     result = compare(week(0, 10), other)
     assert not result.comparable and reason in result.reasons and result.difference is None
 
@@ -69,7 +84,9 @@ def test_a_total_over_disjoint_incremental_intervals_is_the_sum_and_a_gap_is_nam
 def test_cumulative_and_unique_counts_are_never_summed_and_overlapping_or_mixed_measurements_are_refused() -> None:
     assert NOT_ADDITIVE in combine([week(0, 10, kind="CUMULATIVE"), week(1, 15, kind="CUMULATIVE")]).reasons
     assert NOT_ADDITIVE in combine([week(0, 40, kind="UNIQUE"), week(1, 38, kind="UNIQUE")]).reasons
-    overlap = combine([week(0, 10), Measurement("bookings", "COUNT", "all", DAY0 + timedelta(days=3), DAY0 + timedelta(days=10), 4)])
+    overlap = combine(
+        [week(0, 10), Measurement("bookings", "COUNT", "all", DAY0 + timedelta(days=3), DAY0 + timedelta(days=10), 4)]
+    )
     assert INTERVALS_OVERLAP in overlap.reasons and overlap.value is None
     mixed = combine([week(0, 10), week(1, 15, unit="INR"), week(2, 5, population="walk_ins")])
     assert UNIT_DIFFERS in mixed.reasons and POPULATION_DIFFERS in mixed.reasons and mixed.value is None
@@ -87,10 +104,30 @@ def test_an_outcome_counts_for_a_goal_only_on_the_same_population_and_kind_of_co
     from intelligence.goal_progress import accept_outcome
 
     now = datetime(2026, 12, 20, tzinfo=timezone.utc)
-    goal = {"id": "g1", "measure": "bookings", "unit": "bookings", "skill": "S", "population": "all customers", "countKind": "incremental", "confirmedAt": "2026-12-01T00:00:00+00:00", "cadence": "WEEKLY"}
-    outcome = {"goalRef": "g1", "metric": "bookings", "unit": "bookings", "value": 12, "computedAt": "2026-12-19T00:00:00+00:00", "population": "all customers", "countKind": "incremental"}
+    goal = {
+        "id": "g1",
+        "measure": "bookings",
+        "unit": "bookings",
+        "skill": "S",
+        "population": "all customers",
+        "countKind": "incremental",
+        "confirmedAt": "2026-12-01T00:00:00+00:00",
+        "cadence": "WEEKLY",
+    }
+    outcome = {
+        "goalRef": "g1",
+        "metric": "bookings",
+        "unit": "bookings",
+        "value": 12,
+        "computedAt": "2026-12-19T00:00:00+00:00",
+        "population": "all customers",
+        "countKind": "incremental",
+    }
     assert accept_outcome(goal, outcome, now) == (True, "")
     assert accept_outcome(goal, {**outcome, "population": "walk-ins"}, now) == (False, "POPULATION_MISMATCH")
     assert accept_outcome(goal, {**outcome, "countKind": "cumulative"}, now) == (False, "COUNT_KIND_MISMATCH")
     stated_only_by_the_goal = {k: v for k, v in outcome.items() if k not in ("population", "countKind")}
-    assert accept_outcome(goal, stated_only_by_the_goal, now) == (True, "")  # an outcome that does not say leaves the check where it was
+    assert accept_outcome(goal, stated_only_by_the_goal, now) == (
+        True,
+        "",
+    )  # an outcome that does not say leaves the check where it was

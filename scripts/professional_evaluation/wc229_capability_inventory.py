@@ -63,7 +63,10 @@ def record(cells: list[str], declared: set[str]) -> dict[str, Any]:
         "trigger": trigger,
         "actions": _split(actions),
         "output": output,
-        "outputPayloadTypes": sorted(set(re.findall(r"\b[A-Z][A-Z_]{5,}\b", output)) | {m.upper().replace(" ", "_") for m in re.findall(r"([a-z][a-z ]+?) \(new payload type\)", output)}),
+        "outputPayloadTypes": sorted(
+            set(re.findall(r"\b[A-Z][A-Z_]{5,}\b", output))
+            | {m.upper().replace(" ", "_") for m in re.findall(r"([a-z][a-z ]+?) \(new payload type\)", output)}
+        ),
         "newPayloadType": "new payload type" in output,
         "maxAutonomy": autonomy,
         "today": today,

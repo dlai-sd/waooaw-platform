@@ -11,7 +11,15 @@ from intelligence.contribution import (
 
 
 def row(ident: str, value: float, start: str, end: str, population: str = "all", unit: str = "count") -> dict[str, object]:
-    return {"predictionId": ident, "metric": "enquiries", "value": value, "unit": unit, "population": population, "windowStart": start, "windowEnd": end}
+    return {
+        "predictionId": ident,
+        "metric": "enquiries",
+        "value": value,
+        "unit": unit,
+        "population": population,
+        "windowStart": start,
+        "windowEnd": end,
+    }
 
 
 W1 = ("2026-11-01T00:00:00+00:00", "2026-11-08T00:00:00+00:00")
@@ -51,7 +59,11 @@ def test_the_runtime_reads_the_shared_served_ledger_contract() -> None:
     import json
     from pathlib import Path
 
-    contract = json.loads((Path(__file__).resolve().parents[2] / "tests/fixtures/wc229/ledger-served-reconciliation.json").read_text(encoding="utf-8"))
+    contract = json.loads(
+        (Path(__file__).resolve().parents[2] / "tests/fixtures/wc229/ledger-served-reconciliation.json").read_text(
+            encoding="utf-8"
+        )
+    )
     change = observed_change(contract["outcomes"], "weekly_enquiries")
     assert change["state"] == "CHANGED" and change["difference"] == 6
     assert {"population", "windowStart", "windowEnd"} <= set(contract["members"]) and "windowStart" in contract["optionalMembers"]

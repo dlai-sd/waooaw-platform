@@ -38,7 +38,9 @@ def _measurement(raw: Mapping[str, Any], metric: Mapping[str, Any]) -> Measureme
     )  # fmt: skip
 
 
-def verdict(brief: Mapping[str, Any], baseline: Mapping[str, Any], result: Mapping[str, Any], spent: int, observations: int, now: datetime) -> tuple[str, list[str]]:
+def verdict(
+    brief: Mapping[str, Any], baseline: Mapping[str, Any], result: Mapping[str, Any], spent: int, observations: int, now: datetime
+) -> tuple[str, list[str]]:
     """`brief` is an EXPERIMENT_BRIEF payload; `baseline` and `result` are observed values of equal windows with metric, unit, population, windowStart, windowEnd and value."""
     metric, window = brief["metric"], brief["window"]
     start, end = _time(window["start"]), _time(window["end"])
@@ -47,7 +49,11 @@ def verdict(brief: Mapping[str, Any], baseline: Mapping[str, Any], result: Mappi
         return INVALID, ["WINDOW_UNREADABLE"]
     reasons = []
     for observed in (result, baseline):
-        if (str(observed.get("metric")), str(observed.get("unit")), str(observed.get("population"))) != (metric["name"], metric["unit"], metric["population"]):
+        if (str(observed.get("metric")), str(observed.get("unit")), str(observed.get("population"))) != (
+            metric["name"],
+            metric["unit"],
+            metric["population"],
+        ):
             reasons.append("METRIC_NOT_PREDECLARED")
             break
     if (after.start, after.end) != (start, end):

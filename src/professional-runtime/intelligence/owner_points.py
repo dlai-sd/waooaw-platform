@@ -55,7 +55,12 @@ def validate_figure(item: Mapping[str, Any], said: str, figures: Mapping[str, Co
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value or value in (float("inf"),):
         return None
-    if not MINIMUM_QUOTE_CHARACTERS <= len(quote) <= MAXIMUM_QUOTE_CHARACTERS or quote not in said or _EMAIL.search(quote) or _PHONE.search(quote):
+    if (
+        not MINIMUM_QUOTE_CHARACTERS <= len(quote) <= MAXIMUM_QUOTE_CHARACTERS
+        or quote not in said
+        or _EMAIL.search(quote)
+        or _PHONE.search(quote)
+    ):
         return None
     if float(value) not in _quoted_numbers(quote):
         return None

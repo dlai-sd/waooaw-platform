@@ -83,7 +83,9 @@ class ProposalExecutor:
         ]
         if not registered:
             return StepResult(status=REFUSED, tools_called=tools, notes=check_notes)
-        return StepResult(tools_called=tools, notes=[f"{len(registered)} proposal(s) registered for the owner's decision", *check_notes])
+        return StepResult(
+            tools_called=tools, notes=[f"{len(registered)} proposal(s) registered for the owner's decision", *check_notes]
+        )
 
 
 __all__ = ["CAPABILITY_REFUSED", "NO_PROPOSAL", "PROPOSAL_TOOL", "REFUSED", "REGISTERED", "Applier", "ProposalExecutor"]

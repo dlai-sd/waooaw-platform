@@ -93,7 +93,9 @@ def _skill_asset(skill: str, level: str, position: str, **kw):
     from intelligence.skill_expertise import ExpertiseAsset
 
     regulated = kw.pop("regulated", False)
-    return ExpertiseAsset(skill, "L", "REVIEWED", "d", f"guidance {skill}", (), "", _asset(skill, level, position, **kw), regulated)
+    return ExpertiseAsset(
+        skill, "L", "REVIEWED", "d", f"guidance {skill}", (), "", _asset(skill, level, position, **kw), regulated
+    )
 
 
 def _views(*skills: str) -> list[dict[str, str]]:

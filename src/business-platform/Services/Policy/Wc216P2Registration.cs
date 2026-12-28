@@ -48,7 +48,8 @@ public static class Wc216P2Registration
             provider.GetService<ILogger<PolicyCheckService>>()
         ));
         services.TryAddSingleton<IApprovalPolicyRecheck>(provider =>
-            provider.GetRequiredService<IPolicyCheckService>() as IApprovalPolicyRecheck ?? new NoApprovalPolicyRecheck()
+            provider.GetRequiredService<IPolicyCheckService>() as IApprovalPolicyRecheck
+            ?? new NoApprovalPolicyRecheck()
         );
         services.TryAddSingleton<PolicyWorkloadAuthority>();
         services.TryAddScoped<PolicyExecutionGate>();

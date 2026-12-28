@@ -17,7 +17,9 @@ def test_the_inventory_has_the_26_rows_of_the_specification_in_order_and_each_is
     spec_ids = [match.group(1) for match in re.finditer(r"^\| (EC-\d{2}) ", SPEC, re.M)]
     assert [row["id"] for row in INVENTORY] == spec_ids and len(spec_ids) == 26
     for row in INVENTORY:
-        assert all(row[name] for name in ("capability", "trigger", "actions", "output", "maxAutonomy", "today", "phase", "status")), row["id"]
+        assert all(
+            row[name] for name in ("capability", "trigger", "actions", "output", "maxAutonomy", "today", "phase", "status")
+        ), row["id"]
 
 
 def test_every_payload_type_a_row_names_exists_unless_the_row_says_it_is_new() -> None:

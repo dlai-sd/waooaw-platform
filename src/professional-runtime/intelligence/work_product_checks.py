@@ -30,7 +30,9 @@ SCHEMA = "waooaw.work-product-checks/v1"
 REFUSE, HOLD, NOTE = "REFUSE", "HOLD", "NOTE"
 OUTCOMES = (REFUSE, HOLD, NOTE)
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
-_SKIPPED_KEYS = frozenset({"type", "evidence", "evidenceIds", "proposalKey", "sourceRef", "provenance", "observedAt", "id", "ref", "key"})
+_SKIPPED_KEYS = frozenset(
+    {"type", "evidence", "evidenceIds", "proposalKey", "sourceRef", "provenance", "observedAt", "id", "ref", "key"}
+)
 _OPERATORS: dict[str, Callable[[float, float], bool]] = {
     "<=": lambda a, b: a <= b,
     "<": lambda a, b: a < b,
@@ -91,7 +93,13 @@ def _figure(facts: Sequence[Any], key: str, unit: str | None = None) -> float | 
         value = _number(raw.get("value")) if isinstance(raw, Mapping) else _number(raw)
         if value is None or value < 0:
             continue
-        seen.append((str(_field(item, "observedAt") or ""), value, str(raw.get("unit")) if isinstance(raw, Mapping) and raw.get("unit") else None))
+        seen.append(
+            (
+                str(_field(item, "observedAt") or ""),
+                value,
+                str(raw.get("unit")) if isinstance(raw, Mapping) and raw.get("unit") else None,
+            )
+        )
     if not seen:
         return None
     latest = max(stamp for stamp, _, _ in seen)
@@ -261,7 +269,9 @@ class WorkProductChecks:
     def _refusedPhrases(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         own = check.get("phrases")
         listed = [str(item) for item in own] if isinstance(own, list) else []
-        terms = [term for term in (normalise(str(item)) for item in [*(self._refused() if self._refused else ()), *listed]) if term]
+        terms = [
+            term for term in (normalise(str(item)) for item in [*(self._refused() if self._refused else ()), *listed]) if term
+        ]
         if not terms:
             return False
         texts = _strings(dict(proposal))

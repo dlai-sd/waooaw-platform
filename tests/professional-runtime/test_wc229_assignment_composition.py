@@ -33,10 +33,14 @@ def declaration() -> PlannerDeclaration:
     document = load("planner-declaration.v1.json")
     document.setdefault("intelligence", {})["employedCapabilities"] = "on"
     document = {**document, "capabilities": [*document["capabilities"], *load("employed-capabilities.v1.json")["capabilities"]]}
-    return PlannerDeclaration.from_document(document, DocumentDeclarations(load("tool-declarations.v1.json")), TrialToolSet.from_document(load("trial-tools.v1.json")))
+    return PlannerDeclaration.from_document(
+        document, DocumentDeclarations(load("tool-declarations.v1.json")), TrialToolSet.from_document(load("trial-tools.v1.json"))
+    )
 
 
-def test_the_declared_steps_of_every_assignment_form_a_runnable_workstream_that_fits_in_a_run_and_the_undeclared_ones_are_named() -> None:
+def test_the_declared_steps_of_every_assignment_form_a_runnable_workstream_that_fits_in_a_run_and_the_undeclared_ones_are_named() -> (
+    None
+):
     planner = declaration()
     for assignment in ASSIGNMENTS:
         steps = [step["id"] for step in assignment["steps"]]

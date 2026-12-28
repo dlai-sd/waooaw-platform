@@ -80,6 +80,7 @@ def test_ct_c05_a_late_success_is_one_late_settlement_absorbed_by_the_platform_a
     assert pool.period_exposure_paise() == 1800
     assert pool.used_units() == 0  # WD-52: the held units came back once, and the second late success restored nothing more
 
+
 def test_ct_c06_a_defect_rejection_restores_units_once_and_leaves_the_settlement_unchanged() -> None:
     pool = Pool(units=5, cost_cap_paise=100_000)
     pool.reserve("a", 4)

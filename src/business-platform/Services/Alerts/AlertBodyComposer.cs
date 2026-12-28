@@ -148,9 +148,12 @@ public static partial class AlertBodyComposer
                 ? Ledger.CorrectionNotice.Compose(correction, language).Text
                 : language switch
                 {
-                    Hindi => "पहले दिखाया गया एक आँकड़ा सुधारा गया है। सही आँकड़ा और कारण देखने के लिए खोलें।",
-                    Marathi => "आधी दाखवलेला एक आकडा दुरुस्त केला आहे. बरोबर आकडा आणि कारण पाहण्यासाठी उघडा.",
-                    _ => "A figure I showed you earlier has been corrected. Open it to see the right figure and why.",
+                    Hindi =>
+                        "पहले दिखाया गया एक आँकड़ा सुधारा गया है। सही आँकड़ा और कारण देखने के लिए खोलें।",
+                    Marathi =>
+                        "आधी दाखवलेला एक आकडा दुरुस्त केला आहे. बरोबर आकडा आणि कारण पाहण्यासाठी उघडा.",
+                    _ =>
+                        "A figure I showed you earlier has been corrected. Open it to see the right figure and why.",
                 },
             _ => language switch
             {
