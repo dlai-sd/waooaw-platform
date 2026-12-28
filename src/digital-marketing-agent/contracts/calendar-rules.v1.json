@@ -1,0 +1,7 @@
+{
+  "description": "WC-229 P2.1: the planning rules of the content calendar, as data. Lead time is the days a post of that format needs between planning and publishing (copy, review, owner approval, production); a post planned closer than that is withheld, never silently moved. The limit per week is the most posts of one channel a week the calendar proposes until the owner states a figure of their own; owner-stated capacity is not yet a declared figure, so this is a default the owner can change by saying so. The review follows the observation: the observation window opens when the post is due and the review is the day it closes. Profession-specific content stays in the DMA contracts, never in a shared core.",
+  "leadDays": {"text": 1, "static": 2, "story": 2, "carousel": 3, "reel": 5},
+  "observeAfterDays": 7,
+  "observeMetric": "engagement_per_post",
+  "maxPostsPerWeekPerChannel": 5
+}

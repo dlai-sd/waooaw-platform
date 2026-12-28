@@ -51,7 +51,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "CALENDAR_POST_DRAFT",
-          "schemaDigest": "sha256:6a5f9b253b7c486ca195827558dddf48943dfdd9f35c1b0ae450ec7e0a450b53"
+          "schemaDigest": "sha256:31be68afda29ba4b79a34dda24204b52f06274131fab42d718754226dbe405b0"
         },
         {
           "kind": "FINDING",
