@@ -99,7 +99,11 @@ public sealed record SnapshotLesson(
     // do not overlap). Absent when it cannot be established; never counted from wording.
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )] int? IndependentEvidenceCount = null
+    )] int? IndependentEvidenceCount = null,
+    // WC229-R046: the lesson states a cause. Recorded by the writer as a structured assertion, never read from wording; absent means no cause is claimed.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] bool? ClaimsCause = null
 );
 
 public sealed record SnapshotLessonApplication(
@@ -439,7 +443,8 @@ public sealed class ContextSnapshotBuilder(
                         pair.Lesson.ContradictedBy,
                         applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
                             ? IndependentCount(forCount)
-                            : null
+                            : null,
+                        pair.Lesson.ClaimsCause
                     ))
                     .ToArray(),
                 now

@@ -177,7 +177,19 @@ async def period_exposure_split(
         .mappings()
         .one()
     )
-    return int(row["incurred"]), int(row["unresolved"])
+    shared = (
+        await session.execute(
+            text(
+                """SELECT COALESCE(SUM(a.share_paise), 0) FROM business.shared_cost_allocations a
+                   JOIN business.shared_cost_events e ON e.event_id = a.event_id
+                   WHERE a.tenant_id=:tenant AND a.relationship_id=:relationship
+                     AND e.period_start IS NOT NULL AND e.period_start >= :start AND e.period_start < :end"""
+            ),
+            {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start, "end": period_end},
+        )
+    ).scalar_one()
+    # a cost shared with other relationships, attributed to this one by its recorded share, is incurred in the period its event belongs to (specification section 6)
+    return int(row["incurred"]) + int(shared), int(row["unresolved"])
 
 
 async def period_exposure_paise(

@@ -166,6 +166,7 @@ def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> C
                     for name in ("validUntil", "causalBasis", "supersededBy")
                     if isinstance(row.get(name), str) and row[name]
                 },
+                **({"claimsCause": True} if row.get("claimsCause") is True else {}),
                 **(
                     {"contradictedBy": [item for item in row["contradictedBy"] if isinstance(item, str)]}
                     if isinstance(row.get("contradictedBy"), list)

@@ -41,19 +41,26 @@ async def record_shared_cost(
     total_paise: int,
     basis: str,
     shares: Mapping[UUID, tuple[UUID, int]],
+    period_start: datetime | None = None,
+    period_end: datetime | None = None,
 ) -> bool:
     """Record the event and every share in one transaction scope; `shares` maps a relationship to (tenant, share). False when the event was already recorded with the same
     total (a replay); a different total for the same event is refused. The shares must add up to the total."""
-    if not event_id or not basis.strip():
+    if (
+        not event_id
+        or not basis.strip()
+        or (period_start is None) != (period_end is None)
+        or (period_start and period_end and period_end <= period_start)
+    ):
         raise SharedCostError("SHARED_COST_EVENT_INVALID")
     if sum(share for _tenant, share in shares.values()) != total_paise:
         raise SharedCostError("SHARED_COST_SHARES_DO_NOT_ADD_UP")
     inserted = await session.execute(
         text(
-            """INSERT INTO business.shared_cost_events (event_id, total_paise, basis) VALUES (:event, :total, :basis)
-               ON CONFLICT (event_id) DO NOTHING"""
+            """INSERT INTO business.shared_cost_events (event_id, total_paise, basis, period_start, period_end)
+               VALUES (:event, :total, :basis, :start, :end) ON CONFLICT (event_id) DO NOTHING"""
         ),
-        {"event": event_id, "total": total_paise, "basis": basis.strip()},
+        {"event": event_id, "total": total_paise, "basis": basis.strip(), "start": period_start, "end": period_end},
     )
     if not inserted.rowcount:
         recorded = (
@@ -103,4 +110,6 @@ async def attribute_by_usage(
         total_paise=total_paise,
         basis=f"usage:raw-cost:{period_start.date().isoformat()}:{period_end.date().isoformat()}",
         shares={relationship: (tenants[relationship], share) for relationship, share in shares.items()},
+        period_start=period_start,
+        period_end=period_end,
     )

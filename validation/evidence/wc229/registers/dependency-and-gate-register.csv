@@ -1,13 +1,13 @@
 gate_id,gate,type,blocks,depends_on_decisions,evidence_required,owner,status
-G-01,Implementation authorisation,AUTHORISATION,Any productive code,"WD-37 WD-22 and the blocking decisions recorded",Founder written authorisation naming scope,Founder,NOT_GIVEN
-G-02,P6.8 spike authorisation,AUTHORISATION,P6.8 execution,WD-42,Founder authorisation after G-01; Docker only; no live spend,Founder,NOT_GIVEN
+G-01,Implementation authorisation,AUTHORISATION,Any productive code,WD-37 WD-22 and the blocking decisions recorded,Founder written authorisation naming scope,Founder,"SATISFIED 2026-12-27: conditional authorisation (tests/WC-229-230-231-implementation-authorisation.md section 1) took effect when preparation PR #768 merged (WC-229 contract, Current status and decisions row)"
+G-02,P6.8 spike authorisation,AUTHORISATION,P6.8 execution,WD-42,Founder authorisation after G-01; Docker only; no live spend,Founder,SATISFIED: the authorisation permits early Docker only for the authorised P6.8 spike; the spike passed on real PostgreSQL
 G-03,Exact-text review of ADR amendments,REVIEW,ADR acceptance,WD-22,Reviewed text of ADR-066 Add.1 ADR-068 Am.1 ADR-074 Am.1 ADR-069 Add.1,EA then Founder,SATISFIED 2026-12-27 (WD-45)
 G-04,ADR acceptance,ACCEPTANCE,Increments that use each amendment,WD-22,Founder acceptance record per ADR (C-031),Founder,ACCEPTED 2026-12-27 for ADR-066 ADR-068 ADR-069 ADR-074 (WD-45)
 G-05,Margin record and cost-floor treatment,GOVERNANCE,Package authorisation,WD-07 WD-08 WD-09,Founder Action I-2 completed (60 percent definition and treatment),Founder,ISSUED 2026-12-27 (FA-056; WD-46); runtime Procurement Ledger entry pending Founder-authorised deployment; Starter stays blocked (WD-47)
 G-06,Thread Catalog hold-only parameter,GOVERNANCE,Pricing estimate,WD-23,Founder Action I-4a; validation against measurement,Founder,NOT_GIVEN
 G-07,Thread Catalog real threads,GOVERNANCE,Each cost-incurring story; onboarding,WD-24,One Founder Action per thread set before the cost,Founder,NOT_GIVEN
-G-08,Lifecycle corrective Work Contract authorisation,AUTHORISATION,WC-230 and P6.6 build,WD-41 WD-01,Founder authorisation and recorded I-1,Founder,NOT_GIVEN
-G-09,Lesson-storage corrective Work Contract authorisation,AUTHORISATION,WC-231 and WC-229 P4.6 P4.7,WD-27 WD-05,Founder authorisation and recorded I-3,Founder,NOT_GIVEN
+G-08,Lifecycle corrective Work Contract authorisation,AUTHORISATION,WC-230 and P6.6 build,WD-41 WD-01,Founder authorisation and recorded I-1,Founder,SATISFIED 2026-12-27: WC-230 is one of the three contracts the same authorisation covers
+G-09,Lesson-storage corrective Work Contract authorisation,AUTHORISATION,WC-231 and WC-229 P4.6 P4.7,WD-27 WD-05,Founder authorisation and recorded I-3,Founder,SATISFIED 2026-12-27: WC-231 and WC-229 P4.6 P4.7 are covered by the same authorisation
 G-10,Counsel engagement,AUTHORISATION,Counsel-dependent text and schedules,WD-43 WD-06 WD-17,Founder engagement and expenditure authorisation; advice recorded,Founder,NOT_GIVEN
 G-11,Read-back at measurement,EVIDENCE,Final quantities and prices,WD-10 WD-13 WD-15 WD-16 WD-18,Measured costs and payment-fee agreement,Founder and PIE,OPEN
 G-12,Package approval,GOVERNANCE,Pricing and sale,WD-15,Pricing Console version with evidence id after Founder Action,Founder,NOT_GIVEN

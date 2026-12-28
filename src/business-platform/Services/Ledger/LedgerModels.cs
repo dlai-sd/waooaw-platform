@@ -98,7 +98,11 @@ public sealed record LessonRecord(
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]
-        IReadOnlyList<string>? ContradictedBy = null
+        IReadOnlyList<string>? ContradictedBy = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        bool? ClaimsCause = null
 );
 
 /// <summary>One thing asserted about a lesson (WC229-R046). The names are closed; a value is a plain token, an instant, or another lesson's id.</summary>
@@ -116,6 +120,8 @@ public static class LessonAssertions
     public const string CausalBasis = "CAUSAL_BASIS";
     public const string SupersededBy = "SUPERSEDED_BY";
     public const string ContradictedBy = "CONTRADICTED_BY";
+    public const string ClaimsCause = "CLAIMS_CAUSE";
+    public const string Yes = "YES";
 }
 
 /// <summary>A lesson applied to a piece of work, written when the work was proposed (WC229-R047). The baseline is the result of the lesson's own reconciliation.</summary>
@@ -196,7 +202,8 @@ public sealed record LessonInput(
     MatchIdentity? Identity = null,
     string? Kind = null,
     DateTimeOffset? ValidUntil = null,
-    string? CausalBasis = null
+    string? CausalBasis = null,
+    bool? ClaimsCause = null
 );
 
 /// <summary>A result as the platform observed it. Only the platform builds one; there is no route for a skill to supply it.</summary>

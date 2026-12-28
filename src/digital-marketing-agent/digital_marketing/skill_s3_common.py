@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .skill_support_b import usable_data
-from .skill_wave3_common import evidence_of
+from .skill_wave3_common import entries, evidence_of
 from .skill_wave6f_common import owner_entries
 from .skills import SkillInputDenied
 
@@ -87,3 +87,29 @@ def token_of(value: Any) -> str | None:
 def open_question(known: set[str], code: str) -> str:
     """A fact the owner gave in a form nobody can use is asked again under its own code, never as a question about a held fact."""
     return f"{code}_again" if code.removeprefix("ask.") in known else code
+
+
+def eligible_audiences(context: Mapping[str, Any] | None, purpose: str = "marketing") -> list[dict[str, Any]]:
+    """What the platform counted as eligible for this purpose, per channel, each with the fact it came from (P1.2). Only a platform-observed `audience_eligibility` fact with a
+    whole count counts: an owner's word is not a count, a malformed fact is no count, and zero is a count (an empty audience is reported empty, never padded)."""
+    found: dict[str, dict[str, Any]] = {}
+    for entry in entries(context, "facts"):
+        value = entry.get("value")
+        if (
+            entry.get("key") == "audience_eligibility"
+            and entry.get("provenance") == "OBSERVED"
+            and isinstance(value, dict)
+            and isinstance(value.get("channel"), str)
+            and value.get("purpose") == purpose
+            and isinstance(value.get("eligibleCount"), int)
+            and not isinstance(value.get("eligibleCount"), bool)
+            and value["eligibleCount"] >= 0
+            and (evidence := evidence_of(entry)) is not None
+        ):
+            found.setdefault(value["channel"], {"channel": value["channel"], "count": value["eligibleCount"], "evidence": evidence})
+    return list(found.values())
+
+
+def eligible_audience(context: Mapping[str, Any] | None, channel: str, purpose: str = "marketing") -> dict[str, Any] | None:
+    """The eligible count for one channel, or None when the platform did not count it."""
+    return next((entry for entry in eligible_audiences(context, purpose) if entry["channel"] == channel), None)

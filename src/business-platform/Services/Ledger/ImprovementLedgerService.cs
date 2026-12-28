@@ -279,6 +279,15 @@ public sealed class ImprovementLedgerService(
                 at,
                 ct
             );
+        if (input.ClaimsCause == true)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.ClaimsCause,
+                LessonAssertions.Yes,
+                at,
+                ct
+            );
         return row;
     }
 
@@ -354,6 +363,8 @@ public sealed class ImprovementLedgerService(
                             ? parsed
                             : null,
                     CausalBasis = Single(LessonAssertions.CausalBasis),
+                    ClaimsCause =
+                        Single(LessonAssertions.ClaimsCause) == LessonAssertions.Yes ? true : null,
                     SupersededBy = Single(LessonAssertions.SupersededBy),
                     ContradictedBy = contradicted.Length == 0 ? null : contradicted,
                 };
