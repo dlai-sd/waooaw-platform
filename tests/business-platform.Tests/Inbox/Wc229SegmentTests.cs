@@ -127,3 +127,117 @@ public sealed class Wc229SegmentTests(Wc219AInboxDatabase database)
         await ProveAsync(new InboxRig(new PostgresInboxStore(database.App)));
     }
 }
+
+public sealed class Wc229AudienceEligibilityTests
+{
+    [Fact]
+    public async Task TheProfessionalIsServedTheEligibleCountAsAPlatformObservedFactEqualToTheSharedFixture()
+    {
+        var rig = new InboxRig();
+        var phones = new[]
+        {
+            "+91 91000 00001",
+            "+91 91000 00002",
+            "+91 91000 00003",
+            "+91 91000 00004",
+            "+91 91000 00005",
+        };
+        var contacts = new List<(Guid Id, string Hash)>();
+        foreach (var phone in phones)
+        {
+            var inbound = await rig.MessageAsync(phone, channel: InboxChannels.WhatsApp);
+            contacts.Add(
+                (
+                    inbound.ContactId,
+                    rig.Hasher.Create(
+                        InboxRig.Relationship,
+                        InboxChannels.WhatsApp,
+                        phone,
+                        Provenances.Said
+                    ).IdentityHash
+                )
+            );
+        }
+        // One consented, one enquiry only, one revoked, one opted out, one merged away.
+        foreach (var index in new[] { 0, 2, 3, 4 })
+            await rig.Consent.RecordOptInAsync(
+                InboxRig.Scope,
+                contacts[index].Id,
+                InboxChannels.WhatsApp,
+                ConsentPurposes.Marketing,
+                "Yes",
+                default
+            );
+        await rig.Store.RevokeConsentAsync(
+            InboxRig.Scope,
+            contacts[2].Id,
+            [ConsentPurposes.Marketing],
+            InboxRig.Start,
+            default
+        );
+        await rig.Consent.HandleStopAsync(
+            InboxRig.Scope,
+            contacts[3].Id,
+            InboxChannels.WhatsApp,
+            contacts[3].Hash,
+            "STOP",
+            default
+        );
+        await rig.Store.MergeContactsAsync(
+            InboxRig.Scope,
+            contacts[0].Id,
+            contacts[4].Id,
+            InboxRig.Start,
+            default
+        );
+
+        var clock = new InboxClock(InboxRig.Start);
+        var factStore = new Waooaw.BusinessPlatform.Services.Context.InMemoryContextFactStore();
+        var publisher = new AudienceEligibilityPublisher(
+            new AudienceSegmentService(rig.Store),
+            new Waooaw.BusinessPlatform.Services.Context.ContextFactWriter(factStore, clock),
+            clock
+        );
+        var result = await publisher.PublishAsync(
+            InboxRig.Scope,
+            new SegmentDefinition(ConsentPurposes.Marketing, InboxChannels.WhatsApp),
+            "seg_bridal_2026",
+            default
+        );
+        Assert.Equal(1, result.EligibleCount);
+
+        var scope = new Waooaw.BusinessPlatform.Services.Context.ContextScope(
+            InboxRig.Tenant,
+            InboxRig.Relationship
+        );
+        var stored = await factStore.ListAsync(
+            scope.TenantId,
+            scope.RelationshipId,
+            InboxRig.Start,
+            default
+        );
+        var fact = Assert.Single(stored);
+        Assert.Equal(
+            (AudienceEligibilityPublisher.FactKey, "OBSERVED"),
+            (fact.Key, fact.Provenance)
+        );
+        using var fixture = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(
+                RepositoryPaths.Resolve(
+                    "tests/fixtures/wc229/audience-eligibility-served-entry.json"
+                )
+            )
+        );
+        var expected = fixture.RootElement.GetProperty("entry").GetProperty("value");
+        Assert.True(
+            System.Text.Json.Nodes.JsonNode.DeepEquals(
+                System.Text.Json.Nodes.JsonNode.Parse(expected.GetRawText()),
+                System.Text.Json.Nodes.JsonNode.Parse(fact.Value.GetRawText())
+            )
+        );
+        // Counts and closed reasons only: no contact, identifier or name appears in the served fact.
+        var text = fact.Value.GetRawText();
+        Assert.DoesNotContain("9100000", text);
+        Assert.DoesNotContain(contacts[0].Id.ToString(), text);
+    }
+}
