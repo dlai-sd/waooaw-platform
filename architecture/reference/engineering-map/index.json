@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 233,
-   "digest": "861a78dfdd7a959f",
+   "digest": "a97c92f3b98ae781",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1097,
-   "digest": "2937b89771642b05",
+   "files": 1098,
+   "digest": "0719bf8e16a12ea9",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

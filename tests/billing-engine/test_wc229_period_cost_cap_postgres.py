@@ -274,3 +274,72 @@ def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_call_no_reserve_or_settle(
+    world, monkeypatch
+) -> None:
+    from sqlalchemy import text
+
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+    from payment import lifecycle
+
+    sessions, engine = world
+
+    async def counters(row) -> tuple:
+        async with sessions() as session:
+            allocation = (
+                await session.execute(
+                    text(
+                        "SELECT reserved_units, settled_units, granted_units FROM business.offering_component_allocations WHERE allocation_id=:a"
+                    ),
+                    {"a": row["allocation"]},
+                )
+            ).one()
+            reservations = (
+                await session.execute(
+                    text("SELECT COUNT(*) FROM business.offering_component_reservations WHERE relationship_id=:r"),
+                    {"r": row["relationship"]},
+                )
+            ).scalar_one()
+            costs = (
+                await session.execute(
+                    text("SELECT COUNT(*) FROM institutional.platform_cost_ledger WHERE relationship_id=:r"),
+                    {"r": row["relationship"]},
+                )
+            ).scalar_one()
+        return tuple(allocation), int(reservations), int(costs)
+
+    async def run() -> None:
+        row = await seed(sessions, granted=2)
+        service = OfferingAllowanceService(sessions, ENFORCED.__class__(**{**vars(ENFORCED), "PERIOD_COST_CAP_ENFORCED": False}))
+        await service.reserve(identity(row, units_digest="a" * 64), 2)  # the professional's work capacity is now fully reserved
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_EXHAUSTED"):
+            await service.reserve(identity(row, units_digest="b" * 64), 1)
+        before = await counters(row)
+
+        async def forbidden(*args, **kwargs):  # an essential control must never reserve or settle professional work capacity
+            raise AssertionError("an essential control touched the allowance")
+
+        monkeypatch.setattr(OfferingAllowanceService, "reserve", forbidden)
+        monkeypatch.setattr(OfferingAllowanceService, "settle", forbidden)
+        monkeypatch.setattr(lifecycle, "settings", SimpleNamespace(PERIOD_COST_CAP_WRITE_ENABLED=False))
+        tenant, relationship = __import__("uuid").UUID(row["tenant"]), __import__("uuid").UUID(row["relationship"])
+        period = _period(tenant, relationship, 11_800)
+        async with sessions() as session, session.begin():
+            await lifecycle.PeriodStore(session).insert(period, datetime.now(timezone.utc))
+        for status in ("PAUSED", "ACTIVE", "PAUSED"):  # pause, resume, pause: the lifecycle states the commands write
+            async with sessions() as session, session.begin():
+                await lifecycle.PeriodStore(session).update(period, datetime.now(timezone.utc), status=status)
+        async with sessions() as session:
+            state = (
+                await session.execute(
+                    text("SELECT status FROM business.relationship_periods WHERE relationship_id=:r"), {"r": row["relationship"]}
+                )
+            ).scalar_one()
+        assert (
+            state == "PAUSED" and await counters(row) == before
+        )  # the controls worked; nothing was deducted, reserved, settled or attributed
+        await engine.dispose()
+
+    asyncio.run(run())

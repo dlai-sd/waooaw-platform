@@ -15,6 +15,7 @@ public enum PlanCommandKind
     Approve,
     Confirm,
     SecureOnly,
+    EmploymentControl,
 }
 
 /// <summary>What a customer asked for on WhatsApp about the plan. A decision always names the item number and its version.</summary>
@@ -131,6 +132,13 @@ public static partial class WhatsAppPlanCommands
     )]
     private static partial Regex SecureOnlyPattern();
 
+    // Pausing, resuming and ending the employment change what the customer owes or is owed, so they are decided in the secure portal; the request is still answered at once.
+    [GeneratedRegex(
+        @"^(?:PAUSE|PAUSE\s+(?:THE\s+|MY\s+)?(?:HIRE|EMPLOYMENT)|RESUME|RESUME\s+(?:THE\s+|MY\s+)?(?:HIRE|EMPLOYMENT)|END\s+(?:THE\s+|MY\s+)?(?:HIRE|EMPLOYMENT)|TERMINATE|CANCEL\s+(?:THE\s+|MY\s+)?(?:HIRE|EMPLOYMENT))$",
+        RegexOptions.CultureInvariant
+    )]
+    private static partial Regex EmploymentControlPattern();
+
     public static string LanguageOf(string text)
     {
         var devanagari = text.Any(character => character is >= '\u0900' and <= '\u097F');
@@ -174,6 +182,8 @@ public static partial class WhatsAppPlanCommands
                 int.Parse(confirm.Groups[2].Value),
                 confirm.Groups[3].Success ? int.Parse(confirm.Groups[3].Value) : null
             );
+        if (EmploymentControlPattern().IsMatch(normalized))
+            return new PlanCommand(PlanCommandKind.EmploymentControl, language);
         if (SecureOnlyPattern().IsMatch(normalized))
             return new PlanCommand(PlanCommandKind.SecureOnly, language);
         if (
@@ -233,6 +243,14 @@ public sealed class WhatsAppPlanChannel(
                 context
             );
             var language = request.Command.Language;
+            // Employment control is answered before anything else and never depends on the plan snapshot, a model or professional work capacity.
+            if (request.Command.Kind == PlanCommandKind.EmploymentControl)
+                return Reply(
+                    PlanText.EmploymentControl(language),
+                    await LinkAsync(context, null, ct),
+                    "SECURE_PORTAL_REQUIRED",
+                    false
+                );
             var snapshot = await operation.GetPlanSnapshotAsync(caller, ct);
             if (!snapshot.Available)
                 return null;
@@ -458,6 +476,14 @@ internal static class PlanText
             "I need you to confirm your business profile before I can plan. Please do it in the workbench.",
             "योजना बनाने से पहले मुझे आपके व्यवसाय की प्रोफ़ाइल की पुष्टि चाहिए। कृपया वर्कबेंच में करें।",
             "योजना करण्यापूर्वी मला तुमच्या व्यवसाय प्रोफाइलची पुष्टी हवी आहे. कृपया वर्कबेंचमध्ये करा."
+        );
+
+    public static string EmploymentControl(string language) =>
+        Pick(
+            language,
+            "Pausing, resuming or ending the employment changes what you owe or are owed, so it is decided in the secure portal. Nothing was changed. To stop all work at once, reply EMERGENCY STOP; to stop messages from us, reply STOP.",
+            "रोजगार को रोकना, फिर शुरू करना या ख़त्म करना आपके लेन-देन को बदलता है, इसलिए यह सुरक्षित पोर्टल में तय होता है। कुछ नहीं बदला। सब काम तुरंत रोकने के लिए लिखें: EMERGENCY STOP",
+            "रोजगार थांबवणे, पुन्हा सुरू करणे किंवा संपवणे यामुळे देणे-घेणे बदलते, म्हणून ते सुरक्षित पोर्टलमध्ये ठरते. काहीही बदललेले नाही. सर्व काम लगेच थांबवण्यासाठी लिहा: EMERGENCY STOP"
         );
 
     public static string SecureOnly(string language) =>

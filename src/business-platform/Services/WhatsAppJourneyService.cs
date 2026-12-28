@@ -779,6 +779,7 @@ public sealed partial class WhatsAppJourneyService
                 && !proof.UnsupportedContent
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEmploymentControlRequest(proof.Text)
             )
             {
                 var clarificationReceipt = await TryRecordClarificationResponseAsync(
@@ -842,6 +843,7 @@ public sealed partial class WhatsAppJourneyService
                 && attachedRelationship?.State != EmploymentRelationshipState.StoppedEmergency
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEmploymentControlRequest(proof.Text)
             )
             {
                 var traffic =
@@ -869,6 +871,7 @@ public sealed partial class WhatsAppJourneyService
                 && proof.ProtectedDestination is not null
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEmploymentControlRequest(proof.Text)
                 && !IsEndSessionRequest(proof.Text)
                 && (
                     contact.DestinationVerifiedAt is null
@@ -933,6 +936,23 @@ public sealed partial class WhatsAppJourneyService
                 status = "STOPPED";
                 reply =
                     "This relationship is STOPPED_EMERGENCY. Consequential commands, configuration, contract, activation, and handoff remain blocked. Release is available only in the secure Tier-4 employer portal.";
+            }
+            else if (
+                binding is not null
+                && attachedRelationship is not null
+                && IsEmploymentControlRequest(proof.Text)
+            )
+            {
+                // Pausing, resuming or ending the employment is decided in the secure portal (a consequential, Tier-4 decision); the customer is still answered at once, whatever
+                // professional work capacity or message budget is left, and nothing is changed. This is the redirect only: the commands themselves are not run from here.
+                contact.PendingMediumRiskConfirmation = false;
+                status = "SECURE_PORTAL_REQUIRED";
+                reply = AgentOperation.PlanText.EmploymentControl(
+                    AgentOperation.WhatsAppPlanCommands.LanguageOf(
+                        proof.Text.Trim().ToUpperInvariant()
+                    )
+                );
+                journeyReply = true;
             }
             else if (inboundLimit != WhatsAppGuestTrafficNotice.None)
             {
@@ -2958,6 +2978,10 @@ public sealed partial class WhatsAppJourneyService
 
     private static bool IsRecipientStopRequest(string text) =>
         text.Trim().Equals("STOP", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsEmploymentControlRequest(string text) =>
+        AgentOperation.WhatsAppPlanCommands.Parse(text)?.Kind
+        == AgentOperation.PlanCommandKind.EmploymentControl;
 
     private static bool IsRelationshipEmergencyStopRequest(string text) =>
         text.Trim().Equals("EMERGENCY STOP", StringComparison.OrdinalIgnoreCase);

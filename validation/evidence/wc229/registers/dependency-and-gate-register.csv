@@ -26,3 +26,4 @@ G-24,Corrective contract numbers,APPROVAL,Registry entries for WC-230 and WC-231
 G-25,Tax adviser,ADVICE,GST classification and refund tax treatment,WD-17,Written advice,Founder,OPEN
 G-26,Deterministic gate,QUALITY,Professional qualification,none,T1 to T4 pass (consolidated Docker programme),PIE,NOT_STARTED
 G-27,Qualification gate,QUALITY,Qualified claim,WD-31 WD-32 WD-33,T5 after G-26 and G-18 with thresholds met,PIE and reviewers,NOT_STARTED
+G-28,Erasure coverage gate,PRIVACY,Production activation of QUALIFY_ENQUIRY and any customer-owned proposal or operation-item text,Founder decision on erasure and export route,Cross-core obligation: business.agent_operation_items and append-only versions are not covered by wc213_erase_relationship or the WC-231 payload store; erasure and export must cover qualification rationale text without misusing lesson storage or widening relationship erasure,Founder and PIE,OPEN

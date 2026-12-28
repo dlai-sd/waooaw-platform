@@ -1726,19 +1726,19 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/WhatsAppPlanChannel.cs",
-   "sha": "436fafda4b4f3356",
-   "lines": 567,
+   "sha": "df89c80cec134562",
+   "lines": 593,
    "symbols": [
     "enum PlanCommandKind:11",
-    "record PlanCommand:21",
-    "record PlanChannelRequest:27",
-    "record PlanChannelReply:40",
-    "interface IWhatsAppPlanChannel:41",
-    "interface IPlanChannelEnvironment:49",
-    "class WorkbenchPlanChannelEnvironment:55",
-    "class WhatsAppPlanCommands:81",
-    "class WhatsAppPlanChannel:195",
-    "class PlanText:414"
+    "record PlanCommand:22",
+    "record PlanChannelRequest:28",
+    "record PlanChannelReply:41",
+    "interface IWhatsAppPlanChannel:42",
+    "interface IPlanChannelEnvironment:50",
+    "class WorkbenchPlanChannelEnvironment:56",
+    "class WhatsAppPlanCommands:82",
+    "class WhatsAppPlanChannel:205",
+    "class PlanText:432"
    ]
   },
   {
@@ -6706,8 +6706,8 @@
   },
   {
    "path": "src/business-platform/Services/WhatsAppJourneyService.cs",
-   "sha": "082aceb554d183fb",
-   "lines": 3085,
+   "sha": "10da9025a6ba7178",
+   "lines": 3109,
    "symbols": [
     "class WhatsAppJourneyOptions:17",
     "record WhatsAppJourneyReceipt:31",
@@ -6717,7 +6717,7 @@
     "class WhatsAppWebhookException:79",
     "class WhatsAppChannelBindingUnavailableException:85",
     "class WhatsAppJourneyService:87",
-    "record ParsedProviderMessage:1722"
+    "record ParsedProviderMessage:1742"
    ]
   },
   {
@@ -11164,6 +11164,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Wc229EssentialControlTests.cs",
+   "sha": "193886695a95a40c",
+   "lines": 77,
+   "symbols": [
+    "class Wc229EssentialControlTests:19"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Wc229FormatRuleTests.cs",
    "sha": "98165f1fb1490d7d",
    "lines": 275,
@@ -11222,8 +11230,8 @@
   },
   {
    "path": "tests/business-platform.Tests/WhatsAppJourneyServiceTests.cs",
-   "sha": "3b2caef474210858",
-   "lines": 2412,
+   "sha": "563d887d22ce1d36",
+   "lines": 2521,
    "symbols": [
     "class WhatsAppJourneyServiceTests:22"
    ]
