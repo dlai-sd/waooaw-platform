@@ -54,6 +54,7 @@ from scheduler.service import ScheduleProposalService, TemporalWorkflowStarter
 from scheduler.settings import ScheduleSettings, load_scheduler_settings
 from scheduler.stop_barrier import RunContextRegistry
 from scheduler.timeline import TimelineScheduleSink
+from workflows.daily_observation_workflow import DailyObservationWorkflow
 from workflows.proactive_review_workflow import ProactiveReviewWorkflow
 from workflows.scheduler_workflow import SchedulerWorkflow
 
@@ -157,6 +158,11 @@ def build_scheduler_worker(client: Client, runtime: SchedulerRuntime) -> Worker:
     if proactive is not None:
         workflows.append(ProactiveReviewWorkflow)
         activities.append(proactive.proactive_wake)
+    observation = getattr(runtime, "observation", None)
+    if observation is not None:
+        # The daily observation shares the queue and the limits when it is composed; absent, the worker is exactly what it was.
+        workflows.append(DailyObservationWorkflow)
+        activities.append(observation.observation_daily)
     return Worker(
         client,
         task_queue=SCHEDULER_TASK_QUEUE,
