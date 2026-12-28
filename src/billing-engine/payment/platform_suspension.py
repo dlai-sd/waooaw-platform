@@ -37,7 +37,10 @@ def windows_from_events(events: Iterable[Mapping[str, Any]]) -> tuple[list[Suspe
     """The suspensions and the ids that cannot be one: an end with no start, or an end not after its start."""
     starts: dict[str, datetime] = {}
     ends: dict[str, datetime] = {}
+    voided = {str(event["suspension_id"]) for event in events if event["event"] == "VOIDED"}
     for event in events:
+        if event["event"] == "VOIDED" or str(event["suspension_id"]) in voided:
+            continue  # a voided suspension is not a suspension: it earns no credit, and it is not reported as unmatched
         target = starts if event["event"] == "STARTED" else ends
         target.setdefault(str(event["suspension_id"]), as_utc(event["occurred_at"]))
     unmatched = sorted(sid for sid, ended in ends.items() if sid not in starts or ended <= starts[sid])
@@ -95,14 +98,25 @@ class PlatformSuspensionStore:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def _record(self, event: str, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, occurred_at: datetime, evidence_ref: str) -> bool:
+    async def _record(
+        self,
+        event: str,
+        tenant_id: UUID,
+        relationship_id: UUID,
+        suspension_id: UUID,
+        occurred_at: datetime,
+        evidence_ref: str,
+        reported_by: str | None = None,
+        reporter_role: str | None = None,
+        affected_scope: str | None = None,
+    ) -> bool:
         if not evidence_ref or not evidence_ref.strip():
             raise ValueError("SUSPENSION_EVIDENCE_REQUIRED")
         result = await self._session.execute(
             text(
                 """INSERT INTO business.platform_suspension_events
-                   (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref)
-                   VALUES (:tenant, :relationship, :suspension, :event, :at, :evidence)
+                   (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope)
+                   VALUES (:tenant, :relationship, :suspension, :event, :at, :evidence, :by, :role, :scope)
                    ON CONFLICT DO NOTHING"""
             ),
             {
@@ -112,21 +126,34 @@ class PlatformSuspensionStore:
                 "event": event,
                 "at": as_utc(occurred_at),
                 "evidence": evidence_ref.strip(),
+                "by": reported_by,
+                "role": reporter_role,
+                "scope": affected_scope,
             },
         )
         return bool(result.rowcount)
 
-    async def started(self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str) -> bool:
-        return await self._record("STARTED", tenant_id, relationship_id, suspension_id, at, evidence_ref)
+    async def started(
+        self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str, **who: str | None
+    ) -> bool:
+        return await self._record("STARTED", tenant_id, relationship_id, suspension_id, at, evidence_ref, **who)
 
-    async def ended(self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str) -> bool:
-        return await self._record("ENDED", tenant_id, relationship_id, suspension_id, at, evidence_ref)
+    async def ended(
+        self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str, **who: str | None
+    ) -> bool:
+        return await self._record("ENDED", tenant_id, relationship_id, suspension_id, at, evidence_ref, **who)
+
+    async def voided(
+        self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str, **who: str | None
+    ) -> bool:
+        """A correction by an authorised role: the suspension is withdrawn (a new row; the original rows stay as the audit history)."""
+        return await self._record("VOIDED", tenant_id, relationship_id, suspension_id, at, evidence_ref, **who)
 
     async def events(self, tenant_id: UUID, relationship_id: UUID) -> list[dict[str, Any]]:
         rows = (
             await self._session.execute(
                 text(
-                    """SELECT suspension_id, event, occurred_at FROM business.platform_suspension_events
+                    """SELECT suspension_id, event, occurred_at, evidence_ref, reported_by, reporter_role, affected_scope FROM business.platform_suspension_events
                        WHERE tenant_id = :tenant AND relationship_id = :relationship ORDER BY occurred_at, event"""
                 ),
                 {"tenant": str(tenant_id), "relationship": str(relationship_id)},

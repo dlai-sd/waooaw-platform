@@ -9,14 +9,14 @@ replaced by measured burn.
 
 ## 00. Execution mode (Founder direction 2026-12-28): implementation first, verification consolidated
 
-Implementation completeness and verification completeness are tracked separately and the dashboard statistics below are not pursued during implementation. Since this direction no test, regression or quality-gate suite has been executed (one compile of the Business Platform with warnings as errors, which passed, is the only check). Code and tests authored in this phase and **not yet executed** (latest batch: version-pin stamping and reapproval gate, person facts, allowance grant, shared cost, top-up lot persistence, publication stop at pause or termination, platform suspension credit read, competitive record wiring, ACCOUNT_HEALTH continuity declaration; two Business Platform compiles passed with warnings as errors, Python and web additions not yet compiled): customer escalation controls (portal action, documented WhatsApp control word, floor alert, web component), hire-ended notice, refund processing cost record, lesson assertions (record, relate, serve, export), plus the notice v2 wording.
+Implementation completeness and verification completeness are tracked separately and the dashboard statistics below are not pursued during implementation. Since this direction no test, regression or quality-gate suite has been executed (one compile of the Business Platform with warnings as errors, which passed, is the only check). Code and tests authored in this phase and **not yet executed** (latest batches add: platform-suspension reporting route with role checks, voiding, reporter and scope audit; media targets and dormant-capability disclosure data; billing switches declared; earlier batch: version-pin stamping and reapproval gate, person facts, allowance grant, shared cost, top-up lot persistence, publication stop at pause or termination, platform suspension credit read, competitive record wiring, ACCOUNT_HEALTH continuity declaration; two Business Platform compiles passed with warnings as errors, Python and web additions not yet compiled): customer escalation controls (portal action, documented WhatsApp control word, floor alert, web component), hire-ended notice, refund processing cost record, lesson assertions (record, relate, serve, export), plus the notice v2 wording.
 
 | Track | Remaining effort (my unapproved estimate, engineer-days) |
 |---|---|
-| Productive implementation of dependency-cleared work still open: BP serving of the observation record and runtime pass-through, a producer that sends version pins, DMA consumption of person facts, remaining lesson metadata serving, creative digest binding (P2.2), dormant-capability disclosure (P2.4, P2.6), P3 format-definition wiring, the suspension-report operator route (needs a governance decision), config declarations for the new flags | about 14 |
+| Productive implementation of dependency-cleared work still open: BP serving of the observation record and runtime pass-through, a producer that sends version pins, DMA consumption of person facts, remaining lesson metadata serving, P2.2 copy and screenplay digest binding (assessed: rides on the existing content approval digest; screenplay payload shape not yet defined), BP pre-hire disclosure view using the media targets, P3 format-definition wiring | about 10 |
 | Consolidated verification (all suites, quality gates, real-PostgreSQL scripts, web gate) | about 4 |
 | Defect correction from consolidated verification (three real defects were found in about twenty earlier verification runs, so allow for roughly ten across the deferred batch) | about 8 |
-| Total | about 26 (the productive line fell from about 24 to about 14 after this batch; the verification and defect lines are unchanged and provisional) |
+| Total | about 22 (the productive line fell to about 10; the verification and defect lines are unchanged and provisional) |
 
 ## 0. Progress since the baseline (bdefb77f4)
 
@@ -162,3 +162,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 1. Full consolidated Docker programme (runtime, DMA, evaluation, billing, BP, web, real-PostgreSQL scripts) and all quality gates; trust-layer baseline unchanged (4 pre-existing errors on `main`).
 2. Consolidated author review and register regeneration.
 3. One PR preparation (`prepare_pr_body.sh`), draft only. No merge, deployment, paid inference or activation.
+
+
+## Consolidated acceptance must cover (Founder direction 2026-12-28)
+Publication stop-at-dispatch correction: queued publication, advertising dispatch (SpendMonitor, SafeDirectionPause), retries, and pause and resume behaviour. Platform-suspension reporting: system and manual roles, refusal of authentication without role, voiding, idempotency, no duplicate credit obligation. Not executed during implementation.
