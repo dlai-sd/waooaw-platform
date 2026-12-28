@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Services.Workbench;
@@ -27,7 +28,8 @@ public sealed record RealWorkIngestRequest(
     ArtifactProposal? Artifact,
     AgentClaimInput? Claim,
     OperationProposalsInput? Proposals = null,
-    ObservationResultInput? ObservationResult = null
+    ObservationResultInput? ObservationResult = null,
+    Guid? OriginDispatchId = null
 );
 
 /// <summary>WC174-R006: what an agent proposed for a relationship's calendar, plan, profile or goals. Suggestions only.</summary>
@@ -50,7 +52,8 @@ public sealed class RealWorkIngestController(
     ILogger<RealWorkIngestController> logger,
     AgentOperationService? operations = null,
     ResultEventPublisher? results = null,
-    TimeProvider? clock = null
+    TimeProvider? clock = null,
+    IStandingEffectGate? standing = null
 ) : ControllerBase
 {
     public const string Route = "internal/v1/real-work/events";
@@ -117,14 +120,37 @@ public sealed class RealWorkIngestController(
                         timeline.Ingest(request.TenantId, request.RelationshipId, request.Event)
                     );
                 case "ARTIFACT_PROPOSAL" when request.Artifact is not null:
+                {
+                    // An artifact of an autonomous turn names its dispatch. Business Platform decides from its own records whether that dispatch may still register an effect;
+                    // a missed cancellation notice changes nothing. The reference is overwritten from the signed request level so the artifact body can never claim one.
+                    if (request.OriginDispatchId is { } origin)
+                    {
+                        var effect = standing is null
+                            ? StandingEffect.Unknown
+                            : await standing.EvaluateAsync(
+                                new AutonomousScope(request.TenantId, request.RelationshipId),
+                                origin,
+                                cancellationToken
+                            );
+                        if (effect != StandingEffect.Allowed)
+                            throw new RealWorkConflictException(
+                                effect == StandingEffect.Revoked
+                                    ? "STANDING_AUTHORITY_REVOKED"
+                                    : "STANDING_DISPATCH_NOT_IN_FLIGHT"
+                            );
+                    }
                     return StatusCode(
                         201,
                         artifacts.Propose(
                             request.TenantId,
                             request.RelationshipId,
-                            request.Artifact
+                            request.Artifact with
+                            {
+                                OriginDispatchId = request.OriginDispatchId,
+                            }
                         )
                     );
+                }
                 case "AGENT_CLAIM" when request.Claim is not null:
                     outcomes.RecordAgentClaim(
                         request.TenantId,
@@ -160,12 +186,19 @@ public sealed class RealWorkIngestController(
                     );
                     return StatusCode(202, outcome);
                 }
-                case "OBSERVATION_RESULT" when request.ObservationResult is not null && results is not null:
+                case "OBSERVATION_RESULT"
+                    when request.ObservationResult is not null && results is not null:
                 {
                     // A daily observation: the signed envelope names the tenant and relationship; the value is recorded as the platform's own observation (never an agent
                     // statement), once per event id, and acknowledged only with the ledger's receipt.
                     var observed = request.ObservationResult;
-                    if (ObservationResultIntake.Refusal(observed, (clock ?? TimeProvider.System).GetUtcNow()) is { } refusal)
+                    if (
+                        ObservationResultIntake.Refusal(
+                            observed,
+                            (clock ?? TimeProvider.System).GetUtcNow()
+                        ) is
+                        { } refusal
+                    )
                         throw new RealWorkConflictException(refusal);
                     var outcome = await results.PublishAsync(
                         new LedgerScope(request.TenantId, request.RelationshipId),
@@ -197,7 +230,9 @@ public sealed class RealWorkIngestController(
             return StatusCode(
                 code switch
                 {
-                    "REAL_WORK_INVALID_REQUEST" or "REAL_WORK_SECRET_REJECTED" or ObservationResultIntake.Invalid => 400,
+                    "REAL_WORK_INVALID_REQUEST"
+                    or "REAL_WORK_SECRET_REJECTED"
+                    or ObservationResultIntake.Invalid => 400,
                     "REAL_WORK_ARTIFACT_NOT_FOUND" => 404,
                     _ => 409,
                 },

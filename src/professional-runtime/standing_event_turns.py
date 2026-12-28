@@ -223,7 +223,7 @@ async def start_standing_event_turn(
             )
 
             def fenced_run() -> Any:
-                standing_fence.set_fence(lambda: ledger.cancelled(turn.dispatch_id))
+                standing_fence.set_fence(lambda: ledger.cancelled(turn.dispatch_id), str(turn.dispatch_id))
                 try:
                     return loop_runtime.run(body, reservation, turn.dispatch_id, now, (first.kind, first.ref))
                 finally:

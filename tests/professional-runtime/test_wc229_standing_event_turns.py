@@ -287,3 +287,63 @@ def test_a_cancel_that_arrives_while_the_loop_runs_fences_its_effects(monkeypatc
     box["app"] = app
     send(test, payload())
     assert seen["fenced"] is True and standing_fence.revoked() is False
+
+
+def _gateway(handler: Any) -> Any:
+    import httpx
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+
+    from real_work_gateway import BusinessPlatformRealWorkGateway
+
+    return BusinessPlatformRealWorkGateway(
+        "https://bp.test",
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        "spiffe://waooaw.test/workload/professional-runtime",
+        "key-1",
+        "urn:waooaw:service:business-platform",
+        ed25519.Ed25519PrivateKey.generate(),
+    )
+
+
+def test_an_autonomous_turn_names_its_dispatch_on_each_artifact_and_other_turns_do_not() -> None:
+    import asyncio
+
+    import httpx
+
+    from intelligence import standing_fence
+
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(201, json={"artifactId": "a1", "digest": "0" * 64})
+
+    gateway = _gateway(handler)
+    proposal = {"artifactType": "FINDING", "content": {"a": 1}, "plainLanguageSummary": "A finding"}
+    asyncio.run(gateway.propose_artifact(uuid.uuid4(), uuid.uuid4(), proposal))
+    standing_fence.set_fence(lambda: False, str(DISPATCH))
+    try:
+        asyncio.run(gateway.propose_artifact(uuid.uuid4(), uuid.uuid4(), proposal))
+    finally:
+        standing_fence.set_fence(None)
+    assert "originDispatchId" not in seen[0] and seen[1]["originDispatchId"] == str(DISPATCH)
+
+
+@pytest.mark.parametrize("code", ["STANDING_AUTHORITY_REVOKED", "STANDING_DISPATCH_NOT_IN_FLIGHT"])
+def test_a_business_platform_refusal_is_the_authority_even_when_no_cancel_arrived(code: str) -> None:
+    import asyncio
+
+    import httpx
+
+    from proposal_applier import ProposalApplier
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(409, json={"code": code})
+
+    applier = ProposalApplier(_gateway(handler))
+    applied = asyncio.run(
+        applier.apply(
+            uuid.uuid4(), uuid.uuid4(), "obs-0001:cap", [{"kind": "FINDING", "summary": "A finding", "content": {"a": 1}}]
+        )
+    )
+    assert (applied[0].artifact_id, applied[0].refusal) == (None, code)

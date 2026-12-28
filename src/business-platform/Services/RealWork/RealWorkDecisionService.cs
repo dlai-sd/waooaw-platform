@@ -80,7 +80,8 @@ public sealed class RealWorkDecisionService(
     IDecisionSpaceVersions? versions = null,
     ApprovalDecidedNotifier? notifier = null,
     ApprovalExpiryPolicy? expiry = null,
-    IApprovalPolicyRecheck? policyRecheck = null
+    IApprovalPolicyRecheck? policyRecheck = null,
+    Autonomous.IStandingEffectGate? standing = null
 )
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -124,6 +125,7 @@ public sealed class RealWorkDecisionService(
             commandId,
             cancellationToken
         );
+        await RefuseIfPendingRecheckAsync(tenantId, relationshipId, artifactId, cancellationToken);
         var evidenceId = await constitutional.AuthorizeAndRecordAsync(
             tenantId,
             relationshipId,
@@ -357,6 +359,30 @@ public sealed class RealWorkDecisionService(
                 decision.DecidedAt
             )
         );
+
+    /// <summary>
+    /// ADR-074 Amendment 2 decision 10: an output of an autonomous turn whose standing authority was paused or revoked is pending re-evaluation and cannot be approved;
+    /// an output whose dispatch cannot be found fails closed. The owner's own earlier decisions, and outputs of turns that finished under valid authority, are untouched.
+    /// </summary>
+    private async Task RefuseIfPendingRecheckAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        CancellationToken ct
+    )
+    {
+        if (artifacts.OriginOf(tenantId, relationshipId, artifactId) is not { } origin)
+            return;
+        var effect = standing is null
+            ? Autonomous.StandingEffect.Unknown
+            : await standing.EvaluateAsync(
+                new Autonomous.AutonomousScope(tenantId, relationshipId),
+                origin,
+                ct
+            );
+        if (effect is Autonomous.StandingEffect.Revoked or Autonomous.StandingEffect.Unknown)
+            throw new RealWorkConflictException("REAL_WORK_PENDING_RECHECK");
+    }
 
     private async Task RefuseIfRestrictedNowAsync(
         Guid tenantId,

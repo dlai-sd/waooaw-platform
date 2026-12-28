@@ -25,7 +25,8 @@ public sealed record ArtifactProposal(
     Guid? SupersedesArtifactId = null,
     bool Draft = false,
     string? VocabularyVersion = null,
-    string? VocabularyDigest = null
+    string? VocabularyDigest = null,
+    Guid? OriginDispatchId = null
 );
 
 public sealed record ArtifactView(
@@ -57,7 +58,8 @@ internal sealed record ArtifactPayload(
     Guid? SupersedesArtifactId,
     bool Draft,
     string? VocabularyVersion,
-    string? VocabularyDigest
+    string? VocabularyDigest,
+    Guid? OriginDispatchId = null
 );
 
 internal sealed record ArtifactLockPayload(
@@ -137,7 +139,8 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
             proposal.SupersedesArtifactId,
             proposal.Draft,
             proposal.VocabularyVersion,
-            proposal.VocabularyDigest
+            proposal.VocabularyDigest,
+            proposal.OriginDispatchId
         );
         var record = ledger.Append(
             tenantId,
@@ -238,6 +241,18 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
         );
         return Require(tenantId, relationshipId, artifactId);
     }
+
+    /// <summary>
+    /// The autonomous dispatch that produced an artifact, recorded once with the artifact itself (it is part of the immutable ledger record, not of the digest). Null for
+    /// an artifact that no autonomous turn produced.
+    /// </summary>
+    public Guid? OriginOf(Guid tenantId, Guid relationshipId, Guid artifactId) =>
+        ledger
+            .List(tenantId, relationshipId)
+            .Where(record => record.Kind == RealWorkKinds.Artifact)
+            .Select(record => record.Payload.Deserialize<ArtifactPayload>()!)
+            .FirstOrDefault(payload => payload.ArtifactId == artifactId)
+            ?.OriginDispatchId;
 
     public ArtifactView? Get(Guid tenantId, Guid relationshipId, Guid artifactId) =>
         Fold(ledger.List(tenantId, relationshipId))

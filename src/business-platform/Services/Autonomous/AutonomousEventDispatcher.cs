@@ -417,25 +417,9 @@ public sealed class AutonomousEventDispatcher(
         AutonomousScope scope,
         Guid dispatchId,
         CancellationToken ct
-    )
-    {
-        var row = await store.GetAsync(scope, dispatchId, ct);
-        if (row is null || !DispatchStates.InFlight(row.State))
-            return false;
-        var authority = await store.CurrentAuthorityAsync(scope, ct);
-        if (authority is { State: "ACTIVE" } && authority.Revision == row.AuthorityRevision)
-            return true;
-        await store.MarkAsync(
-            scope,
-            dispatchId,
-            [DispatchStates.Claimed, DispatchStates.Dispatched],
-            DispatchStates.Revoked,
-            "STANDING_AUTHORITY_REVOKED",
-            null,
-            ct
-        );
-        return false;
-    }
+    ) =>
+        await new StandingEffectGate(store).EvaluateAsync(scope, dispatchId, ct)
+        == StandingEffect.Allowed;
 
     private Task CloseAsync(
         OperationalMandateV1 mandate,
@@ -529,6 +513,9 @@ public static class AutonomousEventRegistration
         services.AddScoped<IStandingMandateResolver>(provider =>
             provider.GetRequiredService<OperationalMandateResolver>()
         );
+        services.AddSingleton<IStandingEffectGate>(provider => new StandingEffectGate(
+            provider.GetRequiredService<IAutonomousEventStore>()
+        ));
         services.AddScoped<AutonomousEventDispatcher>();
         return services;
     }

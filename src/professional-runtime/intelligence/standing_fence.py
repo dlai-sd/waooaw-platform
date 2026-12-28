@@ -12,10 +12,25 @@ from contextvars import ContextVar
 STANDING_REVOKED = "STANDING_AUTHORITY_REVOKED"
 
 _FENCE: ContextVar[Callable[[], bool] | None] = ContextVar("standing_turn_fence", default=None)
+_ORIGIN: ContextVar[str | None] = ContextVar("standing_turn_origin", default=None)
 
 
-def set_fence(is_revoked: Callable[[], bool] | None) -> None:
+class StandingEffectRefused(Exception):
+    """Business Platform, which decides from its own records, refused to register an effect of this dispatch. `code` is its closed refusal."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def set_fence(is_revoked: Callable[[], bool] | None, dispatch_id: str | None = None) -> None:
     _FENCE.set(is_revoked)
+    _ORIGIN.set(dispatch_id)
+
+
+def origin_dispatch() -> str | None:
+    """The dispatch the running turn belongs to, sent with each artifact it proposes so Business Platform records it with the artifact. None for any other turn."""
+    return _ORIGIN.get()
 
 
 def revoked() -> bool:

@@ -821,6 +821,127 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    public async Task TheEffectGateDecidesFromBusinessPlatformRecordsEvenWhenNoCancellationNoticeArrived()
+    {
+        var (tenant, relationship, scope) = NewScope();
+        var kit = new Kit(Store());
+        await ActivateAsync(kit.Store, scope);
+        var gate = new StandingEffectGate(kit.Store);
+        Assert.Equal(
+            StandingEffect.Unknown,
+            await gate.EvaluateAsync(scope, Guid.NewGuid(), default)
+        );
+        kit.Turns.Hold = new TaskCompletionSource();
+        var running = Task.Run(() =>
+            kit.Dispatcher.DispatchAsync(Request(tenant, relationship, "obs-0001"), default)
+        );
+        await kit.Turns.Started.Task;
+        var dispatchId = kit.Turns.Runs[0].DispatchId;
+        Assert.Equal(StandingEffect.Allowed, await gate.EvaluateAsync(scope, dispatchId, default));
+
+        // The authority is paused directly in the record: no runtime notice, no dispatcher involvement.
+        await kit.Store.AppendAuthorityAsync(
+            scope,
+            "PAUSED",
+            "OWNER_SETTING",
+            null,
+            Guid.NewGuid(),
+            default
+        );
+        Assert.Empty(kit.Turns.Cancelled);
+        Assert.Equal(StandingEffect.Revoked, await gate.EvaluateAsync(scope, dispatchId, default));
+        Assert.Equal(
+            DispatchStates.Revoked,
+            (await kit.Store.GetAsync(scope, dispatchId, default))!.State
+        );
+        // Resuming does not revive a revoked dispatch: its earlier outputs stay pending re-evaluation.
+        await kit.Store.AppendAuthorityAsync(
+            scope,
+            "ACTIVE",
+            "OWNER_SETTING",
+            null,
+            Guid.NewGuid(),
+            default
+        );
+        Assert.Equal(StandingEffect.Revoked, await gate.EvaluateAsync(scope, dispatchId, default));
+        kit.Turns.Hold.SetResult();
+        await running;
+    }
+
+    [Fact]
+    public async Task ARevocationRacingManyRegistrationsLeavesNoneAllowedAfterItIsRecorded()
+    {
+        var (tenant, relationship, scope) = NewScope();
+        var kit = new Kit(Store());
+        await ActivateAsync(kit.Store, scope);
+        var gate = new StandingEffectGate(kit.Store);
+        kit.Turns.Hold = new TaskCompletionSource();
+        var running = Task.Run(() =>
+            kit.Dispatcher.DispatchAsync(Request(tenant, relationship, "obs-0001"), default)
+        );
+        await kit.Turns.Started.Task;
+        var dispatchId = kit.Turns.Runs[0].DispatchId;
+
+        var revoked = new TaskCompletionSource();
+        var registrations = Enumerable
+            .Range(0, 40)
+            .Select(_ =>
+                Task.Run(async () =>
+                {
+                    var recordedBefore = revoked.Task.IsCompleted;
+                    var effect = await gate.EvaluateAsync(scope, dispatchId, default);
+                    return (recordedBefore, effect);
+                })
+            )
+            .ToArray();
+        await kit.Dispatcher.ChangeAuthorityAsync(
+            scope,
+            "REVOKED",
+            "OWNER_SETTING",
+            null,
+            Guid.NewGuid(),
+            default
+        );
+        revoked.SetResult();
+        var results = await Task.WhenAll(registrations);
+        Assert.DoesNotContain(
+            results,
+            result => result.recordedBefore && result.effect == StandingEffect.Allowed
+        );
+        Assert.Equal(StandingEffect.Revoked, await gate.EvaluateAsync(scope, dispatchId, default));
+        kit.Turns.Hold.SetResult();
+        await running;
+    }
+
+    [Fact]
+    public async Task ADispatchThatEndedUnderValidAuthorityStaysApprovableAndRegistersNothingMore()
+    {
+        var (tenant, relationship, scope) = NewScope();
+        var kit = new Kit(Store());
+        await ActivateAsync(kit.Store, scope);
+        var done = await kit.Dispatcher.DispatchAsync(
+            Request(tenant, relationship, "obs-0001"),
+            default
+        );
+        await kit.Store.AppendAuthorityAsync(
+            scope,
+            "REVOKED",
+            "OWNER_SETTING",
+            null,
+            Guid.NewGuid(),
+            default
+        );
+        Assert.Equal(
+            StandingEffect.NotInFlight,
+            await new StandingEffectGate(kit.Store).EvaluateAsync(
+                scope,
+                done.DispatchId!.Value,
+                default
+            )
+        );
+    }
+
+    [Fact]
     public void StandingAuthorityCarriesOnlyReadingAndProposingActions()
     {
         Assert.Equal(

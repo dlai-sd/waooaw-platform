@@ -166,9 +166,14 @@ class ProposalApplier:
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
-            response = await self._gateway.propose_artifact(
-                tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
-            )
+            try:
+                response = await self._gateway.propose_artifact(
+                    tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
+                )
+            except standing_fence.StandingEffectRefused as refused:
+                # The platform's own records say this autonomous turn may no longer register effects.
+                applied.append(AppliedProposal(index, None, None, refused.code))
+                continue
             body = response.json()
             applied.append(AppliedProposal(index, str(body["artifactId"]), str(body["digest"])))
         return applied

@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from execution_timeline import BlindRetryRefused, TimelineEvent
+from intelligence import standing_fence
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 ROUTE = "/internal/v1/real-work/events"
@@ -108,15 +109,16 @@ class BusinessPlatformRealWorkGateway:
 
         A caller that retries (the proposal applier) passes a stable key so the same proposal is one request (WC215-R017).
         """
-        return await self.post(
-            {
-                "type": "ARTIFACT_PROPOSAL",
-                "tenantId": str(tenant_id),
-                "relationshipId": str(relationship_id),
-                "artifact": _artifact_payload(proposal),
-            },
-            idempotency_key or str(uuid4()),
-        )
+        message: dict[str, Any] = {
+            "type": "ARTIFACT_PROPOSAL",
+            "tenantId": str(tenant_id),
+            "relationshipId": str(relationship_id),
+            "artifact": _artifact_payload(proposal),
+        }
+        if (origin := standing_fence.origin_dispatch()) is not None:
+            # An autonomous turn names its dispatch; BP recheck its authority now and records the reference with the artifact.
+            message["originDispatchId"] = origin
+        return await self.post(message, idempotency_key or str(uuid4()))
 
     async def propose_operation_items(
         self, tenant_id: UUID, relationship_id: UUID, items: list[dict[str, Any]]
@@ -144,9 +146,7 @@ class BusinessPlatformRealWorkGateway:
             str(uuid4()),
         )
 
-    async def publish_observation_result(
-        self, tenant_id: UUID, relationship_id: UUID, result: dict[str, Any]
-    ) -> httpx.Response:
+    async def publish_observation_result(self, tenant_id: UUID, relationship_id: UUID, result: dict[str, Any]) -> httpx.Response:
         """A daily observation the platform's own observation gateway read: BP records it as an independent result, once per event id, and answers with a receipt.
         The idempotency key is derived from the event id (as a UUID, the envelope's form), so a retry is the same request."""
         return await self.post(
@@ -207,6 +207,11 @@ class BusinessPlatformRealWorkGateway:
         if response.status_code >= 400:
             # BP keeps the durable record of an unknown outcome and refuses a second run of it; that refusal is the
             # runtime's own blind-retry rule surviving a restart or a second replica.
+            if response.status_code == 409 and (code := _refusal_code(response)) in {
+                "STANDING_AUTHORITY_REVOKED",
+                "STANDING_DISPATCH_NOT_IN_FLIGHT",
+            }:
+                raise standing_fence.StandingEffectRefused(str(code))
             if response.status_code == 409 and _refusal_code(response) == "REAL_WORK_BLIND_RETRY":
                 raise BlindRetryRefused("business platform holds an unknown outcome for this step")
             raise RealWorkDeliveryError(f"business platform refused with {response.status_code}")
