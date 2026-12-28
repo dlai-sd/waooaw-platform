@@ -1,0 +1,27 @@
+{
+  "description": "WC-229 P1.7 SYNTHETIC capacity plans for CT-P01 to CT-P04 and the two stated conditions of CT-P05 (manufacturer, exhausted capacity). Units are work units of one period's pool of 1000. Activities are opaque ids; S03 market view, S08 copy and creative, S13 website, S14 leads are the competency codes the specification's condition names. Four more archetype plans wait for the priority vectors, which are not in the repository.",
+  "pool": 1000,
+  "available": ["EC-03", "EC-08", "EC-13", "EC-14", "EC-16", "EC-17", "EC-22"],
+  "manufacturer": {
+    "planId": "plan-mfr", "version": 1, "reserve": 200,
+    "items": [
+      {"activity": "S08", "units": 126, "capability": "EC-08"},
+      {"activity": "S03", "units": 160, "capability": "EC-03"},
+      {"activity": "S13", "units": 160, "capability": "EC-16"},
+      {"activity": "S14", "units": 160, "capability": "EC-17"},
+      {"activity": "S19", "units": 94, "capability": "EC-22"},
+      {"activity": "S20", "units": 100, "experiment": true}
+    ]
+  },
+  "exhausted": {
+    "planId": "plan-full", "version": 1, "reserve": 200,
+    "capacityExhausted": true,
+    "reason": "The business is full; more enquiries cannot be served.",
+    "items": [
+      {"activity": "S19", "units": 300, "capability": "EC-22"},
+      {"activity": "S08", "units": 300, "capability": "EC-08"},
+      {"activity": "S04", "units": 200}
+    ]
+  },
+  "acquisition": ["S03", "S13", "S14", "S10", "S11"]
+}
