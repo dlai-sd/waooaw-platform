@@ -31,7 +31,7 @@
           }
         },
         {
-          "id": "fact_d5e6ccd8df763eb0",
+          "id": "fact_1712dd743da509c7",
           "kind": "facts",
           "title": "owner.engagement_preferences",
           "value": {
@@ -40,7 +40,7 @@
             "maximumPerWeek": 3
           },
           "provenance": "SAID",
-          "sourceRef": "owner-memory:engagement-preferences:11652893074c41d9804f2d177e69e68b",
+          "sourceRef": "owner-memory:engagement-preferences:bdd760e728bf4b0882e5a64bc383bba2",
           "confidence": null,
           "state": "RECORDED",
           "observedAt": "2026-12-10T06:30:00+00:00",
@@ -150,7 +150,8 @@
       "skill": "CUSTOMER_PROFILING",
       "value": 9.0000,
       "goalRef": "fact_ff3c91e2823c9da4",
-      "goalRevision": 2
+      "goalRevision": 2,
+      "measuredAt": "2026-12-10T07:00:00+00:00"
     }
   ]
 }
