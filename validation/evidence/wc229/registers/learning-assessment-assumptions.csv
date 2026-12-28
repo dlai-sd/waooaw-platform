@@ -1,0 +1,9 @@
+parameter,value,class,source,status_or_consequence
+minIndependentOutcomesForAssociation,1,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json standing,UNAPPROVED pending qualification; a lesson linked to one reconciled outcome may stand as an association
+minIndependentOutcomesForCausalClaim,3,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json standing,UNAPPROVED pending qualification; necessary and never sufficient: a causal claim also needs the stated causal basis
+causalClaimAlsoRequiresBasis,CONTROLLED_COMPARISON,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json standing,UNAPPROVED pending qualification
+improvement.method,BASELINE_SPREAD,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json improvement,UNAPPROVED provisional heuristic; not a universal definition of improvement; replaceable by naming another method
+minLaterOutcomes,2,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json improvement,UNAPPROVED pending qualification
+minBaselineHistory,2,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json improvement,UNAPPROVED pending qualification
+contextRequired,true,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json improvement,UNAPPROVED; a missing season or campaign context is never assumed equal
+executionRequired,true,PROPOSED_ASSUMPTION,src/professional-runtime/intelligence/learning-assessment-rules.v1.json improvement,UNAPPROVED; an application not known to have been executed demonstrates nothing

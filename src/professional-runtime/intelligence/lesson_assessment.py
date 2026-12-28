@@ -4,23 +4,32 @@
 
 Two questions kept apart and both answered from data, never from a citation.
 
-1. STANDING: may this lesson be applied now? A lesson is usable only when it was confirmed by a reconciled, independent outcome, is of the kind that carries
-   performance evidence (an owner preference is a preference, never a performance finding), is backed by enough independent evidence for the strength of what it
-   claims, has not expired, been erased, contradicted or superseded, and its attribution is known. Anything else is withheld with a closed reason, and a
+1. STANDING: may this lesson be applied now? A lesson is usable only when it is linked to a reconciled, platform-derived outcome, is not stated to be an owner
+   preference (a preference is never performance evidence; a kind the ledger does not record is disclosed as KIND_NOT_RECORDED, not asserted), is backed by
+   established independent evidence for the strength of what it claims (independence comes from structured records, never from wording; where it cannot be
+   established it is unknown, not counted), has not expired, been erased, contradicted or superseded, and its attribution is known. Anything else is withheld with a closed reason, and a
    contradicted lesson is marked for a retest or a successor rather than silently kept.
 2. IMPROVEMENT: did the work that applied it do better? An application record is written when the proposal is made (the lesson, the work, the baseline and the
    goal revision and context it was made under). Improvement is assessed only from LATER independent outcomes of the same metric, unit and population against
    that baseline, and only when the goal revision and context match and the change is larger than the baseline's own spread. A citation alone is never an
    improvement, and an association is never called a cause.
 
-Nothing here names a profession, a metric or a channel, and nothing here deletes or rewrites a lesson.
+Five things are kept distinct and none is assumed from another: a lesson was RETRIEVED (served with the request), APPLIED to a proposal (an application record exists),
+EXECUTED (the proposed work was carried out), had an OUTCOME OBSERVED (later independent results of the same thing), and IMPROVEMENT was DEMONSTRATED (the assessment
+says so). `learning_stage` reads which of these the facts support; each is derived from its own fact, so they are connected through data and not through a
+prescribed sequence: an outcome with no application record stays an outcome, and an application with no execution never demonstrates anything.
+
+The numbers and the method are not defined here: they are the proposed, UNAPPROVED assumptions in `learning-assessment-rules.v1.json`, read through `LearningRules`
+and replaceable per call. Nothing here names a profession, a metric or a channel, and nothing here deletes or rewrites a lesson.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+import json
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from statistics import mean
 from typing import Any
 
@@ -42,9 +51,47 @@ ERASED = "ERASED"
 ATTRIBUTION_MISSING = "ATTRIBUTION_MISSING_INVESTIGATE"
 KIND_UNKNOWN = "KIND_UNKNOWN"
 
-# A lesson that states a cause needs more independent outcomes than one that states an association. Proposed assumptions, tunable through the arguments.
-MIN_EVIDENCE_ASSOCIATION = 1
-MIN_EVIDENCE_CAUSAL = 3
+CAUSAL_BASIS_MISSING = "CAUSAL_CLAIM_BASIS_MISSING"
+EVIDENCE_INDEPENDENCE_UNKNOWN = "EVIDENCE_INDEPENDENCE_UNKNOWN"
+KIND_NOT_RECORDED = "KIND_NOT_RECORDED"
+
+RULES_PATH = Path(__file__).with_name("learning-assessment-rules.v1.json")
+
+
+@dataclass(frozen=True)
+class LearningRules:
+    """The rules, as data. The defaults of this class are not a second copy of the file: `load_rules` reads the file, and a file that is missing or malformed is an
+    error, because an unreadable rule must not quietly become a different one."""
+
+    min_association: int
+    min_causal: int
+    causal_basis: str
+    method: str
+    min_later_outcomes: int
+    min_baseline_history: int
+    context_required: bool
+    execution_required: bool
+    status: str
+
+
+def load_rules(path: Path | None = None) -> LearningRules:
+    raw = json.loads((path or RULES_PATH).read_text(encoding="utf-8"))
+    standing, improvement = raw["standing"], raw["improvement"]
+    rules = LearningRules(
+        int(standing["minIndependentOutcomesForAssociation"]),
+        int(standing["minIndependentOutcomesForCausalClaim"]),
+        str(standing["causalClaimAlsoRequiresBasis"]),
+        str(improvement["method"]),
+        int(improvement["minLaterOutcomes"]),
+        int(improvement["minBaselineHistory"]),
+        bool(improvement["contextRequired"]),
+        bool(improvement["executionRequired"]),
+        str(raw["status"]),
+    )
+    if min(rules.min_association, rules.min_causal, rules.min_later_outcomes, rules.min_baseline_history) < 1:
+        raise ValueError("RULE_OUT_OF_RANGE")
+    return rules
+
 
 # Improvement
 IMPROVED = "IMPROVED"
@@ -55,6 +102,9 @@ NO_OUTCOME_YET = "NO_OUTCOME_YET"
 
 GOAL_REVISION_DIFFERS = "GOAL_REVISION_DIFFERS"
 CONTEXT_DIFFERS = "CONTEXT_DIFFERS"
+CONTEXT_UNKNOWN = "CONTEXT_UNKNOWN"
+NOT_EXECUTED = "WORK_NOT_KNOWN_TO_BE_EXECUTED"
+METHOD_UNKNOWN = "ASSESSMENT_METHOD_UNKNOWN"
 NO_BASELINE = "NO_BASELINE"
 NO_UNCERTAINTY_BASIS = "NO_UNCERTAINTY_BASIS"
 NOT_INDEPENDENT = "OUTCOME_NOT_INDEPENDENT"
@@ -80,30 +130,55 @@ def _moment(raw: Any) -> datetime | None:
     return parsed if parsed.tzinfo is not None else None
 
 
-def independent_evidence_count(rows: Sequence[Mapping[str, Any]]) -> int:
-    """How many distinct independent outcomes support a lesson. A replay or a corrected re-delivery of one outcome shares its reconciliation or event and counts
-    once (AC120); an agent-stated or unreconciled row counts for nothing."""
+def independent_evidence(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """How many outcomes are ESTABLISHED as independent from the structured records, and how many cannot be established. Each row is one reconciled outcome with
+    its `reconciliationId`, `independent` (platform-derived), `goalRef`, `goalRevision`, `metric`, `unit`, `population` and observation window (`windowStart`,
+    `windowEnd`). Identity is the reconciliation, never wording. Outcomes of the same goal revision, metric, unit and population whose windows overlap observe the
+    same thing and count once; a row that lacks the structure to tell (no reconciliation, no window, not platform-derived) is `unknown` and is never counted as
+    independent."""
+    counted: list[tuple[tuple[Any, ...], datetime, datetime]] = []
     seen: set[str] = set()
+    unknown = 0
     for row in rows:
-        key = row.get("reconciliationId") or row.get("eventId")
-        if row.get("independent") is True and key:
-            seen.add(str(key))
-    return len(seen)
+        reconciliation = row.get("reconciliationId")
+        start, end = _moment(row.get("windowStart")), _moment(row.get("windowEnd"))
+        key = tuple(row.get(name) for name in ("goalRef", "goalRevision", "metric", "unit", "population"))
+        if (
+            row.get("independent") is not True
+            or not reconciliation
+            or start is None
+            or end is None
+            or not end > start
+            or None in key
+        ):
+            unknown += 1
+            continue
+        if str(reconciliation) in seen:
+            continue
+        seen.add(str(reconciliation))
+        if any(prior == key and start < other_end and other_start < end for prior, other_start, other_end in counted):
+            continue
+        counted.append((key, start, end))
+    return {"independent": len(counted), "unknown": unknown}
 
 
 def lesson_standing(
     lesson: Mapping[str, Any],
     now: datetime,
-    *,
-    min_causal_evidence: int = MIN_EVIDENCE_CAUSAL,
-    min_association_evidence: int = MIN_EVIDENCE_ASSOCIATION,
+    rules: LearningRules | None = None,
 ) -> dict[str, Any]:
     """Whether a lesson may be applied now, with every closed reason it may not. Reads only what the ledger serves: `kind`, `reconciliationId`,
     `independentEvidenceCount`, `claimsCause`, `validUntil`, `erased`, `supersededBy`, `contradictedBy`, `attribution`."""
+    rules = rules or load_rules()
     reasons: list[str] = []
     kind = lesson.get("kind")
+    notes: list[str] = []
     if kind == KIND_PREFERENCE:
         reasons.append(NOT_PERFORMANCE_EVIDENCE)
+    elif kind is None:
+        # The ledger does not record what kind of lesson this is (a lesson is an approved, agent-written note linked to a reconciled outcome); it is not called a
+        # performance finding, and the reasoner is told the kind is not recorded.
+        notes.append(KIND_NOT_RECORDED)
     elif kind != KIND_PERFORMANCE:
         reasons.append(KIND_UNKNOWN)
     if lesson.get("erased"):
@@ -115,13 +190,20 @@ def lesson_standing(
         reasons.append(SUPERSEDED)
     if lesson.get("contradictedBy"):
         reasons.append(CONTRADICTED_RETEST)
-    if kind == KIND_PERFORMANCE:
+    if kind != KIND_PREFERENCE:
         if not lesson.get("reconciliationId"):
             reasons.append(NOT_RECONCILED)
         count = lesson.get("independentEvidenceCount")
-        needed = min_causal_evidence if lesson.get("claimsCause") else min_association_evidence
-        if not isinstance(count, int) or isinstance(count, bool) or count < needed:
-            reasons.append(CAUSAL_CLAIM_NEEDS_MORE_EVIDENCE if lesson.get("claimsCause") else NOT_RECONCILED)
+        if lesson.get("claimsCause"):
+            # A cause is claimed only with established independent outcomes AND a stated causal basis; an unknown independence is not a count.
+            if not isinstance(count, int) or isinstance(count, bool):
+                reasons.append(EVIDENCE_INDEPENDENCE_UNKNOWN)
+            elif count < rules.min_causal:
+                reasons.append(CAUSAL_CLAIM_NEEDS_MORE_EVIDENCE)
+            if lesson.get("causalBasis") != rules.causal_basis:
+                reasons.append(CAUSAL_BASIS_MISSING)
+        elif isinstance(count, int) and not isinstance(count, bool) and count < rules.min_association:
+            reasons.append(NOT_RECONCILED)
         if not lesson.get("attribution"):
             reasons.append(ATTRIBUTION_MISSING)
     ordered = list(dict.fromkeys(reasons))
@@ -129,19 +211,20 @@ def lesson_standing(
         "lessonId": lesson.get("lessonId"),
         "state": WITHHELD if ordered else USABLE,
         "reasons": ordered,
+        "notes": notes,
         "retest": CONTRADICTED_RETEST in ordered,
         "investigate": ATTRIBUTION_MISSING in ordered,
     }
 
 
 def usable_lessons(
-    lessons: Sequence[Mapping[str, Any]], now: datetime, **limits: int
+    lessons: Sequence[Mapping[str, Any]], now: datetime, rules: LearningRules | None = None
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The lessons that may be applied and the withheld ones with their reasons (so a withheld lesson is explained, never silently dropped)."""
     usable: list[dict[str, Any]] = []
     withheld: list[dict[str, Any]] = []
     for lesson in lessons:
-        verdict = lesson_standing(lesson, now, **limits)
+        verdict = lesson_standing(lesson, now, rules)
         (usable if verdict["state"] == USABLE else withheld).append(
             {**dict(lesson), "standing": verdict} if verdict["state"] == USABLE else verdict
         )
@@ -176,9 +259,10 @@ class LessonApplication:
     baseline: Measurement
     goal_ref: str
     goal_revision: int | None
-    context: str
+    context: str | None
     baseline_history: tuple[Measurement, ...] = field(default=())
     direction: str = "HIGHER_IS_BETTER"
+    executed: bool | None = None
 
 
 def application_record(
@@ -190,10 +274,11 @@ def application_record(
     baseline: Measurement,
     goal_ref: str,
     goal_revision: int | None,
-    context: str,
+    context: str | None,
     citable: Sequence[str],
     baseline_history: Sequence[Measurement] = (),
     direction: str = "HIGHER_IS_BETTER",
+    executed: bool | None = None,
 ) -> LessonApplication:
     """The record of a lesson applied to a work item. A lesson that was not in the request cannot be applied (CT-L07)."""
     if lesson_id not in set(citable):
@@ -211,22 +296,49 @@ def application_record(
         context,
         tuple(baseline_history),
         direction,
+        executed,
     )
+
+
+Method = Callable[[LessonApplication, Sequence[Measurement], LearningRules], dict[str, Any]]
+
+
+def _baseline_spread(application: LessonApplication, later: Sequence[Measurement], rules: LearningRules) -> dict[str, Any]:
+    """The provisional method: the later mean must differ from the baseline by more than the baseline's own largest deviation over its comparable history. It is a
+    heuristic for "larger than the noise we have seen", not a definition of improvement, and it is one method among those the rules may name."""
+    assert application.baseline.value is not None
+    history = [
+        m.value for m in application.baseline_history if m.value is not None and compare(application.baseline, m).comparable
+    ]
+    if len(history) < rules.min_baseline_history:
+        return {"verdict": INCONCLUSIVE, "reasons": [NO_UNCERTAINTY_BASIS]}
+    baseline_value = float(application.baseline.value)
+    spread = max(abs(h - baseline_value) for h in history)
+    change = mean(float(m.value) for m in later if m.value is not None) - baseline_value
+    if application.direction == "LOWER_IS_BETTER":
+        change = -change
+    word = IMPROVED if change > spread else WORSE if change < -spread else NO_CLEAR_CHANGE
+    return {"verdict": word, "reasons": [], "change": change, "spread": spread}
+
+
+METHODS: dict[str, Method] = {"BASELINE_SPREAD": _baseline_spread}
 
 
 def assess_improvement(
     application: LessonApplication,
     outcomes: Sequence[Mapping[str, Any]],
-    *,
-    min_outcomes: int = 2,
+    rules: LearningRules | None = None,
 ) -> dict[str, Any]:
     """Improvement from LATER independent outcomes of the same thing against the baseline, or why there is no verdict. Each outcome carries `measurement`
-    (a Measurement), `independent`, `goalRevision` and `context`. The verdict is IMPROVED only when every usable outcome is comparable, the goal revision and
-    context match, there are at least `min_outcomes` of them, and the later mean beats the baseline by more than the baseline's own spread. The result is
-    always an association (`causal` is False)."""
+    (a Measurement), `independent`, `goalRevision` and `context`. A verdict other than INCONCLUSIVE or NO_OUTCOME_YET needs: work known to have been executed (when the
+    rules require it), every outcome comparable, the same goal revision, a known and equal context where the rules require one (an unknown context is never taken
+    as equal), enough outcomes, and then the named method. The result is always an association (`causal` is False)."""
+    rules = rules or load_rules()
     base = {"applicationId": application.application_id, "lessonId": application.lesson_id, "causal": False}
     if application.baseline.value is None:
         return {**base, "verdict": INCONCLUSIVE, "reasons": [NO_BASELINE]}
+    if rules.execution_required and application.executed is not True:
+        return {**base, "verdict": INCONCLUSIVE, "reasons": [NOT_EXECUTED]}
     reasons: list[str] = []
     usable: list[Measurement] = []
     for row in outcomes:
@@ -242,7 +354,11 @@ def assess_improvement(
         if row.get("goalRevision") != application.goal_revision:
             reasons.append(GOAL_REVISION_DIFFERS)
             continue
-        if str(row.get("context") or "") != application.context:
+        context = row.get("context")
+        if rules.context_required and (application.context is None or context is None):
+            reasons.append(CONTEXT_UNKNOWN)
+            continue
+        if context != application.context:
             reasons.append(CONTEXT_DIFFERS)
             continue
         verdict = compare(application.baseline, measurement)
@@ -255,21 +371,12 @@ def assess_improvement(
     if reasons:
         # A mix of comparable and not comparable outcomes is not a clean comparison: the verdict says so and states why.
         return {**base, "verdict": INCONCLUSIVE, "reasons": list(dict.fromkeys(reasons)), "comparableOutcomes": len(usable)}
-    if len(usable) < min_outcomes:
+    if len(usable) < rules.min_later_outcomes:
         return {**base, "verdict": NO_OUTCOME_YET, "reasons": ["TOO_FEW_OUTCOMES"], "comparableOutcomes": len(usable)}
-    history = [
-        m.value for m in application.baseline_history if m.value is not None and compare(application.baseline, m).comparable
-    ]
-    values = [float(m.value) for m in usable if m.value is not None]
-    baseline_value = float(application.baseline.value)
-    if len(history) < 2:
-        return {**base, "verdict": INCONCLUSIVE, "reasons": [NO_UNCERTAINTY_BASIS], "comparableOutcomes": len(usable)}
-    spread = max(abs(h - baseline_value) for h in history)
-    change = mean(values) - baseline_value
-    if application.direction == "LOWER_IS_BETTER":
-        change = -change
-    verdict_word = IMPROVED if change > spread else WORSE if change < -spread else NO_CLEAR_CHANGE
-    return {**base, "verdict": verdict_word, "reasons": [], "change": change, "spread": spread, "comparableOutcomes": len(usable)}
+    method = METHODS.get(rules.method)
+    if method is None:
+        return {**base, "verdict": INCONCLUSIVE, "reasons": [METHOD_UNKNOWN], "comparableOutcomes": len(usable)}
+    return {**base, "comparableOutcomes": len(usable), **method(application, usable, rules)}
 
 
 def _served_measurement(raw: Any, fallback: Mapping[str, Any]) -> Measurement | None:
@@ -290,33 +397,40 @@ def _served_measurement(raw: Any, fallback: Mapping[str, Any]) -> Measurement | 
     return Measurement(str(metric), str(unit), str(population), start, end, number, source="ledger")
 
 
-def served_assessment(lesson: Mapping[str, Any]) -> str | None:
-    """The word for what happened when this lesson was applied before, from the application facts the platform served with it (`applications`: when it was
-    applied, the baseline it was applied against, the earlier results that show the baseline's spread, and the later independent results). The latest application
-    that has a verdict stands; one with no later outcome yet says so; a lesson never applied, or whose facts are not whole, says nothing. Always an association."""
-    rows = lesson.get("applications")
-    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+# What a lesson has been through, each stage derived from its own fact (see the module note: no stage implies another).
+RETRIEVED = "RETRIEVED"
+APPLIED_TO_PROPOSAL = "APPLIED_TO_PROPOSAL"
+EXECUTED = "EXECUTED"
+OUTCOME_OBSERVED = "OUTCOME_OBSERVED"
+IMPROVEMENT_DEMONSTRATED = "IMPROVEMENT_DEMONSTRATED"
+STAGES = (RETRIEVED, APPLIED_TO_PROPOSAL, EXECUTED, OUTCOME_OBSERVED, IMPROVEMENT_DEMONSTRATED)
+
+
+def _served_application(
+    lesson: Mapping[str, Any], row: Mapping[str, Any]
+) -> tuple[LessonApplication, list[dict[str, Any]]] | None:
+    applied = _moment(row.get("appliedAt"))
+    baseline = _served_measurement(row.get("baseline"), {})
+    if applied is None or baseline is None:
         return None
-    words: list[tuple[datetime, str]] = []
-    for row in rows:
-        if not isinstance(row, Mapping):
-            continue
-        applied = _moment(row.get("appliedAt"))
-        baseline_raw = row.get("baseline")
-        baseline = _served_measurement(baseline_raw, {})
-        if applied is None or baseline is None or not isinstance(baseline_raw, Mapping):
-            continue
-        fallback = {"metric": baseline.metric, "unit": baseline.unit, "population": baseline.population}
-        history = tuple(m for item in row.get("history", ()) if (m := _served_measurement(item, fallback)) is not None)
-        outcomes = []
-        for item in row.get("later", ()):
-            measurement = _served_measurement(item, fallback)
-            if measurement is not None and isinstance(item, Mapping):
-                outcomes.append(
-                    {"measurement": measurement, "independent": True, "goalRevision": item.get("goalRevision"), "context": ""}
-                )
-        revision = row.get("goalRevision")
-        application = LessonApplication(
+    fallback = {"metric": baseline.metric, "unit": baseline.unit, "population": baseline.population}
+    history = tuple(m for item in row.get("history", ()) if (m := _served_measurement(item, fallback)) is not None)
+    outcomes = []
+    for item in row.get("later", ()):
+        measurement = _served_measurement(item, fallback)
+        if measurement is not None and isinstance(item, Mapping):
+            context = item.get("context")
+            outcomes.append(
+                {
+                    "measurement": measurement,
+                    "independent": True,
+                    "goalRevision": item.get("goalRevision"),
+                    "context": context if isinstance(context, str) and context else None,
+                }
+            )
+    revision, context, executed = row.get("goalRevision"), row.get("context"), row.get("executed")
+    return (
+        LessonApplication(
             str(row.get("workRef") or ""),
             str(lesson.get("lessonId") or ""),
             str(row.get("workRef") or ""),
@@ -324,38 +438,83 @@ def served_assessment(lesson: Mapping[str, Any]) -> str | None:
             baseline,
             str(row.get("goalRef") or ""),
             revision if isinstance(revision, int) and not isinstance(revision, bool) else None,
-            "",
+            context if isinstance(context, str) and context else None,
             history,
             "LOWER_IS_BETTER" if row.get("direction") == "LOWER_IS_BETTER" else "HIGHER_IS_BETTER",
-        )
-        words.append((applied, str(assess_improvement(application, outcomes)["verdict"])))
-    if not words:
-        return None
-    decided = [item for item in words if item[1] != NO_OUTCOME_YET]
-    return max(decided or words, key=lambda item: item[0])[1]
+            executed if isinstance(executed, bool) else None,
+        ),
+        outcomes,
+    )
+
+
+def served_learning(lesson: Mapping[str, Any], rules: LearningRules | None = None) -> dict[str, Any]:
+    """What a served lesson has been through and what applying it did, from the application facts the platform served with it. `stage` is the furthest stage its
+    facts support, `stages` every stage they support (each from its own fact, in no required order), and `verdict` the word for the latest application that has
+    one: IMPROVEMENT_DEMONSTRATED only when that verdict is IMPROVED. A lesson never applied, or an application whose facts are not whole, adds no stage. Always an
+    association."""
+    rules = rules or load_rules()
+    stages = [RETRIEVED]
+    decided: list[tuple[datetime, str]] = []
+    pending: list[tuple[datetime, str]] = []
+    rows = lesson.get("applications")
+    for row in rows if isinstance(rows, Sequence) and not isinstance(rows, (str, bytes)) else ():
+        parsed = _served_application(lesson, row) if isinstance(row, Mapping) else None
+        if parsed is None:
+            continue
+        application, outcomes = parsed
+        if APPLIED_TO_PROPOSAL not in stages:
+            stages.append(APPLIED_TO_PROPOSAL)
+        if application.executed is True and EXECUTED not in stages:
+            stages.append(EXECUTED)
+        if outcomes and OUTCOME_OBSERVED not in stages:
+            stages.append(OUTCOME_OBSERVED)
+        word = str(assess_improvement(application, outcomes, rules)["verdict"])
+        (pending if word == NO_OUTCOME_YET else decided).append((application.applied_at, word))
+    chosen = decided or pending
+    verdict = max(chosen, key=lambda item: item[0])[1] if chosen else None
+    if verdict == IMPROVED:
+        stages.append(IMPROVEMENT_DEMONSTRATED)
+    ordered = [stage for stage in STAGES if stage in stages]
+    return {"stage": ordered[-1], "stages": ordered, "verdict": verdict}
+
+
+def served_assessment(lesson: Mapping[str, Any], rules: LearningRules | None = None) -> str | None:
+    """The verdict word of `served_learning`, or None when the lesson was never applied."""
+    verdict = served_learning(lesson, rules)["verdict"]
+    return str(verdict) if verdict is not None else None
 
 
 __all__ = [
+    "APPLIED_TO_PROPOSAL",
     "BLOCKED_CAPACITY",
     "BLOCKED_CONSENT",
     "BLOCKED_ENTITLEMENT",
     "BLOCKED_MARGIN",
     "CONTRADICTED_RETEST",
+    "EXECUTED",
     "IMPROVED",
+    "IMPROVEMENT_DEMONSTRATED",
     "INCONCLUSIVE",
     "KIND_PERFORMANCE",
     "KIND_PREFERENCE",
+    "METHODS",
     "NO_CLEAR_CHANGE",
     "NO_OUTCOME_YET",
+    "OUTCOME_OBSERVED",
+    "RETRIEVED",
+    "STAGES",
     "USABLE",
     "WITHHELD",
     "WORSE",
+    "LearningRules",
     "LessonApplication",
     "action_gate",
     "application_record",
     "assess_improvement",
-    "independent_evidence_count",
+    "independent_evidence",
     "lesson_standing",
+    "load_rules",
     "served_assessment",
+    "served_learning",
     "usable_lessons",
 ]

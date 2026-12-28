@@ -144,6 +144,12 @@ def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> C
                 "derivation": "INDEPENDENT",
                 **({"createdFromReconciliationId": reference.removeprefix("ledger:")} if reference.startswith("ledger:") else {}),
                 **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
+                **({"kind": row["kind"]} if isinstance(row.get("kind"), str) else {}),
+                **(
+                    {"independentEvidenceCount": row["independentEvidenceCount"]}
+                    if isinstance(row.get("independentEvidenceCount"), int)
+                    else {}
+                ),
                 **(
                     {"applications": [dict(item) for item in row["applications"] if isinstance(item, Mapping)]}
                     if isinstance(row.get("applications"), list)

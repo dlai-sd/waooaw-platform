@@ -2,6 +2,8 @@
 # Constitutional basis: C-049, C-059, C-063
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -41,6 +43,7 @@ def _application(history=(10.0, 12.0, 11.0), **changes):
         context="festive season",
         citable=["ls_1"],
         baseline_history=[_m(v, -14 - 7 * i) for i, v in enumerate(history)],
+        executed=True,
     )
     return la.application_record(**{**args, **changes})
 
@@ -54,12 +57,56 @@ def test_a_confirmed_independent_performance_lesson_is_usable():
     assert la.lesson_standing(_lesson(), NOW)["state"] == la.USABLE
 
 
-def test_a_replayed_outcome_does_not_inflate_the_evidence_count():
-    rows = [{"independent": True, "reconciliationId": "rc_1"}] * 3 + [
-        {"independent": True, "eventId": "e2"},
-        {"independent": False, "eventId": "e3"},
+def _row(reconciliation, start_day, end_day, **changes):
+    row = {
+        "reconciliationId": reconciliation,
+        "independent": True,
+        "goalRef": "goal_a",
+        "goalRevision": 1,
+        "metric": "weekly_enquiries",
+        "unit": "enquiries",
+        "population": "all",
+        "windowStart": (NOW + timedelta(days=start_day)).isoformat(),
+        "windowEnd": (NOW + timedelta(days=end_day)).isoformat(),
+    }
+    return {**row, **changes}
+
+
+def test_independence_comes_from_structured_records_replays_and_overlapping_windows_count_once():
+    rows = [_row("rc_1", 0, 7), _row("rc_1", 0, 7), _row("rc_2", 3, 10), _row("rc_3", 14, 21)]
+    assert la.independent_evidence(rows) == {"independent": 2, "unknown": 0}
+    assert la.independent_evidence([_row("rc_1", 0, 7), _row("rc_4", 0, 7, population="new")])["independent"] == 2
+
+
+def test_an_outcome_whose_independence_cannot_be_established_is_unknown_never_counted():
+    rows = [
+        _row("rc_1", 0, 7),
+        _row(None, 14, 21),
+        _row("rc_3", 14, 21, windowStart=None),
+        _row("rc_4", 14, 21, independent=False),
+        _row("rc_5", 14, 21, unit=None),
     ]
-    assert la.independent_evidence_count(rows) == 2
+    assert la.independent_evidence(rows) == {"independent": 1, "unknown": 4}
+
+
+def test_wording_never_decides_identity_or_independence():
+    same_words = [_row("rc_1", 0, 7, text="Reels at 7pm work"), _row("rc_2", 3, 10, text="Reels at 7pm work")]
+    different_words = [_row("rc_1", 0, 7, text="Reels at 7pm work"), _row("rc_2", 14, 21, text="An unrelated thing")]
+    assert (
+        la.independent_evidence(same_words)["independent"] == 1 and la.independent_evidence(different_words)["independent"] == 2
+    )
+
+
+def test_a_lesson_whose_kind_the_ledger_does_not_record_is_usable_but_not_called_a_performance_finding():
+    verdict = la.lesson_standing({k: v for k, v in _lesson().items() if k != "kind"}, NOW)
+    assert verdict["state"] == la.USABLE and verdict["notes"] == [la.KIND_NOT_RECORDED]
+
+
+def test_a_causal_claim_with_no_established_independence_is_unknown_not_counted():
+    verdict = la.lesson_standing(
+        _lesson(claimsCause=True, independentEvidenceCount=None, causalBasis="CONTROLLED_COMPARISON"), NOW
+    )
+    assert verdict["state"] == la.WITHHELD and verdict["reasons"] == [la.EVIDENCE_INDEPENDENCE_UNKNOWN]
 
 
 def test_an_owner_preference_is_never_performance_evidence():
@@ -67,12 +114,33 @@ def test_an_owner_preference_is_never_performance_evidence():
     assert verdict["state"] == la.WITHHELD and la.NOT_PERFORMANCE_EVIDENCE in verdict["reasons"]
 
 
-def test_two_edits_do_not_establish_a_causal_rule_but_an_association_may_stand():
-    assert (
-        la.CAUSAL_CLAIM_NEEDS_MORE_EVIDENCE
-        in la.lesson_standing(_lesson(claimsCause=True, independentEvidenceCount=2), NOW)["reasons"]
-    )
-    assert la.lesson_standing(_lesson(claimsCause=True, independentEvidenceCount=3), NOW)["state"] == la.USABLE
+def test_two_edits_do_not_establish_a_causal_rule_and_three_outcomes_still_do_not_without_a_causal_basis():
+    two = la.lesson_standing(_lesson(claimsCause=True, independentEvidenceCount=2, causalBasis="CONTROLLED_COMPARISON"), NOW)
+    assert la.CAUSAL_CLAIM_NEEDS_MORE_EVIDENCE in two["reasons"]
+    three = la.lesson_standing(_lesson(claimsCause=True, independentEvidenceCount=3), NOW)
+    assert three["state"] == la.WITHHELD and three["reasons"] == [la.CAUSAL_BASIS_MISSING]
+    grounded = _lesson(claimsCause=True, independentEvidenceCount=3, causalBasis="CONTROLLED_COMPARISON")
+    assert la.lesson_standing(grounded, NOW)["state"] == la.USABLE
+    assert la.lesson_standing(_lesson(independentEvidenceCount=1), NOW)["state"] == la.USABLE  # an association may stand
+
+
+def test_the_thresholds_are_data_and_the_proposed_ones_are_marked_unapproved():
+    rules = la.load_rules()
+    assert rules.status == "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION"
+    stricter = replace(rules, min_association=2)
+    assert la.lesson_standing(_lesson(), NOW, stricter)["state"] == la.WITHHELD
+    assert la.lesson_standing(_lesson(), NOW, rules)["state"] == la.USABLE
+
+
+def test_a_rule_that_is_missing_or_out_of_range_is_an_error_not_a_quiet_default(tmp_path):
+    bad = tmp_path / "rules.json"
+    raw = json.loads(la.RULES_PATH.read_text())
+    raw["improvement"]["minLaterOutcomes"] = 0
+    bad.write_text(json.dumps(raw))
+    with pytest.raises(ValueError, match="RULE_OUT_OF_RANGE"):
+        la.load_rules(bad)
+    with pytest.raises(FileNotFoundError):
+        la.load_rules(tmp_path / "absent.json")
 
 
 def test_an_unreconciled_outcome_cannot_become_a_confirmed_lesson():
@@ -161,6 +229,33 @@ def test_a_different_population_context_goal_revision_or_a_non_independent_or_ea
     assert verdict["verdict"] == la.INCONCLUSIVE and reason in verdict["reasons"]
 
 
+def test_a_missing_context_is_never_assumed_equal_and_an_unexecuted_application_demonstrates_nothing():
+    unknown = la.assess_improvement(_application(context=None), [_outcome(18.0), _outcome(19.0)])
+    assert unknown["verdict"] == la.INCONCLUSIVE and la.CONTEXT_UNKNOWN in unknown["reasons"]
+    outcome_unknown = la.assess_improvement(_application(), [_outcome(18.0, context=None), _outcome(19.0, context=None)])
+    assert la.CONTEXT_UNKNOWN in outcome_unknown["reasons"]
+    relaxed = replace(la.load_rules(), context_required=False)
+    assert (
+        la.assess_improvement(_application(context=None), [_outcome(18.0, context=None), _outcome(19.0, context=None)], relaxed)[
+            "verdict"
+        ]
+        == la.IMPROVED
+    )
+    never_run = la.assess_improvement(_application(executed=None), [_outcome(18.0), _outcome(19.0)])
+    assert never_run["verdict"] == la.INCONCLUSIVE and never_run["reasons"] == [la.NOT_EXECUTED]
+
+
+def test_the_method_is_named_by_the_rules_and_an_unknown_one_is_inconclusive_not_guessed():
+    unknown = replace(la.load_rules(), method="SOMETHING_ELSE")
+    assert la.assess_improvement(_application(), [_outcome(18.0), _outcome(19.0)], unknown)["reasons"] == [la.METHOD_UNKNOWN]
+    la.METHODS["ALWAYS_NO_CHANGE"] = lambda application, later, rules: {"verdict": la.NO_CLEAR_CHANGE, "reasons": []}
+    try:
+        swapped = replace(la.load_rules(), method="ALWAYS_NO_CHANGE")
+        assert la.assess_improvement(_application(), [_outcome(18.0), _outcome(19.0)], swapped)["verdict"] == la.NO_CLEAR_CHANGE
+    finally:
+        del la.METHODS["ALWAYS_NO_CHANGE"]
+
+
 def test_without_a_baseline_spread_or_enough_outcomes_there_is_no_verdict_of_improvement():
     assert la.assess_improvement(_application(history=()), [_outcome(18.0), _outcome(19.0)])["verdict"] == la.INCONCLUSIVE
     assert la.assess_improvement(_application(), [_outcome(18.0)])["verdict"] == la.NO_OUTCOME_YET
@@ -190,7 +285,7 @@ def test_the_runtime_serves_only_lessons_that_stand_and_counts_the_withheld_with
     assert len(lessons_from_ledger(answer, "rel-1", "S")) == 4
 
 
-def _served(later, history=((10.0, -28), (12.0, -21), (11.0, -14)), **changes):
+def _served(later, history=((10.0, -28), (12.0, -21), (11.0, -14)), later_context="festive season", **changes):
     start = NOW
 
     def window(offset):
@@ -202,9 +297,13 @@ def _served(later, history=((10.0, -28), (12.0, -21), (11.0, -14)), **changes):
         "appliedAt": NOW.isoformat(),
         "goalRef": "goal_a",
         "goalRevision": 1,
+        "context": "festive season",
+        "executed": True,
         "baseline": {"value": 11.0, "unit": "enquiries", "metric": "weekly_enquiries", "population": "all", **window(-7)},
         "history": [{"value": value, **window(offset)} for value, offset in history],
-        "later": [{"value": value, "goalRevision": 1, **window(7 * (i + 1))} for i, value in enumerate(later)],
+        "later": [
+            {"value": value, "goalRevision": 1, "context": later_context, **window(7 * (i + 1))} for i, value in enumerate(later)
+        ],
         **changes,
     }
     return {"lessonId": "ls_1", "applications": [application]}
@@ -217,6 +316,34 @@ def test_served_application_facts_become_one_closed_word_for_the_reasoner():
     assert la.served_assessment(_served([11.4, 11.6])) == la.NO_CLEAR_CHANGE
 
 
+def test_the_platform_today_serves_no_context_or_execution_so_nothing_is_demonstrated_from_it():
+    served = _served([18.0, 19.0], later_context=None, context=None, executed=None)
+    served["applications"][0].pop("context")
+    served["applications"][0].pop("executed")
+    learning = la.served_learning(served)
+    assert learning["verdict"] == la.INCONCLUSIVE and la.IMPROVEMENT_DEMONSTRATED not in learning["stages"]
+    assert learning["stage"] == la.OUTCOME_OBSERVED
+
+
+def test_retrieval_application_execution_outcome_and_improvement_are_separate_stages_from_separate_facts():
+    assert la.served_learning({"lessonId": "ls_1"})["stages"] == [la.RETRIEVED]
+    proposed = _served([], executed=None)
+    proposed["applications"][0].pop("executed")
+    assert la.served_learning(proposed)["stages"] == [la.RETRIEVED, la.APPLIED_TO_PROPOSAL]
+    executed = la.served_learning(_served([]))
+    assert executed["stages"] == [la.RETRIEVED, la.APPLIED_TO_PROPOSAL, la.EXECUTED] and executed["verdict"] == la.NO_OUTCOME_YET
+    observed = la.served_learning(_served([11.2, 11.3]))
+    assert observed["stages"] == [la.RETRIEVED, la.APPLIED_TO_PROPOSAL, la.EXECUTED, la.OUTCOME_OBSERVED]
+    assert la.served_learning(_served([18.0, 19.0]))["stages"] == list(la.STAGES)
+
+
+def test_the_stages_are_not_a_prescribed_sequence_an_outcome_without_execution_is_observed_not_demonstrated():
+    unexecuted = _served([18.0, 19.0], executed=False)
+    learning = la.served_learning(unexecuted)
+    assert la.OUTCOME_OBSERVED in learning["stages"] and la.EXECUTED not in learning["stages"]
+    assert la.IMPROVEMENT_DEMONSTRATED not in learning["stages"] and learning["verdict"] == la.INCONCLUSIVE
+
+
 def test_a_lesson_never_applied_or_with_unwhole_facts_says_nothing():
     assert la.served_assessment({"lessonId": "ls_1"}) is None
     assert (
@@ -227,4 +354,7 @@ def test_a_lesson_never_applied_or_with_unwhole_facts_says_nothing():
 def test_the_reasoner_sees_the_word_and_never_the_raw_facts_or_an_unknown_word():
     from intelligence.reasoning_contract import APPLIED_BEFORE_WORDS
 
+    from intelligence.reasoning_contract import LEARNING_STAGE_WORDS
+
     assert "IMPROVED" in APPLIED_BEFORE_WORDS and "caused it" not in APPLIED_BEFORE_WORDS
+    assert set(la.STAGES) == LEARNING_STAGE_WORDS

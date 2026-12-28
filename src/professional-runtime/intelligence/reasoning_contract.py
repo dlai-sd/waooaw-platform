@@ -113,6 +113,7 @@ _ITEM_KEYS = {
 }
 _WORD_KEYS = frozenset({"line", "was", "now"})
 APPLIED_BEFORE_WORDS = frozenset({"IMPROVED", "WORSE", "NO_CLEAR_CHANGE", "INCONCLUSIVE", "NO_OUTCOME_YET"})
+LEARNING_STAGE_WORDS = frozenset({"RETRIEVED", "APPLIED_TO_PROPOSAL", "EXECUTED", "OUTCOME_OBSERVED", "IMPROVEMENT_DEMONSTRATED"})
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{6,}\d(?![\w])")
 _REASON_WORD = re.compile(r"^[A-Z][A-Z0-9_:]{1,63}$")
@@ -345,6 +346,8 @@ class ReasoningRequestBuilder:
         ):  # type: ignore[arg-type,attr-defined]
             if raw.get("appliedBefore") in APPLIED_BEFORE_WORDS:
                 lesson["appliedBefore"] = raw["appliedBefore"]
+            if raw.get("learningStage") in LEARNING_STAGE_WORDS:
+                lesson["learningStage"] = raw["learningStage"]
         # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
         for goal in request["goals"]:  # type: ignore[attr-defined]
             for key in GOAL_OPTIONAL_KEYS:

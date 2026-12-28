@@ -424,7 +424,7 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
         );
     }
 
-    private static async Task Window(
+    private static async Task<ResultOutcome> Window(
         ImprovementLedgerService ledger,
         LedgerScope scope,
         string eventId,
@@ -434,7 +434,7 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
     )
     {
         var start = At.AddDays(offsetDays);
-        await ledger.RecordResultAsync(
+        return await ledger.RecordResultAsync(
             scope,
             new ResultInput(
                 eventId,

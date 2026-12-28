@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 from intelligence.fact_classes import AUTHORITY, authority_of, key_of, moment, time_of
-from intelligence.lesson_assessment import KIND_PERFORMANCE, lesson_standing
+from intelligence.lesson_assessment import lesson_standing
 
 INDEPENDENT = "INDEPENDENT"
 AGENT_STATED = "AGENT_STATED"
@@ -40,17 +40,17 @@ def _own(row: Mapping[str, Any], relationship_id: str) -> bool:
 
 
 def _standing_input(row: Mapping[str, Any], applies: str) -> dict[str, Any]:
-    """What the standing check reads of a served lesson. A platform-derived (INDEPENDENT) lesson counts as reconciled and as one outcome and a lesson with a skill is
-    attributed to it, so a served row with none of the newer fields is judged as before; a row that states a kind, an expiry, an erasure, a successor or a
+    """What the standing check reads of a served lesson. A platform-derived (INDEPENDENT) lesson counts as reconciled and a lesson with a skill is attributed to it; its kind and its count of
+    independent outcomes are what the platform states, and nothing is assumed when it states none, so a served row with none of the newer fields is judged as before; a row that states a kind, an expiry, an erasure, a successor or a
     contradiction is judged by what it states."""
     reconciliation = row.get("createdFromReconciliationId") or (
         row.get("lessonId") if row.get("derivation") == INDEPENDENT else None
     )
     return {
         "lessonId": row.get("lessonId"),
-        "kind": row.get("kind", KIND_PERFORMANCE),
+        "kind": row.get("kind"),
         "reconciliationId": reconciliation,
-        "independentEvidenceCount": row.get("independentEvidenceCount", 1 if reconciliation else 0),
+        "independentEvidenceCount": row.get("independentEvidenceCount"),
         "claimsCause": bool(row.get("claimsCause")),
         "attribution": row.get("attribution") or applies or None,
         "validUntil": row.get("validUntil"),

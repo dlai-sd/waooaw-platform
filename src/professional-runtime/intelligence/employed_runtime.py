@@ -37,7 +37,7 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
-from intelligence.lesson_assessment import served_assessment
+from intelligence.lesson_assessment import served_learning
 from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_with_standing, verified_citations
 from intelligence.loop import (
     DigestingModel,
@@ -459,13 +459,7 @@ class EmployedLoopRuntime:
         if not_applicable:
             unavailable.append("LESSONS_NOT_APPLICABLE")
         # What happened when a lesson was applied before reaches the reasoner as one closed word; the raw application facts do not.
-        lessons = [
-            {
-                **{key: value for key, value in lesson.items() if key != "applications"},
-                **({"appliedBefore": word} if (word := served_assessment(lesson)) else {}),
-            }
-            for lesson in lessons
-        ]
+        lessons = [_with_learning(lesson) for lesson in lessons]
         return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
 
     def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:
@@ -1124,6 +1118,15 @@ def _supporting_text(inputs: TurnInputs) -> list[str]:
 
 def lines_text(lines: Sequence[str]) -> str:
     return "\n\n".join(lines)
+
+
+def _with_learning(lesson: Mapping[str, Any]) -> dict[str, Any]:
+    """The lesson as the reasoner sees it: how far it has been (stage) and what applying it did (a verdict word, only once it was applied); never the raw facts."""
+    learning = served_learning(lesson)
+    seen = {key: value for key, value in lesson.items() if key != "applications"}
+    if learning["verdict"] is not None:
+        seen["appliedBefore"] = learning["verdict"]
+    return {**seen, "learningStage": learning["stage"]}
 
 
 __all__ = [

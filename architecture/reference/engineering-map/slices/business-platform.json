@@ -11173,7 +11173,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc229LedgerTests.cs",
-   "sha": "4e16030924aeea31",
+   "sha": "edb7ca71a20ad32a",
    "lines": 493,
    "symbols": [
     "class Wc229LedgerTests:12"
