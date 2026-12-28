@@ -102,3 +102,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P1.4 clarification | WD-53 recorded. The interpretation I had flagged is confirmed and extended: contribution margin percent added to the envelope. |
 
 | P6.5 isolation and injection on the comparison path (partial) | `skill_comparison._safe` closes the free-text route from ledger fields into report rows. |
+
+| WD-54 plane separation | Register and six tests added; a screenplay standing limit video_not_rendered added (R011). Terminology risk noted: owner margin_floor versus WAOOAW mandatory margin. |
