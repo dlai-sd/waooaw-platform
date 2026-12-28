@@ -1469,6 +1469,11 @@ builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationAlertSink,
     Waooaw.BusinessPlatform.Services.AgentOperation.PolicyOperationAlertSink
 >();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.AgentOperation.ICurrentProposalSchemas>(
+    _ => new Waooaw.BusinessPlatform.Services.AgentOperation.DeclaredProposalSchemas(
+        Waooaw.BusinessPlatform.Services.DeclaredProfessionals.Packaged
+    )
+);
 builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.AgentOperationService>();
 builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationCallerFactory,

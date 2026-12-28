@@ -190,6 +190,12 @@ class ComponentUnitService:
                     "cadence": component.cadence,
                 },
             )
+        from config import settings
+
+        if getattr(settings, "OFFERING_ALLOCATION_GRANT_ENABLED", False) is True:
+            from meter.allowance_grant import grant_allocations
+
+            await grant_allocations(self._session, tenant_id, relationship_id, package, period_start, period_end)
         rows = await self._periods(tenant_id, relationship_id, as_utc(period_start))
         return [row for row in rows if row.period_start == as_utc(period_start)]
 

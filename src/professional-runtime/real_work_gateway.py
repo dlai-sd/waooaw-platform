@@ -10,6 +10,7 @@ import hashlib
 import json
 import time
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
@@ -25,6 +26,17 @@ ROUTE = "/internal/v1/real-work/events"
 OPERATION = "ingestRealWorkEvent"
 PURPOSE = "REAL_WORK_EVENTS"
 ACTOR_SOURCE = "PR_RUNTIME"
+
+
+def _with_pin(item: dict[str, Any], pin: Mapping[str, str] | None) -> dict[str, Any]:
+    """The proposal with the pin it lacks; one that already names its own is left as it is."""
+    if not pin:
+        return item
+    stamped = dict(item)
+    for field, key in (("skillVersion", "skillVersion"), ("schemaDigest", "schemaDigest")):
+        if key in pin and field not in stamped:
+            stamped[field] = pin[key]
+    return stamped
 
 
 class RealWorkDeliveryError(Exception):
@@ -121,9 +133,19 @@ class BusinessPlatformRealWorkGateway:
         return await self.post(message, idempotency_key or str(uuid4()))
 
     async def propose_operation_items(
-        self, tenant_id: UUID, relationship_id: UUID, items: list[dict[str, Any]]
+        self,
+        tenant_id: UUID,
+        relationship_id: UUID,
+        items: list[dict[str, Any]],
+        pins: Mapping[str, Mapping[str, str]] | None = None,
     ) -> httpx.Response:
-        """WC174-R006: hand BP an agent's typed proposals (events, plan nodes, drafts, labels, goals) as suggestions only."""
+        """WC174-R006: hand BP an agent's typed proposals (events, plan nodes, drafts, labels, goals) as suggestions only.
+
+        `pins` maps a proposal kind to the skill version and payload schema digest the professional's own manifest pins for it (WC229-R031). A proposal of that kind that does not
+        already name them carries them, so BP can stamp the version a proposal was produced under and hold it for reapproval if the professional later declares another schema. The
+        gateway names no professional and decides nothing: the caller supplies the pins from its own declaration."""
+        if pins:
+            items = [_with_pin(item, pins.get(str(item.get("kind")))) for item in items]
         return await self.post(
             {
                 "type": "OPERATION_PROPOSALS",

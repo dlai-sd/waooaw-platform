@@ -228,7 +228,8 @@ public sealed class AgentOperationService(
     IPublishEvidenceGuard? guard = null,
     ApprovalArtifactService? approvals = null,
     SchedulerOptions? scheduler = null,
-    IPublicationService? publication = null
+    IPublicationService? publication = null,
+    ICurrentProposalSchemas? schemas = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -306,6 +307,23 @@ public sealed class AgentOperationService(
                 or OperationVocabulary.States.Inferred;
 
     // ───────────────────────── reads ─────────────────────────
+
+    /// <summary>
+    /// A proposal prepared under a payload schema the professional no longer declares cannot be approved, scheduled or published as it is: it must be prepared again (a new
+    /// proposal restamps it and goes through approval again). Held pending work is not changed. An item with no pin, or a professional that declares no schema for the kind,
+    /// is not checked: unknown is never read as a change.
+    /// </summary>
+    private void RefuseChangedPin(OperationItem item)
+    {
+        if (schemas is null || ProposalPin.Read(item.Payload) is not { } pin)
+            return;
+        if (schemas.DigestsFor(item.Kind) is { } current && !current.Contains(pin.SchemaDigest))
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.PinChanged,
+                "This was prepared under an earlier version of the professional's format, so it needs to be prepared again before it can be approved, scheduled or published."
+            );
+    }
 
     /// <summary>A paused relationship produces, schedules and publishes nothing new until it resumes (CT-E02); the owner can still decide and read.</summary>
     private static void RefuseWhilePaused(OperationRelationship relationship)
@@ -1814,6 +1832,7 @@ public sealed class AgentOperationService(
             );
         if (item.IsApproved)
             return View(item);
+        RefuseChangedPin(item);
         if (
             item.Kind == OperationVocabulary.Kinds.Content
             && item.Origin == OperationVocabulary.Origins.Agent
@@ -1996,6 +2015,7 @@ public sealed class AgentOperationService(
                 "That is not a scheduled post."
             );
         var content = await RequireAsync(caller, slot.ParentId ?? Guid.Empty, ct);
+        RefuseChangedPin(content);
         var scheduledVersion = ScheduledVersionOf(slot);
         if (!content.IsApproved || content.ApprovedVersionNo != scheduledVersion)
             throw new AgentOperationException(
@@ -2113,6 +2133,7 @@ public sealed class AgentOperationService(
         if (approvals is not { Enabled: true })
             return false;
         var content = await RequireAsync(caller, contentId, ct);
+        RefuseChangedPin(content);
         if (!content.IsApproved)
             return false;
         var steps = await approvals.StepsAsync(
@@ -2934,6 +2955,7 @@ public sealed class AgentOperationService(
             );
         RefuseWhilePaused(relationship);
         var content = await RequireAsync(caller, slot.ParentId ?? Guid.Empty, ct);
+        RefuseChangedPin(content);
         var scheduledVersion =
             slot.Payload.TryGetProperty("contentVersion", out var version)
             && version.TryGetInt32(out var number)
@@ -3768,7 +3790,11 @@ public sealed class AgentOperationService(
                     $"{OperationVocabulary.Kinds.PlanNode}:{proposal.ParentProposalKey}"
                 );
             var now = Now;
-            var payload = proposal.Payload ?? EmptyPayload;
+            var payload = ProposalPin.Stamp(
+                proposal.Payload ?? EmptyPayload,
+                proposal.SkillVersion,
+                proposal.SchemaDigest
+            );
             var item = new OperationItem(
                 caller.TenantId,
                 caller.RelationshipId,

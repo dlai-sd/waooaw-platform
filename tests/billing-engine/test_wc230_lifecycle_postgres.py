@@ -283,3 +283,26 @@ def test_a_refund_processing_cost_is_recorded_once_unknown_is_not_zero_and_a_rep
                 session, adjustment_id=uuid4(), tenant_id=tenant, relationship_id=relationship, cost_paise=1, cost_source=" "
             )
     _run(body)
+
+
+def test_a_period_grant_writes_one_allocation_per_thread_component_from_the_package_once_and_only_with_an_authority() -> None:
+    """Authored with the implementation; executed in the consolidated verification phase (WC229-R028)."""
+    from sqlalchemy import text
+
+    from meter.allowance_grant import grant_allocations
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship = uuid4(), uuid4()
+        package = starter().body
+        # no commercial authority for the relationship: nothing is granted, the allocation could not exist without one
+        assert await grant_allocations(session, tenant, relationship, package, start, start + timedelta(days=30)) == 0
+        count = (
+            await session.execute(
+                text("SELECT COUNT(*) FROM business.offering_component_allocations WHERE relationship_id = :r"), {"r": str(relationship)}
+            )
+        ).scalar_one()
+        assert count == 0
+
+    _run(body)

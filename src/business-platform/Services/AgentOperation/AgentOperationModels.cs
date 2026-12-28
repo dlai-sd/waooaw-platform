@@ -341,6 +341,7 @@ public static class AgentOperationCodes
     public const string PublishAuthorityMissing = "OPERATION_PUBLISH_AUTHORITY_MISSING";
     public const string Stopped = "OPERATION_RELATIONSHIP_STOPPED";
     public const string Paused = "OPERATION_RELATIONSHIP_PAUSED";
+    public const string PinChanged = "OPERATION_PIN_CHANGED";
     public const string NotEnabled = "OPERATION_NOT_ENABLED_YET";
     public const string Conflict = "OPERATION_CONFLICT";
     public const string ProvenanceMissing = "DMA_PROVENANCE_MISSING";
@@ -379,7 +380,9 @@ public sealed record OperationProposal(
     double? Confidence,
     string? PlatformId,
     string? ComponentId,
-    JsonElement? Payload
+    JsonElement? Payload,
+    string? SkillVersion = null,
+    string? SchemaDigest = null
 );
 
 public sealed record OperationCaller(

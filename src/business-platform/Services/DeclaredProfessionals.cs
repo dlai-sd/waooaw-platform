@@ -24,6 +24,7 @@ public sealed class DeclaredProfessionals
     public const string DeclarationFile = "planner-declaration.v1.json";
     public const string RequirementsFile = "induction-requirements.v1.json";
     public const string IdentityFile = "expert-identity.v1.json";
+    public const string SkillBlocksFile = "skill-blocks.v1.json";
 
     private readonly string root;
     private readonly Lazy<IReadOnlyDictionary<string, string>> folders;
@@ -67,6 +68,40 @@ public sealed class DeclaredProfessionals
             ? path.GetString()
             : null;
         return new DeclaredExpertIdentity(family, avatar);
+    }
+
+    /// <summary>
+    /// The payload schema digests the one admitted professional declares for each proposal kind, from the skill manifest it shipped (a kind can have several payload types).
+    /// Empty when it shipped none: nothing is then declared and nothing is checked against it.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlySet<string>> ProposalSchemaDigestsForAdmitted()
+    {
+        var type = AdmittedType(AdmittedTypes(AppContext.BaseDirectory));
+        var file = folders.Value.TryGetValue(type, out var folder)
+            ? Path.Join(folder, SkillBlocksFile)
+            : null;
+        var result = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        if (file is null || !File.Exists(file))
+            return new Dictionary<string, IReadOnlySet<string>>();
+        using var document = JsonDocument.Parse(File.ReadAllBytes(file));
+        if (!document.RootElement.TryGetProperty("skills", out var skills))
+            return new Dictionary<string, IReadOnlySet<string>>();
+        foreach (var skill in skills.EnumerateArray())
+        {
+            if (!skill.TryGetProperty("proposalTypes", out var types))
+                continue;
+            foreach (var entry in types.EnumerateArray())
+            {
+                var kind = entry.TryGetProperty("kind", out var k) ? k.GetString() : null;
+                var digest = entry.TryGetProperty("schemaDigest", out var d) ? d.GetString() : null;
+                if (kind is null || digest is null)
+                    continue;
+                if (!result.TryGetValue(kind, out var set))
+                    result[kind] = set = new HashSet<string>(StringComparer.Ordinal);
+                set.Add(digest);
+            }
+        }
+        return result.ToDictionary(pair => pair.Key, pair => (IReadOnlySet<string>)pair.Value);
     }
 
     /// <summary>The requirement set of the one professional type the platform admits; refused when none or several are admitted.</summary>
