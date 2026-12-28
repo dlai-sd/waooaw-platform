@@ -88,6 +88,16 @@
       "path": "consent.ref",
       "outcome": "REFUSE",
       "code": "consent_missing"
+    },
+    {
+      "id": "REPAIR_CLOSED_NEEDS_OBSERVED_EVIDENCE",
+      "rule": "A gap cannot be reported closed without evidence that it was observed to be closed.",
+      "kind": "requiresField",
+      "payloadType": "REPAIR_ITEM_FINDING",
+      "when": {"path": "state", "in": ["CLOSED"]},
+      "path": "evidenceRefs",
+      "outcome": "REFUSE",
+      "code": "closure_without_evidence"
     }
   ]
 }

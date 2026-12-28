@@ -123,6 +123,16 @@
       "path": "consent.ref",
       "outcome": "REFUSE",
       "code": "consent_missing"
+    },
+    {
+      "id": "REPAIR_CLOSED_NEEDS_OBSERVED_EVIDENCE",
+      "source": "PRESENCE repair: a gap is reported closed only on evidence the platform observed, never on the professional's say-so or a write that has no receipt",
+      "kind": "requiresField",
+      "payloadType": "REPAIR_ITEM_FINDING",
+      "when": {"path": "state", "in": ["CLOSED"]},
+      "path": "evidenceRefs",
+      "outcome": "REFUSE",
+      "code": "closure_without_evidence"
     }
   ]
 }
