@@ -12,6 +12,7 @@
 | Basis | Constitutional Analyst determination (`wc229-ca-institutional-response.md` section 2: lesson text in the ledger is non-conformant; CSA FR-C rejected); ADR-068 decision 7; ADR-044; C-078; C-063; Founder dispositions WD-05, WD-27 (`registers/founder-decision-record.csv`); draft interpretive note I-3 (**not issued**) |
 | Coordination | One coordinated programme with WC-229 and WC-230; WC-229 stories P4.6 and P4.7 consume this contract (single implementation, separate accountability) |
 | Technical evidence | `wc229-technical-investigation-report.md` items 6 to 10 |
+| Current status and decisions (2026-12-27) | **Supersedes the Status row above.** Preparation PR #768 is merged and the Founder's conditional implementation authorisation is effective. ADR-068 Amendment 1 (lesson storage, reconciliation chain, consent) is accepted by the Founder; counsel-dependent wording and retention stay configuration with no invented value; unrelated technical implementation proceeds (WD-48). WC-230 and WC-231 numbers: the Founder merged the PR that carries them |
 | Preparation pull request | Preparation-only pull request, CI and governance checks, Founder merge approval and a recorded merged-main baseline precede any implementation authorisation; merging issues no instrument or ADR acceptance. The number WC-231 is confirmed free on `origin/main` and awaits Founder confirmation. Constitutional Engine: not modified; WC-231 invokes CE and binds governance only (a new CE operation would need an Enterprise Architect addendum) |
 
 ## Outcome

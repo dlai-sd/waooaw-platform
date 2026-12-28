@@ -81,6 +81,10 @@ knows about the business (context) and what the agent predicted against what hap
 | Mutable ledger | Predictions could be edited after results are known |
 | Wait for ADR-057 | Blocks groups J, B, L for a dependency that is soft |
 
+## Accepted amendment (2026-12-27)
+
+Amendment 1 (lesson storage, reconciliation chain, goal matching, consent and observation metrics; amends decisions 7 and 9) was accepted by the Founder on 2026-12-27: `adr/ADR-068-amendment-1-learning-ledger-payload-storage-and-reconciliation.md`. Where it differs from the text above, the Amendment controls.
+
 ## Consequences
 
 - Groups J, B and L can start (slice S2 onwards) on a fake channel once accepted.

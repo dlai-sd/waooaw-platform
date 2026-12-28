@@ -1,0 +1,46 @@
+{
+  "id": "B01",
+  "description": "Driver-only synthetic dental clinic: spare capacity and a funnel gap (enquiries lost before booking)",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 120
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 80
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 60
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 25
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

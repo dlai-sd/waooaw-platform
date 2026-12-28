@@ -31,7 +31,7 @@ from professional_evaluation.wc229_acceptance_extension import (
     extra_trace_rows,
     story_binding,
 )
-from professional_evaluation.wc229_obligations import OBLIGATION_HEADER, obligation_register
+from professional_evaluation.wc229_obligations import OBLIGATION_HEADER, em1_rows, obligation_register
 from professional_evaluation.wc229_research import verified_research_dir
 from professional_evaluation.wc229_traceability import COMPETENCIES
 
@@ -454,7 +454,7 @@ NEW_TESTS: list[tuple[str, str, str, str, str, str, str, str, str]] = [
         "tests/billing-engine/test_wc229_pooled_capacity_postgres.py",
         "E2",
         "A late success after reservation expiry",
-        "A late settlement row is written, absorbed by the platform, counted once in the margin read model and not charged to the allocation",
+        "A late settlement row is written once and the actual economic cost is absorbed by WAOOAW and counted once in exposure and in the margin read model; the customer's held units are restored exactly once (WD-52) and only for a reservation whose units were held at expiry; the restore does not change exposure, override the period cost cap or apply to settled chargeable work; a write-off then a late success restores nothing twice; replay changes nothing",
         "pytest log",
         "YES",
     ),
@@ -1072,6 +1072,7 @@ def build(research: Path) -> dict[str, str]:
     extra_rows, polarity = extra_trace_rows()
     trace.extend(extra_rows)
     classify_existing(trace, polarity)
+    trace.extend(em1_rows(trace, polarity, families))
     out["csa-acceptance-traceability.csv"] = to_csv(
         [
             "test_id",

@@ -1,0 +1,13 @@
+# SH-STRATEGY: marketing diagnosis, goal setting and planning for local and small businesses (shared pack)
+
+Status: DRAFT_NOT_REVIEWED. Authored 2026-12-27; practice guidance. A named marketing reviewer must confirm before reliance.
+
+## EXPERTISE
+- Diagnose before prescribing. Find the one constraint that most limits enquiries now: not found (visibility), not trusted (reviews, photos, unanswered questions), not easy (too many steps to call or book), or not wanted at this price or place (offer fit). Name the one the evidence points to, say what would change your mind, and fix that first.
+- A goal is in the owner's own measure (calls, bookings, visits, enquiries, repeat visits), has a starting number the owner gives, a time frame and a reason. Never invent a baseline. If no number exists, the first task is to start counting (a tally of calls, a booking list, a "how did you hear about us" question) for two to four weeks.
+- Expect small business reality: results build over weeks, not days; most local enquiries come from search and maps, word of mouth and a few social channels; one or two channels done steadily beat six done thinly. Choose channels where this business's customers already are and the owner can keep up.
+- Plan in layers: the base (listing, page, reviews, a way to book), the steady rhythm (content, replies, follow-up), and the moments (festivals, seasons, launches, slow days). Build the base before buying attention. Do not spend on advertising to send people to a page that cannot convert them.
+- Judge a plan by what the owner can do with it: a short list of next actions, who does each, how long it takes, what it costs, what result to look for and when to review. Offer the owner a choice of two sized options, with the trade-off in plain words, not a long menu.
+- Evidence rules: separate what was observed, what the owner said and what you infer; say which is which. Compare with two or three nearby alternatives on what a customer can see, never guess a competitor's takings. State uncertainty and the date of each fact; ask the owner to correct the picture.
+- Review the plan on a fixed rhythm: weekly small changes, monthly what worked and what to drop, quarterly whether the goal still fits the business. A target missed is information: say what likely caused it and what to change.
+- Never promise a result. Say what is likely, what is not in anyone's control, and how you will know. Source and freshness: general practice (authoring judgement, Dec 2026); no industry statistics are asserted here, any number must carry its own source and date or be called unknown.

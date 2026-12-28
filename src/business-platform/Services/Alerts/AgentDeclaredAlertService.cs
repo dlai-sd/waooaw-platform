@@ -23,7 +23,8 @@ public sealed class AlertDeclarationException(string code) : Exception(code)
 public sealed record DeclareAlertContext(
     int WaitingCount = 0,
     int EstimatedMinutes = 0,
-    string? Title = null
+    string? Title = null,
+    Ledger.CorrectionDisclosure? Correction = null
 );
 
 public sealed record DeclareAlertRequest(
@@ -399,7 +400,8 @@ public sealed class AgentDeclaredAlertService(
                     language,
                     Items: request.Context.Title is { } title
                         ? new[] { new AlertBodyItem(title) }
-                        : null
+                        : null,
+                    Correction: request.Context.Correction
                 )
             )
             .Text;

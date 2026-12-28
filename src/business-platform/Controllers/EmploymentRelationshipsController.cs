@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.TrialEndHire;
 
 namespace Waooaw.BusinessPlatform.Controllers;
@@ -107,8 +108,11 @@ public sealed record PrepareRelationshipHireRequest(
 public sealed record AcceptEmploymentContractRequest(
     string ContractHash,
     string ScopeConfirmation,
-    Guid? CorrelationId = null
+    Guid? CorrelationId = null,
+    bool? DelegatedAutonomy = null
 );
+
+public sealed record ChangeDelegatedAutonomyRequest(string Action);
 
 public sealed record EmploymentContractResponse(
     Guid ContractId,
@@ -306,9 +310,11 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         CustomerEngagementAdmissionService? customerEngagementAdmission = null,
         CustomerBillingService? commercial = null,
         TrialHireLinkService? trialHire = null,
-        IConfiguration? appSettings = null
+        IConfiguration? appSettings = null,
+        DelegatedAutonomyService? delegation = null
     )
     {
+        _delegation = delegation;
         _service = service;
         _trialHire = trialHire;
         _appSettings = appSettings;
@@ -327,6 +333,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
     }
 
     private readonly MyAgentsSelectionService? _selections;
+    private readonly DelegatedAutonomyService? _delegation;
     private readonly CustomerBillingService? _commercial;
 
     [HttpGet]
@@ -1379,6 +1386,69 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         );
     }
 
+    [HttpGet("{relationshipId:guid}/delegated-autonomy")]
+    public async Task<IActionResult> GetDelegatedAutonomyAsync(
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!TryGetTenantId(out var tenantId) || !TryGetParticipantId(out var participantId))
+            return Forbid();
+        if (_delegation is null)
+            return Problem(statusCode: 503, title: "Delegated autonomy unavailable");
+        if (!await IsEmployerAsync(tenantId, relationshipId, participantId, cancellationToken))
+            return NotFound();
+        return Ok(
+            await _delegation.StatusAsync(
+                new AutonomousScope(tenantId, relationshipId),
+                cancellationToken
+            )
+        );
+    }
+
+    [HttpPost("{relationshipId:guid}/delegated-autonomy")]
+    public async Task<IActionResult> ChangeDelegatedAutonomyAsync(
+        Guid relationshipId,
+        [FromBody] ChangeDelegatedAutonomyRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!TryGetTenantId(out var tenantId) || !TryGetParticipantId(out var participantId))
+            return Forbid();
+        if (_delegation is null)
+            return Problem(statusCode: 503, title: "Delegated autonomy unavailable");
+        if (!await IsEmployerAsync(tenantId, relationshipId, participantId, cancellationToken))
+            return NotFound();
+        try
+        {
+            return Ok(
+                await _delegation.ChangeAsync(
+                    new AutonomousScope(tenantId, relationshipId),
+                    participantId,
+                    request.Action,
+                    cancellationToken
+                )
+            );
+        }
+        catch (DelegationConflictException exception)
+        {
+            return Conflict(new { error = exception.Code });
+        }
+    }
+
+    private async Task<bool> IsEmployerAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid participantId,
+        CancellationToken cancellationToken
+    ) =>
+        await _service.GetActiveRoleAsync(
+            tenantId,
+            relationshipId,
+            participantId,
+            cancellationToken
+        ) == RelationshipParticipantRole.Employer;
+
     [HttpPost("{relationshipId:guid}/contracts/{version:int}/accept")]
     public async Task<IActionResult> AcceptContractAsync(
         Guid relationshipId,
@@ -1414,6 +1484,19 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                 request.CorrelationId ?? Guid.NewGuid(),
                 cancellationToken
             );
+            // Delegated autonomy is captured only when the customer explicitly chose it while accepting; silence and a default never grant it. A retried
+            // acceptance records nothing twice.
+            if (request.DelegatedAutonomy == true)
+            {
+                if (_delegation is null)
+                    return Problem(statusCode: 503, title: "Delegated autonomy unavailable");
+                await _delegation.CaptureAtAcceptanceAsync(
+                    new AutonomousScope(tenantId, relationshipId),
+                    participantId,
+                    $"contract-acceptance:{result.Acceptance.AcceptanceId:D}",
+                    cancellationToken
+                );
+            }
             var response = ToAcceptanceResponse(result.Acceptance);
             return result.Created
                 ? StatusCode(StatusCodes.Status201Created, response)

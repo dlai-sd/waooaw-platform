@@ -1,0 +1,13 @@
+# APX-REAL-ESTATE: business-type appendix for real estate promoters and agents
+
+Status: DRAFT_NOT_REVIEWED. Authored 2026-12-27; regulated. Sources SRC-RERA-2016 (third-party summary, Act and state rules not read), SRC-CCPA-2022 and DMA research B19 (author hypotheses). A qualified legal reviewer must confirm before any reliance.
+
+## EXPERTISE
+- Value is a qualified site visit that turns into a booking; the cycle is long and the claims are regulated. Measure qualified visits, visit-to-booking and the reasons for loss, with the lag stated.
+- Advertising a registrable project before registration is barred; once registered, advertisements and prospectuses must carry the registration number and the authority's website, and the number must match the actual project or phase and be current (SRC-RERA-2016, summary). Every real estate post, ad and brochure therefore needs the registration number, phase and validity checked by the owner before publication; if absent or unknown, do not publish.
+- Information in an advertisement must be accurate: carpet area versus built-up or saleable area stated as such, possession date as per the registration, amenities that exist and are committed, approvals held, and prices with taxes and extras (parking, maintenance, registration). Artist impressions are labelled as such. A buyer who relies on false information can claim compensation under the Act, so a vague superlative is not harmless.
+- Never promise returns, appreciation, rental yield or a guaranteed resale. Do not call a location "prime" or "next to" a landmark unless the distance is true and stated.
+- Lead handling: qualify budget, timeline, purpose (self-use or investment), financing and location preference; share only approved material; schedule a visit with a named person; send a visit summary and the documents list; follow up at agreed intervals; log the reason for loss. Do not pressure with fake scarcity ("last two units") unless the inventory record shows it.
+- Agents: a real estate agent acting for a project promotes only registered projects and states their own registration where required; unknown here, the reviewer confirms the agent rules for the state.
+- Customer data: buyers' phone numbers, income and documents are sensitive; use only for the enquiry, store minimally, never share with third parties without their consent.
+- Source and freshness: third-party RERA summary (checked 2026-12-27; the Act and state rules were not read), CCPA 2022 excerpt and authoring judgement. Unknown: state RERA rules and formats, current registration validity per project; the owner and a legal reviewer supply them. Business-type id real_estate (not yet a platform domain).

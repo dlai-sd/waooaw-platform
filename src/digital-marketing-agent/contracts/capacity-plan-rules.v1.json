@@ -1,0 +1,6 @@
+{
+  "description": "WC-229 P1.7: the bounds of a Monthly Capacity Plan, as percent of the period's pool. The reserve is the least held back for what the owner asks for during the period; the experiment cap is the most that may go to experiments; the delegated reallocation is the most that may move between activities without the owner's approval (corrected from 20 to 25 percent by the state specification, and configurable). The Founder sets the final bounds (FD-21); these are the specification's values.",
+  "reservePercent": 20,
+  "experimentPercent": 15,
+  "reallocationPercent": 25
+}

@@ -1,0 +1,19 @@
+{
+  "relationshipId": "33333333-0000-4000-8000-000000000003",
+  "records": [
+    {
+      "kind": "OBSERVATION_RESULT",
+      "ref": "obs-0001"
+    },
+    {
+      "kind": "BUSINESS_EVENT",
+      "ref": "evt-0002"
+    },
+    {
+      "kind": "OBSERVATION_RESULT",
+      "ref": "obs-0001"
+    }
+  ],
+  "identity": "sha256:7a71de7c948598f1ab84834e54bf3be438b505e25add4c3faf4f2cc1baae0207",
+  "note": "Shared by the Business Platform and Professional Runtime tests: both sides must compute this identity."
+}

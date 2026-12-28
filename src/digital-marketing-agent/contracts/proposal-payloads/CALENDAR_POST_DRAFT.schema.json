@@ -4,7 +4,7 @@
   "type": "object",
   "required": [
     "type", "reviewChecks", "tone", "hashtags", "channel", "format", "imageBrief", "media", "aiGenerated", "evidence", "limitations",
-    "planOnly", "publishable", "approvalClass", "itemScope", "ownerActs", "policyVerdict", "heldForOwner", "modelUsed"
+    "planOnly", "publishable", "approvalClass", "itemScope", "ownerActs", "policyVerdict", "heldForOwner", "modelUsed", "plan"
   ],
   "additionalProperties": false,
   "properties": {
@@ -61,6 +61,27 @@
       "properties": { "operation": { "type": "string" }, "pack": { "type": "string" } }
     },
     "modelUsed": { "type": "string" },
-    "fallbackFrom": { "type": "string" }
+    "fallbackFrom": { "type": "string" },
+    "plan": {
+      "type": "object",
+      "required": ["objective", "leadDays", "observe", "reviewOn"],
+      "additionalProperties": false,
+      "properties": {
+        "objective": {
+          "type": "object",
+          "required": ["themeKey", "theme", "metric"],
+          "additionalProperties": false,
+          "properties": { "themeKey": { "type": "string" }, "theme": { "type": "string" }, "metric": { "type": "string" } }
+        },
+        "leadDays": { "type": "integer", "minimum": 0 },
+        "observe": {
+          "type": "object",
+          "required": ["metric", "from", "to"],
+          "additionalProperties": false,
+          "properties": { "metric": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" } }
+        },
+        "reviewOn": { "type": "string" }
+      }
+    }
   }
 }

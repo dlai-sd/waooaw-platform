@@ -28,7 +28,9 @@ public sealed record PlatformResultEvent(
     string Derivation = ResultDerivations.Independent,
     string? Metric = null,
     decimal? Value = null,
-    string? Unit = null
+    string? Unit = null,
+    // WC229-R018: the population and observation window of a measured value, so a later reader can compare it only with a value of the same thing over the same length of time.
+    MatchIdentity? Identity = null
 );
 
 /// <summary>
@@ -90,7 +92,8 @@ public sealed class ResultEventPublisher(ImprovementLedgerService ledger)
                 platformEvent.Source,
                 platformEvent.WorkItemId,
                 platformEvent.EvidenceId,
-                platformEvent.Derivation
+                platformEvent.Derivation,
+                platformEvent.Identity
             ),
             ct
         );

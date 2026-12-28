@@ -206,13 +206,21 @@ def owner_counts(facts: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, A
     return found
 
 
+def same_window(entries: list[Mapping[str, Any]]) -> bool:
+    """Whether counts may be added: they cover the same window. All of them naming no window (older records) is the same unknown and is accepted; one that
+    names a window beside one that does not, or two different windows, would add counts of different periods (WC229-R018), so they are not added."""
+    return len({str(entry.get("window") or "") for entry in entries}) <= 1
+
+
 def total_of(counts: Mapping[str, Mapping[str, Mapping[str, Any]]], measure: str) -> int | None:
-    values = [by_measure[measure]["value"] for by_measure in counts.values() if measure in by_measure]
-    return sum(values) if values else None
+    found = [by_measure[measure] for by_measure in counts.values() if measure in by_measure]
+    if not found or not same_window(found):
+        return None
+    return sum(entry["value"] for entry in found)
 
 
 def sourced_share(counts: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> tuple[float, list[str]] | None:
-    """The share of enquiries with a known source (percent) and the fact ids it rests on; None when no enquiry count exists."""
+    """The share of enquiries with a known source (percent) and the fact ids it rests on; None when no enquiry count exists or the counts cover different windows."""
     total = total_of(counts, "enquiries")
     if not total:
         return None

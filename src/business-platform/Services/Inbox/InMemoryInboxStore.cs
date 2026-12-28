@@ -56,6 +56,17 @@ public sealed class InMemoryInboxStore : IInboxStore
             return Task.FromResult(BookOf(scope).Contacts.GetValueOrDefault(contactId));
     }
 
+    public Task<IReadOnlyList<ContactRecord>> ListContactsAsync(
+        InboxScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<ContactRecord>>([
+                .. BookOf(scope).Contacts.Values.OrderBy(c => c.CreatedAt),
+            ]);
+    }
+
     public Task<ContactRecord?> FindContactByIdentityAsync(
         InboxScope scope,
         string channel,

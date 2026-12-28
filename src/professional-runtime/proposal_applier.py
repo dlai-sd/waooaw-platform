@@ -13,6 +13,8 @@ from uuid import UUID
 
 import httpx
 
+from intelligence import standing_fence
+
 # The closed list of 18 proposal kinds (ADR-071 A). A new kind is an addendum to that ADR, never a change made here.
 PROPOSAL_KINDS = frozenset(
     {
@@ -56,8 +58,30 @@ def idempotency_key(invocation_id: str, index: int) -> str:
     return f"proposal:{invocation_id}:{index}"
 
 
+def canonical_proposal(proposal: Mapping[str, Any]) -> Mapping[str, Any]:
+    """One meaning for a proposal on every path. The approval path takes `summary` and `content` (with `payloadType`); a skill states its work as `title`,
+    `body` and `payload`. Both are accepted and the second is read as the first: the payload is the content, unchanged and unextended (so the digest covers
+    exactly what the skill produced), its `type` is the payload type, and the title (else the body) is the plain-language summary the owner reads. A
+    proposal already in the approval form is returned as it is, and the original mapping is never modified."""
+    if isinstance(proposal.get("content"), Mapping) and isinstance(proposal.get("summary"), str):
+        return proposal
+    payload = proposal.get("payload")
+    if not isinstance(payload, Mapping):
+        return proposal
+    title, body = proposal.get("title"), proposal.get("body")
+    summary = title if isinstance(title, str) and title.strip() else body if isinstance(body, str) else None
+    canonical: dict[str, Any] = {key: value for key, value in proposal.items() if key not in ("payload", "title", "body")}
+    canonical["content"] = dict(payload)
+    if summary is not None:
+        canonical["summary"] = summary[:300]
+    if isinstance(payload.get("type"), str) and "payloadType" not in canonical:
+        canonical["payloadType"] = payload["type"]
+    return canonical
+
+
 def to_artifact_proposal(proposal: Mapping[str, Any]) -> dict[str, Any]:
     """Field by field per pack F 4.1. The payload type travels inside ``content``, so the digest BP computes covers it."""
+    proposal = canonical_proposal(proposal)
     kind = proposal.get("kind")
     if not isinstance(kind, str) or kind not in PROPOSAL_KINDS or not _KIND_PATTERN.fullmatch(kind):
         raise ProposalRefusedError(UNKNOWN_KIND, f"{kind!r} is outside the closed list of kinds")
@@ -122,17 +146,41 @@ class ProposalApplier:
         relationship_id: UUID,
         invocation_id: str,
         proposals: Sequence[Mapping[str, Any]],
+        *,
+        indexes: Sequence[int] | None = None,
+        variants: Sequence[str] | None = None,
+        provenance: Sequence[Mapping[str, str] | None] | None = None,
+        work_ref: str | None = None,
     ) -> list[AppliedProposal]:
+        """`indexes` are the proposals' positions in what the capability returned (a proposal kept back by a check must not shift the others' keys, or a retry
+        would hand one proposal another's artifact); `variants` add the verdict of the checks to a key, so a retry that is now restricted asks for its own
+        artifact instead of being given the unrestricted one it was answered with before. `provenance` is, per proposal, what it was produced under (see
+        proposal_provenance); it travels beside the content, outside the digest, and a proposal without one stays unpinned."""
         applied: list[AppliedProposal] = []
-        for index, proposal in enumerate(proposals):
+        for position, proposal in enumerate(proposals):
+            index = indexes[position] if indexes is not None else position
+            if standing_fence.revoked():
+                # An autonomous turn whose standing authority was revoked creates no further effect.
+                applied.append(AppliedProposal(index, None, None, standing_fence.STANDING_REVOKED))
+                continue
+            variant = variants[position] if variants is not None else ""
             try:
                 mapped = to_artifact_proposal(proposal)
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
-            response = await self._gateway.propose_artifact(
-                tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index)
-            )
+            if work_ref is not None:
+                mapped["workRef"] = work_ref
+            if provenance is not None and provenance[position]:
+                mapped["provenance"] = dict(provenance[position] or {})
+            try:
+                response = await self._gateway.propose_artifact(
+                    tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
+                )
+            except standing_fence.StandingEffectRefused as refused:
+                # The platform's own records say this autonomous turn may no longer register effects.
+                applied.append(AppliedProposal(index, None, None, refused.code))
+                continue
             body = response.json()
             applied.append(AppliedProposal(index, str(body["artifactId"]), str(body["digest"])))
         return applied

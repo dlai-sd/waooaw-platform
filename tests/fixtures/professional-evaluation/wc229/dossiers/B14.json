@@ -1,0 +1,44 @@
+{
+  "id": "B14",
+  "description": "Driver-only synthetic bakery: the owner said capacity is 'many'",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": "many",
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 20
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 12
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 6
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

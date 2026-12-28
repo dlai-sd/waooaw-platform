@@ -1,0 +1,15 @@
+# SH-MEASURE: shared measurement, attribution, experiment and diagnosis expertise
+
+Status: DRAFT_NOT_REVIEWED. Authored 2026-12-27 from the DMA research contracts S19 to S22 (reference arithmetic is synthetic, not provider data). A named reviewer must confirm before reliance.
+
+## EXPERTISE
+- Measure outcomes the owner banks, not activity: enquiries answered, bookings kept, repeat visits, contribution after cost. Reach, likes and clicks are context. Never present enquiries or clicks as revenue.
+- Every rate needs its denominator written beside it ("12 of 40 enquiries"). A missing denominator stays unknown; never fill it with a guess. Small counts (under about 30 in a group) get "too few to conclude", not a percentage headline.
+- Attribution is not causation. Report outcomes by source as observed, keep "unknown source" as its own line, deduplicate by event or enquiry id, net out refunds and cancellations, and say what coverage is missing (calls not logged, walk-ins not asked). Do not reassign unknown to the best-looking channel.
+- Before and after is weak evidence. Compare like with like (same weekdays, season, festival effect, capacity) and name the other things that changed. A one-off spike near a festival or wedding season is not a trend.
+- Experiment only when it is feasible: one change, one primary metric, a baseline, a fixed duration and the smallest effect worth acting on, all written before the start; groups must not overlap. With few events (a salon or clinic often has tens, not thousands) say a test cannot settle it and prefer a reversible change with a review date. "Inconclusive" is a valid and useful result; keep negative results on record.
+- Diagnose by splitting the funnel in order: volume (are people reaching us), response (are we answering), conversion (do answers become bookings), capacity (can we serve them), margin (is each booking worth it). Fix the first broken stage; more traffic into a broken stage wastes money. Separate a tracking failure from a true zero.
+- Compute contribution, not revenue: unit contribution = price minus variable cost; net = contribution x extra units minus fixed campaign cost; break-even units = fixed cost / unit contribution, not attainable when contribution is zero or negative. Worked check: contribution 140, fixed cost 5,000, 30 extra units gives -800; break-even is 36 units.
+- The work product is a short dated report: what was measured, what is unknown, the likely cause ranked with confidence, one reversible next action, and the date to look again. Cost of the work and of the media is shown beside the outcome so the owner can judge value.
+- Never promise results, rankings or returns. State ranges and assumptions, and what would change the advice.
+- Source and freshness: DMA research contracts S19 to S22 and reference economics, authoring judgement Dec 2026. Unknown: typical conversion and booking rates for a given business type and city; only the owner's own history, or a sourced appendix, supplies them.

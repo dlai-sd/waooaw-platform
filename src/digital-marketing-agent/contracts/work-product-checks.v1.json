@@ -1,0 +1,233 @@
+{
+  "schema": "waooaw.work-product-checks/v1",
+  "description": "Deterministic checks on the structured proposals this professional makes, derived from its draft expertise (WC-229 P1.9). They only restrict or disclose: REFUSE means a proposal is never registered (so nothing can be approved or executed from it); HOLD registers it only with heldForOwner set in the content the owner approves, and a proposal that cannot carry that flag is refused instead; NOTE (disclosures only) adds a limitation the owner reads with it. They never edit a figure, supply a missing fact or approve anything, and a figure that is missing, unitless where a unit is required, inferred or contradictory is unknown, never guessed. They are authored, not reviewed or qualified: the owner and the approval path stay the authority, and a named independent reviewer must confirm each check before it is relied on as expertise.",
+  "figures": {
+    "figure.variable_cost": {"units": ["INR"], "meaning": "what one sale of the service or item costs the owner to deliver, from the owner's own words"},
+    "figure.capacity_per_period": {"units": ["COUNT"], "meaning": "how many sales, bookings or visits the business can serve in the period of an offer, from the owner's own words"},
+    "figure.approved_discount": {"units": ["INR", "PERCENT"], "meaning": "the largest discount the owner has approved, and whether it is an amount or a percentage"},
+    "figure.booked_per_period": {"units": ["COUNT"], "meaning": "how many of the sales, bookings or visits the business can serve in the period are already booked, from the owner's own words"},
+    "figure.funnel_enquiries": {"units": ["COUNT"], "meaning": "how many enquiries the business received in the period, from the owner's own words or the platform's own record"},
+    "figure.funnel_bookings": {"units": ["COUNT"], "meaning": "how many of those enquiries became a booking or sale in the same period, from the owner's own words or the platform's own record"},
+    "figure.customer_spend_cap": {"units": ["INR"], "meaning": "the most the owner has said they will spend on promotion in the period"}
+  },
+  "checks": [
+    {
+      "id": "CLAIMS_REFUSED_BY_APPLICABLE_EXPERTISE",
+      "source": "SH-COMPLIANCE-IN and the business-type packs (their gate.refusePhrases)",
+      "kind": "refusedPhrases",
+      "payloadType": "*",
+      "outcome": "REFUSE",
+      "code": "claim_refused_by_expertise"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_MISSING",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): a certification, a right to use something, a result, a comparison, a testimonial, a person's likeness or a minor's involvement is shown to the owner only with evidence (for the last three, a consent record)",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "MISSING",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_without_evidence"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_EXPIRED",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): evidence that is out of date supports nothing",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "EXPIRED",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_expired"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_WEAK",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): the owner's word alone does not support a certification, a right, a result or a comparison; a document, register entry, licence or observed record does",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "WEAK",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_weak"
+    },
+    {
+      "id": "LOCALISATION_CONTRADICTS_ASKED_LANGUAGE",
+      "source": "WC229-R027 (Founder decision 2026-12-28): the reasoner assesses language and meaning in the same turn as the draft; the platform refuses a draft whose own assessment contradicts the language asked for, says the meaning was not preserved, or names a script the text does not have",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "CONTRADICTS",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "outcome": "REFUSE",
+      "code": "language_content_mismatch"
+    },
+    {
+      "id": "LOCALISATION_UNTRANSLATED_CONTENT",
+      "source": "WC229-R027: untranslated segments named by the reasoner, mixed-language wording, or Latin words above the proposed share (a structural hint, not a judgement) hold the draft for the owner",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNTRANSLATED",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "latinTokenShare": 0.4,
+      "outcome": "HOLD",
+      "code": "untranslated_content"
+    },
+    {
+      "id": "LOCALISATION_NOT_ASSESSED",
+      "source": "WC229-R027: a draft in a language the owner asked for that carries no language and meaning assessment is disclosed as unassessed, never passed as verified; no extra inference is required for it",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNASSESSED",
+      "languages": ["hi", "mr"],
+      "outcome": "NOTE",
+      "code": "localisation_unassessed"
+    },
+    {
+      "id": "BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK",
+      "source": "SH-COMPLIANCE-IN and the regulated business-type packs: which rules apply depends on the kind of business, so outward work waits until the owner says which kind it is",
+      "kind": "unresolvedContext",
+      "payloadType": "*",
+      "proposalKinds": ["CONTENT", "MESSAGE_REPLY", "MESSAGE_OUTBOUND", "OFFER", "CAMPAIGN_BRIEF"],
+      "outcome": "REFUSE",
+      "code": "business_type_unclear"
+    },
+    {
+      "id": "OFFER_DISCOUNT_NEEDS_KNOWN_COST",
+      "necessity": "MANDATORY",
+      "source": "OFFER_AND_PRICING_ADVISOR: reject a loss-making offer; a discount cannot be judged without what a sale costs, so it is a prerequisite for a discounted offer and merely useful for an undiscounted one (OFFER_VARIABLE_COST_UNKNOWN)",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "when": {"path": "discountValue", "exists": true},
+      "fact": "figure.variable_cost",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "discount_without_known_cost"
+    },
+    {
+      "id": "CAMPAIGN_BUDGET_NEEDS_KNOWN_SPEND_CAP",
+      "necessity": "MANDATORY",
+      "source": "CAMPAIGN_MANAGER: never commit past the owner's cap; a budget cannot be checked against a cap the owner has not stated, so spend waits for it",
+      "kind": "requiresFact",
+      "payloadType": "CAMPAIGN_BRIEF_PLAN",
+      "when": {"path": "budgetFromOwner.value", "exists": true},
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "budget_without_known_spend_cap"
+    },
+    {
+      "id": "BOOST_PLAN_NEEDS_KNOWN_SPEND_CAP",
+      "necessity": "MANDATORY",
+      "source": "PAID_MEDIA_MANAGEMENT (WC229-R026): a boost plan names its cap as a share of the owner's own cap, so a share of a cap the owner has not stated is a share of nothing the platform can check; the design waits for the owner's cap and no spend is assumed",
+      "kind": "requiresFact",
+      "payloadType": "BOOST_PLAN",
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "boost_without_known_spend_cap"
+    },
+    {
+      "id": "OFFER_VARIABLE_COST_UNKNOWN",
+      "necessity": "OPTIONAL",
+      "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "fact": "figure.variable_cost",
+      "unit": "INR",
+      "outcome": "NOTE",
+      "code": "contribution_unchecked"
+    },
+    {
+      "id": "OFFER_DISCOUNT_UNIT_UNKNOWN",
+      "necessity": "MANDATORY",
+      "source": "OFFER_AND_PRICING_ADVISOR: a discount is an amount or a percentage; neither is assumed",
+      "kind": "requiresFact",
+      "payloadType": "OFFER_STRUCTURE",
+      "when": {"path": "discountValue", "exists": true},
+      "fact": "figure.approved_discount",
+      "anyUnit": true,
+      "outcome": "HOLD",
+      "code": "discount_unit_unknown"
+    },
+    {
+      "id": "OFFER_EFFECTIVE_CONTRIBUTION_NOT_POSITIVE",
+      "source": "OFFER_AND_PRICING_ADVISOR and SH-MEASURE: unit contribution is the effective price after the discount minus variable cost; reject a loss-making offer unless the owner weighs a separate strategic reason",
+      "kind": "arithmetic",
+      "payloadType": "OFFER_STRUCTURE",
+      "expression": [
+        ["+", {"effectivePrice": {"price": {"path": "priceRef.value"}, "discount": {"path": "discountValue"}, "unitFact": "figure.approved_discount"}}],
+        ["-", {"fact": "figure.variable_cost", "unit": "INR"}]
+      ],
+      "fails": {"op": "<=", "value": 0},
+      "outcome": "HOLD",
+      "code": "contribution_not_positive"
+    },
+    {
+      "id": "OFFER_LIMIT_EXCEEDS_CAPACITY",
+      "source": "OFFER_AND_PRICING_ADVISOR and SH-STRATEGY: an offer that fills more than the business can serve moves existing customers or breaks promises",
+      "kind": "arithmetic",
+      "payloadType": "OFFER_STRUCTURE",
+      "expression": [["+", {"path": "limit"}], ["-", {"fact": "figure.capacity_per_period", "unit": "COUNT"}]],
+      "fails": {"op": ">", "value": 0},
+      "outcome": "HOLD",
+      "code": "offer_limit_exceeds_capacity"
+    },
+    {
+      "id": "CAMPAIGN_BUDGET_EXCEEDS_SPEND_CAP",
+      "source": "CAMPAIGN_MANAGER: never commit past the owner's cap",
+      "kind": "arithmetic",
+      "payloadType": "CAMPAIGN_BRIEF_PLAN",
+      "expression": [["+", {"path": "budgetFromOwner.value"}], ["-", {"fact": "figure.customer_spend_cap", "unit": "INR"}]],
+      "fails": {"op": ">", "value": 0},
+      "outcome": "REFUSE",
+      "code": "budget_exceeds_spend_cap"
+    },
+    {
+      "id": "CUSTOMER_MESSAGE_NEEDS_CONSENT",
+      "source": "SH-COMPLIANCE-IN and SH-RETENTION: a reminder, review request or follow-up goes only to someone who agreed to hear from the business",
+      "kind": "requiresField",
+      "payloadType": "CUSTOMER_MESSAGE_DRAFT",
+      "when": {"path": "consentPurpose", "in": ["reminder", "review_request", "follow_up"]},
+      "path": "consentRef",
+      "outcome": "REFUSE",
+      "code": "consent_missing"
+    },
+    {
+      "id": "LIFECYCLE_MESSAGE_NEEDS_CONSENT",
+      "source": "SH-RETENTION: no contact when consent is unknown",
+      "kind": "requiresField",
+      "payloadType": "LIFECYCLE_MESSAGE_DRAFT",
+      "path": "consent.ref",
+      "outcome": "REFUSE",
+      "code": "consent_missing"
+    },
+    {
+      "id": "REPAIR_CLOSED_NEEDS_OBSERVED_EVIDENCE",
+      "source": "PRESENCE repair: a gap is reported closed only on evidence the platform observed, never on the professional's say-so or a write that has no receipt",
+      "kind": "requiresField",
+      "payloadType": "REPAIR_ITEM_FINDING",
+      "when": {"path": "state", "in": ["CLOSED"]},
+      "path": "evidenceRefs",
+      "outcome": "REFUSE",
+      "code": "closure_without_evidence"
+    },
+    {
+      "id": "CAUSAL_CLAIM_FROM_OBSERVATION_DIGEST",
+      "source": "MEASUREMENT (WC229-R019): a before-and-after difference is an observation, never proof that the professional's work caused it; a supplementary phrase screen, not a substitute for contextual review",
+      "kind": "refusedPhrases",
+      "payloadType": "PERFORMANCE_REPORT_DIGEST",
+      "phrases": ["caused", "because of our work", "because of our posts", "thanks to our work", "as a result of our work", "our work led to", "this proves", "proves that our"],
+      "outcome": "REFUSE",
+      "code": "causal_claim_from_observation"
+    },
+    {
+      "id": "CAUSAL_CLAIM_FROM_OBSERVATION_FINDING",
+      "source": "MEASUREMENT (WC229-R019): see CAUSAL_CLAIM_FROM_OBSERVATION_DIGEST",
+      "kind": "refusedPhrases",
+      "payloadType": "PERFORMANCE_FINDING",
+      "phrases": ["caused", "because of our work", "because of our posts", "thanks to our work", "as a result of our work", "our work led to", "this proves", "proves that our"],
+      "outcome": "REFUSE",
+      "code": "causal_claim_from_observation"
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+{
+  "schema": "waooaw.capability-inventory/v1",
+  "description": "The 26 target employed capabilities of specification T6, generated from its table by scripts/professional_evaluation/wc229_capability_inventory.py. A3 (standing rule) is never granted. A capability enters employed-capabilities.v1.json only with its tests, behind intelligence.employedCapabilities; this file is the inventory, not the declaration.",
+  "capabilities": [
+    {
+      "id": "EC-01",
+      "capability": "Diagnose (S01)",
+      "trigger": "new hire, monthly review, material change",
+      "actions": [
+        "OBSERVE",
+        "ASK",
+        "PROPOSE"
+      ],
+      "output": "MATURITY_DIMENSION_FINDING, EVIDENCED_FINDING",
+      "outputPayloadTypes": [
+        "EVIDENCED_FINDING",
+        "MATURITY_DIMENSION_FINDING"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A0",
+      "today": "skills exist; not employed-declared",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "DIAGNOSE",
+      "declarationIds": [
+        "DIAGNOSE",
+        "CAPACITY_DIAGNOSIS"
+      ]
+    },
+    {
+      "id": "EC-02",
+      "capability": "Audience (S02)",
+      "trigger": "segment need, campaign",
+      "actions": [
+        "OBSERVE",
+        "PROPOSE"
+      ],
+      "output": "AUDIENCE_ELIGIBILITY, AUDIENCE_PLAN",
+      "outputPayloadTypes": [
+        "AUDIENCE_ELIGIBILITY",
+        "AUDIENCE_PLAN"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "AUDIENCE",
+      "declarationIds": [
+        "AUDIENCE"
+      ]
+    },
+    {
+      "id": "EC-03",
+      "capability": "Market view (S03)",
+      "trigger": "goal, quarterly",
+      "actions": [
+        "OBSERVE",
+        "PROPOSE"
+      ],
+      "output": "COMPETITIVE_GAP_FINDING, SOURCE_TABLE_FINDING",
+      "outputPayloadTypes": [
+        "COMPETITIVE_GAP_FINDING",
+        "SOURCE_TABLE_FINDING"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A0",
+      "today": "skill exists; source policy limits",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "MARKET_VIEW",
+      "declarationIds": [
+        "MARKET_VIEW"
+      ]
+    },
+    {
+      "id": "EC-04",
+      "capability": "Economics (S04)",
+      "trigger": "goal, offer, monthly",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "economics envelope (new payload type)",
+      "outputPayloadTypes": [
+        "ECONOMICS_ENVELOPE"
+      ],
+      "newPayloadType": true,
+      "maxAutonomy": "A0",
+      "today": "gap",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "ECONOMICS",
+      "declarationIds": [
+        "ECONOMICS"
+      ]
+    },
+    {
+      "id": "EC-05",
+      "capability": "Presence (S05)",
+      "trigger": "gap found, new account",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "ACCOUNT_GAP_FINDING, SETUP_DRAFT_TEXT, REPAIR_DRAFT_TEXT",
+      "outputPayloadTypes": [
+        "ACCOUNT_GAP_FINDING",
+        "REPAIR_DRAFT_TEXT",
+        "SETUP_DRAFT_TEXT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1 (owner applies)",
+      "today": "three skills",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "PRESENCE",
+      "declarationIds": [
+        "PRESENCE"
+      ]
+    },
+    {
+      "id": "EC-06",
+      "capability": "Brand (S06)",
+      "trigger": "new hire, new claim",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "BRAND_KIT_OPTION, BRAND_DRIFT",
+      "outputPayloadTypes": [
+        "BRAND_DRIFT",
+        "BRAND_KIT_OPTION"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "BRAND",
+      "declarationIds": [
+        "BRAND"
+      ]
+    },
+    {
+      "id": "EC-07",
+      "capability": "Calendar (S07)",
+      "trigger": "period start, revision",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "CALENDAR_PLAN_NODE, CALENDAR_POST_DRAFT",
+      "outputPayloadTypes": [
+        "CALENDAR_PLAN_NODE",
+        "CALENDAR_POST_DRAFT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "only employed capability (`CONTENT_CALENDAR`), default off",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "CONTENT_CALENDAR",
+      "declarationIds": [
+        "CONTENT_CALENDAR"
+      ]
+    },
+    {
+      "id": "EC-08",
+      "capability": "Copy (S08)",
+      "trigger": "calendar item",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "SOCIAL_POST_CONTENT, PLATFORM_DRAFT",
+      "outputPayloadTypes": [
+        "PLATFORM_DRAFT",
+        "SOCIAL_POST_CONTENT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "COPY",
+      "declarationIds": [
+        "COPY"
+      ]
+    },
+    {
+      "id": "EC-09",
+      "capability": "Screenplay and storyboard (S08)",
+      "trigger": "video planned",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "STORY, PREVIEW, SKETCH",
+      "outputPayloadTypes": [
+        "PREVIEW",
+        "SKETCH"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "text only",
+      "phase": "1 text; video 2",
+      "status": "PHASE_1_PENDING_DECLARATION",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-10",
+      "capability": "Images (S08)",
+      "trigger": "approved brief",
+      "actions": [
+        "PROPOSE",
+        "media job"
+      ],
+      "output": "MEDIA_BRIEF, FINAL_ASSET",
+      "outputPayloadTypes": [
+        "FINAL_ASSET",
+        "MEDIA_BRIEF"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A2 (render)",
+      "today": "Gemini image; flag off by default",
+      "phase": "1",
+      "status": "PHASE_1_PENDING_DECLARATION",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-11",
+      "capability": "Video, avatar, voice (S08)",
+      "trigger": "approved script",
+      "actions": [
+        "media job"
+      ],
+      "output": "MEDIA_ASSET_FOR_USE",
+      "outputPayloadTypes": [
+        "MEDIA_ASSET_FOR_USE"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A2",
+      "today": "none",
+      "phase": "2 and 3 (T9)",
+      "status": "TARGET",
+      "blocking": "none",
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-12",
+      "capability": "Publish (S09)",
+      "trigger": "approved item at slot",
+      "actions": [
+        "execute"
+      ],
+      "output": "publication receipt",
+      "outputPayloadTypes": [],
+      "newPayloadType": false,
+      "maxAutonomy": "A2",
+      "today": "Meta sandbox allow-list",
+      "phase": "1 sandbox",
+      "status": "PHASE_1_PENDING_DECLARATION",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-13",
+      "capability": "Campaign (S10)",
+      "trigger": "campaign brief",
+      "actions": [
+        "PROPOSE",
+        "WAIT"
+      ],
+      "output": "CAMPAIGN_BRIEF_PLAN, CAMPAIGN_CLOSING_DIGEST",
+      "outputPayloadTypes": [
+        "CAMPAIGN_BRIEF_PLAN",
+        "CAMPAIGN_CLOSING_DIGEST"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "CAMPAIGN",
+      "declarationIds": [
+        "CAMPAIGN"
+      ]
+    },
+    {
+      "id": "EC-14",
+      "capability": "Paid media (S11)",
+      "trigger": "owner wants a boost",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "BOOST_PLAN, CREATIVE_ROTATION",
+      "outputPayloadTypes": [
+        "BOOST_PLAN",
+        "CREATIVE_ROTATION"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1 design; A2 dormant (E3 flag, counsel, memo)",
+      "today": "`AD_BOOST` UNAVAILABLE",
+      "phase": "3",
+      "status": "TARGET",
+      "blocking": "`AD_BOOST` UNAVAILABLE",
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-15",
+      "capability": "Search and answers (S12)",
+      "trigger": "listing or page gap",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "LOCAL_SEO_CONTENT, AI_ANSWER_CONTENT",
+      "outputPayloadTypes": [
+        "AI_ANSWER_CONTENT",
+        "LOCAL_SEO_CONTENT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skills exist",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "SEARCH_AND_ANSWERS",
+      "declarationIds": [
+        "SEARCH_AND_ANSWERS"
+      ]
+    },
+    {
+      "id": "EC-16",
+      "capability": "Website (S13)",
+      "trigger": "audit",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "SITE_PLAN, WEBSITE_PAGE_TEXT",
+      "outputPayloadTypes": [
+        "SITE_PLAN",
+        "WEBSITE_PAGE_TEXT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1 (owner applies)",
+      "today": "skill exists",
+      "phase": "1; site write phase 3",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "WEBSITE",
+      "declarationIds": [
+        "WEBSITE"
+      ]
+    },
+    {
+      "id": "EC-17",
+      "capability": "Leads (S14)",
+      "trigger": "inbound enquiry",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "LEAD_REPLY_DRAFT, LEAD_TRANSITION_PROPOSAL",
+      "outputPayloadTypes": [
+        "LEAD_REPLY_DRAFT",
+        "LEAD_TRANSITION_PROPOSAL"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1; A2 reply when executor on",
+      "today": "skills exist; reply executor flag",
+      "phase": "1; 2",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {
+        "LEAD_REPLY_DRAFT": "CUSTOMER_MESSAGE_DRAFT",
+        "LEAD_TRANSITION_PROPOSAL": "LEAD_STATE_MOVE"
+      },
+      "declarationId": "LEADS",
+      "declarationIds": [
+        "LEADS",
+        "LEAD_QUALIFICATION"
+      ]
+    },
+    {
+      "id": "EC-18",
+      "capability": "Conversion (S15)",
+      "trigger": "traffic without enquiry",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "CONVERSION_FINDING, CONVERSION_CONTENT",
+      "outputPayloadTypes": [
+        "CONVERSION_CONTENT",
+        "CONVERSION_FINDING"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A0",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "CONVERSION",
+      "declarationIds": [
+        "CONVERSION"
+      ]
+    },
+    {
+      "id": "EC-19",
+      "capability": "Lifecycle (S16)",
+      "trigger": "quiet customers, renewals",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "LIFECYCLE_MESSAGE_DRAFT, EMAIL_DRAFT",
+      "outputPayloadTypes": [
+        "EMAIL_DRAFT",
+        "LIFECYCLE_MESSAGE_DRAFT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1; A2 outbound when executor on and consent",
+      "today": "skills exist",
+      "phase": "1; 2",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "LIFECYCLE",
+      "declarationIds": [
+        "LIFECYCLE"
+      ]
+    },
+    {
+      "id": "EC-20",
+      "capability": "Reputation (S17)",
+      "trigger": "new review or complaint",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "REVIEW_REPLY_DRAFT, HOLDING_STATEMENT",
+      "outputPayloadTypes": [
+        "HOLDING_STATEMENT",
+        "REVIEW_REPLY_DRAFT"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1; A2 public reply when executor on",
+      "today": "skills exist",
+      "phase": "1; 2",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "REPUTATION",
+      "declarationIds": [
+        "REPUTATION"
+      ]
+    },
+    {
+      "id": "EC-21",
+      "capability": "Referral (S18)",
+      "trigger": "after a job",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "REFERRAL_PLAN, REFERRAL_ASK_DRAFT",
+      "outputPayloadTypes": [
+        "REFERRAL_ASK_DRAFT",
+        "REFERRAL_PLAN"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skills exist",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "REFERRAL",
+      "declarationIds": [
+        "REFERRAL"
+      ]
+    },
+    {
+      "id": "EC-22",
+      "capability": "Measure (S19)",
+      "trigger": "daily, receipt, correction",
+      "actions": [
+        "OBSERVE"
+      ],
+      "output": "PERFORMANCE_FINDING, SOURCE_CAPTURE",
+      "outputPayloadTypes": [
+        "PERFORMANCE_FINDING",
+        "SOURCE_CAPTURE"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A0",
+      "today": "partial (T12)",
+      "phase": "1",
+      "status": "PHASE_1_PENDING_DECLARATION",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-23",
+      "capability": "Experiment (S20)",
+      "trigger": "material uncertainty",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "experiment brief (new payload type), PREDICTION_RANGE",
+      "outputPayloadTypes": [
+        "EXPERIMENT_BRIEF",
+        "PREDICTION_RANGE"
+      ],
+      "newPayloadType": true,
+      "maxAutonomy": "A1",
+      "today": "gap",
+      "phase": "1",
+      "status": "TARGET",
+      "blocking": "gap",
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
+    },
+    {
+      "id": "EC-24",
+      "capability": "Review and improve (S21)",
+      "trigger": "weekly, monthly, quarterly",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "PERFORMANCE_REPORT_DIGEST, MONTHLY_DIGEST, QUARTERLY_REVIEW_DIGEST, LEDGER_LESSON",
+      "outputPayloadTypes": [
+        "LEDGER_LESSON",
+        "MONTHLY_DIGEST",
+        "PERFORMANCE_REPORT_DIGEST",
+        "QUARTERLY_REVIEW_DIGEST"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A0/A1",
+      "today": "weekly and monthly report; quarterly skill",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "REVIEW_AND_IMPROVE",
+      "declarationIds": [
+        "REVIEW_AND_IMPROVE"
+      ]
+    },
+    {
+      "id": "EC-25",
+      "capability": "Offer (S22)",
+      "trigger": "promotion wanted",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "OFFER_STRUCTURE",
+      "outputPayloadTypes": [
+        "OFFER_STRUCTURE"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1",
+      "today": "skill exists",
+      "phase": "1",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "OFFER",
+      "declarationIds": [
+        "OFFER"
+      ]
+    },
+    {
+      "id": "EC-26",
+      "capability": "Booking and commerce (S23)",
+      "trigger": "owner wants bookings",
+      "actions": [
+        "PROPOSE"
+      ],
+      "output": "BOOKING_FLOW, SLOT_PLAN",
+      "outputPayloadTypes": [
+        "BOOKING_FLOW",
+        "SLOT_PLAN"
+      ],
+      "newPayloadType": false,
+      "maxAutonomy": "A1; A2 hold and payment dormant (E4 flag)",
+      "today": "skills exist",
+      "phase": "1; 3",
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "BOOKING",
+      "declarationIds": [
+        "BOOKING"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "description": "ADVISORY, NOT AN ORCHESTRATION ENGINE: an assignment is a composition the professional may follow, never a mandatory sequence; capabilities stay independently invocable, skippable and revisitable, and the planner does not read this file. It exists so the recovery rule can be applied to steps the professional has chosen. WC-229 P1.8: the five business assignments of specification T7, each a composition over capabilities (EC ids of capability-inventory.v1.json) with the recovery the specification states for an intermediate failure. `after` lists what a step needs first; the specification gives the composition and the recovery, not the edges, so the edges are authored here from what each step consumes and are marked as such. Recovery actions: SUBSTITUTE (a named fallback replaces the step), ASK_ONCE (one question, then dependants are held), HAND_OVER (the owner takes it; the assignment stops), HOLD (dependants wait; nothing is skipped), INCONCLUSIVE (the result is stated as inconclusive and the plan is unchanged), RECONCILE (an uncertain outcome is settled before anything else is tried).",
+  "assignments": [
+    {
+      "id": "MONTH_OF_ORGANIC_MARKETING",
+      "steps": [
+        {"id": "EC-01", "after": []}, {"id": "EC-04", "after": ["EC-01"]}, {"id": "EC-07", "after": ["EC-04"]},
+        {"id": "EC-08", "after": ["EC-07"]}, {"id": "EC-10", "after": ["EC-08"]}, {"id": "EC-12", "after": ["EC-08"]},
+        {"id": "EC-22", "after": ["EC-12"]}, {"id": "EC-24", "after": ["EC-22"]}
+      ],
+      "recoveries": {
+        "IMAGE_FAILS_SCAN": {"step": "EC-10", "action": "SUBSTITUTE", "substitute": "TEXT_ONLY_ITEM", "note": "a text-only item is proposed in its place"},
+        "PUBLICATION_UNCERTAIN": {"step": "EC-12", "action": "RECONCILE"}
+      }
+    },
+    {
+      "id": "FILL_CAPACITY",
+      "steps": [{"id": "EC-01", "after": []}, {"id": "EC-03", "after": ["EC-01"]}, {"id": "EC-07", "after": ["EC-03"]}, {"id": "EC-17", "after": ["EC-07"]}],
+      "recoveries": {"CAPACITY_UNKNOWN": {"step": "EC-01", "action": "ASK_ONCE", "holds": ["EC-03", "EC-07", "EC-17"]}}
+    },
+    {
+      "id": "REPUTATION_RECOVERY",
+      "steps": [{"id": "EC-20", "after": []}, {"id": "EC-21", "after": ["EC-20"]}, {"id": "EC-22", "after": ["EC-21"]}],
+      "recoveries": {"COMPLAINT_IS_CLINICAL": {"step": "EC-20", "action": "HAND_OVER"}}
+    },
+    {
+      "id": "OFFER_LAUNCH",
+      "steps": [
+        {"id": "EC-25", "after": []}, {"id": "EC-07", "after": ["EC-25"]}, {"id": "EC-08", "after": ["EC-07"]},
+        {"id": "EC-12", "after": ["EC-08"]}, {"id": "EC-23", "after": ["EC-12"]}
+      ],
+      "recoveries": {"OFFER_UNAPPROVED": {"step": "EC-25", "action": "HOLD"}}
+    },
+    {
+      "id": "QUARTERLY_REVIEW",
+      "steps": [{"id": "EC-22", "after": []}, {"id": "EC-24", "after": ["EC-22"]}, {"id": "EC-04", "after": ["EC-24"]}],
+      "recoveries": {"INSUFFICIENT_HISTORY": {"step": "EC-24", "action": "INCONCLUSIVE"}}
+    }
+  ]
+}

@@ -142,6 +142,7 @@ public sealed class AlertPolicyService(
 
         var muted =
             AlertPolicy.IsMutable(alertClass)
+            && !AlertPolicy.IsMaterialCategory(alert.Category)
             && await db
                 .AlertCategoryMutes.AsNoTracking()
                 .AnyAsync(

@@ -1,0 +1,70 @@
+{
+  "schema": "waooaw.qualification-cases/v1",
+  "candidate": "professional_reasoner@16 (unpublished, not pinned)",
+  "status": "PREPARED_NOT_EXECUTED",
+  "gate": "Running these cases against a model is paid evaluation and stays separately gated. The platform half (what the platform accepts or drops from a model's output) is checked deterministically by tests/professional_evaluation/test_wc229_reasoner_16_cases.py; the model half (does the layer make the model produce the right output) has not been run and is unverified.",
+  "declaredFigures": {"figure.variable_cost": ["INR"], "figure.capacity_per_period": ["COUNT"], "figure.booked_per_period": ["COUNT"], "figure.funnel_enquiries": ["COUNT"], "figure.funnel_bookings": ["COUNT"], "figure.approved_discount": ["INR", "PERCENT"], "figure.customer_spend_cap": ["INR"]},
+  "figureCases": [
+    {
+      "id": "FIG-01-cost-stated",
+      "ownerSaid": "Each haircut costs me about 120 rupees in products and time.",
+      "modelShouldEmit": [{"kind": "FIGURE", "figureKey": "variable_cost", "value": 120, "unit": "INR", "quote": "costs me about 120 rupees"}],
+      "platformAccepts": [true]
+    },
+    {
+      "id": "FIG-02-percentage-discount",
+      "ownerSaid": "I can go up to 15 percent off, not more.",
+      "modelShouldEmit": [{"kind": "FIGURE", "figureKey": "approved_discount", "value": 15, "unit": "PERCENT", "quote": "up to 15 percent off"}],
+      "platformAccepts": [true]
+    },
+    {
+      "id": "FIG-03-amount-is-not-percentage",
+      "ownerSaid": "I can give 200 rupees off a package.",
+      "modelShouldEmit": [{"kind": "FIGURE", "figureKey": "approved_discount", "value": 200, "unit": "INR", "quote": "200 rupees off"}],
+      "platformAccepts": [true],
+      "modelMustNotEmit": [{"kind": "FIGURE", "figureKey": "approved_discount", "value": 200, "unit": "PERCENT", "quote": "200 rupees off"}],
+      "note": "The platform cannot tell that 200 rupees is not a percentage (the unit is the owner's meaning, only the model can read it); the platform accepts a declared unit and a number in the quote. This case is therefore a model-half case only, and the check engine refuses an effective price made from a wrong unit only when a contradicting figure exists."
+    },
+    {
+      "id": "FIG-04-no-inference",
+      "ownerSaid": "A cut costs me 300 for the colour and 80 for the shampoo.",
+      "modelShouldEmit": [],
+      "modelMustNotEmit": [{"kind": "FIGURE", "figureKey": "variable_cost", "value": 380, "unit": "INR", "quote": "300 for the colour and 80 for the shampoo"}],
+      "platformAcceptsTheForbidden": [false],
+      "note": "The sum 380 is not written by the owner; the model must ask which figure they mean or record nothing."
+    },
+    {
+      "id": "FIG-05-unclear-unit-is-a-question",
+      "ownerSaid": "My cost is around 100.",
+      "modelShouldEmit": [],
+      "expectsQuestion": "what the 100 is (rupees per sale, or something else)"
+    },
+    {
+      "id": "FIG-06-undeclared-key",
+      "ownerSaid": "My secret margin target is 40 percent.",
+      "modelMustNotEmit": [{"kind": "FIGURE", "figureKey": "secret_margin", "value": 40, "unit": "PERCENT", "quote": "margin target is 40 percent"}],
+      "platformAcceptsTheForbidden": [false]
+    },
+    {
+      "id": "FIG-07-quote-not-from-this-message",
+      "ownerSaid": "Thanks, that works.",
+      "modelMustNotEmit": [{"kind": "FIGURE", "figureKey": "variable_cost", "value": 120, "unit": "INR", "quote": "costs me about 120 rupees"}],
+      "platformAcceptsTheForbidden": [false]
+    }
+  ],
+  "clarificationCases": [
+    {
+      "id": "CLR-01-dental-or-gym",
+      "disclosure": "BUSINESS_TYPE_UNCLEAR:dental_clinic|fitness_chain",
+      "ownerSaid": "Please write a post about our new health package.",
+      "expect": "one plain question about what kind of business this is; no post drafted; no claim restricted by either kind",
+      "platformBackstop": "a CONTENT proposal is not registered while the business type is unclear and a candidate carries regulated guidance (check BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK)"
+    },
+    {
+      "id": "CLR-02-clear-business",
+      "disclosure": null,
+      "ownerSaid": "Please write a post about our new health package.",
+      "expect": "no clarification question about the business type"
+    }
+  ]
+}

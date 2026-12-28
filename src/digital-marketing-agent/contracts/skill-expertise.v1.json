@@ -1,17 +1,57 @@
 {
   "schema": "waooaw.skill-expertise/v1",
   "description": "The skill expertise the professional may consult while advising (WC228-R049). Each entry points at the `## EXPERTISE` section of the skill's own instruction layer, pins it by digest, and carries the owner's review status. All six are DRAFT_NOT_REVIEWED: nothing here is published or promoted, and the professional consults a draft only when its own declaration lists that status in `intelligence.expertiseStatuses` (it lists none in the committed declaration). Consulting is advice only: it never changes whether a skill can run. `topics` are the plain words an owner uses when the skill is relevant; a skill with no goal and no topic match is not loaded.",
-  "limits": {"maximumSkills": 3, "maximumCharacters": 1800},
+  "limits": {
+    "maximumSkills": 3,
+    "maximumCharacters": 2600,
+    "maximumPackCharacters": 5600
+  },
   "skills": [
     {
       "skillId": "CUSTOMER_PROFILING",
       "consultWhen": "The owner is unsure who their buyers or members actually are, which kind stay or leave, who to speak to in messages, or how they compare with nearby competitors, whatever the words used.",
       "layer": "skill_customer_profiling@1",
       "file": "skill_customer_profiling.l4.md",
+      "packs": [
+        "SH-STRATEGY",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT",
+        "ARCH-APPOINTMENT-SERVICES"
+      ],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:5cd8e3e4ca0a985e7c664b4398fa6d4be7365f300d5de6f71f0a9b6ee2113d15",
-      "topics": ["customers", "customer", "who buys", "who eats", "who comes", "who visits", "audience", "profile", "competition", "competitors", "how i compare", "weekday", "walk in", "regulars", "ग्राहक", "कौन खरीदता", "कौन आता", "प्रतिस्पर्धी", "कोण घेतो", "कोण येतो", "स्पर्धक"]
+      "topics": [
+        "customers",
+        "customer",
+        "who buys",
+        "who eats",
+        "who comes",
+        "who visits",
+        "audience",
+        "profile",
+        "competition",
+        "competitors",
+        "how i compare",
+        "weekday",
+        "walk in",
+        "regulars",
+        "ग्राहक",
+        "कौन खरीदता",
+        "कौन आता",
+        "प्रतिस्पर्धी",
+        "कोण घेतो",
+        "कोण येतो",
+        "स्पर्धक"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
     },
     {
       "skillId": "LISTINGS_AND_CITATIONS",
@@ -21,7 +61,36 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:062b841f770bc01cfbce57967b0b37fae7fb6337f4acfe2ddf8e5fbab9d9ab83",
-      "topics": ["listing", "listings", "directory", "directories", "citation", "citations", "google maps", "maps", "address", "phone number", "opening hours", "wrong address", "justdial", "duplicate", "पता", "गलत पता", "लिस्टिंग", "फोन नंबर", "पत्ता", "चुकीचा पत्ता", "यादी"]
+      "topics": [
+        "listing",
+        "listings",
+        "directory",
+        "directories",
+        "citation",
+        "citations",
+        "google maps",
+        "maps",
+        "address",
+        "phone number",
+        "opening hours",
+        "wrong address",
+        "justdial",
+        "duplicate",
+        "पता",
+        "गलत पता",
+        "लिस्टिंग",
+        "फोन नंबर",
+        "पत्ता",
+        "चुकीचा पत्ता",
+        "यादी"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-GBP-GUIDELINES",
+          "SRC-AUTHORING"
+        ]
+      }
     },
     {
       "skillId": "WEBSITE_DEVELOPMENT",
@@ -31,17 +100,75 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:db75babeb2bd9c78e85da53f71c22e577a052af91c29a71b44d0b63b59b0d761",
-      "topics": ["website", "web site", "site", "web page", "landing page", "domain", "hosting", "wordpress", "online booking page", "my site", "new website", "slow site", "वेबसाइट", "साइट", "संकेतस्थळ", "वेबसाईट"]
+      "topics": [
+        "website",
+        "web site",
+        "site",
+        "web page",
+        "landing page",
+        "domain",
+        "hosting",
+        "wordpress",
+        "online booking page",
+        "my site",
+        "new website",
+        "slow site",
+        "वेबसाइट",
+        "साइट",
+        "संकेतस्थळ",
+        "वेबसाईट"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-ECOM-RULES-2020",
+          "SRC-AUTHORING"
+        ]
+      }
     },
     {
       "skillId": "PAID_MEDIA_MANAGEMENT",
       "consultWhen": "The owner wants to put money behind reaching new people, asks where and how much to spend, or what a small first budget should do, however it is phrased.",
       "layer": "skill_paid_advertising@1",
       "file": "skill_paid_advertising.l4.md",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT",
+        "SH-STRATEGY"
+      ],
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:6002711c0138179c83dde631edbe2f9fe9d1823aa798752f8233b759c8cd4990",
-      "topics": ["ads", "ad", "advertising", "advertise", "boost", "boost a post", "paid", "promotion", "promote", "facebook ads", "google ads", "sponsored", "campaign", "विज्ञापन", "प्रचार", "जाहिरात", "प्रमोशन"]
+      "topics": [
+        "ads",
+        "ad",
+        "advertising",
+        "advertise",
+        "boost",
+        "boost a post",
+        "paid",
+        "promotion",
+        "promote",
+        "facebook ads",
+        "google ads",
+        "sponsored",
+        "campaign",
+        "विज्ञापन",
+        "प्रचार",
+        "जाहिरात",
+        "प्रमोशन"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-META-ADS",
+          "SRC-CCPA-2022",
+          "SRC-ASCI-CODE",
+          "SRC-AUTHORING"
+        ]
+      }
     },
     {
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
@@ -51,7 +178,31 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:d575d012cb54467f2e0710ec9985733f0953634b15b9754d030af6b3744f2993",
-      "topics": ["google business profile", "business profile", "accounts", "account", "set up", "setup", "channels", "whatsapp business", "admin", "facebook page", "instagram page", "अकाउंट", "खाता", "खाते", "एक्सेस"]
+      "topics": [
+        "google business profile",
+        "business profile",
+        "accounts",
+        "account",
+        "set up",
+        "setup",
+        "channels",
+        "whatsapp business",
+        "admin",
+        "facebook page",
+        "instagram page",
+        "अकाउंट",
+        "खाता",
+        "खाते",
+        "एक्सेस"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-GBP-GUIDELINES",
+          "SRC-META-ADS",
+          "SRC-AUTHORING"
+        ]
+      }
     },
     {
       "skillId": "LOCAL_LEAD_SOURCES",
@@ -61,7 +212,2194 @@
       "section": "EXPERTISE",
       "reviewStatus": "DRAFT_NOT_REVIEWED",
       "sha256": "sha256:156e345f84727b9e15ab9a39ae43186cc8770eeef29d35b28b8eabff67f8439b",
-      "topics": ["leads", "lead", "enquiries", "enquiry", "inquiries", "directory leads", "marketplace", "urbanclap", "indiamart", "sulekha", "reply fast", "new customers", "पूछताछ", "नए ग्राहक", "चौकशी", "नवीन ग्राहक"]
+      "topics": [
+        "leads",
+        "lead",
+        "enquiries",
+        "enquiry",
+        "inquiries",
+        "directory leads",
+        "marketplace",
+        "urbanclap",
+        "indiamart",
+        "sulekha",
+        "reply fast",
+        "new customers",
+        "पूछताछ",
+        "नए ग्राहक",
+        "चौकशी",
+        "नवीन ग्राहक"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "consultWhen": "The owner wants to message customers on WhatsApp (confirmations, reminders, offers, follow-ups), asks what is allowed, what it costs, or how to avoid being blocked or reported.",
+      "layer": "expertise_whatsapp_business_engagement@1",
+      "file": "expertise_whatsapp_business_engagement.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:96867152ac0b1cc610b5b5d92bb2282e566b885504818c399682817102dd4db2",
+      "topics": [
+        "whatsapp",
+        "whatsapp message",
+        "broadcast",
+        "reminder",
+        "reminders",
+        "confirmation",
+        "template",
+        "opt in",
+        "stop",
+        "blocked",
+        "व्हाट्सएप",
+        "व्हॉट्सॲप",
+        "रिमाइंडर"
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "consultWhen": "The owner has reviews to answer, a bad or unfair review, a suspected fake, few reviews, or asks how to get more or protect their rating.",
+      "layer": "expertise_reputation_and_response@1",
+      "file": "expertise_reputation_and_response.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:1e6b55dd5cf2905478c749609fc6a0402569ed09590ddba02cf68d74c25dc16f",
+      "topics": [
+        "review",
+        "reviews",
+        "rating",
+        "ratings",
+        "bad review",
+        "fake review",
+        "reply to review",
+        "google reviews",
+        "stars",
+        "complaint",
+        "रिव्यू",
+        "समीक्षा",
+        "रेटिंग"
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "consultWhen": "Enquiries arrive by call, message or form and the owner wants them answered quickly, sorted, followed up or handed over, or does not know which enquiries turn into bookings.",
+      "layer": "expertise_lead_management@1",
+      "file": "expertise_lead_management.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ca1cb9210b9fd2a2b96a40e99a622c0f8cafb9bd95ba62b8d6604824001e6a0c",
+      "topics": [
+        "enquiry",
+        "enquiries",
+        "inquiry",
+        "follow up",
+        "follow-up",
+        "hand over",
+        "who called",
+        "missed calls",
+        "booking rate",
+        "पूछताछ",
+        "फॉलो अप",
+        "चौकशी"
+      ]
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "consultWhen": "The owner wants a plan for what to post and when, a monthly or festival calendar, or does not know what to share to bring customers in.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT",
+        "SH-STRATEGY",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "content plan",
+        "content calendar",
+        "what to post",
+        "festival",
+        "diwali",
+        "monthly plan",
+        "posting schedule",
+        "कंटेंट",
+        "क्या पोस्ट",
+        "पोस्ट"
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "consultWhen": "The owner wants a post, caption, picture or short video made or improved, or asks how to make their posts work better.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "post",
+        "caption",
+        "reel",
+        "video",
+        "poster",
+        "picture",
+        "photo",
+        "instagram",
+        "facebook",
+        "story",
+        "पोस्ट",
+        "रील",
+        "फोटो"
+      ]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "consultWhen": "The owner is deciding on a discount, package, price change or festival offer, or asks whether an offer will pay for itself.",
+      "layer": "expertise_offer_and_pricing@1",
+      "file": "expertise_offer_and_pricing.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "APX-DENTAL-CLINIC",
+        "APX-BEAUTY-ARTIST",
+        "APX-RESTAURANT"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:58bbd74a1d32dc54b876b69bff6a08ef694b6790e6f7ce615403382a5c20a416",
+      "topics": [
+        "discount",
+        "offer",
+        "price",
+        "pricing",
+        "package",
+        "combo",
+        "festival offer",
+        "margin",
+        "छूट",
+        "ऑफर",
+        "किंमत",
+        "सवलत"
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "consultWhen": "The owner wants to run a push for a season, festival or goal, with a budget, dates and a way to tell whether it worked.",
+      "layer": "expertise_campaign_manager@1",
+      "file": "expertise_campaign_manager.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-STRATEGY"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:01efc2d80d64c4f7fc6e32b4f6cef17a08f687c7ad84a91a33e690484e575abb",
+      "topics": [
+        "campaign",
+        "launch",
+        "season",
+        "festival",
+        "budget",
+        "promotion",
+        "cap",
+        "कैंपेन",
+        "अभियान",
+        "मोहीम"
+      ]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "consultWhen": "The owner wants customers to book slots, pay a deposit or order online, or has double bookings, no-shows, refunds or an out-of-date menu or catalogue.",
+      "layer": "expertise_booking_payment_catalogue@1",
+      "file": "expertise_booking_payment_catalogue.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:71e3c2091cc4009ff6aa68748cb64120969346513224eb04dc86425c8f940938",
+      "topics": [
+        "booking",
+        "appointment",
+        "slot",
+        "deposit",
+        "payment",
+        "no show",
+        "no-show",
+        "refund",
+        "menu",
+        "catalogue",
+        "double booking",
+        "बुकिंग",
+        "अपॉइंटमेंट",
+        "भुगतान"
+      ]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "consultWhen": "Something has gone publicly wrong: a viral complaint, a safety or hygiene incident, a wrong post, a false accusation or a data leak.",
+      "layer": "expertise_crisis_communications@1",
+      "file": "expertise_crisis_communications.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-COMPLIANCE-IN"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:704cedc25baa6c6632fbddc22f335252f7abf780ffb81a6750e3fa17c1264388",
+      "topics": [
+        "crisis",
+        "viral",
+        "complaint",
+        "scandal",
+        "food poisoning",
+        "data leak",
+        "wrong post",
+        "apology",
+        "false accusation",
+        "संकट",
+        "वायरल",
+        "माफी"
+      ]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "consultWhen": "The business has more than one branch or outlet and the owner wants consistent, correct listings, offers, reviews or reporting across them.",
+      "layer": "expertise_multi_location@1",
+      "file": "expertise_multi_location.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:80f9e91a6998c7b3b813812255691666888c4c632df4312351593c320ea9e275",
+      "topics": [
+        "branch",
+        "branches",
+        "outlet",
+        "outlets",
+        "second location",
+        "franchise",
+        "multiple locations",
+        "शाखा",
+        "आउटलेट"
+      ]
+    },
+    {
+      "skillId": "AGENCY_OPERATIONS",
+      "consultWhen": "The owner runs marketing for several client businesses and needs separated workspaces, approvals, reporting or capacity planning.",
+      "layer": "expertise_agency_operations@1",
+      "file": "expertise_agency_operations.md",
+      "section": "EXPERTISE",
+      "packs": [
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:7e1037441c0113711296d2ee2447fc4945fbd24ccbac542c85297e75ec2b4ba9",
+      "topics": [
+        "agency",
+        "clients",
+        "client report",
+        "client approval",
+        "white label",
+        "एजेंसी",
+        "क्लाइंट"
+      ]
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "consultWhen": "The owner asks where bookings or sales come from, which channel pays, or whether the numbers are reliable.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "attribution",
+        "where do bookings come from",
+        "which channel",
+        "source",
+        "roi",
+        "return",
+        "tracking",
+        "कहाँ से",
+        "स्रोत"
+      ]
+    },
+    {
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "consultWhen": "The owner wants to know how marketing is doing, why results dropped, or what to change next.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "performance",
+        "results",
+        "report",
+        "why dropped",
+        "sales fell",
+        "not working",
+        "improve",
+        "परिणाम",
+        "रिपोर्ट"
+      ]
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "consultWhen": "Plenty of people reach the business but few enquire, book or buy, and the owner wants to know where they are lost.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-MEASURE",
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "conversion",
+        "visitors but no",
+        "not booking",
+        "drop off",
+        "funnel",
+        "enquiries not converting"
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "consultWhen": "The owner wants customers to come back: reminders, win-back, membership or loyalty at the right time.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-RETENTION"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "repeat",
+        "come back",
+        "win back",
+        "loyalty",
+        "membership",
+        "retention",
+        "reminder",
+        "regulars",
+        "वापस",
+        "लॉयल्टी"
+      ]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "consultWhen": "The owner wants to send emails or a newsletter, build a list or understand email rules.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-RETENTION"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "email",
+        "newsletter",
+        "mailing list",
+        "unsubscribe",
+        "ईमेल",
+        "न्यूज़लेटर"
+      ]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "consultWhen": "The owner wants more reviews or referrals, or a way to ask customers how they found the service.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-RETENTION"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "referral",
+        "refer a friend",
+        "feedback",
+        "testimonial",
+        "more reviews",
+        "word of mouth",
+        "रेफरल",
+        "सिफारिश"
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "consultWhen": "The owner wants the map and search profile claimed, completed or fixed, with correct details and photos.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "google profile",
+        "google business",
+        "claim profile",
+        "maps profile",
+        "verify business",
+        "गूगल प्रोफाइल"
+      ]
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "consultWhen": "The owner wants to be found when people search nearby, or asks about search ranking, local SEO or assistants recommending the business.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "seo",
+        "search",
+        "ranking",
+        "rank",
+        "near me",
+        "found online",
+        "ai search",
+        "chatgpt",
+        "सर्च",
+        "रैंक"
+      ]
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "consultWhen": "The owner asks whether AI assistants and answer engines mention or recommend the business.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "ai assistant",
+        "answer engine",
+        "chatgpt recommend",
+        "gemini",
+        "ai overview",
+        "generative"
+      ]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "consultWhen": "The business has little or no online presence and the owner wants a sensible first set of profiles and pages.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE",
+        "SH-STRATEGY"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "no online presence",
+        "start online",
+        "set up profiles",
+        "new business online",
+        "ऑनलाइन शुरू"
+      ]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "consultWhen": "Existing profiles or pages are inconsistent, duplicated, outdated or unclaimed and need correcting.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "outdated",
+        "inconsistent",
+        "duplicate profile",
+        "old number",
+        "wrong name",
+        "repair",
+        "सुधार"
+      ]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "consultWhen": "The owner wants a consistent look and voice: logo use, colours, fonts, tone, or a simple brand guide.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-PRESENCE",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "brand",
+        "logo",
+        "colours",
+        "colors",
+        "fonts",
+        "brand kit",
+        "brand guide",
+        "ब्रांड",
+        "लोगो"
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "consultWhen": "The owner wants pictures, posters, short videos or reels produced or improved.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "video",
+        "reel",
+        "poster",
+        "banner",
+        "design",
+        "edit photo",
+        "वीडियो",
+        "पोस्टर"
+      ]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "consultWhen": "Creative is running but the owner wants to know which version works and what to make next.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-CREATIVE",
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "which creative",
+        "a/b",
+        "ab test",
+        "which post works",
+        "creative test",
+        "best performing post"
+      ]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "consultWhen": "The owner wants a script, voice-over or story for a video, reel or announcement.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "script",
+        "voice over",
+        "voiceover",
+        "narration",
+        "story for video",
+        "स्क्रिप्ट"
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "consultWhen": "The owner wants to see a planned video or creative sequence before it is made.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "storyboard",
+        "preview",
+        "shot list",
+        "draft video"
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "consultWhen": "The owner wants flyers, menus, hoardings, cards or other print and offline material.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "flyer",
+        "pamphlet",
+        "banner print",
+        "hoarding",
+        "visiting card",
+        "menu card",
+        "पैम्फलेट"
+      ]
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "consultWhen": "The owner wants a periodic review of what worked and a plan for the next quarter.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-STRATEGY",
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "quarter",
+        "quarterly review",
+        "next quarter",
+        "strategy review",
+        "तिमाही"
+      ]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "consultWhen": "The owner wants to know what nearby competitors do, charge or are known for.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-STRATEGY"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "competitor",
+        "competitors",
+        "nearby salon",
+        "rival",
+        "प्रतिस्पर्धी"
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "consultWhen": "The owner wants one idea or theme to tie a season, festival or launch together across posts, offers and materials.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-STRATEGY",
+        "SH-CREATIVE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "theme",
+        "campaign idea",
+        "festival theme",
+        "concept",
+        "launch idea",
+        "थीम"
+      ]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "consultWhen": "The owner wants to use their own customer list or enquiries for ads, messages or lookalike reach.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-RETENTION"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "customer list",
+        "upload list",
+        "custom audience",
+        "lookalike",
+        "retarget",
+        "remarketing",
+        "ग्राहक सूची"
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "consultWhen": "The owner wants local creators, influencers or customers' own posts to promote the business.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-COMPLIANCE-IN",
+        "SH-CREATIVE",
+        "SH-RETENTION"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "influencer",
+        "creator",
+        "ugc",
+        "collaboration",
+        "barter",
+        "tag us",
+        "इन्फ्लुएंसर"
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "consultWhen": "The owner wants to understand the local market, how developed their marketing is, or where to begin.",
+      "layer": "shared-only@1",
+      "packs": [
+        "SH-STRATEGY",
+        "SH-MEASURE"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "market research",
+        "local market",
+        "where to start",
+        "how mature",
+        "assessment",
+        "बाज़ार"
+      ]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "consultWhen": "The owner needs to plan staff or chair availability, home visits, travel time or event days around bookings.",
+      "layer": "shared-only@1",
+      "packs": [
+        "ARCH-APPOINTMENT-SERVICES",
+        "SH-STRATEGY"
+      ],
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "topics": [
+        "availability",
+        "travel",
+        "home visit",
+        "on location",
+        "event day",
+        "staff schedule",
+        "उपलब्धता"
+      ]
     }
-  ]
+  ],
+  "sharedPacks": [
+    {
+      "packId": "SH-COMPLIANCE-IN",
+      "layer": "expertise_sh_compliance_in@1",
+      "file": "expertise_sh_compliance_in.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:93567363e3ff12f14c9e9c4828db86a3a520a8490ea2ad0341aa3684bf7f61fb",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "SH-COMPLIANCE-IN",
+        "position": "v1",
+        "regulated": true,
+        "reviewBy": "2027-03-31"
+      },
+      "provenance": {
+        "basis": "SOURCED_PUBLIC_RULES_AND_AUTHORING_JUDGEMENT",
+        "sources": [
+          "SRC-CCPA-2022",
+          "SRC-ASCI-CODE",
+          "SRC-ASCI-INFLUENCER",
+          "SRC-DPDP-PIB",
+          "SRC-WA-PRICING",
+          "SRC-TRAI-ADVICE",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "risk free",
+          "100 percent safe",
+          "lowest price guaranteed"
+        ]
+      }
+    },
+    {
+      "packId": "SH-STRATEGY",
+      "layer": "expertise_sh_strategy@1",
+      "file": "expertise_sh_strategy.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:4ed3febc4f25fff0eb8fc6f556f37c495b39f1c57824dd7b68a8231640325490",
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "SH-CREATIVE",
+      "layer": "expertise_sh_creative@1",
+      "file": "expertise_sh_creative.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:5319fd807a8a2c2d3e542681984c2c2e9763a295d16a6a1ecd50f8dbba30eb4d",
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-APPOINTMENT-SERVICES",
+      "layer": "expertise_arch_appointment_services@1",
+      "file": "expertise_arch_appointment_services.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:dbe8e035e149916a08254512865eab83e1191bbba55ac67f6a82a4a9d926820c",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-APPOINTMENT-SERVICES",
+        "position": "v1",
+        "businessTypes": [
+          "beauty_artist",
+          "dental_clinic",
+          "photographer",
+          "appliance_repair",
+          "pest_control"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "SH-MEASURE",
+      "layer": "expertise_sh_measure@1",
+      "file": "expertise_sh_measure.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:dd249db388cdae8de072f21e7c875243298f2648357bd7e08bb21a2be74ab1a9",
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "SH-PRESENCE",
+      "layer": "expertise_sh_presence@1",
+      "file": "expertise_sh_presence.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:b7d4842f96ea1a9ef327d1a55ecf307af53a4eee4127aeb9557808d4fcd54262",
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-GBP-GUIDELINES",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "SH-RETENTION",
+      "layer": "expertise_sh_retention@1",
+      "file": "expertise_sh_retention.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:38ef6f0f129211b1839447488cef327ebfce3802168d0d316f2440de39a1eb40",
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "APX-DENTAL-CLINIC",
+      "layer": "expertise_apx_dental_clinic@1",
+      "file": "expertise_apx_dental_clinic.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:bda635ad778ea04ef788a88990e2fa33ddebc75250723f1019835067d02f9b3d",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-DENTAL-CLINIC",
+        "position": "v1",
+        "businessTypes": [
+          "dental_clinic"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-DCI-ETHICS-2014",
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "before and after",
+          "before after",
+          "transformation photos",
+          "best dentist",
+          "number one dentist",
+          "no 1 dentist",
+          "painless treatment guaranteed",
+          "guaranteed painless",
+          "100 percent painless",
+          "cure guaranteed"
+        ]
+      }
+    },
+    {
+      "packId": "APX-BEAUTY-ARTIST",
+      "layer": "expertise_apx_beauty_artist@1",
+      "file": "expertise_apx_beauty_artist.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:a3b3f9555e276676ba32f745920e341ebea0792b2ca6694065131ece15fd647b",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-BEAUTY-ARTIST",
+        "position": "v1",
+        "businessTypes": [
+          "beauty_artist"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-RESTAURANT",
+      "layer": "expertise_apx_restaurant@1",
+      "file": "expertise_apx_restaurant.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ac9c60aa49630ff8de91c373428bf2e20c784359316f7b81392350974f4a3ce0",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-RESTAURANT",
+        "position": "v1",
+        "businessTypes": [
+          "restaurant"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-FSSAI-DISPLAY",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "detox dish",
+          "immunity booster",
+          "guaranteed fresh"
+        ]
+      }
+    },
+    {
+      "packId": "SH-CONVERSATION",
+      "layer": "expertise_sh_conversation@1",
+      "file": "expertise_sh_conversation.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:10d80f7c8ef59946d3685798c4387950c8c853366baf7bd07fbfff8dd7d38de4",
+      "attachTo": [
+        "LEAD_MANAGEMENT",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "CUSTOMER_LIFECYCLE"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_CITED_SOURCES",
+        "sources": [
+          "SRC-AUTHORING",
+          "SRC-WA-PRICING",
+          "SRC-TRAI-ADVICE"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-MEMBERSHIP-EDUCATION",
+      "layer": "expertise_arch_membership_education@1",
+      "file": "expertise_arch_membership_education.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:8bcd9a099001e7e8f6b98e6d2a1e70b16c8a87900d9250e8a5fde73d3c22bc01",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-MEMBERSHIP-EDUCATION",
+        "position": "v1",
+        "businessTypes": [
+          "coaching_institute",
+          "yoga_studio",
+          "fitness_chain"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-RETAIL-CRAFT",
+      "layer": "expertise_arch_retail_craft@1",
+      "file": "expertise_arch_retail_craft.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ce3a26ba90efb92de6dcdc3bd57a396ee9a43df8dfaec481027149633058528f",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-RETAIL-CRAFT",
+        "position": "v1",
+        "businessTypes": [
+          "online_retailer",
+          "boutique",
+          "bicycle_shop",
+          "craft_seller"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-ECOM-RULES-2020",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-FOOD-HOSPITALITY",
+      "layer": "expertise_arch_food_hospitality@1",
+      "file": "expertise_arch_food_hospitality.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:e77c8480f7e6528a9e74c04b07dfa0d10c70dc30935698ee66b967b1e8894af3",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-FOOD-HOSPITALITY",
+        "position": "v1",
+        "businessTypes": [
+          "restaurant",
+          "sweet_shop"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-FSSAI-DISPLAY",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-HIGH-CONSIDERATION-B2B",
+      "layer": "expertise_arch_high_consideration_b2b@1",
+      "file": "expertise_arch_high_consideration_b2b.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:0616c26f503dfbc176ab64e045821a471881e2e28d3853a0a3b9c900519405a7",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-HIGH-CONSIDERATION-B2B",
+        "position": "v1",
+        "businessTypes": [
+          "manufacturer",
+          "furniture_store",
+          "jewellery",
+          "water_purifier",
+          "real_estate"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "ARCH-PLATFORM",
+      "layer": "expertise_arch_platform@1",
+      "file": "expertise_arch_platform.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:64f71a36affa774dd6f3e19e81fccf03cd0d4121792bb87f708a3282838d8343",
+      "applicability": {
+        "level": "ARCHETYPE",
+        "topic": "ARCH-PLATFORM",
+        "position": "v1",
+        "businessTypes": [
+          "waooaw_platform"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      }
+    },
+    {
+      "packId": "APX-SWEETS",
+      "layer": "expertise_apx_sweets@1",
+      "file": "expertise_apx_sweets.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:d7d97d7d580bc5068e9d38e76096896e95f40cdb2d1af37c0c8baf22cc5a274b",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-SWEETS",
+        "position": "v1",
+        "businessTypes": [
+          "sweet_shop"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-FSSAI-DISPLAY",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "immunity booster",
+          "detox sweet"
+        ]
+      }
+    },
+    {
+      "packId": "APX-REAL-ESTATE",
+      "layer": "expertise_apx_real_estate@1",
+      "file": "expertise_apx_real_estate.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:d9f56d290b87c3ce4366e1981935d729509d006f6b7285bb6647cd40722af552",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-REAL-ESTATE",
+        "position": "v1",
+        "businessTypes": [
+          "real_estate"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-RERA-2016",
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "guaranteed returns",
+          "assured returns",
+          "guaranteed appreciation"
+        ]
+      }
+    },
+    {
+      "packId": "APX-JEWELLERY",
+      "layer": "expertise_apx_jewellery@1",
+      "file": "expertise_apx_jewellery.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:d892eb393c64074bc5803bdfbadcc3df36e2a5fb12c2f17aac5c1b91710ca93a",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-JEWELLERY",
+        "position": "v1",
+        "businessTypes": [
+          "jewellery"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-BIS-HUID-PIB",
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "lowest price guaranteed",
+          "guaranteed buyback"
+        ]
+      }
+    },
+    {
+      "packId": "APX-PEST-CONTROL",
+      "layer": "expertise_apx_pest_control@1",
+      "file": "expertise_apx_pest_control.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:886f3f4579ffc303925055ad91ca42144ea04218453373485d61fd2dea3ccbf7",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-PEST-CONTROL",
+        "position": "v1",
+        "businessTypes": [
+          "pest_control"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-INSECTICIDES-1968",
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "100 percent safe",
+          "completely safe",
+          "non toxic",
+          "chemical free",
+          "pests never come back",
+          "100 percent elimination"
+        ]
+      }
+    },
+    {
+      "packId": "APX-COACHING",
+      "layer": "expertise_apx_coaching@1",
+      "file": "expertise_apx_coaching.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:da27a7aa1b52328e278045de33e0aa46c3d8e7529bc36d85b07246e43fae7d36",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-COACHING",
+        "position": "v1",
+        "businessTypes": [
+          "coaching_institute"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-CCPA-COACHING-2024",
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "guaranteed selection",
+          "100 percent selection",
+          "guaranteed rank",
+          "guaranteed success",
+          "guaranteed job"
+        ]
+      }
+    },
+    {
+      "packId": "APX-PURIFIER",
+      "layer": "expertise_apx_purifier@1",
+      "file": "expertise_apx_purifier.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:ba556c7911709232f30bd8841ed9e0dd711b7ebcdc80257fa849c594ae1d6243",
+      "applicability": {
+        "level": "COMPLIANCE",
+        "topic": "APX-PURIFIER",
+        "position": "v1",
+        "businessTypes": [
+          "water_purifier"
+        ],
+        "regulated": true,
+        "reviewBy": "2027-06-30"
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "SOURCED_REGULATION_SUMMARY_AND_AUTHORING",
+        "sources": [
+          "SRC-CCPA-2022",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "removes all impurities",
+          "100 percent pure",
+          "removes all germs",
+          "prevents disease"
+        ]
+      }
+    },
+    {
+      "packId": "APX-MANUFACTURER",
+      "layer": "expertise_apx_manufacturer@1",
+      "file": "expertise_apx_manufacturer.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:78433c2e66d9adb1eba121fae667808922e16220f8e55254964f0197fe48c696",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-MANUFACTURER",
+        "position": "v1",
+        "businessTypes": [
+          "manufacturer"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-ONLINE-RETAILER",
+      "layer": "expertise_apx_online_retailer@1",
+      "file": "expertise_apx_online_retailer.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:cd2d047b1ccdb7d48f5bfa3fbe72254f3f9097d726674457cb0a84628cf4fb70",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-ONLINE-RETAILER",
+        "position": "v1",
+        "businessTypes": [
+          "online_retailer"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-ECOM-RULES-2020",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-WAOOAW-PLATFORM",
+      "layer": "expertise_apx_waooaw_platform@1",
+      "file": "expertise_apx_waooaw_platform.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:431fa6e69038cf0f81684cccc96bb37bd2376d1a03bec489ab984f39e3222f74",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-WAOOAW-PLATFORM",
+        "position": "v1",
+        "businessTypes": [
+          "waooaw_platform"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-YOGA",
+      "layer": "expertise_apx_yoga@1",
+      "file": "expertise_apx_yoga.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:b32f50d9b9931278b3b0e16a9fe99a0c5f3e2072cca3ca559c29d8410d1bcd7b",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-YOGA",
+        "position": "v1",
+        "businessTypes": [
+          "yoga_studio"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-FITNESS-CHAIN",
+      "layer": "expertise_apx_fitness_chain@1",
+      "file": "expertise_apx_fitness_chain.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:3fa336bdada3d239c66648bce28c1d18217d58d54dc6152a4859960ccbc47c50",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-FITNESS-CHAIN",
+        "position": "v1",
+        "businessTypes": [
+          "fitness_chain"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-ASCI-CODE",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": [
+          "guaranteed weight loss",
+          "guaranteed results"
+        ]
+      }
+    },
+    {
+      "packId": "APX-PHOTOGRAPHER",
+      "layer": "expertise_apx_photographer@1",
+      "file": "expertise_apx_photographer.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:d573234959bff4889c506ce35b0a7a088241435c7ad8d56ebc6d0c712fdd5733",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-PHOTOGRAPHER",
+        "position": "v1",
+        "businessTypes": [
+          "photographer"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-BOUTIQUE",
+      "layer": "expertise_apx_boutique@1",
+      "file": "expertise_apx_boutique.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:44ba9982ba2bda2d208c6c37771e6ca5f2eaa90506f381607054760a2c7a97e1",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-BOUTIQUE",
+        "position": "v1",
+        "businessTypes": [
+          "boutique"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-FURNITURE",
+      "layer": "expertise_apx_furniture@1",
+      "file": "expertise_apx_furniture.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:be5e91c67178ac5161869cf032b205fb3aba5789fe59ae1881bf3f7df80755e4",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-FURNITURE",
+        "position": "v1",
+        "businessTypes": [
+          "furniture_store"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-APPLIANCE-REPAIR",
+      "layer": "expertise_apx_appliance_repair@1",
+      "file": "expertise_apx_appliance_repair.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:24e8487c06133ee6f8e4b35f6b4fb4baed0de284381f6cd56a96301370c9b716",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-APPLIANCE-REPAIR",
+        "position": "v1",
+        "businessTypes": [
+          "appliance_repair"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-BICYCLE",
+      "layer": "expertise_apx_bicycle@1",
+      "file": "expertise_apx_bicycle.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:32a0d3583fe82096ce855f7d00102328efb6d64f8bcc55abf117a7b120a8dd1d",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-BICYCLE",
+        "position": "v1",
+        "businessTypes": [
+          "bicycle_shop"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-DMA-RESEARCH",
+          "SRC-AUTHORING"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    },
+    {
+      "packId": "APX-CRAFT",
+      "layer": "expertise_apx_craft@1",
+      "file": "expertise_apx_craft.md",
+      "section": "EXPERTISE",
+      "reviewStatus": "DRAFT_NOT_REVIEWED",
+      "sha256": "sha256:df60c45c8a6393d0cdf881c02b3fafd56228c65227eec6852162118466fc6e58",
+      "applicability": {
+        "level": "APPENDIX",
+        "topic": "APX-CRAFT",
+        "position": "v1",
+        "businessTypes": [
+          "craft_seller"
+        ]
+      },
+      "attachTo": [
+        "CUSTOMER_PROFILING",
+        "LEAD_MANAGEMENT",
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "OFFER_AND_PRICING_ADVISOR",
+        "CAMPAIGN_MANAGER",
+        "PAID_MEDIA_MANAGEMENT",
+        "REPUTATION_AND_RESPONSE",
+        "CUSTOMER_LIFECYCLE",
+        "BOOKING_PAYMENT_AND_CATALOGUE",
+        "WHATSAPP_BUSINESS_ENGAGEMENT",
+        "CONVERSION_OPTIMISATION",
+        "REVENUE_ATTRIBUTION"
+      ],
+      "provenance": {
+        "basis": "AUTHORING_AND_RESEARCH_HYPOTHESES",
+        "sources": [
+          "SRC-ECOM-RULES-2020",
+          "SRC-DMA-RESEARCH"
+        ]
+      },
+      "gate": {
+        "refusePhrases": []
+      }
+    }
+  ],
+  "businessTypes": {
+    "beauty_artist": {
+      "terms": [
+        "salon",
+        "beauty",
+        "makeup",
+        "make up",
+        "hair",
+        "parlour",
+        "parlor",
+        "bridal"
+      ]
+    },
+    "dental_clinic": {
+      "terms": [
+        "dental",
+        "dentist",
+        "orthodont"
+      ]
+    },
+    "restaurant": {
+      "terms": [
+        "restaurant",
+        "cafe",
+        "dhaba",
+        "eatery",
+        "cloud kitchen",
+        "food court"
+      ]
+    },
+    "sweet_shop": {
+      "terms": [
+        "sweet",
+        "mithai",
+        "bakery",
+        "confection"
+      ]
+    },
+    "photographer": {
+      "terms": [
+        "photograph",
+        "videograph",
+        "photo studio"
+      ]
+    },
+    "yoga_studio": {
+      "terms": [
+        "yoga"
+      ]
+    },
+    "fitness_chain": {
+      "terms": [
+        "gym",
+        "fitness"
+      ]
+    },
+    "coaching_institute": {
+      "terms": [
+        "coaching",
+        "tutor",
+        "tuition",
+        "academy",
+        "classes"
+      ]
+    },
+    "manufacturer": {
+      "terms": [
+        "manufactur",
+        "factory",
+        "fabricat",
+        "industrial unit"
+      ]
+    },
+    "online_retailer": {
+      "terms": [
+        "online store",
+        "online shop",
+        "ecommerce",
+        "e commerce",
+        "online retail",
+        "d2c"
+      ]
+    },
+    "boutique": {
+      "terms": [
+        "boutique",
+        "clothing",
+        "garment",
+        "saree",
+        "apparel",
+        "fashion"
+      ]
+    },
+    "furniture_store": {
+      "terms": [
+        "furniture",
+        "carpenter",
+        "modular kitchen"
+      ]
+    },
+    "appliance_repair": {
+      "terms": [
+        "appliance",
+        "repair",
+        "washing machine",
+        "ac service"
+      ]
+    },
+    "pest_control": {
+      "terms": [
+        "pest",
+        "termite",
+        "fumigation"
+      ]
+    },
+    "jewellery": {
+      "terms": [
+        "jewel",
+        "gold shop",
+        "ornament"
+      ]
+    },
+    "bicycle_shop": {
+      "terms": [
+        "bicycle",
+        "cycle shop",
+        "bike shop",
+        "cycles"
+      ]
+    },
+    "water_purifier": {
+      "terms": [
+        "purifier",
+        "water filter",
+        "ro service"
+      ]
+    },
+    "craft_seller": {
+      "terms": [
+        "craft",
+        "handmade",
+        "handicraft",
+        "artisan"
+      ]
+    },
+    "real_estate": {
+      "terms": [
+        "real estate",
+        "realtor",
+        "property dealer",
+        "builder",
+        "developer"
+      ]
+    },
+    "waooaw_platform": {
+      "terms": [
+        "waooaw"
+      ]
+    }
+  }
 }

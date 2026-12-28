@@ -121,6 +121,21 @@ def is_fresh(generated_at: Any, max_age_seconds: Any, now: datetime) -> bool:
     return (now - stamp).total_seconds() <= limit
 
 
+def observation_record_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> dict[str, dict[str, Any]] | None:
+    """The platform's observation record the dispatch served (`contextSnapshot.observationRecord`: evidence id to subject, measure, value, unit, observedAt, sourceKind), only while the
+    snapshot is fresh and only entries that are whole. None when none was served or it is stale: the caller then judges nothing against a record (it never invents one)."""
+    if not isinstance(snapshot, Mapping):
+        return None
+    raw = snapshot.get("observationRecord")
+    if not isinstance(raw, Mapping) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):
+        return None
+    whole = ("subject", "measure", "value", "unit", "observedAt", "sourceKind")
+    record = {
+        str(ref): dict(entry) for ref, entry in raw.items() if isinstance(entry, Mapping) and all(name in entry for name in whole)
+    }
+    return record or None
+
+
 def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> Callable[[str, str], Mapping[str, Any]]:
     """`ledger_answer` of the loop from `contextSnapshot.ledger.lessons`: only lessons the platform derived INDEPENDENT, and only while the snapshot is
     fresh. Anything else is an empty answer, which the loop reports as not available."""
@@ -143,6 +158,30 @@ def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> C
                 "skillId": row.get("skill"),
                 "derivation": "INDEPENDENT",
                 **({"createdFromReconciliationId": reference.removeprefix("ledger:")} if reference.startswith("ledger:") else {}),
+                **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
+                **({"kind": row["kind"]} if isinstance(row.get("kind"), str) else {}),
+                # what the platform recorded about the lesson beyond its text (WC229-R046); each only when served, so an absent one stays absent and is never defaulted
+                **{
+                    name: row[name]
+                    for name in ("validUntil", "causalBasis", "supersededBy")
+                    if isinstance(row.get(name), str) and row[name]
+                },
+                **({"claimsCause": True} if row.get("claimsCause") is True else {}),
+                **(
+                    {"contradictedBy": [item for item in row["contradictedBy"] if isinstance(item, str)]}
+                    if isinstance(row.get("contradictedBy"), list)
+                    else {}
+                ),
+                **(
+                    {"independentEvidenceCount": row["independentEvidenceCount"]}
+                    if isinstance(row.get("independentEvidenceCount"), int)
+                    else {}
+                ),
+                **(
+                    {"applications": [dict(item) for item in row["applications"] if isinstance(item, Mapping)]}
+                    if isinstance(row.get("applications"), list)
+                    else {}
+                ),
             }
         )
 
@@ -260,7 +299,12 @@ def verify_factory(
 
 
 def executor_factory(
-    declaration: Any, gateway: Any, environment: str, activation_for: Callable[[Any], Any], applier: Any
+    declaration: Any,
+    gateway: Any,
+    environment: str,
+    activation_for: Callable[[Any], Any],
+    applier: Any,
+    manifest_directory: Any = None,
 ) -> Callable[[Any, Any], Any]:
     """The planner's executor per turn: the capability through the adapter gateway, its proposals to the approval path through the delivered applier."""
     from intelligence.adapter_call import AdapterCall
@@ -268,7 +312,14 @@ def executor_factory(
 
     def build(mandate: Any, execution_id: Any) -> Any:
         call = AdapterCall(gateway, environment, mandate, activation_for(mandate))
-        return ProposalExecutor(declaration, call, applier, str(mandate.tenant_id))
+        executor = ProposalExecutor(declaration, call, applier, str(mandate.tenant_id))
+        if manifest_directory is not None:
+            from intelligence.proposal_provenance import ProposalProvenance
+
+            executor.use_provenance(
+                ProposalProvenance(manifest_directory, getattr(mandate, "professional_version", None)).for_proposal
+            )
+        return executor
 
     return build
 

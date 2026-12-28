@@ -129,6 +129,7 @@ public sealed partial class WhatsAppJourneyService
     private readonly WhatsAppRelationshipStopAcknowledgementService? _stopAcknowledgements;
     private readonly Workbench.IWorkbenchWhatsAppResponder? _workbench;
     private readonly AgentOperation.IWhatsAppPlanChannel? _planChannel;
+    private readonly PlatformNotices.IOwnerEscalation? _escalation;
 
     public WhatsAppJourneyService(
         IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
@@ -155,9 +156,11 @@ public sealed partial class WhatsAppJourneyService
         ILogger<WhatsAppJourneyService>? logger = null,
         WhatsAppRelationshipStopAcknowledgementService? stopAcknowledgements = null,
         Workbench.IWorkbenchWhatsAppResponder? workbench = null,
-        AgentOperation.IWhatsAppPlanChannel? planChannel = null
+        AgentOperation.IWhatsAppPlanChannel? planChannel = null,
+        PlatformNotices.IOwnerEscalation? escalation = null
     )
     {
+        _escalation = escalation;
         _logger = logger;
         _workbench = workbench;
         _planChannel = planChannel;
@@ -779,6 +782,7 @@ public sealed partial class WhatsAppJourneyService
                 && !proof.UnsupportedContent
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEssentialControlRequest(proof.Text)
             )
             {
                 var clarificationReceipt = await TryRecordClarificationResponseAsync(
@@ -842,6 +846,7 @@ public sealed partial class WhatsAppJourneyService
                 && attachedRelationship?.State != EmploymentRelationshipState.StoppedEmergency
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEssentialControlRequest(proof.Text)
             )
             {
                 var traffic =
@@ -869,6 +874,7 @@ public sealed partial class WhatsAppJourneyService
                 && proof.ProtectedDestination is not null
                 && !IsRecipientStopRequest(proof.Text)
                 && !IsRelationshipEmergencyStopRequest(proof.Text)
+                && !IsEssentialControlRequest(proof.Text)
                 && !IsEndSessionRequest(proof.Text)
                 && (
                     contact.DestinationVerifiedAt is null
@@ -933,6 +939,46 @@ public sealed partial class WhatsAppJourneyService
                 status = "STOPPED";
                 reply =
                     "This relationship is STOPPED_EMERGENCY. Consequential commands, configuration, contract, activation, and handoff remain blocked. Release is available only in the secure Tier-4 employer portal.";
+            }
+            else if (
+                binding is not null
+                && attachedRelationship is not null
+                && IsEmploymentControlRequest(proof.Text)
+            )
+            {
+                // Pausing, resuming or ending the employment is decided in the secure portal (a consequential, Tier-4 decision); the customer is still answered at once, whatever
+                // professional work capacity or message budget is left, and nothing is changed. This is the redirect only: the commands themselves are not run from here.
+                contact.PendingMediumRiskConfirmation = false;
+                status = "SECURE_PORTAL_REQUIRED";
+                reply = AgentOperation.PlanText.EmploymentControl(
+                    AgentOperation.WhatsAppPlanCommands.LanguageOf(
+                        proof.Text.Trim().ToUpperInvariant()
+                    )
+                );
+                journeyReply = true;
+            }
+            else if (
+                binding is not null
+                && attachedRelationship is not null
+                && _escalation is not null
+                && AgentOperation.WhatsAppPlanCommands.Parse(proof.Text)?.Kind
+                    == AgentOperation.PlanCommandKind.Escalate
+            )
+            {
+                // The customer's explicit request for help: a deterministic alert through the existing alert policy; no model, no professional capacity, no ceiling lifted.
+                await _escalation.RequestAsync(
+                    contact.TenantId,
+                    binding.RelationshipId,
+                    cancellationToken
+                );
+                contact.PendingMediumRiskConfirmation = false;
+                status = "ACCEPTED";
+                reply = AgentOperation.PlanText.Escalated(
+                    AgentOperation.WhatsAppPlanCommands.LanguageOf(
+                        proof.Text.Trim().ToUpperInvariant()
+                    )
+                );
+                journeyReply = true;
             }
             else if (inboundLimit != WhatsAppGuestTrafficNotice.None)
             {
@@ -2958,6 +3004,16 @@ public sealed partial class WhatsAppJourneyService
 
     private static bool IsRecipientStopRequest(string text) =>
         text.Trim().Equals("STOP", StringComparison.OrdinalIgnoreCase);
+
+    // The customer's own controls (employment control and a request for help) are answered whatever the message budget or professional capacity.
+    private static bool IsEssentialControlRequest(string text) =>
+        AgentOperation.WhatsAppPlanCommands.Parse(text)?.Kind
+            is AgentOperation.PlanCommandKind.EmploymentControl
+                or AgentOperation.PlanCommandKind.Escalate;
+
+    private static bool IsEmploymentControlRequest(string text) =>
+        AgentOperation.WhatsAppPlanCommands.Parse(text)?.Kind
+        == AgentOperation.PlanCommandKind.EmploymentControl;
 
     private static bool IsRelationshipEmergencyStopRequest(string text) =>
         text.Trim().Equals("EMERGENCY STOP", StringComparison.OrdinalIgnoreCase);

@@ -211,10 +211,28 @@ public static partial class TrialPlannerParser
 }
 
 /// <summary>
+/// Told about a turn record before it is stored (WC231-R009: which ledger figures the turn showed the owner). A failure fails the append, so the runtime's
+/// retry repeats both; a recorder must therefore be idempotent.
+/// </summary>
+public interface ITurnCitationRecorder
+{
+    Task RecordAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        JsonElement turnRecord,
+        CancellationToken ct
+    );
+}
+
+/// <summary>
 /// The one entry for the planner's state, its trajectory and the skill kill switch read. The kill switch answer is exact: an unreadable
 /// switch is an error the caller must treat as a stop, never a silent "not held".
 /// </summary>
-public sealed class TrialPlannerService(ITrialPlannerStore store, IKillSwitchStore killSwitch)
+public sealed class TrialPlannerService(
+    ITrialPlannerStore store,
+    IKillSwitchStore killSwitch,
+    ITurnCitationRecorder? citations = null
+)
 {
     public async Task<object> RunAsync(TrialPlannerCall call, CancellationToken ct)
     {
@@ -242,6 +260,13 @@ public sealed class TrialPlannerService(ITrialPlannerStore store, IKillSwitchSto
             case TrialPlannerOps.TurnAppend:
             {
                 var large = IsLarge(call.Record!.Value);
+                if (citations is not null)
+                    await citations.RecordAsync(
+                        call.TenantId,
+                        call.RelationshipId,
+                        call.Record!.Value,
+                        ct
+                    );
                 var appended = await store.AppendTurnAsync(
                     call.TenantId,
                     call.RelationshipId,

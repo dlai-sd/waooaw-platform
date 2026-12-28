@@ -1,0 +1,22 @@
+{
+  "schema": "waooaw.economics-planes/v1",
+  "description": "Two economic models that must never be mixed (Founder instruction 2026-12-28, WD-54). The commercial control plane is WAOOAW's own economics and is internal. The customer professional-intelligence plane is the customer's business economics and is what DMA optimises. The hire fee is the only crossing: an expense in the customer's economics and revenue in WAOOAW's. That does not make the models interchangeable: each has its own data contract, terminology, calculations, visibility and acceptance tests.",
+  "commercialControlPlane": {
+    "owner": "Business Platform and Billing Engine (WBE, WC-230, P6.x)",
+    "visibility": "INTERNAL: never in a customer-facing payload, message or recommendation",
+    "terms": ["hire_revenue", "delivery_cost", "capacity_budget", "employment_margin", "waooaw_margin", "mandatory_margin_floor", "period_cost_cap", "thread_catalog_unit", "top_up_lot"]
+  },
+  "customerProfessionalIntelligencePlane": {
+    "owner": "DMA and the Professional Runtime's customer reasoning (WC-229 P1.4, P4.x)",
+    "visibility": "CUSTOMER: the customer's own figures, stated by the customer or measured for them",
+    "terms": ["customer_revenue", "variable_cost", "contribution", "contribution_margin", "marketing_budget", "business_outcome", "customer_minimum_margin"]
+  },
+  "crossings": [
+    {"item": "hire_fee", "customerPlane": "an expense counted inside the customer's marketing budget", "commercialPlane": "hire revenue"}
+  ],
+  "rules": [
+    "WAOOAW's mandatory margin threshold is never applied to a customer business decision; the customer's own minimum margin, where they state one, is theirs and is a different thing.",
+    "DMA optimises the customer's business outcomes within its authorised professional capacity; it never shapes a recommendation to improve WAOOAW's profitability.",
+    "No commercial-plane term appears in a customer-facing payload schema, and no customer-plane module imports a commercial-plane module (and the reverse)."
+  ]
+}

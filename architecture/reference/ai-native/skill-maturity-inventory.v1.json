@@ -1200,6 +1200,7 @@
             "PLAN_FOLLOW_UP",
             "PREPARE_HANDOVER",
             "PROPOSE_LEAD_OUTCOME",
+            "QUALIFY_ENQUIRY",
             "REPLY_TO_ENQUIRY",
             "REVIEW_LEAD_RESULTS"
           ],
@@ -1207,6 +1208,7 @@
             "PLAN_FOLLOW_UP",
             "PREPARE_HANDOVER",
             "PROPOSE_LEAD_OUTCOME",
+            "QUALIFY_ENQUIRY",
             "REPLY_TO_ENQUIRY",
             "REVIEW_LEAD_RESULTS"
           ],
@@ -1425,6 +1427,7 @@
         "executable": {
           "operations": [
             "ASSESS_MATURITY",
+            "DIAGNOSE_BOTTLENECK",
             "PUBLIC_ENRICHMENT",
             "REFRESH_MATURITY"
           ],
@@ -1536,11 +1539,13 @@
         },
         "executable": {
           "operations": [
+            "BUILD_ECONOMICS_ENVELOPE",
             "DRAFT_OFFER_TERMS",
             "PROPOSE_OFFERS",
             "REVIEW_OFFER_RESULTS"
           ],
           "operationsNotNamedInLayer": [
+            "BUILD_ECONOMICS_ENVELOPE",
             "DRAFT_OFFER_TERMS",
             "PROPOSE_OFFERS",
             "REVIEW_OFFER_RESULTS"

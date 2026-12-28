@@ -46,6 +46,7 @@ from routers.voice_orchestration import (
 from routers.voice_orchestration import router as voice_orchestration_router
 from relationship_workspace import configure_relationship_workspace, service_link_router
 from relationship_workspace import router as relationship_workspace_router
+from standing_event_turns import router as standing_event_turns_router
 from employment_protocol import configure_employment_protocol
 from employment_air_gateway import EmploymentAirGateway
 from adapter_gateway_factory import build_adapter_gateway
@@ -417,6 +418,7 @@ app.include_router(sessions_router)
 app.include_router(emergency_stop_router)
 app.include_router(conversation_execution_router)
 app.include_router(relationship_workspace_router)
+app.include_router(standing_event_turns_router)
 app.include_router(service_link_router)
 app.include_router(voice_orchestration_router)
 app.include_router(schedule_router)
@@ -622,6 +624,11 @@ def canonical_openapi() -> dict[str, Any]:
                                 "paise": {"type": "integer", "minimum": 1},
                                 "expiresAt": {"type": "string", "format": "date-time"},
                                 "executionRef": {"type": "string", "format": "uuid"},
+                                "mode": {
+                                    "type": "string",
+                                    "enum": ["ACTIVE_BOUNDED", "CONTINUITY_BOUNDED"],
+                                    "description": "ADR-074 Amendment 1. CONTINUITY_BOUNDED when the allowance was reserved from the continuity component; absent means ACTIVE_BOUNDED.",
+                                },
                             },
                         },
                     },

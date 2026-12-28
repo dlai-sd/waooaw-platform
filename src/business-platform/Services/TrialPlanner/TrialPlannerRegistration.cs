@@ -24,7 +24,8 @@ public static class TrialPlannerRegistration
         services.AddSingleton<ITrialPlannerStore>(_ => new PostgresTrialPlannerStore(connection));
         services.AddScoped(provider => new TrialPlannerService(
             provider.GetRequiredService<ITrialPlannerStore>(),
-            provider.GetRequiredService<IKillSwitchStore>()
+            provider.GetRequiredService<IKillSwitchStore>(),
+            provider.GetService<ITurnCitationRecorder>()
         ));
         services.AddScoped(provider => new TrialPlannerFactWriter(
             provider.GetRequiredService<ITrialPlannerStore>()

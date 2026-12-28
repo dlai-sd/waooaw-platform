@@ -47,6 +47,10 @@ public static class Wc216P2Registration
             provider.GetService<IClaimsClassifier>(),
             provider.GetService<ILogger<PolicyCheckService>>()
         ));
+        services.TryAddSingleton<IApprovalPolicyRecheck>(provider =>
+            provider.GetRequiredService<IPolicyCheckService>() as IApprovalPolicyRecheck
+            ?? new NoApprovalPolicyRecheck()
+        );
         services.TryAddSingleton<PolicyWorkloadAuthority>();
         services.TryAddScoped<PolicyExecutionGate>();
         // Replace, not TryAdd: this is the real port of WC-215, so it wins over any earlier default whichever is registered first.

@@ -46,7 +46,8 @@ public sealed class MessagingExecutor(
     IQueuedMessageCanceller canceller,
     MessagingOptions options,
     TimeProvider clock,
-    ILogger<MessagingExecutor>? logger = null
+    ILogger<MessagingExecutor>? logger = null,
+    Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder? executions = null
 ) : IMessagingConnection
 {
     private const int MaxClaimAttempts = 5;
@@ -637,6 +638,15 @@ public sealed class MessagingExecutor(
                     PublicationRef = sent.ProviderRef,
                     UpdatedAt = clock.GetUtcNow(),
                 },
+                ct
+            );
+        // The provider accepted and returned its own reference: the approved message was actually sent.
+        if (executions is not null)
+            await executions.RecordByDigestAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ArtifactDigest,
+                "accepted:" + (sent.ProviderRef ?? intent.IntentId.ToString("N")),
                 ct
             );
         return await FinishAsync(intent, PublicationStates.Published, null, sent.ProviderRef, ct);

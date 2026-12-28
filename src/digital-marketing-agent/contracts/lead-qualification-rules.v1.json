@@ -1,0 +1,20 @@
+{
+  "schema": "waooaw.lead-qualification-rules/v2",
+  "status": "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION",
+  "description": "What deterministic governance enforces about an enquiry (WC229-R024; Founder decision 2026-12-28): contact, any mandatory fields the BUSINESS declares, consent, suppression and the escalation classes. Whether an enquiry is a good lead is NOT decided here and there is no universal score: it is a professional judgement made through the intelligence mesh from the business's own criteria, the owner's requirements, the enquiry evidence, intent, commercial suitability and capacity, and it is accepted only when it cites evidence the enquiry actually has. Missing evidence stays unknown. A numerical score is supported only where a business declares its own scoring method in its rules (`scoreMethods`); none is declared by default and no score is ever required. Every value here is a default that a business's own rules replace; none names a profession.",
+  "mandatoryFields": [],
+  "contactFields": ["phone", "email", "channelAddress"],
+  "contactRequired": true,
+  "replyDraftFields": ["buyingNeed", "preferredTime", "source"],
+  "followUpFields": ["phone", "email"],
+  "scoreMethods": {},
+  "escalationSignals": {
+    "sensitive": "SENSITIVE",
+    "disputed": "DISPUTED",
+    "highValue": "HIGH_VALUE",
+    "complaint": "COMPLAINT",
+    "apparentMinor": "APPARENT_MINOR",
+    "unsupportedDomain": "UNSUPPORTED_DOMAIN",
+    "outsideAuthority": "OUTSIDE_AUTHORITY"
+  }
+}

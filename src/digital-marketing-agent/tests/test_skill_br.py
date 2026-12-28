@@ -529,3 +529,70 @@ def test_direct_form_and_credentials() -> None:
         OPERATIONS[(SKILL_ID, "PROPOSE_BRAND_KIT_OPTIONS")]({**fixture["payload"], "note": secret})
     with pytest.raises(SkillInputDenied, match="DMA_BR_CHANNEL_INVALID"):
         OPERATIONS[(SKILL_ID, "PROPOSE_BRAND_KIT_OPTIONS")]({**fixture["payload"], "channel": "sms"})
+
+
+def _with_fact(fixture: dict[str, Any], fact_id: str, **changes: Any) -> dict[str, Any]:
+    changed = copy.deepcopy(fixture)
+    facts = changed["toolResults"]["context.read"]["data"]["facts"]
+    next(fact for fact in facts if fact["id"] == fact_id).update(changes)
+    return changed
+
+
+def _claim_line(fixture: dict[str, Any], text: str, **extra: Any) -> dict[str, Any]:
+    return options_with(fixture, 0, exampleLines=[{"text": text, "evidenceIds": ["fact_tone"]}], **extra)
+
+
+def test_wc229_p16_a_certification_the_option_states_is_declared_with_only_the_support_the_owner_facts_give(
+    studio: Studio,
+) -> None:
+    fixture = _with_fact(load(OPTIONS), "fact_tone", value="We are ISO certified and proud of it")
+    output = studio.run(_claim_line(fixture, "Proudly ISO certified bridal care"))
+    valid_payloads(output)
+    first = options_of(output)[0]["payload"]
+    assert first["claims"] == [
+        {
+            "kind": "CERTIFICATION",
+            "text": "Proudly ISO certified bridal care",
+            "evidence": [{"ref": "fact_tone", "basis": "OWNER_SAID"}],
+        }
+    ]
+    # The other two options state none, so they carry no claims at all.
+    assert all("claims" not in proposal["payload"] for proposal in options_of(output)[1:])
+
+
+def test_wc229_p16_a_verified_document_fact_is_a_document_and_the_model_cannot_upgrade_the_basis(studio: Studio) -> None:
+    fixture = _with_fact(load(OPTIONS), "fact_tone", value="ISO 9001 certificate on file", key="certificate", state="VERIFIED")
+    output = studio.run(
+        _claim_line(
+            fixture,
+            "ISO certified care",
+            claims=[
+                {
+                    "kind": "CERTIFICATION",
+                    "text": "ISO certified",
+                    "evidenceIds": ["fact_tone", "fact_unknown"],
+                    "basis": "DOCUMENT",
+                }
+            ],
+        )
+    )
+    first = options_of(output)[0]["payload"]
+    assert first["claims"] == [
+        {"kind": "CERTIFICATION", "text": "ISO certified", "evidence": [{"ref": "fact_tone", "basis": "DOCUMENT"}]}
+    ]
+    unverified = _with_fact(load(OPTIONS), "fact_tone", value="ISO 9001 certificate on file", key="certificate", state="STATED")
+    assert (
+        options_of(studio.run(_claim_line(unverified, "ISO certified care")))[0]["payload"]["claims"][0]["evidence"][0]["basis"]
+        == "OWNER_SAID"
+    )
+
+
+def test_wc229_p16_a_claim_with_no_facts_behind_it_is_declared_without_evidence_and_a_malformed_declaration_withholds_the_option(
+    studio: Studio,
+) -> None:
+    output = studio.run(_claim_line(load(OPTIONS), "Authorised service partner for bridal care"))
+    assert options_of(output)[0]["payload"]["claims"] == [
+        {"kind": "CERTIFICATION", "text": "Authorised service partner for bridal care", "evidence": []}
+    ]
+    broken = studio.run(_claim_line(load(OPTIONS), "Gentle care", claims=[{"kind": "MAGIC", "text": "x", "evidenceIds": []}]))
+    assert {"code": "claim_invalid"} in broken["withheld"] and len(options_of(broken)) == 2

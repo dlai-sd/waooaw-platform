@@ -204,6 +204,16 @@ def _own(records: list[dict[str, Any]], goal_id: str) -> list[dict[str, Any]]:
     return [record for record in records if record.get("goalId") == goal_id and dated(record) is not None]
 
 
+def _comparable(prediction: Mapping[str, Any], result: Mapping[str, Any]) -> bool:
+    """A prediction answers a result only when what each says it is agrees: metric, unit and population are compared where both sides state one (WC229-R021);
+    a side that states none leaves the check where it was."""
+    for name in ("metric", "unit", "population"):
+        a, b = prediction.get(name), result.get(name)
+        if a and b and str(a).casefold() != str(b).casefold():
+            return False
+    return True
+
+
 def _analyse(
     goal: dict[str, Any],
     predictions: list[dict[str, Any]],
@@ -227,7 +237,7 @@ def _analyse(
     earlier = [
         p
         for p in _own(predictions, goal_id)
-        if is_number(p.get("low")) and is_number(p.get("high")) and str(dated(p)) <= result_date
+        if is_number(p.get("low")) and is_number(p.get("high")) and str(dated(p)) <= result_date and _comparable(p, latest)
     ]
     base = {"goalId": goal_id, "scorable": True, "resultId": str(latest["id"]), "carryForward": False, "value": latest["value"]}
     if not earlier:

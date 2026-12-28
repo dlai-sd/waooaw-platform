@@ -179,9 +179,17 @@
    ]
   },
   {
+   "path": "src/constitutional-engine/Evaluators/StandingEventTurnEvaluator.cs",
+   "sha": "6279d2efad3ea6f2",
+   "lines": 98,
+   "symbols": [
+    "class StandingEventTurnEvaluator:14"
+   ]
+  },
+  {
    "path": "src/constitutional-engine/Program.cs",
-   "sha": "471f9d5cd8db7928",
-   "lines": 77
+   "sha": "5104f7ad44d9a177",
+   "lines": 78
   },
   {
    "path": "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
@@ -296,6 +304,14 @@
    "lines": 136,
    "symbols": [
     "class RelationshipAdmissionEvaluatorTests:8"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/StandingEventTurnEvaluatorTests.cs",
+   "sha": "6eaf1d4614a77dba",
+   "lines": 77,
+   "symbols": [
+    "class StandingEventTurnEvaluatorTests:8"
    ]
   },
   {

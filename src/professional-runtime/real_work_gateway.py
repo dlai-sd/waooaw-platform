@@ -10,20 +10,33 @@ import hashlib
 import json
 import time
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from execution_timeline import BlindRetryRefused, TimelineEvent
+from intelligence import standing_fence
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 ROUTE = "/internal/v1/real-work/events"
 OPERATION = "ingestRealWorkEvent"
 PURPOSE = "REAL_WORK_EVENTS"
 ACTOR_SOURCE = "PR_RUNTIME"
+
+
+def _with_pin(item: dict[str, Any], pin: Mapping[str, str] | None) -> dict[str, Any]:
+    """The proposal with the pin it lacks; one that already names its own is left as it is."""
+    if not pin:
+        return item
+    stamped = dict(item)
+    for field, key in (("skillVersion", "skillVersion"), ("schemaDigest", "schemaDigest")):
+        if key in pin and field not in stamped:
+            stamped[field] = pin[key]
+    return stamped
 
 
 class RealWorkDeliveryError(Exception):
@@ -50,6 +63,8 @@ def _artifact_payload(proposal: dict[str, Any]) -> dict[str, Any]:
         "draft": bool(proposal.get("draft", False)),
         "vocabularyVersion": proposal.get("vocabularyVersion"),
         "vocabularyDigest": proposal.get("vocabularyDigest"),
+        "provenance": proposal.get("provenance"),
+        "workRef": proposal.get("workRef"),
     }
 
 
@@ -108,20 +123,31 @@ class BusinessPlatformRealWorkGateway:
 
         A caller that retries (the proposal applier) passes a stable key so the same proposal is one request (WC215-R017).
         """
-        return await self.post(
-            {
-                "type": "ARTIFACT_PROPOSAL",
-                "tenantId": str(tenant_id),
-                "relationshipId": str(relationship_id),
-                "artifact": _artifact_payload(proposal),
-            },
-            idempotency_key or str(uuid4()),
-        )
+        message: dict[str, Any] = {
+            "type": "ARTIFACT_PROPOSAL",
+            "tenantId": str(tenant_id),
+            "relationshipId": str(relationship_id),
+            "artifact": _artifact_payload(proposal),
+        }
+        if (origin := standing_fence.origin_dispatch()) is not None:
+            # An autonomous turn names its dispatch; BP recheck its authority now and records the reference with the artifact.
+            message["originDispatchId"] = origin
+        return await self.post(message, idempotency_key or str(uuid4()))
 
     async def propose_operation_items(
-        self, tenant_id: UUID, relationship_id: UUID, items: list[dict[str, Any]]
+        self,
+        tenant_id: UUID,
+        relationship_id: UUID,
+        items: list[dict[str, Any]],
+        pins: Mapping[str, Mapping[str, str]] | None = None,
     ) -> httpx.Response:
-        """WC174-R006: hand BP an agent's typed proposals (events, plan nodes, drafts, labels, goals) as suggestions only."""
+        """WC174-R006: hand BP an agent's typed proposals (events, plan nodes, drafts, labels, goals) as suggestions only.
+
+        `pins` maps a proposal kind to the skill version and payload schema digest the professional's own manifest pins for it (WC229-R031). A proposal of that kind that does not
+        already name them carries them, so BP can stamp the version a proposal was produced under and hold it for reapproval if the professional later declares another schema. The
+        gateway names no professional and decides nothing: the caller supplies the pins from its own declaration."""
+        if pins:
+            items = [_with_pin(item, pins.get(str(item.get("kind")))) for item in items]
         return await self.post(
             {
                 "type": "OPERATION_PROPOSALS",
@@ -142,6 +168,19 @@ class BusinessPlatformRealWorkGateway:
                 "claim": claim,
             },
             str(uuid4()),
+        )
+
+    async def publish_observation_result(self, tenant_id: UUID, relationship_id: UUID, result: dict[str, Any]) -> httpx.Response:
+        """A daily observation the platform's own observation gateway read: BP records it as an independent result, once per event id, and answers with a receipt.
+        The idempotency key is derived from the event id (as a UUID, the envelope's form), so a retry is the same request."""
+        return await self.post(
+            {
+                "type": "OBSERVATION_RESULT",
+                "tenantId": str(tenant_id),
+                "relationshipId": str(relationship_id),
+                "observationResult": result,
+            },
+            str(uuid5(NAMESPACE_URL, str(result["eventId"]))),
         )
 
     async def post(self, payload: dict[str, Any], key: str) -> httpx.Response:
@@ -192,6 +231,11 @@ class BusinessPlatformRealWorkGateway:
         if response.status_code >= 400:
             # BP keeps the durable record of an unknown outcome and refuses a second run of it; that refusal is the
             # runtime's own blind-retry rule surviving a restart or a second replica.
+            if response.status_code == 409 and (code := _refusal_code(response)) in {
+                "STANDING_AUTHORITY_REVOKED",
+                "STANDING_DISPATCH_NOT_IN_FLIGHT",
+            }:
+                raise standing_fence.StandingEffectRefused(str(code))
             if response.status_code == 409 and _refusal_code(response) == "REAL_WORK_BLIND_RETRY":
                 raise BlindRetryRefused("business platform holds an unknown outcome for this step")
             raise RealWorkDeliveryError(f"business platform refused with {response.status_code}")

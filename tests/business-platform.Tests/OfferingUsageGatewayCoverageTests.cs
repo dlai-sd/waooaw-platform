@@ -142,6 +142,51 @@ public sealed class OfferingUsageGatewayCoverageTests(OwnerGatewayIdentityFixtur
         Assert.Equal(failure is "transport" or "cancelled", unavailable.InnerException is not null);
     }
 
+    [Theory]
+    [InlineData(
+        HttpStatusCode.UnprocessableEntity,
+        """{"detail":"ALLOWANCE_EXHAUSTED"}""",
+        "ALLOWANCE_EXHAUSTED"
+    )]
+    [InlineData(HttpStatusCode.UnprocessableEntity, """{"detail":{"code":"X"}}""", null)]
+    [InlineData(HttpStatusCode.UnprocessableEntity, """not json""", null)]
+    [InlineData(HttpStatusCode.UnprocessableEntity, """{"detail":"has spaces and text"}""", null)]
+    [InlineData(HttpStatusCode.InternalServerError, """{"detail":"ALLOWANCE_EXHAUSTED"}""", null)]
+    [InlineData(HttpStatusCode.Conflict, """{"detail":"ALLOWANCE_EXHAUSTED"}""", null)]
+    public async Task A_reserve_refusal_carries_the_owners_denial_word_only_for_a_422_with_a_closed_word(
+        HttpStatusCode status,
+        string body,
+        string? expected
+    )
+    {
+        var gateway = Gateway(_ => Json(status, body));
+
+        var error = await Assert.ThrowsAsync<OfferingUsageOwnerUnavailableException>(() =>
+            gateway.ReserveAsync(
+                new OfferingUsageIdentity(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "DMA",
+                    "1.0.0",
+                    "SKILL",
+                    "1.0.0",
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "component",
+                    Guid.NewGuid(),
+                    "sha256:" + new string('a', 64),
+                    Guid.NewGuid()
+                ),
+                1,
+                CancellationToken.None
+            )
+        );
+
+        Assert.Equal(expected, error.DenialCode);
+    }
+
     [Fact]
     public async Task A_settlement_is_signed_and_returns_the_owner_outcome()
     {

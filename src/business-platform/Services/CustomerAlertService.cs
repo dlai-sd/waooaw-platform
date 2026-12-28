@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md WC231-R007 to WC231-R011 (material corrections stay reachable when alerts are muted)
 // Implements: WC-084 Customer Portal Solution Contract section 4.5
 // constitutional_basis: C-005, C-007, C-023, C-026, C-059, C-063
 
@@ -162,7 +163,10 @@ public sealed class CustomerAlertService(
                 value => value.TenantId == tenantId && value.AlertId == alertId,
                 cancellationToken
             ) ?? throw new KeyNotFoundException("Alert not found.");
-        if (!AlertPolicy.IsMutable(alert.AlertClass))
+        if (
+            !AlertPolicy.IsMutable(alert.AlertClass)
+            || AlertPolicy.IsMaterialCategory(alert.Category)
+        )
             throw new AlertNotMutableException();
         if (expectedVersion != Version(alert))
             throw new CustomerAlertConflictException();
@@ -197,7 +201,13 @@ public sealed class CustomerAlertService(
     {
         if (!AlertPolicy.IsValidCategory(category))
             throw new ArgumentException("Category is not valid.", nameof(category));
-        if (muted && AlertPolicy.FloorCategories.Contains(category))
+        if (
+            muted
+            && (
+                AlertPolicy.FloorCategories.Contains(category)
+                || AlertPolicy.IsMaterialCategory(category)
+            )
+        )
             throw new AlertNotMutableException();
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var row = await db.AlertCategoryMutes.SingleOrDefaultAsync(

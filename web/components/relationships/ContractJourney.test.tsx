@@ -130,6 +130,33 @@ describe('ContractJourney Razorpay Standard Checkout', () => {
     );
   });
 
+  it('grants delegated autonomy only when the employer ticks the explicit choice', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const { unmount } = render(
+      <ContractJourney
+        journey={{ ...journey, acceptanceState: 'PENDING' }}
+        relationshipId="33333333-3333-4333-8333-333333333333"
+      />
+    );
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept exact monthly contract' }));
+    await screen.findByText(/Exact monthly contract accepted and evidenced/);
+    expect(JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body)).delegatedAutonomy).toBe(false);
+    unmount();
+
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    render(
+      <ContractJourney
+        journey={{ ...journey, acceptanceState: 'PENDING' }}
+        relationshipId="33333333-3333-4333-8333-333333333333"
+      />
+    );
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept exact monthly contract' }));
+    await screen.findByText(/Exact monthly contract accepted and evidenced/);
+    expect(JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body)).delegatedAutonomy).toBe(true);
+  });
+
   it('activates a fully discounted contract with its commercial evidence', async () => {
     global.fetch = jest
       .fn()

@@ -32,6 +32,29 @@ def period_seconds(period_start: datetime, period_end: datetime) -> int:
     return int((as_utc(period_end) - as_utc(period_start)).total_seconds())
 
 
+PLATFORM_SUSPENSION_FREE_SECONDS = 24 * 60 * 60
+
+
+def platform_suspension_credit_paise(
+    fee_paid_paise: int,
+    refunded_fee_paise: int,
+    period_start: datetime,
+    period_end: datetime,
+    suspended_from: datetime,
+    suspended_until: datetime,
+    free_seconds: int = PLATFORM_SUSPENSION_FREE_SECONDS,
+) -> int:
+    """The credit owed for a suspension caused by the platform (WC230-R006, WD-03): the pro-rata fee, to the second, of the time suspended beyond the first
+    `free_seconds` (24 hours), counted only inside the period, never more than the fee not already refunded. It computes an amount and records nothing: whether
+    a credit is issued, and as what, waits for the counsel-gated credit mechanism (WC230-S07)."""
+    start, end = as_utc(period_start), as_utc(period_end)
+    begins, ends = max(as_utc(suspended_from), start), min(as_utc(suspended_until), end)
+    seconds = max(int((ends - begins).total_seconds()), 0) - free_seconds
+    if seconds <= 0 or fee_paid_paise <= 0:
+        return 0
+    return min(prorated_share(fee_paid_paise, seconds, period_seconds(start, end)), max(fee_paid_paise - refunded_fee_paise, 0))
+
+
 def allocate_by_weight(total_paise: int, weights: Mapping[str, int]) -> dict[str, int]:
     """Split ``total_paise`` over ``weights`` so the parts always sum to the total (largest remainder)."""
     if total_paise < 0 or not weights or any(weight < 0 for weight in weights.values()):

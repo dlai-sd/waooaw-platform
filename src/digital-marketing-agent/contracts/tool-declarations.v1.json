@@ -625,6 +625,36 @@
       ]
     },
     {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_ECONOMICS_ENVELOPE",
+      "phases": [
+        "O",
+        "I"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillVersion": "1.0.0",
+      "operation": "DIAGNOSE_BOTTLENECK",
+      "phases": [
+        "O",
+        "I"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
       "skillId": "AGENCY_OPERATIONS",
       "skillVersion": "1.0.0",
       "operation": "BUILD_CLIENT_STATUS",
@@ -3479,6 +3509,29 @@
         "I",
         "E",
         "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "QUALIFY_ENQUIRY",
+      "phases": [
+        "O",
+        "I"
       ],
       "tools": [
         {

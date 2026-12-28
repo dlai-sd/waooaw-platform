@@ -64,7 +64,7 @@ paths:
       operationId: getEmploymentReadiness
       summary: Founder-only read-back of whether the real-work chain can run (never returns a credential value)
       responses:
-        "200": { description: Gate, epoch and a named BLOCKED-BY-FLAG reason for every fact that is not ready, content: { application/json: { schema: { $ref: "#/components/schemas/ReadinessV1" } } } }
+        "200": { description: "Gate, epoch and a named BLOCKED-BY-FLAG reason for every fact that is not ready", content: { application/json: { schema: { $ref: "#/components/schemas/ReadinessV1" } } } }
         "403": { description: Not the Founder }
   /internal/v1/real-work/events:
     post:
@@ -79,7 +79,7 @@ paths:
         "202": { description: Claim recorded }
         "400": { description: Invalid request or a credential-looking value }
         "403": { description: Workload authority denied }
-        "409": { description: Owner rule refused the event (artifact not executable, blind retry, state conflict) }
+        "409": { description: "Owner rule refused the event (artifact not executable, blind retry, state conflict, standing authority revoked or dispatch not in flight)" }
   /internal/v1/real-work/spend/authorize:
     post:
       operationId: wbeAuthorizeSpend
@@ -178,3 +178,4 @@ components:
         event: { type: object }
         artifact: { type: object }
         claim: { type: object }
+        originDispatchId: { type: [string, 'null'], format: uuid, description: "ARTIFACT_PROPOSAL only: the autonomous dispatch (ADR-074 Amendment 2) that produced the artifact. Business Platform decides from its own records whether that dispatch may still register an effect (409 STANDING_AUTHORITY_REVOKED or STANDING_DISPATCH_NOT_IN_FLIGHT) and records the reference immutably with the artifact; an unknown dispatch fails closed." }

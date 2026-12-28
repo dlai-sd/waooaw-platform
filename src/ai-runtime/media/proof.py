@@ -23,6 +23,7 @@ _ALLOWED = frozenset(
         "scanRuleSetVersion",
         "labelRuleSetVersion",
         "labelState",
+        "textInspection",
         "processingRegions",
         "recordedAt",
     }

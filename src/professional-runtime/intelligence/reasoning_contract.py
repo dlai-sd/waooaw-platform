@@ -14,7 +14,7 @@ import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 REQUEST_SCHEMA = "waooaw.reasoning-request/v1"
 DECISION_SCHEMA_VERSION = 2
@@ -34,8 +34,11 @@ GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "unit", "cadence
 MAXIMUM_GOAL_FOCUS = 15
 MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request can carry; the professional's own bound (default 3) is lower and is a resource default
-MAXIMUM_EXPERTISE_CHARACTERS = 4000
+MAXIMUM_EXPERTISE_CHARACTERS = (
+    9000  # one skill's guidance (its own text, at most 4000) plus the packs it is consulted with (at most 6000 more in total)
+)
 MAXIMUM_EXPERTISE_AVAILABLE = 60
+MAXIMUM_FIGURES_WANTED = 8
 MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
 MAXIMUM_EXPERTISE_CONSULT_WHEN_CHARACTERS = 240
 MAXIMUM_SKILL_LINKS = 12
@@ -64,8 +67,13 @@ HISTORY_WHY = frozenset(
 )  # why the selector chose an item: for tests and telemetry, never sent to the model
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
+TRIGGER_KINDS = frozenset(
+    {"OBSERVATION_RESULT", "EXECUTION_RESULT", "BUSINESS_EVENT", "LEARNED_EVIDENCE", "SCHEDULER_TICK"}
+)  # an owner turn names none: it has the owner's words
+_TRIGGER_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{3,63}")
 REQUEST_KEYS = frozenset(
     {
+        "trigger",
         "schema",
         "professional",
         "relationshipRef",
@@ -90,6 +98,7 @@ REQUEST_KEYS = frozenset(
         "goalFocus",
         "expertise",
         "expertiseAvailable",
+        "figuresWanted",
         "limits",
         "policyContext",
     }
@@ -103,6 +112,8 @@ _ITEM_KEYS = {
     "corrections": ("key", "was", "now", "at"),
 }
 _WORD_KEYS = frozenset({"line", "was", "now"})
+APPLIED_BEFORE_WORDS = frozenset({"IMPROVED", "WORSE", "NO_CLEAR_CHANGE", "INCONCLUSIVE", "NO_OUTCOME_YET"})
+LEARNING_STAGE_WORDS = frozenset({"RETRIEVED", "APPLIED_TO_PROPOSAL", "EXECUTED", "OUTCOME_OBSERVED", "IMPROVEMENT_DEMONSTRATED"})
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{6,}\d(?![\w])")
 _REASON_WORD = re.compile(r"^[A-Z][A-Z0-9_:]{1,63}$")
@@ -230,6 +241,8 @@ class TurnInputs:
     expertise_available: Sequence[
         Mapping[str, Any]
     ] = ()  # the other skills whose expertise the reasoner may ask for in this turn ({skillId, about}): a catalogue, never guidance
+    # The business figures the owner may state that this professional can use ({figure key: units}); sent only to a reasoner layer that describes them
+    figures_wanted: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
 
 def _need_state(item: Mapping[str, Any]) -> str:
@@ -259,6 +272,7 @@ class ReasoningRequestBuilder:
         steps_left: int,
         allowance_left_paise: int,
         refused: Sequence[str] = (),
+        trigger: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         tokens = ContactTokens(inputs.contacts)
         detected = detect_script(inputs.owner_said, language)
@@ -326,6 +340,13 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
+        # what happened when a lesson was applied before: one closed word, carried only when the platform assessed it (WC229-R047)
+        served_lessons = [item for item in source["lessons"] if isinstance(item, Mapping)]
+        for lesson, raw in zip(cast(list[dict[str, Any]], request["lessons"]), served_lessons, strict=True):
+            if raw.get("appliedBefore") in APPLIED_BEFORE_WORDS:
+                lesson["appliedBefore"] = raw["appliedBefore"]
+            if raw.get("learningStage") in LEARNING_STAGE_WORDS:
+                lesson["learningStage"] = raw["learningStage"]
         # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
         for goal in request["goals"]:  # type: ignore[attr-defined]
             for key in GOAL_OPTIONAL_KEYS:
@@ -371,6 +392,20 @@ class ReasoningRequestBuilder:
         ]
         if available:
             request["expertiseAvailable"] = available
+        wanted = [
+            {"figureKey": key.removeprefix("figure."), "units": list(units)[:4]}
+            for key, units in list(inputs.figures_wanted.items())[:MAXIMUM_FIGURES_WANTED]
+            if isinstance(key, str) and key.startswith("figure.")
+        ]
+        if wanted:
+            request["figuresWanted"] = wanted
+        if trigger is not None:
+            # Reasoning may start from something other than an owner turn (a scheduled observation, an execution result, a business event, learned evidence). The trigger is a closed
+            # kind and an identifier of the platform record, never free text; absent, the request is exactly what it was.
+            kind, ref = str(trigger.get("kind")), str(trigger.get("ref"))
+            if kind not in TRIGGER_KINDS or not _TRIGGER_REF.fullmatch(ref):
+                raise ValueError("REASONING_TRIGGER_INVALID")
+            request["trigger"] = {"kind": kind, "ref": ref}
         assert set(request) <= REQUEST_KEYS
         return request
 
@@ -463,6 +498,10 @@ class ReasoningRequestBuilder:
         if not isinstance(raw, Mapping) or raw.get("kind") not in FACT_KINDS or not isinstance(raw.get("evidenceRef"), str):
             return None
         value = raw.get("value")
+        if isinstance(value, Mapping) and isinstance(value.get("value"), (int, float)) and isinstance(value.get("unit"), str):
+            # An owner's typed business figure (value, unit) reaches the reasoner as one short line, "120 INR"; the stored quote and any other member stay out.
+            raw = {**raw, "value": f"{value['value']:g} {value['unit']}"}
+            value = raw["value"]
         if isinstance(value, str) and len(value) > MAXIMUM_FACT_CHARACTERS:
             return None
         if value is not None and not isinstance(value, (str, bool, int, float)):
@@ -484,6 +523,9 @@ class ReasoningRequestBuilder:
         # no default move is sent: the reasoner chooses among `options` (the platform keeps its own `next` for validation and ordering)
         if item.get("observedOutcome") in ("NONE", "OBSERVED"):
             reading["observedOutcome"] = item["observedOutcome"]
+        for key in ("observedChange", "contribution"):
+            if isinstance(item.get(key), str) and _REASON_WORD.fullmatch(item[key]):
+                reading[key] = item[key]
         if isinstance(item.get("blockedBy"), list):
             reading["blockedBy"] = [
                 {key: str(value)[:64] for key, value in block.items() if key in ("kind", "skill", "neededBy")}

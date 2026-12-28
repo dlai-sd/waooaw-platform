@@ -37,8 +37,16 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
-from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
-from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
+from intelligence.lesson_assessment import served_learning
+from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_with_standing, verified_citations
+from intelligence.loop import (
+    DigestingModel,
+    build_employed_planner,
+    eligible_capabilities,
+    employed_event_wake,
+    employed_wake,
+    run_employed_turn,
+)
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
 from intelligence.semantic_classifier import GUARD_LAYER, ModelSemanticClassifier
@@ -47,6 +55,7 @@ from intelligence.pause import PausableStop, PauseState
 from intelligence.telemetry import STOPPED_REASONS, ProfessionalMetrics, log_turn
 from intelligence.turn_record import build_binding, build_turn_record
 from intelligence.verification_loop import StepVerification, Verify, verify_executions
+from intelligence.expertise_applicability import RelationshipContext
 from intelligence.skill_expertise import Consulted, ExpertiseIndex, Signals
 from intelligence.turn_knowledge import TurnKnowledge, acquire_for_turn
 from intelligence.wiring import (
@@ -57,6 +66,7 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    observation_record_from_snapshot,
     pending_from_snapshot,
     scoped_verified_from_snapshot,
     skill_readiness_from_snapshot,
@@ -101,6 +111,9 @@ class LayerPins:
     # The goal-driven pair (WC-228): selected together, only while the served context holds an active confirmed goal, and only when BOTH are named.
     reasoner_goal_driven: str | None = None
     guard_goal_driven: str | None = None
+    # The reasoner pins whose text describes `figuresWanted` and the FIGURE owner point. Empty until a layer that does is published and has passed its own
+    # evaluation; the request carries no figure list to any other pin, so a turn on the existing pins is exactly as it was.
+    figure_aware: tuple[str, ...] = ()
 
     def reasoner_for(self, served: Mapping[str, Any] | None) -> str:
         if self.reasoner_owner_points and isinstance(served, Mapping) and served.get("ownerMemory") is True:
@@ -131,6 +144,11 @@ class LayerPins:
             knowledge=pin("EMPLOYED_KNOWLEDGE_PIN", None),
             reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
             guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
+            figure_aware=tuple(
+                item
+                for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(","))
+                if _PIN.fullmatch(item)
+            ),
         )
 
 
@@ -296,9 +314,9 @@ class EmployedOutcome:
     # The additive `reasoningSpend` of the terminal event: Business Platform settles min(units, held) and releases the rest.
     reasoning_spend: dict[str, Any] | None = None
     # What the owner said that the reasoner proposed to remember and the runtime validated against the owner's own words (Founder decision D1).
-    owner_points: list[dict[str, str]] = field(default_factory=list)
+    owner_points: list[dict[str, Any]] = field(default_factory=list)
     # The admitted expertise consulted for this turn, by skill, layer, digest, review status and why (never the text): the record of what informed the advice.
-    expertise_consulted: list[dict[str, str]] = field(default_factory=list)
+    expertise_consulted: list[dict[str, Any]] = field(default_factory=list)
     # The figures the numeric guard found unsupported but did not refuse in `advisory` mode, one list per text it read (what `enforce` would have refused): kept so
     # an evaluation can measure enforce without running it. Figures only; never the owner's words.
     numeric_advisories: list[list[str]] = field(default_factory=list)
@@ -346,7 +364,9 @@ class EmployedLoopRuntime:
         layer_pins: LayerPins | None = None,
         turn_knowledge: TurnKnowledge | None = None,
         expertise: ExpertiseIndex | None = None,
+        work_checks: Any = None,
     ) -> None:
+        self._work_checks = work_checks
         self._expertise = expertise
         self._turn_knowledge = turn_knowledge
         self._layer_pins = layer_pins or LayerPins()
@@ -412,6 +432,7 @@ class EmployedLoopRuntime:
         lessons: list[dict[str, Any]] = []
         outcomes: list[Mapping[str, Any]] = []
         unavailable: list[str] = []
+        withheld_by_standing = 0
         if ledger_answer is not None:
             for skill in sorted({item.skill_id for item in self._declaration.capabilities.values()}):
                 try:
@@ -422,7 +443,9 @@ class EmployedLoopRuntime:
                     if "LEDGER" not in unavailable:
                         unavailable.append("LEDGER")
                     continue
-                lessons.extend(lessons_from_ledger(answer, relationship_id, skill))
+                standing_kept, held_back = lessons_with_standing(answer, relationship_id, skill, now)
+                lessons.extend(standing_kept)
+                withheld_by_standing += len(held_back)
                 outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
         if context_entries is not None:
             try:
@@ -430,6 +453,14 @@ class EmployedLoopRuntime:
             except Exception:
                 snapshot = {}
             inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
+        # Only a lesson learned under an active goal may change the next work; none is applied by assumption (WC229-R022).
+        if withheld_by_standing:
+            unavailable.append("LESSONS_WITHHELD")
+        lessons, not_applicable = applicable_to_goals(lessons, inputs.goals)
+        if not_applicable:
+            unavailable.append("LESSONS_NOT_APPLICABLE")
+        # What happened when a lesson was applied before reaches the reasoner as one closed word; the raw application facts do not.
+        lessons = [_with_learning(lesson) for lesson in lessons]
         return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
 
     def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:
@@ -594,7 +625,23 @@ class EmployedLoopRuntime:
             ),
         )
 
-    def _with_expertise(self, port: EmployedModelPort, inputs: TurnInputs) -> tuple[TurnInputs, list[Consulted]]:
+    def _expertise_unclear(self, inputs: TurnInputs, domain: str | None) -> list[str]:
+        """The kinds of business, carrying regulated guidance, that the owner's words could mean when they fit several (see ExpertiseIndex)."""
+        if self._expertise is None or self._declaration.raw.get("intelligence", {}).get("expertise") != "on":
+            return []
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        return list(self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today).unclear_regulated)
+
+    def _expertise_refusals(self, inputs: TurnInputs, domain: str | None) -> list[str]:
+        """The claims the expertise packs that apply to this relationship refuse (see ExpertiseIndex.refusals); none unless expertise is declared on."""
+        if self._expertise is None or self._declaration.raw.get("intelligence", {}).get("expertise") != "on":
+            return []
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        return self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today).refusals()
+
+    def _with_expertise(
+        self, port: EmployedModelPort, inputs: TurnInputs, domain: str | None = None
+    ) -> tuple[TurnInputs, list[Consulted]]:
         """Admitted skill expertise for this turn (WC-228): on only when the professional declares `intelligence.expertise` on, holds an index of admitted
         assets and names the review statuses it allows (`intelligence.expertiseStatuses`; none by default, so a draft is never consulted unless the
         professional's declaration says so). Two routes, neither exclusive (see skill_expertise): a shortlist the platform pre-loads from the turn's own
@@ -613,7 +660,8 @@ class EmployedLoopRuntime:
         ):
             return inputs, consulted
         allowed = [str(item) for item in statuses]
-        index, skills = self._expertise, inputs.skills
+        today = (self._clock() if self._clock is not None else datetime.now(timezone.utc)).date()
+        index, skills = self._expertise.for_relationship(_relationship_context(inputs.facts, domain), today), inputs.skills
         signals = Signals(
             latest=inputs.owner_said,
             earlier=[
@@ -638,9 +686,15 @@ class EmployedLoopRuntime:
             logger.warning("Expertise selection failed: the turn goes on without it", exc_info=True)
             return inputs, []
 
-        def loader(requested: Sequence[str]) -> list[dict[str, str]]:
+        def loader(requested: Sequence[str]) -> list[dict[str, Any]]:
             """The reasoner's own request: the guidance of the skills it named that are consultable and not yet loaded."""
-            fetched = index.fetch(requested, skills, allowed, [item.skill_id for item in consulted])
+            fetched = index.fetch(
+                requested,
+                skills,
+                allowed,
+                [item.skill_id for item in consulted],
+                [pack[0] for item in consulted for pack in item.packs],
+            )
             consulted.extend(fetched)
             return [item.for_request() for item in fetched]
 
@@ -690,8 +744,15 @@ class EmployedLoopRuntime:
         port.use_inputs(inputs)
         return inputs
 
-    def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
-        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
+    def run(
+        self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any, trigger: tuple[str, str] | None = None
+    ) -> EmployedOutcome:
+        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give.
+
+        `trigger` is (kind, record id) for reasoning that something other than an owner turn started (a scheduled observation, an execution result, a business event, learned
+        evidence): the same loop, the same governance, the same reservation, no second engine. There are no owner words to answer, so the outcome carries no conversational
+        line: what the professional concludes reaches the owner only through the governed channels (a proposal for approval, or a notice the platform sends under the owner's
+        consent and mute)."""
         if not self.enabled():
             raise LoopOff("PROFESSIONAL_LOOP_SWITCH_OFF")
         mandate = body.operational_mandate
@@ -775,6 +836,9 @@ class EmployedLoopRuntime:
         declaration = self._declaration if goal_driven else replace(self._declaration, actions=self._declared_actions)
         # The goal reading goes only to the goal-driven layers that describe it; the existing layers never receive it.
         inputs = self._with_goal_focus(inputs, served, verified, now, selected=goal_driven)
+        figure_aware = self._work_checks is not None and reasoner_pin in self._layer_pins.figure_aware
+        if figure_aware and self._work_checks is not None:
+            inputs = replace(inputs, figures_wanted=self._work_checks.figures)
         port = EmployedModelPort(
             reservation=reservation,
             identity={
@@ -797,7 +861,7 @@ class EmployedLoopRuntime:
         inputs = self._with_turn_knowledge(port, inputs, relationship_id, str(execution_id), language, now)
         consulted: list[Consulted] = []
         if goal_driven:
-            inputs, consulted = self._with_expertise(port, inputs)
+            inputs, consulted = self._with_expertise(port, inputs, self._domain or snapshot_domain)
         citable = citable_ids(inputs.lessons, inputs.corrections)
         domain = self._domain or snapshot_domain
         guards = self._guards_for(domain)
@@ -830,6 +894,7 @@ class EmployedLoopRuntime:
             self._counter,
             support=lambda: _supporting_text(inputs),
             repeats=lambda text: repeated_questions(text, asked, inputs.owner_said),
+            expertise_claims=lambda: self._expertise_refusals(inputs, domain),
         )
         digesting = DigestingModel(port)
         spend: Any = NoCostedSteps()
@@ -839,6 +904,16 @@ class EmployedLoopRuntime:
         executor = self._executor
         if executor is None and self._executor_for is not None:
             executor = self._executor_for(mandate, execution_id)
+        if executor is not None and self._work_checks is not None and hasattr(executor, "use_checks"):
+            checks = self._work_checks.with_refused(
+                lambda: self._expertise_refusals(inputs, domain), lambda: self._expertise_unclear(inputs, domain)
+            )
+            executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
+        if executor is not None and hasattr(executor, "use_inputs"):
+            observed_record = observation_record_from_snapshot(served, now)
+            executor.use_inputs(None if observed_record is None else (lambda: {"observationRecord": observed_record}))
+        if self._work_checks is not None:
+            port.use_figures(self._work_checks.figures if figure_aware else None)
         verify = self._verify
         if verify is None and self._verify_for is not None:
             verify = self._verify_for(mandate, execution_id)
@@ -863,12 +938,16 @@ class EmployedLoopRuntime:
             ),
             salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
-        wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+        wake = (
+            employed_wake(str(execution_id), relationship_id, now, owner_said, language, mode=reservation.mode)
+            if trigger is None
+            else employed_event_wake(trigger[0], trigger[1], relationship_id, now, language)
+        )
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
-        lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
-        if not lines:
+        lines = tuple(line["text"] for line in result.owner_lines if line.get("text")) if trigger is None else ()
+        if not lines and trigger is None:
             lines = self._holding(result, wake)
-        if not lines:
+        if not lines and trigger is None:
             raise LoopOff("NO_OWNER_WORDS")
         binding = binding_from_envelope(
             getattr(body, "binding", None),
@@ -899,7 +978,7 @@ class EmployedLoopRuntime:
             language=wake.language,
             script=wake.script,
         )
-        lines = (*lines, *(item.line for item in verdicts.values()))
+        lines = (*lines, *(item.line for item in verdicts.values())) if trigger is None else ()
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
             decision = record.get("decision") or {}
@@ -917,6 +996,9 @@ class EmployedLoopRuntime:
                 discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
+            built["reservation"]["engagementMode"] = (
+                reservation.mode
+            )  # decision trace: the mode the turn ran in (ADR-074 Amendment 1 decision 6)
             log_turn(built, METRICS)
             records.append(built)
         logger.info(
@@ -948,6 +1030,26 @@ _RATING_KEY_WORDS = frozenset({"rating", "ratings", "score", "stars"})
 _CURRENCY_KEY_WORDS = frozenset(
     {"price", "prices", "cost", "costs", "fee", "fees", "budget", "revenue", "amount", "spend", "salary", "rent", "rupees"}
 )
+
+
+def _relationship_context(facts: Any, domain: str | None = None) -> RelationshipContext | None:
+    """Where and what the business is: `jurisdiction` and `business_type` from the owner's confirmed or said facts; when no business type is stated, the domain
+    the platform resolved for the relationship stands in for it (an archetype pack lists the domains it covers). None when nothing is known."""
+    found: dict[str, str] = {}
+    for item in facts or ():
+        if (
+            isinstance(item, Mapping)
+            and isinstance(item.get("value"), str)
+            and item.get("kind") in ("SAID", "OBSERVED", "CONFIRMED", "OWNER_SAID")
+        ):
+            key = str(item.get("key", "")).strip().lower()
+            if key in ("jurisdiction", "business_type"):
+                found[key] = str(item["value"]).strip()
+    if "business_type" not in found and domain:
+        found["business_type"] = domain
+    if not found:
+        return None
+    return RelationshipContext(found.get("jurisdiction", ""), found.get("business_type", ""))
 
 
 def _scalars(value: Any, depth: int = 0) -> list[str]:
@@ -1023,6 +1125,15 @@ def _supporting_text(inputs: TurnInputs) -> list[str]:
 
 def lines_text(lines: Sequence[str]) -> str:
     return "\n\n".join(lines)
+
+
+def _with_learning(lesson: Mapping[str, Any]) -> dict[str, Any]:
+    """The lesson as the reasoner sees it: how far it has been (stage) and what applying it did (a verdict word, only once it was applied); never the raw facts."""
+    learning = served_learning(lesson)
+    seen = {key: value for key, value in lesson.items() if key != "applications"}
+    if learning["verdict"] is not None:
+        seen["appliedBefore"] = learning["verdict"]
+    return {**seen, "learningStage": learning["stage"]}
 
 
 __all__ = [

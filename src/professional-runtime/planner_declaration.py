@@ -42,6 +42,9 @@ class Capability:
     line: str | None = (
         None  # what the capability does, in plain words, so the reasoner can tell capabilities apart (WC-227 D-014)
     )
+    continuity: bool = (
+        False  # declared essential: it may run in the bounded continuity mode (ADR-074 Amendment 1); absent is not admitted
+    )
 
 
 @dataclass(frozen=True)
@@ -143,6 +146,7 @@ class PlannerDeclaration:
             tools,
             verifies,
             line,
+            entry.get("continuity") is True,
         )
 
     def text(self, key: str, language: str = FALLBACK_LANGUAGE, **values: Any) -> str:

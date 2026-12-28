@@ -113,7 +113,8 @@ public static class Wc218CRegistration
             provider.GetRequiredService<IAdsAlerts>(),
             provider.GetRequiredService<AdsOptions>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetService<ILogger<BoostExecutor>>()
+            provider.GetService<ILogger<BoostExecutor>>(),
+            provider.GetService<Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder>()
         ));
         services.TryAddScoped<IAdsConnection>(provider =>
             provider.GetRequiredService<BoostExecutor>()

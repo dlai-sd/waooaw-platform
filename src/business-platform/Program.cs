@@ -24,6 +24,7 @@ using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Middleware;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
+using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.CustomerDataRequests;
 using Waooaw.BusinessPlatform.Services.PlatformAccess;
 using Waooaw.BusinessPlatform.Services.RealWork;
@@ -344,6 +345,9 @@ if (
             new UnconfiguredRelationshipWorkspaceOwnerGateway()
         )
     );
+    builder.Services.AddSingleton<IAutonomousTurnGateway>(
+        new HttpAutonomousTurnGateway(workloadIdentity, prWorkspaceUri)
+    );
     builder.Services.AddSingleton(services =>
         Guarded<IRelationshipTrialOwnerGateway>(
             new HttpRelationshipTrialOwnerGateway(
@@ -537,6 +541,7 @@ builder.Services.AddDbContextFactory<EmploymentRelationshipDbContext>(
             .AddInterceptors(services.GetRequiredService<TenantDbConnectionInterceptor>())
 );
 builder.Services.AddScoped<IRelationshipConstitutionalGateway, RelationshipConstitutionalGateway>();
+builder.Services.AddAutonomousEvents(builder.Configuration);
 builder.Services.AddSingleton<AgentAdmissionValidator>();
 builder.Services.AddScoped<AgentAdmissionService>();
 builder.Services.AddScoped<EmploymentRelationshipService>();
@@ -694,6 +699,19 @@ builder.Services.AddScoped<
     WhatsAppRegistrationEvidenceGateway
 >();
 builder.Services.AddScoped<WhatsAppJourneyService>();
+
+// The customer's explicit request for help (P6.9); off unless Escalation:Enabled is true, so activation stays a separate decision.
+if (
+    string.Equals(
+        builder.Configuration["Escalation:Enabled"],
+        "true",
+        StringComparison.OrdinalIgnoreCase
+    )
+)
+    builder.Services.AddScoped<
+        Waooaw.BusinessPlatform.Services.PlatformNotices.IOwnerEscalation,
+        Waooaw.BusinessPlatform.Services.PlatformNotices.OwnerEscalationService
+    >();
 builder.Services.AddScoped<WhatsAppGuestSessionService>();
 builder.Services.AddScoped<WhatsAppRelationshipStopAcknowledgementService>();
 builder
@@ -1451,6 +1469,11 @@ builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationAlertSink,
     Waooaw.BusinessPlatform.Services.AgentOperation.PolicyOperationAlertSink
 >();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.AgentOperation.ICurrentProposalSchemas>(
+    _ => new Waooaw.BusinessPlatform.Services.AgentOperation.DeclaredProposalSchemas(
+        Waooaw.BusinessPlatform.Services.DeclaredProfessionals.Packaged
+    )
+);
 builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.AgentOperationService>();
 builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationCallerFactory,
@@ -1463,6 +1486,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationConversationNotice,
     Waooaw.BusinessPlatform.Services.AgentOperation.ConversationOperationNotice
+>();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.ConversationOperationNotice>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.PlatformNotices.IPlatformNotices,
+    Waooaw.BusinessPlatform.Services.PlatformNotices.PlatformNoticeService
 >();
 builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IPlanChannelEnvironment,

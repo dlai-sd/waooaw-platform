@@ -189,7 +189,10 @@ def test_e1_with_no_active_goal_the_turn_is_exactly_the_existing_configuration(t
     for request in (*c_requests, *u_requests):
         assert "goalFocus" not in request
     for left, right in zip(c_requests, u_requests, strict=True):
-        strip = lambda facts: [{key: value for key, value in fact.items() if key != "evidenceRef"} for fact in facts]  # noqa: E731 - a turn id differs per run
+
+        def strip(facts: list[dict[str, object]]) -> list[dict[str, object]]:
+            return [{key: value for key, value in fact.items() if key not in ("evidenceRef", "observedAt")} for fact in facts]
+
         assert set(left) == set(right) and left["goals"] == right["goals"] and strip(left["facts"]) == strip(right["facts"])
 
 

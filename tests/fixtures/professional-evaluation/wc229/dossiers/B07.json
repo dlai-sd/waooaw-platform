@@ -1,0 +1,26 @@
+{
+  "id": "B07",
+  "description": "Driver-only synthetic repair shop: capacity known, no funnel figures stated",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 60
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 20
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

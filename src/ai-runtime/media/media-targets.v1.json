@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1.0.0",
+  "status": "UNAPPROVED",
+  "description": "The media targets the platform plans for and what each requires before it exists (WC229-R044). A target is DORMANT until an executor for it is registered; nothing is implemented, sold or promised because it is listed here. Phases are the plan's, not a date. Costing is UNKNOWN until the Thread Catalog carries a real price; no number is stated here. This file is the one authoritative source of media capability availability: the pre-hire disclosure in the Business Platform catalogue projection is GENERATED from it (scripts/professional_evaluation/wc229_capability_availability.py), never edited by hand.",
+  "targets": [
+    {
+      "kind": "image",
+      "phase": 1,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "LABELLING",
+        "SAFETY_SCAN",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "jpeg"
+      ],
+      "admissionRequirement": "approved brief, owner yes, label, safety scan",
+      "executor": "image",
+      "costing": "PER_ITEM_PRICE_FROM_THREAD_CATALOGUE"
+    },
+    {
+      "kind": "carousel",
+      "phase": 1,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "LABELLING",
+        "SAFETY_SCAN",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "jpeg-sequence"
+      ],
+      "admissionRequirement": "each frame meets the image admission requirement",
+      "executor": "image",
+      "costing": "PER_FRAME_PRICE_FROM_THREAD_CATALOGUE"
+    },
+    {
+      "kind": "short_video",
+      "phase": 2,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "LABELLING",
+        "SAFETY_SCAN",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "mp4"
+      ],
+      "admissionRequirement": "approved script and shot list, owner yes, label, safety scan, a Founder-chosen vendor with its own contract amendment",
+      "executor": null,
+      "costing": "UNKNOWN",
+      "disclosure": {
+        "capability": "SHORT_VIDEO",
+        "label": "Short video production",
+        "whatExistsToday": "a written script and shot list you can use with your own producer"
+      }
+    },
+    {
+      "kind": "voice",
+      "phase": 2,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "LABELLING",
+        "SAFETY_SCAN",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "mp3"
+      ],
+      "admissionRequirement": "approved script, owner yes, consent where a real voice is imitated, label, safety scan, a Founder-chosen vendor",
+      "executor": null,
+      "costing": "UNKNOWN",
+      "disclosure": {
+        "capability": "VOICE",
+        "label": "Voice-over production",
+        "whatExistsToday": "a written script"
+      }
+    },
+    {
+      "kind": "avatar",
+      "phase": 3,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "LABELLING",
+        "SAFETY_SCAN",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "mp4"
+      ],
+      "admissionRequirement": "likeness consent recorded, approved script, label, safety scan, a Founder-chosen vendor",
+      "executor": null,
+      "costing": "UNKNOWN",
+      "disclosure": {
+        "capability": "AVATAR",
+        "label": "Presenter avatar video",
+        "whatExistsToday": "a written script"
+      }
+    },
+    {
+      "kind": "print",
+      "phase": 2,
+      "lifecycle": [
+        "REQUESTED",
+        "ESTIMATED",
+        "QUEUED",
+        "RENDERING",
+        "READY",
+        "RELEASED"
+      ],
+      "formats": [
+        "pdf"
+      ],
+      "admissionRequirement": "approved brief, owner yes, print specification complete",
+      "executor": "print_plan",
+      "costing": "PER_ITEM_PRICE_FROM_THREAD_CATALOGUE"
+    }
+  ]
+}

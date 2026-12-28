@@ -78,6 +78,12 @@ No new service, route or grant; no second planner; no generic multi-agent framew
 | A8. A phrase-only text gate | Rejected: misses paraphrase, code-mixing and obfuscation (independent review IR-05) |
 | A9. Add actions by editing ADR-072 in place | Rejected: an accepted record is amended by a new ADR |
 
+## Accepted amendment (2026-12-27)
+
+Amendment 1 (continuity mode, urgent advisory and plan validation; amends decisions 1 and 4) was accepted by the Founder on 2026-12-27: `adr/ADR-074-amendment-1-capability-planning-continuity-and-engagement.md`. Where it differs from the text above, the Amendment controls.
+
+Amendment 2 (autonomous event reasoning under standing authority; amends decisions 1 and 4) was accepted by the Founder on 2026-12-28: `adr/ADR-074-amendment-2-autonomous-event-reasoning-standing-authority.md`, with ADR-066 Addendum 2.
+
 ## Consequences
 
 - **Security:** the OWASP agentic controls adopted by ADR-072 carry over (page text is data; allow-listed tools; step, credit and time bounds; replayable records; no autonomous irreversible action); minimised, scrubbed requests; closed proposal schema; fail-closed gate; Emergency Stop fence covers the loop's model step.

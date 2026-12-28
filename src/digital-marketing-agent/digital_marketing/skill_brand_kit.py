@@ -65,6 +65,30 @@ LOGO_SOURCES = frozenset({"OWNER_DESCRIBED", "NONE", "WORDMARK_TEXT"})
 ROLES = frozenset({"heading", "body", "accent"})
 OWNER_PROVENANCE = frozenset({"OWNER_SAID", "OWNER", "SAID"})
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+# WC-229 P1.6: words that state a certification, a result or a comparison. English cues only; the platform's claims check does the refusing, this only makes the
+# claim visible to it with the evidence the owner's own facts really give.
+CLAIM_CUES = (
+    (
+        re.compile(
+            r"\b(?:iso[- ]?\d*|certified|certification|accredited|licensed|licenced|award[- ]winning|authori[sz]ed (?:dealer|partner|service))\b",
+            re.I,
+        ),
+        "CERTIFICATION",
+    ),
+    (re.compile(r"(?:#\s?1\b|\bno\.?\s?1\b|\bnumber one\b|\bbest[- ]selling\b|\bguaranteed results?\b)", re.I), "PERFORMANCE"),
+    (re.compile(r"\b(?:better than|cheaper than|top[- ]rated|best in)\b", re.I), "COMPARATIVE"),
+    (
+        re.compile(r"\b(?:testimonials?|our (?:clients|customers|patients) say|what (?:clients|customers|patients) say)\b", re.I),
+        "TESTIMONIAL",
+    ),
+)
+CLAIM_KINDS = frozenset(
+    {"CERTIFICATION", "RIGHTS", "PERFORMANCE", "COMPARATIVE", "TESTIMONIAL", "PERSON_LIKENESS", "MINOR", "OTHER"}
+)
+CONSENT_KEYS = frozenset({"consent", "testimonial_consent", "likeness_consent"})
+GUARDIAN_KEYS = frozenset({"guardian_consent"})
+DOCUMENT_KEYS = frozenset({"certificate", "certification", "document", "registration"})
+LICENCE_KEYS = frozenset({"licence", "license"})
 ITEM_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 COLOUR_WORDS = frozenset(
     {
@@ -282,6 +306,61 @@ def _protected(entry: Mapping[str, str] | None) -> bool:
     return entry is None or entry["state"] in {"CONFIRMED", "VERIFIED"} or entry["key"] in PROTECTED_KEYS
 
 
+def _basis(entry: Mapping[str, str], fact: Mapping[str, str] | None) -> str | None:
+    """What kind of support one cited record gives, from the platform's own record and never from the model: a verified document or licence fact is that;
+    a record the platform observed is OBSERVED; the owner's words are OWNER_SAID; anything inferred supports nothing."""
+    key, state = (fact or {}).get("key", ""), (fact or {}).get("state", "")
+    if state == "VERIFIED" and key in DOCUMENT_KEYS:
+        return "DOCUMENT"
+    if state == "VERIFIED" and key in LICENCE_KEYS:
+        return "LICENCE"
+    if state == "VERIFIED" and key in CONSENT_KEYS:
+        return "CONSENT_RECORD"
+    if state == "VERIFIED" and key in GUARDIAN_KEYS:
+        return "GUARDIAN_CONSENT"
+    if entry["provenance"] == "OBSERVED":
+        return "OBSERVED"
+    return "OWNER_SAID" if entry["provenance"] in OWNER_PROVENANCE else None
+
+
+def _evidence_of(refs: Any, index: Mapping[str, dict[str, str]], facts: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
+    found: list[dict[str, str]] = []
+    for ref in (refs if isinstance(refs, list) else [])[:10]:
+        if isinstance(ref, str) and ref in index and (basis := _basis(index[ref], facts.get(ref))) is not None:
+            found.append({"ref": ref, "basis": basis})
+    return found
+
+
+def _claims(
+    raw: Any,
+    words: list[str],
+    cited: Mapping[str, dict[str, str]],
+    index: Mapping[str, dict[str, str]],
+    facts: Mapping[str, Mapping[str, str]],
+) -> tuple[list[dict[str, Any]], bool]:
+    """The claims an option makes: those the model declared (a closed kind; evidence only from records the platform returned, with the support each really gives)
+    and those its words state that it did not declare (a certification, a result, a comparison), with the evidence in the owner's own facts that contains the
+    words. False when a declared claim is malformed: the option is withheld rather than guessed at. An empty list means the option states none."""
+    claims: list[dict[str, Any]] = []
+    for entry in _mappings(raw, 8):
+        kind, text = entry.get("kind"), clean_text(entry.get("text"), 300)
+        if kind not in CLAIM_KINDS or text is None:
+            return [], False
+        claims.append({"kind": kind, "text": text, "evidence": _evidence_of(entry.get("evidenceIds"), index, facts)})
+    declared = {claim["kind"] for claim in claims}
+    sentence = " ".join(words)
+    for pattern, kind in CLAIM_CUES:
+        match = pattern.search(sentence)
+        if match is None or kind in declared:
+            continue
+        support = [
+            ref for ref, fact in facts.items() if ref in cited and match.group(0).lower() in str(fact.get("value", "")).lower()
+        ]
+        stated = next((word for word in words if pattern.search(word)), match.group(0))
+        claims.append({"kind": kind, "text": stated[:300], "evidence": _evidence_of(support, index, facts)})
+    return claims, True
+
+
 def _option(
     raw: Any, payload: Mapping[str, Any], carry: Mapping[str, Any], info: Mapping[str, str]
 ) -> tuple[dict[str, Any] | None, list[str]]:
@@ -331,6 +410,11 @@ def _option(
     problem = text_problem(words, carry, payload["language"], raw.get("language"))
     if problem:
         return None, [problem]
+    claims, well_formed = _claims(
+        raw.get("claims"), [title, *(entry["text"] for entry in [*tone, *lines])], evidence, index, facts
+    )
+    if not well_formed:
+        return None, ["claim_invalid"]
     logo_payload: dict[str, Any] = {"source": source, "evidenceRefs": [entry["id"] for entry in logo_evidence]}
     if source == "WORDMARK_TEXT":
         logo_payload["text"] = clean_text(logo.get("text"), 80) if isinstance(logo, Mapping) else None
@@ -348,6 +432,7 @@ def _option(
         "limitations": [*STANDING_LIMITS],
         "policyVerdict": None,
         **dict(info),
+        **({"claims": claims} if claims else {}),
     }, withheld
 
 

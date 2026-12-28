@@ -49,6 +49,44 @@ SIX = {
     "ACCOUNT_SETUP_AND_HEALTH",
     "LOCAL_LEAD_SOURCES",
 }
+NEW = {
+    "WHATSAPP_BUSINESS_ENGAGEMENT",
+    "REPUTATION_AND_RESPONSE",
+    "LEAD_MANAGEMENT",
+    "CONTENT_STRATEGY_AND_CALENDAR",
+    "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+    "OFFER_AND_PRICING_ADVISOR",
+    "CAMPAIGN_MANAGER",
+    "BOOKING_PAYMENT_AND_CATALOGUE",
+    "CRISIS_COMMUNICATIONS",
+    "MULTI_LOCATION_OPERATIONS",
+    "AGENCY_OPERATIONS",
+    "REVENUE_ATTRIBUTION",
+    "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+    "CONVERSION_OPTIMISATION",
+    "CUSTOMER_LIFECYCLE",
+    "EMAIL_MARKETING",
+    "FEEDBACK_AND_REFERRAL",
+    "GOOGLE_BUSINESS_PROFILE",
+    "SEARCH_DISCOVERABILITY",
+    "GENERATIVE_ENGINE_OPTIMISATION",
+    "PRESENCE_BUILDER",
+    "PRESENCE_REPAIR",
+    "BRAND_IDENTITY_KIT",
+    "VISUAL_AND_VIDEO_CONTENT",
+    "ADVANCED_CREATIVE_OPTIMIZATION",
+    "SCREENPLAY_AND_NARRATION",
+    "STORYBOARD_AND_PREVIEW",
+    "PRINT_AND_OFFLINE_COLLATERAL",
+    "QUARTERLY_STRATEGY_REVIEW",
+    "COMPETITIVE_INTELLIGENCE",
+    "CAMPAIGN_THEME_ENGINE",
+    "FIRST_PARTY_AUDIENCE_ACTIVATION",
+    "CREATOR_UGC_AND_REFERRAL",
+    "MARKET_RESEARCH_AND_MATURITY",
+    "AVAILABILITY_AND_TRAVEL_PLANNER",
+}  # WC-229: authored skill entries and shared-only entries, all draft
+EVERY = SIX | NEW
 HELD = sorted(SIX)
 WAIT = {
     "schemaVersion": 2, "reason": "r", "text": "Start with your Google listing so people can find you and call.", "evidenceRefs": ["e1"],
@@ -179,9 +217,14 @@ def ids(request: dict[str, Any], key: str = "expertise") -> list[str]:
 def test_the_six_admitted_assets_load_at_their_pinned_digests_and_the_rest_of_each_layer_is_never_read() -> None:
     index = real_index()
 
-    assert set(index.assets) == SIX and index.rejected == []
+    assert set(index.assets) == EVERY and index.rejected == []
     for skill, asset in index.assets.items():
-        layer = (DMA_LAYERS / f"{asset.layer.split('@')[0]}.l4.md").read_text(encoding="utf-8")
+        name = asset.layer.split("@")[0]
+        if name == "shared-only":
+            continue
+        layer = next(p for p in (DMA_LAYERS / f"{name}.l4.md", DMA_LAYERS / f"{name}.md") if p.exists()).read_text(
+            encoding="utf-8"
+        )
         assert asset.text == section_text(layer, "EXPERTISE") and asset.digest == digest_of(asset.text)
         assert asset.status == "DRAFT_NOT_REVIEWED" and len(asset.text) <= index.maximum_characters, skill
         # advice, not an execution contract: nothing from the output contract or the operations sections is in the consulted text
@@ -194,7 +237,7 @@ def test_an_asset_that_is_missing_changed_or_has_no_expertise_section_is_not_ser
     shutil.copy(INDEX_FILE, tmp_path / "index.json")
     layers = tmp_path / "layers"
     layers.mkdir()
-    for path in DMA_LAYERS.glob("skill_*.l4.md"):
+    for path in [*DMA_LAYERS.glob("skill_*.l4.md"), *DMA_LAYERS.glob("expertise_*.md")]:
         shutil.copy(path, layers / path.name)
     changed = layers / "skill_customer_profiling.l4.md"
     changed.write_text(
@@ -211,7 +254,7 @@ def test_an_asset_that_is_missing_changed_or_has_no_expertise_section_is_not_ser
         "LOCAL_LEAD_SOURCES": "NO_EXPERTISE_SECTION",
         "PAID_MEDIA_MANAGEMENT": "ASSET_MISSING",
     }
-    assert set(index.assets) == SIX - set(why)
+    assert set(index.assets) == EVERY - set(why)
     assert ExpertiseIndex.from_directory(tmp_path / "nothing.json", layers).assets == {}
 
 
@@ -594,19 +637,24 @@ def test_the_production_loader_serves_the_index_it_is_given_and_nothing_when_the
     declared = tmp_path / "declared"
     (declared / "skill-layers").mkdir(parents=True)
     shutil.copy(INDEX_FILE, declared / "skill-expertise.v1.json")
-    for path in DMA_LAYERS.glob("skill_*.l4.md"):
+    for path in [*DMA_LAYERS.glob("skill_*.l4.md"), *DMA_LAYERS.glob("expertise_*.md")]:
         shutil.copy(path, declared / "skill-layers" / path.name)
 
-    assert set(trial_planner_runtime._expertise(declared).assets) == SIX
+    assert set(trial_planner_runtime._expertise(declared).assets) == EVERY
     assert trial_planner_runtime._expertise(tmp_path / "absent") is None
 
 
-def test_the_dockerfile_copies_the_index_and_exactly_the_six_layers() -> None:
+def test_the_dockerfile_copies_the_index_the_six_layers_and_the_authored_expertise_files() -> None:
     dockerfile = (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8")
 
     assert "skill-expertise.v1.json" in dockerfile and "./agent-data/declared/skill-layers/" in dockerfile
+    assert "prompt-layers/expertise_*.md" in dockerfile
     for asset in real_index().assets.values():
-        assert f"{asset.layer.split('@')[0]}.l4.md" in dockerfile
+        name = asset.layer.split("@")[0]
+        if name.startswith("skill_"):
+            assert f"{name}.l4.md" in dockerfile
+        else:
+            assert name.startswith("expertise_") or name == "shared-only"
 
 
 # ---- the evaluation keeps the layers apart ---------------------------------------------------------------------------------------------------

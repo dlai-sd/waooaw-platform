@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from .owner_message import item, owner_message
+from .skill_comparison import comparison_rows
 from .skill_support_b import error_of, observation, plain
 from .skill_support_d import (
     NOT_AVAILABLE,
@@ -74,7 +75,7 @@ MAXIMUM_OBSERVATIONS = 2
 HORIZONS = {"WEEKLY": 7, "MONTHLY": 28}
 METRICS = ("sourced_enquiry_share",)
 POOLED_KEYS = frozenset({"relationshipId", "tenantId", "customerId", "clientId"})
-_PERIOD = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])$|^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$")
+_PERIOD = re.compile(r"\d{4}-(?:(?:0[1-9]|1[0-2])|W(?:0[1-9]|[1-4]\d|5[0-3]))")
 _QUESTION = re.compile(r"^[a-z_]{3,64}$")
 _METRIC = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
 _STABLE_ID = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
@@ -359,6 +360,7 @@ def _finish(payload: dict[str, Any], res: Results) -> dict[str, Any]:
     spend_rows = _spend_rows(facts, counts, window, as_of)
     rows.extend(spend_rows)
     rows.extend(_benchmark_rows(payload, index, withheld))
+    rows.extend(comparison_rows(ledger_groups["reconciliations"], index, as_of))
     spend_measured = any(row["value"] != NOT_MEASURED for row in spend_rows)
     decision = credit_decision(res.get("credit"))
     parsed = model_json(res.get("model")) if decision == "PROCEED" else None

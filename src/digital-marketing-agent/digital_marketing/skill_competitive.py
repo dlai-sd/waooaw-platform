@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from . import market_view
 from .owner_message import item, owner_message
 from .skill_support_b import (
     EvidenceMissingError,
@@ -69,6 +70,8 @@ TOOLS: dict[str, dict[str, bool]] = {
 # Sources the registry does not make selectable yet (pack C 14.1, 14.2): never requested, always named as not observable.
 NOT_OBSERVABLE = ("competitor.public", "meta.ad_library", "search.local_results")
 MEASURES = ("rating", "review_count")
+# What each measure is expressed in, so a fact can be judged for applicability by the market-view rules (WC229-R006).
+MEASURE_UNITS = {"rating": "STARS_5", "review_count": "COUNT"}
 GAP_METRIC = "enquiries_90d"
 QUARTER_DAYS = 90
 LADDER = (
@@ -321,6 +324,8 @@ def _start_reads(op: str) -> Callable[[dict[str, Any], Request], dict[str, Any] 
             "layers": layers,
             "language": plain(payload.get("language", "en"), 35) or "en",
             "asOf": plain(payload.get("asOf", ""), 40),
+            # the platform's observation record, when it served one: a side the record does not support is not compared (source fidelity)
+            **({"observationRecord": payload["observationRecord"]} if isinstance(payload.get("observationRecord"), dict) else {}),
             "ids": ids,
             "limits": limits,
             "competitors": competitors,
@@ -436,12 +441,42 @@ def _after_competitors(state: dict[str, Any], results: dict[str, dict[str, Any]]
     return _conclude({**state, "limits": limits}, comp, texts[:MAXIMUM_TEXTS])
 
 
+def _applicable(
+    measure: str, side: dict[str, Any], observed_at: Any, as_of: Any, rules: market_view.MarketRules, record: Any = None
+) -> bool:
+    """Whether one side of a comparison is still applicable evidence: dated, in a comparable unit and within what its measure allows (the market-view rules). A side
+    that is not is not compared and is not invented; without a date to judge against, nothing is changed."""
+    today = market_view._day(as_of)
+    if today is None:
+        return True
+    fact = {
+        "measure": measure,
+        "value": side.get("value"),
+        "unit": MEASURE_UNITS[measure],
+        "observedAt": observed_at,
+        "source": {"kind": "GOOGLE_LISTING", "ref": side.get("evidence")},
+    }
+    reasons = [
+        reason for reason in market_view.judge(fact, today, rules, record) if reason not in (market_view.NO_VALUE, market_view.NO_SOURCE)
+    ]
+    return not reasons
+
+
 def _findings(state: dict[str, Any], comp: dict[str, Any]) -> list[dict[str, Any]]:
     own = state["own"].get("place", {}).get("facts", {})
+    own_observed = state["own"].get("place", {}).get("observedAt")
+    rules = market_view.load_rules()
+    # The platform's observation record, when the caller served one: a side that the record does not support is not compared (source fidelity). Absent, nothing changes.
+    record = state.get("observationRecord") if isinstance(state.get("observationRecord"), dict) else None
     findings: list[dict[str, Any]] = []
     for entry in comp.values():
         for measure in MEASURES:
-            if measure in own and measure in entry["facts"]:
+            if (
+                measure in own
+                and measure in entry["facts"]
+                and _applicable(measure, entry["facts"][measure], entry["observedAt"], state.get("asOf"), rules, record)
+                and _applicable(measure, own[measure], own_observed or entry["observedAt"], state.get("asOf"), rules, record)
+            ):
                 try:
                     found = build_gap_finding(
                         measure,

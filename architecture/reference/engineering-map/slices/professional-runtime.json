@@ -467,6 +467,35 @@
    ]
   },
   {
+   "path": "src/professional-runtime/intelligence/assignment_recovery.py",
+   "sha": "6a2a5a8e86562507",
+   "lines": 141,
+   "symbols": [
+    "class Outcome:39",
+    "class State:47",
+    "def _dependants:58",
+    "def run:70",
+    "def _hold:132"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/capacity_plan.py",
+   "sha": "a1e2f91b253d637c",
+   "lines": 179,
+   "symbols": [
+    "class Limits:43",
+    "class Item:52",
+    "class Plan:61",
+    "def validate:85",
+    "def advance:119",
+    "def approval_binding:129",
+    "def approval_stands:133",
+    "def reallocate:138",
+    "def veto:156",
+    "def next_version:161"
+   ]
+  },
+  {
    "path": "src/professional-runtime/intelligence/composition.py",
    "sha": "742d8c12ad46245d",
    "lines": 164,
@@ -486,8 +515,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/continuity.py",
-   "sha": "3243b7930c152ce2",
-   "lines": 237,
+   "sha": "7bf15ea044ed3712",
+   "lines": 238,
    "symbols": [
     "class Continuity:34",
     "def _outcome_facts:59",
@@ -495,11 +524,33 @@
     "def _pending:88",
     "def _goal_payload:107",
     "def _pending_link:119",
-    "def read_continuity:131",
-    "def snapshot_from:179",
-    "def ledger_answer_from:197",
-    "def remembered:203",
-    "def recall_after_gap_share:219"
+    "def read_continuity:132",
+    "def snapshot_from:180",
+    "def ledger_answer_from:198",
+    "def remembered:204",
+    "def recall_after_gap_share:220"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/contribution.py",
+   "sha": "4e834457c8fe2ee4",
+   "lines": 114,
+   "symbols": [
+    "def _moment:27",
+    "def _number:37",
+    "def measurements:41",
+    "def observed_change:60",
+    "def contribution:82"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/correction_disclosure.py",
+   "sha": "e0130dae5123c6a5",
+   "lines": 82,
+   "symbols": [
+    "class Correction:16",
+    "def disclosures:27",
+    "def corrections_from_chain:55"
    ]
   },
   {
@@ -516,7 +567,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/domain_knowledge.py",
-   "sha": "6a1d39adf47c55e8",
+   "sha": "4f673438cbc91556",
    "lines": 420,
    "symbols": [
     "class Policy:45",
@@ -546,40 +597,43 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_model_port.py",
-   "sha": "b01c4b2fd47ba465",
-   "lines": 410,
+   "sha": "f1c44216f4b6b658",
+   "lines": 436,
    "symbols": [
-    "def requested_expertise:43",
-    "class ReasoningReservation:56",
-    "class LoopOff:82",
-    "class LocalSettler:86",
-    "class ReservationSettler:98",
-    "class ReasoningGeneration:103",
-    "def json_object:112",
-    "def _utc_now:121",
-    "class EmployedModelPort:125"
+    "def _skills_in_work:43",
+    "def requested_expertise:52",
+    "class ReasoningReservation:68",
+    "class LoopOff:98",
+    "class LocalSettler:102",
+    "class ReservationSettler:114",
+    "class ReasoningGeneration:119",
+    "def json_object:128",
+    "def _utc_now:137",
+    "class EmployedModelPort:141"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "d4df73f5ff1acb5c",
-   "lines": 1040,
+   "sha": "5b75bac497d82eac",
+   "lines": 1145,
    "symbols": [
-    "def owner_language:80",
-    "class LayerPins:92",
-    "class NoCostedSteps:137",
-    "class HeldSkills:157",
-    "class EmployedStopPort:193",
-    "class BpPolicyPort:248",
-    "class ScopeGeneration:259",
-    "def layer_aware_mint:272",
-    "class EmployedOutcome:289",
-    "class EmployedLoopRuntime:307",
-    "def _scalars:953",
-    "def _fact_lines:968",
-    "def _goal_lines:989",
-    "def _supporting_text:1009",
-    "def lines_text:1024"
+    "def owner_language:89",
+    "class LayerPins:101",
+    "class NoCostedSteps:154",
+    "class HeldSkills:174",
+    "class EmployedStopPort:210",
+    "class BpPolicyPort:265",
+    "class ScopeGeneration:276",
+    "def layer_aware_mint:289",
+    "class EmployedOutcome:306",
+    "class EmployedLoopRuntime:324",
+    "def _relationship_context:1029",
+    "def _scalars:1049",
+    "def _fact_lines:1064",
+    "def _goal_lines:1085",
+    "def _supporting_text:1105",
+    "def lines_text:1120",
+    "def _with_learning:1124"
    ]
   },
   {
@@ -608,27 +662,39 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_notice.py",
-   "sha": "b65072b4d85a3471",
-   "lines": 97,
+   "sha": "b94771e643a3595a",
+   "lines": 101,
    "symbols": [
     "def load_texts:23",
     "def compose:31",
     "class AlertTransport:46",
-    "class GoalEngagementNotifier:50"
+    "class GoalEngagementNotifier:52"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "56523ae667352333",
-   "lines": 289,
+   "sha": "300ebf4b236855bc",
+   "lines": 307,
    "symbols": [
     "class Wake:23",
     "class ProposedStep:36",
     "def _figure_word:84",
     "def _promise_word:90",
-    "class EngagementPolicy:114",
-    "class TrialEngagementPolicy:131",
-    "class EmployedEngagementPolicy:170"
+    "class EngagementPolicy:116",
+    "class TrialEngagementPolicy:133",
+    "class EmployedEngagementPolicy:172"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/expertise_applicability.py",
+   "sha": "05aa63e7b138dc34",
+   "lines": 94,
+   "symbols": [
+    "class AssetScope:21",
+    "class RelationshipContext:35",
+    "class Resolution:41",
+    "def not_applicable_reason:48",
+    "def resolve:65"
    ]
   },
   {
@@ -667,25 +733,25 @@
   },
   {
    "path": "src/professional-runtime/intelligence/goal_progress.py",
-   "sha": "a0dec0c4f4afb514",
-   "lines": 397,
+   "sha": "a38cbbf85934689a",
+   "lines": 415,
    "symbols": [
-    "def _numbers:49",
-    "def _number:58",
-    "def _ambiguous_number:66",
-    "def _moment:71",
-    "def _unit:79",
-    "def accept_outcome:83",
-    "def _reaches:117",
-    "def _definition:125",
-    "def _scoped:143",
-    "def _options:149",
-    "def _claims:174",
-    "def _value_of:196",
-    "def _own:200",
-    "def _read_one:204",
-    "def goal_focus:323",
-    "def availability_of:375"
+    "def _numbers:50",
+    "def _number:59",
+    "def _ambiguous_number:67",
+    "def _moment:72",
+    "def _unit:80",
+    "def accept_outcome:84",
+    "def _reaches:124",
+    "def _definition:132",
+    "def _scoped:150",
+    "def _options:156",
+    "def _claims:181",
+    "def _value_of:203",
+    "def _own:207",
+    "def _read_one:211",
+    "def goal_focus:341",
+    "def availability_of:393"
    ]
   },
   {
@@ -719,58 +785,101 @@
   },
   {
    "path": "src/professional-runtime/intelligence/learning.py",
-   "sha": "6ea250abf6bbee12",
-   "lines": 126,
+   "sha": "07d55f2047cb21ab",
+   "lines": 209,
    "symbols": [
-    "def _independent:26",
-    "def _own:35",
-    "def lessons_from_ledger:40",
-    "def corrections_from_facts:65",
-    "def citable_ids:91",
-    "def learned_from_check:99",
-    "def verified_citations:110"
+    "def _independent:28",
+    "def _own:37",
+    "def _standing_input:42",
+    "def lessons_with_standing:63",
+    "def lessons_from_ledger:103",
+    "def _same:108",
+    "def lesson_applies:112",
+    "def applicable_to_goals:133",
+    "def corrections_from_facts:145",
+    "def citable_ids:171",
+    "def learned_from_check:179",
+    "def verified_citations:190"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/lesson_assessment.py",
+   "sha": "e3a1f6bf4ec464a6",
+   "lines": 521,
+   "symbols": [
+    "class LearningRules:62",
+    "def load_rules:77",
+    "def _moment:121",
+    "def independent_evidence:133",
+    "def lesson_standing:165",
+    "def usable_lessons:220",
+    "def action_gate:234",
+    "class LessonApplication:252",
+    "def application_record:268",
+    "def _baseline_spread:306",
+    "def assess_improvement:327",
+    "def _served_measurement:382",
+    "def _served_application:409",
+    "def served_learning:450",
+    "def served_assessment:481"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/loop.py",
-   "sha": "9599d331222f53e1",
-   "lines": 165,
+   "sha": "14b228cf56f57c17",
+   "lines": 175,
    "symbols": [
     "def reservation_of:39",
     "def eligible_capabilities:51",
     "def employed_wake:60",
-    "def build_employed_planner:73",
-    "class DigestingModel:122",
-    "def run_employed_turn:140"
+    "def employed_event_wake:74",
+    "def build_employed_planner:83",
+    "class DigestingModel:132",
+    "def run_employed_turn:150"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/measurement.py",
+   "sha": "106493710ab03564",
+   "lines": 158,
+   "symbols": [
+    "class Measurement:36",
+    "class Comparison:64",
+    "class Total:72",
+    "def current:83",
+    "def compare:98",
+    "def combine:120"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/numeric_support.py",
-   "sha": "789f62a3b3af9e87",
-   "lines": 273,
+   "sha": "29d64e5960bc72ff",
+   "lines": 275,
    "symbols": [
     "class Figure:75",
     "def _nouns:83",
     "def _counts_something:90",
-    "def figures:105",
-    "def _structural:138",
-    "def compatible:157",
-    "def _near:166",
-    "def derived:171",
-    "def _proposal_allowed:195",
-    "def _spend_cap:210",
-    "def _clauses:224",
-    "def explain_figures:228",
-    "def unsupported_figures:268"
+    "def figures:107",
+    "def _structural:140",
+    "def compatible:159",
+    "def _near:168",
+    "def derived:173",
+    "def _proposal_allowed:197",
+    "def _spend_cap:212",
+    "def _clauses:226",
+    "def explain_figures:230",
+    "def unsupported_figures:270"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/owner_points.py",
-   "sha": "dbf816eab4d9d7ff",
-   "lines": 71,
+   "sha": "18d62f4e4f4199e7",
+   "lines": 118,
    "symbols": [
-    "def _normal:28",
-    "def validate_owner_points:32"
+    "def _normal:31",
+    "def _quoted_numbers:35",
+    "def validate_figure:45",
+    "def validate_owner_points:70"
    ]
   },
   {
@@ -808,27 +917,27 @@
   },
   {
    "path": "src/professional-runtime/intelligence/proposal_executor.py",
-   "sha": "26a4956c6c4134df",
-   "lines": 63,
+   "sha": "a34904b116aed20f",
+   "lines": 92,
    "symbols": [
-    "class Applier:31",
-    "class ProposalExecutor:35"
+    "class Applier:32",
+    "class ProposalExecutor:38"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/reasoning_contract.py",
-   "sha": "36bf1f2f76d819a6",
-   "lines": 562,
+   "sha": "601e25d1ae134171",
+   "lines": 604,
    "symbols": [
-    "def detect_script:111",
-    "def reply_script:123",
-    "def owner_script_fact:130",
-    "def canonical_digest:142",
-    "class ContactTokens:149",
-    "class TurnInputs:195",
-    "def _need_state:235",
-    "class ReasoningRequestBuilder:240",
-    "def decision_schema:516"
+    "def detect_script:122",
+    "def reply_script:134",
+    "def owner_script_fact:141",
+    "def canonical_digest:153",
+    "class ContactTokens:160",
+    "class TurnInputs:206",
+    "def _need_state:248",
+    "class ReasoningRequestBuilder:253",
+    "def decision_schema:558"
    ]
   },
   {
@@ -841,17 +950,25 @@
   },
   {
    "path": "src/professional-runtime/intelligence/skill_expertise.py",
-   "sha": "099747a1f78157b3",
-   "lines": 289,
+   "sha": "360c2fa1eb22bb33",
+   "lines": 718,
    "symbols": [
-    "class ExpertiseAsset:54",
-    "class Consulted:65",
-    "class Signals:91",
-    "def section_text:101",
-    "def digest_of:112",
-    "def _words:116",
-    "def _hits:123",
-    "class ExpertiseIndex:129"
+    "def _level:54",
+    "def _cue_words:58",
+    "def _cues:62",
+    "def _mandatory_length:69",
+    "def _excerpt:78",
+    "class ExpertiseAsset:114",
+    "class ExpertisePack:130",
+    "class Consulted:148",
+    "class Signals:190",
+    "def section_text:200",
+    "def digest_of:211",
+    "def _words:215",
+    "def _hits:222",
+    "def _refusals:227",
+    "def _applicability:235",
+    "class ExpertiseIndex:286"
    ]
   },
   {
@@ -886,6 +1003,17 @@
    ]
   },
   {
+   "path": "src/professional-runtime/intelligence/standing_fence.py",
+   "sha": "18a0cea3d4bb2d39",
+   "lines": 40,
+   "symbols": [
+    "class StandingEffectRefused:18",
+    "def set_fence:26",
+    "def origin_dispatch:31",
+    "def revoked:36"
+   ]
+  },
+  {
    "path": "src/professional-runtime/intelligence/telemetry.py",
    "sha": "64db8933d0289faa",
    "lines": 234,
@@ -908,8 +1036,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/text_gate.py",
-   "sha": "27a1330f21bbe07c",
-   "lines": 514,
+   "sha": "a8a5a64f1ff72084",
+   "lines": 537,
    "symbols": [
     "def _has_structured_identifier:105",
     "class SemanticClassifier:121",
@@ -923,8 +1051,17 @@
    ]
   },
   {
+   "path": "src/professional-runtime/intelligence/trigger_lineage.py",
+   "sha": "d95a90052f9e96fa",
+   "lines": 35,
+   "symbols": [
+    "def trigger_identity:17",
+    "def follow_on_decision:26"
+   ]
+  },
+  {
    "path": "src/professional-runtime/intelligence/turn_knowledge.py",
-   "sha": "aee3e22153c7e44e",
+   "sha": "94acbe86f385d4c1",
    "lines": 181,
    "symbols": [
     "class ModelCall:45",
@@ -977,8 +1114,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/wiring.py",
-   "sha": "fa93974de94be8ed",
-   "lines": 384,
+   "sha": "852acba4bd32d46f",
+   "lines": 397,
    "symbols": [
     "def admitted_from_mandate:30",
     "def admitted_from_descriptor:36",
@@ -987,19 +1124,39 @@
     "def binding_from_envelope:74",
     "def is_fresh:112",
     "def ledger_from_snapshot:124",
-    "class SnapshotContextPort:155",
-    "class RuntimeKillSwitch:169",
-    "class UnservedContextPort:187",
-    "class LedgerClientPort:194",
-    "def context_reader:205",
-    "def ledger_reader:221",
-    "def activation_from_mandate:235",
-    "def verify_factory:250",
-    "def executor_factory:262",
-    "def skill_readiness_from_snapshot:276",
-    "def scoped_verified_from_snapshot:303",
-    "def pending_from_snapshot:321",
-    "def active_goal_served:336"
+    "class SnapshotContextPort:167",
+    "class RuntimeKillSwitch:181",
+    "class UnservedContextPort:199",
+    "class LedgerClientPort:206",
+    "def context_reader:217",
+    "def ledger_reader:233",
+    "def activation_from_mandate:247",
+    "def verify_factory:262",
+    "def executor_factory:274",
+    "def skill_readiness_from_snapshot:288",
+    "def scoped_verified_from_snapshot:315",
+    "def pending_from_snapshot:334",
+    "def active_goal_served:349"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intelligence/work_product_checks.py",
+   "sha": "4a717ee07670ddae",
+   "lines": 480,
+   "symbols": [
+    "class Finding:51",
+    "def _number:57",
+    "def _path:70",
+    "def _field:82",
+    "def _figure:86",
+    "def _fact:119",
+    "def _unit_of:123",
+    "def _strings:132",
+    "def _primary:144",
+    "def _body_key:151",
+    "def _body:159",
+    "def _payload_type:164",
+    "class WorkProductChecks:170"
    ]
   },
   {
@@ -1026,18 +1183,18 @@
   },
   {
    "path": "src/professional-runtime/main.py",
-   "sha": "e695a3c5bf93376e",
-   "lines": 1161,
+   "sha": "a57dc2584e923f0e",
+   "lines": 1163,
    "symbols": [
-    "def connect_temporal_client:71",
-    "def recover_temporal_worker:103",
-    "def lifespan:150",
-    "def require_conversation_execution_authorization:396",
-    "def _execution_problem_response:430",
-    "def canonical_openapi:434",
-    "def validation_error:1053",
-    "def http_error:1097",
-    "def health:1121"
+    "def connect_temporal_client:72",
+    "def recover_temporal_worker:104",
+    "def lifespan:151",
+    "def require_conversation_execution_authorization:397",
+    "def _execution_problem_response:432",
+    "def canonical_openapi:436",
+    "def validation_error:1055",
+    "def http_error:1099",
+    "def health:1123"
    ]
   },
   {
@@ -1098,6 +1255,20 @@
    ]
   },
   {
+   "path": "src/professional-runtime/observation/cadence.py",
+   "sha": "a9dbebc66b0a80d2",
+   "lines": 123,
+   "symbols": [
+    "class Target:28",
+    "class SourcePort:39",
+    "class LedgerPort:45",
+    "class Collected:54",
+    "def anomaly:61",
+    "class DailyCollector:76",
+    "def day_window:116"
+   ]
+  },
+  {
    "path": "src/professional-runtime/observation/executor.py",
    "sha": "0b194215a26884ea",
    "lines": 66,
@@ -1132,6 +1303,15 @@
    ]
   },
   {
+   "path": "src/professional-runtime/observation/gateway_source.py",
+   "sha": "5e4427dbff1dac5e",
+   "lines": 62,
+   "symbols": [
+    "class SourceUnavailable:24",
+    "class GatewaySourcePort:28"
+   ]
+  },
+  {
    "path": "src/professional-runtime/observation/registry.py",
    "sha": "7acca8127b0ef480",
    "lines": 102,
@@ -1140,6 +1320,17 @@
     "class SourceRow:51",
     "class RegistryRows:65",
     "class ObservationSourceRegistry:71"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/results_port.py",
+   "sha": "226cb618cd77bbd0",
+   "lines": 75,
+   "symbols": [
+    "def event_id:27",
+    "def evidence_id:35",
+    "def result_message:39",
+    "class PlatformLedgerPort:55"
    ]
   },
   {
@@ -1186,12 +1377,12 @@
   },
   {
    "path": "src/professional-runtime/planner_declaration.py",
-   "sha": "553079c977e85994",
-   "lines": 182,
+   "sha": "d431308a83d28e09",
+   "lines": 184,
    "symbols": [
     "class PlannerDeclarationInvalid:26",
     "class Capability:31",
-    "class PlannerDeclaration:48"
+    "class PlannerDeclaration:49"
    ]
   },
   {
@@ -1213,27 +1404,28 @@
   },
   {
    "path": "src/professional-runtime/proposal_applier.py",
-   "sha": "7c9de5e66c22434e",
-   "lines": 139,
+   "sha": "8c6af36b955e150e",
+   "lines": 180,
    "symbols": [
-    "class ProposalRefusedError:39",
-    "def envelope_digest:47",
-    "def idempotency_key:54",
-    "def to_artifact_proposal:59",
-    "class ArtifactGateway:93",
-    "class AppliedProposal:104",
-    "class ProposalApplier:113"
+    "class ProposalRefusedError:41",
+    "def envelope_digest:49",
+    "def idempotency_key:56",
+    "def canonical_proposal:61",
+    "def to_artifact_proposal:82",
+    "class ArtifactGateway:117",
+    "class AppliedProposal:128",
+    "class ProposalApplier:137"
    ]
   },
   {
    "path": "src/professional-runtime/real_work_gateway.py",
-   "sha": "2f35750f0356be8b",
-   "lines": 202,
+   "sha": "b2bc1ca57b3b0b1c",
+   "lines": 222,
    "symbols": [
-    "class RealWorkDeliveryError:29",
-    "def _refusal_code:33",
-    "def _artifact_payload:41",
-    "class BusinessPlatformRealWorkGateway:56"
+    "class RealWorkDeliveryError:30",
+    "def _refusal_code:34",
+    "def _artifact_payload:42",
+    "class BusinessPlatformRealWorkGateway:57"
    ]
   },
   {
@@ -1338,8 +1530,8 @@
   },
   {
    "path": "src/professional-runtime/routers/conversation_models.py",
-   "sha": "5309d0e1e25124fd",
-   "lines": 762,
+   "sha": "39d61ba9cf23649f",
+   "lines": 766,
    "symbols": [
     "class AliasModel:38",
     "class ExecutionTextV1:42",
@@ -1348,30 +1540,30 @@
     "class OperationalMandateV1:101",
     "class InductionContextV1:174",
     "class ReasoningReservationV1:274",
-    "class StartExecutionRequestV1:292",
-    "class BatchExecutionSourceV1:337",
-    "def batch_source_list_digest:352",
-    "class StartBatchExecutionRequestV1:380",
-    "class BatchExecutionReceiptV1:469",
-    "def _batch_shared_authority:481",
-    "class ProfessionalExecutionState:522",
-    "class ProfessionalExecutionCompletionReason:533",
-    "class ProfessionalExecutionV1:540",
-    "class ExecutionProblemCode:553",
-    "class ExecutionProblemDetail:566",
-    "class HealthResponse:575",
-    "class ProfessionalDeltaV1:582",
-    "class ProfessionalCardProposalV1:588",
-    "class ProfessionalEvidenceEventV1:598",
-    "class ProfessionalTerminalEventV1:603",
-    "class ProfessionalReconciliationEventV1:610",
-    "class ProfessionalHeartbeatV1:614",
-    "class ProfessionalSystemResponseV1:618",
-    "class ProfessionalOutputDeclaredV1:630",
-    "class ProfessionalExecutionEventV1:677",
-    "class OriginalConversationExecutionSourceV1:704",
-    "class ReconcileConversationExecutionRequestV1:716",
-    "class ConversationExecutionReconciliationV1:735"
+    "class StartExecutionRequestV1:296",
+    "class BatchExecutionSourceV1:341",
+    "def batch_source_list_digest:356",
+    "class StartBatchExecutionRequestV1:384",
+    "class BatchExecutionReceiptV1:473",
+    "def _batch_shared_authority:485",
+    "class ProfessionalExecutionState:526",
+    "class ProfessionalExecutionCompletionReason:537",
+    "class ProfessionalExecutionV1:544",
+    "class ExecutionProblemCode:557",
+    "class ExecutionProblemDetail:570",
+    "class HealthResponse:579",
+    "class ProfessionalDeltaV1:586",
+    "class ProfessionalCardProposalV1:592",
+    "class ProfessionalEvidenceEventV1:602",
+    "class ProfessionalTerminalEventV1:607",
+    "class ProfessionalReconciliationEventV1:614",
+    "class ProfessionalHeartbeatV1:618",
+    "class ProfessionalSystemResponseV1:622",
+    "class ProfessionalOutputDeclaredV1:634",
+    "class ProfessionalExecutionEventV1:681",
+    "class OriginalConversationExecutionSourceV1:708",
+    "class ReconcileConversationExecutionRequestV1:720",
+    "class ConversationExecutionReconciliationV1:739"
    ]
   },
   {
@@ -1559,6 +1751,18 @@
    ]
   },
   {
+   "path": "src/professional-runtime/scheduler/observation_daily.py",
+   "sha": "afa8156e759d3b4c",
+   "lines": 136,
+   "symbols": [
+    "class ObservationDailyRequest:37",
+    "class ObservationDailyOutcome:43",
+    "class TargetsPort:51",
+    "class ObservationDailyActivities:56",
+    "class ObservationDailyStarter:102"
+   ]
+  },
+  {
    "path": "src/professional-runtime/scheduler/owner_notice.py",
    "sha": "1a6df61b74c59e7b",
    "lines": 41,
@@ -1589,8 +1793,8 @@
   },
   {
    "path": "src/professional-runtime/scheduler/proactive.py",
-   "sha": "ae48b3b42e8ec7dc",
-   "lines": 195,
+   "sha": "1f0355b79ff6aebb",
+   "lines": 196,
    "symbols": [
     "class ProactiveWakeRequest:40",
     "class ProactiveWakeOutcome:46",
@@ -1598,8 +1802,8 @@
     "class EngagementNotifier:58",
     "class ProactiveActivities:63",
     "def _goals:143",
-    "def _goal_line:151",
-    "class ProactiveReviewStarter:155"
+    "def _goal_line:152",
+    "class ProactiveReviewStarter:156"
    ]
   },
   {
@@ -1614,14 +1818,14 @@
   },
   {
    "path": "src/professional-runtime/scheduler/runtime.py",
-   "sha": "e37f91e799603955",
-   "lines": 178,
+   "sha": "f4e70df856b14dda",
+   "lines": 197,
    "symbols": [
-    "class SchedulerRuntime:70",
-    "def policy_checks_enabled:79",
-    "def compose_scheduler:83",
-    "def build_scheduler_worker:151",
-    "def build_booking_store:170"
+    "class SchedulerRuntime:73",
+    "def policy_checks_enabled:84",
+    "def compose_scheduler:88",
+    "def build_scheduler_worker:165",
+    "def build_booking_store:189"
    ]
   },
   {
@@ -1745,6 +1949,26 @@
     "def _digest:33",
     "class WbeSpendClient:38",
     "class ChainSpendHook:172"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/standing_event_turns.py",
+   "sha": "71c41a645d0a89e2",
+   "lines": 266,
+   "symbols": [
+    "class StrictModel:42",
+    "class TriggerRecordV1:46",
+    "class ReservationV1:51",
+    "class StandingEventTurnRequest:58",
+    "class StandingEventTurnResult:70",
+    "def mandate_digest:78",
+    "def validation_code:92",
+    "def conclusion_of:118",
+    "class StandingTurnLedger:130",
+    "def _ledger:172",
+    "def _correlation:180",
+    "def start_standing_event_turn:185",
+    "def cancel_standing_event_turn:252"
    ]
   },
   {
@@ -2006,8 +2230,8 @@
   },
   {
    "path": "src/professional-runtime/trial_planner.py",
-   "sha": "46a78ad62b2f50a3",
-   "lines": 1514,
+   "sha": "aab9b6a6737b25cd",
+   "lines": 1520,
    "symbols": [
     "class TrialPlannerRecordInvalid:105",
     "def _namespace:109",
@@ -2031,17 +2255,17 @@
     "def score_default:412",
     "def _ask_order:461",
     "class AdmissionGate:465",
-    "class RunResult:641",
-    "class TurnPlanner:663",
-    "def _state_label:1467",
-    "def _source_label:1476",
-    "def assert_no_text_keys:1481"
+    "class RunResult:644",
+    "class TurnPlanner:666",
+    "def _state_label:1473",
+    "def _source_label:1482",
+    "def assert_no_text_keys:1487"
    ]
   },
   {
    "path": "src/professional-runtime/trial_planner_runtime.py",
-   "sha": "491ba05334105e87",
-   "lines": 1576,
+   "sha": "5941a2cf4379b990",
+   "lines": 1584,
    "symbols": [
     "class PlannerStateUnavailable:94",
     "class AsyncBridge:98",
@@ -2069,22 +2293,23 @@
     "def _bp_post:851",
     "def build_trial_planner_hook:892",
     "def _employed_loop:1052",
-    "def _expertise:1180",
-    "class WorkerPageReader:1191",
-    "def _turn_knowledge:1201",
-    "def skill_lines_from:1239",
-    "def _credit_guard:1246",
-    "def _signed_call:1275",
-    "def _observation_routes:1291",
-    "def _pass_source:1309",
-    "def _trial_observation_handler:1341",
-    "def alert_transport_for:1378",
-    "def _real_spend:1409",
-    "def _real_observation:1439",
-    "def _model:1464",
-    "def reader_timeout:1495",
-    "def reader_settings:1506",
-    "def _reader:1522"
+    "def _work_checks:1181",
+    "def _expertise:1188",
+    "class WorkerPageReader:1199",
+    "def _turn_knowledge:1209",
+    "def skill_lines_from:1247",
+    "def _credit_guard:1254",
+    "def _signed_call:1283",
+    "def _observation_routes:1299",
+    "def _pass_source:1317",
+    "def _trial_observation_handler:1349",
+    "def alert_transport_for:1386",
+    "def _real_spend:1417",
+    "def _real_observation:1447",
+    "def _model:1472",
+    "def reader_timeout:1503",
+    "def reader_settings:1514",
+    "def _reader:1530"
    ]
   },
   {
@@ -2190,16 +2415,16 @@
   },
   {
    "path": "src/professional-runtime/trial_tools.py",
-   "sha": "38ef5ae4ba1050d5",
-   "lines": 135,
+   "sha": "de94ce5bd307455f",
+   "lines": 137,
    "symbols": [
-    "class TrialToolSetInvalid:23",
-    "class OperationModeUnknownError:27",
-    "class OperationMode:32",
-    "class OperationModeSource:39",
-    "class TrialToolSet:45",
-    "class TrialDecision:75",
-    "class TrialToolPolicy:82"
+    "class TrialToolSetInvalid:25",
+    "class OperationModeUnknownError:29",
+    "class OperationMode:34",
+    "class OperationModeSource:41",
+    "class TrialToolSet:47",
+    "class TrialDecision:77",
+    "class TrialToolPolicy:84"
    ]
   },
   {
@@ -2232,6 +2457,16 @@
     "class CancellationSignal:39",
     "class ExecutionEventSignal:46",
     "class ConversationExecutionWorkflow:54"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/workflows/daily_observation_workflow.py",
+   "sha": "2b7e8bf9d9f9b7f7",
+   "lines": 96,
+   "symbols": [
+    "class DailyObservationInput:29",
+    "def observation_workflow_id:36",
+    "class DailyObservationWorkflow:41"
    ]
   },
   {
@@ -4192,8 +4427,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_engagement_policy.py",
-   "sha": "8eef960139051c4d",
-   "lines": 132,
+   "sha": "14f509eb2f76f8f0",
+   "lines": 179,
    "symbols": [
     "def wake:35",
     "def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second:46",
@@ -4204,7 +4439,11 @@
     "def test_the_employed_capability_must_have_declared_tools_and_an_eligible_skill_and_need_not_be_trial_safe:89",
     "def test_the_employed_text_check_covers_the_customer_words_only_and_fails_closed:102",
     "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:115",
-    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128"
+    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128",
+    "def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage:134",
+    "def test_a_stricter_caller_control_can_narrow_the_declared_continuity_set:148",
+    "def test_a_reservation_carries_its_mode_unknown_modes_are_refused_and_an_absent_mode_is_the_ordinary_one:160",
+    "def test_a_declared_continuity_capability_is_admitted_in_the_bounded_mode_and_an_undeclared_one_is_not:171"
    ]
   },
   {
@@ -4425,7 +4664,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_pii_minimisation.py",
-   "sha": "44b1198d1aa9323a",
+   "sha": "2d817bc6d643cbbe",
    "lines": 155,
    "symbols": [
     "def build:37",
@@ -4870,7 +5109,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc227_capability_discovery.py",
-   "sha": "6eeff90d2b8e2725",
+   "sha": "d87a6fd04860c707",
    "lines": 138,
    "symbols": [
     "def build:34",
@@ -5344,19 +5583,19 @@
   },
   {
    "path": "tests/professional-runtime/test_wc228_knowledge_sink.py",
-   "sha": "04c7e75150cc2592",
-   "lines": 75,
+   "sha": "2066e188f4e461c6",
+   "lines": 77,
    "symbols": [
     "class Client:28",
-    "def fact:39",
-    "def test_the_body_is_the_closed_shape_with_no_tenant_or_relationship_and_the_claim_key_as_idempotency_key:51",
-    "def test_a_replay_is_stored_and_any_refusal_conflict_or_missing_route_is_not:64",
-    "def test_the_route_matches_the_platform_grant:73"
+    "def fact:41",
+    "def test_the_body_is_the_closed_shape_with_no_tenant_or_relationship_and_the_claim_key_as_idempotency_key:53",
+    "def test_a_replay_is_stored_and_any_refusal_conflict_or_missing_route_is_not:66",
+    "def test_the_route_matches_the_platform_grant:75"
    ]
   },
   {
    "path": "tests/professional-runtime/test_wc228_layer_spend.py",
-   "sha": "d09de484663c77ee",
+   "sha": "5abb991ced240c9a",
    "lines": 73,
    "symbols": [
     "class TwoModels:18",
@@ -5528,6 +5767,286 @@
     "def test_the_step_does_not_run_without_the_pin_the_declaration_switch_or_a_goal_reading:123",
     "def test_knowledge_already_held_is_not_acquired_again:134",
     "def test_an_unsupported_claim_is_not_stored_or_used_and_a_failing_or_stopped_model_leaves_the_turn_unchanged:142"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_assignment_composition.py",
+   "sha": "85f98e27e7dfb2f8",
+   "lines": 52,
+   "symbols": [
+    "def load:17",
+    "def declaration:32",
+    "def test_the_declared_steps_of_every_assignment_form_a_runnable_workstream_that_fits_in_a_run_and_the_undeclared_ones_are_named:41"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_assignment_recovery.py",
+   "sha": "80fb04b386bf46b4",
+   "lines": 114,
+   "symbols": [
+    "def done:17",
+    "def test_every_assignment_is_the_composition_the_specification_states_over_capabilities_that_exist:21",
+    "def test_a_month_of_organic_marketing_with_a_failed_image_scan_proposes_a_text_only_item_and_continues:30",
+    "def test_an_uncertain_publication_is_reconciled_first_holds_its_dependants_and_is_never_retried_or_believed_done_without_a_receipt:38",
+    "def test_fill_capacity_with_capacity_unknown_asks_once_and_holds_acquisition:70",
+    "def test_a_clinical_complaint_is_handed_to_the_owner_and_the_assignment_stops:78",
+    "def test_an_unapproved_offer_holds_the_calendar_and_everything_after_it:83",
+    "def test_a_quarterly_review_with_too_little_history_is_inconclusive_and_the_plan_is_unchanged:88",
+    "def test_an_unlisted_failure_still_holds_its_dependants_with_the_reason_and_an_unknown_step_is_refused:93",
+    "def test_assignments_are_advisory_no_planner_or_loop_module_reads_them_and_no_intelligence_module_names_a_model_provider:105"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_audience_eligibility_fact.py",
+   "sha": "91c46b38a3a84289",
+   "lines": 22,
+   "symbols": [
+    "def test_the_served_eligible_count_is_an_observed_fact_with_its_counts_and_no_contact:15"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_capability_inventory.py",
+   "sha": "5ec7552b59d65e99",
+   "lines": 42,
+   "symbols": [
+    "def test_the_inventory_has_the_26_rows_of_the_specification_in_order_and_each_is_complete:16",
+    "def test_every_payload_type_a_row_names_exists_unless_the_row_says_it_is_new:25",
+    "def test_no_standing_rule_is_granted_and_a_target_row_states_what_it_waits_for:31",
+    "def test_the_declaration_equals_the_inventory_for_what_is_declared_and_declares_nothing_else:36"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_capacity_plan.py",
+   "sha": "440750496a84e55e",
+   "lines": 121,
+   "symbols": [
+    "def plan_of:40",
+    "def test_ct_p01_a_plan_over_the_pool_below_the_reserve_or_using_an_unavailable_capability_is_refused_with_a_closed_reason_and_stays_a_draft:49",
+    "def test_a_valid_plan_moves_through_the_legal_states_only:66",
+    "def test_ct_p02_a_reallocation_of_25_percent_is_applied_and_of_30_percent_needs_approval_and_an_external_effect_always_does:77",
+    "def test_ct_p03_a_vetoed_activity_does_not_come_back_and_the_reserve_and_experiment_cap_hold:94",
+    "def test_ct_p04_corrected_evidence_is_a_new_version_the_old_one_stays_and_an_approval_binds_the_exact_version:102",
+    "def test_ct_p05_stated_conditions_on_the_synthetic_fixtures_and_a_full_business_buys_no_acquisition_work:112"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_contribution.py",
+   "sha": "94973bbd3c434ebc",
+   "lines": 70,
+   "symbols": [
+    "def row:13",
+    "def test_a_change_is_reported_only_between_comparable_windows_and_names_its_evidence:29",
+    "def test_legacy_results_are_ignored_and_counted_never_compared:36",
+    "def test_a_change_without_a_preceding_action_is_not_a_contribution_and_an_association_is_not_causal:42",
+    "def test_no_change_or_an_incomparable_one_has_no_contribution:52",
+    "def test_the_runtime_reads_the_shared_served_ledger_contract:58"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_daily_collection.py",
+   "sha": "f2cd7f89ed36a942",
+   "lines": 83,
+   "symbols": [
+    "class Source:15",
+    "class Ledger:26",
+    "def test_a_day_is_collected_once_recorded_with_its_receipt_and_nothing_can_call_a_model_or_message_the_owner:41",
+    "def test_an_unusual_value_is_flagged_only_against_a_history_that_gives_a_scale:53",
+    "def test_a_missing_value_is_recorded_missing_never_zero_and_a_down_source_or_unacknowledged_record_stays_pending:62",
+    "def test_cumulative_and_unique_metrics_are_not_collected_per_day_and_the_window_is_one_whole_day:75"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_economics_planes.py",
+   "sha": "03f64849c3534086",
+   "lines": 81,
+   "symbols": [
+    "def test_the_two_planes_share_no_term_and_the_hire_fee_is_the_only_crossing:19",
+    "def test_no_commercial_plane_term_appears_in_any_customer_facing_payload_schema:24",
+    "def test_no_customer_plane_module_mentions_a_commercial_plane_term_or_imports_a_commercial_module:30",
+    "def test_the_commercial_plane_does_not_import_the_customer_plane:45",
+    "def test_no_customer_plane_line_applies_a_sixty_percent_margin_threshold:60",
+    "def test_the_customer_envelope_takes_only_customer_figures_and_its_result_does_not_change_kind_across_the_internal_threshold:67"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_event_run.py",
+   "sha": "fa8ef2bc8a169167",
+   "lines": 38,
+   "symbols": [
+    "def test_an_observation_triggered_turn_runs_the_same_loop_records_who_started_it_and_says_nothing_to_the_owner:21",
+    "def test_an_unknown_trigger_kind_is_refused_before_anything_is_asked:33"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_event_triggers.py",
+   "sha": "36147bb30eb4c4bf",
+   "lines": 73,
+   "symbols": [
+    "def build:17",
+    "def test_every_closed_kind_makes_an_employed_wake_that_is_not_an_owner_turn_and_an_unknown_kind_or_an_owner_turn_is_refused:24",
+    "def test_the_request_names_the_trigger_as_a_closed_kind_and_a_record_id_and_without_one_it_is_unchanged:34",
+    "def test_the_planner_hands_the_model_the_trigger_only_for_a_wake_that_is_not_an_owner_turn:43",
+    "def _contexts:69"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_gateway_source.py",
+   "sha": "7a46461f7914eb71",
+   "lines": 51,
+   "symbols": [
+    "class Gateway:18",
+    "def port:27",
+    "def test_the_metric_is_read_through_the_gateway_as_a_plain_number_with_its_evidence_as_the_receipt:32",
+    "def test_a_boolean_text_or_absent_metric_is_a_missing_value_never_a_number_or_zero:38",
+    "def test_a_read_that_did_not_happen_keeps_the_day_pending_and_a_good_read_is_recorded_on_the_platforms_receipt:44"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_lesson_applicability.py",
+   "sha": "97ee8f112be355d0",
+   "lines": 55,
+   "symbols": [
+    "def lesson:16",
+    "def test_a_lesson_applies_only_under_the_same_goal_revision_metric_unit_and_population:20",
+    "def test_nothing_is_assumed_for_what_the_goal_does_not_state_and_a_lesson_without_identity_never_applies_to_a_goal:26",
+    "def test_with_an_active_goal_only_matching_lessons_are_kept_and_the_rest_are_counted_and_with_no_goal_nothing_is_filtered:33",
+    "def test_the_identity_travels_from_the_served_snapshot_to_the_runtime_lesson_and_is_never_invented:41"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_lesson_assessment.py",
+   "sha": "c845741ee44e1043",
+   "lines": 361,
+   "symbols": [
+    "def _lesson:17",
+    "def _m:29",
+    "def _application:34",
+    "def _outcome:51",
+    "def test_a_confirmed_independent_performance_lesson_is_usable:56",
+    "def _row:60",
+    "def test_independence_comes_from_structured_records_replays_and_overlapping_windows_count_once:75",
+    "def test_an_outcome_whose_independence_cannot_be_established_is_unknown_never_counted:81",
+    "def test_wording_never_decides_identity_or_independence:92",
+    "def test_a_lesson_whose_kind_the_ledger_does_not_record_is_usable_but_not_called_a_performance_finding:100",
+    "def test_a_causal_claim_with_no_established_independence_is_unknown_not_counted:105",
+    "def test_an_owner_preference_is_never_performance_evidence:112",
+    "def test_two_edits_do_not_establish_a_causal_rule_and_three_outcomes_still_do_not_without_a_causal_basis:117",
+    "def test_the_thresholds_are_data_and_the_proposed_ones_are_marked_unapproved:127",
+    "def test_a_rule_that_is_missing_or_out_of_range_is_an_error_not_a_quiet_default:135",
+    "def test_an_unreconciled_outcome_cannot_become_a_confirmed_lesson:146",
+    "def test_a_contradicted_lesson_is_withheld_and_marked_for_retest_not_kept:151",
+    "def test_missing_attribution_asks_for_an_investigation:157",
+    "def test_expired_or_erased_evidence_is_not_reused:170",
+    "def test_withheld_lessons_are_explained_not_dropped:174",
+    "def test_capacity_consent_entitlement_and_margin_each_block_a_promising_action_and_absence_blocks:179",
+    "def test_a_lesson_not_in_the_request_cannot_be_applied:194",
+    "def test_a_citation_alone_is_never_an_improvement:199",
+    "def test_later_independent_outcomes_beating_the_baseline_spread_are_improved_but_never_causal:204",
+    "def test_a_change_inside_the_baseline_spread_is_no_clear_change_and_a_fall_is_worse:209",
+    "def test_a_different_population_context_goal_revision_or_a_non_independent_or_earlier_outcome_is_inconclusive:227",
+    "def test_a_missing_context_is_never_assumed_equal_and_an_unexecuted_application_demonstrates_nothing:232",
+    "def test_the_method_is_named_by_the_rules_and_an_unknown_one_is_inconclusive_not_guessed:248",
+    "def test_without_a_baseline_spread_or_enough_outcomes_there_is_no_verdict_of_improvement:259",
+    "def test_the_runtime_serves_only_lessons_that_stand_and_counts_the_withheld_with_reasons:266",
+    "def _served:288",
+    "def test_served_application_facts_become_one_closed_word_for_the_reasoner:312",
+    "def test_the_platform_today_serves_no_context_or_execution_so_nothing_is_demonstrated_from_it:319",
+    "def test_retrieval_application_execution_outcome_and_improvement_are_separate_stages_from_separate_facts:328",
+    "def test_the_stages_are_not_a_prescribed_sequence_an_outcome_without_execution_is_observed_not_demonstrated:340",
+    "def test_a_lesson_never_applied_or_with_unwhole_facts_says_nothing:347",
+    "def test_the_reasoner_sees_the_word_and_never_the_raw_facts_or_an_unknown_word:354"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_measurement.py",
+   "sha": "974dd64d13e5ccbe",
+   "lines": 134,
+   "symbols": [
+    "def week:26",
+    "def test_two_measurements_compare_only_when_they_are_the_same_thing_over_equal_intervals:41",
+    "def test_a_difference_in_unit_population_kind_interval_length_or_a_missing_value_is_not_comparable_and_says_why:60",
+    "def test_a_correction_replaces_the_value_it_corrects_and_a_retraction_is_missing_not_zero:67",
+    "def test_a_total_over_disjoint_incremental_intervals_is_the_sum_and_a_gap_is_named_not_filled_with_zero:75",
+    "def test_cumulative_and_unique_counts_are_never_summed_and_overlapping_or_mixed_measurements_are_refused:84",
+    "def test_an_interval_that_ends_before_it_starts_or_a_nan_value_cannot_be_a_measurement:96",
+    "def test_an_outcome_counts_for_a_goal_only_on_the_same_population_and_kind_of_count_when_both_say_them:103"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_observation_daily.py",
+   "sha": "06f7f9851c115d12",
+   "lines": 108,
+   "symbols": [
+    "class Barrier:23",
+    "class Targets:33",
+    "class Source:41",
+    "class Ledger:50",
+    "def activities:58",
+    "def wake:63",
+    "def test_the_wake_is_off_by_default_halted_by_the_stop_fence_and_unavailable_without_a_barrier:67",
+    "def test_with_no_targets_nothing_is_collected_and_with_targets_the_previous_whole_utc_day_is_collected_once:74",
+    "def test_there_is_no_model_or_owner_message_path_and_the_workflow_wakes_once_a_day_on_the_relationship_id:81",
+    "def test_the_starter_starts_one_workflow_per_relationship_and_a_repeat_or_a_missing_client_is_safe:88"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_observation_results_port.py",
+   "sha": "0ce784ef9e801403",
+   "lines": 63,
+   "symbols": [
+    "class Source:19",
+    "def test_the_message_is_the_one_the_platform_intake_accepts_and_the_same_day_is_one_event:24",
+    "def test_a_value_is_recorded_only_on_the_platforms_receipt_and_a_refusal_or_outage_stays_pending:32",
+    "def test_a_missing_value_is_not_sent_and_with_no_history_reader_no_anomaly_is_flagged:45",
+    "def test_the_shared_fixture_equals_the_message_built_now_so_both_cores_read_the_same_record:56"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_standing_event_turns.py",
+   "sha": "f1363ed80b426c08",
+   "lines": 350,
+   "symbols": [
+    "def mandate:25",
+    "def payload:78",
+    "def code:99",
+    "def test_a_well_formed_dispatch_is_accepted:103",
+    "def test_anything_business_platform_did_not_sign_or_beyond_reading_and_proposing_is_refused:122",
+    "def test_conclusion_is_no_action_only_when_nothing_was_produced:129",
+    "class Loop:136",
+    "def client:150",
+    "def send:170",
+    "def test_the_route_runs_the_existing_loop_with_the_first_record_as_the_wake_and_reports_the_spend:181",
+    "def test_a_changed_body_for_a_known_dispatch_conflicts_and_a_refused_dispatch_runs_nothing:200",
+    "def test_a_cancelled_dispatch_is_not_reported_as_done_but_its_spend_is_reported:215",
+    "def test_without_a_loop_the_turn_fails_closed:229",
+    "def test_the_shared_fixture_the_business_platform_sends_is_accepted_by_the_runtime_model_and_digest:234",
+    "def test_the_fence_stops_proposal_registration_for_a_revoked_turn_and_never_touches_other_turns:244",
+    "def test_a_cancel_that_arrives_while_the_loop_runs_fences_its_effects:270",
+    "def _gateway:292",
+    "def test_an_autonomous_turn_names_its_dispatch_on_each_artifact_and_other_turns_do_not:308",
+    "def test_a_business_platform_refusal_is_the_authority_even_when_no_cancel_arrived:333"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc229_trigger_lineage.py",
+   "sha": "065241b7bf3401a9",
+   "lines": 31,
+   "symbols": [
+    "def test_identity_ignores_order_and_repeats_and_changes_with_content:9",
+    "def test_follow_on_needs_new_evidence_and_respects_the_safety_ceiling:17",
+    "def test_identity_equals_the_shared_cross_core_fixture:25"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc231_correction_disclosure.py",
+   "sha": "5971f2662d5e2ece",
+   "lines": 51,
+   "symbols": [
+    "def _correction:10",
+    "def test_a_figure_the_owner_was_shown_is_disclosed_with_the_old_and_new_value_and_the_reason:14",
+    "def test_a_figure_never_shown_is_not_disclosed:29",
+    "def test_a_correction_is_disclosed_once_and_never_with_an_invented_reason:34",
+    "def test_corrections_are_read_only_from_a_complete_chain_record:39"
    ]
   },
   {

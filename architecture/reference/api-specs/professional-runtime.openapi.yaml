@@ -505,6 +505,60 @@ paths:
         "400": { $ref: "#/components/responses/ExecutionInvalidRequest" }
         "503": { $ref: "#/components/responses/ExecutionUnavailable" }
 
+  /api/v1/internal/relationships/{relationshipId}/standing-event-turns:
+    post:
+      tags: [Internal]
+      summary: Run one autonomous event turn under the customer's standing authority
+      description: |
+        BP-only. Business Platform alone starts an autonomous turn (ADR-074 Amendment 2): it holds the standing authority, claims the trigger records, obtains the
+        Constitutional Engine admission of EMPLOYED_EVENT_TURN, signs a STANDING_EVENT_REASONING mandate limited to reading and proposing, and reserves the turn
+        allowance. PR validates what it was handed, runs the existing employed loop with a trigger, and reports a conclusion and the reasoning spend. It issues no
+        mandate, reservation or approval. A repeated dispatchId returns the first outcome.
+      operationId: startStandingEventTurn
+      x-internal: true
+      security:
+        - ServiceBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandingEventTurnRequestV1"
+      responses:
+        "200":
+          description: Turn concluded (or the first outcome replayed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandingEventTurnResultV1"
+        "400": { $ref: "#/components/responses/ExecutionInvalidRequest" }
+        "401": { $ref: "#/components/responses/ExecutionUnauthorized" }
+        "409": { $ref: "#/components/responses/ExecutionConflict" }
+        "503": { $ref: "#/components/responses/ExecutionUnavailable" }
+
+  /api/v1/internal/relationships/{relationshipId}/standing-event-turns/{dispatchId}:
+    delete:
+      tags: [Internal]
+      summary: Ask a running autonomous event turn to stop (standing authority paused or revoked)
+      operationId: cancelStandingEventTurn
+      x-internal: true
+      security:
+        - ServiceBearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - name: dispatchId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "202":
+          description: Cancellation recorded; spend that happened is still reported by the turn
+        "401": { $ref: "#/components/responses/ExecutionUnauthorized" }
+
   /api/v1/internal/relationships/{relationshipId}/workspace-controls:
     post:
       tags: [Internal]
@@ -1038,6 +1092,10 @@ components:
             paise: { type: integer, minimum: 1 }
             expiresAt: { type: string, format: date-time }
             executionRef: { type: string, format: uuid }
+            mode:
+              type: string
+              enum: [ACTIVE_BOUNDED, CONTINUITY_BOUNDED]
+              description: ADR-074 Amendment 1. CONTINUITY_BOUNDED when the allowance was reserved from the continuity component; absent means ACTIVE_BOUNDED.
 
     GoalStateV1:
       type: object
@@ -1415,6 +1473,58 @@ components:
         paidProviderFallback: { type: boolean, const: false }
         credentialUseAllowed: { type: boolean, const: false }
         externalActionsAllowed: { type: boolean, const: false }
+
+    StandingEventTurnRequestV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, dispatchId, mandate, reservation, triggerIdentity, records, lineageId, stage, authorityRevision]
+      properties:
+        schemaVersion: { type: string, const: "1.0" }
+        dispatchId: { type: string, format: uuid }
+        mandate: { $ref: "#/components/schemas/OperationalMandateV1" }
+        reservation:
+          type: object
+          additionalProperties: false
+          required: [id, paise, expiresAt, executionRef]
+          properties:
+            id: { type: string, format: uuid }
+            paise: { type: integer, minimum: 1 }
+            expiresAt: { type: string, format: date-time }
+            executionRef: { type: string, format: uuid }
+        triggerIdentity: { type: string, pattern: '^sha256:[0-9a-f]{64}$' }
+        records:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, ref]
+            properties:
+              kind: { type: string, enum: [OBSERVATION_RESULT, EXECUTION_RESULT, BUSINESS_EVENT, LEARNED_EVIDENCE, SCHEDULER_TICK] }
+              ref: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_.:-]{3,63}$' }
+        lineageId: { type: string, minLength: 1, maxLength: 100 }
+        stage: { type: integer, minimum: 0 }
+        authorityRevision: { type: integer, minimum: 1 }
+
+    StandingEventTurnResultV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, dispatchId, conclusion]
+      properties:
+        schemaVersion: { type: string, const: "1.0" }
+        dispatchId: { type: string, format: uuid }
+        conclusion: { type: string, enum: [COMPLETED, NO_ACTION_REQUIRED, FAILED] }
+        code: { type: [string, 'null'] }
+        reasoningSpend:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [units, estimatedPaise, modelCalls, turnRef]
+          properties:
+            units: { type: integer, minimum: 0 }
+            estimatedPaise: { type: integer, minimum: 0 }
+            modelCalls: { type: integer, minimum: 0 }
+            turnRef: { type: string, minLength: 1, maxLength: 128 }
 
     PrRelationshipTrialStartResultV1:
       type: object

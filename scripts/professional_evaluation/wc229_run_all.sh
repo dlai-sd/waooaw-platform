@@ -12,7 +12,7 @@ run() {
     docker run -i --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=scripts -v "$root:/workspace" -w /workspace "$image" "$@"
 }
 failed=0
-for module in wc229_traceability wc229_csa_register wc229_cba_model wc229_workstream_map wc229_dependency_graph wc229_founder_package; do
+for module in wc229_traceability wc229_csa_register wc229_cba_model wc229_workstream_map wc229_dependency_graph wc229_strategic_plan wc229_adr_acceptance wc229_founder_package wc229_expertise_index wc229_expertise_coverage wc229_capability_inventory wc229_capability_availability; do
     echo "== $module $mode"
     run python -m "professional_evaluation.$module" "$mode" || failed=1
 done

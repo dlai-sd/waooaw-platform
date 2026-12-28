@@ -550,7 +550,8 @@ public static class TrialPassRegistration
                     provider.GetRequiredService<ITrialPassLayers>(),
                     provider.GetRequiredService<IReasoningMandates>(),
                     provider.GetRequiredService<IReasoningPassUsage>(),
-                    provider.GetService<ILogger<BillingReasoningReservations>>()
+                    provider.GetService<ILogger<BillingReasoningReservations>>(),
+                    provider.GetService<PlatformNotices.IPlatformNotices>()
                 )
                 : new NoReasoningReservations()
         );

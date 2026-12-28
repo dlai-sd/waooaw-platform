@@ -93,7 +93,8 @@ public sealed class PublicationService(
     PublicationOptions options,
     TimeProvider clock,
     PublicationTiming? timing = null,
-    ILogger<PublicationService>? logger = null
+    ILogger<PublicationService>? logger = null,
+    Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder? executions = null
 ) : IPublicationService
 {
     private static readonly JsonElement NoAssets = JsonDocument.Parse("[]").RootElement.Clone();
@@ -562,6 +563,15 @@ public sealed class PublicationService(
             verifiedAt
         );
         await RecordTimelineAsync(request, context, published, ct);
+        // The provider's own receipt is verified: the approved work was actually executed, which is what a lesson application waits for.
+        if (executions is not null)
+            await executions.RecordAsync(
+                request.TenantId,
+                request.RelationshipId,
+                context.ArtifactId,
+                "verified:" + (published.ReceiptDigest ?? published.IntentId.ToString("N")),
+                ct
+            );
         return OutcomeOf(published);
     }
 

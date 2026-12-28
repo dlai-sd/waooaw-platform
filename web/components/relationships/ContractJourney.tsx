@@ -126,6 +126,7 @@ export function ContractJourney({ relationshipId, journey }: Props) {
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(journey?.acceptanceState === 'ACCEPTED');
+  const [delegate, setDelegate] = useState(false);
   const [checkout, setCheckout] = useState<CheckoutOutcome | null>(null);
   const idempotencyKeys = useRef<Record<string, string>>({});
   if (!journey) return null;
@@ -219,6 +220,7 @@ export function ContractJourney({ relationshipId, journey }: Props) {
         version: journey?.version,
         contractHash: journey?.contractHash,
         idempotencyKey,
+        ...(action === 'accept' ? { delegatedAutonomy: delegate } : {}),
         commercialOutcomeKind: checkout?.outcomeKind === 'FULLY_DISCOUNTED' ? 'ZERO_PRICE_SATISFIED' : undefined,
         ...(checkout?.outcomeKind === 'CAPTURED' ? { commercialOutcomeKind: 'CAPTURED' } : {}),
         commercialOutcomeReference: checkout?.commercialOutcomeReference,
@@ -379,6 +381,16 @@ export function ContractJourney({ relationshipId, journey }: Props) {
           >
             Complete paid activation
           </button>
+        </section>
+      )}
+      {!accepted && (
+        <section className="delegated-autonomy-choice" aria-labelledby="delegated-autonomy-choice-title">
+          <h3 id="delegated-autonomy-choice-title">Optional: working on its own</h3>
+          <label>
+            <input type="checkbox" checked={delegate} onChange={(event) => setDelegate(event.target.checked)} />
+            Also let my professional start reasoning on its own when something new happens. It can read and suggest
+            only; it cannot publish, spend or approve. I can pause or switch this off at any time.
+          </label>
         </section>
       )}
       <fieldset className="decision-actions" aria-label="Contract decisions">

@@ -15,8 +15,11 @@ import re
 from collections.abc import Collection, Mapping
 from typing import Any
 
-KINDS = ("PREFERENCE", "CONSTRAINT", "CORRECTION")
+KINDS = ("PREFERENCE", "CONSTRAINT", "CORRECTION", "FIGURE")
 POINT_KEYS = frozenset({"kind", "quote", "targetKey"})
+FIGURE_KEYS = frozenset({"kind", "quote", "figureKey", "value", "unit"})
+FIGURE_UNITS = frozenset({"INR", "PERCENT", "COUNT"})
+_NUMBER_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?")
 MAXIMUM_POINTS = 3
 MINIMUM_QUOTE_CHARACTERS = 6
 MAXIMUM_QUOTE_CHARACTERS = 200  # the reasoner's fact-size limit: a longer statement is not a preference, it is a paragraph
@@ -29,18 +32,62 @@ def _normal(text: str) -> str:
     return " ".join(text.split())
 
 
-def validate_owner_points(raw: Any, *, owner_said: str, known_keys: Collection[str]) -> list[dict[str, str]]:
+def _quoted_numbers(quote: str) -> set[float]:
+    numbers: set[float] = set()
+    for token in _NUMBER_TOKEN.findall(quote):
+        try:
+            numbers.add(float(token.replace(",", "")))
+        except ValueError:
+            continue
+    return numbers
+
+
+def validate_figure(item: Mapping[str, Any], said: str, figures: Mapping[str, Collection[str]]) -> dict[str, Any] | None:
+    """A business figure the owner stated, as a typed point, or None. The key must be one the professional declares, the unit one that key allows, and the
+    number must be written in the owner's own words (so the model can state no figure the owner did not): nothing is inferred, converted or summed here."""
+    quote = item.get("quote")
+    key, value, unit = item.get("figureKey"), item.get("value"), item.get("unit")
+    if set(item) - FIGURE_KEYS or not isinstance(quote, str) or not isinstance(key, str) or not isinstance(unit, str):
+        return None
+    quote = _normal(quote)
+    full = f"figure.{key}"  # the owner point names the figure without the custody prefix; the platform adds it
+    if full not in figures or unit not in figures[full] or unit not in FIGURE_UNITS:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value or value in (float("inf"),):
+        return None
+    if (
+        not MINIMUM_QUOTE_CHARACTERS <= len(quote) <= MAXIMUM_QUOTE_CHARACTERS
+        or quote not in said
+        or _EMAIL.search(quote)
+        or _PHONE.search(quote)
+    ):
+        return None
+    if float(value) not in _quoted_numbers(quote):
+        return None
+    return {"kind": "FIGURE", "quote": quote, "basis": "EXPLICIT", "figureKey": key, "value": value, "unit": unit}
+
+
+def validate_owner_points(
+    raw: Any, *, owner_said: str, known_keys: Collection[str], figures: Mapping[str, Collection[str]] | None = None
+) -> list[dict[str, Any]]:
     """The points that are what the owner said. Anything else is dropped without a word: a bad point never affects the turn."""
     if not isinstance(raw, list):
         return []
     said = _normal(owner_said)
     keys = set(known_keys)
-    points: list[dict[str, str]] = []
+    points: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     for item in raw:
         if len(points) >= MAXIMUM_POINTS:
             break
-        if not isinstance(item, Mapping) or set(item) - POINT_KEYS or item.get("kind") not in KINDS:
+        if isinstance(item, Mapping) and item.get("kind") == "FIGURE":
+            figure = validate_figure(item, said, figures or {}) if figures else None
+            marker = ("FIGURE", f"{item.get('figureKey')}|{item.get('quote')}")
+            if figure is not None and marker not in seen:
+                seen.add(marker)
+                points.append(figure)
+            continue
+        if not isinstance(item, Mapping) or set(item) - POINT_KEYS or item.get("kind") not in KINDS[:3]:
             continue
         quote = item.get("quote")
         if not isinstance(quote, str):

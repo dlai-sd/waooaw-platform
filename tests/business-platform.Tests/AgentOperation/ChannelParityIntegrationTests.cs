@@ -647,6 +647,72 @@ public sealed class ChannelParityIntegrationTests
     }
 
     [Fact]
+    public async Task APlatformNoticeIsPlatformAuthoredFixedWordsPostedOncePerKeyAndTracedToItsCatalogueRow()
+    {
+        var rig = new ConversationRig();
+        await rig.StartAsync(null);
+        var notices = new Waooaw.BusinessPlatform.Services.PlatformNotices.PlatformNoticeService(
+            rig.Notice,
+            NullLogger<Waooaw.BusinessPlatform.Services.PlatformNotices.PlatformNoticeService>.Instance
+        );
+        const string kind = Waooaw
+            .BusinessPlatform
+            .Services
+            .PlatformNotices
+            .PlatformNoticeKinds
+            .AllowanceExhausted;
+
+        Assert.True(
+            await notices.PostOnceAsync(
+                ConversationRig.Tenant,
+                ConversationRig.Relationship,
+                kind,
+                "2026-12-28",
+                CancellationToken.None
+            )
+        );
+        Assert.True(
+            await notices.PostOnceAsync(
+                ConversationRig.Tenant,
+                ConversationRig.Relationship,
+                kind,
+                "2026-12-28",
+                CancellationToken.None
+            )
+        );
+        Assert.True(
+            await notices.PostOnceAsync(
+                ConversationRig.Tenant,
+                ConversationRig.Relationship,
+                kind,
+                "2026-12-29",
+                CancellationToken.None
+            )
+        );
+        Assert.False(
+            await notices.PostOnceAsync(
+                ConversationRig.Tenant,
+                ConversationRig.Relationship,
+                "NOT_A_NOTICE",
+                "2026-12-28",
+                CancellationToken.None
+            )
+        );
+
+        var messages = await rig.MessagesAsync();
+        Assert.Equal(2, messages.Count);
+        Assert.All(messages, message => Assert.Equal("SYSTEM", message.Actor));
+        Assert.All(messages, message => Assert.Equal("DISCLOSE_LIMITATION", message.DialogueAct));
+        var expected =
+            Waooaw.BusinessPlatform.Services.PlatformNotices.PlatformNoticeCatalogue.Find(kind)!;
+        Assert.All(messages, message => Assert.Contains(expected.Text[..40], message.ContentJson));
+        Assert.DoesNotContain(
+            messages,
+            message => message.ContentJson.Contains("unit", StringComparison.OrdinalIgnoreCase)
+        );
+    }
+
+    [Fact]
     public async Task ANoticeNeverBreaksTheCallerWhenNobodyCanReceiveIt()
     {
         var rig = new ConversationRig();

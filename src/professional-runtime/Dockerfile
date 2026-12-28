@@ -28,7 +28,11 @@ COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/domain-packs/ge
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/domain-guards/ ./agent-data/declared/domain-guards/
 # WC-228: the professional's admitted skill expertise: its index, and the instruction layers the index points at (only their EXPERTISE section is ever read).
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/skill-expertise.v1.json ./agent-data/declared/
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/work-product-checks.v1.json ./agent-data/declared/
 COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/prompt-layers/skill_customer_profiling.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_listings_and_citations.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_website_development.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_paid_advertising.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_account_setup_health.l4.md src/digital-marketing-agent/contracts/prompt-layers/skill_lead_sources.l4.md ./agent-data/declared/skill-layers/
+# WC-229 P1.9: the shared packs, archetype pack and skill entries authored as expertise (DRAFT_NOT_REVIEWED until a named domain reviewer admits them): the same
+# directory the index reads, so a file the index names is served only when its section digest matches the pin.
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/prompt-layers/expertise_*.md ./agent-data/declared/skill-layers/
 USER waooaw
 RUN python -c "import main"
 EXPOSE 5003 5443

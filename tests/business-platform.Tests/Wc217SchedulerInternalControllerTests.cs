@@ -27,7 +27,7 @@ public sealed class Wc217SchedulerInternalControllerTests(OwnerGatewayIdentityFi
     : IClassFixture<OwnerGatewayIdentityFixture>,
         IDisposable
 {
-    private static readonly DateOnly SlotDay = new(2026, 12, 5);
+    private static readonly DateOnly SlotDay = new(2026, 12, 1);
     private static readonly Guid Tenant = Harness.Tenant;
     private static readonly Guid Relationship = Harness.Relationship;
 
@@ -321,7 +321,7 @@ public sealed class Wc217SchedulerInternalControllerTests(OwnerGatewayIdentityFi
         var value = ValueOf(first);
         Assert.Equal("SCHEDULED", value.GetProperty("state").GetString());
         Assert.True(value.GetProperty("proposal").GetBoolean());
-        Assert.Equal("2026-12-05", value.GetProperty("date").GetString());
+        Assert.Equal("2026-12-01", value.GetProperty("date").GetString());
         Assert.Equal(
             value.GetProperty("itemId").GetGuid(),
             ValueOf(again).GetProperty("itemId").GetGuid()

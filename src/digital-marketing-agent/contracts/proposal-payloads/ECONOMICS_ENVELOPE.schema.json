@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ECONOMICS_ENVELOPE: deliverable of capability EC-04 (WC229-R007). The owner's marketing budget with the hire fee counted inside it, never beside it; what is left to spend; the owner's contribution per sale only from figures the owner stated; and no return promised. The customer contribution and the customer contribution margin (contribution as a percent of the price) are the customer's own and come only from figures they stated; WAOOAW's internal employment margin is a different thing, is never part of this payload and is never shown to the customer (Founder clarification 2026-12-28). An unknown figure stays unknown and the envelope says which.",
+  "type": "object",
+  "required": ["type", "budget", "fee", "spendable", "contributionPerSale", "contributionMarginPercent", "breakEvenSales", "baselineScenario", "returnPromise", "unknown", "evidence", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "ECONOMICS_ENVELOPE" },
+    "budget": { "type": ["number", "null"], "minimum": 0 },
+    "fee": { "type": ["number", "null"], "minimum": 0 },
+    "spendable": { "type": ["number", "null"] },
+    "contributionPerSale": { "type": ["number", "null"] },
+    "contributionMarginPercent": { "type": ["number", "null"] },
+    "breakEvenSales": { "type": ["integer", "null"], "minimum": 0 },
+    "baselineScenario": { "enum": ["COVERS_BUDGET", "DOES_NOT_COVER_BUDGET", "UNKNOWN"] },
+    "returnPromise": { "const": "NONE" },
+    "unknown": { "type": "array", "items": { "enum": ["BUDGET_UNKNOWN", "FEE_UNKNOWN", "PRICE_UNKNOWN", "COST_UNKNOWN", "BASELINE_UNKNOWN", "BUDGET_BELOW_FEE", "CONTRIBUTION_NOT_POSITIVE"] } },
+    "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

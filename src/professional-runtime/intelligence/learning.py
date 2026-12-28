@@ -11,9 +11,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 from intelligence.fact_classes import AUTHORITY, authority_of, key_of, moment, time_of
+from intelligence.lesson_assessment import lesson_standing
 
 INDEPENDENT = "INDEPENDENT"
 AGENT_STATED = "AGENT_STATED"
@@ -37,12 +39,38 @@ def _own(row: Mapping[str, Any], relationship_id: str) -> bool:
     return named is None or str(named) == relationship_id
 
 
-def lessons_from_ledger(answer: Mapping[str, Any], relationship_id: str, skill: str | None = None) -> list[dict[str, Any]]:
-    """`lessons[]` of the request from one `ledger.read` answer: id, one plain line, the skill it applies to, its evidence."""
+def _standing_input(row: Mapping[str, Any], applies: str) -> dict[str, Any]:
+    """What the standing check reads of a served lesson. A platform-derived (INDEPENDENT) lesson counts as reconciled and a lesson with a skill is attributed to it; its kind and its count of
+    independent outcomes are what the platform states, and nothing is assumed when it states none, so a served row with none of the newer fields is judged as before; a row that states a kind, an expiry, an erasure, a successor or a
+    contradiction is judged by what it states."""
+    reconciliation = row.get("createdFromReconciliationId") or (
+        row.get("lessonId") if row.get("derivation") == INDEPENDENT else None
+    )
+    return {
+        "lessonId": row.get("lessonId"),
+        "kind": row.get("kind"),
+        "reconciliationId": reconciliation,
+        "independentEvidenceCount": row.get("independentEvidenceCount"),
+        "claimsCause": bool(row.get("claimsCause")),
+        "attribution": row.get("attribution") or applies or None,
+        "validUntil": row.get("validUntil"),
+        "causalBasis": row.get("causalBasis"),
+        "erased": bool(row.get("erased")),
+        "supersededBy": row.get("supersededBy"),
+        "contradictedBy": row.get("contradictedBy"),
+    }
+
+
+def lessons_with_standing(
+    answer: Mapping[str, Any], relationship_id: str, skill: str | None = None, now: datetime | None = None
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """`lessons[]` of one `ledger.read` answer and, when `now` is given, the lessons withheld by their standing with the reasons. Without `now` nothing is
+    withheld here (the earlier behaviour)."""
     rows = answer.get("lessons")
     if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
-        return []
+        return [], []
     lessons: list[dict[str, Any]] = []
+    withheld: list[dict[str, Any]] = []
     for row in rows:
         if not isinstance(row, Mapping) or not _own(row, relationship_id) or not _independent(row):
             continue
@@ -50,6 +78,11 @@ def lessons_from_ledger(answer: Mapping[str, Any], relationship_id: str, skill: 
         applies = str(row.get("skillId") or answer.get("skill") or skill or "")
         if not isinstance(lesson_id, str) or not isinstance(text, str) or (skill is not None and applies != skill):
             continue
+        if now is not None:
+            verdict = lesson_standing(_standing_input(row, applies), now)
+            if verdict["state"] != "USABLE":
+                withheld.append(verdict)
+                continue
         reconciliation = row.get("createdFromReconciliationId")
         lessons.append(
             {
@@ -57,9 +90,57 @@ def lessons_from_ledger(answer: Mapping[str, Any], relationship_id: str, skill: 
                 "line": text,
                 "skill": applies,
                 "evidenceRef": f"ledger:{reconciliation}" if reconciliation else f"ledger:{lesson_id}",
+                **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
+                **(
+                    {"applications": [dict(item) for item in row["applications"] if isinstance(item, Mapping)]}
+                    if isinstance(row.get("applications"), list)
+                    else {}
+                ),
             }
         )
-    return lessons[:MAXIMUM_LESSONS]
+    return lessons[:MAXIMUM_LESSONS], withheld
+
+
+def lessons_from_ledger(answer: Mapping[str, Any], relationship_id: str, skill: str | None = None) -> list[dict[str, Any]]:
+    """`lessons[]` of the request from one `ledger.read` answer: id, one plain line, the skill it applies to, its evidence."""
+    return lessons_with_standing(answer, relationship_id, skill)[0]
+
+
+def _same(a: Any, b: Any) -> bool:
+    return str(a).strip().casefold() == str(b).strip().casefold()
+
+
+def lesson_applies(lesson: Mapping[str, Any], goal: Mapping[str, Any]) -> bool:
+    """Whether a lesson was learned under this goal: the goal, its revision, the metric, and the unit and population where the lesson states them. Nothing is assumed
+    for a field the goal does not state: a lesson that states a unit or population the goal does not carry does not apply, and a lesson with no identity cannot be shown
+    to apply to any goal (WC229-R022)."""
+    identity = lesson.get("identity")
+    if not isinstance(identity, Mapping):
+        return False
+    if not identity.get("goalRef") or not _same(identity["goalRef"], goal.get("id")):
+        return False
+    if identity.get("goalRevision") is not None and (
+        goal.get("revision") is None or not _same(identity["goalRevision"], goal["revision"])
+    ):
+        return False
+    if not identity.get("metric") or not goal.get("measure") or not _same(identity["metric"], goal["measure"]):
+        return False
+    for name, goal_field in (("unit", "unit"), ("population", "population")):
+        if identity.get(name) and (not goal.get(goal_field) or not _same(identity[name], goal[goal_field])):
+            return False
+    return True
+
+
+def applicable_to_goals(
+    lessons: Sequence[Mapping[str, Any]], goals: Sequence[Mapping[str, Any]]
+) -> tuple[list[dict[str, Any]], int]:
+    """The lessons that apply to at least one active goal, and how many were withheld. With no active goal nothing is filtered: the lessons are then the relationship's
+    general ones and the existing behaviour stands; once a goal is active, only a lesson learned under it may change the next work."""
+    active = [goal for goal in goals if isinstance(goal, Mapping)]
+    if not active:
+        return [dict(lesson) for lesson in lessons], 0
+    kept = [dict(lesson) for lesson in lessons if any(lesson_applies(lesson, goal) for goal in active)]
+    return kept, len(lessons) - len(kept)
 
 
 def corrections_from_facts(entries: Sequence[Mapping[str, Any]], relationship_id: str | None = None) -> list[dict[str, Any]]:
@@ -117,9 +198,12 @@ __all__ = [
     "CORRECTION_PREFIX",
     "INDEPENDENT",
     "LEARNED_FROM_UNKNOWN",
+    "applicable_to_goals",
     "citable_ids",
     "corrections_from_facts",
     "learned_from_check",
+    "lesson_applies",
     "lessons_from_ledger",
+    "lessons_with_standing",
     "verified_citations",
 ]

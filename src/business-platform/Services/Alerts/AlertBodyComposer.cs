@@ -15,7 +15,8 @@ public sealed record AlertBodyInput(
     string? Language,
     int Count = 0,
     int EstimatedMinutes = 0,
-    IReadOnlyList<AlertBodyItem>? Items = null
+    IReadOnlyList<AlertBodyItem>? Items = null,
+    Ledger.CorrectionDisclosure? Correction = null
 );
 
 public sealed record AlertBody(
@@ -127,6 +128,15 @@ public static partial class AlertBodyComposer
                 _ =>
                     "Something that may affect someone's safety needs your attention now. Open the alert to see what to do.",
             },
+            AlertSignals.EscalationRequested => language switch
+            {
+                Hindi =>
+                    "आपने मदद माँगी है। यह अनुरोध आपके खाते में एक ज़रूरी अलर्ट के रूप में दर्ज है। इससे आपकी कोई सीमा या मंज़ूरी नहीं बदली है।",
+                Marathi =>
+                    "तुम्ही मदत मागितली आहे. ही विनंती तुमच्या खात्यात एक तातडीचा अलर्ट म्हणून नोंदवली आहे. यामुळे तुमची कोणतीही मर्यादा किंवा मंजुरी बदललेली नाही.",
+                _ =>
+                    "You asked for help. The request is recorded as an urgent alert in your account. It does not change any limit or approval.",
+            },
             AlertSignals.ExecutionSlipped => Slipped(language, titles, shown),
             AlertSignals.ConnectionAction => language switch
             {
@@ -143,6 +153,17 @@ public static partial class AlertBodyComposer
                 Marathi => "तुमची साप्ताहिक नोंद तयार आहे. आठवडा कसा गेला ते वाचण्यासाठी उघडा.",
                 _ => "Your weekly note is ready. Open it to read how the week went.",
             },
+            AlertSignals.FigureCorrected => input.Correction is { } correction
+                ? Ledger.CorrectionNotice.Compose(correction, language).Text
+                : language switch
+                {
+                    Hindi =>
+                        "पहले दिखाया गया एक आँकड़ा सुधारा गया है। सही आँकड़ा और कारण देखने के लिए खोलें।",
+                    Marathi =>
+                        "आधी दाखवलेला एक आकडा दुरुस्त केला आहे. बरोबर आकडा आणि कारण पाहण्यासाठी उघडा.",
+                    _ =>
+                        "A figure I showed you earlier has been corrected. Open it to see the right figure and why.",
+                },
             _ => language switch
             {
                 Hindi =>

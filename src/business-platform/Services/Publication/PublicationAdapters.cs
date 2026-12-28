@@ -4,6 +4,8 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
 using Waooaw.BusinessPlatform.Services.Observation;
 using Waooaw.BusinessPlatform.Services.Policy;
@@ -161,8 +163,11 @@ public sealed partial class ApprovalScopeTargetReader(ApprovalArtifactService ap
 /// <c>INSTAGRAM_POST_CONTENT</c> and <c>PUBLICATION_META_PUBLISH</c> for the first operation); a read that fails is "unknown", never "not
 /// held". An emergency stop that cannot be read counts as set.
 /// </summary>
-public sealed class KillSwitchStopReader(KillSwitchService killSwitch, ConversationStopFence fence)
-    : IPublicationStopReader
+public sealed class KillSwitchStopReader(
+    KillSwitchService killSwitch,
+    ConversationStopFence fence,
+    IDbContextFactory<EmploymentRelationshipDbContext>? relationships = null
+) : IPublicationStopReader
 {
     public static IReadOnlyList<string> SkillIdsOf(string family, string operation) =>
         [
@@ -198,6 +203,29 @@ public sealed class KillSwitchStopReader(KillSwitchService killSwitch, Conversat
         {
             stop = true;
         }
+        // A paused or ended relationship publishes nothing, including what was scheduled before (CT-E02): the relationship's own state is read at the moment of dispatch. A state that
+        // cannot be read counts as stopped, like the latch.
+        if (!stop && relationships is not null)
+            try
+            {
+                await using var db = await relationships.CreateDbContextAsync(ct);
+                var state = await db
+                    .EmploymentRelationships.AsNoTracking()
+                    .Where(value =>
+                        value.TenantId == tenantId && value.RelationshipId == relationshipId
+                    )
+                    .Select(value => (EmploymentRelationshipState?)value.State)
+                    .SingleOrDefaultAsync(ct);
+                stop =
+                    state
+                        is EmploymentRelationshipState.Paused
+                            or EmploymentRelationshipState.Terminated
+                            or EmploymentRelationshipState.StoppedEmergency;
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                stop = true;
+            }
         return new PublicationStopState(held, unknown, stop);
     }
 }

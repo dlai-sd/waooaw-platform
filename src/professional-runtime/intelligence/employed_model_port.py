@@ -40,6 +40,15 @@ MAXIMUM_EXPERTISE_REQUESTS = (
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
+def _skills_in_work(proposal: Mapping[str, Any]) -> list[str]:
+    """The skills a proposed piece of work names (`candidateSkills`) when it is work that runs or proposes (PROPOSE, OBSERVE), not a wait, a question or a
+    plan: their expertise is consulted before the work is settled, so doing is informed by the same guidance as advising. A proposal that names no skill
+    asks for nothing, so a turn that needs no skill costs nothing more; whether an id is consultable and not yet loaded is still the loader's decision."""
+    if str(proposal.get("action", "")) not in ("PROPOSE", "OBSERVE"):
+        return []
+    return requested_expertise(proposal.get("candidateSkills"))
+
+
 def requested_expertise(raw: Any) -> list[str]:
     """The skill ids the reasoner asked for in `needsExpertise`. A list of ids is the form; a single id written as a bare string is the same request and is
     read as a one-item list (the one unambiguous format slip). Anything else (a number, an object, an empty or blank string, items that are not text) names
@@ -52,6 +61,9 @@ def requested_expertise(raw: Any) -> list[str]:
     return list(dict.fromkeys(named))[:MAXIMUM_EXPERTISE_REQUESTS]
 
 
+RESERVATION_MODES = frozenset({"ACTIVE_BOUNDED", "CONTINUITY_BOUNDED"})
+
+
 @dataclass(frozen=True)
 class ReasoningReservation:
     """`reasoningReservation` of the dispatch envelope: the allowance Business Platform reserved for this turn."""
@@ -60,6 +72,7 @@ class ReasoningReservation:
     paise: int
     expires_at: datetime
     execution_ref: UUID | None = None
+    mode: str = "ACTIVE_BOUNDED"  # CONTINUITY_BOUNDED when Business Platform reserved it from the continuity component (ADR-074 Amendment 1)
 
     @classmethod
     def from_envelope(cls, raw: Any) -> ReasoningReservation | None:
@@ -72,11 +85,14 @@ class ReasoningReservation:
             identifier = UUID(str(raw["id"]))
             reference = raw.get("executionRef")
             execution_ref = None if reference is None else UUID(str(reference))
+            mode = raw.get("mode", "ACTIVE_BOUNDED")
         except (KeyError, ValueError):
             return None
+        if mode not in RESERVATION_MODES:
+            return None  # an unknown mode is never read as the unbounded one
         if type(paise) is not int or paise <= 0 or identifier.int == 0:
             return None
-        return cls(identifier, paise, expires if expires.tzinfo else expires.replace(tzinfo=timezone.utc), execution_ref)
+        return cls(identifier, paise, expires if expires.tzinfo else expires.replace(tzinfo=timezone.utc), execution_ref, mode)
 
 
 class LoopOff(RuntimeError):  # noqa: N818 - a domain condition: the loop is off for this turn and the delivered journey planner runs
@@ -152,7 +168,7 @@ class EmployedModelPort:
         self.calls = 0
         self.current: tuple[str, str, int] | None = None
         self.request_digests: dict[int, str] = {}
-        self.owner_points: list[dict[str, str]] = []
+        self.owner_points: list[dict[str, Any]] = []
         self._expertise_loader: Callable[[Sequence[str]], Sequence[Mapping[str, Any]]] | None = None
         self._expertise_asked = False
 
@@ -199,6 +215,8 @@ class EmployedModelPort:
         added to the inputs and the reasoner is asked again, once, in the same turn and under the same reservation (the second call is estimated and
         charged like any other, and is skipped when the allowance does not cover it). The request travels beside the step, never through it."""
         proposal, requested = self._ask_once(context, reasons)
+        if proposal is not None and not requested:
+            requested = _skills_in_work(proposal)
         loader = getattr(self, "_expertise_loader", None)
         if proposal is None or not requested or loader is None or getattr(self, "_expertise_asked", False):
             return proposal
@@ -245,6 +263,7 @@ class EmployedModelPort:
             steps_left=int(context.get("stepsLeft", 0)),
             allowance_left_paise=self.remaining_paise,
             refused=reasons,
+            trigger=context.get("trigger") if isinstance(context.get("trigger"), Mapping) else None,
         )
         self.request_digests[step_index] = canonical_digest(request)
         self.current = (relationship_id, run_id, step_index)
@@ -267,9 +286,16 @@ class EmployedModelPort:
     def _collect_owner_points(self, raw: Any) -> None:
         known = {str(fact.get("key")) for fact in self._inputs.facts if isinstance(fact, Mapping) and fact.get("key")}
         known |= {str(item.get("key")) for item in self._inputs.corrections if isinstance(item, Mapping) and item.get("key")}
-        for point in validate_owner_points(raw, owner_said=self._inputs.owner_said, known_keys=known):
+        for point in validate_owner_points(
+            raw, owner_said=self._inputs.owner_said, known_keys=known, figures=getattr(self, "_figures", None)
+        ):
             if all((point["kind"], point["quote"]) != (seen["kind"], seen["quote"]) for seen in self.owner_points):
                 self.owner_points.append(point)
+
+    def use_figures(self, figures: Mapping[str, Sequence[str]] | None) -> None:
+        """The figure keys, and the units each allows, that the professional declares it needs from the owner (see work_product_checks): the only figures an
+        owner point may carry. Without any, a FIGURE point is dropped like any other point that is not what the owner said."""
+        self._figures = dict(figures or {})
 
     def complete(
         self,

@@ -40,6 +40,7 @@ builder.Services.AddSingleton<IClaimEvaluator, C062AiSecurityEvaluator>();
 builder.Services.AddSingleton<IClaimEvaluator, AgentAdmissionTransitionEvaluator>();
 builder.Services.AddSingleton<IClaimEvaluator, ArtifactBindingEvaluator>();
 builder.Services.AddSingleton<IClaimEvaluator, RelationshipAdmissionEvaluator>();
+builder.Services.AddSingleton<IClaimEvaluator, StandingEventTurnEvaluator>();
 builder.Services.AddSingleton<EvaluatorRegistry>();
 builder
     .Services.AddGrpcHealthChecks()

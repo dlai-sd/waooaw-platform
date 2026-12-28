@@ -1,0 +1,11 @@
+{
+  "description": "WC-229: the context entry Business Platform serves for an owner-stated business figure. Business Platform's owner memory test asserts that the entry its read service produces carries exactly these members; the Professional Runtime acceptance test reads this same file through the runtime's own context reader. The two sides share this one record, so a change to either breaks the other's test.",
+  "ownerSaid": "Each haircut costs me about 120 rupees in products and time.",
+  "entry": {
+    "kind": "facts",
+    "title": "figure.variable_cost",
+    "value": {"value": 120, "unit": "INR", "quote": "costs me about 120 rupees"},
+    "provenance": "SAID",
+    "state": "RECORDED"
+  }
+}

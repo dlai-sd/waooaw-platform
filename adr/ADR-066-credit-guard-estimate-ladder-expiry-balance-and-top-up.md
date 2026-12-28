@@ -81,6 +81,10 @@ C-089 says candidate prices do not meet the 55% floor today; this ADR prices not
 | Charge the owner for an expired-but-run call | C-048: a cost the owner never saw estimated |
 | Fail open to `NEEDS_OWNER_YES` when WBE is down | Costs without a reservation |
 
+## Accepted amendment (2026-12-27)
+
+Addendum 1 (pooled capacity, cost enforcement and commercial mechanisms) was accepted by the Founder on 2026-12-27: `adr/ADR-066-addendum-1-pooled-capacity-cost-enforcement.md`. Where it differs from the text above, the Addendum controls (it supersedes nothing silently: each point is listed there).
+
 ## Consequences
 
 - Estimate-before-spend and the ladder protect the owner's allowance and the platform's margin without new infrastructure; the owner is asked before a costly step, not after.

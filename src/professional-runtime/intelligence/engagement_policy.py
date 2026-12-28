@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol, runtime_checkable
 
 from planner_declaration import Capability
-from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
+from trial_tools import CONTINUITY_MODE, ESSENTIAL_MODE, KNOWN_MODES, TRIAL_MODE, TrialToolSet
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +107,9 @@ STEP_REASONS = frozenset(
     }
 )
 TRIAL_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
-EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_EMPLOYED")
+EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_ESSENTIAL_ONLY", "MODE_NOT_EMPLOYED")
+# The modes in which an employed relationship may engage; the bounded one (ADR-074 Amendment 1 decision 1) runs conversation only.
+EMPLOYED_ENGAGING_MODES = frozenset({EMPLOYED_MODE, CONTINUITY_MODE})
 
 
 @runtime_checkable
@@ -181,7 +183,9 @@ class EmployedEngagementPolicy:
         skill_eligible: Callable[[Capability], bool] | None = None,
         step_checks: Sequence[Callable[[Any], list[str]]] = (),
         salvage: Callable[[ProposedStep, Sequence[str]], ProposedStep | None] | None = None,
+        continuity_admitted: Callable[[Capability], bool] | None = None,
     ) -> None:
+        self._continuity_admitted = continuity_admitted
         self._gate = text_gate
         self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
         self._skill_eligible = skill_eligible
@@ -196,7 +200,21 @@ class EmployedEngagementPolicy:
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
             return "MODE_UNKNOWN"
-        return None if wake.mode == EMPLOYED_MODE else "MODE_NOT_EMPLOYED"
+        if wake.mode == ESSENTIAL_MODE:
+            return "MODE_ESSENTIAL_ONLY"
+        return None if wake.mode in EMPLOYED_ENGAGING_MODES else "MODE_NOT_EMPLOYED"
+
+    def bounded_reasons(self, wake: Wake, capability: Capability | None) -> list[str]:
+        """CONTINUITY_BOUNDED is bounded professional duty, not a blanket tool ban (ADR-074 Amendment 1 decision 1): a tool-bearing capability runs only when
+        the governed continuity controls admit it: a capability its admitted declaration marks `continuity` (the essential read and reconciliation ones), or the
+        stricter `continuity_admitted` control a caller supplies. A capability not so marked is not admitted: unknown is never permissive. The ordinary
+        reasons for the step still apply on top. ESSENTIAL_ONLY never reaches here: its deterministic customer rights and controls run ahead of any model turn."""
+        if wake.mode != CONTINUITY_MODE or capability is None or not capability.tools:
+            return []
+        admitted = self._continuity_admitted
+        if admitted is None:
+            return [] if capability.continuity else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
+        return [] if admitted(capability) else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
 
     def capability_reasons(self, capability: Capability) -> list[str]:
         reasons: list[str] = []

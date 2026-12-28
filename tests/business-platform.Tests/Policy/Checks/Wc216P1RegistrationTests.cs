@@ -26,10 +26,11 @@ public sealed class Wc216P1RegistrationTests
         "voice.conduct",
         "action.optin",
         "review.fair_ask",
+        "restrictions.facts",
     ];
 
     [Fact]
-    public void TheElevenChecksAreRegisteredOnceEvenWhenRegisteredTwice()
+    public void TheTwelveChecksAreRegisteredOnceEvenWhenRegisteredTwice()
     {
         var services = new ServiceCollection();
         services.AddWc216PolicyChecks();
@@ -43,7 +44,13 @@ public sealed class Wc216P1RegistrationTests
             .Where(check => check.Dynamic)
             .Select(check => check.Id)
             .Should()
-            .BeEquivalentTo("consent.optin", "channel.window", "quiet_hours", "action.optin");
+            .BeEquivalentTo(
+                "consent.optin",
+                "channel.window",
+                "quiet_hours",
+                "action.optin",
+                "restrictions.facts"
+            );
     }
 
     [Fact]

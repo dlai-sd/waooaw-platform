@@ -43,7 +43,65 @@ public sealed partial class OwnerStatementRecorder(
     public const int MaximumQuoteCharacters = 200;
     public const string KeyPrefix = "owner.";
 
-    private static readonly string[] Kinds = ["PREFERENCE", "CONSTRAINT", "CORRECTION"];
+    private static readonly string[] Kinds = ["PREFERENCE", "CONSTRAINT", "CORRECTION", "FIGURE"];
+    private static readonly string[] FigureUnits = ["INR", "PERCENT", "COUNT"];
+    public const string FigureKeyPrefix = "figure.";
+
+    [GeneratedRegex(@"^[a-z][a-z0-9_]{1,40}$")]
+    private static partial Regex FigureKeyPattern();
+
+    [GeneratedRegex(@"\d[\d,]*(?:\.\d+)?")]
+    private static partial Regex NumberToken();
+
+    /// <summary>
+    /// A business figure the owner stated: a structurally valid key, a closed unit, a finite non-negative number that is written in the owner's own quote.
+    /// Which keys a profession needs is the professional's declaration, validated by the runtime; the platform checks only the shape and the owner's words,
+    /// so it names no profession. Returns the key and the stored value, or null.
+    /// </summary>
+    private static (string Key, JsonElement Value)? FigureOf(JsonElement point, string quote)
+    {
+        var name = Text(point, "figureKey");
+        var unit = Text(point, "unit");
+        if (
+            name is null
+            || unit is null
+            || !FigureKeyPattern().IsMatch(name)
+            || !FigureUnits.Contains(unit)
+            || !point.TryGetProperty("value", out var raw)
+            || raw.ValueKind != JsonValueKind.Number
+            || !raw.TryGetDouble(out var value)
+            || double.IsNaN(value)
+            || double.IsInfinity(value)
+            || value < 0
+        )
+            return null;
+        var written = NumberToken()
+            .Matches(quote)
+            .Select(token =>
+                double.TryParse(
+                    token.Value.Replace(",", ""),
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var number
+                )
+                    ? number
+                    : double.NaN
+            )
+            .Contains(value);
+        if (!written)
+            return null;
+        return (
+            FigureKeyPrefix + name,
+            JsonSerializer.SerializeToElement(
+                new
+                {
+                    value,
+                    unit,
+                    quote,
+                }
+            )
+        );
+    }
 
     [GeneratedRegex(@"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")]
     private static partial Regex Email();
@@ -105,7 +163,15 @@ public sealed partial class OwnerStatementRecorder(
             )
                 continue;
             string key;
-            if (kind == "CORRECTION")
+            JsonElement stored = JsonSerializer.SerializeToElement(quote);
+            if (kind == "FIGURE")
+            {
+                if (FigureOf(point, quote) is not { } figure)
+                    continue;
+                key = figure.Key;
+                stored = figure.Value;
+            }
+            else if (kind == "CORRECTION")
             {
                 var target = Text(point, "targetKey");
                 if (target is null || !KeyPattern().IsMatch(target) || !existing.Contains(target))
@@ -128,7 +194,7 @@ public sealed partial class OwnerStatementRecorder(
                         scope,
                         key,
                         ContextProvenance.Said,
-                        JsonSerializer.SerializeToElement(quote),
+                        stored,
                         $"conversation:{messageId}",
                         now,
                         ct: ct

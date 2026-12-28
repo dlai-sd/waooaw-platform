@@ -29,25 +29,28 @@ from datetime import datetime, timedelta, timezone
 from typing import Final, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
-from sqlalchemy import DateTime, bindparam, text
-from sqlalchemy.ext.asyncio import AsyncSession
-
+from config import settings
 from markup.package_engine import ThreadRate, parse_package_body, project_package
 from markup.package_models import PackageBody
 from meter.component_units import ComponentUnitService
-from payment.lifecycle_policy import export_available_until, paused_fee_credit_paise, pause_window_end, service_ends_at
+from pricing.models import PolicyBody, PricingKind
+from pricing.repository import SqlPricingRepository
+from promotions.coupon_versions import CouponError, redeem_coupon
+from sqlalchemy import DateTime, bindparam, text
+from sqlalchemy.ext.asyncio import AsyncSession
+from wallet.entity_models import as_utc
+from wallet.ledger import WalletLedger
+
+from payment.lifecycle_policy import export_available_until, pause_window_end, paused_fee_credit_paise, service_ends_at
 from payment.price_protection import PriceProtection
 from payment.prorata import (
+    period_seconds,
     prorated_component_quantity,
+    prorated_share,
     refund_fee_paise,
     remaining_seconds,
     upgrade_fee_difference_paise,
 )
-from pricing.models import PolicyBody, PricingKind
-from pricing.repository import SqlPricingRepository
-from promotions.coupon_versions import CouponError, redeem_coupon
-from wallet.entity_models import as_utc
-from wallet.ledger import WalletLedger
 
 logger = logging.getLogger(__name__)
 
@@ -211,7 +214,7 @@ class PeriodStore:
         self._session = session
 
     async def insert(self, period: RelationshipPeriod, at: datetime) -> None:
-        await self._session.execute(
+        inserted = await self._session.execute(
             _stmt(
                 """
                 INSERT INTO business.relationship_periods
@@ -239,6 +242,8 @@ class PeriodStore:
                 "payment_reference": period.payment_reference,
             },
         )
+        if inserted.rowcount:
+            await self._sync_cap(period, fee=period.fee_paid_paise, refunded=0)
 
     async def starting_at(self, tenant_id: UUID, relationship_id: UUID, period_start: datetime) -> RelationshipPeriod | None:
         rows = (
@@ -334,6 +339,30 @@ class PeriodStore:
                 "at": as_utc(at),
             },
         )
+        await self._sync_cap(
+            period,
+            fee=period.fee_paid_paise if fee_paid_paise is None else fee_paid_paise,
+            refunded=period.refunded_fee_paise if refunded_fee_paise is None else refunded_fee_paise,
+        )
+
+    async def _sync_cap(self, period: RelationshipPeriod, *, fee: int, refunded: int) -> None:
+        """P6.1: the period's cost cap follows its fee and refunds. Off unless PERIOD_COST_CAP_WRITE_ENABLED is on; the reserve statement reads the cap only
+        when PERIOD_COST_CAP_ENFORCED is also on, so writing entries early changes no behaviour."""
+        if getattr(settings, "PERIOD_COST_CAP_WRITE_ENABLED", False) is not True:
+            return
+        from invoicing.identity import DEFAULT_RATE_PERCENT
+        from meter.period_cost_cap import sync_period_cap
+
+        await sync_period_cap(
+            self._session,
+            period.tenant_id,
+            period.relationship_id,
+            as_utc(period.period_start),
+            as_utc(period.period_end),
+            fee,
+            refunded,
+            DEFAULT_RATE_PERCENT * 100,
+        )
 
     async def due_for_suspension(self, at: datetime) -> list[RelationshipPeriod]:
         rows = (
@@ -368,6 +397,50 @@ class PeriodStore:
             scheduled_package_version_id=None if not scheduled else UUID(str(scheduled)),
             grace_until=None if grace is None else as_utc(grace),
             payment_reference=row.get("payment_reference"),
+        )
+
+
+class PeriodRuleMarks:
+    """The lifecycle rule that governed one termination, kept beside its period (WC230-R010 rollback fence). A period carrying a mark stays governed by it, so
+    switching the conformance setting off never reinterprets a decision already taken. Used only when the fence setting WC230_LIFECYCLE_FENCE is on."""
+
+    V2 = "WC230_V2"
+    ELECTED = "WC230_V2_ELECTED_PERIOD_END"
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, period: RelationshipPeriod) -> str | None:
+        rows = (
+            await self._session.execute(
+                _stmt(
+                    """SELECT rule_version FROM business.relationship_period_rule_marks
+                       WHERE tenant_id = :tenant AND relationship_id = :relationship AND period_start = :start""",
+                    "start",
+                ),
+                {"tenant": str(period.tenant_id), "relationship": str(period.relationship_id), "start": as_utc(period.period_start)},
+            )
+        ).mappings().all()
+        return None if not rows else str(rows[0]["rule_version"])
+
+    async def mark(self, period: RelationshipPeriod, rule_version: str, command_id: UUID, at: datetime) -> None:
+        await self._session.execute(
+            _stmt(
+                """INSERT INTO business.relationship_period_rule_marks
+                   (tenant_id, relationship_id, period_start, rule_version, command_id, applied_at)
+                   VALUES (:tenant, :relationship, :start, :rule, :command, :at)
+                   ON CONFLICT (tenant_id, relationship_id, period_start) DO NOTHING""",
+                "start",
+                "at",
+            ),
+            {
+                "tenant": str(period.tenant_id),
+                "relationship": str(period.relationship_id),
+                "start": as_utc(period.period_start),
+                "rule": rule_version,
+                "command": str(command_id),
+                "at": as_utc(at),
+            },
         )
 
 
@@ -849,8 +922,13 @@ class LifecycleService:
         policy: PolicySource | None = None,
         now: Callable[[], datetime] | None = None,
         overrun_tolerance_paise: int = 0,
+        wc230_conformance: bool | None = None,
+        wc230_fence: bool | None = None,
     ) -> None:
         self._session = session
+        self._wc230 = (getattr(settings, "WC230_LIFECYCLE_CONFORMANCE", False) is True) if wc230_conformance is None else wc230_conformance
+        self._fence = (getattr(settings, "WC230_LIFECYCLE_FENCE", False) is True) if wc230_fence is None else wc230_fence
+        self._rule_marks = PeriodRuleMarks(session)
         self._rates = rates
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._periods = PeriodStore(session)
@@ -872,6 +950,7 @@ class LifecycleService:
         component_ids: Sequence[str] | None = None,
         target_package_code: str | None = None,
         service_failure_evidence_id: UUID | None = None,
+        keep_to_period_end: bool = False,
     ) -> LifecycleOutcome:
         at = self._now()
         policy = await self._policy(at)
@@ -886,7 +965,7 @@ class LifecycleService:
             if command_kind == "RESUME_RELATIONSHIP":
                 return await self._resume(period, component_ids, at)
             if command_kind == "TERMINATE_RELATIONSHIP":
-                return await self._terminate(period, command_id, at, service_failure_evidence_id)
+                return await self._terminate(period, command_id, at, service_failure_evidence_id, keep_to_period_end)
             if command_kind == "RENEW_RELATIONSHIP":
                 return await self._renew_command(period)
             if command_kind in {"UPGRADE_PACKAGE", "DOWNGRADE_PACKAGE"}:
@@ -896,6 +975,18 @@ class LifecycleService:
         except LifecycleError as error:
             return LifecycleOutcome("REJECTED", blocked_reason=error.code)
         return LifecycleOutcome("REJECTED", blocked_reason="COMMAND_NOT_LIFECYCLE")
+
+    async def platform_suspension_credit_due(self, tenant_id: UUID, relationship_id: UUID) -> tuple[int, list[str]]:
+        """WC230-S06: the credit the period is owed for time the platform itself suspended it (beyond the free 24 hours, cumulative over the period), read from the recorded events,
+        and the ids of any unmatched events. It issues nothing: issuing waits for the counsel-gated credit mechanism (S07)."""
+        from payment.platform_suspension import PlatformSuspensionStore, credit_due_paise
+
+        at = self._now()
+        period = await self._periods.current(tenant_id, relationship_id, at)
+        if period is None:
+            return 0, []
+        events = await PlatformSuspensionStore(self._session).events(tenant_id, relationship_id)
+        return credit_due_paise(events, period.fee_paid_paise, period.refunded_fee_paise, period.period_start, period.period_end, at)
 
     async def record_payment_failure(self, tenant_id: UUID, relationship_id: UUID) -> datetime:
         """A failed renewal payment starts the grace period; its length comes from the POLICY only."""
@@ -1157,12 +1248,22 @@ class LifecycleService:
         command_id: UUID,
         at: datetime,
         service_failure_evidence_id: UUID | None = None,
+        keep_to_period_end: bool = False,
     ) -> LifecycleOutcome:
-        """Service ends at the paid period end with no mid-period refund (D2). A documented service failure, cited
-        by its evidence id, ends service now and refunds the unused fee pro rata."""
+        """Under WC-230 conformance service ends at the customer's request instant (server UTC) and the unused fee is refunded pro rata to the
+        second, rounded half up once (C-038, AD-014); keeping service to the period end is an explicit election only. Otherwise (the delivered
+        rule, D2) service ends at the paid period end with no mid-period refund, except a documented service failure, cited by its evidence id."""
         if period.status == "TERMINATED":
             return LifecycleOutcome("COMPLETED", effective_at=at, refund_fee_paise=0)
-        if service_failure_evidence_id is not None and service_failure_evidence_id != UUID(int=0):
+        failure = service_failure_evidence_id is not None and service_failure_evidence_id != UUID(int=0)
+        # Rollback fence: a period already decided under the corrected rule stays under it even when the setting is later switched off.
+        decided = await self._rule_marks.get(period) if self._fence else None
+        corrected = self._wc230 or decided is not None
+        if decided == PeriodRuleMarks.ELECTED:
+            keep_to_period_end = True
+        if failure or (corrected and not keep_to_period_end):
+            if self._fence and not failure and decided is None:
+                await self._rule_marks.mark(period, PeriodRuleMarks.V2, command_id, at)
             package = await self._package(period)
             owed = refund_fee_paise(
                 package.body, period.fee_paid_paise, None, period.period_start, period.period_end, at
@@ -1175,6 +1276,20 @@ class LifecycleService:
             await self._marks.set(
                 period, at, terminates_at=at, service_failure_evidence_id=service_failure_evidence_id
             )
+            credit_back = 0
+            if corrected:
+                # WC230-S03: an unredeemed pause credit is refunded as money at termination, never lost.
+                credit_back = await self._adjustments.available_credit_paise(period.tenant_id, period.relationship_id)
+                if credit_back > 0:
+                    await self._adjustments.apply_credit(
+                        period.tenant_id, period.relationship_id, credit_back, f"TERMINATION_REFUND:{command_id}"
+                    )
+            refund += credit_back
+            if getattr(settings, "WC230_TOPUP_LOTS_ENABLED", False) is True:
+                # WC230-S05: every open top-up lot is closed out once for this termination. The net amounts wait for the credit mechanism (S07); nothing is paid here.
+                from payment.topup_lot_store import TopUpLotStore
+
+                await TopUpLotStore(self._session).terminate(period.tenant_id, period.relationship_id, f"termination:{command_id}")
             await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, refund)
             account = await self._ledger.find_account(
                 period.tenant_id, "SUBSCRIPTION", relationship_id=period.relationship_id
@@ -1185,6 +1300,8 @@ class LifecycleService:
                 "COMPLETED", effective_at=at, refund_fee_paise=refund, export_available_until=export_available_until(at)
             )
         ends_at = service_ends_at(period.period_end)
+        if self._fence and self._wc230 and keep_to_period_end and decided is None:
+            await self._rule_marks.mark(period, PeriodRuleMarks.ELECTED, command_id, at)
         await self._marks.set(period, at, terminates_at=ends_at)
         await self._periods.update(period, at, clear_scheduled=True, clear_grace=True)
         return LifecycleOutcome(
@@ -1219,6 +1336,8 @@ class LifecycleService:
         if not upgrade and dearer:
             raise LifecycleError(NOT_A_DOWNGRADE)
         timing = policy.upgrade_timing if upgrade else policy.downgrade_timing
+        if not upgrade and self._wc230:
+            timing = "IMMEDIATE"
         if timing == "AT_RENEWAL":
             await self._periods.update(period, at, scheduled_package_version_id=target.version_id)
             return LifecycleOutcome("PENDING", effective_at=period.period_end)
@@ -1233,6 +1352,20 @@ class LifecycleService:
         await self._apply_package(period, current, target, difference, at)
         if upgrade:
             await self._adjustments.record_upgrade_charge(period.tenant_id, period.relationship_id, command_id, difference)
+        elif self._wc230:
+            # WC230-S04: removing a skill stops its billing at this instant; the unused part of the price difference goes back as money.
+            price_drop = current.body.price_incl_gst_paise - target.body.price_incl_gst_paise
+            share = prorated_share(
+                period.fee_paid_paise * price_drop // max(current.body.price_incl_gst_paise, 1),
+                remaining_seconds(period.period_start, period.period_end, at),
+                period_seconds(period.period_start, period.period_end),
+            )
+            credit = max(0, min(share, period.fee_paid_paise - period.refunded_fee_paise))
+            # the update writes the whole row from the period it is given: re-read it so the package switch just applied is kept, not written back
+            switched = await self._periods.starting_at(period.tenant_id, period.relationship_id, period.period_start) or period
+            await self._periods.update(switched, at, refunded_fee_paise=switched.refunded_fee_paise + credit)
+            await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, credit)
+            return LifecycleOutcome("COMPLETED", effective_at=at, credit_fee_paise=credit)
         return LifecycleOutcome(
             "COMPLETED", effective_at=at, prorated_fee_difference_paise=difference if upgrade else None
         )

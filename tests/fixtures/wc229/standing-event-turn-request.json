@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0",
+  "dispatchId": "44444444-0000-4000-8000-000000000004",
+  "mandate": {
+    "schemaVersion": "1.0",
+    "mandateId": "55555555-0000-4000-8000-000000000005",
+    "mandateDigest": "sha256:d78879eb203c53a74bd78e299a6c5e267903e4b5680bedef44bd56950479b6f6",
+    "tenantId": "99999999-0000-4000-8000-000000000009",
+    "relationshipId": "33333333-0000-4000-8000-000000000003",
+    "agentInstanceId": "66666666-0000-4000-8000-000000000006",
+    "actorId": "77777777-0000-4000-8000-000000000007",
+    "actorRole": "EMPLOYER",
+    "relationshipLifecycle": "ACTIVE",
+    "engagementMode": "LIVE",
+    "professionalType": "SOME_TYPE",
+    "releaseSequence": 1,
+    "professionalVersion": "1.0.0",
+    "specificationRevision": "1",
+    "specificationDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "admissionRevision": 1,
+    "admissionContentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "artifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "baseSpecVersion": "1.0",
+    "constitutionalDnaVersion": "1.0",
+    "pacVersion": "1.0.0",
+    "adapterProtocolVersion": "1.0.0",
+    "customerContractDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "skillId": "SOME_SKILL",
+    "skillVersion": "1.0.0",
+    "inputSchemaDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "outputSchemaDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "promptVersion": "1.0.0",
+    "promptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "contextRevision": 1,
+    "configurationRevision": 1,
+    "goalRevision": 1,
+    "decisionSpaceRevision": 1,
+    "budgetAllowanceRef": "allowance",
+    "reviewPolicyRevision": 1,
+    "approvalRefs": [
+      "standing-authority:33333333-0000-4000-8000-000000000003:2"
+    ],
+    "stopped": false,
+    "operationalPurpose": "STANDING_EVENT_REASONING",
+    "permittedActions": [
+      "PRESENT_STRATEGY_PROPOSAL",
+      "RESEARCH_PUBLIC_SOURCE"
+    ],
+    "exclusions": [],
+    "deadline": "2099-01-01T00:00:00+00:00",
+    "idempotencyIdentity": "44444444-0000-4000-8000-000000000004",
+    "constitutionalDecisionRef": "ce-decision:x",
+    "constitutionalEvidenceRef": "ce-evidence:x"
+  },
+  "reservation": {
+    "id": "88888888-0000-4000-8000-000000000008",
+    "paise": 360,
+    "expiresAt": "2099-01-01T00:00:00+00:00",
+    "executionRef": "44444444-0000-4000-8000-000000000004"
+  },
+  "triggerIdentity": "sha256:7a71de7c948598f1ab84834e54bf3be438b505e25add4c3faf4f2cc1baae0207",
+  "records": [
+    {
+      "kind": "BUSINESS_EVENT",
+      "ref": "evt-0002"
+    },
+    {
+      "kind": "OBSERVATION_RESULT",
+      "ref": "obs-0001"
+    }
+  ],
+  "lineageId": "L-7a71de7c94859",
+  "stage": 1,
+  "authorityRevision": 2
+}

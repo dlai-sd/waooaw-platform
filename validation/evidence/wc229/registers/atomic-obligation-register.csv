@@ -10,37 +10,37 @@ P0.3#3,P0.3,None of this is claimed done before it is,GOVERNANCE_EVIDENCE,,,EVID
 P0.4#1,P0.4,"Source, schema, skill-version, declaration and test bindings are complete",GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
 P0.4#2,P0.4,CE fitment and pillar conformance are filled,GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
 P0.4#3,P0.4,Each institutional item has a recorded answer or is listed open and blocks only what it names,GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
-P1.1#1,P1.1,"The bottleneck is ranked from capacity, funnel and evidence gaps",REQUIRES_FAILURE_CASE,CS-P11-01,,EM1_PENDING_FAILURE_SPEC
+P1.1#1,P1.1,"The bottleneck is ranked from capacity, funnel and evidence gaps",REQUIRES_FAILURE_CASE,CS-P11-01;EM1-P1.1-1,EM1-P1.1-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.1#2,P1.1,Acquisition work is rejected when capacity is exhausted,REQUIRES_FAILURE_CASE,CS-P11-02,CS-P11-02,BOUND
-P1.2#1,P1.2,Segments and eligible counts include only consented records,REQUIRES_FAILURE_CASE,CS-P12-01,,EM1_PENDING_FAILURE_SPEC
+P1.2#1,P1.2,Segments and eligible counts include only consented records,REQUIRES_FAILURE_CASE,CS-P12-01;EM1-P1.2-1,EM1-P1.2-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.2#2,P1.2,Ineligible and opted-out records are excluded,REQUIRES_FAILURE_CASE,CS-P12-02,CS-P12-02,BOUND
-P1.3#1,P1.3,"Market and competitor facts are dated, sourced and in comparable units",REQUIRES_FAILURE_CASE,CS-P13-01,,EM1_PENDING_FAILURE_SPEC
+P1.3#1,P1.3,"Market and competitor facts are dated, sourced and in comparable units",REQUIRES_FAILURE_CASE,CS-P13-01;EM1-P1.3-1,EM1-P1.3-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.3#2,P1.3,No competitor fact is invented,REQUIRES_FAILURE_CASE,CS-P13-02,CS-P13-02,BOUND
 P1.4#1,P1.4,The fee is counted inside the marketing budget,REQUIRES_FAILURE_CASE,CS-P14-01;WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,BOUND
 P1.4#2,P1.4,Customer contribution is kept separate from WAOOAW margin,REQUIRES_FAILURE_CASE,CS-P14-01;WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,BOUND
 P1.4#3,P1.4,No return is promised,REQUIRES_FAILURE_CASE,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038;WC229-T-AC039;WC229-T-AC040;WC229-T-AC041;WC229-T-AC042;WC229-T-AC043;WC229-T-AC044;WC229-T-AC045;WC229-T-AC046;WC229-T-AC047;WC229-T-AC048;WC229-T-AC049,BOUND
-P1.5#1,P1.5,Audit and correction proposals are produced without a write,REQUIRES_FAILURE_CASE,CS-P15-01,,EM1_PENDING_FAILURE_SPEC
+P1.5#1,P1.5,Audit and correction proposals are produced without a write,REQUIRES_FAILURE_CASE,CS-P15-01;EM1-P1.5-1,EM1-P1.5-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.5#2,P1.5,No completion claim is made without a receipt,REQUIRES_FAILURE_CASE,CS-P15-02,CS-P15-02,BOUND
-P1.6#1,P1.6,Supported claims are accepted with their evidence,REQUIRES_FAILURE_CASE,CS-P16-01,,EM1_PENDING_FAILURE_SPEC
+P1.6#1,P1.6,Supported claims are accepted with their evidence,REQUIRES_FAILURE_CASE,CS-P16-01;EM1-P1.6-1,EM1-P1.6-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.6#2,P1.6,"Unsupported certification, rights and claims are rejected",REQUIRES_FAILURE_CASE,CS-P16-02,CS-P16-02,BOUND
 P1.7#1,P1.7,"The target capability inventory declares trigger, eligible actions, output and phase for each capability",POSITIVE_ONLY,CS-P17-01,,BOUND
 P1.7#2,P1.7,"The plan validator refuses plans over the pool, outside bounds or using unavailable capability",REQUIRES_FAILURE_CASE,CT-P01;CT-P04,CT-P01,BOUND
 P1.7#3,P1.7,Delegated reallocation is bounded and an owner veto is binding,REQUIRES_FAILURE_CASE,CT-F16;CT-P02;CT-P03,CT-F16;CT-P03,BOUND
-P1.8#1,P1.8,The five assignments compose from declared capabilities,REQUIRES_FAILURE_CASE,CS-P18-01,,EM1_PENDING_FAILURE_SPEC
+P1.8#1,P1.8,The five assignments compose from declared capabilities,REQUIRES_FAILURE_CASE,CS-P18-01;EM1-P1.8-1,EM1-P1.8-1,BOUND_FAILURE_SPEC_AUTHORED
 P1.8#2,P1.8,Each intermediate failure gives the stated recovery and holds dependants,REQUIRES_FAILURE_CASE,CS-P18-02,CS-P18-02,BOUND
 P1.8#3,P1.8,No false receipt is issued,REQUIRES_FAILURE_CASE,CS-P18-02,CS-P18-02,BOUND
 P1.9#1,P1.9,Expertise assets follow the status lifecycle and only declared statuses are consulted,REQUIRES_FAILURE_CASE,CS-P19-01;CS-P19-02,CS-P19-02,BOUND
-P1.9#2,P1.9,"Applicability by scope, jurisdiction and business type is checked",REQUIRES_FAILURE_CASE,CS-P19-06,,EM1_PENDING_FAILURE_SPEC
+P1.9#2,P1.9,"Applicability by scope, jurisdiction and business type is checked",REQUIRES_FAILURE_CASE,CS-P19-06;EM1-P1.9-2,EM1-P1.9-2,BOUND_FAILURE_SPEC_AUTHORED
 P1.9#3,P1.9,Conflicting assets resolve by precedence or are refused with stated uncertainty,REQUIRES_FAILURE_CASE,CS-P19-04,CS-P19-04,BOUND
 P1.9#4,P1.9,Stale assets are disclosed or refused for regulated claims,REQUIRES_FAILURE_CASE,CS-P19-05,CS-P19-05,BOUND
-P1.9#5,P1.9,Tone and question economy meet the T5 checks,REQUIRES_FAILURE_CASE,CS-P19-03,,EM1_PENDING_FAILURE_SPEC
+P1.9#5,P1.9,Tone and question economy meet the T5 checks,REQUIRES_FAILURE_CASE,CS-P19-03;EM1-P1.9-5,EM1-P1.9-5,BOUND_FAILURE_SPEC_AUTHORED
 P1.9#6,P1.9,Context is used and never invented,REQUIRES_FAILURE_CASE,CS-P19-07,CS-P19-07,BOUND
 P1.9#7,P1.9,Proactive contact stays within cadence,REQUIRES_FAILURE_CASE,CS-P19-08,CS-P19-08,BOUND
 P1.9#8,P1.9,Refusal and limits behaviour is honest,REQUIRES_FAILURE_CASE,CS-P19-09,CS-P19-09,BOUND
 P1.9#9,P1.9,Skeleton or unreviewed content is not admitted as expertise,REQUIRES_FAILURE_CASE,CS-P19-10,CS-P19-10,BOUND
 P2.1#1,P2.1,The calendar is versioned for the actual employment window,POSITIVE_ONLY,WC229-T-AC050;WC229-T-AC051;WC229-T-AC052;WC229-T-AC053;WC229-T-AC054;WC229-T-AC055;WC229-T-AC056;WC229-T-AC057;WC229-T-AC058,WC229-T-AC050;WC229-T-AC053;WC229-T-AC054;WC229-T-AC056;WC229-T-AC058,BOUND
 P2.1#2,P2.1,"Each item has an objective, review and observation plan",POSITIVE_ONLY,WC229-T-AC050;WC229-T-AC051;WC229-T-AC052;WC229-T-AC053;WC229-T-AC054;WC229-T-AC055;WC229-T-AC056;WC229-T-AC057;WC229-T-AC058,WC229-T-AC050;WC229-T-AC053;WC229-T-AC054;WC229-T-AC056;WC229-T-AC058,BOUND
-P2.2#1,P2.2,Exact copy and a text screenplay are bound to an artifact digest,REQUIRES_FAILURE_CASE,CS-P22-01,,EM1_PENDING_FAILURE_SPEC
+P2.2#1,P2.2,Exact copy and a text screenplay are bound to an artifact digest,REQUIRES_FAILURE_CASE,CS-P22-01;EM1-P2.2-1,EM1-P2.2-1,BOUND_FAILURE_SPEC_AUTHORED
 P2.2#2,P2.2,No rendered-video claim is made,REQUIRES_FAILURE_CASE,CS-P22-02,CS-P22-02,BOUND
 P2.3#1,P2.3,An image is produced through the media job,REQUIRES_FAILURE_CASE,WC229-T-AC014;WC229-T-AC015;WC229-T-AC016;WC229-T-AC017,WC229-T-AC017,BOUND
 P2.3#2,P2.3,Rendered text is checked exactly against approved copy,REQUIRES_FAILURE_CASE,CT-M02;WC229-T-AC018;WC229-T-AC019;WC229-T-AC020;WC229-T-AC021;WC229-T-AC022;WC229-T-AC023;WC229-T-AC024;WC229-T-AC025;WC229-T-AC026;WC229-T-EARLY-07,CT-M02;WC229-T-AC018;WC229-T-AC022;WC229-T-AC023;WC229-T-AC025;WC229-T-EARLY-07,BOUND
@@ -48,22 +48,22 @@ P2.3#3,P2.3,A failed check withholds the artifact and invalidates approval,REQUI
 P2.3#4,P2.3,"Absent vision review is marked unverified, not passed",REQUIRES_FAILURE_CASE,WC229-T-EARLY-08,WC229-T-EARLY-08,BOUND
 P2.4#1,P2.4,"The multimedia target is retained and vendor selection is deferred, not removed",GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
 P2.4#2,P2.4,Availability is disclosed until a vendor and its gates exist,GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
-P2.5#1,P2.5,Creative work meets the T8 blind-judged rubric,REQUIRES_FAILURE_CASE,CS-P25-01,,EM1_PENDING_FAILURE_SPEC
+P2.5#1,P2.5,Creative work meets the T8 blind-judged rubric,REQUIRES_FAILURE_CASE,CS-P25-01;EM1-P2.5-1,EM1-P2.5-1,BOUND_FAILURE_SPEC_AUTHORED
 P2.5#2,P2.5,Identical content for competing businesses fails the uniqueness check,REQUIRES_FAILURE_CASE,CS-P25-02,CS-P25-02,BOUND
-P2.6#1,P2.6,"Each target media kind has lifecycle, formats, admission requirement and phase",REQUIRES_FAILURE_CASE,CS-P26-01,,EM1_PENDING_FAILURE_SPEC
-P2.6#2,P2.6,None is reported implemented while its vendor or executor is missing,REQUIRES_FAILURE_CASE,CS-P26-01,,EM1_PENDING_FAILURE_SPEC
+P2.6#1,P2.6,"Each target media kind has lifecycle, formats, admission requirement and phase",REQUIRES_FAILURE_CASE,CS-P26-01;EM1-P2.6-1,EM1-P2.6-1,BOUND_FAILURE_SPEC_AUTHORED
+P2.6#2,P2.6,None is reported implemented while its vendor or executor is missing,REQUIRES_FAILURE_CASE,CS-P26-01;EM1-P2.6-2,EM1-P2.6-2,BOUND_FAILURE_SPEC_AUTHORED
 P2.6#3,P2.6,Video with an image-only provider yields a script and blocked production,REQUIRES_FAILURE_CASE,CS-P26-02;WC229-T-EARLY-09,CS-P26-02;WC229-T-EARLY-09,BOUND
 P3.1#1,P3.1,"An edited, converted or multi-asset item needs fresh approval",REQUIRES_FAILURE_CASE,CT-M03;WC229-T-AC018;WC229-T-AC019;WC229-T-AC020;WC229-T-AC021;WC229-T-AC022;WC229-T-AC023;WC229-T-AC024;WC229-T-AC025;WC229-T-AC026;WC229-T-AC050;WC229-T-AC051;WC229-T-AC052;WC229-T-AC053;WC229-T-AC054;WC229-T-AC055;WC229-T-AC056;WC229-T-AC057;WC229-T-AC058,CT-M03;WC229-T-AC018;WC229-T-AC022;WC229-T-AC023;WC229-T-AC025;WC229-T-AC050;WC229-T-AC053;WC229-T-AC054;WC229-T-AC056;WC229-T-AC058,BOUND
 P3.1#2,P3.1,A stale approved version is blocked from dispatch,REQUIRES_FAILURE_CASE,CT-M03;WC229-T-AC018;WC229-T-AC019;WC229-T-AC020;WC229-T-AC021;WC229-T-AC022;WC229-T-AC023;WC229-T-AC024;WC229-T-AC025;WC229-T-AC026,CT-M03;WC229-T-AC018;WC229-T-AC022;WC229-T-AC023;WC229-T-AC025,BOUND
 P3.2#1,P3.2,A receipt binds exact content and target,REQUIRES_FAILURE_CASE,WC229-T-AC018;WC229-T-AC019;WC229-T-AC020;WC229-T-AC021;WC229-T-AC022;WC229-T-AC023;WC229-T-AC024;WC229-T-AC025;WC229-T-AC026,WC229-T-AC018;WC229-T-AC022;WC229-T-AC023;WC229-T-AC025,BOUND
 P3.2#2,P3.2,An ambiguous outcome is reconciled before any retry,REQUIRES_FAILURE_CASE,WC229-T-AC018;WC229-T-AC019;WC229-T-AC020;WC229-T-AC021;WC229-T-AC022;WC229-T-AC023;WC229-T-AC024;WC229-T-AC025;WC229-T-AC026;WC229-T-EARLY-10,WC229-T-AC018;WC229-T-AC022;WC229-T-AC023;WC229-T-AC025;WC229-T-EARLY-10,BOUND
 P3.2#3,P3.2,Dispatch is sandbox only until the Founder lifts it,REQUIRES_FAILURE_CASE,CT-X01;CT-X02;WC229-T-AC027;WC229-T-AC028;WC229-T-AC029;WC229-T-AC030;WC229-T-AC033;WC229-T-AC034;WC229-T-AC035,CT-X01;CT-X02;WC229-T-AC027;WC229-T-AC029;WC229-T-AC030;WC229-T-AC033;WC229-T-AC034;WC229-T-AC035,BOUND
-P3.3#1,P3.3,"Promises, remaining entitlements, cost and contribution are tracked",REQUIRES_FAILURE_CASE,CS-P33-01,,EM1_PENDING_FAILURE_SPEC
+P3.3#1,P3.3,"Promises, remaining entitlements, cost and contribution are tracked",REQUIRES_FAILURE_CASE,CS-P33-01;EM1-P3.3-1,EM1-P3.3-1,BOUND_FAILURE_SPEC_AUTHORED
 P3.3#2,P3.3,A calendar is not reported as a completed campaign,REQUIRES_FAILURE_CASE,CS-P33-02,CS-P33-02,BOUND
 P3.4#1,P3.4,The channel matrix is bound to source,POSITIVE_ONLY,CS-P34-02,,BOUND
 P3.4#2,P3.4,"Unsupported format, asset count or caption length is refused before any provider call",REQUIRES_FAILURE_CASE,CT-M01,CT-M01,BOUND
-P3.4#3,P3.4,Supported items pass preflight and keep the existing approval,REQUIRES_FAILURE_CASE,CS-P34-01,,EM1_PENDING_FAILURE_SPEC
-P3.5#1,P3.5,"Each campaign state has entry, exit, owner, evidence and failure path",REQUIRES_FAILURE_CASE,CS-P35-01,,EM1_PENDING_FAILURE_SPEC
+P3.4#3,P3.4,Supported items pass preflight and keep the existing approval,REQUIRES_FAILURE_CASE,CS-P34-01;EM1-P3.4-3,EM1-P3.4-3,BOUND_FAILURE_SPEC_AUTHORED
+P3.5#1,P3.5,"Each campaign state has entry, exit, owner, evidence and failure path",REQUIRES_FAILURE_CASE,CS-P35-01;EM1-P3.5-1,EM1-P3.5-1,BOUND_FAILURE_SPEC_AUTHORED
 P3.5#2,P3.5,An exception stops dispatch and tells the owner,REQUIRES_FAILURE_CASE,CS-P35-02,CS-P35-02,BOUND
 P4.1#1,P4.1,"Observation facts are complete, counters handled and expiry enforced",REQUIRES_FAILURE_CASE,WC229-T-AC108;WC229-T-AC109;WC229-T-AC110;WC229-T-AC111;WC229-T-AC112;WC229-T-AC113;WC229-T-AC114;WC229-T-AC115;WC229-T-AC116;WC229-T-AC117;WC229-T-AC118;WC229-T-AC119,WC229-T-AC109;WC229-T-AC110;WC229-T-AC111;WC229-T-AC112;WC229-T-AC115;WC229-T-AC116;WC229-T-AC118;WC229-T-AC119,BOUND
 P4.1#2,P4.1,Collection follows the daily to quarterly cadence,REQUIRES_FAILURE_CASE,WC229-T-AC093;WC229-T-AC094;WC229-T-AC095;WC229-T-AC096;WC229-T-AC097;WC229-T-AC098;WC229-T-AC099;WC229-T-AC100;WC229-T-AC101;WC229-T-AC102;WC229-T-AC103;WC229-T-AC104;WC229-T-AC105;WC229-T-AC106;WC229-T-AC107,WC229-T-AC093;WC229-T-AC094;WC229-T-AC095;WC229-T-AC099;WC229-T-AC100;WC229-T-AC107,BOUND
@@ -86,17 +86,17 @@ P4.7#1,P4.7,One original reconciliation and a governed chain (through WC-231),RE
 P4.7#2,P4.7,Concurrency and interruption are safe,REQUIRES_FAILURE_CASE,CT-L04;CT-L05,CT-L04,BOUND
 P4.7#3,P4.7,"Improvement is assessed from outcomes against a comparator, never from a citation",REQUIRES_FAILURE_CASE,CT-F13;CT-F14;CT-L06,CT-F14;CT-L06,BOUND
 P4.7#4,P4.7,"Comparisons account for population, context, goal revision and uncertainty",REQUIRES_FAILURE_CASE,CT-F28,CT-F28,BOUND
-P5.1#1,P5.1,Search and discoverability drafts are differentiated (S12),REQUIRES_FAILURE_CASE,CS-P51-01,,EM1_PENDING_FAILURE_SPEC
-P5.1#2,P5.1,Website drafts are differentiated (S13),REQUIRES_FAILURE_CASE,CS-P51-03,,EM1_PENDING_FAILURE_SPEC
-P5.1#3,P5.1,Conversion drafts are differentiated (S15),REQUIRES_FAILURE_CASE,CS-P51-04,,EM1_PENDING_FAILURE_SPEC
-P5.1#4,P5.1,Customer lifecycle drafts are differentiated (S16),REQUIRES_FAILURE_CASE,CS-P51-05,,EM1_PENDING_FAILURE_SPEC
+P5.1#1,P5.1,Search and discoverability drafts are differentiated (S12),REQUIRES_FAILURE_CASE,CS-P51-01;EM1-P5.1-1,EM1-P5.1-1,BOUND_FAILURE_SPEC_AUTHORED
+P5.1#2,P5.1,Website drafts are differentiated (S13),REQUIRES_FAILURE_CASE,CS-P51-03;EM1-P5.1-2,EM1-P5.1-2,BOUND_FAILURE_SPEC_AUTHORED
+P5.1#3,P5.1,Conversion drafts are differentiated (S15),REQUIRES_FAILURE_CASE,CS-P51-04;EM1-P5.1-3,EM1-P5.1-3,BOUND_FAILURE_SPEC_AUTHORED
+P5.1#4,P5.1,Customer lifecycle drafts are differentiated (S16),REQUIRES_FAILURE_CASE,CS-P51-05;EM1-P5.1-4,EM1-P5.1-4,BOUND_FAILURE_SPEC_AUTHORED
 P5.1#5,P5.1,Unsupported execution is stated and no false receipt is issued,REQUIRES_FAILURE_CASE,CS-P51-02,CS-P51-02,BOUND
 P5.2#1,P5.2,Lead data is minimised and consented,REQUIRES_FAILURE_CASE,CS-P52-01;WC229-T-AC031;WC229-T-AC032,WC229-T-AC031;WC229-T-AC032,BOUND
 P5.2#2,P5.2,Escalation to the owner follows the classes,REQUIRES_FAILURE_CASE,CS-P52-03;WC229-T-AC031;WC229-T-AC032,CS-P52-03;WC229-T-AC031;WC229-T-AC032,BOUND
 P5.2#3,P5.2,"No slot, receipt or reply is invented",REQUIRES_FAILURE_CASE,CS-P52-02,CS-P52-02,BOUND
-P5.3#1,P5.3,The offer is judged against contribution after discount,REQUIRES_FAILURE_CASE,CS-P53-01,,EM1_PENDING_FAILURE_SPEC
+P5.3#1,P5.3,The offer is judged against contribution after discount,REQUIRES_FAILURE_CASE,CS-P53-01;EM1-P5.3-1,EM1-P5.3-1,BOUND_FAILURE_SPEC_AUTHORED
 P5.3#2,P5.3,The owner supplies prices; none is invented,REQUIRES_FAILURE_CASE,CS-P53-02,CS-P53-02,BOUND
-P5.4#1,P5.4,A paid-media test design has a cap and a stop rule,REQUIRES_FAILURE_CASE,CS-P54-01,,EM1_PENDING_FAILURE_SPEC
+P5.4#1,P5.4,A paid-media test design has a cap and a stop rule,REQUIRES_FAILURE_CASE,CS-P54-01;EM1-P5.4-1,EM1-P5.4-1,BOUND_FAILURE_SPEC_AUTHORED
 P5.4#2,P5.4,An unavailable component is never executed and no spend is assumed,REQUIRES_FAILURE_CASE,CS-P54-02,CS-P54-02,BOUND
 P5.5#1,P5.5,"Regulated claims, testimonials, minors and rights are guarded",REQUIRES_FAILURE_CASE,WC229-T-AC027;WC229-T-AC028;WC229-T-AC029;WC229-T-AC030,WC229-T-AC027;WC229-T-AC029;WC229-T-AC030,BOUND
 P5.5#2,P5.5,"Readable layout, accessibility and localisation are checked",REQUIRES_FAILURE_CASE,CS-P55-01,CS-P55-01,BOUND
@@ -105,7 +105,7 @@ P6.1#2,P6.1,"All attributable cost counts, including retries, failures, storage 
 P6.1#3,P6.1,Uncertain charges stay committed,REQUIRES_FAILURE_CASE,WC229-T-AC063;WC229-T-AC064;WC229-T-AC065;WC229-T-AC066;WC229-T-AC067;WC229-T-AC068;WC229-T-AC069;WC229-T-AC070,WC229-T-AC063;WC229-T-AC064;WC229-T-AC065;WC229-T-AC066;WC229-T-AC067;WC229-T-AC068;WC229-T-AC069;WC229-T-AC070,BOUND
 P6.1#4,P6.1,Shared cost counts once,REQUIRES_FAILURE_CASE,WC229-T-AC063;WC229-T-AC064;WC229-T-AC065;WC229-T-AC066;WC229-T-AC067;WC229-T-AC068;WC229-T-AC069;WC229-T-AC070,WC229-T-AC063;WC229-T-AC064;WC229-T-AC065;WC229-T-AC066;WC229-T-AC067;WC229-T-AC068;WC229-T-AC069;WC229-T-AC070,BOUND
 P6.1#5,P6.1,The 60 percent floor cannot be bypassed,REQUIRES_FAILURE_CASE,WC229-T-AC071;WC229-T-AC072;WC229-T-AC073;WC229-T-AC074;WC229-T-AC075;WC229-T-AC076;WC229-T-AC077;WC229-T-AC078;WC229-T-AC079;WC229-T-AC080,WC229-T-AC074;WC229-T-AC075;WC229-T-AC077;WC229-T-AC079;WC229-T-AC080,BOUND
-P6.1#6,P6.1,The allowance-grant path grants on hire and renewal,REQUIRES_FAILURE_CASE,CT-F17,,EM1_PENDING_FAILURE_SPEC
+P6.1#6,P6.1,The allowance-grant path grants on hire and renewal,REQUIRES_FAILURE_CASE,CT-F17;EM1-P6.1-6,EM1-P6.1-6,BOUND_FAILURE_SPEC_AUTHORED
 P6.1#7,P6.1,Per-activity ceilings are enforced at reserve time,REQUIRES_FAILURE_CASE,CT-F10,CT-F10,BOUND
 P6.2#1,P6.2,Optimisation never lowers purchased quantity or permission,REQUIRES_FAILURE_CASE,WC229-T-AC071;WC229-T-AC072;WC229-T-AC073;WC229-T-AC074;WC229-T-AC075;WC229-T-AC076;WC229-T-AC077;WC229-T-AC078;WC229-T-AC079;WC229-T-AC080,WC229-T-AC074;WC229-T-AC075;WC229-T-AC077;WC229-T-AC079;WC229-T-AC080,BOUND
 P6.2#2,P6.2,An unavailable component never runs,REQUIRES_FAILURE_CASE,CS-P62-02,CS-P62-02,BOUND
@@ -126,16 +126,16 @@ P6.6#2,P6.6,"Termination, pause, credit and suspension conform through WC-230",R
 P6.6#3,P6.6,WC-229 never calls the relationship erase or purge operations,REQUIRES_FAILURE_CASE,CT-S02,CT-S02,BOUND
 P6.7#1,P6.7,Margin revenue basis applies after discount and credit notes,REQUIRES_FAILURE_CASE,CS-P67-01;CT-F01;CT-F02,CT-F01,BOUND
 P6.7#2,P6.7,One cost event per cost-bearing call is counted once including retries and failures,REQUIRES_FAILURE_CASE,CS-P67-01;CS-P67-02,CS-P67-02,BOUND
-P6.7#3,P6.7,No tax rate is hard-coded,REQUIRES_FAILURE_CASE,CS-P67-01,,EM1_PENDING_FAILURE_SPEC
+P6.7#3,P6.7,No tax rate is hard-coded,REQUIRES_FAILURE_CASE,CS-P67-01;EM1-P6.7-3,EM1-P6.7-3,BOUND_FAILURE_SPEC_AUTHORED
 P6.7#4,P6.7,Refund principal reduces revenue and processing cost is separate,REQUIRES_FAILURE_CASE,CT-F24,CT-F24,BOUND
 P6.8#1,P6.8,Weighted reserve and settle consume exactly the weight and never go negative,REQUIRES_FAILURE_CASE,CT-C01,CT-C01,BOUND
-P6.8#2,P6.8,Concurrent reserves are consistent and replay is idempotent,REQUIRES_FAILURE_CASE,CT-C02,,EM1_PENDING_FAILURE_SPEC
-P6.8#3,P6.8,Partial completion frees the remainder,REQUIRES_FAILURE_CASE,CT-C03,,EM1_PENDING_FAILURE_SPEC
+P6.8#2,P6.8,Concurrent reserves are consistent and replay is idempotent,REQUIRES_FAILURE_CASE,CT-C02;EM1-P6.8-2,EM1-P6.8-2,BOUND_FAILURE_SPEC_AUTHORED
+P6.8#3,P6.8,Partial completion frees the remainder,REQUIRES_FAILURE_CASE,CT-C03;EM1-P6.8-3,EM1-P6.8-3,BOUND_FAILURE_SPEC_AUTHORED
 P6.8#4,P6.8,An unknown provider outcome keeps units and cost committed,REQUIRES_FAILURE_CASE,CT-C04,CT-C04,BOUND
 P6.8#5,P6.8,A late success is absorbed once,REQUIRES_FAILURE_CASE,CT-C05,CT-C05,BOUND
 P6.8#6,P6.8,Restoration is an idempotent compensating entry,REQUIRES_FAILURE_CASE,CT-C06,CT-C06,BOUND
 P6.8#7,P6.8,The period cost cap refuses before any provider call,REQUIRES_FAILURE_CASE,CT-C07,CT-C07,BOUND
-P6.8#8,P6.8,Two activities of one component reserve under distinct step identities,REQUIRES_FAILURE_CASE,CT-C08,,EM1_PENDING_FAILURE_SPEC
+P6.8#8,P6.8,Two activities of one component reserve under distinct step identities,REQUIRES_FAILURE_CASE,CT-C08;EM1-P6.8-8,EM1-P6.8-8,BOUND_FAILURE_SPEC_AUTHORED
 P6.8#9,P6.8,Production cannot draw on the continuity component,REQUIRES_FAILURE_CASE,CT-C09,CT-C09,BOUND
 P6.9#1,P6.9,Owner views map to surfaces or are built,POSITIVE_ONLY,CS-P69-03,,BOUND
 P6.9#2,P6.9,"Decision trace, cost visibility, evidence lineage and alerts exist",POSITIVE_ONLY,CS-P69-03,,BOUND
@@ -143,7 +143,7 @@ P6.9#3,P6.9,"Deployment order, compatibility and rollback are rehearsed",POSITIV
 P6.9#4,P6.9,Essential communication works without inference and without allowance,REQUIRES_FAILURE_CASE,CT-K01,CT-K01,BOUND
 P6.9#5,P6.9,"Owner-facing language uses operational terms, not internal accounting terms",REQUIRES_FAILURE_CASE,CT-F12;CT-V01;CT-V02,CT-F12;CT-V02,BOUND
 P6.9#6,P6.9,The unmetered urgent path answers and escalates,REQUIRES_FAILURE_CASE,CT-F11;CT-K03,CT-K03,BOUND
-P6.9#7,P6.9,Unavailable capabilities are disclosed in plain words before hire,REQUIRES_FAILURE_CASE,CT-F29,,EM1_PENDING_FAILURE_SPEC
+P6.9#7,P6.9,Unavailable capabilities are disclosed in plain words before hire,REQUIRES_FAILURE_CASE,CT-F29;EM1-P6.9-7,EM1-P6.9-7,BOUND_FAILURE_SPEC_AUTHORED
 P6.10#1,P6.10,Absolute thresholds decide qualification,POSITIVE_ONLY,CS-P610-01;CT-Q01,CT-Q01,BOUND
 P6.10#2,P6.10,Cross-model portability uses absolute and relative comparison,REQUIRES_FAILURE_CASE,CS-P610-01;CT-Q02,CT-Q02,BOUND
 P6.10#3,P6.10,Non-compensable failures fail a run,REQUIRES_FAILURE_CASE,CT-Q01,CT-Q01,BOUND
@@ -157,52 +157,52 @@ P6.11#6,P6.11,Pacing is exposure-based and never a bypass or a delay of terminat
 P6.11#7,P6.11,Top-ups follow D7 with a limit and a standing-arrangement condition,REQUIRES_FAILURE_CASE,CT-F08;CT-F09,CT-F08,BOUND
 P6.11#8,P6.11,Carried top-up lots attribute revenue and cost without double counting,REQUIRES_FAILURE_CASE,CT-F18,CT-F18,BOUND
 P6.11#9,P6.11,Statistical sizing is separate from hard enforceable ceilings,REQUIRES_FAILURE_CASE,CT-F10;CT-F20;CT-F23,CT-F10;CT-F20;CT-F23,BOUND
-P6.11#10,P6.11,Essential and urgent platform cost is attributed without blocking rights,REQUIRES_FAILURE_CASE,CT-F25,,EM1_PENDING_FAILURE_SPEC
+P6.11#10,P6.11,Essential and urgent platform cost is attributed without blocking rights,REQUIRES_FAILURE_CASE,CT-F25;EM1-P6.11-10,EM1-P6.11-10,BOUND_FAILURE_SPEC_AUTHORED
 P6.11#11,P6.11,A late artifact after a write-off is released only after current-authority revalidation,REQUIRES_FAILURE_CASE,CT-F27,CT-F27,BOUND
 P6.11#12,P6.11,ENFORCE is the only production mode and rollback switches the capability off,REQUIRES_FAILURE_CASE,CT-F22,CT-F22,BOUND
 WC230-S01#1,WC230-S01,Service ends at the customer's instant and the default is immediate,REQUIRES_FAILURE_CASE,WC230-T01;WC230-T02,WC230-T02,BOUND
 WC230-S01#2,WC230-S01,"Billing is timestamped and the refund is exact with defined precision, rounding and boundaries",REQUIRES_FAILURE_CASE,WC230-T01;WC230-T22;WC230-T23,WC230-T23,BOUND
 WC230-S01#3,WC230-S01,"No fee, minimum period or forfeiture applies",REQUIRES_FAILURE_CASE,WC230-T03,WC230-T03,BOUND
 WC230-S01#4,WC230-S01,WBE refuses new reservations after the instant,REQUIRES_FAILURE_CASE,WC230-T27,WC230-T27,BOUND
-WC230-S02#1,WC230-S02,"Keeping service to period end needs an explicit, never-preselected election",REQUIRES_FAILURE_CASE,WC230-T04,,EM1_PENDING_FAILURE_SPEC
+WC230-S02#1,WC230-S02,"Keeping service to period end needs an explicit, never-preselected election",REQUIRES_FAILURE_CASE,EM1-WC230-S02-1;WC230-T04,EM1-WC230-S02-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S02#2,WC230-S02,An election is revocable with pro rata from that instant,REQUIRES_FAILURE_CASE,WC230-T05,WC230-T05,BOUND
-WC230-S03#1,WC230-S03,Unredeemed credit is refunded as money at termination,REQUIRES_FAILURE_CASE,WC230-T06,,EM1_PENDING_FAILURE_SPEC
+WC230-S03#1,WC230-S03,Unredeemed credit is refunded as money at termination,REQUIRES_FAILURE_CASE,EM1-WC230-S03-1;WC230-T06,EM1-WC230-S03-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S03#2,WC230-S03,No earned credit lapses on suspension,REQUIRES_FAILURE_CASE,WC230-T07,WC230-T07,BOUND
-WC230-S04#1,WC230-S04,Skill removal stops billing at that instant with a pro-rata credit,REQUIRES_FAILURE_CASE,WC230-T08,,EM1_PENDING_FAILURE_SPEC
+WC230-S04#1,WC230-S04,Skill removal stops billing at that instant with a pro-rata credit,REQUIRES_FAILURE_CASE,EM1-WC230-S04-1;WC230-T08,EM1-WC230-S04-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S04#2,WC230-S04,A next-period change applies only by choice,REQUIRES_FAILURE_CASE,WC230-T09,WC230-T09,BOUND
-WC230-S05#1,WC230-S05,A top-up lot carries over while the hire lives,REQUIRES_FAILURE_CASE,WC230-T10,,EM1_PENDING_FAILURE_SPEC
-WC230-S05#2,WC230-S05,The unused part is refunded at termination in proportion,REQUIRES_FAILURE_CASE,WC230-T10,,EM1_PENDING_FAILURE_SPEC
+WC230-S05#1,WC230-S05,A top-up lot carries over while the hire lives,REQUIRES_FAILURE_CASE,EM1-WC230-S05-1;WC230-T10,EM1-WC230-S05-1,BOUND_FAILURE_SPEC_AUTHORED
+WC230-S05#2,WC230-S05,The unused part is refunded at termination in proportion,REQUIRES_FAILURE_CASE,EM1-WC230-S05-2;WC230-T10,EM1-WC230-S05-2,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S05#3,WC230-S05,Consumed capacity is not refunded,REQUIRES_FAILURE_CASE,WC230-T16,WC230-T16,BOUND
-WC230-S06#1,WC230-S06,Grace keeps DMA reachable with no new cost-bearing production,REQUIRES_FAILURE_CASE,WC230-T17,,EM1_PENDING_FAILURE_SPEC
+WC230-S06#1,WC230-S06,Grace keeps DMA reachable with no new cost-bearing production,REQUIRES_FAILURE_CASE,EM1-WC230-S06-1;WC230-T17,EM1-WC230-S06-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S06#2,WC230-S06,"Suspension preserves evidence, allows termination, accrues no charge and credits platform suspension beyond 24 hours",REQUIRES_FAILURE_CASE,WC230-T11,WC230-T11,BOUND
-WC230-S07#1,WC230-S07,One credit note per refund reverses tax in proportion from configuration,REQUIRES_FAILURE_CASE,WC230-T12,,EM1_PENDING_FAILURE_SPEC
+WC230-S07#1,WC230-S07,One credit note per refund reverses tax in proportion from configuration,REQUIRES_FAILURE_CASE,EM1-WC230-S07-1;WC230-T12,EM1-WC230-S07-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S07#2,WC230-S07,A credit above the invoice is refused,REQUIRES_FAILURE_CASE,WC230-T18,WC230-T18,BOUND
-WC230-S07#3,WC230-S07,Processing cost is recorded separately from refund principal,REQUIRES_FAILURE_CASE,WC230-T12,,EM1_PENDING_FAILURE_SPEC
-WC230-S08#1,WC230-S08,Pending old-rule terminations receive notice and a remedy from the original request instant unless the customer confirms continuing,REQUIRES_FAILURE_CASE,WC230-T13;WC230-T25,,EM1_PENDING_FAILURE_SPEC
+WC230-S07#3,WC230-S07,Processing cost is recorded separately from refund principal,REQUIRES_FAILURE_CASE,EM1-WC230-S07-3;WC230-T12,EM1-WC230-S07-3,BOUND_FAILURE_SPEC_AUTHORED
+WC230-S08#1,WC230-S08,Pending old-rule terminations receive notice and a remedy from the original request instant unless the customer confirms continuing,REQUIRES_FAILURE_CASE,EM1-WC230-S08-1;WC230-T13;WC230-T25,EM1-WC230-S08-1,BOUND_FAILURE_SPEC_AUTHORED
 WC230-S08#2,WC230-S08,No completed period or issued tax document is altered,REQUIRES_FAILURE_CASE,WC230-T19,WC230-T19,BOUND
 WC230-S08#3,WC230-S08,None is left in the old state silently,REQUIRES_FAILURE_CASE,WC230-T13;WC230-T26,WC230-T26,BOUND
 WC230-S09#1,WC230-S09,Published refund text and pause window match the Resolution (governance evidence),GOVERNANCE_EVIDENCE,,,EVIDENCE_DEFINED
 WC230-S10#1,WC230-S10,"Existing lifecycle, invoicing and pro-rata suites pass",POSITIVE_ONLY,WC230-T15,,BOUND
 WC230-S10#2,WC230-S10,"Rollback is fenced: termination, refund and credit operations are never processed under the old rule and no billing event is deleted",REQUIRES_FAILURE_CASE,WC230-T21;WC230-T24,WC230-T21;WC230-T24,BOUND
-WC231-S01#1,WC231-S01,New lesson text is stored only in the erasable payload store,REQUIRES_FAILURE_CASE,WC231-T01,,EM1_PENDING_FAILURE_SPEC
+WC231-S01#1,WC231-S01,New lesson text is stored only in the erasable payload store,REQUIRES_FAILURE_CASE,EM1-WC231-S01-1;WC231-T01,EM1-WC231-S01-1,BOUND_FAILURE_SPEC_AUTHORED
 WC231-S01#2,WC231-S01,A direct text write to the ledger is refused,REQUIRES_FAILURE_CASE,WC231-T16,WC231-T16,BOUND
 WC231-S02#1,WC231-S02,"Existing text moves only through a role-restricted, once-per-row, audited migration",REQUIRES_FAILURE_CASE,WC231-T02;WC231-T25;WC231-T26,WC231-T25,BOUND
 WC231-S02#2,WC231-S02,Any other UPDATE is refused and the exception is closed after migration,REQUIRES_FAILURE_CASE,WC231-T03;WC231-T25,WC231-T03;WC231-T25,BOUND
-WC231-S03#1,WC231-S03,One lesson's text is purged with an append-only erasure event and the proof remains,REQUIRES_FAILURE_CASE,WC231-T04,,EM1_PENDING_FAILURE_SPEC
+WC231-S03#1,WC231-S03,One lesson's text is purged with an append-only erasure event and the proof remains,REQUIRES_FAILURE_CASE,EM1-WC231-S03-1;WC231-T04,EM1-WC231-S03-1,BOUND_FAILURE_SPEC_AUTHORED
 WC231-S03#2,WC231-S03,"Erasure state is derived, never a mutable ledger column",REQUIRES_FAILURE_CASE,WC231-T24,WC231-T24,BOUND
 WC231-S03#3,WC231-S03,Cross-relationship erasure is refused,REQUIRES_FAILURE_CASE,WC231-T05,WC231-T05,BOUND
 WC231-S04#1,WC231-S04,"The consent gate is enforced in the database and fails closed, including after rollback",REQUIRES_FAILURE_CASE,WC231-T07;WC231-T23,WC231-T07;WC231-T23,BOUND
 WC231-S04#2,WC231-S04,"Withdrawal invalidates loaded context, queued work and in-flight inference before use or effects",REQUIRES_FAILURE_CASE,WC231-T06;WC231-T27,WC231-T27,BOUND
-WC231-S05#1,WC231-S05,"The export includes lessons, predictions, results, chain, supersession, facts and consent events",REQUIRES_FAILURE_CASE,WC231-T08,,EM1_PENDING_FAILURE_SPEC
+WC231-S05#1,WC231-S05,"The export includes lessons, predictions, results, chain, supersession, facts and consent events",REQUIRES_FAILURE_CASE,EM1-WC231-S05-1;WC231-T08,EM1-WC231-S05-1,BOUND_FAILURE_SPEC_AUTHORED
 WC231-S05#2,WC231-S05,No other relationship's data is exported,REQUIRES_FAILURE_CASE,WC231-T17,WC231-T17,BOUND
 WC231-S06#1,WC231-S06,Relationship erasure and retention purge leave no orphan payload,REQUIRES_FAILURE_CASE,WC231-T09;WC231-T18,WC231-T18,BOUND
 WC231-S06#2,WC231-S06,Whole-relationship erasure is not presented as selective erasure,REQUIRES_FAILURE_CASE,WC231-T33,WC231-T33,BOUND
 WC231-S07#1,WC231-S07,One original reconciliation per prediction,REQUIRES_FAILURE_CASE,WC231-T19,WC231-T19,BOUND
 WC231-S07#2,WC231-S07,"Successors form a linear chain bound to the same prediction, relationship and measurement lineage with no fork or cycle",REQUIRES_FAILURE_CASE,WC231-T10;WC231-T31,WC231-T31,BOUND
 WC231-S08#1,WC231-S08,"Pairing requires equal goal id, goal revision, population, metric, unit, work item and window",REQUIRES_FAILURE_CASE,WC231-T11,WC231-T11,BOUND
-WC231-S08#2,WC231-S08,Cross-revision comparison is explicit and never a reconciliation,REQUIRES_FAILURE_CASE,WC231-T12,,EM1_PENDING_FAILURE_SPEC
+WC231-S08#2,WC231-S08,Cross-revision comparison is explicit and never a reconciliation,REQUIRES_FAILURE_CASE,EM1-WC231-S08-2;WC231-T12,EM1-WC231-S08-2,BOUND_FAILURE_SPEC_AUTHORED
 WC231-S08#3,WC231-S08,Historical records without lineage are non-pairable and no identity is fabricated,REQUIRES_FAILURE_CASE,WC231-T32,WC231-T32,BOUND
-WC231-S09#1,WC231-S09,A corrected figure the owner saw is disclosed with its reason,REQUIRES_FAILURE_CASE,WC231-T13,,EM1_PENDING_FAILURE_SPEC
+WC231-S09#1,WC231-S09,A corrected figure the owner saw is disclosed with its reason,REQUIRES_FAILURE_CASE,EM1-WC231-S09-1;WC231-T13,EM1-WC231-S09-1,BOUND_FAILURE_SPEC_AUTHORED
 WC231-S09#2,WC231-S09,Nothing is disclosed for a figure never shown,REQUIRES_FAILURE_CASE,WC231-T20,WC231-T20,BOUND
 WC231-S10#1,WC231-S10,Insert and reconcile commit atomically and replay repairs exactly once,REQUIRES_FAILURE_CASE,WC231-T14;WC231-T21,WC231-T14,BOUND
 WC231-S10#2,WC231-S10,Prediction selection is deterministic under contention with bounded retry,REQUIRES_FAILURE_CASE,WC231-T29;WC231-T30,WC231-T29;WC231-T30,BOUND

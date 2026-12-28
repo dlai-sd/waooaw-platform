@@ -3,26 +3,26 @@ P0.1,WC229-R001,STORY,Current-source binding,WS-1,,DMA,SF-6,,0,,test-results/wc2
 P0.2,WC229-R002,STORY,Commercial baseline read-back,WS-1,WS-2,WBE,,WD-39,0,,test-results/wc229/P0.2/,NOT_RUN,NOT_STARTED
 P0.3,WC229-R003,STORY,Independent reviewers and sealed set,WS-1,WS-10,Evaluation,SF-6,WD-33,0,,test-results/wc229/P0.3/,NOT_RUN,NOT_STARTED
 P0.4,WC229-R039,STORY,Institutional bindings and decision closure,WS-1,,CE;BP;PR;WBE,SF-6,WD-22,0,,test-results/wc229/P0.4/,NOT_RUN,NOT_STARTED
-P1.1,WC229-R004,STORY,Diagnosis with capacity,WS-5,WS-9,DMA;PR,SF-4,WD-04,2,CS-P11-01;CS-P11-02,test-results/wc229/P1.1/,NOT_RUN,NOT_STARTED
-P1.2,WC229-R005,STORY,Consented audience,WS-9,WS-4,BP;DMA,SF-3,,2,CS-P12-01;CS-P12-02,test-results/wc229/P1.2/,NOT_RUN,NOT_STARTED
-P1.3,WC229-R006,STORY,Evidence-linked market view,WS-9,,PR;DMA,,,2,CS-P13-01;CS-P13-02,test-results/wc229/P1.3/,NOT_RUN,NOT_STARTED
+P1.1,WC229-R004,STORY,Diagnosis with capacity,WS-5,WS-9,DMA;PR,SF-4,WD-04,3,CS-P11-01;CS-P11-02;EM1-P1.1-1,test-results/wc229/P1.1/,NOT_RUN,NOT_STARTED
+P1.2,WC229-R005,STORY,Consented audience,WS-9,WS-4,BP;DMA,SF-3,,3,CS-P12-01;CS-P12-02;EM1-P1.2-1,test-results/wc229/P1.2/,NOT_RUN,NOT_STARTED
+P1.3,WC229-R006,STORY,Evidence-linked market view,WS-9,,PR;DMA,,,3,CS-P13-01;CS-P13-02;EM1-P1.3-1,test-results/wc229/P1.3/,NOT_RUN,NOT_STARTED
 P1.4,WC229-R007,STORY,Economics envelope,WS-2,WS-9,WBE;DMA,SF-1,WD-07;WD-14,15,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038,test-results/wc229/P1.4/,NOT_RUN,NOT_STARTED
-P1.5,WC229-R008,STORY,Presence audit,WS-9,,DMA,,,2,CS-P15-01;CS-P15-02,test-results/wc229/P1.5/,NOT_RUN,NOT_STARTED
-P1.6,WC229-R009,STORY,Brand and claims review,WS-6,WS-9,DMA,,,2,CS-P16-01;CS-P16-02,test-results/wc229/P1.6/,NOT_RUN,NOT_STARTED
+P1.5,WC229-R008,STORY,Presence audit,WS-9,,DMA,,,3,CS-P15-01;CS-P15-02;EM1-P1.5-1,test-results/wc229/P1.5/,NOT_RUN,NOT_STARTED
+P1.6,WC229-R009,STORY,Brand and claims review,WS-6,WS-9,DMA,,,3,CS-P16-01;CS-P16-02;EM1-P1.6-1,test-results/wc229/P1.6/,NOT_RUN,NOT_STARTED
 P1.7,WC229-R040,STORY,Target employed capability inventory,WS-5,WS-9,DMA;PR,SF-4,WD-20;WD-30,7,CT-P01;CT-P02;CT-P03,test-results/wc229/P1.7/,NOT_RUN,NOT_STARTED
-P1.8,WC229-R041,STORY,Skill composition and recovery,WS-5,WS-9,PR;DMA,SF-4,WD-30,2,CS-P18-01;CS-P18-02,test-results/wc229/P1.8/,NOT_RUN,NOT_STARTED
-P1.9,WC229-R042,STORY,Expertise assets and communication intelligence,WS-9,WS-5,DMA,SF-5,WD-28;WD-29,10,CS-P19-01;CS-P19-02;CS-P19-03,test-results/wc229/P1.9/,NOT_RUN,NOT_STARTED
+P1.8,WC229-R041,STORY,Skill composition and recovery,WS-5,WS-9,PR;DMA,SF-4,WD-30,3,CS-P18-01;CS-P18-02;EM1-P1.8-1,test-results/wc229/P1.8/,NOT_RUN,NOT_STARTED
+P1.9,WC229-R042,STORY,Expertise assets and communication intelligence,WS-9,WS-5,DMA,SF-5,WD-28;WD-29,12,CS-P19-01;CS-P19-02;CS-P19-03,test-results/wc229/P1.9/,NOT_RUN,NOT_STARTED
 P2.1,WC229-R010,STORY,Monthly calendar,WS-8,WS-5,BP;DMA,SF-4,WD-04,10,WC229-T-AC050;WC229-T-AC051;WC229-T-AC052,test-results/wc229/P2.1/,NOT_RUN,NOT_STARTED
-P2.2,WC229-R011,STORY,Copy and screenplay,WS-6,WS-9,DMA;PR,SF-1,,2,CS-P22-01;CS-P22-02,test-results/wc229/P2.2/,NOT_RUN,NOT_STARTED
+P2.2,WC229-R011,STORY,Copy and screenplay,WS-6,WS-9,DMA;PR,SF-1,,3,CS-P22-01;CS-P22-02;EM1-P2.2-1,test-results/wc229/P2.2/,NOT_RUN,NOT_STARTED
 P2.3,WC229-R012,STORY,Image production and inspection,WS-6,WS-2,AIR;PR;DMA,SF-1,WD-23;WD-24,29,WC229-T-AC014;WC229-T-AC015;WC229-T-AC016,test-results/wc229/P2.3/,NOT_RUN,NOT_STARTED
 P2.4,WC229-R013,STORY,Multimedia target and vendor deferral,WS-6,,Founder,,WD-26,0,,test-results/wc229/P2.4/,NOT_RUN,NOT_STARTED
-P2.5,WC229-R043,STORY,Creative intelligence,WS-6,WS-9,DMA,,,2,CS-P25-01;CS-P25-02,test-results/wc229/P2.5/,NOT_RUN,NOT_STARTED
-P2.6,WC229-R044,STORY,"Multimedia target, phased",WS-6,WS-7,AIR;DMA,SF-1,WD-26,3,WC229-T-EARLY-09;CS-P26-01;CS-P26-02,test-results/wc229/P2.6/,NOT_RUN,NOT_STARTED
+P2.5,WC229-R043,STORY,Creative intelligence,WS-6,WS-9,DMA,,,3,CS-P25-01;CS-P25-02;EM1-P2.5-1,test-results/wc229/P2.5/,NOT_RUN,NOT_STARTED
+P2.6,WC229-R044,STORY,"Multimedia target, phased",WS-6,WS-7,AIR;DMA,SF-1,WD-26,5,WC229-T-EARLY-09;CS-P26-01;CS-P26-02,test-results/wc229/P2.6/,NOT_RUN,NOT_STARTED
 P3.1,WC229-R014,STORY,Exact approval binding,WS-7,,BP,SF-4,,23,WC229-T-AC018;WC229-T-AC019;WC229-T-AC020,test-results/wc229/P3.1/,NOT_RUN,NOT_STARTED
 P3.2,WC229-R015,STORY,Receipts and uncertainty,WS-7,WS-2,BP;PR,SF-1;SF-4,,20,WC229-T-AC018;WC229-T-AC019;WC229-T-AC020,test-results/wc229/P3.2/,NOT_RUN,NOT_STARTED
-P3.3,WC229-R016,STORY,Campaign accountability,WS-8,WS-2,DMA;BP,SF-4,,2,CS-P33-01;CS-P33-02,test-results/wc229/P3.3/,NOT_RUN,NOT_STARTED
-P3.4,WC229-R045,STORY,Channel operations and publication contract,WS-7,WS-8,BP,SF-4,WD-22,4,WC229-T-EARLY-02;CT-M01;CS-P34-01,test-results/wc229/P3.4/,NOT_RUN,NOT_STARTED
-P3.5,WC229-R046,STORY,Campaign operating lifecycle,WS-8,,DMA;BP,SF-4,,2,CS-P35-01;CS-P35-02,test-results/wc229/P3.5/,NOT_RUN,NOT_STARTED
+P3.3,WC229-R016,STORY,Campaign accountability,WS-8,WS-2,DMA;BP,SF-4,,3,CS-P33-01;CS-P33-02;EM1-P3.3-1,test-results/wc229/P3.3/,NOT_RUN,NOT_STARTED
+P3.4,WC229-R045,STORY,Channel operations and publication contract,WS-7,WS-8,BP,SF-4,WD-22,5,WC229-T-EARLY-02;CT-M01;CS-P34-01,test-results/wc229/P3.4/,NOT_RUN,NOT_STARTED
+P3.5,WC229-R046,STORY,Campaign operating lifecycle,WS-8,,DMA;BP,SF-4,,3,CS-P35-01;CS-P35-02;EM1-P3.5-1,test-results/wc229/P3.5/,NOT_RUN,NOT_STARTED
 P4.1,WC229-R017,STORY,Daily collection,WS-4,,PR;BP,SF-2,WD-22,30,WC229-T-AC093;WC229-T-AC094;WC229-T-AC095,test-results/wc229/P4.1/,NOT_RUN,NOT_STARTED
 P4.2,WC229-R018,STORY,Metric identity and corrections,WS-4,,PR;BP,SF-2,WD-22,25,WC229-T-AC081;WC229-T-AC082;WC229-T-AC083,test-results/wc229/P4.2/,NOT_RUN,NOT_STARTED
 P4.3,WC229-R019,STORY,Weekly and monthly review,WS-4,WS-5,DMA;PR,SF-2,,30,WC229-T-AC036;WC229-T-AC037;WC229-T-AC038,test-results/wc229/P4.3/,NOT_RUN,NOT_STARTED
@@ -30,21 +30,21 @@ P4.4,WC229-R020,STORY,Quarterly review,WS-4,WS-5,DMA,SF-2,,15,WC229-T-AC093;WC22
 P4.5,WC229-R021,STORY,Experiments,WS-4,WS-6,DMA,SF-2,,13,WC229-T-AC081;WC229-T-AC082;WC229-T-AC083,test-results/wc229/P4.5/,NOT_RUN,NOT_STARTED
 P4.6,WC229-R022,STORY,Persistent learning,WS-4,WS-9,PR;BP;DMA,SF-2;SF-3,WD-27;WD-05,43,WC229-T-AC120;WC229-T-AC121;WC229-T-AC122,test-results/wc229/P4.6/,NOT_RUN,NOT_STARTED
 P4.7,WC229-R047,STORY,Closed loop and commercial learning,WS-4,,PR;BP,SF-2;SF-3,WD-22;WD-27,8,CT-L01;CT-L02;CT-L03,test-results/wc229/P4.7/,NOT_RUN,NOT_STARTED
-P5.1,WC229-R023,STORY,"Search, website, conversion, lifecycle",WS-9,WS-6,DMA,,WD-28,5,CS-P51-01;CS-P51-02;CS-P51-03,test-results/wc229/P5.1/,NOT_RUN,NOT_STARTED
+P5.1,WC229-R023,STORY,"Search, website, conversion, lifecycle",WS-9,WS-6,DMA,,WD-28,9,CS-P51-01;CS-P51-02;CS-P51-03,test-results/wc229/P5.1/,NOT_RUN,NOT_STARTED
 P5.2,WC229-R024,STORY,"Lead, reputation, referral, booking",WS-9,WS-7,DMA;BP,SF-3,WD-28,5,WC229-T-AC031;WC229-T-AC032;CS-P52-01,test-results/wc229/P5.2/,NOT_RUN,NOT_STARTED
-P5.3,WC229-R025,STORY,Offer advice,WS-9,,DMA,,WD-12,2,CS-P53-01;CS-P53-02,test-results/wc229/P5.3/,NOT_RUN,NOT_STARTED
-P5.4,WC229-R026,STORY,Paid media design,WS-9,WS-2,DMA,SF-1,,2,CS-P54-01;CS-P54-02,test-results/wc229/P5.4/,NOT_RUN,NOT_STARTED
+P5.3,WC229-R025,STORY,Offer advice,WS-9,,DMA,,WD-12,3,CS-P53-01;CS-P53-02;EM1-P5.3-1,test-results/wc229/P5.3/,NOT_RUN,NOT_STARTED
+P5.4,WC229-R026,STORY,Paid media design,WS-9,WS-2,DMA,SF-1,,3,CS-P54-01;CS-P54-02;EM1-P5.4-1,test-results/wc229/P5.4/,NOT_RUN,NOT_STARTED
 P5.5,WC229-R027,STORY,"Rights, claims, accessibility, localisation",WS-6,WS-9,DMA;PR,SF-3,WD-28,6,WC229-T-AC027;WC229-T-AC028;WC229-T-AC029,test-results/wc229/P5.5/,NOT_RUN,NOT_STARTED
-P6.1,WC229-R028,STORY,Cost attribution and margin floor,WS-2,,WBE;PR,SF-1,WD-13;WD-23,23,WC229-T-AC059;WC229-T-AC060;WC229-T-AC061,test-results/wc229/P6.1/,NOT_RUN,NOT_STARTED
+P6.1,WC229-R028,STORY,Cost attribution and margin floor,WS-2,,WBE;PR,SF-1,WD-13;WD-23,24,WC229-T-AC059;WC229-T-AC060;WC229-T-AC061,test-results/wc229/P6.1/,NOT_RUN,NOT_STARTED
 P6.2,WC229-R029,STORY,Entitlement preservation,WS-2,WS-5,WBE;PR,SF-1,WD-21,19,WC229-T-AC063;WC229-T-AC064;WC229-T-AC065,test-results/wc229/P6.2/,NOT_RUN,NOT_STARTED
 P6.3,WC229-R030,STORY,Qualification across businesses,WS-10,,Evaluation,SF-6,WD-31;WD-36,30,WC229-T-AC001;WC229-T-AC002;WC229-T-AC003,test-results/wc229/P6.3/,NOT_RUN,NOT_STARTED
 P6.4,WC229-R031,STORY,"Lifecycle, migration, rollback",WS-3,,BP;WBE;DMA,SF-4,WD-22,2,CS-P64-01;CS-P64-02,test-results/wc229/P6.4/,NOT_RUN,NOT_STARTED
 P6.5,WC229-R032,STORY,"Security, consent, provenance",WS-4,WS-3,PR;BP,SF-3,WD-05;WD-06,39,WC229-T-AC014;WC229-T-AC015;WC229-T-AC016,test-results/wc229/P6.5/,NOT_RUN,NOT_STARTED
 P6.6,WC229-R048,STORY,Employment lifecycle,WS-3,WS-2,BP;WBE;DMA,SF-4,WD-01;WD-02;WD-03;WD-41,5,CT-E01;CT-E02;CT-E03,test-results/wc229/P6.6/,NOT_RUN,NOT_STARTED
-P6.7,WC229-R049,STORY,"Commercial lifecycle, tax and cost attribution",WS-2,WS-3,WBE;PR,SF-1,WD-07;WD-08;WD-09,5,CS-P67-01;CS-P67-02;CT-F01,test-results/wc229/P6.7/,NOT_RUN,NOT_STARTED
-P6.8,WC229-R050,STORY,"Packages, entitlement versus margin, feasibility spike",WS-2,WS-3,WBE;PR,SF-1,WD-42;WD-10;WD-11;WD-13,9,CT-C01;CT-C02;CT-C03,test-results/wc229/P6.8/,NOT_RUN,NOT_STARTED
-P6.11,WC229-R055,STORY,"Production pooled capacity, top-ups and pacing",WS-2,WS-3,WBE;PR,SF-1,WD-42;WD-10;WD-11;WD-13,17,CT-F03;CT-F04;CT-F05,test-results/wc229/P6.11/,NOT_RUN,NOT_STARTED
-P6.9,WC229-R051,STORY,"Customer experience, observability, deployment design",WS-5,WS-3;WS-4,Web;BP;PR,SF-5,WD-18;WD-19,9,CT-K01;CT-K02;CT-K03,test-results/wc229/P6.9/,NOT_RUN,NOT_STARTED
+P6.7,WC229-R049,STORY,"Commercial lifecycle, tax and cost attribution",WS-2,WS-3,WBE;PR,SF-1,WD-07;WD-08;WD-09,6,CS-P67-01;CS-P67-02;CT-F01,test-results/wc229/P6.7/,NOT_RUN,NOT_STARTED
+P6.8,WC229-R050,STORY,"Packages, entitlement versus margin, feasibility spike",WS-2,WS-3,WBE;PR,SF-1,WD-42;WD-10;WD-11;WD-13,12,CT-C01;CT-C02;CT-C03,test-results/wc229/P6.8/,NOT_RUN,NOT_STARTED
+P6.11,WC229-R055,STORY,"Production pooled capacity, top-ups and pacing",WS-2,WS-3,WBE;PR,SF-1,WD-42;WD-10;WD-11;WD-13,18,CT-F03;CT-F04;CT-F05,test-results/wc229/P6.11/,NOT_RUN,NOT_STARTED
+P6.9,WC229-R051,STORY,"Customer experience, observability, deployment design",WS-5,WS-3;WS-4,Web;BP;PR,SF-5,WD-18;WD-19,10,CT-K01;CT-K02;CT-K03,test-results/wc229/P6.9/,NOT_RUN,NOT_STARTED
 P6.10,WC229-R052,STORY,"Qualification depth, cross-model protocol, estimate, predecessor gates",WS-10,,Evaluation,SF-6,WD-31;WD-32,7,CT-K04;CT-Q01;CT-Q02,test-results/wc229/P6.10/,NOT_RUN,NOT_STARTED
 WC229-R033,WC229-R033,RULE,Governance requirement that applies to every workstream,WS-X,,,,,0,,review gate in the author review,NOT_APPLICABLE,NOT_STARTED
 WC229-R034,WC229-R034,RULE,Governance requirement that applies to every workstream,WS-X,,,,,0,,review gate in the author review,NOT_APPLICABLE,NOT_STARTED

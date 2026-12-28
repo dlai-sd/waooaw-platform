@@ -60,7 +60,10 @@ def offers_withheld(wave3: Wave3, **offer: Any) -> list[str]:
 
 def test_operations_declared(wave3: Wave3) -> None:
     operations = {"PROPOSE_OFFERS", "DRAFT_OFFER_TERMS", "REVIEW_OFFER_RESULTS"}
-    assert {operation for skill, operation in OPERATIONS if skill == SKILL_ID} == operations
+    assert {operation for skill, operation in OPERATIONS if skill == SKILL_ID} == operations | {"BUILD_ECONOMICS_ENVELOPE"}
+    assert set(wave3.declarations.tools_for(SKILL_ID, "1.0.0", "BUILD_ECONOMICS_ENVELOPE")) == {
+        "context.read"
+    }  # deterministic: no model, no spend
     for operation in operations:
         tools = set(wave3.declarations.tools_for(SKILL_ID, "1.0.0", operation))
         assert {"context.read", "ledger.read", "credit.estimate", "llm.complete"} <= tools

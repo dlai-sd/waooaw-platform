@@ -60,6 +60,7 @@ import { GuideStrip } from './GuideStrip';
 import { LayoutChoiceProvider } from './LayoutChoice';
 import { LayoutToggles } from './LayoutToggles';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
+import { RouteAwareAskForHelp } from './RouteAwareAskForHelp';
 import { LookAndFeelMenu } from './SkinControls';
 import { ModelPicker } from './ModelPicker';
 import { ViewAsBanner } from './ViewAsBanner';
@@ -442,7 +443,12 @@ export function ProtectedAppShell({
           messages={messages}
           navigationOpener={opener}
           sideNavigation={sideNavigation}
-          stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
+          stopControl={
+            <>
+              <RouteAwareEmergencyStop stopContext={stopContext} />
+              <RouteAwareAskForHelp />
+            </>
+          }
           modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
           density={appearance?.density}
           frameMeta={frameMeta}

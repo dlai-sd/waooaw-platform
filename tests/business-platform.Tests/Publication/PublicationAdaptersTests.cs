@@ -372,6 +372,70 @@ public sealed class PublicationAdaptersTests
         Assert.Equal(["INSTAGRAM_POST_CONTENT", "PUBLICATION_META_PUBLISH"], store.Asked);
     }
 
+    private sealed class RelationshipFactory(string name, EmploymentRelationshipState? state)
+        : IDbContextFactory<EmploymentRelationshipDbContext>
+    {
+        public EmploymentRelationshipDbContext CreateDbContext()
+        {
+            var db = new EmploymentRelationshipDbContext(
+                new DbContextOptionsBuilder<EmploymentRelationshipDbContext>()
+                    .UseInMemoryDatabase(name)
+                    .Options
+            );
+            if (state is not null && !db.EmploymentRelationships.Any())
+            {
+                db.EmploymentRelationships.Add(
+                    new EmploymentRelationship
+                    {
+                        TenantId = T,
+                        RelationshipId = R,
+                        AgentInstanceId = Guid.NewGuid(),
+                        ProfessionalType = "DMA",
+                        ProfessionalVersion = "1.0.0",
+                        EvaluationIntentId = Guid.NewGuid(),
+                        InitiatingParticipantId = Guid.NewGuid(),
+                        State = state.Value,
+                    }
+                );
+                db.SaveChanges();
+            }
+            return db;
+        }
+    }
+
+    [Theory]
+    [InlineData(EmploymentRelationshipState.Active, false)]
+    [InlineData(EmploymentRelationshipState.Paused, true)]
+    [InlineData(EmploymentRelationshipState.Terminated, true)]
+    [InlineData(EmploymentRelationshipState.StoppedEmergency, true)]
+    public async Task APausedOrEndedRelationshipStopsPublicationAtDispatchSoScheduledPostsDoNotGoOut(
+        EmploymentRelationshipState state,
+        bool stopped
+    )
+    {
+        var reader = new KillSwitchStopReader(
+            Service(new Switches(false, false)),
+            Fence(() =>
+                new ConversationStoreDbContext(
+                    new DbContextOptionsBuilder<ConversationStoreDbContext>()
+                        .UseInMemoryDatabase($"stop-{Guid.NewGuid()}")
+                        .Options
+                )
+            ),
+            new RelationshipFactory($"rel-{Guid.NewGuid()}", state)
+        );
+
+        var result = await reader.ReadAsync(
+            T,
+            R,
+            SandboxFamilies.MetaPublish,
+            ExecutorOperations.InstagramPostContent,
+            default
+        );
+
+        Assert.Equal(stopped, result.EmergencyStop);
+    }
+
     [Fact]
     public async Task AHeldSwitchIsReportedAndAnUnreadableSwitchOrStopFenceFailsClosed()
     {
