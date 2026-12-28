@@ -29,7 +29,7 @@ Infrastructure verification is not professional qualification: these moves are d
 | PARTIAL_UNIT_VERIFIED | 37 |
 | PARTIAL_UNVERIFIED (P6.11, WC230-S02) | 2 |
 | SPIKE_PASSED (P6.8, on real PostgreSQL) | 1 |
-| NOT_STARTED (12 are engineering; P0.1 to P0.4 are governance rows) | 16 |
+| NOT_STARTED (10 are engineering; P0.1 to P0.4 are governance rows) | 14 |
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|

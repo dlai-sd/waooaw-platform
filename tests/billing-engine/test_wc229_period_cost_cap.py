@@ -87,3 +87,29 @@ async def test_attribution_writes_the_period_share_then_only_the_difference_when
     assert refunded.written[0]["increment"] == -2_000 and refunded.written[0]["source"] == "REFUND"
     # the id names the step and the target total, so a replay of this step is a no-op at the database and a total reached again later is a new step
     assert refunded.written[0]["event"].endswith(":1:2000")
+
+
+def test_over_any_sequence_of_payments_and_refunds_the_cap_never_exceeds_the_floor_share_of_the_net_actually_kept() -> None:
+    """WC229-R028: attributable cost cannot exceed floor(40 percent of GST-exclusive net). Seeded random sequences of payments, refunds and top-up use."""
+    import random
+
+    from meter.capacity_state import CAP_DENOMINATOR, CAP_NUMERATOR, gst_split_paise
+
+    rng = random.Random(229_028)
+    for _ in range(300):
+        rate = rng.choice([0, 500, 1200, 1800, 2800])
+        cap = 0
+        net_kept = 0
+        for step in range(rng.randint(1, 8)):
+            if net_kept and rng.random() < 0.4:
+                refunded = rng.randint(0, net_kept)
+                cap += refund_entry(f"r{step}", START, END, refunded).cap_increment_paise
+                net_kept -= refunded
+            else:
+                gross = rng.randint(1, 5_000_000)
+                cap += subscription_entry(f"p{step}", START, END, gross, rate).cap_increment_paise
+                net_kept += gst_split_paise(gross, rate)[0]
+            assert (
+                0 <= cap <= net_kept * CAP_NUMERATOR // CAP_DENOMINATOR + len(range(step + 1))
+            )  # flooring may differ by under one paise per event
+            assert cap <= net_kept * CAP_NUMERATOR / CAP_DENOMINATOR + step + 1

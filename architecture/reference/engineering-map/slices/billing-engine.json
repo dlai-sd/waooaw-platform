@@ -3926,8 +3926,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap.py",
-   "sha": "b022e4ff39ecd6bb",
-   "lines": 90,
+   "sha": "4fdba36041a66eb3",
+   "lines": 116,
    "symbols": [
     "def test_a_subscription_period_cap_is_the_share_of_the_net_amount_not_the_gross:19",
     "def test_a_refund_reverses_exactly_the_share_it_was_granted:25",
@@ -3935,13 +3935,14 @@
     "def test_a_period_that_cannot_be_named_or_a_zero_payment_writes_no_entry:42",
     "class _Result:49",
     "class _Session:57",
-    "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:73"
+    "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:73",
+    "def test_over_any_sequence_of_payments_and_refunds_the_cap_never_exceeds_the_floor_share_of_the_net_actually_kept:92"
    ]
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
-   "sha": "deb9eb9d29df8025",
-   "lines": 392,
+   "sha": "aa15ae9305ca3250",
+   "lines": 557,
    "symbols": [
     "def world:34",
     "def cap:43",
@@ -3954,7 +3955,11 @@
     "def _period:213",
     "def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_refunds_and_only_when_switched_on:233",
     "def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_call_no_reserve_or_settle:279",
-    "def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a_conflicting_replay_is_refused:348"
+    "def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a_conflicting_replay_is_refused:348",
+    "def add_component:394",
+    "def test_when_the_conversation_allocation_is_spent_the_continuity_component_serves_and_the_customer_allocation_is_never_touched:440",
+    "def test_the_period_cost_cap_still_binds_the_continuity_component:501",
+    "def test_settling_an_overrun_a_cap_change_and_a_refund_never_lower_what_the_customer_bought:521"
    ]
   },
   {

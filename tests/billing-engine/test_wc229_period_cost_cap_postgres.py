@@ -389,3 +389,168 @@ def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a
         await engine.dispose()
 
     asyncio.run(run())
+
+
+async def add_component(sessions, row: dict, granted: int) -> dict:
+    """A second component for the same relationship and period, as the continuity component of the package is."""
+    from sqlalchemy import text
+
+    component = f"wc229.c{uuid4().hex[:12]}"
+    now = datetime.now(timezone.utc)
+    async with sessions() as session, session.begin():
+        provider = (
+            await session.execute(
+                text("SELECT provider_account_id FROM institutional.thread_catalog WHERE thread_id = :c"), {"c": row["component"]}
+            )
+        ).scalar_one()
+        await session.execute(
+            text(
+                """INSERT INTO institutional.thread_catalog (thread_id, display_name, provider, unit_description, raw_cost_inr_paise,
+                   is_platform_thread, status, founder_authorized_at, provider_account_id)
+                   VALUES (:c, 'continuity', 'test', 'test', 100, TRUE, 'ACTIVE', :authorized, :provider)"""
+            ),
+            {"c": component, "authorized": now, "provider": provider},
+        )
+        evidence = (
+            await session.execute(
+                text("SELECT authority_evidence_id FROM business.offering_component_allocations WHERE allocation_id = :a"),
+                {"a": row["allocation"]},
+            )
+        ).scalar_one()
+        allocation = str(uuid4())
+        await session.execute(
+            text(
+                """INSERT INTO business.offering_component_allocations (allocation_id, tenant_id, relationship_id, component_id, period_start, period_end,
+                   granted_units, authority_evidence_id) VALUES (:a, :t, :r, :c, :start, :end, :granted, :evidence)"""
+            ),
+            {
+                "a": allocation,
+                "t": row["tenant"],
+                "r": row["relationship"],
+                "c": component,
+                "start": now - timedelta(days=1),
+                "end": now + timedelta(days=29),
+                "granted": granted,
+                "evidence": evidence,
+            },
+        )
+    return {**row, "component": component, "allocation": allocation}
+
+
+def test_when_the_conversation_allocation_is_spent_the_continuity_component_serves_and_the_customer_allocation_is_never_touched(
+    world,
+) -> None:
+    from sqlalchemy import text
+
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def counters(allocation: str) -> tuple:
+        async with sessions() as session:
+            return tuple(
+                (
+                    await session.execute(
+                        text(
+                            "SELECT granted_units, reserved_units, settled_units FROM business.offering_component_allocations WHERE allocation_id=:a"
+                        ),
+                        {"a": allocation},
+                    )
+                ).one()
+            )
+
+    async def ledger(row) -> list[str]:
+        async with sessions() as session:
+            return [
+                item[0]
+                for item in await session.execute(
+                    text(
+                        "SELECT component_id FROM institutional.platform_cost_ledger WHERE relationship_id=:r ORDER BY recorded_at"
+                    ),
+                    {"r": row["relationship"]},
+                )
+            ]
+
+    async def run() -> None:
+        conversation = await seed(sessions, granted=1)
+        continuity = await add_component(sessions, conversation, granted=3)
+        await cap(sessions, conversation, 50 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        first = identity(conversation, units_digest="a" * 64)
+        held = await service.reserve(first, 1)
+        await service.settle(first, held.reservation_id, 1, uuid4())
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_EXHAUSTED"):
+            await service.reserve(identity(conversation, units_digest="b" * 64), 1)  # the conversation allocation is spent
+        spent = await counters(conversation["allocation"])
+        served = identity(continuity, units_digest="c" * 64)
+        reservation = await service.reserve(served, 1)  # the continuity component still answers
+        await service.settle(served, reservation.reservation_id, 1, uuid4())
+        assert (
+            await counters(conversation["allocation"]) == spent
+        )  # no unit was taken from the customer's conversation allocation
+        assert (await counters(continuity["allocation"]))[1:] == (0, 1)
+        assert await ledger(conversation) == [
+            conversation["component"],
+            continuity["component"],
+        ]  # the actual cost of each is its own ledger row
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_the_period_cost_cap_still_binds_the_continuity_component(world) -> None:
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def run() -> None:
+        conversation = await seed(sessions, granted=1)
+        continuity = await add_component(sessions, conversation, granted=3)
+        await cap(sessions, conversation, 1 * UNIT_PAISE)  # the period can bear one unit of cost, shared by every component
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        await service.reserve(identity(conversation, units_digest="a" * 64), 1)
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_PERIOD_COST_CAP"):
+            await service.reserve(
+                identity(continuity, units_digest="b" * 64), 1
+            )  # a smaller reserve is not a way round the 60 percent floor
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_settling_an_overrun_a_cap_change_and_a_refund_never_lower_what_the_customer_bought(world) -> None:
+    """WC229-R029: cost handling never lowers a purchased quantity; a unit that is not priced never runs."""
+    from sqlalchemy import text
+
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def granted(allocation: str) -> int:
+        async with sessions() as session:
+            return int(
+                (
+                    await session.execute(
+                        text("SELECT granted_units FROM business.offering_component_allocations WHERE allocation_id=:a"),
+                        {"a": allocation},
+                    )
+                ).scalar_one()
+            )
+
+    async def run() -> None:
+        row = await seed(sessions, granted=5)
+        await cap(sessions, row, 50 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        held = identity(row, units_digest="a" * 64)
+        reservation = await service.reserve(held, 2)
+        await service.settle(held, reservation.reservation_id, 4, uuid4())  # an overrun
+        await cap(sessions, row, -10 * UNIT_PAISE, "REFUND")  # a refund lowers the cap
+        assert await granted(row["allocation"]) == 5  # the purchased quantity is exactly what was bought
+        unpriced = await seed(sessions, granted=5, price_known=False)
+        await cap(sessions, unpriced, 50 * UNIT_PAISE)
+        with pytest.raises(AllowanceDenied):
+            await service.reserve(identity(unpriced, units_digest="b" * 64), 1)  # a component with no authorised price never runs
+        assert await granted(unpriced["allocation"]) == 5
+        await engine.dispose()
+
+    asyncio.run(run())
