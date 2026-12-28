@@ -20,9 +20,9 @@
       "maxAutonomy": "A0",
       "today": "skills exist; not employed-declared",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "DIAGNOSE"
     },
     {
       "id": "EC-02",
@@ -41,9 +41,9 @@
       "maxAutonomy": "A1",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "AUDIENCE"
     },
     {
       "id": "EC-03",
@@ -62,9 +62,9 @@
       "maxAutonomy": "A0",
       "today": "skill exists; source policy limits",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "MARKET_VIEW"
     },
     {
       "id": "EC-04",
@@ -100,9 +100,9 @@
       "maxAutonomy": "A1 (owner applies)",
       "today": "three skills",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "PRESENCE"
     },
     {
       "id": "EC-06",
@@ -120,9 +120,9 @@
       "maxAutonomy": "A1",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "BRAND"
     },
     {
       "id": "EC-07",
@@ -160,9 +160,9 @@
       "maxAutonomy": "A1",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "COPY"
     },
     {
       "id": "EC-09",
@@ -258,9 +258,9 @@
       "maxAutonomy": "A1",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "CAMPAIGN"
     },
     {
       "id": "EC-14",
@@ -298,9 +298,9 @@
       "maxAutonomy": "A1",
       "today": "skills exist",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "SEARCH_AND_ANSWERS"
     },
     {
       "id": "EC-16",
@@ -318,9 +318,9 @@
       "maxAutonomy": "A1 (owner applies)",
       "today": "skill exists",
       "phase": "1; site write phase 3",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "WEBSITE"
     },
     {
       "id": "EC-17",
@@ -358,9 +358,9 @@
       "maxAutonomy": "A0",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "CONVERSION"
     },
     {
       "id": "EC-19",
@@ -378,9 +378,9 @@
       "maxAutonomy": "A1; A2 outbound when executor on and consent",
       "today": "skills exist",
       "phase": "1; 2",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "LIFECYCLE"
     },
     {
       "id": "EC-20",
@@ -398,9 +398,9 @@
       "maxAutonomy": "A1; A2 public reply when executor on",
       "today": "skills exist",
       "phase": "1; 2",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "REPUTATION"
     },
     {
       "id": "EC-21",
@@ -418,9 +418,9 @@
       "maxAutonomy": "A1",
       "today": "skills exist",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "REFERRAL"
     },
     {
       "id": "EC-22",
@@ -479,9 +479,9 @@
       "maxAutonomy": "A0/A1",
       "today": "weekly and monthly report; quarterly skill",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "REVIEW_AND_IMPROVE"
     },
     {
       "id": "EC-25",
@@ -498,9 +498,9 @@
       "maxAutonomy": "A1",
       "today": "skill exists",
       "phase": "1",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "OFFER"
     },
     {
       "id": "EC-26",
@@ -518,9 +518,9 @@
       "maxAutonomy": "A1; A2 hold and payment dormant (E4 flag)",
       "today": "skills exist",
       "phase": "1; 3",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "declarationId": "BOOKING"
     }
   ]
 }
