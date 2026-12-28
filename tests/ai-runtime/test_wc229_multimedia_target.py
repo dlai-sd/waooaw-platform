@@ -54,22 +54,14 @@ def test_a_video_request_with_an_image_only_provider_is_disclosed_as_dormant_wit
     assert targets.disclosure("hologram", {"image"})["state"] == "UNKNOWN"
 
 
-def test_every_capability_the_professional_declares_as_unavailable_names_an_executor_this_declaration_knows_and_has_not_registered() -> (
-    None
-):
-    """The professional's catalogue declaration (what the customer is told before hire) and the media targets (what the runtime can execute) must not disagree."""
+def test_the_catalogue_disclosure_is_generated_from_the_media_targets_so_the_two_cannot_disagree() -> None:
+    """The media targets are the one authoritative source; the Business Platform catalogue projection block is derived from it (wc229_capability_availability.py --check)."""
     import json
+    import sys
     from pathlib import Path
 
-    catalogue = json.loads(
-        (
-            Path(__file__).resolve().parents[2]
-            / "src/digital-marketing-agent/integration/business-platform/digital-marketing-local-service.v1.json"
-        ).read_text(encoding="utf-8")
-    )
-    known = {row["kind"]: row for row in targets.load()}
-    for item in catalogue["capabilityAvailability"]:
-        assert item["executor"] in known, f"{item['capability']} names an executor the media targets do not declare"
-        assert known[item["executor"]]["executor"] is None, (
-            "a target that already has an executor must not be disclosed as unavailable"
-        )
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    from professional_evaluation import wc229_capability_availability as generated
+
+    projection = json.loads(generated.PROJECTION.read_text(encoding="utf-8"))
+    assert projection["capabilityAvailability"] == generated.derived()

@@ -94,7 +94,12 @@ public sealed record SnapshotLesson(
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]
-        IReadOnlyList<string>? ContradictedBy = null
+        IReadOnlyList<string>? ContradictedBy = null,
+    // WC229-R046: how many outcomes of the same goal revision, metric, unit and population are established as independent from the structured records (observation windows that
+    // do not overlap). Absent when it cannot be established; never counted from wording.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] int? IndependentEvidenceCount = null
 );
 
 public sealed record SnapshotLessonApplication(
@@ -431,7 +436,10 @@ public sealed class ContextSnapshotBuilder(
                         pair.Lesson.ValidUntil,
                         pair.Lesson.CausalBasis,
                         pair.Lesson.SupersededBy,
-                        pair.Lesson.ContradictedBy
+                        pair.Lesson.ContradictedBy,
+                        applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
+                            ? IndependentCount(forCount)
+                            : null
                     ))
                     .ToArray(),
                 now
@@ -509,6 +517,46 @@ public sealed class ContextSnapshotBuilder(
         && found.GetString() is { Length: > 0 } text
             ? text
             : null;
+
+    /// <summary>
+    /// The independent outcomes of one lesson, from structure only: the baseline and the later results of one application that share its goal revision and whose observation windows do
+    /// not overlap, counted once each. An application without a goal revision, metric, unit and population cannot establish independence and gives no count; the best of the
+    /// applications that can is used. Nothing here reads wording.
+    /// </summary>
+    internal static int? IndependentCount(
+        IReadOnlyList<Ledger.LessonApplicationEvidence> applications
+    )
+    {
+        int? best = null;
+        foreach (var application in applications)
+        {
+            if (
+                application.GoalRevision is null
+                || string.IsNullOrWhiteSpace(application.Metric)
+                || string.IsNullOrWhiteSpace(application.Unit)
+                || string.IsNullOrWhiteSpace(application.Population)
+            )
+                continue;
+            var windows = new[] { application.Baseline }
+                .Concat(application.Later)
+                .Where(window =>
+                    window.GoalRevision == application.GoalRevision && window.End > window.Start
+                )
+                .OrderBy(window => window.Start)
+                .ToArray();
+            var counted = 0;
+            DateTimeOffset? reach = null;
+            foreach (var window in windows)
+            {
+                if (reach is not null && window.Start < reach)
+                    continue;
+                counted++;
+                reach = window.End;
+            }
+            best = Math.Max(best ?? 0, counted);
+        }
+        return best;
+    }
 
     private static SnapshotWindow ToSnapshotWindow(Ledger.AppliedWindow window) =>
         new(window.Value, window.Start, window.End, null, null, null, window.GoalRevision);
