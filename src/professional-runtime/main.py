@@ -624,6 +624,11 @@ def canonical_openapi() -> dict[str, Any]:
                                 "paise": {"type": "integer", "minimum": 1},
                                 "expiresAt": {"type": "string", "format": "date-time"},
                                 "executionRef": {"type": "string", "format": "uuid"},
+                                "mode": {
+                                    "type": "string",
+                                    "enum": ["ACTIVE_BOUNDED", "CONTINUITY_BOUNDED"],
+                                    "description": "ADR-074 Amendment 1. CONTINUITY_BOUNDED when the allowance was reserved from the continuity component; absent means ACTIVE_BOUNDED.",
+                                },
                             },
                         },
                     },
