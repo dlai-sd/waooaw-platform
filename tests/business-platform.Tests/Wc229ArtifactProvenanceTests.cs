@@ -2,6 +2,7 @@
 // Authored with the implementation; executed in the consolidated verification phase.
 
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
 using Waooaw.BusinessPlatform.Services.RealWork;
 using Xunit;
@@ -103,6 +104,68 @@ public sealed class Wc229ArtifactProvenanceTests
         );
         Assert.Throws<RealWorkConflictException>(() =>
             service.Propose(Tenant, Relationship, Proposal("not-a-digest", "x"))
+        );
+    }
+
+    private static Microsoft.Extensions.Configuration.IConfiguration From(string moment) =>
+        new Microsoft.Extensions.Configuration.ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["RealWork:ProvenanceRequiredFrom"] = moment }
+            )
+            .Build();
+
+    [Fact]
+    public void AfterTheGovernedMomentMissingProvenanceIsRefusedWhenProposedAndWhenApprovedButHistoryStands()
+    {
+        var ledger = new InMemoryRealWorkLedger();
+        var historical = new RealWorkArtifactService(
+            ledger,
+            TimeProvider.System,
+            new Declared(DigestA)
+        ).Propose(Tenant, Relationship, Proposal(null, "old"));
+        var required = new RealWorkArtifactService(
+            ledger,
+            TimeProvider.System,
+            new Declared(DigestA),
+            From(DateTimeOffset.UtcNow.AddMinutes(1).ToString("O"))
+        );
+        // before the moment: nothing is required, so the unpinned artifact is the historical set
+        required.Lock(
+            Tenant,
+            Relationship,
+            historical.ArtifactId,
+            historical.Digest,
+            Guid.NewGuid()
+        );
+
+        var after = new RealWorkArtifactService(
+            ledger,
+            TimeProvider.System,
+            new Declared(DigestA),
+            From(DateTimeOffset.UtcNow.AddMinutes(-1).ToString("O"))
+        );
+        Assert.Equal(
+            "REAL_WORK_PROVENANCE_REQUIRED",
+            Assert
+                .Throws<RealWorkConflictException>(() =>
+                    after.Propose(Tenant, Relationship, Proposal(null, "new"))
+                )
+                .Code
+        );
+        // an artifact whose proposal time is unknown, or after the moment, is never read as historical
+        Assert.Null(after.PinRefusal(historical)); // proposed before the moment
+        Assert.Equal(
+            "REAL_WORK_PROVENANCE_REQUIRED",
+            after.PinRefusal(historical with { ProposedAt = null })
+        );
+        // a kind the professional declares no schema for is not subject to the requirement
+        Assert.NotNull(
+            new RealWorkArtifactService(
+                ledger,
+                TimeProvider.System,
+                new Declared(),
+                From("2020-01-01T00:00:00Z")
+            ).Propose(Tenant, Relationship, Proposal(null, "free"))
         );
     }
 }

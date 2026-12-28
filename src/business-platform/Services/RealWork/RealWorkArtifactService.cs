@@ -45,7 +45,8 @@ public sealed record ArtifactView(
     string? VocabularyVersion,
     string? VocabularyDigest,
     JsonElement Content,
-    ArtifactProvenance? Provenance = null
+    ArtifactProvenance? Provenance = null,
+    DateTimeOffset? ProposedAt = null
 );
 
 internal sealed record ArtifactPayload(
@@ -116,9 +117,29 @@ internal sealed record ArtifactRefPayload(Guid ArtifactId, string Digest, Guid? 
 public sealed partial class RealWorkArtifactService(
     IRealWorkLedger ledger,
     TimeProvider clock,
-    Waooaw.BusinessPlatform.Services.AgentOperation.ICurrentProposalSchemas? schemas = null
+    Waooaw.BusinessPlatform.Services.AgentOperation.ICurrentProposalSchemas? schemas = null,
+    Microsoft.Extensions.Configuration.IConfiguration? configuration = null
 )
 {
+    /// <summary>
+    /// The governed moment from which a proposal of a kind the professional declares a schema for must carry provenance (RealWork:ProvenanceRequiredFrom). Unset means no requirement yet:
+    /// artifacts proposed before the moment are the explicitly governed historical set and are not refused for having none. After it, missing or ambiguous provenance is refused when
+    /// the artifact is proposed and again when it is approved or acted on, so an unpinned artifact can never pass the protection.
+    /// </summary>
+    private readonly DateTimeOffset? provenanceRequiredFrom = DateTimeOffset.TryParse(
+        configuration?["RealWork:ProvenanceRequiredFrom"],
+        System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.AssumeUniversal,
+        out var parsed
+    )
+        ? parsed
+        : null;
+
+    private bool Required(string artifactType, DateTimeOffset at) =>
+        provenanceRequiredFrom is { } from
+        && at >= from
+        && schemas?.DigestsFor(artifactType) is not null;
+
     [GeneratedRegex("^sha256:[0-9a-f]{64}$")]
     private static partial Regex SchemaDigestPattern();
 
@@ -130,7 +151,12 @@ public sealed partial class RealWorkArtifactService(
     public void RefuseChangedPin(ArtifactView artifact)
     {
         if (artifact.Provenance is not { } pin)
+        {
+            // Unknown time is treated as after the requirement, never as historical.
+            if (Required(artifact.ArtifactType, artifact.ProposedAt ?? DateTimeOffset.MaxValue))
+                throw new RealWorkConflictException("REAL_WORK_PROVENANCE_REQUIRED");
             return;
+        }
         if (!pin.IsSealedTo(artifact.ArtifactType, artifact.Digest))
             throw new RealWorkConflictException("REAL_WORK_PROVENANCE_INVALID");
         if (
@@ -189,6 +215,8 @@ public sealed partial class RealWorkArtifactService(
         )
             throw new RealWorkConflictException("REAL_WORK_UNRESOLVED_VOCABULARY");
 
+        if (proposal.Provenance is null && Required(proposal.ArtifactType, clock.GetUtcNow()))
+            throw new RealWorkConflictException("REAL_WORK_PROVENANCE_REQUIRED");
         var digest = RealWorkDigest.Of(
             JsonSerializer.SerializeToElement(
                 new { artifactType = proposal.ArtifactType, content = proposal.Content }
@@ -398,7 +426,8 @@ public sealed partial class RealWorkArtifactService(
                         created.VocabularyVersion,
                         created.VocabularyDigest,
                         created.Content,
-                        created.Provenance
+                        created.Provenance,
+                        record.CreatedAt
                     );
                     break;
                 case RealWorkKinds.ArtifactSubmitted:
