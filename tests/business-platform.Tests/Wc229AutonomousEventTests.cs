@@ -942,6 +942,136 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    public async Task DelegationIsGrantedOnlyByAnExplicitChoiceAndTheCustomerControlsItAfterwards()
+    {
+        var (tenant, relationship, scope) = NewScope();
+        var kit = new Kit(Store());
+        var delegation = new DelegatedAutonomyService(kit.Store, kit.Dispatcher);
+        var owner = Guid.NewGuid();
+
+        var none = await delegation.StatusAsync(scope, default);
+        Assert.Equal((DelegatedAutonomyService.NotGranted, 0), (none.State, none.Revision));
+        Assert.Equal(["GRANT"], none.Allowed);
+        var refused = await kit.Dispatcher.DispatchAsync(
+            Request(tenant, relationship, "obs-0001"),
+            default
+        );
+        Assert.Equal("STANDING_AUTHORITY_NOT_ACTIVE", refused.Code);
+
+        var captured = await delegation.CaptureAtAcceptanceAsync(
+            scope,
+            owner,
+            "contract-acceptance:a1",
+            default
+        );
+        var again = await delegation.CaptureAtAcceptanceAsync(
+            scope,
+            owner,
+            "contract-acceptance:a1",
+            default
+        );
+        Assert.Equal(
+            ("ACTIVE", 1, "EMPLOYMENT_ACCEPTANCE"),
+            (captured.State, captured.Revision, captured.CapturedVia)
+        );
+        Assert.Equal(1, again.Revision);
+
+        Assert.Equal(
+            "PAUSED",
+            (await delegation.ChangeAsync(scope, owner, "PAUSE", default)).State
+        );
+        Assert.Equal(
+            "STANDING_AUTHORITY_NOT_ACTIVE",
+            (
+                await kit.Dispatcher.DispatchAsync(
+                    Request(tenant, relationship, "obs-0001"),
+                    default
+                )
+            ).Code
+        );
+        Assert.Equal(
+            "ACTIVE",
+            (await delegation.ChangeAsync(scope, owner, "RESUME", default)).State
+        );
+        Assert.Equal(
+            AutonomousDispatchResult.Completed,
+            (
+                await kit.Dispatcher.DispatchAsync(
+                    Request(tenant, relationship, "obs-0001"),
+                    default
+                )
+            ).Status
+        );
+        var revoked = await delegation.ChangeAsync(scope, owner, "REVOKE", default);
+        Assert.Equal(
+            ("REVOKED", 4, "OWNER_SETTING"),
+            (revoked.State, revoked.Revision, revoked.CapturedVia)
+        );
+        foreach (var invalid in new[] { "PAUSE", "RESUME", "REVOKE" })
+            await Assert.ThrowsAsync<DelegationConflictException>(() =>
+                delegation.ChangeAsync(scope, owner, invalid, default)
+            );
+        Assert.Equal(
+            "ACTIVE",
+            (await delegation.ChangeAsync(scope, owner, "GRANT", default)).State
+        );
+    }
+
+    private sealed class CountingNotice : IAutonomousOwnerNotice
+    {
+        public List<string> Codes { get; } = [];
+
+        public Task SafetyCeilingReachedAsync(
+            AutonomousScope scope,
+            string code,
+            CancellationToken ct
+        )
+        {
+            Codes.Add(code);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task ReachingASafetyCeilingTellsTheOwnerAndOtherRefusalsDoNot()
+    {
+        var (tenant, relationship, scope) = NewScope();
+        var store = Store();
+        await ActivateAsync(store, scope);
+        var notice = new CountingNotice();
+        var kit = new Kit(store, ceilings: new AutonomousCeilings(3, 1, TimeSpan.FromHours(1)));
+        var dispatcher = new AutonomousEventDispatcher(
+            store,
+            kit.Gate,
+            kit.Constitution,
+            new FakeStandingMandates(kit.Stored),
+            kit.Reservations,
+            kit.Turns,
+            new AutonomousEventOptions
+            {
+                Enabled = true,
+                MaxLineageStage = 3,
+                MaxTurnsInWindow = 1,
+                WindowSeconds = 3600,
+            },
+            notice
+        );
+        Assert.Equal(
+            AutonomousDispatchResult.Completed,
+            (
+                await dispatcher.DispatchAsync(Request(tenant, relationship, "obs-0001"), default)
+            ).Status
+        );
+        Assert.Empty(notice.Codes);
+        var stopped = await dispatcher.DispatchAsync(
+            Request(tenant, relationship, "obs-0002"),
+            default
+        );
+        Assert.Equal("RELATIONSHIP_SAFETY_CEILING", stopped.Code);
+        Assert.Equal(["RELATIONSHIP_SAFETY_CEILING"], notice.Codes);
+    }
+
+    [Fact]
     public void StandingAuthorityCarriesOnlyReadingAndProposingActions()
     {
         Assert.Equal(

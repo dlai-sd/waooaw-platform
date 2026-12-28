@@ -91,6 +91,12 @@ public sealed record AutonomousTurnOutcome(string Conclusion, ReasoningSpend? Sp
 }
 
 /// <summary>The Business Platform's one way to start an autonomous turn in the Professional Runtime through the existing dispatch route. Fails closed when no route is configured.</summary>
+/// <summary>Tells the owner something about autonomous work through the platform's own governed channels (consent and mute apply). It carries no authority.</summary>
+public interface IAutonomousOwnerNotice
+{
+    Task SafetyCeilingReachedAsync(AutonomousScope scope, string code, CancellationToken ct);
+}
+
 public interface IAutonomousTurnGateway
 {
     Task<AutonomousTurnOutcome> RunAsync(AutonomousTurnEnvelope envelope, CancellationToken ct);
@@ -140,7 +146,8 @@ public sealed class AutonomousEventDispatcher(
     IStandingMandateResolver mandates,
     IProfessionalReasoningReservations reservations,
     IAutonomousTurnGateway gateway,
-    AutonomousEventOptions options
+    AutonomousEventOptions options,
+    IAutonomousOwnerNotice? notice = null
 )
 {
     private const int MaximumRecords = 50;
@@ -186,6 +193,11 @@ public sealed class AutonomousEventDispatcher(
                     begin.Dispatch!.State,
                     begin.Dispatch.DispatchId
                 );
+            case BeginOutcome.CeilingReached:
+                // ADR-074 Amendment 2 decision 5: reaching a safety ceiling is never silent. The owner is told once per day, in the app, under their own mute.
+                if (notice is not null)
+                    await notice.SafetyCeilingReachedAsync(scope, begin.Code!, ct);
+                return Refused(begin.Code!);
             case not BeginOutcome.Created:
                 return Refused(begin.Code ?? "REFUSED");
         }
@@ -517,6 +529,8 @@ public static class AutonomousEventRegistration
             provider.GetRequiredService<IAutonomousEventStore>()
         ));
         services.AddScoped<AutonomousEventDispatcher>();
+        services.AddScoped<DelegatedAutonomyService>();
+        services.AddScoped<IAutonomousOwnerNotice, AlertAutonomousOwnerNotice>();
         return services;
     }
 }
