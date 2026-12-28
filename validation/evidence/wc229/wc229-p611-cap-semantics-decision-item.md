@@ -26,3 +26,10 @@ units are consumed in one period: reversal and recognition then net to the same 
 ## Effect of waiting
 Top-up lots are persisted and closed out at termination but their earmarks and recognitions are not yet written to the cap, so a top-up cannot yet fund a reservation. Nothing is spent or capped wrongly in the
 meantime: the shared cap simply does not include top-ups.
+
+## Decision (Founder, 28 Dec 2026): Reading B accepted, with safeguards
+Earmark and its reversal in the reservation period; consumed top-up revenue and its permanent cap increment in the settlement period; coverage of incurred costs and unresolved exposure preserved through the transition; settlement, recognition and reversal atomic; existing refund, termination and cap-adjustment rules applied without erasing incurred costs or overriding ceilings; 60 percent margin control and no double counting preserved.
+
+Implemented in `src/billing-engine/meter/top_up_cap.py` (IMPLEMENTED_UNVERIFIED): one transaction under both period locks; recognition written before reversal; the whole step is refused (`HELD_COVERAGE`, nothing written) when the reservation period's cap after the reversal would not cover its incurred costs and unresolved exposure; a release recognises nothing; replay by event id. The exposure query is now one shared function (`period_exposure_paise`) used by the reserve decision and by the settlement.
+
+Precise open conflict (no policy invented): when a settlement moves cap from period P1 to P2 and P1 already carries incurred cost that the earmark covered, the approved rules say neither whether P1 keeps that cover nor who funds it. The implementation holds the earmark (HELD_COVERAGE) until the existing governed exposure resolution applies. Not yet wired: the reserve-and-settle callers (a top-up cannot yet fund a reservation) and a retry/alert for held steps. Tests authored, unexecuted: `tests/billing-engine/test_wc229_top_up_cap_postgres.py` (needs the harness fixtures `session` and `uncovered_exposure`).

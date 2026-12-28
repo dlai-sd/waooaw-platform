@@ -405,31 +405,11 @@ class OfferingAllowanceService(IOfferingAllowanceService):
         )
         # read again under the lock: the decision uses the cap as it stands now, not as it stood before the wait
         cap = (await session.execute(cap_sql, cap_parameters)).mappings().one()
-        exposure = (
-            await session.execute(
-                text(
-                    """SELECT COALESCE(SUM(CASE r.state
-                                  WHEN 'RESERVED' THEN r.reserved_raw_paise
-                                  WHEN 'SETTLED' THEN r.actual_raw_paise
-                                  WHEN 'EXPIRED' THEN CASE
-                                      WHEN late.actual_raw_paise IS NOT NULL THEN late.actual_raw_paise
-                                      WHEN resolved.reservation_id IS NOT NULL THEN 0
-                                      ELSE r.reserved_raw_paise END
-                                  ELSE 0 END), 0)
-                       FROM business.offering_component_reservations r
-                       LEFT JOIN business.offering_late_settlements late ON late.reservation_id = r.reservation_id
-                       LEFT JOIN business.offering_exposure_resolutions resolved ON resolved.reservation_id = r.reservation_id
-                       WHERE r.tenant_id=:tenant AND r.relationship_id=:relationship
-                         AND r.reserved_at >= :start AND r.reserved_at < :end"""
-                ),
-                {
-                    "tenant": str(identity.tenant_id),
-                    "relationship": str(identity.relationship_id),
-                    "start": cap.period_start,
-                    "end": cap.period_end,
-                },
-            )
-        ).scalar_one()
+        from meter.period_cost_cap import period_exposure_paise
+
+        exposure = await period_exposure_paise(
+            session, identity.tenant_id, identity.relationship_id, cap.period_start, cap.period_end
+        )
         if int(exposure) + ceiling_paise > int(cap.cap_paise):
             raise AllowanceDenied("ALLOWANCE_PERIOD_COST_CAP")
 
