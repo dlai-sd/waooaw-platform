@@ -345,6 +345,9 @@ if (
             new UnconfiguredRelationshipWorkspaceOwnerGateway()
         )
     );
+    builder.Services.AddSingleton<IAutonomousTurnGateway>(
+        new HttpAutonomousTurnGateway(workloadIdentity, prWorkspaceUri)
+    );
     builder.Services.AddSingleton(services =>
         Guarded<IRelationshipTrialOwnerGateway>(
             new HttpRelationshipTrialOwnerGateway(

@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.TrialPass;
 
@@ -524,7 +525,7 @@ public static class AutonomousEventRegistration
                 ?? new AutonomousEventOptions()
         );
         services.AddScoped<IAutonomousRelationshipGate, DbAutonomousRelationshipGate>();
-        services.AddSingleton<IAutonomousTurnGateway, UnavailableAutonomousTurnGateway>();
+        services.TryAddSingleton<IAutonomousTurnGateway, UnavailableAutonomousTurnGateway>();
         services.AddScoped<IStandingMandateResolver>(provider =>
             provider.GetRequiredService<OperationalMandateResolver>()
         );
