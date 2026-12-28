@@ -94,3 +94,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P4.3 causal-claim screen | `work_product_checks` accepts a per-check `phrases` list; two new checks refuse causal wording in performance digests and findings. Supplementary only: other-language wording and alternative phrasings depend on contextual review. Closure-simulation results regenerated (harness digest). |
 
 | P4.4 experiment brief and verdict (partial) | See the P4.4 row. Registering the payload type in skill-blocks changes the skill manifest: the version bump and admission digest refresh remain a release step. |
+
+| P4.5 quarterly comparability (partial) | A defect found by revalidating the delivered quarterly skill against R021: predictions were paired with results without checking metric, unit or population. Fixed; see the P4.5 row. |
