@@ -268,7 +268,12 @@ def test_a_refund_processing_cost_is_recorded_once_unknown_is_not_zero_and_a_rep
         adjustment, tenant, relationship = uuid4(), uuid4(), uuid4()
         assert await refund_processing_cost_paise(session, adjustment) is None  # unknown is not zero
         assert await record_refund_processing_cost(
-            session, adjustment_id=adjustment, tenant_id=tenant, relationship_id=relationship, cost_paise=236, cost_source="provider statement"
+            session,
+            adjustment_id=adjustment,
+            tenant_id=tenant,
+            relationship_id=relationship,
+            cost_paise=236,
+            cost_source="provider statement",
         )
         assert not await record_refund_processing_cost(
             session, adjustment_id=adjustment, tenant_id=tenant, relationship_id=relationship, cost_paise=999, cost_source="again"
@@ -282,6 +287,7 @@ def test_a_refund_processing_cost_is_recorded_once_unknown_is_not_zero_and_a_rep
             await record_refund_processing_cost(
                 session, adjustment_id=uuid4(), tenant_id=tenant, relationship_id=relationship, cost_paise=1, cost_source=" "
             )
+
     _run(body)
 
 
@@ -300,9 +306,35 @@ def test_a_period_grant_writes_one_allocation_per_thread_component_from_the_pack
         assert await grant_allocations(session, tenant, relationship, package, start, start + timedelta(days=30)) == 0
         count = (
             await session.execute(
-                text("SELECT COUNT(*) FROM business.offering_component_allocations WHERE relationship_id = :r"), {"r": str(relationship)}
+                text("SELECT COUNT(*) FROM business.offering_component_allocations WHERE relationship_id = :r"),
+                {"r": str(relationship)},
             )
         ).scalar_one()
         assert count == 0
+
+    _run(body)
+
+
+def test_top_up_lots_persist_replay_to_the_same_state_and_close_out_once_at_termination() -> None:
+    """Authored with the implementation; executed in the consolidated verification phase (WC230-R005)."""
+    from meter.capacity_state import Lot
+    from payment.topup_lot_store import TopUpLotStore
+
+    async def body(session) -> None:
+        tenant, relationship, lot_id = uuid4(), uuid4(), uuid4()
+        store = TopUpLotStore(session)
+        assert await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=11_800, units=3))
+        assert not await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=99, units=1))  # the first terms stand
+        await store.consume(lot_id, "use-1", 1)
+        await store.consume(lot_id, "use-1", 1)  # a repeat changes nothing
+        assert (await store.load(tenant, relationship))[str(lot_id)].consumed_units == 1
+        first = await store.terminate(tenant, relationship, "termination:t1")
+        again = await store.terminate(tenant, relationship, "termination:t1")
+        lot = (await store.load(tenant, relationship))[str(lot_id)]
+        assert lot.closed and first.total_refund_paise > 0
+        assert again.total_refund_paise == 0  # nothing is refunded twice
+        assert (
+            lot.recognised_paise() + lot.refunded_paise == lot.net_paid_paise
+        )  # recognised plus refunded is exactly what was paid, net of GST
 
     _run(body)

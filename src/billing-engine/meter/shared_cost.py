@@ -56,7 +56,9 @@ async def record_shared_cost(
     )
     if not inserted.rowcount:
         recorded = (
-            await session.execute(text("SELECT total_paise FROM business.shared_cost_events WHERE event_id = :event"), {"event": event_id})
+            await session.execute(
+                text("SELECT total_paise FROM business.shared_cost_events WHERE event_id = :event"), {"event": event_id}
+            )
         ).scalar_one()
         if int(recorded) != total_paise:
             raise SharedCostError("SHARED_COST_EVENT_CONFLICT")

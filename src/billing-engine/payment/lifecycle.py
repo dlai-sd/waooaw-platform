@@ -976,6 +976,18 @@ class LifecycleService:
             return LifecycleOutcome("REJECTED", blocked_reason=error.code)
         return LifecycleOutcome("REJECTED", blocked_reason="COMMAND_NOT_LIFECYCLE")
 
+    async def platform_suspension_credit_due(self, tenant_id: UUID, relationship_id: UUID) -> tuple[int, list[str]]:
+        """WC230-S06: the credit the period is owed for time the platform itself suspended it (beyond the free 24 hours, cumulative over the period), read from the recorded events,
+        and the ids of any unmatched events. It issues nothing: issuing waits for the counsel-gated credit mechanism (S07)."""
+        from payment.platform_suspension import PlatformSuspensionStore, credit_due_paise
+
+        at = self._now()
+        period = await self._periods.current(tenant_id, relationship_id, at)
+        if period is None:
+            return 0, []
+        events = await PlatformSuspensionStore(self._session).events(tenant_id, relationship_id)
+        return credit_due_paise(events, period.fee_paid_paise, period.refunded_fee_paise, period.period_start, period.period_end, at)
+
     async def record_payment_failure(self, tenant_id: UUID, relationship_id: UUID) -> datetime:
         """A failed renewal payment starts the grace period; its length comes from the POLICY only."""
         at = self._now()
@@ -1273,6 +1285,11 @@ class LifecycleService:
                         period.tenant_id, period.relationship_id, credit_back, f"TERMINATION_REFUND:{command_id}"
                     )
             refund += credit_back
+            if getattr(settings, "WC230_TOPUP_LOTS_ENABLED", False) is True:
+                # WC230-S05: every open top-up lot is closed out once for this termination. The net amounts wait for the credit mechanism (S07); nothing is paid here.
+                from payment.topup_lot_store import TopUpLotStore
+
+                await TopUpLotStore(self._session).terminate(period.tenant_id, period.relationship_id, f"termination:{command_id}")
             await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, refund)
             account = await self._ledger.find_account(
                 period.tenant_id, "SUBSCRIPTION", relationship_id=period.relationship_id

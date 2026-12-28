@@ -9,14 +9,14 @@ replaced by measured burn.
 
 ## 00. Execution mode (Founder direction 2026-12-28): implementation first, verification consolidated
 
-Implementation completeness and verification completeness are tracked separately and the dashboard statistics below are not pursued during implementation. Since this direction no test, regression or quality-gate suite has been executed (one compile of the Business Platform with warnings as errors, which passed, is the only check). Code and tests authored in this phase and **not yet executed**: customer escalation controls (portal action, documented WhatsApp control word, floor alert, web component), hire-ended notice, refund processing cost record, lesson assertions (record, relate, serve, export), plus the notice v2 wording.
+Implementation completeness and verification completeness are tracked separately and the dashboard statistics below are not pursued during implementation. Since this direction no test, regression or quality-gate suite has been executed (one compile of the Business Platform with warnings as errors, which passed, is the only check). Code and tests authored in this phase and **not yet executed** (latest batch: version-pin stamping and reapproval gate, person facts, allowance grant, shared cost, top-up lot persistence, publication stop at pause or termination, platform suspension credit read, competitive record wiring, ACCOUNT_HEALTH continuity declaration; two Business Platform compiles passed with warnings as errors, Python and web additions not yet compiled): customer escalation controls (portal action, documented WhatsApp control word, floor alert, web component), hire-ended notice, refund processing cost record, lesson assertions (record, relate, serve, export), plus the notice v2 wording.
 
 | Track | Remaining effort (my unapproved estimate, engineer-days) |
 |---|---|
-| Productive implementation of dependency-cleared work (version-pin stamping, essential-capability declaration, P5.2 person facts, P1 to P3 live-figure wiring, P6.1 shared cost and grant writer, WC-230 call sites and top-up persistence, termination handling of scheduled slots, learning serving of the remaining metadata, creative digest binding, disclosure) | about 24 |
+| Productive implementation of dependency-cleared work still open: BP serving of the observation record and runtime pass-through, a producer that sends version pins, DMA consumption of person facts, remaining lesson metadata serving, creative digest binding (P2.2), dormant-capability disclosure (P2.4, P2.6), P3 format-definition wiring, the suspension-report operator route (needs a governance decision), config declarations for the new flags | about 14 |
 | Consolidated verification (all suites, quality gates, real-PostgreSQL scripts, web gate) | about 4 |
 | Defect correction from consolidated verification (three real defects were found in about twenty earlier verification runs, so allow for roughly ten across the deferred batch) | about 8 |
-| Total | about 36 (down from about 40; the saving is the avoided per-increment verification overhead, not less scope) |
+| Total | about 26 (the productive line fell from about 24 to about 14 after this batch; the verification and defect lines are unchanged and provisional) |
 
 ## 0. Progress since the baseline (bdefb77f4)
 

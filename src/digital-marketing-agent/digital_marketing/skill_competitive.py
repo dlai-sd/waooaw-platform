@@ -439,7 +439,9 @@ def _after_competitors(state: dict[str, Any], results: dict[str, dict[str, Any]]
     return _conclude({**state, "limits": limits}, comp, texts[:MAXIMUM_TEXTS])
 
 
-def _applicable(measure: str, side: dict[str, Any], observed_at: Any, as_of: Any, rules: market_view.MarketRules) -> bool:
+def _applicable(
+    measure: str, side: dict[str, Any], observed_at: Any, as_of: Any, rules: market_view.MarketRules, record: Any = None
+) -> bool:
     """Whether one side of a comparison is still applicable evidence: dated, in a comparable unit and within what its measure allows (the market-view rules). A side
     that is not is not compared and is not invented; without a date to judge against, nothing is changed."""
     today = market_view._day(as_of)
@@ -453,7 +455,7 @@ def _applicable(measure: str, side: dict[str, Any], observed_at: Any, as_of: Any
         "source": {"kind": "GOOGLE_LISTING", "ref": side.get("evidence")},
     }
     reasons = [
-        reason for reason in market_view.judge(fact, today, rules) if reason not in (market_view.NO_VALUE, market_view.NO_SOURCE)
+        reason for reason in market_view.judge(fact, today, rules, record) if reason not in (market_view.NO_VALUE, market_view.NO_SOURCE)
     ]
     return not reasons
 
@@ -462,14 +464,16 @@ def _findings(state: dict[str, Any], comp: dict[str, Any]) -> list[dict[str, Any
     own = state["own"].get("place", {}).get("facts", {})
     own_observed = state["own"].get("place", {}).get("observedAt")
     rules = market_view.load_rules()
+    # The platform's observation record, when the caller served one: a side that the record does not support is not compared (source fidelity). Absent, nothing changes.
+    record = state.get("observationRecord") if isinstance(state.get("observationRecord"), dict) else None
     findings: list[dict[str, Any]] = []
     for entry in comp.values():
         for measure in MEASURES:
             if (
                 measure in own
                 and measure in entry["facts"]
-                and _applicable(measure, entry["facts"][measure], entry["observedAt"], state.get("asOf"), rules)
-                and _applicable(measure, own[measure], own_observed or entry["observedAt"], state.get("asOf"), rules)
+                and _applicable(measure, entry["facts"][measure], entry["observedAt"], state.get("asOf"), rules, record)
+                and _applicable(measure, own[measure], own_observed or entry["observedAt"], state.get("asOf"), rules, record)
             ):
                 try:
                     found = build_gap_finding(
