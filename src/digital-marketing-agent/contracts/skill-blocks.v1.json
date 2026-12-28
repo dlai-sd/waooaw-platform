@@ -528,6 +528,11 @@
           "schemaDigest": "sha256:cb9dbcf87c565663edbd885ef6f663b5cd40cda69937ecf86b381486f1fa2e8a"
         },
         {
+          "kind": "FINDING",
+          "payloadType": "ECONOMICS_ENVELOPE",
+          "schemaDigest": "sha256:c49480031fd89d7171ad5f9326e62924e4cf695ab015acfb7d0da10dfd56b504"
+        },
+        {
           "kind": "PREDICTION",
           "payloadType": "PREDICTION_RANGE",
           "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
