@@ -38,7 +38,14 @@ from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
 from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_from_ledger, verified_citations
-from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
+from intelligence.loop import (
+    DigestingModel,
+    build_employed_planner,
+    eligible_capabilities,
+    employed_event_wake,
+    employed_wake,
+    run_employed_turn,
+)
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
 from intelligence.semantic_classifier import GUARD_LAYER, ModelSemanticClassifier
@@ -728,8 +735,15 @@ class EmployedLoopRuntime:
         port.use_inputs(inputs)
         return inputs
 
-    def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
-        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
+    def run(
+        self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any, trigger: tuple[str, str] | None = None
+    ) -> EmployedOutcome:
+        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give.
+
+        `trigger` is (kind, record id) for reasoning that something other than an owner turn started (a scheduled observation, an execution result, a business event, learned
+        evidence): the same loop, the same governance, the same reservation, no second engine. There are no owner words to answer, so the outcome carries no conversational
+        line: what the professional concludes reaches the owner only through the governed channels (a proposal for approval, or a notice the platform sends under the owner's
+        consent and mute)."""
         if not self.enabled():
             raise LoopOff("PROFESSIONAL_LOOP_SWITCH_OFF")
         mandate = body.operational_mandate
@@ -912,12 +926,16 @@ class EmployedLoopRuntime:
             ),
             salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
-        wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+        wake = (
+            employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+            if trigger is None
+            else employed_event_wake(trigger[0], trigger[1], relationship_id, now, language)
+        )
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
-        lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
-        if not lines:
+        lines = tuple(line["text"] for line in result.owner_lines if line.get("text")) if trigger is None else ()
+        if not lines and trigger is None:
             lines = self._holding(result, wake)
-        if not lines:
+        if not lines and trigger is None:
             raise LoopOff("NO_OWNER_WORDS")
         binding = binding_from_envelope(
             getattr(body, "binding", None),
@@ -948,7 +966,7 @@ class EmployedLoopRuntime:
             language=wake.language,
             script=wake.script,
         )
-        lines = (*lines, *(item.line for item in verdicts.values()))
+        lines = (*lines, *(item.line for item in verdicts.values())) if trigger is None else ()
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
             decision = record.get("decision") or {}
