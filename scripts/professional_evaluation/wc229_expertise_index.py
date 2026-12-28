@@ -30,49 +30,184 @@ REVIEW_BY = "2027-06-30"
 
 # The skills a business-type pack travels with: the ones whose work changes with the kind of business.
 WORK_SKILLS = [
-    "CUSTOMER_PROFILING", "LEAD_MANAGEMENT", "CONTENT_STRATEGY_AND_CALENDAR", "SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "OFFER_AND_PRICING_ADVISOR",
-    "CAMPAIGN_MANAGER", "PAID_MEDIA_MANAGEMENT", "REPUTATION_AND_RESPONSE", "CUSTOMER_LIFECYCLE", "BOOKING_PAYMENT_AND_CATALOGUE",
-    "WHATSAPP_BUSINESS_ENGAGEMENT", "CONVERSION_OPTIMISATION", "REVENUE_ATTRIBUTION",
+    "CUSTOMER_PROFILING",
+    "LEAD_MANAGEMENT",
+    "CONTENT_STRATEGY_AND_CALENDAR",
+    "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+    "OFFER_AND_PRICING_ADVISOR",
+    "CAMPAIGN_MANAGER",
+    "PAID_MEDIA_MANAGEMENT",
+    "REPUTATION_AND_RESPONSE",
+    "CUSTOMER_LIFECYCLE",
+    "BOOKING_PAYMENT_AND_CATALOGUE",
+    "WHATSAPP_BUSINESS_ENGAGEMENT",
+    "CONVERSION_OPTIMISATION",
+    "REVENUE_ATTRIBUTION",
 ]
-CONVERSATION_SKILLS = ["LEAD_MANAGEMENT", "WHATSAPP_BUSINESS_ENGAGEMENT", "REPUTATION_AND_RESPONSE", "BOOKING_PAYMENT_AND_CATALOGUE", "CUSTOMER_LIFECYCLE"]
+CONVERSATION_SKILLS = [
+    "LEAD_MANAGEMENT",
+    "WHATSAPP_BUSINESS_ENGAGEMENT",
+    "REPUTATION_AND_RESPONSE",
+    "BOOKING_PAYMENT_AND_CATALOGUE",
+    "CUSTOMER_LIFECYCLE",
+]
 
 ARCHETYPES: dict[str, dict[str, Any]] = {
-    "ARCH-APPOINTMENT-SERVICES": {"file": "expertise_arch_appointment_services.md", "types": ["beauty_artist", "dental_clinic", "photographer", "appliance_repair", "pest_control"], "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"]},
-    "ARCH-MEMBERSHIP-EDUCATION": {"file": "expertise_arch_membership_education.md", "types": ["coaching_institute", "yoga_studio", "fitness_chain"], "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"]},
-    "ARCH-RETAIL-CRAFT": {"file": "expertise_arch_retail_craft.md", "types": ["online_retailer", "boutique", "bicycle_shop", "craft_seller"], "sources": ["SRC-DMA-RESEARCH", "SRC-ECOM-RULES-2020", "SRC-AUTHORING"]},
-    "ARCH-FOOD-HOSPITALITY": {"file": "expertise_arch_food_hospitality.md", "types": ["restaurant", "sweet_shop"], "sources": ["SRC-DMA-RESEARCH", "SRC-FSSAI-DISPLAY", "SRC-AUTHORING"]},
-    "ARCH-HIGH-CONSIDERATION-B2B": {"file": "expertise_arch_high_consideration_b2b.md", "types": ["manufacturer", "furniture_store", "jewellery", "water_purifier", "real_estate"], "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"]},
-    "ARCH-PLATFORM": {"file": "expertise_arch_platform.md", "types": ["waooaw_platform"], "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"]},
+    "ARCH-APPOINTMENT-SERVICES": {
+        "file": "expertise_arch_appointment_services.md",
+        "types": ["beauty_artist", "dental_clinic", "photographer", "appliance_repair", "pest_control"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+    },
+    "ARCH-MEMBERSHIP-EDUCATION": {
+        "file": "expertise_arch_membership_education.md",
+        "types": ["coaching_institute", "yoga_studio", "fitness_chain"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+    },
+    "ARCH-RETAIL-CRAFT": {
+        "file": "expertise_arch_retail_craft.md",
+        "types": ["online_retailer", "boutique", "bicycle_shop", "craft_seller"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-ECOM-RULES-2020", "SRC-AUTHORING"],
+    },
+    "ARCH-FOOD-HOSPITALITY": {
+        "file": "expertise_arch_food_hospitality.md",
+        "types": ["restaurant", "sweet_shop"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-FSSAI-DISPLAY", "SRC-AUTHORING"],
+    },
+    "ARCH-HIGH-CONSIDERATION-B2B": {
+        "file": "expertise_arch_high_consideration_b2b.md",
+        "types": ["manufacturer", "furniture_store", "jewellery", "water_purifier", "real_estate"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+    },
+    "ARCH-PLATFORM": {
+        "file": "expertise_arch_platform.md",
+        "types": ["waooaw_platform"],
+        "sources": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+    },
 }
 
 # pack id: (file, business type id, regulated, sources, refused phrases). Regulated appendices carry a compliance scope and a review-by date.
 APPENDICES: dict[str, tuple[str, str, bool, list[str], list[str]]] = {
-    "APX-DENTAL-CLINIC": ("expertise_apx_dental_clinic.md", "dental_clinic", True, ["SRC-DCI-ETHICS-2014", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["before and after", "before after", "transformation photos", "best dentist", "number one dentist", "no 1 dentist", "painless treatment guaranteed", "guaranteed painless", "100 percent painless", "cure guaranteed"]),
+    "APX-DENTAL-CLINIC": (
+        "expertise_apx_dental_clinic.md",
+        "dental_clinic",
+        True,
+        ["SRC-DCI-ETHICS-2014", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        [
+            "before and after",
+            "before after",
+            "transformation photos",
+            "best dentist",
+            "number one dentist",
+            "no 1 dentist",
+            "painless treatment guaranteed",
+            "guaranteed painless",
+            "100 percent painless",
+            "cure guaranteed",
+        ],
+    ),
     "APX-BEAUTY-ARTIST": ("expertise_apx_beauty_artist.md", "beauty_artist", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
-    "APX-RESTAURANT": ("expertise_apx_restaurant.md", "restaurant", True, ["SRC-FSSAI-DISPLAY", "SRC-DMA-RESEARCH"], ["detox dish", "immunity booster", "guaranteed fresh"]),
-    "APX-SWEETS": ("expertise_apx_sweets.md", "sweet_shop", True, ["SRC-FSSAI-DISPLAY", "SRC-DMA-RESEARCH"], ["immunity booster", "detox sweet"]),
-    "APX-REAL-ESTATE": ("expertise_apx_real_estate.md", "real_estate", True, ["SRC-RERA-2016", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["guaranteed returns", "assured returns", "guaranteed appreciation"]),
-    "APX-JEWELLERY": ("expertise_apx_jewellery.md", "jewellery", True, ["SRC-BIS-HUID-PIB", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["lowest price guaranteed", "guaranteed buyback"]),
-    "APX-PEST-CONTROL": ("expertise_apx_pest_control.md", "pest_control", True, ["SRC-INSECTICIDES-1968", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["100 percent safe", "completely safe", "non toxic", "chemical free", "pests never come back", "100 percent elimination"]),
-    "APX-COACHING": ("expertise_apx_coaching.md", "coaching_institute", True, ["SRC-CCPA-COACHING-2024", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["guaranteed selection", "100 percent selection", "guaranteed rank", "guaranteed success", "guaranteed job"]),
-    "APX-PURIFIER": ("expertise_apx_purifier.md", "water_purifier", True, ["SRC-CCPA-2022", "SRC-DMA-RESEARCH"], ["removes all impurities", "100 percent pure", "removes all germs", "prevents disease"]),
+    "APX-RESTAURANT": (
+        "expertise_apx_restaurant.md",
+        "restaurant",
+        True,
+        ["SRC-FSSAI-DISPLAY", "SRC-DMA-RESEARCH"],
+        ["detox dish", "immunity booster", "guaranteed fresh"],
+    ),
+    "APX-SWEETS": (
+        "expertise_apx_sweets.md",
+        "sweet_shop",
+        True,
+        ["SRC-FSSAI-DISPLAY", "SRC-DMA-RESEARCH"],
+        ["immunity booster", "detox sweet"],
+    ),
+    "APX-REAL-ESTATE": (
+        "expertise_apx_real_estate.md",
+        "real_estate",
+        True,
+        ["SRC-RERA-2016", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        ["guaranteed returns", "assured returns", "guaranteed appreciation"],
+    ),
+    "APX-JEWELLERY": (
+        "expertise_apx_jewellery.md",
+        "jewellery",
+        True,
+        ["SRC-BIS-HUID-PIB", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        ["lowest price guaranteed", "guaranteed buyback"],
+    ),
+    "APX-PEST-CONTROL": (
+        "expertise_apx_pest_control.md",
+        "pest_control",
+        True,
+        ["SRC-INSECTICIDES-1968", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        ["100 percent safe", "completely safe", "non toxic", "chemical free", "pests never come back", "100 percent elimination"],
+    ),
+    "APX-COACHING": (
+        "expertise_apx_coaching.md",
+        "coaching_institute",
+        True,
+        ["SRC-CCPA-COACHING-2024", "SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        ["guaranteed selection", "100 percent selection", "guaranteed rank", "guaranteed success", "guaranteed job"],
+    ),
+    "APX-PURIFIER": (
+        "expertise_apx_purifier.md",
+        "water_purifier",
+        True,
+        ["SRC-CCPA-2022", "SRC-DMA-RESEARCH"],
+        ["removes all impurities", "100 percent pure", "removes all germs", "prevents disease"],
+    ),
     "APX-MANUFACTURER": ("expertise_apx_manufacturer.md", "manufacturer", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
-    "APX-ONLINE-RETAILER": ("expertise_apx_online_retailer.md", "online_retailer", False, ["SRC-ECOM-RULES-2020", "SRC-DMA-RESEARCH"], []),
-    "APX-WAOOAW-PLATFORM": ("expertise_apx_waooaw_platform.md", "waooaw_platform", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
+    "APX-ONLINE-RETAILER": (
+        "expertise_apx_online_retailer.md",
+        "online_retailer",
+        False,
+        ["SRC-ECOM-RULES-2020", "SRC-DMA-RESEARCH"],
+        [],
+    ),
+    "APX-WAOOAW-PLATFORM": (
+        "expertise_apx_waooaw_platform.md",
+        "waooaw_platform",
+        False,
+        ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+        [],
+    ),
     "APX-YOGA": ("expertise_apx_yoga.md", "yoga_studio", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
-    "APX-FITNESS-CHAIN": ("expertise_apx_fitness_chain.md", "fitness_chain", False, ["SRC-ASCI-CODE", "SRC-DMA-RESEARCH"], ["guaranteed weight loss", "guaranteed results"]),
+    "APX-FITNESS-CHAIN": (
+        "expertise_apx_fitness_chain.md",
+        "fitness_chain",
+        False,
+        ["SRC-ASCI-CODE", "SRC-DMA-RESEARCH"],
+        ["guaranteed weight loss", "guaranteed results"],
+    ),
     "APX-PHOTOGRAPHER": ("expertise_apx_photographer.md", "photographer", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
     "APX-BOUTIQUE": ("expertise_apx_boutique.md", "boutique", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
     "APX-FURNITURE": ("expertise_apx_furniture.md", "furniture_store", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
-    "APX-APPLIANCE-REPAIR": ("expertise_apx_appliance_repair.md", "appliance_repair", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
+    "APX-APPLIANCE-REPAIR": (
+        "expertise_apx_appliance_repair.md",
+        "appliance_repair",
+        False,
+        ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
+        [],
+    ),
     "APX-BICYCLE": ("expertise_apx_bicycle.md", "bicycle_shop", False, ["SRC-DMA-RESEARCH", "SRC-AUTHORING"], []),
     "APX-CRAFT": ("expertise_apx_craft.md", "craft_seller", False, ["SRC-ECOM-RULES-2020", "SRC-DMA-RESEARCH"], []),
 }
 SHARED: dict[str, tuple[str, list[str], list[str]]] = {
-    "SH-CONVERSATION": ("expertise_sh_conversation.md", ["SRC-AUTHORING", "SRC-WA-PRICING", "SRC-TRAI-ADVICE"], CONVERSATION_SKILLS),
+    "SH-CONVERSATION": (
+        "expertise_sh_conversation.md",
+        ["SRC-AUTHORING", "SRC-WA-PRICING", "SRC-TRAI-ADVICE"],
+        CONVERSATION_SKILLS,
+    ),
 }
 SHARED_SOURCES = {
-    "SH-COMPLIANCE-IN": ["SRC-CCPA-2022", "SRC-ASCI-CODE", "SRC-ASCI-INFLUENCER", "SRC-DPDP-PIB", "SRC-WA-PRICING", "SRC-TRAI-ADVICE", "SRC-AUTHORING"],
+    "SH-COMPLIANCE-IN": [
+        "SRC-CCPA-2022",
+        "SRC-ASCI-CODE",
+        "SRC-ASCI-INFLUENCER",
+        "SRC-DPDP-PIB",
+        "SRC-WA-PRICING",
+        "SRC-TRAI-ADVICE",
+        "SRC-AUTHORING",
+    ],
     "SH-STRATEGY": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
     "SH-CREATIVE": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
     "SH-MEASURE": ["SRC-DMA-RESEARCH", "SRC-AUTHORING"],
@@ -178,7 +313,9 @@ def build() -> dict[str, Any]:
             file,
             applicability=applicability,
             attachTo=WORK_SKILLS,
-            provenance=_provenance(sources, "SOURCED_REGULATION_SUMMARY_AND_AUTHORING" if regulated else "AUTHORING_AND_RESEARCH_HYPOTHESES"),
+            provenance=_provenance(
+                sources, "SOURCED_REGULATION_SUMMARY_AND_AUTHORING" if regulated else "AUTHORING_AND_RESEARCH_HYPOTHESES"
+            ),
             gate={"refusePhrases": refused},
         )
     document["sharedPacks"] = list(packs.values())

@@ -2002,6 +2002,115 @@ public sealed class WhatsAppJourneyServiceTests
     }
 
     [Fact]
+    public async Task Wc229_PausingResumingAndEndingAreAnsweredAtOnceAsAPortalRedirectWithNothingChangedAndNoPlanOrModelTurn()
+    {
+        var planChannel = new ScriptedPlanChannel();
+        var employment = new ConversationalEmploymentService();
+        var (service, factory, _) = Create(
+            relationshipGateway: new RecordingRelationshipConstitutionalGateway(),
+            enableEngagementWorkspace: true,
+            outboundEmployment: employment,
+            planChannel: planChannel
+        );
+        var now = DateTimeOffset.UtcNow;
+        var phone = "+919876543299";
+        var register = Body("wamid-ctl-register", now, phone, "Show skills", "TIER_1_LOW_RISK");
+        await service.ReceiveAsync(register, Sign(register), now, CancellationToken.None);
+        await using var db = factory.CreateDbContext();
+        var tenantId = (await db.WhatsAppJourneyContacts.SingleAsync()).TenantId;
+        var relationshipId = Guid.NewGuid();
+        var participantId = Guid.NewGuid();
+        var evidenceId = Guid.NewGuid();
+        db.EmploymentRelationships.Add(
+            new EmploymentRelationship
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                AgentInstanceId = Guid.NewGuid(),
+                ProfessionalType = "DMA",
+                ProfessionalVersion = "1.0.0",
+                EvaluationIntentId = Guid.NewGuid(),
+                InitiatingParticipantId = participantId,
+                State = EmploymentRelationshipState.Active,
+                StateVersion = 3,
+            }
+        );
+        db.RelationshipParticipants.Add(
+            new RelationshipParticipant
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                ParticipantId = participantId,
+                Role = RelationshipParticipantRole.Employer,
+                BoundEvidenceId = evidenceId,
+            }
+        );
+        db.RelationshipStateHistory.Add(
+            new RelationshipStateHistory
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                StateVersion = 3,
+                ToState = EmploymentRelationshipState.Active,
+                ActorParticipantId = participantId,
+                ActorRole = RelationshipParticipantRole.Employer,
+                CorrelationId = Guid.NewGuid(),
+                EvidenceId = evidenceId,
+            }
+        );
+        await db.SaveChangesAsync();
+        employment.RegisterWorkspace(
+            ConversationWhatsAppFitness.Wc120FitnessContext.Workspace(
+                tenantId,
+                relationshipId,
+                "workspace-1"
+            )
+        );
+        await service.AttachPhoneAsync(
+            tenantId,
+            relationshipId,
+            phone,
+            "conversation",
+            new PortalPhoneAttachProof(participantId, "TIER_4_PORTAL_FRESH", now, Guid.NewGuid()),
+            CancellationToken.None
+        );
+
+        var replies = new List<WhatsAppJourneyReceipt>();
+        var second = 1;
+        foreach (var text in new[] { "PAUSE", "resume the hire", "TERMINATE", "cancel my hire" })
+        {
+            var body = Body(
+                $"wamid-ctl-{second}",
+                now.AddSeconds(second),
+                phone,
+                text,
+                "TIER_1_LOW_RISK"
+            );
+            replies.Add(
+                await service.ReceiveAsync(
+                    body,
+                    Sign(body),
+                    now.AddSeconds(second),
+                    CancellationToken.None
+                )
+            );
+            second++;
+        }
+
+        Assert.All(replies, reply => Assert.Equal("SECURE_PORTAL_REQUIRED", reply.Status));
+        Assert.All(replies, reply => Assert.Contains("secure portal", reply.Reply));
+        Assert.All(replies, reply => Assert.Contains("Nothing was changed", reply.Reply));
+        Assert.Empty(planChannel.Requests);
+        await using var verification = factory.CreateDbContext();
+        Assert.Equal(
+            EmploymentRelationshipState.Active,
+            (await verification.EmploymentRelationships.FindAsync(relationshipId))!.State
+        );
+        var optedOut = (await verification.WhatsAppJourneyContacts.SingleAsync()).OptedOutAt;
+        Assert.Null(optedOut); // none of these is the customer's opt-out (STOP) and none is the emergency stop
+    }
+
+    [Fact]
     public async Task Wc121_StatusUsesSharedTruthAndEndSessionLeavesRelationshipActive()
     {
         var relationshipGateway = new RecordingRelationshipConstitutionalGateway();

@@ -138,8 +138,27 @@ public sealed class PlacesReadService(
                     )
                 );
         }
+        void AddRecord(string measure, string unit, object? value)
+        {
+            if (value is not null)
+                Add(
+                    $"record_{measure}",
+                    new
+                    {
+                        subject = "listing",
+                        measure,
+                        value,
+                        unit,
+                        sourceKind = "google.place_public",
+                    }
+                );
+        }
         Add("rating", place.Rating);
         Add("review_count", place.ReviewCount);
+        // WC229-R013: the same two figures as structured records (subject, measure, value, unit, source kind), which is all the served observation record accepts. They are
+        // additional facts under their own keys, so no reader of the plain figures changes, and the competitor's name is still never part of a fact.
+        AddRecord("rating", "stars", place.Rating);
+        AddRecord("review_count", "reviews", place.ReviewCount);
         Add("hours_present", place.HoursPresent);
         Add("service_area_present", place.ServiceAreaPresent);
         for (var index = 0; index < Math.Min(place.Reviews.Count, 5); index++)

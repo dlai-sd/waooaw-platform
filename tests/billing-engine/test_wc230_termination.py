@@ -16,10 +16,10 @@ import pytest_asyncio
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore  # noqa: E402
-from payment.prorata import period_seconds, prorated_share, remaining_seconds  # noqa: E402
-from wc136_commercial_ddl import install  # noqa: E402
-from wc136_commercial_fakes import (  # noqa: E402
+from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore
+from payment.prorata import period_seconds, prorated_share, remaining_seconds
+from wc136_commercial_ddl import install
+from wc136_commercial_fakes import (
     FakePackages,
     FakeRates,
     policy_body,

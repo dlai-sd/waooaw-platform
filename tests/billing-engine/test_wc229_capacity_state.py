@@ -61,7 +61,7 @@ def test_ct_f18_partial_refund_then_close_out_accounts_for_every_paisa() -> None
 
 
 def test_ct_f18_a_reservation_before_consumption_uses_an_earmark_equal_to_the_later_cap_increment() -> None:
-    lot = Lot(gross_paid_paise=11800, units=10)
+    lot = Lot(gross_paid_paise=11800, units=10, rate_basis_points=1800)
     earmark = lot.earmark_paise(4)
     assert lot.recognised_paise() == 0
     lot.consume("x", 4)

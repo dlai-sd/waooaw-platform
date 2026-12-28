@@ -12,7 +12,9 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from .operation import _key
+from .economics_envelope import build_envelope
 from .owner_message import item, owner_message
+from .skill_support_d import make_proposal
 from .skill_wave3_common import (
     MONTH,
     Results,
@@ -54,6 +56,7 @@ from .skill_wave3_common import (
 from .skills import SkillInputDenied
 
 SKILL_ID = "OFFER_AND_PRICING_ADVISOR"
+ENVELOPE = "BUILD_ECONOMICS_ENVELOPE"
 L4_LAYER = "skill_offer_advisor@1"
 OFFER_OPTIONS = 3
 HORIZON_DAYS = 28
@@ -156,6 +159,11 @@ def _validate(operation: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
                 raise SkillInputDenied("DMA_OFFER_CHOICE_REQUIRED")
         if "termsDraft" in clean and clean_text(clean["termsDraft"], 1000) is None:
             raise SkillInputDenied("DMA_OFFER_TERMS_INVALID")
+        if operation == ENVELOPE:
+            fee = payload.get("hireFee")
+            if fee is not None and not (is_number(fee) and fee >= 0):
+                raise SkillInputDenied("DMA_ENVELOPE_FEE_INVALID")
+            clean["hireFee"] = fee
         return clean
 
     return validate
@@ -539,7 +547,60 @@ def _finish_review(payload: dict[str, Any], res: Results) -> dict[str, Any]:
     return finish_review(payload, res, kind="OFFER_RESULTS_REVIEW", finding_type="OFFER_FINDING", skill_id=SKILL_ID)
 
 
+def _plan_envelope(
+    payload: dict[str, Any], request: Callable[..., dict[str, Any]]
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    requests = [context_request(request, ["facts"])]
+    return requests, _ids(requests)
+
+
+def _stated(facts: list[dict[str, Any]], key: str) -> tuple[float | None, str | None]:
+    """The owner's stated figure under `key` (a plain number, or a typed figure with a value) and the fact it rests on; None when it is not stated."""
+    for entry in facts:
+        if entry.get("key") != key:
+            continue
+        value = entry.get("value")
+        number = _number(value.get("value") if isinstance(value, Mapping) else value)
+        if number is not None:
+            return number, str(entry["id"])
+    return None, None
+
+
+def _finish_envelope(payload: dict[str, Any], res: Results) -> dict[str, Any]:
+    """The economics envelope: deterministic, no model, from figures the owner stated. The hire fee reaches it only as the customer's own expense; WAOOAW's
+    commercial economics are not an input (WD-54)."""
+    facts = entries(res.get("context"), "facts")
+    budget, budget_ref = _stated(facts, "figure.customer_spend_cap")
+    price, price_ref = _stated(facts, "price")
+    cost, cost_ref = _stated(facts, "figure.variable_cost")
+    baseline, baseline_ref = _stated(facts, "baseline_sales")
+    evidence = [ref for ref in (budget_ref, price_ref, cost_ref, baseline_ref) if ref]
+    envelope = build_envelope(budget, payload.get("hireFee"), price, cost, baseline, evidence)
+    proposal = make_proposal(
+        "FINDING",
+        (SKILL_ID, ENVELOPE, str(payload.get("asOf", ""))),
+        "Your marketing budget and what it needs to earn",
+        "The hire fee is inside your budget. Figures you have not given stay unknown; nothing here is a promised return.",
+        envelope,
+    )
+    unknown = [item("nei.not_enough_data")] if envelope["unknown"] else []
+    message = owner_message(
+        observed=[item("report.ready", {"rows": 1, "measured": 1 if not envelope["unknown"] else 0, "period": "envelope"})],
+        unknown=unknown,
+        next_step=item("report.read"),
+        evidence_refs=evidence,
+    )
+    return result_body(
+        "ECONOMICS_ENVELOPE",
+        "COMPLETE" if not envelope["unknown"] else "PARTIAL",
+        [proposal],
+        list(envelope["limitations"]),
+        message,
+    )
+
+
 _OFFERS, _OFFERS_STEPS = stepped("PROPOSE_OFFERS", _validate("PROPOSE_OFFERS"), _plan_offers, _finish_offers)
+_ENVELOPE_OP, _ENVELOPE_STEPS = stepped(ENVELOPE, _validate(ENVELOPE), _plan_envelope, _finish_envelope)
 _TERMS, _TERMS_STEPS = stepped("DRAFT_OFFER_TERMS", _validate("DRAFT_OFFER_TERMS"), _plan_terms, _finish_terms)
 _REVIEW, _REVIEW_STEPS = stepped("REVIEW_OFFER_RESULTS", _validate("REVIEW_OFFER_RESULTS"), _plan_review, _finish_review)
 
@@ -547,14 +608,17 @@ OPERATIONS: dict[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]] = 
     (SKILL_ID, "PROPOSE_OFFERS"): _OFFERS,
     (SKILL_ID, "DRAFT_OFFER_TERMS"): _TERMS,
     (SKILL_ID, "REVIEW_OFFER_RESULTS"): _REVIEW,
+    (SKILL_ID, ENVELOPE): _ENVELOPE_OP,
 }
 STEPPED_OPERATIONS: dict[tuple[str, str], tuple[Callable[..., Any], Callable[..., Any]]] = {
     (SKILL_ID, "PROPOSE_OFFERS"): _OFFERS_STEPS,
     (SKILL_ID, "DRAFT_OFFER_TERMS"): _TERMS_STEPS,
     (SKILL_ID, "REVIEW_OFFER_RESULTS"): _REVIEW_STEPS,
+    (SKILL_ID, ENVELOPE): _ENVELOPE_STEPS,
 }
 PAYLOAD_TYPES: dict[tuple[str, str], dict[str, str]] = {
     (SKILL_ID, "PROPOSE_OFFERS"): {"OFFER": "OFFER_STRUCTURE", "FINDING": "OFFER_FINDING"},
     (SKILL_ID, "DRAFT_OFFER_TERMS"): {"OFFER": "OFFER_STRUCTURE", "PREDICTION": "PREDICTION_RANGE"},
     (SKILL_ID, "REVIEW_OFFER_RESULTS"): {"FINDING": "OFFER_FINDING", "LESSON": "LEDGER_LESSON"},
+    (SKILL_ID, ENVELOPE): {"FINDING": "ECONOMICS_ENVELOPE"},
 }

@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P3.1 (WC229-R014: an edited, converted or stale version is refused at dispatch; an expired approval or scope confirmation is returned for a fresh decision)
 // Implements: architecture/reference/components/dma-mesh-spec-ce-hardening.md Behaviour authorized, Publish evidence guard (WC215-R029, WC215-R030, WC215-R042, WC215-R044, WC215-R045)
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063
 

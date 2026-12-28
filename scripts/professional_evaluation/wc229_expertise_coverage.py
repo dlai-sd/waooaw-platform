@@ -56,7 +56,9 @@ def build() -> str:
         appendices = [p for p in reached if packs[p].get("applicability", {}).get("level") == "APPENDIX" or p.startswith("APX-")]
         regulated = [p for p in reached if packs[p].get("applicability", {}).get("regulated")]
         gated = [p for p in reached if packs[p].get("gate", {}).get("refusePhrases")]
-        statuses = sorted({skills[s]["reviewStatus"] for s in mapped if s in skills} | {packs[p]["reviewStatus"] for p in reached})
+        statuses = sorted(
+            {skills[s]["reviewStatus"] for s in mapped if s in skills} | {packs[p]["reviewStatus"] for p in reached}
+        )
         state = "NO_ENTRY" if missing else "OWN_TEXT" if own else "PACKS_ONLY"
         writer.writerow(
             [

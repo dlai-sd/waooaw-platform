@@ -1,0 +1,16 @@
+{
+  "description": "WC-229 P1.2: the context entry Business Platform serves for the eligible count of an audience segment. Business Platform's segment test asserts that the entry its read service produces carries exactly these members; the DMA audience skill test reads this same file. Counts and closed exclusion reasons only: never a contact, a name or an identifier.",
+  "entry": {
+    "kind": "facts",
+    "title": "audience_eligibility",
+    "value": {
+      "segmentRef": "seg_bridal_2026",
+      "purpose": "marketing",
+      "channel": "whatsapp",
+      "eligibleCount": 1,
+      "excluded": {"NO_CONSENT": 1, "CONSENT_REVOKED": 1, "SUPPRESSED": 1, "MERGED": 1}
+    },
+    "provenance": "OBSERVED",
+    "state": "RECORDED"
+  }
+}

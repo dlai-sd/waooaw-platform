@@ -19,6 +19,7 @@ import logging
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,9 @@ SCHEMA = "waooaw.work-product-checks/v1"
 REFUSE, HOLD, NOTE = "REFUSE", "HOLD", "NOTE"
 OUTCOMES = (REFUSE, HOLD, NOTE)
 CLAIM_NOT_ALLOWED = "CLAIM_NOT_ALLOWED"
-_SKIPPED_KEYS = frozenset({"type", "evidence", "evidenceIds", "proposalKey", "sourceRef", "provenance", "observedAt", "id", "ref", "key"})
+_SKIPPED_KEYS = frozenset(
+    {"type", "evidence", "evidenceIds", "proposalKey", "sourceRef", "provenance", "observedAt", "id", "ref", "key"}
+)
 _OPERATORS: dict[str, Callable[[float, float], bool]] = {
     "<=": lambda a, b: a <= b,
     "<": lambda a, b: a < b,
@@ -39,6 +42,9 @@ _OPERATORS: dict[str, Callable[[float, float], bool]] = {
     "==": lambda a, b: a == b,
 }
 _CODE = re.compile(r"^[a-z][a-z0-9_]{2,60}$")
+_CLAIM_REASONS = ("MISSING", "EXPIRED", "WEAK")
+_LOCALISATION_REASONS = ("CONTRADICTS", "UNTRANSLATED", "UNASSESSED")
+_LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
 
 
 @dataclass(frozen=True)
@@ -91,7 +97,13 @@ def _figure(facts: Sequence[Any], key: str, unit: str | None = None) -> float | 
         value = _number(raw.get("value")) if isinstance(raw, Mapping) else _number(raw)
         if value is None or value < 0:
             continue
-        seen.append((str(_field(item, "observedAt") or ""), value, str(raw.get("unit")) if isinstance(raw, Mapping) and raw.get("unit") else None))
+        seen.append(
+            (
+                str(_field(item, "observedAt") or ""),
+                value,
+                str(raw.get("unit")) if isinstance(raw, Mapping) and raw.get("unit") else None,
+            )
+        )
     if not seen:
         return None
     latest = max(stamp for stamp, _, _ in seen)
@@ -129,6 +141,13 @@ def _strings(value: Any, key: str = "") -> list[str]:
     return []
 
 
+def _primary(language: Any) -> str | None:
+    """The primary subtag of a language tag (`hi-IN` and `hi` are Hindi), or None when none was given."""
+    if not isinstance(language, str) or not language.strip():
+        return None
+    return language.strip().replace("_", "-").split("-")[0].lower()
+
+
 def _body_key(proposal: Mapping[str, Any]) -> str | None:
     """Where a proposal carries its structured content: `payload` (the skill's own form) or `content` (the form the approval path takes)."""
     for key in ("payload", "content"):
@@ -155,8 +174,10 @@ class WorkProductChecks:
         refused: Callable[[], Sequence[str]] | None = None,
         figures: Mapping[str, Sequence[str]] | None = None,
         unclear: Callable[[], Sequence[str]] | None = None,
+        today: Callable[[], date] | None = None,
     ) -> None:
         self._unclear = unclear
+        self._today = today or (lambda: datetime.now(timezone.utc).date())
         self._checks = [dict(check) for check in checks if self._valid(check)]
         # A restriction that is not well formed is never dropped quietly (that would be a weaker rule set than the one published): while any is malformed,
         # nothing is registered, and the notes say why.
@@ -172,7 +193,29 @@ class WorkProductChecks:
         return (
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
-            and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext")
+            and check.get("kind")
+            in (
+                "refusedPhrases",
+                "requiresFact",
+                "requiresField",
+                "arithmetic",
+                "unresolvedContext",
+                "claimsNeedEvidence",
+                "localisation",
+            )
+            # A localisation check says which of three questions it asks; only the "not assessed" disclosure may be a NOTE, the other two restrict.
+            and (
+                check.get("kind") != "localisation"
+                or (
+                    check.get("reason") in _LOCALISATION_REASONS
+                    and (check.get("outcome") == NOTE) == (check.get("reason") == "UNASSESSED")
+                )
+            )
+            # A claim check only restricts, and says which of the three gaps it covers.
+            and (
+                check.get("kind") != "claimsNeedEvidence"
+                or (check.get("reason") in _CLAIM_REASONS and check.get("outcome") in (REFUSE, HOLD))
+            )
             # A needed fact is either a prerequisite of the work (MANDATORY: missing or unknown holds or refuses) or merely useful (OPTIONAL: disclosed); a
             # file must say which, and an optional one can only disclose, a mandatory one can only restrict.
             and (
@@ -181,7 +224,7 @@ class WorkProductChecks:
                 or (check.get("necessity") == "MANDATORY" and check.get("outcome") != NOTE)
             )
             and check.get("outcome") in OUTCOMES
-            and (check.get("outcome") != NOTE or check.get("kind") == "requiresFact")
+            and (check.get("outcome") != NOTE or check.get("kind") in ("requiresFact", "localisation"))
             and isinstance(check.get("code"), str)
             and bool(_CODE.fullmatch(check["code"]))
         )
@@ -205,7 +248,7 @@ class WorkProductChecks:
     def with_refused(
         self, refused: Callable[[], Sequence[str]], unclear: Callable[[], Sequence[str]] | None = None
     ) -> WorkProductChecks:
-        clone = WorkProductChecks([], refused, self.figures, unclear)
+        clone = WorkProductChecks([], refused, self.figures, unclear, self._today)
         clone._checks = list(self._checks)
         clone.malformed = self.malformed
         return clone
@@ -254,6 +297,96 @@ class WorkProductChecks:
                 findings.append(Finding(str(check["id"]), str(check["outcome"]), str(check["code"])))
         return findings
 
+    def _claimsNeedEvidence(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
+        """A claim of a kind the check lists (a certification, a right to use something, a result, a comparison) is accepted only with evidence of a basis that
+        can support that kind, still in date. `MISSING`: no evidence at all. `EXPIRED`: evidence exists but none is still in date (an unreadable date counts as
+        expired). `WEAK`: in-date evidence exists but none has a strong basis for the kind (the owner's word alone does not support a certification or a right).
+        The check reads the claim's own fields only; it never decides a claim is true, it decides it is not yet shown to be."""
+        payload: Mapping[str, Any] = _body(proposal)
+        claims = _path(payload, str(check.get("path", "claims")))
+        if not isinstance(claims, list):
+            return False
+        declared = check.get("strongBasis")
+        strong: Mapping[str, Any] = declared if isinstance(declared, Mapping) else {}
+        today = self._today()
+        for claim in claims:
+            if not isinstance(claim, Mapping):
+                return True
+            kind = str(claim.get("kind", ""))
+            if kind not in strong:
+                continue
+            evidence = [item for item in (claim.get("evidence") or []) if isinstance(item, Mapping)]
+            live = [item for item in evidence if self._in_date(item.get("validUntil"), today)]
+            reason = (
+                "MISSING"
+                if not evidence
+                else "EXPIRED"
+                if not live
+                else "WEAK"
+                if not any(item.get("basis") in strong[kind] for item in live)
+                else None
+            )
+            if reason == check.get("reason"):
+                return True
+        return False
+
+    @staticmethod
+    def _in_date(valid_until: Any, today: date) -> bool:
+        if valid_until in (None, ""):
+            return True
+        try:
+            return date.fromisoformat(str(valid_until)) >= today
+        except ValueError:
+            return False
+
+    def _localisation(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:
+        """Whether wording is in the language it was asked for, from the reasoner's OWN assessment made in the same turn as the draft (no extra inference is asked
+        for) cross-checked against the one deterministic signal that exists, the script (the Devanagari share of the letters). CONTRADICTS: the assessment names a
+        different language, says the meaning was not preserved, or names a script the text does not have. UNTRANSLATED: the assessment lists untranslated segments or
+        calls the text mixed, or the Latin words are a larger share of wording in a native-script language than the check allows. UNASSESSED: a language the check
+        names was asked and the draft carries no assessment, which is disclosed, never passed as verified. Script is a signal, not a language detector: it cannot tell
+        Hindi from Marathi, so language identity rests on the assessment alone and is a judgement to be qualified, not a fact."""
+        from intelligence.reasoning_contract import detect_script
+
+        payload: Mapping[str, Any] = _body(proposal)
+        asked = _primary(payload.get("language"))
+        languages = [str(item) for item in check.get("languages", ()) if isinstance(item, str)]
+        if asked is None or (languages and asked not in languages):
+            return False
+        wording = [
+            text
+            for key in check.get("textPaths", ("text", "sentences"))
+            for text in _strings(_path(payload, str(key)), str(key))
+            if " " in text.strip() or any(ord(char) > 127 and char.isalpha() for char in text)
+        ]
+        joined = " ".join(wording)
+        assessment = payload.get("localisation")
+        reason = check.get("reason")
+        if reason == "UNASSESSED":
+            return not isinstance(assessment, Mapping)
+        script = detect_script(joined, f"{asked}-IN") if joined else "native"
+        if reason == "CONTRADICTS":
+            if not isinstance(assessment, Mapping):
+                return False
+            detected = _primary(assessment.get("detectedLanguage"))
+            return bool(
+                (detected is not None and detected not in (asked, "mixed"))
+                or assessment.get("meaningPreserved") is False
+                or (joined and assessment.get("script") in ("native", "romanised") and assessment.get("script") != script)
+            )
+        if reason == "UNTRANSLATED":
+            if isinstance(assessment, Mapping) and (
+                assessment.get("untranslated") or _primary(assessment.get("detectedLanguage")) == "mixed"
+            ):
+                return True
+            tokens = [token.strip(".,;:!?\"'()[]") for token in joined.split()]
+            tokens = [token for token in tokens if token]
+            native = [token for token in tokens if any(0x0900 <= ord(char) <= 0x097F for char in token)]
+            share = sum(1 for token in tokens if _LATIN_WORD.fullmatch(token)) / len(tokens) if tokens else 0.0
+            # Latin words among native-script words; wording that is entirely Latin is a romanised draft, which is a different question (the script cross-check).
+            return bool(native and share > float(check.get("latinTokenShare", 1.0)))
+        return False
+
     def _requiresField(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         payload: Mapping[str, Any] = _body(proposal)
         return _path(payload, str(check.get("path", ""))) in (None, "", [], {})
@@ -261,7 +394,9 @@ class WorkProductChecks:
     def _refusedPhrases(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         own = check.get("phrases")
         listed = [str(item) for item in own] if isinstance(own, list) else []
-        terms = [term for term in (normalise(str(item)) for item in [*(self._refused() if self._refused else ()), *listed]) if term]
+        terms = [
+            term for term in (normalise(str(item)) for item in [*(self._refused() if self._refused else ()), *listed]) if term
+        ]
         if not terms:
             return False
         texts = _strings(dict(proposal))

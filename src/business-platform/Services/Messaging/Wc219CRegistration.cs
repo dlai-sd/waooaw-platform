@@ -130,7 +130,8 @@ public static class Wc219CRegistration
             provider.GetRequiredService<IQueuedMessageCanceller>(),
             provider.GetRequiredService<MessagingOptions>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetService<ILogger<MessagingExecutor>>()
+            provider.GetService<ILogger<MessagingExecutor>>(),
+            provider.GetService<Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder>()
         ));
         services.TryAddScoped<IMessagingConnection>(provider =>
             provider.GetRequiredService<MessagingExecutor>()

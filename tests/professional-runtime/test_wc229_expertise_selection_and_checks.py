@@ -86,7 +86,13 @@ def test_the_bullets_kept_follow_what_the_task_is_about_and_the_opening_and_sour
 
 # ---- checks on structured proposals ------------------------------------------------------------------------------------------------------
 def offer(price: float | None, **extra: Any) -> dict[str, Any]:
-    payload: dict[str, Any] = {"type": "OFFER_STRUCTURE", "heldForOwner": False, "ready": True, "limitations": [], "evidence": [{"id": "e1"}]}
+    payload: dict[str, Any] = {
+        "type": "OFFER_STRUCTURE",
+        "heldForOwner": False,
+        "ready": True,
+        "limitations": [],
+        "evidence": [{"id": "e1"}],
+    }
     if price is not None:
         payload["priceRef"] = {"ref": "f1", "value": price}
     payload.update(extra)
@@ -100,7 +106,12 @@ def facts(unit_of: dict[str, str] | None = None, **values: float) -> list[dict[s
     """Owner figures in the custody form: key `figure.<name>`, {value, unit}, said by the owner."""
     units = {**UNITS, **(unit_of or {})}
     return [
-        {"key": f"figure.{key}", "kind": "SAID", "observedAt": "2026-12-27T10:00:00Z", "value": {"value": value, "unit": units[key]}}
+        {
+            "key": f"figure.{key}",
+            "kind": "SAID",
+            "observedAt": "2026-12-27T10:00:00Z",
+            "value": {"value": value, "unit": units[key]},
+        }
         for key, value in values.items()
     ]
 
@@ -122,7 +133,11 @@ def test_a_positive_contribution_passes_and_a_missing_cost_is_disclosed_not_gues
     kept, _ = checks_for("restaurant").review(offer(300.0), facts(variable_cost=120))
     assert kept is not None and kept["payload"]["heldForOwner"] is False and kept["payload"]["limitations"] == []
     unknown, _ = checks_for("restaurant").review(offer(300.0), [])
-    assert unknown is not None and unknown["payload"]["limitations"] == ["contribution_unchecked"] and unknown["payload"]["heldForOwner"] is False
+    assert (
+        unknown is not None
+        and unknown["payload"]["limitations"] == ["contribution_unchecked"]
+        and unknown["payload"]["heldForOwner"] is False
+    )
     no_price, _ = checks_for("restaurant").review(offer(None), facts(variable_cost=120))
     assert no_price is not None and "contribution_not_positive" not in no_price["payload"]["limitations"]
 
@@ -145,11 +160,16 @@ def test_the_executor_registers_only_what_the_checks_leave_and_never_what_the_ca
 
     class Call:
         def run(self, capability: Any, payload: dict[str, Any], reference: str) -> dict[str, Any]:
-            bad = {"kind": "CONTENT", "payload": {"type": "CALENDAR_POST_DRAFT", "text": "guaranteed painless, see before and after"}}
+            bad = {
+                "kind": "CONTENT",
+                "payload": {"type": "CALENDAR_POST_DRAFT", "text": "guaranteed painless, see before and after"},
+            }
             return {"proposals": [bad, offer(100.0)]}
 
     capability = SimpleNamespace(actions=("PROPOSE",), capability_id="X")
-    executor = ProposalExecutor(SimpleNamespace(capabilities={"X": capability}), Call(), Applier(), "00000000-0000-0000-0000-000000000001")  # type: ignore[arg-type]
+    executor = ProposalExecutor(
+        SimpleNamespace(capabilities={"X": capability}), Call(), Applier(), "00000000-0000-0000-0000-000000000001"
+    )  # type: ignore[arg-type]
     checks = checks_for("dental_clinic")
     executor.use_checks(lambda proposal: checks.review(proposal, facts(variable_cost=150)))
     step = SimpleNamespace(action="PROPOSE", capability_id="X", purpose="p", target=None)
@@ -157,12 +177,20 @@ def test_the_executor_registers_only_what_the_checks_leave_and_never_what_the_ca
 
     result = asyncio.run(executor.execute(step, run, None, ()))
 
-    assert len(registered) == 1 and registered[0]["payload"]["type"] == "OFFER_STRUCTURE" and registered[0]["payload"]["heldForOwner"] is True
-    assert any(note.startswith("refuse:") for note in result.notes) and any("contribution_not_positive" in note for note in result.notes)
+    assert (
+        len(registered) == 1
+        and registered[0]["payload"]["type"] == "OFFER_STRUCTURE"
+        and registered[0]["payload"]["heldForOwner"] is True
+    )
+    assert any(note.startswith("refuse:") for note in result.notes) and any(
+        "contribution_not_positive" in note for note in result.notes
+    )
 
 
 # ---- commercial logic: effective price, units, capacity, spend, consent; unknown stays unknown ------------------------------------------------
-def review(proposal: dict[str, Any], owner_facts: list[dict[str, Any]], business_type: str = "restaurant") -> tuple[Any, list[str]]:
+def review(
+    proposal: dict[str, Any], owner_facts: list[dict[str, Any]], business_type: str = "restaurant"
+) -> tuple[Any, list[str]]:
     return checks_for(business_type).review(proposal, owner_facts)
 
 
@@ -173,12 +201,17 @@ def test_a_percentage_discount_is_applied_as_a_percentage_and_an_amount_as_an_am
     assert kept["payload"]["heldForOwner"] is True and "contribution_not_positive" in kept["payload"]["limitations"]
     kept_amount, _ = review(offer(200.0, discountValue=40), amount)  # 160 after an amount off, above the cost
     assert kept_amount["payload"]["heldForOwner"] is False
-    kept_percent_ok, _ = review(offer(200.0, discountValue=10), facts({"approved_discount": "PERCENT"}, variable_cost=90, approved_discount=10))
+    kept_percent_ok, _ = review(
+        offer(200.0, discountValue=10), facts({"approved_discount": "PERCENT"}, variable_cost=90, approved_discount=10)
+    )
     assert kept_percent_ok["payload"]["heldForOwner"] is False
 
 
 def test_a_discount_whose_unit_the_owner_has_not_given_is_held_not_assumed() -> None:
-    bare = [*facts(variable_cost=90), {"key": "figure.approved_discount", "kind": "SAID", "observedAt": "2026-12-27T10:00:00Z", "value": {"value": 10}}]
+    bare = [
+        *facts(variable_cost=90),
+        {"key": "figure.approved_discount", "kind": "SAID", "observedAt": "2026-12-27T10:00:00Z", "value": {"value": 10}},
+    ]
     kept, notes = review(offer(100.0, discountValue=10), bare)
     assert kept["payload"]["heldForOwner"] is True and "discount_unit_unknown" in kept["payload"]["limitations"] and notes
 
@@ -208,13 +241,22 @@ def test_an_offer_larger_than_the_stated_capacity_is_held_and_an_unknown_capacit
 
 
 def test_spend_beyond_the_owners_cap_and_a_message_without_consent_are_refused_not_noted() -> None:
-    brief = {"kind": "CAMPAIGN_BRIEF", "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "budgetFromOwner": {"value": 9000, "evidenceId": "e"}, "limitations": []}}
+    brief = {
+        "kind": "CAMPAIGN_BRIEF",
+        "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "budgetFromOwner": {"value": 9000, "evidenceId": "e"}, "limitations": []},
+    }
     assert review(brief, facts(customer_spend_cap=5000))[0] is None
     assert review(brief, facts(customer_spend_cap=20000))[0] is not None
     assert review(brief, [])[0] is None  # no cap stated: spend waits (a hold the brief cannot carry is a refusal)
-    reminder = {"kind": "MESSAGE_OUTBOUND", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reminder", "consentRef": None}}
+    reminder = {
+        "kind": "MESSAGE_OUTBOUND",
+        "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reminder", "consentRef": None},
+    }
     assert review(reminder, [])[0] is None
-    reply = {"kind": "MESSAGE_REPLY", "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reply_to_enquiry", "consentRef": None}}
+    reply = {
+        "kind": "MESSAGE_REPLY",
+        "payload": {"type": "CUSTOMER_MESSAGE_DRAFT", "consentPurpose": "reply_to_enquiry", "consentRef": None},
+    }
     assert review(reply, [])[0] is not None
     lifecycle = {"kind": "MESSAGE_OUTBOUND", "payload": {"type": "LIFECYCLE_MESSAGE_DRAFT", "consent": {"ref": ""}}}
     assert review(lifecycle, [])[0] is None
@@ -222,7 +264,15 @@ def test_spend_beyond_the_owners_cap_and_a_message_without_consent_are_refused_n
 
 # ---- one meaning for every restriction ------------------------------------------------------------------------------------------------------
 def test_a_hold_that_the_proposal_cannot_carry_is_a_refusal_and_never_a_note() -> None:
-    check = {"id": "H", "kind": "arithmetic", "payloadType": "T", "expression": [["+", {"const": 1}]], "fails": {"op": ">", "value": 0}, "outcome": "HOLD", "code": "held_thing"}
+    check = {
+        "id": "H",
+        "kind": "arithmetic",
+        "payloadType": "T",
+        "expression": [["+", {"const": 1}]],
+        "fails": {"op": ">", "value": 0},
+        "outcome": "HOLD",
+        "code": "held_thing",
+    }
     engine = WorkProductChecks([check])
     assert engine.review({"kind": "X", "payload": {"type": "T", "limitations": []}}, [])[0] is None
     kept, _ = engine.review({"kind": "X", "payload": {"type": "T", "heldForOwner": False, "limitations": []}}, [])
@@ -230,9 +280,25 @@ def test_a_hold_that_the_proposal_cannot_carry_is_a_refusal_and_never_a_note() -
 
 
 def test_a_restriction_cannot_be_declared_advisory_and_one_that_cannot_run_refuses() -> None:
-    advisory = {"id": "A", "kind": "arithmetic", "payloadType": "T", "expression": [["+", {"const": 1}]], "fails": {"op": ">", "value": 0}, "outcome": "NOTE", "code": "advisory_only"}
+    advisory = {
+        "id": "A",
+        "kind": "arithmetic",
+        "payloadType": "T",
+        "expression": [["+", {"const": 1}]],
+        "fails": {"op": ">", "value": 0},
+        "outcome": "NOTE",
+        "code": "advisory_only",
+    }
     assert WorkProductChecks([advisory])._checks == [] and WorkProductChecks([advisory]).malformed
-    broken = {"id": "B", "kind": "arithmetic", "payloadType": "T", "expression": "not a list", "fails": {"op": ">", "value": 0}, "outcome": "REFUSE", "code": "never_runs"}
+    broken = {
+        "id": "B",
+        "kind": "arithmetic",
+        "payloadType": "T",
+        "expression": "not a list",
+        "fails": {"op": ">", "value": 0},
+        "outcome": "REFUSE",
+        "code": "never_runs",
+    }
     assert WorkProductChecks([broken]).review({"kind": "X", "payload": {"type": "T"}}, [])[0] is None
 
 
@@ -256,13 +322,17 @@ def test_an_owner_figure_point_must_be_declared_unit_correct_and_written_in_the_
 
 
 # ---- ambiguity and truncation ---------------------------------------------------------------------------------------------------------------------
-def test_an_unclear_business_gets_no_kinds_knowledge_but_every_possible_kinds_restrictions_and_is_flagged_for_clarification() -> None:
+def test_an_unclear_business_gets_no_kinds_knowledge_but_every_possible_kinds_restrictions_and_is_flagged_for_clarification() -> (
+    None
+):
     applied = INDEX.for_relationship(RelationshipContext("IN", "dental clinic and gym"), TODAY)
     assert set(applied.unclear_business_types) == {"dental_clinic", "fitness_chain"}
     assert not [p for p in applied.packs if p.startswith("APX-")]
     refused = applied.refusals()
     assert "before and after" in refused and "guaranteed weight loss" in refused
-    item = applied._consulted(applied.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT)
+    item = applied._consulted(
+        applied.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT
+    )
     assert any(note.startswith("BUSINESS_TYPE_UNCLEAR:") for note in item.disclosures)
     clear = INDEX.for_relationship(RelationshipContext("IN", "fitness studio"), TODAY)
     assert not clear.unclear_business_types and "before and after" not in clear.refusals()
@@ -272,7 +342,9 @@ def test_truncation_never_drops_the_mandatory_compliance_guidance_even_under_a_t
     for budget in (400, 700, 1200, 2000):
         tight = INDEX.for_relationship(RelationshipContext("IN", "dental_clinic"), TODAY)
         tight = type(tight)(**{**tight.__dict__, "maximum_pack_characters": budget})
-        item = tight._consulted(tight.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT)
+        item = tight._consulted(
+            tight.assets["LEAD_MANAGEMENT"], {"skillId": "LEAD_MANAGEMENT", "execution": "RECOMMEND_ONLY"}, "t", DRAFT
+        )
         carried = [pack[0] for pack in item.packs]
         assert carried and carried[0] == "SH-COMPLIANCE-IN", budget
         section = item.text.split("[SH-COMPLIANCE-IN]\n", 1)[1].split("\n\n[", 1)[0]
@@ -280,12 +352,22 @@ def test_truncation_never_drops_the_mandatory_compliance_guidance_even_under_a_t
 
 
 # ---- mandatory prerequisites versus optional information; malformed rules; contradictory facts -----------------------------------------------------
-def test_a_discounted_offer_and_a_budget_wait_for_the_facts_they_cannot_be_judged_without_but_an_undiscounted_offer_only_discloses() -> None:
+def test_a_discounted_offer_and_a_budget_wait_for_the_facts_they_cannot_be_judged_without_but_an_undiscounted_offer_only_discloses() -> (
+    None
+):
     held, _ = review(offer(100.0, discountValue=10), [])
     assert held["payload"]["heldForOwner"] is True and "discount_without_known_cost" in held["payload"]["limitations"]
     plain, _ = review(offer(100.0), [])
     assert plain["payload"]["heldForOwner"] is False and plain["payload"]["limitations"] == ["contribution_unchecked"]
-    brief = {"kind": "CAMPAIGN_BRIEF", "payload": {"type": "CAMPAIGN_BRIEF_PLAN", "heldForOwner": False, "budgetFromOwner": {"value": 900, "evidenceId": "e"}, "limitations": []}}
+    brief = {
+        "kind": "CAMPAIGN_BRIEF",
+        "payload": {
+            "type": "CAMPAIGN_BRIEF_PLAN",
+            "heldForOwner": False,
+            "budgetFromOwner": {"value": 900, "evidenceId": "e"},
+            "limitations": [],
+        },
+    }
     waiting, _ = review(brief, [])
     assert waiting["payload"]["heldForOwner"] is True and "budget_without_known_spend_cap" in waiting["payload"]["limitations"]
     # a cap that is contradictory (two statements at once) is as unknown as none
@@ -294,10 +376,26 @@ def test_a_discounted_offer_and_a_budget_wait_for_the_facts_they_cannot_be_judge
     assert still["payload"]["heldForOwner"] is True
 
 
-def test_a_declared_need_must_say_whether_it_is_mandatory_and_a_malformed_rule_stops_all_registration_rather_than_vanishing() -> None:
-    optional_hold = {"id": "O", "kind": "requiresFact", "necessity": "OPTIONAL", "fact": "figure.x", "outcome": "HOLD", "code": "bad_combo"}
+def test_a_declared_need_must_say_whether_it_is_mandatory_and_a_malformed_rule_stops_all_registration_rather_than_vanishing() -> (
+    None
+):
+    optional_hold = {
+        "id": "O",
+        "kind": "requiresFact",
+        "necessity": "OPTIONAL",
+        "fact": "figure.x",
+        "outcome": "HOLD",
+        "code": "bad_combo",
+    }
     unsaid = {"id": "U", "kind": "requiresFact", "fact": "figure.x", "outcome": "NOTE", "code": "no_necessity"}
-    mandatory_note = {"id": "M", "kind": "requiresFact", "necessity": "MANDATORY", "fact": "figure.x", "outcome": "NOTE", "code": "weak_mandatory"}
+    mandatory_note = {
+        "id": "M",
+        "kind": "requiresFact",
+        "necessity": "MANDATORY",
+        "fact": "figure.x",
+        "outcome": "NOTE",
+        "code": "weak_mandatory",
+    }
     for bad in (optional_hold, unsaid, mandatory_note):
         engine = WorkProductChecks([bad])
         assert engine.malformed and engine._checks == []

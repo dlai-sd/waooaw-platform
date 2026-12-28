@@ -30,6 +30,13 @@ public static class Wc213BRegistration
             configuration.GetValue<bool>("SkillEngine:LessonPayloadStoreEnabled")
         ));
         services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
+        services.AddScoped<Waooaw.BusinessPlatform.Services.Ledger.LedgerEvidenceExport>(
+            provider => new Waooaw.BusinessPlatform.Services.Ledger.LedgerEvidenceExport(
+                provider.GetRequiredService<ILedgerStore>(),
+                provider.GetRequiredService<IContextFactStore>(),
+                TimeProvider.System
+            )
+        );
         services.AddSingleton<ContextFactWriter>();
         services.AddScoped<ContextReadService>();
         services.AddScoped<IContextSnapshotBuilder>(provider =>
@@ -60,6 +67,7 @@ public static class Wc213BRegistration
         services.AddScoped<ReservationLifecycle.ReservationLifecycleService>();
         services.AddScoped<IGoalBaselineSource, OperationGoalBaselineSource>();
         services.AddScoped<ImprovementLedgerService>();
+        services.AddScoped<IApplicationExecutionRecorder, LedgerApplicationExecutionRecorder>();
         services.AddScoped<ResultEventPublisher>();
         services.AddScoped<BenchmarkService>();
         services.AddScoped<IProposalGovernance, ConfiguredProposalGovernance>();
@@ -71,7 +79,9 @@ public static class Wc213BRegistration
         services.AddHostedService<MemoryRetentionHostedService>();
         // Corrections owed to the owner (WC231-R009): recorded as obligations, delivered through the owner alert declare path, retried until delivered. The worker
         // does nothing unless Ledger:CorrectionDelivery:Enabled is true.
-        services.AddSingleton<ICorrectionObligationDirectory>(_ => new PostgresCorrectionDirectory(connection));
+        services.AddSingleton<ICorrectionObligationDirectory>(_ => new PostgresCorrectionDirectory(
+            connection
+        ));
         services.AddSingleton<ICorrectionNoticeSink, Alerts.ScopedCorrectionAlertSink>();
         services.AddScoped<CorrectionDisclosureService>();
         services.AddScoped<TrialPlanner.ITurnCitationRecorder, LedgerTurnCitationRecorder>();

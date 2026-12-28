@@ -72,6 +72,9 @@ public sealed class OfferingUsageOwnerUnavailableException(string message, Excep
     : Exception(message, inner)
 {
     public string ReasonCode => SpendRefusalCodes.CommercialUnavailable;
+
+    /// <summary>The billing owner's own denial word when it refused the request (for example ALLOWANCE_EXHAUSTED); null for an outage or an unreadable answer.</summary>
+    public string? DenialCode { get; init; }
 }
 
 /// <summary>Reserve request for the platform-owned classes that have no relationship scope.</summary>
@@ -325,7 +328,10 @@ public sealed class AuthenticatedOfferingUsageGateway
             if (!response.IsSuccessStatusCode)
                 throw new OfferingUsageOwnerUnavailableException(
                     $"WBE offering owner returned {(int)response.StatusCode}."
-                );
+                )
+                {
+                    DenialCode = await DenialCodeAsync(response, ct),
+                };
             return await response.Content.ReadFromJsonAsync<OfferingUsageReceipt>(ct)
                 ?? throw new OfferingUsageOwnerUnavailableException(
                     "WBE offering owner returned no receipt."
@@ -342,6 +348,34 @@ public sealed class AuthenticatedOfferingUsageGateway
                 "WBE offering usage outcome is unresolved.",
                 exception
             );
+        }
+    }
+
+    /// <summary>A denial (422) carries the owner's closed word in <c>detail</c>; any other answer is not read as one.</summary>
+    private static async Task<string?> DenialCodeAsync(
+        HttpResponseMessage response,
+        CancellationToken ct
+    )
+    {
+        if (response.StatusCode != HttpStatusCode.UnprocessableEntity)
+            return null;
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(ct),
+                cancellationToken: ct
+            );
+            return
+                document.RootElement.TryGetProperty("detail", out var detail)
+                && detail.ValueKind == JsonValueKind.String
+                && detail.GetString() is { Length: > 0 and <= 64 } code
+                && code.All(character => char.IsUpper(character) || character == '_')
+                ? code
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

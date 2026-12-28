@@ -72,6 +72,9 @@ public static class AlertSignals
     public const string WeeklyNote = "WEEKLY_NOTE";
     public const string Nudge = "NUDGE";
     public const string FigureCorrected = "FIGURE_CORRECTED";
+
+    /// <summary>The owner explicitly asked for help (P6.9). Floor class: it is never muted, and the policy's own ladder decides who else sees it.</summary>
+    public const string EscalationRequested = "ESCALATION_REQUESTED";
 }
 
 /// <summary>What the policy fixes for one declared signal: the class, the category and the event family it folds into.</summary>
@@ -228,6 +231,11 @@ public static class AlertPolicy
                 "APPROVAL_DIGEST"
             ),
             [AlertSignals.SafetyConcern] = new(AlertClasses.Floor, "SAFETY", "SAFETY"),
+            [AlertSignals.EscalationRequested] = new(
+                AlertClasses.Floor,
+                "ESCALATION",
+                "ESCALATION"
+            ),
             [AlertSignals.ExecutionSlipped] = new(
                 AlertClasses.AtRisk,
                 "EXECUTION",
@@ -241,7 +249,11 @@ public static class AlertPolicy
             [AlertSignals.WeeklyNote] = new(AlertClasses.Information, "WEEKLY_NOTE", "WEEKLY_NOTE"),
             [AlertSignals.Nudge] = new(AlertClasses.AtRisk, "NUDGE", "NUDGE"),
             // A figure the owner was shown has been corrected (WC231-R009). Information: it informs, it asks nothing, and the owner's own mute of the category applies.
-            [AlertSignals.FigureCorrected] = new(AlertClasses.Information, "FIGURE_CORRECTION", "FIGURE_CORRECTION"),
+            [AlertSignals.FigureCorrected] = new(
+                AlertClasses.Information,
+                "FIGURE_CORRECTION",
+                "FIGURE_CORRECTION"
+            ),
         };
 
     /// <summary>An unknown declared signal is refused, never guessed (ALERT_SOURCE_UNKNOWN).</summary>

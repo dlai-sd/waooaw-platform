@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P3.2 (WC229-R015, AC029: an unconfigured channel or target is refused before any provider call and is never committed as automatic delivery)
 // Implements: architecture/reference/components/dma-executors-pack.md §7.3, §7.6 checks 4 and 5, §7.7, §7.11 GX-MSG-R002, GX-MSG-R003, GX-MSG-R010, GX-MSG-R013 (WC219-R038, WC219-R039, WC219-R046, WC219-R049, WC219-R050)
 // Constitutional basis: C-023, C-041, C-043, C-056, C-059, C-063, ADR-068, ADR-069
 

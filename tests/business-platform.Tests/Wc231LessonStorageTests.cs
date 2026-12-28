@@ -20,6 +20,10 @@ public sealed class Wc231Database : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc231-01-lesson-payload-erasure-and-consent-events.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-05-lesson-applications.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-06-lesson-assertions.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-08-lesson-claims-cause.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-11-lesson-application-executions.sql",
     ];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
@@ -124,7 +128,10 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
             )
         );
         var read = Assert.Single(await Store().LessonsAsync(scope, default));
-        Assert.Equal((lesson.Text, lesson.Hypothesis, lesson.Outcome), (read.Text, read.Hypothesis, read.Outcome));
+        Assert.Equal(
+            (lesson.Text, lesson.Hypothesis, lesson.Outcome),
+            (read.Text, read.Hypothesis, read.Outcome)
+        );
     }
 
     [Fact]
@@ -136,11 +143,26 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         await Store().AddLessonAsync(scope, keep, default);
         await Store().AddLessonAsync(scope, erase, default);
 
-        Assert.Equal("ERASED", await Store().EraseLessonAsync(scope, erase.LessonId, "CUSTOMER_REQUEST", "owner", default));
-        Assert.Equal("ALREADY_ERASED", await Store().EraseLessonAsync(scope, erase.LessonId, "CUSTOMER_REQUEST", "owner", default));
-        Assert.Equal("NOT_FOUND", await Store().EraseLessonAsync(scope, "ls_missing00000", "CUSTOMER_REQUEST", "owner", default));
+        Assert.Equal(
+            "ERASED",
+            await Store()
+                .EraseLessonAsync(scope, erase.LessonId, "CUSTOMER_REQUEST", "owner", default)
+        );
+        Assert.Equal(
+            "ALREADY_ERASED",
+            await Store()
+                .EraseLessonAsync(scope, erase.LessonId, "CUSTOMER_REQUEST", "owner", default)
+        );
+        Assert.Equal(
+            "NOT_FOUND",
+            await Store()
+                .EraseLessonAsync(scope, "ls_missing00000", "CUSTOMER_REQUEST", "owner", default)
+        );
 
-        Assert.Equal(keep.LessonId, Assert.Single(await Store().LessonsAsync(scope, default)).LessonId);
+        Assert.Equal(
+            keep.LessonId,
+            Assert.Single(await Store().LessonsAsync(scope, default)).LessonId
+        );
         var export = await Store().LessonsForExportAsync(scope, default);
         Assert.Equal(2, export.Count);
         var erased = export.Single(row => row.LessonId == erase.LessonId);
@@ -152,8 +174,18 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
                 $"SELECT count(*) FROM payload_store.lesson_payloads WHERE lesson_id='{erase.LessonId}' AND erased_at IS NOT NULL AND lesson_text IS NULL AND text_digest IS NULL"
             )
         );
-        Assert.Equal(1L, await Owner($"SELECT count(*) FROM business.ledger_lesson_erasure_events WHERE lesson_id='{erase.LessonId}'"));
-        Assert.Equal(1L, await Owner($"SELECT count(*) FROM business.ledger_lessons WHERE lesson_id='{erase.LessonId}'"));
+        Assert.Equal(
+            1L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_lesson_erasure_events WHERE lesson_id='{erase.LessonId}'"
+            )
+        );
+        Assert.Equal(
+            1L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_lessons WHERE lesson_id='{erase.LessonId}'"
+            )
+        );
     }
 
     [Fact]
@@ -164,7 +196,10 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         var lesson = NewLesson();
         await Store().AddLessonAsync(owner, lesson, default);
 
-        Assert.Equal("NOT_FOUND", await Store().EraseLessonAsync(other, lesson.LessonId, "CUSTOMER_REQUEST", "x", default));
+        Assert.Equal(
+            "NOT_FOUND",
+            await Store().EraseLessonAsync(other, lesson.LessonId, "CUSTOMER_REQUEST", "x", default)
+        );
         Assert.Empty(await Store().LessonsAsync(other, default));
         var refused = await Assert.ThrowsAsync<PostgresException>(() =>
             database.AsAppAsync(
@@ -183,14 +218,18 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         var scope = NewScope();
         var lesson = NewLesson();
         await Store().AddLessonAsync(scope, lesson, default);
-        foreach (var sql in new[]
+        foreach (
+            var sql in new[]
+            {
+                "UPDATE payload_store.lesson_payloads SET lesson_text='changed'",
+                "DELETE FROM payload_store.lesson_payloads",
+                "SELECT business.wc231_set_consent_gate(true)",
+            }
+        )
         {
-            "UPDATE payload_store.lesson_payloads SET lesson_text='changed'",
-            "DELETE FROM payload_store.lesson_payloads",
-            "SELECT business.wc231_set_consent_gate(true)",
-        })
-        {
-            var refused = await Assert.ThrowsAsync<PostgresException>(() => database.AsAppAsync(scope.TenantId, scope.RelationshipId, sql));
+            var refused = await Assert.ThrowsAsync<PostgresException>(() =>
+                database.AsAppAsync(scope.TenantId, scope.RelationshipId, sql)
+            );
             Assert.Equal("42501", refused.SqlState);
         }
         Assert.Equal(lesson.Text, Assert.Single(await Store().LessonsAsync(scope, default)).Text);
@@ -217,7 +256,11 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
             await Store().RecordLearningConsentAsync(scope, "WITHDRAWN", "owner", default);
             Assert.Empty(await Store().LessonsAsync(scope, default));
             Assert.False(await Store().AddLessonAsync(scope, NewLesson(), default));
-            Assert.Equal("ERASED", await Store().EraseLessonAsync(scope, before.LessonId, "CONSENT_WITHDRAWN", "owner", default));
+            Assert.Equal(
+                "ERASED",
+                await Store()
+                    .EraseLessonAsync(scope, before.LessonId, "CONSENT_WITHDRAWN", "owner", default)
+            );
 
             var events = await Store().LearningConsentEventsAsync(scope, default);
             Assert.Equal(new[] { "GRANTED", "WITHDRAWN" }, events.Select(e => e.State));
@@ -235,7 +278,8 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         var scope = NewScope();
         var lesson = NewLesson();
         await Store().AddLessonAsync(scope, lesson, default);
-        await Store().EraseLessonAsync(scope, lesson.LessonId, "CUSTOMER_REQUEST", "owner", default);
+        await Store()
+            .EraseLessonAsync(scope, lesson.LessonId, "CUSTOMER_REQUEST", "owner", default);
         var live = NewLesson("live");
         await Store().AddLessonAsync(scope, live, default);
 
@@ -245,9 +289,24 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
             $"SELECT business.wc213_erase_relationship('{scope.TenantId}','{scope.RelationshipId}','owner_request', now())"
         );
 
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_lessons WHERE relationship_id='{scope.RelationshipId}'"));
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM payload_store.lesson_payloads WHERE relationship_id='{scope.RelationshipId}'"));
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_lesson_erasure_events WHERE relationship_id='{scope.RelationshipId}'"));
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_lessons WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM payload_store.lesson_payloads WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_lesson_erasure_events WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
     }
 
     [Fact]
@@ -259,45 +318,159 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
         var identity = new MatchIdentity("goal_a", 1, "all customers", "wk_1", at, at.AddDays(7));
         var ledger = new ImprovementLedgerService(
             store,
-            new OperationGoalBaselineSource(new Waooaw.BusinessPlatform.Services.AgentOperation.InMemoryAgentOperationStore()),
+            new OperationGoalBaselineSource(
+                new Waooaw.BusinessPlatform.Services.AgentOperation.InMemoryAgentOperationStore()
+            ),
             new Waooaw.BusinessPlatform.Tests.AgentOperation.Wc213RecordingDenials(),
             TimeProvider.System,
             new LedgerOptions(StrictMatching: true)
         );
         var prediction = await ledger.RecordPredictionAsync(
             scope,
-            new PredictionInput("marketing.plan", "1.0.0", "ledger.prediction", "inv_1", "weekly_enquiries", 10m, 20m, "enquiries", "low", 28, ["last month"], identity),
+            new PredictionInput(
+                "marketing.plan",
+                "1.0.0",
+                "ledger.prediction",
+                "inv_1",
+                "weekly_enquiries",
+                10m,
+                20m,
+                "enquiries",
+                "low",
+                28,
+                ["last month"],
+                identity
+            ),
             "k1",
             default
         );
-        Assert.Equal(identity.GoalId, (await store.IdentitiesAsync(scope, default))[$"prediction:{prediction.PredictionId}"].GoalId);
+        Assert.Equal(
+            identity.GoalId,
+            (await store.IdentitiesAsync(scope, default))[
+                $"prediction:{prediction.PredictionId}"
+            ].GoalId
+        );
 
         var first = await ledger.RecordResultAsync(
             scope,
-            new ResultInput("e1", 1, "weekly_enquiries", 25m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_1", ResultDerivations.Independent, identity),
+            new ResultInput(
+                "e1",
+                1,
+                "weekly_enquiries",
+                25m,
+                "enquiries",
+                at.AddDays(7),
+                "platform.observation",
+                "wk_1",
+                "ev_1",
+                ResultDerivations.Independent,
+                identity
+            ),
             default
         );
         var second = await ledger.RecordResultAsync(
             scope,
-            new ResultInput("e2", 1, "weekly_enquiries", 15m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_2", ResultDerivations.Independent, identity),
+            new ResultInput(
+                "e2",
+                1,
+                "weekly_enquiries",
+                15m,
+                "enquiries",
+                at.AddDays(7),
+                "platform.observation",
+                "wk_1",
+                "ev_2",
+                ResultDerivations.Independent,
+                identity
+            ),
             default
         );
-        var owner = new ComparisonApprover(scope.TenantId, scope.RelationshipId, "owner_1", "owner");
-        var successor = await ledger.SupersedeReconciliationAsync(scope, scope.RelationshipId, first.Reconciliation!.ReconciliationId, second.ResultId!, "measurement window was wrong", owner, default);
+        var owner = new ComparisonApprover(
+            scope.TenantId,
+            scope.RelationshipId,
+            "owner_1",
+            "owner"
+        );
+        var successor = await ledger.SupersedeReconciliationAsync(
+            scope,
+            scope.RelationshipId,
+            first.Reconciliation!.ReconciliationId,
+            second.ResultId!,
+            "measurement window was wrong",
+            owner,
+            default
+        );
         Assert.Equal(first.Reconciliation.PredictionId, successor.PredictionId);
-        Assert.Equal("FORK", await store.AddChainLinkAsync(scope, successor with { ReconciliationId = "rc_forkfork0001" }, new ChainLink("rc_forkfork0001", first.Reconciliation.ReconciliationId, "x", "y", at), default));
+        Assert.Equal(
+            "FORK",
+            await store.AddChainLinkAsync(
+                scope,
+                successor with
+                {
+                    ReconciliationId = "rc_forkfork0001",
+                },
+                new ChainLink(
+                    "rc_forkfork0001",
+                    first.Reconciliation.ReconciliationId,
+                    "x",
+                    "y",
+                    at
+                ),
+                default
+            )
+        );
         await ledger.RecordPredictionAsync(
             scope,
-            new PredictionInput("marketing.plan", "1.0.0", "ledger.prediction", "inv_2", "weekly_enquiries", 10m, 20m, "enquiries", "low", 28, ["last month"], identity with { GoalRevision = 2 }),
+            new PredictionInput(
+                "marketing.plan",
+                "1.0.0",
+                "ledger.prediction",
+                "inv_2",
+                "weekly_enquiries",
+                10m,
+                20m,
+                "enquiries",
+                "low",
+                28,
+                ["last month"],
+                identity with
+                {
+                    GoalRevision = 2,
+                }
+            ),
             "k2",
             default
         );
         await ledger.RecordResultAsync(
             scope,
-            new ResultInput("e3", 1, "weekly_enquiries", 12m, "enquiries", at.AddDays(7), "platform.observation", "wk_1", "ev_3", ResultDerivations.Independent, identity with { GoalRevision = 2 }),
+            new ResultInput(
+                "e3",
+                1,
+                "weekly_enquiries",
+                12m,
+                "enquiries",
+                at.AddDays(7),
+                "platform.observation",
+                "wk_1",
+                "ev_3",
+                ResultDerivations.Independent,
+                identity with
+                {
+                    GoalRevision = 2,
+                }
+            ),
             default
         );
-        await ledger.RecordGovernedComparisonAsync(scope, scope.RelationshipId, "goal_a", 1, 2, "target reworded, same meaning", owner, default);
+        await ledger.RecordGovernedComparisonAsync(
+            scope,
+            scope.RelationshipId,
+            "goal_a",
+            1,
+            2,
+            "target reworded, same meaning",
+            owner,
+            default
+        );
         Assert.Single(await store.GovernedComparisonsAsync(scope, default));
 
         await database.AsAppAsync(
@@ -305,8 +478,23 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
             scope.RelationshipId,
             $"SELECT business.wc213_erase_relationship('{scope.TenantId}','{scope.RelationshipId}','owner_request', now())"
         );
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_match_identities WHERE relationship_id='{scope.RelationshipId}'"));
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_reconciliation_chain WHERE relationship_id='{scope.RelationshipId}'"));
-        Assert.Equal(0L, await Owner($"SELECT count(*) FROM business.ledger_governed_comparisons WHERE relationship_id='{scope.RelationshipId}'"));
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_match_identities WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_reconciliation_chain WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
+        Assert.Equal(
+            0L,
+            await Owner(
+                $"SELECT count(*) FROM business.ledger_governed_comparisons WHERE relationship_id='{scope.RelationshipId}'"
+            )
+        );
     }
 }

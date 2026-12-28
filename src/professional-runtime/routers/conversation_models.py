@@ -279,6 +279,8 @@ class ReasoningReservationV1(AliasModel):
     expires_at: AwareDatetime = Field(alias="expiresAt")
     # The runtime execution the allowance was reserved for; the mint repeats it so Business Platform can prove the reservation.
     execution_ref: uuid.UUID | None = Field(default=None, alias="executionRef")
+    # CONTINUITY_BOUNDED when the allowance came from the continuity component; absent means the ordinary bounded mode and leaves the canonical form unchanged.
+    mode: Literal["ACTIVE_BOUNDED", "CONTINUITY_BOUNDED"] | None = Field(default=None)
 
     @model_serializer(mode="wrap")
     def serialize_reservation(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -286,6 +288,8 @@ class ReasoningReservationV1(AliasModel):
         if self.execution_ref is None:
             result.pop("executionRef", None)
             result.pop("execution_ref", None)
+        if self.mode is None:
+            result.pop("mode", None)
         return result
 
 

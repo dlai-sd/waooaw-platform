@@ -129,7 +129,9 @@ def test_ct_c06_uncertain_exposure_stays_inside_the_cap_and_blocks_further_reser
     assert _one(db, "SELECT used_units FROM wc229_spike.pool") == 4  # nothing is released while the outcome is unknown
 
 
-def test_ct_c07_late_success_restores_held_units_once_records_the_actual_cost_once_and_keeps_exposure_under_concurrency(db) -> None:
+def test_ct_c07_late_success_restores_held_units_once_records_the_actual_cost_once_and_keeps_exposure_under_concurrency(
+    db,
+) -> None:
     _pool(db, 100, 2_000)
     _call("SELECT wc229_spike.reserve('p', 'u', 4)")
     _call("SELECT wc229_spike.unknown_outcome('u')")
@@ -185,7 +187,13 @@ def test_ct_c09_the_database_refuses_a_direct_over_allocation_and_a_mixed_storm_
     _parallel("SELECT wc229_spike.unknown_outcome(%s)", [(s,) for s, _ in steps[1::4]])
     used, units, exposure, cap = _one_row(db)
     assert 0 <= used <= units and exposure <= cap
-    assert _one(db, "SELECT COALESCE(SUM(units), 0) FROM wc229_spike.reservation WHERE state NOT IN ('restored', 'late_settled', 'written_off')") == used
+    assert (
+        _one(
+            db,
+            "SELECT COALESCE(SUM(units), 0) FROM wc229_spike.reservation WHERE state NOT IN ('restored', 'late_settled', 'written_off')",
+        )
+        == used
+    )
 
 
 def _one_row(db):

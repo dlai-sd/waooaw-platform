@@ -237,10 +237,7 @@ def _analyse(
     earlier = [
         p
         for p in _own(predictions, goal_id)
-        if is_number(p.get("low"))
-        and is_number(p.get("high"))
-        and str(dated(p)) <= result_date
-        and _comparable(p, latest)
+        if is_number(p.get("low")) and is_number(p.get("high")) and str(dated(p)) <= result_date and _comparable(p, latest)
     ]
     base = {"goalId": goal_id, "scorable": True, "resultId": str(latest["id"]), "carryForward": False, "value": latest["value"]}
     if not earlier:

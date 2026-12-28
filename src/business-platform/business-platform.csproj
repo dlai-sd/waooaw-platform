@@ -69,7 +69,12 @@
             CopyToOutputDirectory="PreserveNewest"
         />
         <Content
-            Include="$(DeclaredDataRoot)**/planner-declaration.v1.json;$(DeclaredDataRoot)**/induction-requirements.v1.json;$(DeclaredDataRoot)**/expert-identity.v1.json"
+            Include="../digital-marketing-agent/integration/business-platform/format-constraints/*.json"
+            Link="Catalog/FormatConstraints/%(Filename)%(Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+        <Content
+            Include="$(DeclaredDataRoot)**/planner-declaration.v1.json;$(DeclaredDataRoot)**/induction-requirements.v1.json;$(DeclaredDataRoot)**/expert-identity.v1.json;$(DeclaredDataRoot)**/skill-blocks.v1.json"
             Exclude="$(DeclaredDataRoot)**/node_modules/**;$(DeclaredDataRoot)**/bin/**;$(DeclaredDataRoot)**/obj/**"
             Link="Declared/%(RecursiveDir)%(Filename)%(Extension)"
             CopyToOutputDirectory="PreserveNewest"

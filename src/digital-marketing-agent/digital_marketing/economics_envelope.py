@@ -14,16 +14,26 @@ from __future__ import annotations
 import math
 from typing import Any
 
-UNKNOWNS = ("BUDGET_UNKNOWN", "FEE_UNKNOWN", "PRICE_UNKNOWN", "COST_UNKNOWN", "BASELINE_UNKNOWN", "BUDGET_BELOW_FEE", "CONTRIBUTION_NOT_POSITIVE")
+UNKNOWNS = (
+    "BUDGET_UNKNOWN",
+    "FEE_UNKNOWN",
+    "PRICE_UNKNOWN",
+    "COST_UNKNOWN",
+    "BASELINE_UNKNOWN",
+    "BUDGET_BELOW_FEE",
+    "CONTRIBUTION_NOT_POSITIVE",
+)
 
 
 def _known(value: Any) -> float | None:
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value and value >= 0 else None
+    return (
+        float(value)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value and value >= 0
+        else None
+    )
 
 
-def build_envelope(
-    budget: Any, fee: Any, price: Any, cost: Any, baseline_sales: Any, evidence: list[str]
-) -> dict[str, Any]:
+def build_envelope(budget: Any, fee: Any, price: Any, cost: Any, baseline_sales: Any, evidence: list[str]) -> dict[str, Any]:
     """`budget` is the owner's total marketing budget for the period, `fee` the hire fee for it, `price` and `cost` the owner's price and cost of one sale and
     `baseline_sales` the sales the period would bring without the work; each is a figure the owner or the platform's pricing record stated, or None."""
     spend, hire, sale_price, sale_cost, baseline = (_known(value) for value in (budget, fee, price, cost, baseline_sales))

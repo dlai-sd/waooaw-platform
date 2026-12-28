@@ -16,7 +16,7 @@ from uuid import UUID
 
 from intelligence.employed_model_port import EmployedModelPort, ReasoningReservation
 from intelligence.engagement_policy import EMPLOYED_MODE, EmployedEngagementPolicy
-from intelligence.reasoning_contract import detect_script, reply_script
+from intelligence.reasoning_contract import TRIGGER_KINDS, detect_script, reply_script
 from intelligence.turn_record import proposal_digest
 from planner_declaration import PlannerDeclaration
 from trial_planner import RunResult, TurnPlanner, Wake
@@ -64,10 +64,20 @@ def employed_wake(
     owner_said: str,
     language: str,
     requested_script: str | None = None,
+    mode: str = EMPLOYED_MODE,
 ) -> Wake:
     """An owner turn of an active relationship, with the reply script mirrored from the owner's own message unless they asked otherwise."""
     script = reply_script(detect_script(owner_said, language), requested_script)
-    return Wake("OWNER_TURN", ref, relationship_id, now, mode=EMPLOYED_MODE, language=language, script=script)
+    return Wake("OWNER_TURN", ref, relationship_id, now, mode=mode, language=language, script=script)
+
+
+def employed_event_wake(kind: str, ref: str, relationship_id: str, now: datetime, language: str = "en-IN") -> Wake:
+    """A wake that is not an owner turn: a scheduled observation, an execution result, a business event or learned evidence reaches professional reasoning on its own. The kind is
+    one of the closed trigger kinds and the ref names the platform record; there are no owner words, so whatever the professional concludes reaches the owner only through the
+    governed channels (a proposal for approval, or a notice the platform sends under the owner's consent and mute), never as a conversational reply."""
+    if kind not in TRIGGER_KINDS:
+        raise ValueError("EMPLOYED_WAKE_KIND_INVALID")
+    return Wake(kind, ref, relationship_id, now, mode=EMPLOYED_MODE, language=language, script="native")
 
 
 def build_employed_planner(

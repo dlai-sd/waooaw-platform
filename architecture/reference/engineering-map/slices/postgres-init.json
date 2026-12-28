@@ -2782,6 +2782,170 @@
    "lines": 30
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-01-relationship-period-cost-cap.sql",
+   "sha": "bef03a160fc2d832",
+   "lines": 40,
+   "symbols": [
+    "table business.relationship_period_cost_cap_entries",
+    "index idx_period_cost_cap_entries_relationship",
+    "function business.reject_cost_cap_entry_mutation",
+    "trigger trg_period_cost_cap_entries_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-02-uncertain-exposure-resolution-and-escalation.sql",
+   "sha": "f70be38f1a3d6bb8",
+   "lines": 58,
+   "symbols": [
+    "table business.offering_exposure_resolutions",
+    "table business.offering_held_units",
+    "table business.offering_exposure_escalations",
+    "function business.reject_exposure_record_mutation",
+    "trigger trg_offering_exposure_resolutions_append_only",
+    "trigger trg_offering_exposure_escalations_append_only",
+    "trigger trg_offering_held_units_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-03-standing-authority-and-autonomous-dispatch.sql",
+   "sha": "cf7a7cb52ce80d9a",
+   "lines": 100,
+   "symbols": [
+    "table business.standing_authority_events",
+    "table business.autonomous_dispatches",
+    "index idx_autonomous_dispatches_window",
+    "index idx_autonomous_dispatches_lineage",
+    "table business.autonomous_trigger_claims",
+    "trigger trg_standing_authority_events_append_only",
+    "trigger trg_autonomous_trigger_claims_append_only",
+    "policy standing_authority_events_relationship_isolation",
+    "policy standing_authority_events_owner",
+    "policy autonomous_dispatches_relationship_isolation",
+    "policy autonomous_dispatches_owner",
+    "policy autonomous_trigger_claims_relationship_isolation",
+    "policy autonomous_trigger_claims_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-04-campaign-accountability-events.sql",
+   "sha": "5eda8cccc9d9c76c",
+   "lines": 44,
+   "symbols": [
+    "table business.campaign_events",
+    "trigger trg_campaign_events_append_only",
+    "policy campaign_events_relationship_isolation",
+    "policy campaign_events_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-05-lesson-applications.sql",
+   "sha": "6be72215c76a0e2a",
+   "lines": 42,
+   "symbols": [
+    "table business.ledger_lesson_applications",
+    "index idx_ledger_lesson_applications_relationship",
+    "trigger trg_ledger_lesson_applications_append_only",
+    "policy ledger_lesson_applications_relationship_isolation",
+    "policy ledger_lesson_applications_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-01-lifecycle-rule-fence.sql",
+   "sha": "a0b55c7d24cb40a1",
+   "lines": 35,
+   "symbols": [
+    "table business.relationship_period_rule_marks",
+    "function business.reject_period_rule_mark_mutation",
+    "trigger trg_period_rule_marks_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-02-platform-suspension-events.sql",
+   "sha": "45e87e74d071b090",
+   "lines": 35,
+   "symbols": [
+    "table business.platform_suspension_events",
+    "function business.reject_platform_suspension_event_mutation",
+    "trigger trg_platform_suspension_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc231-01-lesson-payload-erasure-and-consent-events.sql",
+   "sha": "6651fb1bebbc8807",
+   "lines": 161,
+   "symbols": [
+    "table business.ledger_lesson_erasure_events",
+    "table business.learning_consent_events",
+    "index idx_learning_consent_relationship",
+    "table business.wc231_text_migration_window",
+    "table business.wc231_text_migration_audit",
+    "function business.wc231_lesson_guard",
+    "trigger trg_ledger_lessons_append_only",
+    "function business.wc231_move_lesson_text",
+    "function business.wc231_close_text_migration",
+    "policy ledger_lesson_erasure_events_relationship_isolation",
+    "policy ledger_lesson_erasure_events_owner",
+    "policy learning_consent_events_relationship_isolation",
+    "policy learning_consent_events_owner",
+    "trigger trg_ledger_lesson_erasure_events_append_only",
+    "trigger trg_learning_consent_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql",
+   "sha": "e776eb7de5cb6af8",
+   "lines": 127,
+   "symbols": [
+    "table payload_store.lesson_payloads",
+    "table business.wc231_consent_gate",
+    "function business.wc231_learning_allowed",
+    "policy lesson_payloads_read",
+    "policy lesson_payloads_write",
+    "policy lesson_payloads_owner",
+    "function business.wc231_erase_lesson",
+    "function business.wc231_lesson_deleted",
+    "trigger trg_ledger_lessons_cleanup",
+    "function business.wc231_set_consent_gate"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql",
+   "sha": "f995b6f9995a1f72",
+   "lines": 218,
+   "symbols": [
+    "table business.ledger_match_identities",
+    "table business.ledger_reconciliation_chain",
+    "table business.ledger_governed_comparisons",
+    "table business.ledger_figures_shown",
+    "table business.ledger_correction_obligations",
+    "table business.ledger_correction_attempts",
+    "index idx_ledger_correction_attempts_obligation",
+    "trigger trg_ledger_match_identities_append_only",
+    "trigger trg_ledger_reconciliation_chain_append_only",
+    "trigger trg_ledger_governed_comparisons_append_only",
+    "trigger trg_ledger_figures_shown_append_only",
+    "trigger trg_ledger_correction_obligations_append_only",
+    "trigger trg_ledger_correction_attempts_append_only",
+    "policy ledger_figures_shown_relationship_isolation",
+    "policy ledger_figures_shown_owner",
+    "policy ledger_correction_obligations_relationship_isolation",
+    "policy ledger_correction_obligations_owner",
+    "policy ledger_correction_attempts_relationship_isolation",
+    "policy ledger_correction_attempts_owner",
+    "function business.wc231_pending_correction_obligations",
+    "policy ledger_governed_comparisons_relationship_isolation",
+    "policy ledger_governed_comparisons_owner",
+    "policy ledger_match_identities_relationship_isolation",
+    "policy ledger_match_identities_owner",
+    "policy ledger_reconciliation_chain_relationship_isolation",
+    "policy ledger_reconciliation_chain_owner",
+    "function business.wc231_ledger_row_deleted",
+    "trigger trg_ledger_predictions_identity_cleanup",
+    "trigger trg_ledger_results_identity_cleanup",
+    "trigger trg_ledger_lessons_identity_cleanup"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

@@ -75,6 +75,14 @@ class Settings(BaseSettings):
     DMA_RESERVATION_EXPIRY_ENABLED: bool = False
     # A placeholder hold (pack M 12.4), measured in the replay; it is a time, not a price.
     DMA_RESERVATION_HOLD_MINUTES: PositiveInt = 15
+    # WC-229 / WC-230 switches (all off unless a Founder-authorised setting turns them on; activation stays a separate decision). Each is read where it applies.
+    PERIOD_COST_CAP_WRITE_ENABLED: bool = False  # P6.1: the period cost cap follows the fee and refunds
+    PERIOD_COST_CAP_ENFORCED: bool = False  # P6.11: the reserve statement reads the cap
+    OFFERING_ALLOCATION_GRANT_ENABLED: bool = False  # P6.1: a component period opens with its allocation
+    WC230_LIFECYCLE_FENCE: bool = False  # WC230-R010: a decided period keeps the rule it was decided under
+    WC230_TOPUP_LOTS_ENABLED: bool = False  # WC230-S05: open top-up lots are closed out at termination
+    TOPUP_CAPACITY_COMPONENT_IDS: str = ""  # P6.11 (G-31.1): the component ids declared as WORK_CAPACITY; only these may be funded by a lot
+    TOPUP_FUNDING_ENABLED: bool = False  # P6.11 (G-30): a reservation may be funded by a top-up lot (earmark, reversal and recognition by period)
 
     @model_validator(mode="after")
     def refuse_simulated_confirmation_outside_lower_environments(self) -> "Settings":

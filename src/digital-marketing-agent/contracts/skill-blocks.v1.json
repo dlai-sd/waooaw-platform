@@ -51,7 +51,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "CALENDAR_POST_DRAFT",
-          "schemaDigest": "sha256:31be68afda29ba4b79a34dda24204b52f06274131fab42d718754226dbe405b0"
+          "schemaDigest": "sha256:598c27f7d1162d13ab71056354ae0b308b0e58432821fe11f87accf61a967267"
         },
         {
           "kind": "FINDING",
@@ -301,7 +301,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "SETUP_DRAFT_TEXT",
-          "schemaDigest": "sha256:d0211cdc4bb0bb35bb497c18c3b4d710bb3bc7f360d630d14e1a6e7fabd2ffdd"
+          "schemaDigest": "sha256:21c31508405f397027f965c8c1c7d5221e8edf81c04fb85f5cc2f33b1906bd80"
         },
         {
           "kind": "PREDICTION",
@@ -384,7 +384,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "PRESENCE_KIT_TEXT",
-          "schemaDigest": "sha256:55013a433b99dee4a879590447256346fd71662f78fcd6545ac1c43c2bd1fcdb"
+          "schemaDigest": "sha256:032f64c90c2b6383e02a75f98a01079ad28ecee37e364502b0a3c131f504d210"
         },
         {
           "kind": "PROFILE_LABEL",
@@ -431,7 +431,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "REPAIR_DRAFT_TEXT",
-          "schemaDigest": "sha256:0341500a174c31ec515ddcb82445585a334c695f558119922f85dbceeed50d1b"
+          "schemaDigest": "sha256:a8da0c4b2ff6bd45cd90d89ca4bbda4e462ebc1fbd9a9760dc234a9ba67c2367"
         },
         {
           "kind": "PROFILE_LABEL",
@@ -669,7 +669,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "HOLDING_STATEMENT",
-          "schemaDigest": "sha256:63eba7e7fb2522d97e48a5430f3ae05c9c0a9e84ee42230ec30e7f859795bdb2"
+          "schemaDigest": "sha256:dea874340ca2a29846c8c5e565e4f55e9ddede1fda7c835133e014b27a9f1419"
         },
         {
           "kind": "FINDING",
@@ -982,7 +982,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "BRAND_KIT_OPTION",
-          "schemaDigest": "sha256:36d8ad005fcae12a9bf8f61676be986d4c03dc17229bb2eef4bb48fc96368a16"
+          "schemaDigest": "sha256:ca24492846a4a31714bc2fab3bf3a303b82cfe21236ab75123282b5a7f58bcf4"
         },
         {
           "kind": "CONTENT",
@@ -1080,7 +1080,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "CONVERSION_CONTENT",
-          "schemaDigest": "sha256:0e47529c232d342547326e5200ef3b2a78c013e3639f48a9d5c85a2c7aabaad3"
+          "schemaDigest": "sha256:6f7a2b547603819586183614d78c63f69f9d3e3acba65ab0e0752a099daf90bd"
         },
         {
           "kind": "PREDICTION",
@@ -1113,7 +1113,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "CONSENT_WORDING_DRAFT",
-          "schemaDigest": "sha256:59a7f4ab4b1c7cb0fb163ed6716bded5b2faa2c9c206681b8e462eca6fce7467"
+          "schemaDigest": "sha256:65e2c2c04744dde94a4da106862cd1ae17adf431561279d54d94f8fa8bf76122"
         },
         {
           "kind": "CONTENT",
@@ -1210,7 +1210,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "AI_ANSWER_CONTENT",
-          "schemaDigest": "sha256:da42d5571c7d0e2d2bfdea69ee77d9ee1d9bcb3135784bfe39253f48d36cf33d"
+          "schemaDigest": "sha256:f0bff0ec1137452a92162734d32ba1852ea0cfaee4c31d9f5a99d1507b53b31f"
         },
         {
           "kind": "FINDING",
@@ -1267,7 +1267,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "AD_TEXT_DRAFT",
-          "schemaDigest": "sha256:4eca6ead4846767033a97764c3b4f9ce5df97c13fdf0c373cf22de8105b68b4b"
+          "schemaDigest": "sha256:02675bb2f8948a194af96307db1ced49b709e04c015fcc927f5f5d0a921c9826"
         },
         {
           "kind": "PREDICTION",
@@ -1388,7 +1388,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "LOCAL_SEO_CONTENT",
-          "schemaDigest": "sha256:41eb00a87ca697c051a15b0878ccbbdebf1f9ea390aa40b5c4244dd6af04a698"
+          "schemaDigest": "sha256:fe6ca6679cc8974a575260c75bca7e45b3ee4b8154c1642e3f1c68b9f2b8832d"
         },
         {
           "kind": "PREDICTION",
@@ -1536,7 +1536,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "WEBSITE_PAGE_TEXT",
-          "schemaDigest": "sha256:f54766ea1a72b3a991b0916541b110b27a514f9dbc5edf478e86fbb5bccebf26"
+          "schemaDigest": "sha256:dd8d9709d07b719daa9980a54c08db7bdb8d0e7653d326de24ec820cf6282581"
         },
         {
           "kind": "PREDICTION",
@@ -1575,12 +1575,12 @@
         {
           "kind": "MESSAGE_OUTBOUND",
           "payloadType": "LIFECYCLE_MESSAGE_DRAFT",
-          "schemaDigest": "sha256:8cfa6d02559ccad0d75f4d8e19df03696a0ef77d7e9a1a58a050c40a57c9b2ea"
+          "schemaDigest": "sha256:5ae3f0daac6152aeef5dbb5ccc103f8f47aa72929a05e4a14c2d8cb65aa5261e"
         },
         {
           "kind": "MESSAGE_OUTBOUND",
           "payloadType": "REVIEW_REQUEST_DRAFT",
-          "schemaDigest": "sha256:0847549701713aa3dc07592645914a5a199d81f4e94ff501aeadcd95db26ea6d"
+          "schemaDigest": "sha256:360180655fe101ae6fe53aa1098f30001cd9e732f140bc607f1f71d05e31c5aa"
         },
         {
           "kind": "HANDOVER",
@@ -1730,12 +1730,12 @@
         {
           "kind": "MESSAGE_REPLY",
           "payloadType": "CUSTOMER_MESSAGE_DRAFT",
-          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+          "schemaDigest": "sha256:6adb2acf64ac8be4e8fd0eef756b3282a4bf5cb8e76312b989ca154f8efd610b"
         },
         {
           "kind": "MESSAGE_OUTBOUND",
           "payloadType": "CUSTOMER_MESSAGE_DRAFT",
-          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+          "schemaDigest": "sha256:6adb2acf64ac8be4e8fd0eef756b3282a4bf5cb8e76312b989ca154f8efd610b"
         },
         {
           "kind": "HANDOVER",
@@ -1802,7 +1802,7 @@
         {
           "kind": "MESSAGE_REPLY",
           "payloadType": "LEAD_REPLY_DRAFT",
-          "schemaDigest": "sha256:dda6b1fcfe751a6c48fe8dc1c7d9ec9a678500b8db27b06fab96b2f030740f56"
+          "schemaDigest": "sha256:ae2a9789bcd9abdd48adb4dc92d9032d6d31e1c2fb836f03b00909829204ca15"
         },
         {
           "kind": "HANDOVER",
@@ -1859,12 +1859,12 @@
         {
           "kind": "MESSAGE_REPLY",
           "payloadType": "REVIEW_REPLY_DRAFT",
-          "schemaDigest": "sha256:17b6abe2b5cf8cfcf3f430fa88b5e9655060d376796f617e975f4f4fc9383b13"
+          "schemaDigest": "sha256:30b02d54f685548a4e34b77583d47a2e0fd0f80d8ba1ab76907dd420c693de1e"
         },
         {
           "kind": "MESSAGE_OUTBOUND",
           "payloadType": "REVIEW_REQUEST_DRAFT",
-          "schemaDigest": "sha256:0847549701713aa3dc07592645914a5a199d81f4e94ff501aeadcd95db26ea6d"
+          "schemaDigest": "sha256:360180655fe101ae6fe53aa1098f30001cd9e732f140bc607f1f71d05e31c5aa"
         },
         {
           "kind": "HANDOVER",
@@ -1921,7 +1921,7 @@
         {
           "kind": "MESSAGE_OUTBOUND",
           "payloadType": "CUSTOMER_MESSAGE_DRAFT",
-          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+          "schemaDigest": "sha256:6adb2acf64ac8be4e8fd0eef756b3282a4bf5cb8e76312b989ca154f8efd610b"
         },
         {
           "kind": "HANDOVER",

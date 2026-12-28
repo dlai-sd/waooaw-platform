@@ -12,15 +12,16 @@ import hashlib
 import logging
 import time
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from media import models as m
+from media.inspection import FAILED, PASSED, UNVERIFIED, inspect_text
 from media.label import LabelFailed, LabelStamper
 from media.output import check_output
-from media.ports import ApprovalPort, EventPort, HaltPort, ImageTranscoder, MeterPort
+from media.ports import ApprovalPort, BytesTextReader, EventPort, HaltPort, ImageTranscoder, MeterPort
 from media.proof import ProofRecord, ProofStore
 from media.repository import MediaRepository
 from media.rules import OutputRules, PromptLayer, RetentionRules, VendorRegistry, VendorRow
@@ -57,6 +58,17 @@ class _Staged:
     label_visible: bool
     label_metadata: str
     verdict: ScanVerdict
+    text_inspection: str | None = None
+
+
+class _ReadsBytes:
+    """Gives the text reader the staged bytes behind the digest the inspection names."""
+
+    def __init__(self, reader: BytesTextReader, data: bytes) -> None:
+        self._reader, self._data = reader, data
+
+    def read(self, asset_digest: str) -> Sequence[str] | None:
+        return self._reader.read(self._data)
 
 
 def _plain(value: str) -> bool:
@@ -88,6 +100,7 @@ class MediaJobService:
         new_id: Callable[[], str] = lambda: uuid.uuid4().hex[:12],
         transcoder: ImageTranscoder | None = None,
         retention: RetentionRules | None = None,
+        text_reader: BytesTextReader | None = None,
     ) -> None:
         self._settings = settings
         self._registry = registry
@@ -109,6 +122,7 @@ class MediaJobService:
         self._monotonic = monotonic
         self._new_id = new_id
         self._transcoder = transcoder
+        self._text_reader = text_reader
         self._retention = retention or RetentionRules.load()
         self._writer = StoreCaller(AIR_WRITER)
         self._locks: dict[tuple[str, str, str, str], asyncio.Lock] = {}
@@ -313,7 +327,20 @@ class MediaJobService:
             await self._record_quarantine(job, verdict, ScanDirection.OUTPUT_ASSET, prompt_digest, seen)
             await self._absorb_waste(idempotency)
             raise _Stop(m.QUARANTINED_STATE, m.QUARANTINED)
-        return _Staged(data, digest, vendor_digest, check.width, check.height, outcome.visible, outcome.metadata, verdict)
+        inspected: str | None = None
+        if request.approved_text:
+            inspection = inspect_text(
+                request.approved_text,
+                digest,
+                _ReadsBytes(self._text_reader, data) if self._text_reader is not None else None,
+            )
+            if inspection.verdict == FAILED:
+                await self._absorb_waste(idempotency)
+                raise _Stop(m.FAILED, m.TEXT_MISMATCH)
+            inspected = inspection.verdict
+        return _Staged(
+            data, digest, vendor_digest, check.width, check.height, outcome.visible, outcome.metadata, verdict, inspected
+        )
 
     async def _render_once(self, job: m.MediaJob, adapter: MediaVendorAdapter, prompt: str, aspect: str) -> bytes:
         while True:
@@ -399,6 +426,7 @@ class MediaJobService:
                     "scanRuleSetVersion": self._scan_version,
                     "labelRuleSetVersion": self._stamper.rule_set_version,
                     "labelState": item.label_metadata,
+                    **({"textInspection": item.text_inspection} if item.text_inspection else {}),
                     "processingRegions": self._regions(row),
                     "recordedAt": now.isoformat(),
                 }
@@ -452,6 +480,9 @@ class MediaJobService:
             await self._undo(job, stored)
             raise _Stop(m.FAILED, m.STORE_FAILED) from error
         job.assets = assets
+        inspections = {item.text_inspection for item in staged if item.text_inspection}
+        if inspections:
+            job.text_inspection = UNVERIFIED if UNVERIFIED in inspections else PASSED
 
     async def _undo(self, job: m.MediaJob, digests: list[str]) -> None:
         for digest in digests:

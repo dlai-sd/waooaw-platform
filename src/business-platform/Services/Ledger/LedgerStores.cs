@@ -41,7 +41,10 @@ public interface ILedgerStore
     Task<IReadOnlyList<LessonRecord>> LessonsAsync(LedgerScope scope, CancellationToken ct);
 
     /// <summary>The evidence export: every lesson of the relationship, an erased one shown as erased with no text.</summary>
-    Task<IReadOnlyList<LessonRecord>> LessonsForExportAsync(LedgerScope scope, CancellationToken ct);
+    Task<IReadOnlyList<LessonRecord>> LessonsForExportAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
 
     /// <summary>ERASED, ALREADY_ERASED, NOT_FOUND or LEGACY_INLINE_TEXT (a lesson whose text is still in the append-only ledger row cannot be erased selectively).</summary>
     Task<string> EraseLessonAsync(
@@ -74,23 +77,93 @@ public interface ILedgerStore
     );
 
     /// <summary>Every identity of the relationship, keyed <c>kind:recordId</c>.</summary>
-    Task<IReadOnlyDictionary<string, MatchIdentity>> IdentitiesAsync(LedgerScope scope, CancellationToken ct);
+    Task<IReadOnlyDictionary<string, MatchIdentity>> IdentitiesAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
 
     /// <summary>ADDED, REPLAY (the same successor again) or FORK (the reconciliation already has a different successor, or the link is invalid). Never changes an existing row.</summary>
-    Task<string> AddChainLinkAsync(LedgerScope scope, ReconciliationRecord successor, ChainLink link, CancellationToken ct);
+    Task<string> AddChainLinkAsync(
+        LedgerScope scope,
+        ReconciliationRecord successor,
+        ChainLink link,
+        CancellationToken ct
+    );
 
     Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct);
 
     /// <summary>A governed comparison between two revisions of one goal (WC231-R008). False when the same comparison already exists. Nothing here validates authority; the service does.</summary>
-    Task<bool> AddGovernedComparisonAsync(LedgerScope scope, GovernedComparison comparison, CancellationToken ct);
+    Task<bool> AddGovernedComparisonAsync(
+        LedgerScope scope,
+        GovernedComparison comparison,
+        CancellationToken ct
+    );
 
     /// <summary>Records that the owner was shown these reconciled figures (WC231-R009). Returns how many were new.</summary>
-    Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct);
+    Task<int> AddFiguresShownAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> reconciliationIds,
+        CancellationToken ct
+    );
 
     Task<IReadOnlySet<string>> FiguresShownAsync(LedgerScope scope, CancellationToken ct);
 
+    /// <summary>
+    /// Records that these lessons were applied to this piece of work (WC229-R047). Only lessons of this relationship are recorded: an id that is not one of its
+    /// lessons is skipped, never recorded for another relationship. Idempotent per lesson and work reference. Returns how many were new.
+    /// </summary>
+    Task<int> AddLessonApplicationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> lessonIds,
+        string workRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<LessonApplicationRecord>> LessonApplicationsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
+
+    /// <summary>
+    /// Records that the work a lesson was applied to was actually executed, from the authoritative execution receipt (WC229-R047). Only a work reference that has an application in this
+    /// relationship is recorded; the first execution reference for a work reference stands and a repeat changes nothing. Returns whether it was new.
+    /// </summary>
+    Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    );
+
+    /// <summary>The executed work references of this relationship with the execution reference each was recorded under.</summary>
+    Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
+
+    /// <summary>Records one assertion about a lesson of this relationship (WC229-R046), once. False when the lesson is not one of this relationship's or the same assertion was already recorded.</summary>
+    Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
+
     /// <summary>Makes sure each of these corrections is an obligation to the owner (idempotent: one per successor). Returns how many were new.</summary>
-    Task<int> EnsureCorrectionObligationsAsync(LedgerScope scope, IReadOnlyList<string> successorReconciliationIds, CancellationToken ct);
+    Task<int> EnsureCorrectionObligationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> successorReconciliationIds,
+        CancellationToken ct
+    );
 
     Task<IReadOnlyList<string>> CorrectionObligationsAsync(LedgerScope scope, CancellationToken ct);
 
@@ -98,11 +171,21 @@ public interface ILedgerStore
     /// Records one attempt to tell the owner. DELIVERED is recorded only after the notice was accepted by the alert machinery, and only once per obligation (a
     /// second DELIVERED returns false and changes nothing); FAILED and REFUSED leave the obligation pending for a retry.
     /// </summary>
-    Task<bool> AddCorrectionAttemptAsync(LedgerScope scope, CorrectionAttempt attempt, CancellationToken ct);
+    Task<bool> AddCorrectionAttemptAsync(
+        LedgerScope scope,
+        CorrectionAttempt attempt,
+        CancellationToken ct
+    );
 
-    Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(LedgerScope scope, CancellationToken ct);
+    Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
 
-    Task<IReadOnlyList<GovernedComparison>> GovernedComparisonsAsync(LedgerScope scope, CancellationToken ct);
+    Task<IReadOnlyList<GovernedComparison>> GovernedComparisonsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
 
     /// <summary>
     /// One transaction for a result, its identity and the reconciliation it produces (WC231-R010): all are stored or none. False when the result already existed
@@ -222,10 +305,7 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
         CancellationToken ct
     ) => Task.FromResult(Read(reconciliations, scope, row => row.ComputedAt));
 
-    public Task<IReadOnlyList<LessonRecord>> LessonsAsync(
-        LedgerScope scope,
-        CancellationToken ct
-    )
+    public Task<IReadOnlyList<LessonRecord>> LessonsAsync(LedgerScope scope, CancellationToken ct)
     {
         lock (gate)
         {
@@ -275,7 +355,9 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
         {
             if (!lessons.Any(pair => pair.Scope == scope && pair.Row.LessonId == lessonId))
                 return Task.FromResult("NOT_FOUND");
-            return Task.FromResult(erasedLessons.Add((scope, lessonId)) ? "ERASED" : "ALREADY_ERASED");
+            return Task.FromResult(
+                erasedLessons.Add((scope, lessonId)) ? "ERASED" : "ALREADY_ERASED"
+            );
         }
     }
 
@@ -288,7 +370,15 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
             consents.Add(
-                (scope, new LearningConsentEvent(state, ++consentEpoch, recordedBy, DateTimeOffset.UtcNow))
+                (
+                    scope,
+                    new LearningConsentEvent(
+                        state,
+                        ++consentEpoch,
+                        recordedBy,
+                        DateTimeOffset.UtcNow
+                    )
+                )
             );
         return Task.CompletedTask;
     }
@@ -300,7 +390,11 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
             return Task.FromResult<IReadOnlyList<LearningConsentEvent>>(
-                consents.Where(pair => pair.Scope == scope).Select(pair => pair.Row).OrderBy(e => e.Epoch).ToArray()
+                consents
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Row)
+                    .OrderBy(e => e.Epoch)
+                    .ToArray()
             );
     }
 
@@ -308,8 +402,11 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     public bool EnforceConsent { get; set; }
 
     private bool ConsentGranted(LedgerScope scope) =>
-        consents.Where(pair => pair.Scope == scope).OrderByDescending(pair => pair.Row.Epoch).FirstOrDefault().Row?.State
-        == "GRANTED";
+        consents
+            .Where(pair => pair.Scope == scope)
+            .OrderByDescending(pair => pair.Row.Epoch)
+            .FirstOrDefault()
+            .Row?.State == "GRANTED";
 
     private readonly Dictionary<(LedgerScope Scope, string Key), MatchIdentity> identities = [];
     private readonly List<(LedgerScope Scope, ChainLink Link)> chain = [];
@@ -333,7 +430,9 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
             return Task.FromResult<IReadOnlyDictionary<string, MatchIdentity>>(
-                identities.Where(pair => pair.Key.Scope == scope).ToDictionary(pair => pair.Key.Key, pair => pair.Value)
+                identities
+                    .Where(pair => pair.Key.Scope == scope)
+                    .ToDictionary(pair => pair.Key.Key, pair => pair.Value)
             );
     }
 
@@ -346,14 +445,33 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
         {
-            var known = reconciliations.Where(pair => pair.Scope == scope).Select(pair => pair.Row).ToArray();
-            var original = known.FirstOrDefault(row => row.ReconciliationId == link.SupersedesReconciliationId);
-            if (original is null || successor.PredictionId != original.PredictionId || link.ReconciliationId != successor.ReconciliationId)
+            var known = reconciliations
+                .Where(pair => pair.Scope == scope)
+                .Select(pair => pair.Row)
+                .ToArray();
+            var original = known.FirstOrDefault(row =>
+                row.ReconciliationId == link.SupersedesReconciliationId
+            );
+            if (
+                original is null
+                || successor.PredictionId != original.PredictionId
+                || link.ReconciliationId != successor.ReconciliationId
+            )
                 return Task.FromResult("FORK");
-            if (chain.Any(pair => pair.Scope == scope && pair.Link.ReconciliationId == link.ReconciliationId
-                    && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId))
+            if (
+                chain.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Link.ReconciliationId == link.ReconciliationId
+                    && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId
+                )
+            )
                 return Task.FromResult("REPLAY");
-            if (chain.Any(pair => pair.Scope == scope && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId))
+            if (
+                chain.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Link.SupersedesReconciliationId == link.SupersedesReconciliationId
+                )
+            )
                 return Task.FromResult("FORK");
             reconciliations.Add((scope, successor));
             chain.Add((scope, link));
@@ -373,21 +491,38 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     private readonly HashSet<(LedgerScope Scope, string Id)> correctionObligations = [];
     private readonly List<(LedgerScope Scope, CorrectionAttempt Attempt)> correctionAttempts = [];
 
-    public Task<int> EnsureCorrectionObligationsAsync(LedgerScope scope, IReadOnlyList<string> successorReconciliationIds, CancellationToken ct)
+    public Task<int> EnsureCorrectionObligationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> successorReconciliationIds,
+        CancellationToken ct
+    )
     {
         lock (gate)
-            return Task.FromResult(successorReconciliationIds.Count(id => correctionObligations.Add((scope, id))));
-    }
-
-    public Task<IReadOnlyList<string>> CorrectionObligationsAsync(LedgerScope scope, CancellationToken ct)
-    {
-        lock (gate)
-            return Task.FromResult<IReadOnlyList<string>>(
-                correctionObligations.Where(pair => pair.Scope == scope).Select(pair => pair.Id).Order(StringComparer.Ordinal).ToArray()
+            return Task.FromResult(
+                successorReconciliationIds.Count(id => correctionObligations.Add((scope, id)))
             );
     }
 
-    public Task<bool> AddCorrectionAttemptAsync(LedgerScope scope, CorrectionAttempt attempt, CancellationToken ct)
+    public Task<IReadOnlyList<string>> CorrectionObligationsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<string>>(
+                correctionObligations
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Id)
+                    .Order(StringComparer.Ordinal)
+                    .ToArray()
+            );
+    }
+
+    public Task<bool> AddCorrectionAttemptAsync(
+        LedgerScope scope,
+        CorrectionAttempt attempt,
+        CancellationToken ct
+    )
     {
         lock (gate)
         {
@@ -407,33 +542,184 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
         }
     }
 
-    public Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(LedgerScope scope, CancellationToken ct)
+    public Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
     {
         lock (gate)
             return Task.FromResult<IReadOnlyList<CorrectionAttempt>>(
-                correctionAttempts.Where(pair => pair.Scope == scope).Select(pair => pair.Attempt).OrderBy(a => a.At).ToArray()
+                correctionAttempts
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Attempt)
+                    .OrderBy(a => a.At)
+                    .ToArray()
             );
     }
 
-    public Task<IReadOnlyList<PendingCorrection>> PendingAsync(int limit, TimeSpan retryAfter, DateTimeOffset now, CancellationToken ct)
+    public Task<IReadOnlyList<PendingCorrection>> PendingAsync(
+        int limit,
+        TimeSpan retryAfter,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
     {
         lock (gate)
         {
             var pending = correctionObligations
                 .Where(pair =>
                 {
-                    var own = correctionAttempts.Where(a => a.Scope == pair.Scope && a.Attempt.SuccessorReconciliationId == pair.Id).Select(a => a.Attempt).ToArray();
-                    return !own.Any(a => a.Outcome == CorrectionOutcomes.Delivered) && !own.Any(a => a.At > now - retryAfter);
+                    var own = correctionAttempts
+                        .Where(a =>
+                            a.Scope == pair.Scope && a.Attempt.SuccessorReconciliationId == pair.Id
+                        )
+                        .Select(a => a.Attempt)
+                        .ToArray();
+                    return !own.Any(a => a.Outcome == CorrectionOutcomes.Delivered)
+                        && !own.Any(a => a.At > now - retryAfter);
                 })
                 .OrderBy(pair => pair.Id, StringComparer.Ordinal)
                 .Take(Math.Clamp(limit, 1, 500))
-                .Select(pair => new PendingCorrection(pair.Scope, pair.Id, correctionAttempts.Count(a => a.Scope == pair.Scope && a.Attempt.SuccessorReconciliationId == pair.Id)))
+                .Select(pair => new PendingCorrection(
+                    pair.Scope,
+                    pair.Id,
+                    correctionAttempts.Count(a =>
+                        a.Scope == pair.Scope && a.Attempt.SuccessorReconciliationId == pair.Id
+                    )
+                ))
                 .ToArray();
             return Task.FromResult<IReadOnlyList<PendingCorrection>>(pending);
         }
     }
 
-    public Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct)
+    private readonly List<(LedgerScope Scope, LessonApplicationRecord Row)> applications = [];
+
+    public Task<int> AddLessonApplicationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> lessonIds,
+        string workRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            var added = 0;
+            foreach (var id in lessonIds.Distinct(StringComparer.Ordinal))
+            {
+                if (
+                    !lessons.Any(pair => pair.Scope == scope && pair.Row.LessonId == id)
+                    || applications.Any(pair =>
+                        pair.Scope == scope
+                        && pair.Row.LessonId == id
+                        && pair.Row.WorkRef == workRef
+                    )
+                )
+                    continue;
+                applications.Add((scope, new LessonApplicationRecord(id, workRef, at)));
+                added++;
+            }
+            return Task.FromResult(added);
+        }
+    }
+
+    private readonly List<(LedgerScope Scope, LessonAssertion Row)> assertions = [];
+
+    public Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+        {
+            if (
+                !lessons.Any(pair => pair.Scope == scope && pair.Row.LessonId == lessonId)
+                || assertions.Any(pair =>
+                    pair.Scope == scope
+                    && pair.Row.LessonId == lessonId
+                    && pair.Row.Assertion == assertion
+                    && pair.Row.Value == value
+                )
+            )
+                return Task.FromResult(false);
+            assertions.Add((scope, new LessonAssertion(lessonId, assertion, value, at)));
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<LessonAssertion>>(
+                assertions
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Row)
+                    .OrderBy(row => row.RecordedAt)
+                    .ToArray()
+            );
+    }
+
+    private readonly Dictionary<(LedgerScope Scope, string WorkRef), string> executions = [];
+
+    public Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult(
+                applications.Any(pair => pair.Scope == scope && pair.Row.WorkRef == workRef)
+                    && executions.TryAdd((scope, workRef), executionRef)
+            );
+    }
+
+    public Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyDictionary<string, string>>(
+                executions
+                    .Where(pair => pair.Key.Scope == scope)
+                    .ToDictionary(
+                        pair => pair.Key.WorkRef,
+                        pair => pair.Value,
+                        StringComparer.Ordinal
+                    )
+            );
+    }
+
+    public Task<IReadOnlyList<LessonApplicationRecord>> LessonApplicationsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyList<LessonApplicationRecord>>(
+                applications
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Row)
+                    .OrderBy(row => row.AppliedAt)
+                    .ToArray()
+            );
+    }
+
+    public Task<int> AddFiguresShownAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> reconciliationIds,
+        CancellationToken ct
+    )
     {
         lock (gate)
             return Task.FromResult(reconciliationIds.Count(id => figuresShown.Add((scope, id))));
@@ -443,7 +729,10 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
             return Task.FromResult<IReadOnlySet<string>>(
-                figuresShown.Where(pair => pair.Scope == scope).Select(pair => pair.Id).ToHashSet(StringComparer.Ordinal)
+                figuresShown
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Id)
+                    .ToHashSet(StringComparer.Ordinal)
             );
     }
 
@@ -478,11 +767,14 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
     {
         lock (gate)
             return Task.FromResult<IReadOnlyList<GovernedComparison>>(
-                governedComparisons.Where(pair => pair.Scope == scope).Select(pair => pair.Row).ToArray()
+                governedComparisons
+                    .Where(pair => pair.Scope == scope)
+                    .Select(pair => pair.Row)
+                    .ToArray()
             );
     }
 
-    public async Task<bool> AddResultWithReconciliationAsync(
+    public Task<bool> AddResultWithReconciliationAsync(
         LedgerScope scope,
         ResultRecord result,
         MatchIdentity? identity,
@@ -490,26 +782,36 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
         CancellationToken ct
     )
     {
-        if (!await AddResultAsync(scope, result, ct))
-            return false;
-        if (identity is not null)
-            await AddIdentityAsync(scope, "result", result.ResultId, identity, ct);
-        if (reconciliation is not null)
+        // One lock covers the check and every write, as the database transaction does: a lost race stores nothing.
+        lock (gate)
         {
-            bool originalExists;
-            lock (gate)
-                originalExists = reconciliations.Any(pair =>
+            if (
+                reconciliation is not null
+                && reconciliations.Any(pair =>
                     pair.Scope == scope
                     && pair.Row.PredictionId == reconciliation.PredictionId
-                    && !chain.Any(link => link.Scope == scope && link.Link.ReconciliationId == pair.Row.ReconciliationId)
-                    && results.Any(known =>
-                        known.Scope == scope && known.Row.ResultId == pair.Row.ResultId && known.Row.EventId != result.EventId
+                    && !chain.Any(link =>
+                        link.Scope == scope
+                        && link.Link.ReconciliationId == pair.Row.ReconciliationId
                     )
-                );
-            if (!originalExists)
-                await AddReconciliationAsync(scope, reconciliation, ct);
+                    && results.Any(known =>
+                        known.Scope == scope
+                        && known.Row.ResultId == pair.Row.ResultId
+                        && known.Row.EventId != result.EventId
+                    )
+                )
+            )
+                throw new OriginalAlreadyReconciledException();
+            if (!AddResultAsync(scope, result, ct).GetAwaiter().GetResult())
+                return Task.FromResult(false);
+            if (identity is not null)
+                AddIdentityAsync(scope, "result", result.ResultId, identity, ct)
+                    .GetAwaiter()
+                    .GetResult();
+            if (reconciliation is not null)
+                AddReconciliationAsync(scope, reconciliation, ct).GetAwaiter().GetResult();
+            return Task.FromResult(true);
         }
-        return true;
     }
 
     public Task<IReadOnlyList<BenchmarkRow>> BenchmarksAsync(
@@ -699,7 +1001,11 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                     "INSERT INTO business.ledger_lessons (lesson_id, tenant_id, relationship_id, skill_id, lesson_text, hypothesis, outcome, created_from_reconciliation_id, created_at"
                         + (lessonPayloadStore ? ", payload_ref_id) " : ") ")
                         + "VALUES (@id,@t,@r,@skill,@text,@hyp,@out,@rec,@at"
-                        + (lessonPayloadStore ? ",@ref) ON CONFLICT DO NOTHING" : ") ON CONFLICT DO NOTHING"),
+                        + (
+                            lessonPayloadStore
+                                ? ",@ref) ON CONFLICT DO NOTHING"
+                                : ") ON CONFLICT DO NOTHING"
+                        ),
                     scope
                 );
                 insert.Parameters.AddWithValue("id", row.LessonId);
@@ -722,7 +1028,11 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                 );
                 insert.Parameters.AddWithValue("at", row.CreatedAt);
                 if (payloadRef is not null)
-                    insert.Parameters.AddWithValue("ref", NpgsqlTypes.NpgsqlDbType.Uuid, payloadRef.Value);
+                    insert.Parameters.AddWithValue(
+                        "ref",
+                        NpgsqlTypes.NpgsqlDbType.Uuid,
+                        payloadRef.Value
+                    );
                 if (await insert.ExecuteNonQueryAsync(ct) == 0)
                     return false;
                 if (payloadRef is not null)
@@ -1009,7 +1319,12 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
         MatchIdentity identity,
         CancellationToken ct
     ) =>
-        InScopeAsync(scope, (connection, transaction) => InsertIdentityAsync(connection, transaction, scope, kind, recordId, identity, ct), ct);
+        InScopeAsync(
+            scope,
+            (connection, transaction) =>
+                InsertIdentityAsync(connection, transaction, scope, kind, recordId, identity, ct),
+            ct
+        );
 
     private static async Task<bool> InsertIdentityAsync(
         NpgsqlConnection connection,
@@ -1050,7 +1365,10 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                 var rows = new Dictionary<string, MatchIdentity>(StringComparer.Ordinal);
                 await using var reader = await select.ExecuteReaderAsync(ct);
                 while (await reader.ReadAsync(ct))
-                    if (JsonSerializer.Deserialize<MatchIdentity>(reader.GetString(2)) is { } identity)
+                    if (
+                        JsonSerializer.Deserialize<MatchIdentity>(reader.GetString(2)) is
+                        { } identity
+                    )
                         rows[$"{reader.GetString(0)}:{reader.GetString(1)}"] = identity;
                 return rows;
             },
@@ -1075,7 +1393,11 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                 );
                 check.Parameters.AddWithValue("original", link.SupersedesReconciliationId);
                 var predictionId = await check.ExecuteScalarAsync(ct) as string;
-                if (predictionId is null || predictionId != successor.PredictionId || link.ReconciliationId != successor.ReconciliationId)
+                if (
+                    predictionId is null
+                    || predictionId != successor.PredictionId
+                    || link.ReconciliationId != successor.ReconciliationId
+                )
                     return "FORK";
                 await using var replay = Command(
                     connection,
@@ -1119,7 +1441,10 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             ct
         );
 
-    public Task<IReadOnlyList<ChainLink>> ChainLinksAsync(LedgerScope scope, CancellationToken ct) =>
+    public Task<IReadOnlyList<ChainLink>> ChainLinksAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
         InScopeAsync<IReadOnlyList<ChainLink>>(
             scope,
             async (connection, transaction) =>
@@ -1147,7 +1472,184 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             ct
         );
 
-    public Task<int> AddFiguresShownAsync(LedgerScope scope, IReadOnlyList<string> reconciliationIds, CancellationToken ct) =>
+    public Task<int> AddLessonApplicationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> lessonIds,
+        string workRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                var added = 0;
+                foreach (var id in lessonIds.Distinct(StringComparer.Ordinal))
+                {
+                    // Only a lesson of this relationship is recorded: row security hides every other relationship's lessons from the select.
+                    await using var insert = Command(
+                        connection,
+                        transaction,
+                        "INSERT INTO business.ledger_lesson_applications (tenant_id, relationship_id, lesson_id, work_ref, applied_at) "
+                            + "SELECT @t, @r, lesson_id, @work, @at FROM business.ledger_lessons WHERE tenant_id=@t AND relationship_id=@r AND lesson_id=@id "
+                            + "ON CONFLICT DO NOTHING",
+                        scope
+                    );
+                    insert.Parameters.AddWithValue("id", id);
+                    insert.Parameters.AddWithValue("work", workRef);
+                    insert.Parameters.AddWithValue("at", at);
+                    added += await insert.ExecuteNonQueryAsync(ct);
+                }
+                return added;
+            },
+            ct
+        );
+
+    public Task<bool> AddLessonAssertionAsync(
+        LedgerScope scope,
+        string lessonId,
+        string assertion,
+        string value,
+        DateTimeOffset at,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                // Only a lesson of this relationship is asserted about: row security hides every other relationship's lessons from the select.
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_lesson_assertions (tenant_id, relationship_id, lesson_id, assertion, assertion_value, recorded_at) "
+                        + "SELECT @t, @r, lesson_id, @assertion, @value, @at FROM business.ledger_lessons WHERE tenant_id=@t AND relationship_id=@r AND lesson_id=@id "
+                        + "ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("id", lessonId);
+                insert.Parameters.AddWithValue("assertion", assertion);
+                insert.Parameters.AddWithValue("value", value);
+                insert.Parameters.AddWithValue("at", at);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<LessonAssertion>> LessonAssertionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyList<LessonAssertion>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT lesson_id, assertion, assertion_value, recorded_at FROM business.ledger_lesson_assertions WHERE tenant_id=@t AND relationship_id=@r ORDER BY recorded_at, lesson_id",
+                    scope
+                );
+                var rows = new List<LessonAssertion>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows.Add(
+                        new LessonAssertion(
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            reader.GetString(2),
+                            reader.GetFieldValue<DateTimeOffset>(3)
+                        )
+                    );
+                return rows;
+            },
+            ct
+        );
+
+    public Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                // Only a work reference that has an application in this relationship is recorded: row security hides every other relationship's applications from the select.
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_lesson_application_executions (tenant_id, relationship_id, work_ref, execution_ref, executed_at) "
+                        + "SELECT DISTINCT @t, @r, work_ref, @exec, @at FROM business.ledger_lesson_applications WHERE tenant_id=@t AND relationship_id=@r AND work_ref=@work "
+                        + "ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("work", workRef);
+                insert.Parameters.AddWithValue("exec", executionRef);
+                insert.Parameters.AddWithValue("at", at);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyDictionary<string, string>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT work_ref, execution_ref FROM business.ledger_lesson_application_executions WHERE tenant_id=@t AND relationship_id=@r",
+                    scope
+                );
+                var rows = new Dictionary<string, string>(StringComparer.Ordinal);
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows[reader.GetString(0)] = reader.GetString(1);
+                return rows;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyList<LessonApplicationRecord>> LessonApplicationsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyList<LessonApplicationRecord>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT lesson_id, work_ref, applied_at FROM business.ledger_lesson_applications WHERE tenant_id=@t AND relationship_id=@r ORDER BY applied_at, lesson_id",
+                    scope
+                );
+                var rows = new List<LessonApplicationRecord>();
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows.Add(
+                        new LessonApplicationRecord(
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            reader.GetFieldValue<DateTimeOffset>(2)
+                        )
+                    );
+                return rows;
+            },
+            ct
+        );
+
+    public Task<int> AddFiguresShownAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> reconciliationIds,
+        CancellationToken ct
+    ) =>
         InScopeAsync(
             scope,
             async (connection, transaction) =>
@@ -1170,9 +1672,17 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
         );
 
     public Task<IReadOnlySet<string>> FiguresShownAsync(LedgerScope scope, CancellationToken ct) =>
-        ReadIdSetAsync(scope, "SELECT reconciliation_id FROM business.ledger_figures_shown WHERE tenant_id=@t AND relationship_id=@r", ct);
+        ReadIdSetAsync(
+            scope,
+            "SELECT reconciliation_id FROM business.ledger_figures_shown WHERE tenant_id=@t AND relationship_id=@r",
+            ct
+        );
 
-    public Task<int> EnsureCorrectionObligationsAsync(LedgerScope scope, IReadOnlyList<string> successorReconciliationIds, CancellationToken ct) =>
+    public Task<int> EnsureCorrectionObligationsAsync(
+        LedgerScope scope,
+        IReadOnlyList<string> successorReconciliationIds,
+        CancellationToken ct
+    ) =>
         InScopeAsync(
             scope,
             async (connection, transaction) =>
@@ -1194,7 +1704,10 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             ct
         );
 
-    public async Task<IReadOnlyList<string>> CorrectionObligationsAsync(LedgerScope scope, CancellationToken ct) =>
+    public async Task<IReadOnlyList<string>> CorrectionObligationsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
         (
             await ReadIdSetAsync(
                 scope,
@@ -1205,7 +1718,11 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             .Order(StringComparer.Ordinal)
             .ToArray();
 
-    public Task<bool> AddCorrectionAttemptAsync(LedgerScope scope, CorrectionAttempt attempt, CancellationToken ct) =>
+    public Task<bool> AddCorrectionAttemptAsync(
+        LedgerScope scope,
+        CorrectionAttempt attempt,
+        CancellationToken ct
+    ) =>
         InScopeAsync(
             scope,
             async (connection, transaction) =>
@@ -1228,7 +1745,10 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             ct
         );
 
-    public Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(LedgerScope scope, CancellationToken ct) =>
+    public Task<IReadOnlyList<CorrectionAttempt>> CorrectionAttemptsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
         InScopeAsync<IReadOnlyList<CorrectionAttempt>>(
             scope,
             async (connection, transaction) =>
@@ -1256,7 +1776,11 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
             ct
         );
 
-    private Task<IReadOnlySet<string>> ReadIdSetAsync(LedgerScope scope, string sql, CancellationToken ct) =>
+    private Task<IReadOnlySet<string>> ReadIdSetAsync(
+        LedgerScope scope,
+        string sql,
+        CancellationToken ct
+    ) =>
         InScopeAsync<IReadOnlySet<string>>(
             scope,
             async (connection, transaction) =>
@@ -1362,7 +1886,15 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                 if (await insert.ExecuteNonQueryAsync(ct) == 0)
                     return false;
                 if (identity is not null)
-                    await InsertIdentityAsync(connection, transaction, scope, "result", result.ResultId, identity, ct);
+                    await InsertIdentityAsync(
+                        connection,
+                        transaction,
+                        scope,
+                        "result",
+                        result.ResultId,
+                        identity,
+                        ct
+                    );
                 if (reconciliation is not null)
                 {
                     // One original reconciliation per prediction, even when two results race for it: the lock orders them and the later one stores its result only.
@@ -1371,7 +1903,10 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                         connection,
                         transaction
                     );
-                    lockCommand.Parameters.AddWithValue("key", $"wc231-original:{scope.RelationshipId}:{reconciliation.PredictionId}");
+                    lockCommand.Parameters.AddWithValue(
+                        "key",
+                        $"wc231-original:{scope.RelationshipId}:{reconciliation.PredictionId}"
+                    );
                     await lockCommand.ExecuteNonQueryAsync(ct);
                     await using var existing = Command(
                         connection,
@@ -1384,7 +1919,7 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                     existing.Parameters.AddWithValue("prediction", reconciliation.PredictionId);
                     existing.Parameters.AddWithValue("event", result.EventId);
                     if (await existing.ExecuteScalarAsync(ct) is not null)
-                        return true;
+                        throw new OriginalAlreadyReconciledException();
                     await using var rec = Command(
                         connection,
                         transaction,

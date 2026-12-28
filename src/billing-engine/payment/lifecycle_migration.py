@@ -53,7 +53,7 @@ async def pending_under_old_rule(session: AsyncSession, at: datetime, *, rule_ma
                         JOIN business.relationship_period_marks m
                           ON m.tenant_id = p.tenant_id AND m.relationship_id = p.relationship_id AND m.period_start = p.period_start
                         WHERE p.status <> 'TERMINATED' AND m.terminates_at IS NOT NULL AND m.terminates_at > :at {exclusion}
-                        ORDER BY m.terminates_at, p.tenant_id, p.relationship_id""",
+                        ORDER BY m.terminates_at, p.tenant_id, p.relationship_id""",  # noqa: S608 - `exclusion` is one of two constant strings, never input
                     "at",
                 ),
                 {"at": as_utc(at)},

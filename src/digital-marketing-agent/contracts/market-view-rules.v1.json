@@ -1,0 +1,20 @@
+{
+  "schema": "waooaw.market-view-rules/v1",
+  "status": "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION",
+  "description": "What a market or competitor fact needs before it may appear in a market view (WC229-R006): a numeric value, an observation date, a public source of a closed kind, a unit that converts to the measure's comparison unit, and (when the platform's observation record is supplied) agreement with that record. How long a fact stays applicable depends on WHAT it is evidence of, not on one universal age: each measure may carry its own limit, a fact may carry the date its own source says it is valid until, and a measure with no rule is admitted as UNSPECIFIED and disclosed rather than assumed fresh or stale. All limits and unit families are PROPOSED ASSUMPTIONS to be qualified and approved; they name no profession and no competitor. A fact that lacks what it needs is listed as unsupported with its reason and is never repaired, estimated or carried into the view.",
+  "publicSourceKinds": ["PUBLIC_PAGE", "GOOGLE_LISTING", "REGISTRY", "OPEN_DATA"],
+  "applicability": {
+    "price": {"maxAgeDays": 90},
+    "rating": {"maxAgeDays": 30},
+    "review_count": {"maxAgeDays": 30},
+    "opening_hours": {"maxAgeDays": 180},
+    "established_year": {"maxAgeDays": null}
+  },
+  "unitFamilies": {
+    "money": {"base": "INR", "units": {"INR": 1, "INR_THOUSAND": 1000, "INR_LAKH": 100000}},
+    "count": {"base": "COUNT", "units": {"COUNT": 1}},
+    "rating": {"base": "STARS_5", "units": {"STARS_5": 1}},
+    "ratio": {"base": "PERCENT", "units": {"PERCENT": 1, "FRACTION": 100}},
+    "duration_minutes": {"base": "MINUTES", "units": {"MINUTES": 1, "HOURS": 60, "DAYS": 1440}}
+  }
+}

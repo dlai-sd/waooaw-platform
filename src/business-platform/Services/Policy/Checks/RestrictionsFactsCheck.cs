@@ -18,7 +18,8 @@ namespace Waooaw.BusinessPlatform.Services.Policy.Checks;
 /// Kinds: <c>arithmetic</c> (a signed sum of content fields, owner figures and constants compared with a constant), <c>requiresField</c> (a content field
 /// that must be present), <c>requiresFact</c> (an owner figure that must be held). Outcomes: <c>REFUSE</c> blocks, <c>HOLD</c> holds for the owner.
 /// </summary>
-public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvider clock) : IPolicyCheck
+public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvider clock)
+    : IPolicyCheck
 {
     public const string CheckId = "restrictions.facts";
 
@@ -46,7 +47,8 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
             {
                 hit = Evaluate(entry, request.Content, held);
             }
-            catch (Exception error) when (error is InvalidOperationException or KeyNotFoundException or FormatException)
+            catch (Exception error)
+                when (error is InvalidOperationException or KeyNotFoundException or FormatException)
             {
                 return CheckOutcome.Unavailable(CheckId, "restriction_malformed");
             }
@@ -62,13 +64,17 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
                 new PolicyFinding(
                     CheckId,
                     "fail",
-                    PolicyJson.String(entry, "rule") ?? PolicyJson.String(entry, "id") ?? "professional restriction",
+                    PolicyJson.String(entry, "rule")
+                        ?? PolicyJson.String(entry, "id")
+                        ?? "professional restriction",
                     PolicyJson.String(entry, "suggestion"),
                     PolicyJson.String(entry, "code") ?? "restriction_applies"
                 )
             );
         }
-        return findings.Count == 0 ? CheckOutcome.Pass(CheckId) : new CheckOutcome(CheckId, verdict, findings, [], []);
+        return findings.Count == 0
+            ? CheckOutcome.Pass(CheckId)
+            : new CheckOutcome(CheckId, verdict, findings, [], []);
     }
 
     private async Task<Dictionary<string, (double Value, string? Unit)>?> Figures(
@@ -81,14 +87,25 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         {
             if (facts is null)
                 return null;
-            all = await facts.ListAsync(request.TenantId, request.RelationshipId, clock.GetUtcNow(), ct);
+            all = await facts.ListAsync(
+                request.TenantId,
+                request.RelationshipId,
+                clock.GetUtcNow(),
+                ct
+            );
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {
             return null;
         }
         var result = new Dictionary<string, (double, string?)>(StringComparer.Ordinal);
-        foreach (var group in all.Where(f => f.Key.StartsWith("figure.", StringComparison.Ordinal) && f.Provenance == ContextProvenance.Said).GroupBy(f => f.Key))
+        foreach (
+            var group in all.Where(f =>
+                    f.Key.StartsWith("figure.", StringComparison.Ordinal)
+                    && f.Provenance == ContextProvenance.Said
+                )
+                .GroupBy(f => f.Key)
+        )
         {
             var latest = group.Max(f => f.ObservedAt);
             var current = group.Where(f => f.ObservedAt == latest).ToArray();
@@ -102,22 +119,40 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
 
     private static (double Value, string? Unit)? Parse(ContextFact fact)
     {
-        if (OwnerMemoryService.IsRetraction(fact.Value) || fact.Value.ValueKind != JsonValueKind.Object)
+        if (
+            OwnerMemoryService.IsRetraction(fact.Value)
+            || fact.Value.ValueKind != JsonValueKind.Object
+        )
             return null;
-        if (!PolicyJson.TryNumber(fact.Value, "value", out var number) || number < 0 || double.IsNaN(number))
+        if (
+            !PolicyJson.TryNumber(fact.Value, "value", out var number)
+            || number < 0
+            || double.IsNaN(number)
+        )
             return null;
         return (number, PolicyJson.String(fact.Value, "unit"));
     }
 
-    private static bool? Evaluate(JsonElement entry, JsonElement content, Dictionary<string, (double Value, string? Unit)> held)
+    private static bool? Evaluate(
+        JsonElement entry,
+        JsonElement content,
+        Dictionary<string, (double Value, string? Unit)> held
+    )
     {
         // A restriction that is not well formed is never read as "does not apply": it makes the check unavailable, which holds the item.
-        if (PolicyJson.String(entry, "outcome") is not ("REFUSE" or "HOLD") || PolicyJson.String(entry, "id") is null)
+        if (
+            PolicyJson.String(entry, "outcome") is not ("REFUSE" or "HOLD")
+            || PolicyJson.String(entry, "id") is null
+        )
             throw new InvalidOperationException();
         switch (PolicyJson.String(entry, "kind"))
         {
             case "arithmetic":
-                if (PolicyJson.Items(entry, "expression").Count == 0 || !entry.TryGetProperty("fails", out var shape) || shape.ValueKind != JsonValueKind.Object)
+                if (
+                    PolicyJson.Items(entry, "expression").Count == 0
+                    || !entry.TryGetProperty("fails", out var shape)
+                    || shape.ValueKind != JsonValueKind.Object
+                )
                     throw new InvalidOperationException();
                 break;
             case "requiresField" when PolicyJson.String(entry, "path") is null:
@@ -131,7 +166,12 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         switch (PolicyJson.String(entry, "kind"))
         {
             case "requiresField":
-                return Missing(Path(content, PolicyJson.String(entry, "path") ?? throw new InvalidOperationException()));
+                return Missing(
+                    Path(
+                        content,
+                        PolicyJson.String(entry, "path") ?? throw new InvalidOperationException()
+                    )
+                );
             case "requiresFact":
             {
                 var key = PolicyJson.String(entry, "fact") ?? throw new InvalidOperationException();
@@ -169,7 +209,11 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         }
     }
 
-    private static double? Operand(JsonElement operand, JsonElement content, Dictionary<string, (double Value, string? Unit)> held)
+    private static double? Operand(
+        JsonElement operand,
+        JsonElement content,
+        Dictionary<string, (double Value, string? Unit)> held
+    )
     {
         if (PolicyJson.String(operand, "path") is { } path)
             return Number(Path(content, path));
@@ -177,13 +221,21 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         {
             if (!held.TryGetValue(key, out var figure))
                 return null;
-            return PolicyJson.String(operand, "unit") is { } unit && figure.Unit != unit ? null : figure.Value;
+            return PolicyJson.String(operand, "unit") is { } unit && figure.Unit != unit
+                ? null
+                : figure.Value;
         }
-        if (operand.ValueKind == JsonValueKind.Object && operand.TryGetProperty("effectivePrice", out var spec))
+        if (
+            operand.ValueKind == JsonValueKind.Object
+            && operand.TryGetProperty("effectivePrice", out var spec)
+        )
         {
             var price = Operand(spec.GetProperty("price"), content, held);
             var discountSpec = spec.TryGetProperty("discount", out var d) ? d : default;
-            if (discountSpec.ValueKind != JsonValueKind.Object || Missing(Path(content, PolicyJson.String(discountSpec, "path") ?? "")))
+            if (
+                discountSpec.ValueKind != JsonValueKind.Object
+                || Missing(Path(content, PolicyJson.String(discountSpec, "path") ?? ""))
+            )
                 return price;
             var discount = Operand(discountSpec, content, held);
             var unitKey = PolicyJson.String(spec, "unitFact") ?? "";
@@ -200,16 +252,35 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         var wanted = PolicyJson.String(entry, "payloadType");
         if (wanted is not (null or "*"))
         {
-            var actual = PolicyJson.String(content, "type") ?? PolicyJson.String(content, "payloadType");
+            var actual =
+                PolicyJson.String(content, "type") ?? PolicyJson.String(content, "payloadType");
             if (!string.Equals(actual, wanted, StringComparison.OrdinalIgnoreCase))
                 return false;
         }
         if (entry.TryGetProperty("when", out var when) && when.ValueKind == JsonValueKind.Object)
         {
             var value = Path(content, PolicyJson.String(when, "path") ?? "");
-            if (when.TryGetProperty("in", out var allowed) && allowed.ValueKind == JsonValueKind.Array)
-                return value is { } v && allowed.EnumerateArray().Any(a => a.ValueKind == JsonValueKind.String && a.GetString() == (v.ValueKind == JsonValueKind.String ? v.GetString() : v.GetRawText()));
-            return Missing(value) != (!when.TryGetProperty("exists", out var exists) || exists.ValueKind == JsonValueKind.True);
+            if (
+                when.TryGetProperty("in", out var allowed)
+                && allowed.ValueKind == JsonValueKind.Array
+            )
+                return value is { } v
+                    && allowed
+                        .EnumerateArray()
+                        .Any(a =>
+                            a.ValueKind == JsonValueKind.String
+                            && a.GetString()
+                                == (
+                                    v.ValueKind == JsonValueKind.String
+                                        ? v.GetString()
+                                        : v.GetRawText()
+                                )
+                        );
+            return Missing(value)
+                != (
+                    !when.TryGetProperty("exists", out var exists)
+                    || exists.ValueKind == JsonValueKind.True
+                );
         }
         return true;
     }
@@ -219,7 +290,10 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
         JsonElement current = content;
         foreach (var part in dotted.Split('.', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (current.ValueKind != JsonValueKind.Object || !current.TryGetProperty(part, out current))
+            if (
+                current.ValueKind != JsonValueKind.Object
+                || !current.TryGetProperty(part, out current)
+            )
                 return null;
         }
         return current;
@@ -228,7 +302,10 @@ public sealed class RestrictionsFactsCheck(IContextFactStore? facts, TimeProvide
     private static bool Missing(JsonElement? value) =>
         value is null
         || value.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
-        || (value.Value.ValueKind == JsonValueKind.String && string.IsNullOrEmpty(value.Value.GetString()))
+        || (
+            value.Value.ValueKind == JsonValueKind.String
+            && string.IsNullOrEmpty(value.Value.GetString())
+        )
         || (value.Value.ValueKind == JsonValueKind.Array && value.Value.GetArrayLength() == 0);
 
     private static double? Number(JsonElement? value) =>

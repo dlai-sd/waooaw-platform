@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +68,9 @@ def check(index_file: Path, layers: Path, declaration_file: Path | None, root: P
     return findings
 
 
-def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path, register: dict[str, dict[str, Any]] | None = None) -> list[str]:
+def _asset_findings(
+    label: str, item: dict[str, Any], layers: Path, root: Path, register: dict[str, dict[str, Any]] | None = None
+) -> list[str]:
     """The findings for one skill entry or one shared pack: the same evidence rules for both."""
     findings: list[str] = []
     status = item.get("reviewStatus")
@@ -99,11 +101,13 @@ def _asset_findings(label: str, item: dict[str, Any], layers: Path, root: Path, 
         # the WC-228 originals carry no in-file source statement, so their provenance is declared in the index
         findings.extend(_provenance_findings(label, item.get("provenance"), register, False))
     refusals = item.get("gate", {}).get("refusePhrases") if isinstance(item.get("gate"), dict) else None
-    if refusals is not None and (not isinstance(refusals, list) or not all(isinstance(p, str) and 3 <= len(p.strip()) <= 60 for p in refusals)):
+    if refusals is not None and (
+        not isinstance(refusals, list) or not all(isinstance(p, str) and 3 <= len(p.strip()) <= 60 for p in refusals)
+    ):
         findings.append(f"{label}: REFUSE_PHRASES_MALFORMED")
     if status == ADMITTING:
         findings.extend(_review_findings(label, item.get("review"), root))
-        if regulated and scope is not None and scope.review_by is not None and scope.review_by < date.today():
+        if regulated and scope is not None and scope.review_by is not None and scope.review_by < datetime.now(UTC).date():
             findings.append(f"{label}: REVIEW_BY_PASSED")
     return findings
 
@@ -147,7 +151,9 @@ def _provenance_findings(label: str, raw: Any, register: dict[str, dict[str, Any
         state = record.get("verification")
         if not name or state not in VERIFICATION_STATES:
             findings.append(f"{label}: PROVENANCE_SOURCE_INCOMPLETE")
-        elif state in CHECKED_STATES and (not str(record.get("url", "")).startswith("https://") or not str(record.get("checkedOn", "")).strip()):
+        elif state in CHECKED_STATES and (
+            not str(record.get("url", "")).startswith("https://") or not str(record.get("checkedOn", "")).strip()
+        ):
             findings.append(f"{label}: PROVENANCE_SOURCE_NEEDS_URL_AND_DATE")
     if regulated and not any(r.get("verification") in CHECKED_STATES for r in resolved):
         findings.append(f"{label}: REGULATED_CITES_NO_CHECKED_SOURCE")

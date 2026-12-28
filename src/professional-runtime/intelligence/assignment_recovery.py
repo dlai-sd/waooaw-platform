@@ -2,6 +2,9 @@
 # Constitutional basis: C-049, C-059, C-063
 """What an assignment looks like after one of its steps fails, from the assignment's own data.
 
+An assignment is a recorded composition the professional MAY follow, not a workflow it must: capabilities can be skipped, revisited, combined or invoked on their own, and the planner never
+reads this module to decide what to do. It is a lens for the recovery rule (hold dependants, never a false receipt) once the professional has chosen those steps.
+
 The recovery rule: a failed step is recorded with its reason; its dependants are held, never skipped; independent steps continue; the owner is told which part is blocked
 and why, as a closed reason, not prose; a step whose outcome is uncertain is not retried until it is reconciled; and a step is DONE only when it carries a receipt, so a
 step reported done with none is refused rather than believed. The plan is changed only by a successor version, never in place. Nothing here names a capability or a
@@ -134,4 +137,4 @@ def _hold(state: State, edges: Mapping[str, Sequence[str]], step: str, reason: s
             state.blocked.append({"step": dependant, "reason": f"AFTER:{step}"})
 
 
-__all__ = ["DONE", "FAILED", "HELD", "Outcome", "READY", "State", "run"]
+__all__ = ["DONE", "FAILED", "HELD", "READY", "Outcome", "State", "run"]

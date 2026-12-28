@@ -13,6 +13,8 @@ from uuid import UUID
 
 import httpx
 
+from intelligence import standing_fence
+
 # The closed list of 18 proposal kinds (ADR-071 A). A new kind is an addendum to that ADR, never a change made here.
 PROPOSAL_KINDS = frozenset(
     {
@@ -147,22 +149,38 @@ class ProposalApplier:
         *,
         indexes: Sequence[int] | None = None,
         variants: Sequence[str] | None = None,
+        provenance: Sequence[Mapping[str, str] | None] | None = None,
+        work_ref: str | None = None,
     ) -> list[AppliedProposal]:
         """`indexes` are the proposals' positions in what the capability returned (a proposal kept back by a check must not shift the others' keys, or a retry
         would hand one proposal another's artifact); `variants` add the verdict of the checks to a key, so a retry that is now restricted asks for its own
-        artifact instead of being given the unrestricted one it was answered with before."""
+        artifact instead of being given the unrestricted one it was answered with before. `provenance` is, per proposal, what it was produced under (see
+        proposal_provenance); it travels beside the content, outside the digest, and a proposal without one stays unpinned."""
         applied: list[AppliedProposal] = []
         for position, proposal in enumerate(proposals):
             index = indexes[position] if indexes is not None else position
+            if standing_fence.revoked():
+                # An autonomous turn whose standing authority was revoked creates no further effect.
+                applied.append(AppliedProposal(index, None, None, standing_fence.STANDING_REVOKED))
+                continue
             variant = variants[position] if variants is not None else ""
             try:
                 mapped = to_artifact_proposal(proposal)
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
-            response = await self._gateway.propose_artifact(
-                tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
-            )
+            if work_ref is not None:
+                mapped["workRef"] = work_ref
+            if provenance is not None and provenance[position]:
+                mapped["provenance"] = dict(provenance[position] or {})
+            try:
+                response = await self._gateway.propose_artifact(
+                    tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant
+                )
+            except standing_fence.StandingEffectRefused as refused:
+                # The platform's own records say this autonomous turn may no longer register effects.
+                applied.append(AppliedProposal(index, None, None, refused.code))
+                continue
             body = response.json()
             applied.append(AppliedProposal(index, str(body["artifactId"]), str(body["digest"])))
         return applied

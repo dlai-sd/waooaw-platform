@@ -54,27 +54,38 @@ public sealed class ScopedCorrectionAlertSink(
                     ),
                     ct
                 );
-            return result.AlertId is { } id
-                ? CorrectionDelivery.Done(id.ToString("N"))
-                : result.Deduplicated
-                    ? CorrectionDelivery.Done("deduplicated")
-                    : CorrectionDelivery.Declined("NOTICE_NOT_STORED");
+            return result.AlertId is { } id ? CorrectionDelivery.Done(id.ToString("N"))
+                : result.Deduplicated ? CorrectionDelivery.Done("deduplicated")
+                : CorrectionDelivery.Declined("NOTICE_NOT_STORED");
         }
         catch (AlertDeclarationException declined)
         {
-            logger?.LogInformation("A correction notice was not declared: {Code} tenant={TenantId}.", declined.Code, scope.TenantId);
+            logger?.LogInformation(
+                "A correction notice was not declared: {Code} tenant={TenantId}.",
+                declined.Code,
+                scope.TenantId
+            );
             var code = AsCode(declined.Code);
-            return declined.Code == "ALERT_DECLARATIONS_DISABLED" ? CorrectionDelivery.Failed(code) : CorrectionDelivery.Declined(code);
+            return declined.Code == "ALERT_DECLARATIONS_DISABLED"
+                ? CorrectionDelivery.Failed(code)
+                : CorrectionDelivery.Declined(code);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            logger?.LogWarning("A correction notice failed: {Type} tenant={TenantId}.", error.GetType().Name, scope.TenantId);
+            logger?.LogWarning(
+                "A correction notice failed: {Type} tenant={TenantId}.",
+                error.GetType().Name,
+                scope.TenantId
+            );
             return CorrectionDelivery.Failed("ALERT_DECLARE_FAILED");
         }
     }
 
     private static string AsCode(string? code) =>
-        string.IsNullOrWhiteSpace(code) || !System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9_]{1,64}$") ? "ALERT_REFUSED" : code;
+        string.IsNullOrWhiteSpace(code)
+        || !System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9_]{1,64}$")
+            ? "ALERT_REFUSED"
+            : code;
 }
 
 /// <summary>Retries the corrections that are still owed: a pass every minute, each correction waiting out its own growing interval.</summary>
@@ -100,11 +111,17 @@ public sealed class CorrectionDeliveryHostedService(
                             .ServiceProvider.GetRequiredService<CorrectionDisclosureService>()
                             .RunPassAsync(directory, 100, stoppingToken);
                         if (delivered > 0)
-                            logger.LogInformation("Delivered {Count} correction notices.", delivered);
+                            logger.LogInformation(
+                                "Delivered {Count} correction notices.",
+                                delivered
+                            );
                     }
                     catch (Exception exception) when (exception is not OperationCanceledException)
                     {
-                        logger.LogError(exception, "A correction delivery pass failed; it is retried next minute.");
+                        logger.LogError(
+                            exception,
+                            "A correction delivery pass failed; it is retried next minute."
+                        );
                     }
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }

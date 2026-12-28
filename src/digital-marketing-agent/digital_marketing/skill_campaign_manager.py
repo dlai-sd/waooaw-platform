@@ -13,6 +13,7 @@ from typing import Any
 from .operation import _key
 from .owner_message import item
 from .skill_support_b import policy_verdict, usable_data
+from .skill_s3_common import eligible_audiences
 from .skill_wave3_common import (
     CHANNELS,
     Results,
@@ -385,14 +386,18 @@ def _assemble_readiness(payload: dict[str, Any], res: Results) -> dict[str, Any]
     )  # fmt: skip
     first = next((ask for check, (_, _, ask) in zip(checks, CHECKS, strict=True) if not check["met"]), None)
     unknown = [item(code) for code in STANDING_UNKNOWN]
+    audiences = eligible_audiences(res.get("context"))[:4]
     message = checked_message(
         known,
-        observed=[item("readiness.item_met", {"item": c["item"]}, [c["evidence"]["id"]]) for c in checks if c["evidence"]],
+        observed=[
+            *[item("readiness.item_met", {"item": c["item"]}, [c["evidence"]["id"]]) for c in checks if c["evidence"]],
+            *[item("audience.eligible", {"channel": a["channel"], "count": a["count"]}, [a["evidence"]["id"]]) for a in audiences],
+        ],
         unknown=unknown,
         ask=item(first) if first else None,
         next_step=item("readiness.fix_first_item") if fix else item("readiness.brief_can_be_approved"),
         options=[item("option.done"), item("option.help"), item("option.later")] if fix else [],
-        evidence_refs=[entry["id"] for entry in evidence],
+        evidence_refs=[*[entry["id"] for entry in evidence], *[a["evidence"]["id"] for a in audiences]],
     )
     limits = ["counsel_not_reviewed", *fix]
     return result_body("CAMPAIGN_READINESS", "NOT_READY" if fix else "COMPLETE", with_counsel([proposal]), limits, message)

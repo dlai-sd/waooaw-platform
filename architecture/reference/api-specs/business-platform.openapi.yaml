@@ -1783,6 +1783,103 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/export:
+    get:
+      tags: [Employment]
+      summary: Export everything the learning ledger and memory hold of this relationship
+      description: >-
+        Lessons (an erased lesson is shown as erased with no text), predictions, results, reconciliations, the supersession history, governed comparisons,
+        lesson applications, memory facts and learning consent events, for this relationship only. Off unless Ledger:OwnerEvidence:Enabled is true.
+      operationId: exportLearningLedger
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The evidence bundle
+          content:
+            application/json:
+              schema:
+                type: object
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/corrections:
+    get:
+      tags: [Employment]
+      summary: See the corrections to figures you were shown
+      description: >-
+        Every correction of a figure shown to the owner, with the old figure, the new one, the reason and whether the owner has been told. Read only. Off unless
+        Ledger:OwnerEvidence:Enabled is true.
+      operationId: listLearningLedgerCorrections
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The corrections
+          content:
+            application/json:
+              schema:
+                type: object
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/lessons/{lessonId}/erasure:
+    post:
+      tags: [Employment]
+      summary: Erase the text of one lesson
+      description: >-
+        Selective erasure of one lesson's text at the owner's request; the ledger row and a deletion record stay. It is not the whole-relationship erasure, and
+        proposal and operation-item text is not covered. Off unless Ledger:OwnerEvidence:Enabled is true.
+      operationId: eraseLearningLedgerLesson
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ERASED or ALREADY_ERASED
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lessonId, outcome]
+                properties:
+                  lessonId: { type: string }
+                  outcome: { type: string, enum: [ERASED, ALREADY_ERASED] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/v1/employment/relationships/{relationshipId}/escalation:
+    post:
+      tags: [Employment]
+      summary: Ask for help
+      description: >-
+        The customer's explicit request for help. It raises a floor-class alert in the account through the existing alert policy and nothing else: no model call,
+        no professional capacity used, no limit lifted, no work authorised, and no promise that a person will contact the customer. Not found unless
+        Escalation:Enabled is true.
+      operationId: requestEscalation
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The request was raised
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [raised]
+                properties:
+                  raised: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/employment/relationships/{relationshipId}/expert-name:
     parameters:
       - $ref: "#/components/parameters/RelationshipId"
@@ -2149,6 +2246,61 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "503":
           description: Contract projection is unavailable
+
+  /api/v1/employment/relationships/{relationshipId}/delegated-autonomy:
+    get:
+      tags: [Employment]
+      summary: Read whether the professional may start reasoning on its own for this employment
+      description: |
+        Delegated autonomy (ADR-074 Amendment 2, Founder WD-56) is the employer's own control of this relationship. It is granted only by an explicit
+        choice while accepting the contract, or later by an explicit GRANT; it is never implied by silence or a default. It does not affect stop, pause,
+        terminate, safety, security or lifecycle processing.
+      operationId: getDelegatedAutonomy
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The current state, revision and the actions the employer may take now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelegatedAutonomyStatus"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Identity or membership denied }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { description: Delegated autonomy is unavailable }
+    post:
+      tags: [Employment]
+      summary: Grant, pause, resume or revoke delegated autonomy for this employment
+      description: |
+        Active EMPLOYER only. Every change is a new revision of an append-only history. Pausing or revoking stops autonomous work in flight at its next effect
+        boundary, settles only spend that happened and releases only capacity confirmed unused; earlier outputs of a stopped turn cannot be approved until re-evaluated.
+      operationId: changeDelegatedAutonomy
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: { type: string, enum: [GRANT, PAUSE, RESUME, REVOKE] }
+      responses:
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "200":
+          description: The new state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelegatedAutonomyStatus"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Identity or membership denied }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The action is not allowed from the current state }
+        "503": { description: Delegated autonomy is unavailable }
 
   /api/v1/employment/relationships/{relationshipId}/contracts/{version}/accept:
     post:
@@ -7257,6 +7409,16 @@ components:
         paymentState: { type: string, enum: [NOT_STARTED, CAPTURED] }
         activationState: { type: string, enum: [NOT_STARTED, PENDING, ACTIVE] }
 
+    DelegatedAutonomyStatus:
+      type: object
+      additionalProperties: false
+      required: [state, revision, allowed]
+      properties:
+        state: { type: string, enum: [NOT_GRANTED, ACTIVE, PAUSED, REVOKED] }
+        revision: { type: integer, minimum: 0 }
+        capturedVia: { type: [string, 'null'], enum: [EMPLOYMENT_ACCEPTANCE, OWNER_SETTING, null] }
+        allowed: { type: array, items: { type: string, enum: [GRANT, PAUSE, RESUME, REVOKE] } }
+
     AcceptEmploymentContractRequest:
       type: object
       additionalProperties: false
@@ -7269,6 +7431,9 @@ components:
         correlationId:
           type: string
           format: uuid
+        delegatedAutonomy:
+          type: boolean
+          description: True only when the employer explicitly chose to let the professional start reasoning on its own. Absent or false grants nothing.
 
     EmploymentContractAcceptance:
       type: object

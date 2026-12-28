@@ -34,12 +34,17 @@ public static class MatchRules
             || !string.Equals(result.WorkItemId, observed.WorkItemId, StringComparison.Ordinal)
         )
             return false;
-        if (predicted.GoalRevision != observed.GoalRevision && !Bridged(predicted, observed, comparisons))
+        if (
+            predicted.GoalRevision != observed.GoalRevision
+            && !Bridged(predicted, observed, comparisons)
+        )
             return false;
         if (predicted.WindowStart is not null || predicted.WindowEnd is not null)
             return predicted.WindowStart == observed.WindowStart
                 && predicted.WindowEnd == observed.WindowEnd;
-        return observed.WindowStart is null && observed.WindowEnd is null && LegacyWindow(prediction, result.MeasuredAt);
+        return observed.WindowStart is null
+            && observed.WindowEnd is null
+            && LegacyWindow(prediction, result.MeasuredAt);
     }
 
     private static bool Bridged(
@@ -81,7 +86,9 @@ public static class MatchRules
         IEnumerable<ChainLink> links
     )
     {
-        var superseded = links.Select(l => l.SupersedesReconciliationId).ToHashSet(StringComparer.Ordinal);
+        var superseded = links
+            .Select(l => l.SupersedesReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
         return reconciliations.Where(r => !superseded.Contains(r.ReconciliationId)).ToArray();
     }
 }

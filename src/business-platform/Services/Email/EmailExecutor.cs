@@ -73,7 +73,8 @@ public sealed class EmailExecutor(
     EmailRecheckNotes notes,
     EmailOptions options,
     TimeProvider clock,
-    ILogger<EmailExecutor>? logger = null
+    ILogger<EmailExecutor>? logger = null,
+    Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder? executions = null
 )
 {
     private sealed class FanOut
@@ -118,6 +119,21 @@ public sealed class EmailExecutor(
                 await reservations.SettleAsync(reservationId, run.Sent, CancellationToken.None);
         }
 
+        // The provider accepted at least one send: the approved email was actually sent. This is acceptance by the provider; delivery, opens and replies are outcomes observed later and
+        // are never what is recorded here.
+        if (
+            executions is not null
+            && run.Sent > 0
+            && run.Outcomes.FirstOrDefault(outcome => outcome.Status == EmailRecipientStatuses.Sent)
+                is { Receipt: { } sentReceipt }
+        )
+            await executions.RecordByDigestAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ArtifactDigest,
+                "accepted:" + (sentReceipt.ReceiptDigest ?? sentReceipt.PublicationRef ?? "email"),
+                ct
+            );
         var result = new EmailSendResult(Summarise(run), run.Outcomes);
         logger?.LogInformation(
             "email_executor tenant={TenantId} item={ItemId} accepted={Accepted} recipients={Recipients} state={State} code={Code}",

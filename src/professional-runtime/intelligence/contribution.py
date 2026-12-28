@@ -85,7 +85,11 @@ def contribution(change: Mapping[str, Any], actions: Sequence[Mapping[str, Any]]
     and a change that no action preceded is reported as a change without a contribution."""
     state = str(change.get("state") or "")
     if state != "CHANGED":
-        return {"claim": state if state in (NO_CHANGE, NOT_COMPARABLE, NEEDS_TWO_PERIODS) else NO_CHANGE, "actionIds": [], "causal": False}
+        return {
+            "claim": state if state in (NO_CHANGE, NOT_COMPARABLE, NEEDS_TWO_PERIODS) else NO_CHANGE,
+            "actionIds": [],
+            "causal": False,
+        }
     later = _moment(change.get("laterWindowStart"))
     before_window = [
         str(action.get("id"))
@@ -97,4 +101,13 @@ def contribution(change: Mapping[str, Any], actions: Sequence[Mapping[str, Any]]
     return {"claim": FOLLOWED_ACTION, "actionIds": before_window, "causal": False, "note": FOLLOWED_NOT_ESTABLISHED}
 
 
-__all__ = ["CHANGE_NO_ACTION", "FOLLOWED_ACTION", "NEEDS_TWO_PERIODS", "NOT_COMPARABLE", "NO_CHANGE", "contribution", "measurements", "observed_change"]
+__all__ = [
+    "CHANGE_NO_ACTION",
+    "FOLLOWED_ACTION",
+    "NEEDS_TWO_PERIODS",
+    "NOT_COMPARABLE",
+    "NO_CHANGE",
+    "contribution",
+    "measurements",
+    "observed_change",
+]

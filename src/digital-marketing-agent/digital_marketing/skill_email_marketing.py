@@ -17,6 +17,7 @@ from .skill_s3_common import (
     TIME_OF_DAY,
     contact_detail,
     domain_of,
+    eligible_audience,
     open_question,
     owner_fact,
     refuse_recipient_data,
@@ -188,6 +189,7 @@ def _readiness(
     context = res.get("context")
     known = fact_keys(context)
     sender, consent, records = _sender(context), _consent_source(context), _records_confirmed(context)
+    audience = eligible_audience(context, "email")
     missing = [
         name
         for name, present in (("sending_domain", sender), ("consent_source", consent), ("sender_records", records))
@@ -207,9 +209,14 @@ def _readiness(
     standing, standing_limits = _standing(payload)
     verified = item("limit.sender_not_verified") if records is None else item("limit.sender_owner_said")
     refs = [entry["id"] for entry in used]
+    if audience is not None:
+        refs = [*refs, audience["evidence"]["id"]]
     message = checked(
         known,
-        observed=[item("email.facts_read", {"count": len(used)}, refs[:6])] if used else [],
+        observed=[
+            *([item("email.facts_read", {"count": len(used)}, refs[:6])] if used else []),
+            *([item("audience.eligible", {"count": audience["count"]}, [audience["evidence"]["id"]])] if audience is not None else []),
+        ],
         unknown=[*standing[:5], verified, item("limit.no_send_yet"), item("limit.counsel_not_reviewed"), *standing[5:]],
         ask=item(open_question(known, _QUESTION[missing[0]])) if missing else None,
         next_step=item("email.do_one_step") if missing else item("email.plan_when_ready"),

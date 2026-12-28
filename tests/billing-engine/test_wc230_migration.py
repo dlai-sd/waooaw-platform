@@ -16,10 +16,10 @@ from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore  # noqa: E402
-from payment.lifecycle_migration import offer_for, pending_under_old_rule  # noqa: E402
-from wc136_commercial_ddl import install  # noqa: E402
-from wc136_commercial_fakes import FakePackages, FakeRates, policy_body, policy_source, pro, starter  # noqa: E402
+from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore
+from payment.lifecycle_migration import offer_for, pending_under_old_rule
+from wc136_commercial_ddl import install
+from wc136_commercial_fakes import FakePackages, FakeRates, policy_body, policy_source, pro, starter
 
 START = datetime(2026, 1, 1, tzinfo=timezone.utc)
 TENANT = UUID("11111111-1111-4111-8111-111111111111")

@@ -73,8 +73,8 @@ async def sync_period_cap(
     rate_basis_points: int,
 ) -> bool:
     """Make the period's cap entries sum to the share of its net revenue after refunds (P6.1 attribution: a captured payment belongs to the period it opened,
-    which `business.relationship_periods` records with its fee and refunds). Convergent and replay-safe: the entry id names the target total, so the same state
-    writes nothing twice and a changed state writes exactly the difference. A positive difference is SUBSCRIPTION_PERIOD, a negative one REFUND. Returns True
+    which `business.relationship_periods` records with its fee and refunds). Convergent and replay-safe: the entry id names the step and the target total, so the same state
+    writes nothing twice, a changed state writes exactly the difference, and a total reached again after a refund is written again. A positive difference is SUBSCRIPTION_PERIOD, a negative one REFUND. Returns True
     when an entry was written."""
     net, _gst = gst_split_paise(max(gross_fee_paise - refunded_gross_paise, 0), rate_basis_points)
     desired = share_paise(net)
@@ -87,11 +87,22 @@ async def sync_period_cap(
             {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
         )
     ).scalar_one()
+    written = (
+        await session.execute(
+            text(
+                """SELECT COUNT(*) FROM business.relationship_period_cost_cap_entries
+                   WHERE tenant_id=:tenant AND relationship_id=:relationship AND period_start=:start"""
+            ),
+            {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
+        )
+    ).scalar_one()
     difference = desired - int(existing)
     if difference == 0:
         return False
     entry = CapEntry(
-        f"period-sync:{tenant_id}:{relationship_id}:{period_start.isoformat()}:{desired}",
+        # the id names the step (how many entries came before it) and the target total: a replay of the same step is a no-op at the database, while a target
+        # reached again after a refund is a new step and is written, so the cap converges every time
+        f"period-sync:{tenant_id}:{relationship_id}:{period_start.isoformat()}:{int(written)}:{desired}",
         period_start,
         period_end,
         difference,
@@ -120,3 +131,70 @@ async def record_entry(session: AsyncSession, tenant_id: object, relationship_id
         },
     )
     return bool(inserted.rowcount)
+
+
+async def period_cap_paise(session: AsyncSession, tenant_id: object, relationship_id: object, period_start: datetime) -> int:
+    """The sum of the period's append-only cap entries (0 when it has none)."""
+    return int(
+        (
+            await session.execute(
+                text(
+                    """SELECT COALESCE(SUM(cap_increment_paise), 0) FROM business.relationship_period_cost_cap_entries
+                       WHERE tenant_id=:tenant AND relationship_id=:relationship AND period_start=:start"""
+                ),
+                {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
+            )
+        ).scalar_one()
+    )
+
+
+async def period_exposure_split(
+    session: AsyncSession, tenant_id: object, relationship_id: object, period_start: datetime, period_end: datetime
+) -> tuple[int, int]:
+    """(incurred, unresolved) cost of the period. Incurred is the actual of a settled reservation and the known actual of a late-settled expired one; unresolved is the maximum of a
+    reserved one and of an expired one whose outcome is not yet established (ADR-066 Addendum 1 point 12). Unresolved exposure can still resolve; incurred cost cannot go away."""
+    row = (
+        (
+            await session.execute(
+                text(
+                    """SELECT COALESCE(SUM(CASE
+                                  WHEN r.state='SETTLED' THEN r.actual_raw_paise
+                                  WHEN r.state='EXPIRED' AND late.actual_raw_paise IS NOT NULL THEN late.actual_raw_paise
+                                  ELSE 0 END), 0) AS incurred,
+                              COALESCE(SUM(CASE
+                                  WHEN r.state='RESERVED' THEN r.reserved_raw_paise
+                                  WHEN r.state='EXPIRED' AND late.actual_raw_paise IS NULL AND resolved.reservation_id IS NULL THEN r.reserved_raw_paise
+                                  ELSE 0 END), 0) AS unresolved
+                       FROM business.offering_component_reservations r
+                       LEFT JOIN business.offering_late_settlements late ON late.reservation_id = r.reservation_id
+                       LEFT JOIN business.offering_exposure_resolutions resolved ON resolved.reservation_id = r.reservation_id
+                       WHERE r.tenant_id=:tenant AND r.relationship_id=:relationship
+                         AND r.reserved_at >= :start AND r.reserved_at < :end"""
+                ),
+                {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start, "end": period_end},
+            )
+        )
+        .mappings()
+        .one()
+    )
+    shared = (
+        await session.execute(
+            text(
+                """SELECT COALESCE(SUM(a.share_paise), 0) FROM business.shared_cost_allocations a
+                   JOIN business.shared_cost_events e ON e.event_id = a.event_id
+                   WHERE a.tenant_id=:tenant AND a.relationship_id=:relationship
+                     AND e.period_start IS NOT NULL AND e.period_start >= :start AND e.period_start < :end"""
+            ),
+            {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start, "end": period_end},
+        )
+    ).scalar_one()
+    # a cost shared with other relationships, attributed to this one by its recorded share, is incurred in the period its event belongs to (specification section 6)
+    return int(row["incurred"]) + int(shared), int(row["unresolved"])
+
+
+async def period_exposure_paise(
+    session: AsyncSession, tenant_id: object, relationship_id: object, period_start: datetime, period_end: datetime
+) -> int:
+    """Cost exposure of the period, incurred plus unresolved: the one figure the reserve decision and the top-up settlement both use."""
+    incurred, unresolved = await period_exposure_split(session, tenant_id, relationship_id, period_start, period_end)
+    return incurred + unresolved

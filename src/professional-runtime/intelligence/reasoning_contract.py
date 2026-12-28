@@ -14,7 +14,7 @@ import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 REQUEST_SCHEMA = "waooaw.reasoning-request/v1"
 DECISION_SCHEMA_VERSION = 2
@@ -34,7 +34,9 @@ GOAL_OPTIONAL_KEYS = ("skill", "baseline", "target", "measure", "unit", "cadence
 MAXIMUM_GOAL_FOCUS = 15
 MAXIMUM_SETTLED_QUESTION_CHARACTERS = 160
 MAXIMUM_EXPERTISE_SKILLS = 12  # a safety ceiling on the guidance one request can carry; the professional's own bound (default 3) is lower and is a resource default
-MAXIMUM_EXPERTISE_CHARACTERS = 9000  # one skill's guidance (its own text, at most 4000) plus the packs it is consulted with (at most 6000 more in total)
+MAXIMUM_EXPERTISE_CHARACTERS = (
+    9000  # one skill's guidance (its own text, at most 4000) plus the packs it is consulted with (at most 6000 more in total)
+)
 MAXIMUM_EXPERTISE_AVAILABLE = 60
 MAXIMUM_FIGURES_WANTED = 8
 MAXIMUM_EXPERTISE_ABOUT_CHARACTERS = 160
@@ -65,8 +67,13 @@ HISTORY_WHY = frozenset(
 )  # why the selector chose an item: for tests and telemetry, never sent to the model
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
+TRIGGER_KINDS = frozenset(
+    {"OBSERVATION_RESULT", "EXECUTION_RESULT", "BUSINESS_EVENT", "LEARNED_EVIDENCE", "SCHEDULER_TICK"}
+)  # an owner turn names none: it has the owner's words
+_TRIGGER_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{3,63}")
 REQUEST_KEYS = frozenset(
     {
+        "trigger",
         "schema",
         "professional",
         "relationshipRef",
@@ -105,6 +112,8 @@ _ITEM_KEYS = {
     "corrections": ("key", "was", "now", "at"),
 }
 _WORD_KEYS = frozenset({"line", "was", "now"})
+APPLIED_BEFORE_WORDS = frozenset({"IMPROVED", "WORSE", "NO_CLEAR_CHANGE", "INCONCLUSIVE", "NO_OUTCOME_YET"})
+LEARNING_STAGE_WORDS = frozenset({"RETRIEVED", "APPLIED_TO_PROPOSAL", "EXECUTED", "OUTCOME_OBSERVED", "IMPROVEMENT_DEMONSTRATED"})
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{6,}\d(?![\w])")
 _REASON_WORD = re.compile(r"^[A-Z][A-Z0-9_:]{1,63}$")
@@ -263,6 +272,7 @@ class ReasoningRequestBuilder:
         steps_left: int,
         allowance_left_paise: int,
         refused: Sequence[str] = (),
+        trigger: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         tokens = ContactTokens(inputs.contacts)
         detected = detect_script(inputs.owner_said, language)
@@ -330,6 +340,13 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
+        # what happened when a lesson was applied before: one closed word, carried only when the platform assessed it (WC229-R047)
+        served_lessons = [item for item in source["lessons"] if isinstance(item, Mapping)]
+        for lesson, raw in zip(cast(list[dict[str, Any]], request["lessons"]), served_lessons, strict=True):
+            if raw.get("appliedBefore") in APPLIED_BEFORE_WORDS:
+                lesson["appliedBefore"] = raw["appliedBefore"]
+            if raw.get("learningStage") in LEARNING_STAGE_WORDS:
+                lesson["learningStage"] = raw["learningStage"]
         # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
         for goal in request["goals"]:  # type: ignore[attr-defined]
             for key in GOAL_OPTIONAL_KEYS:
@@ -382,6 +399,13 @@ class ReasoningRequestBuilder:
         ]
         if wanted:
             request["figuresWanted"] = wanted
+        if trigger is not None:
+            # Reasoning may start from something other than an owner turn (a scheduled observation, an execution result, a business event, learned evidence). The trigger is a closed
+            # kind and an identifier of the platform record, never free text; absent, the request is exactly what it was.
+            kind, ref = str(trigger.get("kind")), str(trigger.get("ref"))
+            if kind not in TRIGGER_KINDS or not _TRIGGER_REF.fullmatch(ref):
+                raise ValueError("REASONING_TRIGGER_INVALID")
+            request["trigger"] = {"kind": kind, "ref": ref}
         assert set(request) <= REQUEST_KEYS
         return request
 

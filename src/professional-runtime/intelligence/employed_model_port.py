@@ -61,6 +61,9 @@ def requested_expertise(raw: Any) -> list[str]:
     return list(dict.fromkeys(named))[:MAXIMUM_EXPERTISE_REQUESTS]
 
 
+RESERVATION_MODES = frozenset({"ACTIVE_BOUNDED", "CONTINUITY_BOUNDED"})
+
+
 @dataclass(frozen=True)
 class ReasoningReservation:
     """`reasoningReservation` of the dispatch envelope: the allowance Business Platform reserved for this turn."""
@@ -69,6 +72,7 @@ class ReasoningReservation:
     paise: int
     expires_at: datetime
     execution_ref: UUID | None = None
+    mode: str = "ACTIVE_BOUNDED"  # CONTINUITY_BOUNDED when Business Platform reserved it from the continuity component (ADR-074 Amendment 1)
 
     @classmethod
     def from_envelope(cls, raw: Any) -> ReasoningReservation | None:
@@ -81,11 +85,14 @@ class ReasoningReservation:
             identifier = UUID(str(raw["id"]))
             reference = raw.get("executionRef")
             execution_ref = None if reference is None else UUID(str(reference))
+            mode = raw.get("mode", "ACTIVE_BOUNDED")
         except (KeyError, ValueError):
             return None
+        if mode not in RESERVATION_MODES:
+            return None  # an unknown mode is never read as the unbounded one
         if type(paise) is not int or paise <= 0 or identifier.int == 0:
             return None
-        return cls(identifier, paise, expires if expires.tzinfo else expires.replace(tzinfo=timezone.utc), execution_ref)
+        return cls(identifier, paise, expires if expires.tzinfo else expires.replace(tzinfo=timezone.utc), execution_ref, mode)
 
 
 class LoopOff(RuntimeError):  # noqa: N818 - a domain condition: the loop is off for this turn and the delivered journey planner runs
@@ -256,6 +263,7 @@ class EmployedModelPort:
             steps_left=int(context.get("stepsLeft", 0)),
             allowance_left_paise=self.remaining_paise,
             refused=reasons,
+            trigger=context.get("trigger") if isinstance(context.get("trigger"), Mapping) else None,
         )
         self.request_digests[step_index] = canonical_digest(request)
         self.current = (relationship_id, run_id, step_index)

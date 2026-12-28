@@ -1,335 +1,335 @@
 {
   "instructionLayerAbsentCount": 3,
-  "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+  "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
   "schema": "waooaw.agent-skills-export-index/v1",
   "skillCount": 41,
   "skills": [
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "account-setup-and-health",
       "skillId": "ACCOUNT_SETUP_AND_HEALTH",
-      "skillMdSha256": "9e5c12673335cb00bc9b37be7f271f45b089bd523d5140c9b552bc4c657f8ee9",
+      "skillMdSha256": "c2e56314a0e6c54bd3c8303f6b51e11de4fd3fe50636c0aa71cffb91e74ec94f",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "advanced-creative-optimization",
       "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
-      "skillMdSha256": "1166908c9b197fad019c8a45349d749ca9d333e3646b55eb945ba08b25e9826c",
+      "skillMdSha256": "85780a14ad8a64d028bd8f339634472622bb66f98eb601b69841683e2a1d0ab2",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "agency-operations",
       "skillId": "AGENCY_OPERATIONS",
-      "skillMdSha256": "92168ad68a03ff99d25ff9eea255400987a2f3d1bc69624a4da2d9883c380019",
+      "skillMdSha256": "6afbd9229821c1b55fdcc0ce137918bd40e947fa43bf2fe9039f6d1dd52ce7c3",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "availability-and-travel-planner",
       "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
-      "skillMdSha256": "8e49322cc37a7fda913fb2f9e415ce0ebd7b85e7179ab040e3b7f055b02aefbf",
+      "skillMdSha256": "ef557ac8352d83a8937df55cbdd81690ea8ee70aac96a4cd22381acbd5a0cf10",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "booking-payment-and-catalogue",
       "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
-      "skillMdSha256": "ea37b8b1832b1b6eeb929779b5f05b7c01b7c9d10153c6e6449d2bebb4a71864",
+      "skillMdSha256": "32c0bc0bd09a2590a375753b30a985b442d59cc964e3277916fb1557b83a137d",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "brand-identity-kit",
       "skillId": "BRAND_IDENTITY_KIT",
-      "skillMdSha256": "394de0528690b553668b1ca8fd57cdf313350f2897da7bdf40036b6665ebf37a",
+      "skillMdSha256": "e25f869116dc3991a30520dbb1121fdd997d85a8ddc7858c2390057ba15ab7af",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "campaign-manager",
       "skillId": "CAMPAIGN_MANAGER",
-      "skillMdSha256": "be96e3682311af9aaa3c7fa01a90a4378f8714c25ce74c743cbd3a9f7c1168de",
+      "skillMdSha256": "24a89c695ffc3c3d711045f414efb3e0b86f0851e14392ce932c48893a581593",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "campaign-theme-engine",
       "skillId": "CAMPAIGN_THEME_ENGINE",
-      "skillMdSha256": "acf0df2fc303c8156be96d0ea1a5bcbbb11ea1a0667ff655103d7182f4032cd2",
+      "skillMdSha256": "c9850520ca2f9ca93bb65bcc5f7f9da09c51f34f5f32dc121b3c81478e4f0930",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "ABSENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "competitive-intelligence",
       "skillId": "COMPETITIVE_INTELLIGENCE",
-      "skillMdSha256": "b42cca6d5f55419d707845b598a253350405d028511d45077ae4abe7dc6fa007",
+      "skillMdSha256": "25ac295fbe95bdbf56c7b44ee8665fec45f0ad513f725e4153d08cf933e724ce",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "content-strategy-and-calendar",
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
-      "skillMdSha256": "0c035a1a2761dc170f4a6864f6b350c44562e21c9dc20cb840c260c8966d013b",
+      "skillMdSha256": "d47242998a344d42695be8cf244fbc22817216c6506722b086a30cff9f33d014",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "conversion-optimisation",
       "skillId": "CONVERSION_OPTIMISATION",
-      "skillMdSha256": "84ebf4621717f8d1c793ea8965d5e221088093e2a2b89a51bfae76939f693c26",
+      "skillMdSha256": "48ebbaca9c7d2083a83be1442596294d5b14bbf64ab42dff50e0d0d9a612e307",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "creator-ugc-and-referral",
       "skillId": "CREATOR_UGC_AND_REFERRAL",
-      "skillMdSha256": "6c0d83446ef352d5dd952ff7e476d7db08b98db2fbbf6f4ba784c6b715a5340d",
+      "skillMdSha256": "0c84e78df4e339b37e0b9fbad94e25857fff31bbe6edce94976a6de515d46733",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "crisis-communications",
       "skillId": "CRISIS_COMMUNICATIONS",
-      "skillMdSha256": "2be4d748e89574d98f1b7bd6582547c5a36a301f529ac4cc8f47c8c990efd742",
+      "skillMdSha256": "e63ae2fd92f500d7c6a1de64ffb217868bda1754bbaa75a517ca91e09dadb26a",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "customer-lifecycle",
       "skillId": "CUSTOMER_LIFECYCLE",
-      "skillMdSha256": "f4b311f68b148760a2d08ff723e1a1552e8d492591f1da75f95881104f52bf04",
+      "skillMdSha256": "15fd6763cc29a7a882ab6de39af712d995289642d46dda6139f7491f2d32998e",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "customer-profiling",
       "skillId": "CUSTOMER_PROFILING",
-      "skillMdSha256": "a684e87f8ef4447e85a7623fd3f5515cd0385870dfc1d96091e5778c522a63a6",
+      "skillMdSha256": "7e89a55f3b5f7f5c63cb94dc8b8c9d5aaea87b4c7d2d775b6775d4ba4a7df18c",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "email-marketing",
       "skillId": "EMAIL_MARKETING",
-      "skillMdSha256": "43f24faac12ddd0f0298777be0d1676932b982c9d426081e2930357bf037cc61",
+      "skillMdSha256": "2044df114c2070dcd0554b073a9074476f28288d96d69c47d77cbf2de1431232",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "feedback-and-referral",
       "skillId": "FEEDBACK_AND_REFERRAL",
-      "skillMdSha256": "294642a2de975839248d5d89703ae58579901caf5b26d54f394c0d6bc573a37e",
+      "skillMdSha256": "9916cadba43f2e0b9d9d9810aba707479327c4c0742e5552f3f5b511b4554513",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "first-party-audience-activation",
       "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
-      "skillMdSha256": "51263c4efcfbf90f449034d9b4529b604f96dcd381085922884cfab65d4947ee",
+      "skillMdSha256": "3c401da2130edf328131453362258787f16b34c1129e63e7091c874fc2114df0",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "generative-engine-optimisation",
       "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
-      "skillMdSha256": "5bc0a88abc5f2cb67ca2f207d6a8b9122f27dad3121724437316013d6466b93c",
+      "skillMdSha256": "1b913bb324db6fb9252dd6177c397e7dd7c853c351ebd70b1b8ac4040eaa74a3",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "google-business-profile",
       "skillId": "GOOGLE_BUSINESS_PROFILE",
-      "skillMdSha256": "199fb499637d93744725b5c15ed2f1a1dca9b12402aa62d5cf03a14318e9b7f6",
+      "skillMdSha256": "d813e30d851cb5911e4e596c05a31622363c310e38bb6f0e46374e3eb1cb1a4d",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "lead-management",
       "skillId": "LEAD_MANAGEMENT",
-      "skillMdSha256": "55cc1ffe46029529a243d9b226f42a193708627dcd1e84fdb2b567b1c9611fbf",
+      "skillMdSha256": "0f8a0c74dad5de6834eac8f0f555b01739739955da9fcbc543cbe7dedd238386",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "listings-and-citations",
       "skillId": "LISTINGS_AND_CITATIONS",
-      "skillMdSha256": "6fb96a899b95ae59825ec4e5476347f2fff4d727fcce580e3b0484cc61105e2b",
+      "skillMdSha256": "23688151432ac43c80e36e06a5ffd8f0c15c7b3378875950f4d511069e95c962",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "local-lead-sources",
       "skillId": "LOCAL_LEAD_SOURCES",
-      "skillMdSha256": "acc7dcbcce87a31f23ac5266fb68b412610209db26c4188d126fa33551deacb4",
+      "skillMdSha256": "f2c78196a6a5a4768b6ca5ea9d75302a9c1228f3e9870761a58a620fa9182fff",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "market-research-and-maturity",
       "skillId": "MARKET_RESEARCH_AND_MATURITY",
-      "skillMdSha256": "a7edcc170ef3e4ee6f414e8cef35ff65e387f2d7447d8a8695d78c2d412e8aaa",
+      "skillMdSha256": "9eead7456a1504e414f9729641e3767a2ad63f1c58035c7ea0e883b907b10026",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "marketing-performance-and-improvement",
       "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
-      "skillMdSha256": "af8015102adc6139978e49cb54fced787870f2748cc9764a7b9f822f522ac351",
+      "skillMdSha256": "9f58d5f3a1c9c907bca48ec3c9b63f3a9ddc0685f03ebf0911ab70fdc436282e",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "multi-location-operations",
       "skillId": "MULTI_LOCATION_OPERATIONS",
-      "skillMdSha256": "e8b7f34a5a498e6fa82262e04dfb4a262ec4f4cc49d6ea018b0d5caaff749d0b",
+      "skillMdSha256": "7c18a7789f5ab8c40a3669bc14732c6fea6f8c8d02c5b0dcbb42172c837f5f48",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "offer-and-pricing-advisor",
       "skillId": "OFFER_AND_PRICING_ADVISOR",
-      "skillMdSha256": "308f159d0a6be516302082fd2ca3d15391911e02c499ec6df610f97c2fbc742f",
+      "skillMdSha256": "f7470346c40e1c91f4241ff275a28985a8c3e7007f3e22bdb9c9df2d6f2dcf7d",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "paid-media-management",
       "skillId": "PAID_MEDIA_MANAGEMENT",
-      "skillMdSha256": "0da5ec54bfa5a286fb6804136c59186940e61f3bd98dbe25d6368df06ce88064",
+      "skillMdSha256": "8bc5857508ccd465304b5e26636009c2162f3f4c3049358c2cab7a261dee9d72",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "ABSENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "presence-builder",
       "skillId": "PRESENCE_BUILDER",
-      "skillMdSha256": "fb0d11e5114964a6fa6932ed6e6803a5d2cbddd599d76d33c010d95fccf934be",
+      "skillMdSha256": "e799d513f4f66570633fe8d09870cdb7189218b95451e2b4fdf755a5dc6cfa53",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "ABSENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "presence-repair",
       "skillId": "PRESENCE_REPAIR",
-      "skillMdSha256": "307537f72016d4bb476df839b561115161cbb028713aa645f6908cad2314cf94",
+      "skillMdSha256": "01969f5a5d5a0836be26bd5e56c040f22aeb9cf45ac008cbe6658c2a1a06e32a",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "print-and-offline-collateral",
       "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
-      "skillMdSha256": "31d894a63bec1a9c19e2ea5afbbf526a55e02e4b7caf0f5eff0874dfedb0af05",
+      "skillMdSha256": "f30917f62a551ac62d17691e5c2d2462372b6dc1cd16428e889522cfd8cbcf07",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "quarterly-strategy-review",
       "skillId": "QUARTERLY_STRATEGY_REVIEW",
-      "skillMdSha256": "e5ec5d7c05bfa37dec7e9039b4267f471290003c69c8c4c23556e4a0c84d7c65",
+      "skillMdSha256": "45a4ab813b8413bf426c824fb6da0ccccdf556cb9476f79382409e4c156c5cad",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "reputation-and-response",
       "skillId": "REPUTATION_AND_RESPONSE",
-      "skillMdSha256": "bba3fa142fdb21c951e762c72fd5453c15436ca045fe616091adb32e3e96bc58",
+      "skillMdSha256": "e6e163ebd0f6cbed56c5629a8de09e703b4d68aebf4617fcdb8a657f3107511c",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "revenue-attribution",
       "skillId": "REVENUE_ATTRIBUTION",
-      "skillMdSha256": "48c19b93e3653cd80ebc000e475e5cb0980f7fb1da3a2fb20620f385615083aa",
+      "skillMdSha256": "ae19cf024c52296bde7dad0cf395b945eb5025d60289646c151cdcd2609aa799",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "screenplay-and-narration",
       "skillId": "SCREENPLAY_AND_NARRATION",
-      "skillMdSha256": "a146d08fc3daa7a6cd2a2db0854ffb98ee1a39ee74c72324e0feef5af2769375",
+      "skillMdSha256": "eb0108e080b885c7c57074ff5c0fd4db0750a77b96fa32ae9f2d5f74e11fd616",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "search-discoverability",
       "skillId": "SEARCH_DISCOVERABILITY",
-      "skillMdSha256": "249173b0aeb837fafcdfff754ada40669d96a8a130dcc2bdebfe838eba8bf033",
+      "skillMdSha256": "fb7d7213fd872ebadb82deb686c360bb4c0674ea58b98afdff358650996d8468",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "social-content-creation-and-publishing",
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
-      "skillMdSha256": "76114810d6c8db108b923b953be800789dfd8dc53f45addc00de2cc5965327e2",
+      "skillMdSha256": "b39cbc1b05e94c78a882b06747f570d2f95f5b89b437c43878c70f0fe0b45f37",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "storyboard-and-preview",
       "skillId": "STORYBOARD_AND_PREVIEW",
-      "skillMdSha256": "be6e6c06295d44aea625b7ac1fd6e2a6fb87023e531b26e1c3a72ddf5d57708d",
+      "skillMdSha256": "9a5f9ed39a70f236fab395b1273309a58fd5a3b51d8d53c9dce75b0c319f03b7",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "visual-and-video-content",
       "skillId": "VISUAL_AND_VIDEO_CONTENT",
-      "skillMdSha256": "c7e6827ebc12141eff8a967406648360f25b34842b56d24a155b3f3dd7d18fe7",
+      "skillMdSha256": "91449aaf5c30040b7919b01790e732e1ab6b79dabd86653549f59a32a786151a",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "website-development",
       "skillId": "WEBSITE_DEVELOPMENT",
-      "skillMdSha256": "1cd99be0a543c0f3170205a8f09ce3eb813f1bc8f366bdbfddcb2b264d0f1620",
+      "skillMdSha256": "e3f271674af8653bb971654eabdcb1c14d631981092b43dfec91a8cb61145f49",
       "skillVersion": "1.0.0"
     },
     {
       "instructionLayer": "PRESENT",
-      "manifestDigest": "sha256:1d0185ee64932221ffdad1a2dc4017aaa57f646846e4065fd0943ab98b6e9c16",
+      "manifestDigest": "sha256:4c91bf3ade02efc4e2490e9f07252fef694fd7624fc35101bad5d306edd794ba",
       "name": "whatsapp-business-engagement",
       "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
-      "skillMdSha256": "5fc3520f35791dde8a41d1b52aaccdf69f2e40053641a699b0dffc9fcf87109d",
+      "skillMdSha256": "e8aef7a880d281f1270f33e16eb882736f4b5b6c6df9467ab80f4de301292eb5",
       "skillVersion": "1.0.0"
     }
   ]

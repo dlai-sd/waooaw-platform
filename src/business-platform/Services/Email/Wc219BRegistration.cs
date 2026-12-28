@@ -86,7 +86,8 @@ public static class Wc219BRegistration
             provider.GetRequiredService<EmailRecheckNotes>(),
             provider.GetRequiredService<EmailOptions>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetService<ILogger<EmailExecutor>>()
+            provider.GetService<ILogger<EmailExecutor>>(),
+            provider.GetService<Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder>()
         ));
         services.TryAddScoped(provider => new EmailReconciler(
             provider.GetRequiredService<IPublicationIntentStore>(),

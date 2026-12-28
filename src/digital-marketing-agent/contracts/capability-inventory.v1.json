@@ -22,7 +22,12 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "DIAGNOSE"
+      "producedAs": {},
+      "declarationId": "DIAGNOSE",
+      "declarationIds": [
+        "DIAGNOSE",
+        "CAPACITY_DIAGNOSIS"
+      ]
     },
     {
       "id": "EC-02",
@@ -43,7 +48,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "AUDIENCE"
+      "producedAs": {},
+      "declarationId": "AUDIENCE",
+      "declarationIds": [
+        "AUDIENCE"
+      ]
     },
     {
       "id": "EC-03",
@@ -64,7 +73,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "MARKET_VIEW"
+      "producedAs": {},
+      "declarationId": "MARKET_VIEW",
+      "declarationIds": [
+        "MARKET_VIEW"
+      ]
     },
     {
       "id": "EC-04",
@@ -74,14 +87,20 @@
         "PROPOSE"
       ],
       "output": "economics envelope (new payload type)",
-      "outputPayloadTypes": [],
+      "outputPayloadTypes": [
+        "ECONOMICS_ENVELOPE"
+      ],
       "newPayloadType": true,
       "maxAutonomy": "A0",
       "today": "gap",
       "phase": "1",
-      "status": "TARGET",
-      "blocking": "gap",
-      "declarationId": null
+      "status": "DECLARED",
+      "blocking": null,
+      "producedAs": {},
+      "declarationId": "ECONOMICS",
+      "declarationIds": [
+        "ECONOMICS"
+      ]
     },
     {
       "id": "EC-05",
@@ -102,7 +121,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "PRESENCE"
+      "producedAs": {},
+      "declarationId": "PRESENCE",
+      "declarationIds": [
+        "PRESENCE"
+      ]
     },
     {
       "id": "EC-06",
@@ -122,7 +145,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "BRAND"
+      "producedAs": {},
+      "declarationId": "BRAND",
+      "declarationIds": [
+        "BRAND"
+      ]
     },
     {
       "id": "EC-07",
@@ -142,7 +169,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "CONTENT_CALENDAR"
+      "producedAs": {},
+      "declarationId": "CONTENT_CALENDAR",
+      "declarationIds": [
+        "CONTENT_CALENDAR"
+      ]
     },
     {
       "id": "EC-08",
@@ -162,7 +193,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "COPY"
+      "producedAs": {},
+      "declarationId": "COPY",
+      "declarationIds": [
+        "COPY"
+      ]
     },
     {
       "id": "EC-09",
@@ -182,7 +217,9 @@
       "phase": "1 text; video 2",
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-10",
@@ -203,7 +240,9 @@
       "phase": "1",
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-11",
@@ -222,7 +261,9 @@
       "phase": "2 and 3 (T9)",
       "status": "TARGET",
       "blocking": "none",
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-12",
@@ -239,7 +280,9 @@
       "phase": "1 sandbox",
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-13",
@@ -260,7 +303,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "CAMPAIGN"
+      "producedAs": {},
+      "declarationId": "CAMPAIGN",
+      "declarationIds": [
+        "CAMPAIGN"
+      ]
     },
     {
       "id": "EC-14",
@@ -280,7 +327,9 @@
       "phase": "3",
       "status": "TARGET",
       "blocking": "`AD_BOOST` UNAVAILABLE",
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-15",
@@ -300,7 +349,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "SEARCH_AND_ANSWERS"
+      "producedAs": {},
+      "declarationId": "SEARCH_AND_ANSWERS",
+      "declarationIds": [
+        "SEARCH_AND_ANSWERS"
+      ]
     },
     {
       "id": "EC-16",
@@ -320,7 +373,11 @@
       "phase": "1; site write phase 3",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "WEBSITE"
+      "producedAs": {},
+      "declarationId": "WEBSITE",
+      "declarationIds": [
+        "WEBSITE"
+      ]
     },
     {
       "id": "EC-17",
@@ -338,9 +395,17 @@
       "maxAutonomy": "A1; A2 reply when executor on",
       "today": "skills exist; reply executor flag",
       "phase": "1; 2",
-      "status": "PHASE_1_PENDING_DECLARATION",
+      "status": "DECLARED",
       "blocking": null,
-      "declarationId": null
+      "producedAs": {
+        "LEAD_REPLY_DRAFT": "CUSTOMER_MESSAGE_DRAFT",
+        "LEAD_TRANSITION_PROPOSAL": "LEAD_STATE_MOVE"
+      },
+      "declarationId": "LEADS",
+      "declarationIds": [
+        "LEADS",
+        "LEAD_QUALIFICATION"
+      ]
     },
     {
       "id": "EC-18",
@@ -360,7 +425,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "CONVERSION"
+      "producedAs": {},
+      "declarationId": "CONVERSION",
+      "declarationIds": [
+        "CONVERSION"
+      ]
     },
     {
       "id": "EC-19",
@@ -380,7 +449,11 @@
       "phase": "1; 2",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "LIFECYCLE"
+      "producedAs": {},
+      "declarationId": "LIFECYCLE",
+      "declarationIds": [
+        "LIFECYCLE"
+      ]
     },
     {
       "id": "EC-20",
@@ -400,7 +473,11 @@
       "phase": "1; 2",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "REPUTATION"
+      "producedAs": {},
+      "declarationId": "REPUTATION",
+      "declarationIds": [
+        "REPUTATION"
+      ]
     },
     {
       "id": "EC-21",
@@ -420,7 +497,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "REFERRAL"
+      "producedAs": {},
+      "declarationId": "REFERRAL",
+      "declarationIds": [
+        "REFERRAL"
+      ]
     },
     {
       "id": "EC-22",
@@ -440,7 +521,9 @@
       "phase": "1",
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-23",
@@ -451,6 +534,7 @@
       ],
       "output": "experiment brief (new payload type), PREDICTION_RANGE",
       "outputPayloadTypes": [
+        "EXPERIMENT_BRIEF",
         "PREDICTION_RANGE"
       ],
       "newPayloadType": true,
@@ -459,7 +543,9 @@
       "phase": "1",
       "status": "TARGET",
       "blocking": "gap",
-      "declarationId": null
+      "producedAs": {},
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-24",
@@ -481,7 +567,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "REVIEW_AND_IMPROVE"
+      "producedAs": {},
+      "declarationId": "REVIEW_AND_IMPROVE",
+      "declarationIds": [
+        "REVIEW_AND_IMPROVE"
+      ]
     },
     {
       "id": "EC-25",
@@ -500,7 +590,11 @@
       "phase": "1",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "OFFER"
+      "producedAs": {},
+      "declarationId": "OFFER",
+      "declarationIds": [
+        "OFFER"
+      ]
     },
     {
       "id": "EC-26",
@@ -520,7 +614,11 @@
       "phase": "1; 3",
       "status": "DECLARED",
       "blocking": null,
-      "declarationId": "BOOKING"
+      "producedAs": {},
+      "declarationId": "BOOKING",
+      "declarationIds": [
+        "BOOKING"
+      ]
     }
   ]
 }

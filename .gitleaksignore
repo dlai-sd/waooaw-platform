@@ -26,3 +26,7 @@ e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc
 e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228IndustryKnowledgeTests.cs:generic-api-key:119
 e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228OwnerMemoryTests.cs:generic-api-key:22
 e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc228ProactiveEngagementTests.cs:generic-api-key:118
+# WC-229: synthetic context keys (for example fedcba9876543210fedcba98) in the recorded wire exchange fixtures of the engagement-context tests; identifiers, not credentials.
+9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
+9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131

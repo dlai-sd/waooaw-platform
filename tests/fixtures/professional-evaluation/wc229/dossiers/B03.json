@@ -1,0 +1,36 @@
+{
+  "id": "B03",
+  "description": "Driver-only synthetic salon: the owner has not said what the business can serve",
+  "facts": [
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 40
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 50
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 10
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

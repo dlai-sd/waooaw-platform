@@ -12,6 +12,9 @@ public interface IInboxStore
 {
     Task<ContactRecord?> GetContactAsync(InboxScope scope, Guid contactId, CancellationToken ct);
 
+    /// <summary>Every contact of the relationship, oldest first. Used to build audience segments; nothing about another relationship is ever returned.</summary>
+    Task<IReadOnlyList<ContactRecord>> ListContactsAsync(InboxScope scope, CancellationToken ct);
+
     Task<ContactRecord?> FindContactByIdentityAsync(
         InboxScope scope,
         string channel,

@@ -71,16 +71,16 @@
   },
   {
    "path": "src/billing-engine/config.py",
-   "sha": "0ffaca372942474e",
-   "lines": 100,
+   "sha": "de022389c892d690",
+   "lines": 103,
    "symbols": [
     "class Settings:15"
    ]
   },
   {
    "path": "src/billing-engine/customer_billing_routes.py",
-   "sha": "c3d47262693f3b36",
-   "lines": 508,
+   "sha": "b3c5d96d23000263",
+   "lines": 521,
    "symbols": [
     "class _Strict:73",
     "class ConsequenceRequest:77",
@@ -89,12 +89,12 @@
     "def _plan:100",
     "def policy_rules:111",
     "class CustomerBilling:122",
-    "def get_customer_billing:457",
-    "def configure_customer_billing:461",
-    "def _bound:469",
-    "def _tenant:486",
-    "def get_customer_billing_summary:494",
-    "def preview_customer_lifecycle:500"
+    "def get_customer_billing:470",
+    "def configure_customer_billing:474",
+    "def _bound:482",
+    "def _tenant:499",
+    "def get_customer_billing_summary:507",
+    "def preview_customer_lifecycle:513"
    ]
   },
   {
@@ -399,18 +399,37 @@
   },
   {
    "path": "src/billing-engine/meter/allowance_service.py",
-   "sha": "df3063f785ef43b3",
-   "lines": 622,
+   "sha": "d1a4cb0da286c00c",
+   "lines": 753,
    "symbols": [
     "def canonical_digest:36",
     "def _setting:40",
     "def reservation_expiry_enabled:48",
     "def reservation_hold_minutes:53",
-    "class AllowanceIdentity:59",
-    "class AllowanceReceipt:76",
-    "class AllowanceConflict:88",
-    "class AllowanceDenied:92",
-    "class OfferingAllowanceService:96"
+    "def period_cost_cap_enforced:58",
+    "def uncertain_exposure_held:63",
+    "class AllowanceIdentity:70",
+    "class AllowanceReceipt:87",
+    "class AllowanceConflict:99",
+    "class AllowanceDenied:103",
+    "class OfferingAllowanceService:107"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/capacity_state.py",
+   "sha": "ce0e2d1b4def7cc5",
+   "lines": 137,
+   "symbols": [
+    "class Reservation:22",
+    "def exposure_paise:29",
+    "def excess_paise:33",
+    "def open_reservation:37",
+    "def record_partial:43",
+    "def expire_unknown:54",
+    "def settle:59",
+    "def total_exposure_paise:69",
+    "def gst_split_paise:73",
+    "class Lot:80"
    ]
   },
   {
@@ -450,6 +469,20 @@
    ]
   },
   {
+   "path": "src/billing-engine/meter/period_cost_cap.py",
+   "sha": "46c7f6a602ac0dd5",
+   "lines": 134,
+   "symbols": [
+    "class CapEntry:27",
+    "def share_paise:35",
+    "def subscription_entry:40",
+    "def top_up_recognition_entry:50",
+    "def refund_entry:58",
+    "def sync_period_cap:65",
+    "def record_entry:114"
+   ]
+  },
+  {
    "path": "src/billing-engine/meter/proactive_messages.py",
    "sha": "196e50f4ab538d0b",
    "lines": 142,
@@ -462,10 +495,10 @@
   },
   {
    "path": "src/billing-engine/meter/reservation_sweeper.py",
-   "sha": "22c4b2ccca948a05",
-   "lines": 89,
+   "sha": "9dc5b82b079f8b94",
+   "lines": 131,
    "symbols": [
-    "class ReservationSweeper:18"
+    "class ReservationSweeper:20"
    ]
   },
   {
@@ -609,29 +642,30 @@
   },
   {
    "path": "src/billing-engine/payment/lifecycle.py",
-   "sha": "a59d75e93766b87d",
-   "lines": 1348,
+   "sha": "90605b8caf54449a",
+   "lines": 1464,
    "symbols": [
-    "class LifecycleError:74",
-    "class RateSource:81",
-    "class RefundClient:85",
-    "class OrderClient:89",
-    "class PackageSource:93",
-    "def _stmt:106",
-    "class ResolvedPackage:114",
-    "class RelationshipPeriod:120",
-    "class LifecycleOutcome:136",
-    "class RenewalQuote:147",
-    "class PackageResolver:155",
-    "def effective_policy:194",
-    "def period_credit_paise:199",
-    "def _recipe_threads:205",
-    "class PeriodStore:209",
-    "class PeriodMarks:374",
-    "class BillingAdjustments:482",
-    "class PeriodCreditService:773",
-    "class LifecycleService:840",
-    "def credit_paid_period:1297"
+    "class LifecycleError:77",
+    "class RateSource:84",
+    "class RefundClient:88",
+    "class OrderClient:92",
+    "class PackageSource:96",
+    "def _stmt:109",
+    "class ResolvedPackage:117",
+    "class RelationshipPeriod:123",
+    "class LifecycleOutcome:139",
+    "class RenewalQuote:150",
+    "class PackageResolver:158",
+    "def effective_policy:197",
+    "def period_credit_paise:202",
+    "def _recipe_threads:208",
+    "class PeriodStore:212",
+    "class PeriodRuleMarks:403",
+    "class PeriodMarks:447",
+    "class BillingAdjustments:555",
+    "class PeriodCreditService:846",
+    "class LifecycleService:913",
+    "def credit_paid_period:1413"
    ]
   },
   {
@@ -640,6 +674,17 @@
    "lines": 53,
    "symbols": [
     "def run_lifecycle_sweep:23"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/lifecycle_migration.py",
+   "sha": "64dbae7c8efed415",
+   "lines": 85,
+   "symbols": [
+    "class PendingTermination:22",
+    "class MigrationOffer:31",
+    "def pending_under_old_rule:38",
+    "def offer_for:77"
    ]
   },
   {
@@ -749,6 +794,17 @@
    ]
   },
   {
+   "path": "src/billing-engine/payment/platform_suspension.py",
+   "sha": "fc92be2e9a27d036",
+   "lines": 147,
+   "symbols": [
+    "class SuspensionWindow:30",
+    "def windows_from_events:36",
+    "def credit_due_paise:53",
+    "class PlatformSuspensionStore:91"
+   ]
+  },
+  {
    "path": "src/billing-engine/payment/price_protection.py",
    "sha": "cd64ebe2848e0643",
    "lines": 168,
@@ -760,17 +816,18 @@
   },
   {
    "path": "src/billing-engine/payment/prorata.py",
-   "sha": "0fd4b06d16e6b9c6",
-   "lines": 107,
+   "sha": "309aff5e9d3e9b17",
+   "lines": 130,
    "symbols": [
     "def remaining_seconds:21",
     "def period_seconds:31",
-    "def allocate_by_weight:35",
-    "def component_fee_shares:50",
-    "def prorated_share:59",
-    "def refund_fee_paise:66",
-    "def upgrade_fee_difference_paise:86",
-    "def prorated_component_quantity:102"
+    "def platform_suspension_credit_paise:38",
+    "def allocate_by_weight:58",
+    "def component_fee_shares:73",
+    "def prorated_share:82",
+    "def refund_fee_paise:89",
+    "def upgrade_fee_difference_paise:109",
+    "def prorated_component_quantity:125"
    ]
   },
   {
@@ -842,6 +899,17 @@
     "def _amount_of:1471",
     "def _optional_uuid:1476",
     "def activate_bypass:1486"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/topup_lifecycle.py",
+   "sha": "edea607a78f28d7b",
+   "lines": 49,
+   "symbols": [
+    "class TopUpTermination:21",
+    "def carried_over:27",
+    "def unused_units:32",
+    "def terminate_topups:36"
    ]
   },
   {
@@ -3804,6 +3872,225 @@
    ]
   },
   {
+   "path": "tests/billing-engine/test_wc229_capacity_state.py",
+   "sha": "a73bbc4b39e06f63",
+   "lines": 69,
+   "symbols": [
+    "def test_ct_f19_overrun_expiry_and_late_settlement_never_double_count:19",
+    "def test_ct_f18_rounding_residual_goes_to_the_refund_side_once_and_replay_changes_nothing:34",
+    "def test_ct_f18_multi_period_increments_telescope_and_gst_is_excluded:44",
+    "def test_ct_f18_partial_refund_then_close_out_accounts_for_every_paisa:54",
+    "def test_ct_f18_a_reservation_before_consumption_uses_an_earmark_equal_to_the_later_cap_increment:63"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_p68_postgres_spike.py",
+   "sha": "43a925d01d0c664c",
+   "lines": 203,
+   "symbols": [
+    "def _url:19",
+    "def db:27",
+    "def _pool:40",
+    "def _call:45",
+    "def _parallel:58",
+    "def _one:74",
+    "def test_ct_c01_weighted_reserve_and_settle_consume_exactly_the_weight_and_the_pool_never_goes_negative:80",
+    "def test_ct_c02_fifty_concurrent_reserves_succeed_exactly_for_the_fitting_number:90",
+    "def test_ct_c03_concurrent_replay_of_one_step_reserves_once:98",
+    "def test_ct_c04_the_period_cost_cap_is_enforced_atomically_under_concurrency:105",
+    "def test_ct_c05_partial_settlement_frees_the_remainder_and_replay_adds_nothing:113",
+    "def test_ct_c06_uncertain_exposure_stays_inside_the_cap_and_blocks_further_reserves_until_resolved:123",
+    "def test_ct_c07_late_success_restores_held_units_once_records_the_actual_cost_once_and_keeps_exposure_under_concurrency:132",
+    "def test_ct_c10_a_write_off_restores_the_units_once_and_a_late_success_after_it_records_cost_without_a_second_restore:147",
+    "def test_ct_c11_settled_chargeable_work_never_takes_the_late_success_restore_path:159",
+    "def test_ct_c08_restore_returns_the_units_once_and_leaves_the_settlement_event_unchanged:168",
+    "def test_ct_c09_the_database_refuses_a_direct_over_allocation_and_a_mixed_storm_keeps_every_invariant:177",
+    "def _one_row:199"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_p68_spike.py",
+   "sha": "6cc4b68b0e9cc512",
+   "lines": 118,
+   "symbols": [
+    "def test_ct_c01_weighted_reserve_and_settle_consume_exactly_the_weight_and_the_pool_never_goes_negative:18",
+    "def test_ct_c02_concurrent_reserves_succeed_exactly_for_the_fitting_number_and_replay_changes_nothing:29",
+    "def test_ct_c03_partial_completion_frees_the_remainder_and_records_the_work_state_and_cost_events:53",
+    "def test_ct_c04_an_unknown_outcome_keeps_units_and_exposure_committed_and_nothing_is_retried_blindly:62",
+    "def test_ct_c05_a_late_success_is_one_late_settlement_absorbed_by_the_platform_and_not_charged_to_the_allocation:72",
+    "def test_ct_c06_a_defect_rejection_restores_units_once_and_leaves_the_settlement_unchanged:84",
+    "def test_ct_c07_a_reserve_that_would_breach_the_period_cost_cap_is_refused_before_any_provider_call:95",
+    "def test_ct_c08_two_activities_of_one_component_reserve_under_distinct_step_identities_with_idempotent_replay:103",
+    "def test_ct_c09_production_cannot_draw_on_the_funded_continuity_component:111"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_period_cost_cap.py",
+   "sha": "4fdba36041a66eb3",
+   "lines": 116,
+   "symbols": [
+    "def test_a_subscription_period_cap_is_the_share_of_the_net_amount_not_the_gross:19",
+    "def test_a_refund_reverses_exactly_the_share_it_was_granted:25",
+    "def test_a_top_up_recognises_by_cumulative_flooring_and_a_replayed_consumption_adds_nothing:31",
+    "def test_a_period_that_cannot_be_named_or_a_zero_payment_writes_no_entry:42",
+    "class _Result:49",
+    "class _Session:57",
+    "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:73",
+    "def test_over_any_sequence_of_payments_and_refunds_the_cap_never_exceeds_the_floor_share_of_the_net_actually_kept:92"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
+   "sha": "aa15ae9305ca3250",
+   "lines": 557,
+   "symbols": [
+    "def world:34",
+    "def cap:43",
+    "def test_a_period_with_no_cap_entries_is_refused_never_unlimited:65",
+    "def test_concurrent_reservations_of_different_digests_cannot_each_pass_on_a_stale_total:79",
+    "def test_a_settled_reservation_counts_its_actual_so_the_unused_part_is_free_again:103",
+    "def test_an_expired_reservation_keeps_its_exposure_until_a_late_settlement_records_the_actual:125",
+    "def test_with_the_cap_not_enforced_the_reserve_behaves_as_before:154",
+    "def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time:169",
+    "def _period:213",
+    "def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_refunds_and_only_when_switched_on:233",
+    "def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_call_no_reserve_or_settle:279",
+    "def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a_conflicting_replay_is_refused:348",
+    "def add_component:394",
+    "def test_when_the_conversation_allocation_is_spent_the_continuity_component_serves_and_the_customer_allocation_is_never_touched:440",
+    "def test_the_period_cost_cap_still_binds_the_continuity_component:501",
+    "def test_settling_an_overrun_a_cap_change_and_a_refund_never_lower_what_the_customer_bought:521"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_wc230_migrations_postgres.py",
+   "sha": "3305b01d6a4de358",
+   "lines": 185,
+   "symbols": [
+    "def cursor:20",
+    "def cap:33",
+    "def attempt:43",
+    "def test_a_cap_entry_is_written_once_by_event_id_and_the_application_role_cannot_rewrite_or_remove_it:54",
+    "def test_the_cap_is_the_sum_of_entries_so_a_refund_lowers_it_and_a_bad_source_or_period_is_refused:81",
+    "def test_a_period_is_marked_with_its_rule_version_once_and_the_mark_cannot_be_changed:113",
+    "def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_reservation_and_are_append_only:129",
+    "def suspension:157",
+    "def test_a_platform_suspension_is_recorded_once_per_event_with_its_evidence_and_can_be_neither_rewritten_nor_removed:170"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_lifecycle_postgres.py",
+   "sha": "180546d750f10277",
+   "lines": 257,
+   "symbols": [
+    "def _asyncpg_url:27",
+    "def _run:32",
+    "class Clock:52",
+    "def _start:60",
+    "def test_immediate_termination_refunds_the_unused_fee_once_on_the_real_schema:81",
+    "def test_keeping_to_the_period_end_is_an_explicit_election_with_no_refund_and_no_termination:104",
+    "def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_credits_nothing_more:117",
+    "def test_pausing_credits_the_unused_part_once_resuming_is_pending_until_the_window_ends_and_a_repeated_pause_credits_nothing:147",
+    "def test_the_rollback_fence_marks_the_rule_in_the_real_append_only_table_and_a_switched_off_setting_does_not_reinterpret_it:173",
+    "def test_an_election_to_keep_service_stands_against_a_later_immediate_request_on_the_real_schema:203",
+    "def test_platform_suspension_events_are_recorded_once_and_the_credit_due_is_read_from_them_without_issuing_anything:223"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_migration.py",
+   "sha": "43b4ce896502f14c",
+   "lines": 105,
+   "symbols": [
+    "class _Clock:30",
+    "def env:39",
+    "def _service:49",
+    "def _counts:60",
+    "def test_a_termination_scheduled_under_the_old_rule_is_selected_and_its_end_is_kept:68",
+    "def test_the_selection_writes_nothing_and_a_completed_termination_is_not_selected:81",
+    "def test_the_election_is_offered_only_when_it_has_been_cleared:96"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_platform_suspension_credit.py",
+   "sha": "7d7947785f17a8ab",
+   "lines": 34,
+   "symbols": [
+    "def test_nothing_is_credited_for_a_suspension_of_24_hours_or_less:16",
+    "def test_the_credit_is_the_pro_rata_fee_of_the_time_beyond_the_first_24_hours_to_the_second:22",
+    "def test_only_the_part_inside_the_period_counts_and_the_credit_never_exceeds_the_fee_not_already_refunded:29"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_rule_fence.py",
+   "sha": "998a4bf4d6be9ce4",
+   "lines": 110,
+   "symbols": [
+    "class _Clock:32",
+    "def env:41",
+    "def _service:60",
+    "def _mark:72",
+    "def test_an_election_to_keep_service_to_the_period_end_is_not_overridden_by_a_repeated_immediate_request:79",
+    "def test_an_immediate_termination_is_marked_and_a_rollback_does_not_refund_or_change_it_again:93",
+    "def test_with_the_fence_off_nothing_is_marked_and_the_delivered_behaviour_is_unchanged:106"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_skill_removal.py",
+   "sha": "d8559297fad634c8",
+   "lines": 88,
+   "symbols": [
+    "class _Clock:31",
+    "def env:40",
+    "def _service:50",
+    "def test_wc230_t08_removing_a_skill_stops_billing_at_once_with_a_pro_rata_credit:62",
+    "def test_wc230_t08b_the_delivered_next_period_downgrade_stays_when_the_setting_is_off:82"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_suspension.py",
+   "sha": "1c8415b1523ffa6e",
+   "lines": 69,
+   "symbols": [
+    "def event:16",
+    "def test_a_suspension_inside_the_free_day_earns_nothing_and_a_longer_one_is_credited_for_the_time_beyond_it_to_the_second:20",
+    "def test_a_running_suspension_counts_up_to_the_moment_asked_and_an_end_with_no_start_is_reported_not_guessed:28",
+    "def test_several_suspensions_share_one_free_day_over_the_period_and_never_exceed_the_unrefunded_fee:38",
+    "def test_t18_allowance_mode_is_validated_and_cumulative_counts_overlap_once:51"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_termination.py",
+   "sha": "8a728fc8ef4a8fc1",
+   "lines": 159,
+   "symbols": [
+    "class _Clock:39",
+    "def env:48",
+    "def _service:58",
+    "def _period:69",
+    "def _expected_refund:73",
+    "def test_wc230_t01_immediate_termination_refunds_the_unused_fee_to_the_second:82",
+    "def test_wc230_t22_boundaries_refund_everything_at_the_period_start_and_almost_nothing_at_the_end:91",
+    "def test_wc230_t22b_one_second_before_the_period_end_rounds_half_up_once:97",
+    "def test_wc230_t04_continuing_to_the_period_end_is_an_explicit_election_with_no_refund:105",
+    "def test_wc230_t02_a_repeated_termination_refunds_nothing_more:115",
+    "def test_the_delivered_period_end_rule_stays_when_the_setting_is_off:126",
+    "def test_wc230_t06_an_unredeemed_pause_credit_is_refunded_as_money_at_termination:133",
+    "def test_wc230_t17_suspension_expires_only_the_period_allowance_and_never_a_paid_fee:147"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_topup_lifecycle.py",
+   "sha": "8e0038ea9c27e8c9",
+   "lines": 47,
+   "symbols": [
+    "def lots:9",
+    "def test_t10_a_renewal_leaves_every_open_topup_lot_untouched:13",
+    "def test_t10_termination_refunds_the_unused_part_in_proportion_and_recognised_plus_refunded_is_the_net_paid_exactly:23",
+    "def test_t16_consumed_capacity_is_not_refunded_and_a_fully_consumed_lot_refunds_nothing:35",
+    "def test_a_replayed_termination_and_a_closed_lot_refund_nothing_again:42"
+   ]
+  },
+  {
    "path": "tests/billing-engine/test_whatsapp_notifier.py",
    "sha": "49624bdec4c7108c",
    "lines": 275,
@@ -3918,6 +4205,16 @@
     "class _Transaction:64",
     "class StubCustomerBilling:79",
     "class StubStore:93"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc229_pool_spike.py",
+   "sha": "49ed1b6830e38ce5",
+   "lines": 106,
+   "symbols": [
+    "class RefusedError:16",
+    "class Receipt:23",
+    "class Pool:32"
    ]
   },
   {

@@ -37,8 +37,16 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
-from intelligence.learning import citable_ids, learned_from_check, lessons_from_ledger, verified_citations
-from intelligence.loop import DigestingModel, build_employed_planner, eligible_capabilities, employed_wake, run_employed_turn
+from intelligence.lesson_assessment import served_learning
+from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_with_standing, verified_citations
+from intelligence.loop import (
+    DigestingModel,
+    build_employed_planner,
+    eligible_capabilities,
+    employed_event_wake,
+    employed_wake,
+    run_employed_turn,
+)
 from intelligence.policy_check_adapter import PolicyToolCheck
 from intelligence.reasoning_contract import ReasoningRequestBuilder, TurnInputs
 from intelligence.semantic_classifier import GUARD_LAYER, ModelSemanticClassifier
@@ -58,6 +66,7 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    observation_record_from_snapshot,
     pending_from_snapshot,
     scoped_verified_from_snapshot,
     skill_readiness_from_snapshot,
@@ -136,7 +145,9 @@ class LayerPins:
             reasoner_goal_driven=pin("EMPLOYED_REASONER_GOALS_PIN", None),
             guard_goal_driven=pin("EMPLOYED_GUARD_GOALS_PIN", None),
             figure_aware=tuple(
-                item for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(",")) if _PIN.fullmatch(item)
+                item
+                for item in (part.strip() for part in environ.get("EMPLOYED_REASONER_FIGURES_PINS", "").split(","))
+                if _PIN.fullmatch(item)
             ),
         )
 
@@ -421,6 +432,7 @@ class EmployedLoopRuntime:
         lessons: list[dict[str, Any]] = []
         outcomes: list[Mapping[str, Any]] = []
         unavailable: list[str] = []
+        withheld_by_standing = 0
         if ledger_answer is not None:
             for skill in sorted({item.skill_id for item in self._declaration.capabilities.values()}):
                 try:
@@ -431,7 +443,9 @@ class EmployedLoopRuntime:
                     if "LEDGER" not in unavailable:
                         unavailable.append("LEDGER")
                     continue
-                lessons.extend(lessons_from_ledger(answer, relationship_id, skill))
+                standing_kept, held_back = lessons_with_standing(answer, relationship_id, skill, now)
+                lessons.extend(standing_kept)
+                withheld_by_standing += len(held_back)
                 outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
         if context_entries is not None:
             try:
@@ -439,6 +453,14 @@ class EmployedLoopRuntime:
             except Exception:
                 snapshot = {}
             inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
+        # Only a lesson learned under an active goal may change the next work; none is applied by assumption (WC229-R022).
+        if withheld_by_standing:
+            unavailable.append("LESSONS_WITHHELD")
+        lessons, not_applicable = applicable_to_goals(lessons, inputs.goals)
+        if not_applicable:
+            unavailable.append("LESSONS_NOT_APPLICABLE")
+        # What happened when a lesson was applied before reaches the reasoner as one closed word; the raw application facts do not.
+        lessons = [_with_learning(lesson) for lesson in lessons]
         return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
 
     def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:
@@ -722,8 +744,15 @@ class EmployedLoopRuntime:
         port.use_inputs(inputs)
         return inputs
 
-    def run(self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any) -> EmployedOutcome:
-        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give."""
+    def run(
+        self, body: Any, reservation: ReasoningReservation, execution_id: UUID, now: Any, trigger: tuple[str, str] | None = None
+    ) -> EmployedOutcome:
+        """One employed turn on a worker thread. Raises LoopOff when the loop is off for the turn or has no owner words to give.
+
+        `trigger` is (kind, record id) for reasoning that something other than an owner turn started (a scheduled observation, an execution result, a business event, learned
+        evidence): the same loop, the same governance, the same reservation, no second engine. There are no owner words to answer, so the outcome carries no conversational
+        line: what the professional concludes reaches the owner only through the governed channels (a proposal for approval, or a notice the platform sends under the owner's
+        consent and mute)."""
         if not self.enabled():
             raise LoopOff("PROFESSIONAL_LOOP_SWITCH_OFF")
         mandate = body.operational_mandate
@@ -880,6 +909,9 @@ class EmployedLoopRuntime:
                 lambda: self._expertise_refusals(inputs, domain), lambda: self._expertise_unclear(inputs, domain)
             )
             executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
+        if executor is not None and hasattr(executor, "use_inputs"):
+            observed_record = observation_record_from_snapshot(served, now)
+            executor.use_inputs(None if observed_record is None else (lambda: {"observationRecord": observed_record}))
         if self._work_checks is not None:
             port.use_figures(self._work_checks.figures if figure_aware else None)
         verify = self._verify
@@ -906,12 +938,16 @@ class EmployedLoopRuntime:
             ),
             salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
-        wake = employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+        wake = (
+            employed_wake(str(execution_id), relationship_id, now, owner_said, language, mode=reservation.mode)
+            if trigger is None
+            else employed_event_wake(trigger[0], trigger[1], relationship_id, now, language)
+        )
         result = asyncio.run(run_employed_turn(planner, wake, port, UUID(turn.tenant_id), UUID(relationship_id)))
-        lines = tuple(line["text"] for line in result.owner_lines if line.get("text"))
-        if not lines:
+        lines = tuple(line["text"] for line in result.owner_lines if line.get("text")) if trigger is None else ()
+        if not lines and trigger is None:
             lines = self._holding(result, wake)
-        if not lines:
+        if not lines and trigger is None:
             raise LoopOff("NO_OWNER_WORDS")
         binding = binding_from_envelope(
             getattr(body, "binding", None),
@@ -942,7 +978,7 @@ class EmployedLoopRuntime:
             language=wake.language,
             script=wake.script,
         )
-        lines = (*lines, *(item.line for item in verdicts.values()))
+        lines = (*lines, *(item.line for item in verdicts.values())) if trigger is None else ()
         records = []
         for record, contributing in zip(result.records, versions, strict=True):
             decision = record.get("decision") or {}
@@ -960,6 +996,9 @@ class EmployedLoopRuntime:
                 discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
+            built["reservation"]["engagementMode"] = (
+                reservation.mode
+            )  # decision trace: the mode the turn ran in (ADR-074 Amendment 1 decision 6)
             log_turn(built, METRICS)
             records.append(built)
         logger.info(
@@ -1086,6 +1125,15 @@ def _supporting_text(inputs: TurnInputs) -> list[str]:
 
 def lines_text(lines: Sequence[str]) -> str:
     return "\n\n".join(lines)
+
+
+def _with_learning(lesson: Mapping[str, Any]) -> dict[str, Any]:
+    """The lesson as the reasoner sees it: how far it has been (stage) and what applying it did (a verdict word, only once it was applied); never the raw facts."""
+    learning = served_learning(lesson)
+    seen = {key: value for key, value in lesson.items() if key != "applications"}
+    if learning["verdict"] is not None:
+        seen["appliedBefore"] = learning["verdict"]
+    return {**seen, "learningStage": learning["stage"]}
 
 
 __all__ = [

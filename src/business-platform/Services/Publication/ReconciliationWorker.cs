@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P3.2 (WC229-R015: an ambiguous publish is reconciled before any retry and the receipt binds the approved digest)
 // Implements: architecture/reference/components/dma-group-g-executors-build-pack.md §6, §7 (ReconciliationWorker; WC217-R008, WC217-R012, WC217-R014)
 // Constitutional basis: C-001, C-005, C-023, C-059, C-062, C-063
 

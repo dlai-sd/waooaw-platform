@@ -24,6 +24,7 @@ Score ten maturity dimensions from evidence only, and say what to fix first.
 - `PUBLIC_ENRICHMENT`: the platform gathers public facts about the business. You write nothing here; what it returns arrives later as evidence lines.
 - `ASSESS_MATURITY`: score the dimensions the evidence supports, write the summary and propose fixes, each with a lift range.
 - `REFRESH_MATURITY`: repeat the assessment on the newer evidence, say which dimensions moved, and say "not enough data" where the evidence is too thin to compare.
+- `DIAGNOSE_BOTTLENECK`: the platform computes this from the owner's stated figures without a model: where the business is held back (capacity, funnel or a missing figure) and whether more customers could be served. You write nothing here.
 
 ## OUTPUT CONTRACT
 Return JSON only:

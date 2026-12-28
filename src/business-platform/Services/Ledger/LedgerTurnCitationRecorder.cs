@@ -17,27 +17,57 @@ namespace Waooaw.BusinessPlatform.Services.Ledger;
 public sealed class LedgerTurnCitationRecorder(
     ImprovementLedgerService ledger,
     ILedgerStore store,
-    IConfiguration configuration
+    IConfiguration configuration,
+    TimeProvider? clock = null
 ) : ITurnCitationRecorder
 {
     private const int MaximumCitations = 50;
+    private readonly TimeProvider timeProvider = clock ?? TimeProvider.System;
 
-    public async Task RecordAsync(Guid tenantId, Guid relationshipId, JsonElement turnRecord, CancellationToken ct)
+    public async Task RecordAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        JsonElement turnRecord,
+        CancellationToken ct
+    )
     {
-        if (!CorrectionDeliverySwitches.On(configuration))
-            return;
         var cited = LessonIds(turnRecord);
         if (cited.Count == 0)
             return;
         var scope = new LedgerScope(tenantId, relationshipId);
+        // The application record is the ledger's own learning evidence and is written at proposal time whatever the correction-delivery switch says (WC229-R047).
+        if (WorkRef(turnRecord) is { } workRef)
+            await store.AddLessonApplicationsAsync(
+                scope,
+                cited.ToArray(),
+                workRef,
+                timeProvider.GetUtcNow(),
+                ct
+            );
+        if (!CorrectionDeliverySwitches.On(configuration))
+            return;
         var reconciliations = (await store.LessonsForExportAsync(scope, ct))
-            .Where(lesson => cited.Contains(lesson.LessonId) && lesson.CreatedFromReconciliationId is not null)
+            .Where(lesson =>
+                cited.Contains(lesson.LessonId) && lesson.CreatedFromReconciliationId is not null
+            )
             .Select(lesson => lesson.CreatedFromReconciliationId!)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         if (reconciliations.Length > 0)
             await ledger.RecordFiguresShownAsync(scope, relationshipId, reconciliations, ct);
     }
+
+    /// <summary>The work a turn record is about: its run and step, the same pair the planner state is stored under.</summary>
+    public static string? WorkRef(JsonElement turnRecord) =>
+        turnRecord.ValueKind == JsonValueKind.Object
+        && turnRecord.TryGetProperty("runId", out var run)
+        && run.ValueKind == JsonValueKind.String
+        && run.GetString() is { Length: > 0 and <= 100 } runId
+        && turnRecord.TryGetProperty("stepIndex", out var step)
+        && step.ValueKind == JsonValueKind.Number
+        && step.TryGetInt32(out var index)
+            ? $"{runId}:{index}"
+            : null;
 
     /// <summary>The lesson ids a turn record cites (`learnedFrom`); a correction citation or anything not shaped like a lesson id is ignored.</summary>
     public static IReadOnlySet<string> LessonIds(JsonElement turnRecord)

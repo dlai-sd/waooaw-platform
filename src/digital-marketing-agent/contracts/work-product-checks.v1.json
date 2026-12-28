@@ -5,6 +5,9 @@
     "figure.variable_cost": {"units": ["INR"], "meaning": "what one sale of the service or item costs the owner to deliver, from the owner's own words"},
     "figure.capacity_per_period": {"units": ["COUNT"], "meaning": "how many sales, bookings or visits the business can serve in the period of an offer, from the owner's own words"},
     "figure.approved_discount": {"units": ["INR", "PERCENT"], "meaning": "the largest discount the owner has approved, and whether it is an amount or a percentage"},
+    "figure.booked_per_period": {"units": ["COUNT"], "meaning": "how many of the sales, bookings or visits the business can serve in the period are already booked, from the owner's own words"},
+    "figure.funnel_enquiries": {"units": ["COUNT"], "meaning": "how many enquiries the business received in the period, from the owner's own words or the platform's own record"},
+    "figure.funnel_bookings": {"units": ["COUNT"], "meaning": "how many of those enquiries became a booking or sale in the same period, from the owner's own words or the platform's own record"},
     "figure.customer_spend_cap": {"units": ["INR"], "meaning": "the most the owner has said they will spend on promotion in the period"}
   },
   "checks": [
@@ -15,6 +18,69 @@
       "payloadType": "*",
       "outcome": "REFUSE",
       "code": "claim_refused_by_expertise"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_MISSING",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): a certification, a right to use something, a result, a comparison, a testimonial, a person's likeness or a minor's involvement is shown to the owner only with evidence (for the last three, a consent record)",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "MISSING",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_without_evidence"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_EXPIRED",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): evidence that is out of date supports nothing",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "EXPIRED",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_expired"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_WEAK",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): the owner's word alone does not support a certification, a right, a result or a comparison; a document, register entry, licence or observed record does",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "WEAK",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_weak"
+    },
+    {
+      "id": "LOCALISATION_CONTRADICTS_ASKED_LANGUAGE",
+      "source": "WC229-R027 (Founder decision 2026-12-28): the reasoner assesses language and meaning in the same turn as the draft; the platform refuses a draft whose own assessment contradicts the language asked for, says the meaning was not preserved, or names a script the text does not have",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "CONTRADICTS",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "outcome": "REFUSE",
+      "code": "language_content_mismatch"
+    },
+    {
+      "id": "LOCALISATION_UNTRANSLATED_CONTENT",
+      "source": "WC229-R027: untranslated segments named by the reasoner, mixed-language wording, or Latin words above the proposed share (a structural hint, not a judgement) hold the draft for the owner",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNTRANSLATED",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "latinTokenShare": 0.4,
+      "outcome": "HOLD",
+      "code": "untranslated_content"
+    },
+    {
+      "id": "LOCALISATION_NOT_ASSESSED",
+      "source": "WC229-R027: a draft in a language the owner asked for that carries no language and meaning assessment is disclosed as unassessed, never passed as verified; no extra inference is required for it",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNASSESSED",
+      "languages": ["hi", "mr"],
+      "outcome": "NOTE",
+      "code": "localisation_unassessed"
     },
     {
       "id": "BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK",
@@ -48,6 +114,17 @@
       "unit": "INR",
       "outcome": "HOLD",
       "code": "budget_without_known_spend_cap"
+    },
+    {
+      "id": "BOOST_PLAN_NEEDS_KNOWN_SPEND_CAP",
+      "necessity": "MANDATORY",
+      "source": "PAID_MEDIA_MANAGEMENT (WC229-R026): a boost plan names its cap as a share of the owner's own cap, so a share of a cap the owner has not stated is a share of nothing the platform can check; the design waits for the owner's cap and no spend is assumed",
+      "kind": "requiresFact",
+      "payloadType": "BOOST_PLAN",
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "boost_without_known_spend_cap"
     },
     {
       "id": "OFFER_VARIABLE_COST_UNKNOWN",

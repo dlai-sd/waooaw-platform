@@ -74,7 +74,10 @@ class Plan:
             "version": self.version,
             "pool": self.pool_units,
             "reserve": self.reserve_units,
-            "items": [[i.activity, i.units, i.capability, i.external_effect, i.experiment] for i in sorted(self.items, key=lambda x: x.activity)],
+            "items": [
+                [i.activity, i.units, i.capability, i.external_effect, i.experiment]
+                for i in sorted(self.items, key=lambda x: x.activity)
+            ],
         }
         return "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -83,7 +86,11 @@ def validate(plan: Plan, available: Collection[str], limits: Limits) -> list[str
     """Closed reasons the plan may not be shown; empty means it may. A capability not in `available` cannot be planned."""
     reasons: list[str] = []
     activities = [item.activity for item in plan.items]
-    if any(item.units <= 0 or item.units != int(item.units) for item in plan.items) or plan.pool_units <= 0 or plan.reserve_units < 0:
+    if (
+        any(item.units <= 0 or item.units != int(item.units) for item in plan.items)
+        or plan.pool_units <= 0
+        or plan.reserve_units < 0
+    ):
         reasons.append(INVALID_UNITS)
     if len(activities) != len(set(activities)):
         reasons.append(DUPLICATE_ACTIVITY)

@@ -30,6 +30,11 @@ export const pageRegistry: readonly PageRegistryEntry[] = [
     title: 'What I remember',
     description: 'What I remember about your business; correct or forget it.',
   },
+  {
+    route: '/relationships/[id]/corrections',
+    title: 'What I corrected',
+    description: 'The figures I corrected, why, and whether I told you.',
+  },
   { route: '/alerts', title: 'Alerts', description: 'What needs your attention now.' },
   { route: '/settings', title: 'Settings', description: 'Language, look and feel, and your preferences.' },
   { route: '/profile', title: 'Profile', description: 'Your name, contact details and business.' },

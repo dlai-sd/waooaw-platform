@@ -11,12 +11,32 @@ using Waooaw.BusinessPlatform.Infrastructure;
 
 namespace Waooaw.BusinessPlatform.Services;
 
+/// <summary>The authority an autonomous mandate cites: the revision of the customer's delegation, recorded by Business Platform and never by the runtime.</summary>
+public sealed record StandingAuthorityRef(Guid RelationshipId, int Revision)
+{
+    public string Reference => $"standing-authority:{RelationshipId:D}:{Revision}";
+}
+
+public interface IStandingMandateResolver
+{
+    Task<OperationalMandateV1> ResolveStandingAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        Guid dispatchId,
+        Guid constitutionalEvidenceId,
+        string skillId,
+        StandingAuthorityRef authority,
+        CancellationToken cancellationToken
+    );
+}
+
 public sealed class OperationalMandateResolver(
     IDbContextFactory<EmploymentRelationshipDbContext> relationshipFactory,
     ConversationSkillCatalogue? skillCatalogue = null,
     Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? admissionRefresher =
         null
-) : IOperationalMandateResolver
+) : IOperationalMandateResolver, IStandingMandateResolver
 {
     /// <summary>
     /// The Trial advisory profile (ADR-059 C.4). A Trial has no accepted contract, Decision Space, verified goal or
@@ -35,6 +55,28 @@ public sealed class OperationalMandateResolver(
     /// the mandate digest cannot depend on how a character is escaped (the runtime recomputes it from the same fields).
     /// </summary>
     public const string ConversationPurpose = "CONVERSATION_MESSAGE";
+
+    /// <summary>ADR-074 Amendment 2: the purpose of an autonomous turn under standing authority. Like the conversation purpose it is a fixed word, never caller text.</summary>
+    public const string StandingEventPurpose = "STANDING_EVENT_REASONING";
+
+    private static readonly string[] StandingActionPrefixes =
+    [
+        "READ_",
+        "RESEARCH_",
+        "PRESENT_",
+        "PROPOSE_",
+        "OBSERVE_",
+    ];
+
+    /// <summary>The actions standing authority can ever carry: reading and proposing, by their closed prefixes. Anything else an admitted skill declares (a tool use, a publication, a spend) is dropped.</summary>
+    internal static string[] StandingActions(IEnumerable<string> declared) =>
+        declared
+            .Where(action =>
+                StandingActionPrefixes.Any(prefix =>
+                    action.StartsWith(prefix, StringComparison.Ordinal)
+                )
+            )
+            .ToArray();
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -188,6 +230,43 @@ public sealed class OperationalMandateResolver(
         );
     }
 
+    /// <summary>
+    /// The mandate of an autonomous turn. The participant is the owner who delegated (recorded on the standing authority); the idempotency identity is the dispatch
+    /// id; the evidence is the Constitutional Engine record of the EMPLOYED_EVENT_TURN admission. Never for a Trial, which has no accepted contract to delegate under.
+    /// </summary>
+    public async Task<OperationalMandateV1> ResolveStandingAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        Guid dispatchId,
+        Guid constitutionalEvidenceId,
+        string skillId,
+        StandingAuthorityRef authority,
+        CancellationToken cancellationToken
+    )
+    {
+        if (constitutionalEvidenceId == Guid.Empty || dispatchId == Guid.Empty)
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.EvidenceMissing
+            );
+        await using var db = await relationshipFactory.CreateDbContextAsync(cancellationToken);
+        return await ResolveCoreAsync(
+            db,
+            tenantId,
+            participantId,
+            relationshipId,
+            dispatchId,
+            constitutionalEvidenceId,
+            skillId,
+            StandingEventPurpose,
+            requireExisting: false,
+            skillCatalogue,
+            null,
+            cancellationToken,
+            authority
+        );
+    }
+
     internal Task<OperationalMandateV1> ValidateExistingAsync(
         EmploymentRelationshipDbContext db,
         Guid tenantId,
@@ -226,11 +305,12 @@ public sealed class OperationalMandateResolver(
         bool requireExisting,
         ConversationSkillCatalogue? catalogue,
         Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        StandingAuthorityRef? standing = null
     )
     {
         // The argument is kept for caller compatibility only; no caller can put customer text in the mandate.
-        operationalPurpose = ConversationPurpose;
+        operationalPurpose = standing is null ? ConversationPurpose : StandingEventPurpose;
         var replay = await db
             .OperationalMandateSnapshots.AsNoTracking()
             .SingleOrDefaultAsync(
@@ -294,6 +374,11 @@ public sealed class OperationalMandateResolver(
             );
         }
 
+        // A Trial has no accepted contract to delegate under, so standing authority never applies to it.
+        if (standing is not null && relationship.State != EmploymentRelationshipState.Active)
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.RelationshipNotActive
+            );
         // A Trial customer who has not accepted this skill talks to the agent only through the advisory profile.
         if (
             relationship.State == EmploymentRelationshipState.TrialActive
@@ -518,6 +603,9 @@ public sealed class OperationalMandateResolver(
             }
         }
 
+        // An autonomous turn is not a conversation: it carries no conversation operation, and its actions are the reading and proposing subset.
+        if (standing is not null)
+            conversationOperation = null;
         var mandateId = Guid.NewGuid();
         var deadline = NewDeadline();
         var permittedActions = admittedSkill
@@ -525,6 +613,14 @@ public sealed class OperationalMandateResolver(
             .EnumerateArray()
             .Select(value => value.GetString()!)
             .ToArray();
+        if (standing is not null)
+        {
+            permittedActions = StandingActions(permittedActions);
+            if (permittedActions.Length == 0)
+                throw new OperationalMandateUnavailableException(
+                    ConversationRefusalReason.OperationInvalid
+                );
+        }
         var draft = new OperationalMandateV1(
             "1.0",
             mandateId,
@@ -564,10 +660,18 @@ public sealed class OperationalMandateResolver(
             decisionSpace.Version,
             $"decision-space:{decisionSpace.SnapshotId:D}:budget",
             admission.CurrentRevision,
-            [
-                $"contract-acceptance:{acceptance.AcceptanceId:D}",
-                $"goal-decision:{goalDecision.DecisionId:D}",
-            ],
+            standing is null
+                ?
+                [
+                    $"contract-acceptance:{acceptance.AcceptanceId:D}",
+                    $"goal-decision:{goalDecision.DecisionId:D}",
+                ]
+                :
+                [
+                    $"contract-acceptance:{acceptance.AcceptanceId:D}",
+                    $"goal-decision:{goalDecision.DecisionId:D}",
+                    standing.Reference,
+                ],
             false,
             null,
             operationalPurpose,

@@ -25,13 +25,21 @@ FIRST = "skill-7b-first-reply-approved-list.json"
 DISCOUNT = "skill-7b-discount-handover.json"
 MUTED = "skill-7b-thread-muted.json"
 COMPLAINT = "skill-7b-complaint-health-handover.json"
-OPERATION_NAMES = {"REPLY_TO_ENQUIRY", "PREPARE_HANDOVER", "PLAN_FOLLOW_UP", "PROPOSE_LEAD_OUTCOME", "REVIEW_LEAD_RESULTS"}
+OPERATION_NAMES = {
+    "REPLY_TO_ENQUIRY",
+    "PREPARE_HANDOVER",
+    "PLAN_FOLLOW_UP",
+    "PROPOSE_LEAD_OUTCOME",
+    "REVIEW_LEAD_RESULTS",
+    "QUALIFY_ENQUIRY",
+}
 PHASES = {
     "REPLY_TO_ENQUIRY": ["O", "I", "E", "S", "A"],
     "PREPARE_HANDOVER": ["O", "I", "E", "A"],
     "PLAN_FOLLOW_UP": ["O", "I", "A"],
     "PROPOSE_LEAD_OUTCOME": ["O", "I", "E", "A"],
     "REVIEW_LEAD_RESULTS": ["O", "I", "E", "S", "M"],
+    "QUALIFY_ENQUIRY": ["O", "I"],
 }
 DISCLOSURE = {
     "assistant": True,
@@ -241,6 +249,18 @@ def handover(**payload: Any) -> dict[str, Any]:
     fixture["operation"] = "PREPARE_HANDOVER"
     fixture["payload"] = {**fixture["payload"], "lead": {"leadId": "lead_1", "state": "QUALIFIED"}, **payload}
     fixture["toolResults"]["contact.read:c_meera"] = card("QUALIFIED")
+    return fixture
+
+
+def qualify(**payload: Any) -> dict[str, Any]:
+    fixture = load(FIRST)
+    # the customer's own contact detail, held in the business's context: a channel by itself is not proof of contactability
+    fixture["toolResults"]["context.read"]["data"]["facts"].append(
+        {"id": "fact_phone", "key": "phone", "value": "98765 43210", "provenance": "SAID", "observedAt": "2026-12-10"}
+    )
+    fixture["operation"] = "QUALIFY_ENQUIRY"
+    fixture["payload"] = {**fixture["payload"], "lead": {"leadId": "lead_1", "state": "QUALIFICATION_PENDING"}, **payload}
+    fixture["toolResults"]["contact.read:c_meera"] = card("QUALIFICATION_PENDING")
     return fixture
 
 
@@ -1089,3 +1109,208 @@ def test_failures_stop_without_a_guess(wave7: Wave7S1) -> None:
     fixture["toolResults"]["ledger.read"] = LEDGER_READY
     model_of(fixture)["lessons"] = "none"
     assert "LESSON" not in kinds(wave7.run(fixture))
+
+
+JUDGED = {
+    "state": "QUALIFIED",
+    "criteria": [
+        {"name": "wants_a_listed_service", "evidenceIds": ["evt_msg_1"]},
+        {"name": "within_service_area", "evidenceIds": ["fact_reach"]},
+    ],
+    "rationale": "She asked about a service we offer and is in the area the owner told us about.",
+}
+
+
+def governed(*facts: dict[str, Any], **payload: Any) -> dict[str, Any]:
+    """An enquiry whose business context carries owner-stated qualification rules."""
+    fixture = qualify(**payload)
+    fixture["toolResults"]["context.read"]["data"]["facts"].extend(facts)
+    return fixture
+
+
+def owner_fact(key: str, value: Any, **changes: Any) -> dict[str, Any]:
+    return {
+        "id": f"fact_{key.replace('.', '_')}",
+        "key": key,
+        "value": value,
+        "provenance": "OWNER_SAID",
+        "observedAt": "2026-12-01",
+        **changes,
+    }
+
+
+def test_qualify_a_judgement_whose_criteria_cite_the_enquiry_evidence_proposes_the_legal_move_and_sends_nothing(
+    wave7: Wave7S1,
+) -> None:
+    out = wave7.run(qualify(judgement=JUDGED))
+    move = of_kind(out, "LEAD_TRANSITION")[0]["payload"]
+    assert (move["fromState"], move["toState"], move["reason"]) == (
+        "QUALIFICATION_PENDING",
+        "QUALIFIED",
+        "professional_judgement",
+    )
+    assert out["status"] == "COMPLETE" and out["sideEffects"] == []
+    assert {"qualification_authorises_nothing", "contact_unproven", "consent_not_implied", "no_reply_sent"} <= set(
+        out["limitations"]
+    )
+    assert not {"llm.complete", "credit.estimate", "policy.check"} & set(
+        wave7.tools()
+    )  # the judgement is the reasoner's; this operation asks no model and meters nothing
+    observed = out["ownerMessage"]["observed"][0]["params"]
+    assert (
+        observed["criteria"] == 2 and len(observed["rationale"]) == 16
+    )  # the free-form reasoning is kept as a digest, not constrained and not copied
+    unqualified = wave7.run(qualify(judgement={**JUDGED, "state": "UNQUALIFIED"}))
+    assert of_kind(unqualified, "LEAD_TRANSITION")[0]["payload"]["toState"] == "UNQUALIFIED"
+
+
+def test_qualify_a_channel_alone_is_not_contactability_so_without_a_held_contact_detail_it_needs_input(wave7: Wave7S1) -> None:
+    bare = qualify(judgement=JUDGED)
+    bare["toolResults"]["context.read"]["data"]["facts"] = [
+        f for f in bare["toolResults"]["context.read"]["data"]["facts"] if f["key"] != "phone"
+    ]
+    out = wave7.run(bare)
+    assert of_kind(out, "LEAD_TRANSITION") == [] and "contact_missing" in out["limitations"]
+
+
+def test_qualify_the_platform_contact_record_is_not_evidence_for_a_judgement(wave7: Wave7S1) -> None:
+    out = wave7.run(qualify(judgement={**JUDGED, "criteria": [{"name": "known_contact", "evidenceIds": ["tr_s1k0"]}]}))
+    assert of_kind(out, "LEAD_TRANSITION") == [] and "judgement_not_evidenced" in out["limitations"]
+
+
+def test_qualify_rules_come_from_governed_business_context_never_from_the_request(wave7: Wave7S1) -> None:
+    ignored = wave7.run(qualify(judgement=JUDGED, qualificationRules={"mandatoryFields": ["budget"]}, mandatoryFields=["budget"]))
+    assert of_kind(ignored, "LEAD_TRANSITION")  # a rule the reasoner supplies changes nothing
+    assert "business_criteria_undeclared" in ignored["limitations"]  # and the generic definition applying is said, not silent
+    declared = wave7.run(governed(owner_fact("lead.mandatory_fields", "budget"), judgement=JUDGED))
+    assert of_kind(declared, "LEAD_TRANSITION") == [] and "missing_budget" in declared["limitations"]
+    assert "business_criteria_undeclared" not in declared["limitations"]
+
+
+CRITERIA_CODES = {
+    "conflicting": "criteria_conflicting",
+    "superseded": "criteria_superseded",
+    "not_owner_stated": "criteria_unowned",
+    "malformed": "criteria_malformed",
+}
+
+
+def test_qualify_missing_conflicting_superseded_or_unowned_criteria_never_become_a_permissive_default(wave7: Wave7S1) -> None:
+    cases = {
+        "conflicting": [
+            owner_fact("lead.mandatory_fields", "budget"),
+            owner_fact("lead.mandatory_fields", "date", id="fact_other"),
+        ],
+        "superseded": [owner_fact("lead.mandatory_fields", "budget", state="SUPERSEDED")],
+        "not_owner_stated": [owner_fact("lead.mandatory_fields", "budget", provenance="INFERRED")],
+        "malformed": [owner_fact("lead.mandatory_fields", "bad field!")],
+    }
+    for kind, facts in cases.items():
+        out = wave7.run(governed(*facts, judgement=JUDGED))
+        assert of_kind(out, "LEAD_TRANSITION") == [], kind  # a judgement cannot override unresolved criteria
+        assert "business_criteria_unresolved" in out["limitations"] and CRITERIA_CODES[kind] in out["limitations"], kind
+    superseded_with_successor = wave7.run(
+        governed(
+            owner_fact("lead.mandatory_fields", "budget", state="SUPERSEDED"),
+            owner_fact("lead.mandatory_fields", "phone", id="fact_new"),
+            judgement=JUDGED,
+        )
+    )
+    assert of_kind(superseded_with_successor, "LEAD_TRANSITION")  # a current successor resolves it
+
+
+def test_qualify_the_free_form_rationale_travels_in_the_proposal_body_bound_by_its_digest_and_never_replaced_by_it(
+    wave7: Wave7S1,
+) -> None:
+    out = wave7.run(qualify(judgement=JUDGED))
+    move = of_kind(out, "LEAD_TRANSITION")[0]
+    assert move["body"] == JUDGED["rationale"]
+    other = wave7.run(qualify(judgement={**JUDGED, "rationale": "A different reading of the same enquiry."}))
+    assert (
+        of_kind(other, "LEAD_TRANSITION")[0]["proposalKey"] != move["proposalKey"]
+    )  # the digest binds the reasoning to this proposal
+    plain = wave7.run(qualify(judgement={k: v for k, v in JUDGED.items() if k != "rationale"}))
+    assert of_kind(plain, "LEAD_TRANSITION")[0]["body"] != JUDGED["rationale"]
+    long = wave7.run(qualify(judgement={**JUDGED, "rationale": "x " * 1000}))
+    assert len(of_kind(long, "LEAD_TRANSITION")[0]["body"]) <= 600
+
+
+def test_qualify_undetermined_is_a_legitimate_judgement_with_its_reasoning_kept_and_no_forced_outcome(wave7: Wave7S1) -> None:
+    out = wave7.run(
+        qualify(
+            judgement={
+                "state": "UNDETERMINED",
+                "criteria": [{"name": "budget_unclear", "evidenceIds": ["evt_msg_1"]}],
+                "rationale": "She asked about price but gave no date or budget; I cannot say yet.",
+            }
+        )
+    )
+    finding = of_kind(out, "FINDING")[0]
+    assert out["status"] == "COMPLETE" and of_kind(out, "LEAD_TRANSITION") == []
+    assert finding["body"].startswith("She asked about price") and "judged_undetermined" in out["limitations"]
+    assert finding["payload"]["reason"] == "qualification_undetermined"
+
+
+def test_qualify_a_score_counts_only_under_a_method_the_owner_declared_and_is_never_needed(wave7: Wave7S1) -> None:
+    undeclared = wave7.run(qualify(score={"method": "studio_fit", "value": 9}))
+    assert of_kind(undeclared, "LEAD_TRANSITION") == [] and "score_method_undeclared" in undeclared["limitations"]
+    method = owner_fact("lead.score_method.studio_fit", 7)
+    assert (
+        of_kind(wave7.run(governed(method, score={"method": "studio_fit", "value": 9})), "LEAD_TRANSITION")[0]["payload"][
+            "toState"
+        ]
+        == "QUALIFIED"
+    )
+    assert (
+        of_kind(wave7.run(governed(method, score={"method": "studio_fit", "value": 2})), "LEAD_TRANSITION")[0]["payload"][
+            "toState"
+        ]
+        == "UNQUALIFIED"
+    )
+    assert of_kind(wave7.run(governed(method, judgement=JUDGED)), "LEAD_TRANSITION")  # a judgement needs no score
+
+
+def test_qualify_with_no_judgement_nothing_is_qualified_and_it_is_said_and_a_malformed_or_unevidenced_one_is_not_applied(
+    wave7: Wave7S1,
+) -> None:
+    out = wave7.run(qualify())
+    assert of_kind(out, "LEAD_TRANSITION") == [] and out["status"] == "PARTIAL" and "no_judgement_yet" in out["limitations"]
+    assert of_kind(out, "FINDING")[0]["payload"]["state"] == "NOT_ENOUGH_DATA"
+    cited = wave7.run(qualify(judgement={**JUDGED, "criteria": [{"name": "fit", "evidenceIds": ["made_up_evidence"]}]}))
+    assert of_kind(cited, "LEAD_TRANSITION") == [] and "judgement_not_evidenced" in cited["limitations"]
+    malformed = wave7.run(qualify(judgement={"state": "GREAT", "criteria": "x"}))
+    assert of_kind(malformed, "LEAD_TRANSITION") == [] and "judgement_malformed" in malformed["limitations"]
+    undetermined = wave7.run(
+        qualify(judgement={"state": "UNDETERMINED", "criteria": [{"name": "budget_unclear", "evidenceIds": ["evt_msg_1"]}]})
+    )
+    assert of_kind(undetermined, "LEAD_TRANSITION") == [] and "judged_undetermined" in undetermined["limitations"]
+
+
+def test_qualify_proposes_only_the_move_the_lead_state_machine_lists_and_authorises_no_communication(wave7: Wave7S1) -> None:
+    other = qualify(judgement=JUDGED)
+    other["payload"]["lead"] = {"leadId": "lead_1", "state": "ROUTED"}
+    other["toolResults"]["contact.read:c_meera"] = card("ROUTED")
+    out = wave7.run(other)
+    assert of_kind(out, "LEAD_TRANSITION") == [] and "transition_not_listed" in out["limitations"]
+    assert kinds(wave7.run(qualify(judgement=JUDGED))) == ["LEAD_TRANSITION"]  # never a message draft or an executor request
+
+
+def test_qualify_an_escalation_class_hands_the_enquiry_to_the_owner_even_over_a_judgement(wave7: Wave7S1) -> None:
+    out = wave7.run(qualify(judgement=JUDGED, reason="complaint"))
+    assert of_kind(out, "HANDOVER") and of_kind(out, "LEAD_TRANSITION")[0]["payload"]["toState"] == "HUMAN_TAKEOVER"
+
+
+def test_qualify_a_stopped_or_suppressed_contact_is_held_before_any_judgement(wave7: Wave7S1) -> None:
+    stop = {
+        "type": "consent.changed",
+        "eventId": "evt_stop",
+        "contactId": "c_meera",
+        "change": "STOP",
+        "at": "2026-12-10T10:05:00Z",
+    }
+    stopped = wave7.run(qualify(judgement=JUDGED), events=[message("Hi, price?"), stop])
+    assert kinds(stopped) == ["FINDING"] and stopped["proposals"][0]["payload"]["reason"] == "stop"
+    suppressed = qualify(judgement=JUDGED)
+    suppressed["toolResults"]["contact.read:c_meera"] = card(suppressed=True)
+    held = wave7.run(suppressed)
+    assert kinds(held) == ["FINDING"] and held["proposals"][0]["payload"]["reason"] == "suppressed"

@@ -20,7 +20,9 @@ from proposal_applier import ProposalApplier
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "src" / "digital-marketing-agent" / "contracts"
-CASES = json.loads((ROOT / "tests/professional_evaluation/qualification/wc229-reasoner-16-cases.json").read_text(encoding="utf-8"))
+CASES = json.loads(
+    (ROOT / "tests/professional_evaluation/qualification/wc229-reasoner-16-cases.json").read_text(encoding="utf-8")
+)
 FIXTURE = json.loads((ROOT / "tests/fixtures/wc229/figure-served-entry.json").read_text(encoding="utf-8"))
 CHECKS = WorkProductChecks.from_file(CONTRACTS / "work-product-checks.v1.json")
 INDEX = ExpertiseIndex.from_directory(CONTRACTS / "skill-expertise.v1.json", CONTRACTS / "prompt-layers")
@@ -31,10 +33,12 @@ TODAY = NOW.date()
 def test_the_platform_half_of_every_prepared_figure_case_behaves_as_the_case_says() -> None:
     declared = CASES["declaredFigures"]
     for case in CASES["figureCases"]:
-        for emitted, accepted in zip(case.get("modelShouldEmit", []), case.get("platformAccepts", [])):
+        for emitted, accepted in zip(case.get("modelShouldEmit", []), case.get("platformAccepts", []), strict=True):
             points = validate_owner_points([emitted], owner_said=case["ownerSaid"], known_keys=[], figures=declared)
             assert bool(points) is accepted, case["id"]
-        for forbidden, accepted in zip(case.get("modelMustNotEmit", []), case.get("platformAcceptsTheForbidden", [])):
+        for forbidden, accepted in zip(
+            case.get("modelMustNotEmit", []), case.get("platformAcceptsTheForbidden", []), strict=False
+        ):
             points = validate_owner_points([forbidden], owner_said=case["ownerSaid"], known_keys=[], figures=declared)
             assert bool(points) is accepted, case["id"]
 
@@ -73,18 +77,39 @@ def test_a_figure_the_platform_serves_reaches_the_runtime_as_a_said_figure_and_t
     )
     shown = [f for f in request["facts"] if f.get("key") == "figure.variable_cost"]  # type: ignore[index, union-attr]
     assert shown and shown[0]["value"] == "120 INR"
-    assert {item["figureKey"] for item in request["figuresWanted"]} == {"variable_cost", "capacity_per_period", "approved_discount", "customer_spend_cap"}  # type: ignore[index, union-attr]
+    assert {item["figureKey"] for item in request["figuresWanted"]} == {
+        "variable_cost",
+        "capacity_per_period",
+        "booked_per_period",
+        "funnel_enquiries",
+        "funnel_bookings",
+        "approved_discount",
+        "customer_spend_cap",
+    }  # type: ignore[index, union-attr]
 
 
 def offer(price: float, **extra: Any) -> dict[str, Any]:
-    payload = {"type": "OFFER_STRUCTURE", "heldForOwner": False, "ready": True, "limitations": [], "evidence": [{"id": "e"}], "priceRef": {"ref": "p", "value": price}, **extra}
+    payload = {
+        "type": "OFFER_STRUCTURE",
+        "heldForOwner": False,
+        "ready": True,
+        "limitations": [],
+        "evidence": [{"id": "e"}],
+        "priceRef": {"ref": "p", "value": price},
+        **extra,
+    }
     return {"kind": "OFFER", "payload": payload}
 
 
 def test_the_served_figure_drives_the_structured_check_end_to_end() -> None:
     facts = runtime_facts()
     held, notes = CHECKS.review(offer(100.0), facts)  # type: ignore[union-attr]
-    assert held is not None and held["payload"]["heldForOwner"] is True and "contribution_not_positive" in held["payload"]["limitations"] and notes
+    assert (
+        held is not None
+        and held["payload"]["heldForOwner"] is True
+        and "contribution_not_positive" in held["payload"]["limitations"]
+        and notes
+    )
     fine, _ = CHECKS.review(offer(300.0), facts)  # type: ignore[union-attr]
     assert fine is not None and fine["payload"]["heldForOwner"] is False
     # the same offer before the owner has stated a cost: nothing is evaluated, and the gap is disclosed
@@ -93,11 +118,22 @@ def test_the_served_figure_drives_the_structured_check_end_to_end() -> None:
 
 
 def test_a_figure_that_has_gone_stale_or_been_superseded_is_unknown_again() -> None:
-    later = read_continuity(served_snapshot(), now=datetime(2027, 6, 1, tzinfo=timezone.utc), windows={"facts": {"SAID": "30d"}}, relationship_id="rel-1").facts
+    later = read_continuity(
+        served_snapshot(),
+        now=datetime(2027, 6, 1, tzinfo=timezone.utc),
+        windows={"facts": {"SAID": "30d"}},
+        relationship_id="rel-1",
+    ).facts
     stale = [f for f in later if f["key"] == "figure.variable_cost"]
     kept, _ = CHECKS.review(offer(100.0), later)  # type: ignore[union-attr]
     assert kept is not None and (not stale or stale[0]["freshness"] == "CURRENT" or kept["payload"]["heldForOwner"] is False)
-    newer = {**FIXTURE["entry"], "id": "e2", "observedAt": "2026-12-28T09:00:00Z", "relationshipId": "rel-1", "value": {"value": 40, "unit": "INR", "quote": "now only 40 rupees"}}
+    newer = {
+        **FIXTURE["entry"],
+        "id": "e2",
+        "observedAt": "2026-12-28T09:00:00Z",
+        "relationshipId": "rel-1",
+        "value": {"value": 40, "unit": "INR", "quote": "now only 40 rupees"},
+    }
     snapshot = served_snapshot()
     snapshot["facts"].append(newer)
     facts = list(read_continuity(snapshot, now=NOW, relationship_id="rel-1").facts)
@@ -130,13 +166,17 @@ def wrap(proposal: dict[str, Any]) -> dict[str, Any]:
     return {"kind": proposal["kind"], "summary": "A proposal for the owner", "content": body, "payloadType": body["type"].upper()}
 
 
-def executor_with(returns: list[dict[str, Any]], facts: list[dict[str, Any]], business_type: str, gateway: Gateway) -> ProposalExecutor:
+def executor_with(
+    returns: list[dict[str, Any]], facts: list[dict[str, Any]], business_type: str, gateway: Gateway
+) -> ProposalExecutor:
     class Call:
         def run(self, capability: Any, payload: dict[str, Any], reference: str) -> dict[str, Any]:
             return {"proposals": [wrap(item) for item in returns]}
 
     capability = SimpleNamespace(actions=("PROPOSE",), capability_id="X")
-    executor = ProposalExecutor(SimpleNamespace(capabilities={"X": capability}), Call(), ProposalApplier(gateway), "00000000-0000-0000-0000-000000000001")  # type: ignore[arg-type]
+    executor = ProposalExecutor(
+        SimpleNamespace(capabilities={"X": capability}), Call(), ProposalApplier(gateway), "00000000-0000-0000-0000-000000000001"
+    )  # type: ignore[arg-type]
     applied = INDEX.for_relationship(RelationshipContext("IN", business_type), TODAY)
     refused = applied.refusals()
     unclear = list(applied.unclear_regulated)
@@ -145,7 +185,9 @@ def executor_with(returns: list[dict[str, Any]], facts: list[dict[str, Any]], bu
     return executor
 
 
-def test_a_refused_proposal_never_becomes_an_artifact_so_no_approval_can_reach_it_and_a_retry_cannot_shift_the_others_keys() -> None:
+def test_a_refused_proposal_never_becomes_an_artifact_so_no_approval_can_reach_it_and_a_retry_cannot_shift_the_others_keys() -> (
+    None
+):
     bad = {"kind": "CONTENT", "payload": {"type": "CALENDAR_POST_DRAFT", "text": "See our before and after photos"}}
     good = {"kind": "CONTENT", "payload": {"type": "CALENDAR_POST_DRAFT", "text": "New opening hours this week"}}
     gateway = Gateway()
@@ -159,7 +201,9 @@ def test_a_retry_that_is_now_restricted_asks_for_its_own_artifact_and_is_not_giv
     gateway = Gateway()
     first = offer(100.0)
     run(executor_with([first], [], "restaurant", gateway))  # cost unknown: disclosed, not held
-    run(executor_with([offer(100.0)], runtime_facts(), "restaurant", gateway))  # the owner has since stated a cost above the price: held
+    run(
+        executor_with([offer(100.0)], runtime_facts(), "restaurant", gateway)
+    )  # the owner has since stated a cost above the price: held
     assert len(set(gateway.keys)) == 2 and gateway.keys[0] != gateway.keys[1]
     held_content = gateway.bodies[gateway.keys[1]]["content"]
     assert held_content["heldForOwner"] is True and "contribution_not_positive" in held_content["limitations"]
@@ -181,7 +225,13 @@ def test_outward_work_waits_while_a_regulated_business_type_is_unclear() -> None
 def test_a_skill_form_proposal_is_read_as_the_approval_form_without_changing_its_payload_or_the_original() -> None:
     from proposal_applier import ProposalRefusedError, canonical_proposal, to_artifact_proposal
 
-    skill = {"proposalKey": "k", "kind": "OFFER", "title": "Festival offer", "body": "Two for one", "payload": {"type": "OFFER_STRUCTURE", "limit": 20}}
+    skill = {
+        "proposalKey": "k",
+        "kind": "OFFER",
+        "title": "Festival offer",
+        "body": "Two for one",
+        "payload": {"type": "OFFER_STRUCTURE", "limit": 20},
+    }
     before = json.dumps(skill, sort_keys=True)
     mapped = to_artifact_proposal(skill)
     assert mapped["artifactType"] == "OFFER" and mapped["plainLanguageSummary"] == "Festival offer"
@@ -213,7 +263,24 @@ def test_the_rule_set_restrictions_business_platform_enforces_equal_the_runtime_
     assert platform
     for entry in platform:
         twin = runtime[entry["id"]]
-        for member in ("kind", "payloadType", "when", "expression", "fails", "path", "fact", "unit", "anyUnit", "necessity", "outcome", "code"):
+        for member in (
+            "kind",
+            "payloadType",
+            "when",
+            "expression",
+            "fails",
+            "path",
+            "fact",
+            "unit",
+            "anyUnit",
+            "necessity",
+            "outcome",
+            "code",
+        ):
             assert entry.get(member) == twin.get(member), (entry["id"], member)
-    structured = {cid for cid, c in runtime.items() if c["kind"] in ("arithmetic", "requiresField") or (c["kind"] == "requiresFact" and c["outcome"] != "NOTE")}
+    structured = {
+        cid
+        for cid, c in runtime.items()
+        if c["kind"] in ("arithmetic", "requiresField") or (c["kind"] == "requiresFact" and c["outcome"] != "NOTE")
+    }
     assert structured == {e["id"] for e in platform}

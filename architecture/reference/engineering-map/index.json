@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 309,
-   "digest": "7db04c8de21396e1",
+   "files": 344,
+   "digest": "0eb62b362ca04cb8",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 558,
-   "digest": "63c67daa1f241ec2",
+   "files": 609,
+   "digest": "689d73230ced73c5",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -25,8 +25,8 @@
    ]
   },
   "ai-runtime": {
-   "files": 87,
-   "digest": "7d0d2e5dee5dec66",
+   "files": 89,
+   "digest": "fbf432938d3ce154",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -36,8 +36,8 @@
    ]
   },
   "billing-engine": {
-   "files": 214,
-   "digest": "8fafc8c3e7d7c6b3",
+   "files": 234,
+   "digest": "df5e463ae3a26af4",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -59,7 +59,7 @@
   },
   "safe-fetch-worker": {
    "files": 9,
-   "digest": "a2e479c60db0731e",
+   "digest": "42e1e6991350cf98",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1067,
-   "digest": "c9dd50022af3c237",
+   "files": 1104,
+   "digest": "46df5e09cdaa8973",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -80,8 +80,8 @@
    ]
   },
   "constitutional-engine": {
-   "files": 46,
-   "digest": "3d00200b563b598a",
+   "files": 48,
+   "digest": "888d7f6dc421c1ee",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 208,
-   "digest": "3a6474bfe3e2a3b7",
+   "files": 218,
+   "digest": "7d78aa931905ecb5",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"

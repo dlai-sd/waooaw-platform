@@ -16,7 +16,8 @@ namespace Waooaw.BusinessPlatform.Services.AgentOperation;
 public sealed record OperationRelationship(
     string ProfessionalType,
     bool Stopped,
-    ExperienceDeclaration? Declaration
+    ExperienceDeclaration? Declaration,
+    bool Paused = false
 );
 
 public interface IOperationRelationshipSource
@@ -42,7 +43,8 @@ public sealed class WorkbenchOperationRelationshipSource(
             relationship.State
                 is EmploymentRelationshipState.StoppedEmergency
                     or EmploymentRelationshipState.Terminated,
-            declaration
+            declaration,
+            relationship.State == EmploymentRelationshipState.Paused
         );
     }
 }
@@ -196,6 +198,33 @@ public sealed class ConversationOperationNotice(
         CancellationToken ct
     )
     {
+        var key = AgentOperationService.Derive(relationshipId, "conversation-notice", onceKey);
+        await PostAsync(
+            tenantId,
+            relationshipId,
+            text,
+            "INFORM",
+            key,
+            $"operation-notice:{key:D}",
+            ct
+        );
+    }
+
+    /// <summary>
+    /// Writes one platform-authored (SYSTEM) text into the relationship's own conversation through the canonical outbound contribution, once for the key. The
+    /// participant is the relationship's own active one, so the relationship's authority is the one the conversation already enforces. A failure never blocks
+    /// the caller. True when the call reached the conversation (a replay of the same key counts: it is the same message).
+    /// </summary>
+    public async Task<bool> PostAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string text,
+        string dialogueAct,
+        Guid key,
+        string payloadReference,
+        CancellationToken ct
+    )
+    {
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);
@@ -210,8 +239,7 @@ public sealed class ConversationOperationNotice(
                 .Select(value => (Guid?)value.ParticipantId)
                 .FirstOrDefaultAsync(ct);
             if (participant is null)
-                return;
-            var key = AgentOperationService.Derive(relationshipId, "conversation-notice", onceKey);
+                return false;
             await contributions.CommitAsync(
                 tenantId,
                 participant.Value,
@@ -219,13 +247,13 @@ public sealed class ConversationOperationNotice(
                 new OutboundConversationContributionV1(
                     "SYSTEM",
                     "TEXT",
-                    "INFORM",
+                    dialogueAct,
                     text,
                     "INDUCTION",
                     null,
                     "WEB",
                     key,
-                    $"operation-notice:{key:D}",
+                    payloadReference,
                     Convert.ToHexStringLower(
                         System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes(text)
@@ -237,6 +265,7 @@ public sealed class ConversationOperationNotice(
                 clock.GetUtcNow(),
                 ct
             );
+            return true;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -245,6 +274,7 @@ public sealed class ConversationOperationNotice(
                 OperationMetrics.RefOf(relationshipId),
                 exception.GetType().Name
             );
+            return false;
         }
     }
 }

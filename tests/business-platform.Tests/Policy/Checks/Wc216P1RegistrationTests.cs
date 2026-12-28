@@ -44,7 +44,13 @@ public sealed class Wc216P1RegistrationTests
             .Where(check => check.Dynamic)
             .Select(check => check.Id)
             .Should()
-            .BeEquivalentTo("consent.optin", "channel.window", "quiet_hours", "action.optin", "restrictions.facts");
+            .BeEquivalentTo(
+                "consent.optin",
+                "channel.window",
+                "quiet_hours",
+                "action.optin",
+                "restrictions.facts"
+            );
     }
 
     [Fact]

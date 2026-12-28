@@ -192,7 +192,8 @@ public static class Wc217ARegistration
             provider.GetRequiredService<PublicationOptions>(),
             provider.GetService<TimeProvider>() ?? TimeProvider.System,
             provider.GetRequiredService<PublicationTiming>(),
-            provider.GetService<ILogger<PublicationService>>()
+            provider.GetService<ILogger<PublicationService>>(),
+            provider.GetService<Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder>()
         ));
         services.TryAddScoped<IPublicationService>(provider =>
             provider.GetRequiredService<PublicationService>()

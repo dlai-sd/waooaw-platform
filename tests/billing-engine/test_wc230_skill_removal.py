@@ -16,10 +16,10 @@ import pytest_asyncio
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore  # noqa: E402
-from payment.prorata import period_seconds, prorated_share, remaining_seconds  # noqa: E402
-from wc136_commercial_ddl import install  # noqa: E402
-from wc136_commercial_fakes import FakePackages, FakeRates, policy_body, policy_source, pro, starter  # noqa: E402
+from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore
+from payment.prorata import period_seconds, prorated_share, remaining_seconds
+from wc136_commercial_ddl import install
+from wc136_commercial_fakes import FakePackages, FakeRates, policy_body, policy_source, pro, starter
 
 START = datetime(2026, 1, 1, tzinfo=timezone.utc)
 TENANT = UUID("11111111-1111-4111-8111-111111111111")
@@ -73,6 +73,9 @@ async def test_wc230_t08_removing_a_skill_stops_billing_at_once_with_a_pro_rata_
     assert outcome.status == "COMPLETED" and outcome.effective_at == env.clock.at
     assert outcome.credit_fee_paise == expected > 0
     assert period.refunded_fee_paise == expected
+    assert (
+        period.package_version_id == starter().version_id
+    )  # the credit update must not write the old package back over the switch
 
 
 @pytest.mark.asyncio

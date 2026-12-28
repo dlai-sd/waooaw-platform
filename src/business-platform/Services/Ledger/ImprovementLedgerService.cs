@@ -122,6 +122,13 @@ public sealed class ImprovementLedgerService(
         "^[A-Za-z0-9_.-]{1,100}$",
         RegexOptions.Compiled
     );
+
+    /// <summary>A kind or a causal basis is a closed-vocabulary token, not prose: the words are the professional definition's, this only keeps the shape.</summary>
+    private static readonly Regex AssertionToken = new(
+        "^[A-Z][A-Z0-9_]{1,39}$",
+        RegexOptions.CultureInvariant
+    );
+
     private static readonly Regex MetricPattern = new(
         "^[a-z][a-z0-9_]{1,63}$",
         RegexOptions.Compiled
@@ -192,9 +199,14 @@ public sealed class ImprovementLedgerService(
     private static bool ValidIdentity(MatchIdentity? identity) =>
         identity is null
         || (
-            new[] { identity.GoalId, identity.Population, identity.WorkItemId, identity.Metric, identity.Unit }.All(value =>
-                value is null || OperationVocabulary.IsPlainText(value, 100)
-            )
+            new[]
+            {
+                identity.GoalId,
+                identity.Population,
+                identity.WorkItemId,
+                identity.Metric,
+                identity.Unit,
+            }.All(value => value is null || OperationVocabulary.IsPlainText(value, 100))
             && (identity.GoalRevision is null or >= 0)
             && (identity.WindowStart is null) == (identity.WindowEnd is null)
             && (identity.WindowStart is null || identity.WindowStart < identity.WindowEnd)
@@ -217,6 +229,8 @@ public sealed class ImprovementLedgerService(
             || (input.Outcome is not null && !OperationVocabulary.IsPlainText(input.Outcome, 300))
             || !OperationVocabulary.IsPlainText(idempotencyKey, 120)
             || !ValidIdentity(input.Identity)
+            || (input.Kind is not null && !AssertionToken.IsMatch(input.Kind))
+            || (input.CausalBasis is not null && !AssertionToken.IsMatch(input.CausalBasis))
         )
             throw new LedgerException(LedgerErrors.LessonInvalid);
         if (
@@ -237,7 +251,125 @@ public sealed class ImprovementLedgerService(
         );
         if (await store.AddLessonAsync(scope, row, ct) && input.Identity is not null)
             await store.AddIdentityAsync(scope, "lesson", row.LessonId, input.Identity, ct);
+        var at = clock.GetUtcNow();
+        if (input.Kind is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.Kind,
+                input.Kind,
+                at,
+                ct
+            );
+        if (input.ValidUntil is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.ValidUntil,
+                input.ValidUntil.Value.UtcDateTime.ToString("O"),
+                at,
+                ct
+            );
+        if (input.CausalBasis is not null)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.CausalBasis,
+                input.CausalBasis,
+                at,
+                ct
+            );
+        if (input.ClaimsCause == true)
+            await store.AddLessonAssertionAsync(
+                scope,
+                row.LessonId,
+                LessonAssertions.ClaimsCause,
+                LessonAssertions.Yes,
+                at,
+                ct
+            );
         return row;
+    }
+
+    /// <summary>
+    /// A later lesson supersedes or contradicts an earlier one (WC229-R046). Both are lessons of this relationship; a lesson cannot relate to itself; the relation is
+    /// recorded once and never undone, and the earlier lesson's text is untouched. The reader decides what a superseded or contradicted lesson is worth.
+    /// </summary>
+    public async Task<bool> RelateLessonsAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        string earlierLessonId,
+        string relation,
+        string laterLessonId,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.lesson-relation");
+        if (
+            relation is not (LessonAssertions.SupersededBy or LessonAssertions.ContradictedBy)
+            || earlierLessonId == laterLessonId
+        )
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        var known = (await store.LessonsAsync(scope, ct)).Select(row => row.LessonId).ToHashSet();
+        if (!known.Contains(earlierLessonId) || !known.Contains(laterLessonId))
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        return await store.AddLessonAssertionAsync(
+            scope,
+            earlierLessonId,
+            relation,
+            laterLessonId,
+            clock.GetUtcNow(),
+            ct
+        );
+    }
+
+    /// <summary>The lessons with what is asserted about each laid on them; a lesson with no assertion is returned unchanged.</summary>
+    private async Task<IReadOnlyList<LessonRecord>> WithAssertionsAsync(
+        LedgerScope scope,
+        IReadOnlyList<LessonRecord> lessons,
+        CancellationToken ct
+    )
+    {
+        var assertions = (await store.LessonAssertionsAsync(scope, ct))
+            .GroupBy(row => row.LessonId, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
+        return lessons
+            .Select(lesson =>
+            {
+                if (!assertions.TryGetValue(lesson.LessonId, out var rows))
+                    return lesson;
+                string? Single(string name) =>
+                    rows.Where(row => row.Assertion == name)
+                        .OrderBy(row => row.RecordedAt)
+                        .Select(row => row.Value)
+                        .FirstOrDefault();
+                var until = Single(LessonAssertions.ValidUntil);
+                var contradicted = rows.Where(row =>
+                        row.Assertion == LessonAssertions.ContradictedBy
+                    )
+                    .Select(row => row.Value)
+                    .ToArray();
+                return lesson with
+                {
+                    Kind = Single(LessonAssertions.Kind),
+                    ValidUntil =
+                        until is not null
+                        && DateTimeOffset.TryParse(
+                            until,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            System.Globalization.DateTimeStyles.AssumeUniversal,
+                            out var parsed
+                        )
+                            ? parsed
+                            : null,
+                    CausalBasis = Single(LessonAssertions.CausalBasis),
+                    ClaimsCause =
+                        Single(LessonAssertions.ClaimsCause) == LessonAssertions.Yes ? true : null,
+                    SupersededBy = Single(LessonAssertions.SupersededBy),
+                    ContradictedBy = contradicted.Length == 0 ? null : contradicted,
+                };
+            })
+            .ToArray();
     }
 
     // ───────────────────────── results (from the platform's own events) ─────────────────────────
@@ -273,16 +405,32 @@ public sealed class ImprovementLedgerService(
         )
             return Refused(LedgerErrors.ResultInvalid);
 
+        // When another event answers the chosen prediction first, nothing was stored: pair again against what is now unanswered, or store the result flagged.
+        for (var attempt = 0; ; attempt++)
+            try
+            {
+                return await PairAndStoreAsync(scope, input, ct);
+            }
+            catch (OriginalAlreadyReconciledException) when (attempt < MaximumPairingAttempts) { }
+    }
+
+    private const int MaximumPairingAttempts = 8;
+
+    private async Task<ResultOutcome> PairAndStoreAsync(
+        LedgerScope scope,
+        ResultInput input,
+        CancellationToken ct
+    )
+    {
         var results = await store.ResultsAsync(scope, ct);
         var same = results.FirstOrDefault(row =>
             row.EventId == input.EventId && row.Sequence == input.Sequence
         );
         var reconciliations = await store.ReconciliationsAsync(scope, ct);
         var identities = await store.IdentitiesAsync(scope, ct);
-        IReadOnlyList<GovernedComparison> governed =
-            comparisons is null
-                ? await store.GovernedComparisonsAsync(scope, ct)
-                : await comparisons.ForAsync(scope, ct);
+        IReadOnlyList<GovernedComparison> governed = comparisons is null
+            ? await store.GovernedComparisonsAsync(scope, ct)
+            : await comparisons.ForAsync(scope, ct);
         if (same is not null)
         {
             // A result stored without its reconciliation (by an older writer) is repaired exactly once: the reconciliation id is derived from the pair. A
@@ -291,7 +439,15 @@ public sealed class ImprovementLedgerService(
                 !same.PredictionMissing
                 && !results.Any(row => row.EventId == same.EventId && row.Sequence > same.Sequence)
                 && reconciliations.All(row => row.ResultId != same.ResultId)
-                && FindPrediction(await store.PredictionsAsync(scope, ct), results, reconciliations, identities, governed, input) is { } repair
+                && FindPrediction(
+                    await store.PredictionsAsync(scope, ct),
+                    results,
+                    reconciliations,
+                    identities,
+                    governed,
+                    input
+                )
+                    is { } repair
             )
             {
                 var repaired = Reconcile(repair, same.ResultId, input.Value, same.RecordedAt);
@@ -337,7 +493,15 @@ public sealed class ImprovementLedgerService(
         // The result, its identity and its reconciliation are one transaction: all stored, or none (WC231-R010).
         var reconciliation =
             superseded || target is null ? null : Reconcile(target, row.ResultId, input.Value, now);
-        if (!await store.AddResultWithReconciliationAsync(scope, row, input.Identity, reconciliation, ct))
+        if (
+            !await store.AddResultWithReconciliationAsync(
+                scope,
+                row,
+                input.Identity,
+                reconciliation,
+                ct
+            )
+        )
             return new ResultOutcome(row.ResultId, true, false, row.PredictionMissing, null, null);
         if (superseded || target is null)
             return new ResultOutcome(row.ResultId, false, superseded, target is null, null, null);
@@ -494,7 +658,13 @@ public sealed class ImprovementLedgerService(
             );
         if (!Has("prediction", fromRevision) || !Has("result", toRevision))
             throw new LedgerException(LedgerErrors.ReconciliationNotFound);
-        var comparison = new GovernedComparison(goalId, fromRevision, toRevision, reason.Trim(), "owner:" + approver.PrincipalId);
+        var comparison = new GovernedComparison(
+            goalId,
+            fromRevision,
+            toRevision,
+            reason.Trim(),
+            "owner:" + approver.PrincipalId
+        );
         await store.AddGovernedComparisonAsync(scope, comparison, ct);
         return comparison;
     }
@@ -515,7 +685,11 @@ public sealed class ImprovementLedgerService(
         var known = (await store.ReconciliationsAsync(scope, ct))
             .Select(row => row.ReconciliationId)
             .ToHashSet(StringComparer.Ordinal);
-        var ids = reconciliationIds.Where(known.Contains).Distinct(StringComparer.Ordinal).Take(50).ToArray();
+        var ids = reconciliationIds
+            .Where(known.Contains)
+            .Distinct(StringComparer.Ordinal)
+            .Take(50)
+            .ToArray();
         if (ids.Length == 0)
             return 0;
         var added = await store.AddFiguresShownAsync(scope, ids, ct);
@@ -538,7 +712,10 @@ public sealed class ImprovementLedgerService(
         var shown = await store.FiguresShownAsync(scope, ct);
         var links = await store.ChainLinksAsync(scope, ct);
         var owed = links
-            .Where(link => shown.Contains(link.SupersedesReconciliationId) && !string.IsNullOrWhiteSpace(link.Reason))
+            .Where(link =>
+                shown.Contains(link.SupersedesReconciliationId)
+                && !string.IsNullOrWhiteSpace(link.Reason)
+            )
             .Select(link => link.ReconciliationId)
             .ToArray();
         if (owed.Length > 0)
@@ -547,10 +724,21 @@ public sealed class ImprovementLedgerService(
             .Where(attempt => attempt.Outcome == CorrectionOutcomes.Delivered)
             .Select(attempt => attempt.SuccessorReconciliationId)
             .ToHashSet(StringComparer.Ordinal);
-        var obligations = (await store.CorrectionObligationsAsync(scope, ct)).Where(id => !closed.Contains(id)).ToHashSet(StringComparer.Ordinal);
-        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(row => row.ReconciliationId, StringComparer.Ordinal);
-        var results = (await store.ResultsAsync(scope, ct)).ToDictionary(row => row.ResultId, StringComparer.Ordinal);
-        var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(row => row.PredictionId, StringComparer.Ordinal);
+        var obligations = (await store.CorrectionObligationsAsync(scope, ct))
+            .Where(id => !closed.Contains(id))
+            .ToHashSet(StringComparer.Ordinal);
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(
+            row => row.ReconciliationId,
+            StringComparer.Ordinal
+        );
+        var results = (await store.ResultsAsync(scope, ct)).ToDictionary(
+            row => row.ResultId,
+            StringComparer.Ordinal
+        );
+        var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(
+            row => row.PredictionId,
+            StringComparer.Ordinal
+        );
         var pending = new List<(DateTimeOffset At, CorrectionDisclosure Item)>();
         foreach (var link in links.Where(link => obligations.Contains(link.ReconciliationId)))
         {
@@ -577,7 +765,79 @@ public sealed class ImprovementLedgerService(
                 )
             );
         }
-        return pending.OrderBy(pair => pair.At).ThenBy(pair => pair.Item.SuccessorReconciliationId, StringComparer.Ordinal).Select(pair => pair.Item).ToArray();
+        return pending
+            .OrderBy(pair => pair.At)
+            .ThenBy(pair => pair.Item.SuccessorReconciliationId, StringComparer.Ordinal)
+            .Select(pair => pair.Item)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Every correction of a figure the owner was shown, told or not (WC231-R009: the owner's detail view). Read only: it records nothing. A correction is listed only when its original
+    /// figure was shown to the owner and it states a reason, with whether the owner has been told; a figure never shown is never listed.
+    /// </summary>
+    public async Task<
+        IReadOnlyList<(CorrectionDisclosure Correction, bool Told)>
+    > CorrectionHistoryAsync(LedgerScope scope, Guid requestedRelationshipId, CancellationToken ct)
+    {
+        Guard(scope, requestedRelationshipId, "ledger.corrections.read");
+        var shown = await store.FiguresShownAsync(scope, ct);
+        var links = (await store.ChainLinksAsync(scope, ct))
+            .Where(link =>
+                shown.Contains(link.SupersedesReconciliationId)
+                && !string.IsNullOrWhiteSpace(link.Reason)
+            )
+            .ToArray();
+        if (links.Length == 0)
+            return [];
+        var told = (await store.CorrectionAttemptsAsync(scope, ct))
+            .Where(attempt => attempt.Outcome == CorrectionOutcomes.Delivered)
+            .Select(attempt => attempt.SuccessorReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(
+            row => row.ReconciliationId,
+            StringComparer.Ordinal
+        );
+        var results = (await store.ResultsAsync(scope, ct)).ToDictionary(
+            row => row.ResultId,
+            StringComparer.Ordinal
+        );
+        var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(
+            row => row.PredictionId,
+            StringComparer.Ordinal
+        );
+        var history = new List<(DateTimeOffset At, CorrectionDisclosure Item, bool Told)>();
+        foreach (var link in links)
+        {
+            if (
+                !reconciliations.TryGetValue(link.SupersedesReconciliationId, out var original)
+                || !reconciliations.TryGetValue(link.ReconciliationId, out var successor)
+                || !results.TryGetValue(original.ResultId, out var was)
+                || !results.TryGetValue(successor.ResultId, out var now)
+                || !predictions.TryGetValue(successor.PredictionId, out var prediction)
+            )
+                continue;
+            history.Add(
+                (
+                    link.RecordedAt,
+                    new CorrectionDisclosure(
+                        link.ReconciliationId,
+                        link.SupersedesReconciliationId,
+                        prediction.Metric,
+                        prediction.Unit,
+                        was.Value,
+                        now.Value,
+                        link.Reason
+                    ),
+                    told.Contains(link.ReconciliationId)
+                )
+            );
+        }
+        return history
+            .OrderBy(entry => entry.At)
+            .ThenBy(entry => entry.Item.SuccessorReconciliationId, StringComparer.Ordinal)
+            .Select(entry => (entry.Item, entry.Told))
+            .ToArray();
     }
 
     /// <summary>
@@ -613,16 +873,22 @@ public sealed class ImprovementLedgerService(
         );
         var prediction = original is null
             ? null
-            : (await store.PredictionsAsync(scope, ct)).FirstOrDefault(row => row.PredictionId == original.PredictionId);
-        if (original is null || result is null || prediction is null || correctedResultId == original.ResultId)
+            : (await store.PredictionsAsync(scope, ct)).FirstOrDefault(row =>
+                row.PredictionId == original.PredictionId
+            );
+        if (
+            original is null
+            || result is null
+            || prediction is null
+            || correctedResultId == original.ResultId
+        )
             throw new LedgerException(LedgerErrors.ReconciliationNotFound);
         // The corrected result must answer this prediction under the same matching rules as the first (WC231-R008): a successor cannot smuggle in another goal,
         // population, unit, work item or window.
         var identities = await store.IdentitiesAsync(scope, ct);
-        IReadOnlyList<GovernedComparison> governed =
-            comparisons is null
-                ? await store.GovernedComparisonsAsync(scope, ct)
-                : await comparisons.ForAsync(scope, ct);
+        IReadOnlyList<GovernedComparison> governed = comparisons is null
+            ? await store.GovernedComparisonsAsync(scope, ct)
+            : await comparisons.ForAsync(scope, ct);
         if (
             !MatchRules.Pairs(
                 prediction,
@@ -639,7 +905,13 @@ public sealed class ImprovementLedgerService(
         var outcome = await store.AddChainLinkAsync(
             scope,
             successor,
-            new ChainLink(successor.ReconciliationId, original.ReconciliationId, reason.Trim(), "owner:" + approver.PrincipalId, now),
+            new ChainLink(
+                successor.ReconciliationId,
+                original.ReconciliationId,
+                reason.Trim(),
+                "owner:" + approver.PrincipalId,
+                now
+            ),
             ct
         );
         if (outcome == "FORK")
@@ -655,7 +927,10 @@ public sealed class ImprovementLedgerService(
     {
         var shown = await store.FiguresShownAsync(scope, ct);
         var owed = (await store.ChainLinksAsync(scope, ct))
-            .Where(link => shown.Contains(link.SupersedesReconciliationId) && !string.IsNullOrWhiteSpace(link.Reason))
+            .Where(link =>
+                shown.Contains(link.SupersedesReconciliationId)
+                && !string.IsNullOrWhiteSpace(link.Reason)
+            )
             .Select(link => link.ReconciliationId)
             .ToArray();
         if (owed.Length > 0)
@@ -683,8 +958,14 @@ public sealed class ImprovementLedgerService(
         return (await store.LessonsAsync(scope, ct))
             .Where(row =>
                 row.SkillId == skill
-                && (row.CreatedFromReconciliationId is null || !superseded.Contains(row.CreatedFromReconciliationId))
-                && MatchRules.LessonApplies(identities.GetValueOrDefault($"lesson:{row.LessonId}"), current)
+                && (
+                    row.CreatedFromReconciliationId is null
+                    || !superseded.Contains(row.CreatedFromReconciliationId)
+                )
+                && MatchRules.LessonApplies(
+                    identities.GetValueOrDefault($"lesson:{row.LessonId}"),
+                    current
+                )
             )
             .OrderByDescending(row => row.CreatedAt)
             .ThenBy(row => row.LessonId, StringComparer.Ordinal)
@@ -746,16 +1027,21 @@ public sealed class ImprovementLedgerService(
             })
             .OrderByDescending(row => row.ComputedAt)
             .ToArray();
-        var supersededSources = links.Select(link => link.SupersedesReconciliationId).ToHashSet(StringComparer.Ordinal);
+        var supersededSources = links
+            .Select(link => link.SupersedesReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
         var lessons = (await store.LessonsAsync(scope, ct))
             .Where(row => row.SkillId == skill)
-            .Where(row => row.CreatedFromReconciliationId is null || !supersededSources.Contains(row.CreatedFromReconciliationId))
+            .Where(row =>
+                row.CreatedFromReconciliationId is null
+                || !supersededSources.Contains(row.CreatedFromReconciliationId)
+            )
             .OrderByDescending(row => row.CreatedAt)
             .Take(20)
             .ToArray();
         return new LedgerContext(
             skill,
-            lessons,
+            await WithAssertionsAsync(scope, lessons, ct),
             reconciled,
             new LedgerCalibration(reconciled.Length, reconciled.Count(row => row.InRange)),
             logical.Values.Count(row => row.PredictionMissing)
@@ -795,6 +1081,155 @@ public sealed class ImprovementLedgerService(
             .ThenBy(row => row.LessonId, StringComparer.Ordinal)
             .Take(take)
             .ToArray();
+    }
+
+    /// <summary>
+    /// The same lessons as <see cref="IndependentLessonsAsync"/>, each with the identity it was learned under (goal, revision, metric, unit, population), or none for a
+    /// lesson recorded without one. A reader decides applicability from this; the identity is never invented for a lesson that has none (WC229-R022).
+    /// </summary>
+    public async Task<
+        IReadOnlyList<(LessonRecord Lesson, MatchIdentity? Identity)>
+    > IndependentLessonsWithIdentityAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        int take,
+        CancellationToken ct
+    )
+    {
+        var lessons = await WithAssertionsAsync(
+            scope,
+            await IndependentLessonsAsync(scope, requestedRelationshipId, take, ct),
+            ct
+        );
+        var identities = await store.IdentitiesAsync(scope, ct);
+        return lessons
+            .Select(lesson => (lesson, identities.GetValueOrDefault($"lesson:{lesson.LessonId}")))
+            .ToArray();
+    }
+
+    private const int MaximumWindowsPerApplication = 8;
+
+    /// <summary>
+    /// The work a lesson was applied to has been executed (WC229-R047): recorded from the authoritative execution receipt, never from a proposal, an approval or an attempt. Only a work
+    /// reference with an application in this relationship is recorded, once; a repeat changes nothing.
+    /// </summary>
+    public async Task<bool> RecordApplicationExecutionAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        string workRef,
+        string executionRef,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.application.execution");
+        if (
+            !OperationVocabulary.IsPlainText(workRef, 120)
+            || !OperationVocabulary.IsPlainText(executionRef, 200)
+        )
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        return await store.AddApplicationExecutionAsync(
+            scope,
+            workRef,
+            executionRef,
+            clock.GetUtcNow(),
+            ct
+        );
+    }
+
+    /// <summary>
+    /// The application facts of these lessons, by lesson id (WC229-R047). A lesson whose baseline has no observation window, or no population, has none: a legacy
+    /// result is never comparable evidence. Results are the logical ones (a corrected sequence replaces the earlier); only independent results are stored at all.
+    /// </summary>
+    public async Task<
+        IReadOnlyDictionary<string, IReadOnlyList<LessonApplicationEvidence>>
+    > LessonApplicationEvidenceAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        IReadOnlyCollection<LessonRecord> lessons,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.lesson-applications");
+        var evidence = new Dictionary<string, IReadOnlyList<LessonApplicationEvidence>>(
+            StringComparer.Ordinal
+        );
+        var executed = await store.ApplicationExecutionsAsync(scope, ct);
+        var applications = await store.LessonApplicationsAsync(scope, ct);
+        if (applications.Count == 0)
+            return evidence;
+        var logical = Logical(await store.ResultsAsync(scope, ct));
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(
+            row => row.ReconciliationId,
+            StringComparer.Ordinal
+        );
+        var identities = await store.IdentitiesAsync(scope, ct);
+        foreach (var lesson in lessons)
+        {
+            if (
+                lesson.CreatedFromReconciliationId is not { } reconciliationId
+                || !reconciliations.TryGetValue(reconciliationId, out var source)
+                || !logical.TryGetValue(source.ResultId, out var baseline)
+                || !identities.TryGetValue($"result:{baseline.ResultId}", out var identity)
+                || identity.Population is not { Length: > 0 } population
+                || identity.WindowStart is not { } start
+                || identity.WindowEnd is not { } end
+                || end <= start
+            )
+                continue;
+            var length = end - start;
+            var comparable = logical
+                .Values.Where(row =>
+                    row.ResultId != baseline.ResultId
+                    && row.Metric == baseline.Metric
+                    && row.Unit == baseline.Unit
+                    && identities.TryGetValue($"result:{row.ResultId}", out var other)
+                    && other.Population == population
+                    && other.WindowStart is not null
+                    && other.WindowEnd is not null
+                    && other.WindowEnd - other.WindowStart == length
+                )
+                .Select(row =>
+                {
+                    var other = identities[$"result:{row.ResultId}"];
+                    return new AppliedWindow(
+                        row.Value,
+                        other.WindowStart!.Value,
+                        other.WindowEnd!.Value,
+                        other.GoalRevision
+                    );
+                })
+                .ToArray();
+            var rows = new List<LessonApplicationEvidence>();
+            foreach (var application in applications.Where(row => row.LessonId == lesson.LessonId))
+                rows.Add(
+                    new LessonApplicationEvidence(
+                        application.WorkRef,
+                        application.AppliedAt,
+                        identity.GoalId,
+                        identity.GoalRevision,
+                        baseline.Metric,
+                        baseline.Unit,
+                        population,
+                        new AppliedWindow(baseline.Value, start, end, identity.GoalRevision),
+                        comparable
+                            .Where(window => window.End <= start)
+                            .OrderByDescending(window => window.End)
+                            .Take(MaximumWindowsPerApplication)
+                            .ToArray(),
+                        comparable
+                            .Where(window => window.Start >= application.AppliedAt)
+                            .OrderBy(window => window.Start)
+                            .Take(MaximumWindowsPerApplication)
+                            .ToArray(),
+                        executed.TryGetValue(application.WorkRef, out var executionRef)
+                            ? executionRef
+                            : null
+                    )
+                );
+            if (rows.Count > 0)
+                evidence[lesson.LessonId] = rows;
+        }
+        return evidence;
     }
 
     /// <summary>The change against the owner's baseline, or <c>not_enough_data</c>. Below the minimum days of measured results, or without a baseline, no score exists.</summary>

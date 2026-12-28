@@ -75,6 +75,7 @@ public static class PublishDueCodes
     public const string GateBlocked = "GATE_BLOCKED";
     public const string NotFound = "ITEM_NOT_FOUND";
     public const string PublishFailed = "PUBLISH_FAILED";
+    public const string NotDue = "SLOT_NOT_DUE";
 
     public static string Of(AgentOperationException failure) =>
         failure.Status >= 500
@@ -91,6 +92,7 @@ public static class PublishDueCodes
                 AgentOperationCodes.Stopped => Stopped,
                 AgentOperationCodes.GateBlocked => GateBlocked,
                 AgentOperationCodes.NotFound => NotFound,
+                AgentOperationCodes.SlotNotDue => NotDue,
                 _ => failure.Code,
             };
 }

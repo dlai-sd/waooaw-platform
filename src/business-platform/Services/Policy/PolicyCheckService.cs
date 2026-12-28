@@ -35,18 +35,26 @@ public sealed record PolicyCheckResult(
 /// the artifact, its first verdict and its evidence stay as they were. Only an <c>Allow</c> can ever execute, so an approval of an artifact that is held or
 /// blocked now would approve something that cannot run; the owner is told instead and the artifact stays proposed.
 /// </summary>
-public sealed record ApprovalPolicyVerdict(PolicyVerdict Verdict, IReadOnlyList<PolicyFinding> Findings);
+public sealed record ApprovalPolicyVerdict(
+    PolicyVerdict Verdict,
+    IReadOnlyList<PolicyFinding> Findings
+);
 
 public interface IApprovalPolicyRecheck
 {
-    Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(PolicyCheckRequest request, CancellationToken ct);
+    Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(
+        PolicyCheckRequest request,
+        CancellationToken ct
+    );
 }
 
 /// <summary>The default where the policy service is not the real one: nothing is re-checked at approval, as before.</summary>
 public sealed class NoApprovalPolicyRecheck : IApprovalPolicyRecheck
 {
-    public Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(PolicyCheckRequest request, CancellationToken ct) =>
-        Task.FromResult(new ApprovalPolicyVerdict(PolicyVerdict.Allow, []));
+    public Task<ApprovalPolicyVerdict> RecheckRestrictionsAsync(
+        PolicyCheckRequest request,
+        CancellationToken ct
+    ) => Task.FromResult(new ApprovalPolicyVerdict(PolicyVerdict.Allow, []));
 }
 
 public interface IPolicyCheckService

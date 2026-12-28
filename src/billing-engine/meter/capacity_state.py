@@ -80,7 +80,9 @@ def gst_split_paise(gross_paise: int, rate_basis_points: int) -> tuple[int, int]
 class Lot:
     gross_paid_paise: int
     units: int
-    rate_basis_points: int = 1800
+    rate_basis_points: (
+        int  # the tax rate of the invoice, always stated by the caller from configuration: no rate is assumed here (WC229-R049)
+    )
     consumed_units: int = 0
     refunded_paise: int = 0
     refunded_units: int = 0

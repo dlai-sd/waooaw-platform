@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P1.9 (cross-core offer chain, DMA half)
+# Constitutional basis: C-059
 """WC-229 cross-core acceptance, DMA half: the proposals the real OFFER skill produces (recorded model reply) become the exact artifact proposal Business
 Platform receives (tests/fixtures/wc229/offer-artifact-proposal.json, read by Business Platform's Wc229OfferAcceptanceTests and by the runtime's
 tests/professional_evaluation/test_wc229_offer_chain.py). The DMA imports nothing of the runtime's internals, so the conversion is the shared contract's

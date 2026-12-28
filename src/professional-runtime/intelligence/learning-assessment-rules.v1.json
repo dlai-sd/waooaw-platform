@@ -1,0 +1,19 @@
+{
+  "schema": "waooaw.learning-assessment-rules/v1",
+  "status": "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION",
+  "description": "The rules by which a lesson is judged usable and by which an application of a lesson is assessed (WC229-R046, WC229-R047). Every number and the method are PROPOSED ASSUMPTIONS, not approved definitions: they are provisional heuristics to be qualified against measured outcomes and then approved or changed by the Founder. They name no profession, metric or channel. A rule is a datum here, so changing one never changes code; a method named here that the code does not know yields INCONCLUSIVE, never a guess.",
+  "standing": {
+    "minIndependentOutcomesForAssociation": 1,
+    "minIndependentOutcomesForCausalClaim": 3,
+    "causalClaimAlsoRequiresBasis": "CONTROLLED_COMPARISON"
+  },
+  "improvement": {
+    "method": "BASELINE_SPREAD",
+    "minLaterOutcomes": 2,
+    "minBaselineHistory": 2,
+    "contextRequired": true,
+    "executionRequired": true
+  },
+  "contextDefinitions": [],
+  "contextDefinitionsNote": "Versioned, assessment-specific definitions of what makes two applications comparable (G-33, ratified 2026-12-28). Each is declared by the rule owner as data: {definitionId, version, factKeys, governedProvenance, maxAgeDays}. None is declared yet, so every context is unknown and every assessment that requires one is INCONCLUSIVE; nothing is assumed in its place."
+}

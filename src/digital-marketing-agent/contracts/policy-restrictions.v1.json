@@ -26,6 +26,17 @@
       "code": "budget_without_known_spend_cap"
     },
     {
+      "id": "BOOST_PLAN_NEEDS_KNOWN_SPEND_CAP",
+      "rule": "A boost plan is a share of the most you will spend, so it waits until you have said that amount.",
+      "necessity": "MANDATORY",
+      "kind": "requiresFact",
+      "payloadType": "BOOST_PLAN",
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "boost_without_known_spend_cap"
+    },
+    {
       "id": "OFFER_DISCOUNT_UNIT_UNKNOWN",
       "necessity": "MANDATORY",
       "rule": "A discount is an amount or a percentage and the owner has not said which, so the offer cannot be judged.",

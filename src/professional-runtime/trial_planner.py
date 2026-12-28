@@ -543,6 +543,9 @@ class AdmissionGate:
         ):
             reasons.append("TEXT_LINTER")
         reasons.extend(self._text_reasons(step, wake))
+        bounded = getattr(self._policy, "bounded_reasons", None)
+        if bounded is not None:
+            reasons.extend(bounded(wake, capability))
         estimate, costed = 0, self._is_costed(step, capability)
         if costed:
             estimate = self._budget(step, relationship, reasons)
@@ -976,6 +979,9 @@ class TurnPlanner:
                 "mode": wake.mode,
                 "stepsLeft": max(0, (cap if cap is not None else self._declaration.default_steps) - index),
             }
+            if wake.kind != "OWNER_TURN":
+                # Reasoning that something other than an owner turn started: the kind and the record it names, as ids (WC229).
+                extra["trigger"] = {"kind": wake.kind, "ref": wake.ref}
         return {
             **extra,
             "relationshipId": wake.relationship_id,
@@ -1039,6 +1045,9 @@ class TurnPlanner:
                     reservation_id=reservation.reservation_id if reservation is not None else "",
                 )
             elif step.action in ("OBSERVE", "PROPOSE") and self._executor is not None:
+                if callable(use_work := getattr(self._executor, "use_work_ref", None)):
+                    # the work this step's proposals belong to: the same run and step the turn record (and so every lesson application) is stored under
+                    use_work(f"{run_id}:{index}")
                 outcome_step = await self._executor.execute(step, wake, context, tuple(run_facts.values()))
                 if outcome_step.status != "OK":
                     raise TimeoutError if outcome_step.status == "TIMEOUT" else RuntimeError(outcome_step.status)

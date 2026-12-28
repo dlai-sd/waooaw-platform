@@ -39,6 +39,7 @@ public static class Wc219ARegistration
         services.TryAddSingleton<IdentityHasher>();
         services.TryAddSingleton<InboxEventPublisher>();
         services.TryAddSingleton<ConsentLedger>();
+        services.TryAddSingleton<AudienceSegmentService>();
         services.TryAddSingleton<LeadCaseService>();
         services.TryAddSingleton<ThreadService>();
         services.TryAddSingleton<ContactAggregate>();

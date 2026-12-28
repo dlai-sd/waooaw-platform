@@ -50,6 +50,25 @@ public static class Wc218BRegistration
             provider.GetRequiredService<IApprovedAssetBlobStore>(),
             provider.GetService<ILogger<ApprovedAssetDelivery>>()
         ));
+        // The versioned format definitions of the publishing integration (WC229-R045). Unset: no generic format check runs and the family checks are unchanged. Set: the file must be
+        // readable, or publication fails closed.
+        // Unset, the definitions the publishing integration shipped beside the service are used when present (the shipped file carries only verified definitions, so it enforces nothing until a
+        // source is verified); a deployment can still name another file.
+        var packagedFormats = Path.Combine(
+            AppContext.BaseDirectory,
+            "Catalog",
+            "FormatConstraints",
+            "publication-format-constraints.v1.json"
+        );
+        var formatsFileSetting = configuration["Publication:FormatConstraintsFile"]?.Trim();
+        if (string.IsNullOrEmpty(formatsFileSetting) && File.Exists(packagedFormats))
+            formatsFileSetting = packagedFormats;
+        if (formatsFileSetting is { Length: > 0 } formatsFile)
+            services.Replace(
+                ServiceDescriptor.Singleton<IFormatConstraintSource>(
+                    new FileFormatConstraintSource(formatsFile)
+                )
+            );
         if (configuration[CapabilityRuleSetJson.FileKey]?.Trim() is { Length: > 0 } rulesFile)
             services.Replace(
                 ServiceDescriptor.Singleton<ICapabilityRuleSource>(

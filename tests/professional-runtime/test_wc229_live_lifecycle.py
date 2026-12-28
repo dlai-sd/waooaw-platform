@@ -32,7 +32,11 @@ def served() -> dict[str, Any]:
 def facts() -> list[dict[str, Any]]:
     record = served()
     entry = {**record["entry"], "relationshipId": record["relationshipId"]}
-    return list(read_continuity({"facts": [entry], "goals": [], "approved_offers": []}, now=NOW, relationship_id=record["relationshipId"]).facts)
+    return list(
+        read_continuity(
+            {"facts": [entry], "goals": [], "approved_offers": []}, now=NOW, relationship_id=record["relationshipId"]
+        ).facts
+    )
 
 
 def test_the_recorded_reply_would_have_been_accepted_by_the_runtime_for_the_words_the_owner_said() -> None:
@@ -47,8 +51,17 @@ def test_the_runtime_reads_the_served_figure_as_a_current_said_figure_and_shows_
     assert held and held[0]["kind"] == "SAID" and held[0]["freshness"] == "CURRENT" and held[0]["value"]["value"] == 120
     request = ReasoningRequestBuilder("T", "1").build(
         inputs=TurnInputs(owner_said="an offer please", facts=facts()),
-        relationship_ref="r", turn_ref="t", run_id="x", step_index=0, language="en-IN", script="native",
-        observed_at="2026-12-28T10:00:00Z", actions=["WAIT"], eligible=[], steps_left=3, allowance_left_paise=100,
+        relationship_ref="r",
+        turn_ref="t",
+        run_id="x",
+        step_index=0,
+        language="en-IN",
+        script="native",
+        observed_at="2026-12-28T10:00:00Z",
+        actions=["WAIT"],
+        eligible=[],
+        steps_left=3,
+        allowance_left_paise=100,
     )
     assert any(f.get("value") == "120 INR" for f in request["facts"])  # type: ignore[union-attr]
 
@@ -56,7 +69,20 @@ def test_the_runtime_reads_the_served_figure_as_a_current_said_figure_and_shows_
 def test_the_runtime_reaches_the_verdict_the_platform_reached_on_the_same_served_record() -> None:
     assert CHECKS is not None
     record = served()
-    offer = {"kind": "OFFER", "payload": {"type": "OFFER_STRUCTURE", "heldForOwner": False, "ready": True, "limitations": [], "priceRef": {"ref": "p", "value": record["heldOffer"]["priceRef"]["value"]}}}
+    offer = {
+        "kind": "OFFER",
+        "payload": {
+            "type": "OFFER_STRUCTURE",
+            "heldForOwner": False,
+            "ready": True,
+            "limitations": [],
+            "priceRef": {"ref": "p", "value": record["heldOffer"]["priceRef"]["value"]},
+        },
+    }
     kept, _ = CHECKS.review(offer, facts())
     assert record["heldOffer"]["verdict"] == "HOLD_FOR_OWNER"
-    assert kept is not None and kept["payload"]["heldForOwner"] is True and "contribution_not_positive" in kept["payload"]["limitations"]
+    assert (
+        kept is not None
+        and kept["payload"]["heldForOwner"] is True
+        and "contribution_not_positive" in kept["payload"]["limitations"]
+    )

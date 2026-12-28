@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from datetime import datetime
 from typing import Literal
 
@@ -133,7 +134,7 @@ def combine(measurements: Sequence[Measurement]) -> Total:
     if any(item.population != first.population for item in items):
         reasons.append(POPULATION_DIFFERS)
     ordered = sorted(items, key=lambda item: (item.start, item.end))
-    if any(later.start < earlier.end for earlier, later in zip(ordered, ordered[1:])):
+    if any(later.start < earlier.end for earlier, later in pairwise(ordered)):
         reasons.append(INTERVALS_OVERLAP)
     if reasons:
         return Total(None, False, (), tuple(dict.fromkeys(reasons)), 0)
@@ -145,8 +146,8 @@ def combine(measurements: Sequence[Measurement]) -> Total:
 __all__ = [
     "INTERVALS_OVERLAP",
     "KINDS",
-    "NOT_ADDITIVE",
     "NOTHING_TO_COMBINE",
+    "NOT_ADDITIVE",
     "Comparison",
     "Measurement",
     "Total",

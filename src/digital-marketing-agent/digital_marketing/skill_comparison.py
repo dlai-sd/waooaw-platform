@@ -44,7 +44,13 @@ _LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_ ]{0,31}")
 def _safe(metric: str, ident: str, unit: str, population: str) -> bool:
     """What reaches a report row from the ledger is a closed name, never free text: a metric, unit, population or id that is not is dropped as not comparable,
     so an instruction hidden in a ledger field cannot reach the owner's report (WC229-R032)."""
-    return bool(_NAME.fullmatch(metric)) and bool(_LABEL.fullmatch(unit or "x")) and bool(_LABEL.fullmatch(population or "x")) and len(ident) <= 128 and ident.isprintable()
+    return (
+        bool(_NAME.fullmatch(metric))
+        and bool(_LABEL.fullmatch(unit or "x"))
+        and bool(_LABEL.fullmatch(population or "x"))
+        and len(ident) <= 128
+        and ident.isprintable()
+    )
 
 
 def comparison_rows(
