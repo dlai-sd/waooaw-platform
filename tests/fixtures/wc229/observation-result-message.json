@@ -1,0 +1,17 @@
+{
+  "description": "WC-229 P4.1: the observation-result message the Professional Runtime's daily collector sends (observation/results_port.result_message for the target below, 2026-12-20, value 12, receipt rcpt-2026-12-20). The Python test asserts it equals a fresh build; Business Platform's ingest controller test posts exactly this message and expects a receipt. The two sides share this one record.",
+  "target": {"relationshipId": "b1f0c9a2-0000-4000-8000-000000000001", "source": "google.place_public", "metric": "calls", "unit": "calls", "population": "all callers"},
+  "day": "2026-12-20",
+  "message": {
+    "eventId": "obs-7784f8bb644801e0e61f6790f460cf16e13e7ab0",
+    "sequence": 1,
+    "source": "google.place_public",
+    "metric": "calls",
+    "value": 12.0,
+    "unit": "calls",
+    "population": "all callers",
+    "windowStart": "2026-12-20T00:00:00+00:00",
+    "windowEnd": "2026-12-21T00:00:00+00:00",
+    "evidenceId": "rcpt-2026-12-20"
+  }
+}

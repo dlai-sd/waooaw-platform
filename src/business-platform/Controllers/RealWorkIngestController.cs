@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Services.Workbench;
 using Waooaw.WorkloadIdentity;
@@ -25,7 +26,8 @@ public sealed record RealWorkIngestRequest(
     TimelineEventInput? Event,
     ArtifactProposal? Artifact,
     AgentClaimInput? Claim,
-    OperationProposalsInput? Proposals = null
+    OperationProposalsInput? Proposals = null,
+    ObservationResultInput? ObservationResult = null
 );
 
 /// <summary>WC174-R006: what an agent proposed for a relationship's calendar, plan, profile or goals. Suggestions only.</summary>
@@ -46,7 +48,9 @@ public sealed class RealWorkIngestController(
     RealWorkTimelineService timeline,
     RealWorkOutcomeService outcomes,
     ILogger<RealWorkIngestController> logger,
-    AgentOperationService? operations = null
+    AgentOperationService? operations = null,
+    ResultEventPublisher? results = null,
+    TimeProvider? clock = null
 ) : ControllerBase
 {
     public const string Route = "internal/v1/real-work/events";
@@ -156,6 +160,32 @@ public sealed class RealWorkIngestController(
                     );
                     return StatusCode(202, outcome);
                 }
+                case "OBSERVATION_RESULT" when request.ObservationResult is not null && results is not null:
+                {
+                    // A daily observation: the signed envelope names the tenant and relationship; the value is recorded as the platform's own observation (never an agent
+                    // statement), once per event id, and acknowledged only with the ledger's receipt.
+                    var observed = request.ObservationResult;
+                    if (ObservationResultIntake.Refusal(observed, (clock ?? TimeProvider.System).GetUtcNow()) is { } refusal)
+                        throw new RealWorkConflictException(refusal);
+                    var outcome = await results.PublishAsync(
+                        new LedgerScope(request.TenantId, request.RelationshipId),
+                        ObservationResultIntake.ToEvent(observed),
+                        cancellationToken
+                    );
+                    if (outcome.RefusalCode is { } ledgerRefusal)
+                        throw new RealWorkConflictException(ledgerRefusal);
+                    if (outcome.ResultId is null && !outcome.Duplicate)
+                        throw new RealWorkConflictException("OBSERVATION_RESULT_NOT_RECORDED");
+                    return Ok(
+                        new
+                        {
+                            receiptId = outcome.ResultId,
+                            duplicate = outcome.Duplicate,
+                            superseded = outcome.Superseded,
+                            predictionMissing = outcome.PredictionMissing,
+                        }
+                    );
+                }
                 default:
                     throw new RealWorkConflictException("REAL_WORK_INVALID_REQUEST");
             }
@@ -167,7 +197,7 @@ public sealed class RealWorkIngestController(
             return StatusCode(
                 code switch
                 {
-                    "REAL_WORK_INVALID_REQUEST" or "REAL_WORK_SECRET_REJECTED" => 400,
+                    "REAL_WORK_INVALID_REQUEST" or "REAL_WORK_SECRET_REJECTED" or ObservationResultIntake.Invalid => 400,
                     "REAL_WORK_ARTIFACT_NOT_FOUND" => 404,
                     _ => 409,
                 },

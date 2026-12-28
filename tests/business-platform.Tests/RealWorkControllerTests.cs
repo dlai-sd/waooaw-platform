@@ -15,7 +15,10 @@ using Moq;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.RealWork;
+using Waooaw.BusinessPlatform.Tests.AgentOperation;
 using Waooaw.WorkloadIdentity;
 using Xunit;
 
@@ -151,7 +154,136 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
         );
     }
 
-    private (RealWorkIngestController Controller, RealWorkTimelineService Timeline) Controller()
+    private static readonly DateTimeOffset ObservedAt = new(2026, 12, 28, 6, 0, 0, TimeSpan.Zero);
+
+    private (RealWorkIngestController Controller, ImprovementLedgerService Ledger) ControllerWithLedger()
+    {
+        var clock = new Wc213FixedClock(ObservedAt);
+        var ledger = new ImprovementLedgerService(
+            new InMemoryLedgerStore(),
+            new OperationGoalBaselineSource(new InMemoryAgentOperationStore()),
+            new Wc213RecordingDenials(),
+            clock,
+            new LedgerOptions(StrictMatching: true)
+        );
+        var (controller, _) = Controller(new ResultEventPublisher(ledger), clock);
+        return (controller, ledger);
+    }
+
+    private static JsonElement Observation(Guid tenant, Guid relationship, IReadOnlyDictionary<string, object?>? change = null)
+    {
+        var result = new Dictionary<string, object?>
+        {
+            ["eventId"] = "obs-evt-0001",
+            ["sequence"] = 1,
+            ["source"] = "google.place_public",
+            ["metric"] = "calls",
+            ["value"] = 12,
+            ["unit"] = "calls",
+            ["population"] = "all callers",
+            ["windowStart"] = ObservedAt.AddDays(-1),
+            ["windowEnd"] = ObservedAt,
+            ["evidenceId"] = "obs-evidence-0001",
+        };
+        if (change is not null)
+            foreach (var (name, value) in change)
+                result[name] = value;
+        return JsonSerializer.SerializeToElement(
+            new { type = "OBSERVATION_RESULT", tenantId = tenant, relationshipId = relationship, observationResult = result },
+            Json
+        );
+    }
+
+    [Fact]
+    public async Task ADailyObservationIsRecordedOnceWithItsReceiptAndAReplayReturnsTheSameReceipt()
+    {
+        var (controller, ledger) = ControllerWithLedger();
+        var body = Observation(Tenant, Relationship);
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var first = Assert.IsType<OkObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var replay = Assert.IsType<OkObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+
+        var one = JsonSerializer.SerializeToElement(first.Value, Json);
+        var again = JsonSerializer.SerializeToElement(replay.Value, Json);
+        Assert.False(string.IsNullOrEmpty(one.GetProperty("receiptId").GetString()));
+        Assert.False(one.GetProperty("duplicate").GetBoolean());
+        Assert.True(again.GetProperty("duplicate").GetBoolean());
+        Assert.Equal(1, (await ledger.OwnHistoryAsync(new LedgerScope(Tenant, Relationship), "calls", default)).Samples);
+    }
+
+    [Theory]
+    [InlineData("metric", "Not A Metric")]
+    [InlineData("unit", "x; DROP")]
+    [InlineData("eventId", "short")]
+    [InlineData("sequence", 0)]
+    public async Task AnObservationWithAMalformedFieldIsRefusedWithAClosedCodeAndRecordsNothing(string field, object value)
+    {
+        var (controller, ledger) = ControllerWithLedger();
+        var body = Observation(Tenant, Relationship, new Dictionary<string, object?> { [field] = value });
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var result = Assert.IsType<ObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+        Assert.Equal(400, result.StatusCode);
+        Assert.Equal("{\"code\":\"OBSERVATION_RESULT_INVALID\"}", JsonSerializer.Serialize(result.Value, Json));
+        Assert.Equal(0, (await ledger.OwnHistoryAsync(new LedgerScope(Tenant, Relationship), "calls", default)).Samples);
+    }
+
+    [Fact]
+    public async Task AnObservationWhoseWindowIsFutureEmptyOrTooLongIsRefused()
+    {
+        foreach (var change in new Dictionary<string, object?>[]
+        {
+            new() { ["windowStart"] = ObservedAt.AddDays(1), ["windowEnd"] = ObservedAt.AddDays(2) },
+            new() { ["windowStart"] = ObservedAt, ["windowEnd"] = ObservedAt },
+            new() { ["windowStart"] = ObservedAt.AddDays(-40), ["windowEnd"] = ObservedAt },
+        })
+        {
+            var (controller, _) = ControllerWithLedger();
+            var body = Observation(Tenant, Relationship, change);
+            Sign(controller.HttpContext, body, Tenant, Relationship);
+            var result = Assert.IsType<ObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+            Assert.Equal(400, result.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task AnObservationForAnotherTenantThanTheSignedEnvelopeIsRefusedAndRecordsNothing()
+    {
+        var (controller, ledger) = ControllerWithLedger();
+        var other = Guid.NewGuid();
+        var body = Observation(other, Relationship);
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var result = Assert.IsType<ObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+        Assert.Equal(403, result.StatusCode);
+        Assert.Equal(0, (await ledger.OwnHistoryAsync(new LedgerScope(Tenant, Relationship), "calls", default)).Samples);
+    }
+
+    [Fact]
+    public async Task TheMessageTheRuntimeCollectorSendsIsAcceptedAsTheSharedFixtureRecordsIt()
+    {
+        var (controller, ledger) = ControllerWithLedger();
+        var fixture = JsonDocument.Parse(File.ReadAllText(RepositoryPaths.Resolve("tests/fixtures/wc229/observation-result-message.json"))).RootElement;
+        var body = JsonSerializer.SerializeToElement(
+            new { type = "OBSERVATION_RESULT", tenantId = Tenant, relationshipId = Relationship, observationResult = fixture.GetProperty("message") },
+            Json
+        );
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var accepted = Assert.IsType<OkObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+        Assert.False(string.IsNullOrEmpty(JsonSerializer.SerializeToElement(accepted.Value, Json).GetProperty("receiptId").GetString()));
+        Assert.Equal(1, (await ledger.OwnHistoryAsync(new LedgerScope(Tenant, Relationship), "calls", default)).Samples);
+    }
+
+    [Fact]
+    public async Task AnObservationBodyCannotNameAStatedDerivationSoItIsNeverAnAgentStatement()
+    {
+        var (controller, _) = ControllerWithLedger();
+        var body = Observation(Tenant, Relationship, new Dictionary<string, object?> { ["derivation"] = "AGENT_STATED" });
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var result = Assert.IsType<ObjectResult>(await controller.IngestAsync(body, CancellationToken.None));
+        Assert.Equal(400, result.StatusCode);
+    }
+
+    private (RealWorkIngestController Controller, RealWorkTimelineService Timeline) Controller(ResultEventPublisher? results = null, TimeProvider? clock = null)
     {
         var ledger = new InMemoryRealWorkLedger();
         var artifacts = new RealWorkArtifactService(ledger, TimeProvider.System);
@@ -176,7 +308,9 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
             artifacts,
             timeline,
             outcomes,
-            NullLogger<RealWorkIngestController>.Instance
+            NullLogger<RealWorkIngestController>.Instance,
+            results: results,
+            clock: clock
         )
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },

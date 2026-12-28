@@ -11,7 +11,7 @@ import json
 import time
 from pathlib import Path
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
@@ -142,6 +142,21 @@ class BusinessPlatformRealWorkGateway:
                 "claim": claim,
             },
             str(uuid4()),
+        )
+
+    async def publish_observation_result(
+        self, tenant_id: UUID, relationship_id: UUID, result: dict[str, Any]
+    ) -> httpx.Response:
+        """A daily observation the platform's own observation gateway read: BP records it as an independent result, once per event id, and answers with a receipt.
+        The idempotency key is derived from the event id (as a UUID, the envelope's form), so a retry is the same request."""
+        return await self.post(
+            {
+                "type": "OBSERVATION_RESULT",
+                "tenantId": str(tenant_id),
+                "relationshipId": str(relationship_id),
+                "observationResult": result,
+            },
+            str(uuid5(NAMESPACE_URL, str(result["eventId"]))),
         )
 
     async def post(self, payload: dict[str, Any], key: str) -> httpx.Response:
