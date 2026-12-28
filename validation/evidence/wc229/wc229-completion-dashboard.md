@@ -1,0 +1,137 @@
+# WC-229 / WC-230 / WC-231 completion dashboard (69 stories)
+
+As at branch head after the P6.9 / continuity increments (2026-12-28). Source of truth: `registers/story-implementation-status.csv` (status words are the closed set in
+`wc229_strategic_plan.py`), `registers/outstanding-acceptance-obligations.csv` and `registers/dependency-and-gate-register.csv`. Nothing below is a competency
+claim: **no story is qualified**. "Unit verified" means deterministic Docker tests pass; judged professional quality needs the gated paid qualification (G-17, G-26, G-27).
+
+Effort figures are **UNAPPROVED engineer-day estimates** (one engineer, Docker only, including tests, gates and register upkeep); they carry no commitment and will be
+replaced by measured burn.
+
+## 1. Headline
+
+| Status (69 stories) | Count |
+|---|---|
+| IMPLEMENTED_UNIT_VERIFIED (all WC-231 core) | 8 |
+| IMPLEMENTED_UNVERIFIED (WC-230 S01, S03, S04: code and tests exist, not yet run on real PostgreSQL) | 3 |
+| PARTIAL_UNIT_VERIFIED | 36 |
+| PARTIAL_UNVERIFIED (P6.11, WC230-S02, WC231-S05, S06, S09) | 5 |
+| SPIKE_PASSED (P6.8, on real PostgreSQL) | 1 |
+| NOT_STARTED (12 are engineering; P0.1 to P0.4 are governance rows) | 16 |
+
+| Remaining work | Engineer-days (estimate) |
+|---|---|
+| Engineering the authorisation already covers (section 3) | about 58 |
+| Consolidated verification, PR evidence, author review (section 5) | about 6 |
+| External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
+
+## 2. Per-story view
+
+Legend: E = engineering still open and authorised; G = blocked by an external gate (ids from the gate register); Q = judged qualification (paid, unauthorised).
+
+### Phase 0, governance
+| Story | Status | Open |
+|---|---|---|
+| P0.1, P0.2 | Closed by generated registers (`--check` passes) | none |
+| P0.3 | NOT_STARTED | G-15 independent reviewers and sealed set |
+| P0.4 | NOT_STARTED | G-23 pillar ratification, remaining decision closure (Founder) |
+
+### Phase 1, understanding and expertise
+| Story | Status | Open |
+|---|---|---|
+| P1.1 diagnosis | PARTIAL_UNIT_VERIFIED | E 1d: serve live figures to the engine; Q |
+| P1.2 consented audience | PARTIAL_UNIT_VERIFIED | E 1d: consent-source binding at dispatch; G-22 |
+| P1.3 market view | PARTIAL_UNIT_VERIFIED | E 1d: skill wiring of source fidelity; Q interpretation and commercial judgement |
+| P1.4 economics envelope | PARTIAL_UNIT_VERIFIED | E 1d; G-06, G-07 thread catalogue |
+| P1.5 presence audit, P1.6 brand and claims | PARTIAL_UNIT_VERIFIED | Q for semantic quality; E 0.5d each |
+| P1.7 inventory, P1.8 composition and recovery | PARTIAL_UNIT_VERIFIED | E 1d each: remaining dependency-cleared capability wiring |
+| P1.9 expertise assets, communication | PARTIAL_UNIT_VERIFIED | E 2d: expertise applicability inside live reasoning; G-14 sourcing |
+
+### Phase 2, creative
+| Story | Status | Open |
+|---|---|---|
+| P2.1 calendar, P2.5 creative intelligence | PARTIAL_UNIT_VERIFIED | Q; E 1d |
+| P2.2 copy and screenplay digest binding | NOT_STARTED | E 1d: bind to the existing approval digest (P3.1 mechanism) |
+| P2.3 image production and inspection | PARTIAL_UNIT_VERIFIED | G: a real text reader (procurement); E 0 |
+| P2.4 video vendor deferral | NOT_STARTED | E 0.5d: disclosure of dormant capability; G-19 |
+| P2.6 multimedia phases | NOT_STARTED | E 1d: states, costing, no entitlement sold for absent capability; G-19 |
+
+### Phase 3, publication and campaigns
+| Story | Status | Open |
+|---|---|---|
+| P3.1 to P3.5 | PARTIAL_UNIT_VERIFIED | E 3d together (live-figure and format-definition wiring); G-20 sandbox lift, G-22 for live publication |
+
+### Phase 4, observation and learning
+| Story | Status | Open |
+|---|---|---|
+| P4.1 to P4.5 | PARTIAL_UNIT_VERIFIED | E 2d together; Q |
+| P4.6 persistent learning, P4.7 closed loop | PARTIAL_UNIT_VERIFIED | E 4d: BP must serve lesson kind, validity, contradiction, causal basis, context and execution reference before effective persistent learning is claimed; thresholds UNAPPROVED; Q |
+
+### Phase 5, professional skills
+| Story | Status | Open |
+|---|---|---|
+| P5.1 search, website, conversion | PARTIAL_UNIT_VERIFIED (structural only) | Q differentiation |
+| P5.2 lead, reputation, referral, booking | PARTIAL_UNIT_VERIFIED | E 2d: person-facts (identity, contactability, consent); G-28 rationale erasure; Q evidence fidelity |
+| P5.3 offer advice, P5.4 paid media design | PARTIAL_UNIT_VERIFIED | Q; E 0.5d each |
+| P5.5 rights, accessibility, localisation | PARTIAL_UNIT_VERIFIED (claims data-verified; accessibility and localisation structural) | E 1d: layout readability; the reasoner instruction to emit `localisation` needs the gated layer route; Q for language, meaning, alt-text quality |
+
+### Phase 6, platform, commercial and customer
+| Story | Status | Open |
+|---|---|---|
+| P6.1 cost attribution and margin floor | NOT_STARTED | E 4d: allowance-grant path, per-activity ceilings, 60 percent floor non-bypass; G-06, G-07, G-13 |
+| P6.2 entitlement preservation | NOT_STARTED | E 3d |
+| P6.3 qualification across businesses | NOT_STARTED | Q: G-15, G-17, G-26, G-27. Simulated evidence only (closure simulation, 17 dossiers) |
+| P6.4 versions, migration, rollback | NOT_STARTED | E 4d |
+| P6.5 security, consent, provenance | PARTIAL_UNIT_VERIFIED | E 1d |
+| P6.6 employment lifecycle (DMA behaviour) | NOT_STARTED | E 5d, depends on WC-230 call sites; never calls erase or purge |
+| P6.7 commercial lifecycle, tax, cost attribution | PARTIAL_UNIT_VERIFIED | E 4d: uncertain-charge exposure, shared cost once, revenue basis net of discount and credit notes, non-coupon price floors; G-25 tax adviser |
+| P6.8 packages and feasibility spike | SPIKE_PASSED | none (real PostgreSQL) |
+| P6.9 customer experience, essential comms, continuity | PARTIAL_UNIT_VERIFIED | E 8d: BP dispatch selector, the envelope field (a cross-core contract change), continuity component, notice, full LifecycleService exhaustion test (CT-K01); observability views |
+| P6.10 qualification depth and configuration | NOT_STARTED | E 3d: fix the evaluation configuration; the runs are G-15, G-17, G-26, G-27 |
+| P6.11 pooled capacity, top-ups, pacing | PARTIAL_UNVERIFIED | E 5d: WBE and PR reserve-and-settle integration beyond the cap |
+
+### WC-230, employment lifecycle
+| Story | Status | Open |
+|---|---|---|
+| S01, S03, S04 | IMPLEMENTED_UNVERIFIED | E 2d: run on real PostgreSQL |
+| S02 election | PARTIAL_UNVERIFIED | G-10 counsel; E 0 |
+| S05 top-up lots | PARTIAL_UNIT_VERIFIED | E 2d: lot persistence and callers; GST credit waits on G-25 |
+| S06 suspension credit | PARTIAL_UNIT_VERIFIED | E 1.5d: call sites; credit policy counsel-gated |
+| S07 credit note | NOT_STARTED | E 3d (non-tax part); G-25 |
+| S08 migration | PARTIAL_UNIT_VERIFIED | G-10 (notice and election) |
+| S09 published policy | NOT_STARTED | G-10 counsel advice and Founder approval; no engineering |
+| S10 rollback fence | PARTIAL_UNIT_VERIFIED | E 1d: full lifecycle regression with the fence on |
+
+### WC-231, learning ledger
+| Story | Status | Open |
+|---|---|---|
+| S01 to S04, S07, S08, S10, S12 | IMPLEMENTED_UNIT_VERIFIED | none beyond consolidated re-run |
+| S05 export | PARTIAL_UNVERIFIED | E 2d: reconciliation chain and memory-fact export |
+| S06 selective erasure | PARTIAL_UNVERIFIED | E 3d; G-28 covers operation-item and proposal text |
+| S09 obligations | PARTIAL_UNVERIFIED | E 1d |
+| S11 regression and rollback | NOT_STARTED | E 1d: existing WC-213 suites, rollback never deletes evidence |
+
+## 3. Engineering burn-down (authorised, dependency-cleared first)
+
+| Order | Block | Stories | Est. days |
+|---|---|---|---|
+| 1 | Continuity and essential controls: BP selector, envelope field, continuity reserve, notice, full-path exhaustion test | P6.9 | 8 |
+| 2 | Capacity and cost: reserve-and-settle integration, margin floor, entitlement preservation, tax-neutral attribution | P6.1, P6.2, P6.7, P6.11 | 16 |
+| 3 | Lifecycle: WC-230 call sites, credit note, top-up lots, PostgreSQL runs, DMA lifecycle behaviour, versions and rollback | WC230 S01, S03, S04, S05, S06, S07, S10; P6.4, P6.6; WC231-S11 | 20 |
+| 4 | Learning and erasure: serve lesson metadata, selective erasure, export, obligations | P4.6, P4.7, WC231 S05, S06, S09 | 10 |
+| 5 | DMA competency closure: live-figure wiring, expertise in reasoning, creative digest binding, disclosure, person-facts | P1.x, P2.2, P2.4, P2.6, P3.x, P5.2 | about 12 (overlaps the rows above in shared code) |
+| | Total (de-duplicated estimate) | | about 58 |
+
+## 4. External gates, not engineering
+
+| Gate | What it blocks | Owner |
+|---|---|---|
+| G-10 counsel, G-25 tax adviser | Election and notice text, refund tax treatment, credit-note tax, published Refund Policy | Founder |
+| G-06, G-07, G-11, G-12, G-13 thread catalogue, package approval, Billing Profile | Prices, sale, admission | Founder |
+| G-14 expertise sourcing, G-15 reviewers, G-16 pilot owner, G-17 evaluation spend, G-18, G-26, G-27 | Every judged qualification (including all items marked Q) | Founder and reviewers |
+| G-19 vendor, G-20 sandbox lift, G-21 deployment, G-22 admission and activation | Media, live publication, any environment change, customer availability | Founder |
+| G-28 erasure coverage | Production activation of lead qualification and any customer-owned proposal text | Founder and PIE |
+
+## 5. Closure steps once section 3 is done
+1. Full consolidated Docker programme (runtime, DMA, evaluation, billing, BP, web, real-PostgreSQL scripts) and all quality gates; trust-layer baseline unchanged (4 pre-existing errors on `main`).
+2. Consolidated author review and register regeneration.
+3. One PR preparation (`prepare_pr_body.sh`), draft only. No merge, deployment, paid inference or activation.

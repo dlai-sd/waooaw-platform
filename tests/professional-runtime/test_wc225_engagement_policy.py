@@ -137,9 +137,21 @@ def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_no
     lookup = declaration.capabilities["ALPHA_LOOKUP"]
     assert lookup.tools
     assert policy.mode_reason(wake("CONTINUITY_BOUNDED")) is None
-    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_BOUNDED_TOOL"]
+    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
     assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), None) == []
     assert policy.bounded_reasons(wake("ACTIVE_BOUNDED"), lookup) == []
     assert policy.mode_reason(wake("ESSENTIAL_ONLY")) == "MODE_ESSENTIAL_ONLY"
     assert "MODE_ESSENTIAL_ONLY" in policy.stop_priority()
     assert policy.mode_reason(wake("CONTINUITY_BOUNDED_X")) == "MODE_UNKNOWN"
+
+
+def test_a_governed_continuity_control_admits_the_essential_tool_bearing_capability_and_nothing_else() -> None:
+    declaration = synthetic_declaration("ALPHA")
+    lookup = declaration.capabilities["ALPHA_LOOKUP"]
+    admitting = EmployedEngagementPolicy(
+        FakeGate(), continuity_admitted=lambda capability: capability.capability_id == "ALPHA_LOOKUP"
+    )
+    assert admitting.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == []
+    refusing = EmployedEngagementPolicy(FakeGate(), continuity_admitted=lambda capability: False)
+    assert refusing.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
+    assert admitting.bounded_reasons(wake("ACTIVE_BOUNDED"), lookup) == []

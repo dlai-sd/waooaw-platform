@@ -183,7 +183,9 @@ class EmployedEngagementPolicy:
         skill_eligible: Callable[[Capability], bool] | None = None,
         step_checks: Sequence[Callable[[Any], list[str]]] = (),
         salvage: Callable[[ProposedStep, Sequence[str]], ProposedStep | None] | None = None,
+        continuity_admitted: Callable[[Capability], bool] | None = None,
     ) -> None:
+        self._continuity_admitted = continuity_admitted
         self._gate = text_gate
         self._declared_tools = None if declared_tools is None else frozenset(declared_tools)
         self._skill_eligible = skill_eligible
@@ -203,11 +205,14 @@ class EmployedEngagementPolicy:
         return None if wake.mode in EMPLOYED_ENGAGING_MODES else "MODE_NOT_EMPLOYED"
 
     def bounded_reasons(self, wake: Wake, capability: Capability | None) -> list[str]:
-        """In the continuity mode the funded conversation allocation is spent: the relationship may still talk, but no step that runs a tool or
-        spends may be taken. The ordinary reasons for the step still apply on top."""
+        """CONTINUITY_BOUNDED is bounded professional duty, not a blanket tool ban (ADR-074 Amendment 1 decision 1): a tool-bearing capability runs only when
+        the governed continuity controls admit it (the essential read and reconciliation capabilities, set by the reserve and the admitted declaration, are
+        supplied as `continuity_admitted`). With no such control supplied nothing tool-bearing is admitted: unknown is never permissive. The ordinary
+        reasons for the step still apply on top. ESSENTIAL_ONLY never reaches here: its deterministic customer rights and controls run ahead of any model turn."""
         if wake.mode != CONTINUITY_MODE or capability is None or not capability.tools:
             return []
-        return ["CONTINUITY_BOUNDED_TOOL"]
+        admitted = self._continuity_admitted
+        return [] if admitted is not None and admitted(capability) else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
 
     def capability_reasons(self, capability: Capability) -> list[str]:
         reasons: list[str] = []

@@ -673,8 +673,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "ac8600d5da6a72a1",
-   "lines": 300,
+   "sha": "94bb6d3338ed9ecd",
+   "lines": 305,
    "symbols": [
     "class Wake:23",
     "class ProposedStep:36",
@@ -4427,8 +4427,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_engagement_policy.py",
-   "sha": "60981b2b482df990",
-   "lines": 146,
+   "sha": "57ea57d4c9e9a6de",
+   "lines": 158,
    "symbols": [
     "def wake:35",
     "def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second:46",
@@ -4440,7 +4440,8 @@
     "def test_the_employed_text_check_covers_the_customer_words_only_and_fails_closed:102",
     "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:115",
     "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128",
-    "def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage:134"
+    "def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage:134",
+    "def test_a_governed_continuity_control_admits_the_essential_tool_bearing_capability_and_nothing_else:148"
    ]
   },
   {
