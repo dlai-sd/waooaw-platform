@@ -578,8 +578,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/market-view-rules.v1.json",
-   "sha": "bd25187ffb3312db",
-   "lines": 15
+   "sha": "dc5021588984c1cb",
+   "lines": 21
   },
   {
    "path": "src/digital-marketing-agent/contracts/outcome-contract.v1.json",
@@ -638,8 +638,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/AI_ANSWER_CONTENT.schema.json",
-   "sha": "da42d5571c7d0e2d",
-   "lines": 57
+   "sha": "f0bff0ec1137452a",
+   "lines": 58
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/AI_ANSWER_FINDING.schema.json",
@@ -778,13 +778,13 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CONSENT_WORDING_DRAFT.schema.json",
-   "sha": "59a7f4ab4b1c7cb0",
-   "lines": 34
+   "sha": "65e2c2c04744dde9",
+   "lines": 35
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CONVERSION_CONTENT.schema.json",
-   "sha": "0e47529c232d3425",
-   "lines": 59
+   "sha": "6f7a2b5476038195",
+   "lines": 60
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CONVERSION_FINDING.schema.json",
@@ -813,8 +813,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CUSTOMER_MESSAGE_DRAFT.schema.json",
-   "sha": "44390fd070ff8678",
-   "lines": 89
+   "sha": "6adb2acf64ac8be4",
+   "lines": 90
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/DIRECTORY_LEAD_FACT.schema.json",
@@ -898,8 +898,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/HOLDING_STATEMENT.schema.json",
-   "sha": "63eba7e7fb2522d9",
-   "lines": 30
+   "sha": "dea874340ca2a298",
+   "lines": 31
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/INDUCTION_PROFILE_LABEL.schema.json",
@@ -933,8 +933,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LEAD_REPLY_DRAFT.schema.json",
-   "sha": "dda6b1fcfe751a6c",
-   "lines": 86
+   "sha": "ae2a9789bcd9abdd",
+   "lines": 87
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LEAD_RESULTS_DIGEST.schema.json",
@@ -978,8 +978,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LIFECYCLE_MESSAGE_DRAFT.schema.json",
-   "sha": "8cfa6d02559ccad0",
-   "lines": 75
+   "sha": "5ae3f0daac6152ae",
+   "lines": 76
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LIFECYCLE_SEQUENCE.schema.json",
@@ -1003,8 +1003,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCAL_SEO_CONTENT.schema.json",
-   "sha": "41eb00a87ca697c0",
-   "lines": 59
+   "sha": "fe6ca6679cc8974a",
+   "lines": 60
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCAL_SEO_FINDING.schema.json",
@@ -1103,8 +1103,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/PRESENCE_KIT_TEXT.schema.json",
-   "sha": "55013a433b99dee4",
-   "lines": 30
+   "sha": "032f64c90c2b6383",
+   "lines": 31
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/PRESENCE_NAME_LABEL.schema.json",
@@ -1193,8 +1193,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/REPAIR_DRAFT_TEXT.schema.json",
-   "sha": "0341500a174c31ec",
-   "lines": 31
+   "sha": "a8da0c4b2ff6bd45",
+   "lines": 32
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/REPAIR_ITEM_FINDING.schema.json",
@@ -1228,13 +1228,13 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/REVIEW_REPLY_DRAFT.schema.json",
-   "sha": "17b6abe2b5cf8cfc",
-   "lines": 83
+   "sha": "30b02d54f685548a",
+   "lines": 84
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/REVIEW_REQUEST_DRAFT.schema.json",
-   "sha": "0847549701713aa3",
-   "lines": 85
+   "sha": "360180655fe101ae",
+   "lines": 86
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/SAID_VS_OBSERVED.schema.json",
@@ -1253,8 +1253,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/SETUP_DRAFT_TEXT.schema.json",
-   "sha": "d0211cdc4bb0bb35",
-   "lines": 25
+   "sha": "21c31508405f3970",
+   "lines": 26
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/SITE_PLAN.schema.json",
@@ -1338,8 +1338,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/WEBSITE_PAGE_TEXT.schema.json",
-   "sha": "f54766ea1a72b3a9",
-   "lines": 71
+   "sha": "dd8d9709d07b719d",
+   "lines": 72
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/WHATSAPP_ENGAGEMENT_FINDING.schema.json",
@@ -1378,7 +1378,7 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
-   "sha": "05bf4e74f9d6f820",
+   "sha": "4c91bf3ade02efc4",
    "lines": 1950
   },
   {
@@ -1418,8 +1418,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/work-product-checks.v1.json",
-   "sha": "4c513798a631e114",
-   "lines": 201
+   "sha": "9fbb7554bcb657e4",
+   "lines": 234
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/__init__.py",
@@ -1918,15 +1918,17 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/market_view.py",
-   "sha": "a8ceab68fef8b71d",
-   "lines": 136,
+   "sha": "ea7b44daf3e6fa23",
+   "lines": 216,
    "symbols": [
-    "class MarketRules:32",
-    "def load_rules:38",
-    "def _day:46",
-    "def _family_of:57",
-    "def judge:65",
-    "def build_view:88"
+    "class MarketRules:42",
+    "def load_rules:48",
+    "def _day:57",
+    "def _family_of:68",
+    "def judge:76",
+    "def applicability:121",
+    "def build_view:129",
+    "def check_interpretation:188"
    ]
   },
   {
@@ -6728,16 +6730,22 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
-   "sha": "9ab916adf0e52055",
-   "lines": 84,
+   "sha": "ca00fe37fe7a100f",
+   "lines": 187,
    "symbols": [
     "def fact:17",
-    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:21",
-    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:39",
-    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:61",
-    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:67",
-    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:72",
-    "def test_the_rules_are_data_marked_unapproved_and_the_age_limit_is_tunable:79"
+    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:29",
+    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:47",
+    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:69",
+    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:75",
+    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:80",
+    "def test_applicability_depends_on_what_the_fact_is_evidence_of_not_one_universal_age:87",
+    "def test_a_measure_with_no_rule_is_admitted_as_unspecified_and_disclosed_not_assumed_fresh_or_stale:107",
+    "def test_a_fact_whose_own_source_states_a_validity_date_is_judged_by_that_date:118",
+    "def test_source_fidelity_a_fact_must_agree_with_the_platform_record_it_cites:143",
+    "def test_without_the_platform_record_the_view_says_fidelity_is_unverified:160",
+    "def test_an_interpretation_must_cite_entries_in_the_view_and_state_no_figure_the_view_does_not_hold:168",
+    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182"
    ]
   },
   {
@@ -9345,16 +9353,22 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
-   "sha": "9ab916adf0e52055",
-   "lines": 84,
+   "sha": "ca00fe37fe7a100f",
+   "lines": 187,
    "symbols": [
     "def fact:17",
-    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:21",
-    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:39",
-    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:61",
-    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:67",
-    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:72",
-    "def test_the_rules_are_data_marked_unapproved_and_the_age_limit_is_tunable:79"
+    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:29",
+    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:47",
+    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:69",
+    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:75",
+    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:80",
+    "def test_applicability_depends_on_what_the_fact_is_evidence_of_not_one_universal_age:87",
+    "def test_a_measure_with_no_rule_is_admitted_as_unspecified_and_disclosed_not_assumed_fresh_or_stale:107",
+    "def test_a_fact_whose_own_source_states_a_validity_date_is_judged_by_that_date:118",
+    "def test_source_fidelity_a_fact_must_agree_with_the_platform_record_it_cites:143",
+    "def test_without_the_platform_record_the_view_says_fidelity_is_unverified:160",
+    "def test_an_interpretation_must_cite_entries_in_the_view_and_state_no_figure_the_view_does_not_hold:168",
+    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182"
    ]
   },
   {

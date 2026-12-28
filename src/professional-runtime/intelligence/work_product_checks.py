@@ -43,6 +43,8 @@ _OPERATORS: dict[str, Callable[[float, float], bool]] = {
 }
 _CODE = re.compile(r"^[a-z][a-z0-9_]{2,60}$")
 _CLAIM_REASONS = ("MISSING", "EXPIRED", "WEAK")
+_LOCALISATION_REASONS = ("CONTRADICTS", "UNTRANSLATED", "UNASSESSED")
+_LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,13 @@ def _strings(value: Any, key: str = "") -> list[str]:
     return []
 
 
+def _primary(language: Any) -> str | None:
+    """The primary subtag of a language tag (`hi-IN` and `hi` are Hindi), or None when none was given."""
+    if not isinstance(language, str) or not language.strip():
+        return None
+    return language.strip().replace("_", "-").split("-")[0].lower()
+
+
 def _body_key(proposal: Mapping[str, Any]) -> str | None:
     """Where a proposal carries its structured content: `payload` (the skill's own form) or `content` (the form the approval path takes)."""
     for key in ("payload", "content"):
@@ -185,7 +194,23 @@ class WorkProductChecks:
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
             and check.get("kind")
-            in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext", "claimsNeedEvidence")
+            in (
+                "refusedPhrases",
+                "requiresFact",
+                "requiresField",
+                "arithmetic",
+                "unresolvedContext",
+                "claimsNeedEvidence",
+                "localisation",
+            )
+            # A localisation check says which of three questions it asks; only the "not assessed" disclosure may be a NOTE, the other two restrict.
+            and (
+                check.get("kind") != "localisation"
+                or (
+                    check.get("reason") in _LOCALISATION_REASONS
+                    and (check.get("outcome") == NOTE) == (check.get("reason") == "UNASSESSED")
+                )
+            )
             # A claim check only restricts, and says which of the three gaps it covers.
             and (
                 check.get("kind") != "claimsNeedEvidence"
@@ -199,7 +224,7 @@ class WorkProductChecks:
                 or (check.get("necessity") == "MANDATORY" and check.get("outcome") != NOTE)
             )
             and check.get("outcome") in OUTCOMES
-            and (check.get("outcome") != NOTE or check.get("kind") == "requiresFact")
+            and (check.get("outcome") != NOTE or check.get("kind") in ("requiresFact", "localisation"))
             and isinstance(check.get("code"), str)
             and bool(_CODE.fullmatch(check["code"]))
         )
@@ -313,6 +338,54 @@ class WorkProductChecks:
             return date.fromisoformat(str(valid_until)) >= today
         except ValueError:
             return False
+
+    def _localisation(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:
+        """Whether wording is in the language it was asked for, from the reasoner's OWN assessment made in the same turn as the draft (no extra inference is asked
+        for) cross-checked against the one deterministic signal that exists, the script (the Devanagari share of the letters). CONTRADICTS: the assessment names a
+        different language, says the meaning was not preserved, or names a script the text does not have. UNTRANSLATED: the assessment lists untranslated segments or
+        calls the text mixed, or the Latin words are a larger share of wording in a native-script language than the check allows. UNASSESSED: a language the check
+        names was asked and the draft carries no assessment, which is disclosed, never passed as verified. Script is a signal, not a language detector: it cannot tell
+        Hindi from Marathi, so language identity rests on the assessment alone and is a judgement to be qualified, not a fact."""
+        from intelligence.reasoning_contract import detect_script
+
+        payload: Mapping[str, Any] = _body(proposal)
+        asked = _primary(payload.get("language"))
+        languages = [str(item) for item in check.get("languages", ()) if isinstance(item, str)]
+        if asked is None or (languages and asked not in languages):
+            return False
+        wording = [
+            text
+            for key in check.get("textPaths", ("text", "sentences"))
+            for text in _strings(_path(payload, str(key)), str(key))
+            if " " in text.strip() or any(ord(char) > 127 and char.isalpha() for char in text)
+        ]
+        joined = " ".join(wording)
+        assessment = payload.get("localisation")
+        reason = check.get("reason")
+        if reason == "UNASSESSED":
+            return not isinstance(assessment, Mapping)
+        script = detect_script(joined, f"{asked}-IN") if joined else "native"
+        if reason == "CONTRADICTS":
+            if not isinstance(assessment, Mapping):
+                return False
+            detected = _primary(assessment.get("detectedLanguage"))
+            return bool(
+                (detected is not None and detected not in (asked, "mixed"))
+                or assessment.get("meaningPreserved") is False
+                or (joined and assessment.get("script") in ("native", "romanised") and assessment.get("script") != script)
+            )
+        if reason == "UNTRANSLATED":
+            if isinstance(assessment, Mapping) and (
+                assessment.get("untranslated") or _primary(assessment.get("detectedLanguage")) == "mixed"
+            ):
+                return True
+            tokens = [token.strip(".,;:!?\"'()[]") for token in joined.split()]
+            tokens = [token for token in tokens if token]
+            native = [token for token in tokens if any(0x0900 <= ord(char) <= 0x097F for char in token)]
+            share = sum(1 for token in tokens if _LATIN_WORD.fullmatch(token)) / len(tokens) if tokens else 0.0
+            # Latin words among native-script words; wording that is entirely Latin is a romanised draft, which is a different question (the script cross-check).
+            return bool(native and share > float(check.get("latinTokenShare", 1.0)))
+        return False
 
     def _requiresField(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         payload: Mapping[str, Any] = _body(proposal)

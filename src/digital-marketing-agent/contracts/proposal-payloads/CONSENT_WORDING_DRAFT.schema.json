@@ -8,6 +8,7 @@
     "type": { "const": "CONSENT_WORDING_DRAFT" },
     "text": { "type": "string", "minLength": 1, "maxLength": 600 },
     "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "localisation": {"type": "object", "additionalProperties": false, "required": ["detectedLanguage", "script", "meaningPreserved", "untranslated"], "properties": {"detectedLanguage": {"type": "string", "minLength": 2, "maxLength": 35}, "script": {"enum": ["native", "romanised"]}, "meaningPreserved": {"type": "boolean"}, "untranslated": {"type": "array", "maxItems": 8, "items": {"type": "string", "minLength": 1, "maxLength": 40}}, "basis": {"const": "SELF_ASSESSED"}}},
     "counsel_status": { "const": "NOT_REVIEWED" },
     "usableNow": { "const": false },
     "provenance": { "const": "INFERRED" },

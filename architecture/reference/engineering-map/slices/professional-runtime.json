@@ -1141,21 +1141,22 @@
   },
   {
    "path": "src/professional-runtime/intelligence/work_product_checks.py",
-   "sha": "7440a0df3c2ede7e",
-   "lines": 407,
+   "sha": "4a717ee07670ddae",
+   "lines": 480,
    "symbols": [
-    "class Finding:49",
-    "def _number:55",
-    "def _path:68",
-    "def _field:80",
-    "def _figure:84",
-    "def _fact:117",
-    "def _unit_of:121",
-    "def _strings:130",
-    "def _body_key:142",
-    "def _body:150",
-    "def _payload_type:155",
-    "class WorkProductChecks:161"
+    "class Finding:51",
+    "def _number:57",
+    "def _path:70",
+    "def _field:82",
+    "def _figure:86",
+    "def _fact:119",
+    "def _unit_of:123",
+    "def _strings:132",
+    "def _primary:144",
+    "def _body_key:151",
+    "def _body:159",
+    "def _payload_type:164",
+    "class WorkProductChecks:170"
    ]
   },
   {

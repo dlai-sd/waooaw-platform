@@ -50,6 +50,39 @@
       "code": "claim_evidence_weak"
     },
     {
+      "id": "LOCALISATION_CONTRADICTS_ASKED_LANGUAGE",
+      "source": "WC229-R027 (Founder decision 2026-12-28): the reasoner assesses language and meaning in the same turn as the draft; the platform refuses a draft whose own assessment contradicts the language asked for, says the meaning was not preserved, or names a script the text does not have",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "CONTRADICTS",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "outcome": "REFUSE",
+      "code": "language_content_mismatch"
+    },
+    {
+      "id": "LOCALISATION_UNTRANSLATED_CONTENT",
+      "source": "WC229-R027: untranslated segments named by the reasoner, mixed-language wording, or Latin words above the proposed share (a structural hint, not a judgement) hold the draft for the owner",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNTRANSLATED",
+      "languages": ["hi", "mr"],
+      "textPaths": ["text", "sentences"],
+      "latinTokenShare": 0.4,
+      "outcome": "HOLD",
+      "code": "untranslated_content"
+    },
+    {
+      "id": "LOCALISATION_NOT_ASSESSED",
+      "source": "WC229-R027: a draft in a language the owner asked for that carries no language and meaning assessment is disclosed as unassessed, never passed as verified; no extra inference is required for it",
+      "kind": "localisation",
+      "payloadType": "*",
+      "reason": "UNASSESSED",
+      "languages": ["hi", "mr"],
+      "outcome": "NOTE",
+      "code": "localisation_unassessed"
+    },
+    {
       "id": "BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK",
       "source": "SH-COMPLIANCE-IN and the regulated business-type packs: which rules apply depends on the kind of business, so outward work waits until the owner says which kind it is",
       "kind": "unresolvedContext",
