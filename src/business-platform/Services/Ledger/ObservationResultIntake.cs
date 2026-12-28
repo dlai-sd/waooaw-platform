@@ -81,6 +81,15 @@ public static partial class ObservationResultIntake
             input.Metric,
             input.Value,
             input.Unit,
-            new MatchIdentity(null, null, input.Population, "observation:" + input.Source, input.WindowStart, input.WindowEnd, input.Metric, input.Unit)
+            new MatchIdentity(
+                null,
+                null,
+                input.Population,
+                "observation:" + input.Source,
+                input.WindowStart,
+                input.WindowEnd,
+                input.Metric,
+                input.Unit
+            )
         );
 }

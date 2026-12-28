@@ -4243,8 +4243,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ObservationResultIntake.cs",
-   "sha": "38e0d634c276923d",
-   "lines": 87,
+   "sha": "91055ed044c4cc42",
+   "lines": 96,
    "symbols": [
     "record ObservationResultInput:12",
     "class ObservationResultIntake:30"
