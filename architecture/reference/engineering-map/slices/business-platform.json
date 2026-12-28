@@ -256,36 +256,37 @@
   },
   {
    "path": "src/business-platform/Controllers/EmploymentRelationshipsController.cs",
-   "sha": "aec59326c18521bb",
-   "lines": 2015,
+   "sha": "e1b7e92f50cee2a0",
+   "lines": 2098,
    "symbols": [
-    "record AdmitEmploymentRelationshipRequest:17",
-    "record TransitionEmploymentRelationshipRequest:29",
-    "record StopEmploymentRelationshipRequest:43",
-    "record ReleaseEmploymentRelationshipStopRequest:45",
-    "record StartRelationshipTrialRequest:55",
-    "record PrepareRelationshipHandoffRequest:57",
-    "record ActivateRelationshipHandoffRequest:64",
-    "record RelationshipChannelBindingResponse:69",
-    "record RelationshipHandoffResponse:77",
-    "record ProposeEmploymentContractRequest:89",
-    "record PrepareRelationshipHireRequest:94",
-    "record AcceptEmploymentContractRequest:106",
-    "record EmploymentContractResponse:112",
-    "record ContractAcceptanceResponse:121",
-    "record ContractJourneyResponse:131",
-    "class RelationshipStateJsonConverter:142",
-    "class RelationshipRoleJsonConverter:170",
-    "record EmploymentRelationshipResponse:197",
-    "record CustomerPortalDestinationResponse:210",
-    "record EmploymentRelationshipSummaryResponse:216",
-    "record EmploymentRelationshipCollectionResponse:246",
-    "record CreateMyAgentsSelectionRequest:254",
-    "record ConsumeMyAgentsSelectionRequest:256",
-    "record MyAgentsSelectionResponse:258",
-    "record ConsumedMyAgentsSelectionResponse:260",
-    "record RelationshipTimelineEntryResponse:262",
-    "class EmploymentRelationshipsController:278"
+    "record AdmitEmploymentRelationshipRequest:18",
+    "record TransitionEmploymentRelationshipRequest:30",
+    "record StopEmploymentRelationshipRequest:44",
+    "record ReleaseEmploymentRelationshipStopRequest:46",
+    "record StartRelationshipTrialRequest:56",
+    "record PrepareRelationshipHandoffRequest:58",
+    "record ActivateRelationshipHandoffRequest:65",
+    "record RelationshipChannelBindingResponse:70",
+    "record RelationshipHandoffResponse:78",
+    "record ProposeEmploymentContractRequest:90",
+    "record PrepareRelationshipHireRequest:95",
+    "record AcceptEmploymentContractRequest:107",
+    "record ChangeDelegatedAutonomyRequest:114",
+    "record EmploymentContractResponse:116",
+    "record ContractAcceptanceResponse:125",
+    "record ContractJourneyResponse:135",
+    "class RelationshipStateJsonConverter:146",
+    "class RelationshipRoleJsonConverter:174",
+    "record EmploymentRelationshipResponse:201",
+    "record CustomerPortalDestinationResponse:214",
+    "record EmploymentRelationshipSummaryResponse:220",
+    "record EmploymentRelationshipCollectionResponse:250",
+    "record CreateMyAgentsSelectionRequest:258",
+    "record ConsumeMyAgentsSelectionRequest:260",
+    "record MyAgentsSelectionResponse:262",
+    "record ConsumedMyAgentsSelectionResponse:264",
+    "record RelationshipTimelineEntryResponse:266",
+    "class EmploymentRelationshipsController:282"
    ]
   },
   {
@@ -731,12 +732,12 @@
   },
   {
    "path": "src/business-platform/Controllers/RealWorkIngestController.cs",
-   "sha": "64ba9d7cc4e36280",
-   "lines": 184,
+   "sha": "de3c241b9db58e37",
+   "lines": 249,
    "symbols": [
-    "record RealWorkIngestRequest:21",
-    "record OperationProposalsInput:33",
-    "class RealWorkIngestController:43"
+    "record RealWorkIngestRequest:23",
+    "record OperationProposalsInput:37",
+    "class RealWorkIngestController:47"
    ]
   },
   {
@@ -1220,10 +1221,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "f19dc846111ee909",
-   "lines": 1643,
+   "sha": "fefe5ea45cb330a0",
+   "lines": 1648,
    "symbols": [
-    "class Program:1642"
+    "class Program:1647"
    ]
   },
   {
@@ -1948,6 +1949,81 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Autonomous/AlertAutonomousOwnerNotice.cs",
+   "sha": "716139a8214bf63a",
+   "lines": 57,
+   "symbols": [
+    "class AlertAutonomousOwnerNotice:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Autonomous/AutonomousEventDispatcher.cs",
+   "sha": "203d71d70ad26665",
+   "lines": 537,
+   "symbols": [
+    "class TriggerKinds:17",
+    "record AutonomousTriggerRequest:46",
+    "record AutonomousDispatchResult:54",
+    "record AutonomousRelationshipFacts:63",
+    "interface IAutonomousRelationshipGate:69",
+    "record AutonomousTurnEnvelope:74",
+    "record AutonomousTurnOutcome:85",
+    "interface IAutonomousOwnerNotice:95",
+    "interface IAutonomousTurnGateway:99",
+    "class UnavailableAutonomousTurnGateway:106",
+    "class AutonomousEventOptions:118",
+    "class AutonomousEventDispatcher:142",
+    "class DbAutonomousRelationshipGate:474",
+    "class AutonomousEventRegistration:504"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Autonomous/AutonomousEventStore.cs",
+   "sha": "380cddee530dd756",
+   "lines": 523,
+   "symbols": [
+    "record StandingAuthority:11",
+    "record TriggerRecord:19",
+    "record AutonomousCeilings:23",
+    "record DispatchRow:24",
+    "enum BeginOutcome:36",
+    "record BeginResult:46",
+    "class DispatchStates:53",
+    "interface IAutonomousEventStore:65",
+    "class PostgresAutonomousEventStore:107",
+    "class DispatchIdentity:516"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Autonomous/DelegatedAutonomyService.cs",
+   "sha": "6e6b07780e2303dc",
+   "lines": 99,
+   "symbols": [
+    "class DelegationActions:5",
+    "record DelegationStatus:13",
+    "class DelegationConflictException:20",
+    "class DelegatedAutonomyService:31"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Autonomous/HttpAutonomousTurnGateway.cs",
+   "sha": "3c09d57fcc156975",
+   "lines": 207,
+   "symbols": [
+    "class HttpAutonomousTurnGateway:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Autonomous/StandingEffectGate.cs",
+   "sha": "9f70fc358d727f2d",
+   "lines": 65,
+   "symbols": [
+    "enum StandingEffect:5",
+    "interface IStandingEffectGate:25",
+    "class StandingEffectGate:33"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Binding/BindingRegistration.cs",
    "sha": "623d884d08cd4a38",
    "lines": 55,
@@ -2225,6 +2301,39 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Campaigns/CampaignAccountability.cs",
+   "sha": "85040bc793270818",
+   "lines": 471,
+   "symbols": [
+    "class CampaignTracking:12",
+    "record CampaignPromise:20",
+    "record CampaignEvent:30",
+    "class CampaignIncompleteException:32",
+    "class CampaignRefusedException:38",
+    "record PromiseStatus:43",
+    "record CampaignFigure:53",
+    "record CampaignReport:54",
+    "interface ICampaignEventStore:62",
+    "class InMemoryCampaignEventStore:83",
+    "class PostgresCampaignEventStore:130",
+    "class CampaignAccountabilityService:258"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Campaigns/CampaignItemLifecycle.cs",
+   "sha": "bb3341a7f1a2852a",
+   "lines": 312,
+   "symbols": [
+    "class ItemStates:7",
+    "class ItemActors:20",
+    "record ItemTransition:29",
+    "class CampaignItemRules:36",
+    "record ItemView:97",
+    "interface ICampaignOwnerNotice:101",
+    "class CampaignItemService:111"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/ChannelContinuityService.cs",
    "sha": "d73b597776d15c41",
    "lines": 782,
@@ -2350,14 +2459,15 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "46504c1251e30144",
-   "lines": 453,
+   "sha": "dfea756142b9285b",
+   "lines": 475,
    "symbols": [
     "record ContextSnapshot:16",
     "record SnapshotLedger:45",
     "record SnapshotLesson:49",
-    "interface IContextSnapshotBuilder:60",
-    "class ContextSnapshotBuilder:71"
+    "record SnapshotLessonIdentity:62",
+    "interface IContextSnapshotBuilder:73",
+    "class ContextSnapshotBuilder:84"
    ]
   },
   {
@@ -2888,13 +2998,13 @@
   },
   {
    "path": "src/business-platform/Services/CustomerAlertService.cs",
-   "sha": "9959c0afcd08c745",
-   "lines": 230,
+   "sha": "c9bac5a15c02494e",
+   "lines": 231,
    "symbols": [
-    "record CustomerAlertPage:10",
-    "class CustomerAlertConflictException:12",
-    "class CustomerAlertService:14",
-    "class AlertNotMutableException:228"
+    "record CustomerAlertPage:11",
+    "class CustomerAlertConflictException:13",
+    "class CustomerAlertService:15",
+    "class AlertNotMutableException:229"
    ]
   },
   {
@@ -3773,6 +3883,25 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Inbox/AudienceEligibilityPublisher.cs",
+   "sha": "57ba3414415b2f3a",
+   "lines": 52,
+   "symbols": [
+    "class AudienceEligibilityPublisher:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/AudienceSegmentService.cs",
+   "sha": "513d6184ddde392f",
+   "lines": 121,
+   "symbols": [
+    "record SegmentDefinition:7",
+    "record SegmentResult:19",
+    "class SegmentExclusions:27",
+    "class AudienceSegmentService:43"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Inbox/ConsentLedger.cs",
    "sha": "b75cb2ce440dd139",
    "lines": 166,
@@ -3814,8 +3943,8 @@
   },
   {
    "path": "src/business-platform/Services/Inbox/IInboxStore.cs",
-   "sha": "80e7d6c3ee95c182",
-   "lines": 241,
+   "sha": "ba40fe6ba00399af",
+   "lines": 244,
    "symbols": [
     "interface IInboxStore:11"
    ]
@@ -3830,8 +3959,8 @@
   },
   {
    "path": "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
-   "sha": "fccb5d4ee7453644",
-   "lines": 662,
+   "sha": "821e3f07aae20c83",
+   "lines": 673,
    "symbols": [
     "class InMemoryInboxStore:7"
    ]
@@ -3961,8 +4090,8 @@
   },
   {
    "path": "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
-   "sha": "f0e17c1f47f76e79",
-   "lines": 1218,
+   "sha": "656b6513c0ee097c",
+   "lines": 1237,
    "symbols": [
     "class PostgresInboxStore:15"
    ]
@@ -3978,8 +4107,8 @@
   },
   {
    "path": "src/business-platform/Services/Inbox/Wc219ARegistration.cs",
-   "sha": "c43c7ef0e7addbdb",
-   "lines": 55,
+   "sha": "e36b79ea4780ef61",
+   "lines": 56,
    "symbols": [
     "class Wc219ARegistration:10"
    ]
@@ -4037,8 +4166,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
-   "sha": "1ded49679a4a2646",
-   "lines": 997,
+   "sha": "d9c0eaf9f3a3c7b1",
+   "lines": 1034,
    "symbols": [
     "record LedgerOptions:15",
     "interface IGoalBaselineSource:22",
@@ -4048,8 +4177,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerModels.cs",
-   "sha": "b22fcfa972a2a06b",
-   "lines": 296,
+   "sha": "68fb1fbf910eccb4",
+   "lines": 306,
    "symbols": [
     "class LedgerErrors:9",
     "class ResultDerivations:24",
@@ -4057,43 +4186,45 @@
     "record ResultRecord:46",
     "record ReconciliationRecord:62",
     "record LessonRecord:71",
-    "record LearningConsentEvent:84",
-    "record BenchmarkRow:90",
-    "record PredictionInput:104",
-    "record LessonInput:118",
-    "record ResultInput:129",
-    "record ResultOutcome:144",
-    "record MatchIdentity:158",
-    "record ChainLink:170",
-    "record GovernedComparison:179",
-    "record ComparisonApprover:188",
-    "interface IGovernedComparisonSource:194",
-    "record LedgerContextReconciliation:199",
-    "record LedgerCalibration:240",
-    "record LedgerContext:244",
-    "record ScoreHave:251",
-    "record ScoreNeed:253",
-    "record ImprovementScore:257",
-    "record GoalBaseline:271",
-    "record OwnHistory:281",
-    "record BenchmarkView:285",
-    "class LedgerException:291"
+    "record LessonApplicationRecord:84",
+    "record LearningConsentEvent:91",
+    "record BenchmarkRow:97",
+    "record PredictionInput:111",
+    "record LessonInput:125",
+    "record ResultInput:136",
+    "record ResultOutcome:151",
+    "record MatchIdentity:165",
+    "record ChainLink:177",
+    "record GovernedComparison:186",
+    "record ComparisonApprover:195",
+    "interface IGovernedComparisonSource:201",
+    "record LedgerContextReconciliation:206",
+    "record LedgerCalibration:247",
+    "record LedgerContext:251",
+    "record ScoreHave:258",
+    "record ScoreNeed:260",
+    "record ImprovementScore:264",
+    "record GoalBaseline:278",
+    "record OwnHistory:288",
+    "record BenchmarkView:292",
+    "class OriginalAlreadyReconciledException:300",
+    "class LedgerException:301"
    ]
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerStores.cs",
-   "sha": "7220221fd9d719c7",
-   "lines": 1628,
+   "sha": "8713c59909c66b8f",
+   "lines": 1758,
    "symbols": [
     "interface ILedgerStore:15",
-    "class InMemoryLedgerStore:160",
-    "class PostgresLedgerStore:674"
+    "class InMemoryLedgerStore:177",
+    "class PostgresLedgerStore:742"
    ]
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerTurnCitationRecorder.cs",
-   "sha": "b0b508354055313b",
-   "lines": 71,
+   "sha": "348ca390159ea449",
+   "lines": 94,
    "symbols": [
     "class LedgerTurnCitationRecorder:17"
    ]
@@ -4107,6 +4238,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Ledger/ObservationResultIntake.cs",
+   "sha": "38e0d634c276923d",
+   "lines": 87,
+   "symbols": [
+    "record ObservationResultInput:12",
+    "class ObservationResultIntake:30"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Ledger/ProposalGovernance.cs",
    "sha": "ec9bb92f98fa081d",
    "lines": 122,
@@ -4117,13 +4257,13 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ResultEventPublisher.cs",
-   "sha": "76631d08e53f7fd5",
-   "lines": 137,
+   "sha": "22f47ebb965ac583",
+   "lines": 140,
    "symbols": [
     "class ResultEventKinds:8",
     "record PlatformResultEvent:20",
-    "class ResultEventPublisher:38",
-    "class BenchmarkService:104"
+    "class ResultEventPublisher:40",
+    "class BenchmarkService:107"
    ]
   },
   {
@@ -4389,10 +4529,12 @@
   },
   {
    "path": "src/business-platform/Services/OperationalMandateResolver.cs",
-   "sha": "bb2a926fe5c4f29c",
-   "lines": 1044,
+   "sha": "871654886d5f38f2",
+   "lines": 1148,
    "symbols": [
-    "class OperationalMandateResolver:13"
+    "record StandingAuthorityRef:15",
+    "interface IStandingMandateResolver:19",
+    "class OperationalMandateResolver:33"
    ]
   },
   {
@@ -5100,6 +5242,25 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Publication/FormatConstraints.cs",
+   "sha": "5ec1f73bc80c42d3",
+   "lines": 309,
+   "symbols": [
+    "record FormatConstraint:8",
+    "record FormatApplicability:16",
+    "record FormatSource:24",
+    "record FormatVerification:26",
+    "record FormatDefinition:34",
+    "record FormatConstraintDocument:43",
+    "class FormatConstraintCodes:49",
+    "record FormatEvaluation:55",
+    "record FormatConstraintLoad:68",
+    "interface IFormatConstraintSource:69",
+    "class FileFormatConstraintSource:76",
+    "class FormatConstraintEngine:138"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Publication/HttpApprovedAssetBlobStore.cs",
    "sha": "279c31d84230422a",
    "lines": 174,
@@ -5178,8 +5339,8 @@
   },
   {
    "path": "src/business-platform/Services/Publication/PreflightChain.cs",
-   "sha": "147c132dea433f7d",
-   "lines": 295,
+   "sha": "b89bdcb3aa3fe1d7",
+   "lines": 312,
    "symbols": [
     "class PreflightScratch:10",
     "interface IPreflightCheck:16",
@@ -5189,9 +5350,9 @@
     "class CostReservationCheck:164",
     "class FamilyPreflights:178",
     "class ConnectionReadinessCheck:189",
-    "class TargetAndAuthorityCheck:209",
-    "class StopCheck:239",
-    "class IdempotencyCheck:271"
+    "class TargetAndAuthorityCheck:226",
+    "class StopCheck:256",
+    "class IdempotencyCheck:288"
    ]
   },
   {
@@ -5320,8 +5481,8 @@
   },
   {
    "path": "src/business-platform/Services/Publication/Wc218BRegistration.cs",
-   "sha": "c79b14f647f4ee09",
-   "lines": 65,
+   "sha": "4c7be7ca1fa89509",
+   "lines": 76,
    "symbols": [
     "class Wc218BRegistration:16"
    ]
@@ -5501,22 +5662,22 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkArtifactService.cs",
-   "sha": "f604d34cbeb1beea",
-   "lines": 334,
+   "sha": "7468e685b8c7731d",
+   "lines": 349,
    "symbols": [
     "class ArtifactStatus:10",
     "record ArtifactProposal:18",
-    "record ArtifactView:30",
-    "record ArtifactPayload:47",
-    "record ArtifactLockPayload:62",
-    "record ArtifactRefPayload:69",
-    "class RealWorkArtifactService:77"
+    "record ArtifactView:31",
+    "record ArtifactPayload:48",
+    "record ArtifactLockPayload:64",
+    "record ArtifactRefPayload:71",
+    "class RealWorkArtifactService:79"
    ]
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
-   "sha": "cff6c4072c1a5bc2",
-   "lines": 466,
+   "sha": "3c9309a0c8fae928",
+   "lines": 492,
    "symbols": [
     "class DecisionKinds:11",
     "record ScopeBinding:24",
@@ -6119,8 +6280,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
-   "sha": "a8b7a08a415d7c35",
-   "lines": 621,
+   "sha": "e96c0c3eb73229f3",
+   "lines": 639,
    "symbols": [
     "record ReasoningReservation:19",
     "record ReasoningSpend:30",
@@ -6128,16 +6289,16 @@
     "class OfferingUsageStates:90",
     "class ProfessionalLoopSwitches:101",
     "record ReasoningAllowanceParts:119",
-    "class ReasoningAllowanceIdentity:131",
-    "interface IReasoningReservationLedger:209",
-    "class InMemoryReasoningReservationLedger:216",
-    "interface IEmployedReservationProof:249",
-    "class EmployedReasoningReservationProof:266",
-    "interface IReasoningMandates:318",
-    "interface IReasoningPassUsage:329",
-    "interface IProfessionalReasoningReservations:340",
-    "class NoReasoningReservations:370",
-    "class BillingReasoningReservations:399"
+    "class ReasoningAllowanceIdentity:132",
+    "interface IReasoningReservationLedger:224",
+    "class InMemoryReasoningReservationLedger:231",
+    "interface IEmployedReservationProof:264",
+    "class EmployedReasoningReservationProof:281",
+    "interface IReasoningMandates:333",
+    "interface IReasoningPassUsage:344",
+    "interface IProfessionalReasoningReservations:355",
+    "class NoReasoningReservations:385",
+    "class BillingReasoningReservations:414"
    ]
   },
   {
@@ -8928,6 +9089,15 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Inbox/Wc229SegmentTests.cs",
+   "sha": "90aeddbd24b4641a",
+   "lines": 244,
+   "symbols": [
+    "class Wc229SegmentTests:10",
+    "class Wc229AudienceEligibilityTests:130"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Infrastructure/CCT_MT01_TenantIsolationTests.cs",
    "sha": "c722a0da2a85dcbe",
    "lines": 334,
@@ -9865,6 +10035,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Publication/Wc229ApprovalBindingTests.cs",
+   "sha": "855fc006bc19c17d",
+   "lines": 147,
+   "symbols": [
+    "class Wc229ApprovalBindingTests:11"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/QualityThresholds/QualityThresholdApiTests.cs",
    "sha": "860908f21eeee63b",
    "lines": 622,
@@ -9916,11 +10094,11 @@
   },
   {
    "path": "tests/business-platform.Tests/RealWorkControllerTests.cs",
-   "sha": "05f5b6b11aa6b5c7",
-   "lines": 406,
+   "sha": "a755f9a02fa2f311",
+   "lines": 835,
    "symbols": [
-    "class RealWorkIngestControllerTests:23",
-    "class RealWorkControllerTests:284"
+    "class RealWorkIngestControllerTests:27",
+    "class RealWorkControllerTests:713"
    ]
   },
   {
@@ -10950,6 +11128,54 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Wc229AutonomousEventTests.cs",
+   "sha": "261a4d47c2b0e015",
+   "lines": 1113,
+   "symbols": [
+    "class Wc229AutonomousDatabase:16",
+    "class FakeConstitution:65",
+    "class FakeStandingMandates:87",
+    "class FakeGate:112",
+    "class FakeTurns:122",
+    "class UncertainRelease:150",
+    "class Wc229AutonomousEventTests:180"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229AutonomousGatewayTests.cs",
+   "sha": "5f4c058a536c7d13",
+   "lines": 67,
+   "symbols": [
+    "class Wc229AutonomousGatewayTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229CampaignTests.cs",
+   "sha": "18a79868c58d2602",
+   "lines": 706,
+   "symbols": [
+    "class Wc229CampaignDatabase:13",
+    "class Wc229CampaignTests:62",
+    "class Wc229CampaignLifecycleTests:326"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229FormatRuleTests.cs",
+   "sha": "98165f1fb1490d7d",
+   "lines": 275,
+   "symbols": [
+    "class Wc229FormatRuleTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229LedgerTests.cs",
+   "sha": "b7fcfcae7fa17134",
+   "lines": 396,
+   "symbols": [
+    "class Wc229LedgerTests:12"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Wc229LiveFigureLifecycleTests.cs",
    "sha": "ec3bec05c9ca687b",
    "lines": 142,
@@ -10975,17 +11201,17 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc231LessonStorageTests.cs",
-   "sha": "a616525ccc2374e9",
-   "lines": 497,
+   "sha": "bcc65ff311fefe6b",
+   "lines": 498,
    "symbols": [
     "class Wc231Database:11",
-    "class Wc231LessonStorageTests:86"
+    "class Wc231LessonStorageTests:87"
    ]
   },
   {
    "path": "tests/business-platform.Tests/Wc231MatchingAndChainTests.cs",
-   "sha": "ba37e3394f39b40b",
-   "lines": 864,
+   "sha": "3e7989a82c2d0112",
+   "lines": 911,
    "symbols": [
     "class Wc231MatchingAndChainTests:11"
    ]

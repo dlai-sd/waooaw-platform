@@ -278,6 +278,23 @@ public sealed class ImprovementLedgerService(
         )
             return Refused(LedgerErrors.ResultInvalid);
 
+        // When another event answers the chosen prediction first, nothing was stored: pair again against what is now unanswered, or store the result flagged.
+        for (var attempt = 0; ; attempt++)
+            try
+            {
+                return await PairAndStoreAsync(scope, input, ct);
+            }
+            catch (OriginalAlreadyReconciledException) when (attempt < MaximumPairingAttempts) { }
+    }
+
+    private const int MaximumPairingAttempts = 8;
+
+    private async Task<ResultOutcome> PairAndStoreAsync(
+        LedgerScope scope,
+        ResultInput input,
+        CancellationToken ct
+    )
+    {
         var results = await store.ResultsAsync(scope, ct);
         var same = results.FirstOrDefault(row =>
             row.EventId == input.EventId && row.Sequence == input.Sequence
@@ -875,7 +892,9 @@ public sealed class ImprovementLedgerService(
     /// The same lessons as <see cref="IndependentLessonsAsync"/>, each with the identity it was learned under (goal, revision, metric, unit, population), or none for a
     /// lesson recorded without one. A reader decides applicability from this; the identity is never invented for a lesson that has none (WC229-R022).
     /// </summary>
-    public async Task<IReadOnlyList<(LessonRecord Lesson, MatchIdentity? Identity)>> IndependentLessonsWithIdentityAsync(
+    public async Task<
+        IReadOnlyList<(LessonRecord Lesson, MatchIdentity? Identity)>
+    > IndependentLessonsWithIdentityAsync(
         LedgerScope scope,
         Guid requestedRelationshipId,
         int take,

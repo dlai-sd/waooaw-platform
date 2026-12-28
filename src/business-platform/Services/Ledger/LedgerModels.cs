@@ -80,6 +80,13 @@ public sealed record LessonRecord(
     bool Erased = false
 );
 
+/// <summary>A lesson applied to a piece of work, written when the work was proposed (WC229-R047). The baseline is the result of the lesson's own reconciliation.</summary>
+public sealed record LessonApplicationRecord(
+    string LessonId,
+    string WorkRef,
+    DateTimeOffset AppliedAt
+);
+
 /// <summary>One append-only learning-consent event; the highest epoch of a relationship is its current state.</summary>
 public sealed record LearningConsentEvent(
     string State,
@@ -288,6 +295,9 @@ public sealed record BenchmarkView(
     bool PooledFromOtherCustomers,
     IReadOnlyList<string> Limitations
 );
+
+/// <summary>Thrown by a store when the prediction a result was paired with was answered first by another event: nothing of this write is kept, and the caller pairs again.</summary>
+public sealed class OriginalAlreadyReconciledException : Exception;
 
 public sealed class LedgerException(string code) : Exception(code)
 {

@@ -37,7 +37,7 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
-from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_from_ledger, verified_citations
+from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_with_standing, verified_citations
 from intelligence.loop import (
     DigestingModel,
     build_employed_planner,
@@ -430,6 +430,7 @@ class EmployedLoopRuntime:
         lessons: list[dict[str, Any]] = []
         outcomes: list[Mapping[str, Any]] = []
         unavailable: list[str] = []
+        withheld_by_standing = 0
         if ledger_answer is not None:
             for skill in sorted({item.skill_id for item in self._declaration.capabilities.values()}):
                 try:
@@ -440,7 +441,9 @@ class EmployedLoopRuntime:
                     if "LEDGER" not in unavailable:
                         unavailable.append("LEDGER")
                     continue
-                lessons.extend(lessons_from_ledger(answer, relationship_id, skill))
+                served, held_back = lessons_with_standing(answer, relationship_id, skill, now)
+                lessons.extend(served)
+                withheld_by_standing += len(held_back)
                 outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
         if context_entries is not None:
             try:
@@ -449,6 +452,8 @@ class EmployedLoopRuntime:
                 snapshot = {}
             inputs = read_continuity(snapshot, now=now, outcomes=outcomes, relationship_id=relationship_id).apply(inputs)
         # Only a lesson learned under an active goal may change the next work; none is applied by assumption (WC229-R022).
+        if withheld_by_standing:
+            unavailable.append("LESSONS_WITHHELD")
         lessons, not_applicable = applicable_to_goals(lessons, inputs.goals)
         if not_applicable:
             unavailable.append("LESSONS_NOT_APPLICABLE")

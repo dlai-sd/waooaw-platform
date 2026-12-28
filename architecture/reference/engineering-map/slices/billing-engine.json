@@ -794,6 +794,16 @@
    ]
   },
   {
+   "path": "src/billing-engine/payment/platform_suspension.py",
+   "sha": "e9cc18cc7d07bda3",
+   "lines": 88,
+   "symbols": [
+    "class SuspensionWindow:26",
+    "def windows_from_events:32",
+    "def credit_due_paise:49"
+   ]
+  },
+  {
    "path": "src/billing-engine/payment/price_protection.py",
    "sha": "cd64ebe2848e0643",
    "lines": 168,
@@ -3929,8 +3939,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc229_wc230_migrations_postgres.py",
-   "sha": "6d9f0426b5e5745e",
-   "lines": 155,
+   "sha": "3305b01d6a4de358",
+   "lines": 185,
    "symbols": [
     "def cursor:20",
     "def cap:33",
@@ -3938,7 +3948,9 @@
     "def test_a_cap_entry_is_written_once_by_event_id_and_the_application_role_cannot_rewrite_or_remove_it:54",
     "def test_the_cap_is_the_sum_of_entries_so_a_refund_lowers_it_and_a_bad_source_or_period_is_refused:81",
     "def test_a_period_is_marked_with_its_rule_version_once_and_the_mark_cannot_be_changed:113",
-    "def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_reservation_and_are_append_only:129"
+    "def test_exposure_resolutions_held_units_and_escalations_are_tied_to_a_real_reservation_and_are_append_only:129",
+    "def suspension:157",
+    "def test_a_platform_suspension_is_recorded_once_per_event_with_its_evidence_and_can_be_neither_rewritten_nor_removed:170"
    ]
   },
   {
@@ -3989,6 +4001,18 @@
     "def _service:50",
     "def test_wc230_t08_removing_a_skill_stops_billing_at_once_with_a_pro_rata_credit:62",
     "def test_wc230_t08b_the_delivered_next_period_downgrade_stays_when_the_setting_is_off:79"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc230_suspension.py",
+   "sha": "1c8415b1523ffa6e",
+   "lines": 69,
+   "symbols": [
+    "def event:16",
+    "def test_a_suspension_inside_the_free_day_earns_nothing_and_a_longer_one_is_credited_for_the_time_beyond_it_to_the_second:20",
+    "def test_a_running_suspension_counts_up_to_the_moment_asked_and_an_end_with_no_start_is_reported_not_guessed:28",
+    "def test_several_suspensions_share_one_free_day_over_the_period_and_never_exceed_the_unrefunded_fee:38",
+    "def test_t18_allowance_mode_is_validated_and_cumulative_counts_overlap_once:51"
    ]
   },
   {

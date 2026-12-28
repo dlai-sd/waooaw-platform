@@ -1,0 +1,395 @@
+// Implements: work-contracts/WC-229-dma-professional-competency.md P4.7 (WC229-R047; CT-L01 to CT-L05)
+// Constitutional basis: C-023, C-059, C-063, FD-22
+// Synthetic data only: the real ledger store over a throwaway PostgreSQL with the real migrations.
+
+using System.Reflection;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Ledger;
+using Waooaw.BusinessPlatform.Tests.AgentOperation;
+using Xunit;
+
+namespace Waooaw.BusinessPlatform.Tests;
+
+public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc231Database>
+{
+    private static readonly DateTimeOffset At = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly MatchIdentity Identity = new(
+        "goal_a",
+        1,
+        "all customers",
+        "wk_1",
+        At,
+        At.AddDays(7)
+    );
+
+    private static LedgerScope NewScope() => new(Guid.NewGuid(), Guid.NewGuid());
+
+    private ImprovementLedgerService Service(ILedgerStore? store = null) =>
+        new(
+            store ?? new PostgresLedgerStore(database.App, lessonPayloadStore: true),
+            new OperationGoalBaselineSource(new InMemoryAgentOperationStore()),
+            new Wc213RecordingDenials(),
+            TimeProvider.System,
+            new LedgerOptions(StrictMatching: true)
+        );
+
+    private static Task<PredictionRecord> Predict(
+        ImprovementLedgerService ledger,
+        LedgerScope scope,
+        string key,
+        MatchIdentity? identity = null,
+        string unit = "enquiries"
+    ) =>
+        ledger.RecordPredictionAsync(
+            scope,
+            new PredictionInput(
+                "marketing.plan",
+                "1.0.0",
+                "ledger.prediction",
+                "inv_" + key,
+                "weekly_enquiries",
+                10m,
+                20m,
+                unit,
+                "low",
+                28,
+                ["last month"],
+                identity ?? Identity
+            ),
+            key,
+            default
+        );
+
+    private static Task<ResultOutcome> Result(
+        ImprovementLedgerService ledger,
+        LedgerScope scope,
+        string eventId,
+        long sequence = 1,
+        decimal value = 25m,
+        MatchIdentity? identity = null,
+        string unit = "enquiries"
+    ) =>
+        ledger.RecordResultAsync(
+            scope,
+            new ResultInput(
+                eventId,
+                sequence,
+                "weekly_enquiries",
+                value,
+                unit,
+                At.AddDays(7),
+                "platform.observation",
+                "wk_1",
+                "ev_" + eventId,
+                ResultDerivations.Independent,
+                identity ?? Identity
+            ),
+            default
+        );
+
+    private Task<object?> Count(LedgerScope scope, string table) =>
+        database.AsAppAsync(
+            scope.TenantId,
+            scope.RelationshipId,
+            $"SELECT count(*) FROM business.{table} WHERE relationship_id = '{scope.RelationshipId}'"
+        );
+
+    [Fact]
+    public async Task ExactlyOneOriginalReconciliationExistsEvenWhenResultsRaceForOnePrediction()
+    {
+        var scope = NewScope();
+        var ledger = Service();
+        await Predict(ledger, scope, "k1");
+
+        var outcomes = await Task.WhenAll(
+            Enumerable.Range(0, 6).Select(i => Task.Run(() => Result(ledger, scope, $"race-{i}")))
+        );
+
+        Assert.Single(outcomes, outcome => outcome.Reconciliation is not null);
+        Assert.Equal(5, outcomes.Count(outcome => outcome.PredictionMissing));
+        Assert.Equal(1L, await Count(scope, "ledger_reconciliations"));
+    }
+
+    [Fact]
+    public async Task AnEventRacingForOneUnansweredPredictionIsPairedWithTheNextOneOrFlagged()
+    {
+        var scope = NewScope();
+        var ledger = Service();
+        await Predict(ledger, scope, "k1");
+        await Predict(ledger, scope, "k2");
+
+        var outcomes = await Task.WhenAll(
+            Enumerable.Range(0, 2).Select(i => Task.Run(() => Result(ledger, scope, $"pair-{i}")))
+        );
+        var third = await Result(ledger, scope, "pair-extra");
+
+        Assert.All(outcomes, outcome => Assert.NotNull(outcome.Reconciliation));
+        Assert.NotEqual(
+            outcomes[0].Reconciliation!.PredictionId,
+            outcomes[1].Reconciliation!.PredictionId
+        );
+        Assert.True(third.PredictionMissing);
+        Assert.Null(third.Reconciliation);
+        Assert.Equal(2L, await Count(scope, "ledger_reconciliations"));
+    }
+
+    [Fact]
+    public async Task ACorrectedResultSupersedesTheOriginalInALinearChainAndAForkIsRefused()
+    {
+        var scope = NewScope();
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var ledger = Service(store);
+        await Predict(ledger, scope, "k1");
+        var first = await Result(ledger, scope, "e1");
+        var corrected = await Result(ledger, scope, "e2", value: 15m);
+        var owner = new ComparisonApprover(
+            scope.TenantId,
+            scope.RelationshipId,
+            "owner_1",
+            "owner"
+        );
+
+        var successor = await ledger.SupersedeReconciliationAsync(
+            scope,
+            scope.RelationshipId,
+            first.Reconciliation!.ReconciliationId,
+            corrected.ResultId!,
+            "measurement window was wrong",
+            owner,
+            default
+        );
+
+        Assert.Equal(first.Reconciliation.PredictionId, successor.PredictionId);
+        Assert.Equal(
+            "FORK",
+            await store.AddChainLinkAsync(
+                scope,
+                successor with
+                {
+                    ReconciliationId = "rc_forkfork0002",
+                },
+                new ChainLink(
+                    "rc_forkfork0002",
+                    first.Reconciliation.ReconciliationId,
+                    "x",
+                    "y",
+                    At
+                ),
+                default
+            )
+        );
+        var original = (await store.ReconciliationsAsync(scope, default)).Single(row =>
+            row.ReconciliationId == first.Reconciliation.ReconciliationId
+        );
+        Assert.Equal(first.Reconciliation.ErrorSize, original.ErrorSize);
+    }
+
+    [Theory]
+    [InlineData("goal")]
+    [InlineData("population")]
+    [InlineData("window")]
+    [InlineData("revision")]
+    [InlineData("unit")]
+    public async Task OnlyAnExactKeyMatchReconcilesAndEveryMismatchIsStoredAsUnpaired(
+        string differs
+    )
+    {
+        var scope = NewScope();
+        var ledger = Service();
+        await Predict(ledger, scope, "k1");
+        var observed = differs switch
+        {
+            "goal" => Identity with { GoalId = "goal_b" },
+            "population" => Identity with { Population = "new customers" },
+            "window" => Identity with { WindowEnd = At.AddDays(14) },
+            "revision" => Identity with { GoalRevision = 2 },
+            _ => Identity,
+        };
+
+        var outcome = await Result(
+            ledger,
+            scope,
+            "mismatch-" + differs,
+            identity: observed,
+            unit: differs == "unit" ? "calls" : "enquiries"
+        );
+
+        Assert.True(outcome.PredictionMissing);
+        Assert.Null(outcome.Reconciliation);
+        Assert.NotNull(outcome.ResultId);
+        Assert.Equal(0L, await Count(scope, "ledger_reconciliations"));
+        Assert.Equal(1L, await Count(scope, "ledger_results"));
+    }
+
+    [Fact]
+    public async Task AFaultInTheAtomicWriteStoresNothingAndTheReplayCompletesItExactlyOnce()
+    {
+        var scope = NewScope();
+        var ledger = Service(
+            FaultingStore.Wrap(new PostgresLedgerStore(database.App, lessonPayloadStore: true))
+        );
+        await Predict(ledger, scope, "k1");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Result(ledger, scope, "e-fault"));
+        Assert.Equal(0L, await Count(scope, "ledger_results"));
+        Assert.Equal(0L, await Count(scope, "ledger_reconciliations"));
+
+        var replay = await Result(ledger, scope, "e-fault");
+        var again = await Result(ledger, scope, "e-fault");
+
+        Assert.False(replay.Duplicate);
+        Assert.NotNull(replay.Reconciliation);
+        Assert.True(again.Duplicate);
+        Assert.Equal(1L, await Count(scope, "ledger_results"));
+        Assert.Equal(1L, await Count(scope, "ledger_reconciliations"));
+    }
+
+    [Fact]
+    public async Task AResultStoredWithoutItsReconciliationIsRepairedExactlyOnceByAnIdenticalReplay()
+    {
+        var scope = NewScope();
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var ledger = Service(store);
+        await Predict(ledger, scope, "k1");
+        await store.AddResultAsync(
+            scope,
+            new ResultRecord(
+                "rs_legacy0000001",
+                "e-legacy",
+                1,
+                "weekly_enquiries",
+                25m,
+                "enquiries",
+                At.AddDays(7),
+                "platform.observation",
+                "wk_1",
+                "ev_e-legacy",
+                ResultDerivations.Independent,
+                false,
+                At.AddDays(7)
+            ),
+            default
+        );
+
+        var repaired = await Result(ledger, scope, "e-legacy");
+        var again = await Result(ledger, scope, "e-legacy");
+
+        Assert.True(repaired.Duplicate);
+        Assert.NotNull(repaired.Reconciliation);
+        Assert.Null(again.Reconciliation);
+        Assert.Equal(1L, await Count(scope, "ledger_results"));
+        Assert.Equal(1L, await Count(scope, "ledger_reconciliations"));
+    }
+
+    private static LessonRecord Lesson() =>
+        new(
+            "ls_" + Guid.NewGuid().ToString("N")[..12],
+            "marketing.plan",
+            "Reels at 7pm got more saves",
+            "timing matters",
+            "saves up",
+            null,
+            DateTimeOffset.UtcNow
+        );
+
+    [Fact]
+    public async Task ALessonAppliedToWorkIsRecordedOnceAtProposalTimeAndAnotherRelationshipsLessonNever()
+    {
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var mine = NewScope();
+        var other = NewScope();
+        var own = Lesson();
+        var foreign = Lesson();
+        Assert.True(await store.AddLessonAsync(mine, own, default));
+        Assert.True(await store.AddLessonAsync(other, foreign, default));
+
+        var first = await store.AddLessonApplicationsAsync(
+            mine,
+            [own.LessonId, foreign.LessonId, "ls_unknown00001"],
+            "run-1:2",
+            At,
+            default
+        );
+        var replay = await store.AddLessonApplicationsAsync(
+            mine,
+            [own.LessonId],
+            "run-1:2",
+            At,
+            default
+        );
+        var next = await store.AddLessonApplicationsAsync(
+            mine,
+            [own.LessonId],
+            "run-1:3",
+            At,
+            default
+        );
+
+        Assert.Equal(1, first);
+        Assert.Equal(0, replay);
+        Assert.Equal(1, next);
+        Assert.Equal(
+            ["run-1:2", "run-1:3"],
+            (await store.LessonApplicationsAsync(mine, default)).Select(row => row.WorkRef)
+        );
+        Assert.Empty(await store.LessonApplicationsAsync(other, default));
+        Assert.Equal(0L, await Count(other, "ledger_lesson_applications"));
+    }
+
+    [Fact]
+    public async Task AnApplicationRecordCannotBeChangedOrRemovedByTheApplication()
+    {
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var scope = NewScope();
+        var lesson = Lesson();
+        await store.AddLessonAsync(scope, lesson, default);
+        await store.AddLessonApplicationsAsync(scope, [lesson.LessonId], "run-1:1", At, default);
+
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            database.AsAppAsync(
+                scope.TenantId,
+                scope.RelationshipId,
+                $"DELETE FROM business.ledger_lesson_applications WHERE relationship_id = '{scope.RelationshipId}'"
+            )
+        );
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            database.AsAppAsync(
+                scope.TenantId,
+                scope.RelationshipId,
+                $"UPDATE business.ledger_lesson_applications SET work_ref = 'x' WHERE relationship_id = '{scope.RelationshipId}'"
+            )
+        );
+        Assert.Equal(1L, await Count(scope, "ledger_lesson_applications"));
+    }
+
+    /// <summary>Fails the first atomic result-and-reconciliation write, as a crash during it would.</summary>
+    private class FaultingStore : DispatchProxy
+    {
+        private ILedgerStore _inner = null!;
+        private int _faulted;
+
+        public static ILedgerStore Wrap(ILedgerStore inner)
+        {
+            var proxy = Create<ILedgerStore, FaultingStore>();
+            ((FaultingStore)(object)proxy)._inner = inner;
+            return proxy;
+        }
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args)
+        {
+            if (
+                method!.Name == nameof(ILedgerStore.AddResultWithReconciliationAsync)
+                && Interlocked.Exchange(ref _faulted, 1) == 0
+            )
+                throw new InvalidOperationException("injected fault");
+            try
+            {
+                return method.Invoke(_inner, args);
+            }
+            catch (TargetInvocationException error) when (error.InnerException is not null)
+            {
+                throw error.InnerException;
+            }
+        }
+    }
+}

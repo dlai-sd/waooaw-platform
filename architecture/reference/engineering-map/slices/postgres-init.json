@@ -2807,6 +2807,49 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-03-standing-authority-and-autonomous-dispatch.sql",
+   "sha": "cf7a7cb52ce80d9a",
+   "lines": 100,
+   "symbols": [
+    "table business.standing_authority_events",
+    "table business.autonomous_dispatches",
+    "index idx_autonomous_dispatches_window",
+    "index idx_autonomous_dispatches_lineage",
+    "table business.autonomous_trigger_claims",
+    "trigger trg_standing_authority_events_append_only",
+    "trigger trg_autonomous_trigger_claims_append_only",
+    "policy standing_authority_events_relationship_isolation",
+    "policy standing_authority_events_owner",
+    "policy autonomous_dispatches_relationship_isolation",
+    "policy autonomous_dispatches_owner",
+    "policy autonomous_trigger_claims_relationship_isolation",
+    "policy autonomous_trigger_claims_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-04-campaign-accountability-events.sql",
+   "sha": "5eda8cccc9d9c76c",
+   "lines": 44,
+   "symbols": [
+    "table business.campaign_events",
+    "trigger trg_campaign_events_append_only",
+    "policy campaign_events_relationship_isolation",
+    "policy campaign_events_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-05-lesson-applications.sql",
+   "sha": "6be72215c76a0e2a",
+   "lines": 42,
+   "symbols": [
+    "table business.ledger_lesson_applications",
+    "index idx_ledger_lesson_applications_relationship",
+    "trigger trg_ledger_lesson_applications_append_only",
+    "policy ledger_lesson_applications_relationship_isolation",
+    "policy ledger_lesson_applications_owner"
+   ]
+  },
+  {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-01-lifecycle-rule-fence.sql",
    "sha": "a0b55c7d24cb40a1",
    "lines": 35,
@@ -2814,6 +2857,16 @@
     "table business.relationship_period_rule_marks",
     "function business.reject_period_rule_mark_mutation",
     "trigger trg_period_rule_marks_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-02-platform-suspension-events.sql",
+   "sha": "45e87e74d071b090",
+   "lines": 35,
+   "symbols": [
+    "table business.platform_suspension_events",
+    "function business.reject_platform_suspension_event_mutation",
+    "trigger trg_platform_suspension_events_append_only"
    ]
   },
   {
