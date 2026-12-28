@@ -1,0 +1,37 @@
+{
+  "description": "WC-229 cross-core acceptance: the artifact proposal the real OFFER skill produces from a recorded model reply (skill-ofr-three-offers.json), after the runtime's to_artifact_proposal. The Python test asserts it equals a fresh run; Business Platform's Wc229OfferAcceptanceTests proposes exactly this to its real artifact service and drives approval and execution with an owner's stated cost on either side of the price.",
+  "price": 4000.0,
+  "lossMakingCost": 4500,
+  "profitableCost": 3500,
+  "artifactProposal": {
+    "artifactType": "OFFER",
+    "content": {
+      "type": "OFFER_STRUCTURE",
+      "audience": "Brides booking this season",
+      "give": "A trial session before the wedding day",
+      "termsDraft": null,
+      "priceRef": {"ref": "fact_svc_bridal", "value": 4000.0},
+      "marginFloorRef": "fact_floor",
+      "evidence": [
+        {"id": "fact_svc_bridal", "provenance": "OWNER_SAID", "observedAt": "2026-12-02"},
+        {"id": "off_trial", "provenance": "OWNER", "observedAt": "2026-12-04"}
+      ],
+      "expectedRange": null,
+      "limitations": ["competitor_prices_unread", "demand_unread", "range_nei"],
+      "needsInput": ["limit"],
+      "claims": [],
+      "heldForOwner": false,
+      "counselStatus": null,
+      "counselDefault": null,
+      "approvalClass": "WINDOW_24H",
+      "approvalWindowHours": 24,
+      "alternativesKey": "c8738858faba39784635baf2",
+      "modelUsed": "mid",
+      "payloadType": "OFFER_STRUCTURE"
+    },
+    "plainLanguageSummary": "Bridal makeup with a trial session",
+    "limitations": [],
+    "authorityBoundary": null,
+    "supersedesArtifactId": null
+  }
+}
