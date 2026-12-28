@@ -190,6 +190,25 @@ public sealed class PostgresInboxStore(string connectionString) : IInboxStore
             ct
         );
 
+    public Task<IReadOnlyList<ContactRecord>> ListContactsAsync(
+        InboxScope scope,
+        CancellationToken ct
+    ) =>
+        RunAsync<IReadOnlyList<ContactRecord>>(
+            scope,
+            async (c, tx) =>
+            {
+                await using var cmd = Command(
+                    c,
+                    tx,
+                    $"SELECT {ContactColumns} FROM business.contacts WHERE tenant_id = @t AND relationship_id = @r ORDER BY created_at, contact_id",
+                    scope
+                );
+                return await ReadAllAsync(cmd, ReadContact, ct);
+            },
+            ct
+        );
+
     public Task<ContactRecord?> FindContactByIdentityAsync(
         InboxScope scope,
         string channel,
