@@ -13,6 +13,7 @@ from typing import Any
 
 from .operation import DEFAULT_STYLE, PLATFORM_STYLE, SENSITIVE_LAYERS, _key
 from .owner_message import item
+from .skill_calendar_plan import plan_items
 from .skill_wave3_common import (
     MONTH,
     Results,
@@ -335,6 +336,8 @@ def _assemble_calendar(payload: dict[str, Any], res: Results) -> dict[str, Any]:
         else:
             built.append(entry)
     built.sort(key=lambda entry: (entry["date"], entry["channel"], entry["title"]))
+    built, planning_withheld, planning_limits = plan_items(built, payload["parent"], payload.get("asOf"))
+    withheld.extend(planning_withheld)
     pillars: list[dict[str, Any]] = []
     for raw in parsed.get("pillars", [])[:4] if isinstance(parsed.get("pillars"), list) else []:
         title = clean_text(raw.get("title"), 120) if isinstance(raw, Mapping) else None
@@ -347,7 +350,7 @@ def _assemble_calendar(payload: dict[str, Any], res: Results) -> dict[str, Any]:
     )
     if why == "prediction_refused":
         withheld.append({"code": why})
-    limits = ["competitors_unread", "post_results_unread", "trends_unread"]
+    limits = ["competitors_unread", "post_results_unread", "trends_unread", *planning_limits]
     unknown = [item(code) for code in ALWAYS_UNKNOWN]
     if "local_events" not in known:
         unknown.append(item("nei.city_events"))
@@ -435,6 +438,7 @@ def _content(entry: dict[str, Any], parent_key: str, held: bool, verdict: str | 
         "ownerActs": ["APPROVAL", "SCOPE_CONFIRMATION"],
         "policyVerdict": verdict,
         "heldForOwner": held,
+        "plan": entry["plan"],
     }
     if not text_only:
         payload["executorNeeded"] = executor_needed(operation, pack)

@@ -6,7 +6,7 @@
     "language": "en-IN",
     "domain": "beauty artist",
     "month": "2026-12",
-    "asOf": "2026-12-01",
+    "asOf": "2026-11-25",
     "channels": ["facebook", "instagram"],
     "enabledLayers": ["FESTIVAL", "SEASON"],
     "parent": { "level": "MASTER_THEME", "approved": true, "key": "theme_master_dec", "title": "December: wedding season glow" },
