@@ -141,3 +141,29 @@ def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_cre
         assert replay.status == "REJECTED" and replay.blocked_reason == "TARGET_PACKAGE_UNCHANGED"  # nothing is left to remove
 
     _run(body)
+
+
+def test_pausing_credits_the_unused_part_once_resuming_is_pending_until_the_window_ends_and_a_repeated_pause_credits_nothing() -> (
+    None
+):
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start)
+        clock.at = start + timedelta(days=10)
+        first = await service.execute("PAUSE_RELATIONSHIP", tenant, relationship, uuid4())
+        paused = await periods.current(tenant, relationship, clock.at)
+        assert first.status == "COMPLETED" and (first.credit_fee_paise or 0) > 0
+        assert paused.status == "PAUSED" and paused.refunded_fee_paise == first.credit_fee_paise
+        assert str(paused.package_version_id) == str(starter().version_id)
+        clock.at += timedelta(days=2)
+        resumed = await service.execute("RESUME_RELATIONSHIP", tenant, relationship, uuid4())
+        # the paused days were credited when the pause began, so the components return when the pause window ends, not at the request
+        assert resumed.status == "PENDING" and resumed.effective_at is not None and resumed.effective_at > clock.at
+        waiting = await periods.current(tenant, relationship, clock.at)
+        assert waiting.status == "PAUSED" and waiting.refunded_fee_paise == first.credit_fee_paise
+        repeat = await service.execute("PAUSE_RELATIONSHIP", tenant, relationship, uuid4())
+        assert repeat.status == "REJECTED"  # a paused period cannot be paused again, so nothing is credited twice
+        assert (await periods.current(tenant, relationship, clock.at)).refunded_fee_paise == first.credit_fee_paise
+
+    _run(body)
