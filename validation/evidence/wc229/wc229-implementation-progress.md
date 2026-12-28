@@ -92,3 +92,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P1.8 assignment recovery (partial) | See the P1.8 row of the status register. The dependency edges are authored from what each step consumes (the specification gives compositions and recoveries only); that is recorded in the data file. |
 
 | P4.3 causal-claim screen | `work_product_checks` accepts a per-check `phrases` list; two new checks refuse causal wording in performance digests and findings. Supplementary only: other-language wording and alternative phrasings depend on contextual review. Closure-simulation results regenerated (harness digest). |
+
+| P4.4 experiment brief and verdict (partial) | See the P4.4 row. Registering the payload type in skill-blocks changes the skill manifest: the version bump and admission digest refresh remain a release step. |
