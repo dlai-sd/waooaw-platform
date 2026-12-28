@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from workload_identity import ServiceAuthError
 
 from intelligence.employed_model_port import ReasoningReservation
+from intelligence import standing_fence
 from intelligence.reasoning_contract import TRIGGER_KINDS
 from relationship_workspace import _problem, authorize_service_request
 from routers.conversation_models import OperationalMandateV1
@@ -220,7 +221,15 @@ async def start_standing_event_turn(
             reservation = ReasoningReservation(
                 turn.reservation.id, turn.reservation.paise, turn.reservation.expires_at, turn.reservation.execution_ref
             )
-            outcome = await run_in_threadpool(loop_runtime.run, body, reservation, turn.dispatch_id, now, (first.kind, first.ref))
+
+            def fenced_run() -> Any:
+                standing_fence.set_fence(lambda: ledger.cancelled(turn.dispatch_id))
+                try:
+                    return loop_runtime.run(body, reservation, turn.dispatch_id, now, (first.kind, first.ref))
+                finally:
+                    standing_fence.set_fence(None)
+
+            outcome = await run_in_threadpool(fenced_run)
             spend = getattr(outcome, "reasoning_spend", None)
             if ledger.cancelled(turn.dispatch_id):
                 # Revoked while running: the work is not reported as done; only the spend that happened is reported for settlement.

@@ -13,6 +13,8 @@ from uuid import UUID
 
 import httpx
 
+from intelligence import standing_fence
+
 # The closed list of 18 proposal kinds (ADR-071 A). A new kind is an addendum to that ADR, never a change made here.
 PROPOSAL_KINDS = frozenset(
     {
@@ -154,6 +156,10 @@ class ProposalApplier:
         applied: list[AppliedProposal] = []
         for position, proposal in enumerate(proposals):
             index = indexes[position] if indexes is not None else position
+            if standing_fence.revoked():
+                # An autonomous turn whose standing authority was revoked creates no further effect.
+                applied.append(AppliedProposal(index, None, None, standing_fence.STANDING_REVOKED))
+                continue
             variant = variants[position] if variants is not None else ""
             try:
                 mapped = to_artifact_proposal(proposal)

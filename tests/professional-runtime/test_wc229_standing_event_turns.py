@@ -239,3 +239,51 @@ def test_the_shared_fixture_the_business_platform_sends_is_accepted_by_the_runti
     assert request.mandate.mandate_digest == module.mandate_digest(request.mandate)
     later = datetime(2098, 1, 1, tzinfo=timezone.utc)
     assert module.validation_code(request, uuid.UUID(raw["mandate"]["relationshipId"]), later) is None
+
+
+def test_the_fence_stops_proposal_registration_for_a_revoked_turn_and_never_touches_other_turns() -> None:
+    import asyncio
+
+    from intelligence import standing_fence
+    from proposal_applier import ProposalApplier
+
+    class Gateway:
+        calls = 0
+
+        async def propose_artifact(self, *args: Any, **kwargs: Any) -> Any:
+            Gateway.calls += 1
+            return SimpleNamespace(json=lambda: {"artifactId": "a1", "digest": "0" * 64})
+
+    proposal = {"kind": "FINDING", "summary": "A finding", "content": {"a": 1}}
+    applier = ProposalApplier(Gateway())  # type: ignore[arg-type]
+    plain = asyncio.run(applier.apply(uuid.uuid4(), uuid.uuid4(), "obs-0001:cap", [proposal]))
+    assert plain[0].artifact_id == "a1"
+    standing_fence.set_fence(lambda: True)
+    try:
+        fenced = asyncio.run(applier.apply(uuid.uuid4(), uuid.uuid4(), "obs-0001:cap", [proposal]))
+    finally:
+        standing_fence.set_fence(None)
+    assert (fenced[0].artifact_id, fenced[0].refusal) == (None, "STANDING_AUTHORITY_REVOKED")
+    assert Gateway.calls == 1
+
+
+def test_a_cancel_that_arrives_while_the_loop_runs_fences_its_effects(monkeypatch: pytest.MonkeyPatch) -> None:
+    from intelligence import standing_fence
+
+    seen: dict[str, bool] = {}
+    box: dict[str, Any] = {}
+
+    class Running(Loop):
+        def run(self, *args: Any, **kwargs: Any) -> Any:
+            box["app"].state.standing_turn_ledger.cancel(DISPATCH)
+            seen["fenced"] = standing_fence.revoked()
+            return self.outcome
+
+    outcome = SimpleNamespace(
+        result=SimpleNamespace(proposals=[], escalations=[], owner_lines=[]), turn_records=[], reasoning_spend=None
+    )
+    test, app = client(monkeypatch, Running(outcome))
+    app.state.standing_turn_ledger = module.StandingTurnLedger()
+    box["app"] = app
+    send(test, payload())
+    assert seen["fenced"] is True and standing_fence.revoked() is False
