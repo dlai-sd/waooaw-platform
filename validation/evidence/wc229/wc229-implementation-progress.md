@@ -98,3 +98,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P4.5 quarterly comparability (partial) | A defect found by revalidating the delivered quarterly skill against R021: predictions were paired with results without checking metric, unit or population. Fixed; see the P4.5 row. |
 
 | P1.4 economics envelope (partial) | The specification says only "fee inside budget, contribution vs margin"; I read "margin" as WAOOAW's own margin and kept it out of the owner payload. Flagged as an interpretation for the Founder's review, not a decision. |
+
+| P1.4 clarification | WD-53 recorded. The interpretation I had flagged is confirmed and extended: contribution margin percent added to the envelope. |

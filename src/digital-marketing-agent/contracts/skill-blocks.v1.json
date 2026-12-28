@@ -530,7 +530,7 @@
         {
           "kind": "FINDING",
           "payloadType": "ECONOMICS_ENVELOPE",
-          "schemaDigest": "sha256:c49480031fd89d7171ad5f9326e62924e4cf695ab015acfb7d0da10dfd56b504"
+          "schemaDigest": "sha256:ef1ad0b376f56a108498495cf99fe8b6a942c3faf1db9246469cfda831f39c71"
         },
         {
           "kind": "PREDICTION",
