@@ -707,6 +707,7 @@ public sealed class ImprovementLedgerService(
         var logical = Logical(results);
         var goal = await goals.FindAsync(scope.TenantId, scope.RelationshipId, skill, ct);
         var links = await store.ChainLinksAsync(scope, ct);
+        var resultIdentities = await store.IdentitiesAsync(scope, ct);
         var reconciled = MatchRules
             .Heads(await store.ReconciliationsAsync(scope, ct), links)
             .Where(row =>
@@ -715,6 +716,7 @@ public sealed class ImprovementLedgerService(
             .Select(row =>
             {
                 var prediction = predictions[row.PredictionId];
+                resultIdentities.TryGetValue($"result:{row.ResultId}", out var resultIdentity);
                 var measures =
                     goal?.GoalRef is not null
                     && string.Equals(
@@ -735,7 +737,11 @@ public sealed class ImprovementLedgerService(
                     prediction.SkillId,
                     logical[row.ResultId].Value,
                     measures ? goal!.GoalRef : null,
-                    measures ? goal!.Revision : null
+                    measures ? goal!.Revision : null,
+                    resultIdentity?.Population,
+                    resultIdentity?.WindowStart,
+                    resultIdentity?.WindowEnd,
+                    logical[row.ResultId].MeasuredAt
                 );
             })
             .OrderByDescending(row => row.ComputedAt)

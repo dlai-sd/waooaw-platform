@@ -213,7 +213,25 @@ public sealed record LedgerContextReconciliation(
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     )]
-        int? GoalRevision = null
+        int? GoalRevision = null,
+    // WC229-R018: the population and observation window the result was recorded with, so a reader can compare two results only when they are the same
+    // thing over the same length of time. Absent on a result recorded without them; a reader must then treat it as not comparable, never as a window.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? Population = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? WindowStart = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? WindowEnd = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? MeasuredAt = null
 );
 
 public sealed record LedgerCalibration(int Reconciled, int InRange);

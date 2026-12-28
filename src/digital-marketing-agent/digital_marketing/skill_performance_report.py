@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from .owner_message import item, owner_message
+from .skill_comparison import comparison_rows
 from .skill_support_b import error_of, observation, plain
 from .skill_support_d import (
     NOT_AVAILABLE,
@@ -359,6 +360,7 @@ def _finish(payload: dict[str, Any], res: Results) -> dict[str, Any]:
     spend_rows = _spend_rows(facts, counts, window, as_of)
     rows.extend(spend_rows)
     rows.extend(_benchmark_rows(payload, index, withheld))
+    rows.extend(comparison_rows(ledger_groups["reconciliations"], index, as_of))
     spend_measured = any(row["value"] != NOT_MEASURED for row in spend_rows)
     decision = credit_decision(res.get("credit"))
     parsed = model_json(res.get("model")) if decision == "PROCEED" else None

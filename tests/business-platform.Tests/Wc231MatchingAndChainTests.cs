@@ -69,6 +69,28 @@ public sealed class Wc231MatchingAndChainTests
     private static readonly ComparisonApprover Owner = new(Tenant, Relationship, "owner_1", "owner");
 
     [Fact]
+    public async Task The_served_reconciliation_carries_the_population_and_window_of_its_result_and_omits_them_for_a_legacy_result()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        await ledger.RecordResultAsync(Scope, Result("windowed", 15m, Identity()), default);
+        var served = (await ledger.ContextAsync(Scope, Relationship, "marketing.plan", default)).Reconciliations.Single();
+        Assert.Equal("all customers", served.Population);
+        Assert.Equal(W0, served.WindowStart);
+        Assert.Equal(W1, served.WindowEnd);
+        Assert.Equal(W1, served.MeasuredAt);
+        Assert.Contains("windowStart", System.Text.Json.JsonSerializer.Serialize(served, System.Text.Json.JsonSerializerOptions.Web));
+
+        var store = new InMemoryLedgerStore();
+        var plain = new ImprovementLedgerService(store, new OperationGoalBaselineSource(new InMemoryAgentOperationStore()), new Wc213RecordingDenials(), _clock, new LedgerOptions(StrictMatching: false));
+        await plain.RecordPredictionAsync(Scope, Prediction(null), "k1", default);
+        await plain.RecordResultAsync(Scope, Result("legacy", 15m, null), default);
+        var bare = (await plain.ContextAsync(Scope, Relationship, "marketing.plan", default)).Reconciliations.Single();
+        Assert.Null(bare.WindowStart);
+        Assert.DoesNotContain("windowStart", System.Text.Json.JsonSerializer.Serialize(bare, System.Text.Json.JsonSerializerOptions.Web));
+    }
+
+    [Fact]
     public async Task A_difference_of_revision_is_bridged_only_by_a_persisted_governed_comparison_record()
     {
         var ledger = Ledger();
