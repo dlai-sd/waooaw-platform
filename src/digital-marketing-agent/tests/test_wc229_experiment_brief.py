@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P4.4 (WC229-R020)
+# Constitutional basis: C-059
 """WC229-R020 (P4.4): the experiment brief predeclares everything that decides the outcome and the verdict never lets a metric or window be switched afterwards."""
 
 import json

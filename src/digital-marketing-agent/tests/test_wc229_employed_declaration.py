@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P1.7 (WC229-R040)
+# Constitutional basis: C-059
 """WC229-R040: every employed capability the declaration holds is a real, declared skill operation whose output payload types are the ones the specification's row
 names (T6), and the inventory says what it is."""
 

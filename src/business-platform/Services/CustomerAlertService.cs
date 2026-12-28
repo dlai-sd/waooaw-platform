@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-231-learning-ledger-text-storage-and-erasure.md WC231-R007 to WC231-R011 (material corrections stay reachable when alerts are muted)
 // Implements: WC-084 Customer Portal Solution Contract section 4.5
 // constitutional_basis: C-005, C-007, C-023, C-026, C-059, C-063
 

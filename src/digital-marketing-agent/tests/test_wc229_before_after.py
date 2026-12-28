@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P4.2 (WC229-R018, WC229-R032)
+# Constitutional basis: C-059
 """WC229-R018 in the performance report: a change is shown only between comparable ledger windows; legacy results show no change."""
 
 from pathlib import Path

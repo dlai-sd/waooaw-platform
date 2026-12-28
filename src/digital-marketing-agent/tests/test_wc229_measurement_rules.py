@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P4.2 (WC229-R018)
+# Constitutional basis: C-059
 """WC229-R018 in the real aggregation code: counts of different windows are not added, and a share is not computed across them."""
 
 from digital_marketing.skill_support_d import UNSOURCED, same_window, sourced_share, total_of

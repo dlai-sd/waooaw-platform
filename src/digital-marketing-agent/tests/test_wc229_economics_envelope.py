@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P1.4 (WC229-R007)
+# Constitutional basis: C-059
 """WC229-R007 (P1.4): the fee is inside the budget, the owner's contribution is only from stated figures, no return is promised. Synthetic restaurant (B03) and dental (B02) cases."""
 
 import json

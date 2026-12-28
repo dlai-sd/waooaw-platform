@@ -1,3 +1,5 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P2.1, P2.5 (WC229-R010, WC229-R043), P4.5 (WC229-R021)
+# Constitutional basis: C-059
 """WC229-R010: every calendar item has an objective, a review and an observation plan; lead time and weekly capacity are checked, never silently bent."""
 
 from __future__ import annotations
