@@ -6,9 +6,8 @@ Each suspension is a start and, once it is over, an end. A suspension with no en
 not a suspension at all (it is reported as unmatched, never guessed). The credit is the pro-rata fee, to the second, of the suspended time beyond the free 24 hours, inside the period, and the credits of one period together never exceed the fee
 that was not already refunded.
 
-WHICH 24 HOURS is not settled by the accepted wording ("a platform suspension beyond 24 hours is credited", WD-03, WC230-R006, CM-20): it does not say whether the free allowance is
-per incident or cumulative over the period. This module therefore takes the mode as a required argument and has NO default, so no commercial policy is established by a silent
-choice; the question is recorded for the Founder (WD-55 question). It computes an amount; whether a credit is issued, and as what, waits for the counsel-gated credit mechanism
+THE FREE 24 HOURS is cumulative over the billing period (Founder decision, 2026-12-28, on WD-03 / WC230-R006): one allowance for all platform-caused suspended time of the period, overlapping time counted once.
+PER_INCIDENT is kept only as an explicit, non-default mode for comparison. It computes an amount; whether a credit is issued, and as what, waits for the counsel-gated credit mechanism
 (WC230-S07), so nothing here writes anything.
 """
 
@@ -55,10 +54,10 @@ def credit_due_paise(
     period_end: datetime,
     as_of: datetime,
     *,
-    mode: str,
+    mode: str = CUMULATIVE,
 ) -> tuple[int, list[str]]:
     """The credit owed for the period, and the unmatched suspension ids. A running suspension counts up to `as_of`. `mode` is PER_INCIDENT (each suspension has its own free 24 hours) or
-    CUMULATIVE (one free 24 hours for all the suspended time of the period, overlapping time counted once); there is deliberately no default."""
+    CUMULATIVE (the decided policy and the default: one free 24 hours for all the suspended time of the period, overlap counted once)."""
     if mode not in MODES:
         raise ValueError("SUSPENSION_ALLOWANCE_MODE_REQUIRED")
     windows, unmatched = windows_from_events(events)
