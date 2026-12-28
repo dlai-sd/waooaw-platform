@@ -64,7 +64,7 @@ VOICES = frozenset({"owner", "synthetic", "none"})
 NOTE_ID = re.compile(r"^[a-z][a-z0-9_]{2,39}$")
 AVATAR_OR_VOICE = re.compile(r"avatar|voice", re.IGNORECASE)
 WRITE, REVISE, REVIEW = "WRITE_REEL_SCRIPT", "REVISE_SCRIPT", "REVIEW_SCRIPT_RESULTS"
-STANDING_LIMITS = ["watch_through_unread", "competitor_reels_unread", "language_unchecked"]
+STANDING_LIMITS = ["watch_through_unread", "competitor_reels_unread", "language_unchecked", "video_not_rendered"]
 STANDING_UNKNOWN = ["nei.watch_through", "nei.competitor_reels", "limit.language_not_checked"]
 TOOLS = {
     WRITE: frozenset({"context.read", "ledger.read", "credit.estimate", "llm.complete", "policy.check"}),
