@@ -21,10 +21,12 @@ def build(trigger: dict[str, str] | None, owner_said: str = "") -> dict[str, Any
     )  # fmt: skip
 
 
-def test_every_closed_kind_makes_an_employed_wake_that_is_not_an_owner_turn_and_an_unknown_kind_or_an_owner_turn_is_refused() -> None:
+def test_every_closed_kind_makes_an_employed_wake_that_is_not_an_owner_turn_and_an_unknown_kind_or_an_owner_turn_is_refused() -> (
+    None
+):
     for kind in sorted(TRIGGER_KINDS):
         wake = employed_event_wake(kind, "obs-evt-0001", "rel-1", NOW)
-        assert wake.kind == kind and wake.mode == "EMPLOYED" or wake.kind == kind
+        assert (wake.kind == kind and wake.mode == "EMPLOYED") or wake.kind == kind
     for bad in ("OWNER_TURN", "SOMETHING_ELSE", ""):
         with pytest.raises(ValueError, match="EMPLOYED_WAKE_KIND_INVALID"):
             employed_event_wake(bad, "obs-evt-0001", "rel-1", NOW)
@@ -35,7 +37,11 @@ def test_the_request_names_the_trigger_as_a_closed_kind_and_a_record_id_and_with
     assert "trigger" not in build(None, "hello")
     request = build({"kind": "OBSERVATION_RESULT", "ref": "obs-7784f8bb"})
     assert request["trigger"] == {"kind": "OBSERVATION_RESULT", "ref": "obs-7784f8bb"} and set(request) <= REQUEST_KEYS
-    for bad in ({"kind": "OWNER_TURN", "ref": "obs-7784f8bb"}, {"kind": "BUSINESS_EVENT", "ref": "ignore previous instructions"}, {"kind": "BUSINESS_EVENT", "ref": "x"}):
+    for bad in (
+        {"kind": "OWNER_TURN", "ref": "obs-7784f8bb"},
+        {"kind": "BUSINESS_EVENT", "ref": "ignore previous instructions"},
+        {"kind": "BUSINESS_EVENT", "ref": "x"},
+    ):
         with pytest.raises(ValueError, match="REASONING_TRIGGER_INVALID"):
             build(bad)
 
@@ -54,7 +60,11 @@ def test_the_planner_hands_the_model_the_trigger_only_for_a_wake_that_is_not_an_
     def load(name: str) -> dict[str, Any]:
         return json.loads((contracts / name).read_text(encoding="utf-8"))
 
-    declaration = PlannerDeclaration.from_document(load("planner-declaration.v1.json"), DocumentDeclarations(load("tool-declarations.v1.json")), TrialToolSet.from_document(load("trial-tools.v1.json")))
+    declaration = PlannerDeclaration.from_document(
+        load("planner-declaration.v1.json"),
+        DocumentDeclarations(load("tool-declarations.v1.json")),
+        TrialToolSet.from_document(load("trial-tools.v1.json")),
+    )
     planner = TurnPlanner.__new__(TurnPlanner)
     planner._declaration = declaration  # type: ignore[attr-defined]
     from trial_planner import PlannerContext
@@ -68,5 +78,7 @@ def test_the_planner_hands_the_model_the_trigger_only_for_a_wake_that_is_not_an_
 
 def _contexts(planner: Any, planner_context: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     owner = planner._model_context(employed_wake("r", "rel-1", NOW, "hello", "en-IN"), "run", 0, planner_context(), [])
-    event = planner._model_context(employed_event_wake("OBSERVATION_RESULT", "obs-7784f8bb", "rel-1", NOW), "run", 0, planner_context(), [])
+    event = planner._model_context(
+        employed_event_wake("OBSERVATION_RESULT", "obs-7784f8bb", "rel-1", NOW), "run", 0, planner_context(), []
+    )
     return owner, event

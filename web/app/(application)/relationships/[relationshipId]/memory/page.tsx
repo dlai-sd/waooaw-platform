@@ -18,7 +18,9 @@ export default async function OwnerMemoryPage({ params }: { params: Promise<{ re
     <>
       <OwnerMemoryPanel copy={ownerMemoryMessages(locale)} relationshipId={relationshipId} />
       <p>
-        <Link href={`/relationships/${encodeURIComponent(relationshipId)}/corrections`}>{correctionsMessages(locale).title}</Link>
+        <Link href={`/relationships/${encodeURIComponent(relationshipId)}/corrections`}>
+          {correctionsMessages(locale).title}
+        </Link>
       </p>
     </>
   );

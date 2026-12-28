@@ -30,7 +30,9 @@ def load(path: Path = DECLARATION) -> list[dict[str, Any]]:
         raise MediaTargetError("MEDIA_TARGETS_EMPTY")
     seen: set[str] = set()
     for target in targets:
-        missing = [field for field in REQUIRED if field not in target or target[field] in ("", [], None) and field != "executor"]
+        missing = [
+            field for field in REQUIRED if field not in target or (target[field] in ("", [], None) and field != "executor")
+        ]
         if missing:
             raise MediaTargetError(f"MEDIA_TARGET_INCOMPLETE:{target.get('kind')}:{','.join(missing)}")
         if target["kind"] in seen:

@@ -388,7 +388,8 @@ export function ContractJourney({ relationshipId, journey }: Props) {
           <h3 id="delegated-autonomy-choice-title">Optional: working on its own</h3>
           <label>
             <input type="checkbox" checked={delegate} onChange={(event) => setDelegate(event.target.checked)} />
-            Also let my professional start reasoning on its own when something new happens. It can read and suggest only; it cannot publish, spend or approve. I can pause or switch this off at any time.
+            Also let my professional start reasoning on its own when something new happens. It can read and suggest
+            only; it cannot publish, spend or approve. I can pause or switch this off at any time.
           </label>
         </section>
       )}

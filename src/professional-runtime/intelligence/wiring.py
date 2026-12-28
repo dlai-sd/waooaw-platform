@@ -124,11 +124,15 @@ def is_fresh(generated_at: Any, max_age_seconds: Any, now: datetime) -> bool:
 def observation_record_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> dict[str, dict[str, Any]] | None:
     """The platform's observation record the dispatch served (`contextSnapshot.observationRecord`: evidence id to subject, measure, value, unit, observedAt, sourceKind), only while the
     snapshot is fresh and only entries that are whole. None when none was served or it is stale: the caller then judges nothing against a record (it never invents one)."""
-    raw = snapshot.get("observationRecord") if isinstance(snapshot, Mapping) else None
+    if not isinstance(snapshot, Mapping):
+        return None
+    raw = snapshot.get("observationRecord")
     if not isinstance(raw, Mapping) or not is_fresh(snapshot.get("generatedAt"), snapshot.get("maxAgeSeconds"), now):
         return None
     whole = ("subject", "measure", "value", "unit", "observedAt", "sourceKind")
-    record = {str(ref): dict(entry) for ref, entry in raw.items() if isinstance(entry, Mapping) and all(name in entry for name in whole)}
+    record = {
+        str(ref): dict(entry) for ref, entry in raw.items() if isinstance(entry, Mapping) and all(name in entry for name in whole)
+    }
     return record or None
 
 
@@ -157,8 +161,16 @@ def ledger_from_snapshot(snapshot: Mapping[str, Any] | None, now: datetime) -> C
                 **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
                 **({"kind": row["kind"]} if isinstance(row.get("kind"), str) else {}),
                 # what the platform recorded about the lesson beyond its text (WC229-R046); each only when served, so an absent one stays absent and is never defaulted
-                **{name: row[name] for name in ("validUntil", "causalBasis", "supersededBy") if isinstance(row.get(name), str) and row[name]},
-                **({"contradictedBy": [item for item in row["contradictedBy"] if isinstance(item, str)]} if isinstance(row.get("contradictedBy"), list) else {}),
+                **{
+                    name: row[name]
+                    for name in ("validUntil", "causalBasis", "supersededBy")
+                    if isinstance(row.get(name), str) and row[name]
+                },
+                **(
+                    {"contradictedBy": [item for item in row["contradictedBy"] if isinstance(item, str)]}
+                    if isinstance(row.get("contradictedBy"), list)
+                    else {}
+                ),
                 **(
                     {"independentEvidenceCount": row["independentEvidenceCount"]}
                     if isinstance(row.get("independentEvidenceCount"), int)

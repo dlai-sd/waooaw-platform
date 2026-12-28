@@ -102,7 +102,9 @@ def test_an_unlisted_failure_still_holds_its_dependants_with_the_reason_and_an_u
     assert state.refused == ["UNKNOWN_STEP"]
 
 
-def test_assignments_are_advisory_no_planner_or_loop_module_reads_them_and_no_intelligence_module_names_a_model_provider() -> None:
+def test_assignments_are_advisory_no_planner_or_loop_module_reads_them_and_no_intelligence_module_names_a_model_provider() -> (
+    None
+):
     import re
 
     intelligence = ROOT / "src/professional-runtime/intelligence"

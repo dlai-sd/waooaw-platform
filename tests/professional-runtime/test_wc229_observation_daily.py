@@ -12,7 +12,15 @@ from uuid import UUID
 from execution_timeline import BarrierDecision
 from observation.cadence import DailyCollector, Target
 from scheduler import observation_daily
-from scheduler.observation_daily import COLLECTED, DISABLED, HALTED, SUPPRESSED, UNAVAILABLE, ObservationDailyActivities, ObservationDailyRequest
+from scheduler.observation_daily import (
+    COLLECTED,
+    DISABLED,
+    HALTED,
+    SUPPRESSED,
+    UNAVAILABLE,
+    ObservationDailyActivities,
+    ObservationDailyRequest,
+)
 from workflows.daily_observation_workflow import INTERVAL_SECONDS, DailyObservationWorkflow, observation_workflow_id
 
 TENANT, REL = "a1f0c9a2-0000-4000-8000-000000000009", "b1f0c9a2-0000-4000-8000-000000000001"
@@ -55,9 +63,17 @@ class Ledger:
         return True
 
 
-def activities(found: list[Target], barrier: Any, enabled: bool = True, source: Source | None = None) -> ObservationDailyActivities:
+def activities(
+    found: list[Target], barrier: Any, enabled: bool = True, source: Source | None = None
+) -> ObservationDailyActivities:
     source = source or Source()
-    return ObservationDailyActivities(targets=Targets(found), collector_for=lambda tenant: DailyCollector(source, Ledger()), barrier=barrier, enabled=lambda: enabled, clock=lambda: NOW)
+    return ObservationDailyActivities(
+        targets=Targets(found),
+        collector_for=lambda tenant: DailyCollector(source, Ledger()),
+        barrier=barrier,
+        enabled=lambda: enabled,
+        clock=lambda: NOW,
+    )
 
 
 def wake(a: ObservationDailyActivities) -> Any:

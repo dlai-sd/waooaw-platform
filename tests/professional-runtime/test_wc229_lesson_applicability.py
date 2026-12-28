@@ -14,23 +14,47 @@ GOAL = {"id": "goal_a", "revision": 2, "measure": "weekly_enquiries", "unit": "e
 
 
 def lesson(**identity: Any) -> dict[str, Any]:
-    return {"lessonId": "l1", "line": "A discount post brought no enquiries.", "skill": "S", "identity": {"goalRef": "goal_a", "goalRevision": 2, "metric": "weekly_enquiries", "unit": "enquiries", "population": "all customers", **identity}}
+    return {
+        "lessonId": "l1",
+        "line": "A discount post brought no enquiries.",
+        "skill": "S",
+        "identity": {
+            "goalRef": "goal_a",
+            "goalRevision": 2,
+            "metric": "weekly_enquiries",
+            "unit": "enquiries",
+            "population": "all customers",
+            **identity,
+        },
+    }
 
 
 def test_a_lesson_applies_only_under_the_same_goal_revision_metric_unit_and_population() -> None:
     assert lesson_applies(lesson(), GOAL)
-    for change in ({"goalRef": "goal_b"}, {"goalRevision": 3}, {"metric": "bookings"}, {"unit": "visits"}, {"population": "walk-ins"}):
+    for change in (
+        {"goalRef": "goal_b"},
+        {"goalRevision": 3},
+        {"metric": "bookings"},
+        {"unit": "visits"},
+        {"population": "walk-ins"},
+    ):
         assert not lesson_applies(lesson(**change), GOAL), change
 
 
 def test_nothing_is_assumed_for_what_the_goal_does_not_state_and_a_lesson_without_identity_never_applies_to_a_goal() -> None:
-    assert not lesson_applies(lesson(), {k: v for k, v in GOAL.items() if k != "population"})  # the lesson states a population the goal lacks
+    assert not lesson_applies(
+        lesson(), {k: v for k, v in GOAL.items() if k != "population"}
+    )  # the lesson states a population the goal lacks
     assert not lesson_applies(lesson(), {k: v for k, v in GOAL.items() if k != "revision"})
-    assert lesson_applies(lesson(population=None), {k: v for k, v in GOAL.items() if k != "population"})  # the lesson states none: nothing to confirm
+    assert lesson_applies(
+        lesson(population=None), {k: v for k, v in GOAL.items() if k != "population"}
+    )  # the lesson states none: nothing to confirm
     assert not lesson_applies({"lessonId": "legacy", "line": "x", "skill": "S"}, GOAL)
 
 
-def test_with_an_active_goal_only_matching_lessons_are_kept_and_the_rest_are_counted_and_with_no_goal_nothing_is_filtered() -> None:
+def test_with_an_active_goal_only_matching_lessons_are_kept_and_the_rest_are_counted_and_with_no_goal_nothing_is_filtered() -> (
+    None
+):
     lessons = [lesson(), {**lesson(metric="bookings"), "lessonId": "l2"}, {"lessonId": "l3", "line": "x", "skill": "S"}]
     kept, withheld = applicable_to_goals(lessons, [GOAL])
     assert [item["lessonId"] for item in kept] == ["l1"] and withheld == 2

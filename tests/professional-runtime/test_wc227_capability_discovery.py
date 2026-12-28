@@ -87,7 +87,14 @@ def test_the_request_names_admitted_skills_with_what_they_do_and_whether_they_ca
         },
         {"skillId": "CUSTOMER_PROFILING", "name": "Customer Profiling", "line": "Reads the business.", "plannable": True},
     ]
-    assert set(request) == REQUEST_KEYS - {"settledQuestions", "goalFocus", "expertise", "expertiseAvailable", "figuresWanted", "trigger"}
+    assert set(request) == REQUEST_KEYS - {
+        "settledQuestions",
+        "goalFocus",
+        "expertise",
+        "expertiseAvailable",
+        "figuresWanted",
+        "trigger",
+    }
 
 
 def test_admitted_skill_lines_are_scrubbed_and_bounded() -> None:

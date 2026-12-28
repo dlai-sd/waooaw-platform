@@ -26,7 +26,9 @@ def test_an_observation_triggered_turn_runs_the_same_loop_records_who_started_it
 
     assert isinstance(outcome, EmployedOutcome) and outcome.lines == ()
     assert outcome.result.started_by == "AGENT"
-    assert outcome.turn_records and all(r["trigger"] == {"kind": "OBSERVATION_RESULT", "ref": "obs-7784f8bb"} for r in outcome.turn_records if "trigger" in r)
+    assert outcome.turn_records and all(
+        r["trigger"] == {"kind": "OBSERVATION_RESULT", "ref": "obs-7784f8bb"} for r in outcome.turn_records if "trigger" in r
+    )
     assert 0 < outcome.spent_paise <= 500
 
 

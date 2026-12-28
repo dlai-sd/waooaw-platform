@@ -5,15 +5,28 @@ import { correctionsMessages } from '@/lib/corrections-i18n';
 // Authored with the implementation; executed in the consolidated verification phase.
 const copy = correctionsMessages('en');
 
+const reply = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body }) as Response;
+
 describe('CorrectionsPanel', () => {
-  afterEach(() => jest.restoreAllMocks());
+  const original = global.fetch;
+  afterEach(() => {
+    global.fetch = original;
+  });
 
   it('shows each correction with the old figure, the new one, the reason and whether the owner was told', async () => {
-    jest.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({ items: [{ metric: 'weekly_enquiries', unit: 'enquiries', was: 25, now: 15, reason: 'the window was wrong', told: false }] }),
-        { status: 200 },
-      ),
+    global.fetch = jest.fn().mockResolvedValue(
+      reply(200, {
+        items: [
+          {
+            metric: 'weekly_enquiries',
+            unit: 'enquiries',
+            was: 25,
+            now: 15,
+            reason: 'the window was wrong',
+            told: false,
+          },
+        ],
+      })
     );
     render(<CorrectionsPanel copy={copy} relationshipId="rel-1" />);
     await waitFor(() => expect(screen.getByText('the window was wrong')).toBeInTheDocument());
@@ -23,11 +36,12 @@ describe('CorrectionsPanel', () => {
   });
 
   it('says plainly when nothing was corrected and when it cannot be read', async () => {
-    const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('{"items":[]}', { status: 200 }));
+    const spy = jest.fn().mockResolvedValueOnce(reply(200, { items: [] }));
+    global.fetch = spy;
     const { unmount } = render(<CorrectionsPanel copy={copy} relationshipId="rel-1" />);
     await waitFor(() => expect(screen.getByText(copy.empty)).toBeInTheDocument());
     unmount();
-    spy.mockResolvedValueOnce(new Response('{}', { status: 404 }));
+    spy.mockResolvedValueOnce(reply(404, {}));
     render(<CorrectionsPanel copy={copy} relationshipId="rel-1" />);
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(copy.unavailable));
   });

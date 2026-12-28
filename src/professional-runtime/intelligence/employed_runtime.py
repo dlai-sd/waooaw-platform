@@ -910,8 +910,8 @@ class EmployedLoopRuntime:
             )
             executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
         if executor is not None and hasattr(executor, "use_inputs"):
-            record = observation_record_from_snapshot(served, now)
-            executor.use_inputs(None if record is None else (lambda: {"observationRecord": record}))
+            observed_record = observation_record_from_snapshot(served, now)
+            executor.use_inputs(None if observed_record is None else (lambda: {"observationRecord": observed_record}))
         if self._work_checks is not None:
             port.use_figures(self._work_checks.figures if figure_aware else None)
         verify = self._verify
@@ -996,7 +996,9 @@ class EmployedLoopRuntime:
                 discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
-            built["reservation"]["engagementMode"] = reservation.mode  # decision trace: the mode the turn ran in (ADR-074 Amendment 1 decision 6)
+            built["reservation"]["engagementMode"] = (
+                reservation.mode
+            )  # decision trace: the mode the turn ran in (ADR-074 Amendment 1 decision 6)
             log_turn(built, METRICS)
             records.append(built)
         logger.info(

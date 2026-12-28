@@ -30,9 +30,18 @@ def port(result: dict[str, Any]) -> tuple[GatewaySourcePort, Gateway]:
 
 
 def test_the_metric_is_read_through_the_gateway_as_a_plain_number_with_its_evidence_as_the_receipt() -> None:
-    source, gateway = port({"status": "ok", "facts": [{"key": "calls", "value": 12, "evidence": "ev_calls_1234"}, {"key": "other", "value": 3, "evidence": "e2"}]})
+    source, gateway = port(
+        {
+            "status": "ok",
+            "facts": [{"key": "calls", "value": 12, "evidence": "ev_calls_1234"}, {"key": "other", "value": 3, "evidence": "e2"}],
+        }
+    )
     assert source.read(TARGET, DAY) == {"value": 12.0, "receipt": "ev_calls_1234"}
-    assert gateway.calls[0][0] == "observe.read" and gateway.calls[0][1]["windowDays"] == 1 and gateway.calls[0][1]["source"] == "google.place_public"
+    assert (
+        gateway.calls[0][0] == "observe.read"
+        and gateway.calls[0][1]["windowDays"] == 1
+        and gateway.calls[0][1]["source"] == "google.place_public"
+    )
 
 
 def test_a_boolean_text_or_absent_metric_is_a_missing_value_never_a_number_or_zero() -> None:
@@ -43,8 +52,12 @@ def test_a_boolean_text_or_absent_metric_is_a_missing_value_never_a_number_or_ze
 
 def test_a_read_that_did_not_happen_keeps_the_day_pending_and_a_good_read_is_recorded_on_the_platforms_receipt() -> None:
     down, _ = port({"status": "source_unavailable", "facts": []})
-    assert DailyCollector(down, PlatformLedgerPort(TENANT, lambda *a: {"receiptId": "r"})).collect([TARGET], DAY).pending == [("calls", "SOURCE_DOWN")]
+    assert DailyCollector(down, PlatformLedgerPort(TENANT, lambda *a: {"receiptId": "r"})).collect([TARGET], DAY).pending == [
+        ("calls", "SOURCE_DOWN")
+    ]
     sent: list[Any] = []
     good, _ = port({"status": "ok", "facts": [{"key": "calls", "value": 12, "evidence": "ev_calls_1234"}]})
-    out = DailyCollector(good, PlatformLedgerPort(TENANT, lambda t, r, m: sent.append(m) or {"receiptId": "res_1"})).collect([TARGET], DAY)
+    out = DailyCollector(good, PlatformLedgerPort(TENANT, lambda t, r, m: sent.append(m) or {"receiptId": "res_1"})).collect(
+        [TARGET], DAY
+    )
     assert out.recorded == [("calls", DAY)] and sent[0]["evidenceId"] == "ev_calls_1234" and sent[0]["value"] == 12.0

@@ -1,30 +1,27 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
-type Action = "GRANT" | "PAUSE" | "RESUME" | "REVOKE";
+type Action = 'GRANT' | 'PAUSE' | 'RESUME' | 'REVOKE';
 type Status = {
-  state: "NOT_GRANTED" | "ACTIVE" | "PAUSED" | "REVOKED";
+  state: 'NOT_GRANTED' | 'ACTIVE' | 'PAUSED' | 'REVOKED';
   revision: number;
   allowed: Action[];
 };
 
-const sentences: Record<Status["state"], string> = {
-  NOT_GRANTED:
-    "Your professional waits for you. It does not start reasoning on its own.",
+const sentences: Record<Status['state'], string> = {
+  NOT_GRANTED: 'Your professional waits for you. It does not start reasoning on its own.',
   ACTIVE:
-    "Your professional may start reasoning on its own when something new happens. It can read and suggest; it cannot publish, spend or approve anything.",
-  PAUSED:
-    "Working on its own is paused. Stop, safety and account processing still run.",
-  REVOKED:
-    "Working on its own is switched off. You can allow it again at any time.",
+    'Your professional may start reasoning on its own when something new happens. It can read and suggest; it cannot publish, spend or approve anything.',
+  PAUSED: 'Working on its own is paused. Stop, safety and account processing still run.',
+  REVOKED: 'Working on its own is switched off. You can allow it again at any time.',
 };
 
 const labels: Record<Action, string> = {
-  GRANT: "Allow it to work on its own",
-  PAUSE: "Pause working on its own",
-  RESUME: "Resume working on its own",
-  REVOKE: "Switch off working on its own",
+  GRANT: 'Allow it to work on its own',
+  PAUSE: 'Pause working on its own',
+  RESUME: 'Resume working on its own',
+  REVOKE: 'Switch off working on its own',
 };
 
 export function DelegatedAutonomyControl({
@@ -34,12 +31,12 @@ export function DelegatedAutonomyControl({
 }) {
   const root = `/api/relationships/${encodeURIComponent(relationshipId)}/delegated-autonomy`;
   const [status, setStatus] = useState<Status | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(root, { cache: "no-store" });
+      const response = await fetch(root, { cache: 'no-store' });
       setStatus(response.ok ? ((await response.json()) as Status) : null);
     } catch {
       setStatus(null);
@@ -52,38 +49,30 @@ export function DelegatedAutonomyControl({
 
   async function change(action: Action) {
     setBusy(true);
-    setMessage("");
+    setMessage('');
     const response = await fetch(root, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
     });
     if (response.ok) setStatus((await response.json()) as Status);
-    else setMessage("That change could not be made. Nothing was changed.");
+    else setMessage('That change could not be made. Nothing was changed.');
     setBusy(false);
   }
 
   if (!status) return null;
   return (
-    <section
-      className="delegated-autonomy"
-      aria-labelledby="delegated-autonomy-title"
-    >
+    <section className="delegated-autonomy" aria-labelledby="delegated-autonomy-title">
       <h2 id="delegated-autonomy-title">Working on its own</h2>
       <p>{sentences[status.state]}</p>
       <div className="decision-actions">
         {status.allowed.map((action) => (
-          <button
-            key={action}
-            type="button"
-            disabled={busy}
-            onClick={() => void change(action)}
-          >
+          <button key={action} type="button" disabled={busy} onClick={() => void change(action)}>
             {labels[action]}
           </button>
         ))}
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <output>{message}</output>}
     </section>
   );
 }

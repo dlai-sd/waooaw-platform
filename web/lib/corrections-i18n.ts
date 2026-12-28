@@ -6,7 +6,8 @@ import type { SupportedLocale } from './preferences';
 
 const en = {
   title: 'Corrections to figures you were shown',
-  intro: 'Sometimes a figure your agent showed you turns out to be wrong. When that happens it is corrected here, with the reason. Nothing is hidden.',
+  intro:
+    'Sometimes a figure your agent showed you turns out to be wrong. When that happens it is corrected here, with the reason. Nothing is hidden.',
   empty: 'No figure you were shown has been corrected.',
   loading: 'Loading…',
   unavailable: 'This is not available right now.',

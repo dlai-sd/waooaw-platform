@@ -133,7 +133,10 @@ describe('ContractJourney Razorpay Standard Checkout', () => {
   it('grants delegated autonomy only when the employer ticks the explicit choice', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     const { unmount } = render(
-      <ContractJourney journey={{ ...journey, acceptanceState: 'PENDING' }} relationshipId="33333333-3333-4333-8333-333333333333" />
+      <ContractJourney
+        journey={{ ...journey, acceptanceState: 'PENDING' }}
+        relationshipId="33333333-3333-4333-8333-333333333333"
+      />
     );
     expect(screen.getByRole('checkbox')).not.toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Accept exact monthly contract' }));
@@ -143,7 +146,10 @@ describe('ContractJourney Razorpay Standard Checkout', () => {
 
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     render(
-      <ContractJourney journey={{ ...journey, acceptanceState: 'PENDING' }} relationshipId="33333333-3333-4333-8333-333333333333" />
+      <ContractJourney
+        journey={{ ...journey, acceptanceState: 'PENDING' }}
+        relationshipId="33333333-3333-4333-8333-333333333333"
+      />
     );
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Accept exact monthly contract' }));

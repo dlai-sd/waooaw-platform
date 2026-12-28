@@ -16,9 +16,15 @@ async function POSTHandler(request: NextRequest) {
   try {
     const response = await fetch(
       `${businessPlatformUrl}/api/v1/employment/relationships/${encodeURIComponent(body.relationshipId)}/escalation`,
-      { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` } },
+      { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` } }
     );
-    const payload = await response.json().catch(() => ({ error: 'ESCALATION_RESPONSE_UNREADABLE' }));
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      logServerFailure('web.escalation.response_unreadable', error);
+      payload = { error: 'ESCALATION_RESPONSE_UNREADABLE' };
+    }
     return NextResponse.json(payload, { status: response.status });
   } catch (error) {
     logServerFailure('web.escalation.request_failed', error);
