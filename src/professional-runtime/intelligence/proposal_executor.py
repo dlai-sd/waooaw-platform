@@ -43,6 +43,11 @@ class ProposalExecutor:
         self.calls = 0
         self._checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None = None
         self._inputs: Callable[[], Mapping[str, Any]] | None = None
+        self._provenance: Callable[[Mapping[str, Any]], Mapping[str, str] | None] | None = None
+
+    def use_provenance(self, source: Callable[[Mapping[str, Any]], Mapping[str, str] | None] | None) -> None:
+        """What each proposal was produced under, from the professional's own manifest and the version this run was bound to; the platform stamps it beside the content."""
+        self._provenance = source
 
     def use_checks(self, checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None) -> None:
         """Checks run on each proposal before it is registered (see work_product_checks): a refused one is never registered, a held or noted one is registered
@@ -85,6 +90,8 @@ class ProposalExecutor:
                 return StepResult(status=REFUSED, tools_called=[{"tool": PROPOSAL_TOOL, "outcome": REFUSED}], notes=check_notes)
             proposals = reviewed
             extra = {"indexes": indexes, "variants": variants}
+        if self._provenance is not None:
+            extra["provenance"] = [self._provenance(item) for item in proposals]
         applied = await self._applier.apply(UUID(self._tenant), UUID(wake.relationship_id), reference, proposals, **extra)
         registered = [item for item in applied if getattr(item, "artifact_id", None)]
         tools = [

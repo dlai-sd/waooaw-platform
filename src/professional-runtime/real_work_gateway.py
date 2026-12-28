@@ -63,6 +63,7 @@ def _artifact_payload(proposal: dict[str, Any]) -> dict[str, Any]:
         "draft": bool(proposal.get("draft", False)),
         "vocabularyVersion": proposal.get("vocabularyVersion"),
         "vocabularyDigest": proposal.get("vocabularyDigest"),
+        "provenance": proposal.get("provenance"),
     }
 
 

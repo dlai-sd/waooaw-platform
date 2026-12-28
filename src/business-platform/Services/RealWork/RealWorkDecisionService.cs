@@ -104,6 +104,7 @@ public sealed class RealWorkDecisionService(
         var artifact = BindExactVersion(tenantId, relationshipId, artifactId, artifactDigest);
         if (artifact.Status is not (ArtifactStatus.Proposed or ArtifactStatus.Locked))
             throw new RealWorkConflictException("REAL_WORK_ARTIFACT_STATE_CONFLICT");
+        artifacts.RefuseChangedPin(artifact);
         var priorApprovals = All(tenantId, relationshipId, DecisionKinds.Approval, artifactId);
         var existing = priorApprovals.LastOrDefault()?.View;
         // An approval past its window is not an approval: a fresh owner act records a new one (F2).
@@ -205,6 +206,7 @@ public sealed class RealWorkDecisionService(
     )
     {
         var artifact = BindExactVersion(tenantId, relationshipId, artifactId, artifactDigest);
+        artifacts.RefuseChangedPin(artifact);
         var approval = All(tenantId, relationshipId, DecisionKinds.Approval, artifactId)
             .LastOrDefault();
         if (
@@ -306,6 +308,7 @@ public sealed class RealWorkDecisionService(
         var current = versions?.Current(tenantId, relationshipId);
         var reason =
             artifact.Status != ArtifactStatus.Locked ? $"ARTIFACT_{artifact.Status}"
+            : artifacts.PinRefusal(artifact) is { } pinRefusal ? pinRefusal
             : !string.Equals(artifact.Digest, artifactDigest, StringComparison.Ordinal)
                 ? "DIGEST_MISMATCH"
             : approval is null || approval.ArtifactDigest != artifact.Digest ? "APPROVAL_MISSING"

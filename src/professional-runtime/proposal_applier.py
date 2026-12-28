@@ -149,10 +149,12 @@ class ProposalApplier:
         *,
         indexes: Sequence[int] | None = None,
         variants: Sequence[str] | None = None,
+        provenance: Sequence[Mapping[str, str] | None] | None = None,
     ) -> list[AppliedProposal]:
         """`indexes` are the proposals' positions in what the capability returned (a proposal kept back by a check must not shift the others' keys, or a retry
         would hand one proposal another's artifact); `variants` add the verdict of the checks to a key, so a retry that is now restricted asks for its own
-        artifact instead of being given the unrestricted one it was answered with before."""
+        artifact instead of being given the unrestricted one it was answered with before. `provenance` is, per proposal, what it was produced under (see
+        proposal_provenance); it travels beside the content, outside the digest, and a proposal without one stays unpinned."""
         applied: list[AppliedProposal] = []
         for position, proposal in enumerate(proposals):
             index = indexes[position] if indexes is not None else position
@@ -166,6 +168,8 @@ class ProposalApplier:
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
+            if provenance is not None and provenance[position]:
+                mapped["provenance"] = dict(provenance[position] or {})
             try:
                 response = await self._gateway.propose_artifact(
                     tenant_id, relationship_id, mapped, idempotency_key=idempotency_key(invocation_id, index) + variant

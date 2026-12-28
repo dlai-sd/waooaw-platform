@@ -286,7 +286,12 @@ def verify_factory(
 
 
 def executor_factory(
-    declaration: Any, gateway: Any, environment: str, activation_for: Callable[[Any], Any], applier: Any
+    declaration: Any,
+    gateway: Any,
+    environment: str,
+    activation_for: Callable[[Any], Any],
+    applier: Any,
+    manifest_directory: Any = None,
 ) -> Callable[[Any, Any], Any]:
     """The planner's executor per turn: the capability through the adapter gateway, its proposals to the approval path through the delivered applier."""
     from intelligence.adapter_call import AdapterCall
@@ -294,7 +299,14 @@ def executor_factory(
 
     def build(mandate: Any, execution_id: Any) -> Any:
         call = AdapterCall(gateway, environment, mandate, activation_for(mandate))
-        return ProposalExecutor(declaration, call, applier, str(mandate.tenant_id))
+        executor = ProposalExecutor(declaration, call, applier, str(mandate.tenant_id))
+        if manifest_directory is not None:
+            from intelligence.proposal_provenance import ProposalProvenance
+
+            executor.use_provenance(
+                ProposalProvenance(manifest_directory, getattr(mandate, "professional_version", None)).for_proposal
+            )
+        return executor
 
     return build
 

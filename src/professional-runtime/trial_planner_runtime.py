@@ -1140,7 +1140,9 @@ def _employed_loop(
         admitted = admitted_from_descriptor(gateway, environment, activation_for)
         verify_for = verify_factory(declaration, gateway, environment, activation_for)
         if proposal_gateway is not None:
-            executor_for = executor_factory(declaration, gateway, environment, activation_for, ProposalApplier(proposal_gateway))
+            executor_for = executor_factory(
+                declaration, gateway, environment, activation_for, ProposalApplier(proposal_gateway), data_directory
+            )
 
     return EmployedLoopRuntime(
         declaration=declaration,

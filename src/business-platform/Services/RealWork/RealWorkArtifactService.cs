@@ -26,7 +26,8 @@ public sealed record ArtifactProposal(
     bool Draft = false,
     string? VocabularyVersion = null,
     string? VocabularyDigest = null,
-    Guid? OriginDispatchId = null
+    Guid? OriginDispatchId = null,
+    ArtifactProvenance? Provenance = null
 );
 
 public sealed record ArtifactView(
@@ -43,7 +44,8 @@ public sealed record ArtifactView(
     string? AuthorityBoundary,
     string? VocabularyVersion,
     string? VocabularyDigest,
-    JsonElement Content
+    JsonElement Content,
+    ArtifactProvenance? Provenance = null
 );
 
 internal sealed record ArtifactPayload(
@@ -59,8 +61,43 @@ internal sealed record ArtifactPayload(
     bool Draft,
     string? VocabularyVersion,
     string? VocabularyDigest,
-    Guid? OriginDispatchId = null
+    Guid? OriginDispatchId = null,
+    ArtifactProvenance? Provenance = null
 );
+
+/// <summary>
+/// WC229-R031: what an artifact was produced under, beside its content and outside its digest: the producing skill, the professional version that ran, and the digest of the payload
+/// schema the professional's own declaration pinned for it. The producing runtime states it; the platform stamps it once with the artifact, seals it to the artifact's digest and never
+/// replaces it with a later declaration. It is absent for a proposal that named none: an unpinned artifact stays unpinned, never defaulted to the latest version.
+/// </summary>
+public sealed record ArtifactProvenance(
+    string? SkillId,
+    string? ProfessionalVersion,
+    string SchemaDigest,
+    string? Seal = null
+)
+{
+    public static string SealOf(string artifactType, string artifactDigest, ArtifactProvenance p) =>
+        Convert
+            .ToHexString(
+                System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes(
+                        string.Join(
+                            '\n',
+                            artifactType,
+                            artifactDigest,
+                            p.SkillId ?? "",
+                            p.ProfessionalVersion ?? "",
+                            p.SchemaDigest
+                        )
+                    )
+                )
+            )
+            .ToLowerInvariant();
+
+    public bool IsSealedTo(string artifactType, string artifactDigest) =>
+        string.Equals(Seal, SealOf(artifactType, artifactDigest, this), StringComparison.Ordinal);
+}
 
 internal sealed record ArtifactLockPayload(
     Guid ArtifactId,
@@ -76,8 +113,47 @@ internal sealed record ArtifactRefPayload(Guid ArtifactId, string Digest, Guid? 
 /// never edited: a change is a successor version, and a successor never inherits the approval of its predecessor.
 /// The lock transition needs a genuine approval evidence id from the approval gate; an empty id is refused.
 /// </summary>
-public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, TimeProvider clock)
+public sealed partial class RealWorkArtifactService(
+    IRealWorkLedger ledger,
+    TimeProvider clock,
+    Waooaw.BusinessPlatform.Services.AgentOperation.ICurrentProposalSchemas? schemas = null
+)
 {
+    [GeneratedRegex("^sha256:[0-9a-f]{64}$")]
+    private static partial Regex SchemaDigestPattern();
+
+    /// <summary>
+    /// An artifact prepared under a payload schema the professional no longer declares cannot be approved or acted on as it is: it must be prepared again, which is a new version
+    /// that goes through approval again (the same rule the operation items follow). An artifact with no pin, or a kind the professional declares no schema for, is not checked, and
+    /// a pin whose seal does not hold is refused: unknown is never read as unchanged, and a tampered pin is never trusted.
+    /// </summary>
+    public void RefuseChangedPin(ArtifactView artifact)
+    {
+        if (artifact.Provenance is not { } pin)
+            return;
+        if (!pin.IsSealedTo(artifact.ArtifactType, artifact.Digest))
+            throw new RealWorkConflictException("REAL_WORK_PROVENANCE_INVALID");
+        if (
+            schemas?.DigestsFor(artifact.ArtifactType) is { } current
+            && !current.Contains(pin.SchemaDigest)
+        )
+            throw new RealWorkConflictException("REAL_WORK_PIN_CHANGED");
+    }
+
+    /// <summary>The non-throwing form for the places that answer with a reason.</summary>
+    public string? PinRefusal(ArtifactView artifact)
+    {
+        try
+        {
+            RefuseChangedPin(artifact);
+            return null;
+        }
+        catch (RealWorkConflictException refused)
+        {
+            return refused.Code;
+        }
+    }
+
     [GeneratedRegex("^[A-Z][A-Z0-9_]{2,63}$")]
     private static partial Regex TypePattern();
 
@@ -95,6 +171,14 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
                 ?? false
             )
             || (proposal.AuthorityBoundary?.Length ?? 0) > 500
+            || (
+                proposal.Provenance is { } named
+                && (
+                    !SchemaDigestPattern().IsMatch(named.SchemaDigest ?? "")
+                    || (named.SkillId?.Length ?? 0) > 64
+                    || (named.ProfessionalVersion?.Length ?? 0) > 64
+                )
+            )
         )
             throw new RealWorkConflictException("REAL_WORK_INVALID_REQUEST");
         // An unresolved domain-vocabulary token must never reach a customer as text (DC-1).
@@ -112,8 +196,18 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
         );
         var current = Fold(ledger.List(tenantId, relationshipId));
         var same = current.Where(item => item.ArtifactType == proposal.ArtifactType).ToArray();
+        // The same content prepared under another schema is a new version, not a replay: it is how a changed artifact is prepared again.
+        bool SameSchema(ArtifactView item) =>
+            proposal.Provenance is null
+            || string.Equals(
+                item.Provenance?.SchemaDigest,
+                proposal.Provenance.SchemaDigest,
+                StringComparison.Ordinal
+            );
         var repeated = same.FirstOrDefault(item =>
-            item.Digest == digest && item.SupersedesArtifactId == proposal.SupersedesArtifactId
+            item.Digest == digest
+            && item.SupersedesArtifactId == proposal.SupersedesArtifactId
+            && SameSchema(item)
         );
         if (repeated is not null)
             return repeated;
@@ -124,7 +218,7 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
                 ?? throw new RealWorkConflictException("REAL_WORK_ARTIFACT_NOT_FOUND");
             if (predecessor.Status == ArtifactStatus.Superseded)
                 throw new RealWorkConflictException("REAL_WORK_ARTIFACT_STATE_CONFLICT");
-            if (predecessor.Digest == digest)
+            if (predecessor.Digest == digest && SameSchema(predecessor))
                 throw new RealWorkConflictException("REAL_WORK_NO_CHANGE");
         }
         var payload = new ArtifactPayload(
@@ -140,13 +234,19 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
             proposal.Draft,
             proposal.VocabularyVersion,
             proposal.VocabularyDigest,
-            proposal.OriginDispatchId
+            proposal.OriginDispatchId,
+            proposal.Provenance is { } stated
+                ? stated with
+                {
+                    Seal = ArtifactProvenance.SealOf(proposal.ArtifactType, digest, stated),
+                }
+                : null
         );
         var record = ledger.Append(
             tenantId,
             relationshipId,
             RealWorkKinds.Artifact,
-            $"{proposal.ArtifactType}:{digest}:{proposal.SupersedesArtifactId:N}",
+            $"{proposal.ArtifactType}:{digest}:{proposal.SupersedesArtifactId:N}{(proposal.Provenance is { } keyed ? ":" + keyed.SchemaDigest : "")}",
             JsonSerializer.SerializeToElement(payload),
             clock.GetUtcNow()
         );
@@ -191,6 +291,7 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
             return artifact;
         if (artifact.Status != ArtifactStatus.Proposed)
             throw new RealWorkConflictException("REAL_WORK_ARTIFACT_STATE_CONFLICT");
+        RefuseChangedPin(artifact);
         var now = clock.GetUtcNow();
         ledger.Append(
             tenantId,
@@ -296,7 +397,8 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
                         created.AuthorityBoundary,
                         created.VocabularyVersion,
                         created.VocabularyDigest,
-                        created.Content
+                        created.Content,
+                        created.Provenance
                     );
                     break;
                 case RealWorkKinds.ArtifactSubmitted:
