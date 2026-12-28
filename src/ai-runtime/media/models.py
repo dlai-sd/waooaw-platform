@@ -22,6 +22,7 @@ PRICE_UNKNOWN = "price_unknown"
 VENDOR_NOT_ENABLED = "vendor_not_enabled"
 PROMPT_REFUSED = "prompt_refused"
 OUTPUT_REFUSED = "output_refused"
+TEXT_MISMATCH = "text_mismatch"
 RESERVATION_MISSING = "reservation_missing"
 UPLOAD_NOT_ENABLED = "upload_not_enabled"
 HASH_MATCHING_MISSING = "hash_matching_missing"
@@ -49,6 +50,13 @@ KINDS = ("image", "clip", "avatar", "voice", "upload")
 RECEIPT_RESERVED = "RESERVED"
 
 
+def _approved_text(raw: Any) -> tuple[str, ...]:
+    """The approved picture text as lines: a bounded list of short strings, or nothing when the brief carries none."""
+    if not isinstance(raw, list):
+        return ()
+    return tuple(item for item in raw[:20] if isinstance(item, str) and 0 < len(item) <= 300)
+
+
 @dataclass(frozen=True)
 class MediaRequest:
     """`media.render` args plus the identity the platform bound to the call. The brief is an id and a digest, never the brief's text."""
@@ -71,6 +79,8 @@ class MediaRequest:
     likeness_consent_id: str | None = None
     retry_number: int = 0
     owner_yes: bool = False
+    # The exact lines the owner approved to appear in the picture; when present, the rendered text is inspected against them (WC229-R012).
+    approved_text: tuple[str, ...] = ()
 
     @classmethod
     def from_tool_call(cls, identity: dict[str, str], args: dict[str, Any]) -> MediaRequest:
@@ -95,6 +105,7 @@ class MediaRequest:
             likeness_consent_id=rights.get("likenessConsentId"),
             retry_number=int(args.get("retryNumber", 0)),
             owner_yes=bool(args.get("ownerYes", False)),
+            approved_text=_approved_text(brief.get("approvedText")),
         )
 
 
@@ -157,6 +168,8 @@ class MediaJob:
     processing_regions: dict[str, str] = field(default_factory=dict)
     assets: list[MediaAsset] = field(default_factory=list)
     charged: bool = False
+    # The verdict of the exact-text inspection (PASSED or UNVERIFIED; a FAILED one withholds the asset); None when the brief carried no approved text.
+    text_inspection: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -175,6 +188,10 @@ class MediaJob:
             result["errorCode"] = self.error_code
         if self.decision is not None:
             result["decision"] = self.decision
+        if self.text_inspection is not None:
+            result["textInspection"] = self.text_inspection
+            if self.text_inspection != "PASSED":
+                result["humanReviewRequired"] = True
         return result
 
 

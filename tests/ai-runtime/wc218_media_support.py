@@ -94,6 +94,7 @@ def build(
     transcoder: Any = None,
     adapters: dict[str, Any] | None = None,
     service_cls: type[MediaJobService] = MediaJobService,
+    text_reader: Any = None,
 ) -> Rig:
     vendor = vendor or FakeVendor()
     scanner = scanner or FakeScanner()
@@ -129,6 +130,7 @@ def build(
         monotonic=lambda: 0.0,
         new_id=lambda: f"{next(ids):012d}",
         transcoder=transcoder,
+        text_reader=text_reader,
     )
     return Rig(service, vendor, scanner, blobs, store, proof, repository, approvals, meter, halt, events, renderer, clock)
 

@@ -185,14 +185,28 @@
    ]
   },
   {
-   "path": "src/ai-runtime/media/job_service.py",
-   "sha": "07ebe37cf90e34b4",
-   "lines": 479,
+   "path": "src/ai-runtime/media/inspection.py",
+   "sha": "bb013f505351f829",
+   "lines": 163,
    "symbols": [
-    "class _Stop:40",
-    "class _Staged:49",
-    "def _plain:62",
-    "class MediaJobService:66"
+    "class TextReader:37",
+    "class Inspection:44",
+    "def _normal:74",
+    "def copy_digest:78",
+    "def inspect_text:82",
+    "def applies_to_approval:134"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/job_service.py",
+   "sha": "df81a3bf657613a6",
+   "lines": 510,
+   "symbols": [
+    "class _Stop:41",
+    "class _Staged:50",
+    "class _ReadsBytes:64",
+    "def _plain:74",
+    "class MediaJobService:78"
    ]
   },
   {
@@ -230,15 +244,16 @@
   },
   {
    "path": "src/ai-runtime/media/models.py",
-   "sha": "5635449a0f2e11db",
-   "lines": 207,
+   "sha": "662b9cba620be549",
+   "lines": 224,
    "symbols": [
-    "class MediaRequest:53",
-    "class Receipt:102",
-    "class MediaAsset:110",
-    "class MediaJob:139",
-    "class QuarantineRecord:182",
-    "class DeletionRecord:197"
+    "def _approved_text:53",
+    "class MediaRequest:61",
+    "class Receipt:113",
+    "class MediaAsset:121",
+    "class MediaJob:150",
+    "class QuarantineRecord:199",
+    "class DeletionRecord:214"
    ]
   },
   {
@@ -252,14 +267,15 @@
   },
   {
    "path": "src/ai-runtime/media/ports.py",
-   "sha": "d5941eaa215d71a2",
-   "lines": 43,
+   "sha": "1e958aa9e4e7e5ca",
+   "lines": 50,
    "symbols": [
-    "class ApprovalPort:10",
-    "class MeterPort:16",
-    "class HaltPort:29",
-    "class EventPort:33",
-    "class ImageTranscoder:39"
+    "class ApprovalPort:11",
+    "class MeterPort:17",
+    "class HaltPort:30",
+    "class EventPort:34",
+    "class BytesTextReader:40",
+    "class ImageTranscoder:46"
    ]
   },
   {
@@ -274,15 +290,15 @@
   },
   {
    "path": "src/ai-runtime/media/proof.py",
-   "sha": "1008d6350ae48d2c",
-   "lines": 71,
+   "sha": "69455d863415a15d",
+   "lines": 72,
    "symbols": [
-    "class ProofRejected:32",
-    "class ProofRecord:37",
-    "class ProofStore:41",
-    "def _scalar:45",
-    "def validate:49",
-    "class InMemoryProofStore:60"
+    "class ProofRejected:33",
+    "class ProofRecord:38",
+    "class ProofStore:42",
+    "def _scalar:46",
+    "def validate:50",
+    "class InMemoryProofStore:61"
    ]
   },
   {
@@ -1278,13 +1294,36 @@
    ]
   },
   {
+   "path": "tests/ai-runtime/test_wc229_media_inspection.py",
+   "sha": "4f8b94b16c61b8ab",
+   "lines": 143,
+   "symbols": [
+    "class Reader:17",
+    "class Broken:26",
+    "def test_every_approved_line_and_nothing_else_passes_and_releases:31",
+    "def test_only_unicode_form_and_white_space_are_ignored:38",
+    "def test_a_changed_price_or_digit_fails_exactly_withholds_and_invalidates_the_approval:45",
+    "def test_missing_text_and_added_text_each_fail:51",
+    "def test_no_reader_or_a_failed_reader_is_unverified_and_asks_for_a_human_not_a_pass:58",
+    "def test_a_render_with_no_approved_copy_is_withheld:65",
+    "def test_the_kept_record_holds_digests_and_counts_never_text:70",
+    "def test_the_consequence_for_the_approval_follows_the_verdict:76",
+    "class BytesReader:94",
+    "def test_a_picture_whose_text_differs_is_withheld_not_charged_and_stores_nothing:104",
+    "def test_a_picture_whose_text_matches_is_released_with_the_verdict_on_the_job_and_the_proof:113",
+    "def test_without_a_text_reader_approved_text_is_unverified_and_a_human_review_is_requested:122",
+    "def test_a_brief_with_no_approved_text_is_not_inspected_and_says_nothing_about_text:131",
+    "def test_the_approved_text_of_a_tool_call_is_bounded_lines_of_short_text:139"
+   ]
+  },
+  {
    "path": "tests/ai-runtime/wc218_media_support.py",
-   "sha": "2066f69f96feaaf6",
-   "lines": 154,
+   "sha": "4e428166a3a5b164",
+   "lines": 156,
    "symbols": [
     "class Rig:66",
     "def build:82",
-    "def request:136"
+    "def request:138"
    ]
   },
   {

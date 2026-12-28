@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any, Protocol
 
 
@@ -34,6 +35,12 @@ class EventPort(Protocol):  # pragma: no cover
     """The Constitutional Engine's event path (change CE-3 adds `CSAM_DETECTED`; this is built against a fake until it exists)."""
 
     async def raise_event(self, name: str, tenant: str, relationship: str, details: dict[str, Any]) -> None: ...
+
+
+class BytesTextReader(Protocol):  # pragma: no cover
+    """Reads the text visible in a rendered image (OCR or a vision review). Returns the lines it found, or None when it could not read the image."""
+
+    def read(self, data: bytes) -> Sequence[str] | None: ...
 
 
 class ImageTranscoder(Protocol):  # pragma: no cover

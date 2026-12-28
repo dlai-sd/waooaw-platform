@@ -25,8 +25,8 @@
    ]
   },
   "ai-runtime": {
-   "files": 87,
-   "digest": "7d0d2e5dee5dec66",
+   "files": 89,
+   "digest": "fbf432938d3ce154",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
