@@ -8,6 +8,7 @@ Where the weights come from (usage, equal split) is the caller's stated basis, r
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import text
@@ -72,3 +73,34 @@ async def record_shared_cost(
             {"event": event_id, "tenant": str(tenant), "relationship": str(relationship), "share": share},
         )
     return True
+
+
+async def attribute_by_usage(
+    session: AsyncSession, *, event_id: str, total_paise: int, period_start: datetime, period_end: datetime
+) -> bool:
+    """Attribute a shared cost to the relationships that used the platform in the period, in proportion to the raw cost each one actually incurred there (the platform cost ledger,
+    which is recorded once per settled reservation). The basis is stated and recorded with the shares. A period in which nothing was incurred has no users to bear it, so nothing is
+    attributed and the cost stays with the platform: it is never spread over relationships that did not use anything and never charged to a customer."""
+    rows = (
+        await session.execute(
+            text(
+                """SELECT tenant_id, relationship_id, SUM(raw_cost_inr_paise) AS raw
+                   FROM institutional.platform_cost_ledger
+                   WHERE relationship_id IS NOT NULL AND recorded_at >= :start AND recorded_at < :end
+                   GROUP BY tenant_id, relationship_id HAVING SUM(raw_cost_inr_paise) > 0"""
+            ),
+            {"start": period_start, "end": period_end},
+        )
+    ).all()
+    if not rows:
+        return False
+    weights = {UUID(str(relationship)): int(raw) for _tenant, relationship, raw in rows}
+    tenants = {UUID(str(relationship)): UUID(str(tenant)) for tenant, relationship, _raw in rows}
+    shares = apportion(total_paise, weights)
+    return await record_shared_cost(
+        session,
+        event_id=event_id,
+        total_paise=total_paise,
+        basis=f"usage:raw-cost:{period_start.date().isoformat()}:{period_end.date().isoformat()}",
+        shares={relationship: (tenants[relationship], share) for relationship, share in shares.items()},
+    )
