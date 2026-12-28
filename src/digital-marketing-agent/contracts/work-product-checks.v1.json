@@ -17,6 +17,36 @@
       "code": "claim_refused_by_expertise"
     },
     {
+      "id": "CLAIM_EVIDENCE_MISSING",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): a certification, a right to use something, a result or a comparison is shown to the owner only with evidence",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "MISSING",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_without_evidence"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_EXPIRED",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): evidence that is out of date supports nothing",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "EXPIRED",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_expired"
+    },
+    {
+      "id": "CLAIM_EVIDENCE_WEAK",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): the owner's word alone does not support a certification, a right, a result or a comparison; a document, register entry, licence or observed record does",
+      "kind": "claimsNeedEvidence",
+      "payloadType": "*",
+      "reason": "WEAK",
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "outcome": "REFUSE",
+      "code": "claim_evidence_weak"
+    },
+    {
       "id": "BUSINESS_TYPE_UNCLEAR_FOR_REGULATED_WORK",
       "source": "SH-COMPLIANCE-IN and the regulated business-type packs: which rules apply depends on the kind of business, so outward work waits until the owner says which kind it is",
       "kind": "unresolvedContext",

@@ -19,6 +19,7 @@ import logging
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,7 @@ _OPERATORS: dict[str, Callable[[float, float], bool]] = {
     "==": lambda a, b: a == b,
 }
 _CODE = re.compile(r"^[a-z][a-z0-9_]{2,60}$")
+_CLAIM_REASONS = ("MISSING", "EXPIRED", "WEAK")
 
 
 @dataclass(frozen=True)
@@ -163,8 +165,10 @@ class WorkProductChecks:
         refused: Callable[[], Sequence[str]] | None = None,
         figures: Mapping[str, Sequence[str]] | None = None,
         unclear: Callable[[], Sequence[str]] | None = None,
+        today: Callable[[], date] | None = None,
     ) -> None:
         self._unclear = unclear
+        self._today = today or (lambda: datetime.now(timezone.utc).date())
         self._checks = [dict(check) for check in checks if self._valid(check)]
         # A restriction that is not well formed is never dropped quietly (that would be a weaker rule set than the one published): while any is malformed,
         # nothing is registered, and the notes say why.
@@ -180,7 +184,13 @@ class WorkProductChecks:
         return (
             isinstance(check, Mapping)
             and isinstance(check.get("id"), str)
-            and check.get("kind") in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext")
+            and check.get("kind")
+            in ("refusedPhrases", "requiresFact", "requiresField", "arithmetic", "unresolvedContext", "claimsNeedEvidence")
+            # A claim check only restricts, and says which of the three gaps it covers.
+            and (
+                check.get("kind") != "claimsNeedEvidence"
+                or (check.get("reason") in _CLAIM_REASONS and check.get("outcome") in (REFUSE, HOLD))
+            )
             # A needed fact is either a prerequisite of the work (MANDATORY: missing or unknown holds or refuses) or merely useful (OPTIONAL: disclosed); a
             # file must say which, and an optional one can only disclose, a mandatory one can only restrict.
             and (
@@ -213,7 +223,7 @@ class WorkProductChecks:
     def with_refused(
         self, refused: Callable[[], Sequence[str]], unclear: Callable[[], Sequence[str]] | None = None
     ) -> WorkProductChecks:
-        clone = WorkProductChecks([], refused, self.figures, unclear)
+        clone = WorkProductChecks([], refused, self.figures, unclear, self._today)
         clone._checks = list(self._checks)
         clone.malformed = self.malformed
         return clone
@@ -261,6 +271,48 @@ class WorkProductChecks:
             if hit:
                 findings.append(Finding(str(check["id"]), str(check["outcome"]), str(check["code"])))
         return findings
+
+    def _claimsNeedEvidence(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
+        """A claim of a kind the check lists (a certification, a right to use something, a result, a comparison) is accepted only with evidence of a basis that
+        can support that kind, still in date. `MISSING`: no evidence at all. `EXPIRED`: evidence exists but none is still in date (an unreadable date counts as
+        expired). `WEAK`: in-date evidence exists but none has a strong basis for the kind (the owner's word alone does not support a certification or a right).
+        The check reads the claim's own fields only; it never decides a claim is true, it decides it is not yet shown to be."""
+        payload: Mapping[str, Any] = _body(proposal)
+        claims = _path(payload, str(check.get("path", "claims")))
+        if not isinstance(claims, list):
+            return False
+        declared = check.get("strongBasis")
+        strong: Mapping[str, Any] = declared if isinstance(declared, Mapping) else {}
+        today = self._today()
+        for claim in claims:
+            if not isinstance(claim, Mapping):
+                return True
+            kind = str(claim.get("kind", ""))
+            if kind not in strong:
+                continue
+            evidence = [item for item in (claim.get("evidence") or []) if isinstance(item, Mapping)]
+            live = [item for item in evidence if self._in_date(item.get("validUntil"), today)]
+            reason = (
+                "MISSING"
+                if not evidence
+                else "EXPIRED"
+                if not live
+                else "WEAK"
+                if not any(item.get("basis") in strong[kind] for item in live)
+                else None
+            )
+            if reason == check.get("reason"):
+                return True
+        return False
+
+    @staticmethod
+    def _in_date(valid_until: Any, today: date) -> bool:
+        if valid_until in (None, ""):
+            return True
+        try:
+            return date.fromisoformat(str(valid_until)) >= today
+        except ValueError:
+            return False
 
     def _requiresField(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
         payload: Mapping[str, Any] = _body(proposal)
