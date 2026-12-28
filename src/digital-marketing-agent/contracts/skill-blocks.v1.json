@@ -171,6 +171,11 @@
           "kind": "LESSON",
           "payloadType": "LEDGER_LESSON",
           "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "EXPERIMENT_BRIEF",
+          "schemaDigest": "sha256:430aba70da6027f66906325dc88f9e8619f6542254be949234b1fa4f9ab7ff96"
         }
       ]
     },
