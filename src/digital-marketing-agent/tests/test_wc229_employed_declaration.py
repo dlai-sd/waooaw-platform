@@ -38,10 +38,11 @@ def test_each_declared_capability_is_a_declared_operation_that_produces_what_its
     for entry in DECLARED:
         assert (entry["skillId"], entry["skillVersion"], entry["operation"]) in TOOLS, entry["capabilityId"]
         row = by_declaration[entry["capabilityId"]]
-        assert produced[(entry["skillId"], entry["operation"])] & set(row["outputPayloadTypes"]), entry["capabilityId"]
+        expected = {row["producedAs"].get(name, name) for name in row["outputPayloadTypes"]}
+        assert produced[(entry["skillId"], entry["operation"])] & expected, entry["capabilityId"]
         assert entry["trialSafe"] is False and set(entry["actions"]) <= set(row["actions"])
 
 
 def test_the_rows_not_yet_declared_are_the_ones_whose_first_phase_needs_an_executor_a_media_step_or_a_build() -> None:
     waiting = {key for key, row in INVENTORY.items() if row["status"] != "DECLARED"}
-    assert {"EC-09", "EC-10", "EC-12", "EC-17", "EC-22"} <= waiting and {"EC-11", "EC-14", "EC-23"} <= waiting
+    assert {"EC-09", "EC-10", "EC-12", "EC-22"} <= waiting and {"EC-11", "EC-14", "EC-23"} <= waiting

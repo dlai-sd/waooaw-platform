@@ -25,10 +25,15 @@ DECLARED = ROOT / "src/digital-marketing-agent/contracts/employed-capabilities.v
 OUTPUT = ROOT / "src/digital-marketing-agent/contracts/capability-inventory.v1.json"
 # The specification names the capability by its competency; the declaration names it by an id. One mapping, checked by the test, for rows already declared.
 DECLARED_AS = {
-    "EC-01": "DIAGNOSE", "EC-02": "AUDIENCE", "EC-03": "MARKET_VIEW", "EC-04": "ECONOMICS", "EC-05": "PRESENCE", "EC-06": "BRAND", "EC-07": "CONTENT_CALENDAR",
+    "EC-01": "DIAGNOSE", "EC-17": "LEADS", "EC-02": "AUDIENCE", "EC-03": "MARKET_VIEW", "EC-04": "ECONOMICS", "EC-05": "PRESENCE", "EC-06": "BRAND", "EC-07": "CONTENT_CALENDAR",
     "EC-08": "COPY", "EC-13": "CAMPAIGN", "EC-15": "SEARCH_AND_ANSWERS", "EC-16": "WEBSITE", "EC-18": "CONVERSION", "EC-19": "LIFECYCLE",
     "EC-20": "REPUTATION", "EC-21": "REFERRAL", "EC-24": "REVIEW_AND_IMPROVE", "EC-25": "OFFER", "EC-26": "BOOKING",
 }  # fmt: skip
+
+
+# The specification names two outputs of EC-17 that the delivered lead skill emits under other payload type names; the equivalence is an authoring judgement, recorded
+# on the row so a reader can see it, never hidden.
+PRODUCED_AS = {"EC-17": {"LEAD_REPLY_DRAFT": "CUSTOMER_MESSAGE_DRAFT", "LEAD_TRANSITION_PROPOSAL": "LEAD_STATE_MOVE"}}
 
 
 def rows() -> list[list[str]]:
@@ -73,6 +78,7 @@ def record(cells: list[str], declared: set[str]) -> dict[str, Any]:
         "phase": phase,
         "status": status,
         "blocking": blocking,
+        "producedAs": PRODUCED_AS.get(ident, {}),
         "declarationId": capability_id if status == "DECLARED" else None,
     }
 
