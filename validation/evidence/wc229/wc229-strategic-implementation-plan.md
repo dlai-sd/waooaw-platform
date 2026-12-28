@@ -75,3 +75,22 @@ Disk is tight (about 4.6 GB free): image builds are batched and pruned between w
 ## 9. Traceability
 
 `registers/strategic-plan-traceability.csv` maps all 69 stories and 77 requirements (69 stories plus 8 rules) to workstream, dependency layer, components, files, shared foundation, migration and rollback, acceptance cases, evidence path, blockers and closure owner. Regenerate with `scripts/professional_evaluation/wc229_strategic_plan.py --write`.
+
+## 10. Engineering execution principles EM1 to EM10 (Founder, 2026-12-28)
+
+Recorded once here so that every later session and every compaction recovers them from the controlling plan.
+
+| ID | Principle |
+|---|---|
+| EM1 | Plan before implementation. Keep the coordinated sequence across WC-229, WC-230 and WC-231; specify outstanding failure cases before implementing the functionality they affect. |
+| EM2 | Shared foundations first. Build reusable cross-core foundations and consume them across dependent stories; no duplicate implementations. |
+| EM3 | Engineering efficiency. Optimise engineering time, Docker use, inference consumption and test execution without compromising correctness. |
+| EM4 | Continuous traceability. Keep story-level status, acceptance bindings, evidence, dependencies and unresolved gaps current. |
+| EM5 | Consolidated verification. Lightweight targeted checks while developing; component, integration, regression and acceptance testing consolidated at milestones, not full Docker suites after every story. |
+| EM6 | Dependency-driven early testing. Run early Docker or database tests where a genuine technical dependency or material uncertainty requires them; a blocked dependency never stops unrelated authorised work. |
+| EM7 | Consolidated defect resolution. Classify failures, resolve branch-introduced defects, rerun the affected tests, and distinguish pre-existing failures from regressions. |
+| EM8 | Professional intelligence qualification. Deterministic platform correctness first; paid inference and external evaluation stay separately gated. |
+| EM9 | Honest completion classification. Implemented, unit-verified, integration-verified, professionally qualified, admitted and activated are different states and are never conflated. |
+| EM10 | Own the complete outcome. Continue autonomously across authorised stories, integrations and dependencies; working professional capabilities come before isolated modules, documentation or PR administration. |
+
+Standing direction of the same date: pull request 769 stays a draft; no PR preparation, preflight, final author review or history rewriting during implementation; the PR is prepared once, against the final candidate.
