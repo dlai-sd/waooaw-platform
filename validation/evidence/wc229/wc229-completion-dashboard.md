@@ -13,10 +13,13 @@ Implementation completeness and verification completeness are tracked separately
 
 | Track | Remaining effort (my unapproved estimate, engineer-days) |
 |---|---|
-| Productive implementation of dependency-cleared work still open: BP serving of the observation record and runtime pass-through, a producer that sends version pins, DMA consumption of person facts, remaining lesson metadata serving, P2.2 copy and screenplay digest binding (assessed: rides on the existing content approval digest; screenplay payload shape not yet defined), BP pre-hire disclosure view using the media targets, P3 format-definition wiring | about 10 |
-| Consolidated verification (all suites, quality gates, real-PostgreSQL scripts, web gate) | about 4 |
-| Defect correction from consolidated verification (three real defects were found in about twenty earlier verification runs, so allow for roughly ten across the deferred batch) | about 8 |
-| Total | about 22 (the productive line fell to about 10; the verification and defect lines are unchanged and provisional) |
+| Productive implementation of dependency-cleared work still open: per-skill pin wiring is out of scope; remaining class-B items are the skill-side reads of the eligible-audience count (needs owner-facing catalogue strings), further structured observation producers beyond rating and review count, the late-settlement application to funded earmarks (needs G-31 unit statement), and the web and BP call sites that pass `TopUpFunding` and lot units (blocked on G-31). Everything else dependency-cleared is built | about 4 |
+| Consolidated verification (all suites, quality gates, real-PostgreSQL scripts including the top-up cap, funding and shared-cost tests that need new harness fixtures, web gate, process-control refresh, BP compile of provenance and observation changes) | about 5 |
+| Defect correction from consolidated verification (three real defects in about twenty earlier runs; the deferred batch has grown, so allow for roughly twelve) | about 9 |
+| Total | about 18 (productive about 4, verification about 5, defect correction about 9; all provisional) |
+
+## 00a. Batch of 28 Dec (afternoon), IMPLEMENTED_UNVERIFIED
+P6.4 option A (artifact provenance, sealed, with a governed required-from moment); G-30 top-up earmark by period with reserve, settle, release and held-step retry (flag off) and the held-steps view; split of unresolved exposure from the cross-period conflict (G-31); shared cost by actual usage; structured observation records from the place read; reconciliation corrections (P1.1, P1.2, P1.9 were already wired); new gates G-31 and G-32. No test was run.
 
 ## 0. Progress since the baseline (bdefb77f4)
 
