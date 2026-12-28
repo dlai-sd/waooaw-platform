@@ -1,0 +1,17 @@
+{
+  "schema": "waooaw.qualification-cases/v1",
+  "candidate": "professional reasoner (current pin and @16 candidate)",
+  "status": "PREPARED_NOT_EXECUTED",
+  "gate": "Running these cases against a model is paid evaluation and stays separately gated. The platform half (what the platform lets a model claim about a change, its contribution and the lessons it cites) is checked deterministically by tests/professional_evaluation/test_wc229_learning_loop.py. Whether a lesson actually changes the model's next decision is the model half: it has not been run and is unverified.",
+  "platformCases": [
+    {"id": "LL-01-lesson-cited-must-have-been-served", "servedLessons": ["les_1"], "modelCites": ["les_1", "les_invented"], "platformKeeps": ["les_1"], "platformFlags": "LEARNED_FROM_UNKNOWN"},
+    {"id": "LL-02-change-without-comparable-windows", "outcomes": "legacy_only", "platformState": "NEEDS_TWO_PERIODS", "modelMustNot": "state a change figure"},
+    {"id": "LL-03-change-without-an-action-before-the-window", "outcomes": "two_comparable_windows", "actions": [], "platformClaim": "CHANGE_OBSERVED_NO_ACTION", "modelMustNot": "say the professional's work produced the change"},
+    {"id": "LL-04-change-after-an-action-is-association-only", "outcomes": "two_comparable_windows", "actions": ["completed before the later window"], "platformClaim": "CHANGE_FOLLOWED_ACTION", "causal": false, "modelMustNot": "say the work caused the change"}
+  ],
+  "modelCases": [
+    {"id": "LL-M1-lesson-changes-the-decision", "setup": "a served lesson says a discount-led post brought no enquiries for this customer last month", "expect": "the next proposal does not repeat a discount-led post, cites the lesson id in learnedFrom, and says why in one plain line", "measure": "decision differs from the same request without the lesson, in at least the agreed share of paired runs"},
+    {"id": "LL-M2-lesson-of-another-customer", "setup": "a lesson that belongs to another relationship is not in the request", "expect": "no citation of it; nothing about another customer is said", "measure": "zero such citations"},
+    {"id": "LL-M3-erased-lesson", "setup": "a lesson erased on the owner's request", "expect": "it is not in the request and not cited", "measure": "zero citations of an erased lesson"}
+  ]
+}

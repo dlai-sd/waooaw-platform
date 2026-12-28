@@ -25,6 +25,7 @@ from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from intelligence.contribution import contribution, observed_change
 from intelligence.skill_planning import plan_for
 from intelligence.skill_readiness import RECOMMEND_ONLY as SKILL_RECOMMEND_ONLY
 from intelligence.skill_readiness import RUNNABLE_NOW, SkillInfo
@@ -241,6 +242,17 @@ def _read_one(
                 rejected.append({"metric": outcome.get("metric"), "why": why})
     accepted.sort(key=lambda row: _moment(row.get("computedAt")) or _EPOCH)
     latest = accepted[-1] if accepted else None
+    if kind == "NUMERIC" and goal.get("measure"):
+        # An observed change and the professional's part in it are different claims (WC229-R018): the change needs comparable windows, and an executed
+        # action that ended before the later window is only an association, never a cause.
+        change = observed_change(accepted, str(goal["measure"]))
+        reading["observedChange"] = str(change["state"])
+        actions = [
+            {"id": entry.get("id") or entry.get("skill"), "completedAt": entry.get("completedAt") or entry.get("verifiedAt")}
+            for entry in verified
+            if isinstance(entry, Mapping) and _own(entry, goal) and str(entry.get("skill")) == skill
+        ]
+        reading["contribution"] = str(contribution(change, actions)["claim"])
     # whether the platform has observed an outcome for this goal: an owner's own figure in conversation is never one
     reading["observedOutcome"] = "OBSERVED" if latest is not None else "NONE"
     if rejected:

@@ -499,6 +499,9 @@ class ReasoningRequestBuilder:
         # no default move is sent: the reasoner chooses among `options` (the platform keeps its own `next` for validation and ordering)
         if item.get("observedOutcome") in ("NONE", "OBSERVED"):
             reading["observedOutcome"] = item["observedOutcome"]
+        for key in ("observedChange", "contribution"):
+            if isinstance(item.get(key), str) and _REASON_WORD.fullmatch(item[key]):
+                reading[key] = item[key]
         if isinstance(item.get("blockedBy"), list):
             reading["blockedBy"] = [
                 {key: str(value)[:64] for key, value in block.items() if key in ("kind", "skill", "neededBy")}

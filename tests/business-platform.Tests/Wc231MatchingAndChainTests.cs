@@ -80,6 +80,11 @@ public sealed class Wc231MatchingAndChainTests
         Assert.Equal(W1, served.WindowEnd);
         Assert.Equal(W1, served.MeasuredAt);
         Assert.Contains("windowStart", System.Text.Json.JsonSerializer.Serialize(served, System.Text.Json.JsonSerializerOptions.Web));
+        var contract = System.Text.Json.JsonDocument.Parse(File.ReadAllText(RepositoryPaths.Resolve("tests/fixtures/wc229/ledger-served-reconciliation.json"))).RootElement;
+        var promised = contract.GetProperty("members").EnumerateArray().Select(member => member.GetString()!).Order().ToArray();
+        var actual = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(served, System.Text.Json.JsonSerializerOptions.Web)).RootElement
+            .EnumerateObject().Select(member => member.Name).Order().ToArray();
+        Assert.Equal(promised, actual);
 
         var store = new InMemoryLedgerStore();
         var plain = new ImprovementLedgerService(store, new OperationGoalBaselineSource(new InMemoryAgentOperationStore()), new Wc213RecordingDenials(), _clock, new LedgerOptions(StrictMatching: false));

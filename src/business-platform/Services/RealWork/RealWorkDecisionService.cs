@@ -5,6 +5,7 @@
 // IB: IB-170
 
 using System.Text.Json;
+using Waooaw.BusinessPlatform.Services.Policy;
 
 namespace Waooaw.BusinessPlatform.Services.RealWork;
 
@@ -78,7 +79,8 @@ public sealed class RealWorkDecisionService(
     TimeProvider clock,
     IDecisionSpaceVersions? versions = null,
     ApprovalDecidedNotifier? notifier = null,
-    ApprovalExpiryPolicy? expiry = null
+    ApprovalExpiryPolicy? expiry = null,
+    IApprovalPolicyRecheck? policyRecheck = null
 )
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -115,6 +117,7 @@ public sealed class RealWorkDecisionService(
             );
             return existing;
         }
+        await RefuseIfRestrictedNowAsync(tenantId, relationshipId, artifact, commandId, cancellationToken);
         var evidenceId = await constitutional.AuthorizeAndRecordAsync(
             tenantId,
             relationshipId,
@@ -348,6 +351,44 @@ public sealed class RealWorkDecisionService(
                 decision.DecidedAt
             )
         );
+
+    private async Task RefuseIfRestrictedNowAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        ArtifactView artifact,
+        Guid commandId,
+        CancellationToken ct
+    )
+    {
+        if (policyRecheck is null)
+            return;
+        var verdict = await policyRecheck.RecheckRestrictionsAsync(
+            new PolicyCheckRequest(
+                tenantId,
+                relationshipId,
+                artifact.ArtifactId,
+                artifact.Digest,
+                commandId.ToString("N"),
+                "APPROVAL",
+                "approval",
+                null,
+                "und",
+                artifact.PlainLanguageSummary,
+                null,
+                null,
+                null,
+                clock.GetUtcNow(),
+                artifact.Content
+            ),
+            ct
+        );
+        if (verdict.Verdict != Policy.PolicyVerdict.Allow)
+            throw new RealWorkConflictException(
+                verdict.Verdict == Policy.PolicyVerdict.Block
+                    ? "REAL_WORK_APPROVAL_RESTRICTION_REFUSED"
+                    : "REAL_WORK_APPROVAL_RESTRICTION_HELD"
+            );
+    }
 
     private ArtifactView BindExactVersion(
         Guid tenantId,

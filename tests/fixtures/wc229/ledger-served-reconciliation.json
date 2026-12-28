@@ -1,0 +1,9 @@
+{
+  "description": "WC-229 P4.2: the reconciled outcome the improvement ledger serves (`ledger.read`, the `reconciled` list). The contract of the served shape: `population`, `windowStart`, `windowEnd` and `measuredAt` are present only for a result recorded with its identity and are omitted otherwise; a reader treats an outcome without them as not comparable, never as a window. Business Platform's ledger test asserts the served members equal `members`; the Professional Runtime's contribution test reads the same file.",
+  "members": ["predictionId", "metric", "low", "high", "unit", "actual", "inRange", "errorSize", "computedAt", "skill", "value", "population", "windowStart", "windowEnd", "measuredAt"],
+  "optionalMembers": ["goalRef", "goalRevision", "population", "windowStart", "windowEnd", "measuredAt"],
+  "outcomes": [
+    {"predictionId": "pred_a", "metric": "weekly_enquiries", "unit": "enquiries", "value": 10, "population": "all customers", "windowStart": "2026-11-01T00:00:00+00:00", "windowEnd": "2026-11-08T00:00:00+00:00"},
+    {"predictionId": "pred_b", "metric": "weekly_enquiries", "unit": "enquiries", "value": 16, "population": "all customers", "windowStart": "2026-11-08T00:00:00+00:00", "windowEnd": "2026-11-15T00:00:00+00:00"}
+  ]
+}
