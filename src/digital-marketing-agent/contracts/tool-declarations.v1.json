@@ -640,6 +640,21 @@
       ]
     },
     {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillVersion": "1.0.0",
+      "operation": "DIAGNOSE_BOTTLENECK",
+      "phases": [
+        "O",
+        "I"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
       "skillId": "AGENCY_OPERATIONS",
       "skillVersion": "1.0.0",
       "operation": "BUILD_CLIENT_STATUS",

@@ -80,6 +80,9 @@ def test_a_figure_the_platform_serves_reaches_the_runtime_as_a_said_figure_and_t
     assert {item["figureKey"] for item in request["figuresWanted"]} == {
         "variable_cost",
         "capacity_per_period",
+        "booked_per_period",
+        "funnel_enquiries",
+        "funnel_bookings",
         "approved_discount",
         "customer_spend_cap",
     }  # type: ignore[index, union-attr]

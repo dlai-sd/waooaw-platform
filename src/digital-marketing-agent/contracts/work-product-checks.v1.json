@@ -5,6 +5,9 @@
     "figure.variable_cost": {"units": ["INR"], "meaning": "what one sale of the service or item costs the owner to deliver, from the owner's own words"},
     "figure.capacity_per_period": {"units": ["COUNT"], "meaning": "how many sales, bookings or visits the business can serve in the period of an offer, from the owner's own words"},
     "figure.approved_discount": {"units": ["INR", "PERCENT"], "meaning": "the largest discount the owner has approved, and whether it is an amount or a percentage"},
+    "figure.booked_per_period": {"units": ["COUNT"], "meaning": "how many of the sales, bookings or visits the business can serve in the period are already booked, from the owner's own words"},
+    "figure.funnel_enquiries": {"units": ["COUNT"], "meaning": "how many enquiries the business received in the period, from the owner's own words or the platform's own record"},
+    "figure.funnel_bookings": {"units": ["COUNT"], "meaning": "how many of those enquiries became a booking or sale in the same period, from the owner's own words or the platform's own record"},
     "figure.customer_spend_cap": {"units": ["INR"], "meaning": "the most the owner has said they will spend on promotion in the period"}
   },
   "checks": [

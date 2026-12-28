@@ -23,7 +23,11 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "DIAGNOSE"
+      "declarationId": "DIAGNOSE",
+      "declarationIds": [
+        "DIAGNOSE",
+        "CAPACITY_DIAGNOSIS"
+      ]
     },
     {
       "id": "EC-02",
@@ -45,7 +49,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "AUDIENCE"
+      "declarationId": "AUDIENCE",
+      "declarationIds": [
+        "AUDIENCE"
+      ]
     },
     {
       "id": "EC-03",
@@ -67,7 +74,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "MARKET_VIEW"
+      "declarationId": "MARKET_VIEW",
+      "declarationIds": [
+        "MARKET_VIEW"
+      ]
     },
     {
       "id": "EC-04",
@@ -87,7 +97,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "ECONOMICS"
+      "declarationId": "ECONOMICS",
+      "declarationIds": [
+        "ECONOMICS"
+      ]
     },
     {
       "id": "EC-05",
@@ -109,7 +122,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "PRESENCE"
+      "declarationId": "PRESENCE",
+      "declarationIds": [
+        "PRESENCE"
+      ]
     },
     {
       "id": "EC-06",
@@ -130,7 +146,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "BRAND"
+      "declarationId": "BRAND",
+      "declarationIds": [
+        "BRAND"
+      ]
     },
     {
       "id": "EC-07",
@@ -151,7 +170,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "CONTENT_CALENDAR"
+      "declarationId": "CONTENT_CALENDAR",
+      "declarationIds": [
+        "CONTENT_CALENDAR"
+      ]
     },
     {
       "id": "EC-08",
@@ -172,7 +194,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "COPY"
+      "declarationId": "COPY",
+      "declarationIds": [
+        "COPY"
+      ]
     },
     {
       "id": "EC-09",
@@ -193,7 +218,8 @@
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-10",
@@ -215,7 +241,8 @@
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-11",
@@ -235,7 +262,8 @@
       "status": "TARGET",
       "blocking": "none",
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-12",
@@ -253,7 +281,8 @@
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-13",
@@ -275,7 +304,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "CAMPAIGN"
+      "declarationId": "CAMPAIGN",
+      "declarationIds": [
+        "CAMPAIGN"
+      ]
     },
     {
       "id": "EC-14",
@@ -296,7 +328,8 @@
       "status": "TARGET",
       "blocking": "`AD_BOOST` UNAVAILABLE",
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-15",
@@ -317,7 +350,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "SEARCH_AND_ANSWERS"
+      "declarationId": "SEARCH_AND_ANSWERS",
+      "declarationIds": [
+        "SEARCH_AND_ANSWERS"
+      ]
     },
     {
       "id": "EC-16",
@@ -338,7 +374,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "WEBSITE"
+      "declarationId": "WEBSITE",
+      "declarationIds": [
+        "WEBSITE"
+      ]
     },
     {
       "id": "EC-17",
@@ -362,7 +401,10 @@
         "LEAD_REPLY_DRAFT": "CUSTOMER_MESSAGE_DRAFT",
         "LEAD_TRANSITION_PROPOSAL": "LEAD_STATE_MOVE"
       },
-      "declarationId": "LEADS"
+      "declarationId": "LEADS",
+      "declarationIds": [
+        "LEADS"
+      ]
     },
     {
       "id": "EC-18",
@@ -383,7 +425,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "CONVERSION"
+      "declarationId": "CONVERSION",
+      "declarationIds": [
+        "CONVERSION"
+      ]
     },
     {
       "id": "EC-19",
@@ -404,7 +449,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "LIFECYCLE"
+      "declarationId": "LIFECYCLE",
+      "declarationIds": [
+        "LIFECYCLE"
+      ]
     },
     {
       "id": "EC-20",
@@ -425,7 +473,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "REPUTATION"
+      "declarationId": "REPUTATION",
+      "declarationIds": [
+        "REPUTATION"
+      ]
     },
     {
       "id": "EC-21",
@@ -446,7 +497,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "REFERRAL"
+      "declarationId": "REFERRAL",
+      "declarationIds": [
+        "REFERRAL"
+      ]
     },
     {
       "id": "EC-22",
@@ -467,7 +521,8 @@
       "status": "PHASE_1_PENDING_DECLARATION",
       "blocking": null,
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-23",
@@ -488,7 +543,8 @@
       "status": "TARGET",
       "blocking": "gap",
       "producedAs": {},
-      "declarationId": null
+      "declarationId": null,
+      "declarationIds": []
     },
     {
       "id": "EC-24",
@@ -511,7 +567,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "REVIEW_AND_IMPROVE"
+      "declarationId": "REVIEW_AND_IMPROVE",
+      "declarationIds": [
+        "REVIEW_AND_IMPROVE"
+      ]
     },
     {
       "id": "EC-25",
@@ -531,7 +590,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "OFFER"
+      "declarationId": "OFFER",
+      "declarationIds": [
+        "OFFER"
+      ]
     },
     {
       "id": "EC-26",
@@ -552,7 +614,10 @@
       "status": "DECLARED",
       "blocking": null,
       "producedAs": {},
-      "declarationId": "BOOKING"
+      "declarationId": "BOOKING",
+      "declarationIds": [
+        "BOOKING"
+      ]
     }
   ]
 }

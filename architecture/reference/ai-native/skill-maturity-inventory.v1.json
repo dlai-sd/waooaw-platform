@@ -1425,6 +1425,7 @@
         "executable": {
           "operations": [
             "ASSESS_MATURITY",
+            "DIAGNOSE_BOTTLENECK",
             "PUBLIC_ENRICHMENT",
             "REFRESH_MATURITY"
           ],

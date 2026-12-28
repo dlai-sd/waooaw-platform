@@ -34,7 +34,7 @@ def test_no_standing_rule_is_granted_and_a_target_row_states_what_it_waits_for()
 
 
 def test_the_declaration_equals_the_inventory_for_what_is_declared_and_declares_nothing_else() -> None:
-    declared_rows = {row["declarationId"]: row for row in INVENTORY if row["status"] == "DECLARED"}
+    declared_rows = {name: row for row in INVENTORY if row["status"] == "DECLARED" for name in row["declarationIds"]}
     assert set(declared_rows) == {entry["capabilityId"] for entry in DECLARED}
     for entry in DECLARED:
         row = declared_rows[entry["capabilityId"]]

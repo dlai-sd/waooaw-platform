@@ -3,7 +3,7 @@
   "candidate": "professional_reasoner@16 (unpublished, not pinned)",
   "status": "PREPARED_NOT_EXECUTED",
   "gate": "Running these cases against a model is paid evaluation and stays separately gated. The platform half (what the platform accepts or drops from a model's output) is checked deterministically by tests/professional_evaluation/test_wc229_reasoner_16_cases.py; the model half (does the layer make the model produce the right output) has not been run and is unverified.",
-  "declaredFigures": {"figure.variable_cost": ["INR"], "figure.capacity_per_period": ["COUNT"], "figure.approved_discount": ["INR", "PERCENT"], "figure.customer_spend_cap": ["INR"]},
+  "declaredFigures": {"figure.variable_cost": ["INR"], "figure.capacity_per_period": ["COUNT"], "figure.booked_per_period": ["COUNT"], "figure.funnel_enquiries": ["COUNT"], "figure.funnel_bookings": ["COUNT"], "figure.approved_discount": ["INR", "PERCENT"], "figure.customer_spend_cap": ["INR"]},
   "figureCases": [
     {
       "id": "FIG-01-cost-stated",

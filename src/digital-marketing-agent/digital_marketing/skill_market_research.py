@@ -12,6 +12,7 @@ from typing import Any
 
 from runtime_contract.tool_loop import NeedsTools
 
+from .diagnosis import diagnose
 from .employment import MATURITY_DIMENSIONS, MaturityAssessment, MaturityDimension, assess_maturity
 from .owner_message import item, owner_message
 from .skill_profiling import _owner_facts, claim_verdict
@@ -43,12 +44,15 @@ from .skill_shared_a import (
     standing_limitations,
     withhold_unchecked_text,
 )
+from .skill_support_d import make_proposal
+from .skill_wave3_common import context_request, entries, result_body as wave3_result_body, stepped
 from .skills import SkillInputDenied
 
 SKILL_ID = "MARKET_RESEARCH_AND_MATURITY"
 L4_LAYER = "skill_market_research_maturity@1"
 ASSESS_MATURITY = "ASSESS_MATURITY"
 REFRESH_MATURITY = "REFRESH_MATURITY"
+DIAGNOSE = "DIAGNOSE_BOTTLENECK"
 # Sources that are not observable yet: shown as limitations, never requested (SK-1-R002, SK-1-R010).
 STANDING_UNREADABLE = (
     "instagram.public_profile",
@@ -71,6 +75,7 @@ _INSTRUCTION = (
 PAYLOAD_TYPES: dict[tuple[str, str], dict[str, str]] = {
     (SKILL_ID, ASSESS_MATURITY): {"FINDING": "EVIDENCED_FINDING", "PREDICTION": "PREDICTION_RANGE"},
     (SKILL_ID, REFRESH_MATURITY): {"FINDING": "EVIDENCED_FINDING", "PREDICTION": "PREDICTION_RANGE", "GOAL": "LADDER_GOAL"},
+    (SKILL_ID, DIAGNOSE): {"FINDING": "EVIDENCED_FINDING"},
 }
 
 
@@ -596,11 +601,78 @@ def refresh_maturity_offline(payload: dict[str, Any]) -> dict[str, Any]:
     return _offline(REFRESH_MATURITY, payload)
 
 
+def _validate_diagnosis(payload: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in payload.items() if key in {"asOf", "toolResults"}}
+
+
+def _plan_diagnosis(
+    payload: dict[str, Any], request: Callable[..., dict[str, Any]]
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    requests = [context_request(request, ["facts"])]
+    return requests, {"context": requests[0]["id"]}
+
+
+def _finish_diagnosis(payload: dict[str, Any], res: Mapping[str, Any]) -> dict[str, Any]:
+    """The diagnosis: deterministic, no model, from figures the owner stated or the platform observed. One evidenced finding per ranked cause that has facts to cite;
+    whether acquisition work may be recommended is stated in the result's limitations and in each finding's detail. An unknown figure is left unknown: with no facts to
+    cite there is no finding and no ranking, only the plain statement of what is missing."""
+    facts = entries(res.get("context"), "facts")
+    finding = diagnose(facts)
+    acquisition = finding["acquisition"]
+    as_of = str(payload.get("asOf", ""))
+    by_id = {str(entry.get("id")): entry for entry in facts}
+    proposals: list[dict[str, Any]] = []
+    for entry in finding["ranking"]:
+        refs = [ref for ref in entry["evidence"] if ref]
+        if not refs:
+            continue
+        observed = {str(by_id.get(ref, {}).get("provenance", "")) for ref in refs}
+        proposals.append(
+            make_proposal(
+                "FINDING",
+                (SKILL_ID, DIAGNOSE, as_of, str(entry["rank"]), entry["code"]),
+                "Where you are held back" if entry["cause"] != "CAPACITY" else "You are full: more enquiries would not help yet",
+                "Each cause cites the figures you gave. A figure you have not given stays unknown; nothing here is invented.",
+                {
+                    "type": "EVIDENCED_FINDING",
+                    "provenance": "OBSERVED" if observed == {"OBSERVED"} else "OWNER_SAID",
+                    "observedAt": max((str(by_id.get(ref, {}).get("observedAt", "")) for ref in refs), default="")
+                    or as_of
+                    or "unknown",
+                    "evidenceRefs": refs[:20],
+                    "skillId": SKILL_ID,
+                    "operation": DIAGNOSE,
+                    "rank": entry["rank"],
+                    "limitation": entry["code"].lower()[:64],
+                    "detail": {"cause": entry["cause"], "figures": entry["figures"], "acquisition": acquisition},
+                },
+            )
+        )
+    limitations = [*finding["limitations"], f"acquisition_{acquisition['verdict'].lower()}"]
+    limitations.extend(code.lower() for code in finding["unknown"])
+    unknown = [item("nei.not_enough_data")] if finding["unknown"] else []
+    message = owner_message(
+        observed=[
+            item("report.ready", {"rows": len(proposals), "measured": 0 if finding["unknown"] else 1, "period": "diagnosis"})
+        ]
+        if proposals
+        else [],
+        unknown=unknown,
+        next_step=item("report.read"),
+        evidence_refs=[ref for entry in proposals for ref in entry["payload"]["evidenceRefs"]],
+    )
+    return wave3_result_body("DIAGNOSIS", "COMPLETE" if not finding["unknown"] else "PARTIAL", proposals, limitations, message)
+
+
+_DIAGNOSE_OP, _DIAGNOSE_STEPS = stepped(DIAGNOSE, _validate_diagnosis, _plan_diagnosis, _finish_diagnosis)
+
 OPERATIONS: dict[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]] = {
+    (SKILL_ID, DIAGNOSE): _DIAGNOSE_OP,
     (SKILL_ID, ASSESS_MATURITY): assess_maturity_offline,
     (SKILL_ID, REFRESH_MATURITY): refresh_maturity_offline,
 }
 STEPPED_OPERATIONS: dict[tuple[str, str], tuple[Callable[..., Any], Callable[..., Any]]] = {
+    (SKILL_ID, DIAGNOSE): _DIAGNOSE_STEPS,
     (SKILL_ID, ASSESS_MATURITY): (assess_maturity_start, maturity_resume),
     (SKILL_ID, REFRESH_MATURITY): (refresh_maturity_start, maturity_resume),
 }

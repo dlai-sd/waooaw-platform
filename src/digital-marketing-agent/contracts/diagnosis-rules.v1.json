@@ -1,0 +1,11 @@
+{
+  "schema": "waooaw.diagnosis-rules/v1",
+  "description": "The facts a diagnosis reads and the two thresholds it uses (WC229-R004). Both thresholds are PROPOSED ASSUMPTIONS a Founder may tune; exhaustedAt 1.0 is the literal meaning (everything the business can serve is already booked) and tightAt only adds a disclosure, never a decision.",
+  "figures": {
+    "capacity": "figure.capacity_per_period",
+    "booked": "figure.booked_per_period",
+    "enquiries": "figure.funnel_enquiries",
+    "bookings": "figure.funnel_bookings"
+  },
+  "thresholds": {"exhaustedAt": 1.0, "tightAt": 0.9}
+}

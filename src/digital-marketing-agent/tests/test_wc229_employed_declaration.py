@@ -33,7 +33,7 @@ def operation_payload_types() -> dict[tuple[str, str], set[str]]:
 
 def test_each_declared_capability_is_a_declared_operation_that_produces_what_its_inventory_row_names() -> None:
     produced = operation_payload_types()
-    by_declaration = {row["declarationId"]: row for row in INVENTORY.values() if row["status"] == "DECLARED"}
+    by_declaration = {name: row for row in INVENTORY.values() if row["status"] == "DECLARED" for name in row["declarationIds"]}
     assert set(by_declaration) == {entry["capabilityId"] for entry in DECLARED}
     for entry in DECLARED:
         assert (entry["skillId"], entry["skillVersion"], entry["operation"]) in TOOLS, entry["capabilityId"]
