@@ -167,7 +167,7 @@ public sealed class Wc229FormatRuleTests
             Assert.False(verdict.Passed);
             Assert.Equal(FormatConstraintCodes.Invalid, verdict.Code); // one broken definition stops the whole document, including the fine one
         }
-        // The shipped integration definition is readable and says plainly that nothing is enforced until a source is verified.
+        // The shipped integration document is readable and every definition in it is well formed and carries its complete verification; nothing unverified is shipped as enforced.
         var shipped = FileFormatConstraintSource.Parse(
             File.ReadAllText(
                 RepositoryPaths.Resolve(
@@ -176,7 +176,16 @@ public sealed class Wc229FormatRuleTests
             )
         );
         Assert.False(shipped.Invalid);
-        Assert.Empty(shipped.Document!.Definitions);
+        Assert.All(
+            shipped.Document!.Definitions,
+            definition =>
+            {
+                Assert.Null(FormatConstraintEngine.Defect(definition));
+                Assert.Equal("VERIFIED", definition.Verification.Status);
+                Assert.False(string.IsNullOrWhiteSpace(definition.Verification.VerifiedBy));
+                Assert.False(string.IsNullOrWhiteSpace(definition.Source.Ref));
+            }
+        );
     }
 
     private sealed class PassingFamily : IFamilyPreflight

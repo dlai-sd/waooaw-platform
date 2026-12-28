@@ -662,6 +662,7 @@ public sealed class Wc216SlotsAndPublishDueTests
             CancellationToken.None
         );
         harness.Connections.NeedsRepairOnPublish = true;
+        harness.Clock.Value = new DateTimeOffset(2026, 12, 2, 0, 0, 0, TimeSpan.Zero); // the queued slot's own day: its window is open (G-34), inside the approval window
         var revoked = await DueAsync(operation, queued.ItemId, second.ApprovedVersionNo);
 
         Assert.Equal(PublishDueResult.Refused, revoked.State);

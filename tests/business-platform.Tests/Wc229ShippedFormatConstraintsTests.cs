@@ -9,19 +9,10 @@ namespace Waooaw.BusinessPlatform.Tests;
 
 public sealed class Wc229ShippedFormatConstraintsTests
 {
-    private static string File()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (
-            directory is not null
-            && !Directory.Exists(Path.Join(directory.FullName, "architecture"))
-        )
-            directory = directory.Parent;
-        return Path.Join(
-            directory!.FullName,
+    private static string File() =>
+        RepositoryPaths.Resolve(
             "src/digital-marketing-agent/integration/business-platform/format-constraints/publication-format-constraints.v1.json"
         );
-    }
 
     private static FormatEvaluation Evaluate(string family, string operation, int length) =>
         FormatConstraintEngine.Evaluate(
