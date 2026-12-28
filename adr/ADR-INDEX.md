@@ -97,3 +97,5 @@ The Founder accepted, on 2026-12-27, the exact reviewed texts of four amendments
 | Amendment 1: learning ledger, reconciliation chain, erasable payload storage, consent | ADR-068 | `adr/ADR-068-amendment-1-learning-ledger-payload-storage-and-reconciliation.md` |
 | Addendum 1: capability admission procedure | ADR-069 | `adr/ADR-069-addendum-1-capability-admission-and-consent-controls.md` |
 | Amendment 1: capability planning, continuity and engagement | ADR-074 | `adr/ADR-074-amendment-1-capability-planning-continuity-and-engagement.md` |
+| Addendum 2: standing-duty envelope funds autonomous turns | ADR-066 | `adr/ADR-066-addendum-2-standing-duty-envelope-autonomous-turns.md` |
+| Amendment 2: autonomous event reasoning under standing authority | ADR-074 | `adr/ADR-074-amendment-2-autonomous-event-reasoning-standing-authority.md` |

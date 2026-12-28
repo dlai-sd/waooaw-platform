@@ -124,7 +124,8 @@ public sealed record ReasoningAllowanceParts(
     string ProfessionalType,
     string ProfessionalVersion,
     string SkillId,
-    string SkillVersion
+    string SkillVersion,
+    string? Purpose = null
 );
 
 /// <summary>The one builder of the allowance identity, so that reserve, proof, settle and release can never drift apart.</summary>
@@ -139,7 +140,8 @@ public static class ReasoningAllowanceIdentity
             mandate.ProfessionalType,
             mandate.ProfessionalVersion,
             mandate.SkillId,
-            mandate.SkillVersion
+            mandate.SkillVersion,
+            StandingPurpose(mandate.OperationalPurpose)
         );
 
     public static ReasoningAllowanceParts? From(JsonObject mandate) =>
@@ -159,9 +161,22 @@ public static class ReasoningAllowanceIdentity
                 type,
                 version,
                 skill,
-                skillVersion
+                skillVersion,
+                StandingPurpose(Text(mandate, "operationalPurpose"))
             )
             : null;
+
+    private static string? StandingPurpose(string? purpose) =>
+        purpose == OperationalMandateResolver.StandingEventPurpose ? purpose : null;
+
+    /// <summary>ADR-066 Addendum 2: an autonomous turn is funded by the standing-duty envelope, never by the conversation allowance.</summary>
+    public const string StandingComponentKey = "ProfessionalLoop:StandingDutyComponentId";
+    public const string DefaultStandingComponent = "standing_duty_envelope";
+
+    public static string Component(IConfiguration? configuration, ReasoningAllowanceParts parts) =>
+        parts.Purpose is null ? Component(configuration)
+        : configuration?[StandingComponentKey] is { Length: > 0 } configured ? configured
+        : DefaultStandingComponent;
 
     public static string Component(IConfiguration? configuration) =>
         configuration?[ProfessionalLoopSwitches.ComponentKey] is { Length: > 0 } configured
@@ -296,7 +311,7 @@ public sealed class EmployedReasoningReservationProof(
                 ReasoningAllowanceIdentity.Build(
                     parts,
                     executionRef,
-                    ReasoningAllowanceIdentity.Component(configuration)
+                    ReasoningAllowanceIdentity.Component(configuration, parts)
                 ),
                 reservationId,
                 ct
@@ -424,7 +439,10 @@ public sealed class BillingReasoningReservations(
             || !await LayersPublishedAsync(mandate.ProfessionalType, ct)
         )
             return null;
-        var component = ReasoningAllowanceIdentity.Component(configuration);
+        var component = ReasoningAllowanceIdentity.Component(
+            configuration,
+            ReasoningAllowanceIdentity.From(mandate)
+        );
         try
         {
             var receipt = await billing.ReserveAsync(
@@ -527,7 +545,7 @@ public sealed class BillingReasoningReservations(
             var identity = ReasoningAllowanceIdentity.Build(
                 parts,
                 executionId,
-                ReasoningAllowanceIdentity.Component(configuration)
+                ReasoningAllowanceIdentity.Component(configuration, parts)
             );
             var held = await billing.ReconcileAsync(identity, null, ct);
             if (held is null || held.State != OfferingUsageStates.Reserved)

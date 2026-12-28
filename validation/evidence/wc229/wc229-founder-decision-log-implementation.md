@@ -36,3 +36,12 @@ Recorded 2026-12-27 by the Platform IT Expert from the Founder's written decisio
 | G-06, G-07 Thread Catalog hold-only parameter and real threads | Still open (separate Founder Actions) |
 | G-10 counsel; G-25 tax adviser | Still open; counsel-dependent operations stay disabled |
 | G-11 measurement, G-12 package approval, G-14 to G-17, G-18 to G-22 | Still open |
+
+## WD-55 to WD-58 (2026-12-28, Founder)
+
+| Id | Decision |
+|---|---|
+| WD-55 | Autonomous reasoning is governed by pooled work capacity, standing-duty authority and existing financial ceilings. Technical safety ceilings (per lineage and per relationship rolling window) are not a commercial turn allowance; values by measured qualification. |
+| WD-56 | Delegated autonomy is customer-controlled per employment relationship: captured at employment acceptance, pausable, revocable; mandatory safety, security and lifecycle processing unaffected. |
+| WD-57 | WC230-S06: the free 24 hours is cumulative over the billing period for platform-caused suspension; overlap counted once. Counsel and credit-issuance gates unchanged. |
+| WD-58 | ADR-074 Amendment 2 and ADR-066 Addendum 2 accepted with four corrections (Addendum 2 text, both ceilings, single consumption of trigger records with concurrency safety, revocation releases only confirmed unused capacity and exposure); implementation of the mechanism authorised within WC-229. |

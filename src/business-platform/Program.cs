@@ -24,6 +24,7 @@ using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Middleware;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
+using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.CustomerDataRequests;
 using Waooaw.BusinessPlatform.Services.PlatformAccess;
 using Waooaw.BusinessPlatform.Services.RealWork;
@@ -537,6 +538,7 @@ builder.Services.AddDbContextFactory<EmploymentRelationshipDbContext>(
             .AddInterceptors(services.GetRequiredService<TenantDbConnectionInterceptor>())
 );
 builder.Services.AddScoped<IRelationshipConstitutionalGateway, RelationshipConstitutionalGateway>();
+builder.Services.AddAutonomousEvents(builder.Configuration);
 builder.Services.AddSingleton<AgentAdmissionValidator>();
 builder.Services.AddScoped<AgentAdmissionService>();
 builder.Services.AddScoped<EmploymentRelationshipService>();

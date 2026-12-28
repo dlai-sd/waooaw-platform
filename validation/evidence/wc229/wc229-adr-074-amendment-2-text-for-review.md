@@ -1,6 +1,6 @@
 # ADR-074 Amendment 2: autonomous event reasoning under standing authority (PROPOSED, for Founder acceptance)
 
-**Status: PROPOSED.** Parent: ADR-074. Related: ADR-066 Addendum 1, ADR-074 Amendment 1, ADR-046. Decision record: `wc229-ea-decision-autonomous-event-authority.md`.
+**Status: SUPERSEDED by the accepted records `adr/ADR-074-amendment-2-...md` and `adr/ADR-066-addendum-2-...md`, which include the Founder's four corrections (full ADR-066 Addendum 2 text, both safety ceilings, single consumption of trigger records with concurrency safety, revocation preserving uncertain-exposure rules).** Originally PROPOSED. Parent: ADR-074. Related: ADR-066 Addendum 1, ADR-074 Amendment 1, ADR-046. Decision record: `wc229-ea-decision-autonomous-event-authority.md`.
 
 1. **Initiator.** Only the Business Platform starts an autonomous turn, from a stored trigger record. The Professional Runtime never issues a mandate, reservation or approval.
 2. **Delegation.** Delegated autonomy is an explicit, customer-controlled setting of the employment relationship, captured at employment acceptance, pausable and revocable. It is recorded as a revisioned `STANDING_AUTHORITY`. The mandate's approval references cite it. Mandatory safety, security and lifecycle processing does not depend on it.
