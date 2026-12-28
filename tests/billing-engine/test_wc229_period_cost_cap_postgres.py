@@ -164,3 +164,47 @@ def test_with_the_cap_not_enforced_the_reserve_behaves_as_before(world) -> None:
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time(world) -> None:
+    from sqlalchemy import text
+
+    from meter.period_cost_cap import sync_period_cap
+
+    sessions, engine = world
+
+    async def run() -> None:
+        tenant, relationship = uuid4(), uuid4()
+        start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        end = datetime(2027, 1, 31, tzinfo=timezone.utc)
+
+        async def total() -> int:
+            async with sessions() as session:
+                return int(
+                    (
+                        await session.execute(
+                            text(
+                                "SELECT COALESCE(SUM(cap_increment_paise), 0) FROM business.relationship_period_cost_cap_entries WHERE relationship_id=:r"
+                            ),
+                            {"r": str(relationship)},
+                        )
+                    ).scalar_one()
+                )
+
+        async def sync(fee: int, refunded: int) -> bool:
+            async with sessions() as session, session.begin():
+                return await sync_period_cap(session, tenant, relationship, start, end, fee, refunded, 1800)
+
+        assert await sync(11_800, 0) and await total() == 4_000
+        assert not await sync(11_800, 0) and await total() == 4_000  # the same state writes nothing
+        assert await sync(11_800, 5_900) and await total() == 2_000  # half refunded
+        assert (
+            await sync(11_800, 0) and await total() == 4_000
+        )  # the refund is reversed: the fee stands again (the same target total as the first write)
+        assert await sync(11_800, 11_800) and await total() == 0  # fully refunded
+        assert (
+            await sync(11_800, 0) and await total() == 4_000
+        )  # and recaptured once more: the cap converges to the fee every time
+        await engine.dispose()
+
+    asyncio.run(run())

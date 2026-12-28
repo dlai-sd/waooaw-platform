@@ -73,8 +73,8 @@ async def sync_period_cap(
     rate_basis_points: int,
 ) -> bool:
     """Make the period's cap entries sum to the share of its net revenue after refunds (P6.1 attribution: a captured payment belongs to the period it opened,
-    which `business.relationship_periods` records with its fee and refunds). Convergent and replay-safe: the entry id names the target total, so the same state
-    writes nothing twice and a changed state writes exactly the difference. A positive difference is SUBSCRIPTION_PERIOD, a negative one REFUND. Returns True
+    which `business.relationship_periods` records with its fee and refunds). Convergent and replay-safe: the entry id names the step and the target total, so the same state
+    writes nothing twice, a changed state writes exactly the difference, and a total reached again after a refund is written again. A positive difference is SUBSCRIPTION_PERIOD, a negative one REFUND. Returns True
     when an entry was written."""
     net, _gst = gst_split_paise(max(gross_fee_paise - refunded_gross_paise, 0), rate_basis_points)
     desired = share_paise(net)
@@ -87,11 +87,22 @@ async def sync_period_cap(
             {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
         )
     ).scalar_one()
+    written = (
+        await session.execute(
+            text(
+                """SELECT COUNT(*) FROM business.relationship_period_cost_cap_entries
+                   WHERE tenant_id=:tenant AND relationship_id=:relationship AND period_start=:start"""
+            ),
+            {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start},
+        )
+    ).scalar_one()
     difference = desired - int(existing)
     if difference == 0:
         return False
     entry = CapEntry(
-        f"period-sync:{tenant_id}:{relationship_id}:{period_start.isoformat()}:{desired}",
+        # the id names the step (how many entries came before it) and the target total: a replay of the same step is a no-op at the database, while a target
+        # reached again after a refund is a new step and is written, so the cap converges every time
+        f"period-sync:{tenant_id}:{relationship_id}:{period_start.isoformat()}:{int(written)}:{desired}",
         period_start,
         period_end,
         difference,

@@ -470,8 +470,8 @@
   },
   {
    "path": "src/billing-engine/meter/period_cost_cap.py",
-   "sha": "c2d54a20f8ee5c05",
-   "lines": 123,
+   "sha": "46c7f6a602ac0dd5",
+   "lines": 134,
    "symbols": [
     "class CapEntry:27",
     "def share_paise:35",
@@ -479,7 +479,7 @@
     "def top_up_recognition_entry:50",
     "def refund_entry:58",
     "def sync_period_cap:65",
-    "def record_entry:103"
+    "def record_entry:114"
    ]
   },
   {
@@ -3925,8 +3925,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap.py",
-   "sha": "ec9ea9784be58728",
-   "lines": 88,
+   "sha": "b022e4ff39ecd6bb",
+   "lines": 90,
    "symbols": [
     "def test_a_subscription_period_cap_is_the_share_of_the_net_amount_not_the_gross:19",
     "def test_a_refund_reverses_exactly_the_share_it_was_granted:25",
@@ -3934,13 +3934,13 @@
     "def test_a_period_that_cannot_be_named_or_a_zero_payment_writes_no_entry:42",
     "class _Result:49",
     "class _Session:57",
-    "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:71"
+    "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:73"
    ]
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
-   "sha": "b9cfacd3b9c15460",
-   "lines": 167,
+   "sha": "036a22ed23c9598d",
+   "lines": 211,
    "symbols": [
     "def world:34",
     "def cap:43",
@@ -3948,7 +3948,8 @@
     "def test_concurrent_reservations_of_different_digests_cannot_each_pass_on_a_stale_total:79",
     "def test_a_settled_reservation_counts_its_actual_so_the_unused_part_is_free_again:103",
     "def test_an_expired_reservation_keeps_its_exposure_until_a_late_settlement_records_the_actual:125",
-    "def test_with_the_cap_not_enforced_the_reserve_behaves_as_before:154"
+    "def test_with_the_cap_not_enforced_the_reserve_behaves_as_before:154",
+    "def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time:169"
    ]
   },
   {

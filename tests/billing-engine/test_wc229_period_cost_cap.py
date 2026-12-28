@@ -63,6 +63,8 @@ class _Session:
     async def execute(self, statement, parameters=None):
         if "SUM(cap_increment_paise)" in str(statement):
             return _Result(self.existing)
+        if "COUNT(*)" in str(statement):
+            return _Result(1 if self.existing else 0)
         self.written.append(parameters)
         return _Result(rowcount=1)
 
@@ -83,5 +85,5 @@ async def test_attribution_writes_the_period_share_then_only_the_difference_when
     refunded = _Session(existing=4_000)
     assert await sync_period_cap(refunded, "t", "r", START, END, 11_800, 5_900, 1800)
     assert refunded.written[0]["increment"] == -2_000 and refunded.written[0]["source"] == "REFUND"
-    # the id names the target total, so a replay of this state is a no-op at the database
-    assert refunded.written[0]["event"].endswith(":2000")
+    # the id names the step and the target total, so a replay of this step is a no-op at the database and a total reached again later is a new step
+    assert refunded.written[0]["event"].endswith(":1:2000")
