@@ -6802,6 +6802,18 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wc229_search_site_conversion.py",
+   "sha": "9922fa66339a194b",
+   "lines": 55,
+   "symbols": [
+    "def load:17",
+    "def test_a_page_change_states_it_is_a_plan_the_owner_applies_and_carries_no_receipt:22",
+    "def test_a_draft_that_says_it_was_applied_or_is_not_a_plan_does_not_validate:30",
+    "def test_a_lifecycle_message_is_never_automatic_and_needs_the_owner_batch_approval:45",
+    "def test_the_payload_must_cite_the_business_own_evidence_or_facts:52"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/wave3_replay.py",
    "sha": "f511cc30d9b7b81c",
    "lines": 133,
@@ -9422,6 +9434,18 @@
    "symbols": [
     "def test_structure_alt_text_field_is_required_and_non_empty_on_an_asset_for_use:21",
     "def test_structure_a_declared_language_that_differs_from_the_asked_one_is_refused:32"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_search_site_conversion.py",
+   "sha": "9922fa66339a194b",
+   "lines": 55,
+   "symbols": [
+    "def load:17",
+    "def test_a_page_change_states_it_is_a_plan_the_owner_applies_and_carries_no_receipt:22",
+    "def test_a_draft_that_says_it_was_applied_or_is_not_a_plan_does_not_validate:30",
+    "def test_a_lifecycle_message_is_never_automatic_and_needs_the_owner_batch_approval:45",
+    "def test_the_payload_must_cite_the_business_own_evidence_or_facts:52"
    ]
   },
   {
