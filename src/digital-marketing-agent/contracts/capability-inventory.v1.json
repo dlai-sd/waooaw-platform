@@ -74,14 +74,16 @@
         "PROPOSE"
       ],
       "output": "economics envelope (new payload type)",
-      "outputPayloadTypes": [],
+      "outputPayloadTypes": [
+        "ECONOMICS_ENVELOPE"
+      ],
       "newPayloadType": true,
       "maxAutonomy": "A0",
       "today": "gap",
       "phase": "1",
-      "status": "TARGET",
-      "blocking": "gap",
-      "declarationId": null
+      "status": "DECLARED",
+      "blocking": null,
+      "declarationId": "ECONOMICS"
     },
     {
       "id": "EC-05",
@@ -451,6 +453,7 @@
       ],
       "output": "experiment brief (new payload type), PREDICTION_RANGE",
       "outputPayloadTypes": [
+        "EXPERIMENT_BRIEF",
         "PREDICTION_RANGE"
       ],
       "newPayloadType": true,

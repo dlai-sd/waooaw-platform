@@ -1536,11 +1536,13 @@
         },
         "executable": {
           "operations": [
+            "BUILD_ECONOMICS_ENVELOPE",
             "DRAFT_OFFER_TERMS",
             "PROPOSE_OFFERS",
             "REVIEW_OFFER_RESULTS"
           ],
           "operationsNotNamedInLayer": [
+            "BUILD_ECONOMICS_ENVELOPE",
             "DRAFT_OFFER_TERMS",
             "PROPOSE_OFFERS",
             "REVIEW_OFFER_RESULTS"

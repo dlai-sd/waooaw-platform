@@ -25,7 +25,7 @@ DECLARED = ROOT / "src/digital-marketing-agent/contracts/employed-capabilities.v
 OUTPUT = ROOT / "src/digital-marketing-agent/contracts/capability-inventory.v1.json"
 # The specification names the capability by its competency; the declaration names it by an id. One mapping, checked by the test, for rows already declared.
 DECLARED_AS = {
-    "EC-01": "DIAGNOSE", "EC-02": "AUDIENCE", "EC-03": "MARKET_VIEW", "EC-05": "PRESENCE", "EC-06": "BRAND", "EC-07": "CONTENT_CALENDAR",
+    "EC-01": "DIAGNOSE", "EC-02": "AUDIENCE", "EC-03": "MARKET_VIEW", "EC-04": "ECONOMICS", "EC-05": "PRESENCE", "EC-06": "BRAND", "EC-07": "CONTENT_CALENDAR",
     "EC-08": "COPY", "EC-13": "CAMPAIGN", "EC-15": "SEARCH_AND_ANSWERS", "EC-16": "WEBSITE", "EC-18": "CONVERSION", "EC-19": "LIFECYCLE",
     "EC-20": "REPUTATION", "EC-21": "REFERRAL", "EC-24": "REVIEW_AND_IMPROVE", "EC-25": "OFFER", "EC-26": "BOOKING",
 }  # fmt: skip
@@ -63,7 +63,7 @@ def record(cells: list[str], declared: set[str]) -> dict[str, Any]:
         "trigger": trigger,
         "actions": _split(actions),
         "output": output,
-        "outputPayloadTypes": sorted(set(re.findall(r"\b[A-Z][A-Z_]{5,}\b", output))),
+        "outputPayloadTypes": sorted(set(re.findall(r"\b[A-Z][A-Z_]{5,}\b", output)) | {m.upper().replace(" ", "_") for m in re.findall(r"([a-z][a-z ]+?) \(new payload type\)", output)}),
         "newPayloadType": "new payload type" in output,
         "maxAutonomy": autonomy,
         "today": today,

@@ -21,11 +21,11 @@ def load(name: str) -> dict[str, Any]:
 ASSIGNMENTS = load("assignments.v1.json")["assignments"]
 INVENTORY = {r["id"]: r for r in load("capability-inventory.v1.json")["capabilities"]}
 EXPECTED_UNDECLARED = {
-    "MONTH_OF_ORGANIC_MARKETING": ["EC-04", "EC-10", "EC-12", "EC-22"],
+    "MONTH_OF_ORGANIC_MARKETING": ["EC-10", "EC-12", "EC-22"],
     "FILL_CAPACITY": ["EC-17"],
     "REPUTATION_RECOVERY": ["EC-22"],
     "OFFER_LAUNCH": ["EC-12", "EC-23"],
-    "QUARTERLY_REVIEW": ["EC-22", "EC-04"],
+    "QUARTERLY_REVIEW": ["EC-22"],
 }
 
 

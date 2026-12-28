@@ -625,6 +625,21 @@
       ]
     },
     {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_ECONOMICS_ENVELOPE",
+      "phases": [
+        "O",
+        "I"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
       "skillId": "AGENCY_OPERATIONS",
       "skillVersion": "1.0.0",
       "operation": "BUILD_CLIENT_STATUS",
