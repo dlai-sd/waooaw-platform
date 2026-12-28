@@ -83,6 +83,17 @@
       "code": "budget_without_known_spend_cap"
     },
     {
+      "id": "BOOST_PLAN_NEEDS_KNOWN_SPEND_CAP",
+      "necessity": "MANDATORY",
+      "source": "PAID_MEDIA_MANAGEMENT (WC229-R026): a boost plan names its cap as a share of the owner's own cap, so a share of a cap the owner has not stated is a share of nothing the platform can check; the design waits for the owner's cap and no spend is assumed",
+      "kind": "requiresFact",
+      "payloadType": "BOOST_PLAN",
+      "fact": "figure.customer_spend_cap",
+      "unit": "INR",
+      "outcome": "HOLD",
+      "code": "boost_without_known_spend_cap"
+    },
+    {
       "id": "OFFER_VARIABLE_COST_UNKNOWN",
       "necessity": "OPTIONAL",
       "source": "OFFER_AND_PRICING_ADVISOR: with unknown variable cost, options only, no price recommendation",
