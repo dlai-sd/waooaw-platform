@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 601,
-   "digest": "b85aa39978029855",
+   "files": 607,
+   "digest": "39a1b957a680b9a8",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",

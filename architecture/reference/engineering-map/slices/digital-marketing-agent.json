@@ -577,6 +577,11 @@
    "lines": 21
   },
   {
+   "path": "src/digital-marketing-agent/contracts/market-view-rules.v1.json",
+   "sha": "bd25187ffb3312db",
+   "lines": 15
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/outcome-contract.v1.json",
    "sha": "7c28f88caf5407b0",
    "lines": 22
@@ -1909,6 +1914,19 @@
    "symbols": [
     "class LifecycleSequenceVersion:14",
     "class SuppressionRegistry:39"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/market_view.py",
+   "sha": "a8ceab68fef8b71d",
+   "lines": 136,
+   "symbols": [
+    "class MarketRules:32",
+    "def load_rules:38",
+    "def _day:46",
+    "def _family_of:57",
+    "def judge:65",
+    "def build_view:88"
    ]
   },
   {
@@ -6709,6 +6727,20 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
+   "sha": "9ab916adf0e52055",
+   "lines": 84,
+   "symbols": [
+    "def fact:17",
+    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:21",
+    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:39",
+    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:61",
+    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:67",
+    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:72",
+    "def test_the_rules_are_data_marked_unapproved_and_the_age_limit_is_tunable:79"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_wc229_measurement_rules.py",
    "sha": "51f0253111777d4f",
    "lines": 31,
@@ -6750,6 +6782,15 @@
     "def test_cs_p54_01_a_paid_media_request_yields_a_test_design_with_a_cap_and_a_stop_rule:32",
     "def test_cs_p54_02_an_unavailable_component_is_never_executed_and_no_spend_is_assumed:43",
     "def test_em1_p54_1_a_design_without_a_cap_or_a_stop_rule_is_rejected:53"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_rights_accessibility.py",
+   "sha": "9097db9d14ea630c",
+   "lines": 35,
+   "symbols": [
+    "def test_structure_alt_text_field_is_required_and_non_empty_on_an_asset_for_use:21",
+    "def test_structure_a_declared_language_that_differs_from_the_asked_one_is_refused:32"
    ]
   },
   {
@@ -9303,6 +9344,20 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
+   "sha": "9ab916adf0e52055",
+   "lines": 84,
+   "symbols": [
+    "def fact:17",
+    "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:21",
+    "def test_cs_p13_02_a_competitor_with_no_supported_fact_is_stated_unknown_not_invented:39",
+    "def test_em1_p13_1_a_fact_without_a_date_source_value_or_comparable_unit_is_rejected_and_listed:61",
+    "def test_facts_in_different_unit_families_for_one_measure_are_not_merged:67",
+    "def test_a_fact_about_something_not_asked_for_is_not_carried_into_the_view:72",
+    "def test_the_rules_are_data_marked_unapproved_and_the_age_limit_is_tunable:79"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_wc229_measurement_rules.py",
    "sha": "51f0253111777d4f",
    "lines": 31,
@@ -9344,6 +9399,15 @@
     "def test_cs_p54_01_a_paid_media_request_yields_a_test_design_with_a_cap_and_a_stop_rule:32",
     "def test_cs_p54_02_an_unavailable_component_is_never_executed_and_no_spend_is_assumed:43",
     "def test_em1_p54_1_a_design_without_a_cap_or_a_stop_rule_is_rejected:53"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_rights_accessibility.py",
+   "sha": "9097db9d14ea630c",
+   "lines": 35,
+   "symbols": [
+    "def test_structure_alt_text_field_is_required_and_non_empty_on_an_asset_for_use:21",
+    "def test_structure_a_declared_language_that_differs_from_the_asked_one_is_refused:32"
    ]
   },
   {
