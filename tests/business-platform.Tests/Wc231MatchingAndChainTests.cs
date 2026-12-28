@@ -120,6 +120,35 @@ public sealed class Wc231MatchingAndChainTests
     );
 
     [Fact]
+    public async Task A_measured_value_the_platform_publishes_keeps_its_window_and_population_through_to_the_served_reconciliation()
+    {
+        var ledger = Ledger();
+        await ledger.RecordPredictionAsync(Scope, Prediction(Identity()), "k1", default);
+        var published = await new ResultEventPublisher(ledger).PublishAsync(
+            Scope,
+            new PlatformResultEvent(
+                "ev_measured",
+                1,
+                ResultEventKinds.Measured,
+                W1,
+                "platform.observation",
+                "wk_1",
+                "ev_measured_evidence",
+                Metric: Metric,
+                Value: 15m,
+                Unit: "enquiries",
+                Identity: Identity()
+            ),
+            default
+        );
+        Assert.False(published.PredictionMissing);
+        var served = (await ledger.ContextAsync(Scope, Relationship, "marketing.plan", default)).Reconciliations.Single();
+        Assert.Equal("all customers", served.Population);
+        Assert.Equal(W0, served.WindowStart);
+        Assert.Equal(W1, served.WindowEnd);
+    }
+
+    [Fact]
     public async Task The_served_reconciliation_carries_the_population_and_window_of_its_result_and_omits_them_for_a_legacy_result()
     {
         var ledger = Ledger();
