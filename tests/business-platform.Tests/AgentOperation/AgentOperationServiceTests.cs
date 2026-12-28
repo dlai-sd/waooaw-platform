@@ -1363,6 +1363,45 @@ public sealed class AgentOperationServiceTests
     }
 
     [Fact]
+    public async Task APausedRelationshipProducesSchedulesAndPublishesNothingNewAndResumingRestoresIt()
+    {
+        var harness = new Harness();
+        await harness.ReadyAsync();
+        var content = await harness.ApprovedContentAsync();
+        harness.Relationships.Value = harness.Relationships.Value! with { Paused = true };
+
+        var schedule = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                content.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 5),
+                null,
+                CancellationToken.None
+            )
+        );
+        var propose = await harness.RefusedAsync(() =>
+            harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"))
+        );
+
+        Assert.Equal(AgentOperationCodes.Paused, schedule.Code);
+        Assert.Equal(AgentOperationCodes.Paused, propose.Code);
+
+        harness.Relationships.Value = harness.Relationships.Value! with { Paused = false };
+        var resumed = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        Assert.NotNull(resumed);
+    }
+
+    [Fact]
     public async Task MovingAnApprovedItemNeedsApprovalAgainButMovingAScheduledSlotDoesNot()
     {
         var harness = new Harness();

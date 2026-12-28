@@ -307,6 +307,17 @@ public sealed class AgentOperationService(
 
     // ───────────────────────── reads ─────────────────────────
 
+    /// <summary>A paused relationship produces, schedules and publishes nothing new until it resumes (CT-E02); the owner can still decide and read.</summary>
+    private static void RefuseWhilePaused(OperationRelationship relationship)
+    {
+        if (relationship.Paused)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.Paused,
+                "This relationship is paused, so nothing new is produced, scheduled or published until it resumes."
+            );
+    }
+
     private async Task<(
         OperationRelationship Relationship,
         ExperienceDeclaration Declaration
@@ -1972,6 +1983,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.Stopped,
                 "This relationship is stopped, so nothing can be confirmed."
             );
+        RefuseWhilePaused(relationship);
         var slot = await RequireAsync(caller, slotId, ct);
         if (
             slot.Kind != OperationVocabulary.Kinds.Slot
@@ -2767,6 +2779,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.Stopped,
                 "This relationship is stopped, so nothing can be scheduled."
             );
+        RefuseWhilePaused(relationship);
         var content = await RequireAsync(caller, contentId, ct);
         if (content.Kind != OperationVocabulary.Kinds.Content || !content.IsApproved)
             throw new AgentOperationException(
@@ -2919,6 +2932,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.Stopped,
                 "This relationship is stopped, so nothing is published."
             );
+        RefuseWhilePaused(relationship);
         var content = await RequireAsync(caller, slot.ParentId ?? Guid.Empty, ct);
         var scheduledVersion =
             slot.Payload.TryGetProperty("contentVersion", out var version)
@@ -3398,6 +3412,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.Stopped,
                 "This relationship is stopped, so nothing can be scheduled."
             );
+        RefuseWhilePaused(relationship);
         var content = await RequireAsync(caller, proposal.ContentId, ct);
         if (
             content.Kind != OperationVocabulary.Kinds.Content
@@ -3644,6 +3659,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.Stopped,
                 "This relationship is stopped."
             );
+        RefuseWhilePaused(relationship);
         var state = await store.GetStateAsync(caller.TenantId, caller.RelationshipId, Now, ct);
         var settings = await store.GetSettingsAsync(ct);
         var items = (await store.ListAsync(caller.TenantId, caller.RelationshipId, ct)).ToList();

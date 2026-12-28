@@ -1530,8 +1530,8 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
-   "sha": "6e34a7dd3cad9669",
-   "lines": 392,
+   "sha": "6fc5ebfff339de8e",
+   "lines": 393,
    "symbols": [
     "class OperationVocabulary:13",
     "class Kinds:16",
@@ -1549,38 +1549,38 @@
     "record AgentOperationSettings:289",
     "class AgentOperationException:315",
     "class AgentOperationCodes:326",
-    "record ProposalOutcome:355",
-    "record ProposalRefusal:356",
-    "record ScopeBatchOutcome:360",
-    "record OperationProposal:366",
-    "record OperationCaller:383"
+    "record ProposalOutcome:356",
+    "record ProposalRefusal:357",
+    "record ScopeBatchOutcome:361",
+    "record OperationProposal:367",
+    "record OperationCaller:384"
    ]
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationPorts.cs",
-   "sha": "1c8c22720e360e1e",
-   "lines": 378,
+   "sha": "ec4f91e70dcc92e6",
+   "lines": 380,
    "symbols": [
     "record OperationRelationship:16",
-    "interface IOperationRelationshipSource:21",
-    "class WorkbenchOperationRelationshipSource:26",
-    "interface IOperationPackageLimits:51",
-    "class WorkbenchOperationPackageLimits:59",
-    "interface IOperationAlertSink:82",
-    "class PolicyOperationAlertSink:101",
-    "interface IOperationConversationNotice:173",
-    "class ConversationOperationNotice:183",
-    "record ConnectionFacts:256",
-    "record ConnectedPost:267",
-    "class ConnectionNeedsRepairException:269",
-    "interface ICustomerConnectionInterface:276",
-    "class ProviderCustodyConnectionInterface:291"
+    "interface IOperationRelationshipSource:22",
+    "class WorkbenchOperationRelationshipSource:27",
+    "interface IOperationPackageLimits:53",
+    "class WorkbenchOperationPackageLimits:61",
+    "interface IOperationAlertSink:84",
+    "class PolicyOperationAlertSink:103",
+    "interface IOperationConversationNotice:175",
+    "class ConversationOperationNotice:185",
+    "record ConnectionFacts:258",
+    "record ConnectedPost:269",
+    "class ConnectionNeedsRepairException:271",
+    "interface ICustomerConnectionInterface:278",
+    "class ProviderCustodyConnectionInterface:293"
    ]
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
-   "sha": "d5a2feb73cb60239",
-   "lines": 4156,
+   "sha": "4ed266efaf0f041b",
+   "lines": 4172,
    "symbols": [
     "record ItemView:20",
     "record NextStep:48",
@@ -7477,8 +7477,8 @@
   },
   {
    "path": "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs",
-   "sha": "ef8e93f36fd74e93",
-   "lines": 2612,
+   "sha": "5e8f91f7313aed4a",
+   "lines": 2651,
    "symbols": [
     "class FixedClock:15",
     "class FakeRelationships:22",

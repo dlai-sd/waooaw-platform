@@ -16,7 +16,8 @@ namespace Waooaw.BusinessPlatform.Services.AgentOperation;
 public sealed record OperationRelationship(
     string ProfessionalType,
     bool Stopped,
-    ExperienceDeclaration? Declaration
+    ExperienceDeclaration? Declaration,
+    bool Paused = false
 );
 
 public interface IOperationRelationshipSource
@@ -42,7 +43,8 @@ public sealed class WorkbenchOperationRelationshipSource(
             relationship.State
                 is EmploymentRelationshipState.StoppedEmergency
                     or EmploymentRelationshipState.Terminated,
-            declaration
+            declaration,
+            relationship.State == EmploymentRelationshipState.Paused
         );
     }
 }
