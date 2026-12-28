@@ -976,6 +976,9 @@ class TurnPlanner:
                 "mode": wake.mode,
                 "stepsLeft": max(0, (cap if cap is not None else self._declaration.default_steps) - index),
             }
+            if wake.kind != "OWNER_TURN":
+                # Reasoning that something other than an owner turn started: the kind and the record it names, as ids (WC229).
+                extra["trigger"] = {"kind": wake.kind, "ref": wake.ref}
         return {
             **extra,
             "relationshipId": wake.relationship_id,

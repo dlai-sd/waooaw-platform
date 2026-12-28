@@ -256,6 +256,7 @@ class EmployedModelPort:
             steps_left=int(context.get("stepsLeft", 0)),
             allowance_left_paise=self.remaining_paise,
             refused=reasons,
+            trigger=context.get("trigger") if isinstance(context.get("trigger"), Mapping) else None,
         )
         self.request_digests[step_index] = canonical_digest(request)
         self.current = (relationship_id, run_id, step_index)
