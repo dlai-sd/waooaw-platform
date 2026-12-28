@@ -112,7 +112,7 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ title: 'Contract request is invalid.' }, { status: 400 });
   const payload =
     body.action === 'accept'
-      ? { contractHash: body.contractHash, scopeConfirmation }
+      ? { contractHash: body.contractHash, scopeConfirmation, delegatedAutonomy: body.delegatedAutonomy === true }
       : body.action === 'pay'
         ? { proceedConfirmation: 'CONFIRM_CHECKOUT_AND_RENEWAL_TERMS' }
         : {

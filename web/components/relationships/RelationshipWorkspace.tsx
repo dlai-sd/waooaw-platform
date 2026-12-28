@@ -8,6 +8,7 @@ import type {
 import type { RelationshipWorkspaceViews } from '@/lib/api/relationship-workspace';
 import { RelationshipEvaluation } from './RelationshipEvaluation';
 import { ContractJourney } from './ContractJourney';
+import { DelegatedAutonomyControl } from './DelegatedAutonomyControl';
 import { EvidenceWindow } from './EvidenceWindow';
 import { GoalVerificationControls } from './GoalVerificationControls';
 import { OnboardForm } from './OnboardForm';
@@ -32,6 +33,8 @@ interface RelationshipWorkspaceProps {
   engagementProgress?: CustomerEngagementProgressV1;
   // WC220-R059: true only while the Founder switch is on and the agent declares the puzzle; the server decides, never the browser.
   nativeEntry?: boolean;
+  // The employer's own control of delegated autonomy; shown only where the page opts in.
+  delegatedAutonomy?: boolean;
 }
 
 const stateLabel = (state: string) => state.replaceAll('_', ' ').toLowerCase();
@@ -46,6 +49,7 @@ export function RelationshipWorkspace({
   employment = { state: 'unavailable', reason: 'not-established' },
   engagementProgress,
   nativeEntry = false,
+  delegatedAutonomy = false,
 }: RelationshipWorkspaceProps) {
   const live = relationship.state === 'ACTIVE';
   const performance = views.performance.current;
@@ -130,6 +134,9 @@ export function RelationshipWorkspace({
       />
 
       <ContractJourney relationshipId={relationship.relationshipId} journey={contractJourney} />
+      {delegatedAutonomy && contractJourney?.acceptanceState === 'ACCEPTED' && (
+        <DelegatedAutonomyControl relationshipId={relationship.relationshipId} />
+      )}
 
       <section className="lifecycle-panel" aria-labelledby="lifecycle-title">
         <div className="lifecycle-heading">

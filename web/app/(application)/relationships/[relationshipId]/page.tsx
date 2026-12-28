@@ -146,6 +146,7 @@ export default async function RelationshipPage({
   ]);
   return (
     <RelationshipWorkspace
+      delegatedAutonomy
       relationship={relationship}
       relationships={relationships.items}
       timeline={timeline}
