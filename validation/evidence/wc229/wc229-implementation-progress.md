@@ -96,3 +96,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P4.4 experiment brief and verdict (partial) | See the P4.4 row. Registering the payload type in skill-blocks changes the skill manifest: the version bump and admission digest refresh remain a release step. |
 
 | P4.5 quarterly comparability (partial) | A defect found by revalidating the delivered quarterly skill against R021: predictions were paired with results without checking metric, unit or population. Fixed; see the P4.5 row. |
+
+| P1.4 economics envelope (partial) | The specification says only "fee inside budget, contribution vs margin"; I read "margin" as WAOOAW's own margin and kept it out of the owner payload. Flagged as an interpretation for the Founder's review, not a decision. |
