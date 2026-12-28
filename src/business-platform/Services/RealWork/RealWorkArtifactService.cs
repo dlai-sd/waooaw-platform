@@ -27,7 +27,8 @@ public sealed record ArtifactProposal(
     string? VocabularyVersion = null,
     string? VocabularyDigest = null,
     Guid? OriginDispatchId = null,
-    ArtifactProvenance? Provenance = null
+    ArtifactProvenance? Provenance = null,
+    string? WorkRef = null
 );
 
 public sealed record ArtifactView(
@@ -46,7 +47,8 @@ public sealed record ArtifactView(
     string? VocabularyDigest,
     JsonElement Content,
     ArtifactProvenance? Provenance = null,
-    DateTimeOffset? ProposedAt = null
+    DateTimeOffset? ProposedAt = null,
+    string? WorkRef = null
 );
 
 internal sealed record ArtifactPayload(
@@ -63,7 +65,8 @@ internal sealed record ArtifactPayload(
     string? VocabularyVersion,
     string? VocabularyDigest,
     Guid? OriginDispatchId = null,
-    ArtifactProvenance? Provenance = null
+    ArtifactProvenance? Provenance = null,
+    string? WorkRef = null
 );
 
 /// <summary>
@@ -143,6 +146,10 @@ public sealed partial class RealWorkArtifactService(
     [GeneratedRegex("^sha256:[0-9a-f]{64}$")]
     private static partial Regex SchemaDigestPattern();
 
+    // The work reference a turn's lessons were applied under: its run (a UUID) and step, the same pair the application record is written with.
+    [GeneratedRegex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9]{1,4}$")]
+    private static partial Regex WorkRefPattern();
+
     /// <summary>
     /// An artifact prepared under a payload schema the professional no longer declares cannot be approved or acted on as it is: it must be prepared again, which is a new version
     /// that goes through approval again (the same rule the operation items follow). An artifact with no pin, or a kind the professional declares no schema for, is not checked, and
@@ -197,6 +204,7 @@ public sealed partial class RealWorkArtifactService(
                 ?? false
             )
             || (proposal.AuthorityBoundary?.Length ?? 0) > 500
+            || (proposal.WorkRef is not null && !WorkRefPattern().IsMatch(proposal.WorkRef))
             || (
                 proposal.Provenance is { } named
                 && (
@@ -268,7 +276,8 @@ public sealed partial class RealWorkArtifactService(
                 {
                     Seal = ArtifactProvenance.SealOf(proposal.ArtifactType, digest, stated),
                 }
-                : null
+                : null,
+            proposal.WorkRef
         );
         var record = ledger.Append(
             tenantId,
@@ -427,7 +436,8 @@ public sealed partial class RealWorkArtifactService(
                         created.VocabularyDigest,
                         created.Content,
                         created.Provenance,
-                        record.CreatedAt
+                        record.CreatedAt,
+                        created.WorkRef
                     );
                     break;
                 case RealWorkKinds.ArtifactSubmitted:

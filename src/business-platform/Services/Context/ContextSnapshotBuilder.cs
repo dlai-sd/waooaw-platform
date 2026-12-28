@@ -113,7 +113,11 @@ public sealed record SnapshotLessonApplication(
     int? GoalRevision,
     SnapshotWindow Baseline,
     IReadOnlyList<SnapshotWindow> History,
-    IReadOnlyList<SnapshotWindow> Later
+    IReadOnlyList<SnapshotWindow> Later,
+    // WC229-R047: true only when an authoritative execution receipt was recorded for this work; absent otherwise, never defaulted to executed.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] bool? Executed = null
 );
 
 public sealed record SnapshotWindow(
@@ -432,7 +436,8 @@ public sealed class ContextSnapshotBuilder(
                                     ),
                                     item.History.Select(window => ToSnapshotWindow(window))
                                         .ToArray(),
-                                    item.Later.Select(window => ToSnapshotWindow(window)).ToArray()
+                                    item.Later.Select(window => ToSnapshotWindow(window)).ToArray(),
+                                    item.ExecutionRef is null ? null : true
                                 ))
                                 .ToArray()
                             : null,

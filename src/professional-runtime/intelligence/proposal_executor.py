@@ -44,6 +44,11 @@ class ProposalExecutor:
         self._checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None = None
         self._inputs: Callable[[], Mapping[str, Any]] | None = None
         self._provenance: Callable[[Mapping[str, Any]], Mapping[str, str] | None] | None = None
+        self._work_ref: str | None = None
+
+    def use_work_ref(self, work_ref: str | None) -> None:
+        """The work (turn run and step) the proposals of the next execution belong to. It travels beside each proposal so the platform can tie the executed work back to the lessons applied to it."""
+        self._work_ref = work_ref
 
     def use_provenance(self, source: Callable[[Mapping[str, Any]], Mapping[str, str] | None] | None) -> None:
         """What each proposal was produced under, from the professional's own manifest and the version this run was bound to; the platform stamps it beside the content."""
@@ -92,6 +97,8 @@ class ProposalExecutor:
             extra = {"indexes": indexes, "variants": variants}
         if self._provenance is not None:
             extra["provenance"] = [self._provenance(item) for item in proposals]
+        if self._work_ref is not None:
+            extra["work_ref"] = self._work_ref
         applied = await self._applier.apply(UUID(self._tenant), UUID(wake.relationship_id), reference, proposals, **extra)
         registered = [item for item in applied if getattr(item, "artifact_id", None)]
         tools = [

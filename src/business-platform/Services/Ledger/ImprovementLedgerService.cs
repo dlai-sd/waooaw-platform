@@ -1110,6 +1110,33 @@ public sealed class ImprovementLedgerService(
     private const int MaximumWindowsPerApplication = 8;
 
     /// <summary>
+    /// The work a lesson was applied to has been executed (WC229-R047): recorded from the authoritative execution receipt, never from a proposal, an approval or an attempt. Only a work
+    /// reference with an application in this relationship is recorded, once; a repeat changes nothing.
+    /// </summary>
+    public async Task<bool> RecordApplicationExecutionAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        string workRef,
+        string executionRef,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.application.execution");
+        if (
+            !OperationVocabulary.IsPlainText(workRef, 120)
+            || !OperationVocabulary.IsPlainText(executionRef, 200)
+        )
+            throw new LedgerException(LedgerErrors.LessonInvalid);
+        return await store.AddApplicationExecutionAsync(
+            scope,
+            workRef,
+            executionRef,
+            clock.GetUtcNow(),
+            ct
+        );
+    }
+
+    /// <summary>
     /// The application facts of these lessons, by lesson id (WC229-R047). A lesson whose baseline has no observation window, or no population, has none: a legacy
     /// result is never comparable evidence. Results are the logical ones (a corrected sequence replaces the earlier); only independent results are stored at all.
     /// </summary>
@@ -1126,6 +1153,7 @@ public sealed class ImprovementLedgerService(
         var evidence = new Dictionary<string, IReadOnlyList<LessonApplicationEvidence>>(
             StringComparer.Ordinal
         );
+        var executed = await store.ApplicationExecutionsAsync(scope, ct);
         var applications = await store.LessonApplicationsAsync(scope, ct);
         if (applications.Count == 0)
             return evidence;
@@ -1192,7 +1220,10 @@ public sealed class ImprovementLedgerService(
                             .Where(window => window.Start >= application.AppliedAt)
                             .OrderBy(window => window.Start)
                             .Take(MaximumWindowsPerApplication)
-                            .ToArray()
+                            .ToArray(),
+                        executed.TryGetValue(application.WorkRef, out var executionRef)
+                            ? executionRef
+                            : null
                     )
                 );
             if (rows.Count > 0)

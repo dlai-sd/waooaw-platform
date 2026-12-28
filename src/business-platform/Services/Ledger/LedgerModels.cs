@@ -154,7 +154,8 @@ public sealed record LessonApplicationEvidence(
     string Population,
     AppliedWindow Baseline,
     IReadOnlyList<AppliedWindow> History,
-    IReadOnlyList<AppliedWindow> Later
+    IReadOnlyList<AppliedWindow> Later,
+    string? ExecutionRef = null
 );
 
 /// <summary>One append-only learning-consent event; the highest epoch of a relationship is its current state.</summary>

@@ -1,6 +1,74 @@
 {
   "schema": "waooaw.format-constraints/v1",
   "documentVersion": "1",
-  "description": "Versioned format constraints of publishing capabilities, owned by the integration that publishes (never by the generic Business Platform engine). Each definition names the family and operation it applies to, its applicability window, its source (reference and version) and its verification (status, who, when, how, and until when). Only a definition whose verification is complete and in date is enforced as an official constraint; anything else is recorded but not enforced and is disclosed as not verified. A definition that is malformed makes the whole document fail closed. Adding a channel or changing a limit is a new definition here, never a change to the engine. No definition is shipped until its source has been read and verified by the Platform IT Expert; the Instagram rendering limits are enforced by the existing capability rule set of the Meta publishing family, unchanged.",
-  "definitions": []
+  "description": "Versioned format constraints of publishing capabilities, owned by the integration that publishes (never by the generic Business Platform engine). Each definition names the family and operation it applies to, its applicability window, its source (reference and version) and its verification (status, who, when, how, and until when). Only a definition whose verification is complete and in date is enforced as an official constraint; anything else is recorded but not enforced and is disclosed as not verified. A definition that is malformed makes the whole document fail closed. Adding a channel or changing a limit is a new definition here, never a change to the engine. No definition is shipped until its source has been read and verified by the Platform IT Expert; the Instagram rendering limits are enforced by the existing capability rule set of the Meta publishing family, unchanged. A channel with no definition is one whose limit the sources read do not state (undocumented), which is not the same as unlimited: it is recorded in the source review below and no limit is assumed for it. Length is counted in UTF-16 code units, which counts an emoji as two, so the check is never looser than a count of characters.",
+  "definitions": [
+    {
+      "definitionId": "whatsapp-session-reply-text-length",
+      "constraintsVersion": "1",
+      "applicability": {
+        "family": "MESSAGING",
+        "operation": "whatsapp.session.reply",
+        "description": "A free-form WhatsApp text message sent inside the customer-service window",
+        "from": "2026-12-28",
+        "until": null
+      },
+      "source": {
+        "ref": "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages",
+        "version": "WhatsApp Cloud API text messages page for Graph API v27.0, as retrieved",
+        "retrievedOn": "2026-12-28"
+      },
+      "verification": {
+        "status": "VERIFIED",
+        "verifiedBy": "Platform IT Expert",
+        "verifiedOn": "2026-12-28",
+        "method": "Read the official Meta page: the text body parameter states 'Maximum 4096 characters'",
+        "expiresOn": "2027-06-28"
+      },
+      "constraints": [
+        {
+          "id": "text-max-length",
+          "path": "/text",
+          "kind": "maxLength",
+          "value": 4096,
+          "code": "FORMAT_TEXT_TOO_LONG"
+        }
+      ]
+    }
+  ],
+  "sourceReview": {
+    "reviewedOn": "2026-12-28",
+    "reviewedBy": "Platform IT Expert",
+    "verified": [
+      {
+        "channel": "WhatsApp Cloud API text message (session reply)",
+        "limit": "body 4096 characters",
+        "source": "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages"
+      }
+    ],
+    "undocumentedInSourcesRead": [
+      {
+        "channel": "Google Business Profile post body (summary)",
+        "sources": [
+          "https://developers.google.com/my-business/reference/rest/v4/accounts.locations.localPosts",
+          "https://developers.google.com/my-business/content/posts-data",
+          "https://support.google.com/business/answer/7342169"
+        ],
+        "finding": "no numeric limit stated; not treated as unlimited"
+      },
+      {
+        "channel": "Messenger and Instagram direct message text",
+        "sources": [
+          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages",
+          "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/messaging-api"
+        ],
+        "finding": "the guides state no numeric limit; the Send API reference page could not be read as text; not treated as unlimited"
+      }
+    ],
+    "notReviewed": [
+      "Facebook page post text",
+      "email",
+      "advertising creative"
+    ]
+  }
 }

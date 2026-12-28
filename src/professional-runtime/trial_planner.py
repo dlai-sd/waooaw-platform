@@ -1045,6 +1045,9 @@ class TurnPlanner:
                     reservation_id=reservation.reservation_id if reservation is not None else "",
                 )
             elif step.action in ("OBSERVE", "PROPOSE") and self._executor is not None:
+                if callable(use_work := getattr(self._executor, "use_work_ref", None)):
+                    # the work this step's proposals belong to: the same run and step the turn record (and so every lesson application) is stored under
+                    use_work(f"{run_id}:{index}")
                 outcome_step = await self._executor.execute(step, wake, context, tuple(run_facts.values()))
                 if outcome_step.status != "OK":
                     raise TimeoutError if outcome_step.status == "TIMEOUT" else RuntimeError(outcome_step.status)

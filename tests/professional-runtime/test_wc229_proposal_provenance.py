@@ -70,3 +70,22 @@ async def test_provenance_rides_beside_content_and_never_inside_it() -> None:
     assert gateway.sent[0]["provenance"] == pin
     assert "provenance" not in gateway.sent[0]["content"]
     assert "provenance" not in gateway.sent[1]
+
+
+@pytest.mark.asyncio
+async def test_the_work_reference_rides_beside_each_proposal_and_never_inside_its_content() -> None:
+    gateway = _Gateway()
+    proposal = {"kind": "CONTENT", "summary": "A post", "content": {"text": "hello"}}
+    work_ref = "5f0c9a52-6f4c-4d52-8c5a-0f4f0d6c1d11:3"
+    await ProposalApplier(gateway).apply(uuid4(), uuid4(), "inv", [proposal], work_ref=work_ref)
+    assert gateway.sent[0]["workRef"] == work_ref
+    assert "workRef" not in gateway.sent[0]["content"]
+
+
+@pytest.mark.asyncio
+async def test_without_a_work_reference_nothing_is_stamped() -> None:
+    gateway = _Gateway()
+    await ProposalApplier(gateway).apply(
+        uuid4(), uuid4(), "inv", [{"kind": "CONTENT", "summary": "A post", "content": {"text": "hi"}}]
+    )
+    assert "workRef" not in gateway.sent[0]

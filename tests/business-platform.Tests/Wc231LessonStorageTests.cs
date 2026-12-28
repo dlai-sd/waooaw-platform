@@ -23,6 +23,7 @@ public sealed class Wc231Database : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc229-05-lesson-applications.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc229-06-lesson-assertions.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc229-08-lesson-claims-cause.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-11-lesson-application-executions.sql",
     ];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")

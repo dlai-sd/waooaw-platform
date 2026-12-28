@@ -150,6 +150,7 @@ class ProposalApplier:
         indexes: Sequence[int] | None = None,
         variants: Sequence[str] | None = None,
         provenance: Sequence[Mapping[str, str] | None] | None = None,
+        work_ref: str | None = None,
     ) -> list[AppliedProposal]:
         """`indexes` are the proposals' positions in what the capability returned (a proposal kept back by a check must not shift the others' keys, or a retry
         would hand one proposal another's artifact); `variants` add the verdict of the checks to a key, so a retry that is now restricted asks for its own
@@ -168,6 +169,8 @@ class ProposalApplier:
             except ProposalRefusedError as refused:
                 applied.append(AppliedProposal(index, None, None, refused.code))
                 continue
+            if work_ref is not None:
+                mapped["workRef"] = work_ref
             if provenance is not None and provenance[position]:
                 mapped["provenance"] = dict(provenance[position] or {})
             try:

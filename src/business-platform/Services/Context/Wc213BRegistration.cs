@@ -67,6 +67,7 @@ public static class Wc213BRegistration
         services.AddScoped<ReservationLifecycle.ReservationLifecycleService>();
         services.AddScoped<IGoalBaselineSource, OperationGoalBaselineSource>();
         services.AddScoped<ImprovementLedgerService>();
+        services.AddScoped<IApplicationExecutionRecorder, LedgerApplicationExecutionRecorder>();
         services.AddScoped<ResultEventPublisher>();
         services.AddScoped<BenchmarkService>();
         services.AddScoped<IProposalGovernance, ConfiguredProposalGovernance>();

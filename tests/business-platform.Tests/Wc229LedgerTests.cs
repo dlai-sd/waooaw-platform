@@ -293,6 +293,68 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
         );
 
     [Fact]
+    public async Task ExecutionIsRecordedOnlyForWorkWithAnApplicationInThisRelationshipAndOnceFromTheFirstReceipt()
+    {
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var mine = NewScope();
+        var other = NewScope();
+        var own = Lesson();
+        Assert.True(await store.AddLessonAsync(mine, own, default));
+        await store.AddLessonApplicationsAsync(mine, [own.LessonId], "run-9:1", At, default);
+
+        Assert.False(
+            await store.AddApplicationExecutionAsync(mine, "run-9:2", "receipt-x", At, default)
+        ); // no application for that work
+        Assert.False(
+            await store.AddApplicationExecutionAsync(other, "run-9:1", "receipt-x", At, default)
+        ); // another relationship's work
+        Assert.True(
+            await store.AddApplicationExecutionAsync(mine, "run-9:1", "receipt-a", At, default)
+        );
+        Assert.False(
+            await store.AddApplicationExecutionAsync(mine, "run-9:1", "receipt-b", At, default)
+        ); // the first receipt stands
+
+        var executed = await store.ApplicationExecutionsAsync(mine, default);
+        Assert.Equal("receipt-a", Assert.Single(executed).Value);
+        Assert.Empty(await store.ApplicationExecutionsAsync(other, default));
+    }
+
+    [Fact]
+    public async Task ACauseClaimIsRecordedByTheWriterAndServedAndAbsentStaysAbsent()
+    {
+        var scope = NewScope();
+        var ledger = Service(new PostgresLedgerStore(database.App, lessonPayloadStore: true));
+        await Predict(ledger, scope, "cc1");
+        var baseline = await Result(ledger, scope, "ccbase", value: 11m);
+        var identity = Identity with { Metric = "weekly_enquiries", Unit = "enquiries" };
+        LessonInput Input(string text, bool? claims = null) =>
+            new(
+                "marketing.plan",
+                text,
+                null,
+                null,
+                baseline.Reconciliation!.ReconciliationId,
+                identity,
+                ClaimsCause: claims
+            );
+        var plain = await ledger.RecordLessonAsync(scope, Input("a plain lesson"), "cc-p", default);
+        var claim = await ledger.RecordLessonAsync(
+            scope,
+            Input("a lesson that states a cause", true),
+            "cc-c",
+            default
+        );
+
+        var served = (
+            await ledger.ContextAsync(scope, scope.RelationshipId, "marketing.plan", default)
+        ).Lessons;
+
+        Assert.True(served.Single(row => row.LessonId == claim.LessonId).ClaimsCause);
+        Assert.Null(served.Single(row => row.LessonId == plain.LessonId).ClaimsCause); // absent is absent, never defaulted
+    }
+
+    [Fact]
     public async Task ALessonAppliedToWorkIsRecordedOnceAtProposalTimeAndAnotherRelationshipsLessonNever()
     {
         var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);

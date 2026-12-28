@@ -125,6 +125,24 @@ public interface ILedgerStore
         CancellationToken ct
     );
 
+    /// <summary>
+    /// Records that the work a lesson was applied to was actually executed, from the authoritative execution receipt (WC229-R047). Only a work reference that has an application in this
+    /// relationship is recorded; the first execution reference for a work reference stands and a repeat changes nothing. Returns whether it was new.
+    /// </summary>
+    Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    );
+
+    /// <summary>The executed work references of this relationship with the execution reference each was recorded under.</summary>
+    Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    );
+
     /// <summary>Records one assertion about a lesson of this relationship (WC229-R046), once. False when the lesson is not one of this relationship's or the same assertion was already recorded.</summary>
     Task<bool> AddLessonAssertionAsync(
         LedgerScope scope,
@@ -645,6 +663,40 @@ public sealed class InMemoryLedgerStore : ILedgerStore, ICorrectionObligationDir
                     .Select(pair => pair.Row)
                     .OrderBy(row => row.RecordedAt)
                     .ToArray()
+            );
+    }
+
+    private readonly Dictionary<(LedgerScope Scope, string WorkRef), string> executions = [];
+
+    public Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult(
+                applications.Any(pair => pair.Scope == scope && pair.Row.WorkRef == workRef)
+                    && executions.TryAdd((scope, workRef), executionRef)
+            );
+    }
+
+    public Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    )
+    {
+        lock (gate)
+            return Task.FromResult<IReadOnlyDictionary<string, string>>(
+                executions
+                    .Where(pair => pair.Key.Scope == scope)
+                    .ToDictionary(
+                        pair => pair.Key.WorkRef,
+                        pair => pair.Value,
+                        StringComparer.Ordinal
+                    )
             );
     }
 
@@ -1508,6 +1560,57 @@ public sealed class PostgresLedgerStore(string connectionString, bool lessonPayl
                             reader.GetFieldValue<DateTimeOffset>(3)
                         )
                     );
+                return rows;
+            },
+            ct
+        );
+
+    public Task<bool> AddApplicationExecutionAsync(
+        LedgerScope scope,
+        string workRef,
+        string executionRef,
+        DateTimeOffset at,
+        CancellationToken ct
+    ) =>
+        InScopeAsync(
+            scope,
+            async (connection, transaction) =>
+            {
+                // Only a work reference that has an application in this relationship is recorded: row security hides every other relationship's applications from the select.
+                await using var insert = Command(
+                    connection,
+                    transaction,
+                    "INSERT INTO business.ledger_lesson_application_executions (tenant_id, relationship_id, work_ref, execution_ref, executed_at) "
+                        + "SELECT DISTINCT @t, @r, work_ref, @exec, @at FROM business.ledger_lesson_applications WHERE tenant_id=@t AND relationship_id=@r AND work_ref=@work "
+                        + "ON CONFLICT DO NOTHING",
+                    scope
+                );
+                insert.Parameters.AddWithValue("work", workRef);
+                insert.Parameters.AddWithValue("exec", executionRef);
+                insert.Parameters.AddWithValue("at", at);
+                return await insert.ExecuteNonQueryAsync(ct) > 0;
+            },
+            ct
+        );
+
+    public Task<IReadOnlyDictionary<string, string>> ApplicationExecutionsAsync(
+        LedgerScope scope,
+        CancellationToken ct
+    ) =>
+        InScopeAsync<IReadOnlyDictionary<string, string>>(
+            scope,
+            async (connection, transaction) =>
+            {
+                await using var select = Command(
+                    connection,
+                    transaction,
+                    "SELECT work_ref, execution_ref FROM business.ledger_lesson_application_executions WHERE tenant_id=@t AND relationship_id=@r",
+                    scope
+                );
+                var rows = new Dictionary<string, string>(StringComparer.Ordinal);
+                await using var reader = await select.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    rows[reader.GetString(0)] = reader.GetString(1);
                 return rows;
             },
             ct
