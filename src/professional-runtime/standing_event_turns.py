@@ -241,7 +241,7 @@ async def start_standing_event_turn(
                     dispatchId=turn.dispatch_id, conclusion=conclusion_of(outcome), reasoningSpend=spend
                 )
     except Exception:
-        logger.warning("Standing event turn %s failed", turn.dispatch_id, exc_info=True)
+        logger.warning("Standing event turn %s failed", str(turn.dispatch_id).replace("\r", "").replace("\n", ""), exc_info=True)
         ledger.abandon(turn.dispatch_id)
         return _problem("STANDING_TURN_FAILED", 503, _correlation(request))
     ledger.finish(turn.dispatch_id, digest, result)
