@@ -24,6 +24,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from skeleton.wbe_interfaces import IOfferingAllowanceService
 from wallet import metrics as wallet_metrics
+from meter.top_up_funding import (
+    CONSUMPTION_REQUIRED,
+    TopUpFunding,
+    TopUpFundingError,
+    fund_reservation,
+    has_funding,
+    retry_pending,
+    settle_funded,
+)
 from wallet.entity_models import WalletError
 from wallet.ledger import WalletLedger
 from wallet.mirror import WalletMirror, wallet_authority, wallet_overrun_tolerance
@@ -64,6 +73,11 @@ def uncertain_exposure_held(settings: object | None = None) -> bool:
     """WC-229 P6.11 (ADR-066 Addendum 1 point 12): off by default (the WC-212 expiry then frees units as before). On, an expired reservation keeps its units and its
     exposure until a late settlement, authoritative settlement evidence or an authorised write-off resolves it; elapsed time never does."""
     return _setting(settings, "UNCERTAIN_EXPOSURE_HELD", False) is True
+
+
+def top_up_funding_enabled(settings: object | None = None) -> bool:
+    """WC-229 P6.11 (G-30): off by default. On, a reservation may be funded by a top-up lot; its earmark, reversal and recognition follow Reading B (meter/top_up_cap)."""
+    return _setting(settings, "TOPUP_FUNDING_ENABLED", False) is True
 
 
 @dataclass(frozen=True)
@@ -170,7 +184,13 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             replayed=replayed,
         )
 
-    async def reserve(self, identity: AllowanceIdentity, maximum_units: int) -> AllowanceReceipt:
+    async def reserve(
+        self, identity: AllowanceIdentity, maximum_units: int, top_up: TopUpFunding | None = None
+    ) -> AllowanceReceipt:
+        """`top_up` funds the reservation from a top-up lot: the lot, not the period allowance, is the authority for it, and its cap share is earmarked in this transaction.
+        The caller states the lot units (no conversion is invented, G-31); the flag must be on, and the period cost cap still applies."""
+        if top_up is not None and not top_up_funding_enabled(self._settings):
+            raise AllowanceDenied("ALLOWANCE_TOP_UP_NOT_ENABLED")
         if maximum_units <= 0 or len(identity.request_digest) != 64:
             raise AllowanceDenied("ALLOWANCE_REQUEST_INVALID")
         async with self._sessions() as session, session.begin():
@@ -290,7 +310,7 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                     available,
                     trial_units.units_granted - trial_units.units_consumed - resolved.reserved_units,
                 )
-            if maximum_units > available and wallet_authority(self._settings) != "WALLET":
+            if maximum_units > available and top_up is None and wallet_authority(self._settings) != "WALLET":
                 raise AllowanceDenied("ALLOWANCE_EXHAUSTED")
             if period_cost_cap_enforced(self._settings):
                 await self._enforce_period_cost_cap(session, identity, now, maximum_units * resolved.raw_cost_inr_paise)
@@ -369,6 +389,11 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 ),
                 {"units": maximum_units, "allocation": str(resolved.allocation_id)},
             )
+            if top_up is not None:
+                try:
+                    await fund_reservation(session, identity.tenant_id, identity.relationship_id, reservation_id, top_up, now)
+                except TopUpFundingError as refused:
+                    raise AllowanceDenied(refused.code) from refused
             await self._mirror(session, identity.tenant_id, reservation_id, "reserve")
             return AllowanceReceipt(
                 reservation_id,
@@ -419,11 +444,20 @@ class OfferingAllowanceService(IOfferingAllowanceService):
         reservation_id: UUID,
         actual_units: int,
         settlement_evidence_id: UUID,
+        top_up_consumed_units: int | None = None,
     ) -> AllowanceReceipt:
+        """`top_up_consumed_units` is how many lot units the work consumed when the reservation was funded by a lot; stated by the caller, never derived (G-31)."""
         if actual_units < 0:
             raise AllowanceConflict("ALLOWANCE_USAGE_INVALID")
         async with self._sessions() as session, session.begin():
             row = await self._locked(session, identity, reservation_id)
+            if (
+                row.state == "RESERVED"
+                and top_up_consumed_units is None
+                and top_up_funding_enabled(self._settings)
+                and await has_funding(session, reservation_id)
+            ):
+                raise AllowanceDenied(CONSUMPTION_REQUIRED)
             raw = actual_units * row.raw_unit_cost_paise
             marked = actual_units * row.marked_up_unit_cost_paise
             if row.state == "EXPIRED":
@@ -516,6 +550,13 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                         "component": row.component_id,
                     },
                 )
+            if top_up_consumed_units is not None and top_up_funding_enabled(self._settings):
+                try:
+                    await settle_funded(session, reservation_id, f"settle:{settlement_evidence_id}", top_up_consumed_units, now)
+                except TopUpFundingError as refused:
+                    raise AllowanceDenied(refused.code) from refused
+            if top_up_funding_enabled(self._settings):
+                await retry_pending(session, identity.tenant_id, identity.relationship_id)
             await self._mirror(session, identity.tenant_id, reservation_id, "settle")
             return AllowanceReceipt(
                 reservation_id,
@@ -574,6 +615,8 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                     {"allocation": str(row.allocation_id)},
                 )
                 await self._resolve(session, row, "SETTLEMENT_EVIDENCE", "LATE_SETTLEMENT", str(settlement_evidence_id))
+                if top_up_funding_enabled(self._settings):
+                    await retry_pending(session, row.tenant_id, row.relationship_id)
             return bool(inserted.rowcount)
 
     async def resolve_exposure(
@@ -599,9 +642,12 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 )
             ).first() is not None:
                 raise AllowanceConflict("ALLOWANCE_WRITE_OFF_ALREADY_SETTLED")
-            return await self._resolve(
+            resolved = await self._resolve(
                 session, row, "AUTHORISED_WRITE_OFF", authorised_by.strip()[:128], authority_ref.strip()[:256]
             )
+            if top_up_funding_enabled(self._settings):
+                await retry_pending(session, row.tenant_id, row.relationship_id)
+            return resolved
 
     @staticmethod
     async def _resolve(session: AsyncSession, row: Any, kind: str, authorised_by: str, authority_ref: str) -> bool:
@@ -671,6 +717,9 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 ),
                 {"maximum": row.maximum_units, "allocation": str(row.allocation_id)},
             )
+            if top_up_funding_enabled(self._settings):
+                await settle_funded(session, reservation_id, f"release:{non_dispatch_evidence_id}", 0, now)
+                await retry_pending(session, identity.tenant_id, identity.relationship_id)
             await self._mirror(session, identity.tenant_id, reservation_id, "release")
             return AllowanceReceipt(
                 reservation_id,

@@ -53,7 +53,9 @@ async def test_the_step_is_refused_whole_when_the_reservation_period_would_lose_
     lot = _lot()
     await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
     await uncovered_exposure(tenant, relationship, P1, 300)  # the harness writes a settled reservation of 300 paise in P1
-    assert await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-2", 8) == "HELD_COVERAGE"
+    assert (
+        await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-2", 8) == "GATED_CROSS_PERIOD"
+    )  # settled cost already incurred in P1 would lose its cover: the Founder-gated conflict
     assert await period_cap_paise(session, tenant, relationship, P1.start) == 400
     assert await period_cap_paise(session, tenant, relationship, P2.start) == 0
     assert lot.consumed_units == 0
@@ -67,3 +69,12 @@ async def test_a_settlement_without_an_earmark_writes_nothing(session) -> None:
             text("SELECT COUNT(*) FROM business.relationship_period_cost_cap_entries WHERE tenant_id=:t"), {"t": str(tenant)}
         )
     ).scalar_one() == 0
+
+
+async def test_unresolved_exposure_is_held_for_retry_not_gated(session, unresolved_exposure) -> None:
+    tenant, relationship, reservation = uuid4(), uuid4(), uuid4()
+    lot = _lot()
+    await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
+    await unresolved_exposure(tenant, relationship, P1, 300)  # the harness writes a still-RESERVED reservation of 300 paise in P1
+    assert await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-4", 8) == "HELD_EXPOSURE"
+    assert await period_cap_paise(session, tenant, relationship, P1.start) == 400

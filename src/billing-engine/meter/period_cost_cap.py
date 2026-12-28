@@ -148,23 +148,23 @@ async def period_cap_paise(session: AsyncSession, tenant_id: object, relationshi
     )
 
 
-async def period_exposure_paise(
+async def period_exposure_split(
     session: AsyncSession, tenant_id: object, relationship_id: object, period_start: datetime, period_end: datetime
-) -> int:
-    """Cost exposure of the period: the actual of a settled reservation, the unresolved maximum of a reserved one, and of an expired one until a late settlement or an authorised
-    resolution (ADR-066 Addendum 1 point 12). The one query the reserve decision and the top-up settlement both use."""
-    return int(
+) -> tuple[int, int]:
+    """(incurred, unresolved) cost of the period. Incurred is the actual of a settled reservation and the known actual of a late-settled expired one; unresolved is the maximum of a
+    reserved one and of an expired one whose outcome is not yet established (ADR-066 Addendum 1 point 12). Unresolved exposure can still resolve; incurred cost cannot go away."""
+    row = (
         (
             await session.execute(
                 text(
-                    """SELECT COALESCE(SUM(CASE r.state
-                                  WHEN 'RESERVED' THEN r.reserved_raw_paise
-                                  WHEN 'SETTLED' THEN r.actual_raw_paise
-                                  WHEN 'EXPIRED' THEN CASE
-                                      WHEN late.actual_raw_paise IS NOT NULL THEN late.actual_raw_paise
-                                      WHEN resolved.reservation_id IS NOT NULL THEN 0
-                                      ELSE r.reserved_raw_paise END
-                                  ELSE 0 END), 0)
+                    """SELECT COALESCE(SUM(CASE
+                                  WHEN r.state='SETTLED' THEN r.actual_raw_paise
+                                  WHEN r.state='EXPIRED' AND late.actual_raw_paise IS NOT NULL THEN late.actual_raw_paise
+                                  ELSE 0 END), 0) AS incurred,
+                              COALESCE(SUM(CASE
+                                  WHEN r.state='RESERVED' THEN r.reserved_raw_paise
+                                  WHEN r.state='EXPIRED' AND late.actual_raw_paise IS NULL AND resolved.reservation_id IS NULL THEN r.reserved_raw_paise
+                                  ELSE 0 END), 0) AS unresolved
                        FROM business.offering_component_reservations r
                        LEFT JOIN business.offering_late_settlements late ON late.reservation_id = r.reservation_id
                        LEFT JOIN business.offering_exposure_resolutions resolved ON resolved.reservation_id = r.reservation_id
@@ -173,5 +173,16 @@ async def period_exposure_paise(
                 ),
                 {"tenant": str(tenant_id), "relationship": str(relationship_id), "start": period_start, "end": period_end},
             )
-        ).scalar_one()
+        )
+        .mappings()
+        .one()
     )
+    return int(row["incurred"]), int(row["unresolved"])
+
+
+async def period_exposure_paise(
+    session: AsyncSession, tenant_id: object, relationship_id: object, period_start: datetime, period_end: datetime
+) -> int:
+    """Cost exposure of the period, incurred plus unresolved: the one figure the reserve decision and the top-up settlement both use."""
+    incurred, unresolved = await period_exposure_split(session, tenant_id, relationship_id, period_start, period_end)
+    return incurred + unresolved

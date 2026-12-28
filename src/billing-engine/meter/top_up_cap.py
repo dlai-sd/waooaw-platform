@@ -8,7 +8,7 @@ the period of settlement (source TOP_UP_RECOGNITION). Nothing is counted twice: 
 
 The safeguards the Founder attached are enforced here, not assumed:
 - settlement, recognition and reversal are written in one transaction (the caller's), under the period locks, so no reader sees the earmark gone and the recognition not yet written;
-- the recognition is written before the reversal, and the whole step is refused (HELD_COVERAGE, nothing written) when the reservation period's cap, after the reversal, would no longer
+- the recognition is written before the reversal, and the whole step is refused (HELD_EXPOSURE or GATED_CROSS_PERIOD, nothing written) when the reservation period's cap, after the reversal, would no longer
   cover its incurred costs and unresolved exposure. The earmark then stays until that is resolved by the existing governed rules; this module never lifts a ceiling and never writes
   a cost off;
 - refunds and termination use the lot's own rules (`close_out`, `partial_refund`) and the existing REFUND entry; this module adds nothing to them.
@@ -24,9 +24,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from meter.capacity_state import Lot
-from meter.period_cost_cap import CapEntry, period_cap_paise, period_exposure_paise, record_entry, share_paise
+from meter.period_cost_cap import CapEntry, period_cap_paise, period_exposure_split, record_entry, share_paise
 
-Outcome = Literal["APPLIED", "REPLAY", "HELD_COVERAGE", "NO_EARMARK"]
+# HELD_EXPOSURE: the reservation period still carries unresolved exposure that a settlement, a late settlement or an authorised resolution may clear, so a retry is meaningful.
+# GATED_CROSS_PERIOD: incurred cost (not unresolved exposure) would lose its cover when the earmark moves to another period; no approved rule says who covers it, so the
+# transition stays held for the Founder (G-31). Both leave the earmark, the lot and every ceiling exactly as they were.
+Outcome = Literal["APPLIED", "REPLAY", "HELD_EXPOSURE", "GATED_CROSS_PERIOD", "NO_EARMARK"]
 
 
 @dataclass(frozen=True)
@@ -126,8 +129,12 @@ async def settle_earmark(
     same_period = reserved_period.start == settled_period.start
     held = await period_cap_paise(session, tenant_id, relationship_id, reserved_period.start)
     after = held - earmark + (recognised if same_period else 0)
-    if after < await period_exposure_paise(session, tenant_id, relationship_id, reserved_period.start, reserved_period.end):
-        return "HELD_COVERAGE"
+    incurred, unresolved = await period_exposure_split(
+        session, tenant_id, relationship_id, reserved_period.start, reserved_period.end
+    )
+    if after < incurred + unresolved:
+        # incurred cost already above the cap that would remain is the cross-period conflict; otherwise it is unresolved exposure that can still resolve
+        return "GATED_CROSS_PERIOD" if after < incurred else "HELD_EXPOSURE"
     if consumed_units:
         increment = lot.consume(settlement_event_id, consumed_units)
         await record_entry(

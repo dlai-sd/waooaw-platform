@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     OFFERING_ALLOCATION_GRANT_ENABLED: bool = False  # P6.1: a component period opens with its allocation
     WC230_LIFECYCLE_FENCE: bool = False  # WC230-R010: a decided period keeps the rule it was decided under
     WC230_TOPUP_LOTS_ENABLED: bool = False  # WC230-S05: open top-up lots are closed out at termination
+    TOPUP_FUNDING_ENABLED: bool = False  # P6.11 (G-30): a reservation may be funded by a top-up lot (earmark, reversal and recognition by period)
 
     @model_validator(mode="after")
     def refuse_simulated_confirmation_outside_lower_environments(self) -> "Settings":
