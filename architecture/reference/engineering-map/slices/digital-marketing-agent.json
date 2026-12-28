@@ -1576,12 +1576,15 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/diagnosis.py",
-   "sha": "aa5d080383d7d20e",
-   "lines": 118,
+   "sha": "40ebfb4aa259aca4",
+   "lines": 163,
    "symbols": [
     "def load_rules:23",
-    "def stated_figure:27",
-    "def diagnose:46"
+    "def _number:33",
+    "def _candidates:48",
+    "def figure_state:59",
+    "def stated_figure:68",
+    "def diagnose:74"
    ]
   },
   {
@@ -6665,8 +6668,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_diagnosis.py",
-   "sha": "214e19f540da71d1",
-   "lines": 118,
+   "sha": "9ba1a75efccd1a62",
+   "lines": 179,
    "symbols": [
     "def dossier:23",
     "def run:27",
@@ -6675,7 +6678,11 @@
     "def test_em1_p11_1_a_missing_capacity_figure_is_an_explicit_unknown_and_never_an_invented_ranking:68",
     "def test_an_unreadable_zero_or_partial_figure_is_unknown_not_guessed:91",
     "def test_a_nearly_full_business_is_told_so_without_being_refused_and_a_full_funnel_has_no_funnel_gap:98",
-    "def test_figures_are_read_only_as_numbers_and_the_thresholds_are_data:113"
+    "def test_figures_are_read_only_as_numbers_and_the_thresholds_are_data:113",
+    "def test_seventeen_different_businesses_get_the_same_honest_reading:144",
+    "def test_a_superseded_figure_is_never_read_and_the_current_one_is_used:160",
+    "def test_two_current_facts_that_disagree_are_a_conflict_and_the_owner_is_asked_not_a_value_chosen:166",
+    "def test_the_skill_output_for_every_new_business_is_valid_evidenced_findings_with_no_side_effects:173"
    ]
   },
   {
@@ -9303,8 +9310,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_diagnosis.py",
-   "sha": "214e19f540da71d1",
-   "lines": 118,
+   "sha": "9ba1a75efccd1a62",
+   "lines": 179,
    "symbols": [
     "def dossier:23",
     "def run:27",
@@ -9313,7 +9320,11 @@
     "def test_em1_p11_1_a_missing_capacity_figure_is_an_explicit_unknown_and_never_an_invented_ranking:68",
     "def test_an_unreadable_zero_or_partial_figure_is_unknown_not_guessed:91",
     "def test_a_nearly_full_business_is_told_so_without_being_refused_and_a_full_funnel_has_no_funnel_gap:98",
-    "def test_figures_are_read_only_as_numbers_and_the_thresholds_are_data:113"
+    "def test_figures_are_read_only_as_numbers_and_the_thresholds_are_data:113",
+    "def test_seventeen_different_businesses_get_the_same_honest_reading:144",
+    "def test_a_superseded_figure_is_never_read_and_the_current_one_is_used:160",
+    "def test_two_current_facts_that_disagree_are_a_conflict_and_the_owner_is_asked_not_a_value_chosen:166",
+    "def test_the_skill_output_for_every_new_business_is_valid_evidenced_findings_with_no_side_effects:173"
    ]
   },
   {

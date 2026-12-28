@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 609,
-   "digest": "c16621a38ebafdac",
+   "digest": "ecef2f1abf8f9a08",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 233,
-   "digest": "98fec43331c7d9d6",
+   "digest": "861a78dfdd7a959f",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"

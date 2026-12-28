@@ -3939,8 +3939,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
-   "sha": "036a22ed23c9598d",
-   "lines": 211,
+   "sha": "778196e7cb324ed8",
+   "lines": 277,
    "symbols": [
     "def world:34",
     "def cap:43",
@@ -3949,7 +3949,9 @@
     "def test_a_settled_reservation_counts_its_actual_so_the_unused_part_is_free_again:103",
     "def test_an_expired_reservation_keeps_its_exposure_until_a_late_settlement_records_the_actual:125",
     "def test_with_the_cap_not_enforced_the_reserve_behaves_as_before:154",
-    "def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time:169"
+    "def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time:169",
+    "def _period:213",
+    "def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_refunds_and_only_when_switched_on:233"
    ]
   },
   {

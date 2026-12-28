@@ -208,3 +208,69 @@ def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def _period(tenant, relationship, fee: int):
+    from payment.lifecycle import RelationshipPeriod
+
+    start = datetime(2027, 2, 1, tzinfo=timezone.utc)
+    return RelationshipPeriod(
+        tenant,
+        relationship,
+        start,
+        start + timedelta(days=30),
+        uuid4(),
+        fee,
+        "ACTIVE",
+        (),
+        0,
+        None,
+        None,
+        f"pay_{uuid4().hex[:8]}",
+    )
+
+
+def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_refunds_and_only_when_switched_on(
+    world, monkeypatch
+) -> None:
+    from sqlalchemy import text
+
+    from payment import lifecycle
+
+    sessions, engine = world
+
+    async def total(relationship) -> tuple[int, int]:
+        async with sessions() as session:
+            row = (
+                await session.execute(
+                    text(
+                        "SELECT COALESCE(SUM(cap_increment_paise), 0), COUNT(*) FROM business.relationship_period_cost_cap_entries WHERE relationship_id=:r"
+                    ),
+                    {"r": str(relationship)},
+                )
+            ).one()
+        return int(row[0]), int(row[1])
+
+    async def run() -> None:
+        tenant, relationship = uuid4(), uuid4()
+        # switched off (the default): the period is recorded and no cap entry is written
+        monkeypatch.setattr(lifecycle, "settings", SimpleNamespace(PERIOD_COST_CAP_WRITE_ENABLED=False))
+        quiet = _period(tenant, uuid4(), 11_800)
+        async with sessions() as session, session.begin():
+            await lifecycle.PeriodStore(session).insert(quiet, datetime.now(timezone.utc))
+        assert await total(quiet.relationship_id) == (0, 0)
+
+        monkeypatch.setattr(lifecycle, "settings", SimpleNamespace(PERIOD_COST_CAP_WRITE_ENABLED=True))
+        period = _period(tenant, relationship, 11_800)
+        async with sessions() as session, session.begin():
+            await lifecycle.PeriodStore(session).insert(period, datetime.now(timezone.utc))
+        assert await total(relationship) == (4_000, 1)
+        async with sessions() as session, session.begin():  # a replay of the same period inserts nothing and writes nothing
+            await lifecycle.PeriodStore(session).insert(period, datetime.now(timezone.utc))
+        assert await total(relationship) == (4_000, 1)
+        async with sessions() as session, session.begin():  # a refund lowers the cap by exactly its share
+            await lifecycle.PeriodStore(session).update(period, datetime.now(timezone.utc), refunded_fee_paise=5_900)
+        assert await total(relationship) == (2_000, 2)
+        await engine.dispose()
+
+    asyncio.run(run())

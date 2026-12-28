@@ -1,0 +1,36 @@
+{
+  "id": "B16",
+  "description": "Driver-only synthetic daycare: how many are booked has not been stated",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 30
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 15
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 6
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

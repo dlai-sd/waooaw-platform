@@ -1,0 +1,38 @@
+{
+  "id": "B13",
+  "description": "Driver-only synthetic tailor: figures stated as plain numeric text",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": "40",
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": "30",
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": "20",
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": "8",
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

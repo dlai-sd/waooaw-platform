@@ -115,3 +115,64 @@ def test_figures_are_read_only_as_numbers_and_the_thresholds_are_data() -> None:
     assert stated_figure([{"id": "x", "key": "k", "value": " 12 "}], "k") == (12.0, "x")
     rules = load_rules()
     assert rules["thresholds"] == {"exhaustedAt": 1.0, "tightAt": 0.9} and "PROPOSED ASSUMPTIONS" in rules["description"]
+
+
+# The driver-only dossiers B04 to B20: seventeen different businesses and data shapes through the same profession-neutral engine.
+# (name, verdict, ranking codes in order, unknown codes, limitations of the finding)
+CASES = [
+    ("B04", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B05", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], ["capacity_nearly_full"]),
+    ("B06", "REJECTED_CAPACITY_EXHAUSTED", ["CAPACITY_EXHAUSTED", "ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B07", "ALLOWED", ["FUNNEL_UNKNOWN"], ["ENQUIRIES_UNKNOWN", "BOOKINGS_UNKNOWN"], []),
+    ("B08", "ALLOWED", [], [], []),
+    ("B09", "ALLOWED", [], ["FUNNEL_FIGURES_INCONSISTENT"], []),
+    ("B10", "ALLOWED", [], [], ["no_enquiries_in_period"]),
+    ("B11", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B12", "HELD_CAPACITY_UNKNOWN", ["CAPACITY_UNKNOWN"], ["CAPACITY_UNKNOWN"], []),
+    ("B13", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B14", "HELD_CAPACITY_UNKNOWN", ["CAPACITY_UNKNOWN"], ["CAPACITY_UNKNOWN"], []),
+    ("B15", "HELD_CAPACITY_UNKNOWN", ["CAPACITY_UNKNOWN"], ["CAPACITY_UNKNOWN"], []),
+    ("B16", "HELD_CAPACITY_UNKNOWN", ["EVIDENCE_GAP:BOOKED_UNKNOWN"], ["BOOKED_UNKNOWN"], []),
+    ("B17", "HELD_CAPACITY_UNKNOWN", ["CAPACITY_UNKNOWN"], ["CAPACITY_UNKNOWN", "CAPACITY_CONFLICTING"], []),
+    ("B18", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B19", "ALLOWED", ["ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+    ("B20", "REJECTED_CAPACITY_EXHAUSTED", ["CAPACITY_EXHAUSTED", "ENQUIRIES_LOST_BEFORE_BOOKING"], [], []),
+]
+
+
+@pytest.mark.parametrize(("name", "verdict", "ranking", "unknown", "limitations"), CASES)
+def test_seventeen_different_businesses_get_the_same_honest_reading(
+    name: str, verdict: str, ranking: list[str], unknown: list[str], limitations: list[str]
+) -> None:
+    finding = diagnose(dossier(name)["facts"])
+    assert finding["acquisition"]["verdict"] == verdict
+    codes = [
+        entry["code"] if entry["code"] != "BOOKED_UNKNOWN" else "EVIDENCE_GAP:BOOKED_UNKNOWN" for entry in finding["ranking"]
+    ]
+    assert codes == ranking and finding["unknown"] == unknown and finding["limitations"] == limitations
+    # every ranked cause that rests on a fact cites facts that exist in the dossier, and none cites a fact that was not current or not stated
+    ids = {fact["id"]: fact for fact in dossier(name)["facts"]}
+    for entry in finding["ranking"]:
+        for ref in entry["evidence"]:
+            assert ref in ids and ids[ref]["state"] not in {"SUPERSEDED", "INFERRED"} and ids[ref]["provenance"] != "INFERRED"
+
+
+def test_a_superseded_figure_is_never_read_and_the_current_one_is_used() -> None:
+    finding = diagnose(dossier("B11")["facts"])
+    assert finding["ranking"][0]["evidence"] == ["f_enq", "f_book"] and finding["acquisition"]["verdict"] == "ALLOWED"
+    assert stated_figure(dossier("B11")["facts"], "figure.capacity_per_period") == (120.0, "f_cap")
+
+
+def test_two_current_facts_that_disagree_are_a_conflict_and_the_owner_is_asked_not_a_value_chosen() -> None:
+    from digital_marketing.diagnosis import figure_state
+
+    assert figure_state(dossier("B17")["facts"], "figure.capacity_per_period") == (None, None, True)
+    assert diagnose(dossier("B17")["facts"])["acquisition"]["verdict"] == "HELD_CAPACITY_UNKNOWN"
+
+
+def test_the_skill_output_for_every_new_business_is_valid_evidenced_findings_with_no_side_effects() -> None:
+    for name, *_rest in CASES:
+        output = run(name)
+        assert output["sideEffects"] == [] and output["status"] in {"COMPLETE", "PARTIAL"}
+        for proposal in output["proposals"]:
+            Draft202012Validator(EVIDENCED).validate(proposal["payload"])

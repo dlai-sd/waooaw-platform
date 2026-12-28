@@ -1,0 +1,46 @@
+{
+  "id": "B12",
+  "description": "Driver-only synthetic spa: capacity only inferred, never stated by the owner",
+  "facts": [
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 100
+      },
+      "provenance": "INFERRED",
+      "observedAt": "2026-12-20",
+      "state": "INFERRED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 40
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 20
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 5
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}

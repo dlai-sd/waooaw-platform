@@ -1,0 +1,56 @@
+{
+  "id": "B11",
+  "description": "Driver-only synthetic clinic: the owner replaced an earlier capacity figure; the old fact is superseded",
+  "facts": [
+    {
+      "id": "f_cap_old",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 80
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "SUPERSEDED"
+    },
+    {
+      "id": "f_cap",
+      "key": "figure.capacity_per_period",
+      "value": {
+        "value": 120
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_booked",
+      "key": "figure.booked_per_period",
+      "value": {
+        "value": 100
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_enq",
+      "key": "figure.funnel_enquiries",
+      "value": {
+        "value": 50
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    },
+    {
+      "id": "f_book",
+      "key": "figure.funnel_bookings",
+      "value": {
+        "value": 20
+      },
+      "provenance": "OWNER_SAID",
+      "observedAt": "2026-12-20",
+      "state": "STATED"
+    }
+  ]
+}
