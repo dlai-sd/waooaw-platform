@@ -186,20 +186,37 @@ public sealed class FamilyPreflights
 }
 
 /// <summary>Check 4: the connection is ready for this operation with the scopes it needs, through the family's own part.</summary>
-public sealed class ConnectionReadinessCheck(FamilyPreflights families) : IPreflightCheck
+public sealed class ConnectionReadinessCheck(
+    FamilyPreflights families,
+    IFormatConstraintSource? formats = null,
+    TimeProvider? clock = null
+) : IPreflightCheck
 {
     public const int CheckPosition = 4;
 
     public int Position => CheckPosition;
 
-    public Task<PreflightResult> RunAsync(
+    public async Task<PreflightResult> RunAsync(
         ExecutorRequest request,
         PreflightScratch scratch,
         CancellationToken ct
-    ) =>
-        families.Find(request.Family) is { } family
-            ? family.CheckConnectionAsync(request, ct)
-            : Task.FromResult(PreflightResult.Refuse(PublicationCodes.NotConfigured));
+    )
+    {
+        if (families.Find(request.Family) is not { } family)
+            return PreflightResult.Refuse(PublicationCodes.NotConfigured);
+        var connection = await family.CheckConnectionAsync(request, ct);
+        if (!connection.Passed || formats is null)
+            return connection;
+        // The generic format check (WC229-R045): the versioned definitions of the integration decide, never this code. It runs here, at dispatch, before any provider call.
+        var evaluation = FormatConstraintEngine.Evaluate(
+            formats.Current,
+            request.Family,
+            request.Operation,
+            request.Rendering,
+            DateOnly.FromDateTime((clock ?? TimeProvider.System).GetUtcNow().UtcDateTime)
+        );
+        return evaluation.Passed ? PreflightResult.Pass : PreflightResult.Refuse(evaluation.Code!);
+    }
 }
 
 /// <summary>

@@ -1,0 +1,6 @@
+{
+  "schema": "waooaw.format-constraints/v1",
+  "documentVersion": "1",
+  "description": "Versioned format constraints of publishing capabilities, owned by the integration that publishes (never by the generic Business Platform engine). Each definition names the family and operation it applies to, its applicability window, its source (reference and version) and its verification (status, who, when, how, and until when). Only a definition whose verification is complete and in date is enforced as an official constraint; anything else is recorded but not enforced and is disclosed as not verified. A definition that is malformed makes the whole document fail closed. Adding a channel or changing a limit is a new definition here, never a change to the engine. No definition is shipped until its source has been read and verified by the Platform IT Expert; the Instagram rendering limits are enforced by the existing capability rule set of the Meta publishing family, unchanged.",
+  "definitions": []
+}
