@@ -55,3 +55,17 @@ def test_a_repair_finding_reported_closed_without_observed_evidence_is_refused_a
     assert any("closure_without_evidence" in item for item in CHECKS.review(finding("CLOSED", []), [])[1])
     assert not any("closure_without_evidence" in item for item in CHECKS.review(finding("CLOSED", ["obs_1"]), [])[1])
     assert not any("closure_without_evidence" in item for item in CHECKS.review(finding("OPEN", []), [])[1])
+
+
+def test_a_performance_digest_that_claims_its_work_caused_an_observed_change_is_refused_and_a_plain_observation_or_an_explanation_is_not() -> None:
+    assert CHECKS is not None
+
+    def digest(text: str) -> dict[str, Any]:
+        return {"kind": "DIGEST", "payloadType": "PERFORMANCE_REPORT_DIGEST", "summary": "Weekly report", "content": {"type": "PERFORMANCE_REPORT_DIGEST", "recommendation": text}}
+
+    def refused(text: str) -> bool:
+        return any("causal_claim_from_observation" in item for item in CHECKS.review(digest(text), [])[1])
+
+    assert refused("Enquiries rose because of our work on the calendar.") and refused("This proves that our posts worked.")
+    assert not refused("Enquiries rose from 10 to 16 over the two weeks; we cannot say what caused it.")
+    assert not refused("Enquiries rose from 10 to 16 after the calendar went out; that is an observation, not proof of the reason.")
