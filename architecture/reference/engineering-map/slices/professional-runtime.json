@@ -673,16 +673,16 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "56523ae667352333",
-   "lines": 289,
+   "sha": "ac8600d5da6a72a1",
+   "lines": 300,
    "symbols": [
     "class Wake:23",
     "class ProposedStep:36",
     "def _figure_word:84",
     "def _promise_word:90",
-    "class EngagementPolicy:114",
-    "class TrialEngagementPolicy:131",
-    "class EmployedEngagementPolicy:170"
+    "class EngagementPolicy:116",
+    "class TrialEngagementPolicy:133",
+    "class EmployedEngagementPolicy:172"
    ]
   },
   {
@@ -826,16 +826,16 @@
   },
   {
    "path": "src/professional-runtime/intelligence/loop.py",
-   "sha": "69bb3d605ff095c1",
-   "lines": 174,
+   "sha": "14b228cf56f57c17",
+   "lines": 175,
    "symbols": [
     "def reservation_of:39",
     "def eligible_capabilities:51",
     "def employed_wake:60",
-    "def employed_event_wake:73",
-    "def build_employed_planner:82",
-    "class DigestingModel:131",
-    "def run_employed_turn:149"
+    "def employed_event_wake:74",
+    "def build_employed_planner:83",
+    "class DigestingModel:132",
+    "def run_employed_turn:150"
    ]
   },
   {
@@ -2230,8 +2230,8 @@
   },
   {
    "path": "src/professional-runtime/trial_planner.py",
-   "sha": "7a78cd679fad8475",
-   "lines": 1517,
+   "sha": "aab9b6a6737b25cd",
+   "lines": 1520,
    "symbols": [
     "class TrialPlannerRecordInvalid:105",
     "def _namespace:109",
@@ -2255,11 +2255,11 @@
     "def score_default:412",
     "def _ask_order:461",
     "class AdmissionGate:465",
-    "class RunResult:641",
-    "class TurnPlanner:663",
-    "def _state_label:1470",
-    "def _source_label:1479",
-    "def assert_no_text_keys:1484"
+    "class RunResult:644",
+    "class TurnPlanner:666",
+    "def _state_label:1473",
+    "def _source_label:1482",
+    "def assert_no_text_keys:1487"
    ]
   },
   {
@@ -2415,16 +2415,16 @@
   },
   {
    "path": "src/professional-runtime/trial_tools.py",
-   "sha": "38ef5ae4ba1050d5",
-   "lines": 135,
+   "sha": "de94ce5bd307455f",
+   "lines": 137,
    "symbols": [
-    "class TrialToolSetInvalid:23",
-    "class OperationModeUnknownError:27",
-    "class OperationMode:32",
-    "class OperationModeSource:39",
-    "class TrialToolSet:45",
-    "class TrialDecision:75",
-    "class TrialToolPolicy:82"
+    "class TrialToolSetInvalid:25",
+    "class OperationModeUnknownError:29",
+    "class OperationMode:34",
+    "class OperationModeSource:41",
+    "class TrialToolSet:47",
+    "class TrialDecision:77",
+    "class TrialToolPolicy:84"
    ]
   },
   {
@@ -4427,8 +4427,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_engagement_policy.py",
-   "sha": "8eef960139051c4d",
-   "lines": 132,
+   "sha": "60981b2b482df990",
+   "lines": 146,
    "symbols": [
     "def wake:35",
     "def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second:46",
@@ -4439,7 +4439,8 @@
     "def test_the_employed_capability_must_have_declared_tools_and_an_eligible_skill_and_need_not_be_trial_safe:89",
     "def test_the_employed_text_check_covers_the_customer_words_only_and_fails_closed:102",
     "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:115",
-    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128"
+    "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128",
+    "def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage:134"
    ]
   },
   {

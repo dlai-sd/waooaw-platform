@@ -3939,8 +3939,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
-   "sha": "fdb78b9471b9e2d1",
-   "lines": 346,
+   "sha": "deb9eb9d29df8025",
+   "lines": 392,
    "symbols": [
     "def world:34",
     "def cap:43",
@@ -3952,7 +3952,8 @@
     "def test_the_cap_follows_the_fee_through_a_refund_and_a_recapture_and_converges_every_time:169",
     "def _period:213",
     "def test_the_lifecycle_store_writes_the_cap_when_a_period_opens_and_follows_its_refunds_and_only_when_switched_on:233",
-    "def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_call_no_reserve_or_settle:279"
+    "def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_call_no_reserve_or_settle:279",
+    "def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a_conflicting_replay_is_refused:348"
    ]
   },
   {

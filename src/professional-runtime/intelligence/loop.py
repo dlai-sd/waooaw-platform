@@ -64,10 +64,11 @@ def employed_wake(
     owner_said: str,
     language: str,
     requested_script: str | None = None,
+    mode: str = EMPLOYED_MODE,
 ) -> Wake:
     """An owner turn of an active relationship, with the reply script mirrored from the owner's own message unless they asked otherwise."""
     script = reply_script(detect_script(owner_said, language), requested_script)
-    return Wake("OWNER_TURN", ref, relationship_id, now, mode=EMPLOYED_MODE, language=language, script=script)
+    return Wake("OWNER_TURN", ref, relationship_id, now, mode=mode, language=language, script=script)
 
 
 def employed_event_wake(kind: str, ref: str, relationship_id: str, now: datetime, language: str = "en-IN") -> Wake:

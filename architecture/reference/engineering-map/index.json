@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 344,
-   "digest": "1b853d4566258dc2",
+   "digest": "5307c4629a8435d6",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 233,
-   "digest": "a97c92f3b98ae781",
+   "digest": "28eeb78a7c66b2b8",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"

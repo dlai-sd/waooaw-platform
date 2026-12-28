@@ -44,7 +44,7 @@ def wake(mode: str | None, expires: bool | None = True) -> Wake:
 
 
 def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second() -> None:
-    assert KNOWN_MODES == {"TRIAL_ADVISORY", "ACTIVE_BOUNDED"}
+    assert KNOWN_MODES == {"TRIAL_ADVISORY", "ACTIVE_BOUNDED", "CONTINUITY_BOUNDED", "ESSENTIAL_ONLY"}
     assert EMPLOYED_MODE == "ACTIVE_BOUNDED" and EMPLOYED_MODE in KNOWN_MODES and EMPLOYED_MODE != TRIAL_MODE
 
 
@@ -129,3 +129,17 @@ def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existin
     assert "TrialEngagementPolicy(trial_tools)" in inspect.getsource(TurnPlanner.__init__)
     parameters = inspect.signature(TurnPlanner.__init__).parameters
     assert parameters["policy"].default is None and "trial_tools" in parameters
+
+
+def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage() -> None:
+    policy = EmployedEngagementPolicy(FakeGate())
+    declaration = synthetic_declaration("ALPHA")
+    lookup = declaration.capabilities["ALPHA_LOOKUP"]
+    assert lookup.tools
+    assert policy.mode_reason(wake("CONTINUITY_BOUNDED")) is None
+    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_BOUNDED_TOOL"]
+    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), None) == []
+    assert policy.bounded_reasons(wake("ACTIVE_BOUNDED"), lookup) == []
+    assert policy.mode_reason(wake("ESSENTIAL_ONLY")) == "MODE_ESSENTIAL_ONLY"
+    assert "MODE_ESSENTIAL_ONLY" in policy.stop_priority()
+    assert policy.mode_reason(wake("CONTINUITY_BOUNDED_X")) == "MODE_UNKNOWN"

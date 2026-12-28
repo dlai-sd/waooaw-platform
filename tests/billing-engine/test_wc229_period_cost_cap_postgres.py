@@ -343,3 +343,49 @@ def test_pausing_and_resuming_under_an_exhausted_allocation_deduct_nothing_and_c
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_a_provider_overrun_is_recorded_in_full_once_a_replay_adds_nothing_and_a_conflicting_replay_is_refused(world) -> None:
+    from sqlalchemy import text
+
+    from meter.allowance_service import AllowanceConflict, AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def ledger(row) -> list[tuple]:
+        async with sessions() as session:
+            result = await session.execute(
+                text(
+                    "SELECT raw_cost_inr_paise, marked_up_cost_inr_paise FROM institutional.platform_cost_ledger WHERE relationship_id=:r ORDER BY recorded_at"
+                ),
+                {"r": row["relationship"]},
+            )
+            return [tuple(item) for item in result]
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 50 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        zero = identity(row, units_digest="c" * 64)
+        attempt = await service.reserve(zero, 1)
+        await service.settle(
+            zero, attempt.reservation_id, 0, uuid4()
+        )  # a failed attempt that cost nothing is still a recorded event
+        assert [item[0] for item in await ledger(row)] == [0]
+        held = identity(row, units_digest="a" * 64)
+        reservation = await service.reserve(held, 2)
+        evidence = uuid4()
+        await service.settle(held, reservation.reservation_id, 5, evidence)  # the provider used 5 units against a hold for 2
+        assert (await ledger(row))[-1][0] == 5 * UNIT_PAISE  # the actual cost is recorded in full, not clamped to what was held
+        await service.settle(held, reservation.reservation_id, 5, evidence)  # a retry of the same settlement
+        assert len(await ledger(row)) == 2  # counted once
+        with pytest.raises(AllowanceConflict, match="ALLOWANCE_SETTLEMENT_CONFLICT"):
+            await service.settle(held, reservation.reservation_id, 4, uuid4())  # a different claim never rewrites the record
+        assert len(await ledger(row)) == 2
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_ADMISSION_FENCED"):
+            await service.reserve(
+                identity(row, units_digest="b" * 64), 2
+            )  # the overrun is never hidden: admission stops until it is reviewed
+        await engine.dispose()
+
+    asyncio.run(run())

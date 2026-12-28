@@ -543,6 +543,9 @@ class AdmissionGate:
         ):
             reasons.append("TEXT_LINTER")
         reasons.extend(self._text_reasons(step, wake))
+        bounded = getattr(self._policy, "bounded_reasons", None)
+        if bounded is not None:
+            reasons.extend(bounded(wake, capability))
         estimate, costed = 0, self._is_costed(step, capability)
         if costed:
             estimate = self._budget(step, relationship, reasons)

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol, runtime_checkable
 
 from planner_declaration import Capability
-from trial_tools import KNOWN_MODES, TRIAL_MODE, TrialToolSet
+from trial_tools import CONTINUITY_MODE, ESSENTIAL_MODE, KNOWN_MODES, TRIAL_MODE, TrialToolSet
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +107,9 @@ STEP_REASONS = frozenset(
     }
 )
 TRIAL_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
-EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_EMPLOYED")
+EMPLOYED_STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_ESSENTIAL_ONLY", "MODE_NOT_EMPLOYED")
+# The modes in which an employed relationship may engage; the bounded one (ADR-074 Amendment 1 decision 1) runs conversation only.
+EMPLOYED_ENGAGING_MODES = frozenset({EMPLOYED_MODE, CONTINUITY_MODE})
 
 
 @runtime_checkable
@@ -196,7 +198,16 @@ class EmployedEngagementPolicy:
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
             return "MODE_UNKNOWN"
-        return None if wake.mode == EMPLOYED_MODE else "MODE_NOT_EMPLOYED"
+        if wake.mode == ESSENTIAL_MODE:
+            return "MODE_ESSENTIAL_ONLY"
+        return None if wake.mode in EMPLOYED_ENGAGING_MODES else "MODE_NOT_EMPLOYED"
+
+    def bounded_reasons(self, wake: Wake, capability: Capability | None) -> list[str]:
+        """In the continuity mode the funded conversation allocation is spent: the relationship may still talk, but no step that runs a tool or
+        spends may be taken. The ordinary reasons for the step still apply on top."""
+        if wake.mode != CONTINUITY_MODE or capability is None or not capability.tools:
+            return []
+        return ["CONTINUITY_BOUNDED_TOOL"]
 
     def capability_reasons(self, capability: Capability) -> list[str]:
         reasons: list[str] = []
