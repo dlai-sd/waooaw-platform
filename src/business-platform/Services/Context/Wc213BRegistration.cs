@@ -30,6 +30,13 @@ public static class Wc213BRegistration
             configuration.GetValue<bool>("SkillEngine:LessonPayloadStoreEnabled")
         ));
         services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
+        services.AddScoped<Waooaw.BusinessPlatform.Services.Ledger.LedgerEvidenceExport>(
+            provider => new Waooaw.BusinessPlatform.Services.Ledger.LedgerEvidenceExport(
+                provider.GetRequiredService<ILedgerStore>(),
+                provider.GetRequiredService<IContextFactStore>(),
+                TimeProvider.System
+            )
+        );
         services.AddSingleton<ContextFactWriter>();
         services.AddScoped<ContextReadService>();
         services.AddScoped<IContextSnapshotBuilder>(provider =>

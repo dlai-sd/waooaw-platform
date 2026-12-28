@@ -2637,8 +2637,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "38afe0137ed192e6",
-   "lines": 84,
+   "sha": "fb58d0694b40a356",
+   "lines": 91,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -4175,6 +4175,15 @@
     "interface IGoalBaselineSource:22",
     "class OperationGoalBaselineSource:31",
     "class ImprovementLedgerService:112"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/LedgerEvidenceExport.cs",
+   "sha": "41521ab9a5eedfac",
+   "lines": 58,
+   "symbols": [
+    "class LedgerEvidenceExport:14",
+    "record LedgerEvidenceBundle:43"
    ]
   },
   {
@@ -11209,6 +11218,14 @@
    "lines": 233,
    "symbols": [
     "class Wc229RestrictionsFactsCheckTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc231EvidenceExportTests.cs",
+   "sha": "8954bdc0d0bd1930",
+   "lines": 182,
+   "symbols": [
+    "class Wc231EvidenceExportTests:13"
    ]
   },
   {
