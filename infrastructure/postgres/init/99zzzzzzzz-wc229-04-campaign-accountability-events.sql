@@ -1,7 +1,7 @@
 -- wc177-apply: update
 -- Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P3.3 (WC229-R016)
 -- Constitutional basis: C-023, C-049, C-059, C-063
--- WC-229 (additive, after 99zzzzzzzz-wc229-03): the append-only record of what a campaign promised, delivered, cost and contributed. Every entry is content-light
+-- WC-229 (additive, after 99zzzzzzzz-wc229-03): the append-only record of what a campaign promised, delivered, cost and contributed, and of each item's lifecycle (WC229-R046). Every entry is content-light
 -- (identifiers, counts, paise and receipt references; no customer text), unique per idempotency key, and row-secured by relationship. The update job wraps this file in
 -- one transaction.
 SET LOCAL lock_timeout = '5s';
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS business.campaign_events (
     relationship_id UUID NOT NULL,
     campaign_id TEXT NOT NULL CHECK (campaign_id ~ '^[A-Za-z0-9][A-Za-z0-9_.:-]{2,63}$'),
     seq BIGINT GENERATED ALWAYS AS IDENTITY,
-    event_type TEXT NOT NULL CHECK (event_type IN ('OPENED', 'DELIVERED', 'COST', 'CONTRIBUTION')),
+    event_type TEXT NOT NULL CHECK (event_type IN ('OPENED', 'DELIVERED', 'COST', 'CONTRIBUTION', 'ITEM', 'DISPATCH_CONTROL')),
     payload JSONB NOT NULL,
     idempotency_key TEXT NOT NULL CHECK (length(idempotency_key) BETWEEN 1 AND 100),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),

@@ -323,3 +323,383 @@ public sealed class Wc229CampaignTests(Wc229CampaignDatabase database)
         );
     }
 }
+
+public sealed class Wc229CampaignLifecycleTests(Wc229CampaignDatabase database)
+    : IClassFixture<Wc229CampaignDatabase>
+{
+    private sealed class Notice : ICampaignOwnerNotice
+    {
+        public List<string> Told { get; } = [];
+
+        public Task DispatchStoppedAsync(
+            CampaignScope scope,
+            string campaignId,
+            string itemId,
+            string errorCode,
+            CancellationToken ct
+        )
+        {
+            Told.Add($"{itemId}:{errorCode}");
+            return Task.CompletedTask;
+        }
+    }
+
+    private static readonly CampaignPromise Posts = new(
+        "p_posts",
+        "Three posts",
+        3,
+        "post",
+        3,
+        CampaignTracking.NotApplicable,
+        CampaignTracking.UnknownDeclared
+    );
+
+    private static async Task<(
+        CampaignItemService Items,
+        CampaignAccountabilityService Campaigns,
+        CampaignScope Scope,
+        Notice Notice
+    )> StartAsync(ICampaignEventStore store)
+    {
+        var campaigns = new CampaignAccountabilityService(store);
+        var notice = new Notice();
+        var scope = new CampaignScope(Guid.NewGuid(), Guid.NewGuid());
+        await campaigns.OpenAsync(scope, "camp_life", [Posts], default);
+        return (new CampaignItemService(store, campaigns, notice), campaigns, scope, notice);
+    }
+
+    private static async Task WalkAsync(
+        CampaignItemService items,
+        CampaignScope scope,
+        string item,
+        string receipt
+    )
+    {
+        await items.BriefAsync(scope, "camp_life", item, "p_posts", $"brief_{item}", default);
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            item,
+            ItemStates.Drafted,
+            ItemActors.Professional,
+            $"draft_{item}",
+            null,
+            default
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            item,
+            ItemStates.Approved,
+            ItemActors.Owner,
+            $"approval_{item}",
+            null,
+            default
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            item,
+            ItemStates.Scheduled,
+            ItemActors.Platform,
+            $"schedule_{item}",
+            null,
+            default
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            item,
+            ItemStates.Dispatching,
+            ItemActors.Platform,
+            $"dispatch_{item}",
+            null,
+            default
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            item,
+            ItemStates.Published,
+            ItemActors.Platform,
+            receipt,
+            null,
+            default
+        );
+    }
+
+    [Fact]
+    public void EveryProjectedStateHasAnEntryAnExitAnOwnerEvidenceAndAFailurePath()
+    {
+        foreach (
+            var state in new[]
+            {
+                ItemStates.Briefed,
+                ItemStates.Drafted,
+                ItemStates.Approved,
+                ItemStates.Scheduled,
+                ItemStates.Dispatching,
+                ItemStates.Published,
+                ItemStates.Failed,
+            }
+        )
+        {
+            var entries = CampaignItemRules.Transitions.Where(t => t.To == state).ToArray();
+            var exits = CampaignItemRules.Transitions.Where(t => t.From == state).ToArray();
+            Assert.NotEmpty(entries);
+            Assert.NotEmpty(exits);
+            Assert.All(
+                entries,
+                t =>
+                    Assert.False(
+                        string.IsNullOrWhiteSpace(t.Actor) || string.IsNullOrWhiteSpace(t.Evidence)
+                    )
+            );
+            // A state that can fail says where a failure goes, and a failure always has a way out to a decision by the owner.
+            Assert.All(
+                exits.Where(t => t.To is not (ItemStates.Failed or ItemStates.Closed)),
+                t => Assert.NotNull(t.FailurePath)
+            );
+        }
+        Assert.Contains(
+            CampaignItemRules.Transitions,
+            t => t.From == ItemStates.Failed && t.Actor == ItemActors.Owner
+        );
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnItemWalksBriefedToClosedAndOnlyAPublishedItemWithItsReceiptDeliversThePromise(
+        bool postgres
+    )
+    {
+        var (items, campaigns, scope, _) = await StartAsync(
+            postgres
+                ? new PostgresCampaignEventStore(database.App)
+                : new InMemoryCampaignEventStore()
+        );
+        await items.BriefAsync(scope, "camp_life", "item_1", "p_posts", "brief_1", default);
+        await items.BriefAsync(scope, "camp_life", "item_2", "p_posts", "brief_2", default);
+        Assert.Equal("PLANNED", (await campaigns.ReportAsync(scope, "camp_life", default)).Status); // briefed items are a calendar, not delivery
+        await WalkAsync(items, scope, "item_3", "receipt_item_3");
+        var report = await campaigns.ReportAsync(scope, "camp_life", default);
+        Assert.Equal(("IN_PROGRESS", 1L), (report.Status, report.Promises[0].Delivered));
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            "item_3",
+            ItemStates.Closed,
+            ItemActors.Platform,
+            "close_item_3",
+            null,
+            default
+        );
+        Assert.Equal(
+            ItemStates.Closed,
+            (await items.ItemsAsync(scope, "camp_life", default))["item_3"].State
+        );
+    }
+
+    [Fact]
+    public async Task ATransitionWithNoOwnerEvidenceOrAllowedPathIsRefusedWithAClosedReason()
+    {
+        var (items, _, scope, _) = await StartAsync(new InMemoryCampaignEventStore());
+        await items.BriefAsync(scope, "camp_life", "item_1", "p_posts", "brief_1", default);
+        async Task<string> Code(Func<Task> action) =>
+            (await Assert.ThrowsAsync<CampaignRefusedException>(action)).Code;
+        Assert.Equal(
+            "TRANSITION_NEEDS_EVIDENCE",
+            await Code(() =>
+                items.MoveAsync(
+                    scope,
+                    "camp_life",
+                    "item_1",
+                    ItemStates.Drafted,
+                    ItemActors.Professional,
+                    "",
+                    null,
+                    default
+                )
+            )
+        );
+        Assert.Equal(
+            "TRANSITION_WRONG_ACTOR",
+            await Code(() =>
+                items.MoveAsync(
+                    scope,
+                    "camp_life",
+                    "item_1",
+                    ItemStates.Drafted,
+                    ItemActors.Owner,
+                    "draft_1",
+                    null,
+                    default
+                )
+            )
+        );
+        Assert.Equal(
+            "TRANSITION_NOT_ALLOWED",
+            await Code(() =>
+                items.MoveAsync(
+                    scope,
+                    "camp_life",
+                    "item_1",
+                    ItemStates.Published,
+                    ItemActors.Platform,
+                    "receipt_1",
+                    null,
+                    default
+                )
+            )
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            "item_1",
+            ItemStates.Drafted,
+            ItemActors.Professional,
+            "draft_1",
+            null,
+            default
+        );
+        // Approval is the owner's alone: the professional cannot approve its own draft.
+        Assert.Equal(
+            "TRANSITION_WRONG_ACTOR",
+            await Code(() =>
+                items.MoveAsync(
+                    scope,
+                    "camp_life",
+                    "item_1",
+                    ItemStates.Approved,
+                    ItemActors.Professional,
+                    "approval_1",
+                    null,
+                    default
+                )
+            )
+        );
+        Assert.Equal(
+            "PROMISE_UNKNOWN",
+            await Code(() =>
+                items.BriefAsync(scope, "camp_life", "item_9", "p_none", "brief_9", default)
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnExceptionDuringDispatchFailsTheItemStopsDispatchTellsTheOwnerAndOnlyTheOwnerResumes(
+        bool postgres
+    )
+    {
+        var (items, campaigns, scope, notice) = await StartAsync(
+            postgres
+                ? new PostgresCampaignEventStore(database.App)
+                : new InMemoryCampaignEventStore()
+        );
+        foreach (var item in new[] { "item_1", "item_2" })
+        {
+            await items.BriefAsync(scope, "camp_life", item, "p_posts", $"brief_{item}", default);
+            await items.MoveAsync(
+                scope,
+                "camp_life",
+                item,
+                ItemStates.Drafted,
+                ItemActors.Professional,
+                $"draft_{item}",
+                null,
+                default
+            );
+            await items.MoveAsync(
+                scope,
+                "camp_life",
+                item,
+                ItemStates.Approved,
+                ItemActors.Owner,
+                $"approval_{item}",
+                null,
+                default
+            );
+            await items.MoveAsync(
+                scope,
+                "camp_life",
+                item,
+                ItemStates.Scheduled,
+                ItemActors.Platform,
+                $"schedule_{item}",
+                null,
+                default
+            );
+        }
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            "item_1",
+            ItemStates.Dispatching,
+            ItemActors.Platform,
+            "dispatch_item_1",
+            null,
+            default
+        );
+        await items.ReportDispatchExceptionAsync(
+            scope,
+            "camp_life",
+            "item_1",
+            "CHANNEL_REJECTED",
+            default
+        );
+
+        var view = await items.ItemsAsync(scope, "camp_life", default);
+        Assert.Equal(ItemStates.Failed, view["item_1"].State);
+        Assert.Equal(["item_1:CHANNEL_REJECTED"], notice.Told);
+        Assert.Equal(
+            0L,
+            (await campaigns.ReportAsync(scope, "camp_life", default)).Promises[0].Delivered
+        ); // a failed item delivers nothing
+        var stopped = await Assert.ThrowsAsync<CampaignRefusedException>(() =>
+            items.MoveAsync(
+                scope,
+                "camp_life",
+                "item_2",
+                ItemStates.Dispatching,
+                ItemActors.Platform,
+                "dispatch_item_2",
+                null,
+                default
+            )
+        );
+        Assert.Equal("DISPATCH_STOPPED", stopped.Code);
+        await Assert.ThrowsAsync<CampaignRefusedException>(() =>
+            items.ResumeDispatchAsync(
+                scope,
+                "camp_life",
+                ItemActors.Platform,
+                "decision_1",
+                default
+            )
+        );
+        await items.ResumeDispatchAsync(
+            scope,
+            "camp_life",
+            ItemActors.Owner,
+            "decision_1",
+            default
+        );
+        await items.MoveAsync(
+            scope,
+            "camp_life",
+            "item_2",
+            ItemStates.Dispatching,
+            ItemActors.Platform,
+            "dispatch_item_2",
+            null,
+            default
+        );
+        Assert.Equal(
+            ItemStates.Dispatching,
+            (await items.ItemsAsync(scope, "camp_life", default))["item_2"].State
+        );
+    }
+}
