@@ -78,3 +78,8 @@ web screen for corrections (WC231-S09); a diagnosis operation exposing the exist
 - P1.1: diagnosis is already wired (`CAPACITY_DIAGNOSIS`, `DIAGNOSE_BOTTLENECK` read context facts); the earlier "live figures not served" note is stale. Remaining dependency: the context-facts feed.
 - WC231-S09: customer correction screen built (page, panel, BFF, i18n); unexecuted.
 - P2.6: `media-targets.v1.json` is the single source; the catalogue projection is generated and checked.
+
+## P6.4 finding: why production proposals carry no version pin
+- Operation-item path (`real_work_gateway.propose_operation_items` with `pins`, BP `ProposalPin.Stamp` and the reapproval check at `AgentOperationService`): complete, but has no in-tree caller.
+- Artifact path (`proposal_applier.to_artifact_proposal` -> `propose_artifact`): the path every skill proposal takes today. Its output shape is closed (artifactType, content, summary, limitations, authorityBoundary, supersedes) and has no provenance slot; `content` is digest-bound, so a pin put there changes the approved digest.
+- So the existing path cannot carry the pin because skill proposals are approval artifacts, not operation items. No bridge was built. Open choice for the Founder/EA: (a) add a platform-stamped provenance field beside `content` on the artifact path (BP stamps it from the skill manifest, outside the digest), or (b) route skill proposals as operation items. Recommended: (a), reusing `ProposalPin`. Recorded as bounded item; P6.4 stays PARTIAL_UNVERIFIED.
