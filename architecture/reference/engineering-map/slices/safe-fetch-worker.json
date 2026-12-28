@@ -10,12 +10,12 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "9fc72f1b6bf88a4c",
-   "lines": 147,
+   "sha": "6b7c83ddac502d15",
+   "lines": 155,
    "symbols": [
-    "class FetchRequest:25",
-    "def create_app:34",
-    "def build_from_environment:128"
+    "class FetchRequest:33",
+    "def create_app:42",
+    "def build_from_environment:136"
    ]
   },
   {

@@ -160,6 +160,19 @@
    ]
   },
   {
+   "path": "src/agent-adapters/runtime_contract/measurement.py",
+   "sha": "106493710ab03564",
+   "lines": 158,
+   "symbols": [
+    "class Measurement:36",
+    "class Comparison:64",
+    "class Total:72",
+    "def current:83",
+    "def compare:98",
+    "def combine:120"
+   ]
+  },
+  {
    "path": "src/agent-adapters/runtime_contract/models.py",
    "sha": "5b2854f95488ba93",
    "lines": 137,
@@ -353,6 +366,26 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/contracts/assignments.v1.json",
+   "sha": "a8cf47b634f06f3a",
+   "lines": 41
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/calendar-rules.v1.json",
+   "sha": "7bbfc0b325f25431",
+   "lines": 8
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/capability-inventory.v1.json",
+   "sha": "e93a8cb54317a534",
+   "lines": 530
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/capacity-plan-rules.v1.json",
+   "sha": "bfca446054a184cb",
+   "lines": 7
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/cde/__init__.py",
    "sha": "be3a375995119847",
    "lines": 5
@@ -480,8 +513,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/employed-capabilities.v1.json",
-   "sha": "6a7ce640bf9230ee",
-   "lines": 16
+   "sha": "5d4748475c59aba2",
+   "lines": 33
   },
   {
    "path": "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json",
@@ -502,6 +535,11 @@
    "path": "src/digital-marketing-agent/contracts/expert-identity.v1.json",
    "sha": "1ef1c47dfa4e2f01",
    "lines": 8
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/expertise-sources.v1.json",
+   "sha": "0d1f0a66e525749b",
+   "lines": 25
   },
   {
    "path": "src/digital-marketing-agent/contracts/goal-ladder.v1.json",
@@ -547,6 +585,11 @@
    "path": "src/digital-marketing-agent/contracts/planning-contract.v1.json",
    "sha": "ac1f545cd4415135",
    "lines": 19
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/policy-restrictions.v1.json",
+   "sha": "5e2e8a4faa55171f",
+   "lines": 104
   },
   {
    "path": "src/digital-marketing-agent/contracts/prompt-layers/outcome_proof.wording.json",
@@ -665,8 +708,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_POST_DRAFT.schema.json",
-   "sha": "6a5f9b253b7c486c",
-   "lines": 67
+   "sha": "598c27f7d1162d13",
+   "lines": 88
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CAMPAIGN_BRIEF_PLAN.schema.json",
@@ -769,6 +812,11 @@
    "lines": 55
   },
   {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/ECONOMICS_ENVELOPE.schema.json",
+   "sha": "ef1ad0b376f56a10",
+   "lines": 22
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/EMAIL_DRAFT.schema.json",
    "sha": "912a84faaba9f170",
    "lines": 60
@@ -797,6 +845,11 @@
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/EVIDENCED_PROFILE_LABEL.schema.json",
    "sha": "5c3d1b0188d1c3ee",
    "lines": 16
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/EXPERIMENT_BRIEF.schema.json",
+   "sha": "430aba70da6027f6",
+   "lines": 40
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/FEEDBACK_ASK_DRAFT.schema.json",
@@ -1310,18 +1363,18 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
-   "sha": "3f40a693a7fd97f0",
-   "lines": 1940
+   "sha": "967e7cbad68c0d49",
+   "lines": 1950
   },
   {
    "path": "src/digital-marketing-agent/contracts/skill-expertise.v1.json",
-   "sha": "8ea66b0cf34f6d91",
-   "lines": 68
+   "sha": "ecb36a58c0f523ea",
+   "lines": 2406
   },
   {
    "path": "src/digital-marketing-agent/contracts/tool-declarations.v1.json",
-   "sha": "e0a265c1d322cdde",
-   "lines": 3969
+   "sha": "162e9604fc3a964d",
+   "lines": 3984
   },
   {
    "path": "src/digital-marketing-agent/contracts/tracks.v1.json",
@@ -1347,6 +1400,11 @@
    "path": "src/digital-marketing-agent/contracts/vocabulary-rules.v1.json",
    "sha": "33ad9582e92938dc",
    "lines": 44
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/work-product-checks.v1.json",
+   "sha": "28c9ed0a243facbe",
+   "lines": 157
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/__init__.py",
@@ -1512,6 +1570,15 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/digital_marketing/economics_envelope.py",
+   "sha": "338f3bdbae8f3af8",
+   "lines": 80,
+   "symbols": [
+    "def _known:28",
+    "def build_envelope:36"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/digital_marketing/employment.py",
    "sha": "e969d8dae67dbfeb",
    "lines": 557,
@@ -1549,6 +1616,16 @@
    "symbols": [
     "class DemonstrationRecipe:16",
     "class DigitalMarketingEvaluationAdapter:142"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/experiment_verdict.py",
+   "sha": "4f30384e6f943d54",
+   "lines": 82,
+   "symbols": [
+    "def _time:23",
+    "def _measurement:31",
+    "def verdict:41"
    ]
   },
   {
@@ -2380,28 +2457,38 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_calendar.py",
-   "sha": "317be192c56c4349",
-   "lines": 604,
+   "sha": "73f7cf9f6c0c1394",
+   "lines": 608,
    "symbols": [
-    "def _parent:103",
-    "def _validate:113",
-    "def _parent_gate:149",
-    "def _plan_calendar:155",
-    "def _brand:176",
-    "def _instant:185",
-    "def _schedule:192",
-    "def _media:202",
-    "def _item:222",
-    "def _assemble_calendar:305",
-    "def _texts_calendar:380",
-    "def _node:387",
-    "def _model_fields:404",
-    "def _content:408",
-    "def _finalize_calendar:454",
-    "def _plan_review:538",
-    "def _assemble_review:549",
-    "def _no_texts:567",
-    "def _no_finalize:571"
+    "def _parent:104",
+    "def _validate:114",
+    "def _parent_gate:150",
+    "def _plan_calendar:156",
+    "def _brand:177",
+    "def _instant:186",
+    "def _schedule:193",
+    "def _media:203",
+    "def _item:223",
+    "def _assemble_calendar:306",
+    "def _texts_calendar:383",
+    "def _node:390",
+    "def _model_fields:407",
+    "def _content:411",
+    "def _finalize_calendar:458",
+    "def _plan_review:542",
+    "def _assemble_review:553",
+    "def _no_texts:571",
+    "def _no_finalize:575"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_calendar_plan.py",
+   "sha": "d8247e829bbab47c",
+   "lines": 75,
+   "symbols": [
+    "def load_rules:24",
+    "def _day:29",
+    "def plan_items:36"
    ]
   },
   {
@@ -2455,6 +2542,18 @@
     "def _finish_master:226",
     "def _finish_cascade:283",
     "def _finish_review:364"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_comparison.py",
+   "sha": "bc09229cce6b4d57",
+   "lines": 117,
+   "symbols": [
+    "def _time:26",
+    "def _text:36",
+    "def _safe:44",
+    "def comparison_rows:56",
+    "def _unmeasured:109"
    ]
   },
   {
@@ -2973,28 +3072,31 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_offer_pricing.py",
-   "sha": "8e3e7baf89132c7a",
-   "lines": 561,
+   "sha": "a4e2783fbfd7f6b5",
+   "lines": 625,
    "symbols": [
-    "def approval_stands:86",
-    "def _number:93",
-    "def _owner_turn:101",
-    "def _chosen_offer:115",
-    "def _validate:136",
-    "def _ids:164",
-    "def _plan_offers:168",
-    "def _plan_terms:178",
-    "def _plan_review:191",
-    "def _owner_figures:201",
-    "def _text_figures:232",
-    "def _claims:240",
-    "def _screen_texts:252",
-    "def _index:267",
-    "def _finish_offers:275",
-    "def _offer:342",
-    "def _needs_input:424",
-    "def _finish_terms:429",
-    "def _finish_review:538"
+    "def approval_stands:89",
+    "def _number:96",
+    "def _owner_turn:104",
+    "def _chosen_offer:118",
+    "def _validate:139",
+    "def _ids:172",
+    "def _plan_offers:176",
+    "def _plan_terms:186",
+    "def _plan_review:199",
+    "def _owner_figures:209",
+    "def _text_figures:240",
+    "def _claims:248",
+    "def _screen_texts:260",
+    "def _index:275",
+    "def _finish_offers:283",
+    "def _offer:350",
+    "def _needs_input:432",
+    "def _finish_terms:437",
+    "def _finish_review:546",
+    "def _plan_envelope:550",
+    "def _stated:557",
+    "def _finish_envelope:569"
    ]
   },
   {
@@ -3022,21 +3124,21 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_performance_report.py",
-   "sha": "8a8b265d81f2d15e",
-   "lines": 429,
+   "sha": "0e5f88290a890ce6",
+   "lines": 431,
    "symbols": [
-    "def _observations:86",
-    "def _validate:107",
-    "def _plan:132",
-    "def _missing_row:147",
-    "def _count_rows:154",
-    "def _share_row:173",
-    "def _observation_rows:181",
-    "def _spend_rows:223",
-    "def _benchmark_rows:243",
-    "def _sourced_channel:274",
-    "def _recommendation:278",
-    "def _finish:337"
+    "def _observations:87",
+    "def _validate:108",
+    "def _plan:133",
+    "def _missing_row:148",
+    "def _count_rows:155",
+    "def _share_row:174",
+    "def _observation_rows:182",
+    "def _spend_rows:224",
+    "def _benchmark_rows:244",
+    "def _sourced_channel:275",
+    "def _recommendation:279",
+    "def _finish:338"
    ]
   },
   {
@@ -3167,8 +3269,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_quarterly_review.py",
-   "sha": "574274a795de194c",
-   "lines": 819,
+   "sha": "7f8c5056309af3c6",
+   "lines": 829,
    "symbols": [
     "def _pricing:93",
     "def _owner_said:113",
@@ -3179,26 +3281,27 @@
     "def _ledger_state:189",
     "def _active_goals:198",
     "def _own:203",
-    "def _analyse:207",
-    "def _lesson:266",
-    "def _claim:295",
-    "def _movement_unproven:302",
-    "def _effort:307",
-    "def _model_lines:316",
-    "def _model_findings:333",
-    "def _upgrade_candidate:369",
-    "def _closing:395",
-    "def _digest:407",
-    "def _nei_items:426",
-    "def _plan_setting:430",
-    "def _prepare_draft:445",
-    "def _attach_upgrade:537",
-    "def _goal_title:553",
-    "def _new_goal:557",
-    "def _left_goal:621",
-    "def _finish_propose:647",
-    "def _finish_direct:728",
-    "def _stepped:741"
+    "def _comparable:207",
+    "def _analyse:217",
+    "def _lesson:276",
+    "def _claim:305",
+    "def _movement_unproven:312",
+    "def _effort:317",
+    "def _model_lines:326",
+    "def _model_findings:343",
+    "def _upgrade_candidate:379",
+    "def _closing:405",
+    "def _digest:417",
+    "def _nei_items:436",
+    "def _plan_setting:440",
+    "def _prepare_draft:455",
+    "def _attach_upgrade:547",
+    "def _goal_title:563",
+    "def _new_goal:567",
+    "def _left_goal:631",
+    "def _finish_propose:657",
+    "def _finish_direct:738",
+    "def _stepped:751"
    ]
   },
   {
@@ -3298,7 +3401,7 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_screenplay.py",
-   "sha": "b2f919bcb9b41652",
+   "sha": "ebf6375757768a20",
    "lines": 456,
    "symbols": [
     "def _iso:77",
@@ -3498,8 +3601,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_support_d.py",
-   "sha": "f12b9d9a0d30f3fb",
-   "lines": 408,
+   "sha": "39791e8981bc029b",
+   "lines": 416,
    "symbols": [
     "class ReportRowInvalidError:43",
     "def has_money:47",
@@ -3513,19 +3616,20 @@
     "def count_value:171",
     "def source_name:181",
     "def owner_counts:188",
-    "def total_of:209",
-    "def sourced_share:214",
-    "def spend_by_source:224",
-    "def dated:249",
-    "def ledger_index:256",
-    "def agent_stated:278",
-    "def own_entries:282",
-    "def make_proposal:289",
-    "def prediction_proposal:304",
-    "def lowered:350",
-    "def contact_strings:360",
-    "def claim_text:371",
-    "def ledger_lessons:380"
+    "def same_window:209",
+    "def total_of:215",
+    "def sourced_share:222",
+    "def spend_by_source:232",
+    "def dated:257",
+    "def ledger_index:264",
+    "def agent_stated:286",
+    "def own_entries:290",
+    "def make_proposal:297",
+    "def prediction_proposal:312",
+    "def lowered:358",
+    "def contact_strings:368",
+    "def claim_text:379",
+    "def ledger_lessons:388"
    ]
   },
   {
@@ -5082,8 +5186,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_skill_ofr.py",
-   "sha": "0a742d86e20860ce",
-   "lines": 308,
+   "sha": "bdc754e723971aa1",
+   "lines": 311,
    "symbols": [
     "def codes:33",
     "def denied:37",
@@ -5091,20 +5195,20 @@
     "def with_terms:50",
     "def offers_withheld:56",
     "def test_operations_declared:61",
-    "def test_unavailable_sources_say_nei:75",
-    "def test_offer_needs_evidence:86",
-    "def test_offer_shape_and_empty_side_effects:107",
-    "def test_prompt_layers_pinned:133",
-    "def test_limit_and_floor_are_owners:143",
-    "def test_terms_have_four_plain_parts:164",
-    "def test_not_ready_without_services_and_prices:177",
-    "def test_no_figure_without_owner_source:196",
-    "def test_offer_24_hour_class_and_successor:212",
-    "def test_discount_claims_held_counsel_not_reviewed:230",
-    "def test_replay_three_offers:250",
-    "def test_replay_owner_picks_and_sets_limit:266",
-    "def test_replay_extra_discount_held:282",
-    "def test_replay_week_4_thin_results:302"
+    "def test_unavailable_sources_say_nei:78",
+    "def test_offer_needs_evidence:89",
+    "def test_offer_shape_and_empty_side_effects:110",
+    "def test_prompt_layers_pinned:136",
+    "def test_limit_and_floor_are_owners:146",
+    "def test_terms_have_four_plain_parts:167",
+    "def test_not_ready_without_services_and_prices:180",
+    "def test_no_figure_without_owner_source:199",
+    "def test_offer_24_hour_class_and_successor:215",
+    "def test_discount_claims_held_counsel_not_reviewed:233",
+    "def test_replay_three_offers:253",
+    "def test_replay_owner_picks_and_sets_limit:269",
+    "def test_replay_extra_discount_held:285",
+    "def test_replay_week_4_thin_results:305"
    ]
   },
   {
@@ -6447,6 +6551,88 @@
     "def test_missing_descriptions_reports_a_skill_that_lacks_either_field:66",
     "def test_a_1_1_block_without_the_new_fields_still_loads_and_a_bad_field_is_refused:75",
     "def test_the_default_registry_still_loads_the_1_2_manifest:88"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_before_after.py",
+   "sha": "04e79f9e12339436",
+   "lines": 72,
+   "symbols": [
+    "def recon:10",
+    "def test_two_comparable_windows_give_a_change_that_cites_both_results:28",
+    "def test_a_different_population_unit_or_window_length_shows_no_number_and_names_why:35",
+    "def test_legacy_results_without_a_window_are_never_comparable_evidence:42",
+    "def test_the_runtime_copy_of_the_rules_equals_the_shared_contract:56",
+    "def test_a_ledger_field_carrying_free_text_never_reaches_a_report_row_and_another_relationships_result_is_dropped_before_it:61"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_calendar_plan.py",
+   "sha": "4281c7b593f8e04f",
+   "lines": 110,
+   "symbols": [
+    "def entry:20",
+    "def test_every_kept_item_carries_an_objective_a_review_and_an_observation_plan:24",
+    "def test_an_item_planned_inside_its_lead_time_is_withheld_with_the_reason_and_a_longer_format_needs_longer:35",
+    "def test_a_crowded_week_keeps_the_earliest_posts_up_to_the_limit_and_names_the_rest:45",
+    "def test_with_no_planning_date_lead_time_is_unchecked_and_says_so_rather_than_passing:56",
+    "def test_a_quarterly_prediction_answers_a_result_only_when_metric_unit_and_population_agree:61",
+    "def test_the_calendar_post_schema_requires_the_plan_so_no_item_lacks_an_objective_a_review_and_an_observation_plan:99"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_economics_envelope.py",
+   "sha": "b38e7a34dd45456f",
+   "lines": 96,
+   "symbols": [
+    "def test_the_fee_is_counted_inside_the_budget_and_never_added_to_it:16",
+    "def test_restaurant_contribution_is_price_less_cost_and_break_even_covers_the_whole_budget_including_the_fee:21",
+    "def test_dental_with_an_unknown_cost_or_baseline_keeps_it_unknown_and_never_estimates:32",
+    "def test_a_budget_below_the_fee_or_a_contribution_that_is_not_positive_is_said_and_no_return_is_ever_promised:45",
+    "def test_the_deterministic_operation_builds_the_envelope_from_stated_figures_with_no_model_and_the_fee_as_the_customers_expense:60"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_employed_declaration.py",
+   "sha": "b969402041d02ddd",
+   "lines": 46,
+   "symbols": [
+    "def operation_payload_types:22",
+    "def test_each_declared_capability_is_a_declared_operation_that_produces_what_its_inventory_row_names:32",
+    "def test_the_rows_not_yet_declared_are_the_ones_whose_first_phase_needs_an_executor_a_media_step_or_a_build:43"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_experiment_brief.py",
+   "sha": "a24c6d2e1631ef53",
+   "lines": 84,
+   "symbols": [
+    "def observed:24",
+    "def test_the_schema_requires_every_predeclared_part_and_forbids_extras_and_a_non_incremental_metric:36",
+    "def test_a_comparable_improvement_at_the_threshold_within_the_ceiling_is_adopted:52",
+    "def test_a_change_at_the_stop_threshold_or_spend_over_the_ceiling_stops_even_before_the_window_closes:56",
+    "def test_too_few_observations_an_open_window_or_a_small_gain_is_inconclusive_never_adopted:64",
+    "def test_a_different_metric_unit_population_or_window_is_invalid_so_a_better_looking_metric_cannot_be_swapped_in:74"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_measurement_rules.py",
+   "sha": "96209f782bc762c1",
+   "lines": 29,
+   "symbols": [
+    "def entry:6",
+    "def test_counts_of_the_same_window_are_added_and_a_share_is_computed:10",
+    "def test_counts_of_different_windows_are_not_added_and_no_share_is_made_from_them:17",
+    "def test_records_that_name_no_window_at_all_keep_adding_as_before_and_a_single_source_is_unaffected:24"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_offer_acceptance.py",
+   "sha": "f2a9ed15bcc23053",
+   "lines": 32,
+   "symbols": [
+    "def first_offer:21",
+    "def test_the_committed_fixture_carries_what_the_real_skill_produces_now:27"
    ]
   },
   {
@@ -7523,8 +7709,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_skill_ofr.py",
-   "sha": "0a742d86e20860ce",
-   "lines": 308,
+   "sha": "bdc754e723971aa1",
+   "lines": 311,
    "symbols": [
     "def codes:33",
     "def denied:37",
@@ -7532,20 +7718,20 @@
     "def with_terms:50",
     "def offers_withheld:56",
     "def test_operations_declared:61",
-    "def test_unavailable_sources_say_nei:75",
-    "def test_offer_needs_evidence:86",
-    "def test_offer_shape_and_empty_side_effects:107",
-    "def test_prompt_layers_pinned:133",
-    "def test_limit_and_floor_are_owners:143",
-    "def test_terms_have_four_plain_parts:164",
-    "def test_not_ready_without_services_and_prices:177",
-    "def test_no_figure_without_owner_source:196",
-    "def test_offer_24_hour_class_and_successor:212",
-    "def test_discount_claims_held_counsel_not_reviewed:230",
-    "def test_replay_three_offers:250",
-    "def test_replay_owner_picks_and_sets_limit:266",
-    "def test_replay_extra_discount_held:282",
-    "def test_replay_week_4_thin_results:302"
+    "def test_unavailable_sources_say_nei:78",
+    "def test_offer_needs_evidence:89",
+    "def test_offer_shape_and_empty_side_effects:110",
+    "def test_prompt_layers_pinned:136",
+    "def test_limit_and_floor_are_owners:146",
+    "def test_terms_have_four_plain_parts:167",
+    "def test_not_ready_without_services_and_prices:180",
+    "def test_no_figure_without_owner_source:199",
+    "def test_offer_24_hour_class_and_successor:215",
+    "def test_discount_claims_held_counsel_not_reviewed:233",
+    "def test_replay_three_offers:253",
+    "def test_replay_owner_picks_and_sets_limit:269",
+    "def test_replay_extra_discount_held:285",
+    "def test_replay_week_4_thin_results:305"
    ]
   },
   {
@@ -8888,6 +9074,88 @@
     "def test_missing_descriptions_reports_a_skill_that_lacks_either_field:66",
     "def test_a_1_1_block_without_the_new_fields_still_loads_and_a_bad_field_is_refused:75",
     "def test_the_default_registry_still_loads_the_1_2_manifest:88"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_before_after.py",
+   "sha": "04e79f9e12339436",
+   "lines": 72,
+   "symbols": [
+    "def recon:10",
+    "def test_two_comparable_windows_give_a_change_that_cites_both_results:28",
+    "def test_a_different_population_unit_or_window_length_shows_no_number_and_names_why:35",
+    "def test_legacy_results_without_a_window_are_never_comparable_evidence:42",
+    "def test_the_runtime_copy_of_the_rules_equals_the_shared_contract:56",
+    "def test_a_ledger_field_carrying_free_text_never_reaches_a_report_row_and_another_relationships_result_is_dropped_before_it:61"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_calendar_plan.py",
+   "sha": "4281c7b593f8e04f",
+   "lines": 110,
+   "symbols": [
+    "def entry:20",
+    "def test_every_kept_item_carries_an_objective_a_review_and_an_observation_plan:24",
+    "def test_an_item_planned_inside_its_lead_time_is_withheld_with_the_reason_and_a_longer_format_needs_longer:35",
+    "def test_a_crowded_week_keeps_the_earliest_posts_up_to_the_limit_and_names_the_rest:45",
+    "def test_with_no_planning_date_lead_time_is_unchecked_and_says_so_rather_than_passing:56",
+    "def test_a_quarterly_prediction_answers_a_result_only_when_metric_unit_and_population_agree:61",
+    "def test_the_calendar_post_schema_requires_the_plan_so_no_item_lacks_an_objective_a_review_and_an_observation_plan:99"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_economics_envelope.py",
+   "sha": "b38e7a34dd45456f",
+   "lines": 96,
+   "symbols": [
+    "def test_the_fee_is_counted_inside_the_budget_and_never_added_to_it:16",
+    "def test_restaurant_contribution_is_price_less_cost_and_break_even_covers_the_whole_budget_including_the_fee:21",
+    "def test_dental_with_an_unknown_cost_or_baseline_keeps_it_unknown_and_never_estimates:32",
+    "def test_a_budget_below_the_fee_or_a_contribution_that_is_not_positive_is_said_and_no_return_is_ever_promised:45",
+    "def test_the_deterministic_operation_builds_the_envelope_from_stated_figures_with_no_model_and_the_fee_as_the_customers_expense:60"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_employed_declaration.py",
+   "sha": "b969402041d02ddd",
+   "lines": 46,
+   "symbols": [
+    "def operation_payload_types:22",
+    "def test_each_declared_capability_is_a_declared_operation_that_produces_what_its_inventory_row_names:32",
+    "def test_the_rows_not_yet_declared_are_the_ones_whose_first_phase_needs_an_executor_a_media_step_or_a_build:43"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_experiment_brief.py",
+   "sha": "a24c6d2e1631ef53",
+   "lines": 84,
+   "symbols": [
+    "def observed:24",
+    "def test_the_schema_requires_every_predeclared_part_and_forbids_extras_and_a_non_incremental_metric:36",
+    "def test_a_comparable_improvement_at_the_threshold_within_the_ceiling_is_adopted:52",
+    "def test_a_change_at_the_stop_threshold_or_spend_over_the_ceiling_stops_even_before_the_window_closes:56",
+    "def test_too_few_observations_an_open_window_or_a_small_gain_is_inconclusive_never_adopted:64",
+    "def test_a_different_metric_unit_population_or_window_is_invalid_so_a_better_looking_metric_cannot_be_swapped_in:74"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_measurement_rules.py",
+   "sha": "96209f782bc762c1",
+   "lines": 29,
+   "symbols": [
+    "def entry:6",
+    "def test_counts_of_the_same_window_are_added_and_a_share_is_computed:10",
+    "def test_counts_of_different_windows_are_not_added_and_no_share_is_made_from_them:17",
+    "def test_records_that_name_no_window_at_all_keep_adding_as_before_and_a_single_source_is_unaffected:24"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_offer_acceptance.py",
+   "sha": "f2a9ed15bcc23053",
+   "lines": 32,
+   "symbols": [
+    "def first_offer:21",
+    "def test_the_committed_fixture_carries_what_the_real_skill_produces_now:27"
    ]
   },
   {

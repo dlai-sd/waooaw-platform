@@ -1773,52 +1773,52 @@
   },
   {
    "path": "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
-   "sha": "53d92e446bf60781",
-   "lines": 456,
+   "sha": "caa5f4c7b198390b",
+   "lines": 458,
    "symbols": [
     "class AgentDeclaredAlertOptions:13",
     "class AlertDeclarationException:17",
     "record DeclareAlertContext:22",
-    "record DeclareAlertRequest:28",
-    "record DeclareAlertResult:42",
-    "class AlertDeclarationParser:54",
-    "class AlertDeliveryEvents:204",
-    "class AgentDeclaredAlertService:225"
+    "record DeclareAlertRequest:29",
+    "record DeclareAlertResult:43",
+    "class AlertDeclarationParser:55",
+    "class AlertDeliveryEvents:205",
+    "class AgentDeclaredAlertService:226"
    ]
   },
   {
    "path": "src/business-platform/Services/Alerts/AlertBodyComposer.cs",
-   "sha": "8be99d472d9cc608",
-   "lines": 226,
+   "sha": "ac877d3ff3c19f20",
+   "lines": 238,
    "symbols": [
     "record AlertBodyItem:9",
     "record AlertBodyInput:13",
-    "record AlertBody:20",
-    "class AlertBodyComposer:34"
+    "record AlertBody:21",
+    "class AlertBodyComposer:35"
    ]
   },
   {
    "path": "src/business-platform/Services/Alerts/AlertPolicy.cs",
-   "sha": "bf6bf4335a6dd79d",
-   "lines": 366,
+   "sha": "2647f9ceddd42f44",
+   "lines": 381,
    "symbols": [
     "class AlertClasses:7",
     "class AlertSources:36",
     "class AlertSignals:66",
-    "record DeclaredSignalRule:77",
-    "class AlertChannels:78",
-    "record EscalationStep:85",
-    "record AlertClassRule:87",
-    "record AlertEvent:98",
-    "class WhatsAppDecisions:111",
-    "record DeliveryFacts:128",
-    "class AlertPolicy:142"
+    "record DeclaredSignalRule:78",
+    "class AlertChannels:79",
+    "record EscalationStep:86",
+    "record AlertClassRule:88",
+    "record AlertEvent:99",
+    "class WhatsAppDecisions:112",
+    "record DeliveryFacts:129",
+    "class AlertPolicy:143"
    ]
   },
   {
    "path": "src/business-platform/Services/Alerts/AlertPolicyService.cs",
-   "sha": "41fc1cffeec60a3b",
-   "lines": 319,
+   "sha": "2be1c01adcb0a19c",
+   "lines": 320,
    "symbols": [
     "class AlertDeliveryOptions:13",
     "enum AllowanceOutcome:20",
@@ -1846,9 +1846,19 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Alerts/CorrectionDelivery.cs",
+   "sha": "4c7fc7589ab8f215",
+   "lines": 131,
+   "symbols": [
+    "class CorrectionDeliverySwitches:11",
+    "class ScopedCorrectionAlertSink:27",
+    "class CorrectionDeliveryHostedService:92"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Alerts/GoalEngagement.cs",
-   "sha": "983003449b8d9a4e",
-   "lines": 250,
+   "sha": "352fcf7a135bd8e8",
+   "lines": 251,
    "symbols": [
     "class EngagementSwitches:12",
     "record GoalEngagementDeclaration:29",
@@ -2474,8 +2484,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/OwnerStatementRecorder.cs",
-   "sha": "65a0879b866a8f7f",
-   "lines": 157,
+   "sha": "7a72787711626a9b",
+   "lines": 223,
    "symbols": [
     "interface IOwnerStatementRecorder:11",
     "class OwnerStatementRecorder:33"
@@ -2515,8 +2525,8 @@
   },
   {
    "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
-   "sha": "66e236a1479c9296",
-   "lines": 72,
+   "sha": "38afe0137ed192e6",
+   "lines": 84,
    "symbols": [
     "class Wc213BRegistration:8"
    ]
@@ -2878,13 +2888,13 @@
   },
   {
    "path": "src/business-platform/Services/CustomerAlertService.cs",
-   "sha": "104503d15b6bc3b2",
-   "lines": 221,
+   "sha": "9959c0afcd08c745",
+   "lines": 230,
    "symbols": [
     "record CustomerAlertPage:10",
     "class CustomerAlertConflictException:12",
     "class CustomerAlertService:14",
-    "class AlertNotMutableException:219"
+    "class AlertNotMutableException:228"
    ]
   },
   {
@@ -4009,20 +4019,37 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Ledger/CorrectionDisclosure.cs",
+   "sha": "90152196e566ca79",
+   "lines": 259,
+   "symbols": [
+    "record CorrectionDisclosure:9",
+    "record CorrectionAttempt:20",
+    "class CorrectionOutcomes:27",
+    "record CorrectionDelivery:36",
+    "record PendingCorrection:51",
+    "interface ICorrectionObligationDirectory:58",
+    "interface ICorrectionNoticeSink:69",
+    "class PostgresCorrectionDirectory:79",
+    "class CorrectionNotice:112",
+    "class CorrectionDisclosureService:174"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
-   "sha": "f2cf1911fe783f5e",
-   "lines": 589,
+   "sha": "1ded49679a4a2646",
+   "lines": 997,
    "symbols": [
     "record LedgerOptions:15",
-    "interface IGoalBaselineSource:18",
-    "class OperationGoalBaselineSource:27",
-    "class ImprovementLedgerService:108"
+    "interface IGoalBaselineSource:22",
+    "class OperationGoalBaselineSource:31",
+    "class ImprovementLedgerService:112"
    ]
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerModels.cs",
-   "sha": "deeee672f01044d7",
-   "lines": 220,
+   "sha": "b22fcfa972a2a06b",
+   "lines": 296,
    "symbols": [
     "class LedgerErrors:9",
     "class ResultDerivations:24",
@@ -4030,31 +4057,53 @@
     "record ResultRecord:46",
     "record ReconciliationRecord:62",
     "record LessonRecord:71",
-    "record BenchmarkRow:81",
-    "record PredictionInput:95",
-    "record LessonInput:108",
-    "record ResultInput:118",
-    "record ResultOutcome:132",
-    "record LedgerContextReconciliation:140",
-    "record LedgerCalibration:164",
-    "record LedgerContext:168",
-    "record ScoreHave:175",
-    "record ScoreNeed:177",
-    "record ImprovementScore:181",
-    "record GoalBaseline:195",
-    "record OwnHistory:205",
-    "record BenchmarkView:209",
-    "class LedgerException:215"
+    "record LearningConsentEvent:84",
+    "record BenchmarkRow:90",
+    "record PredictionInput:104",
+    "record LessonInput:118",
+    "record ResultInput:129",
+    "record ResultOutcome:144",
+    "record MatchIdentity:158",
+    "record ChainLink:170",
+    "record GovernedComparison:179",
+    "record ComparisonApprover:188",
+    "interface IGovernedComparisonSource:194",
+    "record LedgerContextReconciliation:199",
+    "record LedgerCalibration:240",
+    "record LedgerContext:244",
+    "record ScoreHave:251",
+    "record ScoreNeed:253",
+    "record ImprovementScore:257",
+    "record GoalBaseline:271",
+    "record OwnHistory:281",
+    "record BenchmarkView:285",
+    "class LedgerException:291"
    ]
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerStores.cs",
-   "sha": "6d62c1c626948a61",
-   "lines": 521,
+   "sha": "7220221fd9d719c7",
+   "lines": 1628,
    "symbols": [
     "interface ILedgerStore:15",
-    "class InMemoryLedgerStore:50",
-    "class PostgresLedgerStore:183"
+    "class InMemoryLedgerStore:160",
+    "class PostgresLedgerStore:674"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/LedgerTurnCitationRecorder.cs",
+   "sha": "b0b508354055313b",
+   "lines": 71,
+   "symbols": [
+    "class LedgerTurnCitationRecorder:17"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/MatchRules.cs",
+   "sha": "5b8942ea1c0ec853",
+   "lines": 95,
+   "symbols": [
+    "class MatchRules:11"
    ]
   },
   {
@@ -4625,6 +4674,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Policy/Checks/RestrictionsFactsCheck.cs",
+   "sha": "0c31498f346dbf5c",
+   "lines": 314,
+   "symbols": [
+    "class RestrictionsFactsCheck:21"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Policy/Checks/ReviewFairAskCheck.cs",
    "sha": "08b42b2172cfc73f",
    "lines": 130,
@@ -4653,10 +4710,10 @@
   },
   {
    "path": "src/business-platform/Services/Policy/Checks/Wc216P1Registration.cs",
-   "sha": "051f91e1c62116d6",
-   "lines": 45,
+   "sha": "e49e8012c91bb4e2",
+   "lines": 55,
    "symbols": [
-    "class Wc216P1Registration:15"
+    "class Wc216P1Registration:16"
    ]
   },
   {
@@ -4676,11 +4733,14 @@
   },
   {
    "path": "src/business-platform/Services/Policy/PolicyCheckService.cs",
-   "sha": "4938885843bc4a71",
-   "lines": 44,
+   "sha": "9d7b9b7258a627bc",
+   "lines": 71,
    "symbols": [
     "record PolicyCheckResult:10",
-    "interface IPolicyCheckService:32"
+    "record ApprovalPolicyVerdict:38",
+    "interface IApprovalPolicyRecheck:42",
+    "class NoApprovalPolicyRecheck:52",
+    "interface IPolicyCheckService:59"
    ]
   },
   {
@@ -4709,8 +4769,8 @@
   },
   {
    "path": "src/business-platform/Services/Policy/PolicyEngine.cs",
-   "sha": "a3bf58bb1353765f",
-   "lines": 578,
+   "sha": "e85e161f09f38115",
+   "lines": 614,
    "symbols": [
     "class PolicyCodes:10",
     "record PolicyOptions:48",
@@ -4770,8 +4830,8 @@
   },
   {
    "path": "src/business-platform/Services/Policy/Wc216P2Registration.cs",
-   "sha": "5df8c26b5df88e77",
-   "lines": 64,
+   "sha": "3b80ce8afcca3ff6",
+   "lines": 68,
    "symbols": [
     "class Wc216P2Registration:17"
    ]
@@ -5455,17 +5515,17 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
-   "sha": "382a54e03496a948",
-   "lines": 419,
+   "sha": "cff6c4072c1a5bc2",
+   "lines": 466,
    "symbols": [
-    "class DecisionKinds:10",
-    "record ScopeBinding:23",
-    "record DecisionView:29",
-    "record ApprovalExpiryPolicy:45",
-    "record ArtifactDecisionState:51",
-    "interface IDecisionSpaceVersions:62",
-    "class WorkspaceDecisionSpaceVersions:66",
-    "class RealWorkDecisionService:73"
+    "class DecisionKinds:11",
+    "record ScopeBinding:24",
+    "record DecisionView:30",
+    "record ApprovalExpiryPolicy:46",
+    "record ArtifactDecisionState:52",
+    "interface IDecisionSpaceVersions:63",
+    "class WorkspaceDecisionSpaceVersions:67",
+    "class RealWorkDecisionService:74"
    ]
   },
   {
@@ -6152,22 +6212,23 @@
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerRegistration.cs",
-   "sha": "d6558df0420264e1",
-   "lines": 37,
+   "sha": "c900c25284a549f0",
+   "lines": 38,
    "symbols": [
     "class TrialPlannerRegistration:8"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerService.cs",
-   "sha": "2f53813baff50209",
-   "lines": 297,
+   "sha": "f1da3de1766115fd",
+   "lines": 322,
    "symbols": [
     "class TrialPlannerException:9",
     "class TrialPlannerOps:14",
     "record TrialPlannerCall:29",
     "class TrialPlannerParser:44",
-    "class TrialPlannerService:217"
+    "interface ITurnCitationRecorder:217",
+    "class TrialPlannerService:231"
    ]
   },
   {
@@ -9355,8 +9416,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Policy/Checks/Wc216P1RegistrationTests.cs",
-   "sha": "972bfa6bc025591f",
-   "lines": 128,
+   "sha": "2869e26c94fbcc67",
+   "lines": 135,
    "symbols": [
     "class Wc216P1RegistrationTests:13"
    ]
@@ -10277,8 +10338,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
-   "sha": "b02f11974d4df2d7",
-   "lines": 1099,
+   "sha": "58fe65a5550a5df1",
+   "lines": 1096,
    "symbols": [
     "class Wc225EmployedPassTests:14"
    ]
@@ -10521,11 +10582,11 @@
   },
   {
    "path": "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
-   "sha": "9a6e4c207ffffdc3",
-   "lines": 641,
+   "sha": "558564d8fff1102e",
+   "lines": 645,
    "symbols": [
     "class WC213MemoryDatabase:17",
-    "class WC213MemoryPostgresTests:97"
+    "class WC213MemoryPostgresTests:101"
    ]
   },
   {
@@ -10786,10 +10847,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc227OwnerMemoryAndReadinessTests.cs",
-   "sha": "c124d8414c92af2c",
-   "lines": 380,
+   "sha": "a9c99b4789164f75",
+   "lines": 671,
    "symbols": [
-    "class Wc227OwnerMemoryAndReadinessTests:12"
+    "class Wc227OwnerMemoryAndReadinessTests:13"
    ]
   },
   {
@@ -10810,7 +10871,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc228GoalLinkageTests.cs",
-   "sha": "781b6f8b71d44d60",
+   "sha": "86cc46fc8afbd2ed",
    "lines": 584,
    "symbols": [
     "class Wc228GoalLinkageTests:12"
@@ -10878,6 +10939,55 @@
    "lines": 216,
    "symbols": [
     "class Wc227ReservationLifecycleTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229ApprovalRecheckTests.cs",
+   "sha": "9e8e0706319ca0c3",
+   "lines": 147,
+   "symbols": [
+    "class Wc229ApprovalRecheckTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229LiveFigureLifecycleTests.cs",
+   "sha": "ec3bec05c9ca687b",
+   "lines": 142,
+   "symbols": [
+    "class Wc229LiveFigureLifecycleTests:22"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229OfferAcceptanceTests.cs",
+   "sha": "6a122f2ff8adeea9",
+   "lines": 232,
+   "symbols": [
+    "class Wc229OfferAcceptanceTests:28"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229RestrictionsFactsCheckTests.cs",
+   "sha": "8cf257260ad878c6",
+   "lines": 233,
+   "symbols": [
+    "class Wc229RestrictionsFactsCheckTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc231LessonStorageTests.cs",
+   "sha": "a616525ccc2374e9",
+   "lines": 497,
+   "symbols": [
+    "class Wc231Database:11",
+    "class Wc231LessonStorageTests:86"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc231MatchingAndChainTests.cs",
+   "sha": "ba37e3394f39b40b",
+   "lines": 864,
+   "symbols": [
+    "class Wc231MatchingAndChainTests:11"
    ]
   },
   {
