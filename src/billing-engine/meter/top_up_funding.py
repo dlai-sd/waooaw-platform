@@ -32,10 +32,10 @@ _PENDING = ("HELD_EXPOSURE", "GATED_CROSS_PERIOD")
 
 @dataclass(frozen=True)
 class TopUpFunding:
-    """The funded part of a reservation: which lot and how many of its units are earmarked."""
+    """The funded part of a reservation: which lot. A lot unit is a weighted WORK_CAPACITY unit, identical to the component's unit, so the reservation's own maximum units are what
+    is earmarked and the settlement's actual units are what is consumed; no conversion exists (G-31.1, ratified)."""
 
     lot_id: UUID
-    reserved_units: int
 
 
 class TopUpFundingError(ValueError):
@@ -80,17 +80,23 @@ async def _open_earmarked_units(session: AsyncSession, lot_id: UUID) -> int:
 
 
 async def fund_reservation(
-    session: AsyncSession, tenant_id: UUID, relationship_id: UUID, reservation_id: UUID, funding: TopUpFunding, now: datetime
+    session: AsyncSession,
+    tenant_id: UUID,
+    relationship_id: UUID,
+    reservation_id: UUID,
+    funding: TopUpFunding,
+    reserved_units: int,
+    now: datetime,
 ) -> None:
     """Earmark the funded units in the reservation's period, in the reserve transaction. Refused when the lot is not the relationship's, is closed, or has fewer units left than
     the units already consumed, refunded and earmarked leave; a period with no cap is refused, never unlimited."""
     lots = await TopUpLotStore(session).load(tenant_id, relationship_id)
     lot = lots.get(str(funding.lot_id))
     period = await _cap_period(session, tenant_id, relationship_id, now)
-    if lot is None or lot.closed or period is None or funding.reserved_units <= 0:
+    if lot is None or lot.closed or period is None or reserved_units <= 0:
         raise TopUpFundingError(LOT_UNAVAILABLE)
     free = lot.units - lot.consumed_units - lot.refunded_units - await _open_earmarked_units(session, funding.lot_id)
-    if funding.reserved_units > free:
+    if reserved_units > free:
         raise TopUpFundingError(LOT_UNAVAILABLE)
     await session.execute(
         text(
@@ -103,12 +109,12 @@ async def fund_reservation(
             "tenant": str(tenant_id),
             "relationship": str(relationship_id),
             "lot": str(funding.lot_id),
-            "units": funding.reserved_units,
+            "units": reserved_units,
             "start": period.start,
             "end": period.end,
         },
     )
-    await write_earmark(session, tenant_id, relationship_id, reservation_id, period, lot, funding.reserved_units)
+    await write_earmark(session, tenant_id, relationship_id, reservation_id, period, lot, reserved_units)
 
 
 async def _funding(session: AsyncSession, reservation_id: UUID):  # noqa: ANN202
@@ -140,8 +146,8 @@ async def settle_funded(
     funding = await _funding(session, reservation_id)
     if funding is None:
         return None
-    if consumed_units < 0 or consumed_units > int(funding["reserved_units"]):
-        raise TopUpFundingError(CONSUMPTION_REQUIRED)
+    # the lot funds at most what was earmarked; an overrun beyond it is not the lot's and stays a platform-borne cost
+    consumed_units = max(0, min(consumed_units, int(funding["reserved_units"])))
     period = await _cap_period(session, funding["tenant_id"], funding["relationship_id"], now)
     if period is None:
         raise TopUpFundingError(LOT_UNAVAILABLE)
@@ -157,9 +163,10 @@ async def _attempt(session: AsyncSession, funding, settlement_event_id: str, con
     store = TopUpLotStore(session)
     lot: Lot = (await store.load(tenant_id, relationship_id))[str(funding["lot_id"])]
     reserved = Period(funding["reserved_period_start"], funding["reserved_period_end"])
-    outcome = await settle_earmark(
+    result = await settle_earmark(
         session, tenant_id, relationship_id, reservation_id, reserved, settled, lot, settlement_event_id, consumed_units
     )
+    outcome = result.outcome
     if outcome == "APPLIED" and consumed_units:
         await store.consume(UUID(str(funding["lot_id"])), settlement_event_id, consumed_units)
     attempt = int(
@@ -175,13 +182,14 @@ async def _attempt(session: AsyncSession, funding, settlement_event_id: str, con
     await session.execute(
         text(
             """INSERT INTO business.offering_topup_cap_steps
-               (reservation_id,attempt,outcome,settlement_event_id,consumed_units,settled_period_start,settled_period_end)
-               VALUES (:reservation,:attempt,:outcome,:event,:units,:start,:end)"""
+               (reservation_id,attempt,outcome,settlement_event_id,consumed_units,settled_period_start,settled_period_end,retained_paise)
+               VALUES (:reservation,:attempt,:outcome,:event,:units,:start,:end,:retained)"""
         ),
         {
             "reservation": str(reservation_id),
             "attempt": attempt,
             "outcome": outcome,
+            "retained": result.retained_paise,
             "event": settlement_event_id,
             "units": consumed_units,
             "start": settled.start,

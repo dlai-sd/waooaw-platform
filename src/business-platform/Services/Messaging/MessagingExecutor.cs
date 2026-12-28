@@ -646,7 +646,7 @@ public sealed class MessagingExecutor(
                 request.TenantId,
                 request.RelationshipId,
                 request.ArtifactDigest,
-                sent.ProviderRef ?? intent.IntentId.ToString("N"),
+                "accepted:" + (sent.ProviderRef ?? intent.IntentId.ToString("N")),
                 ct
             );
         return await FinishAsync(intent, PublicationStates.Published, null, sent.ProviderRef, ct);

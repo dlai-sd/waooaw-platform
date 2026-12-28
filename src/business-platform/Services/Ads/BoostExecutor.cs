@@ -50,7 +50,8 @@ public sealed class BoostExecutor(
     IAdsAlerts alerts,
     AdsOptions options,
     TimeProvider clock,
-    ILogger<BoostExecutor>? logger = null
+    ILogger<BoostExecutor>? logger = null,
+    Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder? executions = null
 ) : IAdsConnection
 {
     private static readonly string[] Operations =
@@ -828,6 +829,20 @@ public sealed class BoostExecutor(
             },
             ct
         );
+        // A campaign the provider confirmed is running is the approved work actually executed: provider-confirmed activation, not delivery or any business outcome.
+        if (
+            executions is not null
+            && state == PublicationStates.Published
+            && campaign.State == AdsCampaignStates.Active
+            && campaign.ProviderCampaignRef is { } providerRef
+        )
+            await executions.RecordByDigestAsync(
+                campaign.TenantId,
+                campaign.RelationshipId,
+                campaign.ArtifactDigest,
+                "activated:" + providerRef,
+                ct
+            );
         logger?.LogInformation(
             "Ads operation {Operation} ended in state {State} with code {Code}.",
             intent.Operation,

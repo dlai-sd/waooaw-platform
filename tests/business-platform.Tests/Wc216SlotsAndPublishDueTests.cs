@@ -24,7 +24,7 @@ public sealed class Wc216SlotsAndPublishDueTests
 {
     private static readonly Guid Tenant = Harness.Tenant;
     private static readonly Guid Relationship = Harness.Relationship;
-    private static readonly DateOnly SlotDay = new(2026, 12, 5);
+    private static readonly DateOnly SlotDay = new(2026, 12, 1); // the harness clock's own date: the slot's window is open
 
     private sealed class RecordingGateway : IRelationshipConstitutionalGateway
     {
@@ -514,6 +514,31 @@ public sealed class Wc216SlotsAndPublishDueTests
     }
 
     [Fact]
+    public async Task PublishDueDispatchesNothingBeforeTheSlotsDateAndOnItsDateItPublishes()
+    {
+        var (harness, _, operation) = await ReadyAsync();
+        var content = await ApprovedAsync(harness, operation, "c1");
+        await operation.SetPublishAuthorityAsync(harness.Caller, true, CancellationToken.None);
+        var slot = await PlanAsync(operation, content, SlotDay.AddDays(1));
+        await operation.ConfirmScopeAsync(
+            harness.Caller,
+            slot.ItemId,
+            null,
+            CancellationToken.None
+        );
+
+        var early = await DueAsync(operation, slot.ItemId, content.ApprovedVersionNo);
+
+        Assert.Equal(PublishDueResult.Refused, early.State);
+        Assert.Equal(PublishDueCodes.NotDue, early.Code);
+        Assert.Empty(harness.Connections.Messages); // no one-day tolerance: the exact date comparison the schedule was accepted under
+
+        harness.Clock.Value = harness.Clock.Value.AddDays(1);
+        var onTheDay = await DueAsync(operation, slot.ItemId, content.ApprovedVersionNo);
+        Assert.NotEqual(PublishDueCodes.NotDue, onTheDay.Code);
+    }
+
+    [Fact]
     public async Task PublishDueNamedByTheApprovedItemFindsItsOneSlotAndASlotMovedOutOfTheConfirmedDayIsRefused()
     {
         var (harness, _, operation) = await ReadyAsync();
@@ -546,7 +571,7 @@ public sealed class Wc216SlotsAndPublishDueTests
         );
         var back = await DueAsync(operation, content.ItemId, content.ApprovedVersionNo);
 
-        Assert.Equal(PublishDueCodes.ScopeTargetChanged, moved.Code);
+        Assert.Equal(PublishDueCodes.NotDue, moved.Code); // moved to a later day: its window is not open yet (G-34)
         Assert.Equal(PublishDueResult.Published, back.State);
         Assert.Single(harness.Connections.Messages);
     }

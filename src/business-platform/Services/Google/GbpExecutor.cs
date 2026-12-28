@@ -433,7 +433,7 @@ public sealed class GbpExecutor(
                 d.Request.TenantId,
                 d.Request.RelationshipId,
                 d.Request.ArtifactDigest,
-                next.ReceiptDigest ?? next.IntentId.ToString("N"),
+                "verified:" + (next.ReceiptDigest ?? next.IntentId.ToString("N")),
                 ct
             );
         return ReceiptOf(next);

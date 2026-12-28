@@ -25,6 +25,7 @@ and replaceable per call. Nothing here names a profession, a metric or a channel
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -72,6 +73,38 @@ class LearningRules:
     context_required: bool
     execution_required: bool
     status: str
+    context_definitions: tuple[ContextDefinition, ...] = ()
+
+
+@dataclass(frozen=True)
+class ContextDefinition:
+    """What makes two applications of one kind of assessment comparable (G-33): the governed facts that must be known, in which provenance, and how fresh. Declared as data by the rule
+    owner; the platform names no fact of its own."""
+
+    definition_id: str
+    version: int
+    fact_keys: tuple[str, ...]
+    governed_provenance: frozenset[str]
+    max_age_days: int
+
+
+def _definition(raw: Any) -> ContextDefinition:
+    try:
+        keys = tuple(str(key) for key in raw["factKeys"])
+        provenance = frozenset(str(item) for item in raw["governedProvenance"])
+        found = ContextDefinition(str(raw["definitionId"]), int(raw["version"]), keys, provenance, int(raw["maxAgeDays"]))
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("CONTEXT_DEFINITION_INVALID") from error
+    if (
+        not found.definition_id
+        or found.version < 1
+        or not keys
+        or not provenance
+        or found.max_age_days < 1
+        or len(set(keys)) != len(keys)
+    ):
+        raise ValueError("CONTEXT_DEFINITION_INVALID")
+    return found
 
 
 def load_rules(path: Path | None = None) -> LearningRules:
@@ -87,10 +120,35 @@ def load_rules(path: Path | None = None) -> LearningRules:
         bool(improvement["contextRequired"]),
         bool(improvement["executionRequired"]),
         str(raw["status"]),
+        tuple(_definition(item) for item in raw.get("contextDefinitions", [])),
     )
     if min(rules.min_association, rules.min_causal, rules.min_later_outcomes, rules.min_baseline_history) < 1:
         raise ValueError("RULE_OUT_OF_RANGE")
     return rules
+
+
+def context_identity(rules: LearningRules, definition_id: str, facts: Sequence[Mapping[str, Any]], now: datetime) -> str | None:
+    """The context identity of one application or outcome under a declared definition, or None when it cannot be known. Every required fact must be present, in a governed
+    provenance, within the definition's age, and not contradicted by another governed value; otherwise the context is unknown, and an unknown context never compares equal (the
+    assessment is then INCONCLUSIVE). The definition's id and version are part of the identity, so a changed definition never matches an older one."""
+    definition = next((item for item in rules.context_definitions if item.definition_id == definition_id), None)
+    if definition is None:
+        return None
+    parts: list[str] = []
+    for key in definition.fact_keys:
+        values: set[str] = set()
+        for fact in facts:
+            if fact.get("key") != key or fact.get("provenance") not in definition.governed_provenance:
+                continue
+            observed = _moment(fact.get("observedAt"))
+            if observed is None or (now - observed).days > definition.max_age_days or observed > now:
+                continue
+            values.add(json.dumps(fact.get("value"), sort_keys=True, separators=(",", ":")))
+        if len(values) != 1:
+            return None
+        parts.append(f"{key}={next(iter(values))}")
+    digest = hashlib.sha256(f"{definition.definition_id}@{definition.version}|{'|'.join(parts)}".encode()).hexdigest()
+    return f"ctx:{definition.definition_id}@{definition.version}:{digest[:32]}"
 
 
 # Improvement

@@ -3632,6 +3632,14 @@ public sealed class AgentOperationService(
                     AgentOperationCodes.NotApproved,
                     "This post changed after it was approved."
                 );
+            // The slot's authorised window opens on its date, the same date comparison the schedule itself was accepted under: nothing is dispatched before it (G-34). Nothing here
+            // changes what happens after it: approval validity and the reconciliation of a late dispatch stay exactly as they were.
+            if (slot.StartDate is { } opens && Today < opens)
+                throw new AgentOperationException(
+                    409,
+                    AgentOperationCodes.SlotNotDue,
+                    "This post is not due yet, so nothing was published."
+                );
             var published = await PublishCoreAsync(caller, slot.ItemId, true, ct);
             return new PublishDueResult(
                 PublishDueResult.Published,

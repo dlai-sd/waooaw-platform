@@ -13,5 +13,7 @@
     "minBaselineHistory": 2,
     "contextRequired": true,
     "executionRequired": true
-  }
+  },
+  "contextDefinitions": [],
+  "contextDefinitionsNote": "Versioned, assessment-specific definitions of what makes two applications comparable (G-33, ratified 2026-12-28). Each is declared by the rule owner as data: {definitionId, version, factKeys, governedProvenance, maxAgeDays}. None is declared yet, so every context is unknown and every assessment that requires one is INCONCLUSIVE; nothing is assumed in its place."
 }

@@ -19,7 +19,11 @@ from test_wc212_credit_guard_postgres import identity, seed
 from test_wc229_period_cost_cap_postgres import ENFORCED, cap, world  # noqa: F401
 
 pytestmark = pytest.mark.integration
-FUNDED = SimpleNamespace(**{**vars(ENFORCED), "TOPUP_FUNDING_ENABLED": True})
+
+
+def _funded(row: dict) -> SimpleNamespace:
+    # the one component of the seed is declared as WORK_CAPACITY: a lot funds nothing else (G-31.1)
+    return SimpleNamespace(**{**vars(ENFORCED), "TOPUP_FUNDING_ENABLED": True, "TOPUP_CAPACITY_COMPONENT_IDS": row["component"]})
 
 
 async def _lot(sessions, row: dict):
@@ -60,14 +64,14 @@ def test_a_funded_settlement_nets_to_the_cap_increment_and_replays_to_nothing(wo
         row = await seed(sessions, granted=50)
         await cap(sessions, row, 500)
         lot_id = await _lot(sessions, row)
-        service = OfferingAllowanceService(sessions, FUNDED)
+        service = OfferingAllowanceService(sessions, _funded(row))
         who = identity(row, units_digest="a" * 64)
-        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
+        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id))
         assert await _cap_total(sessions, row) == 500 + 120  # the earmark: 40 percent of 10,000 * 3 // 100
         evidence = uuid4()
-        await service.settle(who, receipt.reservation_id, 3, evidence, top_up_consumed_units=3)
+        await service.settle(who, receipt.reservation_id, 3, evidence)
         assert await _cap_total(sessions, row) == 500 + 120  # reversed, then recognised once: the same increment, never twice
-        await service.settle(who, receipt.reservation_id, 3, evidence, top_up_consumed_units=3)
+        await service.settle(who, receipt.reservation_id, 3, evidence)
         assert await _cap_total(sessions, row) == 500 + 120
         await engine.dispose()
 
@@ -84,9 +88,9 @@ def test_a_release_gives_the_whole_earmark_back_and_consumes_nothing(world) -> N
         row = await seed(sessions, granted=50)
         await cap(sessions, row, 500)
         lot_id = await _lot(sessions, row)
-        service = OfferingAllowanceService(sessions, FUNDED)
+        service = OfferingAllowanceService(sessions, _funded(row))
         who = identity(row, units_digest="b" * 64)
-        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
+        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id))
         await service.release(who, receipt.reservation_id, uuid4())
         assert await _cap_total(sessions, row) == 500
         await engine.dispose()
@@ -94,7 +98,7 @@ def test_a_release_gives_the_whole_earmark_back_and_consumes_nothing(world) -> N
     asyncio.run(run())
 
 
-def test_a_funded_settlement_without_the_stated_lot_units_is_refused_and_a_closed_or_short_lot_cannot_fund(world) -> None:  # noqa: F811
+def test_a_lot_funds_only_a_declared_capacity_component_and_never_more_than_it_has_left(world) -> None:  # noqa: F811
     from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
     from meter.top_up_funding import TopUpFunding
 
@@ -102,18 +106,19 @@ def test_a_funded_settlement_without_the_stated_lot_units_is_refused_and_a_close
 
     async def run() -> None:
         row = await seed(sessions, granted=50)
-        await cap(sessions, row, 500)
+        await cap(sessions, row, 20_000)
         lot_id = await _lot(sessions, row)
-        service = OfferingAllowanceService(sessions, FUNDED)
-        who = identity(row, units_digest="c" * 64)
-        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
-        with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_CONSUMPTION_REQUIRED"):
-            await service.settle(who, receipt.reservation_id, 3, uuid4())
+        service = OfferingAllowanceService(sessions, _funded(row))
         with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_UNAVAILABLE"):
-            await service.reserve(identity(row, units_digest="d" * 64), 1, top_up=TopUpFunding(lot_id, 1000))
+            await service.reserve(identity(row, units_digest="d" * 64), 101, top_up=TopUpFunding(lot_id))  # the lot has 100 units
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_COMPONENT_NOT_CAPACITY"):
+            undeclared = SimpleNamespace(**{**vars(ENFORCED), "TOPUP_FUNDING_ENABLED": True})
+            await OfferingAllowanceService(sessions, undeclared).reserve(
+                identity(row, units_digest="f" * 64), 1, top_up=TopUpFunding(lot_id)
+            )
         with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_NOT_ENABLED"):
             await OfferingAllowanceService(sessions, ENFORCED).reserve(
-                identity(row, units_digest="e" * 64), 1, top_up=TopUpFunding(lot_id, 1)
+                identity(row, units_digest="e" * 64), 1, top_up=TopUpFunding(lot_id)
             )
         await engine.dispose()
 

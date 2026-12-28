@@ -569,7 +569,7 @@ public sealed class PublicationService(
                 request.TenantId,
                 request.RelationshipId,
                 context.ArtifactId,
-                published.ReceiptDigest ?? published.IntentId.ToString("N"),
+                "verified:" + (published.ReceiptDigest ?? published.IntentId.ToString("N")),
                 ct
             );
         return OutcomeOf(published);

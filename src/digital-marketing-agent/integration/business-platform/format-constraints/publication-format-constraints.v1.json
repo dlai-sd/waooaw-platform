@@ -63,12 +63,28 @@
           "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/messaging-api"
         ],
         "finding": "the guides state no numeric limit; the Send API reference page could not be read as text; not treated as unlimited"
+      },
+      {
+        "channel": "Facebook page post text (message)",
+        "sources": [
+          "https://developers.facebook.com/documentation/pages-api/posts"
+        ],
+        "finding": "the Pages API posts guide states no numeric limit for message; not treated as unlimited"
+      },
+      {
+        "channel": "Meta advertising creative text",
+        "sources": [
+          "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-creative"
+        ],
+        "finding": "the reference page states no numeric limit and defers sizes to the Ads Guide, which was not read; not treated as unlimited"
       }
     ],
-    "notReviewed": [
-      "Facebook page post text",
-      "email",
-      "advertising creative"
+    "notReviewed": [],
+    "notApplicable": [
+      {
+        "channel": "email",
+        "finding": "no email provider is configured (UnconfiguredEmailProviderClient), so there is no provider constraint to verify; the engine's own subject bound (998, the RFC 5322 line limit) is separate"
+      }
     ]
   }
 }

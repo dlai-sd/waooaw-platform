@@ -33,6 +33,42 @@ Outcome = Literal["APPLIED", "REPLAY", "HELD_EXPOSURE", "GATED_CROSS_PERIOD", "N
 
 
 @dataclass(frozen=True)
+class SettleResult:
+    """The outcome of one settlement step and, for Option C, the part of the earmark the reservation period keeps (accounted apart from recognised revenue)."""
+
+    outcome: Outcome
+    retained_paise: int = 0
+
+
+@dataclass(frozen=True)
+class Plan:
+    reversal: int  # taken out of the reservation period (positive amount)
+    recognition: int  # cap increment written in the settlement period
+    retained: int  # earmark left in the reservation period
+
+
+def plan_same_period(earmark: int, held: int, incurred: int, unresolved: int, increment: int) -> Plan | Outcome:
+    """Reservation and settlement in one period: the earmark is reversed in full and the increment recognised, so the period total is unchanged; it must still cover its cost."""
+    if held - earmark + increment < incurred + unresolved:
+        return "GATED_CROSS_PERIOD" if held - earmark + increment < incurred else "HELD_EXPOSURE"
+    return Plan(earmark, increment, 0)
+
+
+def plan_cross_period(earmark: int, held: int, incurred: int, unresolved: int, increment: int) -> Plan | Outcome:
+    """Option C (G-31.2, ratified): reverse in the reservation period only what keeps it covered; what it keeps is recognised there as retained earmark and is deducted from the
+    increment recognised in the settlement period, so the work's total cap is the authorised increment once. The unused part of the earmark is never recognised, so it is always
+    released; if keeping the period covered would need more than the authorised increment, nothing is written and the step stays held."""
+    need = incurred + unresolved
+    allowed = max(held - need, 0)
+    if allowed >= earmark:
+        return Plan(earmark, increment, 0)
+    release_at_least = max(earmark - increment, 0)
+    if allowed < release_at_least:
+        return "GATED_CROSS_PERIOD" if held - release_at_least < incurred else "HELD_EXPOSURE"
+    return Plan(allowed, increment - (earmark - allowed), earmark - allowed)
+
+
+@dataclass(frozen=True)
 class Period:
     start: datetime
     end: datetime
@@ -104,7 +140,7 @@ async def settle_earmark(
     lot: Lot,
     settlement_event_id: str,
     consumed_units: int,
-) -> Outcome:
+) -> SettleResult:
     """Reverse the reservation's earmark in its own period and recognise what was consumed in the settlement period, as one step.
 
     The lot is applied once by event, so a replay recognises nothing and writes nothing. `consumed_units` of 0 is a release: the earmark is reversed and nothing is
@@ -112,7 +148,7 @@ async def settle_earmark(
     await _lock(session, tenant_id, relationship_id, reserved_period, settled_period)
     earmark = await _earmark_paise(session, tenant_id, reservation_id)
     if earmark is None:
-        return "NO_EARMARK"
+        return SettleResult("NO_EARMARK")
     already = (
         await session.execute(
             text("SELECT 1 FROM business.relationship_period_cost_cap_entries WHERE event_id=:event"),
@@ -120,23 +156,24 @@ async def settle_earmark(
         )
     ).scalar_one_or_none()
     if already is not None:
-        return "REPLAY"
-    recognised = (
+        return SettleResult("REPLAY")
+    increment = (
         share_paise(lot.recognised_paise(lot.consumed_units + consumed_units) - lot.recognised_paise(lot.consumed_units))
         if consumed_units
         else 0
     )
-    same_period = reserved_period.start == settled_period.start
     held = await period_cap_paise(session, tenant_id, relationship_id, reserved_period.start)
-    after = held - earmark + (recognised if same_period else 0)
     incurred, unresolved = await period_exposure_split(
         session, tenant_id, relationship_id, reserved_period.start, reserved_period.end
     )
-    if after < incurred + unresolved:
-        # incurred cost already above the cap that would remain is the cross-period conflict; otherwise it is unresolved exposure that can still resolve
-        return "GATED_CROSS_PERIOD" if after < incurred else "HELD_EXPOSURE"
+    if reserved_period.start == settled_period.start:
+        plan = plan_same_period(earmark, held, incurred, unresolved, increment)
+    else:
+        plan = plan_cross_period(earmark, held, incurred, unresolved, increment)
+    if isinstance(plan, str):
+        return SettleResult(plan)
     if consumed_units:
-        increment = lot.consume(settlement_event_id, consumed_units)
+        lot.consume(settlement_event_id, consumed_units)
         await record_entry(
             session,
             tenant_id,
@@ -145,7 +182,7 @@ async def settle_earmark(
                 recognition_event(settlement_event_id),
                 settled_period.start,
                 settled_period.end,
-                share_paise(increment),
+                plan.recognition,
                 "TOP_UP_RECOGNITION",
             ),
         )
@@ -153,9 +190,21 @@ async def settle_earmark(
         session,
         tenant_id,
         relationship_id,
-        CapEntry(reversal_event(reservation_id), reserved_period.start, reserved_period.end, -earmark, "TOP_UP_EARMARK"),
+        CapEntry(reversal_event(reservation_id), reserved_period.start, reserved_period.end, -plan.reversal, "TOP_UP_EARMARK"),
     )
-    return "APPLIED"
+    return SettleResult("APPLIED", plan.retained)
 
 
-__all__ = ["Outcome", "Period", "earmark_event", "recognition_event", "reversal_event", "settle_earmark", "write_earmark"]
+__all__ = [
+    "Outcome",
+    "Period",
+    "Plan",
+    "SettleResult",
+    "earmark_event",
+    "plan_cross_period",
+    "plan_same_period",
+    "recognition_event",
+    "reversal_event",
+    "settle_earmark",
+    "write_earmark",
+]

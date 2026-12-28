@@ -342,6 +342,7 @@ public static class AgentOperationCodes
     public const string Stopped = "OPERATION_RELATIONSHIP_STOPPED";
     public const string Paused = "OPERATION_RELATIONSHIP_PAUSED";
     public const string PinChanged = "OPERATION_PIN_CHANGED";
+    public const string SlotNotDue = "OPERATION_SLOT_NOT_DUE";
     public const string NotEnabled = "OPERATION_NOT_ENABLED_YET";
     public const string Conflict = "OPERATION_CONFLICT";
     public const string ProvenanceMissing = "DMA_PROVENANCE_MISSING";
