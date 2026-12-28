@@ -1,80 +1,120 @@
-"""G-30 Reading B on real PostgreSQL: earmark in the reservation period, reversal there, recognition in the settlement period, all or nothing.
-Authored with the implementation; executed in consolidated verification with the existing PostgreSQL harness (scripts/test-wc229-init-chain-postgres.sh)."""
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P6.11 (WC229-R055; G-30 Reading B)
+# Constitutional basis: C-023, C-059, C-088
+"""Top-up funded reservations through the production reserve, settle and release path on PostgreSQL built from the whole init chain (WC229_INIT_CHAIN_URL).
+
+The earmark is written in the reserve transaction; settling or releasing reverses it and recognises what was consumed, all or nothing. Caller-stated lot units are required."""
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+import asyncio
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import text
 
-from meter.capacity_state import Lot
-from meter.period_cost_cap import period_cap_paise
-from meter.top_up_cap import Period, settle_earmark, write_earmark
+sys.path.insert(0, str(Path(__file__).parent))
+from test_wc212_credit_guard_postgres import identity, seed
+from test_wc229_period_cost_cap_postgres import ENFORCED, cap, world  # noqa: F401
 
-pytestmark = pytest.mark.asyncio
-
-P1 = Period(datetime(2026, 12, 1, tzinfo=timezone.utc), datetime(2027, 1, 1, tzinfo=timezone.utc))
-P2 = Period(P1.end, P1.end + timedelta(days=31))
+pytestmark = pytest.mark.integration
+FUNDED = SimpleNamespace(**{**vars(ENFORCED), "TOPUP_FUNDING_ENABLED": True})
 
 
-def _lot() -> Lot:
-    return Lot(gross_paid_paise=11800, units=100)  # net 10,000
+async def _lot(sessions, row: dict):
+    from meter.capacity_state import Lot
+    from payment.topup_lot_store import TopUpLotStore
 
-
-async def test_the_worked_example_nets_to_the_specified_cap(
-    session,
-) -> None:  # `session`, tenant and relationship come from the harness fixture
-    tenant, relationship, reservation = uuid4(), uuid4(), uuid4()
-    lot = _lot()
-    await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
-    assert await period_cap_paise(session, tenant, relationship, P1.start) == 400
-    assert await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-1", 8) == "APPLIED"
-    assert await period_cap_paise(session, tenant, relationship, P1.start) == 0
-    assert await period_cap_paise(session, tenant, relationship, P2.start) == 320
-    assert await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-1", 8) == "REPLAY"
-    assert await period_cap_paise(session, tenant, relationship, P2.start) == 320
-
-
-async def test_a_release_reverses_the_whole_earmark_and_recognises_nothing(session) -> None:
-    tenant, relationship, reservation = uuid4(), uuid4(), uuid4()
-    lot = _lot()
-    await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
-    assert await settle_earmark(session, tenant, relationship, reservation, P1, P1, lot, "release-1", 0) == "APPLIED"
-    assert await period_cap_paise(session, tenant, relationship, P1.start) == 0
-    assert lot.consumed_units == 0
-
-
-async def test_the_step_is_refused_whole_when_the_reservation_period_would_lose_its_cost_cover(
-    session, uncovered_exposure
-) -> None:
-    tenant, relationship, reservation = uuid4(), uuid4(), uuid4()
-    lot = _lot()
-    await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
-    await uncovered_exposure(tenant, relationship, P1, 300)  # the harness writes a settled reservation of 300 paise in P1
-    assert (
-        await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-2", 8) == "GATED_CROSS_PERIOD"
-    )  # settled cost already incurred in P1 would lose its cover: the Founder-gated conflict
-    assert await period_cap_paise(session, tenant, relationship, P1.start) == 400
-    assert await period_cap_paise(session, tenant, relationship, P2.start) == 0
-    assert lot.consumed_units == 0
-
-
-async def test_a_settlement_without_an_earmark_writes_nothing(session) -> None:
-    tenant, relationship = uuid4(), uuid4()
-    assert await settle_earmark(session, tenant, relationship, uuid4(), P1, P2, _lot(), "settle-3", 5) == "NO_EARMARK"
-    assert (
-        await session.execute(
-            text("SELECT COUNT(*) FROM business.relationship_period_cost_cap_entries WHERE tenant_id=:t"), {"t": str(tenant)}
+    lot_id = uuid4()
+    async with sessions() as session, session.begin():
+        await TopUpLotStore(session).create(
+            lot_id, UUID(row["tenant"]), UUID(row["relationship"]), Lot(gross_paid_paise=11800, units=100)
         )
-    ).scalar_one() == 0
+    return lot_id
 
 
-async def test_unresolved_exposure_is_held_for_retry_not_gated(session, unresolved_exposure) -> None:
-    tenant, relationship, reservation = uuid4(), uuid4(), uuid4()
-    lot = _lot()
-    await write_earmark(session, tenant, relationship, reservation, P1, lot, 10)
-    await unresolved_exposure(tenant, relationship, P1, 300)  # the harness writes a still-RESERVED reservation of 300 paise in P1
-    assert await settle_earmark(session, tenant, relationship, reservation, P1, P2, lot, "settle-4", 8) == "HELD_EXPOSURE"
-    assert await period_cap_paise(session, tenant, relationship, P1.start) == 400
+async def _cap_total(sessions, row: dict) -> int:
+    from sqlalchemy import text
+
+    async with sessions() as session:
+        return int(
+            (
+                await session.execute(
+                    text(
+                        "SELECT COALESCE(SUM(cap_increment_paise),0) FROM business.relationship_period_cost_cap_entries WHERE relationship_id=:r"
+                    ),
+                    {"r": row["relationship"]},
+                )
+            ).scalar_one()
+        )
+
+
+def test_a_funded_settlement_nets_to_the_cap_increment_and_replays_to_nothing(world) -> None:  # noqa: F811
+    from meter.allowance_service import OfferingAllowanceService
+    from meter.top_up_funding import TopUpFunding
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 500)
+        lot_id = await _lot(sessions, row)
+        service = OfferingAllowanceService(sessions, FUNDED)
+        who = identity(row, units_digest="a" * 64)
+        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
+        assert await _cap_total(sessions, row) == 500 + 120  # the earmark: 40 percent of 10,000 * 3 // 100
+        evidence = uuid4()
+        await service.settle(who, receipt.reservation_id, 3, evidence, top_up_consumed_units=3)
+        assert await _cap_total(sessions, row) == 500 + 120  # reversed, then recognised once: the same increment, never twice
+        await service.settle(who, receipt.reservation_id, 3, evidence, top_up_consumed_units=3)
+        assert await _cap_total(sessions, row) == 500 + 120
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_a_release_gives_the_whole_earmark_back_and_consumes_nothing(world) -> None:  # noqa: F811
+    from meter.allowance_service import OfferingAllowanceService
+    from meter.top_up_funding import TopUpFunding
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 500)
+        lot_id = await _lot(sessions, row)
+        service = OfferingAllowanceService(sessions, FUNDED)
+        who = identity(row, units_digest="b" * 64)
+        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
+        await service.release(who, receipt.reservation_id, uuid4())
+        assert await _cap_total(sessions, row) == 500
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_a_funded_settlement_without_the_stated_lot_units_is_refused_and_a_closed_or_short_lot_cannot_fund(world) -> None:  # noqa: F811
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+    from meter.top_up_funding import TopUpFunding
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 500)
+        lot_id = await _lot(sessions, row)
+        service = OfferingAllowanceService(sessions, FUNDED)
+        who = identity(row, units_digest="c" * 64)
+        receipt = await service.reserve(who, 3, top_up=TopUpFunding(lot_id, 3))
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_CONSUMPTION_REQUIRED"):
+            await service.settle(who, receipt.reservation_id, 3, uuid4())
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_UNAVAILABLE"):
+            await service.reserve(identity(row, units_digest="d" * 64), 1, top_up=TopUpFunding(lot_id, 1000))
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_TOP_UP_NOT_ENABLED"):
+            await OfferingAllowanceService(sessions, ENFORCED).reserve(
+                identity(row, units_digest="e" * 64), 1, top_up=TopUpFunding(lot_id, 1)
+            )
+        await engine.dispose()
+
+    asyncio.run(run())

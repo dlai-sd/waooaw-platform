@@ -635,8 +635,9 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
         var entry = Assert.Single(history);
         Assert.Equal("the measurement window was wrong", entry.Correction.Reason);
         Assert.False(entry.Told);
-        await Assert.ThrowsAsync<LedgerException>(() =>
-            ledger.CorrectionHistoryAsync(scope, Guid.NewGuid(), default)
+        await Assert.ThrowsAsync<Waooaw.BusinessPlatform.Services.Context.MemoryScopeDeniedException>(
+            () =>
+                ledger.CorrectionHistoryAsync(scope, Guid.NewGuid(), default)
         );
     }
 }

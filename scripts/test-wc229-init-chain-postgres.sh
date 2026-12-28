@@ -45,4 +45,4 @@ fi
 docker compose run --rm --no-deps \
     -e WC229_INIT_CHAIN_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
     -e WC134_METER_POSTGRES_ADMIN_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
-    test-runner pytest tests/billing-engine/test_wc229_wc230_migrations_postgres.py tests/billing-engine/test_wc229_period_cost_cap_postgres.py tests/billing-engine/test_wc230_lifecycle_postgres.py -q
+    test-runner pytest tests/billing-engine/test_wc229_wc230_migrations_postgres.py tests/billing-engine/test_wc229_period_cost_cap_postgres.py tests/billing-engine/test_wc230_lifecycle_postgres.py tests/billing-engine/test_wc229_top_up_cap_postgres.py -q

@@ -21,6 +21,7 @@ public sealed class Wc231Database : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql",
         "infrastructure/postgres/init/99zzzzzzzz-wc229-05-lesson-applications.sql",
+        "infrastructure/postgres/init/99zzzzzzzz-wc229-06-lesson-assertions.sql",
     ];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")

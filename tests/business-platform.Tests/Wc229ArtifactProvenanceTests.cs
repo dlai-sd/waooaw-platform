@@ -153,7 +153,13 @@ public sealed class Wc229ArtifactProvenanceTests
                 .Code
         );
         // an artifact whose proposal time is unknown, or after the moment, is never read as historical
-        Assert.Null(after.PinRefusal(historical)); // proposed before the moment
+        var later = new RealWorkArtifactService(
+            ledger,
+            TimeProvider.System,
+            new Declared(DigestA),
+            From(historical.ProposedAt!.Value.AddSeconds(1).ToString("O"))
+        );
+        Assert.Null(later.PinRefusal(historical)); // proposed before the moment
         Assert.Equal(
             "REAL_WORK_PROVENANCE_REQUIRED",
             after.PinRefusal(historical with { ProposedAt = null })
