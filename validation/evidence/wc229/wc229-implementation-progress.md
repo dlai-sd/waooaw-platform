@@ -100,3 +100,5 @@ The generated `registers/strategic-plan-traceability.csv` carries each story's s
 | P1.4 economics envelope (partial) | The specification says only "fee inside budget, contribution vs margin"; I read "margin" as WAOOAW's own margin and kept it out of the owner payload. Flagged as an interpretation for the Founder's review, not a decision. |
 
 | P1.4 clarification | WD-53 recorded. The interpretation I had flagged is confirmed and extended: contribution margin percent added to the envelope. |
+
+| P6.5 isolation and injection on the comparison path (partial) | `skill_comparison._safe` closes the free-text route from ledger fields into report rows. |
