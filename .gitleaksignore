@@ -30,3 +30,7 @@ e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc
 9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
 9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
 9d48f16a9e3c94d6d5d967cd06233fc708c48824:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+# The same findings under the commit ids of the integrated PR history.
+31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
+31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
+31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131
