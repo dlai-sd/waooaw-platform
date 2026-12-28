@@ -259,7 +259,9 @@ class WorkProductChecks:
         return _path(payload, str(check.get("path", ""))) in (None, "", [], {})
 
     def _refusedPhrases(self, check: Mapping[str, Any], proposal: Mapping[str, Any], facts: Sequence[Any]) -> bool:  # noqa: N802
-        terms = [term for term in (normalise(str(item)) for item in (self._refused() if self._refused else ())) if term]
+        own = check.get("phrases")
+        listed = [str(item) for item in own] if isinstance(own, list) else []
+        terms = [term for term in (normalise(str(item)) for item in [*(self._refused() if self._refused else ()), *listed]) if term]
         if not terms:
             return False
         texts = _strings(dict(proposal))
