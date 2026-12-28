@@ -133,6 +133,24 @@
       "path": "evidenceRefs",
       "outcome": "REFUSE",
       "code": "closure_without_evidence"
+    },
+    {
+      "id": "CAUSAL_CLAIM_FROM_OBSERVATION_DIGEST",
+      "source": "MEASUREMENT (WC229-R019): a before-and-after difference is an observation, never proof that the professional's work caused it; a supplementary phrase screen, not a substitute for contextual review",
+      "kind": "refusedPhrases",
+      "payloadType": "PERFORMANCE_REPORT_DIGEST",
+      "phrases": ["caused", "because of our work", "because of our posts", "thanks to our work", "as a result of our work", "our work led to", "this proves", "proves that our"],
+      "outcome": "REFUSE",
+      "code": "causal_claim_from_observation"
+    },
+    {
+      "id": "CAUSAL_CLAIM_FROM_OBSERVATION_FINDING",
+      "source": "MEASUREMENT (WC229-R019): see CAUSAL_CLAIM_FROM_OBSERVATION_DIGEST",
+      "kind": "refusedPhrases",
+      "payloadType": "PERFORMANCE_FINDING",
+      "phrases": ["caused", "because of our work", "because of our posts", "thanks to our work", "as a result of our work", "our work led to", "this proves", "proves that our"],
+      "outcome": "REFUSE",
+      "code": "causal_claim_from_observation"
     }
   ]
 }
