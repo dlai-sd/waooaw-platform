@@ -4,7 +4,7 @@
 
 The owner's budget is the whole of what they spend on marketing, so the hire fee is inside it: what is left to spend is the budget less the fee, never the budget plus the
 fee. The owner's contribution per sale is their price less their cost of a sale, and only when both are figures the owner stated; otherwise it is unknown and the envelope
-says so rather than estimating. WAOOAW's margin is not an input here and never enters the owner's contribution. No return is ever promised: with a known positive
+says so rather than estimating. The customer contribution margin is that contribution as a percent of the price. WAOOAW's internal employment margin is not an input here, never enters the customer's figures and is never shown to the customer. No return is ever promised: with a known positive
 contribution and a stated baseline the envelope shows how many sales cover the budget and whether the baseline would, which is arithmetic on the owner's own figures,
 not a forecast.
 """
@@ -42,6 +42,7 @@ def build_envelope(
     if spendable is not None and spendable < 0:
         unknown.append("BUDGET_BELOW_FEE")
     contribution = None if sale_price is None or sale_cost is None else sale_price - sale_cost
+    margin = None if contribution is None or sale_price is None or sale_price == 0 else round(100 * contribution / sale_price, 2)
     if contribution is not None and contribution <= 0:
         unknown.append("CONTRIBUTION_NOT_POSITIVE")
     break_even = math.ceil(spend / contribution) if spend is not None and contribution is not None and contribution > 0 else None
@@ -55,6 +56,7 @@ def build_envelope(
         "fee": hire,
         "spendable": spendable,
         "contributionPerSale": contribution,
+        "contributionMarginPercent": margin,
         "breakEvenSales": break_even,
         "baselineScenario": scenario,
         "returnPromise": "NONE",
