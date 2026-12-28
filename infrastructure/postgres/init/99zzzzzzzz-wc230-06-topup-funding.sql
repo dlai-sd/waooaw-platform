@@ -44,3 +44,15 @@ CREATE OR REPLACE TRIGGER trg_topup_cap_steps_append_only BEFORE UPDATE OR DELET
 
 REVOKE ALL ON business.offering_reservation_topup_funding, business.offering_topup_cap_steps FROM PUBLIC, business_app;
 GRANT SELECT, INSERT ON business.offering_reservation_topup_funding, business.offering_topup_cap_steps TO wbe_app;
+
+-- Operational view (P6.9): what is held right now, so operations can see it without reading the step history. Read-only; it decides nothing.
+CREATE OR REPLACE VIEW business.v_topup_cap_held_steps AS
+SELECT f.tenant_id, f.relationship_id, f.reservation_id, f.lot_id, f.reserved_units,
+       s.outcome, s.attempt, s.consumed_units, s.recorded_at AS last_attempt_at
+FROM business.offering_reservation_topup_funding f
+JOIN LATERAL (
+    SELECT * FROM business.offering_topup_cap_steps WHERE reservation_id = f.reservation_id ORDER BY attempt DESC LIMIT 1
+) s ON TRUE
+WHERE s.outcome IN ('HELD_EXPOSURE', 'GATED_CROSS_PERIOD');
+REVOKE ALL ON business.v_topup_cap_held_steps FROM PUBLIC, business_app;
+GRANT SELECT ON business.v_topup_cap_held_steps TO wbe_app;

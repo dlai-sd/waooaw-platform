@@ -17,37 +17,37 @@ Four classes, kept apart:
 | P0.1, P0.2 | A | Governance artefacts closed by the generated registers; the generators' `--check` is the verification |
 | P0.3 | C | G-15 independent reviewers and sealed set |
 | P0.4 | C | G-23 pillar ratification and remaining decision closure |
-| P1.1 | B, Q | Diagnosis engine built; live figures not yet served to it |
-| P1.2 | B | Consented audience built; consent-source binding at dispatch open; G-22 for live use |
-| P1.3 | B, Q | Observation record: BP serving (switch `SkillEngine:ObservationRecordEnabled`), runtime pass-through and skill use built; no producer yet writes the structured subject, measure, unit and source kind the record needs, so nothing is yet checkable live |
+| P1.1 | A, Q | Diagnosis is wired (`CAPACITY_DIAGNOSIS`, `DIAGNOSE_BOTTLENECK` read served facts); correct figures depend on the facts the platform serves |
+| P1.2 | A, C | Consented audience built; the dispatch gate already re-reads consent, STOP and quiet hours at send time (`MessagingDispatchGate`, `consent.optin`), so the send-time re-check exists; message and campaign skills do not yet read the eligible count (needs owner-facing catalogue strings); G-22 for live use |
+| P1.3 | A, Q | Observation record served (switch), passed to the runtime and used by the competitive skill; the place-read now writes structured record facts (subject, measure, value, unit, source kind) for rating and review count. Other measures have no producer yet |
 | P1.4 | A, C | Built; prices wait on G-06, G-07 |
 | P1.5, P1.6 | A, Q | Deterministic checks built |
 | P1.7, P1.8 | A | Inventory and composition built |
-| P1.9 | B, C | Expertise applicability inside live reasoning still open; G-14 sourcing |
+| P1.9 | A, C | Expertise applicability is applied in live reasoning (`for_relationship` in `_with_expertise`, refusals and unclear-regulated); G-14 sourcing |
 | P2.1, P2.5 | A, Q | Built |
 | P2.2 | A (structural) | Closed text payload with no rendered-media field, existing approval digest binding; structural tests only |
 | P2.3 | C | Exact-text inspection built; no real text reader (procurement) |
 | P2.4 | C | Video DORMANT and disclosed; G-19 vendor |
 | P2.6 | B | Media targets declared (UNAPPROVED) and pre-hire disclosure wired from declared capabilities and executor availability. Two declarations exist (media targets in ai-runtime, capability availability in the Business Platform catalogue); they must be reconciled into one source |
 | P3.1, P3.2, P3.3, P3.5 | A | Built; consolidated acceptance covers the publication-at-dispatch correction |
-| P3.4 | B, C | Format engine wired and the shipped definitions now packaged and defaulted; the definitions file is empty until a channel source is verified (open verification task, gate on unverified assumptions) |
+| P3.4 | C | Format engine wired and defaults packaged; the definitions file stays empty until a channel source is verified. No definition is invented (gate on unverified assumptions) |
 | P4.1 to P4.5 | A | Built |
 | P4.6, P4.7 | B, Q | Lesson metadata recorded, served and consumed. Still not recorded: independent evidence count, claims-cause, context and execution reference; effective persistent learning is not claimed |
 | P5.1 | A (structural), Q | Structural binding only; differentiation is judged |
 | P5.2 | B, C, Q | Qualification built; contact-card consent consumed as facts. Open: G-28 rationale erasure; evidence fidelity judged |
 | P5.3, P5.4 | A, Q | Built |
 | P5.5 | B, Q | Claims data verified-in-design; accessibility and localisation structural; the reasoner instruction to emit `localisation` needs the gated layer mint |
-| P6.1 | B | Cap, allocation grant (switch) and shared-cost attribution built; shared cost has no caller or event source yet |
+| P6.1 | A | Cap, allocation grant (switch) and shared-cost attribution built; `attribute_by_usage` is the caller (attribution by actual raw cost, once per event; a period with no usage attributes nothing). The cost total is an operational input of the job that calls it |
 | P6.2 | B, Q | Purchased quantity preserved; cheaper-route quality gate is judged |
 | P6.3 | C | G-15, G-17, G-26, G-27 qualification |
-| P6.4 | B | Pin stamp and reapproval gate built in Business Platform; no in-tree producer of operation-item proposals carries a pin (the runtime sends artifact proposals only), so the gate is not yet exercised by production traffic |
+| P6.4 | A | Option A built and a governed requirement moment (`RealWork:ProvenanceRequiredFrom`); see the P6.4 sections below |
 | P6.5 | A | Built on the new paths |
 | P6.6 | A, C | Pause and termination hold new work and publication at dispatch; hire-ended notice; CT-E03 credit issuance gated (counsel) |
 | P6.7 | B, C | Open: uncertain-charge exposure, revenue net of discount and credit notes, non-coupon price floors; G-25 |
 | P6.8 | A | Spike passed on real PostgreSQL |
-| P6.9 | B | Open: tier-down and brevity, observability views, lifecycle-service exhaustion test (CT-K01); escalation controls, notices, continuity component and declaration built |
+| P6.9 | A, C | Escalation controls, notices, continuity component, declaration and the held-steps operational view built; tier-down and brevity are gated (G-32: no minimum tier per prompt class is declared; brevity needs a digest-bound layer version and a paid run); CT-K01 test authored |
 | P6.10 | A, C | Configuration and rule built as data from specification T20.2 to T20.4 and WD-31 (six dimensions, NC-1 to NC-10, portability); the runs are gated G-15, G-17, G-26, G-27 |
-| P6.11 | B | Cap enforcement and continuity on real PostgreSQL; integration of capacity arithmetic into the Work Billing Engine and runtime reserve-and-settle beyond the cap still open |
+| P6.11 | A, C | Cap enforcement and continuity on real PostgreSQL; top-up funded reserve, settle and release with held-step retry built (flag off); G-30 accepted (Reading B); G-31 open for unit conversion and cross-period cover |
 | WC230-S01, S03, S04, S10 | A | Built and run on real PostgreSQL earlier |
 | WC230-S02 | C | G-10 counsel |
 | WC230-S05 | A | Top-up lot persistence and termination hook (switch) |
