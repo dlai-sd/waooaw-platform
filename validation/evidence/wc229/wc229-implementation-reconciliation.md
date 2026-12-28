@@ -46,7 +46,7 @@ Four classes, kept apart:
 | P6.7 | B, C | Open: uncertain-charge exposure, revenue net of discount and credit notes, non-coupon price floors; G-25 |
 | P6.8 | A | Spike passed on real PostgreSQL |
 | P6.9 | B | Open: tier-down and brevity, observability views, lifecycle-service exhaustion test (CT-K01); escalation controls, notices, continuity component and declaration built |
-| P6.10 | B, C | Evaluation configuration still to be fixed (engineering); the runs are gated G-15, G-17, G-26, G-27 |
+| P6.10 | B, C | Configuration and rule built as data. Open: the unnamed scored dimensions and the unenumerated non-compensable failures (authoring and approval); the runs are gated G-15, G-17, G-26, G-27 |
 | P6.11 | B | Cap enforcement and continuity on real PostgreSQL; integration of capacity arithmetic into the Work Billing Engine and runtime reserve-and-settle beyond the cap still open |
 | WC230-S01, S03, S04, S10 | A | Built and run on real PostgreSQL earlier |
 | WC230-S02 | C | G-10 counsel |
@@ -57,7 +57,7 @@ Four classes, kept apart:
 | WC230-S09 | C | G-10 |
 | WC231-S01 to S05, S07, S08, S10, S12 | A | Built and run on real PostgreSQL earlier; S05 export and routes default off |
 | WC231-S06 | B, C | Lesson erasure and route built; proposal and operation-item text erasure G-28 |
-| WC231-S09 | B | Obligations built; the owner-facing detail screen is not built |
+| WC231-S09 | B | Obligations built; owner correction detail read built; the web screen that renders it is not built |
 | WC231-S11 | A | Verification-only: the WC-213 suites and the rollback rule |
 
 ## Atomic obligations
@@ -71,4 +71,4 @@ phase. Obligations classed Q or C above stay open whatever their binding.
 ## Remaining productive implementation (class B)
 Live figures to diagnosis (P1.1); consent-source binding (P1.2); structured observation producer (P1.3); expertise applicability in live reasoning (P1.9); remaining lesson fields (P4.6, P4.7);
 pinned operation-item producer (P6.4); shared-cost event source (P6.1); WBE and runtime integration of capacity arithmetic (P6.11); tier-down, brevity, observability views, CT-K01 (P6.9);
-evaluation configuration (P6.10); owner-facing correction detail screen (WC231-S09); the single source for media availability (P2.6); channel format definitions (P3.4).
+authoring the two unnamed scored dimensions and the ten non-compensable failures (P6.10, an approval item); web screen for corrections (WC231-S09); a diagnosis operation exposing the existing engine through a skill (P1.1, needs the full declaration chain); the single source for media availability (P2.6); channel format definitions (P3.4).
