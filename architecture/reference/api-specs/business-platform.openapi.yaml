@@ -1783,6 +1783,57 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/export:
+    get:
+      tags: [Employment]
+      summary: Export everything the learning ledger and memory hold of this relationship
+      description: >-
+        Lessons (an erased lesson is shown as erased with no text), predictions, results, reconciliations, the supersession history, governed comparisons,
+        lesson applications, memory facts and learning consent events, for this relationship only. Off unless Ledger:OwnerEvidence:Enabled is true.
+      operationId: exportLearningLedger
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The evidence bundle
+          content:
+            application/json:
+              schema:
+                type: object
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/lessons/{lessonId}/erasure:
+    post:
+      tags: [Employment]
+      summary: Erase the text of one lesson
+      description: >-
+        Selective erasure of one lesson's text at the owner's request; the ledger row and a deletion record stay. It is not the whole-relationship erasure, and
+        proposal and operation-item text is not covered. Off unless Ledger:OwnerEvidence:Enabled is true.
+      operationId: eraseLearningLedgerLesson
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ERASED or ALREADY_ERASED
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lessonId, outcome]
+                properties:
+                  lessonId: { type: string }
+                  outcome: { type: string, enum: [ERASED, ALREADY_ERASED] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
   /api/v1/employment/relationships/{relationshipId}/expert-name:
     parameters:
       - $ref: "#/components/parameters/RelationshipId"

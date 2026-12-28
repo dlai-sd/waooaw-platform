@@ -480,6 +480,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/LearningLedgerOwnerController.cs",
+   "sha": "4fd02d386118511e",
+   "lines": 90,
+   "symbols": [
+    "class LearningLedgerOwnerController:23"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/LegacyEmploymentCompatibility.cs",
    "sha": "068f68b43d03fb06",
    "lines": 31,
@@ -11243,6 +11251,14 @@
    "lines": 911,
    "symbols": [
     "class Wc231MatchingAndChainTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc231OwnerEvidenceControllerTests.cs",
+   "sha": "ae40e08d8d00d768",
+   "lines": 118,
+   "symbols": [
+    "class Wc231OwnerEvidenceControllerTests:17"
    ]
   },
   {

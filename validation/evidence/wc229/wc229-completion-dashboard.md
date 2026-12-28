@@ -14,6 +14,7 @@ replaced by measured burn.
 | WC-230 lifecycle commands run by the production service on real PostgreSQL; a real defect found and fixed (the skill-removal credit wrote the stale period row back over the package switch, undoing the package change) | WC230-S01, S03, S04: IMPLEMENTED_UNVERIFIED to IMPLEMENTED_UNIT_VERIFIED | Baseline 64 days. Done about 2 days (the planned S01/S03/S04 runs). Remaining about 62. The finding adds a standing rule: every lifecycle command needs a real-PostgreSQL run before it is called verified, which raises the estimate of the not-yet-run WC-230 S05, S06 and S10 work by about 1 day |
 | Rollback fence and suspension recording on real PostgreSQL: fence marks and election in the real append-only table; `PlatformSuspensionStore` records suspension events idempotently and the credit due is read from them (nothing issued: counsel gate) | WC230-S10 to IMPLEMENTED_UNIT_VERIFIED; WC230-S06 stays partial (issuing the credit is gated) | Done about 2.5 days (S10 1, S06 call-site recording 1.5). Remaining about 54 |
 | WC-231 evidence export service (all evidence kinds, one relationship, erased shown as erased) verified on real PostgreSQL; S06 and S09 statuses corrected to what the tests already prove | WC231-S05, S06, S09: PARTIAL_UNVERIFIED to PARTIAL_UNIT_VERIFIED | Done about 2 days (export). S05 remainder: the owner-authorised route, about 1 day. S06 remainder: the request route plus G-28 text erasure, about 2 days. Remaining about 53 |
+| Owner-authorised export and one-lesson erasure routes (default off, participant-only, OpenAPI with 403, full BP suite 7679 pass) | WC231-S05 to IMPLEMENTED_UNIT_VERIFIED; S06 stays partial (G-28 proposal text) | Done about 3 days (S05 route 1, S06 route 2). Remaining about 50 |
 | Continuity admission made governed (see P6.9) | none | none |
 
 Infrastructure verification is not professional qualification: these moves are deterministic, billing and lifecycle correctness only.
@@ -22,16 +23,16 @@ Infrastructure verification is not professional qualification: these moves are d
 
 | Status (69 stories) | Count |
 |---|---|
-| IMPLEMENTED_UNIT_VERIFIED (WC-231 core; WC-230 S01, S03, S04, S10) | 12 |
+| IMPLEMENTED_UNIT_VERIFIED (WC-231 core and S05; WC-230 S01, S03, S04, S10) | 13 |
 | IMPLEMENTED_UNVERIFIED | 0 |
-| PARTIAL_UNIT_VERIFIED | 38 |
+| PARTIAL_UNIT_VERIFIED | 37 |
 | PARTIAL_UNVERIFIED (P6.11, WC230-S02) | 2 |
 | SPIKE_PASSED (P6.8, on real PostgreSQL) | 1 |
 | NOT_STARTED (12 are engineering; P0.1 to P0.4 are governance rows) | 16 |
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|
-| Engineering the authorisation already covers (section 3) | about 53 (baseline 58; see section 0) |
+| Engineering the authorisation already covers (section 3) | about 50 (baseline 58; see section 0) |
 | Consolidated verification, PR evidence, author review (section 5) | about 6 |
 | External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
 
@@ -116,8 +117,8 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 | Story | Status | Open |
 |---|---|---|
 | S01 to S04, S07, S08, S10, S12 | IMPLEMENTED_UNIT_VERIFIED | none beyond consolidated re-run |
-| S05 export | PARTIAL_UNIT_VERIFIED | E 1d: owner-authorised route |
-| S06 selective erasure | PARTIAL_UNIT_VERIFIED | E 2d: owner-authorised request route; G-28 covers operation-item and proposal text |
+| S05 export | IMPLEMENTED_UNIT_VERIFIED | none (activation gated) |
+| S06 selective erasure | PARTIAL_UNIT_VERIFIED | G-28 covers operation-item and proposal text (Founder decision on route); E 0 for lessons |
 | S09 obligations | PARTIAL_UNIT_VERIFIED | E 1d: owner-facing detail screen |
 | S11 regression and rollback | NOT_STARTED | E 1d: existing WC-213 suites, rollback never deletes evidence |
 
