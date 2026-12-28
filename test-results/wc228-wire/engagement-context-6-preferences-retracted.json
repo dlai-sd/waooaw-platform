@@ -138,7 +138,8 @@
       "skill": "CUSTOMER_PROFILING",
       "value": 9.0000,
       "goalRef": "fact_ff3c91e2823c9da4",
-      "goalRevision": 2
+      "goalRevision": 2,
+      "measuredAt": "2026-12-10T07:00:00+00:00"
     }
   ]
 }
