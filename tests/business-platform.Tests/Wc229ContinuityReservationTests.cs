@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.PlatformNotices;
 using Waooaw.BusinessPlatform.Services.TrialPass;
 using Waooaw.BusinessPlatform.Tests.Wc225F;
 using Xunit;
@@ -20,6 +21,9 @@ public sealed class Wc229ContinuityReservationTests
     private sealed class ComponentBilling(params string[] spent)
         : IAuthenticatedOfferingUsageGateway
     {
+        /// <summary>When true a refusal is an outage with no denial word, not a spent allowance.</summary>
+        public bool Outage { get; init; }
+
         public Dictionary<(Guid Work, string Component), string> State { get; } = [];
         public List<string> ReserveAttempts { get; } = [];
 
@@ -44,7 +48,10 @@ public sealed class Wc229ContinuityReservationTests
         {
             ReserveAttempts.Add(identity.ComponentId);
             if (spent.Contains(identity.ComponentId))
-                throw new InvalidOperationException("ALLOWANCE_EXHAUSTED");
+                throw new OfferingUsageOwnerUnavailableException("denied")
+                {
+                    DenialCode = Outage ? null : "ALLOWANCE_EXHAUSTED",
+                };
             State[(identity.WorkItemId, identity.ComponentId)] = OfferingUsageStates.Reserved;
             return Task.FromResult(For(identity, OfferingUsageStates.Reserved));
         }
@@ -96,9 +103,27 @@ public sealed class Wc229ContinuityReservationTests
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     }
 
+    private sealed class RecordingNotices : IPlatformNotices
+    {
+        public List<(string Kind, string OnceKey)> Posted { get; } = [];
+
+        public Task<bool> PostOnceAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            string kind,
+            string onceKey,
+            CancellationToken ct
+        )
+        {
+            Posted.Add((kind, onceKey));
+            return Task.FromResult(true);
+        }
+    }
+
     private static (BillingReasoningReservations Reservations, Wc225Mandates Mandates) Build(
         ComponentBilling billing,
-        bool continuityNamed
+        bool continuityNamed,
+        IPlatformNotices? notices = null
     )
     {
         var mandates = new Wc225Mandates();
@@ -108,7 +133,8 @@ public sealed class Wc229ContinuityReservationTests
                 new InMemoryReasoningReservationLedger(new Wc225Clock(Wc225Kit.Now)),
                 Config(continuityNamed),
                 new Wc225Clock(Wc225Kit.Now),
-                mandates: mandates
+                mandates: mandates,
+                notices: notices
             ),
             mandates
         );
@@ -189,5 +215,62 @@ public sealed class Wc229ContinuityReservationTests
             )
         );
         Assert.Empty(bothSpent.State);
+    }
+
+    [Fact]
+    public async Task WhenEveryComponentIsSpentTheOwnerIsToldOnceADayAndNothingIsReserved()
+    {
+        var billing = new ComponentBilling(ProfessionalLoopSwitches.DefaultComponent, Continuity);
+        var notices = new RecordingNotices();
+        var (reservations, _) = Build(billing, continuityNamed: true, notices);
+        var mandate = Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1);
+
+        Assert.Null(await reservations.ReserveAsync(mandate, Guid.NewGuid(), default));
+        Assert.Null(await reservations.ReserveAsync(mandate, Guid.NewGuid(), default));
+
+        Assert.Equal(
+            ["ALLOWANCE_EXHAUSTED", "ALLOWANCE_EXHAUSTED"],
+            notices.Posted.Select(item => item.Kind)
+        );
+        Assert.Single(notices.Posted.Select(item => item.OnceKey).Distinct());
+        Assert.Empty(billing.State);
+    }
+
+    [Fact]
+    public async Task AnOutageOrAnUnreadableRefusalIsNeverToldToTheOwnerAsASpentAllowance()
+    {
+        var billing = new ComponentBilling(ProfessionalLoopSwitches.DefaultComponent)
+        {
+            Outage = true,
+        };
+        var notices = new RecordingNotices();
+        var (reservations, _) = Build(billing, continuityNamed: false, notices);
+
+        Assert.Null(
+            await reservations.ReserveAsync(
+                Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1),
+                Guid.NewGuid(),
+                default
+            )
+        );
+        Assert.Empty(notices.Posted);
+    }
+
+    [Fact]
+    public async Task ServingFromTheContinuityReserveIsDisclosedAndAnOrdinaryTurnSaysNothing()
+    {
+        var spent = new ComponentBilling(ProfessionalLoopSwitches.DefaultComponent);
+        var spentNotices = new RecordingNotices();
+        var (inContinuity, _) = Build(spent, continuityNamed: true, spentNotices);
+        var ordinary = new ComponentBilling();
+        var ordinaryNotices = new RecordingNotices();
+        var (normal, _) = Build(ordinary, continuityNamed: true, ordinaryNotices);
+        var mandate = Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1);
+
+        Assert.NotNull(await inContinuity.ReserveAsync(mandate, Guid.NewGuid(), default));
+        Assert.NotNull(await normal.ReserveAsync(mandate, Guid.NewGuid(), default));
+
+        Assert.Equal("CONTINUITY_ACTIVE", Assert.Single(spentNotices.Posted).Kind);
+        Assert.Empty(ordinaryNotices.Posted);
     }
 }

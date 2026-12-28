@@ -1229,10 +1229,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "fefe5ea45cb330a0",
-   "lines": 1648,
+   "sha": "8b6a2afd1fac47cd",
+   "lines": 1653,
    "symbols": [
-    "class Program:1647"
+    "class Program:1652"
    ]
   },
   {
@@ -1558,8 +1558,8 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationPorts.cs",
-   "sha": "ec4f91e70dcc92e6",
-   "lines": 380,
+   "sha": "2f44f26d578b95a7",
+   "lines": 408,
    "symbols": [
     "record OperationRelationship:16",
     "interface IOperationRelationshipSource:22",
@@ -1570,11 +1570,11 @@
     "class PolicyOperationAlertSink:103",
     "interface IOperationConversationNotice:175",
     "class ConversationOperationNotice:185",
-    "record ConnectionFacts:258",
-    "record ConnectedPost:269",
-    "class ConnectionNeedsRepairException:271",
-    "interface ICustomerConnectionInterface:278",
-    "class ProviderCustodyConnectionInterface:293"
+    "record ConnectionFacts:286",
+    "record ConnectedPost:297",
+    "class ConnectionNeedsRepairException:299",
+    "interface ICustomerConnectionInterface:306",
+    "class ProviderCustodyConnectionInterface:321"
    ]
   },
   {
@@ -1925,22 +1925,22 @@
   },
   {
    "path": "src/business-platform/Services/AuthenticatedOfferingUsageGateway.cs",
-   "sha": "ed44b03607d517c8",
-   "lines": 726,
+   "sha": "1589e7c5f50ec8b6",
+   "lines": 760,
    "symbols": [
     "record OfferingUsageIdentity:14",
     "record OfferingUsageReceipt:31",
     "interface IAuthenticatedOfferingUsageGateway:43",
     "class OfferingUsageOwnerUnavailableException:70",
-    "record PlatformAccountReserveRequest:78",
-    "record PlatformAccountReceipt:92",
-    "record SetupGrantReceipt:101",
-    "record SetupGrantDrawReceipt:111",
-    "record WalletReservationOutcome:124",
-    "class PlatformAccountRefusedException:137",
-    "interface IPlatformAccountGateway:143",
-    "class AuthenticatedOfferingUsageGateway:190",
-    "class UnconfiguredOfferingUsageGateway:643"
+    "record PlatformAccountReserveRequest:81",
+    "record PlatformAccountReceipt:95",
+    "record SetupGrantReceipt:104",
+    "record SetupGrantDrawReceipt:114",
+    "record WalletReservationOutcome:127",
+    "class PlatformAccountRefusedException:140",
+    "interface IPlatformAccountGateway:146",
+    "class AuthenticatedOfferingUsageGateway:193",
+    "class UnconfiguredOfferingUsageGateway:677"
    ]
   },
   {
@@ -4748,6 +4748,18 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/PlatformNotices/PlatformNotices.cs",
+   "sha": "337e8ab05f44fe5e",
+   "lines": 117,
+   "symbols": [
+    "class PlatformNoticeKinds:10",
+    "record PlatformNoticeTemplate:20",
+    "class PlatformNoticeCatalogue:31",
+    "interface IPlatformNotices:55",
+    "class PlatformNoticeService:75"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Policy/ArtifactPolicyVerdicts.cs",
    "sha": "d2abf7a2c19ada41",
    "lines": 51,
@@ -6301,8 +6313,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
-   "sha": "a7758812e91b2258",
-   "lines": 685,
+   "sha": "852a8b80b8737f22",
+   "lines": 729,
    "symbols": [
     "record ReasoningReservation:19",
     "class ReasoningModes:34",
@@ -6371,8 +6383,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "21ebfecaccdea1fd",
-   "lines": 590,
+   "sha": "e1631add206ff484",
+   "lines": 591,
    "symbols": [
     "class PostgresTrialModelPassStore:16",
     "class PostgresTrialPassParents:199",
@@ -7492,8 +7504,8 @@
   },
   {
    "path": "tests/business-platform.Tests/AgentOperation/ChannelParityIntegrationTests.cs",
-   "sha": "5e5e76fbf39dd66a",
-   "lines": 750,
+   "sha": "83868e237eeb38e0",
+   "lines": 816,
    "symbols": [
     "class FakeCallerFactory:21",
     "class RecordingSender:31",
@@ -9388,8 +9400,8 @@
   },
   {
    "path": "tests/business-platform.Tests/OfferingUsageGatewayCoverageTests.cs",
-   "sha": "6820185d46c7a838",
-   "lines": 182,
+   "sha": "cfda8e159445df6b",
+   "lines": 227,
    "symbols": [
     "class OfferingUsageGatewayCoverageTests:10"
    ]
@@ -11183,10 +11195,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc229ContinuityReservationTests.cs",
-   "sha": "b64a9a8ba5015770",
-   "lines": 194,
+   "sha": "33a093127ce2f188",
+   "lines": 277,
    "symbols": [
-    "class Wc229ContinuityReservationTests:13"
+    "class Wc229ContinuityReservationTests:14"
    ]
   },
   {

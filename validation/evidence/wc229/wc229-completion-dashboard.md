@@ -18,6 +18,7 @@ replaced by measured burn.
 | Continuity carried end to end: BP reserves from the continuity component only after the conversation allowance fails and marks the reservation (hash-preserving), PR reads and records the mode and admits only declared essential capabilities; full BP suite 7682 pass, runtime 2821, DMA 1702 | none (P6.9 stays partial) | Done about 3 days of the 8 estimated for P6.9. P6.9 remainder re-estimated at 4 days (billing continuity component and real-PostgreSQL run 1.5, declare essential capabilities 0.5, notice and urgent path 1.5, tier and brevity 0.5). Remaining about 47 |
 | Continuity component served on real PostgreSQL (CT-K02 core): with the conversation allocation spent the continuity component answers, the customer allocation is untouched, each cost is its own ledger row, and the shared period cap still binds it; P6.1 cap property test and P6.2 purchased-quantity test | P6.1 and P6.2: NOT_STARTED to PARTIAL_UNIT_VERIFIED; P6.9 stays partial | Done about 3 days (P6.9 1.5, P6.1 1, P6.2 0.5). P6.1 remainder 2 (shared cost once, grant writer), P6.2 remainder 1.5, P6.9 remainder 2.5. Remaining about 44 |
 | Paused relationships now hold new production, scheduling and publishing (a real gap: only emergency stop and termination were held); full BP suite 7683 pass | P6.6: NOT_STARTED to PARTIAL_UNIT_VERIFIED | Done about 2 days of 5. P6.6 remainder 2 (termination behaviour for scheduled items and the owner notice, DMA-level lifecycle tests). Remaining about 42 |
+| CT-K03 notice built as a reusable platform communication (closed catalogue, SYSTEM authorship, existing outbound contribution, once a day, no inference or capacity use); BP now reads the billing denial word so an outage is never told as spent; full BP suite 7693 pass | none (P6.9 stays partial) | Done about 1.5 days. P6.9 remainder 1 (essential-capability declaration, urgent escalation design and path, full-path exhaustion test). Remaining about 40.5 |
 | Continuity admission made governed (see P6.9) | none | none |
 
 Infrastructure verification is not professional qualification: these moves are deterministic, billing and lifecycle correctness only.
@@ -35,7 +36,7 @@ Infrastructure verification is not professional qualification: these moves are d
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|
-| Engineering the authorisation already covers (section 3) | about 42 (baseline 58; see section 0) |
+| Engineering the authorisation already covers (section 3) | about 40 (baseline 58; see section 0) |
 | Consolidated verification, PR evidence, author review (section 5) | about 6 |
 | External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
 
@@ -100,7 +101,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 | P6.6 employment lifecycle (DMA behaviour) | PARTIAL_UNIT_VERIFIED | E 2d: termination handling of scheduled items, owner notice; CT-E03 credit issuance counsel-gated |
 | P6.7 commercial lifecycle, tax, cost attribution | PARTIAL_UNIT_VERIFIED | E 4d: uncertain-charge exposure, shared cost once, revenue basis net of discount and credit notes, non-coupon price floors; G-25 tax adviser |
 | P6.8 packages and feasibility spike | SPIKE_PASSED | none (real PostgreSQL) |
-| P6.9 customer experience, essential comms, continuity | PARTIAL_UNIT_VERIFIED | E 2.5d: essential capability declaration, platform notice and urgent path, full LifecycleService exhaustion test (CT-K01), observability views |
+| P6.9 customer experience, essential comms, continuity | PARTIAL_UNIT_VERIFIED | E 1d plus observability views: essential capability declaration, urgent escalation (design decision first), full LifecycleService exhaustion test (CT-K01) |
 | P6.10 qualification depth and configuration | NOT_STARTED | E 3d: fix the evaluation configuration; the runs are G-15, G-17, G-26, G-27 |
 | P6.11 pooled capacity, top-ups, pacing | PARTIAL_UNVERIFIED | E 5d: WBE and PR reserve-and-settle integration beyond the cap |
 

@@ -1469,6 +1469,11 @@ builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IOperationConversationNotice,
     Waooaw.BusinessPlatform.Services.AgentOperation.ConversationOperationNotice
 >();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.ConversationOperationNotice>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.PlatformNotices.IPlatformNotices,
+    Waooaw.BusinessPlatform.Services.PlatformNotices.PlatformNoticeService
+>();
 builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.IPlanChannelEnvironment,
     Waooaw.BusinessPlatform.Services.AgentOperation.WorkbenchPlanChannelEnvironment

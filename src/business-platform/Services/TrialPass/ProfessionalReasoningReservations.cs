@@ -457,7 +457,8 @@ public sealed class BillingReasoningReservations(
     ITrialPassLayers? layers = null,
     IReasoningMandates? mandates = null,
     IReasoningPassUsage? usage = null,
-    ILogger<BillingReasoningReservations>? logger = null
+    ILogger<BillingReasoningReservations>? logger = null,
+    PlatformNotices.IPlatformNotices? notices = null
 ) : IProfessionalReasoningReservations
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
@@ -478,10 +479,13 @@ public sealed class BillingReasoningReservations(
         )
             return null;
         var parts = ReasoningAllowanceIdentity.From(mandate);
+        var attempts = 0;
+        var exhausted = 0;
         foreach (
             var (component, mode) in ReasoningAllowanceIdentity.Candidates(configuration, parts)
         )
         {
+            attempts++;
             try
             {
                 var receipt = await billing.ReserveAsync(
@@ -503,14 +507,54 @@ public sealed class BillingReasoningReservations(
                     mode
                 );
                 ledger.Record(mandate.TenantId, mandate.RelationshipId, reservation);
+                if (mode is not null && parts.Purpose is null)
+                    await NoticeAsync(
+                        mandate,
+                        PlatformNotices.PlatformNoticeKinds.ContinuityActive,
+                        ct
+                    );
                 return reservation;
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
+                if (
+                    error is OfferingUsageOwnerUnavailableException
+                    {
+                        DenialCode: "ALLOWANCE_EXHAUSTED"
+                    }
+                )
+                    exhausted++;
                 WarnOnce(mandate.ProfessionalType, component, error);
             }
         }
+        // Only a billing denial that says the allowance is spent, for every component tried, is told to the owner; an outage or any other refusal is not "spent".
+        if (attempts > 0 && exhausted == attempts && parts.Purpose is null)
+            await NoticeAsync(mandate, PlatformNotices.PlatformNoticeKinds.AllowanceExhausted, ct);
         return null;
+    }
+
+    /// <summary>The platform's own notice to the owner, at most once a day per kind; it never blocks or changes the dispatch.</summary>
+    private async Task NoticeAsync(OperationalMandateV1 mandate, string kind, CancellationToken ct)
+    {
+        if (notices is null)
+            return;
+        try
+        {
+            await notices.PostOnceAsync(
+                mandate.TenantId,
+                mandate.RelationshipId,
+                kind,
+                clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd"),
+                ct
+            );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "A platform notice could not be posted: {Type}.",
+                error.GetType().Name
+            );
+        }
     }
 
     public async Task ReleaseAsync(
