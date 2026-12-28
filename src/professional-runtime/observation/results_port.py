@@ -26,7 +26,9 @@ _SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}")
 
 def event_id(target: Target, day: date) -> str:
     start, end = day_window(day)
-    digest = hashlib.sha256(f"{target.relationship_id}|{target.source}|{target.metric}|{start.isoformat()}|{end.isoformat()}".encode()).hexdigest()
+    digest = hashlib.sha256(
+        f"{target.relationship_id}|{target.source}|{target.metric}|{start.isoformat()}|{end.isoformat()}".encode()
+    ).hexdigest()
     return f"obs-{digest[:40]}"
 
 
@@ -69,4 +71,4 @@ class PlatformLedgerPort:
         return answer is not None and bool(answer.get("receiptId"))
 
 
-__all__ = ["PlatformLedgerPort", "evidence_id", "event_id", "result_message"]
+__all__ = ["PlatformLedgerPort", "event_id", "evidence_id", "result_message"]

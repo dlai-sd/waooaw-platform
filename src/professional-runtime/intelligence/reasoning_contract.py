@@ -14,7 +14,7 @@ import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 REQUEST_SCHEMA = "waooaw.reasoning-request/v1"
 DECISION_SCHEMA_VERSION = 2
@@ -341,9 +341,8 @@ class ReasoningRequestBuilder:
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
         # what happened when a lesson was applied before: one closed word, carried only when the platform assessed it (WC229-R047)
-        for lesson, raw in zip(
-            request["lessons"], [item for item in source["lessons"] if isinstance(item, Mapping)], strict=True
-        ):  # type: ignore[arg-type,attr-defined]
+        served_lessons = [item for item in source["lessons"] if isinstance(item, Mapping)]
+        for lesson, raw in zip(cast(list[dict[str, Any]], request["lessons"]), served_lessons, strict=True):
             if raw.get("appliedBefore") in APPLIED_BEFORE_WORDS:
                 lesson["appliedBefore"] = raw["appliedBefore"]
             if raw.get("learningStage") in LEARNING_STAGE_WORDS:

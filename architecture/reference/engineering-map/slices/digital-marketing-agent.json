@@ -2616,30 +2616,31 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_competitive.py",
-   "sha": "4255e33a95418739",
-   "lines": 688,
+   "sha": "12eca29bcb8c84d5",
+   "lines": 717,
    "symbols": [
-    "def _members:84",
-    "def _gate:107",
-    "def _comparison_output:124",
-    "def propose_comparison_set:174",
-    "def _removed:181",
-    "def _propose_start:185",
-    "def _propose_resume:193",
-    "def build_gap_finding:208",
-    "def _start_reads:234",
-    "def _resume:334",
-    "def _next:349",
-    "def _after_own:353",
-    "def _after_competitors:407",
-    "def _findings:439",
-    "def _conclude:460",
-    "def _after_response:476",
-    "def _after_check:492",
-    "def _gap_proposal:502",
-    "def _final:527",
-    "def _limit_items:646",
-    "def _fallback:656"
+    "def _members:87",
+    "def _gate:110",
+    "def _comparison_output:127",
+    "def propose_comparison_set:177",
+    "def _removed:184",
+    "def _propose_start:188",
+    "def _propose_resume:196",
+    "def build_gap_finding:211",
+    "def _start_reads:237",
+    "def _resume:337",
+    "def _next:352",
+    "def _after_own:356",
+    "def _after_competitors:410",
+    "def _applicable:442",
+    "def _findings:461",
+    "def _conclude:489",
+    "def _after_response:505",
+    "def _after_check:521",
+    "def _gap_proposal:531",
+    "def _final:556",
+    "def _limit_items:675",
+    "def _fallback:685"
    ]
   },
   {
@@ -6730,8 +6731,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
-   "sha": "ca00fe37fe7a100f",
-   "lines": 187,
+   "sha": "d990a21c1f94ca2a",
+   "lines": 212,
    "symbols": [
     "def fact:17",
     "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:29",
@@ -6745,7 +6746,10 @@
     "def test_source_fidelity_a_fact_must_agree_with_the_platform_record_it_cites:143",
     "def test_without_the_platform_record_the_view_says_fidelity_is_unverified:160",
     "def test_an_interpretation_must_cite_entries_in_the_view_and_state_no_figure_the_view_does_not_hold:168",
-    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182"
+    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182",
+    "def _state:189",
+    "def test_the_competitive_skill_compares_only_sides_whose_evidence_is_still_applicable:196",
+    "def test_with_no_as_of_date_the_competitive_comparison_is_as_it_was:207"
    ]
   },
   {
@@ -9365,8 +9369,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_market_view.py",
-   "sha": "ca00fe37fe7a100f",
-   "lines": 187,
+   "sha": "d990a21c1f94ca2a",
+   "lines": 212,
    "symbols": [
     "def fact:17",
     "def test_cs_p13_01_dated_public_sources_for_two_competitors_are_cited_in_comparable_units:29",
@@ -9380,7 +9384,10 @@
     "def test_source_fidelity_a_fact_must_agree_with_the_platform_record_it_cites:143",
     "def test_without_the_platform_record_the_view_says_fidelity_is_unverified:160",
     "def test_an_interpretation_must_cite_entries_in_the_view_and_state_no_figure_the_view_does_not_hold:168",
-    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182"
+    "def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tunable:182",
+    "def _state:189",
+    "def test_the_competitive_skill_compares_only_sides_whose_evidence_is_still_applicable:196",
+    "def test_with_no_as_of_date_the_competitive_comparison_is_as_it_was:207"
    ]
   },
   {

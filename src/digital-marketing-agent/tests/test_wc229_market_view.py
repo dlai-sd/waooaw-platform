@@ -184,3 +184,28 @@ def test_the_rules_are_data_marked_unapproved_and_an_applicability_limit_is_tuna
     strict = replace(mv.load_rules(), applicability={"price": {"maxAgeDays": 10}})
     old = mv.build_view([fact(observed="2026-12-01")], subjects=["A"], measures=["price"], today=TODAY, rules=strict)
     assert old["unsupported"][0]["reasons"] == [mv.STALE]
+
+
+def _state(as_of, own_at, competitor_at):
+    member = {"labelRef": "c1", "name": "Rival"}
+    own = {"place": {"observedAt": own_at, "facts": {"rating": {"value": 4.0, "evidence": "ev-own"}}}}
+    comp = {"c1": {"member": member, "observedAt": competitor_at, "facts": {"rating": {"value": 4.6, "evidence": "ev-rival"}}}}
+    return {"asOf": as_of, "own": own}, comp
+
+
+def test_the_competitive_skill_compares_only_sides_whose_evidence_is_still_applicable():
+    from digital_marketing.skill_competitive import _findings
+
+    fresh_state, comp = _state("2026-12-28", "2026-12-20", "2026-12-20")
+    assert [f["measure"] for f in _findings(fresh_state, comp)] == ["rating"]
+    stale_state, stale_comp = _state("2026-12-28", "2026-12-20", "2026-09-01")  # a rating older than its 30-day proposed limit
+    assert _findings(stale_state, stale_comp) == []
+    own_stale, own_comp = _state("2026-12-28", "2026-09-01", "2026-12-20")
+    assert _findings(own_stale, own_comp) == []
+
+
+def test_with_no_as_of_date_the_competitive_comparison_is_as_it_was():
+    from digital_marketing.skill_competitive import _findings
+
+    state, comp = _state(None, "2020-01-01", "2020-01-01")
+    assert len(_findings(state, comp)) == 1

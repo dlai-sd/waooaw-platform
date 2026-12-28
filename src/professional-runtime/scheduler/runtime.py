@@ -100,7 +100,10 @@ def compose_scheduler(
     run_contexts: RunContextRegistry | None = None,
     proactive_build: Callable[[Callable[[str, str, str], ScopedSignedPost]], tuple[ProactiveActivities, ProactiveReviewStarter]]
     | None = None,
-    observation_build: Callable[[Callable[[str, str, str], ScopedSignedPost]], tuple[ObservationDailyActivities, ObservationDailyStarter]] | None = None,
+    observation_build: Callable[
+        [Callable[[str, str, str], ScopedSignedPost]], tuple[ObservationDailyActivities, ObservationDailyStarter]
+    ]
+    | None = None,
 ) -> SchedulerRuntime | None:
     """None while the scheduler is off. While it is on, a missing or malformed setting raises here and start-up stops (GK-R011)."""
     settings = load_scheduler_settings(environment)

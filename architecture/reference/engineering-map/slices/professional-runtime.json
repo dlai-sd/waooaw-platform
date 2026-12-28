@@ -614,7 +614,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "01997240c859ca8d",
+   "sha": "59baad094690cf70",
    "lines": 1144,
    "symbols": [
     "def owner_language:89",
@@ -926,8 +926,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/reasoning_contract.py",
-   "sha": "e96a290f9699a9f2",
-   "lines": 605,
+   "sha": "601e25d1ae134171",
+   "lines": 604,
    "symbols": [
     "def detect_script:122",
     "def reply_script:134",
@@ -937,7 +937,7 @@
     "class TurnInputs:206",
     "def _need_state:248",
     "class ReasoningRequestBuilder:253",
-    "def decision_schema:559"
+    "def decision_schema:558"
    ]
   },
   {
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/professional-runtime/intelligence/standing_fence.py",
-   "sha": "a0bff04ab9240df0",
+   "sha": "18a0cea3d4bb2d39",
    "lines": 40,
    "symbols": [
     "class StandingEffectRefused:18",
@@ -1304,8 +1304,8 @@
   },
   {
    "path": "src/professional-runtime/observation/gateway_source.py",
-   "sha": "5124e5ed3a488e90",
-   "lines": 60,
+   "sha": "5e4427dbff1dac5e",
+   "lines": 62,
    "symbols": [
     "class SourceUnavailable:24",
     "class GatewaySourcePort:28"
@@ -1324,13 +1324,13 @@
   },
   {
    "path": "src/professional-runtime/observation/results_port.py",
-   "sha": "de2d38a10cacc783",
-   "lines": 73,
+   "sha": "226cb618cd77bbd0",
+   "lines": 75,
    "symbols": [
     "def event_id:27",
-    "def evidence_id:33",
-    "def result_message:37",
-    "class PlatformLedgerPort:53"
+    "def evidence_id:35",
+    "def result_message:39",
+    "class PlatformLedgerPort:55"
    ]
   },
   {
@@ -1752,14 +1752,14 @@
   },
   {
    "path": "src/professional-runtime/scheduler/observation_daily.py",
-   "sha": "92bd226ee7411c77",
-   "lines": 135,
+   "sha": "afa8156e759d3b4c",
+   "lines": 136,
    "symbols": [
     "class ObservationDailyRequest:37",
     "class ObservationDailyOutcome:43",
     "class TargetsPort:51",
     "class ObservationDailyActivities:56",
-    "class ObservationDailyStarter:101"
+    "class ObservationDailyStarter:102"
    ]
   },
   {
@@ -1818,14 +1818,14 @@
   },
   {
    "path": "src/professional-runtime/scheduler/runtime.py",
-   "sha": "ea5f98f4f1a8c849",
-   "lines": 194,
+   "sha": "f4e70df856b14dda",
+   "lines": 197,
    "symbols": [
     "class SchedulerRuntime:73",
     "def policy_checks_enabled:84",
     "def compose_scheduler:88",
-    "def build_scheduler_worker:162",
-    "def build_booking_store:186"
+    "def build_scheduler_worker:165",
+    "def build_booking_store:189"
    ]
   },
   {

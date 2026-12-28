@@ -94,8 +94,9 @@ class ObservationDailyActivities:
             return ObservationDailyOutcome(SUPPRESSED, "NO_TARGETS")
         day = (self._clock() - timedelta(days=1)).date()
         collected: Collected = await asyncio.to_thread(self._collector_for(request.tenant_id).collect, targets, day)
-        return ObservationDailyOutcome(COLLECTED, "NONE", len(collected.recorded), len(collected.pending), len(collected.anomalies))
-
+        return ObservationDailyOutcome(
+            COLLECTED, "NONE", len(collected.recorded), len(collected.pending), len(collected.anomalies)
+        )
 
 
 class ObservationDailyStarter:
@@ -125,10 +126,10 @@ class ObservationDailyStarter:
 
 
 __all__ = [
-    "ObservationDailyStarter",
     "ACTIVITY_OBSERVATION_DAILY",
     "ObservationDailyActivities",
     "ObservationDailyOutcome",
     "ObservationDailyRequest",
+    "ObservationDailyStarter",
     "TargetsPort",
 ]

@@ -51,9 +51,11 @@ class GatewaySourcePort:
         for fact in result.get("facts", ()):
             if isinstance(fact, Mapping) and fact.get("key") == target.metric:
                 value = fact.get("value")
-                number = float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value else None
+                number = (
+                    float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value else None
+                )
                 return {"value": number, "receipt": str(fact.get("evidence") or "")}
         return {"value": None, "receipt": f"absent:{target.source}:{target.metric}:{day.isoformat()}"}
 
 
-__all__ = ["GatewaySourcePort", "PURPOSE", "SourceUnavailable"]
+__all__ = ["PURPOSE", "GatewaySourcePort", "SourceUnavailable"]

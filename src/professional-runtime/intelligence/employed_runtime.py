@@ -442,8 +442,8 @@ class EmployedLoopRuntime:
                     if "LEDGER" not in unavailable:
                         unavailable.append("LEDGER")
                     continue
-                served, held_back = lessons_with_standing(answer, relationship_id, skill, now)
-                lessons.extend(served)
+                standing_kept, held_back = lessons_with_standing(answer, relationship_id, skill, now)
+                lessons.extend(standing_kept)
                 withheld_by_standing += len(held_back)
                 outcomes.extend(row for row in answer.get("reconciled", ()) if isinstance(row, Mapping))
         if context_entries is not None:

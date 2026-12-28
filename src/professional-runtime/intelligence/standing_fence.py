@@ -15,7 +15,7 @@ _FENCE: ContextVar[Callable[[], bool] | None] = ContextVar("standing_turn_fence"
 _ORIGIN: ContextVar[str | None] = ContextVar("standing_turn_origin", default=None)
 
 
-class StandingEffectRefused(Exception):
+class StandingEffectRefused(Exception):  # noqa: N818
     """Business Platform, which decides from its own records, refused to register an effect of this dispatch. `code` is its closed refusal."""
 
     def __init__(self, code: str) -> None:
