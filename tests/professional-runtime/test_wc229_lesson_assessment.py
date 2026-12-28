@@ -188,3 +188,43 @@ def test_the_runtime_serves_only_lessons_that_stand_and_counts_the_withheld_with
         "ls_4": la.CAUSAL_CLAIM_NEEDS_MORE_EVIDENCE,
     }
     assert len(lessons_from_ledger(answer, "rel-1", "S")) == 4
+
+
+def _served(later, history=((10.0, -28), (12.0, -21), (11.0, -14)), **changes):
+    start = NOW
+
+    def window(offset):
+        begin = start + timedelta(days=offset)
+        return {"start": begin.isoformat(), "end": (begin + timedelta(days=7)).isoformat()}
+
+    application = {
+        "workRef": "run-1:1",
+        "appliedAt": NOW.isoformat(),
+        "goalRef": "goal_a",
+        "goalRevision": 1,
+        "baseline": {"value": 11.0, "unit": "enquiries", "metric": "weekly_enquiries", "population": "all", **window(-7)},
+        "history": [{"value": value, **window(offset)} for value, offset in history],
+        "later": [{"value": value, "goalRevision": 1, **window(7 * (i + 1))} for i, value in enumerate(later)],
+        **changes,
+    }
+    return {"lessonId": "ls_1", "applications": [application]}
+
+
+def test_served_application_facts_become_one_closed_word_for_the_reasoner():
+    assert la.served_assessment(_served([18.0, 19.0])) == la.IMPROVED
+    assert la.served_assessment(_served([])) == la.NO_OUTCOME_YET
+    assert la.served_assessment(_served([18.0, 19.0], goalRevision=2)) == la.INCONCLUSIVE
+    assert la.served_assessment(_served([11.4, 11.6])) == la.NO_CLEAR_CHANGE
+
+
+def test_a_lesson_never_applied_or_with_unwhole_facts_says_nothing():
+    assert la.served_assessment({"lessonId": "ls_1"}) is None
+    assert (
+        la.served_assessment({"lessonId": "ls_1", "applications": [{"workRef": "x", "appliedAt": "bad", "baseline": {}}]}) is None
+    )
+
+
+def test_the_reasoner_sees_the_word_and_never_the_raw_facts_or_an_unknown_word():
+    from intelligence.reasoning_contract import APPLIED_BEFORE_WORDS
+
+    assert "IMPROVED" in APPLIED_BEFORE_WORDS and "caused it" not in APPLIED_BEFORE_WORDS

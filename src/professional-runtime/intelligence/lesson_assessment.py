@@ -272,6 +272,69 @@ def assess_improvement(
     return {**base, "verdict": verdict_word, "reasons": [], "change": change, "spread": spread, "comparableOutcomes": len(usable)}
 
 
+def _served_measurement(raw: Any, fallback: Mapping[str, Any]) -> Measurement | None:
+    if not isinstance(raw, Mapping):
+        return None
+    start, end = _moment(raw.get("start")), _moment(raw.get("end"))
+    value = raw.get("value")
+    population = raw.get("population", fallback.get("population"))
+    metric, unit = raw.get("metric", fallback.get("metric")), raw.get("unit", fallback.get("unit"))
+    if (
+        start is None
+        or end is None
+        or not end > start
+        or not all(isinstance(item, str) and item for item in (metric, unit, population))
+    ):
+        return None
+    number = float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+    return Measurement(str(metric), str(unit), str(population), start, end, number, source="ledger")
+
+
+def served_assessment(lesson: Mapping[str, Any]) -> str | None:
+    """The word for what happened when this lesson was applied before, from the application facts the platform served with it (`applications`: when it was
+    applied, the baseline it was applied against, the earlier results that show the baseline's spread, and the later independent results). The latest application
+    that has a verdict stands; one with no later outcome yet says so; a lesson never applied, or whose facts are not whole, says nothing. Always an association."""
+    rows = lesson.get("applications")
+    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+        return None
+    words: list[tuple[datetime, str]] = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        applied = _moment(row.get("appliedAt"))
+        baseline_raw = row.get("baseline")
+        baseline = _served_measurement(baseline_raw, {})
+        if applied is None or baseline is None or not isinstance(baseline_raw, Mapping):
+            continue
+        fallback = {"metric": baseline.metric, "unit": baseline.unit, "population": baseline.population}
+        history = tuple(m for item in row.get("history", ()) if (m := _served_measurement(item, fallback)) is not None)
+        outcomes = []
+        for item in row.get("later", ()):
+            measurement = _served_measurement(item, fallback)
+            if measurement is not None and isinstance(item, Mapping):
+                outcomes.append(
+                    {"measurement": measurement, "independent": True, "goalRevision": item.get("goalRevision"), "context": ""}
+                )
+        revision = row.get("goalRevision")
+        application = LessonApplication(
+            str(row.get("workRef") or ""),
+            str(lesson.get("lessonId") or ""),
+            str(row.get("workRef") or ""),
+            applied,
+            baseline,
+            str(row.get("goalRef") or ""),
+            revision if isinstance(revision, int) and not isinstance(revision, bool) else None,
+            "",
+            history,
+            "LOWER_IS_BETTER" if row.get("direction") == "LOWER_IS_BETTER" else "HIGHER_IS_BETTER",
+        )
+        words.append((applied, str(assess_improvement(application, outcomes)["verdict"])))
+    if not words:
+        return None
+    decided = [item for item in words if item[1] != NO_OUTCOME_YET]
+    return max(decided or words, key=lambda item: item[0])[1]
+
+
 __all__ = [
     "BLOCKED_CAPACITY",
     "BLOCKED_CONSENT",
@@ -293,5 +356,6 @@ __all__ = [
     "assess_improvement",
     "independent_evidence_count",
     "lesson_standing",
+    "served_assessment",
     "usable_lessons",
 ]

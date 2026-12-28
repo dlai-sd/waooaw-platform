@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 344,
-   "digest": "9c874bd363277d96",
+   "digest": "322886f43957ade2",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 1097,
-   "digest": "e00788b9aa279b3f",
+   "digest": "c815756a446595f1",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

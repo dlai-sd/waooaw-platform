@@ -87,6 +87,32 @@ public sealed record LessonApplicationRecord(
     DateTimeOffset AppliedAt
 );
 
+/// <summary>One measured value of a metric over an observation window, as served with a lesson application.</summary>
+public sealed record AppliedWindow(
+    decimal Value,
+    DateTimeOffset Start,
+    DateTimeOffset End,
+    int? GoalRevision
+);
+
+/// <summary>
+/// What the platform knows about one application of a lesson, for the runtime to assess (WC229-R047): the baseline (the result of the lesson's own
+/// reconciliation), earlier comparable results that show how much the baseline varies, and later independent results of the same metric, unit and population.
+/// Facts only; the verdict is not made here.
+/// </summary>
+public sealed record LessonApplicationEvidence(
+    string WorkRef,
+    DateTimeOffset AppliedAt,
+    string? GoalRef,
+    int? GoalRevision,
+    string Metric,
+    string Unit,
+    string Population,
+    AppliedWindow Baseline,
+    IReadOnlyList<AppliedWindow> History,
+    IReadOnlyList<AppliedWindow> Later
+);
+
 /// <summary>One append-only learning-consent event; the highest epoch of a relationship is its current state.</summary>
 public sealed record LearningConsentEvent(
     string State,

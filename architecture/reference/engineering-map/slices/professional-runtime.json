@@ -614,25 +614,25 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "6b120fdad5b1324f",
-   "lines": 1132,
+   "sha": "9e71ea0373f30961",
+   "lines": 1141,
    "symbols": [
-    "def owner_language:88",
-    "class LayerPins:100",
-    "class NoCostedSteps:153",
-    "class HeldSkills:173",
-    "class EmployedStopPort:209",
-    "class BpPolicyPort:264",
-    "class ScopeGeneration:275",
-    "def layer_aware_mint:288",
-    "class EmployedOutcome:305",
-    "class EmployedLoopRuntime:323",
-    "def _relationship_context:1025",
-    "def _scalars:1045",
-    "def _fact_lines:1060",
-    "def _goal_lines:1081",
-    "def _supporting_text:1101",
-    "def lines_text:1116"
+    "def owner_language:89",
+    "class LayerPins:101",
+    "class NoCostedSteps:154",
+    "class HeldSkills:174",
+    "class EmployedStopPort:210",
+    "class BpPolicyPort:265",
+    "class ScopeGeneration:276",
+    "def layer_aware_mint:289",
+    "class EmployedOutcome:306",
+    "class EmployedLoopRuntime:324",
+    "def _relationship_context:1034",
+    "def _scalars:1054",
+    "def _fact_lines:1069",
+    "def _goal_lines:1090",
+    "def _supporting_text:1110",
+    "def lines_text:1125"
    ]
   },
   {
@@ -784,27 +784,27 @@
   },
   {
    "path": "src/professional-runtime/intelligence/learning.py",
-   "sha": "910d51925f46788c",
-   "lines": 204,
+   "sha": "3a76fbae574cbbc9",
+   "lines": 209,
    "symbols": [
     "def _independent:28",
     "def _own:37",
     "def _standing_input:42",
     "def lessons_with_standing:63",
-    "def lessons_from_ledger:98",
-    "def _same:103",
-    "def lesson_applies:107",
-    "def applicable_to_goals:128",
-    "def corrections_from_facts:140",
-    "def citable_ids:166",
-    "def learned_from_check:174",
-    "def verified_citations:185"
+    "def lessons_from_ledger:103",
+    "def _same:108",
+    "def lesson_applies:112",
+    "def applicable_to_goals:133",
+    "def corrections_from_facts:145",
+    "def citable_ids:171",
+    "def learned_from_check:179",
+    "def verified_citations:190"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/lesson_assessment.py",
-   "sha": "da3cbc8c72d47d83",
-   "lines": 298,
+   "sha": "75aac283d6e348a5",
+   "lines": 362,
    "symbols": [
     "def _moment:71",
     "def independent_evidence_count:83",
@@ -813,7 +813,9 @@
     "def action_gate:151",
     "class LessonApplication:169",
     "def application_record:184",
-    "def assess_improvement:217"
+    "def assess_improvement:217",
+    "def _served_measurement:275",
+    "def served_assessment:293"
    ]
   },
   {
@@ -918,18 +920,18 @@
   },
   {
    "path": "src/professional-runtime/intelligence/reasoning_contract.py",
-   "sha": "b6540db3e3a11601",
-   "lines": 593,
+   "sha": "415341da88e99c2e",
+   "lines": 602,
    "symbols": [
-    "def detect_script:118",
-    "def reply_script:130",
-    "def owner_script_fact:137",
-    "def canonical_digest:149",
-    "class ContactTokens:156",
-    "class TurnInputs:202",
-    "def _need_state:244",
-    "class ReasoningRequestBuilder:249",
-    "def decision_schema:547"
+    "def detect_script:121",
+    "def reply_script:133",
+    "def owner_script_fact:140",
+    "def canonical_digest:152",
+    "class ContactTokens:159",
+    "class TurnInputs:205",
+    "def _need_state:247",
+    "class ReasoningRequestBuilder:252",
+    "def decision_schema:556"
    ]
   },
   {
@@ -1106,8 +1108,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/wiring.py",
-   "sha": "c2fe25bf732b2f1f",
-   "lines": 386,
+   "sha": "28ee5abb5fb23f0c",
+   "lines": 391,
    "symbols": [
     "def admitted_from_mandate:30",
     "def admitted_from_descriptor:36",
@@ -1116,19 +1118,19 @@
     "def binding_from_envelope:74",
     "def is_fresh:112",
     "def ledger_from_snapshot:124",
-    "class SnapshotContextPort:156",
-    "class RuntimeKillSwitch:170",
-    "class UnservedContextPort:188",
-    "class LedgerClientPort:195",
-    "def context_reader:206",
-    "def ledger_reader:222",
-    "def activation_from_mandate:236",
-    "def verify_factory:251",
-    "def executor_factory:263",
-    "def skill_readiness_from_snapshot:277",
-    "def scoped_verified_from_snapshot:304",
-    "def pending_from_snapshot:323",
-    "def active_goal_served:338"
+    "class SnapshotContextPort:161",
+    "class RuntimeKillSwitch:175",
+    "class UnservedContextPort:193",
+    "class LedgerClientPort:200",
+    "def context_reader:211",
+    "def ledger_reader:227",
+    "def activation_from_mandate:241",
+    "def verify_factory:256",
+    "def executor_factory:268",
+    "def skill_readiness_from_snapshot:282",
+    "def scoped_verified_from_snapshot:309",
+    "def pending_from_snapshot:328",
+    "def active_goal_served:343"
    ]
   },
   {
@@ -5902,8 +5904,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc229_lesson_assessment.py",
-   "sha": "2e0bd491c54a5e90",
-   "lines": 191,
+   "sha": "f0affb51aa2c2590",
+   "lines": 231,
    "symbols": [
     "def _lesson:15",
     "def _m:27",
@@ -5925,7 +5927,11 @@
     "def test_a_change_inside_the_baseline_spread_is_no_clear_change_and_a_fall_is_worse:141",
     "def test_a_different_population_context_goal_revision_or_a_non_independent_or_earlier_outcome_is_inconclusive:159",
     "def test_without_a_baseline_spread_or_enough_outcomes_there_is_no_verdict_of_improvement:164",
-    "def test_the_runtime_serves_only_lessons_that_stand_and_counts_the_withheld_with_reasons:171"
+    "def test_the_runtime_serves_only_lessons_that_stand_and_counts_the_withheld_with_reasons:171",
+    "def _served:193",
+    "def test_served_application_facts_become_one_closed_word_for_the_reasoner:213",
+    "def test_a_lesson_never_applied_or_with_unwhole_facts_says_nothing:220",
+    "def test_the_reasoner_sees_the_word_and_never_the_raw_facts_or_an_unknown_word:227"
    ]
   },
   {

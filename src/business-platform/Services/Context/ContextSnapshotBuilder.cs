@@ -56,8 +56,31 @@ public sealed record SnapshotLesson(
     // WC229-R022: what the lesson was learned under, so the runtime applies it only to the active goal it matches. Absent for a lesson recorded without an identity.
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )]
-        SnapshotLessonIdentity? Identity = null
+    )] SnapshotLessonIdentity? Identity = null,
+    // WC229-R047: the facts of each time this lesson was applied (baseline, earlier and later windows) so the runtime can say whether applying it helped.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] IReadOnlyList<SnapshotLessonApplication>? Applications = null
+);
+
+public sealed record SnapshotLessonApplication(
+    string WorkRef,
+    DateTimeOffset AppliedAt,
+    string? GoalRef,
+    int? GoalRevision,
+    SnapshotWindow Baseline,
+    IReadOnlyList<SnapshotWindow> History,
+    IReadOnlyList<SnapshotWindow> Later
+);
+
+public sealed record SnapshotWindow(
+    decimal Value,
+    DateTimeOffset Start,
+    DateTimeOffset End,
+    string? Metric,
+    string? Unit,
+    string? Population,
+    int? GoalRevision
 );
 
 public sealed record SnapshotLessonIdentity(
@@ -323,6 +346,12 @@ public sealed class ContextSnapshotBuilder(
                 MaximumLessons,
                 ct
             );
+            var applied = await ledger.LessonApplicationEvidenceAsync(
+                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
+                mandate.RelationshipId,
+                lessons.Select(pair => pair.Lesson).ToArray(),
+                ct
+            );
             return new SnapshotLedger(
                 lessons
                     .Select(pair => new SnapshotLesson(
@@ -339,7 +368,29 @@ public sealed class ContextSnapshotBuilder(
                                 pair.Identity.Metric,
                                 pair.Identity.Unit,
                                 pair.Identity.Population
-                            )
+                            ),
+                        applied.TryGetValue(pair.Lesson.LessonId, out var evidence)
+                            ? evidence
+                                .Select(item => new SnapshotLessonApplication(
+                                    item.WorkRef,
+                                    item.AppliedAt,
+                                    item.GoalRef,
+                                    item.GoalRevision,
+                                    new SnapshotWindow(
+                                        item.Baseline.Value,
+                                        item.Baseline.Start,
+                                        item.Baseline.End,
+                                        item.Metric,
+                                        item.Unit,
+                                        item.Population,
+                                        item.Baseline.GoalRevision
+                                    ),
+                                    item.History.Select(window => ToSnapshotWindow(window))
+                                        .ToArray(),
+                                    item.Later.Select(window => ToSnapshotWindow(window)).ToArray()
+                                ))
+                                .ToArray()
+                            : null
                     ))
                     .ToArray(),
                 now
@@ -351,6 +402,9 @@ public sealed class ContextSnapshotBuilder(
             return null;
         }
     }
+
+    private static SnapshotWindow ToSnapshotWindow(Ledger.AppliedWindow window) =>
+        new(window.Value, window.Start, window.End, null, null, null, window.GoalRevision);
 
     /// <summary>SD-17 order: Owner > Said > Observed > Inferred (anything else ranks with Inferred).</summary>
     private static int Rank(string provenance) =>

@@ -90,6 +90,11 @@ def lessons_with_standing(
                 "skill": applies,
                 "evidenceRef": f"ledger:{reconciliation}" if reconciliation else f"ledger:{lesson_id}",
                 **({"identity": dict(row["identity"])} if isinstance(row.get("identity"), Mapping) else {}),
+                **(
+                    {"applications": [dict(item) for item in row["applications"] if isinstance(item, Mapping)]}
+                    if isinstance(row.get("applications"), list)
+                    else {}
+                ),
             }
         )
     return lessons[:MAXIMUM_LESSONS], withheld
@@ -188,15 +193,15 @@ def verified_citations(cited: Sequence[str], citable: Collection[str]) -> list[s
 
 
 __all__ = [
-    "applicable_to_goals",
-    "lesson_applies",
     "AGENT_STATED",
     "CORRECTION_PREFIX",
     "INDEPENDENT",
     "LEARNED_FROM_UNKNOWN",
+    "applicable_to_goals",
     "citable_ids",
     "corrections_from_facts",
     "learned_from_check",
+    "lesson_applies",
     "lessons_from_ledger",
     "lessons_with_standing",
     "verified_citations",

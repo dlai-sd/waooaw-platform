@@ -2459,15 +2459,17 @@
   },
   {
    "path": "src/business-platform/Services/Context/ContextSnapshotBuilder.cs",
-   "sha": "dfea756142b9285b",
-   "lines": 475,
+   "sha": "578a6c5be760d3e0",
+   "lines": 529,
    "symbols": [
     "record ContextSnapshot:16",
     "record SnapshotLedger:45",
     "record SnapshotLesson:49",
-    "record SnapshotLessonIdentity:62",
-    "interface IContextSnapshotBuilder:73",
-    "class ContextSnapshotBuilder:84"
+    "record SnapshotLessonApplication:65",
+    "record SnapshotWindow:75",
+    "record SnapshotLessonIdentity:85",
+    "interface IContextSnapshotBuilder:96",
+    "class ContextSnapshotBuilder:107"
    ]
   },
   {
@@ -4166,8 +4168,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
-   "sha": "d9c0eaf9f3a3c7b1",
-   "lines": 1034,
+   "sha": "9efc9b02226171ac",
+   "lines": 1128,
    "symbols": [
     "record LedgerOptions:15",
     "interface IGoalBaselineSource:22",
@@ -4177,8 +4179,8 @@
   },
   {
    "path": "src/business-platform/Services/Ledger/LedgerModels.cs",
-   "sha": "68fb1fbf910eccb4",
-   "lines": 306,
+   "sha": "fbe5ad413f3ce817",
+   "lines": 332,
    "symbols": [
     "class LedgerErrors:9",
     "class ResultDerivations:24",
@@ -4187,28 +4189,30 @@
     "record ReconciliationRecord:62",
     "record LessonRecord:71",
     "record LessonApplicationRecord:84",
-    "record LearningConsentEvent:91",
-    "record BenchmarkRow:97",
-    "record PredictionInput:111",
-    "record LessonInput:125",
-    "record ResultInput:136",
-    "record ResultOutcome:151",
-    "record MatchIdentity:165",
-    "record ChainLink:177",
-    "record GovernedComparison:186",
-    "record ComparisonApprover:195",
-    "interface IGovernedComparisonSource:201",
-    "record LedgerContextReconciliation:206",
-    "record LedgerCalibration:247",
-    "record LedgerContext:251",
-    "record ScoreHave:258",
-    "record ScoreNeed:260",
-    "record ImprovementScore:264",
-    "record GoalBaseline:278",
-    "record OwnHistory:288",
-    "record BenchmarkView:292",
-    "class OriginalAlreadyReconciledException:300",
-    "class LedgerException:301"
+    "record AppliedWindow:91",
+    "record LessonApplicationEvidence:103",
+    "record LearningConsentEvent:117",
+    "record BenchmarkRow:123",
+    "record PredictionInput:137",
+    "record LessonInput:151",
+    "record ResultInput:162",
+    "record ResultOutcome:177",
+    "record MatchIdentity:191",
+    "record ChainLink:203",
+    "record GovernedComparison:212",
+    "record ComparisonApprover:221",
+    "interface IGovernedComparisonSource:227",
+    "record LedgerContextReconciliation:232",
+    "record LedgerCalibration:273",
+    "record LedgerContext:277",
+    "record ScoreHave:284",
+    "record ScoreNeed:286",
+    "record ImprovementScore:290",
+    "record GoalBaseline:304",
+    "record OwnHistory:314",
+    "record BenchmarkView:318",
+    "class OriginalAlreadyReconciledException:326",
+    "class LedgerException:327"
    ]
   },
   {
@@ -11169,8 +11173,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc229LedgerTests.cs",
-   "sha": "b7fcfcae7fa17134",
-   "lines": 396,
+   "sha": "4e16030924aeea31",
+   "lines": 493,
    "symbols": [
     "class Wc229LedgerTests:12"
    ]

@@ -362,6 +362,103 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
         Assert.Equal(1L, await Count(scope, "ledger_lesson_applications"));
     }
 
+    [Fact]
+    public async Task ApplicationFactsCarryTheBaselineTheEarlierSpreadAndOnlyLaterComparableResults()
+    {
+        var scope = NewScope();
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var ledger = Service(store);
+        var prediction = await Predict(ledger, scope, "k1");
+        var baseline = await Result(ledger, scope, "base", value: 11m);
+        var lesson = await ledger.RecordLessonAsync(
+            scope,
+            new LessonInput(
+                "marketing.plan",
+                "Reels at 7pm got more saves",
+                "timing matters",
+                "saves up",
+                baseline.Reconciliation!.ReconciliationId,
+                Identity with
+                {
+                    Metric = "weekly_enquiries",
+                    Unit = "enquiries",
+                }
+            ),
+            "lk1",
+            default
+        );
+        await Window(ledger, scope, "earlier", -14, 10m);
+        var applied = At.AddDays(8);
+        await store.AddLessonApplicationsAsync(
+            scope,
+            [lesson.LessonId],
+            "run-9:1",
+            applied,
+            default
+        );
+        await Window(ledger, scope, "later-1", 14, 18m);
+        await Window(ledger, scope, "later-2", 21, 19m);
+        await Window(ledger, scope, "other-population", 28, 99m, "new customers");
+
+        var evidence = await ledger.LessonApplicationEvidenceAsync(
+            scope,
+            scope.RelationshipId,
+            [lesson],
+            default
+        );
+
+        var item = Assert.Single(evidence[lesson.LessonId]);
+        Assert.Equal("run-9:1", item.WorkRef);
+        Assert.Equal(11m, item.Baseline.Value);
+        Assert.Equal("all customers", item.Population);
+        Assert.Equal([10m], item.History.Select(window => window.Value));
+        Assert.Equal([18m, 19m], item.Later.Select(window => window.Value));
+        var stranger = NewScope();
+        Assert.Empty(
+            await ledger.LessonApplicationEvidenceAsync(
+                stranger,
+                stranger.RelationshipId,
+                [lesson],
+                default
+            )
+        );
+    }
+
+    private static async Task Window(
+        ImprovementLedgerService ledger,
+        LedgerScope scope,
+        string eventId,
+        int offsetDays,
+        decimal value,
+        string population = "all customers"
+    )
+    {
+        var start = At.AddDays(offsetDays);
+        await ledger.RecordResultAsync(
+            scope,
+            new ResultInput(
+                eventId,
+                1,
+                "weekly_enquiries",
+                value,
+                "enquiries",
+                start.AddDays(7),
+                "platform.observation",
+                "wk_" + eventId,
+                "ev_" + eventId,
+                ResultDerivations.Independent,
+                Identity with
+                {
+                    Population = population,
+                    WorkItemId = "wk_" + eventId,
+                    WindowStart = start,
+                    WindowEnd = start.AddDays(7),
+                }
+            ),
+            default
+        );
+    }
+
     /// <summary>Fails the first atomic result-and-reconciliation write, as a crash during it would.</summary>
     private class FaultingStore : DispatchProxy
     {

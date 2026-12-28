@@ -908,6 +908,100 @@ public sealed class ImprovementLedgerService(
             .ToArray();
     }
 
+    private const int MaximumWindowsPerApplication = 8;
+
+    /// <summary>
+    /// The application facts of these lessons, by lesson id (WC229-R047). A lesson whose baseline has no observation window, or no population, has none: a legacy
+    /// result is never comparable evidence. Results are the logical ones (a corrected sequence replaces the earlier); only independent results are stored at all.
+    /// </summary>
+    public async Task<
+        IReadOnlyDictionary<string, IReadOnlyList<LessonApplicationEvidence>>
+    > LessonApplicationEvidenceAsync(
+        LedgerScope scope,
+        Guid requestedRelationshipId,
+        IReadOnlyCollection<LessonRecord> lessons,
+        CancellationToken ct
+    )
+    {
+        Guard(scope, requestedRelationshipId, "ledger.lesson-applications");
+        var evidence = new Dictionary<string, IReadOnlyList<LessonApplicationEvidence>>(
+            StringComparer.Ordinal
+        );
+        var applications = await store.LessonApplicationsAsync(scope, ct);
+        if (applications.Count == 0)
+            return evidence;
+        var logical = Logical(await store.ResultsAsync(scope, ct));
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(
+            row => row.ReconciliationId,
+            StringComparer.Ordinal
+        );
+        var identities = await store.IdentitiesAsync(scope, ct);
+        foreach (var lesson in lessons)
+        {
+            if (
+                lesson.CreatedFromReconciliationId is not { } reconciliationId
+                || !reconciliations.TryGetValue(reconciliationId, out var source)
+                || !logical.TryGetValue(source.ResultId, out var baseline)
+                || !identities.TryGetValue($"result:{baseline.ResultId}", out var identity)
+                || identity.Population is not { Length: > 0 } population
+                || identity.WindowStart is not { } start
+                || identity.WindowEnd is not { } end
+                || end <= start
+            )
+                continue;
+            var length = end - start;
+            var comparable = logical
+                .Values.Where(row =>
+                    row.ResultId != baseline.ResultId
+                    && row.Metric == baseline.Metric
+                    && row.Unit == baseline.Unit
+                    && identities.TryGetValue($"result:{row.ResultId}", out var other)
+                    && other.Population == population
+                    && other.WindowStart is not null
+                    && other.WindowEnd is not null
+                    && other.WindowEnd - other.WindowStart == length
+                )
+                .Select(row =>
+                {
+                    var other = identities[$"result:{row.ResultId}"];
+                    return new AppliedWindow(
+                        row.Value,
+                        other.WindowStart!.Value,
+                        other.WindowEnd!.Value,
+                        other.GoalRevision
+                    );
+                })
+                .ToArray();
+            var rows = new List<LessonApplicationEvidence>();
+            foreach (var application in applications.Where(row => row.LessonId == lesson.LessonId))
+                rows.Add(
+                    new LessonApplicationEvidence(
+                        application.WorkRef,
+                        application.AppliedAt,
+                        identity.GoalId,
+                        identity.GoalRevision,
+                        baseline.Metric,
+                        baseline.Unit,
+                        population,
+                        new AppliedWindow(baseline.Value, start, end, identity.GoalRevision),
+                        comparable
+                            .Where(window => window.End <= start)
+                            .OrderByDescending(window => window.End)
+                            .Take(MaximumWindowsPerApplication)
+                            .ToArray(),
+                        comparable
+                            .Where(window => window.Start >= application.AppliedAt)
+                            .OrderBy(window => window.Start)
+                            .Take(MaximumWindowsPerApplication)
+                            .ToArray()
+                    )
+                );
+            if (rows.Count > 0)
+                evidence[lesson.LessonId] = rows;
+        }
+        return evidence;
+    }
+
     /// <summary>The change against the owner's baseline, or <c>not_enough_data</c>. Below the minimum days of measured results, or without a baseline, no score exists.</summary>
     public async Task<ImprovementScore> ScoreAsync(
         LedgerScope scope,

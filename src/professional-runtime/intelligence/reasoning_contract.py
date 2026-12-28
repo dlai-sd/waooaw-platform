@@ -67,7 +67,9 @@ HISTORY_WHY = frozenset(
 )  # why the selector chose an item: for tests and telemetry, never sent to the model
 DEVANAGARI = range(0x0900, 0x0980)
 NATIVE_SHARE = 0.5
-TRIGGER_KINDS = frozenset({"OBSERVATION_RESULT", "EXECUTION_RESULT", "BUSINESS_EVENT", "LEARNED_EVIDENCE", "SCHEDULER_TICK"})  # an owner turn names none: it has the owner's words
+TRIGGER_KINDS = frozenset(
+    {"OBSERVATION_RESULT", "EXECUTION_RESULT", "BUSINESS_EVENT", "LEARNED_EVIDENCE", "SCHEDULER_TICK"}
+)  # an owner turn names none: it has the owner's words
 _TRIGGER_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{3,63}")
 REQUEST_KEYS = frozenset(
     {
@@ -110,6 +112,7 @@ _ITEM_KEYS = {
     "corrections": ("key", "was", "now", "at"),
 }
 _WORD_KEYS = frozenset({"line", "was", "now"})
+APPLIED_BEFORE_WORDS = frozenset({"IMPROVED", "WORSE", "NO_CLEAR_CHANGE", "INCONCLUSIVE", "NO_OUTCOME_YET"})
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{6,}\d(?![\w])")
 _REASON_WORD = re.compile(r"^[A-Z][A-Z0-9_:]{1,63}$")
@@ -336,6 +339,12 @@ class ReasoningRequestBuilder:
         }
         for name, allowed in _ITEM_KEYS.items():
             request[name] = [self._item(raw, allowed, tokens) for raw in source[name] if isinstance(raw, Mapping)]
+        # what happened when a lesson was applied before: one closed word, carried only when the platform assessed it (WC229-R047)
+        for lesson, raw in zip(
+            request["lessons"], [item for item in source["lessons"] if isinstance(item, Mapping)], strict=True
+        ):  # type: ignore[arg-type,attr-defined]
+            if raw.get("appliedBefore") in APPLIED_BEFORE_WORDS:
+                lesson["appliedBefore"] = raw["appliedBefore"]
         # what the platform recorded about a goal beyond its title is carried only when it was served, so a goal without it is as it was before
         for goal in request["goals"]:  # type: ignore[attr-defined]
             for key in GOAL_OPTIONAL_KEYS:
