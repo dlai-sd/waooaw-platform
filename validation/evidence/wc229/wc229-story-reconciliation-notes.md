@@ -14,7 +14,7 @@ Per-obligation result: `registers/obligation-reconciliation.csv`. **Method:** 15
 | Id | Result |
 |---|---|
 | R1 | P1.2: email and campaign readiness skills read the platform-observed eligible-audience count. Delivered, unverified |
-| R3 | P4.7: the work reference (turn run and step) is stamped beside the artifact the runtime proposes (outside the digest, never inside the content), and the platform records execution from the verified Instagram publication receipt only (`LedgerApplicationExecutionRecorder`, migration `wc229-11`); a work reference with no application in the relationship records nothing; the first receipt stands; it is served as `executed` and the runtime already consumes it. **Remaining (R3b):** the GBP, messaging, email and advertising executors each need the same single call at their verified receipt. Delivered for one family, unverified |
+| R3 | P4.7: the work reference (turn run and step) is stamped beside the artifact the runtime proposes (outside the digest, never inside the content), and the platform records execution only from a verified executor receipt: the Instagram publication receipt, the proven Google Business Profile write and the provider-accepted message send (`LedgerApplicationExecutionRecorder`, by artifact id or by the approved digest every executor request carries; migration `wc229-11`); a work reference with no application in the relationship records nothing; the first receipt stands; it is served as `executed` and the runtime already consumes it. **Remaining (R3b):** the email fan-out and advertising executors complete without the request in hand, so each needs the artifact digest threaded into its completion before the same call can be made. Delivered for three families, unverified |
 | R4 | P4.6: `CLAIMS_CAUSE` recorded by the writer, served, passed to the runtime. Delivered, unverified |
 | R5 | P6.1, P6.7: shared-cost shares count in the period exposure. Delivered, unverified |
 | R6 | P3.4: official-source review done. **Verified and shipped:** WhatsApp session text, maximum 4096 characters (Meta WhatsApp Cloud API text-messages page, read 2026-12-28; expires 2027-06-28). **Undocumented in the sources read, so no limit is assumed (not the same as unlimited):** Google Business Profile post body (the API reference, the posts guide and the help page state none), Messenger and Instagram direct-message text (the guides state none; the Send API reference could not be read as text). **Not reviewed:** Facebook page post text, email, advertising creative. Instagram is enforced by its existing capability rule set |
@@ -27,7 +27,7 @@ Per-obligation result: `registers/obligation-reconciliation.csv`. **Method:** 15
 ## Remaining implementation
 | Id | Item | Estimate (UNAPPROVED engineer-days) |
 |---|---|---|
-| R3b | one recorder call at the verified receipt of the GBP, messaging, email and advertising executors | 0.5 |
+| R3b | thread the artifact digest into the email fan-out and advertising completions and make the same recorder call | 0.5 |
 | R6b | channels not reviewed (Facebook page text, email, advertising creative) and the Messenger and Instagram DM limits, when a readable official source is available | 0.5 |
 | Total | | **1.0** |
 Waiting on decisions, not engineering: G-31 (two items), G-33, G-34.

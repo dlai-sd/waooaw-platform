@@ -27,7 +27,8 @@ public sealed class GbpExecutor(
     IGbpDelay delay,
     GoogleOptions options,
     TimeProvider clock,
-    ILogger<GbpExecutor> logger
+    ILogger<GbpExecutor> logger,
+    Waooaw.BusinessPlatform.Services.Ledger.IApplicationExecutionRecorder? executions = null
 )
 {
     private sealed record DispatchContext(
@@ -426,6 +427,15 @@ public sealed class GbpExecutor(
             UpdatedAt = now,
         };
         await intents.SaveAsync(next, ct);
+        // The provider's write is read back and proven: the approved work was actually executed.
+        if (executions is not null && next.State == PublicationStates.Published)
+            await executions.RecordByDigestAsync(
+                d.Request.TenantId,
+                d.Request.RelationshipId,
+                d.Request.ArtifactDigest,
+                next.ReceiptDigest ?? next.IntentId.ToString("N"),
+                ct
+            );
         return ReceiptOf(next);
     }
 

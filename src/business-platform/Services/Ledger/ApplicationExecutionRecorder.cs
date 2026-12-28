@@ -15,6 +15,15 @@ public interface IApplicationExecutionRecorder
         string executionRef,
         CancellationToken ct
     );
+
+    /// <summary>The same, for an executor that holds the approved artifact's digest (the one value every executor request carries) and not its id.</summary>
+    Task RecordByDigestAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string artifactDigest,
+        string executionRef,
+        CancellationToken ct
+    );
 }
 
 /// <summary>
@@ -29,20 +38,54 @@ public sealed class LedgerApplicationExecutionRecorder(
     ILogger<LedgerApplicationExecutionRecorder>? logger = null
 ) : IApplicationExecutionRecorder
 {
-    public async Task RecordAsync(
+    public Task RecordAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid artifactId,
+        string executionRef,
+        CancellationToken ct
+    ) =>
+        RecordWorkAsync(
+            tenantId,
+            relationshipId,
+            artifacts.Get(tenantId, relationshipId, artifactId)?.WorkRef,
+            executionRef,
+            ct
+        );
+
+    public Task RecordByDigestAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string artifactDigest,
+        string executionRef,
+        CancellationToken ct
+    ) =>
+        RecordWorkAsync(
+            tenantId,
+            relationshipId,
+            artifacts
+                .List(tenantId, relationshipId)
+                .FirstOrDefault(item =>
+                    item.Status == ArtifactStatus.Locked
+                    && string.Equals(item.Digest, artifactDigest, StringComparison.Ordinal)
+                    && item.WorkRef is not null
+                )
+                ?.WorkRef,
+            executionRef,
+            ct
+        );
+
+    private async Task RecordWorkAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string? workRef,
         string executionRef,
         CancellationToken ct
     )
     {
         try
         {
-            if (
-                artifacts.Get(tenantId, relationshipId, artifactId)?.WorkRef is not { } workRef
-                || string.IsNullOrWhiteSpace(executionRef)
-            )
+            if (workRef is null || string.IsNullOrWhiteSpace(executionRef))
                 return;
             await ledger.RecordApplicationExecutionAsync(
                 new LedgerScope(tenantId, relationshipId),
