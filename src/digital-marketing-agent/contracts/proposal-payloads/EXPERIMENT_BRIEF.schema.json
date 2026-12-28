@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EXPERIMENT_BRIEF: deliverable of capability EC-23 (WC229-R020). Everything that decides the outcome is declared before the experiment starts: the hypothesis, the one metric and its unit and population, the window, the stop rule and the cost ceiling. A result read later against a different metric, unit, population or window is invalid, never adopted.",
+  "type": "object",
+  "required": ["type", "hypothesis", "metric", "window", "adoptIfAtLeast", "stopIfAtMost", "minimumObservations", "costCeiling", "evidence", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "EXPERIMENT_BRIEF" },
+    "hypothesis": { "type": "string", "minLength": 10, "maxLength": 400 },
+    "metric": {
+      "type": "object",
+      "required": ["name", "unit", "population", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "population": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "const": "INCREMENTAL" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+    },
+    "adoptIfAtLeast": { "type": "number", "description": "the least improvement over the baseline window of equal length that adopts the change" },
+    "stopIfAtMost": { "type": "number", "description": "the change at or below which the experiment stops early as harmful (a negative number or zero)" },
+    "minimumObservations": { "type": "integer", "minimum": 1 },
+    "costCeiling": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": "integer", "minimum": 0 }, "unit": { "const": "spend units" } }
+    },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
