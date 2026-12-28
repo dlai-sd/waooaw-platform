@@ -29,7 +29,7 @@ async def _lot(sessions, row: dict):
     lot_id = uuid4()
     async with sessions() as session, session.begin():
         await TopUpLotStore(session).create(
-            lot_id, UUID(row["tenant"]), UUID(row["relationship"]), Lot(gross_paid_paise=11800, units=100)
+            lot_id, UUID(row["tenant"]), UUID(row["relationship"]), Lot(gross_paid_paise=11800, units=100, rate_basis_points=1800)
         )
     return lot_id
 

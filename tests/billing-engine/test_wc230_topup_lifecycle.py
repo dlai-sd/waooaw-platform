@@ -7,7 +7,10 @@ from payment.topup_lifecycle import carried_over, terminate_topups, unused_units
 
 
 def lots() -> dict[str, Lot]:
-    return {"a": Lot(gross_paid_paise=11800, units=1000), "b": Lot(gross_paid_paise=5900, units=500)}
+    return {
+        "a": Lot(gross_paid_paise=11800, units=1000, rate_basis_points=1800),
+        "b": Lot(gross_paid_paise=5900, units=500, rate_basis_points=1800),
+    }
 
 
 def test_t10_a_renewal_leaves_every_open_topup_lot_untouched() -> None:

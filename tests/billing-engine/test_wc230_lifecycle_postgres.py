@@ -323,8 +323,8 @@ def test_top_up_lots_persist_replay_to_the_same_state_and_close_out_once_at_term
     async def body(session) -> None:
         tenant, relationship, lot_id = uuid4(), uuid4(), uuid4()
         store = TopUpLotStore(session)
-        assert await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=11_800, units=3))
-        assert not await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=99, units=1))  # the first terms stand
+        assert await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=11_800, units=3, rate_basis_points=1800))
+        assert not await store.create(lot_id, tenant, relationship, Lot(gross_paid_paise=99, units=1, rate_basis_points=1800))  # the first terms stand
         await store.consume(lot_id, "use-1", 1)
         await store.consume(lot_id, "use-1", 1)  # a repeat changes nothing
         assert (await store.load(tenant, relationship))[str(lot_id)].consumed_units == 1
