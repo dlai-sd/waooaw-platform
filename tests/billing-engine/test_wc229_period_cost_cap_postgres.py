@@ -1,0 +1,166 @@
+# Implements: work-contracts/WC-229-dma-professional-competency-upgrade.md P6.11 (WC229-R055; ADR-066 Addendum 1)
+# Constitutional basis: C-023, C-059, C-088
+"""The period cost cap enforced inside the real reserve-and-settle path against PostgreSQL built from the whole init chain (WC134_METER_POSTGRES_ADMIN_URL).
+
+The service is the production OfferingAllowanceService; the seed rows are the WC-212 harness's own. Exposure is decided under one advisory lock per relationship and period, so
+concurrent reservations of different digests cannot each pass on a stale total."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+from test_wc212_credit_guard_postgres import _url, identity, seed
+
+pytestmark = pytest.mark.integration
+ENFORCED = SimpleNamespace(
+    WALLET_AUTHORITY="LEGACY",
+    DMA_RESERVATION_EXPIRY_ENABLED=True,
+    DMA_RESERVATION_HOLD_MINUTES=15,
+    DMA_CREDIT_ESTIMATE_ENABLED=True,
+    PERIOD_COST_CAP_ENFORCED=True,
+)
+UNIT_PAISE = 100  # the seed component's raw cost per unit
+
+
+@pytest.fixture
+def world():
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    url = _url().replace("postgresql://", "postgresql+asyncpg://", 1)
+    # the seed tables' foreign keys and triggers are off: the rows are this test's own, the cap logic under test is the service's
+    engine = create_async_engine(url, connect_args={"server_settings": {"session_replication_role": "replica"}})
+    return async_sessionmaker(engine, expire_on_commit=False), engine
+
+
+async def cap(sessions, row: dict, paise: int, source: str = "SUBSCRIPTION_PERIOD") -> None:
+    from sqlalchemy import text
+
+    now = datetime.now(timezone.utc)
+    async with sessions() as session, session.begin():
+        await session.execute(
+            text(
+                "INSERT INTO business.relationship_period_cost_cap_entries (event_id, tenant_id, relationship_id, period_start, period_end, cap_increment_paise, source) "
+                "VALUES (:e, :t, :r, :s, :end, :p, :source)"
+            ),
+            {
+                "e": f"evt-{uuid4()}",
+                "t": row["tenant"],
+                "r": row["relationship"],
+                "s": now - timedelta(days=1),
+                "end": now + timedelta(days=29),
+                "p": paise,
+                "source": source,
+            },
+        )
+
+
+def test_a_period_with_no_cap_entries_is_refused_never_unlimited(world) -> None:
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_PERIOD_CAP_UNSET"):
+            await OfferingAllowanceService(sessions, ENFORCED).reserve(identity(row), 1)
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_concurrent_reservations_of_different_digests_cannot_each_pass_on_a_stale_total(world) -> None:
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 5 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        outcomes = await asyncio.gather(
+            *(service.reserve(identity(row, units_digest=f"{index:x}" * 64), 3) for index in range(1, 6)), return_exceptions=True
+        )
+        admitted = [outcome for outcome in outcomes if not isinstance(outcome, Exception)]
+        refused = [
+            outcome
+            for outcome in outcomes
+            if isinstance(outcome, AllowanceDenied) and str(outcome) == "ALLOWANCE_PERIOD_COST_CAP"
+        ]
+        assert len(admitted) == 1 and len(refused) == 4  # 3 units fit in a cap of 5; a second 3 never does
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_a_settled_reservation_counts_its_actual_so_the_unused_part_is_free_again(world) -> None:
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 5 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        first_identity = identity(row, units_digest="a" * 64)
+        first = await service.reserve(first_identity, 4)
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_PERIOD_COST_CAP"):
+            await service.reserve(identity(row, units_digest="b" * 64), 2)  # 400 reserved + 200 > 500
+        await service.settle(first_identity, first.reservation_id, 1, uuid4())  # only one unit was used
+        await service.reserve(identity(row, units_digest="c" * 64), 4)  # 100 actual + 400 fits exactly
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_PERIOD_COST_CAP"):
+            await service.reserve(identity(row, units_digest="d" * 64), 1)  # 500 held; one more does not fit
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_an_expired_reservation_keeps_its_exposure_until_a_late_settlement_records_the_actual(world) -> None:
+    from meter.allowance_service import AllowanceDenied, OfferingAllowanceService
+    from meter.reservation_sweeper import ReservationSweeper
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)
+        await cap(sessions, row, 5 * UNIT_PAISE)
+        service = OfferingAllowanceService(sessions, ENFORCED)
+        who = identity(row, units_digest="a" * 64)
+        held = await service.reserve(who, 4)
+        later = datetime.now(timezone.utc) + timedelta(minutes=16)
+        assert (
+            await ReservationSweeper(sessions, ENFORCED, now=lambda: later).run() >= 1
+        )  # an expiry releases no allowance units...
+        with pytest.raises(
+            AllowanceDenied, match="ALLOWANCE_PERIOD_COST_CAP"
+        ):  # ...but the unresolved exposure stays in the period (ADR-066 Addendum 1 point 12)
+            await service.reserve(identity(row, units_digest="b" * 64), 2)
+        assert await service.record_late_settlement(who, held.reservation_id, 1, uuid4()) is True
+        # a late settlement means a provider call ran after expiry: the allocation is fenced for new admission (WC-212), by design and before any cap arithmetic
+        with pytest.raises(AllowanceDenied, match="ALLOWANCE_ADMISSION_FENCED"):
+            await service.reserve(identity(row, units_digest="c" * 64), 2)
+        await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_with_the_cap_not_enforced_the_reserve_behaves_as_before(world) -> None:
+    from meter.allowance_service import OfferingAllowanceService
+
+    sessions, engine = world
+
+    async def run() -> None:
+        row = await seed(sessions, granted=50)  # no cap entries at all
+        off = SimpleNamespace(**{**vars(ENFORCED), "PERIOD_COST_CAP_ENFORCED": False})
+        receipt = await OfferingAllowanceService(sessions, off).reserve(identity(row), 2)
+        assert receipt.state == "RESERVED"
+        await engine.dispose()
+
+    asyncio.run(run())

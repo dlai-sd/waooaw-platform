@@ -466,13 +466,15 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                         agent_instance_id,skill_id,skill_version,work_item_id,invocation_id,
                         raw_cost_inr_paise,marked_up_cost_inr_paise,billing_period_start,
                         recorded_at,component_id,offering_reservation_id)
-                       VALUES (:id,:provider,:component,:customer,:tenant,:relationship,:agent,
+                       VALUES (:id,:provider,:thread_type,:customer,:tenant,:relationship,:agent,
                         :skill,:skill_version,:work_item,:invocation,:raw,:marked,:period,:now,
                         :component,:reservation)"""
                 ),
                 {
                     "id": str(uuid4()),
                     "provider": str(row.provider_account_id),
+                    # thread_type is VARCHAR and component_id is TEXT: one bind used for both is an ambiguous parameter type to asyncpg, so each has its own
+                    "thread_type": row.component_id,
                     "component": row.component_id,
                     "customer": str(row.customer_id),
                     "tenant": str(row.tenant_id),

@@ -399,8 +399,8 @@
   },
   {
    "path": "src/billing-engine/meter/allowance_service.py",
-   "sha": "4c3e84271ac43f47",
-   "lines": 751,
+   "sha": "d1a4cb0da286c00c",
+   "lines": 753,
    "symbols": [
     "def canonical_digest:36",
     "def _setting:40",
@@ -3935,6 +3935,20 @@
     "class _Result:49",
     "class _Session:57",
     "def test_attribution_writes_the_period_share_then_only_the_difference_when_a_refund_changes_it:71"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc229_period_cost_cap_postgres.py",
+   "sha": "b9cfacd3b9c15460",
+   "lines": 167,
+   "symbols": [
+    "def world:34",
+    "def cap:43",
+    "def test_a_period_with_no_cap_entries_is_refused_never_unlimited:65",
+    "def test_concurrent_reservations_of_different_digests_cannot_each_pass_on_a_stale_total:79",
+    "def test_a_settled_reservation_counts_its_actual_so_the_unused_part_is_free_again:103",
+    "def test_an_expired_reservation_keeps_its_exposure_until_a_late_settlement_records_the_actual:125",
+    "def test_with_the_cap_not_enforced_the_reserve_behaves_as_before:154"
    ]
   },
   {
