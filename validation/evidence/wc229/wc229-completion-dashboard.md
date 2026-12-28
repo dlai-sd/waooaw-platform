@@ -1,18 +1,27 @@
 # WC-229 / WC-230 / WC-231 completion dashboard (69 stories)
 
-As at branch head after the P6.9 / continuity increments (2026-12-28). Source of truth: `registers/story-implementation-status.csv` (status words are the closed set in
+Baseline bdefb77f4; progress log in section 0 (2026-12-28). Source of truth: `registers/story-implementation-status.csv` (status words are the closed set in
 `wc229_strategic_plan.py`), `registers/outstanding-acceptance-obligations.csv` and `registers/dependency-and-gate-register.csv`. Nothing below is a competency
 claim: **no story is qualified**. "Unit verified" means deterministic Docker tests pass; judged professional quality needs the gated paid qualification (G-17, G-26, G-27).
 
 Effort figures are **UNAPPROVED engineer-day estimates** (one engineer, Docker only, including tests, gates and register upkeep); they carry no commitment and will be
 replaced by measured burn.
 
+## 0. Progress since the baseline (bdefb77f4)
+
+| Milestone | Stories moved | Effort re-estimate |
+|---|---|---|
+| WC-230 lifecycle commands run by the production service on real PostgreSQL; a real defect found and fixed (the skill-removal credit wrote the stale period row back over the package switch, undoing the package change) | WC230-S01, S03, S04: IMPLEMENTED_UNVERIFIED to IMPLEMENTED_UNIT_VERIFIED | Baseline 64 days. Done about 2 days (the planned S01/S03/S04 runs). Remaining about 62. The finding adds a standing rule: every lifecycle command needs a real-PostgreSQL run before it is called verified, which raises the estimate of the not-yet-run WC-230 S05, S06 and S10 work by about 1 day |
+| Continuity admission made governed (see P6.9) | none | none |
+
+Infrastructure verification is not professional qualification: these moves are deterministic, billing and lifecycle correctness only.
+
 ## 1. Headline
 
 | Status (69 stories) | Count |
 |---|---|
-| IMPLEMENTED_UNIT_VERIFIED (all WC-231 core) | 8 |
-| IMPLEMENTED_UNVERIFIED (WC-230 S01, S03, S04: code and tests exist, not yet run on real PostgreSQL) | 3 |
+| IMPLEMENTED_UNIT_VERIFIED (WC-231 core; WC-230 S01, S03, S04) | 11 |
+| IMPLEMENTED_UNVERIFIED | 0 |
 | PARTIAL_UNIT_VERIFIED | 36 |
 | PARTIAL_UNVERIFIED (P6.11, WC230-S02, WC231-S05, S06, S09) | 5 |
 | SPIKE_PASSED (P6.8, on real PostgreSQL) | 1 |
@@ -20,7 +29,7 @@ replaced by measured burn.
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|
-| Engineering the authorisation already covers (section 3) | about 58 |
+| Engineering the authorisation already covers (section 3) | about 57 (was 58 at baseline; see section 0) |
 | Consolidated verification, PR evidence, author review (section 5) | about 6 |
 | External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
 
@@ -92,7 +101,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 ### WC-230, employment lifecycle
 | Story | Status | Open |
 |---|---|---|
-| S01, S03, S04 | IMPLEMENTED_UNVERIFIED | E 2d: run on real PostgreSQL |
+| S01, S03, S04 | IMPLEMENTED_UNIT_VERIFIED (real PostgreSQL) | none |
 | S02 election | PARTIAL_UNVERIFIED | G-10 counsel; E 0 |
 | S05 top-up lots | PARTIAL_UNIT_VERIFIED | E 2d: lot persistence and callers; GST credit waits on G-25 |
 | S06 suspension credit | PARTIAL_UNIT_VERIFIED | E 1.5d: call sites; credit policy counsel-gated |

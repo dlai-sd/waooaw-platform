@@ -1,0 +1,143 @@
+# Implements: work-contracts/WC-230-employment-lifecycle-pro-rata-conformance.md S01, S03, S04 (WC230-R001, R003, R004)
+# Constitutional basis: C-038, C-059, AD-014
+"""The delivered lifecycle commands run by the production LifecycleService against PostgreSQL built from the whole init chain (WC229_INIT_CHAIN_URL).
+
+The SQLite suites prove the arithmetic and the rules; this proves the same commands against the real schema, types, constraints and transactions (an asyncpg
+type or a constraint a SQLite run would hide). The rate, package and policy sources are the commercial test doubles; the service and store are production."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+from wc136_commercial_fakes import FakePackages, FakeRates, policy_body, policy_source, pro, starter
+
+URL = os.getenv("WC229_INIT_CHAIN_URL")
+pytestmark = [pytest.mark.integration, pytest.mark.skipif(not URL, reason="WC229_INIT_CHAIN_URL is required")]
+FEE = 30_000
+
+
+def _asyncpg_url() -> str:
+    assert URL is not None
+    return URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+
+def _run(body):
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    async def main():
+        # the seed tables' foreign keys and triggers are off: the rows are this test's own, the lifecycle logic under test is the service's
+        engine = create_async_engine(
+            _asyncpg_url(),
+            connect_args={
+                "server_settings": {"session_replication_role": "replica", "search_path": "business,institutional,public"}
+            },
+        )
+        try:
+            async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+                return await body(session)
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(main())
+
+
+class Clock:
+    def __init__(self, at: datetime) -> None:
+        self.at = at
+
+    def __call__(self) -> datetime:
+        return self.at
+
+
+async def _start(session, start: datetime, package=None, fee: int = FEE):
+    from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore
+
+    tenant, customer, relationship = uuid4(), uuid4(), uuid4()
+    clock = Clock(start)
+    await PeriodCreditService(session, rates=FakeRates(), now=clock).start_period(
+        tenant, relationship, customer, package or starter(), start, fee, uuid4()
+    )
+    await session.commit()
+    service = LifecycleService(
+        session,
+        rates=FakeRates(),
+        packages=FakePackages(starter(), pro()),
+        policy=policy_source(policy_body()),
+        now=clock,
+        wc230_conformance=True,
+    )
+    return tenant, relationship, clock, service, PeriodStore(session)
+
+
+def test_immediate_termination_refunds_the_unused_fee_once_on_the_real_schema() -> None:
+    from payment.prorata import period_seconds, prorated_share, remaining_seconds
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start)
+        clock.at = start + timedelta(days=12, hours=5, minutes=7, seconds=3)
+        period = await periods.current(tenant, relationship, clock.at)
+        expected = prorated_share(
+            FEE,
+            remaining_seconds(period.period_start, period.period_end, clock.at),
+            period_seconds(period.period_start, period.period_end),
+        )
+        first = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+        assert first.status == "COMPLETED" and first.effective_at == clock.at and first.refund_fee_paise == expected > 0
+        clock.at += timedelta(days=1)
+        second = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+        assert second.refund_fee_paise in (0, None)  # a repeated termination refunds nothing more
+
+    _run(body)
+
+
+def test_keeping_to_the_period_end_is_an_explicit_election_with_no_refund_and_no_termination() -> None:
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start)
+        clock.at = start + timedelta(days=12)
+        outcome = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4(), keep_to_period_end=True)
+        assert outcome.status == "PENDING" and outcome.refund_fee_paise == 0
+        assert (await periods.current(tenant, relationship, clock.at)).status != "TERMINATED"
+
+    _run(body)
+
+
+def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_credits_nothing_more() -> None:
+    from payment.prorata import period_seconds, prorated_share, remaining_seconds
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start, pro(), 60_000)
+        clock.at = start + timedelta(days=10, hours=3)
+        command = uuid4()
+        first = await service.execute("DOWNGRADE_PACKAGE", tenant, relationship, command, target_package_code="STARTER")
+        period = await periods.current(tenant, relationship, clock.at)
+        expected = prorated_share(
+            30_000,
+            remaining_seconds(period.period_start, period.period_end, clock.at),
+            period_seconds(period.period_start, period.period_end),
+        )
+        assert first.status == "COMPLETED" and first.effective_at == clock.at and first.credit_fee_paise == expected > 0
+        assert period.refunded_fee_paise == expected
+        assert str(period.package_version_id) == str(
+            starter().version_id
+        )  # the package change itself is kept, not written back by the refund
+        replay = await service.execute("DOWNGRADE_PACKAGE", tenant, relationship, command, target_package_code="STARTER")
+        assert (
+            await periods.current(tenant, relationship, clock.at)
+        ).refunded_fee_paise == expected  # the same command never credits twice
+        assert replay.status == "REJECTED" and replay.blocked_reason == "TARGET_PACKAGE_UNCHANGED"  # nothing is left to remove
+
+    _run(body)

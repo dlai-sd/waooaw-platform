@@ -642,8 +642,8 @@
   },
   {
    "path": "src/billing-engine/payment/lifecycle.py",
-   "sha": "07b2566ca3f13b86",
-   "lines": 1462,
+   "sha": "90605b8caf54449a",
+   "lines": 1464,
    "symbols": [
     "class LifecycleError:77",
     "class RateSource:84",
@@ -665,7 +665,7 @@
     "class BillingAdjustments:555",
     "class PeriodCreditService:846",
     "class LifecycleService:913",
-    "def credit_paid_period:1411"
+    "def credit_paid_period:1413"
    ]
   },
   {
@@ -3973,6 +3973,20 @@
    ]
   },
   {
+   "path": "tests/billing-engine/test_wc230_lifecycle_postgres.py",
+   "sha": "e752b2c31a850827",
+   "lines": 144,
+   "symbols": [
+    "def _asyncpg_url:27",
+    "def _run:32",
+    "class Clock:52",
+    "def _start:60",
+    "def test_immediate_termination_refunds_the_unused_fee_once_on_the_real_schema:80",
+    "def test_keeping_to_the_period_end_is_an_explicit_election_with_no_refund_and_no_termination:103",
+    "def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_credits_nothing_more:116"
+   ]
+  },
+  {
    "path": "tests/billing-engine/test_wc230_migration.py",
    "sha": "43b4ce896502f14c",
    "lines": 105,
@@ -4012,14 +4026,14 @@
   },
   {
    "path": "tests/billing-engine/test_wc230_skill_removal.py",
-   "sha": "01fe9e41058539f6",
-   "lines": 85,
+   "sha": "d8559297fad634c8",
+   "lines": 88,
    "symbols": [
     "class _Clock:31",
     "def env:40",
     "def _service:50",
     "def test_wc230_t08_removing_a_skill_stops_billing_at_once_with_a_pro_rata_credit:62",
-    "def test_wc230_t08b_the_delivered_next_period_downgrade_stays_when_the_setting_is_off:79"
+    "def test_wc230_t08b_the_delivered_next_period_downgrade_stays_when_the_setting_is_off:82"
    ]
   },
   {

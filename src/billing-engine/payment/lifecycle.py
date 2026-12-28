@@ -1344,7 +1344,9 @@ class LifecycleService:
                 period_seconds(period.period_start, period.period_end),
             )
             credit = max(0, min(share, period.fee_paid_paise - period.refunded_fee_paise))
-            await self._periods.update(period, at, refunded_fee_paise=period.refunded_fee_paise + credit)
+            # the update writes the whole row from the period it is given: re-read it so the package switch just applied is kept, not written back
+            switched = await self._periods.starting_at(period.tenant_id, period.relationship_id, period.period_start) or period
+            await self._periods.update(switched, at, refunded_fee_paise=switched.refunded_fee_paise + credit)
             await self._adjustments.record_fee_refund(period.tenant_id, period.relationship_id, command_id, credit)
             return LifecycleOutcome("COMPLETED", effective_at=at, credit_fee_paise=credit)
         return LifecycleOutcome(

@@ -73,6 +73,9 @@ async def test_wc230_t08_removing_a_skill_stops_billing_at_once_with_a_pro_rata_
     assert outcome.status == "COMPLETED" and outcome.effective_at == env.clock.at
     assert outcome.credit_fee_paise == expected > 0
     assert period.refunded_fee_paise == expected
+    assert (
+        period.package_version_id == starter().version_id
+    )  # the credit update must not write the old package back over the switch
 
 
 @pytest.mark.asyncio

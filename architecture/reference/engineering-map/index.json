@@ -36,8 +36,8 @@
    ]
   },
   "billing-engine": {
-   "files": 233,
-   "digest": "28eeb78a7c66b2b8",
+   "files": 234,
+   "digest": "d42d1d136b963738",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
