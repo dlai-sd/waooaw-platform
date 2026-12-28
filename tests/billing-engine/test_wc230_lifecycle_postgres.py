@@ -338,3 +338,41 @@ def test_top_up_lots_persist_replay_to_the_same_state_and_close_out_once_at_term
         )  # recognised plus refunded is exactly what was paid, net of GST
 
     _run(body)
+
+
+def test_ct_k01_pause_and_terminate_succeed_through_the_lifecycle_service_with_the_allowance_exhausted_and_touch_no_allowance_or_cost() -> None:
+    """Authored with the implementation; executed in the consolidated verification phase (CT-K01, WC229-R051). The lifecycle service is the production one; any call to the
+    allowance reserve or settle fails the test, and the allocation counters, reservations and cost ledger must be unchanged."""
+    from sqlalchemy import text
+
+    from meter.allowance_service import OfferingAllowanceService
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, _periods = await _start(session, start)
+
+        async def forbidden(*args, **kwargs):
+            raise AssertionError("an essential lifecycle command touched the allowance")
+
+        original = (OfferingAllowanceService.reserve, OfferingAllowanceService.settle)
+        OfferingAllowanceService.reserve = forbidden  # type: ignore[method-assign]
+        OfferingAllowanceService.settle = forbidden  # type: ignore[method-assign]
+        try:
+            before = (
+                await session.execute(text("SELECT COUNT(*) FROM institutional.platform_cost_ledger WHERE relationship_id = :r"), {"r": str(relationship)})
+            ).scalar_one()
+            clock.at = start + timedelta(days=4)
+            paused = await service.execute("PAUSE_RELATIONSHIP", tenant, relationship, uuid4())
+            assert paused.status == "COMPLETED"
+            clock.at += timedelta(days=1)
+            ended = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+            assert ended.status in {"COMPLETED", "PENDING"}
+            after = (
+                await session.execute(text("SELECT COUNT(*) FROM institutional.platform_cost_ledger WHERE relationship_id = :r"), {"r": str(relationship)})
+            ).scalar_one()
+            assert after == before  # no cost was attributed to the customer's professional capacity by an essential control
+        finally:
+            OfferingAllowanceService.reserve, OfferingAllowanceService.settle = original  # type: ignore[method-assign]
+
+    _run(body)

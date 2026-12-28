@@ -24,7 +24,8 @@ public sealed class LearningLedgerOwnerController(
     IConfiguration configuration,
     IInboxOwnerAccess access,
     LedgerEvidenceExport export,
-    ILedgerStore ledger
+    ILedgerStore ledger,
+    ImprovementLedgerService? improvements = null
 ) : ControllerBase
 {
     public const string EnabledKey = "Ledger:OwnerEvidence:Enabled";
@@ -35,6 +36,37 @@ public sealed class LearningLedgerOwnerController(
             relationshipId,
             async (membership, _) =>
                 Ok(await export.ExportAsync(membership.TenantId, relationshipId, ct)),
+            ct
+        );
+
+    [HttpGet("corrections")]
+    public Task<IActionResult> CorrectionsAsync(Guid relationshipId, CancellationToken ct) =>
+        RunAsync(
+            relationshipId,
+            async (membership, _) =>
+            {
+                if (improvements is null)
+                    return NotFound(new { code = "ledger_not_enabled" });
+                var history = await improvements.CorrectionHistoryAsync(
+                    new LedgerScope(membership.TenantId, relationshipId),
+                    relationshipId,
+                    ct
+                );
+                return Ok(
+                    new
+                    {
+                        items = history.Select(entry => new
+                        {
+                            metric = entry.Correction.Metric,
+                            unit = entry.Correction.Unit,
+                            was = entry.Correction.Was,
+                            now = entry.Correction.Now,
+                            reason = entry.Correction.Reason,
+                            told = entry.Told,
+                        }),
+                    }
+                );
+            },
             ct
         );
 

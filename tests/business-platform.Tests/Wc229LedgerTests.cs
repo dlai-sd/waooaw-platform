@@ -600,4 +600,43 @@ public sealed class Wc229LedgerTests(Wc231Database database) : IClassFixture<Wc2
             )
         ); // another relationship's lesson is never asserted about
     }
+
+    [Fact]
+    public async Task TheCorrectionHistoryListsOnlyCorrectionsOfFiguresTheOwnerWasShownWithTheirReasonAndWhetherTheyWereTold()
+    {
+        // Authored with the implementation; executed in the consolidated verification phase (WC231-R009).
+        var scope = NewScope();
+        var store = new PostgresLedgerStore(database.App, lessonPayloadStore: true);
+        var ledger = Service(store);
+        await Predict(ledger, scope, "k1");
+        var first = await Result(ledger, scope, "e1");
+        var corrected = await Result(ledger, scope, "e2", value: 15m);
+        var owner = new ComparisonApprover(
+            scope.TenantId,
+            scope.RelationshipId,
+            "owner_1",
+            "owner"
+        );
+        await ledger.SupersedeReconciliationAsync(
+            scope,
+            scope.RelationshipId,
+            first.Reconciliation!.ReconciliationId,
+            corrected.ResultId!,
+            "the measurement window was wrong",
+            owner,
+            default
+        );
+
+        Assert.Empty(await ledger.CorrectionHistoryAsync(scope, scope.RelationshipId, default)); // never shown: never listed
+
+        await store.AddFiguresShownAsync(scope, [first.Reconciliation.ReconciliationId], default);
+        var history = await ledger.CorrectionHistoryAsync(scope, scope.RelationshipId, default);
+
+        var entry = Assert.Single(history);
+        Assert.Equal("the measurement window was wrong", entry.Correction.Reason);
+        Assert.False(entry.Told);
+        await Assert.ThrowsAsync<LedgerException>(() =>
+            ledger.CorrectionHistoryAsync(scope, Guid.NewGuid(), default)
+        );
+    }
 }

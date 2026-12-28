@@ -762,6 +762,74 @@ public sealed class ImprovementLedgerService(
     }
 
     /// <summary>
+    /// Every correction of a figure the owner was shown, told or not (WC231-R009: the owner's detail view). Read only: it records nothing. A correction is listed only when its original
+    /// figure was shown to the owner and it states a reason, with whether the owner has been told; a figure never shown is never listed.
+    /// </summary>
+    public async Task<
+        IReadOnlyList<(CorrectionDisclosure Correction, bool Told)>
+    > CorrectionHistoryAsync(LedgerScope scope, Guid requestedRelationshipId, CancellationToken ct)
+    {
+        Guard(scope, requestedRelationshipId, "ledger.corrections.read");
+        var shown = await store.FiguresShownAsync(scope, ct);
+        var links = (await store.ChainLinksAsync(scope, ct))
+            .Where(link =>
+                shown.Contains(link.SupersedesReconciliationId)
+                && !string.IsNullOrWhiteSpace(link.Reason)
+            )
+            .ToArray();
+        if (links.Length == 0)
+            return [];
+        var told = (await store.CorrectionAttemptsAsync(scope, ct))
+            .Where(attempt => attempt.Outcome == CorrectionOutcomes.Delivered)
+            .Select(attempt => attempt.SuccessorReconciliationId)
+            .ToHashSet(StringComparer.Ordinal);
+        var reconciliations = (await store.ReconciliationsAsync(scope, ct)).ToDictionary(
+            row => row.ReconciliationId,
+            StringComparer.Ordinal
+        );
+        var results = (await store.ResultsAsync(scope, ct)).ToDictionary(
+            row => row.ResultId,
+            StringComparer.Ordinal
+        );
+        var predictions = (await store.PredictionsAsync(scope, ct)).ToDictionary(
+            row => row.PredictionId,
+            StringComparer.Ordinal
+        );
+        var history = new List<(DateTimeOffset At, CorrectionDisclosure Item, bool Told)>();
+        foreach (var link in links)
+        {
+            if (
+                !reconciliations.TryGetValue(link.SupersedesReconciliationId, out var original)
+                || !reconciliations.TryGetValue(link.ReconciliationId, out var successor)
+                || !results.TryGetValue(original.ResultId, out var was)
+                || !results.TryGetValue(successor.ResultId, out var now)
+                || !predictions.TryGetValue(successor.PredictionId, out var prediction)
+            )
+                continue;
+            history.Add(
+                (
+                    link.RecordedAt,
+                    new CorrectionDisclosure(
+                        link.ReconciliationId,
+                        link.SupersedesReconciliationId,
+                        prediction.Metric,
+                        prediction.Unit,
+                        was.Value,
+                        now.Value,
+                        link.Reason
+                    ),
+                    told.Contains(link.ReconciliationId)
+                )
+            );
+        }
+        return history
+            .OrderBy(entry => entry.At)
+            .ThenBy(entry => entry.Item.SuccessorReconciliationId, StringComparer.Ordinal)
+            .Select(entry => (entry.Item, entry.Told))
+            .ToArray();
+    }
+
+    /// <summary>
     /// A governed successor of a reconciliation (WC231-R007): the original row is never changed, a successor names the one it supersedes, a plain reason and
     /// the authority it was made under, and a reconciliation can have only one successor (a second is refused as a fork). The successor answers the same
     /// prediction with a different result; the figure it replaces is no longer counted, and lessons learned from it stop being offered.

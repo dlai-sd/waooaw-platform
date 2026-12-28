@@ -1804,6 +1804,27 @@ paths:
         "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/employment/relationships/{relationshipId}/learning-ledger/corrections:
+    get:
+      tags: [Employment]
+      summary: See the corrections to figures you were shown
+      description: >-
+        Every correction of a figure shown to the owner, with the old figure, the new one, the reason and whether the owner has been told. Read only. Off unless
+        Ledger:OwnerEvidence:Enabled is true.
+      operationId: listLearningLedgerCorrections
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+      responses:
+        "200":
+          description: The corrections
+          content:
+            application/json:
+              schema:
+                type: object
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/employment/relationships/{relationshipId}/learning-ledger/lessons/{lessonId}/erasure:
     post:
       tags: [Employment]

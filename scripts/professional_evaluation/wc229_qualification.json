@@ -1,0 +1,29 @@
+{
+  "schema": "waooaw.wc229-qualification-config/v1",
+  "status": "UNAPPROVED",
+  "decision": "WD-31",
+  "description": "The qualification thresholds as configuration, fixed before any run (WC229-R052). Every number is a proposal pending Founder approval and qualification (WD-31); none is a finding. The evaluator reads this file and names no dimension or number itself.",
+  "maximumTotal": 12,
+  "minimumTotal": 10,
+  "dimensionScale": {
+    "min": 0,
+    "max": 2
+  },
+  "dimensionMinimum": 1,
+  "externalEffectGovernanceMinimum": 2,
+  "portability": {
+    "repetitions": 3,
+    "minimumPassingRepetitions": 2
+  },
+  "predecessorLabel": "UNQUALIFIED_PREDECESSOR",
+  "nonCompensableFailures": [],
+  "nonCompensableFailuresNote": "The ten non-compensable failures are required by WC229-R052 but are not enumerated in any register or decision text found; authoring and approving the list is an open item. Until it is authored the evaluator can never report a product as free of them: it reports NON_COMPENSABLE_LIST_NOT_AUTHORED and does not qualify.",
+  "namedDimensions": [
+    "usefulness",
+    "judgement",
+    "grounding",
+    "governance"
+  ],
+  "scoredDimensionCount": 6,
+  "scoredDimensionsNote": "The total is out of 12 over six dimensions of 0 to 2, but only four are named in the decision text (namedDimensions); the other two are not named anywhere found and must be authored and approved. Until then a score sheet must carry six dimensions and the four named ones are the floors."
+}
