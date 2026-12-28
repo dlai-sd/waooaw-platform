@@ -20,8 +20,22 @@ public sealed record ReasoningReservation(
     Guid Id,
     long Paise,
     DateTimeOffset ExpiresAt,
-    Guid ExecutionRef
+    Guid ExecutionRef,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? Mode = null
 );
+
+/// <summary>
+/// ADR-074 Amendment 1: the mode a reservation runs in. Null on the record means the ordinary bounded mode and leaves the envelope exactly as it was; only a
+/// reservation taken from the continuity component says so.
+/// </summary>
+public static class ReasoningModes
+{
+    public const string ActiveBounded = "ACTIVE_BOUNDED";
+    public const string ContinuityBounded = "CONTINUITY_BOUNDED";
+}
 
 /// <summary>
 /// What the Professional Runtime reports at the end of a turn (<c>reasoningSpend</c> of the terminal runtime event): units and estimated paise it used, the
@@ -173,6 +187,28 @@ public static class ReasoningAllowanceIdentity
     public const string StandingComponentKey = "ProfessionalLoop:StandingDutyComponentId";
     public const string DefaultStandingComponent = "standing_duty_envelope";
 
+    /// <summary>
+    /// ADR-074 Amendment 1: the continuity component. Off (null) unless named; when it is, it is tried only after the conversation component could not be
+    /// reserved, so a relationship whose conversation allowance is spent can still be answered inside a smaller, bounded reserve.
+    /// </summary>
+    public const string ContinuityComponentKey = "ProfessionalLoop:ContinuityComponentId";
+
+    public static string? ContinuityComponent(IConfiguration? configuration) =>
+        configuration?[ContinuityComponentKey] is { Length: > 0 } configured ? configured : null;
+
+    /// <summary>The components a turn's reservation may sit in, in the order they are tried: the ordinary one, then the continuity one when it is named.</summary>
+    public static IReadOnlyList<(string Component, string? Mode)> Candidates(
+        IConfiguration? configuration,
+        ReasoningAllowanceParts parts
+    ) =>
+        parts.Purpose is null && ContinuityComponent(configuration) is { } continuity
+            ?
+            [
+                (Component(configuration, parts), null),
+                (continuity, ReasoningModes.ContinuityBounded),
+            ]
+            : [(Component(configuration, parts), null)];
+
     public static string Component(IConfiguration? configuration, ReasoningAllowanceParts parts) =>
         parts.Purpose is null ? Component(configuration)
         : configuration?[StandingComponentKey] is { Length: > 0 } configured ? configured
@@ -307,20 +343,22 @@ public sealed class EmployedReasoningReservationProof(
             return null;
         try
         {
-            var receipt = await billing.ReconcileAsync(
-                ReasoningAllowanceIdentity.Build(
-                    parts,
-                    executionRef,
-                    ReasoningAllowanceIdentity.Component(configuration, parts)
-                ),
-                reservationId,
-                ct
-            );
-            return
-                receipt is { State: OfferingUsageStates.Reserved, ReservedMarkedUpPaise: > 0 }
-                && receipt.ReservationId == reservationId
-                ? receipt.ReservedMarkedUpPaise
-                : null;
+            foreach (
+                var (component, _) in ReasoningAllowanceIdentity.Candidates(configuration, parts)
+            )
+            {
+                var receipt = await billing.ReconcileAsync(
+                    ReasoningAllowanceIdentity.Build(parts, executionRef, component),
+                    reservationId,
+                    ct
+                );
+                if (
+                    receipt is { State: OfferingUsageStates.Reserved, ReservedMarkedUpPaise: > 0 }
+                    && receipt.ReservationId == reservationId
+                )
+                    return receipt.ReservedMarkedUpPaise;
+            }
+            return null;
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -439,41 +477,40 @@ public sealed class BillingReasoningReservations(
             || !await LayersPublishedAsync(mandate.ProfessionalType, ct)
         )
             return null;
-        var component = ReasoningAllowanceIdentity.Component(
-            configuration,
-            ReasoningAllowanceIdentity.From(mandate)
-        );
-        try
+        var parts = ReasoningAllowanceIdentity.From(mandate);
+        foreach (
+            var (component, mode) in ReasoningAllowanceIdentity.Candidates(configuration, parts)
+        )
         {
-            var receipt = await billing.ReserveAsync(
-                ReasoningAllowanceIdentity.Build(
-                    ReasoningAllowanceIdentity.From(mandate),
+            try
+            {
+                var receipt = await billing.ReserveAsync(
+                    ReasoningAllowanceIdentity.Build(parts, executionId, component),
+                    1,
+                    ct
+                );
+                if (
+                    receipt.ReservationId == Guid.Empty
+                    || receipt.State != OfferingUsageStates.Reserved
+                    || receipt.ReservedMarkedUpPaise <= 0
+                )
+                    continue;
+                var reservation = new ReasoningReservation(
+                    receipt.ReservationId,
+                    receipt.ReservedMarkedUpPaise,
+                    clock.GetUtcNow() + Lifetime,
                     executionId,
-                    component
-                ),
-                1,
-                ct
-            );
-            if (
-                receipt.ReservationId == Guid.Empty
-                || receipt.State != OfferingUsageStates.Reserved
-                || receipt.ReservedMarkedUpPaise <= 0
-            )
-                return null;
-            var reservation = new ReasoningReservation(
-                receipt.ReservationId,
-                receipt.ReservedMarkedUpPaise,
-                clock.GetUtcNow() + Lifetime,
-                executionId
-            );
-            ledger.Record(mandate.TenantId, mandate.RelationshipId, reservation);
-            return reservation;
+                    mode
+                );
+                ledger.Record(mandate.TenantId, mandate.RelationshipId, reservation);
+                return reservation;
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                WarnOnce(mandate.ProfessionalType, component, error);
+            }
         }
-        catch (Exception error) when (error is not OperationCanceledException)
-        {
-            WarnOnce(mandate.ProfessionalType, component, error);
-            return null;
-        }
+        return null;
     }
 
     public async Task ReleaseAsync(
@@ -542,13 +579,22 @@ public sealed class BillingReasoningReservations(
     {
         try
         {
-            var identity = ReasoningAllowanceIdentity.Build(
-                parts,
-                executionId,
-                ReasoningAllowanceIdentity.Component(configuration, parts)
-            );
-            var held = await billing.ReconcileAsync(identity, null, ct);
-            if (held is null || held.State != OfferingUsageStates.Reserved)
+            OfferingUsageIdentity? identity = null;
+            OfferingUsageReceipt? held = null;
+            foreach (
+                var (component, _) in ReasoningAllowanceIdentity.Candidates(configuration, parts)
+            )
+            {
+                var candidate = ReasoningAllowanceIdentity.Build(parts, executionId, component);
+                var found = await billing.ReconcileAsync(candidate, null, ct);
+                if (found is { State: OfferingUsageStates.Reserved })
+                {
+                    identity = candidate;
+                    held = found;
+                    break;
+                }
+            }
+            if (identity is null || held is null)
                 return;
             // A reported spend decides the units; billing closes the reservation once, so the remainder of the hold is released with the settlement.
             var actualUnits = 1L;

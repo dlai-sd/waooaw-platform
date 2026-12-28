@@ -206,13 +206,15 @@ class EmployedEngagementPolicy:
 
     def bounded_reasons(self, wake: Wake, capability: Capability | None) -> list[str]:
         """CONTINUITY_BOUNDED is bounded professional duty, not a blanket tool ban (ADR-074 Amendment 1 decision 1): a tool-bearing capability runs only when
-        the governed continuity controls admit it (the essential read and reconciliation capabilities, set by the reserve and the admitted declaration, are
-        supplied as `continuity_admitted`). With no such control supplied nothing tool-bearing is admitted: unknown is never permissive. The ordinary
+        the governed continuity controls admit it: a capability its admitted declaration marks `continuity` (the essential read and reconciliation ones), or the
+        stricter `continuity_admitted` control a caller supplies. A capability not so marked is not admitted: unknown is never permissive. The ordinary
         reasons for the step still apply on top. ESSENTIAL_ONLY never reaches here: its deterministic customer rights and controls run ahead of any model turn."""
         if wake.mode != CONTINUITY_MODE or capability is None or not capability.tools:
             return []
         admitted = self._continuity_admitted
-        return [] if admitted is not None and admitted(capability) else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
+        if admitted is None:
+            return [] if capability.continuity else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
+        return [] if admitted(capability) else ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
 
     def capability_reasons(self, capability: Capability) -> list[str]:
         reasons: list[str] = []

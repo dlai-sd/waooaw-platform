@@ -6301,25 +6301,26 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
-   "sha": "e96c0c3eb73229f3",
-   "lines": 639,
+   "sha": "a7758812e91b2258",
+   "lines": 685,
    "symbols": [
     "record ReasoningReservation:19",
-    "record ReasoningSpend:30",
-    "class ReasoningMeteringAnomalies:68",
-    "class OfferingUsageStates:90",
-    "class ProfessionalLoopSwitches:101",
-    "record ReasoningAllowanceParts:119",
-    "class ReasoningAllowanceIdentity:132",
-    "interface IReasoningReservationLedger:224",
-    "class InMemoryReasoningReservationLedger:231",
-    "interface IEmployedReservationProof:264",
-    "class EmployedReasoningReservationProof:281",
-    "interface IReasoningMandates:333",
-    "interface IReasoningPassUsage:344",
-    "interface IProfessionalReasoningReservations:355",
-    "class NoReasoningReservations:385",
-    "class BillingReasoningReservations:414"
+    "class ReasoningModes:34",
+    "record ReasoningSpend:44",
+    "class ReasoningMeteringAnomalies:82",
+    "class OfferingUsageStates:104",
+    "class ProfessionalLoopSwitches:115",
+    "record ReasoningAllowanceParts:133",
+    "class ReasoningAllowanceIdentity:146",
+    "interface IReasoningReservationLedger:260",
+    "class InMemoryReasoningReservationLedger:267",
+    "interface IEmployedReservationProof:300",
+    "class EmployedReasoningReservationProof:317",
+    "interface IReasoningMandates:371",
+    "interface IReasoningPassUsage:382",
+    "interface IProfessionalReasoningReservations:393",
+    "class NoReasoningReservations:423",
+    "class BillingReasoningReservations:452"
    ]
   },
   {
@@ -11178,6 +11179,14 @@
     "class Wc229CampaignDatabase:13",
     "class Wc229CampaignTests:62",
     "class Wc229CampaignLifecycleTests:326"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc229ContinuityReservationTests.cs",
+   "sha": "b64a9a8ba5015770",
+   "lines": 194,
+   "symbols": [
+    "class Wc229ContinuityReservationTests:13"
    ]
   },
   {

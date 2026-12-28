@@ -15,6 +15,7 @@ replaced by measured burn.
 | Rollback fence and suspension recording on real PostgreSQL: fence marks and election in the real append-only table; `PlatformSuspensionStore` records suspension events idempotently and the credit due is read from them (nothing issued: counsel gate) | WC230-S10 to IMPLEMENTED_UNIT_VERIFIED; WC230-S06 stays partial (issuing the credit is gated) | Done about 2.5 days (S10 1, S06 call-site recording 1.5). Remaining about 54 |
 | WC-231 evidence export service (all evidence kinds, one relationship, erased shown as erased) verified on real PostgreSQL; S06 and S09 statuses corrected to what the tests already prove | WC231-S05, S06, S09: PARTIAL_UNVERIFIED to PARTIAL_UNIT_VERIFIED | Done about 2 days (export). S05 remainder: the owner-authorised route, about 1 day. S06 remainder: the request route plus G-28 text erasure, about 2 days. Remaining about 53 |
 | Owner-authorised export and one-lesson erasure routes (default off, participant-only, OpenAPI with 403, full BP suite 7679 pass) | WC231-S05 to IMPLEMENTED_UNIT_VERIFIED; S06 stays partial (G-28 proposal text) | Done about 3 days (S05 route 1, S06 route 2). Remaining about 50 |
+| Continuity carried end to end: BP reserves from the continuity component only after the conversation allowance fails and marks the reservation (hash-preserving), PR reads and records the mode and admits only declared essential capabilities; full BP suite 7682 pass, runtime 2821, DMA 1702 | none (P6.9 stays partial) | Done about 3 days of the 8 estimated for P6.9. P6.9 remainder re-estimated at 4 days (billing continuity component and real-PostgreSQL run 1.5, declare essential capabilities 0.5, notice and urgent path 1.5, tier and brevity 0.5). Remaining about 47 |
 | Continuity admission made governed (see P6.9) | none | none |
 
 Infrastructure verification is not professional qualification: these moves are deterministic, billing and lifecycle correctness only.
@@ -32,7 +33,7 @@ Infrastructure verification is not professional qualification: these moves are d
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|
-| Engineering the authorisation already covers (section 3) | about 50 (baseline 58; see section 0) |
+| Engineering the authorisation already covers (section 3) | about 47 (baseline 58; see section 0) |
 | Consolidated verification, PR evidence, author review (section 5) | about 6 |
 | External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
 
@@ -97,7 +98,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 | P6.6 employment lifecycle (DMA behaviour) | NOT_STARTED | E 5d, depends on WC-230 call sites; never calls erase or purge |
 | P6.7 commercial lifecycle, tax, cost attribution | PARTIAL_UNIT_VERIFIED | E 4d: uncertain-charge exposure, shared cost once, revenue basis net of discount and credit notes, non-coupon price floors; G-25 tax adviser |
 | P6.8 packages and feasibility spike | SPIKE_PASSED | none (real PostgreSQL) |
-| P6.9 customer experience, essential comms, continuity | PARTIAL_UNIT_VERIFIED | E 8d: BP dispatch selector, the envelope field (a cross-core contract change), continuity component, notice, full LifecycleService exhaustion test (CT-K01); observability views |
+| P6.9 customer experience, essential comms, continuity | PARTIAL_UNIT_VERIFIED | E 4d: billing continuity component and real-PostgreSQL run, essential capability declaration, platform notice and urgent path, full LifecycleService exhaustion test (CT-K01), observability views |
 | P6.10 qualification depth and configuration | NOT_STARTED | E 3d: fix the evaluation configuration; the runs are G-15, G-17, G-26, G-27 |
 | P6.11 pooled capacity, top-ups, pacing | PARTIAL_UNVERIFIED | E 5d: WBE and PR reserve-and-settle integration beyond the cap |
 
@@ -126,7 +127,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 
 | Order | Block | Stories | Est. days |
 |---|---|---|---|
-| 1 | Continuity and essential controls: BP selector, envelope field, continuity reserve, notice, full-path exhaustion test | P6.9 | 8 |
+| 1 | Continuity and essential controls (selector and envelope done): continuity component, declaration, notice, full-path exhaustion test | P6.9 | 4 |
 | 2 | Capacity and cost: reserve-and-settle integration, margin floor, entitlement preservation, tax-neutral attribution | P6.1, P6.2, P6.7, P6.11 | 16 |
 | 3 | Lifecycle: WC-230 call sites, credit note, top-up lots, PostgreSQL runs, DMA lifecycle behaviour, versions and rollback | WC230 S01, S03, S04, S05, S06, S07, S10; P6.4, P6.6; WC231-S11 | 20 |
 | 4 | Learning and erasure: serve lesson metadata, selective erasure, export, obligations | P4.6, P4.7, WC231 S05, S06, S09 | 10 |

@@ -935,7 +935,7 @@ class EmployedLoopRuntime:
             salvage=self._plan_salvage(inputs, verified, asked, tuple(guards.get("commitmentTerms") or ())),
         )
         wake = (
-            employed_wake(str(execution_id), relationship_id, now, owner_said, language)
+            employed_wake(str(execution_id), relationship_id, now, owner_said, language, mode=reservation.mode)
             if trigger is None
             else employed_event_wake(trigger[0], trigger[1], relationship_id, now, language)
         )
@@ -992,6 +992,7 @@ class EmployedLoopRuntime:
                 discovery=[] if found is None else discovery_record(found),
             )
             built["reservation"]["settledPaise"] = recorder.settled.get(reservation.reservation_id, port.spent_paise)
+            built["reservation"]["engagementMode"] = reservation.mode  # decision trace: the mode the turn ran in (ADR-074 Amendment 1 decision 6)
             log_turn(built, METRICS)
             records.append(built)
         logger.info(

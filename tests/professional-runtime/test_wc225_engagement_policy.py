@@ -145,7 +145,7 @@ def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_no
     assert policy.mode_reason(wake("CONTINUITY_BOUNDED_X")) == "MODE_UNKNOWN"
 
 
-def test_a_governed_continuity_control_admits_the_essential_tool_bearing_capability_and_nothing_else() -> None:
+def test_a_stricter_caller_control_can_narrow_the_declared_continuity_set() -> None:
     declaration = synthetic_declaration("ALPHA")
     lookup = declaration.capabilities["ALPHA_LOOKUP"]
     admitting = EmployedEngagementPolicy(
@@ -155,3 +155,24 @@ def test_a_governed_continuity_control_admits_the_essential_tool_bearing_capabil
     refusing = EmployedEngagementPolicy(FakeGate(), continuity_admitted=lambda capability: False)
     assert refusing.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
     assert admitting.bounded_reasons(wake("ACTIVE_BOUNDED"), lookup) == []
+
+
+def test_a_reservation_carries_its_mode_unknown_modes_are_refused_and_an_absent_mode_is_the_ordinary_one() -> None:
+    from uuid import uuid4
+
+    from intelligence.employed_model_port import ReasoningReservation
+
+    base = {"id": str(uuid4()), "paise": 100, "expiresAt": "2027-01-01T00:00:00Z"}
+    assert ReasoningReservation.from_envelope(base).mode == "ACTIVE_BOUNDED"
+    assert ReasoningReservation.from_envelope({**base, "mode": "CONTINUITY_BOUNDED"}).mode == "CONTINUITY_BOUNDED"
+    assert ReasoningReservation.from_envelope({**base, "mode": "UNBOUNDED"}) is None  # never read as the ordinary mode
+
+
+def test_a_declared_continuity_capability_is_admitted_in_the_bounded_mode_and_an_undeclared_one_is_not() -> None:
+    from dataclasses import replace
+
+    declaration = synthetic_declaration("ALPHA")
+    lookup = declaration.capabilities["ALPHA_LOOKUP"]
+    policy = EmployedEngagementPolicy(FakeGate())
+    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), lookup) == ["CONTINUITY_CAPABILITY_NOT_ADMITTED"]
+    assert policy.bounded_reasons(wake("CONTINUITY_BOUNDED"), replace(lookup, continuity=True)) == []

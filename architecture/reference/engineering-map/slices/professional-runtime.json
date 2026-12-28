@@ -597,25 +597,25 @@
   },
   {
    "path": "src/professional-runtime/intelligence/employed_model_port.py",
-   "sha": "5db0447caf2645d3",
-   "lines": 429,
+   "sha": "f1c44216f4b6b658",
+   "lines": 436,
    "symbols": [
     "def _skills_in_work:43",
     "def requested_expertise:52",
-    "class ReasoningReservation:65",
-    "class LoopOff:91",
-    "class LocalSettler:95",
-    "class ReservationSettler:107",
-    "class ReasoningGeneration:112",
-    "def json_object:121",
-    "def _utc_now:130",
-    "class EmployedModelPort:134"
+    "class ReasoningReservation:68",
+    "class LoopOff:98",
+    "class LocalSettler:102",
+    "class ReservationSettler:114",
+    "class ReasoningGeneration:119",
+    "def json_object:128",
+    "def _utc_now:137",
+    "class EmployedModelPort:141"
    ]
   },
   {
    "path": "src/professional-runtime/intelligence/employed_runtime.py",
-   "sha": "59baad094690cf70",
-   "lines": 1144,
+   "sha": "5b75bac497d82eac",
+   "lines": 1145,
    "symbols": [
     "def owner_language:89",
     "class LayerPins:101",
@@ -627,13 +627,13 @@
     "def layer_aware_mint:289",
     "class EmployedOutcome:306",
     "class EmployedLoopRuntime:324",
-    "def _relationship_context:1028",
-    "def _scalars:1048",
-    "def _fact_lines:1063",
-    "def _goal_lines:1084",
-    "def _supporting_text:1104",
-    "def lines_text:1119",
-    "def _with_learning:1123"
+    "def _relationship_context:1029",
+    "def _scalars:1049",
+    "def _fact_lines:1064",
+    "def _goal_lines:1085",
+    "def _supporting_text:1105",
+    "def lines_text:1120",
+    "def _with_learning:1124"
    ]
   },
   {
@@ -673,8 +673,8 @@
   },
   {
    "path": "src/professional-runtime/intelligence/engagement_policy.py",
-   "sha": "94bb6d3338ed9ecd",
-   "lines": 305,
+   "sha": "300ebf4b236855bc",
+   "lines": 307,
    "symbols": [
     "class Wake:23",
     "class ProposedStep:36",
@@ -1377,12 +1377,12 @@
   },
   {
    "path": "src/professional-runtime/planner_declaration.py",
-   "sha": "553079c977e85994",
-   "lines": 182,
+   "sha": "d431308a83d28e09",
+   "lines": 184,
    "symbols": [
     "class PlannerDeclarationInvalid:26",
     "class Capability:31",
-    "class PlannerDeclaration:48"
+    "class PlannerDeclaration:49"
    ]
   },
   {
@@ -1530,8 +1530,8 @@
   },
   {
    "path": "src/professional-runtime/routers/conversation_models.py",
-   "sha": "5309d0e1e25124fd",
-   "lines": 762,
+   "sha": "39d61ba9cf23649f",
+   "lines": 766,
    "symbols": [
     "class AliasModel:38",
     "class ExecutionTextV1:42",
@@ -1540,30 +1540,30 @@
     "class OperationalMandateV1:101",
     "class InductionContextV1:174",
     "class ReasoningReservationV1:274",
-    "class StartExecutionRequestV1:292",
-    "class BatchExecutionSourceV1:337",
-    "def batch_source_list_digest:352",
-    "class StartBatchExecutionRequestV1:380",
-    "class BatchExecutionReceiptV1:469",
-    "def _batch_shared_authority:481",
-    "class ProfessionalExecutionState:522",
-    "class ProfessionalExecutionCompletionReason:533",
-    "class ProfessionalExecutionV1:540",
-    "class ExecutionProblemCode:553",
-    "class ExecutionProblemDetail:566",
-    "class HealthResponse:575",
-    "class ProfessionalDeltaV1:582",
-    "class ProfessionalCardProposalV1:588",
-    "class ProfessionalEvidenceEventV1:598",
-    "class ProfessionalTerminalEventV1:603",
-    "class ProfessionalReconciliationEventV1:610",
-    "class ProfessionalHeartbeatV1:614",
-    "class ProfessionalSystemResponseV1:618",
-    "class ProfessionalOutputDeclaredV1:630",
-    "class ProfessionalExecutionEventV1:677",
-    "class OriginalConversationExecutionSourceV1:704",
-    "class ReconcileConversationExecutionRequestV1:716",
-    "class ConversationExecutionReconciliationV1:735"
+    "class StartExecutionRequestV1:296",
+    "class BatchExecutionSourceV1:341",
+    "def batch_source_list_digest:356",
+    "class StartBatchExecutionRequestV1:384",
+    "class BatchExecutionReceiptV1:473",
+    "def _batch_shared_authority:485",
+    "class ProfessionalExecutionState:526",
+    "class ProfessionalExecutionCompletionReason:537",
+    "class ProfessionalExecutionV1:544",
+    "class ExecutionProblemCode:557",
+    "class ExecutionProblemDetail:570",
+    "class HealthResponse:579",
+    "class ProfessionalDeltaV1:586",
+    "class ProfessionalCardProposalV1:592",
+    "class ProfessionalEvidenceEventV1:602",
+    "class ProfessionalTerminalEventV1:607",
+    "class ProfessionalReconciliationEventV1:614",
+    "class ProfessionalHeartbeatV1:618",
+    "class ProfessionalSystemResponseV1:622",
+    "class ProfessionalOutputDeclaredV1:634",
+    "class ProfessionalExecutionEventV1:681",
+    "class OriginalConversationExecutionSourceV1:708",
+    "class ReconcileConversationExecutionRequestV1:720",
+    "class ConversationExecutionReconciliationV1:739"
    ]
   },
   {
@@ -4427,8 +4427,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc225_engagement_policy.py",
-   "sha": "57ea57d4c9e9a6de",
-   "lines": 158,
+   "sha": "14f509eb2f76f8f0",
+   "lines": 179,
    "symbols": [
     "def wake:35",
     "def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second:46",
@@ -4441,7 +4441,9 @@
     "def test_a_text_gate_that_cannot_word_the_refusal_or_decide_escalation_fails_closed:115",
     "def test_a_planner_built_without_a_policy_uses_the_trial_policy_so_every_existing_caller_is_unchanged:128",
     "def test_continuity_bounded_may_talk_but_runs_no_tool_and_essential_only_does_not_engage:134",
-    "def test_a_governed_continuity_control_admits_the_essential_tool_bearing_capability_and_nothing_else:148"
+    "def test_a_stricter_caller_control_can_narrow_the_declared_continuity_set:148",
+    "def test_a_reservation_carries_its_mode_unknown_modes_are_refused_and_an_absent_mode_is_the_ordinary_one:160",
+    "def test_a_declared_continuity_capability_is_admitted_in_the_bounded_mode_and_an_undeclared_one_is_not:171"
    ]
   },
   {
