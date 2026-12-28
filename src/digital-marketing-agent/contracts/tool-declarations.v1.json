@@ -3528,6 +3528,29 @@
     {
       "skillId": "LEAD_MANAGEMENT",
       "skillVersion": "1.0.0",
+      "operation": "QUALIFY_ENQUIRY",
+      "phases": [
+        "O",
+        "I"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
       "operation": "PLAN_FOLLOW_UP",
       "phases": [
         "O",

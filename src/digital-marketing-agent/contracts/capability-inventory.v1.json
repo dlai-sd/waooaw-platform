@@ -403,7 +403,8 @@
       },
       "declarationId": "LEADS",
       "declarationIds": [
-        "LEADS"
+        "LEADS",
+        "LEAD_QUALIFICATION"
       ]
     },
     {

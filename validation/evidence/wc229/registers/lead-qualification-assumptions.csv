@@ -1,5 +1,5 @@
 parameter,value,class,source,status_or_consequence
-mandatoryFields,buyingNeed,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification
-contactFields,phone or email,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; contact is required
-replyDraftFields,buyingNeed preferredTime source,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED; data minimisation list
-qualifyingScore,60,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; where the score comes from is not yet defined
+qualification_score,none,FOUNDER_DECISION,Founder decision 2026-12-28,"No universal score; a score exists only where a business declares its own method (scoreMethods, empty by default) and is never required"
+mandatoryFields,none by default,FOUNDER_DECISION,contracts/lead-qualification-rules.v1.json and the business own qualificationRules,"A business declares its own mandatory fields; none assumed"
+contactRequired,true,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; a business may override
+replyDraftFields,buyingNeed preferredTime source,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED; data minimisation list; a business may override

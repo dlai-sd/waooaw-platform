@@ -1,13 +1,13 @@
 {
-  "schema": "waooaw.lead-qualification-rules/v1",
+  "schema": "waooaw.lead-qualification-rules/v2",
   "status": "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION",
-  "description": "What makes an enquiry qualified, what of it may be kept to draft a reply, and which signals hand it to the owner (WC229-R024). The mandatory fields, the retained fields and the qualifying score are PROPOSED ASSUMPTIONS to be qualified and then approved by the Founder; the escalation classes are the existing lead contract's (lead_management.TAKEOVER_CLASSES) and are checked against it when the file is read. The rules name no profession.",
-  "mandatoryFields": ["buyingNeed"],
-  "contactFields": ["phone", "email"],
+  "description": "What deterministic governance enforces about an enquiry (WC229-R024; Founder decision 2026-12-28): contact, any mandatory fields the BUSINESS declares, consent, suppression and the escalation classes. Whether an enquiry is a good lead is NOT decided here and there is no universal score: it is a professional judgement made through the intelligence mesh from the business's own criteria, the owner's requirements, the enquiry evidence, intent, commercial suitability and capacity, and it is accepted only when it cites evidence the enquiry actually has. Missing evidence stays unknown. A numerical score is supported only where a business declares its own scoring method in its rules (`scoreMethods`); none is declared by default and no score is ever required. Every value here is a default that a business's own rules replace; none names a profession.",
+  "mandatoryFields": [],
+  "contactFields": ["phone", "email", "channelAddress"],
   "contactRequired": true,
   "replyDraftFields": ["buyingNeed", "preferredTime", "source"],
   "followUpFields": ["phone", "email"],
-  "qualifyingScore": 60,
+  "scoreMethods": {},
   "escalationSignals": {
     "sensitive": "SENSITIVE",
     "disputed": "DISPUTED",

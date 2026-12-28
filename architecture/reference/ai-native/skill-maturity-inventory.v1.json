@@ -1200,6 +1200,7 @@
             "PLAN_FOLLOW_UP",
             "PREPARE_HANDOVER",
             "PROPOSE_LEAD_OUTCOME",
+            "QUALIFY_ENQUIRY",
             "REPLY_TO_ENQUIRY",
             "REVIEW_LEAD_RESULTS"
           ],
@@ -1207,6 +1208,7 @@
             "PLAN_FOLLOW_UP",
             "PREPARE_HANDOVER",
             "PROPOSE_LEAD_OUTCOME",
+            "QUALIFY_ENQUIRY",
             "REPLY_TO_ENQUIRY",
             "REVIEW_LEAD_RESULTS"
           ],
