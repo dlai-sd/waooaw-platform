@@ -9,6 +9,7 @@ change. Nothing here is read from the owner's free-text counts.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
@@ -36,6 +37,16 @@ def _text(raw: Any) -> str:
     return raw.strip() if isinstance(raw, str) else ""
 
 
+_NAME = re.compile(r"[a-z][a-z0-9_]{2,63}")
+_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_ ]{0,31}")
+
+
+def _safe(metric: str, ident: str, unit: str, population: str) -> bool:
+    """What reaches a report row from the ledger is a closed name, never free text: a metric, unit, population or id that is not is dropped as not comparable,
+    so an instruction hidden in a ledger field cannot reach the owner's report (WC229-R032)."""
+    return bool(_NAME.fullmatch(metric)) and bool(_LABEL.fullmatch(unit or "x")) and bool(_LABEL.fullmatch(population or "x")) and len(ident) <= 128 and ident.isprintable()
+
+
 def comparison_rows(
     reconciliations: Sequence[Mapping[str, Any]], index: dict[str, dict[str, str]], as_of: str
 ) -> list[dict[str, Any]]:
@@ -50,6 +61,8 @@ def comparison_rows(
         if not metric or not ident or not is_number(value):
             continue
         unit, population = _text(entry.get("unit")), _text(entry.get("population"))
+        if not _safe(metric, ident, unit, population):
+            continue
         start, end = _time(entry.get("windowStart")), _time(entry.get("windowEnd"))
         if not unit or not population or start is None or end is None or not end > start:
             legacy.add(metric)
