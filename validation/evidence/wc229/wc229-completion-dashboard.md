@@ -166,3 +166,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 
 ## Consolidated acceptance must cover (Founder direction 2026-12-28)
 Publication stop-at-dispatch correction: queued publication, advertising dispatch (SpendMonitor, SafeDirectionPause), retries, and pause and resume behaviour. Platform-suspension reporting: system and manual roles, refusal of authentication without role, voiding, idempotency, no duplicate credit obligation. Not executed during implementation.
+
+
+## Reconciliation
+The 69-story reconciliation against the registers is in `wc229-implementation-reconciliation.md` (classes A complete with verification deferred, B incomplete wiring, C gated, Q judged). Remaining class B productive implementation is listed there.

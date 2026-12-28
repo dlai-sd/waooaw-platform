@@ -1,0 +1,74 @@
+# WC-229 / WC-230 / WC-231 implementation reconciliation (69 stories)
+
+Reconciles every story against the registers (`story-implementation-status.csv`, `outstanding-acceptance-obligations.csv`, `dependency-and-gate-register.csv`,
+`atomic-obligation-register.csv`) at the end of the implementation phase. **Nothing is verified:** since the Founder's execution direction no test suite has been run; only
+compiles of the Business Platform (warnings as errors) passed. Python, web and SQL additions of the deferred batches are authored and unexecuted. No story is professionally
+qualified.
+
+Four classes, kept apart:
+
+- **A. Implementation complete, verification deferred**: the code and tests exist; only consolidated verification remains.
+- **B. Incomplete wiring**: authorised, dependency-cleared work still open (named).
+- **C. Gated**: blocked by a Founder, counsel, tax, vendor or qualification gate (gate id), not by engineering.
+- **Q. Judged quality**: professional competency, shown only by the gated paid qualification, never by these tests.
+
+| Story | Class | What is complete, what remains |
+|---|---|---|
+| P0.1, P0.2 | A | Governance artefacts closed by the generated registers; the generators' `--check` is the verification |
+| P0.3 | C | G-15 independent reviewers and sealed set |
+| P0.4 | C | G-23 pillar ratification and remaining decision closure |
+| P1.1 | B, Q | Diagnosis engine built; live figures not yet served to it |
+| P1.2 | B | Consented audience built; consent-source binding at dispatch open; G-22 for live use |
+| P1.3 | B, Q | Observation record: BP serving (switch `SkillEngine:ObservationRecordEnabled`), runtime pass-through and skill use built; no producer yet writes the structured subject, measure, unit and source kind the record needs, so nothing is yet checkable live |
+| P1.4 | A, C | Built; prices wait on G-06, G-07 |
+| P1.5, P1.6 | A, Q | Deterministic checks built |
+| P1.7, P1.8 | A | Inventory and composition built |
+| P1.9 | B, C | Expertise applicability inside live reasoning still open; G-14 sourcing |
+| P2.1, P2.5 | A, Q | Built |
+| P2.2 | A (structural) | Closed text payload with no rendered-media field, existing approval digest binding; structural tests only |
+| P2.3 | C | Exact-text inspection built; no real text reader (procurement) |
+| P2.4 | C | Video DORMANT and disclosed; G-19 vendor |
+| P2.6 | B | Media targets declared (UNAPPROVED) and pre-hire disclosure wired from declared capabilities and executor availability. Two declarations exist (media targets in ai-runtime, capability availability in the Business Platform catalogue); they must be reconciled into one source |
+| P3.1, P3.2, P3.3, P3.5 | A | Built; consolidated acceptance covers the publication-at-dispatch correction |
+| P3.4 | B, C | Format engine wired and the shipped definitions now packaged and defaulted; the definitions file is empty until a channel source is verified (open verification task, gate on unverified assumptions) |
+| P4.1 to P4.5 | A | Built |
+| P4.6, P4.7 | B, Q | Lesson metadata recorded, served and consumed. Still not recorded: independent evidence count, claims-cause, context and execution reference; effective persistent learning is not claimed |
+| P5.1 | A (structural), Q | Structural binding only; differentiation is judged |
+| P5.2 | B, C, Q | Qualification built; contact-card consent consumed as facts. Open: G-28 rationale erasure; evidence fidelity judged |
+| P5.3, P5.4 | A, Q | Built |
+| P5.5 | B, Q | Claims data verified-in-design; accessibility and localisation structural; the reasoner instruction to emit `localisation` needs the gated layer mint |
+| P6.1 | B | Cap, allocation grant (switch) and shared-cost attribution built; shared cost has no caller or event source yet |
+| P6.2 | B, Q | Purchased quantity preserved; cheaper-route quality gate is judged |
+| P6.3 | C | G-15, G-17, G-26, G-27 qualification |
+| P6.4 | B | Pin stamp and reapproval gate built in Business Platform; no in-tree producer of operation-item proposals carries a pin (the runtime sends artifact proposals only), so the gate is not yet exercised by production traffic |
+| P6.5 | A | Built on the new paths |
+| P6.6 | A, C | Pause and termination hold new work and publication at dispatch; hire-ended notice; CT-E03 credit issuance gated (counsel) |
+| P6.7 | B, C | Open: uncertain-charge exposure, revenue net of discount and credit notes, non-coupon price floors; G-25 |
+| P6.8 | A | Spike passed on real PostgreSQL |
+| P6.9 | B | Open: tier-down and brevity, observability views, lifecycle-service exhaustion test (CT-K01); escalation controls, notices, continuity component and declaration built |
+| P6.10 | B, C | Evaluation configuration still to be fixed (engineering); the runs are gated G-15, G-17, G-26, G-27 |
+| P6.11 | B | Cap enforcement and continuity on real PostgreSQL; integration of capacity arithmetic into the Work Billing Engine and runtime reserve-and-settle beyond the cap still open |
+| WC230-S01, S03, S04, S10 | A | Built and run on real PostgreSQL earlier |
+| WC230-S02 | C | G-10 counsel |
+| WC230-S05 | A | Top-up lot persistence and termination hook (switch) |
+| WC230-S06 | A, C | SYSTEM-only reporting recorded and credit due readable; manual reporting and corrections gated pending CE authority verification and governed reconciliation; issuing gated |
+| WC230-S07 | C | Cost record built; G-25, G-10 |
+| WC230-S08 | C | Selection built; notice and election counsel gated |
+| WC230-S09 | C | G-10 |
+| WC231-S01 to S05, S07, S08, S10, S12 | A | Built and run on real PostgreSQL earlier; S05 export and routes default off |
+| WC231-S06 | B, C | Lesson erasure and route built; proposal and operation-item text erasure G-28 |
+| WC231-S09 | B | Obligations built; the owner-facing detail screen is not built |
+| WC231-S11 | A | Verification-only: the WC-213 suites and the rollback rule |
+
+## Atomic obligations
+211 atomic obligations are bound to tests or evidence (155 bound, 42 bound with a failure specification authored, 14 with evidence defined). Binding is not execution: none was executed in this
+phase. Obligations classed Q or C above stay open whatever their binding.
+
+## Outstanding governance items recorded, not worked
+- CE authority verification for any human role to report or correct a platform suspension, and the governed financial reconciliation path before any VOIDED event may be accepted (G-29).
+- G-28 erasure of operation-item and proposal text.
+
+## Remaining productive implementation (class B)
+Live figures to diagnosis (P1.1); consent-source binding (P1.2); structured observation producer (P1.3); expertise applicability in live reasoning (P1.9); remaining lesson fields (P4.6, P4.7);
+pinned operation-item producer (P6.4); shared-cost event source (P6.1); WBE and runtime integration of capacity arithmetic (P6.11); tier-down, brevity, observability views, CT-K01 (P6.9);
+evaluation configuration (P6.10); owner-facing correction detail screen (WC231-S09); the single source for media availability (P2.6); channel format definitions (P3.4).

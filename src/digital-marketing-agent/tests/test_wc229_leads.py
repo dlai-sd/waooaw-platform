@@ -195,3 +195,14 @@ def test_unresolved_business_criteria_hold_the_enquiry_and_no_judgement_or_score
     assert result["state"] == "NEEDS_INPUT" and result["reasons"] == [lq.CRITERIA_UNRESOLVED] and result["basis"] == "GOVERNANCE"
     assert result["missing"] == ["conflicting:lead.mandatory_fields"]
     assert lq.qualify(COMPLETE, rules(), GOOD)["state"] == "QUALIFIED"
+
+
+def test_consent_facts_from_the_contact_card_are_stated_per_channel_and_never_a_verdict() -> None:
+    """Authored with the implementation; executed in the consolidated verification phase (WC229-R037)."""
+    from digital_marketing.skill_lead_management import _consent_facts
+
+    live = {"consent": [{"channel": "WHATSAPP", "revoked": False}, {"channel": "EMAIL", "revoked": True}]}
+    assert _consent_facts(live, "whatsapp") == ["consent_record_live"]
+    assert _consent_facts(live, "email") == ["consent_record_revoked"]
+    assert _consent_facts(live, "sms") == ["consent_none_recorded"]
+    assert _consent_facts({}, "whatsapp") == [] and _consent_facts(None, "whatsapp") == []  # not served: unknown, no fact

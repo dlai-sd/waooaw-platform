@@ -1017,7 +1017,11 @@ public sealed class ImprovementLedgerService(
         CancellationToken ct
     )
     {
-        var lessons = await IndependentLessonsAsync(scope, requestedRelationshipId, take, ct);
+        var lessons = await WithAssertionsAsync(
+            scope,
+            await IndependentLessonsAsync(scope, requestedRelationshipId, take, ct),
+            ct
+        );
         var identities = await store.IdentitiesAsync(scope, ct);
         return lessons
             .Select(lesson => (lesson, identities.GetValueOrDefault($"lesson:{lesson.LessonId}")))

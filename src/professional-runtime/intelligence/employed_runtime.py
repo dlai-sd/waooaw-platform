@@ -66,6 +66,7 @@ from intelligence.wiring import (
     context_reader,
     is_fresh,
     ledger_from_snapshot,
+    observation_record_from_snapshot,
     pending_from_snapshot,
     scoped_verified_from_snapshot,
     skill_readiness_from_snapshot,
@@ -908,6 +909,9 @@ class EmployedLoopRuntime:
                 lambda: self._expertise_refusals(inputs, domain), lambda: self._expertise_unclear(inputs, domain)
             )
             executor.use_checks(lambda proposal: checks.review(proposal, inputs.facts))
+        if executor is not None and hasattr(executor, "use_inputs"):
+            record = observation_record_from_snapshot(served, now)
+            executor.use_inputs(None if record is None else (lambda: {"observationRecord": record}))
         if self._work_checks is not None:
             port.use_figures(self._work_checks.figures if figure_aware else None)
         verify = self._verify

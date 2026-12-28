@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from collections.abc import Callable, Sequence
+from collections.abc import Mapping, Callable, Sequence
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -42,11 +42,17 @@ class ProposalExecutor:
         self._declaration, self._call, self._applier, self._tenant = declaration, call, applier, tenant_id
         self.calls = 0
         self._checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None = None
+        self._inputs: Callable[[], Mapping[str, Any]] | None = None
 
     def use_checks(self, checks: Callable[[dict[str, Any]], tuple[dict[str, Any] | None, list[str]]] | None) -> None:
         """Checks run on each proposal before it is registered (see work_product_checks): a refused one is never registered, a held or noted one is registered
         as the checked copy. They only restrict; none can register what the capability did not return."""
         self._checks = checks
+
+    def use_inputs(self, inputs: Callable[[], Mapping[str, Any]] | None) -> None:
+        """Platform-served facts the capability may read beside the step's own purpose and target (for example the platform's observation record). They add to the call; they never
+        replace the purpose or target, and nothing is added when the platform served nothing."""
+        self._inputs = inputs
 
     async def execute(self, step: Any, wake: Any, context: Any, facts: Sequence[Any]) -> StepResult:
         capability = self._declaration.capabilities.get(str(step.capability_id))
@@ -54,7 +60,10 @@ class ProposalExecutor:
             return StepResult(status=CAPABILITY_REFUSED)
         self.calls += 1
         reference = f"{wake.ref}:{step.capability_id}"
-        answer = await asyncio.to_thread(self._call.run, capability, {"purpose": step.purpose, "target": step.target}, reference)
+        served_inputs = dict(self._inputs()) if self._inputs is not None else {}
+        answer = await asyncio.to_thread(
+            self._call.run, capability, {**served_inputs, "purpose": step.purpose, "target": step.target}, reference
+        )
         proposals = [item for item in (answer or {}).get("proposals", ()) if isinstance(item, dict)]
         if not proposals:
             return StepResult(status=NO_PROPOSAL)

@@ -54,6 +54,7 @@ def _standing_input(row: Mapping[str, Any], applies: str) -> dict[str, Any]:
         "claimsCause": bool(row.get("claimsCause")),
         "attribution": row.get("attribution") or applies or None,
         "validUntil": row.get("validUntil"),
+        "causalBasis": row.get("causalBasis"),
         "erased": bool(row.get("erased")),
         "supersededBy": row.get("supersededBy"),
         "contradictedBy": row.get("contradictedBy"),

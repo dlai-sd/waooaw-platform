@@ -38,7 +38,21 @@ public sealed record ContextSnapshot(
     // Deliverables awaiting the owner's decision (SkillEngine:PendingApprovalsEnabled); absent when the switch is off or the read failed.
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )] IReadOnlyList<SnapshotPendingApproval>? PendingApprovals = null
+    )] IReadOnlyList<SnapshotPendingApproval>? PendingApprovals = null,
+    // WC229-R010 / P1.3: the platform's record of public observations that carry structured subject, measure, value, unit, date and source kind, by evidence id. Present only with
+    // SkillEngine:ObservationRecordEnabled on and at least one whole entry; a professional that judges a fact against it treats a fact missing from it as unsupported.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] IReadOnlyDictionary<string, SnapshotObservation>? ObservationRecord = null
+);
+
+public sealed record SnapshotObservation(
+    string Subject,
+    string Measure,
+    decimal Value,
+    string Unit,
+    string ObservedAt,
+    string SourceKind
 );
 
 /// <summary>What the relationship has learned that was measured by the platform: lessons only, as ids and plain lines.</summary>
@@ -60,7 +74,27 @@ public sealed record SnapshotLesson(
     // WC229-R047: the facts of each time this lesson was applied (baseline, earlier and later windows) so the runtime can say whether applying it helped.
     [property: System.Text.Json.Serialization.JsonIgnore(
         Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
-    )] IReadOnlyList<SnapshotLessonApplication>? Applications = null
+    )] IReadOnlyList<SnapshotLessonApplication>? Applications = null,
+    // WC229-R046: what the platform recorded about the lesson beyond its text. Each is present only when recorded; absent stays absent, never a default.
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )] string? Kind = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        DateTimeOffset? ValidUntil = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? CausalBasis = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        string? SupersededBy = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(
+        Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    )]
+        IReadOnlyList<string>? ContradictedBy = null
 );
 
 public sealed record SnapshotLessonApplication(
@@ -113,7 +147,8 @@ public sealed class ContextSnapshotBuilder(
     IConversationHistoryReader? history = null,
     ISkillReadinessReader? readiness = null,
     IOwnerMemoryService? ownerMemory = null,
-    IPendingApprovalReader? pendingApprovals = null
+    IPendingApprovalReader? pendingApprovals = null,
+    IObservationFactSource? observations = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -179,6 +214,7 @@ public sealed class ContextSnapshotBuilder(
                 Conversation = await ConversationAsync(mandate, now, ct),
                 Readiness = await ReadinessAsync(mandate, now, ct),
                 PendingApprovals = await PendingAsync(mandate, ct),
+                ObservationRecord = await ObservationRecordAsync(mandate, now, ct),
                 OwnerMemory = MemorySwitches.On(configuration, MemorySwitches.OwnerStatements)
                     ? true
                     : null,
@@ -390,7 +426,12 @@ public sealed class ContextSnapshotBuilder(
                                     item.Later.Select(window => ToSnapshotWindow(window)).ToArray()
                                 ))
                                 .ToArray()
-                            : null
+                            : null,
+                        pair.Lesson.Kind,
+                        pair.Lesson.ValidUntil,
+                        pair.Lesson.CausalBasis,
+                        pair.Lesson.SupersededBy,
+                        pair.Lesson.ContradictedBy
                     ))
                     .ToArray(),
                 now
@@ -402,6 +443,72 @@ public sealed class ContextSnapshotBuilder(
             return null;
         }
     }
+
+    public const string ObservationRecordSwitch = "SkillEngine:ObservationRecordEnabled";
+
+    /// <summary>
+    /// Only with its own switch on. Only observations whose stored value is a structured object with every field the comparison needs are entered; an observation without them is
+    /// not in the record, so it is never presented as checkable. A failed read leaves the section out.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, SnapshotObservation>?> ObservationRecordAsync(
+        ContextSubject mandate,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (observations is null || !MemorySwitches.On(configuration, ObservationRecordSwitch))
+            return null;
+        try
+        {
+            var record = new Dictionary<string, SnapshotObservation>(StringComparer.Ordinal);
+            foreach (
+                var fact in await observations.ListAsync(
+                    mandate.TenantId,
+                    mandate.RelationshipId,
+                    now,
+                    ct
+                )
+            )
+            {
+                var value = fact.Value;
+                if (
+                    value.ValueKind != JsonValueKind.Object
+                    || Text(value, "subject") is not { } subject
+                    || Text(value, "measure") is not { } measure
+                    || Text(value, "unit") is not { } unit
+                    || Text(value, "sourceKind") is not { } kind
+                    || !value.TryGetProperty("value", out var number)
+                    || number.ValueKind != JsonValueKind.Number
+                    || !number.TryGetDecimal(out var amount)
+                )
+                    continue;
+                record[fact.EvidenceRef] = new SnapshotObservation(
+                    subject,
+                    measure,
+                    amount,
+                    unit,
+                    fact.ObservedAt.UtcDateTime.ToString("yyyy-MM-dd"),
+                    kind
+                );
+            }
+            return record.Count == 0 ? null : record;
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning(
+                "No observation record in the snapshot: {Type}.",
+                error.GetType().Name
+            );
+            return null;
+        }
+    }
+
+    private static string? Text(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var found)
+        && found.ValueKind == JsonValueKind.String
+        && found.GetString() is { Length: > 0 } text
+            ? text
+            : null;
 
     private static SnapshotWindow ToSnapshotWindow(Ledger.AppliedWindow window) =>
         new(window.Value, window.Start, window.End, null, null, null, window.GoalRevision);

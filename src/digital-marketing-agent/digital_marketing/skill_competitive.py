@@ -324,6 +324,8 @@ def _start_reads(op: str) -> Callable[[dict[str, Any], Request], dict[str, Any] 
             "layers": layers,
             "language": plain(payload.get("language", "en"), 35) or "en",
             "asOf": plain(payload.get("asOf", ""), 40),
+            # the platform's observation record, when it served one: a side the record does not support is not compared (source fidelity)
+            **({"observationRecord": payload["observationRecord"]} if isinstance(payload.get("observationRecord"), dict) else {}),
             "ids": ids,
             "limits": limits,
             "competitors": competitors,

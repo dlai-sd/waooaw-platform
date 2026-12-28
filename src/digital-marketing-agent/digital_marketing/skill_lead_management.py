@@ -140,6 +140,22 @@ def _plan_one(payload: dict[str, Any], request: Callable[..., dict[str, Any]]) -
     return requests, ids_of(requests, "contact", "context", "ledger")
 
 
+def _consent_facts(card: Mapping[str, Any] | None, channel: str) -> list[str]:
+    """What the platform's contact record says about consent on this channel, as a fact and nothing more (the contact card the platform served through contact.read). It is not a
+    verdict and does not replace `consent_not_implied`: a recorded consent is for its own purpose and only while live, and qualification authorises nothing. No card or no consent
+    list serves no fact, which a reader treats as unknown, never as permission."""
+    rows = [
+        row
+        for row in ((card or {}).get("consent") or [])
+        if isinstance(row, Mapping) and str(row.get("channel", "")).upper() == channel.upper()
+    ]
+    if not isinstance(((card or {}).get("consent")), list):
+        return []
+    if not rows:
+        return ["consent_none_recorded"]
+    return ["consent_record_live"] if any(row.get("revoked") is not True for row in rows) else ["consent_record_revoked"]
+
+
 def _channel(payload: Mapping[str, Any], message: Mapping[str, Any] | None) -> str:
     return str(message["channel"]) if message is not None and message.get("channel") else str(payload["channel"])
 
@@ -973,7 +989,7 @@ def _qualify(
     outcome = lead_qualification.qualify(enquiry, rules, judgement, unresolved)
     lead = payload["lead"] or _card_lead(card)
     state = outcome["state"]
-    limitations = ["no_reply_sent", "qualification_authorises_nothing", "contact_unproven", "consent_not_implied", *limits]
+    limitations = ["no_reply_sent", "qualification_authorises_nothing", "contact_unproven", "consent_not_implied", *limits, *_consent_facts(card, channel)]
     if payload["judgementOffered"] and judgement is None:
         limitations.append("judgement_malformed")
     if not governed_rules and not unresolved:

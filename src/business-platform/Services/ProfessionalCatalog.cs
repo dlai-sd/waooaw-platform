@@ -24,6 +24,14 @@ public sealed record ProfessionalSkillDisclosure(
     string? ActivationCondition
 );
 
+/// <summary>A capability the professional's declaration says it offers or plans, and the executor that must be present for it to exist. Without that executor it is disclosed before hire as not available yet.</summary>
+public sealed record DeclaredCapabilityAvailability(
+    string Capability,
+    string Label,
+    string Executor,
+    string? WhatExistsToday
+);
+
 public sealed record ProfessionalTrialDisclosure(
     bool Available,
     int DurationDays,
@@ -78,6 +86,7 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
 
     private readonly IReadOnlyList<ProfessionalCatalogManifest> _manifests;
     private readonly IOptions<EmploymentWorkspaceOptions>? _workspace;
+    private readonly IReadOnlySet<string> _availableExecutors;
 
     /// <param name="workspace">
     /// The deployment's admitted-manifest bindings. When supplied, an agent version without a binding has no experience
@@ -85,10 +94,16 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
     /// </param>
     public ProfessionalCatalog(
         IHostEnvironment environment,
-        IOptions<EmploymentWorkspaceOptions>? workspace = null
+        IOptions<EmploymentWorkspaceOptions>? workspace = null,
+        Microsoft.Extensions.Configuration.IConfiguration? configuration = null
     )
     {
         _workspace = workspace;
+        // The executors that actually exist in this deployment, by key (Capabilities:AvailableExecutors, comma separated). None named means none exists: a declared capability is then not
+        // disclosed as available.
+        _availableExecutors = (configuration?["Capabilities:AvailableExecutors"] ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var roots = new List<string> { environment.ContentRootPath };
         if (File.Exists(Path.Combine(environment.ContentRootPath, "business-platform.csproj")))
         {
@@ -154,7 +169,7 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
                 manifest.DisplayName,
                 manifest.Suitability,
                 manifest.Skills,
-                manifest.Limitations,
+                [.. manifest.Limitations, .. UnavailableCapabilityLines(manifest)],
                 manifest.AuthorityNeeds,
                 manifest.CustomerRights,
                 manifest.Trial,
@@ -162,6 +177,16 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
                 EligibilityFor(manifest)
             );
     }
+
+    /// <summary>One plain line, before hire, for each declared capability whose executor does not exist here. Nothing is said about a price or a date, and nothing is sold by it.</summary>
+    private IEnumerable<string> UnavailableCapabilityLines(ProfessionalCatalogManifest manifest) =>
+        (manifest.CapabilityAvailability ?? [])
+            .Where(item => !_availableExecutors.Contains(item.Executor))
+            .Select(item =>
+                item.WhatExistsToday is { Length: > 0 } today
+                    ? $"{item.Label} is not available yet. What exists today: {today}"
+                    : $"{item.Label} is not available yet."
+            );
 
     private ProfessionalEligibility EligibilityFor(ProfessionalCatalogManifest manifest) =>
         _workspace is not null
@@ -226,6 +251,7 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
         IReadOnlyList<string> AuthorityNeeds,
         IReadOnlyList<string> CustomerRights,
         ProfessionalTrialDisclosure Trial,
-        string EvidencePosture
+        string EvidencePosture,
+        IReadOnlyList<DeclaredCapabilityAvailability>? CapabilityAvailability = null
     );
 }
