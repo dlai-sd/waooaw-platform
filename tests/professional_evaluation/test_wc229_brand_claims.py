@@ -95,3 +95,29 @@ def test_a_claim_check_cannot_be_declared_advisory_or_without_its_reason() -> No
     assert WorkProductChecks([{**base, "reason": "WEAK", "outcome": "NOTE"}]).malformed
     assert WorkProductChecks([{**base, "outcome": "REFUSE"}]).malformed
     assert not WorkProductChecks([{**base, "reason": "WEAK", "outcome": "REFUSE"}]).malformed
+
+
+CONSENT = {"ref": "consent-1", "basis": "CONSENT_RECORD"}
+GUARDIAN = {"ref": "guardian-1", "basis": "GUARDIAN_CONSENT"}
+
+
+@pytest.mark.parametrize(
+    ("kind", "supporting", "wrong"),
+    [
+        ("TESTIMONIAL", CONSENT, {"ref": "said", "basis": "OWNER_SAID"}),
+        ("PERSON_LIKENESS", CONSENT, {"ref": "obs", "basis": "OBSERVED"}),
+        ("MINOR", GUARDIAN, CONSENT),
+    ],
+)
+def test_p5_5_testimonials_a_persons_likeness_and_a_minor_need_the_right_consent_record(
+    kind: str, supporting: dict[str, Any], wrong: dict[str, Any]
+) -> None:
+    assert codes(kit(claim(kind, supporting))) == []
+    assert codes(kit(claim(kind))) == ["claim_without_evidence"]
+    assert codes(kit(claim(kind, wrong))) == ["claim_evidence_weak"]
+    assert engine().review(kit(claim(kind, wrong)), [])[0] is None
+
+
+def test_p5_5_a_testimonial_consent_that_has_lapsed_supports_nothing() -> None:
+    lapsed = {"ref": "consent-1", "basis": "CONSENT_RECORD", "validUntil": "2026-12-01"}
+    assert codes(kit(claim("TESTIMONIAL", lapsed))) == ["claim_evidence_expired"]

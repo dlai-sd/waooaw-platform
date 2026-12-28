@@ -982,7 +982,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "BRAND_KIT_OPTION",
-          "schemaDigest": "sha256:93a3fcd24079eb596d3cd6957c87d32d1d571e5d2b79fa3a927068cb0df27542"
+          "schemaDigest": "sha256:ca24492846a4a31714bc2fab3bf3a303b82cfe21236ab75123282b5a7f58bcf4"
         },
         {
           "kind": "CONTENT",
@@ -1267,7 +1267,7 @@
         {
           "kind": "CONTENT",
           "payloadType": "AD_TEXT_DRAFT",
-          "schemaDigest": "sha256:e0df757d383afd5970ce1b825ee2c7331b06f2f1e93941d3c9c047de37a44b1c"
+          "schemaDigest": "sha256:02675bb2f8948a194af96307db1ced49b709e04c015fcc927f5f5d0a921c9826"
         },
         {
           "kind": "PREDICTION",

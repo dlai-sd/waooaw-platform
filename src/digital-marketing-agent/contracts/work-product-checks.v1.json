@@ -21,11 +21,11 @@
     },
     {
       "id": "CLAIM_EVIDENCE_MISSING",
-      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): a certification, a right to use something, a result or a comparison is shown to the owner only with evidence",
+      "source": "BRAND_IDENTITY_KIT and SH-COMPLIANCE-IN (WC229-R009): a certification, a right to use something, a result, a comparison, a testimonial, a person's likeness or a minor's involvement is shown to the owner only with evidence (for the last three, a consent record)",
       "kind": "claimsNeedEvidence",
       "payloadType": "*",
       "reason": "MISSING",
-      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
       "outcome": "REFUSE",
       "code": "claim_without_evidence"
     },
@@ -35,7 +35,7 @@
       "kind": "claimsNeedEvidence",
       "payloadType": "*",
       "reason": "EXPIRED",
-      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
       "outcome": "REFUSE",
       "code": "claim_evidence_expired"
     },
@@ -45,7 +45,7 @@
       "kind": "claimsNeedEvidence",
       "payloadType": "*",
       "reason": "WEAK",
-      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"]},
+      "strongBasis": {"CERTIFICATION": ["DOCUMENT", "REGISTRY"], "RIGHTS": ["LICENCE", "DOCUMENT"], "PERFORMANCE": ["OBSERVED", "DOCUMENT"], "COMPARATIVE": ["OBSERVED", "DOCUMENT"], "TESTIMONIAL": ["CONSENT_RECORD", "DOCUMENT"], "PERSON_LIKENESS": ["CONSENT_RECORD"], "MINOR": ["GUARDIAN_CONSENT"]},
       "outcome": "REFUSE",
       "code": "claim_evidence_weak"
     },

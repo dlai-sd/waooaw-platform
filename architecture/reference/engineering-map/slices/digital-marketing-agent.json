@@ -572,6 +572,11 @@
    "lines": 35
   },
   {
+   "path": "src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json",
+   "sha": "33e4f901383e3903",
+   "lines": 21
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/outcome-contract.v1.json",
    "sha": "7c28f88caf5407b0",
    "lines": 22
@@ -623,7 +628,7 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/AD_TEXT_DRAFT.schema.json",
-   "sha": "e0df757d383afd59",
+   "sha": "02675bb2f8948a19",
    "lines": 54
   },
   {
@@ -693,7 +698,7 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/BRAND_KIT_OPTION.schema.json",
-   "sha": "93a3fcd24079eb59",
+   "sha": "ca24492846a4a317",
    "lines": 104
   },
   {
@@ -1368,7 +1373,7 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
-   "sha": "555be83a70a3d3a8",
+   "sha": "05bf4e74f9d6f820",
    "lines": 1950
   },
   {
@@ -1408,7 +1413,7 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/work-product-checks.v1.json",
-   "sha": "6ab02db7485483fc",
+   "sha": "4c513798a631e114",
    "lines": 201
   },
   {
@@ -1880,6 +1885,21 @@
     "class WebhookInbox:149",
     "def require_contact_allowed:169",
     "class ConversionObservation:179"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/lead_qualification.py",
+   "sha": "a7f4fe33dd74ceeb",
+   "lines": 158,
+   "symbols": [
+    "class LeadRules:30",
+    "def load_rules:40",
+    "def _present:56",
+    "def escalation:60",
+    "def qualify:70",
+    "def reply_inputs:92",
+    "def qualified_baseline:116",
+    "def slot_reply:134"
    ]
   },
   {
@@ -2434,43 +2454,43 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/skill_brand_kit.py",
-   "sha": "a63d731b170630c2",
-   "lines": 824,
+   "sha": "a9eac17cede72c70",
+   "lines": 836,
    "symbols": [
-    "def _words:103",
-    "def _kit:108",
-    "def _items:124",
-    "def _answer:139",
-    "def _validate:149",
-    "def _gate:181",
-    "def _colours:199",
-    "def _kit_colours:203",
-    "def _plan_propose:208",
-    "def _plan_build:216",
-    "def _plan_check:237",
-    "def _facts_gate:241",
-    "def _fact_map:248",
-    "def _owner_evidence:267",
-    "def _element:277",
-    "def _mappings:292",
-    "def _protected:296",
-    "def _basis:301",
-    "def _evidence_of:314",
-    "def _claims:322",
-    "def _option:352",
-    "def _roles:427",
-    "def _advance_propose:446",
-    "def _options_step:474",
-    "def _options_final:505",
-    "def _template:568",
-    "def _advance_build:595",
-    "def _templates_step:634",
-    "def _templates_final:669",
-    "def _drift:715",
-    "def _drift_findings:727",
-    "def _owner_finding:742",
-    "def _advance_check:751",
-    "def _check_result:771"
+    "def _words:111",
+    "def _kit:116",
+    "def _items:132",
+    "def _answer:147",
+    "def _validate:157",
+    "def _gate:189",
+    "def _colours:207",
+    "def _kit_colours:211",
+    "def _plan_propose:216",
+    "def _plan_build:224",
+    "def _plan_check:245",
+    "def _facts_gate:249",
+    "def _fact_map:256",
+    "def _owner_evidence:275",
+    "def _element:285",
+    "def _mappings:300",
+    "def _protected:304",
+    "def _basis:309",
+    "def _evidence_of:326",
+    "def _claims:334",
+    "def _option:364",
+    "def _roles:439",
+    "def _advance_propose:458",
+    "def _options_step:486",
+    "def _options_final:517",
+    "def _template:580",
+    "def _advance_build:607",
+    "def _templates_step:646",
+    "def _templates_final:681",
+    "def _drift:727",
+    "def _drift_findings:739",
+    "def _owner_finding:754",
+    "def _advance_check:763",
+    "def _check_result:783"
    ]
   },
   {
@@ -6599,13 +6619,13 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_brand_claims.py",
-   "sha": "c5fa223c2bb88563",
-   "lines": 48,
+   "sha": "c9ee9051cc041eb2",
+   "lines": 50,
    "symbols": [
     "def load:14",
     "def test_a_carrier_declares_the_closed_claim_shape:19",
-    "def test_the_skill_block_pins_the_current_schema_bytes:36",
-    "def test_every_claim_check_names_the_bases_that_can_support_each_kind:42"
+    "def test_the_skill_block_pins_the_current_schema_bytes:38",
+    "def test_every_claim_check_names_the_bases_that_can_support_each_kind:44"
    ]
   },
   {
@@ -6670,6 +6690,22 @@
     "def test_a_change_at_the_stop_threshold_or_spend_over_the_ceiling_stops_even_before_the_window_closes:58",
     "def test_too_few_observations_an_open_window_or_a_small_gain_is_inconclusive_never_adopted:66",
     "def test_a_different_metric_unit_population_or_window_is_invalid_so_a_better_looking_metric_cannot_be_swapped_in:76"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_leads.py",
+   "sha": "409b5ad505f670eb",
+   "lines": 119,
+   "symbols": [
+    "def test_a_high_score_with_a_missing_mandatory_field_or_contact_cannot_qualify:23",
+    "def test_a_complete_enquiry_is_qualified_or_not_by_its_score_and_never_guessed_without_one:34",
+    "def test_a_raw_enquiry_count_never_substitutes_for_a_qualified_baseline:42",
+    "def test_a_reply_keeps_only_what_it_needs_and_contact_only_while_consent_is_current:55",
+    "def test_a_suppressed_person_yields_nothing:72",
+    "def test_a_signal_in_an_escalation_class_hands_the_enquiry_to_the_owner_with_the_reason:86",
+    "def test_an_unknown_signal_escalates_nothing_and_an_unknown_class_in_the_rules_is_refused:91",
+    "def test_no_slot_receipt_or_reply_is_invented:101",
+    "def test_the_rules_are_data_and_marked_unapproved:114"
    ]
   },
   {
@@ -9177,13 +9213,13 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc229_brand_claims.py",
-   "sha": "c5fa223c2bb88563",
-   "lines": 48,
+   "sha": "c9ee9051cc041eb2",
+   "lines": 50,
    "symbols": [
     "def load:14",
     "def test_a_carrier_declares_the_closed_claim_shape:19",
-    "def test_the_skill_block_pins_the_current_schema_bytes:36",
-    "def test_every_claim_check_names_the_bases_that_can_support_each_kind:42"
+    "def test_the_skill_block_pins_the_current_schema_bytes:38",
+    "def test_every_claim_check_names_the_bases_that_can_support_each_kind:44"
    ]
   },
   {
@@ -9248,6 +9284,22 @@
     "def test_a_change_at_the_stop_threshold_or_spend_over_the_ceiling_stops_even_before_the_window_closes:58",
     "def test_too_few_observations_an_open_window_or_a_small_gain_is_inconclusive_never_adopted:66",
     "def test_a_different_metric_unit_population_or_window_is_invalid_so_a_better_looking_metric_cannot_be_swapped_in:76"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc229_leads.py",
+   "sha": "409b5ad505f670eb",
+   "lines": 119,
+   "symbols": [
+    "def test_a_high_score_with_a_missing_mandatory_field_or_contact_cannot_qualify:23",
+    "def test_a_complete_enquiry_is_qualified_or_not_by_its_score_and_never_guessed_without_one:34",
+    "def test_a_raw_enquiry_count_never_substitutes_for_a_qualified_baseline:42",
+    "def test_a_reply_keeps_only_what_it_needs_and_contact_only_while_consent_is_current:55",
+    "def test_a_suppressed_person_yields_nothing:72",
+    "def test_a_signal_in_an_escalation_class_hands_the_enquiry_to_the_owner_with_the_reason:86",
+    "def test_an_unknown_signal_escalates_nothing_and_an_unknown_class_in_the_rules_is_refused:91",
+    "def test_no_slot_receipt_or_reply_is_invented:101",
+    "def test_the_rules_are_data_and_marked_unapproved:114"
    ]
   },
   {

@@ -1,0 +1,5 @@
+parameter,value,class,source,status_or_consequence
+mandatoryFields,buyingNeed,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification
+contactFields,phone or email,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; contact is required
+replyDraftFields,buyingNeed preferredTime source,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED; data minimisation list
+qualifyingScore,60,PROPOSED_ASSUMPTION,src/digital-marketing-agent/contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; where the score comes from is not yet defined

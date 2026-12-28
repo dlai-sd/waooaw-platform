@@ -77,8 +77,16 @@ CLAIM_CUES = (
     ),
     (re.compile(r"(?:#\s?1\b|\bno\.?\s?1\b|\bnumber one\b|\bbest[- ]selling\b|\bguaranteed results?\b)", re.I), "PERFORMANCE"),
     (re.compile(r"\b(?:better than|cheaper than|top[- ]rated|best in)\b", re.I), "COMPARATIVE"),
+    (
+        re.compile(r"\b(?:testimonials?|our (?:clients|customers|patients) say|what (?:clients|customers|patients) say)\b", re.I),
+        "TESTIMONIAL",
+    ),
 )
-CLAIM_KINDS = frozenset({"CERTIFICATION", "RIGHTS", "PERFORMANCE", "COMPARATIVE", "OTHER"})
+CLAIM_KINDS = frozenset(
+    {"CERTIFICATION", "RIGHTS", "PERFORMANCE", "COMPARATIVE", "TESTIMONIAL", "PERSON_LIKENESS", "MINOR", "OTHER"}
+)
+CONSENT_KEYS = frozenset({"consent", "testimonial_consent", "likeness_consent"})
+GUARDIAN_KEYS = frozenset({"guardian_consent"})
 DOCUMENT_KEYS = frozenset({"certificate", "certification", "document", "registration"})
 LICENCE_KEYS = frozenset({"licence", "license"})
 ITEM_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
@@ -306,6 +314,10 @@ def _basis(entry: Mapping[str, str], fact: Mapping[str, str] | None) -> str | No
         return "DOCUMENT"
     if state == "VERIFIED" and key in LICENCE_KEYS:
         return "LICENCE"
+    if state == "VERIFIED" and key in CONSENT_KEYS:
+        return "CONSENT_RECORD"
+    if state == "VERIFIED" and key in GUARDIAN_KEYS:
+        return "GUARDIAN_CONSENT"
     if entry["provenance"] == "OBSERVED":
         return "OBSERVED"
     return "OWNER_SAID" if entry["provenance"] in OWNER_PROVENANCE else None

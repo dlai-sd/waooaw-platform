@@ -1,0 +1,20 @@
+{
+  "schema": "waooaw.lead-qualification-rules/v1",
+  "status": "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION",
+  "description": "What makes an enquiry qualified, what of it may be kept to draft a reply, and which signals hand it to the owner (WC229-R024). The mandatory fields, the retained fields and the qualifying score are PROPOSED ASSUMPTIONS to be qualified and then approved by the Founder; the escalation classes are the existing lead contract's (lead_management.TAKEOVER_CLASSES) and are checked against it when the file is read. The rules name no profession.",
+  "mandatoryFields": ["buyingNeed"],
+  "contactFields": ["phone", "email"],
+  "contactRequired": true,
+  "replyDraftFields": ["buyingNeed", "preferredTime", "source"],
+  "followUpFields": ["phone", "email"],
+  "qualifyingScore": 60,
+  "escalationSignals": {
+    "sensitive": "SENSITIVE",
+    "disputed": "DISPUTED",
+    "highValue": "HIGH_VALUE",
+    "complaint": "COMPLAINT",
+    "apparentMinor": "APPARENT_MINOR",
+    "unsupportedDomain": "UNSUPPORTED_DOMAIN",
+    "outsideAuthority": "OUTSIDE_AUTHORITY"
+  }
+}

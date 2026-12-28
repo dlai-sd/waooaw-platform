@@ -20,13 +20,15 @@ def test_a_carrier_declares_the_closed_claim_shape(name: str) -> None:
     claims = load(name)["properties"]["claims"]
     item = claims["items"]
     assert item["additionalProperties"] is False and item["required"] == ["kind", "text", "evidence"]
-    assert set(item["properties"]["kind"]["enum"]) == {"CERTIFICATION", "RIGHTS", "PERFORMANCE", "COMPARATIVE", "OTHER"}
+    assert set(item["properties"]["kind"]["enum"]) == {"CERTIFICATION", "RIGHTS", "PERFORMANCE", "COMPARATIVE", "TESTIMONIAL", "PERSON_LIKENESS", "MINOR", "OTHER"}
     evidence = item["properties"]["evidence"]["items"]
     assert evidence["additionalProperties"] is False and set(evidence["properties"]["basis"]["enum"]) == {
         "DOCUMENT",
         "REGISTRY",
         "LICENCE",
         "OBSERVED",
+        "CONSENT_RECORD",
+        "GUARDIAN_CONSENT",
         "OWNER_SAID",
     }
     assert "claims" not in load(name)["required"]
