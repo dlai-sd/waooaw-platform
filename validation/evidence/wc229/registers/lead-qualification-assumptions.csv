@@ -1,5 +1,6 @@
 parameter,value,class,source,status_or_consequence
-qualification_score,none,FOUNDER_DECISION,Founder decision 2026-12-28,"No universal score; a score exists only where a business declares its own method (scoreMethods, empty by default) and is never required"
-mandatoryFields,none by default,FOUNDER_DECISION,contracts/lead-qualification-rules.v1.json and the business own qualificationRules,"A business declares its own mandatory fields; none assumed"
-contactRequired,true,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; a business may override
-replyDraftFields,buyingNeed preferredTime source,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED; data minimisation list; a business may override
+qualification_score,none,FOUNDER_DECISION,Founder decision 2026-12-28,"No universal score; a score counts only under a method the owner declares as a governed fact (lead.score_method.<name>) and is never required"
+business criteria,governed business context only,FOUNDER_DECISION,Founder decision 2026-12-28,"lead.mandatory_fields, lead.contact_required, lead.score_method.<name> as current owner-stated facts; requests cannot change them; conflicting or superseded or malformed or unowned criteria are unresolved and hold the enquiry"
+contactRequired,true,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED pending qualification; a held contact detail satisfies it; a channel does not
+rationale limit,600 characters,PROPOSED_ASSUMPTION,skill_lead_management.py RATIONALE_LIMIT,UNAPPROVED
+replyDraftFields,buyingNeed preferredTime source,PROPOSED_ASSUMPTION,contracts/lead-qualification-rules.v1.json,UNAPPROVED; data minimisation list

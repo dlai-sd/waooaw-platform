@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable, Mapping
 from datetime import date
@@ -830,50 +831,96 @@ def _rows(res: Results) -> list[dict[str, Any]]:
 
 # ------------------------------------------------------------------------------------------------ QUALIFY_ENQUIRY
 def _judgement_of(raw: Any) -> dict[str, Any] | None:
-    """The professional judgement the reasoner supplies (qualified or not, the business's own criteria it used and the evidence it rests on). Malformed means absent: it is
-    never repaired, and the enquiry then stays pending."""
+    """The professional judgement the reasoner supplies: a state (qualified, not, or undetermined), the criteria it used under names of its own choosing with the evidence
+    each rests on, and free-form reasoning. The skill validates its shape and applies it; it does not decide what is a good lead and it does not constrain the reasoning:
+    the text is kept out of the proposal and only its digest is recorded. Malformed means absent: it is never repaired."""
     held = as_mapping(raw)
-    criteria, evidence = held.get("criteria"), held.get("evidenceIds")
-    if (
-        held.get("state") not in lead_qualification.JUDGED_STATES
-        or not isinstance(criteria, list)
-        or not isinstance(evidence, list)
-        or not all(isinstance(entry, str) and TOKEN.fullmatch(entry) for entry in criteria[:8])
-        or not all(isinstance(entry, str) and 1 <= len(entry) <= 256 for entry in evidence[:10])
+    criteria = held.get("criteria")
+    if held.get("state") not in (*lead_qualification.JUDGED_STATES, lead_qualification.UNDETERMINED) or not isinstance(
+        criteria, list
     ):
         return None
-    return {"state": held["state"], "criteria": criteria[:8], "evidenceIds": evidence[:10]}
+    clean: list[dict[str, Any]] = []
+    for entry in criteria[:8]:
+        mapped = as_mapping(entry)
+        refs = mapped.get("evidenceIds")
+        name = mapped.get("name")
+        if (
+            not isinstance(name, str)
+            or not TOKEN.fullmatch(name)
+            or not isinstance(refs, list)
+            or not refs
+            or not all(isinstance(ref, str) and 1 <= len(ref) <= 256 for ref in refs[:10])
+        ):
+            return None
+        clean.append({"name": name, "evidenceIds": refs[:10]})
+    if not clean:
+        return None
+    rationale = held.get("rationale")
+    text = rationale.strip()[:RATIONALE_LIMIT] if isinstance(rationale, str) and rationale.strip() else None
+    digest = hashlib.sha256(text.encode()).hexdigest()[:16] if text else None
+    return {"state": held["state"], "criteria": clean, "rationale": text, "rationaleDigest": digest}
 
 
-def _qualification_rules(raw: Any) -> dict[str, Any]:
-    """The business's own qualification rules (mandatory fields, whether contact is required, and any scoring method it declares), closed in shape."""
-    held = as_mapping(raw)
+RATIONALE_LIMIT = 600
+QUALIFICATION_FACT_PREFIX = "lead."
+GOVERNED_PROVENANCE = frozenset({"OWNER", "OWNER_SAID"})
+NOT_CURRENT_STATES = frozenset({"SUPERSEDED", "RETRACTED", "WITHDRAWN", "EXPIRED", "INFERRED"})
+
+
+def _governed_qualification_rules(facts: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """The business's own qualification rules from governed business context, and the criteria that could not be resolved. Rules are facts the owner stated, current:
+    `lead.mandatory_fields`, `lead.contact_required`, `lead.score_method.<name>`. Nothing the reasoner supplies can change them. A key whose current owner facts disagree, that
+    has only superseded facts, whose value is malformed, or that is stated by someone other than the owner is UNRESOLVED: it never falls back to a permissive default and
+    the enquiry is held for the owner. A key never declared leaves the admitted definition's generic behaviour, which the result says (business_criteria_undeclared)."""
+    by_key: dict[str, list[dict[str, Any]]] = {}
+    for entry in facts:
+        key = entry.get("key")
+        if isinstance(key, str) and key.startswith(QUALIFICATION_FACT_PREFIX):
+            by_key.setdefault(key, []).append(entry)
     rules: dict[str, Any] = {}
-    fields = held.get("mandatoryFields")
-    if isinstance(fields, list) and all(isinstance(entry, str) and TOKEN.fullmatch(entry) for entry in fields[:12]):
-        rules["mandatoryFields"] = fields[:12]
-    if isinstance(held.get("contactRequired"), bool):
-        rules["contactRequired"] = held["contactRequired"]
-    methods = as_mapping(held.get("scoreMethods"))
-    clean = {
-        name: {"qualifiesAt": float(spec["qualifiesAt"])}
-        for name, spec in methods.items()
-        if isinstance(name, str)
-        and TOKEN.fullmatch(name)
-        and isinstance(spec, Mapping)
-        and isinstance(spec.get("qualifiesAt"), (int, float))
-        and not isinstance(spec.get("qualifiesAt"), bool)
-    }
-    if clean:
-        rules["scoreMethods"] = clean
-    return rules
+    methods: dict[str, dict[str, float]] = {}
+    unresolved: list[str] = []
+    for key, group in by_key.items():
+        owner = [entry for entry in group if entry.get("provenance") in GOVERNED_PROVENANCE]
+        current = [entry for entry in owner if entry.get("state") not in NOT_CURRENT_STATES]
+        values = {json.dumps(_plain_value(entry), sort_keys=True) for entry in current}
+        if not owner:
+            unresolved.append(f"not_owner_stated:{key}")
+        elif not current:
+            unresolved.append(f"superseded:{key}")
+        elif len(values) > 1:
+            unresolved.append(f"conflicting:{key}")
+        else:
+            raw = _plain_value(current[0])
+            if key == "lead.mandatory_fields" and isinstance(raw, str):
+                names = [name.strip() for name in raw.split(",") if name.strip()]
+                if names and len(names) <= 12 and all(TOKEN.fullmatch(name) for name in names):
+                    rules["mandatoryFields"] = names
+                    continue
+            elif key == "lead.contact_required" and isinstance(raw, (bool, str)) and str(raw).lower() in {"true", "false"}:
+                rules["contactRequired"] = str(raw).lower() == "true"
+                continue
+            elif key.startswith("lead.score_method.") and isinstance(raw, (int, float)) and not isinstance(raw, bool):
+                name = key.removeprefix("lead.score_method.")
+                if TOKEN.fullmatch(name):
+                    methods[name] = {"qualifiesAt": float(raw)}
+                    continue
+            unresolved.append(f"malformed:{key}")
+    if methods:
+        rules["scoreMethods"] = methods
+    return rules, sorted(unresolved)
+
+
+def _plain_value(entry: Mapping[str, Any]) -> Any:
+    value = entry.get("value")
+    return value.get("value") if isinstance(value, Mapping) else value
 
 
 def _validate_qualify(payload: dict[str, Any]) -> dict[str, Any]:
     clean = _validate("QUALIFY_ENQUIRY")(payload)
     clean["judgement"] = _judgement_of(payload.get("judgement"))
     clean["judgementOffered"] = payload.get("judgement") is not None
-    clean["qualificationRules"] = _qualification_rules(payload.get("qualificationRules"))
     score = as_mapping(payload.get("score"))
     method, value = score.get("method"), score.get("value")
     clean["score"] = (
@@ -887,9 +934,10 @@ def _validate_qualify(payload: dict[str, Any]) -> dict[str, Any]:
 def _qualify(
     payload: dict[str, Any], data: dict[str, Any], res: Results, request: Callable[..., dict[str, Any]]
 ) -> dict[str, Any]:
-    """Qualification of one enquiry: deterministic governance first (contact, the business's mandatory fields, the escalation classes, the send gate), then the professional
-    judgement the reasoner supplied, accepted only when it cites evidence this enquiry has. With no judgement and no score method the business declared, nothing is
-    qualified and the enquiry is reported as not yet judged. The skill proposes the move; the platform validates it again."""
+    """Qualification of one enquiry: deterministic governance first (the send gate, contact evidenced in the business's own context, the mandatory fields the business
+    declared in governed context, the escalation classes), then the professional judgement the reasoner supplied, applied only when every criterion cites evidence this
+    enquiry has. It is not proof of identity, contactability or consent (a channel is not), it authorises no message and no execution, and it proposes only the move that
+    contract 7.5 lists from the lead's current state, which the platform validates again. With no judgement and no declared score method nothing is qualified."""
     ended, card, verdict, message = _enquiry_gate(
         KIND_QUALIFY, payload, res, "reply_to_enquiry", need_window=False, need_consent=False
     )
@@ -901,75 +949,104 @@ def _qualify(
     assert message is not None
     standing, limits = _standing(payload)
     channel = _channel(payload, message)
-    evidence = [entry for entry in (event_entry(message), card_entry(card)) if entry is not None]
+    contact_evidence = [entry for entry in (event_entry(message), card_entry(card)) if entry is not None]
     facts = entries(res.get("context"), "facts")
     known = {str(entry["key"]) for entry in facts if isinstance(entry.get("key"), str)}
-    rules = lead_qualification.load_rules(business=payload["qualificationRules"])
+    governed_rules, unresolved = _governed_qualification_rules(facts)
+    rules = lead_qualification.load_rules(business=governed_rules)
+    message_ids = [entry["id"] for entry in contact_evidence if entry["id"] == message.get("eventId")]
     enquiry: dict[str, Any] = {
-        "channelAddress": card.get("contactId"),
         "source": message.get("source"),
-        "evidenceIds": [entry["id"] for entry in evidence] + [str(entry["id"]) for entry in facts if entry.get("id") is not None],
+        # What can support a judgement about the enquiry: what the customer wrote and the business's own facts. The platform's contact record is not evidence of suitability.
+        "evidenceIds": [*message_ids, *[str(entry["id"]) for entry in facts if entry.get("id") is not None]],
     }
-    enquiry.update({str(entry["key"]): entry.get("value") for entry in facts if entry.get("key") in rules.mandatory})
+    for entry in facts:
+        key, value = entry.get("key"), entry.get("value")
+        number = value.get("value") if isinstance(value, Mapping) else value
+        if key in (*rules.mandatory, "phone", "email") and number not in (None, ""):
+            enquiry[str(key)] = number
     if payload["reason"] in REASON_SIGNALS:
         enquiry["signals"] = [REASON_SIGNALS[str(payload["reason"])]]
     if payload["score"] is not None:
         enquiry.update({"score": payload["score"]["value"], "scoreMethod": payload["score"]["method"]})
-    outcome = lead_qualification.qualify(enquiry, rules, payload["judgement"])
+    judgement = payload["judgement"]
+    outcome = lead_qualification.qualify(enquiry, rules, judgement, unresolved)
     lead = payload["lead"] or _card_lead(card)
     state = outcome["state"]
-    limitations = ["no_reply_sent", *limits]
-    if payload["judgementOffered"] and payload["judgement"] is None:
+    limitations = ["no_reply_sent", "qualification_authorises_nothing", "contact_unproven", "consent_not_implied", *limits]
+    if payload["judgementOffered"] and judgement is None:
         limitations.append("judgement_malformed")
+    if not governed_rules and not unresolved:
+        limitations.append("business_criteria_undeclared")
     if outcome["escalation"] is not None:
         klass = outcome["escalation"]["class"]
-        proposals = handover_proposals(
-            card, payload["events"], Verdict("handover", outcome["escalation"]["reason"], klass), channel, lead, with_move=True
-        )
-        return result_body(
-            KIND_QUALIFY,
-            "PARTIAL",
-            proposals,
-            limitations,
-            handover_message(known, proposals, Verdict("handover", outcome["escalation"]["reason"], klass)),
-        )
+        raised = Verdict("handover", outcome["escalation"]["reason"], klass)
+        proposals = handover_proposals(card, payload["events"], raised, channel, lead, with_move=True)
+        return result_body(KIND_QUALIFY, "PARTIAL", proposals, limitations, handover_message(known, proposals, raised))
     if state in lead_qualification.JUDGED_STATES:
-        move, why = lead_move(lead, state, "professional_judgement", evidence)
+        move, why = lead_move(lead, state, "professional_judgement", contact_evidence)
         if move is None:
             limitations.append(why)
+        elif judgement is not None and judgement.get("rationale"):
+            # The reasoning travels with the proposal in the proposal's own body, so it is held where proposal text is held (customer-owned custody, erasable with it); the digest binds it
+            # to this proposal and is not a substitute for it.
+            move["body"] = judgement["rationale"]
+            move["proposalKey"] = _key("move", str(lead["leadId"]) if lead else "", state, judgement["rationaleDigest"])
         proposals = [move] if move is not None else []
+        params = {"state": state.lower(), "criteria": len(outcome.get("criteria", []))}
+        if judgement is not None and judgement.get("rationaleDigest"):
+            params["rationale"] = judgement["rationaleDigest"]
         text = checked(
             known,
-            observed=[
-                item(
-                    "lead.qualification",
-                    {"state": state, "basis": outcome["basis"], "criteria": len(outcome.get("criteria", []))},
-                    [e["id"] for e in evidence][:1],
-                )
-            ],
+            observed=[item("lead.qualification", params, [str(entry["id"]) for entry in contact_evidence][:1])],
             unknown=[item("limit.counsel_not_reviewed"), *standing][:8],
             next_step=item("qualification.approve_move") if move is not None else item("batch.nothing_proposed"),
             options=[item("option.approve"), item("option.decline")] if move is not None else [],
-            evidence_refs=[entry["id"] for entry in evidence],
+            evidence_refs=[str(entry["id"]) for entry in contact_evidence],
         )
         return result_body(KIND_QUALIFY, "COMPLETE", proposals, limitations, text)
-    reasons = [*outcome["reasons"], *(["missing_" + name.lower() for name in outcome["missing"]])]
+    unresolved_codes = {
+        "conflicting": "criteria_conflicting",
+        "superseded": "criteria_superseded",
+        "not_owner_stated": "criteria_unowned",
+        "malformed": "criteria_malformed",
+    }
+    # limitation codes stay short closed words; which criterion it is goes into the owner message
+    missing_codes = [unresolved_codes.get(name.split(":")[0], "missing_" + name.lower()) for name in outcome["missing"]]
+    reasons = [*outcome["reasons"], *dict.fromkeys(missing_codes)]
+    judged_undetermined = lead_qualification.JUDGED_UNDETERMINED in outcome["reasons"]
     finding = held_finding(
         FINDING,
-        "qualification_" + ("needs_input" if state == "NEEDS_INPUT" else "not_judged"),
+        "qualification_" + ("needs_input" if state == "NEEDS_INPUT" else "undetermined" if judged_undetermined else "not_judged"),
         card,
         state="NOT_ENOUGH_DATA",
-        evidence=evidence,
+        evidence=contact_evidence,
     )
+    if judged_undetermined and judgement is not None and judgement.get("rationale"):
+        # An undetermined judgement is a legitimate outcome, not a failure: the reasoning that says what is still unknown is kept with the finding.
+        finding["body"] = judgement["rationale"]
     text = checked(
         known,
         unknown=[
-            item("limit.qualification_unknown", {"state": state.lower(), "reason": reasons[0].lower() if reasons else "none"}),
+            item(
+                "limit.qualification_unknown",
+                {
+                    "state": state.lower(),
+                    "reason": reasons[0].lower() if reasons else "none",
+                    **({"criterion": str(outcome["missing"][0])[:60]} if outcome["missing"] else {}),
+                },
+            ),
             *standing,
         ][:8],
         next_step=item("qualification.judge_or_ask"),
     )
-    return result_body(KIND_QUALIFY, "PARTIAL", [finding], [*limitations, *[reason.lower() for reason in reasons]], text)
+    return result_body(
+        KIND_QUALIFY,
+        "COMPLETE" if judged_undetermined else "PARTIAL",
+        [finding],
+        [*limitations, *[reason.lower() for reason in reasons]],
+        text,
+    )
 
 
 _QUALIFY, _QUALIFY_STEPS = staged("QUALIFY_ENQUIRY", _validate_qualify, _plan_one, [_qualify])

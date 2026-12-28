@@ -20,7 +20,13 @@ COMPLETE = {
     "address": "12 Park Road",
     "evidenceIds": ["ev1", "ev2"],
 }
-GOOD = {"state": "QUALIFIED", "criteria": ["wants_a_service_we_offer", "within_service_area"], "evidenceIds": ["ev1"]}
+GOOD = {
+    "state": "QUALIFIED",
+    "criteria": [
+        {"name": "wants_a_service_we_offer", "evidenceIds": ["ev1"]},
+        {"name": "within_service_area", "evidenceIds": ["ev2"]},
+    ],
+}
 
 
 def rules():
@@ -30,7 +36,9 @@ def rules():
 def test_a_judgement_with_evidence_qualifies_and_there_is_no_universal_score():
     assert json.loads(lq.RULES_PATH.read_text())["scoreMethods"] == {}
     result = lq.qualify(COMPLETE, rules(), GOOD)
-    assert result["state"] == "QUALIFIED" and result["basis"] == "PROFESSIONAL_JUDGEMENT" and result["evidenceIds"] == ["ev1"]
+    assert (
+        result["state"] == "QUALIFIED" and result["basis"] == "PROFESSIONAL_JUDGEMENT" and result["evidenceIds"] == ["ev1", "ev2"]
+    )
     assert lq.qualify(COMPLETE, rules(), {**GOOD, "state": "UNQUALIFIED"})["state"] == "UNQUALIFIED"
 
 
@@ -46,21 +54,41 @@ def test_with_no_judgement_and_no_score_method_the_enquiry_is_pending_never_gues
 @pytest.mark.parametrize(
     "judgement",
     [
-        {**GOOD, "evidenceIds": ["not-in-the-enquiry"]},
-        {**GOOD, "evidenceIds": []},
+        {**GOOD, "criteria": [{"name": "fit", "evidenceIds": ["not-in-the-enquiry"]}]},
+        {**GOOD, "criteria": [{"name": "fit", "evidenceIds": []}]},
+        {
+            **GOOD,
+            "criteria": [{"name": "fit", "evidenceIds": ["ev1"]}, {"name": "area", "evidenceIds": ["made-up"]}],
+        },  # every criterion must rest on held evidence
         {**GOOD, "criteria": []},
+        {**GOOD, "criteria": ["fit"]},
         {**GOOD, "state": "MAYBE"},
     ],
 )
-def test_a_judgement_that_cites_no_evidence_the_enquiry_has_is_not_accepted(judgement):
+def test_a_judgement_whose_criteria_do_not_each_cite_evidence_the_enquiry_has_is_not_accepted(judgement):
     result = lq.qualify(COMPLETE, rules(), judgement)
     assert result["state"] == "QUALIFICATION_PENDING" and lq.JUDGEMENT_NOT_EVIDENCED in result["reasons"]
+
+
+def test_a_reasoner_may_judge_undetermined_and_the_enquiry_stays_pending_with_that_said():
+    result = lq.qualify(
+        COMPLETE, rules(), {"state": "UNDETERMINED", "criteria": [{"name": "budget_unclear", "evidenceIds": ["ev1"]}]}
+    )
+    assert result["state"] == "QUALIFICATION_PENDING" and result["reasons"][0] == lq.JUDGED_UNDETERMINED
+
+
+def test_criteria_names_are_the_reasoners_own_no_fixed_list_exists():
+    for name in ("pays_on_time", "speaks_our_language", "wants_a_weekend_slot", "refers_other_customers"):
+        assert (
+            lq.qualify(COMPLETE, rules(), {"state": "QUALIFIED", "criteria": [{"name": name, "evidenceIds": ["ev1"]}]})["state"]
+            == "QUALIFIED"
+        )
 
 
 def test_governance_cannot_be_overridden_by_a_judgement_or_a_score_missing_mandatory_or_contact_keeps_it_at_needs_input():
     no_need = lq.qualify({**COMPLETE, "buyingNeed": "  "}, rules(), GOOD)
     assert no_need["state"] == "NEEDS_INPUT" and no_need["missing"] == ["buyingNeed"] and no_need["basis"] == "GOVERNANCE"
-    no_contact = lq.qualify({"buyingNeed": "x", "evidenceIds": ["ev1"]}, rules(), GOOD)
+    no_contact = lq.qualify({"buyingNeed": "x", "evidenceIds": ["ev1", "ev2"]}, rules(), GOOD)
     assert (
         no_contact["state"] == "NEEDS_INPUT"
         and no_contact["missing"] == ["contact"]
@@ -70,7 +98,7 @@ def test_governance_cannot_be_overridden_by_a_judgement_or_a_score_missing_manda
 
 def test_a_business_declares_its_own_mandatory_fields_and_none_are_assumed_by_default():
     assert lq.load_rules().mandatory == ()
-    assert lq.qualify({"phone": "1", "evidenceIds": ["ev1"]}, lq.load_rules(), GOOD)["state"] == "QUALIFIED"
+    assert lq.qualify({"phone": "1", "evidenceIds": ["ev1", "ev2"]}, lq.load_rules(), GOOD)["state"] == "QUALIFIED"
     assert lq.load_rules(business={"mandatoryFields": ["budget"]}).mandatory == ("budget",)
 
 
@@ -160,3 +188,10 @@ def test_no_slot_receipt_or_reply_is_invented():
 def test_the_default_rules_are_data_marked_unapproved():
     assert json.loads(lq.RULES_PATH.read_text())["status"] == "UNAPPROVED_ASSUMPTION_PENDING_QUALIFICATION"
     assert replace(lq.load_rules(), contact_required=False).contact_required is False
+
+
+def test_unresolved_business_criteria_hold_the_enquiry_and_no_judgement_or_score_overrides_them():
+    result = lq.qualify(COMPLETE, rules(), GOOD, unresolved=["conflicting:lead.mandatory_fields"])
+    assert result["state"] == "NEEDS_INPUT" and result["reasons"] == [lq.CRITERIA_UNRESOLVED] and result["basis"] == "GOVERNANCE"
+    assert result["missing"] == ["conflicting:lead.mandatory_fields"]
+    assert lq.qualify(COMPLETE, rules(), GOOD)["state"] == "QUALIFIED"

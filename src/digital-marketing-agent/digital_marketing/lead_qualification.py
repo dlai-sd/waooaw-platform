@@ -24,6 +24,7 @@ RULES_PATH = Path(__file__).resolve().parents[1] / "contracts" / "lead-qualifica
 
 MANDATORY_MISSING = "MANDATORY_FIELD_MISSING"
 CONTACT_MISSING = "CONTACT_MISSING"
+CRITERIA_UNRESOLVED = "BUSINESS_CRITERIA_UNRESOLVED"
 NO_JUDGEMENT = "NO_JUDGEMENT_YET"
 JUDGEMENT_NOT_EVIDENCED = "JUDGEMENT_NOT_EVIDENCED"
 SCORE_METHOD_UNKNOWN = "SCORE_METHOD_UNDECLARED"
@@ -77,18 +78,49 @@ def escalation(enquiry: Mapping[str, Any], rules: LeadRules | None = None) -> di
 
 
 JUDGED_STATES = ("QUALIFIED", "UNQUALIFIED")
+UNDETERMINED = "UNDETERMINED"
+JUDGED_UNDETERMINED = "JUDGED_UNDETERMINED"
+
+
+def _criteria(judgement: Mapping[str, Any]) -> list[tuple[str, list[str]]] | None:
+    """The criteria of a judgement as (name, the evidence each rests on). Each criterion carries its own evidence; a criterion with none, or a malformed one, makes the whole
+    judgement unusable. The names are the reasoner's own: no fixed list of criteria exists."""
+    raw = judgement.get("criteria")
+    if not isinstance(raw, Sequence) or isinstance(raw, (str, bytes)) or not raw:
+        return None
+    found: list[tuple[str, list[str]]] = []
+    for entry in raw:
+        if not isinstance(entry, Mapping) or not isinstance(entry.get("name"), str) or not entry["name"].strip():
+            return None
+        refs = entry.get("evidenceIds")
+        if (
+            not isinstance(refs, Sequence)
+            or isinstance(refs, (str, bytes))
+            or not refs
+            or not all(isinstance(ref, str) for ref in refs)
+        ):
+            return None
+        found.append((entry["name"], [str(ref) for ref in refs]))
+    return found
 
 
 def _evidenced(judgement: Mapping[str, Any], enquiry: Mapping[str, Any]) -> bool:
-    """A judgement counts only when it names a state, at least one criterion and at least one piece of evidence the enquiry actually has."""
+    """A judgement counts only when it names a state and every criterion cites evidence the enquiry actually has. That the evidence SUPPORTS the criterion is a semantic
+    question no deterministic check settles: it stays an acceptance obligation of the qualification, judged, and is not claimed here."""
     held = {str(ref) for ref in enquiry.get("evidenceIds") or ()}
-    cited = [ref for ref in judgement.get("evidenceIds") or () if isinstance(ref, str)]
-    criteria = [item for item in judgement.get("criteria") or () if isinstance(item, str) and item]
-    return judgement.get("state") in JUDGED_STATES and bool(criteria) and bool(cited) and all(ref in held for ref in cited)
+    criteria = _criteria(judgement)
+    return (
+        judgement.get("state") in (*JUDGED_STATES, UNDETERMINED)
+        and criteria is not None
+        and all(ref in held for _name, refs in criteria for ref in refs)
+    )
 
 
 def qualify(
-    enquiry: Mapping[str, Any], rules: LeadRules | None = None, judgement: Mapping[str, Any] | None = None
+    enquiry: Mapping[str, Any],
+    rules: LeadRules | None = None,
+    judgement: Mapping[str, Any] | None = None,
+    unresolved: Sequence[str] = (),
 ) -> dict[str, Any]:
     """The state of one enquiry. Governance comes first and cannot be overridden by a judgement or a score: a signal in an escalation class hands it to the owner, and a
     missing mandatory field or missing contact keeps it at NEEDS_INPUT. Past governance, QUALIFIED or UNQUALIFIED is a professional JUDGEMENT, accepted only when it cites
@@ -102,6 +134,16 @@ def qualify(
             "missing": [],
             "reasons": [taken["reason"]],
             "escalation": taken,
+            "basis": "GOVERNANCE",
+        }
+    if unresolved:
+        # A business criterion that is conflicting, superseded without a successor, malformed or not the owner's word is unresolved: it never falls back to a permissive default,
+        # and no judgement or score can override it. The owner is asked.
+        return {
+            "state": LeadState.NEEDS_INPUT.value,
+            "missing": list(unresolved),
+            "reasons": [CRITERIA_UNRESOLVED],
+            "escalation": None,
             "basis": "GOVERNANCE",
         }
     missing = [name for name in rules.mandatory if not _present(enquiry.get(name))]
@@ -120,16 +162,21 @@ def qualify(
     notes: list[str] = []
     if judgement is not None:
         if _evidenced(judgement, enquiry):
-            return {
-                "state": str(judgement["state"]),
-                "missing": [],
-                "reasons": [],
-                "escalation": None,
-                "basis": "PROFESSIONAL_JUDGEMENT",
-                "criteria": [str(item) for item in judgement["criteria"]][:8],
-                "evidenceIds": [str(ref) for ref in judgement["evidenceIds"]][:10],
-            }
-        notes.append(JUDGEMENT_NOT_EVIDENCED)
+            criteria = _criteria(judgement) or []
+            if judgement["state"] == UNDETERMINED:
+                notes.append(JUDGED_UNDETERMINED)
+            else:
+                return {
+                    "state": str(judgement["state"]),
+                    "missing": [],
+                    "reasons": [],
+                    "escalation": None,
+                    "basis": "PROFESSIONAL_JUDGEMENT",
+                    "criteria": [name for name, _refs in criteria][:8],
+                    "evidenceIds": list(dict.fromkeys(ref for _name, refs in criteria for ref in refs))[:16],
+                }
+        else:
+            notes.append(JUDGEMENT_NOT_EVIDENCED)
     score = enquiry.get("score")
     method = enquiry.get("scoreMethod")
     if isinstance(score, (int, float)) and not isinstance(score, bool):
@@ -212,10 +259,13 @@ def slot_reply(requested: str | None, offered: Sequence[str]) -> dict[str, Any]:
 
 __all__ = [
     "CONTACT_MISSING",
+    "JUDGED_UNDETERMINED",
     "JUDGEMENT_NOT_EVIDENCED",
+    "CRITERIA_UNRESOLVED",
     "NO_JUDGEMENT",
     "NO_QUALIFIED",
     "SCORE_METHOD_UNKNOWN",
+    "UNDETERMINED",
     "LeadRules",
     "escalation",
     "load_rules",
