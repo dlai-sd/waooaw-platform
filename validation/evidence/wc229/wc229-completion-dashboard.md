@@ -12,6 +12,7 @@ replaced by measured burn.
 | Milestone | Stories moved | Effort re-estimate |
 |---|---|---|
 | WC-230 lifecycle commands run by the production service on real PostgreSQL; a real defect found and fixed (the skill-removal credit wrote the stale period row back over the package switch, undoing the package change) | WC230-S01, S03, S04: IMPLEMENTED_UNVERIFIED to IMPLEMENTED_UNIT_VERIFIED | Baseline 64 days. Done about 2 days (the planned S01/S03/S04 runs). Remaining about 62. The finding adds a standing rule: every lifecycle command needs a real-PostgreSQL run before it is called verified, which raises the estimate of the not-yet-run WC-230 S05, S06 and S10 work by about 1 day |
+| Rollback fence and suspension recording on real PostgreSQL: fence marks and election in the real append-only table; `PlatformSuspensionStore` records suspension events idempotently and the credit due is read from them (nothing issued: counsel gate) | WC230-S10 to IMPLEMENTED_UNIT_VERIFIED; WC230-S06 stays partial (issuing the credit is gated) | Done about 2.5 days (S10 1, S06 call-site recording 1.5). Remaining about 54 |
 | Continuity admission made governed (see P6.9) | none | none |
 
 Infrastructure verification is not professional qualification: these moves are deterministic, billing and lifecycle correctness only.
@@ -20,16 +21,16 @@ Infrastructure verification is not professional qualification: these moves are d
 
 | Status (69 stories) | Count |
 |---|---|
-| IMPLEMENTED_UNIT_VERIFIED (WC-231 core; WC-230 S01, S03, S04) | 11 |
+| IMPLEMENTED_UNIT_VERIFIED (WC-231 core; WC-230 S01, S03, S04, S10) | 12 |
 | IMPLEMENTED_UNVERIFIED | 0 |
-| PARTIAL_UNIT_VERIFIED | 36 |
+| PARTIAL_UNIT_VERIFIED | 35 |
 | PARTIAL_UNVERIFIED (P6.11, WC230-S02, WC231-S05, S06, S09) | 5 |
 | SPIKE_PASSED (P6.8, on real PostgreSQL) | 1 |
 | NOT_STARTED (12 are engineering; P0.1 to P0.4 are governance rows) | 16 |
 
 | Remaining work | Engineer-days (estimate) |
 |---|---|
-| Engineering the authorisation already covers (section 3) | about 57 (was 58 at baseline; see section 0) |
+| Engineering the authorisation already covers (section 3) | about 54 (baseline 58; see section 0) |
 | Consolidated verification, PR evidence, author review (section 5) | about 6 |
 | External qualification and activation gates (section 4) | not engineering; cannot be burned down by this programme |
 
@@ -104,11 +105,11 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 | S01, S03, S04 | IMPLEMENTED_UNIT_VERIFIED (real PostgreSQL) | none |
 | S02 election | PARTIAL_UNVERIFIED | G-10 counsel; E 0 |
 | S05 top-up lots | PARTIAL_UNIT_VERIFIED | E 2d: lot persistence and callers; GST credit waits on G-25 |
-| S06 suspension credit | PARTIAL_UNIT_VERIFIED | E 1.5d: call sites; credit policy counsel-gated |
+| S06 suspension credit | PARTIAL_UNIT_VERIFIED | Recording and reading done; issuing the credit is G-10 and S07 gated; E 0 |
 | S07 credit note | NOT_STARTED | E 3d (non-tax part); G-25 |
 | S08 migration | PARTIAL_UNIT_VERIFIED | G-10 (notice and election) |
 | S09 published policy | NOT_STARTED | G-10 counsel advice and Founder approval; no engineering |
-| S10 rollback fence | PARTIAL_UNIT_VERIFIED | E 1d: full lifecycle regression with the fence on |
+| S10 rollback fence | IMPLEMENTED_UNIT_VERIFIED (real PostgreSQL) | none |
 
 ### WC-231, learning ledger
 | Story | Status | Open |
@@ -128,7 +129,7 @@ Legend: E = engineering still open and authorised; G = blocked by an external ga
 | 3 | Lifecycle: WC-230 call sites, credit note, top-up lots, PostgreSQL runs, DMA lifecycle behaviour, versions and rollback | WC230 S01, S03, S04, S05, S06, S07, S10; P6.4, P6.6; WC231-S11 | 20 |
 | 4 | Learning and erasure: serve lesson metadata, selective erasure, export, obligations | P4.6, P4.7, WC231 S05, S06, S09 | 10 |
 | 5 | DMA competency closure: live-figure wiring, expertise in reasoning, creative digest binding, disclosure, person-facts | P1.x, P2.2, P2.4, P2.6, P3.x, P5.2 | about 12 (overlaps the rows above in shared code) |
-| | Total (de-duplicated estimate) | | about 58 |
+| | Total at baseline (de-duplicated estimate; current remainder in section 0) | | about 58 |
 
 ## 4. External gates, not engineering
 

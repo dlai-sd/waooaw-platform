@@ -57,7 +57,7 @@ class Clock:
         return self.at
 
 
-async def _start(session, start: datetime, package=None, fee: int = FEE):
+async def _start(session, start: datetime, package=None, fee: int = FEE, fence: bool = False):
     from payment.lifecycle import LifecycleService, PeriodCreditService, PeriodStore
 
     tenant, customer, relationship = uuid4(), uuid4(), uuid4()
@@ -73,6 +73,7 @@ async def _start(session, start: datetime, package=None, fee: int = FEE):
         policy=policy_source(policy_body()),
         now=clock,
         wc230_conformance=True,
+        wc230_fence=fence,
     )
     return tenant, relationship, clock, service, PeriodStore(session)
 
@@ -165,5 +166,91 @@ def test_pausing_credits_the_unused_part_once_resuming_is_pending_until_the_wind
         repeat = await service.execute("PAUSE_RELATIONSHIP", tenant, relationship, uuid4())
         assert repeat.status == "REJECTED"  # a paused period cannot be paused again, so nothing is credited twice
         assert (await periods.current(tenant, relationship, clock.at)).refunded_fee_paise == first.credit_fee_paise
+
+    _run(body)
+
+
+def test_the_rollback_fence_marks_the_rule_in_the_real_append_only_table_and_a_switched_off_setting_does_not_reinterpret_it() -> (
+    None
+):
+    from payment.lifecycle import LifecycleService, PeriodRuleMarks
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start, fence=True)
+        clock.at = start + timedelta(days=10)
+        first = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+        period = await periods.current(tenant, relationship, clock.at)
+        marks = PeriodRuleMarks(session)
+        assert first.refund_fee_paise and await marks.get(period) == PeriodRuleMarks.V2
+        rolled_back = LifecycleService(
+            session,
+            rates=FakeRates(),
+            packages=FakePackages(starter(), pro()),
+            policy=policy_source(policy_body()),
+            now=clock,
+            wc230_conformance=False,
+            wc230_fence=True,
+        )
+        clock.at += timedelta(days=1)
+        again = await rolled_back.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+        assert again.refund_fee_paise in (0, None) and await marks.get(period) == PeriodRuleMarks.V2
+
+    _run(body)
+
+
+def test_an_election_to_keep_service_stands_against_a_later_immediate_request_on_the_real_schema() -> None:
+    from payment.lifecycle import PeriodRuleMarks
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, service, periods = await _start(session, start, fence=True)
+        clock.at = start + timedelta(days=12)
+        elected = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4(), keep_to_period_end=True)
+        assert elected.status == "PENDING"
+        assert (
+            await PeriodRuleMarks(session).get(await periods.current(tenant, relationship, clock.at)) == PeriodRuleMarks.ELECTED
+        )
+        again = await service.execute("TERMINATE_RELATIONSHIP", tenant, relationship, uuid4())
+        assert again.status == "PENDING" and again.refund_fee_paise == 0
+        assert (await periods.current(tenant, relationship, clock.at)).status != "TERMINATED"
+
+    _run(body)
+
+
+def test_platform_suspension_events_are_recorded_once_and_the_credit_due_is_read_from_them_without_issuing_anything() -> None:
+    from payment.platform_suspension import PlatformSuspensionStore, credit_due_paise
+
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    async def body(session) -> None:
+        tenant, relationship, clock, _service, periods = await _start(session, start)
+        store = PlatformSuspensionStore(session)
+        suspension = uuid4()
+        began = start + timedelta(days=3)
+        assert await store.started(tenant, relationship, suspension, began, "incident-1") is True
+        assert (
+            await store.started(tenant, relationship, suspension, began, "incident-1") is False
+        )  # a retried report records nothing twice
+        assert await store.ended(tenant, relationship, suspension, began + timedelta(hours=30), "incident-1") is True
+        with pytest.raises(ValueError, match="SUSPENSION_EVIDENCE_REQUIRED"):
+            await store.started(tenant, relationship, uuid4(), began, "  ")
+        period = await periods.current(tenant, relationship, clock.at)
+        events = await store.events(tenant, relationship)
+        assert [item["event"] for item in events] == ["STARTED", "ENDED"]
+        due, unmatched = credit_due_paise(
+            events,
+            period.fee_paid_paise,
+            period.refunded_fee_paise,
+            period.period_start,
+            period.period_end,
+            began + timedelta(days=1),
+        )
+        assert due > 0 and unmatched == []  # the 6 hours beyond the free 24, pro rata to the second
+        assert (
+            await periods.current(tenant, relationship, clock.at)
+        ).refunded_fee_paise == 0  # reading the credit issues nothing
 
     _run(body)

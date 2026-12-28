@@ -17,6 +17,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from payment.prorata import PLATFORM_SUSPENSION_FREE_SECONDS, period_seconds, platform_suspension_credit_paise, prorated_share
 from wallet.entity_models import as_utc
@@ -84,4 +88,59 @@ def credit_due_paise(
     return min(prorated_share(fee_paid_paise, over, period_seconds(start, end)), unrefunded), unmatched
 
 
-__all__ = ["CUMULATIVE", "MODES", "PER_INCIDENT", "SuspensionWindow", "credit_due_paise", "windows_from_events"]
+class PlatformSuspensionStore:
+    """Writes and reads the append-only suspension events. It records what happened and never issues a credit: that waits for the counsel-gated mechanism (WC230-S07).
+    A repeated start or end of the same suspension is a no-op, so a retried report records nothing twice."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def _record(self, event: str, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, occurred_at: datetime, evidence_ref: str) -> bool:
+        if not evidence_ref or not evidence_ref.strip():
+            raise ValueError("SUSPENSION_EVIDENCE_REQUIRED")
+        result = await self._session.execute(
+            text(
+                """INSERT INTO business.platform_suspension_events
+                   (tenant_id, relationship_id, suspension_id, event, occurred_at, evidence_ref)
+                   VALUES (:tenant, :relationship, :suspension, :event, :at, :evidence)
+                   ON CONFLICT DO NOTHING"""
+            ),
+            {
+                "tenant": str(tenant_id),
+                "relationship": str(relationship_id),
+                "suspension": str(suspension_id),
+                "event": event,
+                "at": as_utc(occurred_at),
+                "evidence": evidence_ref.strip(),
+            },
+        )
+        return bool(result.rowcount)
+
+    async def started(self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str) -> bool:
+        return await self._record("STARTED", tenant_id, relationship_id, suspension_id, at, evidence_ref)
+
+    async def ended(self, tenant_id: UUID, relationship_id: UUID, suspension_id: UUID, at: datetime, evidence_ref: str) -> bool:
+        return await self._record("ENDED", tenant_id, relationship_id, suspension_id, at, evidence_ref)
+
+    async def events(self, tenant_id: UUID, relationship_id: UUID) -> list[dict[str, Any]]:
+        rows = (
+            await self._session.execute(
+                text(
+                    """SELECT suspension_id, event, occurred_at FROM business.platform_suspension_events
+                       WHERE tenant_id = :tenant AND relationship_id = :relationship ORDER BY occurred_at, event"""
+                ),
+                {"tenant": str(tenant_id), "relationship": str(relationship_id)},
+            )
+        ).mappings().all()
+        return [dict(row) for row in rows]
+
+
+__all__ = [
+    "CUMULATIVE",
+    "MODES",
+    "PER_INCIDENT",
+    "PlatformSuspensionStore",
+    "SuspensionWindow",
+    "credit_due_paise",
+    "windows_from_events",
+]

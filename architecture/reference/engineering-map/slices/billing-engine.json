@@ -795,12 +795,13 @@
   },
   {
    "path": "src/billing-engine/payment/platform_suspension.py",
-   "sha": "e9cc18cc7d07bda3",
-   "lines": 88,
+   "sha": "fc92be2e9a27d036",
+   "lines": 147,
    "symbols": [
-    "class SuspensionWindow:26",
-    "def windows_from_events:32",
-    "def credit_due_paise:49"
+    "class SuspensionWindow:30",
+    "def windows_from_events:36",
+    "def credit_due_paise:53",
+    "class PlatformSuspensionStore:91"
    ]
   },
   {
@@ -3974,16 +3975,20 @@
   },
   {
    "path": "tests/billing-engine/test_wc230_lifecycle_postgres.py",
-   "sha": "e752b2c31a850827",
-   "lines": 144,
+   "sha": "180546d750f10277",
+   "lines": 257,
    "symbols": [
     "def _asyncpg_url:27",
     "def _run:32",
     "class Clock:52",
     "def _start:60",
-    "def test_immediate_termination_refunds_the_unused_fee_once_on_the_real_schema:80",
-    "def test_keeping_to_the_period_end_is_an_explicit_election_with_no_refund_and_no_termination:103",
-    "def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_credits_nothing_more:116"
+    "def test_immediate_termination_refunds_the_unused_fee_once_on_the_real_schema:81",
+    "def test_keeping_to_the_period_end_is_an_explicit_election_with_no_refund_and_no_termination:104",
+    "def test_removing_a_skill_credits_the_unused_difference_at_once_and_a_replay_credits_nothing_more:117",
+    "def test_pausing_credits_the_unused_part_once_resuming_is_pending_until_the_window_ends_and_a_repeated_pause_credits_nothing:147",
+    "def test_the_rollback_fence_marks_the_rule_in_the_real_append_only_table_and_a_switched_off_setting_does_not_reinterpret_it:173",
+    "def test_an_election_to_keep_service_stands_against_a_later_immediate_request_on_the_real_schema:203",
+    "def test_platform_suspension_events_are_recorded_once_and_the_credit_due_is_read_from_them_without_issuing_anything:223"
    ]
   },
   {
