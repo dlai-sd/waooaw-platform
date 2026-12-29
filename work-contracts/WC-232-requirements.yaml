@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-232
 contract_path: work-contracts/WC-232-native-ai-customer-experience.md
-contract_digest: caedc3d2d6983ee8206b8a56248155c1e63b20f6ed7f84a9838abef141f1daa0
+contract_digest: 3689625767eb3b7f587d96500db2e6fb1e4911d03b8356613a920519a645a9a9
 implementation_scope: true
 result: PLANNED
 
@@ -35,7 +35,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R004
     source: D03, D05, D06; J03, J04; S04; API04, API05
-    observable_outcome: A hire before, during or after induction continues one induction without repeat, with explicit contract acceptance, payment reconciliation and a separate plan act, and no blanket carry-over
+    observable_outcome: A hire before, during or after induction continues one induction without repeat, with explicit contract acceptance, payment reconciliation and a separate plan act, no blanket carry-over, and PUZZLE, PROFILE and timeline continuity shown through a minimal read-only projection over the existing trial-hire link; a truthful unknown is interim only and is never PASS
     test_path_or_plan: web/__tests__ hire journey tests and tests/business-platform.Tests lineage projection tests if a projection is admitted
     dependencies: WC232-R003
   - <<: *defaults
@@ -62,7 +62,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R008
     source: D05; R02; M03; S08; API06
-    observable_outcome: The profile and package fit come from the authoritative contract with no frontend scoring, negative facts never raise maturity, and no proactive downgrade is shown
+    observable_outcome: The profile and package fit come from the authoritative contract with no frontend scoring; an unhired owner sees a suitable package recommendation, an early hire sees the fit validated or an upgrade justified against current entitlement by a minimal read-only server comparison, no proactive downgrade is shown, negative facts never raise maturity; unknown is interim only and never PASS
     test_path_or_plan: web/__tests__ profile tests with a negative-fact fixture
     dependencies: WC232-R007
   - <<: *defaults
@@ -92,7 +92,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R013
     source: J09; P06; CSA-A01 to A06; S13; API11
-    observable_outcome: Stop, delegation, billing, termination and data rights are directly reachable without inference from the first slice, with strong authentication, and no commercial figure is computed in Web
+    observable_outcome: Stop, delegation, billing, termination and data rights are directly reachable without inference from the first slice using the existing controls and step-up unchanged (no new strong authentication, no amendment), no commercial figure is computed in Web, selective lesson erasure is exposed only as the existing flagged route with a plain unavailable state, and no consent-withdraw control is shown because no owner route exists
     test_path_or_plan: web/__tests__ rights tests plus authority negatives (denied membership, expired consent, stop and revoke race)
   - <<: *defaults
     requirement_id: WC232-R014
@@ -103,7 +103,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R015
     source: D02; M07; R09; S15; API14
-    observable_outcome: Existing tokens, skins, themes and languages are preserved; locale reaches the conversation route; RTL, mobile keyboard, reduced motion, contrast and keyboard operation pass WCAG 2.2 AA manual checks on the core journeys
+    observable_outcome: Existing tokens, skins, themes and languages are preserved; locale reaches the conversation route; RTL, mobile keyboard, reduced motion, contrast and keyboard operation meet WCAG 2.2 Level AA on the applicable Web experience (desktop web and mobile web; WhatsApp is the third environment) with manual checks on the core journeys; the B+C direction shares one shell and renderer
     test_path_or_plan: web/__tests__ token and locale tests plus manual accessibility evidence
   - <<: *defaults
     requirement_id: WC232-R016
@@ -126,8 +126,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R019
     source: Brief section 3.4; CL01, CL05 registers
-    observable_outcome: All 15 decisions, 10 journeys, 172 parents, 547 assertions and 42 findings keep original IDs and are bound to a story, package, lane and evidence class; CSA has established semantic completeness and atomic acceptance by reading meaning, not length or punctuation; each carries a recorded result
-    test_path_or_plan: validation/evidence/wc232/registers/assertion-binding.csv and a count check in the consolidated run
+    observable_outcome: All 15 decisions, 10 journeys, 172 parents, 42 findings and the 604 active assertions of the controlling register (547 originals retained, 16 compound superseded by 32 children, 41 added from existing scope) keep original IDs and are bound to a story, package, lane and evidence class; each carries a recorded result; the 45 ambiguous rows are rewritten without changing the obligation
+    test_path_or_plan: validation/evidence/wc232/registers/controlling-acceptance-register.csv and a count check in the consolidated run
   - <<: *defaults
     requirement_id: WC232-R020
     source: Brief section 4
@@ -136,7 +136,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R021
     source: Brief sections 3.7 and 4
-    observable_outcome: The Docker baseline and the candidate run happen once, in the consolidated testing phase after every authorised story is implemented (none per story; only a demonstrated blocking dependency is an exception), with baseline failures, candidate SHA, image digests, commands and results recorded; mandatory CI is never bypassed
+    observable_outcome: The Docker baseline and the candidate run happen once, in the consolidated testing phase after every authorised story is implemented (none per story; only a demonstrated blocking dependency is an exception), with the existing WC-230 lifecycle flag on for the isolated qualification run only (no production or shared flag change), baseline failures, candidate SHA, image digests, commands and results recorded; mandatory CI is never bypassed
     test_path_or_plan: scripts/validation_control run_web_test_gate.sh, run_dotnet_test_gate.sh, run_python_quality_gate.sh and the journey pack, in Docker
     dependencies: WC232-R001 to WC232-R016
   - <<: *defaults
