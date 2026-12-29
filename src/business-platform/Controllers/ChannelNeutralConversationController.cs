@@ -484,6 +484,15 @@ public sealed class ChannelNeutralConversationController(
                 locale = "und";
             }
 
+            // WC232-R005 (EA-1 Option A): the skill is a server-resolved mandate pin, as on WhatsApp. The context hint is
+            // presentation context only and never names the skill; no admitted skill returns SELECTION_REQUIRED.
+            var skillId = await conversationService.ResolveChannelSkillAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                cancellationToken,
+                idempotencyKey
+            );
             var result = await conversationService.SendAsync(
                 tenantId,
                 participantId,
@@ -492,7 +501,7 @@ public sealed class ChannelNeutralConversationController(
                 new SendConversationMessageRequestV1(
                     "1.0",
                     idempotencyKey,
-                    request.ContextHint?.ContextKey ?? "CONVERSATION",
+                    skillId,
                     [new ConversationTextBlockV1("1.0", "TEXT", text, locale)],
                     locale,
                     ContextVersion: request.ContextVersion,

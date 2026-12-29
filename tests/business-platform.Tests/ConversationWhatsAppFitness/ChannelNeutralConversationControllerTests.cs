@@ -102,6 +102,7 @@ public sealed class ChannelNeutralConversationControllerTests
     {
         var context = await Wc120FitnessContext.CreateAsync();
         await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "INDUCTION");
         var controller = CreateController(context);
 
         var canonical = Assert.IsType<OkObjectResult>(
@@ -758,6 +759,85 @@ public sealed class ChannelNeutralConversationControllerTests
             "REVOKED",
             verify.ChannelBindings.Single(value => value.Channel == "WHATSAPP").Status
         );
+    }
+
+    // WC232-R005: the neutral route resolves the skill on the server, as WhatsApp does; the context key never names it.
+    [Fact]
+    public async Task ContributionResolvesTheSkillOnTheServerAndIgnoresTheContextKey()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        var controller = CreateController(context);
+
+        var accepted = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            new ConversationContributionRequestV1(
+                "1.0",
+                "TEXT",
+                "I want more enquiries",
+                null,
+                new RegisteredContextHintV1("INDUCTION", null),
+                "workspace-1",
+                null,
+                new string('e', 64)
+            ),
+            CancellationToken.None
+        );
+
+        Assert.IsType<AcceptedResult>(accepted);
+        await using var db = context.Conversations.CreateDbContext();
+        var stored = db
+            .Messages.Where(value => value.Actor == "CUSTOMER")
+            .OrderByDescending(value => value.Sequence)
+            .First();
+        Assert.Equal("skill-a", stored.SkillId);
+    }
+
+    [Fact]
+    public async Task ContributionWithoutAnAdmittedSkillAsksForSelectionAndStartsNoWork()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        var controller = CreateController(context);
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            new ConversationContributionRequestV1(
+                "1.0",
+                "TEXT",
+                "I want more enquiries",
+                null,
+                new RegisteredContextHintV1("CONVERSATION", null),
+                "workspace-1",
+                null,
+                new string('f', 64)
+            ),
+            CancellationToken.None
+        );
+
+        var conflict = Assert.IsType<ConflictObjectResult>(result);
+        Assert.Contains(
+            "CONVERSATION_SKILL_SELECTION_REQUIRED",
+            JsonSerializer.Serialize(conflict.Value)
+        );
+    }
+
+    private static async Task SeedAcceptedSkillAsync(Wc120FitnessContext context, string skillId)
+    {
+        await using var db = context.Relationships.CreateDbContext();
+        db.RelationshipSkillConfigurations.Add(
+            new RelationshipSkillConfiguration
+            {
+                TenantId = context.TenantId,
+                RelationshipId = context.RelationshipId,
+                SkillId = skillId,
+                SkillVersion = "1.0",
+                Status = "ACCEPTED",
+                AuthorityState = "GRANTED",
+            }
+        );
+        await db.SaveChangesAsync();
     }
 
     private static ChannelNeutralConversationController CreateController(
