@@ -1,0 +1,266 @@
+# WC-232 - AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER)
+
+## Record Control
+
+| Field | Value |
+|---|---|
+| Office | Platform IT Expert (Office 10, INST-010) prepares this contract; the Founder accepts and merges |
+| Status | **PREPARED FOR ADMISSION REVIEW. IMPLEMENTATION NOT AUTHORISED.** Source: Founder commissioning brief of 29 December 2026 (`tests/Inputs/PIE-Commissioning-Brief.md`, sha256 `813e4bcd45a6f7b1d09a38ac4259cf50efb346525c41c4047fc787041d471f12`), preparation assignment only |
+| Number | **WC-232 is proposed, not approved.** It is the next unused number: `SPRINT-REGISTRY.md` ends at WC-231, and no file, registry row or roadmap line names WC-232. WC-168 to WC-173 stay reserved. Nothing has been reserved elsewhere |
+| Roadmap | Not listed in `ROADMAP.md`. This is a roadmap deviation that needs the Founder's written approval (FR-006); `ROADMAP.md` is untouched |
+| Source package | `tests/Inputs/WAOOAW-CX-PIE-Handover-v1.0.zip` (v0.30 cumulative handover, sha256 `a1ebd51ff5d0e8218df1baf76e4f99b96ed0da4fa18967c5eb020938478a45de`; every delivered file matches its `SHA256SUMS.txt`). The register copies this contract cites are in `validation/evidence/wc232/registers/` |
+| Main baseline | `origin/main` `fd68585bba63848e2049d3c3d30b3f37d2a1d253` (PR #769 merged). Branch `ib/232/native-ai-customer-experience` was created from it |
+| Delivered upstream | WC-229, WC-230 and WC-231 are merged at that baseline (PR #769). They are upstream references and are not reopened |
+| Process control | `validation/process-control.yaml` r025-5bbcd14ee053; all 19 declared source digests matched the worktree at occupation |
+| Implementing office | Platform IT Expert, after explicit Founder authorisation in the session that implements |
+| Ledger | `work-contracts/WC-232-requirements.yaml` (`WC232-R001` to `WC232-R023`), validated in the Docker runner |
+
+## Outcome
+
+The professional intelligence the platform already delivers becomes reachable through one coherent professional relationship on desktop, mobile web and WhatsApp: familiar at entry, intelligence revealed progressively, a professional workplace and not a chatbot or a conventional SaaS dashboard. DiMaP identity, free profiling, one induction journey whatever the hire timing, the contextual jigsaw and outcomes, a mature composer, creative collaboration, proactive contribution, learning, customer control, and the existing themes and languages are preserved. Desktop and mobile are equally important. The charter objectives G1 to G8 control (acquisition, everyday accessibility, desktop excellence, AI-native collaboration, consistency, retention, trust, engineering economy).
+
+## 1. Executive objective, scope, non-goals, baseline, assumptions, measurable outcomes
+
+**Authorised behaviour (once admitted and authorised):** a customer-facing presentation, projection and channel-adapter layer over the delivered backbone. Sixteen stories (S01 to S16), delivered as six work packages on one branch and in one pull request.
+
+**Owning components (reuse first):** Web (`web/app`, `web/components`, `web/lib`), Business Platform (`src/business-platform`) for minimal compatible projections and the WhatsApp channel adapter, Professional Runtime (`src/professional-runtime`) and the DMA package (`src/digital-marketing-agent`) as read-only sources of declarations and standing turns.
+
+**Non-goals (D15, brief section 5):** no seventh core; no rebuild of the reasoning engine; no DMA-specific intelligence in common UI; no database or relationship-id consolidation; no commercial calculation in Web; no bypass of approvals, consent or Constitutional Engine decisions; no scope expansion; no customer outreach, paid calls, deployment or live marketing; no native app stack (D01); no per-story, stacked or partial pull request; no productive implementation before the Founder's explicit approval.
+
+**Source baseline and differences found at preparation.** Current HEAD equals the pinned research baseline, so there is no code drift. The WC-229 to WC-231 delivery is in the baseline. Differences recorded (not a speculative rewrite):
+
+| # | Difference | Effect |
+|---|---|---|
+| 1 | The handover names `src/professional-runtime/goal_outputs.py` (API06). The file is `src/digital-marketing-agent/digital_marketing/goal_outputs.py` | Path correction in S02/S08; the declaration source stays in the DMA package, read through the existing declaration route, never imported into common UI |
+| 2 | S05 ingress gap **confirmed at HEAD**: `ChannelNeutralConversationController.SubmitContributionAsync` forwards `ContextHint.ContextKey ?? "CONVERSATION"` as the skill id; `ConversationService` (lines 1023 to 1055) requires an accepted trial skill, a CE decision and a mandate resolved from that exact skill id; `OperationalMandateResolver` (lines 445 to 500) requires an ACCEPTED relationship skill, an unsuperseded runtime binding for the same skill id, a matching version, APPLICABLE applicability, GRANTED or CONSTRAINED authority and a goal. No skill with id `CONVERSATION` exists in the binding model | The neutral route is **not** an admitted intent-first ingress. S05, the contextual part of S07 and the neutral part of S14 are blocked behind EA01 (section 5). The legacy route (`web/app/api/conversations/[relationshipId]/route.ts`, `requiredString(body, 'skillId')`) stays as the safe path until parity |
+| 3 | API register row API14 lists identity settings, appearance and workspace layout. They exist at HEAD as `web/app/api/identity/{settings,appearance,workspace-layout}/route.ts` and `PortalAppearanceController.cs` | Confirmed reuse; schemas are recorded at admission |
+| 4 | All 13 other register anchors exist at HEAD (route families and files listed in section 3) | Existence only; method, schema and version still need generated-contract capture at admission |
+
+**Assumptions:** the Demo activation state of WC-229 to WC-231 is Founder-reported and unverified; flags default off; synthetic fixtures only; Docker only; mandatory CI and the pre-push hook are never bypassed.
+
+**Measurable outcomes (proposed thresholds need Founder approval, P08):** at most 2 taps from any screen to the professional; a straightforward review in 30 seconds or less; same facts, progress and profile after a channel switch; zero forced skill or model selection in the target journey; no loss of a direct right (stop, delegation, billing, data) when inference is unavailable; WCAG 2.2 AA manual checks on the core journeys; all 547 assertions carry a recorded result (PASS, BLOCKED with named gate, or explicit exception), none silently skipped.
+
+## 2. Strategic implementation plan
+
+### Work packages (grouping keeps every story and obligation)
+
+| Package | Stories | Shared economy | Depends on |
+|---|---|---|---|
+| WP1 Shell, renderer, rights, accessibility | S01, S02, S13, S15 | One shell, one profession-neutral declaration renderer, one rights surface, one token, locale and RTL layer used by every later package; the rights and accessibility fixtures are written once | Admission only |
+| WP3 Interaction and channels | S05, S06, S14 | One composer and timeline contract used by web and WhatsApp; one subject, version and idempotency envelope; one channel renderer | WP1; S05 blocked on EA01 |
+| WP2 Acquisition and profiling | S03, S04, S07, S08 | One induction journey, one lineage projection, one profile and package-fit renderer, one jigsaw state model | WP1; S07 contextual selection after S05 |
+| WP4 Creative work and approvals | S09, S10 | One artifact and version view, one calendar projection, one approval and scope receipt component | WP1 |
+| WP5 Proactive contribution and learning | S11, S12 | One event-to-notification projection and one learning projection (applied lesson versus measured improvement) | WP1 |
+| WP6 Parity and retirement | S16 | One parity matrix and one retirement checklist | All |
+
+Order inside the single branch: WP1, then WP3 (composer, channels; S05 behind a flagged adapter) in parallel with WP2 (S03, S04, S08), then S07 contextual selection after S05, then WP4 and WP5, then WP6. S13 and S15 are present from the first commit of WP1; no later package may ship without their fixtures passing.
+
+### Reuse, common components, contracts, fixtures, migration, testing economies
+1. **One declaration renderer** (S02) feeds S07, S08, S09, S11 and S12, so each story supplies data and no story builds its own surface.
+2. **One interaction envelope** (message id, subject id, subject version, context version, Idempotency-Key, locale) shared by web, voice and WhatsApp; this is what `ChannelNeutralConversationController` already requires.
+3. **One fixture set** of synthetic owners (unhired, hired before induction, during, after; stopped; revoked; foreign; stale) serves all 16 stories; the 15 decision and 10 journey assertions reuse the same journeys.
+4. **One design-system layer** (existing semantic tokens, skins, themes, locales, RTL) is verified once per package, not per story.
+5. **No new store, service or core.** Migration is route, component and preference migration only, additive and flagged.
+6. **One consolidated Docker run** replaces 16 story-level runs (section 7).
+
+### Effort, elapsed time and cost (planning estimates, ±30% uncertainty, not measured velocity)
+Unit: one Platform IT Expert engineering day (a focused working session). Basis: story size from the 547 assertions (388 proposed executable, 81 design evidence, 78 process evidence), reuse of delivered components, and no calibration against WC-229 to WC-231 actuals (not measured here; calibrate at admission).
+
+| Item | Grouped P50 (range) | Main uncertainty |
+|---|---|---|
+| WP1 shell, renderer, rights, accessibility | 10 (8 to 13) | Final high-fidelity design choice |
+| WP3 interaction and channels | 11 (8 to 16) | S05 outcome (2 to 6 days of the range), WhatsApp media and Flow support |
+| WP2 acquisition and profiling | 11 (9 to 14) | Lineage projection gaps (API05) |
+| WP4 creative and approvals | 6 (5 to 8) | Asset access, scope receipts |
+| WP5 proactive and learning | 6 (5 to 8) | Event-to-notification delivery path |
+| WP6 parity and retirement | 2 (2 to 3) | Parity proof |
+| Integrated qualification, defect batches, evidence | 8 (6 to 10) | Baseline failures |
+| Admission closure, PR, CI repair | 4 (3 to 5) | CI re-runs |
+| **Total** | **58 (46 to 77)** | |
+
+Elapsed: about 12 weeks in one sequential stream (10 to 16), including Founder reviews at the gates; shorter only if the design decision and EA01 close in the first fortnight. External cost: none (no paid inference, messaging, deployment or provider call). Internal cost: model usage proportional to effort, Docker and CI minutes for one integrated candidate plus an expected 3 to 5 batched re-runs.
+
+**Against ungrouped execution (qualitative, with an indicative figure):** 16 separate stories would each rebuild shell wiring, fixtures and a Docker cycle, and would collide on shared files (`NativeWorkspace.tsx`, the conversation route, the renderer). Indicative extra effort is 25 to 40 percent (about 15 to 25 days) from duplicated fixtures, 16 qualification cycles and rebase conflicts, plus higher risk of inconsistent behaviour across stories. Grouping saves cost only where it removes duplication; no acceptance row, safeguard or review is dropped to save it.
+
+## 3. Story specification
+
+Legend: **REUSE** (existing contract consumed as is), **ADAPT** (Web presentation of an existing contract), **MINIMAL** (smallest backward-compatible projection or adapter, needs EA admission), **BLOCKED** (genuine gap, no work until decided). Identity for every customer route is the existing customer identity route with membership (`[CustomerIdentityRoute(requiresMembership: true)]`); tenant and relationship scoping stay server-side. Schema versions below are recorded from the generated OpenAPI and source at admission (R017); "(V)" marks a verified route that exists at HEAD, but whose schema version still needs capture.
+
+| Story | Parents (assertions) | Deliverables and source paths | Authoritative contract (method, path) | Identity, state, errors, concurrency | Class | Depends on | Fixtures and evidence |
+|---|---|---|---|---|---|---|---|
+| S01 Unified relationship shell and adaptive panel (R001) | M01, BP03, BP09, P08, D09, AR-01, CSA-A10 (47) | `web/components/native-conversation/NativeWorkspace.tsx`, dock, `web/app/api/identity/workspace-layout/route.ts`; shell, contextual panel, direct-rights dock | GET/PUT workspace layout (V); relationship workspace outputs `GET /api/relationships/{id}/workspace/outputs` (V) | Customer membership; layout is a preference (last-write with version); never gates a right | ADAPT | WP1 start | A, B, C comparative specimens; shell fixtures; design evidence |
+| S02 Declaration renderer and DiMaP identity (R002) | D13, P03-A03, CSA-A08 (7) | `NativeWorkspace.tsx`, `ProfilePanel.tsx`; declarations from `src/digital-marketing-agent/digital_marketing/goal_outputs.py` via the existing outputs route | `GET /api/relationships/{id}/workspace/outputs` (V) | Read only; unknown declaration types render a truthful "not available" block | ADAPT | S01, API06 | Declaration fixtures for two professions (no DMA-only logic in common UI) |
+| S03 Discovery and free profiling entry (R003) | M02-A01, M03-A01, P02-A01, J01 (11) | `web/app/api/acquisition/{continue,events,queue}` and acquisition components | Existing acquisition continue and events routes (V) | Visitor then owner; admission and offerability are server results; resume by existing token | REUSE | S01 | Free entry without payment; negative: closed admission |
+| S04 Hire before, during, after with continuity (R004) | D03, D06, J03, J04, R01, M02-A05/A06, M03-A09/A10, P02-A02/A03/A06, AR-02/03 (50) | `src/business-platform/Services/TrialEndHire/TrialHireLinkService.cs`, `HireGoalConfirmationService.cs`; `web/app/api/acquisition/{hire-preview,hire-checkout}`, `relationships/{id}/hire-plan`, `hire-start`, `trial-status` | Existing quote, checkout and hire-plan confirm routes (V) | Quote expiry, idempotency, explicit contract acceptance, payment reconciliation, separate plan act; never a blanket carry-over | REUSE, then MINIMAL if the lineage projection lacks PUZZLE, PROFILE or timeline | S03; API05 verification | Hire early, mid, late, duplicate payment, expired quote; custody preserved |
+| S05 Intent-first contribution (R005) | R01-I01 to I06, R03, J05, M02-A10, M04-A01 (22) | Composer path; `web/app/api/conversations/[relationshipId]/route.ts` and `/stream` (legacy, kept); `ChannelNeutralConversationController.cs` `POST .../conversation/contributions` | Neutral contributions route requires UUID `Idempotency-Key`, `ContextVersion`, `ContributionKind` TEXT or REVIEWED_VOICE; stale context returns `CONVERSATION_CONTEXT_STALE`; stopped returns 423 `CONVERSATION_STOPPED` | CE decision, then exact admitted mandate, then BP reservation, then PR planner turn | **BLOCKED** (difference 2) | EA01 | Positive multi-capability fixture with zero forced selection and a real planner turn; negatives: no binding, held, stop, stale, duplicate, unpublished layers, no reservation |
+| S06 Mature composer (R006) | D12, COMP, M02-A09, P05-A03/A04, CSA-A09 (31) | Existing composer and dock; `web/app/api/voice/[relationshipId]/route.ts` | Reviewed voice route (V); attachment types only where admitted | Send CTA, keyboard submit, microphone, attachments only when admitted; draft survives context change; recovery after failure | ADAPT; MINIMAL for attachment ingestion if absent | S05 for the intent path; legacy path until then | Composer matrix (CTA, keyboard, voice, attachment, retry); unavailable affordances truthful |
+| S07 Fact-driven jigsaw (R007) | D04, D07, D08, J02, R04, BP05, M02-A02 to A04, AR-04/05 (37) | `web/components/native-conversation/PuzzleBoard.tsx`, `PuzzleSvg.tsx`, `motion.ts` | Pointed-tile context via existing contexts route `GET .../conversation/contexts` (V) | Exact tile selection; accepted contribution animates once; clarification never completes; reduced-motion equivalent; D08 geometry deferred | ADAPT; contextual selection after S05 | S02, S05 | Tile states; one-shot celebration; reduced motion |
+| S08 Profile and package fit (R008) | D05, R02, M03-A02 to A08, P02-A04/A05, M02-A11 (34) | `web/components/native-conversation/ProfilePanel.tsx`; legacy `web/lib/workbench/maturity.ts` retired from authority | `GET .../conversation/profile` and `POST .../conversation/profile/corrections` (V); `hire-preview` | Authoritative, evidence-backed profile only; negative facts never inflate maturity; no frontend scoring | ADAPT | S07, API06 | Negative-fact fixture; early-hire upgrade justified or validated; no proactive downgrade |
+| S09 Campaign brief, calendar, media (R009) | BP04, M04-A02 to A05, A13, P03-A02 (27) | `web/components/operation/CalendarBlock.tsx`; `CALENDAR_POST_DRAFT.schema.json`; `relationships/{id}/real-work`, `operation/[[...path]]` | Real-work and operation proxy routes (V) | Hint is not a slot; non-content activities shown truthfully; media provenance and access checked | ADAPT; MINIMAL for asset access if absent | S02 | Calendar fixtures; media access denied and allowed |
+| S10 Versioned feedback, approval, scope, receipts (R010) | J06, R06, M04-A06 to A10, A14, M03-A12, P03-A01, AR-06 (31) | `web/components/workbench/RealWorkPanel.tsx`, `MonitorPanel.tsx` | Real-work version and scope acts; distinct digest-bound acceptance and scope proxy commands | A revision invalidates a stale approval; no execution without exact scope; receipts bound to digest | ADAPT | S09 | Revision, stale approval, scope refusal, receipt binding |
+| S11 Meaningful proactive contribution (R011) | J07, R07, M05-A01 to A05, A13, P04-A01, AR-07 (26) | `src/professional-runtime/standing_event_turns.py` outcomes as read; `WorkbenchProjectionService.cs` | Existing workbench projection routes (V) | Mandate, reserve, event-to-notification, revoke fence; deduplicated; nothing when nothing is meaningful | REUSE; MINIMAL for customer delivery if event-to-notification path absent | S02 | Grounded proposal; revoke fences pending; dedupe |
+| S12 Evidence-based contribution and learning (R012) | J08, R08, M05-A06 to A10, A14, P04-A02/A03, AR-08 (31) | `LearningLedgerOwnerController.cs`; `web/app/api/relationships/{id}/learning-corrections` | `GET .../learning-ledger/export`, `GET .../learning-ledger/corrections`, `POST .../learning-ledger/lessons/{lessonId}/erasure` (V), flag `Ledger:OwnerEvidence:Enabled` | Correction visible; applied lesson distinguished from measured improvement; erase and export; flag off means truthful unavailable | REUSE | S11 | Correction, erase, export, flag-off fixtures |
+| S13 Direct rights (R013) | J09, P06, CSA-A01 to A06, M05-A12 (46) | `web/app/api/relationships/{id}/delegated-autonomy`, `web/app/api/emergency-stop`, `customer-data-requests`, billing routes | Existing delegated-autonomy, emergency-stop, billing, data-rights routes (V); `POST .../conversation/data-rights` (V) | Directly reachable without inference; strong auth for stop and termination; capacity and termination from WBE, never computed in Web | REUSE | S01 (first slice) | Denied membership, expired consent, stop and revoke race, step-up |
+| S14 Governed WhatsApp context, media, handoff (R014) | M06-A01 to A16, P05-A01/A02/A05/A07, J10, R05, AR-09, D07 (73) | `WhatsAppJourneyService.cs`, `WhatsAppCloudProviderAdapter.cs`, `ChannelContinuityService.cs`, `Workbench/ExperienceWhatsAppRenderer.cs`; conversation `handoffs`, `messages/{id}/states` | `POST .../conversation/handoffs`, `.../handoffs/{id}/activate`, `.../revert`, `GET .../messages/{id}/states` (V) | Exact subject binding, stale or foreign target refused, outbox and callback proof; professional media, list and Flow only where admitted | REUSE then MINIMAL channel adapter | S05, S07 | Select tile, reply, reopen on web; stale and foreign; no live message |
+| S15 Responsive, token-based, multilingual, accessible (R015) | M07-A01 to A16, D02, R09, M02-A08, M03-A13, M04-A12, P05-A06, AR-10 (74) | Existing tokens, skins, themes, `web/app/api/identity/{settings,appearance}` | Identity settings and appearance routes (V), `PortalAppearanceController.cs` | Locale propagation to the neutral route (currently `und` for text); RTL; mobile keyboard; reduced motion | ADAPT | All, from first slice | WCAG 2.2 AA manual checks; four language layers; RTL |
+| S16 Parity and retirement (R016) | CSA-A07, AR-11 (7) | Legacy paths after parity | n/a | Retirement only after parity proof; safeguards and historical data never deleted | ADAPT | S01 to S15 | Parity matrix J01 to J10 |
+
+For every story the deliverable also includes its tests, migration and rollback entry, and its evidence row; the 547 assertion rows are bound in `validation/evidence/wc232/registers/assertion-binding.csv`.
+
+## Canonical Requirement Index
+
+| Requirement | Statement |
+|---|---|
+| WC232-R001 | S01 unified relationship shell and adaptive contextual panel, direct-rights dock preserved |
+| WC232-R002 | S02 profession-neutral declaration renderer and DiMaP presentation identity |
+| WC232-R003 | S03 discovery and free profiling entry with no payment |
+| WC232-R004 | S04 hire before, during or after induction, one induction, custody-safe continuity |
+| WC232-R005 | S05 intent-first contribution through an admitted ingress only; no forced selection in the target; legacy path kept until parity (blocked pending EA01) |
+| WC232-R006 | S06 mature composer, voice and attachments where admitted, recovery, truthful unavailability |
+| WC232-R007 | S07 fact-driven jigsaw, accessible motion, exact tile selection |
+| WC232-R008 | S08 authoritative profile and package-fit presentation, goals and direction, no frontend scoring |
+| WC232-R009 | S09 campaign brief, calendar and media presentation |
+| WC232-R010 | S10 versioned feedback, approval, scope and receipts |
+| WC232-R011 | S11 meaningful, deduplicated proactive contribution, revoke fence honoured |
+| WC232-R012 | S12 evidence-based contribution, learning, correction, export and erasure |
+| WC232-R013 | S13 direct authority, commercial and data rights, independent of AI, from the first slice |
+| WC232-R014 | S14 governed WhatsApp context, media and handoff with exact subject binding |
+| WC232-R015 | S15 responsive, token-based, multilingual, accessible experience, from the first slice |
+| WC232-R016 | S16 retire redundant UI paths only after parity |
+| WC232-R017 | Baseline currency and exact contract capture (method, path, schema, version, identity, authority, idempotency, state, error, fixture) per affected slice before its code |
+| WC232-R018 | Admission gates closed with named owners and evidence: design ratification, EA01 ingress, CSA semantic coverage, CBA commercial truth, CA authority |
+| WC232-R019 | Coverage integrity: 15 decisions, 10 journeys, 172 parents, 547 assertions, 42 findings all retained with original IDs and each bound to a story, package, evidence class and result |
+| WC232-R020 | One branch, one pull request, logical commits and checkpoints; no per-story, stacked or partial pull request |
+| WC232-R021 | Consolidated Docker qualification after all authorised stories, with baseline, candidate SHA, image digests, commands and results recorded; no fabricated pass |
+| WC232-R022 | Additive flagged delivery, migration and rollback; legacy path and historical data preserved |
+| WC232-R023 | Scope, spend and truthfulness guard: D15 reuse, minimal extension, no paid call, deployment or outreach, unavailable capability shown as unavailable |
+
+## 4. Coverage matrix
+
+Totals reconcile to the handover: 15 decisions (D01 to D15), 10 journeys (J01 to J10), 172 parents, 547 assertions, 42 findings. All 547 results are NOT RUN; none is claimed otherwise.
+
+| Dimension | Count | Binding |
+|---|---|---|
+| Parents | 172 (every parent has at least one assertion) | `registers/CL01-parent-register.csv`, original IDs retained |
+| Assertions | 547 | `registers/CL05-consolidated-acceptance.csv` (original text unchanged) plus `registers/assertion-binding.csv` (story, work package, lane, evidence class) |
+| Assertions with an overlay anchor | 492 (CL02 242, CL03 205, CL02+CL04 33, CL03+CL04 12) | Group anchors, **not** exact contracts: exact binding is captured per slice at admission (R017) |
+| Assertions without an overlay | 55 (the D01 to D15 decision assertions) | Bound here by decision to story list, for example D03 to S03 and S04, D07 to S07 and S14, D12 to S06, D13 to S02, D15 to all stories; the binding column says `DECISION_OR_JOURNEY_BOUND_TO_STORY_LIST`. Existing group anchors are not exact contracts for any row |
+| Proposed evidence class | 388 executable, 81 design evidence, 78 process evidence | Design and process assertions are met by recorded review, comparison and register evidence, never by a fake executable test; CSA confirms the classes |
+| Work packages | WP1 185, WP2 124, WP3 116, WP4 58, WP5 57, WP6 7 | Counted by first story of each row; multi-story rows are listed in `stories` |
+| Findings | 42: 29 PARTIAL, 7 QUALIFICATION_PENDING, 6 REPAIRED | `registers/CL05-finding-gates.csv`; owners in section 5 |
+
+**Semantic review and decomposition.** The 172 and 547 counts are a baseline, not proof of exhaustive coverage. CSA performs the semantic coverage and compound-decomposition review (request CSA-1); any assertion split keeps its original ID with a `-a`, `-b` suffix and an explanation. A pattern check on the register found no assertion longer than 260 characters and none with three or more semicolons, so no compound row is expected, but CSA decides. Execution is de-duplicated (one run per fixture, shared across stories); obligations are not.
+
+**Decision coverage (D01 to D15)**
+
+| Decision | Story or package | Evidence class |
+|---|---|---|
+| D01 one relationship, three channels, no native stack | S01, S14, S15 | Executable and process |
+| D02 tokens, skins, themes, languages | S15 | Executable |
+| D03 free profiling, one induction | S03, S04 | Executable |
+| D04, D05 profiling goals; package recommendation | S07, S08, S13 | Executable |
+| D06 welcome | S04 | Executable and design |
+| D07 jigsaw | S07, S14 | Executable and design |
+| D08 geometry deferred | S07 | Design |
+| D09 adaptive workspace, working design | S01 | Design (Founder selection) |
+| D10, D11 slices and review | all | Process |
+| D12 composer | S06 | Executable |
+| D13 DiMaP identity | S02 | Executable |
+| D14 specimens illustrative | all | Process (requirements classified binding or example at admission) |
+| D15 scope protection | all | Process and regression guard |
+
+**Journey coverage (J01 to J10).** J01 to S03; J02 to S07 and S05; J03 and J04 to S04; J05 to S05, S06, S09; J06 to S09, S10; J07 to S11; J08 to S12; J09 to S13; J10 to S14. Every journey is exercised once in the consolidated run on web and, where the journey is channel-facing, on WhatsApp through the synthetic provider only.
+
+## 5. Admission plan
+
+No code starts until the gate for the affected slice is closed. A genuine core gap is separated from missing evidence: only S05 is a confirmed gap (difference 2); every other open item is missing evidence to collect.
+
+| Gate | Owner | Evidence to close | Blocks | Stage |
+|---|---|---|---|---|
+| Design ratification (D09 stays working design) | Design owner prepares, Founder decides | Equivalent comparative specimens A, B, C; final high-fidelity integrated specimen; approved thresholds (P08); scored by the charter weights | S01 layout, S07 visuals (not rights or tokens) | Before WP1 layout code |
+| EA01 admitted neutral ingress | Enterprise Architect (request EA-1) | A supported server-side binding for a natural-language contribution, or the smallest missing integration contract, as a Founder decision if it touches mandate, lineage or reasoning (D15). No default skill, no first-skill choice, no repurposed context key | S05, contextual S07, neutral S14 | Before those slices; the legacy path ships safe meanwhile |
+| Exact contract capture (API01 to API14) | PIE with EA | Method, path, schema, version, identity, authority, idempotency, state, errors, fixtures per row (R017); missing fields are discovery blockers, not licence to invent | Each slice | Before its code |
+| CSA semantic review | Chief Solution Architect (CSA-1) | 172/547 semantic coverage, compound decomposition, evidence-class confirmation, exact-binding sign-off for the 55 | R019 | Before implementation |
+| CBA commercial truth | Chief Business Architect (CBA-1) | Package, capacity, settlement and quote truth come from the authoritative service; measurement thresholds; value qualification | S04, S08, S13 | Before those slices |
+| CA authority | Constitutional Analyst (CA-1) | Consent, custody, retention, erasure, stop and revoke, media rights, cross-channel identity; draft interpretations do not control | S04, S10, S12, S13, S14 | Before those slices |
+| WhatsApp provider facts | PIE with Founder | Current Meta fees, webhook reachability, Flow and media support; no live message | Professional media in S14 | Before media code |
+
+**Findings by gate owner (42):** PIE contract verification with the relevant reviewer 22; CSA and qualification 13; design owner with Founder selection 3; CSA semantic review 2; CA authority verification 1; PIE route verification with EA 1. None is waived.
+
+### Office requests (focused, single pass; no sign-off is claimed until each office returns evidence)
+
+| ID | Office | Exact request | Inputs | Return |
+|---|---|---|---|---|
+| EA-1 | Enterprise Architect | Rule on S05 ingress: (a) name the existing admitted binding that a natural-language contribution may use, or (b) specify the smallest backward-compatible BP-side integration (server-side resolution among the relationship's ACCEPTED, bound, APPLICABLE skills handed to the existing planner, with the existing CE decision, reservation and held-skill context) and say whether it is a Founder-reserved backbone change under D15. Also confirm state ownership for the lineage projection (API05) and asset access (API07) | Section 1 difference 2; `ConversationService.cs` 1023 to 1055; `OperationalMandateResolver.cs` 445 to 500; `ChannelNeutralConversationController.cs` contributions route | A decision record naming option, owner, contract and rollback |
+| CSA-1 | Chief Solution Architect | Review semantic coverage of the 172 parents and 547 assertions against the contract; confirm or change the evidence classes; decompose any compound row with original IDs retained; confirm exact-binding approach for the 55 decision rows | `registers/` | Review record and a corrected binding register |
+| CBA-1 | Chief Business Architect | Confirm that package fit, capacity, settlement, quote expiry and entitlement figures shown to the customer come from the authoritative service, and set measurement thresholds (2 taps, 30 seconds, context retention) for Founder approval | Stories S04, S08, S13 | Thresholds and a commercial-truth statement |
+| CA-1 | Constitutional Analyst | Verify the controlling ratified authorities for consent, custody, retention, erasure, stop and revoke, media rights and cross-channel identity for S04, S10, S12, S13 and S14 | Stories and CL05 gate rows CA01 to CA12 | Per-control determination |
+| DS-1 | Design owner | Produce equivalent comparative A, B, C specimens and the final high-fidelity integrated specimen with the approved thresholds, for Founder selection | `06-Design-and-Prototypes/` | Specimens and scored matrix |
+
+## 6. Integrated implementation sequence and single-PR plan
+
+One branch (`ib/232/native-ai-customer-experience`), one pull request, none other. Checkpoints are commits, not PRs.
+
+| Checkpoint | Commit scope | Lightweight checks only (no Docker) |
+|---|---|---|
+| C0 | Contract, ledger, registers (this preparation) | Ledger validation in the Docker runner |
+| C1 | WP1: shell, renderer, rights (S13), tokens, locale and accessibility base (S15), with their tests | Type check, lint, jest unit tests written (not run per story), compile |
+| C2 | WP3: composer, envelope, legacy path adapter, WhatsApp renderer; S05 behind a flag | Static and compile checks |
+| C3 | WP2: acquisition, hire continuity, profile, jigsaw | Static and compile checks |
+| C4 | WP4 and WP5: creative, approvals, proactive, learning | Static and compile checks |
+| C5 | WP6: parity matrix, then retirement of redundant paths only after parity | Static and compile checks |
+| C6 | Consolidated run, batched defect fixes, evidence, engineering map `--write`, platform state refresh | Docker (section 7) |
+
+Cross-cutting rights and accessibility are in C1 and every later checkpoint keeps their fixtures green in the integrated run. Retirement happens only at C5 and only for paths whose parity row is PASS. An exceptional early Docker check is allowed only for a demonstrated blocking dependency, documented with narrow scope.
+
+## 7. Consolidated Docker qualification plan
+
+1. **Baseline first:** run the affected suites on `origin/main` at `fd68585bb` once and record baseline failures (a known failing DMA test, `test_wc220_understanding`, is expected and excluded from regression claims).
+2. **Candidate:** after all authorised stories, build or reuse immutable images (`waooaw-platform-test-runner-full`, `-dotnet`, `-python`; rebuild only changed layers). Record candidate SHA and image digests.
+3. **Commands (existing runners):** web: `scripts/validation_control/run_web_test_gate.sh` and the Playwright config in `web/`; .NET: `scripts/validation_control/run_dotnet_test_gate.sh` (warnings as errors); Python: `scripts/validation_control/run_python_quality_gate.sh`; spec lint including `customer_forbidden_responses.py`; journey pack `tests/journey-acceptance` through `scripts/run_acceptance_with_synthetic_customers.sh` with synthetic customers only. Exact invocations are captured in the evidence file at run time.
+4. **Lanes and expected results:** functional (J01 to J10), cross-channel (device and browser matrix, interruption, replay, duplicate, stale, foreign), authority (denied membership, expired consent, stop and revoke race, step-up), commercial (quote expiry, duplicate payment, conversion continuity), professional (admitted routing, evidence-backed profile, event-to-outcome trace), accessibility (WCAG 2.2 AA manual checks, keyboard, screen reader, contrast, reduced motion, RTL, mobile keyboard), reliability (SSE reconnect, provider failure, outbox retry, rollback). Expected: every executable row PASS or BLOCKED with a named gate; design and process rows carry recorded review evidence.
+5. **Failure triage:** classify each failure as baseline, introduced or environmental; fix in coherent batches; rerun affected tests plus the final integrated regression; never rebuild unchanged images.
+6. **Gates:** mandatory CI (spec lint, quality, C-059, C-065, Test Champion) runs on the one PR and is never bypassed; deployment is a separate Founder-authorised gate with its own checks. Prototype smoke tests are not qualification.
+7. **Evidence:** candidate SHA, digests, commands, outcomes, fixtures and results in `validation/evidence/wc232/`; paid or live qualification needs separate permission.
+
+## 8. Risk, dependency and decision register; recommendation
+
+| # | Risk or dependency | Mitigation | Owner |
+|---|---|---|---|
+| 1 | S05 ingress gap blocks intent-first | Keep legacy path; EA-1 ruling; Founder decision only if a backbone change | EA, Founder |
+| 2 | Final design not ratified (D09) | Build tokens, rights and renderer first; layout code only after ratification | Design owner, Founder |
+| 3 | Lineage projection (API05) may lack PUZZLE, PROFILE, timeline continuity | MINIMAL projection or truthful unavailable; no blanket copy | EA |
+| 4 | WhatsApp professional media, list and Flow unproven; fees unknown | Plain text path first; no live message | PIE, Founder |
+| 5 | Event-to-notification and learning flag activation unverified | Flag-off shows truthful unavailable | PIE |
+| 6 | 547 assertions not run; classes are proposals | CSA-1 confirms; honest results only | CSA |
+| 7 | Estimate not calibrated against actual velocity | ±30% stated; recalibrate at admission | PIE |
+| 8 | One large PR and CI-run risk | Logical commits, one batched CI plan, no stacked PRs | PIE |
+
+**Recommendation: NO-GO for productive implementation today; GO to run the admission gates now.** Ready: baseline verification, source anchors (all 14 route families exist), grouping, estimates, registers, ledger, plan. Blocked: Founder design ratification, S05 ingress, exact contracts for each slice, CSA semantic review, CBA and CA determinations, and the unresolved author and design obligations the handover itself lists (institutional statuses 6 repaired, 29 partial, 7 qualification pending), which this contract does not claim to close.
+
+**Precise Founder authorisation requested:** (1) approve WC-232 as the number and the roadmap deviation; (2) approve the six-package single-branch single-PR plan and the 58-day (46 to 77) envelope; (3) approve the five office requests in section 5; (4) after DS-1, select the design and approve thresholds; (5) after EA-1, decide the S05 option if it touches the backbone; (6) then issue explicit implementation authorisation. Until then nothing in `src/` or `web/` is touched, no spend, no deployment, no outreach.
+
+## AI-Native Conformance
+
+**Touches a customer touchpoint or an agent skill:** YES
+
+| # | Rule | Met by requirement | Exemption (reason) |
+|---|---|---|---|
+| 1 | Reuse first | WC232-R023 | |
+| 2 | The agent decides | WC232-R005 | |
+| 3 | Observe before asking | WC232-R003 | |
+| 4 | Speak the owner's language | WC232-R015 | |
+| 5 | Simulate | WC232-R008 | |
+| 6 | Act inside the Decision Space | WC232-R013 | |
+| 7 | Improve | WC232-R012 | |
+| 8 | Two windows, one channel | WC232-R014 | |
+| 9 | The WAOOAW factor | WC232-R007 | |
+| 10 | The constitutional shell holds | WC232-R013 | |
+
+## Definition Of Done
+
+Every R001 to R023 row is PASS or explicitly BLOCKED or FOUNDER_RESERVED with a named gate and evidence; the 547 assertion results are recorded at the exact candidate SHA from the consolidated Docker run and mandatory CI; baseline versus introduced failures are classified; the legacy path is retired only where parity is PASS; the author review is bound to the final head; the engineering map is regenerated; the Founder reviews and merges the single PR.
+
+## Stop Conditions
+
+Stop and report if: the Founder has not authorised implementation; the design is not ratified for a layout slice; EA-1 has not admitted an ingress for S05, S07 contextual selection or neutral S14; a slice needs a core, mandate, lineage, storage, reasoning, commercial or policy change (separate Founder decision); an endpoint would have to be invented; a safeguard, consent, approval or right would be weakened; a paid call, live message, deployment or outreach would be needed; Docker runners are unavailable; or a mandatory CI gate cannot be satisfied without bypass.

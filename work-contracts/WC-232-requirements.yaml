@@ -1,0 +1,151 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-232
+contract_path: work-contracts/WC-232-native-ai-customer-experience.md
+contract_digest: 1cf8994f0a453bdbb96bc881a82eaed9af95101aacfbbab22dbbe71245684422
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements after explicit Founder authorisation; the Founder accepts and merges
+  evidence_class: Consolidated Docker test log bound to the exact candidate commit (synthetic fixtures, no paid call); design and process rows carry recorded review evidence
+  initial_state: new
+  dependencies: See the story table and work package order in the contract
+  completion_rule: Complete only when every bound assertion in validation/evidence/wc232/registers/assertion-binding.csv has a recorded result at the candidate commit; a merge or a prototype never makes a row PASS
+  residual_risk: Design ratification, exact contract capture and counsel-dependent choices stay open until their named gate closes
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC232-R001
+    source: Charter G3, G5; D01, D09; M01; S01
+    observable_outcome: One relationship shell with an adaptive contextual panel and the direct-rights dock on desktop and mobile web, using the existing workspace layout preference
+    test_path_or_plan: web/__tests__ shell and layout tests plus journey pack; rows S01 in assertion-binding.csv
+  - <<: *defaults
+    requirement_id: WC232-R002
+    source: D13; S02; API06
+    observable_outcome: A profession-neutral renderer shows declarations from the existing outputs route, DiMaP is the public identity, the internal DMA designation is unchanged, an unknown declaration renders a truthful unavailable block
+    test_path_or_plan: web/__tests__ renderer tests with two-profession declaration fixtures
+    dependencies: WC232-R001
+  - <<: *defaults
+    requirement_id: WC232-R003
+    source: D03, D04; M02; J01; S03
+    observable_outcome: Free profiling starts without payment from the existing acquisition routes and observes public facts before asking
+    test_path_or_plan: web/__tests__ acquisition tests plus journey pack J01
+    dependencies: WC232-R001
+  - <<: *defaults
+    requirement_id: WC232-R004
+    source: D03, D05, D06; J03, J04; S04; API04, API05
+    observable_outcome: A hire before, during or after induction continues one induction without repeat, with explicit contract acceptance, payment reconciliation and a separate plan act, and no blanket carry-over
+    test_path_or_plan: web/__tests__ hire journey tests and tests/business-platform.Tests lineage projection tests if a projection is admitted
+    dependencies: WC232-R003
+  - <<: *defaults
+    requirement_id: WC232-R005
+    source: R01-I01 to I06; R03; J05; S05; API02, API03; EA01
+    observable_outcome: A natural request reaches the existing admitted planner without a mandatory skill selection, evidenced by message id, CE decision, exact mandate, reservation and a real planner turn; the legacy route stays until parity
+    test_path_or_plan: positive multi-capability fixture and negative fixtures per P01-fitment-disposition.md, written after EA-1 admits an ingress
+    initial_state: blocked
+    dependencies: EA-1 ruling recorded in the contract
+    residual_risk: Confirmed gap at HEAD; blocked until the Enterprise Architect admits an ingress or the Founder approves the smallest integration
+    result: BLOCKED
+  - <<: *defaults
+    requirement_id: WC232-R006
+    source: D12; M02-A09; COMP; S06; API13
+    observable_outcome: The composer has a send action, keyboard submission, microphone and attachments only where admitted, draft survival and recovery, and shows an unavailable affordance truthfully
+    test_path_or_plan: web/__tests__ composer matrix tests
+    dependencies: WC232-R001
+  - <<: *defaults
+    requirement_id: WC232-R007
+    source: D07, D08; J02; R04; S07
+    observable_outcome: The jigsaw shows tile purpose and status, selects the exact tile, animates an accepted contribution once, never completes on a clarification, and has a reduced-motion equivalent
+    test_path_or_plan: web/__tests__ puzzle state tests; contextual selection tests after R005
+    dependencies: WC232-R002
+  - <<: *defaults
+    requirement_id: WC232-R008
+    source: D05; R02; M03; S08; API06
+    observable_outcome: The profile and package fit come from the authoritative contract with no frontend scoring, negative facts never raise maturity, and no proactive downgrade is shown
+    test_path_or_plan: web/__tests__ profile tests with a negative-fact fixture
+    dependencies: WC232-R007
+  - <<: *defaults
+    requirement_id: WC232-R009
+    source: M04; BP04; S09; API07, API08
+    observable_outcome: Campaign brief, calendar and media are presented from the existing real-work and calendar contracts; a hint is not a slot; media access is checked
+    test_path_or_plan: web/__tests__ calendar and media tests
+    dependencies: WC232-R002
+  - <<: *defaults
+    requirement_id: WC232-R010
+    source: J06; R06; M04; S10; API07
+    observable_outcome: Feedback creates a version, a revision invalidates a stale approval, scope is exact and separate, and a receipt is bound to the digest
+    test_path_or_plan: web/__tests__ approval and scope tests; negative stale and out-of-scope cases
+    dependencies: WC232-R009
+  - <<: *defaults
+    requirement_id: WC232-R011
+    source: J07; R07; M05; S11; API09
+    observable_outcome: A meaningful standing outcome reaches the customer once, grounded and deduplicated; nothing is sent when nothing is meaningful; a revoke fences pending actions
+    test_path_or_plan: web and tests/business-platform.Tests projection tests; python slice for standing turns read-only
+    dependencies: WC232-R002
+  - <<: *defaults
+    requirement_id: WC232-R012
+    source: J08; R08; M05; S12; API10
+    observable_outcome: A correction is visible, an applied lesson is distinguished from measured improvement, and export and selective erasure work through the existing ledger routes, with a truthful unavailable state when the flag is off
+    test_path_or_plan: web/__tests__ learning tests; tests/business-platform.Tests Wc231 suites stay green
+    dependencies: WC232-R011
+  - <<: *defaults
+    requirement_id: WC232-R013
+    source: J09; P06; CSA-A01 to A06; S13; API11
+    observable_outcome: Stop, delegation, billing, termination and data rights are directly reachable without inference from the first slice, with strong authentication, and no commercial figure is computed in Web
+    test_path_or_plan: web/__tests__ rights tests plus authority negatives (denied membership, expired consent, stop and revoke race)
+  - <<: *defaults
+    requirement_id: WC232-R014
+    source: M06; J10; R05; P05; S14; API12
+    observable_outcome: WhatsApp carries the same exact subject, rejects a stale or foreign target, hands off to web in the same state, and uses professional media, list or Flow only where admitted, through the synthetic provider
+    test_path_or_plan: tests/business-platform.Tests WhatsApp renderer and continuity tests with a synthetic provider; journey pack
+    dependencies: WC232-R005, WC232-R007
+  - <<: *defaults
+    requirement_id: WC232-R015
+    source: D02; M07; R09; S15; API14
+    observable_outcome: Existing tokens, skins, themes and languages are preserved; locale reaches the conversation route; RTL, mobile keyboard, reduced motion, contrast and keyboard operation pass WCAG 2.2 AA manual checks on the core journeys
+    test_path_or_plan: web/__tests__ token and locale tests plus manual accessibility evidence
+  - <<: *defaults
+    requirement_id: WC232-R016
+    source: CSA-A07; AR-11; S16
+    observable_outcome: A redundant UI path is retired only after its parity row is PASS; safeguards and historical data are never deleted
+    test_path_or_plan: parity matrix over J01 to J10 and a retirement checklist
+    dependencies: WC232-R001 to WC232-R015
+  - <<: *defaults
+    requirement_id: WC232-R017
+    source: Brief section 3.3 and 3.5; API register required contract completion
+    observable_outcome: For each affected slice the method, path, schema, version, identity, authority, idempotency, state, errors and fixture are captured from generated contracts and source before its code; no endpoint is invented
+    test_path_or_plan: contract capture record per slice under validation/evidence/wc232/
+  - <<: *defaults
+    requirement_id: WC232-R018
+    source: CL05 admission gates; brief section 3.5
+    observable_outcome: Design ratification, EA-1, CSA-1, CBA-1 and CA-1 are answered with named owners and evidence before the affected slice starts; no sign-off is fabricated
+    test_path_or_plan: gate evidence table in the contract and linked records
+    initial_state: Founder-reserved
+    result: PLANNED
+  - <<: *defaults
+    requirement_id: WC232-R019
+    source: Brief section 3.4; CL01, CL05 registers
+    observable_outcome: All 15 decisions, 10 journeys, 172 parents, 547 assertions and 42 findings keep original IDs and are bound to a story, package, lane and evidence class; each carries a recorded result
+    test_path_or_plan: validation/evidence/wc232/registers/assertion-binding.csv and a count check in the consolidated run
+  - <<: *defaults
+    requirement_id: WC232-R020
+    source: Brief section 4
+    observable_outcome: All authorised stories are delivered on one branch in one pull request with logical commits and checkpoints; no per-story, stacked or partial pull request
+    test_path_or_plan: git history and pull request inspection at handoff
+  - <<: *defaults
+    requirement_id: WC232-R021
+    source: Brief sections 3.7 and 4
+    observable_outcome: The consolidated Docker suite runs once after all authorised stories with baseline failures, candidate SHA, image digests, commands and results recorded; mandatory CI is never bypassed
+    test_path_or_plan: scripts/validation_control run_web_test_gate.sh, run_dotnet_test_gate.sh, run_python_quality_gate.sh and the journey pack, in Docker
+    dependencies: WC232-R001 to WC232-R016
+  - <<: *defaults
+    requirement_id: WC232-R022
+    source: D15; CX-scope-control.md
+    observable_outcome: Delivery is additive and flagged with a rollback for each flag; the legacy path and historical data are preserved; no storage or lineage migration
+    test_path_or_plan: flag-off and rollback tests in the consolidated run
+  - <<: *defaults
+    requirement_id: WC232-R023
+    source: D15; brief section 5
+    observable_outcome: Existing capabilities are reused first, extensions are minimal and backward compatible, no paid call, deployment or outreach occurs, and an unavailable capability is shown as unavailable
+    test_path_or_plan: diff review against the non-goals plus unavailable-state tests
