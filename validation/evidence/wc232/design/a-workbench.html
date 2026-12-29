@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Specimen A · Refined workbench-led · DiMaP</title>
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* A: sections lead. Left navigation, large workbench, conversation as a persistent dock (right or bottom, existing dock preference). */
+.a-body{flex:1;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr) 390px}
+.a-body.dock-bottom{grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 330px}
+.a-body.dock-bottom .a-dock{grid-column:2;border-inline-start:0;border-top:1px solid var(--line)}
+.a-body.dock-bottom nav{grid-row:1/3}
+.a-nav{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:4px;border-inline-end:1px solid var(--line);background:var(--surface)}
+.a-nav .btn.nav{justify-content:space-between;width:100%;border-color:transparent;text-align:start}
+.a-nav .btn.nav.on{background:var(--color-bubble-own);border-color:var(--skin-accent-ink);font-weight:600}
+.a-main{overflow:auto;padding:22px;min-width:0}
+.a-dock{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;padding:12px;min-height:0;background:var(--surface)}
+.a-dock .thread{flex:1;min-height:0}
+.a-tab{display:none}.a-id{display:none}.is-mobile .a-id{display:flex;gap:6px;align-items:center}.is-mobile .a-logo{display:none}
+.is-mobile .a-body{display:flex;flex-direction:column}
+.is-mobile .a-nav{display:none}
+.is-mobile .a-main{flex:1;order:1;padding:14px}
+.is-mobile .a-dock{display:contents}
+.is-mobile .a-dock .dockhd{display:none}
+.is-mobile .a-dock .thread{display:none;order:2;flex:1;padding:10px}
+.is-mobile #composer-slot{order:3;padding:0 10px 6px;background:var(--surface);border-top:1px solid var(--line)}
+.is-mobile .a-body.chat-open .a-main{display:none}.is-mobile .a-body.chat-open .a-dock .thread{display:flex}
+.is-mobile .a-tab{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.a-tab button{flex:1;border:0;background:none;padding:8px 2px;min-height:48px;font-size:12px;display:flex;flex-direction:column;align-items:center}
+.a-tab button[aria-current=true]{color:var(--skin-accent-ink);font-weight:700}
+.is-mobile .more-sheet{position:absolute;inset:0 0 48px 0;background:var(--paper);z-index:30;overflow:auto;padding:14px}
+</style></head><body><div id="app"></div>
+<script src="shared/fixtures.js"></script><script src="shared/core.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+let more = false, dockBottom = false;
+const icon = { today: '☀', understanding: '🧩', profile: '📊', plan: '🗓', creative: '🎨', results: '📈', learning: '🎓', whatsapp: '💬', rights: '🛡' };
+const locked = v => ['plan', 'creative', 'results', 'learning'].includes(v) && W.state().emp !== 'employed';
+const navBtn = v => `<button class="btn nav ${W.state().view === v ? 'on' : ''}" data-go="${v}" ${W.state().view === v ? 'aria-current="page"' : ''}><span>${icon[v]} ${W.T(v)}</span>${locked(v) ? '<small>🔒</small>' : ''}</button>`;
+function nav() {
+  const S = W.state(), n = $('#a-nav'); if (!n) return;
+  n.innerHTML = `<div class="row" style="margin-bottom:8px"><div class="avatar">D</div><div><b>DiMaP</b><br><small>${W.F.persona.full}</small></div></div><div data-status class="row" style="margin-bottom:6px">${W.statusLine()}</div>${W.nav.filter(v => v !== 'rights').map(navBtn).join('')}<div class="sp"></div><button class="btn quiet" id="dockpref" style="font-size:12.5px">Dock: ${dockBottom ? 'bottom' : 'right'} (change)</button>${W.rightsDock()}`;
+  const dp = $('#dockpref'); if (dp) dp.onclick = () => { dockBottom = !dockBottom; $('.a-body').classList.toggle('dock-bottom', dockBottom); nav(); };
+  const t = $('#a-tab'); if (t) t.innerHTML = [['today', W.T('today')], ['understanding', W.T('understanding')], ['creative', W.T('creative')], ['chat', W.T('chat')], ['more', W.T('more')]].map(([v, l]) => `<button data-t="${v}" aria-current="${v === 'chat' ? $('.a-body').classList.contains('chat-open') : v === 'more' ? more : (!more && !$('.a-body').classList.contains('chat-open') && S.view === v)}"><span>${v === 'chat' ? '💬' : v === 'more' ? '☰' : icon[v]}</span>${l}</button>`).join('');
+  if (t) t.querySelectorAll('button').forEach(b => b.onclick = () => { const v = b.dataset.t; if (v === 'chat') { more = false; $('.a-body').classList.toggle('chat-open'); } else if (v === 'more') { more = !more; $('.a-body').classList.remove('chat-open'); } else { more = false; $('.a-body').classList.remove('chat-open'); W.go(v); } W.refresh(); });
+  const ms = $('#more'); if (ms) { ms.hidden = !more; ms.innerHTML = W.nav.map(navBtn).join('') + '<hr>' + W.rightsDock() + '<p class="sp"></p><button class="btn" data-go="home">⌂ ' + W.T('home') + '</button>'; }
+}
+W.boot({
+  id: 'a-workbench',
+  html: () => `<header class="topbar"><b class="a-logo" style="font-size:20px">waooaw.</b><button class="btn quiet" data-go="home" aria-label="${W.T('home')}">⌂<span class="a-logo"> ${W.T('home')}</span></button><span class="a-id"><b>DiMaP</b><span data-status class="row"></span></span><span class="sp"></span>${W.topbarTools()}</header>
+  <div class="a-body"><nav class="a-nav" id="a-nav" aria-label="Workbench sections"></nav><main class="a-main" id="outcome" tabindex="-1" aria-live="off"></main>
+  <aside class="a-dock" aria-label="Conversation with DiMaP"><div class="dockhd row"><div class="avatar">D</div><div><b>DiMaP</b><br><small>${W.F.persona.full}</small></div></div><div id="thread" class="thread" aria-live="polite"></div><div id="composer-slot"></div></aside></div>
+  <div class="a-tab" id="a-tab" role="navigation" aria-label="Primary"></div><div class="more-sheet" id="more" hidden></div>`,
+  onRefresh: nav,
+  onGo: () => { more = false; $('.a-body').classList.remove('chat-open'); nav(); const m = $('#outcome'); if (m) m.scrollTop = 0; },
+  onPoint: () => { const d = $('#draft'); if (d && !W.state().modal) d.focus(); },
+  onOpenProfessional: () => W.go('today')
+});
+</script></body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Specimen C · Adaptive professional hub · DiMaP</title>
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* C: a professional hub (identity, needs-you queue, outcomes, rights) with conversation and work whose emphasis adapts. */
+.c-body{flex:1;min-height:0;display:grid;grid-template-columns:272px 1fr 1fr}
+.c-body[data-emph=conversation]{grid-template-columns:272px 1.7fr .8fr}
+.c-body[data-emph=work]{grid-template-columns:272px .8fr 1.7fr}
+.c-hub{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;border-inline-end:1px solid var(--line);background:var(--surface);min-width:0}
+.c-chat{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;border-inline-end:1px solid var(--line)}
+.c-chat .thread{flex:1}
+.c-work{overflow:auto;padding:18px;min-width:0}
+.grid-out{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid-out .btn{flex-direction:column;align-items:flex-start;gap:0;min-height:56px;text-align:start}
+.grid-out .btn.on{background:var(--color-bubble-own);border-color:var(--skin-accent-ink)}
+.need{display:block;width:100%;text-align:start}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;min-height:36px}.seg button[aria-pressed=true]{background:var(--skin-accent);color:var(--skin-on-accent);font-weight:600}
+.c-seg{display:none}
+.is-mobile .c-body{display:flex;flex-direction:column}
+.is-mobile .c-hub{border:0;order:1;flex:1}.is-mobile .c-work{order:2;flex:1;padding:12px}.is-mobile .c-chat{display:contents}
+.is-mobile .c-chat .thread{order:3;flex:1;padding:10px}.is-mobile #composer-slot{order:4;padding:0 10px 6px;border-top:1px solid var(--line);background:var(--surface)}
+.is-mobile .c-body .c-hub,.is-mobile .c-body .c-work,.is-mobile .c-body .thread,.is-mobile .c-body #composer-slot{display:none}
+.is-mobile .c-body[data-seg=hub] .c-hub{display:flex}
+.is-mobile .c-body[data-seg=work] .c-work{display:block}.is-mobile .c-body[data-seg=work] #composer-slot{display:block}
+.is-mobile .c-body[data-seg=chat] .thread{display:flex}.is-mobile .c-body[data-seg=chat] #composer-slot{display:block}
+.is-mobile .c-seg{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.c-seg button{flex:1;border:0;background:none;min-height:48px}.c-seg button[aria-current=true]{color:var(--skin-accent-ink);font-weight:700}
+.is-mobile .emph{display:none}
+</style></head><body><div id="app"></div>
+<script src="shared/fixtures.js"></script><script src="shared/core.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+let emph = 'balanced', seg = 'hub', manual = false;
+const icon = { today: '☀', understanding: '🧩', profile: '📊', plan: '🗓', creative: '🎨', results: '📈', learning: '🎓', whatsapp: '💬' };
+const adaptive = { creative: 'work', plan: 'work', results: 'work', learning: 'work', profile: 'work', rights: 'work', understanding: 'balanced', today: 'balanced', whatsapp: 'work', hire: 'work', home: 'balanced' };
+function hub() {
+  const S = W.state(), h = $('#c-hub'); if (!h) return;
+  const lockedV = v => ['plan', 'creative', 'results', 'learning'].includes(v) && S.emp !== 'employed';
+  const need = W.attention();
+  h.innerHTML = `<div class="card"><div class="row"><div class="avatar">D</div><div><b>DiMaP</b><br><small>${W.F.persona.full}</small></div></div><p class="muted" style="margin:8px 0 4px">${W.F.business}</p><div data-status class="row">${W.statusLine()}</div></div>
+  <div><span class="label">Needs you</span>${need.length ? need.map(a => `<button class="btn need" style="margin-top:4px" data-go="${a.view}">${a.label} →</button>`).join('') : '<p class="muted">Nothing needs you right now.</p>'}</div>
+  <div><span class="label">Outcomes</span><div class="grid-out" style="margin-top:4px">${Object.keys(icon).map(v => `<button class="btn ${S.view === v ? 'on' : ''}" data-go="${v}"><span>${icon[v]} ${W.T(v)}</span>${lockedV(v) ? '<small>🔒 after hire</small>' : ''}</button>`).join('')}</div></div>
+  <div class="sp"></div>${W.rightsDock()}`;
+}
+function seg_() {
+  const b = $('.c-body'); if (!b) return;
+  b.dataset.emph = emph; b.dataset.seg = seg;
+  $$('[data-emph-b]').forEach(x => x.setAttribute('aria-pressed', x.dataset.emphB === emph));
+  const t = $('#c-seg'); if (t) t.innerHTML = [['hub', W.T('hub'), '🏠'], ['chat', W.T('chat'), '💬'], ['work', W.T('work'), '🧩']].map(([v, l, i]) => `<button data-s="${v}" aria-current="${seg === v}"><span>${i}</span><br>${l}</button>`).join('');
+  if (t) t.querySelectorAll('button').forEach(x => x.onclick = () => { seg = x.dataset.s; seg_(); });
+}
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+W.boot({
+  id: 'c-hub',
+  html: () => `<header class="topbar"><b style="font-size:20px">waooaw.</b><button class="btn quiet" data-go="home">⌂ ${W.T('home')}</button><span class="sp"></span><div class="seg emph" role="group" aria-label="Emphasis">${[['conversation', W.T('chat')], ['balanced', 'Balanced'], ['work', W.T('work')]].map(([v, l]) => `<button data-emph-b="${v}" aria-pressed="false">${l}</button>`).join('')}</div>${W.topbarTools()}</header>
+  <div class="c-body" data-emph="balanced" data-seg="hub"><aside class="c-hub" id="c-hub" aria-label="Professional hub"></aside>
+  <section class="c-chat" aria-label="Conversation with DiMaP"><div id="thread" class="thread" aria-live="polite"></div><div id="composer-slot"></div></section>
+  <main class="c-work" id="outcome" aria-label="Contextual work"></main></div><div class="c-seg" id="c-seg" role="navigation" aria-label="Primary"></div>`,
+  onBoot: () => {
+    document.querySelectorAll('[data-emph-b]').forEach(b => b.onclick = () => { emph = b.dataset.emphB; manual = true; W.state().why = null; W.refresh(); });
+    if (new URLSearchParams(location.search).get('view')) seg = 'work';
+    W.refresh();
+  },
+  onRefresh: () => { hub(); seg_(); },
+  onGo: (v, o) => {
+    seg = 'work';
+    const S = W.state(), target = adaptive[v] || 'balanced';
+    if (!manual && target !== emph && v !== 'home') { emph = target; S.why = 'you chose ' + W.T(v) + ', so Work is given more room (change emphasis at the top any time)'; }
+    else if (manual) S.why = null;
+    W.refresh();
+  },
+  onPick: () => { },
+  onPoint: () => { const d = $('#draft'); if (!document.querySelector('.app-shell').classList.contains('is-mobile') && d && !W.state().modal) d.focus(); },
+  onOpenProfessional: () => { seg = 'hub'; W.go('today'); seg = 'hub'; seg_(); }
+});
+</script></body></html>

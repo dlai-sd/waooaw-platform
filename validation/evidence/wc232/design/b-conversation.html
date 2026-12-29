@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Specimen B · Conversation-led contextual work · DiMaP</title>
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* B: the conversation leads. Work appears as inline cards and opens in a contextual side panel (sheet on mobile). */
+.b-body{flex:1;min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr);position:relative}
+.b-body.open{grid-template-columns:64px minmax(0,1fr) minmax(380px,520px)}
+.b-body.full{grid-template-columns:64px minmax(0,1fr)}
+.b-rail{display:flex;flex-direction:column;gap:6px;align-items:center;padding:10px 4px;border-inline-end:1px solid var(--line);background:var(--surface)}
+.b-rail .btn{width:48px;min-height:48px;padding:0;justify-content:center;font-size:18px}
+.b-chat{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px;max-width:900px;margin:0 auto;width:100%}
+.b-chat .thread{flex:1}
+.b-side{border-inline-start:1px solid var(--line);background:var(--surface);overflow:auto;padding:16px;min-width:0}
+.b-side .sidehd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.b-body.full .b-chat{display:none}.b-body.full .b-side{border:0;background:transparent}
+.suggest{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.menu{position:absolute;inset-inline-start:12px;top:54px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:var(--skin-r-m);box-shadow:var(--shadow);padding:8px;min-width:220px}
+.menu .btn{width:100%;justify-content:space-between;border-color:transparent}
+.is-mobile .b-body,.is-mobile .b-body.open{display:flex;flex-direction:column}
+.is-mobile .b-rail{display:none}
+.is-mobile .b-chat{padding:8px 10px;flex:1}
+.is-mobile .b-side{position:absolute;inset:0;z-index:20;background:var(--paper);border:0}
+.is-mobile .b-body:not(.open):not(.full) .b-side{display:none}
+.b-body:not(.open):not(.full) .b-side{display:none}
+</style></head><body><div id="app"></div>
+<script src="shared/fixtures.js"></script><script src="shared/core.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+let open = false, menu = false;
+const icon = { today: '☀', understanding: '🧩', profile: '📊', plan: '🗓', creative: '🎨', results: '📈', learning: '🎓', whatsapp: '💬', rights: '🛡' };
+function suggestions() {
+  const S = W.state();
+  const s = S.emp === 'visitor' ? [['Start free profiling', 'start'], ['How does hiring work?', 'hire']] : S.emp === 'profiling' ? [['Continue profiling', 'understanding'], ['Show my profile', 'profile'], ['Hire DiMaP', 'hire']] : [['Review creative', 'creative'], ['Show results', 'results'], ['This week’s plan', 'plan'], ['What have you learned?', 'learning'], ['My data', 'rights']];
+  return s.map(([l, v]) => v === 'start' ? `<button class="btn" data-act="start-free">${l}</button>` : `<button class="btn" data-go="${v}">${l}</button>`).join('');
+}
+function layout() {
+  const S = W.state(), b = $('.b-body'); if (!b) return;
+  const full = S.view === 'home';
+  b.classList.toggle('open', open && !full); b.classList.toggle('full', full);
+  const sg = $('#suggest'); if (sg) sg.innerHTML = suggestions();
+  const m = $('#b-menu'); if (m) { m.hidden = !menu; m.innerHTML = W.nav.map(v => `<button class="btn" data-go="${v}">${icon[v]} ${W.T(v)}${['plan', 'creative', 'results', 'learning'].includes(v) && S.emp !== 'employed' ? ' 🔒' : ''}</button>`).join('') + '<button class="btn" data-go="home">⌂ ' + W.T('home') + '</button>'; }
+  const t = $('#b-title'); if (t) t.textContent = full ? W.T('home') : W.T(S.view) || S.view;
+  const hd = $('[data-status]'); if (hd) hd.innerHTML = W.statusLine();
+}
+W.boot({
+  id: 'b-conversation', inlineCards: true,
+  html: () => `<header class="topbar"><button class="btn" id="b-menubtn" aria-haspopup="true" aria-expanded="false">☰ Work ▾</button><div class="avatar" style="width:34px;height:34px">D</div><div><b>DiMaP</b><br><small>${W.F.persona.full}</small></div><div data-status class="row"></div><span class="sp"></span><button class="btn" data-go="rights" aria-label="${W.T('rights')}">🛡 ${W.T('rights')}</button><button class="btn stop" data-act="stop" aria-label="${W.T('stop')}">${W.IC.stop}</button>${W.topbarTools()}</header>
+  <div class="b-body"><nav class="b-rail" aria-label="Primary"><button class="btn" data-go="home" aria-label="${W.T('home')}">⌂</button><button class="btn" data-act="close-side" aria-label="${W.T('chat')}">💬</button><button class="btn" data-go="rights" aria-label="${W.T('rights')}">🛡</button></nav>
+  <section class="b-chat" aria-label="Conversation with DiMaP"><div id="thread" class="thread" aria-live="polite"></div><div class="suggest" id="suggest"></div><div id="composer-slot"></div></section>
+  <aside class="b-side" aria-label="Contextual work"><div class="sidehd"><button class="btn" data-act="close-side">← ${W.T('chat')}</button><b id="b-title"></b></div><div id="outcome"></div></aside></div><div class="menu" id="b-menu" hidden></div>`,
+  outcomeHidden: () => false,
+  onBoot: () => {
+    const S = W.state(); open = !!new URLSearchParams(location.search).get('view') || S.view === 'home';
+    $('#b-menubtn').onclick = () => { menu = !menu; $('#b-menubtn').setAttribute('aria-expanded', menu); layout(); };
+    document.addEventListener('click', e => { if (e.target.closest('[data-act=close-side]')) { open = false; layout(); } });
+    layout();
+  },
+  onRefresh: layout,
+  onGo: (v) => { open = true; menu = false; if ($('#b-menubtn')) $('#b-menubtn').setAttribute('aria-expanded', 'false'); layout(); },
+  onPick: () => { if (document.querySelector('.app-shell').classList.contains('is-mobile')) { open = false; layout(); } },
+  onPoint: () => { const d = $('#draft'); if (document.querySelector('.app-shell').classList.contains('is-mobile')) { open = false; layout(); } if (d && !W.state().modal) d.focus(); },
+  onOpenProfessional: () => { open = false; W.go('today'); open = false; layout(); }
+});
+</script></body></html>

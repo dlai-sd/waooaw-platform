@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-232
 contract_path: work-contracts/WC-232-native-ai-customer-experience.md
-contract_digest: 1cf8994f0a453bdbb96bc881a82eaed9af95101aacfbbab22dbbe71245684422
+contract_digest: caedc3d2d6983ee8206b8a56248155c1e63b20f6ed7f84a9838abef141f1daa0
 implementation_scope: true
 result: PLANNED
 
@@ -10,7 +10,7 @@ requirement_defaults: &defaults
   evidence_class: Consolidated Docker test log bound to the exact candidate commit (synthetic fixtures, no paid call); design and process rows carry recorded review evidence
   initial_state: new
   dependencies: See the story table and work package order in the contract
-  completion_rule: Complete only when every bound assertion in validation/evidence/wc232/registers/assertion-binding.csv has a recorded result at the candidate commit; a merge or a prototype never makes a row PASS
+  completion_rule: Complete only when the requirement is PASS at the exact candidate commit with every bound assertion in validation/evidence/wc232/registers/assertion-binding.csv recorded. BLOCKED and FOUNDER_RESERVED are truthful reporting states, not completion; they prevent completion of the contract unless the Founder explicitly waives the row in writing and the waiver is recorded in the row. A merge or a prototype never makes a row PASS
   residual_risk: Design ratification, exact contract capture and counsel-dependent choices stay open until their named gate closes
   result: PLANNED
 
@@ -41,12 +41,12 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R005
     source: R01-I01 to I06; R03; J05; S05; API02, API03; EA01
-    observable_outcome: A natural request reaches the existing admitted planner without a mandatory skill selection, evidenced by message id, CE decision, exact mandate, reservation and a real planner turn; the legacy route stays until parity
-    test_path_or_plan: positive multi-capability fixture and negative fixtures per P01-fitment-disposition.md, written after EA-1 admits an ingress
-    initial_state: blocked
-    dependencies: EA-1 ruling recorded in the contract
-    residual_risk: Confirmed gap at HEAD; blocked until the Enterprise Architect admits an ingress or the Founder approves the smallest integration
-    result: BLOCKED
+    observable_outcome: A natural request reaches the existing governed professional intelligence through its intended admitted entry without a mandatory skill selection, evidenced by message id, CE decision, admitted entry, reservation and a real planner turn (not a fallback reply). The legacy route is only a safety and migration mechanism and never satisfies this requirement
+    test_path_or_plan: positive multi-capability fixture and negative fixtures per P01-fitment-disposition.md, written after the EA-1 determination fixes the entry contract; AI-native rule 2 is demonstrated only by this fixture's PASS
+    initial_state: new
+    dependencies: WC232-R001; EA-1 Option A (neutral route calls ResolveChannelSkillAsync) and its gates G1 and G2
+    residual_risk: If G1 fails (a non-anchor intent cannot run with sound authority) this becomes a Founder D15 decision; the loop must be on (G2) or the existing SELECTION_REQUIRED applies and intent-first is not claimed
+    result: PLANNED
   - <<: *defaults
     requirement_id: WC232-R006
     source: D12; M02-A09; COMP; S06; API13
@@ -108,8 +108,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R016
     source: CSA-A07; AR-11; S16
-    observable_outcome: A redundant UI path is retired only after its parity row is PASS; safeguards and historical data are never deleted
-    test_path_or_plan: parity matrix over J01 to J10 and a retirement checklist
+    observable_outcome: Retirement controls are implemented and unit-tested before qualification but stay inactive; retirement is activated only after integrated parity is demonstrated PASS in the consolidated run, and a redundant UI path is retired only for a parity-PASS path; safeguards and historical data are never deleted
+    test_path_or_plan: parity matrix over J01 to J10 in the consolidated run, then activation and a final regression; retirement checklist
     dependencies: WC232-R001 to WC232-R015
   - <<: *defaults
     requirement_id: WC232-R017
@@ -126,7 +126,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R019
     source: Brief section 3.4; CL01, CL05 registers
-    observable_outcome: All 15 decisions, 10 journeys, 172 parents, 547 assertions and 42 findings keep original IDs and are bound to a story, package, lane and evidence class; each carries a recorded result
+    observable_outcome: All 15 decisions, 10 journeys, 172 parents, 547 assertions and 42 findings keep original IDs and are bound to a story, package, lane and evidence class; CSA has established semantic completeness and atomic acceptance by reading meaning, not length or punctuation; each carries a recorded result
     test_path_or_plan: validation/evidence/wc232/registers/assertion-binding.csv and a count check in the consolidated run
   - <<: *defaults
     requirement_id: WC232-R020
@@ -136,7 +136,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R021
     source: Brief sections 3.7 and 4
-    observable_outcome: The consolidated Docker suite runs once after all authorised stories with baseline failures, candidate SHA, image digests, commands and results recorded; mandatory CI is never bypassed
+    observable_outcome: The Docker baseline and the candidate run happen once, in the consolidated testing phase after every authorised story is implemented (none per story; only a demonstrated blocking dependency is an exception), with baseline failures, candidate SHA, image digests, commands and results recorded; mandatory CI is never bypassed
     test_path_or_plan: scripts/validation_control run_web_test_gate.sh, run_dotnet_test_gate.sh, run_python_quality_gate.sh and the journey pack, in Docker
     dependencies: WC232-R001 to WC232-R016
   - <<: *defaults
