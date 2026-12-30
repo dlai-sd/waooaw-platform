@@ -530,3 +530,31 @@ def test_quality_scripts_still_contains_every_test_of_the_state_and_settings_gat
         for token in _tests_in(command_name):
             assert token in scripts, f"{token} was removed from quality:scripts"
     assert "tests/pipeline/test_goal006_deployment_inputs.py" in scripts
+
+
+# ── release qualification: the lane scope is decided before any runner is resolved or pulled (WC233-R038) ──────
+
+
+def test_release_lane_scope_is_decided_by_the_plan_before_the_job_resolves_or_pulls_a_runner() -> None:
+    ci = yaml.safe_load((ROOT / ".github/workflows/ci.yaml").read_text(encoding="utf-8"))
+    job = ci["jobs"]["release-qualification"]
+    assert "validation-plan" in job["needs"]
+    assert "release_lanes != '[]'" in job["if"], "a release with no applicable lane must skip the whole job, pulls included"
+    pulls = [step for step in job["steps"] if step.get("uses") == "./.github/actions/use-validation-runner"]
+    assert len(pulls) == 2
+    for pull in pulls:
+        assert "needs.validation-plan.outputs.release_" in pull["if"], (
+            "a runner is pulled only when the plan says a lane needs it"
+        )
+    steps = [step.get("name", "") for step in job["steps"]]
+    assert steps.index("Execute catalog release qualification") > max(steps.index(step.get("name", "")) for step in pulls)
+
+
+def test_the_plan_requires_the_azure_runner_only_for_the_azure_lane_and_the_full_runner_only_for_the_others() -> None:
+    plan = (ROOT / ".github/workflows/validation-plan.yaml").read_text(encoding="utf-8")
+    assert "release_azure_runner_required=$RELEASE_RUN_AZURE" in plan
+    assert '"$RELEASE_RUN_TESTS" == true || "$RELEASE_RUN_POSTGRES" == true || "$RELEASE_RUN_SIMULATOR" == true' in plan
+
+
+def test_a_codeql_configuration_change_broadens_to_the_full_analysis() -> None:
+    assert is_full(classify_paths(POLICY, [".github/codeql/codeql-config.yml"], base_sha=BASE, head_sha=HEAD))

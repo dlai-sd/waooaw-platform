@@ -358,7 +358,11 @@ def test_csharp_codeql_is_buildless_without_reducing_query_coverage() -> None:
     assert sast["strategy"]["matrix"]["language"] == ["csharp", "python", "javascript"]
     init = next(step for step in sast["steps"] if step.get("uses") == "github/codeql-action/init@v4")
     assert init["with"]["build-mode"] == "none"
-    assert init["with"]["queries"] == "security-and-quality"
+    assert init["with"]["config-file"] == "./.github/codeql/codeql-config.yml"
+    assert "queries" not in init["with"], "the query suite lives in the one version-controlled configuration"
+    config = yaml.safe_load((ROOT / ".github/codeql/codeql-config.yml").read_text(encoding="utf-8"))
+    assert config["queries"] == [{"uses": "security-and-quality"}]
+    assert not {"paths-ignore", "paths", "query-filters"} & set(config), "D5: no security exclusions are authorised"
     assert "github/codeql-action/autobuild" not in rendered
 
 
