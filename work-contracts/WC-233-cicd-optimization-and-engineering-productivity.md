@@ -13,7 +13,7 @@
 | Process control | `validation/process-control.yaml` r025-5bbcd14ee053 |
 | Non-negotiable constraint | **`.github/workflows/deploy.yaml` is a protected architectural boundary** and the sole deployment mechanism for Demo, UAT and Production. WC-233 does not modify it, and does not indirectly alter deployment behaviour through the deployment engine, `scripts/goal006_*`, `infrastructure/`, environment configuration or deployment authorisation controls. Baseline digest of `deploy.yaml`: `34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d`, recorded with the other protected digests in `validation/evidence/wc233/protected-deployment-boundary.json` and verified by `scripts/ci_metrics/protected_boundary.py verify` at every work package and at closure. Deployment performance is assessed read-only (`validation/evidence/wc233/deployment-assessment.md`) and any optimisation needs a separate Work Contract and Founder authorisation (section 4) |
 | Founder decisions | 30 December 2026: D1 approved; D2 read-only access in principle; D3 direction accepted, amendment not ratified; D4 no mandatory local CodeQL; D5 no exclusions; D6 process-control refresh inside WC-233 if governance permits; D7 conditional Demo deployment through `deploy.yaml`; D8 no spend. Section 11 records each |
-| Ledger | `work-contracts/WC-233-requirements.yaml` (`WC233-R001` to `WC233-R037`) |
+| Ledger | `work-contracts/WC-233-requirements.yaml` (`WC233-R001` to `WC233-R038`; R038 added under S06 on Founder approval of G1, 30 December 2026) |
 | Implementing office | Platform IT Expert, after explicit Founder authorisation in the session that implements |
 
 ## Outcome
@@ -157,6 +157,14 @@ Local half: the existing preflight stays first. Hosted half: a new `admission` j
 
 ### S04 One hosted plan, affected fan-out, status aggregation (P1, WP2)
 
+**Impact classification, path level and configuration-key level (Founder direction, 30 December 2026).** Unknown impact stays conservative: an unclassified path or key broadens validation, and
+that never changes. A rule is added only after its consumers are proven by search (Dockerfile `COPY`, test fixtures, build and deploy scripts, runtime readers) and after a test proves the rule fails closed.
+(a) **Path level:** classify the four paths found on PR #771 (`ARCHITECTURE.md`, `knowledge/index.md`, `infrastructure/platform-settings/**`, `tests/pipeline/**`) and any further path the S01 inventory proves.
+(b) **Key level:** for a structured configuration file (`infrastructure/platform-settings/demo.json` and its siblings) a catalog `config_dependencies` section maps each JSON key path to the gates and components that
+consume it (for example the two WC-232 switches to the feature-settings Terraform test, the pipeline test that pins them and the deployment-input tests). The planner diffs the file's keys, not the file: a changed key selects
+the gates mapped to that key, a **key with no mapping selects everything**, an added or removed key is treated as a change to every consumer of its parent, and a test requires every key present in every settings file to be mapped
+or explicitly marked unknown. Key mappings are derived from the real readers, never from names. A file that cannot be parsed, or a diff that touches the structure (not only values), broadens.
+
 Fold Code Quality's PR jobs into the one plan and one runner resolution of `ci.yaml`, preserving job names and the no-run-on-`main` behaviour (N05). `code-quality.yaml` shrinks to the weekly full run and reuses the same plan. Plan and static preflight run in parallel; runner supply is limited to the runners the plan names. A single aggregator job reports the required status; a legitimately inapplicable path still reports (no stranded required check). Concurrency cancellation stays. Exit: AC13, AC15. Not switched until D2 gives the required check names.
 
 ### S05 Fingerprints, trusted candidate, exact-digest scan, attestation, promotion (P0, WP3)
@@ -207,6 +215,19 @@ verification (`gh attestation verify` on the manifest and every `oci://` image) 
 | Negative | Missing or unverifiable attestation, failed or stale scan, fingerprint mismatch, wrong member, tampered manifest: fail closed or rebuild with a recorded reason |
 | Compatibility | `test_wc233_deploy_interface.py`, the four `goal006` suites and `protected_boundary.py verify` pass; the manifest validates under `goal006_registry_manifest.py` unchanged |
 | Closing Demo | Container Apps latest revision names for the seven members recorded before and after the authorised Demo qualification, so the real effect on revision creation is measured, not assumed |
+
+**R038. Release qualification optimisation (Founder approval G1, 30 December 2026).** `release-qualification` is the longest job of the `main` CI run (517 s on run 52699790174: runner
+resolution 76 s, preflight 17 s, then seven parallel lanes, the Azure lane at 378 s deciding the job). Mandatory outcomes, evidence in `validation/evidence/wc233/critical-path-evaluation.md` section 4:
+
+| Outcome | Rule |
+|---|---|
+| Scope before runners | The change scope (`qualification_change_scope.py`) is evaluated first; the full and Azure runners are resolved or pulled only for lanes the scope selects. A shared path or an empty change list still selects every lane (fail closed) |
+| Profile the Azure lane | The 378 s lane (`scripts/run_goal006_local_azure_verification.sh`) is profiled step by step from existing logs and one instrumented run; its internal bottlenecks are named with seconds before any change |
+| No redundant execution or set-up | Repeated image resolution, builds and environment set-up across lanes and across the preflight are removed; contention and parallelism (Docker daemon, PostgreSQL, 4 vCPU) are evaluated from measured evidence, not assumed |
+| Component evidence and composition | Independently qualified immutable component evidence bound to the S05 fingerprint, plus an exact-seven release composition verification (seven digests, manifest schema, attestations, interface contracts) that runs on every release; platform lanes stay scoped by their existing patterns and stay on every `main` push until V7 is ratified |
+| Before and after | Critical path, compute (job-minutes) and reliability (failures and retries, counted separately) are reported before and after, with median, p90 and sample size |
+
+Nothing here narrows `main` qualification, lowers a threshold or touches the deployment boundary.
 
 Exit: AC06, AC10 to AC12. D3 decides whether `main` may reuse hosted PR test evidence on an identical merge tree.
 
@@ -342,7 +363,7 @@ at qualification. Nothing is PASS without exact-head evidence.
 | F01, F02, N08 | S02 | WC233-R002, R012, R013, R019, R023 |
 | F03, F04, N05 | S03, S04 | WC233-R003, R004, R011, R023, R025 |
 | F05, F07 | S05 | WC233-R005, R014, R015, R017, R018, R019 |
-| F06, N02, N03, N09 | S06 | WC233-R006, R016, R021, R022 |
+| F06, N02, N03, N09 | S06 | WC233-R006, R016, R021, R022, R038 |
 | F08, N01 | S07 | WC233-R007, R020, R021 |
 | N04 | S08 | WC233-R008, R022, R035 |
 | N06, N07 | S09 | WC233-R009, R024, R025, R036 |
@@ -390,7 +411,8 @@ at qualification. Nothing is PASS without exact-head evidence.
 | WC233-R034 | `deploy.yaml` protected boundary: baseline digest recorded and verified unchanged at every work package and at closure, with the deployment engine, `scripts/goal006_*` and `infrastructure/` digests; upstream and downstream interface characterised and pinned by tests that pass on unchanged `main` before any workflow change |
 | WC233-R035 | Mandatory closure: successful Demo qualification exclusively through the existing `deploy.yaml`, only after PR qualification, Founder merge, successful `main` CI and verified release attestation; UAT and Production untouched |
 | WC233-R036 | Staged rollout, known-good workflow and manifest rollback path rehearsed in authorised non-production scope, with no governance disabled |
-| WC233-R037 | Benchmark dataset (at least 10 routine observations, median and p90, cold and warm, queue and active, failures separate), AC ledger, current and target DAGs and final performance report |
+| WC233-R037 | Benchmark dataset (at least 10 routine observations, median and p90, cold and warm, queue and active, failures separate), AC ledger, current and target DAGs and final performance report; cost reported as wall clock, job-minutes, registry transfer and cache traffic (hosted minutes are not billed while the repository is public) |
+| WC233-R038 | S06 release qualification optimisation: qualification scope evaluated before any validation runner is resolved or pulled; the 378 s Azure lane profiled with its internal bottlenecks named; redundant execution and set-up removed and contention and parallelism evaluated from measurement; independently qualified immutable component evidence plus exact-seven release composition verification; before and after critical path, compute and reliability reported; no narrowing of `main` qualification before V7 ratification |
 
 ## AI-Native Conformance
 
@@ -456,7 +478,7 @@ from the repository inputs; a matching tag alone is never trusted.
 
 ## Definition Of Done
 
-Every requirement `WC233-R001` to `R037` is PASS at the exact candidate commit with named evidence (test id, run URL, measurement, artifact),
+Every requirement `WC233-R001` to `R038` is PASS at the exact candidate commit with named evidence (test id, run URL, measurement, artifact),
 the consolidated Docker run and the hosted run are green, the benchmark meets the section 7 budgets or the Founder records an exception, no
 superseded path or instruction remains (retirement ledger), `deploy.yaml` and the protected boundary are digest-identical to the baseline, the separate
 deployment assessment is delivered, the optimised `main` CI produces a valid signed exact-seven manifest, Demo is deployed through the unchanged

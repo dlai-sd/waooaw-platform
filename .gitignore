@@ -41,6 +41,7 @@ test-results/pr-body*
 # Runs already referenced by work-contract ledgers stay tracked; only new runs are ignored.
 test-results/wc104/local-plans/
 test-results/wc109/runs/
+test-results/wc106/
 
 # ─── OS / editor ─────────────────────────────────────────────────────────────
 .DS_Store

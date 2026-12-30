@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: c9280489c39c0297ee0d28eabb12b1e19c8878fa3e04df829e9fd1ea0ea77890
+contract_digest: 078e6e86322d89c8aa85cf9eda3a6c2aff208ac8bb15a9f5ffa142b4aaa480b9
 implementation_scope: true
 result: PLANNED
 
@@ -240,3 +240,10 @@ requirements:
     observable_outcome: Benchmark dataset (at least 10 routine observations, median and p90, cold and warm, queue and active, failures separate), AC ledger, current and target DAGs, gate inventory, removed-paths list and final performance report
     test_path_or_plan: validation/evidence/wc233 dataset and final report, scenarios of handover section 6 and the S10 scenarios
     dependencies: WC233-R001
+  - <<: *defaults
+    requirement_id: WC233-R038
+    source: Founder approval of G1, 30 December 2026; contract S06; critical-path-evaluation.md section 4
+    observable_outcome: "Release qualification scope is evaluated before any validation runner is resolved or pulled; the 378 s Azure lane is profiled and its bottlenecks named; redundant execution and set-up are removed and contention and parallelism evaluated from measurement; independently qualified immutable component evidence and exact-seven release composition verification exist; before and after critical path, compute and reliability are reported; main qualification is not narrowed before V7 ratification"
+    test_path_or_plan: tests/pipeline scope-before-runner test over run_release_qualification.sh and the workflow, Azure lane profile in validation/evidence/wc233, composition verification tests with the four goal006 suites, hosted main run before and after
+    dependencies: WC233-R005, WC233-R006, WC233-R034
+    residual_risk: V7 is unratified, so platform lanes stay on every main push; the saving is bounded to runner set-up, lane internals and a cheaper composition check
