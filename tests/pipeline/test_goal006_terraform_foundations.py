@@ -1332,7 +1332,8 @@ def test_whatsapp_tls_rejects_non_demo_hostname_before_cloud_use() -> None:
 def test_release_attestation_has_one_bounded_fail_closed_retry() -> None:
     workflow = (REPO_ROOT / ".github/workflows/ci.yaml").read_text(encoding="utf-8")
 
-    assert workflow.count("uses: actions/attest-build-provenance@v2") == 4
+    # service primary and retry, runner images, the release manifest, and the pull request gate evidence (WC-233 V7)
+    assert workflow.count("uses: actions/attest-build-provenance@v2") == 5
     assert "id: image-attestation-primary" in workflow
     assert "id: image-attestation-retry" in workflow
     assert "continue-on-error: true" in workflow
