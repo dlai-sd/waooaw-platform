@@ -51,13 +51,20 @@ public sealed class Wc232S14ChannelParityTests
             clock
         );
 
-    private static ExperienceBlock Block(string type, object data, params ExperienceFallbackBlock[] fallback) =>
+    private static ExperienceBlock Block(
+        string type,
+        object data,
+        params ExperienceFallbackBlock[] fallback
+    ) =>
         new(
             $"{type.ToLowerInvariant()}-1",
             type,
             1,
             "CUSTOMER",
-            JsonSerializer.SerializeToElement(data, new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+            JsonSerializer.SerializeToElement(
+                data,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            ),
             fallback
         );
 
@@ -66,7 +73,12 @@ public sealed class Wc232S14ChannelParityTests
     public async Task HandoffUrlCarriesOnlyTheRelationshipAndAnOpaqueReference()
     {
         var service = Handoffs(new Clock(Start));
-        var handoff = await service.CreateAsync(Context(), "WEB_WORKBENCH", null, CancellationToken.None);
+        var handoff = await service.CreateAsync(
+            Context(),
+            "WEB_WORKBENCH",
+            null,
+            CancellationToken.None
+        );
         var uri = new Uri(service.UrlFor(handoff, Relationship)!);
 
         Assert.Equal($"/relationships/{Relationship:D}", uri.AbsolutePath);
@@ -84,10 +96,21 @@ public sealed class Wc232S14ChannelParityTests
     {
         var clock = new Clock(Start);
         var service = Handoffs(clock);
-        var handoff = await service.CreateAsync(Context(), "WEB_WORKBENCH", null, CancellationToken.None);
+        var handoff = await service.CreateAsync(
+            Context(),
+            "WEB_WORKBENCH",
+            null,
+            CancellationToken.None
+        );
 
         Assert.Null(
-            await service.TryConsumeAsync(handoff.DestinationRef, Tenant, Relationship, Other, CancellationToken.None)
+            await service.TryConsumeAsync(
+                handoff.DestinationRef,
+                Tenant,
+                Relationship,
+                Other,
+                CancellationToken.None
+            )
         );
         Assert.Null(
             await service.TryConsumeAsync(
@@ -99,16 +122,39 @@ public sealed class Wc232S14ChannelParityTests
             )
         );
         Assert.NotNull(
-            await service.TryConsumeAsync(handoff.DestinationRef, Tenant, Relationship, Owner, CancellationToken.None)
+            await service.TryConsumeAsync(
+                handoff.DestinationRef,
+                Tenant,
+                Relationship,
+                Owner,
+                CancellationToken.None
+            )
         );
         Assert.Null(
-            await service.TryConsumeAsync(handoff.DestinationRef, Tenant, Relationship, Owner, CancellationToken.None)
+            await service.TryConsumeAsync(
+                handoff.DestinationRef,
+                Tenant,
+                Relationship,
+                Owner,
+                CancellationToken.None
+            )
         );
 
-        var late = await service.CreateAsync(Context(), "WEB_WORKBENCH", null, CancellationToken.None);
+        var late = await service.CreateAsync(
+            Context(),
+            "WEB_WORKBENCH",
+            null,
+            CancellationToken.None
+        );
         clock.Now = late.ExpiresAt.AddSeconds(1);
         Assert.Null(
-            await service.TryConsumeAsync(late.DestinationRef, Tenant, Relationship, Owner, CancellationToken.None)
+            await service.TryConsumeAsync(
+                late.DestinationRef,
+                Tenant,
+                Relationship,
+                Owner,
+                CancellationToken.None
+            )
         );
     }
 
@@ -166,7 +212,13 @@ public sealed class Wc232S14ChannelParityTests
     public void OutsideTheWindowIsProactiveAndAnUnseenCustomerIsOutside()
     {
         var now = Start;
-        Assert.Equal(WhatsAppMessageClass.Reply, WhatsAppMessageClassifier.Classify(now.AddHours(-2), now));
-        Assert.Equal(WhatsAppMessageClass.ProactiveCounted, WhatsAppMessageClassifier.Classify(now.AddHours(-30), now));
+        Assert.Equal(
+            WhatsAppMessageClass.Reply,
+            WhatsAppMessageClassifier.Classify(now.AddHours(-2), now)
+        );
+        Assert.Equal(
+            WhatsAppMessageClass.ProactiveCounted,
+            WhatsAppMessageClassifier.Classify(now.AddHours(-30), now)
+        );
     }
 }

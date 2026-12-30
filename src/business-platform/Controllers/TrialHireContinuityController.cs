@@ -38,7 +38,14 @@ public sealed class TrialHireContinuityController(
         if (refused is not null)
             return refused;
         if (!EndHireOn())
-            return Answer(new { schemaVersion = SchemaVersion, relationshipId, switchOn = false });
+            return Answer(
+                new
+                {
+                    schemaVersion = SchemaVersion,
+                    relationshipId,
+                    switchOn = false,
+                }
+            );
         var view = await continuity.ReadAsync(tenantId, relationshipId, cancellationToken);
         return Answer(
             new
@@ -85,8 +92,23 @@ public sealed class TrialHireContinuityController(
         if (refused is not null)
             return refused;
         if (!EndHireOn())
-            return Answer(new { schemaVersion = SchemaVersion, relationshipId, switchOn = false });
-        var view = await packageFit.ReadAsync(tenantId, relationshipId, cancellationToken);
+            return Answer(
+                new
+                {
+                    schemaVersion = SchemaVersion,
+                    relationshipId,
+                    switchOn = false,
+                }
+            );
+        CustomerParticipant.TryGetId(HttpContext, out var participantId);
+        var correlation = User.FindFirstValue("correlation_id") ?? Guid.NewGuid().ToString("D");
+        var access = new CustomerBillingAccess(
+            tenantId,
+            participantId,
+            User.FindFirstValue("sub") ?? participantId.ToString("D"),
+            correlation
+        );
+        var view = await packageFit.ReadAsync(access, relationshipId, cancellationToken);
         return Answer(
             new
             {
@@ -107,9 +129,10 @@ public sealed class TrialHireContinuityController(
                         relationship = view.Source.Relationship,
                         sourceTrialId = view.Source.SourceTrialId,
                     },
-                limitations = view.HiredPackageCode is null
-                    ? Array.Empty<string>()
-                    : new[] { "HIRED_PACKAGE_IS_THE_ONE_QUOTED_AT_HIRE" },
+                hiredPackageBasis = view.HiredPackageBasis,
+                limitations = view.HiredPackageBasis == HiredPackageBases.QuotedBeforeBillingStarts
+                    ? new[] { "HIRED_PACKAGE_IS_THE_ONE_QUOTED_AT_HIRE" }
+                    : Array.Empty<string>(),
             }
         );
     }
@@ -123,10 +146,7 @@ public sealed class TrialHireContinuityController(
     )
     {
         if (
-            !HttpContext.Items.TryGetValue(
-                TenantIsolationMiddleware.TenantIdItemKey,
-                out var value
-            )
+            !HttpContext.Items.TryGetValue(TenantIsolationMiddleware.TenantIdItemKey, out var value)
             || value is not string text
             || !Guid.TryParse(text, out var tenantId)
             || !CustomerParticipant.TryGetId(HttpContext, out var participantId)

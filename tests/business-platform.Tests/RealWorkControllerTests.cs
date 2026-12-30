@@ -16,6 +16,7 @@ using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Alerts;
 using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.RealWork;
@@ -228,6 +229,56 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
         Assert.Equal(
             "{\"code\":\"STANDING_DISPATCH_NOT_IN_FLIGHT\"}",
             JsonSerializer.Serialize(ended.Value, Json)
+        );
+    }
+
+    [Fact]
+    public async Task AStandingFindingRaisesTheExistingApprovalsWaitingAlertOnlyAfterTheAuthorityRecheck()
+    {
+        var alerts = new Mock<IOwnerAlertDeclarer>();
+        var gate = new FixedGate(StandingEffect.Allowed);
+        var (controller, _) = Controller(standing: gate, ownerAlerts: alerts.Object);
+        var dispatch = Guid.NewGuid();
+        var body = ArtifactMessage(dispatch);
+        Sign(controller.HttpContext, body, Tenant, Relationship);
+        var created = Assert.IsType<ObjectResult>(
+            await controller.IngestAsync(body, CancellationToken.None)
+        );
+        var artifact = Assert.IsType<ArtifactView>(created.Value);
+        alerts.Verify(
+            declarer =>
+                declarer.DeclareAsync(
+                    Tenant,
+                    Relationship,
+                    AlertSignals.ApprovalsWaiting,
+                    $"standing:{dispatch:N}",
+                    artifact.ArtifactId.ToString("D"),
+                    null,
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        // A refused (revoked) dispatch raises nothing, and an ordinary proposal with no dispatch raises nothing.
+        gate.Effect = StandingEffect.Revoked;
+        var refused = ArtifactMessage(dispatch, "A later finding");
+        Sign(controller.HttpContext, refused, Tenant, Relationship);
+        await controller.IngestAsync(refused, CancellationToken.None);
+        var ordinary = ArtifactMessage(null, "An ordinary proposal");
+        Sign(controller.HttpContext, ordinary, Tenant, Relationship);
+        await controller.IngestAsync(ordinary, CancellationToken.None);
+        alerts.Verify(
+            declarer =>
+                declarer.DeclareAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
         );
     }
 
@@ -558,7 +609,8 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
     private (RealWorkIngestController Controller, RealWorkTimelineService Timeline) Controller(
         ResultEventPublisher? results = null,
         TimeProvider? clock = null,
-        IStandingEffectGate? standing = null
+        IStandingEffectGate? standing = null,
+        IOwnerAlertDeclarer? ownerAlerts = null
     )
     {
         var ledger = new InMemoryRealWorkLedger();
@@ -605,7 +657,8 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
             NullLogger<RealWorkIngestController>.Instance,
             results: results,
             clock: clock,
-            standing: standing
+            standing: standing,
+            ownerAlerts: ownerAlerts
         )
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },

@@ -1369,6 +1369,7 @@ builder.Services.AddSingleton<IExpertNameStore>(services => new PostgresExpertNa
 ));
 builder.Services.AddSingleton<RealWorkArtifactService>();
 builder.Services.AddSingleton<IDecisionSpaceVersions, WorkspaceDecisionSpaceVersions>();
+builder.Services.AddSingleton<OwnerArtifactMediaReader>();
 builder.Services.AddScoped<RealWorkDecisionService>();
 builder.Services.AddScoped<RealWorkTimelineService>();
 builder.Services.AddScoped<RealWorkOutcomeService>();

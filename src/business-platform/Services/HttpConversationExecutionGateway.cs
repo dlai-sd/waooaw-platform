@@ -39,7 +39,8 @@ public sealed partial class HttpConversationExecutionGateway(
     TrialPass.IProfessionalReasoningReservations? reasoningReservations = null,
     Context.IContextSnapshotBuilder? contextSnapshots = null,
     Binding.IEmploymentPinReader? employmentPins = null,
-    Context.IHeldSkillsReader? heldSkillsReader = null
+    Context.IHeldSkillsReader? heldSkillsReader = null,
+    Context.ISkillAuthorityReader? skillAuthorityReader = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -238,7 +239,11 @@ public sealed partial class HttpConversationExecutionGateway(
         [property: System.Text.Json.Serialization.JsonIgnore(
             Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         )]
-            int? HeldSkillsMaxAgeSeconds = null
+            int? HeldSkillsMaxAgeSeconds = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            IReadOnlyList<Context.SkillAuthorityStatement>? SkillAuthority = null
     );
 
     // WC197-R009: how many questions the customer has really answered, so a Trial reply moves on only when an answer was given.
@@ -619,7 +624,11 @@ public sealed partial class HttpConversationExecutionGateway(
             held?.Skills,
             held is { Unavailable: true } ? true : null,
             held?.At,
-            held?.At is null ? null : Context.ContextSnapshotBuilder.MaximumAgeSeconds
+            held?.At is null ? null : Context.ContextSnapshotBuilder.MaximumAgeSeconds,
+            // WC232 G1: the per-skill authority the platform already holds, only on a loop turn; absent, the envelope is the delivered one.
+            loopTurn && skillAuthorityReader is not null
+                ? await skillAuthorityReader.ReadAsync(operationalMandate, cancellationToken)
+                : null
         );
         var canonicalBody = AgentAdmissionCanonicalizer.Canonicalize(
             JsonSerializer.SerializeToElement(

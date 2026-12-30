@@ -52,7 +52,7 @@ public static class TrialEndHireRegistration
         services.AddScoped<HirePaidSignal>();
         services.AddScoped<HireGoalConfirmationService>();
         services.TryAddScoped<IStoredDeclarationReader, EfStoredDeclarationReader>();
-        services.TryAddScoped<IHiredPackageSource, QuotedHiredPackageSource>();
+        services.TryAddScoped<IHiredPackageSource, BillingCurrentPackageSource>();
         services.AddScoped<TrialHireContinuityService>();
         services.AddScoped<PackageFitService>();
         services.AddScoped<TrialAdmissionGate>();

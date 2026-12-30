@@ -25,8 +25,8 @@ public sealed class ChannelNeutralConversationControllerTests
     {
         var context = await Wc120FitnessContext.CreateAsync();
         var controller = CreateController(context);
-        var claims = controller.User.Claims
-            .Where(value =>
+        var claims = controller
+            .User.Claims.Where(value =>
                 value.Type
                 != (
                     defect switch
@@ -73,19 +73,19 @@ public sealed class ChannelNeutralConversationControllerTests
         var controller = CreateController(context);
         var request = new HandoffPrepareRequestV1(
             defect == "source" ? "EMAIL" : "WEB",
-            defect == "target" ? "EMAIL" : defect == "same-channel" ? "WEB" : "WHATSAPP",
+            defect == "target" ? "EMAIL"
+                : defect == "same-channel" ? "WEB"
+                : "WHATSAPP",
             defect == "sequence" ? -1 : 0,
             defect == "context" ? " " : "workspace-1",
             defect == "digest" ? "bad" : new string('a', 64)
         );
         if (defect == "identity-channel")
         {
-            var claims = controller.User.Claims
-                .Where(value => value.Type != "channel")
+            var claims = controller
+                .User.Claims.Where(value => value.Type != "channel")
                 .Append(new Claim("channel", "MOBILE"));
-            controller.HttpContext.User = new ClaimsPrincipal(
-                new ClaimsIdentity(claims, "test")
-            );
+            controller.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "test"));
         }
 
         var result = await controller.PrepareHandoffAsync(
@@ -817,10 +817,55 @@ public sealed class ChannelNeutralConversationControllerTests
         );
 
         var conflict = Assert.IsType<ConflictObjectResult>(result);
-        Assert.Contains(
-            "CONVERSATION_SKILL_SELECTION_REQUIRED",
-            JsonSerializer.Serialize(conflict.Value)
+        Assert.Contains("context_ambiguous", JsonSerializer.Serialize(conflict.Value));
+    }
+
+    [Fact]
+    public async Task ContributionToAStoppedRelationshipIsLockedAndStartsNoExecution()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        await using (var db = context.Conversations.CreateDbContext())
+        {
+            db.EmergencyStopLatches.Add(
+                new RelationshipEmergencyStopLatch
+                {
+                    Environment = context.Options.Environment,
+                    TenantId = context.TenantId,
+                    RelationshipId = context.RelationshipId,
+                    StoppedByParticipantId = context.ParticipantId,
+                    CorrelationId = Guid.NewGuid(),
+                    State = "LATCHED",
+                    LatchedAt = DateTimeOffset.UtcNow,
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+        var controller = CreateController(context);
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            new ConversationContributionRequestV1(
+                "1.0",
+                "TEXT",
+                "I want more enquiries",
+                null,
+                new RegisteredContextHintV1("INDUCTION", null),
+                "workspace-1",
+                null,
+                new string('9', 64)
+            ),
+            CancellationToken.None
         );
+
+        var locked = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(423, locked.StatusCode);
+        var problem = Assert.IsType<CandidateConversationProblemV1>(locked.Value);
+        Assert.Equal("stop_active", problem.Code);
+        Assert.Equal(423, problem.Status);
+        await using var verify = context.Conversations.CreateDbContext();
+        Assert.Empty(verify.Executions);
     }
 
     private static async Task SeedAcceptedSkillAsync(Wc120FitnessContext context, string skillId)

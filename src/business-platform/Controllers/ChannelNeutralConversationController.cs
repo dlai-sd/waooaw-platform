@@ -541,6 +541,13 @@ public sealed class ChannelNeutralConversationController(
                 }
             );
         }
+        catch (ConversationStoppedException)
+        {
+            return StatusCode(
+                423,
+                ProblemBody(423, "CONVERSATION_STOPPED", "Conversation execution is stopped.")
+            );
+        }
         catch (ConversationContextConflictException exception)
         {
             return ContextProblem(exception);
@@ -1245,6 +1252,9 @@ public sealed class ChannelNeutralConversationController(
             "CONVERSATION_AUTHORITY_DENIED" => "assurance_required",
             "CONVERSATION_CONTEXT_STALE" => "context_stale",
             "CONVERSATION_CONTEXT_AMBIGUOUS" => "context_ambiguous",
+            // WC232-R005: no single admitted skill can be pinned for this contribution; the published code set has no
+            // skill-specific value, and an ambiguous context is exactly this condition.
+            "CONVERSATION_SKILL_SELECTION_REQUIRED" => "context_ambiguous",
             "CONVERSATION_IDEMPOTENCY_CONFLICT" => "idempotency_conflict",
             "CONVERSATION_STATE_CONFLICT" => "source_version_conflict",
             "CONVERSATION_HANDOFF_CONFLICT" => "source_version_conflict",

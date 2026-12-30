@@ -153,37 +153,111 @@ public sealed class TrialHireContinuityService(
             .ToArray();
         return new TrialHireContinuity(
             true,
-            new ContinuityLink(link.LinkKind, link.LinkedAt, link.TrialId, link.TrialRelationshipId),
+            new ContinuityLink(
+                link.LinkKind,
+                link.LinkedAt,
+                link.TrialId,
+                link.TrialRelationshipId
+            ),
             carried,
             pieces
         );
     }
 }
 
-/// <summary>The package a hire was quoted at, from the quote locked on the acquisition intent that created the relationship (null when none).</summary>
+/// <summary>Where the hired package code came from: billing's current plan, the quote before billing has a plan, no package on record, or billing could not be read.</summary>
+public static class HiredPackageBases
+{
+    public const string BillingCurrent = "BILLING_CURRENT";
+    public const string QuotedBeforeBillingStarts = "QUOTED_BEFORE_BILLING_STARTS";
+    public const string NoneOnRecord = "NONE_ON_RECORD";
+    public const string Unreadable = "BILLING_UNREADABLE";
+}
+
+public sealed record HiredPackage(string? Code, string Basis);
+
+/// <summary>The package a hire holds now: the plan on billing's own current period (the record a plan change updates).</summary>
 public interface IHiredPackageSource
 {
-    Task<string?> PackageCodeAsync(
-        Guid tenantId,
+    Task<HiredPackage> CurrentAsync(
+        CustomerBillingAccess access,
         Guid relationshipId,
         CancellationToken cancellationToken
     );
 }
 
-public sealed class QuotedHiredPackageSource(EmploymentContractService contracts)
-    : IHiredPackageSource
+/// <summary>
+/// Reads the current plan from the billing owner's customer summary (<c>plan.packageCode</c> of the current period, already served to the billing page),
+/// over the same signed path and with the same membership check. Only while billing reports NOT_STARTED (no period, so no plan to read) is the
+/// quote locked at hire used, and the answer says so. A billing answer that cannot be read is never replaced by the quote.
+/// </summary>
+public sealed class BillingCurrentPackageSource(
+    EmploymentRelationshipService relationships,
+    ICustomerBillingGateway billing,
+    EmploymentContractService contracts
+) : IHiredPackageSource
 {
-    public async Task<string?> PackageCodeAsync(
+    public async Task<HiredPackage> CurrentAsync(
+        CustomerBillingAccess access,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        var role = await relationships.GetActiveRoleAsync(
+            access.TenantId,
+            relationshipId,
+            access.ParticipantId,
+            cancellationToken
+        );
+        if (role is null)
+            return new HiredPackage(null, HiredPackageBases.Unreadable);
+        var summary = await billing.GetBillingAsync(
+            new CustomerBillingCaller(
+                access.TenantId,
+                relationshipId,
+                access.ActorSubject,
+                RelationshipRoleCodec.ToDatabase(role.Value),
+                access.CorrelationId
+            ),
+            cancellationToken
+        );
+        if (summary is not { ValueKind: JsonValueKind.Object } read)
+            return new HiredPackage(null, HiredPackageBases.Unreadable);
+        var state = Text(read, "state");
+        if (state == "NOT_STARTED")
+            return await QuotedAsync(access.TenantId, relationshipId, cancellationToken);
+        return
+            read.TryGetProperty("plan", out var plan)
+            && Text(plan, "packageCode") is { Length: > 0 } code
+            ? new HiredPackage(code, HiredPackageBases.BillingCurrent)
+            : new HiredPackage(null, HiredPackageBases.Unreadable);
+    }
+
+    private async Task<HiredPackage> QuotedAsync(
         Guid tenantId,
         Guid relationshipId,
         CancellationToken cancellationToken
     )
     {
-        var terms = await contracts.GetQuotedTermsAsync(tenantId, relationshipId, cancellationToken);
-        return terms is null || string.IsNullOrWhiteSpace(terms.BundleTier) || terms.BundleTier == "LEGACY"
-            ? null
-            : terms.BundleTier;
+        var terms = await contracts.GetQuotedTermsAsync(
+            tenantId,
+            relationshipId,
+            cancellationToken
+        );
+        return
+            terms is null
+            || string.IsNullOrWhiteSpace(terms.BundleTier)
+            || terms.BundleTier == "LEGACY"
+            ? new HiredPackage(null, HiredPackageBases.NoneOnRecord)
+            : new HiredPackage(terms.BundleTier, HiredPackageBases.QuotedBeforeBillingStarts);
     }
+
+    private static string? Text(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object
+        && element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 }
 
 public static class PackageFitStates
@@ -208,12 +282,13 @@ public sealed record PackageFitView(
     string? HiredPackageCode,
     JsonElement? Recommendation,
     JsonElement? HiredFit,
-    PackageFitSource? Source
+    PackageFitSource? Source,
+    string HiredPackageBasis = HiredPackageBases.NoneOnRecord
 );
 
 /// <summary>
 /// Joins two existing reads and nothing else: the recommendation the producer stored (its pick, fit words and reasons) and the package the hire
-/// was quoted at. The only comparison is equality of the two package codes. No score, price, capacity or direction is computed, and a hired
+/// holds now, read from billing's current plan. The only comparison is equality of the two package codes. No score, price, capacity or direction is computed, and a hired
 /// package that differs from the pick is shown with the producer's own reasons, never as a nudge.
 /// </summary>
 public sealed class PackageFitService(
@@ -223,12 +298,14 @@ public sealed class PackageFitService(
 )
 {
     public async Task<PackageFitView> ReadAsync(
-        Guid tenantId,
+        CustomerBillingAccess access,
         Guid relationshipId,
         CancellationToken cancellationToken
     )
     {
-        var hiredCode = await hired.PackageCodeAsync(tenantId, relationshipId, cancellationToken);
+        var tenantId = access.TenantId;
+        var current = await hired.CurrentAsync(access, relationshipId, cancellationToken);
+        var hiredCode = current.Code;
         var link = await links.ByHireAsync(tenantId, relationshipId, cancellationToken);
         var own = await declarations.LatestAsync(tenantId, relationshipId, cancellationToken);
         var (kept, origin) = Newest(own, "SELF");
@@ -247,7 +324,8 @@ public sealed class PackageFitService(
                 hiredCode,
                 null,
                 null,
-                null
+                null,
+                current.Basis
             );
         var source = new PackageFitSource(
             kept.ComponentKind,
@@ -257,7 +335,16 @@ public sealed class PackageFitService(
             origin == "TRIAL" ? link?.TrialId : null
         );
         if (hiredCode is null)
-            return new PackageFitView(PackageFitStates.Recommended, null, recommendation, null, source);
+            return new PackageFitView(
+                current.Basis == HiredPackageBases.Unreadable
+                    ? PackageFitStates.NotAssessed
+                    : PackageFitStates.Recommended,
+                null,
+                recommendation,
+                null,
+                source,
+                current.Basis
+            );
         var hiredFit = FitOf(recommendation, hiredCode);
         var pick =
             recommendation.TryGetProperty("recommendedCode", out var code)
@@ -265,12 +352,17 @@ public sealed class PackageFitService(
                 ? code.GetString()
                 : null;
         var state =
-            pick is null || hiredFit is null
-                ? PackageFitStates.NotAssessed
-                : string.Equals(pick, hiredCode, StringComparison.Ordinal)
-                    ? PackageFitStates.Consistent
-                    : PackageFitStates.Differs;
-        return new PackageFitView(state, hiredCode, recommendation, hiredFit, source);
+            pick is null || hiredFit is null ? PackageFitStates.NotAssessed
+            : string.Equals(pick, hiredCode, StringComparison.Ordinal) ? PackageFitStates.Consistent
+            : PackageFitStates.Differs;
+        return new PackageFitView(
+            state,
+            hiredCode,
+            recommendation,
+            hiredFit,
+            source,
+            current.Basis
+        );
     }
 
     private static (StoredDeclarationRef? Kept, string Origin) Newest(

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Alerts;
 using Waooaw.BusinessPlatform.Services.Autonomous;
 using Waooaw.BusinessPlatform.Services.Ledger;
 using Waooaw.BusinessPlatform.Services.RealWork;
@@ -53,7 +54,8 @@ public sealed class RealWorkIngestController(
     AgentOperationService? operations = null,
     ResultEventPublisher? results = null,
     TimeProvider? clock = null,
-    IStandingEffectGate? standing = null
+    IStandingEffectGate? standing = null,
+    IOwnerAlertDeclarer? ownerAlerts = null
 ) : ControllerBase
 {
     public const string Route = "internal/v1/real-work/events";
@@ -139,17 +141,32 @@ public sealed class RealWorkIngestController(
                                     : "STANDING_DISPATCH_NOT_IN_FLIGHT"
                             );
                     }
-                    return StatusCode(
-                        201,
-                        artifacts.Propose(
+                    var proposed = artifacts.Propose(
+                        request.TenantId,
+                        request.RelationshipId,
+                        request.Artifact with
+                        {
+                            OriginDispatchId = request.OriginDispatchId,
+                        }
+                    );
+                    // The standing authority was re-checked just above. A finding that now waits for the owner reaches her through the existing
+                    // approvals-waiting alert: the alert policy applies her mute and consent, the body is built from Business Platform's own records, and one
+                    // dispatch folds into one alert. A notice that cannot be raised never fails the ingest.
+                    if (
+                        request.OriginDispatchId is { } dispatch
+                        && ownerAlerts is not null
+                        && proposed.Status == ArtifactStatus.Proposed
+                    )
+                        await ownerAlerts.DeclareAsync(
                             request.TenantId,
                             request.RelationshipId,
-                            request.Artifact with
-                            {
-                                OriginDispatchId = request.OriginDispatchId,
-                            }
-                        )
-                    );
+                            AlertSignals.ApprovalsWaiting,
+                            $"standing:{dispatch:N}",
+                            proposed.ArtifactId.ToString("D"),
+                            null,
+                            cancellationToken
+                        );
+                    return StatusCode(201, proposed);
                 }
                 case "AGENT_CLAIM" when request.Claim is not null:
                     outcomes.RecordAgentClaim(

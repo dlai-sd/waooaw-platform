@@ -28,9 +28,38 @@ public sealed class RealWorkController(
     RealWorkDecisionService decisions,
     RealWorkTimelineService timeline,
     RealWorkOutcomeService outcomes,
-    Waooaw.BusinessPlatform.Services.Alerts.IOwnerLanguageSource? languages = null
+    Waooaw.BusinessPlatform.Services.Alerts.IOwnerLanguageSource? languages = null,
+    OwnerArtifactMediaReader? media = null
 ) : ControllerBase
 {
+    /// <summary>One picture an artifact lists, streamed to its owner only: membership and tenant scope first, then the artifact-bound digest check. No URL is issued.</summary>
+    [HttpGet("artifacts/{artifactId:guid}/media/{assetId}")]
+    public async Task<IActionResult> GetArtifactMediaAsync(
+        Guid relationshipId,
+        Guid artifactId,
+        string assetId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            await TenantAsync(relationshipId, cancellationToken) is not { } tenantId
+            || media is null
+        )
+            return NotAccessible();
+        var read = await media.ReadAsync(
+            tenantId,
+            relationshipId,
+            artifactId,
+            assetId,
+            cancellationToken
+        );
+        if (read is null)
+            return NotAccessible();
+        Response.Headers.CacheControl = "private, no-store";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(read.Content, read.ContentType);
+    }
+
     [HttpGet("artifacts")]
     public async Task<IActionResult> ListArtifactsAsync(
         Guid relationshipId,

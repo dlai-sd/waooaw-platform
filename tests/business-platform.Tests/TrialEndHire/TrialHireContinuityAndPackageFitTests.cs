@@ -3,6 +3,7 @@
 // Written, not run per story; the consolidated qualification runs it. Covers WC232 S04/API05 and S08 read-only projections.
 
 using System.Text.Json;
+using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.TrialEndHire;
 using Xunit;
 
@@ -12,42 +13,84 @@ public sealed class TrialHireContinuityAndPackageFitTests
 {
     private static readonly Guid Hire = Guid.Parse("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
     private static readonly Guid Trial = Guid.Parse("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
-    private static readonly Guid TrialRelationship = Guid.Parse("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
+    private static readonly Guid TrialRelationship = Guid.Parse(
+        "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+    );
 
     private sealed class FakeDeclarations : IStoredDeclarationReader
     {
         public Dictionary<Guid, List<StoredDeclarationRef>> ByRelationship { get; } = [];
         public int Calls { get; private set; }
 
-        public Task<IReadOnlyList<StoredDeclarationRef>> LatestAsync(Guid tenantId, Guid relationshipId, CancellationToken ct)
+        public Task<IReadOnlyList<StoredDeclarationRef>> LatestAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            CancellationToken ct
+        )
         {
             Calls++;
             return Task.FromResult<IReadOnlyList<StoredDeclarationRef>>(
-                tenantId == Kit.Tenant && ByRelationship.TryGetValue(relationshipId, out var items) ? items.ToArray() : []
+                tenantId == Kit.Tenant && ByRelationship.TryGetValue(relationshipId, out var items)
+                    ? items.ToArray()
+                    : []
             );
         }
     }
 
-    private sealed class FakeHired(string? code) : IHiredPackageSource
+    private sealed class FakeHired(string? code, string? basis = null) : IHiredPackageSource
     {
-        public Task<string?> PackageCodeAsync(Guid tenantId, Guid relationshipId, CancellationToken ct) => Task.FromResult(code);
+        public Task<HiredPackage> CurrentAsync(
+            CustomerBillingAccess access,
+            Guid relationshipId,
+            CancellationToken ct
+        ) =>
+            Task.FromResult(
+                new HiredPackage(
+                    code,
+                    basis
+                        ?? (
+                            code is null
+                                ? HiredPackageBases.NoneOnRecord
+                                : HiredPackageBases.BillingCurrent
+                        )
+                )
+            );
     }
 
-    private static JsonElement Recommendation(string pick) =>
-        JsonDocument.Parse(
-            $$"""
-            {"recommendedCode":"{{pick}}","fits":[
-              {"packageCode":"STARTER","name":"Starter","fitWord":"TIGHT","fitText":"A tight fit"},
-              {"packageCode":"GROWTH","name":"Growth","fitWord":"GOOD","fitText":"A good fit"}],
-             "why":["Growth acts on Local search."]}
-            """
-        ).RootElement.Clone();
+    private static CustomerBillingAccess Access(Guid tenant) =>
+        new(tenant, Guid.NewGuid(), "customer-subject", Guid.NewGuid().ToString("D"));
 
-    private static (TrialHireContinuityService Service, MemoryHireLinks Links, MemoryCarryOver Carry, FakeDeclarations Declarations) Rig(bool linked = true)
+    private static JsonElement Recommendation(string pick) =>
+        JsonDocument
+            .Parse(
+                $$"""
+                {"recommendedCode":"{{pick}}","fits":[
+                  {"packageCode":"STARTER","name":"Starter","fitWord":"TIGHT","fitText":"A tight fit"},
+                  {"packageCode":"GROWTH","name":"Growth","fitWord":"GOOD","fitText":"A good fit"}],
+                 "why":["Growth acts on Local search."]}
+                """
+            )
+            .RootElement.Clone();
+
+    private static (
+        TrialHireContinuityService Service,
+        MemoryHireLinks Links,
+        MemoryCarryOver Carry,
+        FakeDeclarations Declarations
+    ) Rig(bool linked = true)
     {
         var links = new MemoryHireLinks();
         if (linked)
-            links.Items.Add(new TrialHireLink(Kit.Tenant, Hire, Trial, TrialRelationship, TrialHireLinkKinds.Conversion, Kit.T0));
+            links.Items.Add(
+                new TrialHireLink(
+                    Kit.Tenant,
+                    Hire,
+                    Trial,
+                    TrialRelationship,
+                    TrialHireLinkKinds.Conversion,
+                    Kit.T0
+                )
+            );
         var carry = new MemoryCarryOver();
         carry.Items.Add((TrialRelationship, Hire, CarryOverKinds.Lesson, "lesson-1"));
         carry.Items.Add((TrialRelationship, Hire, CarryOverKinds.Fact, "city:OWNER_STATED:ev-1"));
@@ -57,7 +100,12 @@ public sealed class TrialHireContinuityAndPackageFitTests
             new StoredDeclarationRef("PROFILE", "out-profile", Kit.T0.AddDays(-3), null),
             new StoredDeclarationRef("PUZZLE", "out-puzzle", Kit.T0.AddDays(-5), null),
         ];
-        return (new TrialHireContinuityService(links, carry, declarations), links, carry, declarations);
+        return (
+            new TrialHireContinuityService(links, carry, declarations),
+            links,
+            carry,
+            declarations
+        );
     }
 
     [Fact]
@@ -73,7 +121,10 @@ public sealed class TrialHireContinuityAndPackageFitTests
         Assert.Equal(new[] { "FACT", "LESSON" }, view.Carried.Select(item => item.Kind));
         Assert.All(view.Carried, item => Assert.Equal(Trial, item.SourceTrialId));
         Assert.Equal(new[] { "PROFILE", "PUZZLE" }, view.Pieces.Select(piece => piece.Kind));
-        Assert.All(view.Pieces, piece => Assert.Equal(TrialRelationship, piece.SourceRelationshipId));
+        Assert.All(
+            view.Pieces,
+            piece => Assert.Equal(TrialRelationship, piece.SourceRelationshipId)
+        );
     }
 
     [Fact]
@@ -115,46 +166,74 @@ public sealed class TrialHireContinuityAndPackageFitTests
         Assert.Equal(carryBefore, carry.Items);
     }
 
-    private static PackageFitService Fit(string? hiredCode, JsonElement? recommendation, bool onTrial = true, bool linked = true)
+    private static PackageFitService Fit(
+        string? hiredCode,
+        JsonElement? recommendation,
+        bool onTrial = true,
+        bool linked = true,
+        string? basis = null
+    )
     {
         var links = new MemoryHireLinks();
         if (linked)
-            links.Items.Add(new TrialHireLink(Kit.Tenant, Hire, Trial, TrialRelationship, TrialHireLinkKinds.Conversion, Kit.T0));
+            links.Items.Add(
+                new TrialHireLink(
+                    Kit.Tenant,
+                    Hire,
+                    Trial,
+                    TrialRelationship,
+                    TrialHireLinkKinds.Conversion,
+                    Kit.T0
+                )
+            );
         var declarations = new FakeDeclarations();
         if (recommendation is { } found)
-            declarations.ByRelationship[onTrial ? TrialRelationship : Hire] = [new StoredDeclarationRef("PLAN", "out-plan", Kit.T0, found)];
-        return new PackageFitService(links, declarations, new FakeHired(hiredCode));
+            declarations.ByRelationship[onTrial ? TrialRelationship : Hire] =
+            [
+                new StoredDeclarationRef("PLAN", "out-plan", Kit.T0, found),
+            ];
+        return new PackageFitService(links, declarations, new FakeHired(hiredCode, basis));
     }
 
     [Fact]
     public async Task S08_an_unhired_owner_gets_the_producer_pick_and_nothing_computed()
     {
-        var view = await Fit(null, Recommendation("GROWTH"), onTrial: false, linked: false).ReadAsync(Kit.Tenant, Hire, default);
+        var view = await Fit(null, Recommendation("GROWTH"), onTrial: false, linked: false)
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
 
         Assert.Equal(PackageFitStates.Recommended, view.State);
-        Assert.Equal("GROWTH", view.Recommendation!.Value.GetProperty("recommendedCode").GetString());
+        Assert.Equal(
+            "GROWTH",
+            view.Recommendation!.Value.GetProperty("recommendedCode").GetString()
+        );
         Assert.Equal("SELF", view.Source!.Relationship);
     }
 
     [Fact]
     public async Task S08_an_early_hire_on_the_pick_is_consistent_and_one_off_the_pick_differs_with_the_server_reasons()
     {
-        var same = await Fit("GROWTH", Recommendation("GROWTH")).ReadAsync(Kit.Tenant, Hire, default);
-        var differs = await Fit("STARTER", Recommendation("GROWTH")).ReadAsync(Kit.Tenant, Hire, default);
+        var same = await Fit("GROWTH", Recommendation("GROWTH"))
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+        var differs = await Fit("STARTER", Recommendation("GROWTH"))
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
 
         Assert.Equal(PackageFitStates.Consistent, same.State);
         Assert.Equal(PackageFitStates.Differs, differs.State);
         Assert.Equal("STARTER", differs.HiredFit!.Value.GetProperty("packageCode").GetString());
         Assert.Equal("TRIAL", differs.Source!.Relationship);
         Assert.Equal(Trial, differs.Source.SourceTrialId);
-        Assert.Equal("Growth acts on Local search.", differs.Recommendation!.Value.GetProperty("why")[0].GetString());
+        Assert.Equal(
+            "Growth acts on Local search.",
+            differs.Recommendation!.Value.GetProperty("why")[0].GetString()
+        );
     }
 
     [Fact]
     public async Task S08_a_hired_package_the_producer_did_not_assess_and_a_missing_recommendation_are_truthful_states_not_a_pass()
     {
-        var notAssessed = await Fit("UNKNOWN_PACK", Recommendation("GROWTH")).ReadAsync(Kit.Tenant, Hire, default);
-        var none = await Fit("GROWTH", null).ReadAsync(Kit.Tenant, Hire, default);
+        var notAssessed = await Fit("UNKNOWN_PACK", Recommendation("GROWTH"))
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+        var none = await Fit("GROWTH", null).ReadAsync(Access(Kit.Tenant), Hire, default);
 
         Assert.Equal(PackageFitStates.NotAssessed, notAssessed.State);
         Assert.Equal(PackageFitStates.NoRecommendation, none.State);
@@ -165,9 +244,51 @@ public sealed class TrialHireContinuityAndPackageFitTests
     [Fact]
     public async Task S08_a_foreign_tenant_gets_no_recommendation()
     {
-        var view = await Fit("GROWTH", Recommendation("GROWTH")).ReadAsync(Kit.OtherTenant, Hire, default);
+        var view = await Fit("GROWTH", Recommendation("GROWTH"))
+            .ReadAsync(Access(Kit.OtherTenant), Hire, default);
 
         Assert.Equal(PackageFitStates.NoRecommendation, view.State);
         Assert.Null(view.Source);
+    }
+
+    [Fact]
+    public async Task S08_the_current_billing_plan_is_compared_not_the_package_quoted_at_hire()
+    {
+        // The hire was quoted STARTER; billing's current plan (after an upgrade) is GROWTH, which the fake source returns as the current code.
+        var view = await Fit(
+                "GROWTH",
+                Recommendation("GROWTH"),
+                basis: HiredPackageBases.BillingCurrent
+            )
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+
+        Assert.Equal(PackageFitStates.Consistent, view.State);
+        Assert.Equal("GROWTH", view.HiredPackageCode);
+        Assert.Equal(HiredPackageBases.BillingCurrent, view.HiredPackageBasis);
+    }
+
+    [Fact]
+    public async Task S08_a_billing_record_that_cannot_be_read_is_not_assessed_and_never_a_pass_or_the_quote()
+    {
+        var view = await Fit(null, Recommendation("GROWTH"), basis: HiredPackageBases.Unreadable)
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+
+        Assert.Equal(PackageFitStates.NotAssessed, view.State);
+        Assert.Null(view.HiredPackageCode);
+        Assert.Equal(HiredPackageBases.Unreadable, view.HiredPackageBasis);
+    }
+
+    [Fact]
+    public async Task S08_before_billing_starts_the_quote_is_used_and_the_basis_says_so()
+    {
+        var view = await Fit(
+                "STARTER",
+                Recommendation("GROWTH"),
+                basis: HiredPackageBases.QuotedBeforeBillingStarts
+            )
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+
+        Assert.Equal(PackageFitStates.Differs, view.State);
+        Assert.Equal(HiredPackageBases.QuotedBeforeBillingStarts, view.HiredPackageBasis);
     }
 }
