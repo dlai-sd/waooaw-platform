@@ -1,9 +1,13 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S04 (R01, M02-A05, P02-A02, P02-A03, AR-02, ADD-39, ADD-40); §5A; EA-1 §4
 // Constitutional basis: C-001, C-023, C-026, C-059, C-063
 
 import type { Availability } from '@/lib/experience/availability';
 import type { CarriedItem, ContinuityPiece, TrialHireContinuity } from '@/lib/native-conversation/continuity';
 import { parseOutputsResponse } from '@/lib/native-conversation/outputs';
+import { readTrialStory } from '@/lib/native-conversation/trial';
+import type { StoryData } from '@/lib/native-conversation/trial-outputs';
 import type { OutputDeclaration, PuzzlePhase } from '@/lib/puzzle/declaration';
 
 // Continuity is READ, never copied: the Business Platform says which pieces the trial made (references), and the trial's own
@@ -20,12 +24,14 @@ export type PieceRead = {
   newer: boolean;
 };
 
-const unavailable = (piece: ContinuityPiece): PieceRead => ({ piece, availability: 'UNKNOWN_INTERIM', declaration: null, newer: false });
+const unavailable = (piece: ContinuityPiece): PieceRead => ({
+  piece,
+  availability: 'UNKNOWN_INTERIM',
+  declaration: null,
+  newer: false,
+});
 
-async function readTrialOutputs(
-  relationshipId: string,
-  fetcher: typeof fetch
-): Promise<OutputDeclaration[] | null> {
+async function readTrialOutputs(relationshipId: string, fetcher: typeof fetch): Promise<OutputDeclaration[] | null> {
   try {
     const response = await fetcher(`/api/relationships/${encodeURIComponent(relationshipId)}/workspace/outputs`, {
       headers: { Accept: 'application/json' },
@@ -33,7 +39,7 @@ async function readTrialOutputs(
     });
     if (!response.ok) return null;
     const parsed = parseOutputsResponse(await response.json());
-    return parsed && parsed.switchOn ? parsed.outputs : null;
+    return parsed?.switchOn ? parsed.outputs : null;
   } catch {
     return null;
   }
@@ -57,6 +63,25 @@ export async function loadTrialPieces(
       .sort((a, b) => (a.outputId < b.outputId ? 1 : -1))[0];
     return latest ? { piece, availability: 'AVAILABLE', declaration: latest, newer: true } : unavailable(piece);
   });
+}
+
+// The carried timeline is the trial's own "what we did together" story, read through the existing trial-story route of the trial relationship.
+// Readable only while this participant belongs to that relationship; otherwise null, shown as unavailable and never as done.
+export async function loadTrialTimeline(
+  continuity: TrialHireContinuity,
+  fetcher: typeof fetch = fetch
+): Promise<StoryData | null> {
+  const id = continuity.link?.trialRelationshipId;
+  if (!id) return null;
+  try {
+    const response = await fetcher(`/api/relationships/${encodeURIComponent(id)}/trial-story`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    return response.ok ? (readTrialStory(await response.json())?.story ?? null) : null;
+  } catch {
+    return null;
+  }
 }
 
 // A carried fact reference is stored as `key:provenance:evidenceRef`. The customer sees the fact's name and how we came to know

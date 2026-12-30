@@ -88,8 +88,7 @@ export function failedRuns(messages: ConversationMessageV1[]): FailedRun[] {
 
 // WC232-R005: build-time switch, default off. On, the composer sends intent-first through the channel-neutral route.
 // WC232-R016: it is also the route once the legacy skill selector is retired (parity PASS with evidence, and its switch on).
-const INTENT_FIRST =
-  process.env.NEXT_PUBLIC_WC232_INTENT_FIRST === 'true' || retirementActive('LEGACY_SKILL_SELECTOR');
+const INTENT_FIRST = process.env.NEXT_PUBLIC_WC232_INTENT_FIRST === 'true' || retirementActive('LEGACY_SKILL_SELECTOR');
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -879,9 +878,7 @@ export function ConversationExperience({
       return;
     }
     // The draft stays in the box on every refusal; one plain sentence says what to do, never a skill menu.
-    setError(
-      (outcome ? noticeFor(outcome, composerCopy)?.text : null) ?? composerCopy.unavailable
-    );
+    setError((outcome ? noticeFor(outcome, composerCopy)?.text : null) ?? composerCopy.unavailable);
   }
 
   async function sendMessage(request?: {

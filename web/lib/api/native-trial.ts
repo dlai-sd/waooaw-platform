@@ -16,7 +16,14 @@ import { logServerFailure } from '@/lib/server-failure';
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 
 // The reads of the trial and the hire, and nothing else: the Business Platform decides everything and computes every date.
-export type TrialRead = 'trial-status' | 'trial-story' | 'hire-start' | 'hire-plan' | 'trial-retention' | 'trial-hire-continuity' | 'package-fit';
+export type TrialRead =
+  | 'trial-status'
+  | 'trial-story'
+  | 'hire-start'
+  | 'hire-plan'
+  | 'trial-retention'
+  | 'trial-hire-continuity'
+  | 'package-fit';
 
 // The upstream answer as sent, or null when it cannot be read (switch off answers `{switchOn: false}`, which is an answer).
 export async function readTrialJson(

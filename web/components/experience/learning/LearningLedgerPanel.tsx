@@ -51,7 +51,9 @@ export function LearningLedgerPanel({ relationshipId }: { relationshipId: string
     void load();
     let live = true;
     fetch(`${base}/learning-corrections`, { cache: 'no-store' })
-      .then(async (response) => (response.ok ? ((await response.json()) as { items?: Correction[] }).items ?? [] : null))
+      .then(async (response) =>
+        response.ok ? (((await response.json()) as { items?: Correction[] }).items ?? []) : null
+      )
       .then((items) => live && setCorrections(items))
       .catch(() => live && setCorrections(null));
     return () => {
@@ -94,7 +96,7 @@ export function LearningLedgerPanel({ relationshipId }: { relationshipId: string
         <p>{copy.loading}</p>
       ) : state.kind === 'NOT_AVAILABLE_HERE' ? (
         <div className="xp-unavailable">
-          <p role="status">{copy.notAvailableHere}</p>
+          <output>{copy.notAvailableHere}</output>
           <p>
             {copy.notAvailableHereHelp} <a href={dataRequestHref}>{copy.dataRequestLink}</a>
           </p>
@@ -130,7 +132,7 @@ export function LearningLedgerPanel({ relationshipId }: { relationshipId: string
               </li>
             ))}
           </ul>
-          {message ? <p role="status">{message}</p> : null}
+          {message ? <output>{message}</output> : null}
         </>
       )}
       {corrections && corrections.length > 0 ? (

@@ -29,7 +29,12 @@ function script(...results: ContributionResult[]) {
 describe('sendIntent', () => {
   it('sends with no skill and no model, about the relationship when nothing is pointed at (ADD-10, M02-A10-01/02)', async () => {
     const { submit, seen } = script({ kind: 'ACCEPTED', operationId: 'op', replayed: false });
-    const outcome = await sendIntent({ relationshipId: rel, attempt: newAttempt('Plan next week'), contextSource: ctx, submit });
+    const outcome = await sendIntent({
+      relationshipId: rel,
+      attempt: newAttempt('Plan next week'),
+      contextSource: ctx,
+      submit,
+    });
     expect(outcome).toMatchObject({ kind: 'ACCEPTED', operationId: 'op', contextVersion: 'v2' });
     expect(Object.keys(seen[0])).not.toEqual(expect.arrayContaining(['skillId', 'model']));
     expect(seen[0].subject.subjectId).toBe(rel);
@@ -51,7 +56,13 @@ describe('sendIntent', () => {
 
   it('refreshes a stale context once and resends the same key, never substituting silently (R01-I03-01/02, J05-04)', async () => {
     const { submit, seen } = script({ kind: 'STALE' }, { kind: 'ACCEPTED', operationId: 'op', replayed: false });
-    const outcome = await sendIntent({ relationshipId: rel, attempt: newAttempt('x'), contextSource: ctx, contextVersion: 'v1', submit });
+    const outcome = await sendIntent({
+      relationshipId: rel,
+      attempt: newAttempt('x'),
+      contextSource: ctx,
+      contextVersion: 'v1',
+      submit,
+    });
     expect(seen.map((envelope) => envelope.contextVersion)).toEqual(['v1', 'v2']);
     expect(seen[0].idempotencyKey).toBe(seen[1].idempotencyKey);
     expect(outcome).toMatchObject({ kind: 'ACCEPTED', contextVersion: 'v2' });
@@ -89,7 +100,13 @@ describe('sendIntent', () => {
   it('retries an unknown outcome under the same key so a replay cannot duplicate work (CSA-A09-03, COMP-13, R01-I04-01/02)', async () => {
     const attempt = newAttempt('x');
     const first = script({ kind: 'UNAVAILABLE', retryable: true });
-    const failure = await sendIntent({ relationshipId: rel, attempt, contextSource: ctx, contextVersion: 'v2', submit: first.submit });
+    const failure = await sendIntent({
+      relationshipId: rel,
+      attempt,
+      contextSource: ctx,
+      contextVersion: 'v2',
+      submit: first.submit,
+    });
     expect(noticeFor(failure, copy)).toMatchObject({ tone: 'error', retry: true });
     const second = script({ kind: 'ACCEPTED', operationId: 'op', replayed: true });
     await sendIntent({ relationshipId: rel, attempt, contextSource: ctx, contextVersion: 'v2', submit: second.submit });
@@ -98,7 +115,12 @@ describe('sendIntent', () => {
 
   it('does not send when no context can be read, and keeps the failure retryable', async () => {
     const { submit } = script();
-    const outcome = await sendIntent({ relationshipId: rel, attempt: newAttempt('x'), contextSource: async () => null, submit });
+    const outcome = await sendIntent({
+      relationshipId: rel,
+      attempt: newAttempt('x'),
+      contextSource: async () => null,
+      submit,
+    });
     expect(outcome).toEqual({ kind: 'FAILED', reason: 'CONTEXT', retryable: true });
     expect(submit).not.toHaveBeenCalled();
   });
@@ -119,7 +141,10 @@ describe('attachments (P05-A04, M02-A09-01)', () => {
     expect(copy.attachNone).toMatch(/cannot be added/);
   });
   it('rejects an unadmitted type and accepts an admitted one', () => {
-    expect(evaluateAttachment({ type: 'image/png' }, ['application/pdf'])).toEqual({ ok: false, reason: 'UNSUPPORTED' });
+    expect(evaluateAttachment({ type: 'image/png' }, ['application/pdf'])).toEqual({
+      ok: false,
+      reason: 'UNSUPPORTED',
+    });
     expect(evaluateAttachment({ type: 'application/pdf' }, ['application/pdf'])).toEqual({ ok: true });
   });
   it('reports a failed quarantine as not added, never as success', () => {
@@ -131,7 +156,10 @@ describe('attachments (P05-A04, M02-A09-01)', () => {
 describe('history (COMP-15)', () => {
   it('keeps a bounded, de-duplicated list and steps through it', () => {
     const store = new Map<string, string>();
-    const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value) };
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
     for (let index = 0; index < 25; index += 1) appendHistory(storage, rel, `m${index}`);
     appendHistory(storage, rel, 'm24');
     const history = readHistory(storage, rel);

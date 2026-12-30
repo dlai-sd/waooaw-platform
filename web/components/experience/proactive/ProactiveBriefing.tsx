@@ -17,11 +17,16 @@ function Item({ copy, item }: { copy: ProactiveCopy; item: ProactiveItem }) {
     <li data-attention={item.attentionClass} data-fenced={item.fenced} data-lifecycle={item.lifecycle}>
       <h4>{item.title}</h4>
       <p>
-        {item.decisionPending ? <><strong>{copy.DECISION}</strong> · </> : null}{copy.stateLabel}: <span>{copy[item.lifecycle]}</span>
+        {item.decisionPending ? (
+          <>
+            <strong>{copy.DECISION}</strong> ·{' '}
+          </>
+        ) : null}
+        {copy.stateLabel}: <span>{copy[item.lifecycle]}</span>
         {item.fenced ? (
           <>
             {' '}
-            · <strong role="status">{copy.held}</strong>
+            · <strong>{copy.held}</strong>
           </>
         ) : null}
       </p>
@@ -29,6 +34,17 @@ function Item({ copy, item }: { copy: ProactiveCopy; item: ProactiveItem }) {
       <p>
         {copy.evidence}: {item.evidenceRefs.join(', ')}
       </p>
+      {item.notice ? (
+        <p data-notice={item.notice.state}>
+          {item.notice.state === 'ALERTED' ? (
+            <>
+              {copy.alerted} ({item.notice.readState === 'UNREAD' ? copy.alertUnread : copy.alertRead})
+            </>
+          ) : (
+            copy.notAlerted
+          )}
+        </p>
+      ) : null}
       {item.subjectRef ? (
         <p>
           {copy.subject}: <code>{item.subjectRef}</code>
@@ -66,8 +82,8 @@ export function ProactiveBriefing({
     <section aria-labelledby="xp-proactive-title">
       <h3 id="xp-proactive-title">{copy.region}</h3>
       <p>{copy.intro}</p>
-      <p>{copy.noPush}</p>
-      {isFenced(context) ? <p role="status">{copy.fenceNotice}</p> : null}
+      <p>{delivery.alertsChecked ? copy.alertsChecked : copy.noPush}</p>
+      {isFenced(context) ? <output>{copy.fenceNotice}</output> : null}
       {attention.length === 0 ? (
         <p>{copy.empty}</p>
       ) : (

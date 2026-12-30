@@ -9,6 +9,7 @@ import { experienceCopy } from '@/lib/experience/copy';
 import { authorityFromDelegation } from '@/lib/experience/proactive/authority';
 import { proactiveFromRealWork } from '@/lib/experience/proactive/artifacts';
 import type { StandingAuthorityState } from '@/lib/experience/proactive/model';
+import { ownerAlertsFromInbox, type OwnerAlertRef } from '@/lib/experience/proactive/notices';
 import { CreativeWorkspace } from './creative/CreativeWorkspace';
 import { LearningLedgerPanel } from './learning/LearningLedgerPanel';
 import { ProactiveBriefing } from './proactive/ProactiveBriefing';
@@ -26,6 +27,7 @@ export function ExperienceOutcome({
 }) {
   const copy = experienceCopy(locale).copy;
   const [snapshot, setSnapshot] = useState<RealWorkSnapshot | null>(null);
+  const [alerts, setAlerts] = useState<OwnerAlertRef[] | null>(null);
   const [authority, setAuthority] = useState<StandingAuthorityState>('UNKNOWN');
   const id = encodeURIComponent(relationshipId);
 
@@ -35,6 +37,13 @@ export function ExperienceOutcome({
       .then((response) => (response.ok ? (response.json() as Promise<RealWorkSnapshot>) : null))
       .catch(() => null)
       .then((value) => live && setSnapshot(value));
+    fetch(`/api/alert-controls/alerts?relationshipId=${id}&includeSnoozed=true&limit=100`, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((value) => live && setAlerts(ownerAlertsFromInbox(value)));
     fetch(`/api/relationships/${id}/delegated-autonomy`, { cache: 'no-store', credentials: 'same-origin' })
       .then(async (response) => authorityFromDelegation(response.status, await response.json().catch(() => null)))
       .catch(() => authorityFromDelegation(0, null))
@@ -49,7 +58,7 @@ export function ExperienceOutcome({
     <div className="xp-outcome-sections">
       <ProactiveBriefing
         context={{ relationshipStopped: halted, authority }}
-        delivery={proactiveFromRealWork(snapshot)}
+        delivery={proactiveFromRealWork(snapshot, alerts)}
         experienceCopy={copy}
       />
       <CreativeWorkspace locale={locale} relationshipId={relationshipId} stopped={halted} />

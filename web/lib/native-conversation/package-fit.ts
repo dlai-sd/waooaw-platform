@@ -1,12 +1,13 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §5A (S08 package suitability)
 // Constitutional basis: C-001, C-059, C-101
 
 import { type Recommendation, readRecommendation, text, wordOnly } from './trial-outputs';
 
 // GET /api/relationships/{id}/package-fit (proxy of employment/relationships/{id}/package-fit, schemaVersion 1.0).
-// The producer's own words (pick, fit and coverage words, reasons) next to the package the hire was quoted at. The Business Platform joins the
-// two reads and compares only the two package codes; this file computes no score, price, capacity or direction, and it never suggests a smaller
-// package. Entitlement and capacity are rendered from the existing wallet read (workbench/wallet), not from here.
+// The package the producer's suggestion is read against is the hire's current plan from billing (the Business Platform reads it); this file computes no score,
+// price, capacity or direction, and it never suggests a smaller package. Entitlement and capacity are rendered from the existing wallet read (workbench/wallet), not from here.
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,7 +19,13 @@ export type PackageFitState =
   | 'HIRED_PACKAGE_NOT_ASSESSED'
   | 'NO_RECOMMENDATION_YET';
 
-const states = new Set<string>(['RECOMMENDED', 'CONSISTENT', 'DIFFERS', 'HIRED_PACKAGE_NOT_ASSESSED', 'NO_RECOMMENDATION_YET']);
+const states = new Set<string>([
+  'RECOMMENDED',
+  'CONSISTENT',
+  'DIFFERS',
+  'HIRED_PACKAGE_NOT_ASSESSED',
+  'NO_RECOMMENDATION_YET',
+]);
 
 export type HiredFit = { packageCode: string; name: string; fitText: string; coverageText: string };
 export type PackageFitSource = {
@@ -38,8 +45,10 @@ export type PackageFitView = {
   recommendation: Recommendation | null;
   hiredFit: HiredFit | null;
   source: PackageFitSource | null;
-  // Billing changes made after the hire are not visible to this read; the page says so rather than implying the current plan.
+  // Billing's current plan is the source. True only before billing has a plan, when the quote locked at hire is the only package on record.
   hiredPackageIsAsQuoted: boolean;
+  // BILLING_CURRENT | QUOTED_BEFORE_BILLING_STARTS | NONE_ON_RECORD | BILLING_UNREADABLE ('' when not stated).
+  hiredPackageBasis: string;
 };
 
 export const noPackageFit: PackageFitView = {
@@ -50,6 +59,7 @@ export const noPackageFit: PackageFitView = {
   hiredFit: null,
   source: null,
   hiredPackageIsAsQuoted: false,
+  hiredPackageBasis: '',
 };
 
 export function parsePackageFit(json: unknown): PackageFitView {
@@ -82,6 +92,7 @@ export function parsePackageFit(json: unknown): PackageFitView {
       : null,
     hiredPackageIsAsQuoted:
       Array.isArray(json.limitations) && json.limitations.includes('HIRED_PACKAGE_IS_THE_ONE_QUOTED_AT_HIRE'),
+    hiredPackageBasis: text(json.hiredPackageBasis),
   };
 }
 

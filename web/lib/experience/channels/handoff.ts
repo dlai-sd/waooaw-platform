@@ -1,3 +1,5 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S14 (ADD-21..24, R05-02..04, P05-A02)
 // Constitutional basis: C-023, C-059, C-063
 
@@ -62,6 +64,18 @@ export function parseHandoffLink(href: string, base = 'https://web.invalid'): Ha
 export const canResubmit = (idempotencyKey: string, decision: HandoffDecision): boolean =>
   decision.kind === 'OPEN' && isIdempotencyKey(idempotencyKey);
 
-// The web proxy route that redeems a handoff does not exist in web/app/api yet (capture/wp3b.md). Until it does the
-// surface says so instead of pretending a redemption happened.
-export const HANDOFF_REDEMPTION_ROUTE_AVAILABLE = false;
+// Redemption is the existing same-origin workbench proxy (`/api/relationships/{id}/workbench/handoffs/consume`), called
+// by HandoffEntry. It answers with a purpose and context reference only, so the web cannot see a subject version.
+export const HANDOFF_REDEMPTION_ROUTE_AVAILABLE = true;
+
+// Maps the consume answer to a decision. The server answers 404 for an expired, used, wrong-participant or
+// wrong-relationship link without saying which, so all of those are shown as FOREIGN and reveal nothing. STALE and
+// SUPERSEDED cannot be told apart from that answer; they are not claimed. null means redemption itself was unavailable.
+export function decisionFromRedemption(
+  result: { ok: true; subject: HandoffSubject } | { ok: false; status: number }
+): HandoffDecision | null {
+  if (result.ok) return { kind: 'OPEN', subject: result.subject };
+  if (result.status === 401) return { kind: 'SIGNED_OUT' };
+  if (result.status === 400 || result.status === 403 || result.status === 404) return { kind: 'FOREIGN' };
+  return null;
+}

@@ -12,7 +12,15 @@ import { InductionStage } from './InductionStage';
 import { InductionWelcome } from './InductionWelcome';
 
 jest.mock('@/components/native-conversation/PuzzleBoard', () => ({
-  PuzzleBoard: ({ data, onPoint, onClear }: { data: { pieces: { pieceId: string; label: string }[] }; onPoint: (p: unknown) => void; onClear: () => void }) => (
+  PuzzleBoard: ({
+    data,
+    onPoint,
+    onClear,
+  }: {
+    data: { pieces: { pieceId: string; label: string }[] };
+    onPoint: (p: unknown) => void;
+    onClear: () => void;
+  }) => (
     <div data-testid="board">
       {data.pieces.map((piece) => (
         <button key={piece.pieceId} onClick={() => onPoint(piece)} type="button">
@@ -39,8 +47,25 @@ const puzzle = (outputId = '0001', state = 'SEEN'): OutputDeclaration => ({
     phase: 'OPEN',
     categories: [{ categoryId: 'a', label: 'Alpha group', optional: false, hueIndex: 1 }],
     pieces: [
-      { pieceId: 'p1', categoryId: 'a', label: 'First label', needed: true, weight: 1, state, value: 'v', sourceLine: 'your note' },
-      { pieceId: 'p2', categoryId: 'a', label: 'Second label', needed: false, weight: 1, state: 'CONFIRMED', value: '' },
+      {
+        pieceId: 'p1',
+        categoryId: 'a',
+        label: 'First label',
+        needed: true,
+        weight: 1,
+        state,
+        value: 'v',
+        sourceLine: 'your note',
+      },
+      {
+        pieceId: 'p2',
+        categoryId: 'a',
+        label: 'Second label',
+        needed: false,
+        weight: 1,
+        state: 'CONFIRMED',
+        value: '',
+      },
     ],
     progress: { inPlace: 1, total: 2, neededDone: 0, neededOf: 1 },
   },
@@ -62,46 +87,109 @@ describe('InductionStage', () => {
 
   it('chooses exactly one tile as a versioned subject and releases it again (J02-01, M02-A02-02)', () => {
     const onSelect = jest.fn();
-    render(<InductionStage copy={native} declaration={puzzle('0007')} live={null} onSelect={onSelect} thinking={false} xcopy={copy} />);
+    render(
+      <InductionStage
+        copy={native}
+        declaration={puzzle('0007')}
+        live={null}
+        onSelect={onSelect}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
     fireEvent.click(screen.getByRole('button', { name: /^First label\. / }));
-    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ pieceId: 'p1', subject: { subjectId: 'p1', subjectVersion: '0007' } }));
+    expect(onSelect).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pieceId: 'p1', subject: { subjectId: 'p1', subjectVersion: '0007' } })
+    );
     expect(currentPointTarget()).toMatchObject({ targetId: 'p1', outputId: '0007' });
-    expect(screen.getByRole('status', { name: copy.statusRegion })).toHaveTextContent('I am listening about First label.');
+    expect(screen.getByRole('status', { name: copy.statusRegion })).toHaveTextContent(
+      'I am listening about First label.'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'board First label' }));
     expect(onSelect).toHaveBeenLastCalledWith(null);
     expect(currentPointTarget()).toBeNull();
   });
 
   it('says the same as the animation in words: processing, and no celebration for a clarification (BP05-04, BP05-08, R04-03)', () => {
-    const { rerender } = render(<InductionStage copy={native} declaration={puzzle()} live={null} thinking xcopy={copy} />);
+    const { rerender } = render(
+      <InductionStage copy={native} declaration={puzzle()} live={null} thinking xcopy={copy} />
+    );
     expect(screen.getByRole('status', { name: copy.statusRegion })).toHaveTextContent(copy.statusProcessing);
-    rerender(<InductionStage copy={native} declaration={puzzle()} live={{ seq: 0, recent: none, becameDone: false }} thinking={false} xcopy={copy} />);
+    rerender(
+      <InductionStage
+        copy={native}
+        declaration={puzzle()}
+        live={{ seq: 0, recent: none, becameDone: false }}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
     expect(screen.getByRole('status', { name: copy.statusRegion })).toBeEmptyDOMElement();
   });
 
   it('speaks an accepted contribution once and a reload not at all (D07-05..07, J02-04, J02-05)', () => {
     const live = { seq: 1, recent: { ...none, landed: ['p1'], completed: ['a'] }, becameDone: false };
-    const { rerender } = render(<InductionStage copy={native} declaration={puzzle()} live={null} thinking={false} xcopy={copy} />);
-    rerender(<InductionStage copy={native} declaration={puzzle('0002', 'CONFIRMED')} live={live} thinking={false} xcopy={copy} />);
+    const { rerender } = render(
+      <InductionStage copy={native} declaration={puzzle()} live={null} thinking={false} xcopy={copy} />
+    );
+    rerender(
+      <InductionStage
+        copy={native}
+        declaration={puzzle('0002', 'CONFIRMED')}
+        live={live}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
     const status = screen.getByRole('status', { name: copy.statusRegion });
     expect(status).toHaveTextContent(copy.statusEnlightenment);
     expect(status).toHaveTextContent(copy.statusCelebration);
-    const reloaded = render(<InductionStage copy={native} declaration={puzzle('0002', 'CONFIRMED')} live={live} thinking={false} xcopy={copy} />);
+    const reloaded = render(
+      <InductionStage
+        copy={native}
+        declaration={puzzle('0002', 'CONFIRMED')}
+        live={live}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
     expect(within(reloaded.container).getByRole('status', { name: copy.statusRegion })).toBeEmptyDOMElement();
   });
 
   it('follows the dock: releasing the pointing releases the tile, and the same tile moves to a newer version (J02-03)', () => {
     const onSelect = jest.fn();
-    const { rerender } = render(<InductionStage copy={native} declaration={puzzle('0001')} live={null} onSelect={onSelect} thinking={false} xcopy={copy} />);
+    const { rerender } = render(
+      <InductionStage
+        copy={native}
+        declaration={puzzle('0001')}
+        live={null}
+        onSelect={onSelect}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
     fireEvent.click(screen.getByRole('button', { name: /^First label\. / }));
-    rerender(<InductionStage copy={native} declaration={puzzle('0002', 'CONFIRMED')} live={null} onSelect={onSelect} thinking={false} xcopy={copy} />);
-    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ subject: { subjectId: 'p1', subjectVersion: '0002' }, state: 'CONFIRMED' }));
+    rerender(
+      <InductionStage
+        copy={native}
+        declaration={puzzle('0002', 'CONFIRMED')}
+        live={null}
+        onSelect={onSelect}
+        thinking={false}
+        xcopy={copy}
+      />
+    );
+    expect(onSelect).toHaveBeenLastCalledWith(
+      expect.objectContaining({ subject: { subjectId: 'p1', subjectVersion: '0002' }, state: 'CONFIRMED' })
+    );
     act(() => setPointTarget(null, 'cleared'));
     expect(onSelect).toHaveBeenLastCalledWith(null);
   });
 
   it('draws an unreadable declaration as plain words, not a board', () => {
-    render(<InductionStage copy={native} declaration={{ ...puzzle(), data: {} }} live={null} thinking={false} xcopy={copy} />);
+    render(
+      <InductionStage copy={native} declaration={{ ...puzzle(), data: {} }} live={null} thinking={false} xcopy={copy} />
+    );
     expect(screen.getByText(copy.tilesNone)).toBeInTheDocument();
   });
 });
@@ -114,7 +202,9 @@ describe('InductionWelcome', () => {
 
   it('thanks, shows excitement and speaks of our business, once (D06-01..04, M02-A06-01, J03-05)', () => {
     const memory = storage();
-    const first = render(<InductionWelcome copy={copy} employed relationshipId="r1" storage={memory} timing="DURING" />);
+    const first = render(
+      <InductionWelcome copy={copy} employed relationshipId="r1" storage={memory} timing="DURING" />
+    );
     expect(screen.getByRole('region', { name: copy.welcomeTitle })).toHaveTextContent(/excited/i);
     expect(screen.getByText(copy.welcomeNextDuring)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: copy.welcomeDismiss }));
@@ -167,7 +257,14 @@ describe('ContinuityPanel', () => {
           piece: linked.pieces[0],
           availability: 'AVAILABLE',
           newer: true,
-          declaration: { outputId: '0009', componentId: 't', componentKind: 'TEXT', kindVersion: 1, title: { text: 'Trial note' }, data: { text: 'Hello from the trial' } },
+          declaration: {
+            outputId: '0009',
+            componentId: 't',
+            componentKind: 'TEXT',
+            kindVersion: 1,
+            title: { text: 'Trial note' },
+            data: { text: 'Hello from the trial' },
+          },
         },
       ],
     });
@@ -175,12 +272,43 @@ describe('ContinuityPanel', () => {
     expect(screen.getByText(copy.pieceNewer)).toBeInTheDocument();
   });
 
+  it('shows the carried timeline when read and as unavailable, never done, when not (S04 timeline)', () => {
+    const story = {
+      title: '',
+      lines: [{ kind: 'DID', text: 'We looked at your local search.', evidenceRef: 'e' }],
+      next: [],
+      limits: [],
+      sources: [],
+      waiting: false,
+    };
+    const { rerender } = panel({ timeline: story });
+    expect(screen.getByText('We looked at your local search.')).toBeInTheDocument();
+    rerender(<ContinuityPanel continuity={linked} copy={copy} locale="en" pieces={null} timeline={null} xpCopy={xp} />);
+    expect(screen.getByText(copy.timelineUnavailable, { exact: false })).toBeInTheDocument();
+  });
+
   it('is truthful while reading, when unreadable and when there is no trial', () => {
     const { rerender } = panel({ continuity: null });
     expect(screen.getByText(copy.pieceChecking)).toBeInTheDocument();
-    rerender(<ContinuityPanel continuity={parseContinuity({ switchOn: false })} copy={copy} locale="en" pieces={null} xpCopy={xp} />);
+    rerender(
+      <ContinuityPanel
+        continuity={parseContinuity({ switchOn: false })}
+        copy={copy}
+        locale="en"
+        pieces={null}
+        xpCopy={xp}
+      />
+    );
     expect(screen.getByTestId('xi-continuity-unavailable')).toHaveTextContent(copy.continuityUnavailable);
-    rerender(<ContinuityPanel continuity={parseContinuity({ switchOn: true, trialHire: false })} copy={copy} locale="en" pieces={null} xpCopy={xp} />);
+    rerender(
+      <ContinuityPanel
+        continuity={parseContinuity({ switchOn: true, trialHire: false })}
+        copy={copy}
+        locale="en"
+        pieces={null}
+        xpCopy={xp}
+      />
+    );
     expect(screen.getByText(copy.continuityNone)).toBeInTheDocument();
   });
 });

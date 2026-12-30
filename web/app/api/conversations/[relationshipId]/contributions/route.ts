@@ -5,7 +5,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isSameOriginRequest } from '@/lib/same-origin-request';
 import { accessTokenFromRequest } from '@/lib/server-auth';
 import { logServerFailure, readServerResponse } from '@/lib/server-failure';
-import { InvalidRequestJson, readRequestJson, withServerFailureBoundary } from '@/lib/server-failure-boundary';
+import { readRequestJson, withServerFailureBoundary } from '@/lib/server-failure-boundary';
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 const noStore = { 'Cache-Control': 'no-store' } as const;
@@ -34,13 +34,7 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
   if (!accessToken) return problem(401, 'CONVERSATION_SESSION_REQUIRED', 'Secure sign in is required.');
   const { relationshipId } = await params;
   const idempotencyKey = request.headers.get('Idempotency-Key') ?? '';
-  let body: unknown;
-  try {
-    body = await readRequestJson(request);
-  } catch (error) {
-    if (error instanceof InvalidRequestJson) return problem(400, 'CONVERSATION_REQUEST_INVALID', 'Request is invalid.');
-    throw error;
-  }
+  const body = await readRequestJson(request).catch(() => null);
   const fields = body !== null && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : null;
   if (
     !uuidPattern.test(relationshipId) ||

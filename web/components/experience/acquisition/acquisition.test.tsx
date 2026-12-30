@@ -21,7 +21,13 @@ describe('FreeProfilingEntry', () => {
   });
 
   it('shows the server words for a queue or a closed admission and the start stays honest', () => {
-    const { rerender } = render(<FreeProfilingEntry copy={copy} onStart={jest.fn()} state={{ kind: 'QUEUED', message: 'Waiting for room.', position: 2 }} />);
+    const { rerender } = render(
+      <FreeProfilingEntry
+        copy={copy}
+        onStart={jest.fn()}
+        state={{ kind: 'QUEUED', message: 'Waiting for room.', position: 2 }}
+      />
+    );
     expect(screen.getByRole('status')).toHaveTextContent('Waiting for room.');
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('number 2');
     rerender(<FreeProfilingEntry copy={copy} onStart={jest.fn()} state={{ kind: 'CLOSED', message: '' }} />);
@@ -76,17 +82,44 @@ describe('ProfileAuthority', () => {
   });
 
   it('says maturity is unknown instead of guessing, and waits when the server says it lacks what it needs', () => {
-    const { rerender } = render(<ProfileAuthority copy={copy} onPoint={jest.fn()} pointedId={null} view={view({ maturity: { kind: 'UNKNOWN' } })} />);
+    const { rerender } = render(
+      <ProfileAuthority
+        copy={copy}
+        onPoint={jest.fn()}
+        pointedId={null}
+        view={view({ maturity: { kind: 'UNKNOWN' } })}
+      />
+    );
     expect(screen.getByText(copy.maturityUnknown)).toBeInTheDocument();
-    rerender(<ProfileAuthority copy={copy} onPoint={jest.fn()} pointedId={null} view={view({ state: 'WAITING', dimensions: [], maturity: { kind: 'UNKNOWN' } })} />);
+    rerender(
+      <ProfileAuthority
+        copy={copy}
+        onPoint={jest.fn()}
+        pointedId={null}
+        view={view({ state: 'WAITING', dimensions: [], maturity: { kind: 'UNKNOWN' } })}
+      />
+    );
     expect(screen.getByText(copy.profileWaiting)).toBeInTheDocument();
     expect(screen.queryByText(copy.maturityLabel)).toBeNull();
-    rerender(<ProfileAuthority copy={copy} onPoint={jest.fn()} pointedId={null} view={view({ state: 'ABSENT', completeness: null, dimensions: [], limits: [], question: '' })} />);
+    rerender(
+      <ProfileAuthority
+        copy={copy}
+        onPoint={jest.fn()}
+        pointedId={null}
+        view={view({ state: 'ABSENT', completeness: null, dimensions: [], limits: [], question: '' })}
+      />
+    );
     expect(screen.getByText(copy.profileNotThere)).toBeInTheDocument();
   });
 });
 
-const entry = { packageCode: 'GROWTH', name: 'Growth', fitText: 'A good fit', coverageText: 'Your plan', priceInclGstPaise: 250000 };
+const entry = {
+  packageCode: 'GROWTH',
+  name: 'Growth',
+  fitText: 'A good fit',
+  coverageText: 'Your plan',
+  priceInclGstPaise: 250000,
+};
 
 describe('PackageFitCard', () => {
   const card = (fit: FitView | null, extra: Partial<Parameters<typeof PackageFitCard>[0]> = {}) =>
@@ -104,7 +137,20 @@ describe('PackageFitCard', () => {
     const { rerender } = card({ kind: 'VALIDATED', hired: entry, asQuoted: true });
     expect(screen.getByText('The package you hired fits what I see: Growth.')).toBeInTheDocument();
     expect(screen.getByText(copy.fitHiredAsQuoted)).toBeInTheDocument();
-    rerender(<PackageFitCard copy={copy} fit={{ kind: 'UPGRADE', pick: entry, hired: { ...entry, name: 'Starter' }, reasons: ['More to do'], tooSmallText: '', asQuoted: false }} locale="en" />);
+    rerender(
+      <PackageFitCard
+        copy={copy}
+        fit={{
+          kind: 'UPGRADE',
+          pick: entry,
+          hired: { ...entry, name: 'Starter' },
+          reasons: ['More to do'],
+          tooSmallText: '',
+          asQuoted: false,
+        }}
+        locale="en"
+      />
+    );
     expect(screen.getByText('More to do')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: copy.fitOptions })).toHaveAttribute('href', '/billing');
     expect(screen.queryByRole('button')).toBeNull();
@@ -132,7 +178,10 @@ describe('PackageFitCard', () => {
   });
 
   it('renders the wallet figures as given and keeps the producer disclaimer', () => {
-    card({ kind: 'VALIDATED', hired: entry, asQuoted: false }, { capacity: [{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }], disclaimer: 'Producer words' });
+    card(
+      { kind: 'VALIDATED', hired: entry, asQuoted: false },
+      { capacity: [{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }], disclaimer: 'Producer words' }
+    );
     expect(screen.getByText('Posts: 3 of 10 left')).toBeInTheDocument();
     expect(screen.getByText('Producer words')).toBeInTheDocument();
   });

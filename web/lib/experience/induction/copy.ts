@@ -37,6 +37,8 @@ const english = {
     'Only confirmed facts, previews and lessons came across. Nothing else was copied, and nothing from an expired or erased trial was brought back.',
   continuityLinkedOn: 'Linked on {date}',
   continuityNotAskedAgain: 'I will not ask about these again.',
+  timelineTitle: 'What we did together in free profiling',
+  timelineUnavailable: 'I cannot read the timeline of our free profiling right now, so I am not showing it as done.',
   factYouTold: 'You told me',
   factWorkedOut: 'I worked it out',
   factFromTrial: 'From our free profiling',

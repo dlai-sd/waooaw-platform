@@ -86,9 +86,11 @@ const english = {
   scopeAccount: 'Account',
   scopeTiming: 'Timing',
   scopeNotRecorded: 'The scope you confirmed has no channel or timing recorded, so none is shown.',
-  scopeBeforeConfirm: 'Confirming covers only this item and this exact version, on the channel and in the time the record states.',
+  scopeBeforeConfirm:
+    'Confirming covers only this item and this exact version, on the channel and in the time the record states.',
   consequences: 'What happens next',
-  expiryNotShown: 'The expiry window is not shown to you here. An expired approval or confirmation is refused and must be given again.',
+  expiryNotShown:
+    'The expiry window is not shown to you here. An expired approval or confirmation is refused and must be given again.',
   decidedAt: 'Decided',
   approvalExpired: 'The approval has expired. Approve this version again.',
   scopeExpired: 'The confirmation has expired. It was refused. Confirm again after a current approval.',
@@ -130,7 +132,9 @@ const english = {
   } as Record<string, string>,
 } as const;
 
-export type CreativeCopy = { [Key in keyof typeof english]: (typeof english)[Key] extends string ? string : (typeof english)[Key] };
+export type CreativeCopy = {
+  [Key in keyof typeof english]: (typeof english)[Key] extends string ? string : (typeof english)[Key];
+};
 
 export function creativeCopy(locale: string): { copy: CreativeCopy; translated: boolean } {
   return { copy: english, translated: locale === 'en' };

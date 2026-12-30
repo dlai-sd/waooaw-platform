@@ -17,7 +17,9 @@ function Tile({
   onSelect,
 }: { tile: TileView; copy: NativeCopy; xcopy: InductionCopy; selected: boolean; onSelect: (pieceId: string) => void }) {
   const detail = `xi-tile-${tile.pieceId}`;
-  const purpose = fillCopy(tile.needed ? xcopy.tilesPurposeNeeded : xcopy.tilesPurposeOptional, { category: tile.category });
+  const purpose = fillCopy(tile.needed ? xcopy.tilesPurposeNeeded : xcopy.tilesPurposeOptional, {
+    category: tile.category,
+  });
   return (
     <li className="xi-tile" data-review={tile.review ? 'true' : undefined} data-state={tile.kind}>
       <button

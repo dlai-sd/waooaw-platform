@@ -10,6 +10,9 @@ import { MetricEvidenceList } from './learning/MetricEvidenceList';
 import { ProactiveBriefing } from './proactive/ProactiveBriefing';
 
 const { copy } = experienceCopy('en');
+// jsdom has no Response; the panel reads only ok, status and json().
+const reply = (body: unknown, status: number) =>
+  ({ ok: status >= 200 && status < 300, status, json: async () => body }) as unknown as Response;
 const active = { relationshipStopped: false, authority: 'ACTIVE' as const };
 const outcome = (over: Partial<ProactiveOutcomeInput> = {}): ProactiveOutcomeInput => ({
   outcomeId: 'o1',
@@ -117,8 +120,14 @@ describe('metric evidence', () => {
     const month = { periodStart: '2026-10-01T00:00:00Z', periodEnd: '2026-11-01T00:00:00Z' };
     const base = { role: 'OBSERVED_OUTCOME' as const, value: 5, unit: 'count', source: 's' };
     const a = metricView({ metricId: 'a', label: 'a', ...base, ...week });
-    expect(comparability(a, metricView({ metricId: 'b', label: 'b', ...base, ...month }))).toEqual({ comparable: false, reason: 'PERIOD' });
-    expect(comparability(a, metricView({ metricId: 'c', label: 'c', ...base, ...week, unit: 'INR' }))).toEqual({ comparable: false, reason: 'UNIT' });
+    expect(comparability(a, metricView({ metricId: 'b', label: 'b', ...base, ...month }))).toEqual({
+      comparable: false,
+      reason: 'PERIOD',
+    });
+    expect(comparability(a, metricView({ metricId: 'c', label: 'c', ...base, ...week, unit: 'INR' }))).toEqual({
+      comparable: false,
+      reason: 'UNIT',
+    });
     expect(comparability(a, metricView({ metricId: 'd', label: 'd', ...base, ...week }))).toEqual({ comparable: true });
   });
 
@@ -134,7 +143,13 @@ describe('metric evidence', () => {
         ]}
       />
     );
-    for (const heading of ['Observed outcome', 'Attribution (what share is credited)', 'Contribution proxy (an estimate)', 'Actual cost (from billing)', 'Verified impact'])
+    for (const heading of [
+      'Observed outcome',
+      'Attribution (what share is credited)',
+      'Contribution proxy (an estimate)',
+      'Actual cost (from billing)',
+      'Verified impact',
+    ])
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
     expect(screen.getByText('Assumptions not reported')).toBeInTheDocument();
     expect(screen.getByText('Attribution uncertainty not reported')).toBeInTheDocument();
@@ -167,8 +182,8 @@ describe('learning ledger', () => {
   it('shows a plain not-available state with the data-request path when the flag is off, and no consent control', async () => {
     global.fetch = jest.fn(async (url: string) =>
       String(url).endsWith('/learning-ledger/export')
-        ? new Response(JSON.stringify({ code: 'owner_evidence_not_enabled' }), { status: 404 })
-        : new Response('{}', { status: 404 })
+        ? reply({ code: 'owner_evidence_not_enabled' }, 404)
+        : reply({}, 404)
     ) as unknown as typeof fetch;
     render(<LearningLedgerPanel relationshipId="r1" />);
     expect(await screen.findByText('Export and erasure are not available in this environment.')).toBeInTheDocument();
@@ -181,10 +196,10 @@ describe('learning ledger', () => {
     window.confirm = jest.fn(() => true);
     global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
       calls.push(`${init?.method ?? 'GET'} ${url}`);
-      if (String(url).endsWith('/erasure')) return new Response('{"outcome":"ERASED"}', { status: 200 });
+      if (String(url).endsWith('/erasure')) return reply({ outcome: 'ERASED' }, 200);
       if (String(url).endsWith('/learning-ledger/export'))
-        return new Response(JSON.stringify({ lessons: [{ lessonId: 'l1', text: 'Post on Fridays' }] }), { status: 200 });
-      return new Response('{"items":[]}', { status: 200 });
+        return reply({ lessons: [{ lessonId: 'l1', text: 'Post on Fridays' }] }, 200);
+      return reply({ items: [] }, 200);
     }) as unknown as typeof fetch;
     render(<LearningLedgerPanel relationshipId="r1" />);
     fireEvent.click(await screen.findByRole('button', { name: /Erase this lesson/ }));

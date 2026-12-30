@@ -31,7 +31,12 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
     return problem(503, 'CONVERSATION_UNAVAILABLE', 'The conversation is unavailable.');
   }
   if (!upstream.ok) return problem(upstream.status, 'CONVERSATION_CONTEXT_UNAVAILABLE', 'The context is unavailable.');
-  const workspace = (await upstream.json().catch(() => null)) as { workspaceVersion?: unknown } | null;
+  let workspace: { workspaceVersion?: unknown } | null = null;
+  try {
+    workspace = (await upstream.json()) as { workspaceVersion?: unknown } | null;
+  } catch (error) {
+    logServerFailure('web.conversations.context_version.read_failed', error);
+  }
   const version = typeof workspace?.workspaceVersion === 'string' ? workspace.workspaceVersion : '';
   if (!version) return problem(503, 'CONVERSATION_CONTEXT_UNAVAILABLE', 'The context is unavailable.');
   return NextResponse.json({ contextVersion: version }, { headers: noStore });

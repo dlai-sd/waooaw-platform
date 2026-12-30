@@ -175,7 +175,10 @@ export function Composer({
     if (!file) return;
     const verdict = evaluateAttachment(file, admittedAttachmentTypes);
     if (!verdict.ok || !uploader) {
-      setNotice({ tone: 'info', text: verdict.ok || verdict.reason === 'NONE_ADMITTED' ? copy.attachNone : copy.attachUnsupported });
+      setNotice({
+        tone: 'info',
+        text: verdict.ok || verdict.reason === 'NONE_ADMITTED' ? copy.attachNone : copy.attachUnsupported,
+      });
       return;
     }
     setNotice({ tone: 'info', text: copy.attachChecking });
@@ -241,7 +244,9 @@ export function Composer({
         <button
           aria-label={copy.attach}
           className="mic-command"
-          onClick={() => (attachmentsOffered ? picker.current?.click() : setNotice({ tone: 'info', text: copy.attachNone }))}
+          onClick={() =>
+            attachmentsOffered ? picker.current?.click() : setNotice({ tone: 'info', text: copy.attachNone })
+          }
           title={copy.attach}
           type="button"
         >
@@ -282,8 +287,17 @@ export function Composer({
             <Mic aria-hidden="true" size={20} />
           </button>
         )}
-        <button aria-label={copy.send} className="send-command" disabled={!draft.trim() || sending || stopped} type="submit">
-          {sending ? <LoaderCircle aria-hidden="true" className="spin" size={18} /> : <ArrowUp aria-hidden="true" size={20} />}
+        <button
+          aria-label={copy.send}
+          className="send-command"
+          disabled={!draft.trim() || sending || stopped}
+          type="submit"
+        >
+          {sending ? (
+            <LoaderCircle aria-hidden="true" className="spin" size={18} />
+          ) : (
+            <ArrowUp aria-hidden="true" size={20} />
+          )}
         </button>
       </div>
       {voiceNote ? (
@@ -291,7 +305,7 @@ export function Composer({
           {voiceNote.text}
         </p>
       ) : null}
-      {micNote ? <p role="status">{micNote}</p> : null}
+      {micNote ? <output>{micNote}</output> : null}
       {notice ? (
         <p className="composer-notice" data-kind={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
           {notice.text}

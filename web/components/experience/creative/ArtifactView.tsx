@@ -3,7 +3,7 @@
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S09 (M04-A04, M04-A13, P03-A02, ADD-13, ADD-14)
 // Constitutional basis: C-023, C-059, C-063
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RealWorkArtifactItem } from '@/lib/api/real-work-types';
 import type { CreativeCopy } from '@/lib/experience/creative/copy';
 import {
@@ -15,7 +15,72 @@ import {
   type PostFacts,
 } from '@/lib/experience/creative/model';
 
-export function MediaPanel({ copy, facts }: { copy: CreativeCopy; facts: PostFacts }) {
+// A picture renders only from the authorised owner read (membership, tenant, artifact-bound digest checked server side);
+// until that read succeeds, or when it is refused, the truthful "preview unavailable" stays. The object URL is local to this tab.
+function OwnerPicture({
+  copy,
+  src,
+  assetRef,
+  aiGenerated,
+}: {
+  copy: CreativeCopy;
+  src: string | null;
+  assetRef: string;
+  aiGenerated: boolean;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!src) return;
+    let live = true;
+    let made: string | null = null;
+    void (async () => {
+      try {
+        const response = await fetch(src, { cache: 'no-store' });
+        if (!response.ok || !(response.headers.get('content-type') ?? '').startsWith('image/')) return;
+        made = URL.createObjectURL(await response.blob());
+        if (live) setUrl(made);
+        else URL.revokeObjectURL(made);
+      } catch {
+        // stays unavailable
+      }
+    })();
+    return () => {
+      live = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [src]);
+  return url ? (
+    <li data-media="owner-preview" key={assetRef}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img alt={`${copy.assetReference}: ${assetRef}`} src={url} style={{ maxInlineSize: '100%' }} />
+      <p>{aiGenerated ? copy.aiMade : copy.notAiMade}</p>
+    </li>
+  ) : (
+    <li data-media="preview-unavailable" key={assetRef}>
+      <strong>{copy.previewUnavailable}</strong>
+      <p>
+        {copy.assetReference}: <code>{assetRef}</code> · {aiGenerated ? copy.aiMade : copy.notAiMade}
+      </p>
+    </li>
+  );
+}
+
+const mediaRoute = (relationshipId: string | undefined, artifactId: string | undefined, assetRef: string) =>
+  relationshipId && artifactId
+    ? `/api/relationships/${encodeURIComponent(relationshipId)}/real-work/artifacts/${encodeURIComponent(artifactId)}/media/${encodeURIComponent(assetRef)}`
+    : null;
+
+export function MediaPanel({
+  copy,
+  facts,
+  relationshipId,
+  artifactId,
+}: {
+  copy: CreativeCopy;
+  facts: PostFacts;
+  relationshipId?: string;
+  artifactId?: string;
+}) {
   const states = mediaStates(facts);
   return (
     <section aria-label={copy.mediaTitle} className="xp-creative-media">
@@ -28,12 +93,13 @@ export function MediaPanel({ copy, facts }: { copy: CreativeCopy; facts: PostFac
               <p>{state.brief ?? copy.noImageBrief}</p>
             </li>
           ) : (
-            <li data-media="preview-unavailable" key={state.assetRef}>
-              <strong>{copy.previewUnavailable}</strong>
-              <p>
-                {copy.assetReference}: <code>{state.assetRef}</code> · {state.aiGenerated ? copy.aiMade : copy.notAiMade}
-              </p>
-            </li>
+            <OwnerPicture
+              aiGenerated={state.aiGenerated}
+              assetRef={state.assetRef}
+              copy={copy}
+              key={state.assetRef}
+              src={mediaRoute(relationshipId, artifactId, state.assetRef)}
+            />
           )
         )}
       </ul>
@@ -71,7 +137,7 @@ function VersionCompare({
           </li>
         ))}
       </ul>
-      {staleApprovalOf(older, chain[0]) ? <p role="status">{copy.staleApproval}</p> : null}
+      {staleApprovalOf(older, chain[0]) ? <output>{copy.staleApproval}</output> : null}
       {differences.length === 0 ? (
         <p>{copy.noDifferences}</p>
       ) : (
@@ -99,11 +165,13 @@ export function ArtifactView({
   item,
   chain,
   caption,
+  relationshipId,
 }: {
   copy: CreativeCopy;
   item: RealWorkArtifactItem;
   chain: RealWorkArtifactItem[];
   caption: string | null;
+  relationshipId?: string;
 }) {
   const { artifact } = item;
   const facts = postFacts(artifact.content);
@@ -127,7 +195,7 @@ export function ArtifactView({
           {copy.hashtags}: {facts.hashtags.join(' ')}
         </p>
       ) : null}
-      <MediaPanel copy={copy} facts={facts} />
+      <MediaPanel artifactId={artifact.artifactId} copy={copy} facts={facts} relationshipId={relationshipId} />
       <h4>{copy.limitations}</h4>
       {limitations.length === 0 ? (
         <p>{copy.noLimitations}</p>

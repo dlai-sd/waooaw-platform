@@ -11,8 +11,10 @@ export const composerCopy = {
   send: 'Send message',
   sending: 'Sending',
   attach: 'Attach a file',
-  attachNone: 'Files cannot be added to this conversation yet. Describe what you need in words and DiMaP will work from that.',
-  attachUnsupported: 'This file type is not accepted here, so nothing was added. Describe it in words, or choose another file.',
+  attachNone:
+    'Files cannot be added to this conversation yet. Describe what you need in words and DiMaP will work from that.',
+  attachUnsupported:
+    'This file type is not accepted here, so nothing was added. Describe it in words, or choose another file.',
   attachChecking: 'Checking the file…',
   attachAdded: 'File added.',
   attachQuarantineFailed: 'The file did not pass the safety check, so it was not added to the conversation.',

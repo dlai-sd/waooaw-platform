@@ -59,7 +59,13 @@ export function tileGroups(data: PuzzleData): TileGroup[] {
           done: kind === 'ok',
         };
       });
-    return { categoryId: category.categoryId, label: category.label, tiles, done: tiles.filter((t) => t.done).length, total: tiles.length };
+    return {
+      categoryId: category.categoryId,
+      label: category.label,
+      tiles,
+      done: tiles.filter((t) => t.done).length,
+      total: tiles.length,
+    };
   });
 }
 

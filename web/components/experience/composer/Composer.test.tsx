@@ -91,9 +91,19 @@ describe('Composer', () => {
 
   it('does not add a file whose upload failed the safety check and shows processing first (COMP-08, COMP-10-b, P05-A04-02)', async () => {
     let finish: (value: 'QUARANTINE_FAILED') => void = () => undefined;
-    const uploader = jest.fn(() => new Promise<'QUARANTINE_FAILED'>((resolve) => (finish = resolve)));
+    const uploader = jest.fn(
+      () =>
+        new Promise<'QUARANTINE_FAILED'>((resolve) => {
+          finish = resolve;
+        })
+    );
     const { container } = render(
-      <Composer admittedAttachmentTypes={['application/pdf']} contextSource={contextSource} relationshipId={rel} uploader={uploader} />
+      <Composer
+        admittedAttachmentTypes={['application/pdf']}
+        contextSource={contextSource}
+        relationshipId={rel}
+        uploader={uploader}
+      />
     );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });

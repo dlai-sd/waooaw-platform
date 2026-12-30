@@ -164,3 +164,12 @@
     transition: none !important;
   }
 }
+
+/* A fieldset only groups its controls for assistive technology here; it draws no border of its own. */
+.xp-outcome-sections fieldset,
+.xp-shell fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}

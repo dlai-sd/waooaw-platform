@@ -22,11 +22,18 @@ describe('free profiling entry (S03)', () => {
   });
 
   it('reads admission as the server states it: queued words, closed, sign-in, registration, started', () => {
-    expect(readStartOutcome(202, { queuedAdmission: { plainMessage: 'Waiting for room.', position: 3 } })).toEqual({ kind: 'QUEUED', message: 'Waiting for room.', position: 3 });
+    expect(readStartOutcome(202, { queuedAdmission: { plainMessage: 'Waiting for room.', position: 3 } })).toEqual({
+      kind: 'QUEUED',
+      message: 'Waiting for room.',
+      position: 3,
+    });
     expect(readStartOutcome(409, { title: 'Not open yet.' })).toEqual({ kind: 'CLOSED', message: 'Not open yet.' });
     expect(readStartOutcome(409, { code: 'REGISTRATION_REQUIRED', title: 'x' })).toEqual({ kind: 'REGISTER' });
     expect(readStartOutcome(401, {})).toEqual({ kind: 'SIGNED_OUT' });
-    expect(readStartOutcome(200, { resumePath: '//evil.example' })).toEqual({ kind: 'STARTED', resumePath: '/professionals/mine' });
+    expect(readStartOutcome(200, { resumePath: '//evil.example' })).toEqual({
+      kind: 'STARTED',
+      resumePath: '/professionals/mine',
+    });
     expect(readStartOutcome(503, null)).toEqual({ kind: 'FAILED' });
   });
 });
@@ -41,7 +48,13 @@ const profileDeclaration = (over: Record<string, unknown> = {}) =>
       state: 'READY',
       level: { low: 1, high: 3, scaleMax: 5, words: 'Early', confidenceWord: 'Possible' },
       dimensions: [
-        { dimensionId: 'd1', name: 'Local search', rating: { low: 1, high: 2 }, ratingText: 'Basic', signals: [{ signalId: 's', label: 'Listing', readText: 'Listing found' }] },
+        {
+          dimensionId: 'd1',
+          name: 'Local search',
+          rating: { low: 1, high: 2 },
+          ratingText: 'Basic',
+          signals: [{ signalId: 's', label: 'Listing', readText: 'Listing found' }],
+        },
         { dimensionId: 'd2', name: 'Reviews', signals: [] },
       ],
       limits: ['I cannot see paid ads'],
@@ -83,14 +96,33 @@ const packages = [
   { packageCode: 'GROWTH', displayName: 'Growth', priceInclGstPaise: 250000, billingPeriodDays: 30, components: [] },
 ] as CardPackage[];
 const fits = [
-  { packageCode: 'STARTER', name: 'Starter', fitWord: 'Tight', fitText: 'A tight fit', coverageText: 'Basics', isPick: false },
-  { packageCode: 'GROWTH', name: 'Growth', fitWord: 'Good', fitText: 'A good fit', coverageText: 'Your plan', isPick: true },
+  {
+    packageCode: 'STARTER',
+    name: 'Starter',
+    fitWord: 'Tight',
+    fitText: 'A tight fit',
+    coverageText: 'Basics',
+    isPick: false,
+  },
+  {
+    packageCode: 'GROWTH',
+    name: 'Growth',
+    fitWord: 'Good',
+    fitText: 'A good fit',
+    coverageText: 'Your plan',
+    isPick: true,
+  },
 ];
 const wire = (state: string, hired: string | null, pick = 'GROWTH') => ({
   switchOn: true,
   state,
   hiredPackageCode: hired,
-  recommendation: { recommendedCode: pick, fits: fits.map((f) => ({ ...f, isPick: f.packageCode === pick })), why: ['Because of the plan'], disclaimer: 'Suggestion only' },
+  recommendation: {
+    recommendedCode: pick,
+    fits: fits.map((f) => ({ ...f, isPick: f.packageCode === pick })),
+    why: ['Because of the plan'],
+    disclaimer: 'Suggestion only',
+  },
   hiredFit: fits.find((f) => f.packageCode === hired) ?? null,
   source: { componentKind: 'PROFILE', outputId: 'o', declaredAt: 'd', relationship: 'TRIAL', sourceTrialId: 't' },
   limitations: [],
@@ -121,13 +153,21 @@ describe('package fit (S08)', () => {
   });
 
   it('unknown fit asks for evidence and asserts none; unavailable and not-assessed are never a pass (ADD-06, M02-A11-01)', () => {
-    expect(fitView(parsePackageFit({ switchOn: true, state: 'NO_RECOMMENDATION_YET', recommendation: null }), packages, 'Which area?')).toEqual({ kind: 'UNKNOWN', question: 'Which area?' });
+    expect(
+      fitView(
+        parsePackageFit({ switchOn: true, state: 'NO_RECOMMENDATION_YET', recommendation: null }),
+        packages,
+        'Which area?'
+      )
+    ).toEqual({ kind: 'UNKNOWN', question: 'Which area?' });
     expect(fitView(parsePackageFit({ switchOn: false }), packages).kind).toBe('UNAVAILABLE');
     expect(fitView(parsePackageFit(wire('HIRED_PACKAGE_NOT_ASSESSED', 'GROWTH')), packages).kind).toBe('NOT_ASSESSED');
   });
 
   it('reads the wallet as the server gives it and invents no capacity (M03-A07-01, P02-A05-04)', () => {
-    expect(readCapacity({ components: [{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }, { label: 'bad' }] })).toEqual([{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }]);
+    expect(
+      readCapacity({ components: [{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }, { label: 'bad' }] })
+    ).toEqual([{ componentId: 'c', label: 'Posts', remaining: 3, quantity: 10 }]);
     expect(readCapacity({})).toBeNull();
   });
 

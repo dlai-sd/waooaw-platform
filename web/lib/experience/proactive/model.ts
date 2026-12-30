@@ -35,7 +35,11 @@ export type ProactiveOutcomeInput = {
   occurredAt: string;
   // The exact subject for discussion, decision or correction.
   subjectRef?: string;
+  // Whether the owner's existing in-app alert for this finding was found. Absent means the alerts could not be read, and nothing is implied.
+  notice?: OwnerNotice;
 };
+
+export type OwnerNotice = { state: 'ALERTED'; readState: string; occurredAt: string } | { state: 'NOT_ALERTED' };
 
 export type ProactiveItem = ProactiveOutcomeInput & {
   // Pending work (proposed or authorised) is fenced when authority no longer allows it; a fenced item cannot be decided here.
@@ -44,7 +48,8 @@ export type ProactiveItem = ProactiveOutcomeInput & {
 
 export type ProactiveDelivery =
   | { source: 'UNAVAILABLE'; reason?: 'NO_SNAPSHOT' | 'ORIGIN_NOT_PROJECTED' }
-  | { source: 'OUTCOMES'; outcomes: ProactiveOutcomeInput[] };
+  // alertsChecked: the customer's own alert inbox was read, so each item says whether an alert exists for it.
+  | { source: 'OUTCOMES'; outcomes: ProactiveOutcomeInput[]; alertsChecked?: boolean };
 
 export type ProactiveContext = {
   relationshipStopped: boolean;
@@ -54,7 +59,11 @@ export type ProactiveContext = {
 const attentionRank: Record<AttentionClass, number> = { DECISION: 0, OUTCOME: 1, LOG: 2 };
 // Decision-pending first, then the server's class where it gave one, then recency.
 const rank = (item: ProactiveOutcomeInput) =>
-  item.decisionPending ? 0 : item.attentionClass === undefined ? 1 : attentionRank[item.attentionClass] + (item.attentionClass === 'DECISION' ? 0 : 1);
+  item.decisionPending
+    ? 0
+    : item.attentionClass === undefined
+      ? 1
+      : attentionRank[item.attentionClass] + (item.attentionClass === 'DECISION' ? 0 : 1);
 
 export function isFenced(context: ProactiveContext): boolean {
   return context.relationshipStopped || context.authority === 'PAUSED' || context.authority === 'REVOKED';
@@ -80,10 +89,7 @@ export function presentProactive(
         fenced: fence && (outcome.lifecycle === 'PROPOSED' || outcome.lifecycle === 'AUTHORISED'),
       })
     )
-    .sort(
-      (left, right) =>
-        rank(left) - rank(right) || right.occurredAt.localeCompare(left.occurredAt)
-    );
+    .sort((left, right) => rank(left) - rank(right) || right.occurredAt.localeCompare(left.occurredAt));
   return {
     attention: items.filter((item) => item.attentionClass !== 'LOG'),
     logs: items.filter((item) => item.attentionClass === 'LOG'),

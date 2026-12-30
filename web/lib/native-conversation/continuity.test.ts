@@ -15,7 +15,14 @@ const answer = {
     { kind: 'UNKNOWN', ref: 'x', sourceTrialId: trialId },
   ],
   pieces: [
-    { kind: 'PROFILE', state: 'REFERENCED_FROM_TRIAL', outputId: 'o-1', declaredAt: '2026-12-10T00:00:00Z', sourceTrialId: trialId, sourceRelationshipId: trialRelationshipId },
+    {
+      kind: 'PROFILE',
+      state: 'REFERENCED_FROM_TRIAL',
+      outputId: 'o-1',
+      declaredAt: '2026-12-10T00:00:00Z',
+      sourceTrialId: trialId,
+      sourceRelationshipId: trialRelationshipId,
+    },
   ],
 };
 

@@ -21,17 +21,17 @@
   padding-inline-start: 12px;
   border-inline-start: 4px solid var(--color-border);
 }
-.xa-block[data-measure='maturity'] {
+.xa-block[data-measure="maturity"] {
   border-inline-start-style: double;
 }
-.xa-block[data-measure='completeness'] {
+.xa-block[data-measure="completeness"] {
   border-inline-start-style: dotted;
 }
 .xa-note {
   color: var(--color-text-muted, var(--color-text));
   font-size: 0.9em;
 }
-.xa-profile li[data-rated='false'] {
+.xa-profile li[data-rated="false"] {
   font-style: italic;
 }
 .xa-free button,
@@ -49,6 +49,6 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.xa-profile li > button[aria-pressed='true'] {
+.xa-profile li > button[aria-pressed="true"] {
   outline: 2px solid var(--color-focus);
 }

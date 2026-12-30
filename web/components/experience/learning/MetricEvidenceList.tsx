@@ -2,7 +2,13 @@
 // Constitutional basis: C-001, C-023, C-059
 
 import { learningCopy, type LearningCopy } from '@/lib/experience/learning/copy';
-import { comparability, METRIC_ROLES, metricView, type MetricInput, type MetricView } from '@/lib/experience/learning/model';
+import {
+  comparability,
+  METRIC_ROLES,
+  metricView,
+  type MetricInput,
+  type MetricView,
+} from '@/lib/experience/learning/model';
 
 function Metric({ copy, view }: { copy: LearningCopy; view: MetricView }) {
   const missing = new Set(view.missingDisclosure);
@@ -11,7 +17,12 @@ function Metric({ copy, view }: { copy: LearningCopy; view: MetricView }) {
       <h5>{view.label}</h5>
       <p>
         <strong>{view.valueText === null ? copy.unknown : view.valueText}</strong>
-        {view.stale ? <> · <span role="status">{copy.stale}</span></> : null}
+        {view.stale ? (
+          <>
+            {' '}
+            · <output>{copy.stale}</output>
+          </>
+        ) : null}
       </p>
       <dl>
         <dt>{copy.unit}</dt>
@@ -76,7 +87,11 @@ export function MetricEvidenceList({
         return (
           <p data-comparable={verdict.comparable} key={`${leftId}:${rightId}`}>
             {left.label} / {right.label}:{' '}
-            {verdict.comparable ? copy.comparable : verdict.reason === 'UNIT' ? copy.notComparableUnit : copy.notComparablePeriod}
+            {verdict.comparable
+              ? copy.comparable
+              : verdict.reason === 'UNIT'
+                ? copy.notComparableUnit
+                : copy.notComparablePeriod}
           </p>
         );
       })}

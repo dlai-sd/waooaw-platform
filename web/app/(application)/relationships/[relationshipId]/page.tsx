@@ -30,6 +30,7 @@ import { getOperationFrame } from '@/lib/api/operation';
 import { workbenchMessages } from '@/lib/workbench-i18n';
 import { CustomerWorkbench } from '@/components/customer-workbench/CustomerWorkbench';
 import { HandoffEntry } from '@/components/customer-workbench/HandoffEntry';
+import { handoffCopy } from '@/lib/experience/channels/copy';
 import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
 import { HireProgress } from '@/components/billing/HireProgress';
 import { RelationshipShell } from '@/components/experience/RelationshipShell';
@@ -155,6 +156,7 @@ async function RelationshipPageContent({ params, searchParams }: RelationshipPag
         <HandoffEntry
           copy={workbenchMessages(locale)}
           frame={frame}
+          handoffCopy={handoffCopy(locale).copy}
           initial={workbench.snapshot}
           relationshipId={relationshipId}
           today={today}

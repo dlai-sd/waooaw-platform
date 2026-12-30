@@ -115,6 +115,7 @@ export function InductionStage({
     if (!modes.length) return undefined;
     const timer = window.setTimeout(() => setAccepted([]), ACCEPTED_LINES_MS);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live?.seq]);
 
   if (!data) return <p className="xi-empty">{xcopy.tilesNone}</p>;
@@ -147,9 +148,9 @@ export function InductionStage({
         selectedId={selection?.pieceId ?? null}
         thinking={thinking}
       />
-      <p aria-label={xcopy.statusRegion} aria-live="polite" className="xi-status" role="status">
+      <output aria-label={xcopy.statusRegion} aria-live="polite" className="xi-status">
         {lines.join(' ')}
-      </p>
+      </output>
       <TileList
         copy={copy}
         data={data}

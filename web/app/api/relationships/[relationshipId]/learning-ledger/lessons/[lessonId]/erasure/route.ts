@@ -30,7 +30,11 @@ async function POSTHandler(
   try {
     upstream = await fetch(
       `${businessPlatformUrl}/api/v1/employment/relationships/${encodeURIComponent(relationshipId)}/learning-ledger/lessons/${encodeURIComponent(lessonId)}/erasure`,
-      { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` }, cache: 'no-store' }
+      {
+        method: 'POST',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store',
+      }
     );
   } catch (error) {
     logServerFailure('web.learning_ledger.erasure.request_failed', error);

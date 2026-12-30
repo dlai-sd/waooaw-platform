@@ -1,3 +1,5 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S01 (WC232-R005, EA-1 Option A)
 // Constitutional basis: C-023, C-026, C-059, C-063
 
@@ -71,7 +73,8 @@ export function classifyContributionProblem(status: number, code: unknown): Cont
   const text = typeof code === 'string' ? code : '';
   if (status === 401) return { kind: 'SIGNED_OUT' };
   if (status === 423 || text === 'CONVERSATION_STOPPED' || text === 'stop_active') return { kind: 'STOPPED' };
-  if (text === 'CONVERSATION_SKILL_SELECTION_REQUIRED') return { kind: 'SKILL_SELECTION_REQUIRED' };
+  if (text === 'CONVERSATION_SKILL_SELECTION_REQUIRED' || text === 'context_ambiguous')
+    return { kind: 'SKILL_SELECTION_REQUIRED' };
   if (text === 'CONVERSATION_CONTEXT_STALE' || text === 'context_stale') return { kind: 'STALE' };
   if (text === 'CONVERSATION_IDEMPOTENCY_CONFLICT' || text === 'idempotency_conflict')
     return { kind: 'IDEMPOTENCY_CONFLICT' };

@@ -26,7 +26,10 @@ import {
 const digestA = 'a'.repeat(64);
 const digestB = 'b'.repeat(64);
 const decision = { kind: 'APPROVAL' as const, evidenceId: 'e1', decidedAt: '2026-01-01T00:00:00Z' };
-const art = (over: Partial<RealWorkArtifactItem['artifact']> = {}, dec: Partial<RealWorkArtifactItem['decisions']> = {}): RealWorkArtifactItem => ({
+const art = (
+  over: Partial<RealWorkArtifactItem['artifact']> = {},
+  dec: Partial<RealWorkArtifactItem['decisions']> = {}
+): RealWorkArtifactItem => ({
   artifact: {
     artifactId: 'art-1',
     artifactType: 'CALENDAR_POST_DRAFT',
@@ -40,7 +43,15 @@ const art = (over: Partial<RealWorkArtifactItem['artifact']> = {}, dec: Partial<
   decisions: { approval: null, scopeConfirmation: null, executable: false, blockedReason: null, ...dec },
 });
 const item = (over: Partial<ItemView> = {}): ItemView =>
-  ({ itemId: 'i1', kind: 'CONTENT', title: 'Post', state: 'PROPOSED', payload: {}, startDate: '2026-02-03', ...over }) as ItemView;
+  ({
+    itemId: 'i1',
+    kind: 'CONTENT',
+    title: 'Post',
+    state: 'PROPOSED',
+    payload: {},
+    startDate: '2026-02-03',
+    ...over,
+  }) as ItemView;
 const event = (over: Partial<TimelineEvent>): TimelineEvent => ({
   eventId: 'ev1',
   workItemId: 'w1',
@@ -63,7 +74,10 @@ describe('calendar truth', () => {
   });
 
   it('month, week, platform and storyboard are projections of the same entries (BP04-06..09)', () => {
-    const entries = [item({ itemId: 'a', platformId: 'facebook' }), item({ itemId: 'b', kind: 'EVENT', startDate: '2026-03-01' })];
+    const entries = [
+      item({ itemId: 'a', platformId: 'facebook' }),
+      item({ itemId: 'b', kind: 'EVENT', startDate: '2026-03-01' }),
+    ];
     expect(groupForView(entries, 'MONTH', '2026-02-01').flatMap((g) => g.items)).toHaveLength(2);
     expect(groupForView(entries, 'WEEK', '2026-02-01').flatMap((g) => g.items.map((i) => i.itemId))).toEqual(['a']);
     expect(groupForView(entries, 'PLATFORMS', '2026-02-01').map((g) => g.key)).toContain('facebook');
@@ -84,7 +98,10 @@ describe('media and artifact facts', () => {
   });
 
   it('reads review checks and limitations and defaults an unknown publish path to plan only (ADD-14, P03-A02-02)', () => {
-    const facts = postFacts({ reviewChecks: [{ checkId: 'tone', passed: false, detail: 'x' }], limitations: ['no executor'] });
+    const facts = postFacts({
+      reviewChecks: [{ checkId: 'tone', passed: false, detail: 'x' }],
+      limitations: ['no executor'],
+    });
     expect(facts.reviewChecks[0]).toMatchObject({ checkId: 'tone', passed: false });
     expect(facts.limitations).toEqual(['no executor']);
     expect(facts.planOnly).toBe(true);
@@ -98,7 +115,13 @@ describe('media and artifact facts', () => {
 
 describe('versions and stale approval', () => {
   const v1 = art({}, { approval: decision });
-  const v2 = art({ artifactId: 'art-2', version: 2, digest: digestB, supersedesArtifactId: 'art-1', plainLanguageSummary: 'Changed' });
+  const v2 = art({
+    artifactId: 'art-2',
+    version: 2,
+    digest: digestB,
+    supersedesArtifactId: 'art-1',
+    plainLanguageSummary: 'Changed',
+  });
   it('keeps the prior version and marks its approval as not applying to the new one (M04-A07, R06-02, AR-06-01)', () => {
     expect(versionChain(v2, [v1, v2]).map((e) => e.artifact.version)).toEqual([2, 1]);
     expect(staleApprovalOf(v1, v2)).toBe(true);
@@ -118,7 +141,9 @@ describe('decisions', () => {
 
   it('refuses expired approval and scope from the server reason (ADD-11)', () => {
     expect(decisionStage(art({}, { approval: decision, blockedReason: 'APPROVAL_EXPIRED' }))).toBe('APPROVAL_EXPIRED');
-    const expiredScope = decisionStage(art({}, { approval: decision, scopeConfirmation: decision, blockedReason: 'SCOPE_CONFIRMATION_EXPIRED' }));
+    const expiredScope = decisionStage(
+      art({}, { approval: decision, scopeConfirmation: decision, blockedReason: 'SCOPE_CONFIRMATION_EXPIRED' })
+    );
     expect(expiredScope).toBe('SCOPE_EXPIRED');
     expect(mayApprove(expiredScope) || mayConfirmScope(expiredScope)).toBe(false);
   });
@@ -140,7 +165,9 @@ describe('execution claims', () => {
   const ready = art({ status: 'LOCKED' }, { approval: decision, scopeConfirmation: decision, executable: true });
   it('makes no claim for plan only or an unavailable executor (P03-A02-02, P03-A02-04, M04-A05-01)', () => {
     expect(executionClaim(ready, postFacts({ planOnly: true }), []).kind).toBe('PLAN_ONLY');
-    expect(executionClaim(ready, postFacts({ planOnly: false, executorNeeded: { operation: 'post', pack: 'p' } }), []).kind).toBe('EXECUTOR_UNAVAILABLE');
+    expect(
+      executionClaim(ready, postFacts({ planOnly: false, executorNeeded: { operation: 'post', pack: 'p' } }), []).kind
+    ).toBe('EXECUTOR_UNAVAILABLE');
   });
 
   it('queued or executing work is pending, never completed (ADD-36)', () => {
@@ -151,20 +178,35 @@ describe('execution claims', () => {
   it('a receipt needs a completed event for this digest with evidence (M04-A14-01, P03-A01-01)', () => {
     const facts = postFacts({ planOnly: false });
     expect(executionClaim(ready, facts, [event({ state: 'COMPLETED' })]).kind).toBe('PENDING');
-    expect(executionClaim(ready, facts, [event({ state: 'COMPLETED', artifactDigest: digestB, evidenceRefs: ['x'] })]).kind).not.toBe('DONE');
+    expect(
+      executionClaim(ready, facts, [event({ state: 'COMPLETED', artifactDigest: digestB, evidenceRefs: ['x'] })]).kind
+    ).not.toBe('DONE');
     expect(executionClaim(ready, facts, [event({ state: 'COMPLETED', evidenceRefs: ['x'] })]).kind).toBe('DONE');
     expect(executionClaim(ready, facts, [event({ state: 'FAILED', reasonCode: 'E' })]).kind).toBe('FAILED');
   });
 
   it('matches timeline events by artifact or calendar work id', () => {
-    expect(eventsFor(ready, item({ itemId: 'w1' }), { relationshipId: 'r', events: [event({ artifactId: 'other' })], workItems: [], emergencyStopActive: false })).toHaveLength(1);
+    expect(
+      eventsFor(ready, item({ itemId: 'w1' }), {
+        relationshipId: 'r',
+        events: [event({ artifactId: 'other' })],
+        workItems: [],
+        emergencyStopActive: false,
+      })
+    ).toHaveLength(1);
   });
 });
 
 describe('versioned feedback', () => {
   const current = art({ version: 3 });
   it('binds the request to the artifact id, version and digest and never uses a decision command (J06-01, J06-02)', () => {
-    const envelope = feedbackEnvelope({ relationshipId: 'r', item: current, contextVersion: 'w1', feedback: ' shorter ', idempotencyKey: '5f33925b-fb0c-4366-8414-7f85309639b9' });
+    const envelope = feedbackEnvelope({
+      relationshipId: 'r',
+      item: current,
+      contextVersion: 'w1',
+      feedback: ' shorter ',
+      idempotencyKey: '5f33925b-fb0c-4366-8414-7f85309639b9',
+    });
     expect(envelope.subject).toEqual({ subjectId: 'art-1', subjectVersion: '3' });
     expect(envelope.text).toContain('version 3');
     expect(envelope.text).toContain(digestA.slice(0, 12));
@@ -175,14 +217,26 @@ describe('versioned feedback', () => {
     const fetcher = jest.fn();
     const base = { relationshipId: 'r', contextVersion: 'w1' };
     expect((await requestRevision({ ...base, item: current, feedback: '  ' }, { fetcher })).kind).toBe('EMPTY');
-    expect((await requestRevision({ ...base, item: current, feedback: 'x'.repeat(2001) }, { fetcher })).kind).toBe('TOO_LONG');
-    expect((await requestRevision({ ...base, item: art({ status: 'SUPERSEDED' }), feedback: 'ok' }, { fetcher })).kind).toBe('SUPERSEDED');
+    expect((await requestRevision({ ...base, item: current, feedback: 'x'.repeat(2001) }, { fetcher })).kind).toBe(
+      'TOO_LONG'
+    );
+    expect(
+      (await requestRevision({ ...base, item: art({ status: 'SUPERSEDED' }), feedback: 'ok' }, { fetcher })).kind
+    ).toBe('SUPERSEDED');
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('sends one idempotent contribution for a current version', async () => {
     const fetcher = jest.fn().mockResolvedValue(new Response(JSON.stringify({ operationId: 'op1' }), { status: 202 }));
-    const outcome = await requestRevision({ relationshipId: '0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11', contextVersion: 'w1', item: current, feedback: 'shorter' }, { fetcher, digest: async () => digestA });
+    const outcome = await requestRevision(
+      {
+        relationshipId: '0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11',
+        contextVersion: 'w1',
+        item: current,
+        feedback: 'shorter',
+      },
+      { fetcher, digest: async () => digestA }
+    );
     expect(outcome).toEqual({ kind: 'SENT', result: { kind: 'ACCEPTED', operationId: 'op1', replayed: false } });
     expect(fetcher.mock.calls[0][1].headers['Idempotency-Key']).toMatch(/^[0-9a-f-]{36}$/);
   });

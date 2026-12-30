@@ -7,6 +7,7 @@ import {
   hireTiming,
   isEmployed,
   loadTrialPieces,
+  loadTrialTimeline,
   markWelcomeSeen,
   mayAskAgain,
   readFact,
@@ -39,7 +40,16 @@ const puzzle = (outputId = '0001', state = 'SEEN'): OutputDeclaration => ({
       { categoryId: 'a', label: 'Alpha group', optional: false, hueIndex: 2 },
     ],
     pieces: [
-      { pieceId: 'p2', categoryId: 'z', label: 'Second label', needed: true, weight: 1, state, value: 'x', sourceLine: 'your note' },
+      {
+        pieceId: 'p2',
+        categoryId: 'z',
+        label: 'Second label',
+        needed: true,
+        weight: 1,
+        state,
+        value: 'x',
+        sourceLine: 'your note',
+      },
       { pieceId: 'p1', categoryId: 'a', label: 'First label', needed: false, weight: 1, state: 'CONFIRMED', value: '' },
     ],
     progress: { inPlace: 1, total: 2, neededDone: 0, neededOf: 1 },
@@ -48,24 +58,32 @@ const puzzle = (outputId = '0001', state = 'SEEN'): OutputDeclaration => ({
 
 describe('jigsaw facts (S07)', () => {
   it('keeps the declaration order and labels, and counts only confirmed tiles as done (ADD-02, ADD-03)', () => {
-    const groups = tileGroups(readPuzzle(puzzle())!);
+    const groups = tileGroups(readPuzzle(puzzle()) as NonNullable<ReturnType<typeof readPuzzle>>);
     expect(groups.map((group) => group.label)).toEqual(['Zebra group', 'Alpha group']);
-    expect(groups[0].tiles[0]).toMatchObject({ label: 'Second label', review: true, done: false, statusKey: 'stateSeen' });
+    expect(groups[0].tiles[0]).toMatchObject({
+      label: 'Second label',
+      review: true,
+      done: false,
+      statusKey: 'stateSeen',
+    });
     expect(groups[1].tiles[0]).toMatchObject({ done: true, needed: false });
     expect(groups.map((group) => group.done)).toEqual([0, 1]);
   });
 
   it('selects exactly one tile as a versioned subject, context only, never a skill (M02-A02-02, J02-01)', () => {
-    const selection = selectTile(puzzle('0007'), 'p2')!;
+    const selection = selectTile(puzzle('0007'), 'p2') as NonNullable<ReturnType<typeof selectTile>>;
     expect(selection.subject).toEqual({ subjectId: 'p2', subjectVersion: '0007' });
     expect(pointOf(selection)).toMatchObject({ outputId: '0007', targetId: 'p2', state: 'SEEN' });
-    expect(tileEnvelopeContext(selection, 'INDUCTION')).toEqual({ subject: selection.subject, contextKey: 'INDUCTION' });
+    expect(tileEnvelopeContext(selection, 'INDUCTION')).toEqual({
+      subject: selection.subject,
+      contextKey: 'INDUCTION',
+    });
     expect(JSON.stringify(tileEnvelopeContext(selection))).not.toMatch(/skill/i);
     expect(selectTile(puzzle(), 'nope')).toBeNull();
   });
 
   it('follows the same tile into a newer declaration, ignores an older one and releases a tile that is gone', () => {
-    const selection = selectTile(puzzle('0001'), 'p2')!;
+    const selection = selectTile(puzzle('0001'), 'p2') as NonNullable<ReturnType<typeof selectTile>>;
     expect(followSelection(selection, puzzle('0002', 'CONFIRMED'))?.subject.subjectVersion).toBe('0002');
     expect(followSelection(selection, puzzle('0000'))).toBe(selection);
     const gone = puzzle('0003');
@@ -77,9 +95,16 @@ describe('jigsaw facts (S07)', () => {
     const recent = { landed: [], found: [], completed: [] };
     expect(acceptedModes({ seq: 1, recent, becameDone: false })).toEqual([]);
     expect(acceptedModes({ seq: 1, recent: { ...recent, found: ['p1'] }, becameDone: false })).toEqual([]);
-    expect(acceptedModes({ seq: 2, recent: { ...recent, landed: ['p2'] }, becameDone: false })).toEqual(['enlightenment', 'gracefulFit']);
-    expect(acceptedModes({ seq: 3, recent: { ...recent, landed: ['p2'], completed: ['z'] }, becameDone: false })).toContain('celebration');
-    expect(acceptedModes({ seq: 4, recent: { ...recent, landed: ['p2'] }, becameDone: true })).toContain('celebrationAll');
+    expect(acceptedModes({ seq: 2, recent: { ...recent, landed: ['p2'] }, becameDone: false })).toEqual([
+      'enlightenment',
+      'gracefulFit',
+    ]);
+    expect(
+      acceptedModes({ seq: 3, recent: { ...recent, landed: ['p2'], completed: ['z'] }, becameDone: false })
+    ).toContain('celebration');
+    expect(acceptedModes({ seq: 4, recent: { ...recent, landed: ['p2'] }, becameDone: true })).toContain(
+      'celebrationAll'
+    );
     const handled = { current: 2 };
     const fact = { seq: 3, recent: { ...recent, landed: ['p2'] }, becameDone: false };
     expect(takeLiveOnce(handled, fact)).toBe(fact);
@@ -100,7 +125,12 @@ describe('continuity (S04)', () => {
   const linked = {
     switchOn: true,
     trialHire: true,
-    link: { kind: 'TRIAL_CONVERSION', linkedAt: '2026-12-01T00:00:00Z', sourceTrialId: 't1', trialRelationshipId: 'r-trial' },
+    link: {
+      kind: 'TRIAL_CONVERSION',
+      linkedAt: '2026-12-01T00:00:00Z',
+      sourceTrialId: 't1',
+      trialRelationshipId: 'r-trial',
+    },
     carried: [{ kind: 'FACT', ref: 'business_name:STATED:ev9', sourceTrialId: 't1' }],
     pieces: [
       { kind: 'PROFILE', outputId: '0005', declaredAt: 'x', sourceTrialId: 't1', sourceRelationshipId: 'r-trial' },
@@ -110,7 +140,10 @@ describe('continuity (S04)', () => {
   const outputs = (declarations: OutputDeclaration[]) => ({ switchOn: true, outputs: declarations, tabs: {} });
 
   it('reads the facts with their provenance and hides the evidence reference (AR-02-01, P02-A02-01)', () => {
-    expect(readFact({ kind: 'FACT', ref: 'business_name:STATED:ev9', sourceTrialId: 't1' })).toEqual({ name: 'Business name', provenance: 'STATED' });
+    expect(readFact({ kind: 'FACT', ref: 'business_name:STATED:ev9', sourceTrialId: 't1' })).toEqual({
+      name: 'Business name',
+      provenance: 'STATED',
+    });
     expect(readFact({ kind: 'FACT', ref: 'city:GUESS:e', sourceTrialId: 't' }).provenance).toBe('OTHER');
   });
 
@@ -121,8 +154,14 @@ describe('continuity (S04)', () => {
     const reads = await loadTrialPieces(continuity, fetcher);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][0]).toBe('/api/relationships/r-trial/workspace/outputs');
-    expect(reads.find((read) => read.piece.kind === 'PROFILE')).toMatchObject({ availability: 'AVAILABLE', newer: false });
-    expect(reads.find((read) => read.piece.kind === 'PUZZLE')).toMatchObject({ availability: 'AVAILABLE', newer: true });
+    expect(reads.find((read) => read.piece.kind === 'PROFILE')).toMatchObject({
+      availability: 'AVAILABLE',
+      newer: false,
+    });
+    expect(reads.find((read) => read.piece.kind === 'PUZZLE')).toMatchObject({
+      availability: 'AVAILABLE',
+      newer: true,
+    });
   });
 
   it('never counts an unreadable, foreign, expired or erased trial scope as available (ADD-40, P02-A03-03)', async () => {
@@ -147,15 +186,42 @@ describe('continuity (S04)', () => {
     setItem.mockRestore();
   });
 
+  it('reads the carried timeline from the trial relationship story and shows nothing as done when it cannot (S04 timeline, ADD-40)', async () => {
+    const story = {
+      switchOn: true,
+      available: true,
+      phase: 'END',
+      story: {
+        componentKind: 'STORY',
+        data: { lines: [{ kind: 'DID', text: 'We looked at your local search.', evidenceRef: 'ev1' }] },
+      },
+    };
+    const ok = jest.fn().mockResolvedValue({ ok: true, json: async () => story });
+    const read = await loadTrialTimeline(parseContinuity(linked), ok);
+    expect(ok.mock.calls[0][0]).toBe('/api/relationships/r-trial/trial-story');
+    expect(read?.lines[0].text).toBe('We looked at your local search.');
+    const refused = jest.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
+    expect(await loadTrialTimeline(parseContinuity(linked), refused)).toBeNull();
+    expect(await loadTrialTimeline(parseContinuity({ switchOn: true, trialHire: false }), ok)).toBeNull();
+  });
+
   it('one induction whatever the timing, and a confirmed tile is never asked again (D03-02..05, M02-A06-02)', () => {
-    expect(['COVER', 'OPEN', 'DONE', undefined].map((phase) => hireTiming(phase as never))).toEqual(['BEFORE', 'DURING', 'AFTER', 'UNKNOWN']);
+    expect(['COVER', 'OPEN', 'DONE', undefined].map((phase) => hireTiming(phase as never))).toEqual([
+      'BEFORE',
+      'DURING',
+      'AFTER',
+      'UNKNOWN',
+    ]);
     expect(mayAskAgain({ done: true })).toBe(false);
     expect(mayAskAgain({ done: false })).toBe(true);
   });
 
   it('welcomes a confirmed employment once and never a trial (M02-A06-01, J03-05, P02-A06-03)', () => {
     const store = new Map<string, string>();
-    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
     expect(welcomeDue({ employed: false, seen: false })).toBe(false);
     expect(isEmployed(false, { status: { status: 'ACTIVE' } })).toBe(false);
     expect(isEmployed(false, { status: { status: 'CONVERTED' } })).toBe(true);

@@ -39,11 +39,12 @@ export function InductionWelcome({
     if (!welcomeDue({ employed, seen: welcomeSeen(relationshipId, storage) })) return;
     markWelcomeSeen(relationshipId, storage);
     setVisible(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationshipId, employed]);
 
   if (!visible) return null;
   return (
-    <section aria-labelledby="xi-welcome-title" className="xi-welcome" role="region">
+    <section aria-labelledby="xi-welcome-title" className="xi-welcome">
       <h2 id="xi-welcome-title">{copy.welcomeTitle}</h2>
       <p>{copy.welcomeLine}</p>
       <p>{nextLine(copy, timing)}</p>

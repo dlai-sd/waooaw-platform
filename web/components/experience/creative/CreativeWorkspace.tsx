@@ -55,7 +55,12 @@ export function CampaignBrief({ copy, brief }: { copy: CreativeCopy; brief: Item
   );
 }
 
-function Entry({ copy, item, selected, onSelect }: { copy: CreativeCopy; item: ItemView; selected: boolean; onSelect: (item: ItemView) => void }) {
+function Entry({
+  copy,
+  item,
+  selected,
+  onSelect,
+}: { copy: CreativeCopy; item: ItemView; selected: boolean; onSelect: (item: ItemView) => void }) {
   const placement = placementOf(item);
   const facts = postFacts(item.payload);
   return (
@@ -93,10 +98,18 @@ export function CalendarProjection({
     <div>
       {groups.map((group) => (
         <section key={group.key} aria-label={group.key || (mode === 'PLATFORMS' ? copy.noPlatform : copy.undated)}>
-          {mode === 'STORYBOARD' ? null : <h4>{group.key || (mode === 'PLATFORMS' ? copy.noPlatform : copy.undated)}</h4>}
+          {mode === 'STORYBOARD' ? null : (
+            <h4>{group.key || (mode === 'PLATFORMS' ? copy.noPlatform : copy.undated)}</h4>
+          )}
           <ol className={mode === 'STORYBOARD' ? 'xp-creative-storyboard' : undefined}>
             {group.items.map((item) => (
-              <Entry copy={copy} item={item} key={item.itemId} onSelect={onSelect} selected={item.itemId === selectedId} />
+              <Entry
+                copy={copy}
+                item={item}
+                key={item.itemId}
+                onSelect={onSelect}
+                selected={item.itemId === selectedId}
+              />
             ))}
           </ol>
         </section>
@@ -109,7 +122,12 @@ type Props = { relationshipId: string; locale?: string; today?: string; stopped?
 
 // Mount in the RelationshipShell `outcome` slot. It reads the existing calendar and real-work records, shows them
 // truthfully, and routes every act through the existing real-work commands and conversation route.
-export function CreativeWorkspace({ relationshipId, locale = 'en', today = new Date().toISOString().slice(0, 10), stopped }: Props) {
+export function CreativeWorkspace({
+  relationshipId,
+  locale = 'en',
+  today = new Date().toISOString().slice(0, 10),
+  stopped,
+}: Props) {
   const { copy } = creativeCopy(locale);
   const [entries, setEntries] = useState<ItemView[] | null>(null);
   const [snapshot, setSnapshot] = useState<RealWorkSnapshot | null>(null);
@@ -121,7 +139,10 @@ export function CreativeWorkspace({ relationshipId, locale = 'en', today = new D
     const range = monthRange(Number(today.slice(0, 4)), Number(today.slice(5, 7)));
     const [calendar, realWork] = await Promise.all([
       operationApi.calendar(relationshipId, range.from, range.to),
-      fetch(`/api/relationships/${encodeURIComponent(relationshipId)}/real-work`, { cache: 'no-store', credentials: 'same-origin' })
+      fetch(`/api/relationships/${encodeURIComponent(relationshipId)}/real-work`, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      })
         .then((response) => (response.ok ? (response.json() as Promise<RealWorkSnapshot>) : null))
         .catch(() => null),
     ]);
@@ -162,17 +183,30 @@ export function CreativeWorkspace({ relationshipId, locale = 'en', today = new D
       <CampaignBrief brief={entries.find(isBrief) ?? null} copy={copy} />
       <section aria-label={copy.calendarTitle}>
         <h3>{copy.calendarTitle}</h3>
-        <div role="group" aria-label={copy.calendarTitle}>
+        <fieldset aria-label={copy.calendarTitle}>
           {modes.map(([name, label]) => (
-            <button aria-pressed={mode === name} className="secondary-link" key={name} onClick={() => setMode(name)} type="button">
+            <button
+              aria-pressed={mode === name}
+              className="secondary-link"
+              key={name}
+              onClick={() => setMode(name)}
+              type="button"
+            >
               {label}
             </button>
           ))}
-        </div>
-        <CalendarProjection copy={copy} entries={entries} mode={mode} onSelect={(item) => setSelectedId(item.itemId)} selectedId={selectedId} today={today} />
+        </fieldset>
+        <CalendarProjection
+          copy={copy}
+          entries={entries}
+          mode={mode}
+          onSelect={(item) => setSelectedId(item.itemId)}
+          selectedId={selectedId}
+          today={today}
+        />
       </section>
       {selected === null ? null : linked === null ? (
-        <p role="status">{copy.noArtifact}</p>
+        <output>{copy.noArtifact}</output>
       ) : (
         <>
           <ArtifactView
@@ -180,6 +214,7 @@ export function CreativeWorkspace({ relationshipId, locale = 'en', today = new D
             chain={versionChain(linked, artifacts)}
             copy={copy}
             item={linked}
+            relationshipId={relationshipId}
           />
           <FeedbackForm
             contextVersion={commandContext?.workspaceVersion ?? null}

@@ -2,7 +2,12 @@
 
 // covers WC-232 S01 ADD-35, S13 M05-A12-01, CSA-A01-01, CSA-A01-03, S02 D13-01, D13-02, CSA-A08-02, P03-A03-01, P03-A03-03,
 // ADD-32, M03-A13-03-a, M03-A13-03-b, CSA-A10 (thresholds), WC232-R005 (no skill)
-import { buildContributionBody, classifyContributionProblem, submitContribution, type InteractionEnvelope } from './envelope';
+import {
+  buildContributionBody,
+  classifyContributionProblem,
+  submitContribution,
+  type InteractionEnvelope,
+} from './envelope';
 import { availabilityCopyKey, countsAsDelivered, resolveAvailability, AVAILABILITY_STATES } from './availability';
 import { RIGHTS, rightsFor } from './rights';
 import { EXPERIENCE_THRESHOLDS, meetsThresholds } from './thresholds';
@@ -20,7 +25,8 @@ const envelope: InteractionEnvelope = {
   text: 'Approve the plan',
 };
 const digest = async () => 'a'.repeat(64);
-const reply = (status: number, body: unknown) => jest.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+const reply = (status: number, body: unknown) =>
+  jest.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
 
 describe('interaction envelope', () => {
   it('sends the Idempotency-Key header and never a skill', async () => {
@@ -46,7 +52,12 @@ describe('interaction envelope', () => {
   });
 
   it('carries reviewed voice by reference, without text', async () => {
-    const voice = { ...envelope, contributionKind: 'REVIEWED_VOICE' as const, text: undefined, acceptedVoiceContributionReference: key };
+    const voice = {
+      ...envelope,
+      contributionKind: 'REVIEWED_VOICE' as const,
+      text: undefined,
+      acceptedVoiceContributionReference: key,
+    };
     const body = await buildContributionBody(voice, digest);
     expect(body).toMatchObject({ acceptedVoiceContributionReference: key });
     expect(body).not.toHaveProperty('text');
@@ -58,6 +69,7 @@ describe('interaction envelope', () => {
     [409, 'context_stale', 'STALE'],
     [409, 'CONVERSATION_CONTEXT_STALE', 'STALE'],
     [409, 'CONVERSATION_SKILL_SELECTION_REQUIRED', 'SKILL_SELECTION_REQUIRED'],
+    [409, 'context_ambiguous', 'SKILL_SELECTION_REQUIRED'],
     [409, 'idempotency_conflict', 'IDEMPOTENCY_CONFLICT'],
     [404, 'not_accessible', 'NOT_ACCESSIBLE'],
     [401, 'x', 'SIGNED_OUT'],
@@ -71,17 +83,25 @@ describe('interaction envelope', () => {
     expect(await submitContribution(envelope, { fetcher, digest })).toEqual({ kind: 'SKILL_SELECTION_REQUIRED' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const down = jest.fn().mockRejectedValue(new Error('offline'));
-    expect(await submitContribution(envelope, { fetcher: down, digest })).toEqual({ kind: 'UNAVAILABLE', retryable: true });
+    expect(await submitContribution(envelope, { fetcher: down, digest })).toEqual({
+      kind: 'UNAVAILABLE',
+      retryable: true,
+    });
   });
 
   it('refuses a non-UUID Idempotency-Key without calling the network', async () => {
     const fetcher = jest.fn();
-    expect(await submitContribution({ ...envelope, idempotencyKey: 'nope' }, { fetcher, digest })).toEqual({ kind: 'INVALID' });
+    expect(await submitContribution({ ...envelope, idempotencyKey: 'nope' }, { fetcher, digest })).toEqual({
+      kind: 'INVALID',
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('does not count an accepted-without-operation answer as delivered', async () => {
-    expect(await submitContribution(envelope, { fetcher: reply(202, {}), digest })).toEqual({ kind: 'UNAVAILABLE', retryable: false });
+    expect(await submitContribution(envelope, { fetcher: reply(202, {}), digest })).toEqual({
+      kind: 'UNAVAILABLE',
+      retryable: false,
+    });
   });
 });
 
@@ -102,7 +122,14 @@ describe('availability', () => {
 
 describe('direct rights registry', () => {
   it('lists every right with an existing route and no model need', () => {
-    expect(RIGHTS.map((right) => right.id)).toEqual(['STOP', 'DELEGATED_AUTONOMY', 'BILLING', 'DATA_REQUESTS', 'EVIDENCE_EXPORT', 'LEARNING']);
+    expect(RIGHTS.map((right) => right.id)).toEqual([
+      'STOP',
+      'DELEGATED_AUTONOMY',
+      'BILLING',
+      'DATA_REQUESTS',
+      'EVIDENCE_EXPORT',
+      'LEARNING',
+    ]);
     expect(RIGHTS.every((right) => right.needsModel === false)).toBe(true);
     expect(rightsFor(envelope.relationshipId).find((right) => right.id === 'STOP')?.route).toBe('/api/emergency-stop');
   });
@@ -116,12 +143,18 @@ describe('direct rights registry', () => {
 
 describe('thresholds', () => {
   it('holds the Founder-accepted numbers', () => {
-    expect(EXPERIENCE_THRESHOLDS).toMatchObject({ maxTapsToProfessional: 2, reviewMedianSeconds: 30, reviewP90Seconds: 60 });
+    expect(EXPERIENCE_THRESHOLDS).toMatchObject({
+      maxTapsToProfessional: 2,
+      reviewMedianSeconds: 30,
+      reviewP90Seconds: 60,
+    });
   });
   it('passes only measured samples within the thresholds', () => {
     expect(meetsThresholds([]).ok).toBe(false);
     expect(meetsThresholds([{ taps: 2, reviewSeconds: 20, reasked: 0 }]).ok).toBe(true);
-    expect(meetsThresholds([{ taps: 3, reviewSeconds: 20, reasked: 0 }]).failures).toContain('taps to the professional');
+    expect(meetsThresholds([{ taps: 3, reviewSeconds: 20, reasked: 0 }]).failures).toContain(
+      'taps to the professional'
+    );
     expect(meetsThresholds([{ taps: 1, reviewSeconds: 70, reasked: 1 }]).failures).toEqual(
       expect.arrayContaining(['review median', 'review p90', 're-asking across channels'])
     );
@@ -131,16 +164,30 @@ describe('thresholds', () => {
 describe('declaration plan', () => {
   const base = { outputId: 'o1', componentId: 'c1', data: {} };
   it('maps a known neutral kind and an existing native kind', () => {
-    expect(renderPlan({ ...base, componentKind: 'LIST', kindVersion: 1, data: { items: [{ label: 'A', value: '1' }] } }).blocks[0]).toMatchObject({ type: 'list' });
-    expect(renderPlan({ ...base, componentKind: 'PUZZLE', kindVersion: 1 }).blocks[0]).toMatchObject({ type: 'native' });
+    expect(
+      renderPlan({ ...base, componentKind: 'LIST', kindVersion: 1, data: { items: [{ label: 'A', value: '1' }] } })
+        .blocks[0]
+    ).toMatchObject({ type: 'list' });
+    expect(renderPlan({ ...base, componentKind: 'PUZZLE', kindVersion: 1 }).blocks[0]).toMatchObject({
+      type: 'native',
+    });
   });
   it('turns an unknown kind or version into a truthful unavailable block with its fallback text', () => {
-    const plan = renderPlan({ ...base, componentKind: 'HOLOGRAM', kindVersion: 9, fallback: [{ type: 'TEXT', data: { text: 'Plain words' } }] });
-    expect(plan.blocks).toEqual([{ type: 'unavailable', componentKind: 'HOLOGRAM', kindVersion: 9, fallbackText: ['Plain words'] }]);
+    const plan = renderPlan({
+      ...base,
+      componentKind: 'HOLOGRAM',
+      kindVersion: 9,
+      fallback: [{ type: 'TEXT', data: { text: 'Plain words' } }],
+    });
+    expect(plan.blocks).toEqual([
+      { type: 'unavailable', componentKind: 'HOLOGRAM', kindVersion: 9, fallbackText: ['Plain words'] },
+    ]);
     expect(renderPlan({ ...base, componentKind: 'PUZZLE', kindVersion: 2 }).blocks[0].type).toBe('unavailable');
   });
   it('shows the disclosed name and never derives or rewrites an internal designation', () => {
-    expect(publicIdentity({ displayName: 'DiMaP — Digital Marketing Professional', professionalType: 'DMA' })).toBe('DiMaP — Digital Marketing Professional');
+    expect(publicIdentity({ displayName: 'DiMaP — Digital Marketing Professional', professionalType: 'DMA' })).toBe(
+      'DiMaP — Digital Marketing Professional'
+    );
     expect(publicIdentity({ displayName: '', professionalType: 'DMA' })).toBe('DMA');
     expect(publicIdentity(null)).toBe('');
   });

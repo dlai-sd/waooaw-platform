@@ -45,17 +45,27 @@ export function FeedbackForm({ relationshipId, copy, item, contextVersion, stopp
       setText('');
       return setMessage(copy.feedbackSent);
     }
-    setMessage(result.kind === 'STALE' ? copy.feedbackStale : result.kind === 'STOPPED' ? copy.feedbackStopped : copy.feedbackFailed);
+    setMessage(
+      result.kind === 'STALE'
+        ? copy.feedbackStale
+        : result.kind === 'STOPPED'
+          ? copy.feedbackStopped
+          : copy.feedbackFailed
+    );
   }
 
   const pending = requestedOn !== null && revisionPending(requestedOn, digest);
   return (
     <section aria-label={copy.feedbackTitle} className="xp-creative-feedback">
       <h4>{copy.feedbackTitle}</h4>
-      {pending ? <p role="status">{copy.feedbackPending}</p> : null}
+      {pending ? <output>{copy.feedbackPending}</output> : null}
       <label>
         {copy.feedbackLabel}
-        <textarea disabled={status === 'SUPERSEDED' || stopped} onChange={(event) => setText(event.target.value)} value={text} />
+        <textarea
+          disabled={status === 'SUPERSEDED' || stopped}
+          onChange={(event) => setText(event.target.value)}
+          value={text}
+        />
       </label>
       <p className="workbench-hint">{copy.feedbackHint}</p>
       <button

@@ -38,7 +38,7 @@ export function ExperienceHirePanels({
   const router = useRouter();
   const copy = inductionCopy(locale).copy;
   const acquisition = acquisitionCopy(locale).copy;
-  const { continuity, pieces, refresh } = useHireContinuity(relationshipId);
+  const { continuity, pieces, timeline, refresh } = useHireContinuity(relationshipId);
   const { fit, capacity } = usePackageFit(relationshipId);
   const employed = isEmployed(hired, trial);
   if (!hired) return null;
@@ -56,6 +56,7 @@ export function ExperienceHirePanels({
         locale={locale}
         onRefresh={refresh}
         pieces={pieces}
+        timeline={timeline}
         xpCopy={experienceCopy(locale).copy}
       />
       <PackageFitCard

@@ -20,13 +20,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 // Only a same-site path is followed after a start.
-const safePath = (value: string): string => (value.startsWith('/') && !value.startsWith('//') ? value : '/professionals/mine');
+const safePath = (value: string): string =>
+  value.startsWith('/') && !value.startsWith('//') ? value : '/professionals/mine';
 
 export function readStartOutcome(status: number, json: unknown): EntryState {
   const body = isRecord(json) ? json : {};
   if (status === 202) {
     const waiting = isRecord(body.queuedAdmission) ? body.queuedAdmission : {};
-    const position = typeof waiting.position === 'number' && Number.isFinite(waiting.position) ? waiting.position : null;
+    const position =
+      typeof waiting.position === 'number' && Number.isFinite(waiting.position) ? waiting.position : null;
     return { kind: 'QUEUED', message: text(waiting.plainMessage), position };
   }
   if (status >= 200 && status < 300) return { kind: 'STARTED', resumePath: safePath(text(body.resumePath)) };
@@ -39,4 +41,5 @@ export function readStartOutcome(status: number, json: unknown): EntryState {
 
 // ADD-01: a trial or free-profiling line never claims employment. The check is used on every piece of wording written for the
 // trial state; a confirmed hire is the only place those words belong.
-export const claimsEmployment = (value: string): boolean => /\b(employ\w*|hired|our new hire|on the payroll)\b/i.test(value);
+export const claimsEmployment = (value: string): boolean =>
+  /\b(employ\w*|hired|our new hire|on the payroll)\b/i.test(value);

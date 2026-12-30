@@ -4,7 +4,13 @@
 // Presentation of figures the server supplies. It never computes a lift, ROI, attribution or score: it shows each figure
 // with its period, unit and source, keeps the five kinds of figure apart, and says "unknown" for anything missing.
 
-export const METRIC_ROLES = ['OBSERVED_OUTCOME', 'ATTRIBUTION', 'CONTRIBUTION_PROXY', 'ACTUAL_COST', 'VERIFIED_IMPACT'] as const;
+export const METRIC_ROLES = [
+  'OBSERVED_OUTCOME',
+  'ATTRIBUTION',
+  'CONTRIBUTION_PROXY',
+  'ACTUAL_COST',
+  'VERIFIED_IMPACT',
+] as const;
 export type MetricRole = (typeof METRIC_ROLES)[number];
 
 export type MetricInput = {
@@ -66,7 +72,10 @@ const span = (period: { start: string; end: string }) => Date.parse(period.end) 
 
 // Two figures sit side by side only when unit matches and both periods are known and equally long. This returns a
 // verdict, never a difference: the web derives no lift.
-export function comparability(a: MetricView, b: MetricView): { comparable: true } | { comparable: false; reason: 'UNIT' | 'PERIOD' } {
+export function comparability(
+  a: MetricView,
+  b: MetricView
+): { comparable: true } | { comparable: false; reason: 'UNIT' | 'PERIOD' } {
   if (!a.unit || !b.unit || a.unit !== b.unit) return { comparable: false, reason: 'UNIT' };
   if (!a.period || !b.period) return { comparable: false, reason: 'PERIOD' };
   const left = span(a.period);

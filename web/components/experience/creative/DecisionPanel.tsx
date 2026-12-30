@@ -56,7 +56,9 @@ export function DecisionPanel({ relationshipId, copy, item, facts, commandContex
     setBusy(true);
     const result = await decide(relationshipId, kind, item, commandContext);
     setBusy(false);
-    setMessage(result === 'ok' ? copy.decisionRecorded : result === 'strong-sign-in' ? copy.strongSignIn : copy.decisionFailed);
+    setMessage(
+      result === 'ok' ? copy.decisionRecorded : result === 'strong-sign-in' ? copy.strongSignIn : copy.decisionFailed
+    );
     if (result === 'ok') onDecided();
   }
 
@@ -67,7 +69,7 @@ export function DecisionPanel({ relationshipId, copy, item, facts, commandContex
       <p data-testid="decision-stage">
         <strong>{copy.stages[stage]}</strong>
       </p>
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice ? <output>{notice}</output> : null}
       <dl>
         <dt>{copy.version}</dt>
         <dd>
@@ -98,15 +100,30 @@ export function DecisionPanel({ relationshipId, copy, item, facts, commandContex
       <p className="workbench-hint">{copy.expiryNotShown}</p>
       <ol className="workbench-plain-list">
         <li>
-          <strong>{copy.stepApprove}</strong> {approval && stage !== 'APPROVAL_EXPIRED' ? `${copy.done} · ${copy.decidedAt} ${approval.decidedAt}` : copy.waiting}
-          <button className="primary-command" disabled={blocked || !mayApprove(stage)} onClick={() => void act('ACCEPT_ARTIFACT_VERSION')} type="button">
+          <strong>{copy.stepApprove}</strong>{' '}
+          {approval && stage !== 'APPROVAL_EXPIRED'
+            ? `${copy.done} · ${copy.decidedAt} ${approval.decidedAt}`
+            : copy.waiting}
+          <button
+            className="primary-command"
+            disabled={blocked || !mayApprove(stage)}
+            onClick={() => void act('ACCEPT_ARTIFACT_VERSION')}
+            type="button"
+          >
             {copy.approveAction}
           </button>
         </li>
         <li>
           <strong>{copy.stepScope}</strong>{' '}
-          {scopeConfirmation && stage !== 'SCOPE_EXPIRED' && stage !== 'SCOPE_STALE' ? `${copy.done} · ${copy.decidedAt} ${scopeConfirmation.decidedAt}` : copy.waiting}
-          <button className="primary-command" disabled={blocked || !mayConfirmScope(stage)} onClick={() => void act('CONFIRM_SCOPE_BOUNDARY')} type="button">
+          {scopeConfirmation && stage !== 'SCOPE_EXPIRED' && stage !== 'SCOPE_STALE'
+            ? `${copy.done} · ${copy.decidedAt} ${scopeConfirmation.decidedAt}`
+            : copy.waiting}
+          <button
+            className="primary-command"
+            disabled={blocked || !mayConfirmScope(stage)}
+            onClick={() => void act('CONFIRM_SCOPE_BOUNDARY')}
+            type="button"
+          >
             {copy.scopeAction}
           </button>
         </li>
@@ -125,7 +142,7 @@ export function ExecutionPanel({ copy, claim }: { copy: CreativeCopy; claim: Exe
       <h4>{copy.executionTitle}</h4>
       {line ? <p>{line}</p> : null}
       {claim.kind === 'DONE' ? (
-        <div aria-label={copy.receiptTitle} role="group">
+        <fieldset aria-label={copy.receiptTitle}>
           <h5>{copy.receiptTitle}</h5>
           <p>
             {copy.receiptDigest}: <code>{claim.receipt.digest.slice(0, 12)}</code>
@@ -141,7 +158,7 @@ export function ExecutionPanel({ copy, claim }: { copy: CreativeCopy; claim: Exe
           <p>
             {copy.receiptEvidence}: {claim.receipt.evidenceRefs.join(', ')}
           </p>
-        </div>
+        </fieldset>
       ) : null}
     </section>
   );

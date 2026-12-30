@@ -4,25 +4,30 @@
 // Constitutional basis: C-059, C-063
 
 import { useCallback, useEffect, useState } from 'react';
-import { loadTrialPieces, type PieceRead } from '@/lib/experience/induction/continuity';
+import { loadTrialPieces, loadTrialTimeline, type PieceRead } from '@/lib/experience/induction/continuity';
 import { loadContinuity, type TrialHireContinuity } from '@/lib/native-conversation/continuity';
+import type { StoryData } from '@/lib/native-conversation/trial-outputs';
 
 // Reads the continuity of a hire and then the trial's own outputs for the pieces it references. `refresh` reads both again, which
 // is the supported way to ask for a refresh; a read that fails leaves the pieces unavailable, never done.
 export function useHireContinuity(relationshipId: string) {
   const [continuity, setContinuity] = useState<TrialHireContinuity | null>(null);
   const [pieces, setPieces] = useState<PieceRead[] | null>(null);
+  const [timeline, setTimeline] = useState<StoryData | null | undefined>(undefined);
   const [round, setRound] = useState(0);
 
   useEffect(() => {
     let live = true;
     setPieces(null);
+    setTimeline(undefined);
     (async () => {
       const read = await loadContinuity(relationshipId);
       if (!live) return;
       setContinuity(read);
-      const trialPieces = await loadTrialPieces(read);
-      if (live) setPieces(trialPieces);
+      const [trialPieces, story] = await Promise.all([loadTrialPieces(read), loadTrialTimeline(read)]);
+      if (!live) return;
+      setPieces(trialPieces);
+      setTimeline(story);
     })();
     return () => {
       live = false;
@@ -30,5 +35,5 @@ export function useHireContinuity(relationshipId: string) {
   }, [relationshipId, round]);
 
   const refresh = useCallback(() => setRound((value) => value + 1), []);
-  return { continuity, pieces, refresh };
+  return { continuity, pieces, timeline, refresh };
 }

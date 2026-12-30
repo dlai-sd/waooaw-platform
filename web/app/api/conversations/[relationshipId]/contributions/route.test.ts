@@ -9,7 +9,13 @@ jest.mock('@/lib/server-auth', () => ({ accessTokenFromRequest }));
 const relationshipId = '0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11';
 const key = '5f33925b-fb0c-4366-8414-7f85309639b9';
 const params = { params: Promise.resolve({ relationshipId }) };
-const body = { schemaVersion: '1.0', contributionKind: 'TEXT', text: 'hi', contextVersion: 'c', payloadDigest: 'a'.repeat(64) };
+const body = {
+  schemaVersion: '1.0',
+  contributionKind: 'TEXT',
+  text: 'hi',
+  contextVersion: 'c',
+  payloadDigest: 'a'.repeat(64),
+};
 
 const request = (payload: unknown, headers: Record<string, string> = { 'Idempotency-Key': key }) =>
   new NextRequest(`http://localhost/api/conversations/${relationshipId}/contributions`, {

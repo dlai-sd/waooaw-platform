@@ -48,7 +48,7 @@ describe('parseHandoffLink', () => {
     `/relationships/${rel}?handoff=h&token=secret`,
     `/relationships/${rel}?phone=%2B919999999999`,
     `/relationships/${rel}?handoff=h#frag`,
-    `/relationships/not-an-id?handoff=h`,
+    '/relationships/not-an-id?handoff=h',
     `/relationships/${rel}`,
     `https://user:pw@app.example/relationships/${rel}?handoff=h`,
   ])('refuses %s', (href) => {

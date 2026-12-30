@@ -56,7 +56,10 @@ describe('RelationshipShell', () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false }) as unknown as typeof fetch;
     shell();
     fireEvent.change(screen.getByRole('slider', { name: 'Resize conversation' }), { target: { value: '50' } });
-    expect(global.fetch).toHaveBeenCalledWith('/api/identity/workspace-layout', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ conversationWidthPercent: 50 }) }));
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/identity/workspace-layout',
+      expect.objectContaining({ method: 'PUT', body: JSON.stringify({ conversationWidthPercent: 50 }) })
+    );
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
@@ -88,7 +91,10 @@ describe('RelationshipShell', () => {
     const rights = screen.getByRole('navigation', { name: 'Your rights' });
     expect(within(rights).getByRole('button', { name: /Stop 0b1f/ })).toBeInTheDocument();
     expect(within(rights).getByRole('link', { name: /Data requests/ })).toHaveAttribute('href', '/settings');
-    expect(within(rights).getByRole('link', { name: /learned/ })).toHaveAttribute('href', `/relationships/${id}/corrections`);
+    expect(within(rights).getByRole('link', { name: /learned/ })).toHaveAttribute(
+      'href',
+      `/relationships/${id}/corrections`
+    );
     expect(within(rights).getByText(/Not confirmed yet/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show outcome' })).toBeInTheDocument();
   });
@@ -108,7 +114,14 @@ describe('ExperienceDeclarationRenderer', () => {
       <ExperienceDeclarationRenderer
         backHref="/home"
         copy={copy}
-        declarations={[{ ...base, componentKind: 'HOLOGRAM', kindVersion: 3, fallback: [{ type: 'TEXT', data: { text: '<img src=x onerror=alert(1)>' } }] }]}
+        declarations={[
+          {
+            ...base,
+            componentKind: 'HOLOGRAM',
+            kindVersion: 3,
+            fallback: [{ type: 'TEXT', data: { text: '<img src=x onerror=alert(1)>' } }],
+          },
+        ]}
       />
     );
     expect(screen.getByTestId('xp-unavailable')).toHaveTextContent('This item cannot be shown here yet.');
@@ -122,7 +135,12 @@ describe('ExperienceDeclarationRenderer', () => {
       <ExperienceDeclarationRenderer
         copy={copy}
         declarations={[
-          { ...base, componentKind: 'LIST', kindVersion: 1, data: { items: [{ label: 'Reach', value: '12', state: 'DONE' }] } },
+          {
+            ...base,
+            componentKind: 'LIST',
+            kindVersion: 1,
+            data: { items: [{ label: 'Reach', value: '12', state: 'DONE' }] },
+          },
           { ...base, outputId: 'o2', componentId: 'c2', componentKind: 'PUZZLE', kindVersion: 1 },
         ]}
         renderNative={(declaration) => <p>native {declaration.componentKind}</p>}

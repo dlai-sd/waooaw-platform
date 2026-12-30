@@ -80,7 +80,10 @@ describe('real-work artifacts as proactive outcomes', () => {
   it('uses only existing fields: summary, digest evidence and subject; ranks decision-pending first (ADD-19)', () => {
     const outcomes = outcomesOf(
       proactiveFromRealWork(
-        snapshot([item('a1', { originDispatchId: 'd1', status: 'LOCKED' }, true), item('a2', { originDispatchId: 'd2' })])
+        snapshot([
+          item('a1', { originDispatchId: 'd1', status: 'LOCKED' }, true),
+          item('a2', { originDispatchId: 'd2' }),
+        ])
       )
     );
     expect(outcomes[1].evidenceRefs[0]).toBe(`artifact:a2@${'a'.repeat(12)}`);
@@ -92,10 +95,16 @@ describe('real-work artifacts as proactive outcomes', () => {
 
   it('says the origin is not projected when no artifact carries the field, instead of showing nothing meaningful', () => {
     const bare = item('a1');
-    delete (bare.artifact as Record<string, unknown>).originDispatchId;
-    const delivery = proactiveFromRealWork(snapshot([bare]));
+    const { originDispatchId: _omitted, ...artifactWithoutOrigin } = bare.artifact as Record<string, unknown>;
+    const delivery = proactiveFromRealWork(snapshot([{ ...bare, artifact: artifactWithoutOrigin } as typeof bare]));
     expect(delivery).toEqual({ source: 'UNAVAILABLE', reason: 'ORIGIN_NOT_PROJECTED' });
-    render(<ProactiveBriefing context={{ relationshipStopped: false, authority: 'ACTIVE' }} delivery={delivery} experienceCopy={copy} />);
+    render(
+      <ProactiveBriefing
+        context={{ relationshipStopped: false, authority: 'ACTIVE' }}
+        delivery={delivery}
+        experienceCopy={copy}
+      />
+    );
     expect(screen.getByText(/cannot be told apart/)).toBeInTheDocument();
     expect(proactiveFromRealWork(null)).toEqual({ source: 'UNAVAILABLE', reason: 'NO_SNAPSHOT' });
   });

@@ -22,6 +22,12 @@ export const proactiveCopy = {
   MEASURED: 'Measured: result recorded',
   HALTED: 'Stopped before it was completed',
   noPush: 'You are not notified of these automatically yet; they appear here when you open this page.',
+  alertsChecked:
+    'When your professional proposes a finding, you are told once in your alerts. Each finding below says whether that alert exists.',
+  alerted: 'Told to you in your alerts',
+  alertRead: 'read',
+  alertUnread: 'not yet read',
+  notAlerted: 'No alert was recorded for this finding (it may be muted, or not yet raised)',
   originNotProjectedBody:
     'Work your professional started on its own cannot be told apart from other work here yet, so none is listed and none is implied.',
   DECISION: 'Needs your decision',

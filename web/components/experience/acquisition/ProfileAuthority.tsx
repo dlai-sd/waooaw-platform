@@ -34,9 +34,9 @@ export function ProfileAuthority({
     <section aria-labelledby="xa-profile-title" className="xa-profile">
       <h2 id="xa-profile-title">{copy.profileTitle}</h2>
       {view.state === 'ABSENT' ? (
-        <p role="status">{copy.profileNotThere}</p>
+        <output>{copy.profileNotThere}</output>
       ) : view.state === 'WAITING' ? (
-        <p role="status">{view.intro || copy.profileWaiting}</p>
+        <output>{view.intro || copy.profileWaiting}</output>
       ) : null}
       {view.completeness ? (
         <div className="xa-block" data-measure="completeness">
@@ -55,7 +55,7 @@ export function ProfileAuthority({
               {maturity.confidence ? ` · ${maturity.confidence}` : ''}
             </p>
           ) : (
-            <p role="status">{copy.maturityUnknown}</p>
+            <output>{copy.maturityUnknown}</output>
           )}
         </div>
       ) : null}

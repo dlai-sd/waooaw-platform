@@ -1,3 +1,5 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S08 (D05-01..03, M03-A05..A08, P02-A05, ADD-06, ADD-07, ADD-08); §5A decision 6 (CBA-1)
 // Constitutional basis: C-001, C-059, C-063, C-101
 
@@ -28,7 +30,14 @@ export type FitView =
   // An early hire whose package matches the pick: validated.
   | { kind: 'VALIDATED'; hired: FitEntry; asQuoted: boolean }
   // An early hire whose pick is a larger package in the price list: an upgrade is justified by the producer's reasons.
-  | { kind: 'UPGRADE'; pick: FitEntry; hired: FitEntry | null; reasons: string[]; tooSmallText: string; asQuoted: boolean }
+  | {
+      kind: 'UPGRADE';
+      pick: FitEntry;
+      hired: FitEntry | null;
+      reasons: string[];
+      tooSmallText: string;
+      asQuoted: boolean;
+    }
   // Any other difference: only the hired package's own fit is shown; no other package is put forward.
   | { kind: 'HIRED_ONLY'; hired: FitEntry; asQuoted: boolean };
 
@@ -67,7 +76,8 @@ export function fitView(view: PackageFitView, packages: readonly CardPackage[] =
   const reasons = picked.why.length ? picked.why : reasonsToShow(view);
   if (view.state === 'RECOMMENDED')
     return { kind: 'PICK', pick, reasons, fromTrial: view.source?.relationship === 'TRIAL', tooSmallText };
-  if (view.state === 'CONSISTENT') return { kind: 'VALIDATED', hired: hired ?? pick, asQuoted: view.hiredPackageIsAsQuoted };
+  if (view.state === 'CONSISTENT')
+    return { kind: 'VALIDATED', hired: hired ?? pick, asQuoted: view.hiredPackageIsAsQuoted };
   // DIFFERS
   if (isLarger(packages, view.hiredPackageCode, pick.packageCode))
     return { kind: 'UPGRADE', pick, hired, reasons, tooSmallText, asQuoted: view.hiredPackageIsAsQuoted };
@@ -95,7 +105,10 @@ export function readCapacity(json: unknown): CapacityLine[] | null {
 }
 
 // GET /api/relationships/{id}/workbench/wallet (existing). Null when it cannot be read: no capacity is then invented.
-export async function loadCapacity(relationshipId: string, fetcher: typeof fetch = fetch): Promise<CapacityLine[] | null> {
+export async function loadCapacity(
+  relationshipId: string,
+  fetcher: typeof fetch = fetch
+): Promise<CapacityLine[] | null> {
   try {
     const response = await fetcher(`/api/relationships/${encodeURIComponent(relationshipId)}/workbench/wallet`, {
       headers: { Accept: 'application/json' },

@@ -12,6 +12,7 @@ import { readFact, type PieceRead } from '@/lib/experience/induction/continuity'
 import { carriedOf, type ContinuityPieceKind, type TrialHireContinuity } from '@/lib/native-conversation/continuity';
 import { fillCopy } from '@/lib/native-conversation/copy';
 import { formatDay } from '@/lib/native-conversation/trial';
+import type { StoryData } from '@/lib/native-conversation/trial-outputs';
 import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 import './induction.css';
 
@@ -33,6 +34,7 @@ export function ContinuityPanel({
   locale,
   continuity,
   pieces,
+  timeline,
   onRefresh,
   renderNative,
 }: {
@@ -43,34 +45,31 @@ export function ContinuityPanel({
   continuity: TrialHireContinuity | null;
   // Null until the trial's own outputs have been read.
   pieces: PieceRead[] | null;
+  // The trial's own story, read from the trial relationship: undefined while reading, null when it could not be read.
+  timeline?: StoryData | null;
   onRefresh?: () => void;
   renderNative?: (declaration: OutputDeclaration) => ReactNode;
 }) {
   if (!continuity)
     return (
-      <p aria-live="polite" className="xi-continuity" role="status">
+      <output aria-live="polite" className="xi-continuity">
         {copy.pieceChecking}
-      </p>
+      </output>
     );
   if (!continuity.available)
     return (
-      <p className="xi-continuity" data-testid="xi-continuity-unavailable" role="status">
+      <output className="xi-continuity" data-testid="xi-continuity-unavailable">
         <StatusChip copy={xpCopy} state="UNKNOWN_INTERIM" /> {copy.continuityUnavailable}
-      </p>
+      </output>
     );
-  if (!continuity.trialHire)
-    return (
-      <p className="xi-continuity" role="status">
-        {copy.continuityNone}
-      </p>
-    );
+  if (!continuity.trialHire) return <output className="xi-continuity">{copy.continuityNone}</output>;
 
   const facts = carriedOf(continuity, 'FACT').map(readFact);
   const previews = carriedOf(continuity, 'PREVIEW').length;
   const lessons = carriedOf(continuity, 'LESSON').length;
   const provenance = { STATED: copy.factYouTold, INFERRED: copy.factWorkedOut, OTHER: copy.factFromTrial };
   return (
-    <section aria-labelledby="xi-continuity-title" className="xi-continuity" role="region">
+    <section aria-labelledby="xi-continuity-title" className="xi-continuity">
       <h3 id="xi-continuity-title">{copy.continuityTitle}</h3>
       {continuity.link?.linkedAt ? (
         <p>{fillCopy(copy.continuityLinkedOn, { date: formatDay(continuity.link.linkedAt, locale) })}</p>
@@ -100,30 +99,61 @@ export function ContinuityPanel({
           {copy.continuityLessons}: {fillCopy(copy.continuityCount, { n: lessons })}
         </p>
       ) : null}
-      {(pieces ?? continuity.pieces.map((piece): PieceRead => ({ piece, availability: 'UNKNOWN_INTERIM', declaration: null, newer: false }))).map(
-        (read) => (
-          <section
-            aria-label={fillCopy(copy.pieceReferenced, { kind: kindWord(copy, read.piece.kind) })}
-            className="xi-piece"
-            data-availability={read.availability}
-            key={read.piece.outputId}
-          >
-            <h4>{fillCopy(copy.pieceReferenced, { kind: kindWord(copy, read.piece.kind) })}</h4>
-            {read.availability === 'AVAILABLE' && read.declaration ? (
-              <>
-                {read.newer ? <p>{copy.pieceNewer}</p> : null}
-                <ExperienceDeclarationRenderer copy={xpCopy} declarations={[read.declaration]} renderNative={renderNative} />
-              </>
-            ) : (
-              <p role="status">
-                <StatusChip copy={xpCopy} state={read.availability} /> {copy.pieceUnavailable}{' '}
-                {onRefresh ? <button onClick={onRefresh} type="button">{copy.pieceRefresh}</button> : null}{' '}
-                {copy.pieceRefreshAsk}
-              </p>
-            )}
-          </section>
+      {(
+        pieces ??
+        continuity.pieces.map(
+          (piece): PieceRead => ({ piece, availability: 'UNKNOWN_INTERIM', declaration: null, newer: false })
         )
-      )}
+      ).map((read) => (
+        <section
+          aria-label={fillCopy(copy.pieceReferenced, { kind: kindWord(copy, read.piece.kind) })}
+          className="xi-piece"
+          data-availability={read.availability}
+          key={read.piece.outputId}
+        >
+          <h4>{fillCopy(copy.pieceReferenced, { kind: kindWord(copy, read.piece.kind) })}</h4>
+          {read.availability === 'AVAILABLE' && read.declaration ? (
+            <>
+              {read.newer ? <p>{copy.pieceNewer}</p> : null}
+              <ExperienceDeclarationRenderer
+                copy={xpCopy}
+                declarations={[read.declaration]}
+                renderNative={renderNative}
+              />
+            </>
+          ) : (
+            <output>
+              <StatusChip copy={xpCopy} state={read.availability} /> {copy.pieceUnavailable}{' '}
+              {onRefresh ? (
+                <button onClick={onRefresh} type="button">
+                  {copy.pieceRefresh}
+                </button>
+              ) : null}{' '}
+              {copy.pieceRefreshAsk}
+            </output>
+          )}
+        </section>
+      ))}
+      <section
+        aria-label={copy.timelineTitle}
+        className="xi-timeline"
+        data-availability={timeline ? 'AVAILABLE' : 'UNKNOWN_INTERIM'}
+      >
+        <h4>{copy.timelineTitle}</h4>
+        {timeline === undefined ? (
+          <output aria-live="polite">{copy.pieceChecking}</output>
+        ) : timeline ? (
+          <ul>
+            {timeline.lines.map((line, index) => (
+              <li key={`${index}-${line.text}`}>{line.text}</li>
+            ))}
+          </ul>
+        ) : (
+          <output>
+            <StatusChip copy={xpCopy} state="UNKNOWN_INTERIM" /> {copy.timelineUnavailable}
+          </output>
+        )}
+      </section>
       <p>{copy.continuityOnlyCarried}</p>
     </section>
   );

@@ -71,7 +71,7 @@ export default async function NativeConversationPage({ params }: { params: Promi
           locale={locale}
           packages={packages}
           puzzle={(() => {
-            const declaration = findByKind(outputs, 'PUZZLE');
+            const declaration = findByKind(outputs.outputs, 'PUZZLE');
             return declaration ? readPuzzle(declaration) : null;
           })()}
           relationshipId={relationshipId}

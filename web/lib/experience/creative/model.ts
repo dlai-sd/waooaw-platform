@@ -45,13 +45,21 @@ export function postFacts(payload: unknown): PostFacts {
     imageBrief: text(source.imageBrief),
     media: list(source.media)
       .map(record)
-      .filter((media) => text(media.assetRef) !== null)
-      .map((media) => ({ assetRef: String(media.assetRef), aiGenerated: media.aiGenerated === true })),
+      .map((media) => ({ ...media, assetRef: text(media.assetRef) ?? text(media.assetId) }))
+      .filter((media) => media.assetRef !== null)
+      .map((media) => ({
+        assetRef: String(media.assetRef),
+        aiGenerated: (media as { aiGenerated?: unknown }).aiGenerated === true,
+      })),
     aiGenerated: source.aiGenerated === true,
     reviewChecks: list(source.reviewChecks)
       .map(record)
       .filter((check) => text(check.checkId) !== null)
-      .map((check) => ({ checkId: String(check.checkId), passed: check.passed === true, detail: text(check.detail) ?? '' })),
+      .map((check) => ({
+        checkId: String(check.checkId),
+        passed: check.passed === true,
+        detail: text(check.detail) ?? '',
+      })),
     limitations: strings(source.limitations),
     // Absent means unknown, and an unknown publish path is shown as plan only.
     planOnly: source.planOnly !== false,
@@ -113,7 +121,9 @@ export function groupForView(
   mode: CalendarMode,
   today: string
 ): { key: string; items: ItemView[] }[] {
-  const sorted = [...entries].sort((left, right) => (day(left.startDate) || '9999').localeCompare(day(right.startDate) || '9999'));
+  const sorted = [...entries].sort((left, right) =>
+    (day(left.startDate) || '9999').localeCompare(day(right.startDate) || '9999')
+  );
   const group = (source: ItemView[], keyOf: (item: ItemView) => string) => {
     const groups = new Map<string, ItemView[]>();
     for (const item of source) groups.set(keyOf(item), [...(groups.get(keyOf(item)) ?? []), item]);
@@ -161,7 +171,9 @@ export function versionChain(item: RealWorkArtifactItem, all: readonly RealWorkA
 // An approval is bound to its own artifact id and digest, so one given to an older version never stands for a newer one
 // (R06-02, M04-A07-02/03, AR-06-01). True when the older version was approved and the newer one is not.
 export const staleApprovalOf = (older: RealWorkArtifactItem, newer: RealWorkArtifactItem): boolean =>
-  older.artifact.digest !== newer.artifact.digest && older.decisions.approval !== null && newer.decisions.approval === null;
+  older.artifact.digest !== newer.artifact.digest &&
+  older.decisions.approval !== null &&
+  newer.decisions.approval === null;
 
 export type VersionDifference = { field: string; before: string; after: string };
 
@@ -185,11 +197,15 @@ export type MediaState =
   | { kind: 'BRIEF_ONLY'; brief: string | null }
   | { kind: 'PREVIEW_UNAVAILABLE'; assetRef: string; aiGenerated: boolean };
 
-// No owner-facing, authorised, digest-bound asset read exists (EA-1 API07: the only media route is the provider's
-// anonymous token fetch), so a reference is never turned into a URL: it is named and its preview marked unavailable.
+// The only picture read is the authorised owner read (artifact-bound, digest-checked, streamed); a reference is never turned into a URL
+// here, and until that read succeeds the preview is marked unavailable.
 export function mediaStates(facts: PostFacts): MediaState[] {
   if (facts.media.length === 0) return [{ kind: 'BRIEF_ONLY', brief: facts.imageBrief }];
-  return facts.media.map((media) => ({ kind: 'PREVIEW_UNAVAILABLE', assetRef: media.assetRef, aiGenerated: media.aiGenerated }));
+  return facts.media.map((media) => ({
+    kind: 'PREVIEW_UNAVAILABLE',
+    assetRef: media.assetRef,
+    aiGenerated: media.aiGenerated,
+  }));
 }
 
 export const isMotionFormat = (format: string | null) => format === 'reel' || format === 'story';
@@ -261,14 +277,19 @@ export function eventsFor(
   return (timeline?.events ?? [])
     .filter(
       (event) =>
-        event.artifactId === item.artifact.artifactId || (calendarItem !== null && event.workItemId === calendarItem.itemId)
+        event.artifactId === item.artifact.artifactId ||
+        (calendarItem !== null && event.workItemId === calendarItem.itemId)
     )
     .sort((left, right) => left.sequence - right.sequence);
 }
 
 // What may be said about execution. Only a COMPLETED event bound to this artifact's digest and carrying evidence is a
 // receipt; a queued, approved or executing event is pending (ADD-36); plan only and executor-less items claim nothing.
-export function executionClaim(item: RealWorkArtifactItem, facts: PostFacts, events: readonly TimelineEvent[]): ExecutionClaim {
+export function executionClaim(
+  item: RealWorkArtifactItem,
+  facts: PostFacts,
+  events: readonly TimelineEvent[]
+): ExecutionClaim {
   const bound = events.filter((event) => event.artifactDigest === item.artifact.digest);
   const last = bound[bound.length - 1];
   const done = [...bound].reverse().find((event) => event.state === 'COMPLETED' && event.evidenceRefs.length > 0);

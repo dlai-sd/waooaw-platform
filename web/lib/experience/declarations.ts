@@ -1,7 +1,7 @@
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S02 (CSA-A08, P03-A03, D13)
 // Constitutional basis: C-001, C-059, C-063
 
-import { type OutputDeclaration } from '@/lib/puzzle/declaration';
+import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 
 // Profession-neutral blocks. Nothing here names a profession: a declaration is drawn by its kind and data alone, and a
 // kind this build does not know is an explicit `unavailable` block, never a guess. Every string is plain text; model
@@ -59,7 +59,12 @@ export function renderPlan(declaration: OutputDeclaration): RenderPlan {
   return {
     ...plan,
     blocks: [
-      { type: 'unavailable', componentKind: kind, kindVersion: declaration.kindVersion, fallbackText: fallbackText(declaration) },
+      {
+        type: 'unavailable',
+        componentKind: kind,
+        kindVersion: declaration.kindVersion,
+        fallbackText: fallbackText(declaration),
+      },
     ],
   };
 }

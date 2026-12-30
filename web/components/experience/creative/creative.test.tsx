@@ -10,7 +10,10 @@ const { copy } = creativeCopy('en');
 const context = { workspaceVersion: 'w1', manifestVersion: 'm1', decisionSpaceVersion: 1 };
 const digest = 'a'.repeat(64);
 const approval = { kind: 'APPROVAL' as const, evidenceId: 'e', decidedAt: '2026-01-01T00:00:00Z' };
-const make = (decisions: Partial<RealWorkArtifactItem['decisions']> = {}, content: unknown = {}): RealWorkArtifactItem => ({
+const make = (
+  decisions: Partial<RealWorkArtifactItem['decisions']> = {},
+  content: unknown = {}
+): RealWorkArtifactItem => ({
   artifact: {
     artifactId: '0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11',
     artifactType: 'CALENDAR_POST_DRAFT',
@@ -26,13 +29,28 @@ const make = (decisions: Partial<RealWorkArtifactItem['decisions']> = {}, conten
 
 function panel(item: RealWorkArtifactItem, claim = { kind: 'PLAN_ONLY' } as const) {
   return render(
-    <DecisionPanel claim={claim} commandContext={context} copy={copy} facts={postFacts({})} item={item} onDecided={jest.fn()} relationshipId="0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11" />
+    <DecisionPanel
+      claim={claim}
+      commandContext={context}
+      copy={copy}
+      facts={postFacts({})}
+      item={item}
+      onDecided={jest.fn()}
+      relationshipId="0b1f9c1e-3c3a-4a3e-9c5a-8e3d0a4b1d11"
+    />
   );
 }
 
 describe('ArtifactView', () => {
   it('shows version, limitations, checks and an unavailable preview, never an image', () => {
-    const item = make({}, { media: [{ assetRef: 'asset-1', aiGenerated: true }], format: 'reel', reviewChecks: [{ checkId: 'tone', passed: true, detail: '' }] });
+    const item = make(
+      {},
+      {
+        media: [{ assetRef: 'asset-1', aiGenerated: true }],
+        format: 'reel',
+        reviewChecks: [{ checkId: 'tone', passed: true, detail: '' }],
+      }
+    );
     const { container } = render(<ArtifactView caption="Hello" chain={[item]} copy={copy} item={item} />);
     expect(screen.getByText(/Version 2/)).toBeInTheDocument();
     expect(screen.getByText('No executor')).toBeInTheDocument();
@@ -63,16 +81,22 @@ describe('DecisionPanel', () => {
   });
 
   it('shows a queued item as waiting, not done', () => {
-    panel(make({ approval, scopeConfirmation: approval, executable: true }), { kind: 'PENDING', state: 'QUEUED' } as never);
+    panel(make({ approval, scopeConfirmation: approval, executable: true }), {
+      kind: 'PENDING',
+      state: 'QUEUED',
+    } as never);
     expect(screen.getByText(/Waiting, not done: Queued/)).toBeInTheDocument();
   });
 
   it('sends the approval as the one explicit act', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(new Response(JSON.stringify({ state: 'ACCEPTED' }), { status: 200 }));
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ state: 'ACCEPTED' }) });
     global.fetch = fetchMock as unknown as typeof fetch;
     panel(make());
     fireEvent.click(screen.getByRole('button', { name: copy.approveAction }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ kind: 'ACCEPT_ARTIFACT_VERSION', artifactDigest: digest });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      kind: 'ACCEPT_ARTIFACT_VERSION',
+      artifactDigest: digest,
+    });
   });
 });

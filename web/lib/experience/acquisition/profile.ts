@@ -10,7 +10,9 @@ import type { OutputDeclaration, PuzzleData } from '@/lib/puzzle/declaration';
 // mentions. The legacy keyword score in web/lib/workbench/maturity.ts is not read here (ADD-08).
 
 export type Completeness = { done: number; total: number };
-export type Maturity = { kind: 'RANGE'; low: number; high: number; of: number; word: string; confidence: string } | { kind: 'UNKNOWN' };
+export type Maturity =
+  | { kind: 'RANGE'; low: number; high: number; of: number; word: string; confidence: string }
+  | { kind: 'UNKNOWN' };
 export type DimensionView = {
   dimId: string;
   name: string;
@@ -35,7 +37,15 @@ export type ProfileView = {
 export function profileView(profile: ProfileData | null, puzzle: PuzzleData | null): ProfileView {
   const completeness = puzzle ? { done: puzzle.progress.inPlace, total: puzzle.progress.total } : null;
   if (!profile)
-    return { state: 'ABSENT', completeness, maturity: { kind: 'UNKNOWN' }, dimensions: [], limits: [], question: '', intro: '' };
+    return {
+      state: 'ABSENT',
+      completeness,
+      maturity: { kind: 'UNKNOWN' },
+      dimensions: [],
+      limits: [],
+      question: '',
+      intro: '',
+    };
   const waiting = profile.state === 'NOT_READY' || profile.state === 'READY_TO_RUN';
   const level = profile.level;
   return {
@@ -43,7 +53,14 @@ export function profileView(profile: ProfileData | null, puzzle: PuzzleData | nu
     completeness,
     maturity:
       !waiting && level
-        ? { kind: 'RANGE', low: level.low, high: level.high, of: level.of, word: level.word, confidence: level.confidence }
+        ? {
+            kind: 'RANGE',
+            low: level.low,
+            high: level.high,
+            of: level.of,
+            word: level.word,
+            confidence: level.confidence,
+          }
         : { kind: 'UNKNOWN' },
     dimensions: waiting
       ? []

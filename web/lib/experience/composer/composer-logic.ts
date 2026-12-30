@@ -1,3 +1,5 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S05, S06 (WC232-R005, EA-1 Option A)
 // Constitutional basis: C-001, C-049, C-059, C-063
 
@@ -28,7 +30,11 @@ export type SendOutcome =
   | { kind: 'ACCEPTED'; operationId: string; replayed: boolean; contextVersion: string }
   | { kind: 'CLARIFY' }
   | { kind: 'STOPPED' }
-  | { kind: 'FAILED'; reason: 'NOT_ACCESSIBLE' | 'SIGNED_OUT' | 'INVALID' | 'CONFLICT' | 'CONTEXT' | 'UNAVAILABLE'; retryable: boolean };
+  | {
+      kind: 'FAILED';
+      reason: 'NOT_ACCESSIBLE' | 'SIGNED_OUT' | 'INVALID' | 'CONFLICT' | 'CONTEXT' | 'UNAVAILABLE';
+      retryable: boolean;
+    };
 
 type SendInput = {
   relationshipId: string;
@@ -202,7 +208,11 @@ export function readHistory(storage: Pick<Storage, 'getItem'>, relationshipId: s
   }
 }
 
-export function appendHistory(storage: Pick<Storage, 'getItem' | 'setItem'>, relationshipId: string, text: string): string[] {
+export function appendHistory(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  relationshipId: string,
+  text: string
+): string[] {
   const next = [...readHistory(storage, relationshipId).filter((item) => item !== text), text].slice(-HISTORY_LIMIT);
   try {
     storage.setItem(historyKey(relationshipId), JSON.stringify(next));

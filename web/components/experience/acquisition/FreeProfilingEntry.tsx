@@ -35,7 +35,8 @@ export function FreeProfilingEntry({
             : state.kind === 'FAILED'
               ? copy.freeFailed
               : '';
-  const canStart = state.kind === 'READY' || state.kind === 'FAILED' || state.kind === 'QUEUED' || state.kind === 'STARTING';
+  const canStart =
+    state.kind === 'READY' || state.kind === 'FAILED' || state.kind === 'QUEUED' || state.kind === 'STARTING';
   return (
     <section aria-labelledby="xa-free-title" className="xa-free">
       <h2 id="xa-free-title">{copy.freeTitle}</h2>
@@ -50,9 +51,7 @@ export function FreeProfilingEntry({
       ) : state.kind === 'CLOSED' ? (
         <h3>{copy.freeClosedTitle}</h3>
       ) : null}
-      <p aria-live="polite" role="status">
-        {busy ? copy.freeStarting : message}
-      </p>
+      <output aria-live="polite">{busy ? copy.freeStarting : message}</output>
       {canStart ? (
         <button aria-busy={busy} disabled={busy} onClick={onStart} type="button">
           {copy.freeStart}

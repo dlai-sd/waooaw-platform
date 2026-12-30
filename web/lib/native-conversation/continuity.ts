@@ -1,3 +1,5 @@
+'use client';
+
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §5A (S04 induction continuity); EA-1 §4 (API05)
 // Constitutional basis: C-001, C-059, C-101
 

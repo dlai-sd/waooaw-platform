@@ -18,7 +18,11 @@ export type ParityRecord = {
 // Every path starts NOT_DEMONSTRATED. The lead changes a status to PASS only with the qualification evidence reference.
 export const parity: Record<LegacyPath, ParityRecord> = {
   LEGACY_SKILL_SELECTOR: { journeys: ['J02', 'J05'], status: 'NOT_DEMONSTRATED', evidence: null },
-  LEGACY_RELATIONSHIP_BODY: { journeys: ['J01', 'J03', 'J04', 'J06', 'J07', 'J08', 'J09'], status: 'NOT_DEMONSTRATED', evidence: null },
+  LEGACY_RELATIONSHIP_BODY: {
+    journeys: ['J01', 'J03', 'J04', 'J06', 'J07', 'J08', 'J09'],
+    status: 'NOT_DEMONSTRATED',
+    evidence: null,
+  },
   LEGACY_MATURITY_SCORE: { journeys: ['J02', 'J04'], status: 'NOT_DEMONSTRATED', evidence: null },
 };
 

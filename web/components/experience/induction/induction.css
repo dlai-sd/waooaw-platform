@@ -12,15 +12,15 @@
   padding-inline: 12px;
   color: var(--color-text);
 }
-.xi-stage[data-mode='celebration'] .xi-status,
-.xi-stage[data-mode='celebrationAll'] .xi-status,
-.xi-stage[data-mode='enlightenment'] .xi-status,
-.xi-stage[data-mode='gracefulFit'] .xi-status {
+.xi-stage[data-mode="celebration"] .xi-status,
+.xi-stage[data-mode="celebrationAll"] .xi-status,
+.xi-stage[data-mode="enlightenment"] .xi-status,
+.xi-stage[data-mode="gracefulFit"] .xi-status {
   border-inline-start: 6px solid var(--color-focus);
 }
-.xi-stage[data-mode='processing'] .xi-status,
-.xi-stage[data-mode='attentive'] .xi-status,
-.xi-stage[data-mode='clarifying'] .xi-status {
+.xi-stage[data-mode="processing"] .xi-status,
+.xi-stage[data-mode="attentive"] .xi-status,
+.xi-stage[data-mode="clarifying"] .xi-status {
   border-inline-start: 6px dashed var(--color-border);
 }
 .xi-tiles {
@@ -47,7 +47,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--skin-r-s, 6px);
 }
-.xi-tile[data-review='true'] {
+.xi-tile[data-review="true"] {
   border-style: dashed;
   border-width: 2px;
 }
@@ -61,7 +61,7 @@
   border: 0;
   cursor: pointer;
 }
-.xi-tile button[aria-pressed='true'] {
+.xi-tile button[aria-pressed="true"] {
   outline: 2px solid var(--color-focus);
 }
 .xi-tile button:focus-visible {
@@ -100,6 +100,7 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.xi-piece[data-availability='UNKNOWN_INTERIM'] {
+.xi-piece[data-availability="UNKNOWN_INTERIM"],
+.xi-timeline[data-availability="UNKNOWN_INTERIM"] {
   border-style: dashed;
 }

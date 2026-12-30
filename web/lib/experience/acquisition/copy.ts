@@ -57,11 +57,12 @@ const english = {
   fitHiredOwn: 'About the package you hired, {name}:',
   fitUpgrade:
     'Looking at what we want to do, {name} is the closest fit. Here is why. You decide, and nothing changes unless you choose.',
-  fitNotAssessed: 'The package you hired has not been looked at yet, so I will not say whether it fits.',
+  fitNotAssessed: 'I cannot confirm your current plan against what I see right now, so I will not say whether it fits.',
   fitWhy: 'Why',
   fitCoverage: 'What it covers',
   fitPrice: 'Current price: {price} including GST, from our price list.',
-  fitHiredAsQuoted: 'This is the package you hired. If you changed it later in billing, I cannot see that change here.',
+  fitHiredAsQuoted:
+    'Billing has not started yet, so this is the package you were quoted. Once billing starts I will use your current plan.',
   fitFromTrial: 'This comes from our free profiling.',
   fitOptions: 'See package options and billing',
   fitCapacity: 'What we have left this period',

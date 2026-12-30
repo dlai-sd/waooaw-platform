@@ -65,14 +65,14 @@ export function PackageFitCard({
     <section aria-labelledby="xa-fit-title" className="xa-fit" data-fit={fit?.kind ?? 'LOADING'}>
       <h2 id="xa-fit-title">{copy.fitTitle}</h2>
       {fit === null ? (
-        <p role="status">{copy.fitChecking}</p>
+        <output>{copy.fitChecking}</output>
       ) : fit.kind === 'UNAVAILABLE' ? (
-        <p role="status">{copy.fitUnavailable}</p>
+        <output>{copy.fitUnavailable}</output>
       ) : fit.kind === 'NOT_ASSESSED' ? (
-        <p role="status">{copy.fitNotAssessed}</p>
+        <output>{copy.fitNotAssessed}</output>
       ) : fit.kind === 'UNKNOWN' ? (
         <>
-          <p role="status">{copy.fitUnknown}</p>
+          <output>{copy.fitUnknown}</output>
           <p>{fit.question || copy.fitAskEvidence}</p>
           {onAskEvidence ? (
             <button onClick={onAskEvidence} type="button">
@@ -113,13 +113,17 @@ export function PackageFitCard({
         </>
       )}
       {asQuoted ? <p className="xa-note">{copy.fitHiredAsQuoted}</p> : null}
-      {capacity && capacity.length ? (
+      {capacity?.length ? (
         <section aria-label={copy.fitCapacity}>
           <h3>{copy.fitCapacity}</h3>
           <ul>
             {capacity.map((line) => (
               <li key={line.componentId}>
-                {fillCopy(copy.fitCapacityLine, { label: line.label, remaining: line.remaining, quantity: line.quantity })}
+                {fillCopy(copy.fitCapacityLine, {
+                  label: line.label,
+                  remaining: line.remaining,
+                  quantity: line.quantity,
+                })}
               </li>
             ))}
           </ul>

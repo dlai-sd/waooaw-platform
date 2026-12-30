@@ -44,6 +44,7 @@ export const learningCopy = {
   lessonNotFound: 'That lesson was not found.',
   lessonNotErasable: 'This lesson’s text cannot be erased.',
   failed: 'This could not be done right now. Try again.',
-  noWholeDeletion: 'Erasing a lesson removes that lesson’s text only. It does not delete the relationship or its other records.',
+  noWholeDeletion:
+    'Erasing a lesson removes that lesson’s text only. It does not delete the relationship or its other records.',
 } as const;
 export type LearningCopy = { [Key in keyof typeof learningCopy]: string };
