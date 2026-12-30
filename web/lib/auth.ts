@@ -1,10 +1,9 @@
-import type { Session, NextAuthOptions } from 'next-auth';
-import type { JWT } from 'next-auth/jwt';
-import { decode as decodeLegacyJwt, encode as encodeLegacyJwt } from 'next-auth/jwt';
-import KeycloakProvider from 'next-auth/providers/keycloak';
 import { createHash } from 'node:crypto';
-import { persistWebIdentitySecurityEvent, recordWebIdentitySecurityEvent } from '@/lib/identity-security-events';
 import { hasFounderClaim } from '@/lib/identity-claims';
+import { persistWebIdentitySecurityEvent, recordWebIdentitySecurityEvent } from '@/lib/identity-security-events';
+import { logServerFailure } from '@/lib/server-diagnostics';
+import { isApprovedShadowSubject, serverSessionMode } from '@/lib/server-session-mode';
+import { syntheticSignInAllowed } from '@/lib/synthetic-sign-in';
 import {
   acquireRefreshLease,
   completeRefresh,
@@ -12,8 +11,10 @@ import {
   loadSession,
   revokeSession,
 } from '@/lib/web-session-store';
-import { logServerFailure } from '@/lib/server-diagnostics';
-import { isApprovedShadowSubject, serverSessionMode } from '@/lib/server-session-mode';
+import type { NextAuthOptions, Session } from 'next-auth';
+import type { JWT } from 'next-auth/jwt';
+import { decode as decodeLegacyJwt, encode as encodeLegacyJwt } from 'next-auth/jwt';
+import KeycloakProvider from 'next-auth/providers/keycloak';
 
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Authentication Boundaries
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
@@ -353,6 +354,11 @@ export const authOptions: NextAuthOptions = {
       }
     : {}),
   callbacks: {
+    signIn({ profile }) {
+      if (syntheticSignInAllowed(profile)) return true;
+      logServerFailure('identity.synthetic_sign_in.denied', undefined, {}, 'warn');
+      return false;
+    },
     async jwt({ token, account, profile }) {
       if (account?.access_token) {
         token.accessToken = account.access_token;

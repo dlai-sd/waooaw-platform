@@ -1,0 +1,75 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-234
+contract_path: work-contracts/WC-234-demo-synthetic-customer-sign-in.md
+contract_digest: 0ad0cf363e84ffb5d7840aacb0f626d70e97cd61f706d3431a17c5e1e554a3e6
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements under the Founder's written authority; the Founder accepts and merges
+  evidence_class: Docker test log bound to the exact candidate commit; rows that need the deployed Demo carry the live browser evidence recorded after deployment
+  initial_state: new
+  dependencies: none
+  completion_rule: Complete only when the requirement is PASS at the exact candidate commit with named evidence. BLOCKED and FOUNDER_RESERVED are truthful reporting states, not completion. A merge never makes a row PASS
+  residual_risk: Synthetic identity is recognised by address and username shape, not the Business Platform registry (R008)
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC234-R001
+    source: Founder authority sections 2 and 6; AC01, AC04, AC12
+    observable_outcome: Visible Synthetic Customer Sign-in on the Demo login page only, using the standard Keycloak form
+    test_path_or_plan: web/components/auth/AuthViews.test.tsx (Demo versus other environment) and live Demo browser check
+  - <<: *defaults
+    requirement_id: WC234-R002
+    source: Founder authority section 3; AC07
+    observable_outcome: Start refused with 400 IDENTITY_ACTION_DENIED outside Demo, with an unknown environment and through any non-Keycloak provider
+    test_path_or_plan: web/app/api/auth/[...nextauth]/route.test.ts synthetic customer sign-in cases and web/lib/synthetic-sign-in.test.ts
+  - <<: *defaults
+    requirement_id: WC234-R003
+    source: Founder authority section 3; AC06
+    observable_outcome: Callback issues a session only for a Demo synthetic identity; others fail closed before a session exists
+    test_path_or_plan: web/lib/synthetic-sign-in.test.ts and the route test that runs the callback inside the synthetic scope
+    dependencies: WC234-R002
+  - <<: *defaults
+    requirement_id: WC234-R004
+    source: Founder authority sections 2 and 3; AC05, AC08, AC09
+    observable_outcome: Existing authentication tests pass unmodified; MFA, step-up, rate limiting, lifetimes, refresh, expiry, logout, Google and Facebook unchanged
+    test_path_or_plan: jest suites under app/api/auth, components/auth, lib/auth and lib/oidc, plus the hosted web gate
+  - <<: *defaults
+    requirement_id: WC234-R005
+    source: Founder authority section 6; AC02, AC03
+    observable_outcome: Customer A keeps registered fresh-trial-eligible state and Customer B keeps its active hire and workspace after sign-in through the entry
+    test_path_or_plan: Live Demo browser check with the existing demo-customer-walk helpers after deployment
+    dependencies: WC234-R001, WC234-R003
+  - <<: *defaults
+    requirement_id: WC234-R006
+    source: Founder authority section 4; AC10, AC11
+    observable_outcome: Synthetic safeguards and diagnostic traceability verified unchanged; no real payment or external message initiated
+    test_path_or_plan: Read-only inspection of existing controls and logs, recorded in the pull request
+  - <<: *defaults
+    requirement_id: WC234-R007
+    source: Founder instruction "include this on WC234"
+    observable_outcome: The ai-runtime signer test uses one timestamp for the verifier and the signed request
+    test_path_or_plan: tests/ai-runtime/test_hosted_providers.py in the Docker Python runner
+  - <<: *defaults
+    requirement_id: WC234-R008
+    source: Founder authority section 4 and instruction "include this on WC234"
+    observable_outcome: Technical debt recorded and not resolved - Keycloak 24-hour repository versus 8-hour live lifetime, the Business Platform autonomous-event timing test, the shape-based synthetic identity check
+    test_path_or_plan: Contract section Design Notes and the pull request description
+  - <<: *defaults
+    requirement_id: WC234-R009
+    source: Founder authority sections 5 and 7
+    observable_outcome: No deployment workflow, infrastructure, realm or synthetic customer change; protected boundary verified
+    test_path_or_plan: scripts/ci_metrics/protected_boundary.py verify in Docker and the pull request changed-file list
+  - <<: *defaults
+    requirement_id: WC234-R010
+    source: Founder authority section 9
+    observable_outcome: Effort, preparation, hosted CI, main CI, evidence reuse and carry-forward results, Demo deployment and elapsed time reported against the WC-233 baseline
+    test_path_or_plan: Run records collected from the pull request and main runs; no new benchmarking infrastructure
+  - <<: *defaults
+    requirement_id: WC234-R011
+    source: Founder authority section 8; Q01 to Q08
+    observable_outcome: Dot qualification supported and recorded separately; recurring testing not declared operational until Q04 and Q05 pass
+    test_path_or_plan: Founder and waooawSyntheticTester sessions after Demo deployment
+    dependencies: WC234-R005

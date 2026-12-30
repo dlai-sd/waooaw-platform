@@ -5,14 +5,16 @@
 // Implements: architecture/reference/ux/wc-105-authentication-flow-defect-remediation-plan.md AUTH-UI-03
 // Constitutional basis: C-059 (Implementation Traceability)
 
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { AuthBrand } from '@/components/auth/AuthBrand';
 import { ProviderCommands } from '@/components/auth/ProviderCommands';
+import { SignInCommand } from '@/components/auth/SignInCommand';
 import { getIdentitySession, listIdentityProviders } from '@/lib/api/identity';
 import { landingTarget } from '@/lib/landing-server';
 import { safeReturnTarget } from '@/lib/safe-return';
 import { getServerAccessToken } from '@/lib/server-auth';
+import { syntheticSignInEnabled } from '@/lib/synthetic-sign-in';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 export async function LoginView({ searchParams }: { searchParams?: Promise<{ returnTo?: string | string[] }> }) {
   const resolvedSearchParams = await searchParams;
@@ -48,6 +50,11 @@ export async function LoginView({ searchParams }: { searchParams?: Promise<{ ret
         providers={providers}
         resetSessionBeforeLaunch={recovery !== undefined}
       />
+      {syntheticSignInEnabled() ? (
+        <div className="synthetic-sign-in">
+          <SignInCommand callbackUrl={callbackUrl} intent="SYNTHETIC_LOGIN" label="Synthetic Customer Sign-in" />
+        </div>
+      ) : null}
       <p className="auth-switch">
         Don&apos;t have an account? <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>Register</Link>
       </p>

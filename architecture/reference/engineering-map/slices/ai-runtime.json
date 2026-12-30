@@ -943,7 +943,7 @@
   },
   {
    "path": "tests/ai-runtime/test_hosted_providers.py",
-   "sha": "c9b54961e6a17ad5",
+   "sha": "b9b60268b70e0896",
    "lines": 613,
    "symbols": [
     "def client_for:84",

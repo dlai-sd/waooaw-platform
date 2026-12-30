@@ -7,14 +7,22 @@ import { startSignIn } from '@/lib/sign-in-start';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 
-export function SignInCommand({ callbackUrl = '/home', label }: { callbackUrl?: string; label: string }) {
+export function SignInCommand({
+  callbackUrl = '/home',
+  intent = 'LOGIN',
+  label,
+}: {
+  callbackUrl?: string;
+  intent?: 'LOGIN' | 'SYNTHETIC_LOGIN';
+  label: string;
+}) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   async function start() {
     setPending(true);
     setFailed(false);
     try {
-      await startSignIn('keycloak', { callbackUrl, waooawIntent: 'LOGIN' });
+      await startSignIn('keycloak', { callbackUrl, waooawIntent: intent });
     } catch {
       setPending(false);
       setFailed(true);
