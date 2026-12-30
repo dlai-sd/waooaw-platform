@@ -20,6 +20,12 @@ variable "feature_settings" {
     employment_protocol_rollback_epoch = optional(number, 0)
     # WC-170: the web switch that moves the conversation stories from the stream route to the events route.
     web_conversation_enabled = optional(bool, false)
+    # WC-232: the web experience switches, read by the web app at request time. Retirement also needs the parity record.
+    wc232_experience_enabled              = optional(bool, false)
+    wc232_intent_first_enabled            = optional(bool, false)
+    wc232_retire_legacy_skill_selector    = optional(bool, false)
+    wc232_retire_legacy_relationship_body = optional(bool, false)
+    wc232_retire_legacy_maturity_score    = optional(bool, false)
     # WC-220 (R065): who confirms the payment that starts a hire. PROVIDER (the provider's confirmation) is the default and the only value
     # Production accepts; SIMULATED runs the payment workflow with no money moving, for Demo and UAT only.
     payment_confirmation_mode = optional(string, "PROVIDER")
@@ -458,7 +464,12 @@ locals {
     }
     "web" = merge(
       {
-        WC120_CONVERSATION_ENABLED = tostring(var.feature_settings.web_conversation_enabled)
+        WC120_CONVERSATION_ENABLED            = tostring(var.feature_settings.web_conversation_enabled)
+        WC232_EXPERIENCE_ENABLED              = tostring(var.feature_settings.wc232_experience_enabled)
+        WC232_INTENT_FIRST_ENABLED            = tostring(var.feature_settings.wc232_intent_first_enabled)
+        WC232_RETIRE_LEGACY_SKILL_SELECTOR    = tostring(var.feature_settings.wc232_retire_legacy_skill_selector)
+        WC232_RETIRE_LEGACY_RELATIONSHIP_BODY = tostring(var.feature_settings.wc232_retire_legacy_relationship_body)
+        WC232_RETIRE_LEGACY_MATURITY_SCORE    = tostring(var.feature_settings.wc232_retire_legacy_maturity_score)
       },
       var.feature_settings.graph_api_version == null ? {} : { META_GRAPH_API_VERSION = var.feature_settings.graph_api_version }
     )

@@ -1,0 +1,623 @@
+id,parent,register_story,exact_story,verdict,independently_observable,proposed_class,confirmed_class,class_change,reason,children_or_assertion_text,linked_added_rows,row_type
+M02-A01-01,M02-A01,S03,S03,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Single payment-gate observation: free admission succeeds with no payment step.,,ADD-01;ADD-41,REVIEWED
+M02-A02-01,M02-A02,S07,S07,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Each child is one observable of the natural-vs-tile contribution fixture (same logical declaration; same subject); behavioural, so design specimen cannot evidence it.",,,REVIEWED
+M02-A02-02,M02-A02,S07,S07,OMISSION_LINKED,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Each child is one observable of the natural-vs-tile contribution fixture (same logical declaration; same subject); behavioural, so design specimen cannot evidence it.",,ADD-02,REVIEWED
+M02-A03-01,M02-A03,S07,S07,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,One negative state check: uncertain answer leaves tile status incomplete.,,ADD-03,REVIEWED
+M02-A04-01,M02-A04,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Three independent observables of the acceptance fixture: declaration written, one live celebration, settled reload.",,,REVIEWED
+M02-A04-02,M02-A04,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Three independent observables of the acceptance fixture: declaration written, one live celebration, settled reload.",,,REVIEWED
+M02-A04-03,M02-A04,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Three independent observables of the acceptance fixture: declaration written, one live celebration, settled reload.",,,REVIEWED
+M02-A05-01,M02-A05,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each child names a different retained item (facts, progress, draft, subject lineage) that can fail independently on hire.",,,REVIEWED
+M02-A05-02,M02-A05,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each child names a different retained item (facts, progress, draft, subject lineage) that can fail independently on hire.",,,REVIEWED
+M02-A05-03,M02-A05,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each child names a different retained item (facts, progress, draft, subject lineage) that can fail independently on hire.",,,REVIEWED
+M02-A05-04,M02-A05,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each child names a different retained item (facts, progress, draft, subject lineage) that can fail independently on hire.",,,REVIEWED
+M02-A06-01,M02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Welcome count and same-induction entry are separate observables on the early-hire fixture; welcome wording is D06, not here.",,,REVIEWED
+M02-A06-02,M02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Welcome count and same-induction entry are separate observables on the early-hire fixture; welcome wording is D06, not here.",,,REVIEWED
+M02-A07-01,M02-A07,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Identity retention and progress retention are separate observables across a channel switch.,,,REVIEWED
+M02-A07-02,M02-A07,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Identity retention and progress retention are separate observables across a channel switch.,,,REVIEWED
+M02-A08-01,M02-A08,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard-safe send, reduced-motion settle and tile announcement are three different assistive/viewport checks; real screen reader pass is M07-A16-05.",,,REVIEWED
+M02-A08-02,M02-A08,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard-safe send, reduced-motion settle and tile announcement are three different assistive/viewport checks; real screen reader pass is M07-A16-05.",,,REVIEWED
+M02-A08-03,M02-A08,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard-safe send, reduced-motion settle and tile announcement are three different assistive/viewport checks; real screen reader pass is M07-A16-05.",,,REVIEWED
+M02-A09-01,M02-A09,S06,S06,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Compound: limitation message and absence of ingestion are separate observables (UI vs durable state).,M02-A09-01-a: Unsupported attachment shows a limitation message [EXECUTABLE]; M02-A09-01-b: Unsupported attachment creates no ingestion record [EXECUTABLE],,REVIEWED
+M02-A09-02,M02-A09,S06,S06,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Compound: limitation message and absence of submission are separate observables.,M02-A09-02-a: Unsupported voice shows a limitation message [EXECUTABLE]; M02-A09-02-b: Unsupported voice creates no canonical contribution [EXECUTABLE],,REVIEWED
+M02-A10-01,M02-A10,S05,S05,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Observable via request without skillId/model accepted; the existing route requires skillId so it is a runtime behaviour, not a specimen claim.",,,REVIEWED
+M02-A10-02,M02-A10,S05,S05,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Observable via request without skillId/model accepted; the existing route requires skillId so it is a runtime behaviour, not a specimen claim.",,,REVIEWED
+M02-A11-01,M02-A11,S08,S08,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Five independent guards from the original compound scenario (no false score, entitlement-true promise, replay, failure recovery, locale).",,ADD-04,REVIEWED
+M02-A11-02,M02-A11,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Five independent guards from the original compound scenario (no false score, entitlement-true promise, replay, failure recovery, locale).",,,REVIEWED
+M02-A11-03,M02-A11,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Five independent guards from the original compound scenario (no false score, entitlement-true promise, replay, failure recovery, locale).",,,REVIEWED
+M02-A11-04,M02-A11,S08,S08,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Recoverable"" has no criterion. Rewrite: after failed submission the draft is retained and retry is offered.",,,REVIEWED
+M02-A11-05,M02-A11,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Five independent guards from the original compound scenario (no false score, entitlement-true promise, replay, failure recovery, locale).",,,REVIEWED
+M03-A01-01,M03-A01,S03,S03,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Single check: completed free profile readable without checkout.,,ADD-05,REVIEWED
+M03-A02-01,M03-A02,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single check: incomplete evidence displays explicit uncertainty not a precise value.,,,REVIEWED
+M03-A03-01,M03-A03,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single negative check: raising negative-mention count cannot raise maturity.,,,REVIEWED
+M03-A04-01,M03-A04,S08,S08,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Dimension pointing and correction-version history are separate observables; pointing binding is testable so it is executable.,,,REVIEWED
+M03-A04-02,M03-A04,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Dimension pointing and correction-version history are separate observables; pointing binding is testable so it is executable.,,,REVIEWED
+M03-A05-01,M03-A05,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Catalogue membership, quote price match and evidenced agenda are three different sources of failure.",,,REVIEWED
+M03-A05-02,M03-A05,S08,S08,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Catalogue membership, quote price match and evidenced agenda are three different sources of failure.",,ADD-08,REVIEWED
+M03-A05-03,M03-A05,S08,S08,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Catalogue membership, quote price match and evidenced agenda are three different sources of failure.",,ADD-07,REVIEWED
+M03-A06-01,M03-A06,S08,S08,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Validation message and no-re-ask are separate observables for a hired-suitable fixture.,,ADD-06,REVIEWED
+M03-A06-02,M03-A06,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Validation message and no-re-ask are separate observables for a hired-suitable fixture.,,,REVIEWED
+M03-A07-01,M03-A07,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Tradeoff explanation, current-package plan and voluntary upgrade are separate observables.",,,REVIEWED
+M03-A07-02,M03-A07,S08,S08,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Actionable"" undefined. Rewrite: at least one priority within current-package entitlement is listed with a next step.",,,REVIEWED
+M03-A07-03,M03-A07,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Tradeoff explanation, current-package plan and voluntary upgrade are separate observables.",,,REVIEWED
+M03-A08-01,M03-A08,S08,S08,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,No downgrade recommendation and rights still reachable are separate.,,ADD-09,REVIEWED
+M03-A08-02,M03-A08,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,No downgrade recommendation and rights still reachable are separate.,,,REVIEWED
+M03-A09-01,M03-A09,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Stale quote refusal and fresh acceptance after refresh are separate steps.,,,REVIEWED
+M03-A09-02,M03-A09,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Stale quote refusal and fresh acceptance after refresh are separate steps.,,,REVIEWED
+M03-A10-01,M03-A10,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending status, no duplicate charge and profile retention are separate payment-interruption observables.",,,REVIEWED
+M03-A10-02,M03-A10,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending status, no duplicate charge and profile retention are separate payment-interruption observables.",,,REVIEWED
+M03-A10-03,M03-A10,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending status, no duplicate charge and profile retention are separate payment-interruption observables.",,,REVIEWED
+M03-A11-01,M03-A11,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Assessment version parity and commercial state parity across channels are separate.,,ADD-27,REVIEWED
+M03-A11-02,M03-A11,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Assessment version parity and commercial state parity across channels are separate.,,,REVIEWED
+M03-A12-01,M03-A12,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Payment-vs-plan and payment-vs-publication are separate authority boundaries.,,,REVIEWED
+M03-A12-02,M03-A12,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Payment-vs-plan and payment-vs-publication are separate authority boundaries.,,,REVIEWED
+M03-A13-01,M03-A13,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Mobile reachability, RTL status rendering and unknown/unavailable states are different checks.",,,REVIEWED
+M03-A13-02,M03-A13,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Readable"" subjective. Rewrite: dir=rtl, identifiers/prices bidi-isolated, no truncation or reordering.",,,REVIEWED
+M03-A13-03,M03-A13,S15,S15,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,"Two different states (unknown, unavailable) with different causes.",M03-A13-03-a: Unknown state is shown explicitly [EXECUTABLE]; M03-A13-03-b: Unavailable state is shown explicitly [EXECUTABLE],,REVIEWED
+M04-A01-01,M04-A01,S05,S05,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Binding of exact subject and absence of skill selector are separate; binding is runtime-testable.,,,REVIEWED
+M04-A01-02,M04-A01,S05,S05,OMISSION_LINKED,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Binding of exact subject and absence of skill selector are separate; binding is runtime-testable.,,ADD-10,REVIEWED
+M04-A02-01,M04-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Shared work ID and shared version can fail independently.,,,REVIEWED
+M04-A02-02,M04-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Shared work ID and shared version can fail independently.,,,REVIEWED
+M04-A03-01,M04-A03,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single check: schedule hint labelled tentative.,,,REVIEWED
+M04-A04-01,M04-A04,S09,S09,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Authorised resolve, expiry, unavailable, failed retrieval are four distinct asset states.",,ADD-13,REVIEWED
+M04-A04-02,M04-A04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authorised resolve, expiry, unavailable, failed retrieval are four distinct asset states.",,,REVIEWED
+M04-A04-03,M04-A04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authorised resolve, expiry, unavailable, failed retrieval are four distinct asset states.",,,REVIEWED
+M04-A04-04,M04-A04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authorised resolve, expiry, unavailable, failed retrieval are four distinct asset states.",,,REVIEWED
+M04-A05-01,M04-A05,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single check: plan-only item has no enabled publish action.,,,REVIEWED
+M04-A06-01,M04-A06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Persisted feedback, visible pending state and no invented artifact are separate.",,,REVIEWED
+M04-A06-02,M04-A06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Persisted feedback, visible pending state and no invented artifact are separate.",,,REVIEWED
+M04-A06-03,M04-A06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Persisted feedback, visible pending state and no invented artifact are separate.",,,REVIEWED
+M04-A07-01,M04-A07,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"History retained, acceptance invalidated and scope invalidated are separate invariants.",,,REVIEWED
+M04-A07-02,M04-A07,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"History retained, acceptance invalidated and scope invalidated are separate invariants.",,,REVIEWED
+M04-A07-03,M04-A07,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"History retained, acceptance invalidated and scope invalidated are separate invariants.",,,REVIEWED
+M04-A08-01,M04-A08,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single negative: acceptance causes no publication.,,,REVIEWED
+M04-A09-01,M04-A09,S10,S10,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Item, digest, channel, timing and authority binding each fail independently on the scope command.",,ADD-12,REVIEWED
+M04-A09-02,M04-A09,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Item, digest, channel, timing and authority binding each fail independently on the scope command.",,,REVIEWED
+M04-A09-03,M04-A09,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Item, digest, channel, timing and authority binding each fail independently on the scope command.",,,REVIEWED
+M04-A09-04,M04-A09,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Item, digest, channel, timing and authority binding each fail independently on the scope command.",,,REVIEWED
+M04-A09-05,M04-A09,S10,S10,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Item, digest, channel, timing and authority binding each fail independently on the scope command.",,ADD-11,REVIEWED
+M04-A10-01,M04-A10,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale, duplicate, revoked and foreign are four different command rejections.",,,REVIEWED
+M04-A10-02,M04-A10,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale, duplicate, revoked and foreign are four different command rejections.",,,REVIEWED
+M04-A10-03,M04-A10,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale, duplicate, revoked and foreign are four different command rejections.",,,REVIEWED
+M04-A10-04,M04-A10,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale, duplicate, revoked and foreign are four different command rejections.",,,REVIEWED
+M04-A11-01,M04-A11,S14,S14,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Disjunction hides two cases: current artifact resolves vs superseded artifact explained.,M04-A11-01-a: Cross-channel link to a current artifact opens that exact artifact version [EXECUTABLE]; M04-A11-01-b: Cross-channel link to a superseded artifact shows an explicit supersession explanation [EXECUTABLE],,REVIEWED
+M04-A11-02,M04-A11,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Link resolution (exact artifact or supersession) and stale-approval non-reuse are separate.,,,REVIEWED
+M04-A12-01,M04-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Four different accessibility/theme/locale checks on review actions.,,,REVIEWED
+M04-A12-02,M04-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Four different accessibility/theme/locale checks on review actions.,,,REVIEWED
+M04-A12-03,M04-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Four different accessibility/theme/locale checks on review actions.,,,REVIEWED
+M04-A12-04,M04-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Four different accessibility/theme/locale checks on review actions.,,,REVIEWED
+M04-A13-01,M04-A13,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Actual-vs-brief, video truth, audio truth and provenance are four separate media observables.",,,REVIEWED
+M04-A13-02,M04-A13,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Actual-vs-brief, video truth, audio truth and provenance are four separate media observables.",,,REVIEWED
+M04-A13-03,M04-A13,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Actual-vs-brief, video truth, audio truth and provenance are four separate media observables.",,,REVIEWED
+M04-A13-04,M04-A13,S09,S09,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Actual-vs-brief, video truth, audio truth and provenance are four separate media observables.",,ADD-14,REVIEWED
+M04-A14-01,M04-A14,S10,S10,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Receipt-gated success and visible failure are separate.,,ADD-36,REVIEWED
+M04-A14-02,M04-A14,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Receipt-gated success and visible failure are separate.,,,REVIEWED
+M05-A01-01,M05-A01,S11,S11,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Admission without prompt, evidence link and durable declaration are separate stages of the standing event.",,ADD-20,REVIEWED
+M05-A01-02,M05-A01,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Admission without prompt, evidence link and durable declaration are separate stages of the standing event.",,,REVIEWED
+M05-A01-03,M05-A01,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Admission without prompt, evidence link and durable declaration are separate stages of the standing event.",,,REVIEWED
+M05-A02-01,M05-A02,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single check: no-action outcome sends no alert.,,,REVIEWED
+M05-A03-01,M05-A03,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,One proposal and one notification are separate outputs of a duplicate event.,,,REVIEWED
+M05-A03-02,M05-A03,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,One proposal and one notification are separate outputs of a duplicate event.,,,REVIEWED
+M05-A04-01,M05-A04,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pause, revoke and stop each fence reasoning; stale delivery fence is a fourth egress check.",,,REVIEWED
+M05-A04-02,M05-A04,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pause, revoke and stop each fence reasoning; stale delivery fence is a fourth egress check.",,,REVIEWED
+M05-A04-03,M05-A04,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pause, revoke and stop each fence reasoning; stale delivery fence is a fourth egress check.",,,REVIEWED
+M05-A04-04,M05-A04,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pause, revoke and stop each fence reasoning; stale delivery fence is a fourth egress check.",,,REVIEWED
+M05-A05-01,M05-A05,S11,S11,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Single check: proposal labelled proposed, not executed.",,ADD-18,REVIEWED
+M05-A06-01,M05-A06,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Unknown vs zero vs stale are three separate metric states.,,,REVIEWED
+M05-A06-02,M05-A06,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Unknown vs zero vs stale are three separate metric states.,,,REVIEWED
+M05-A06-03,M05-A06,S12,S12,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Unknown vs zero vs stale are three separate metric states.,,ADD-15;ADD-16,REVIEWED
+M05-A07-01,M05-A07,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Period mismatch and unit mismatch are separate refusals to compute lift.,,,REVIEWED
+M05-A07-02,M05-A07,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Period mismatch and unit mismatch are separate refusals to compute lift.,,,REVIEWED
+M05-A08-01,M05-A08,S12,S12,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Assumption disclosure, billing-sourced fee and attribution uncertainty are separate.",,ADD-17,REVIEWED
+M05-A08-02,M05-A08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Assumption disclosure, billing-sourced fee and attribution uncertainty are separate.",,,REVIEWED
+M05-A08-03,M05-A08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Assumption disclosure, billing-sourced fee and attribution uncertainty are separate.",,,REVIEWED
+M05-A09-01,M05-A09,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Recorded-vs-applied and applied-vs-improved are separate claims.,,,REVIEWED
+M05-A09-02,M05-A09,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Recorded-vs-applied and applied-vs-improved are separate claims.,,,REVIEWED
+M05-A10-01,M05-A10,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Same logical observation and retained history are separate.,,,REVIEWED
+M05-A10-02,M05-A10,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Same logical observation and retained history are separate.,,,REVIEWED
+M05-A11-01,M05-A11,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Subject survival and stale rejection are separate.,,,REVIEWED
+M05-A11-02,M05-A11,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Subject survival and stale rejection are separate.,,,REVIEWED
+M05-A12-01,M05-A12,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Reachability without inference and activation-gate respect are separate.,,,REVIEWED
+M05-A12-02,M05-A12,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Reachability without inference and activation-gate respect are separate.,,,REVIEWED
+M05-A13-01,M05-A13,S11,S11,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Cadence forcing notification vs inference spend are separate effects.,,ADD-19,REVIEWED
+M05-A13-02,M05-A13,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Cadence forcing notification vs inference spend are separate effects.,,,REVIEWED
+M05-A14-01,M05-A14,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Unsupported metric, causal claim and guarantee are three different forbidden claims.",,,REVIEWED
+M05-A14-02,M05-A14,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Unsupported metric, causal claim and guarantee are three different forbidden claims.",,,REVIEWED
+M05-A14-03,M05-A14,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Unsupported metric, causal claim and guarantee are three different forbidden claims.",,,REVIEWED
+M06-A01-01,M06-A01,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Linked-participant read and foreign denial are positive/negative pair on identity.,,ADD-21,REVIEWED
+M06-A01-02,M06-A01,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Linked-participant read and foreign denial are positive/negative pair on identity.,,,REVIEWED
+M06-A02-01,M06-A02,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Stable piece ID and version binding are separate; both runtime-testable so executable.,,,REVIEWED
+M06-A02-02,M06-A02,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Stable piece ID and version binding are separate; both runtime-testable so executable.,,,REVIEWED
+M06-A03-01,M06-A03,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Context refresh and no mutation are separate.,,,REVIEWED
+M06-A03-02,M06-A03,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Context refresh and no mutation are separate.,,,REVIEWED
+M06-A04-01,M06-A04,S14,S14,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Compound: the authorised change is applied AND nothing else is completed; independently failing.,M06-A04-01-a: Accepted contribution applies the authorised evidence change [EXECUTABLE]; M06-A04-01-b: Accepted contribution completes no other tile or evidence [EXECUTABLE],,REVIEWED
+M06-A05-01,M06-A05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Incomplete tile and no celebration are separate.,,,REVIEWED
+M06-A05-02,M06-A05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Incomplete tile and no celebration are separate.,,,REVIEWED
+M06-A06-01,M06-A06,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,No repeat reasoning (backend) and no repeat animation (UI) are separate.,,ADD-29,REVIEWED
+M06-A06-02,M06-A06,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,No repeat reasoning (backend) and no repeat animation (UI) are separate.,,,REVIEWED
+M06-A07-01,M06-A07,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Truthful text and exact-subject link are separate.,,ADD-24,REVIEWED
+M06-A07-02,M06-A07,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Truthful text and exact-subject link are separate.,,,REVIEWED
+M06-A08-01,M06-A08,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Web opening exact subject and reading current state are separate.,,ADD-22,REVIEWED
+M06-A08-02,M06-A08,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Web opening exact subject and reading current state are separate.,,,REVIEWED
+M06-A09-01,M06-A09,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Web revision visible on next WhatsApp interaction and stale approval blocked are separate.,,,REVIEWED
+M06-A09-02,M06-A09,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Web revision visible on next WhatsApp interaction and stale approval blocked are separate.,,,REVIEWED
+M06-A10-01,M06-A10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Current authority, step-up and casual-reply non-publication are three gates.",,,REVIEWED
+M06-A10-02,M06-A10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Current authority, step-up and casual-reply non-publication are three gates.",,,REVIEWED
+M06-A10-03,M06-A10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Current authority, step-up and casual-reply non-publication are three gates.",,,REVIEWED
+M06-A11-01,M06-A11,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Consent-revocation fence and stop fence are different triggers.,,ADD-25,REVIEWED
+M06-A11-02,M06-A11,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Consent-revocation fence and stop fence are different triggers.,,,REVIEWED
+M06-A12-01,M06-A12,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Single check: one notification per duplicate event.,,ADD-26,REVIEWED
+M06-A13-01,M06-A13,S14,S14,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Flow fallback and client-capability web alternative are separate.,,ADD-28,REVIEWED
+M06-A13-02,M06-A13,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Flow fallback and client-capability web alternative are separate.,,,REVIEWED
+M06-A14-01,M06-A14,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Locale, RTL and equivalent text are separate.",,,REVIEWED
+M06-A14-02,M06-A14,S14,S14,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Readable"" subjective. Rewrite as bidi-isolation/no-truncation check.",,,REVIEWED
+M06-A14-03,M06-A14,S14,S14,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Equivalent text"" for what is unstated. Rewrite: rendered board/media message carries a text equivalent.",,,REVIEWED
+M06-A15-01,M06-A15,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Progress and identity retention are separate.,,,REVIEWED
+M06-A15-02,M06-A15,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Progress and identity retention are separate.,,,REVIEWED
+M06-A16-01,M06-A16,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Cost recorded and delivery evidence reconciled are separate ledgers.,,,REVIEWED
+M06-A16-02,M06-A16,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Cost recorded and delivery evidence reconciled are separate ledgers.,,,REVIEWED
+M07-A01-01,M07-A01,S15,S15,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Single universal token check over declared outcome kinds.,,ADD-33,REVIEWED
+M07-A02-01,M07-A02,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Contrast-or-fallback and preference-not-lost are separate.,,,REVIEWED
+M07-A02-02,M07-A02,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Contrast-or-fallback and preference-not-lost are separate.,,,REVIEWED
+M07-A03-01,M07-A03,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Draft, selection, scroll anchor and work ID are four separate retained items; state retention is runtime-testable so executable.",,,REVIEWED
+M07-A03-02,M07-A03,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Draft, selection, scroll anchor and work ID are four separate retained items; state retention is runtime-testable so executable.",,,REVIEWED
+M07-A03-03,M07-A03,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Draft, selection, scroll anchor and work ID are four separate retained items; state retention is runtime-testable so executable.",,,REVIEWED
+M07-A03-04,M07-A03,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Draft, selection, scroll anchor and work ID are four separate retained items; state retention is runtime-testable so executable.",,,REVIEWED
+M07-A04-01,M07-A04,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Cross-device preference persistence is a single observable; precedence is handled by A04-02.,,,REVIEWED
+M07-A04-02,M07-A04,S15,S15,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Mixes documentation (process) with verification (behaviour).,M07-A04-02-a: Preference precedence between mobile and desktop is documented [PROCESS_EVIDENCE]; M07-A04-02-b: Preference precedence behaves as documented on both [EXECUTABLE],,REVIEWED
+M07-A05-01,M07-A05,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Chrome and structured-label audits per locale; test is parameterised over the eleven locales (en, hi, mr, ta, te, kn, gu, bn, ml, pa, ur).",,,REVIEWED
+M07-A05-02,M07-A05,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Chrome and structured-label audits per locale; test is parameterised over the eleven locales (en, hi, mr, ta, te, kn, gu, bn, ml, pa, ur).",,,REVIEWED
+M07-A06-01,M07-A06,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Intelligible"" subjective. Rewrite: identifiers keep logical order under bidi isolation.",,,REVIEWED
+M07-A06-02,M07-A06,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Intelligible"" subjective. Rewrite: price number, currency and sign keep logical order.",,,REVIEWED
+M07-A06-03,M07-A06,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Intelligible"" subjective. Rewrite: date/time keep logical order and locale format.",,,REVIEWED
+M07-A07-01,M07-A07,S15,S15,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Conversation preserved and approved digest preserved are separate.,,ADD-30,REVIEWED
+M07-A07-02,M07-A07,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Conversation preserved and approved digest preserved are separate.,,,REVIEWED
+M07-A08-01,M07-A08,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single observable on the locale fixture (locale reaches reasoning; explicit fallback).,,,REVIEWED
+M07-A08-02,M07-A08,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Appropriate"" undefined. Rewrite: response language equals customer language or the declared fallback.",,,REVIEWED
+M07-A08-03,M07-A08,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Handled"" has no pass condition. Rewrite: mixed-language input is understood and answered without forced language switch.",,,REVIEWED
+M07-A08-04,M07-A08,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single observable on the locale fixture (locale reaches reasoning; explicit fallback).,,,REVIEWED
+M07-A09-01,M07-A09,S15,S15,OMISSION_LINKED,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Keyboard-only paths for jigsaw, composer and consequential decision are three journeys; keyboard e2e is executable.",,ADD-31,REVIEWED
+M07-A09-02,M07-A09,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Keyboard-only paths for jigsaw, composer and consequential decision are three journeys; keyboard e2e is executable.",,,REVIEWED
+M07-A09-03,M07-A09,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Keyboard-only paths for jigsaw, composer and consequential decision are three journeys; keyboard e2e is executable.",,,REVIEWED
+M07-A10-01,M07-A10,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Processing, clarification and accepted-evidence announcements are three live-region events; manual screen-reader pass is M07-A16-05.",,,REVIEWED
+M07-A10-02,M07-A10,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Processing, clarification and accepted-evidence announcements are three live-region events; manual screen-reader pass is M07-A16-05.",,,REVIEWED
+M07-A10-03,M07-A10,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Processing, clarification and accepted-evidence announcements are three live-region events; manual screen-reader pass is M07-A16-05.",,,REVIEWED
+M07-A11-01,M07-A11,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Reduced-motion settle of authoritative state is a single observable.,,,REVIEWED
+M07-A11-02,M07-A11,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Reward feedback"" undefined in D07 for non-motion. Rewrite: a non-animated acknowledgement of accepted evidence is shown.",,,REVIEWED
+M07-A12-01,M07-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reflow, zoom, keyboard and media alternative are four separate checks.",,,REVIEWED
+M07-A12-02,M07-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reflow, zoom, keyboard and media alternative are four separate checks.",,,REVIEWED
+M07-A12-03,M07-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reflow, zoom, keyboard and media alternative are four separate checks.",,,REVIEWED
+M07-A12-04,M07-A12,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reflow, zoom, keyboard and media alternative are four separate checks.",,,REVIEWED
+M07-A13-01,M07-A13,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative colour invariance and media alternative are separate.,,,REVIEWED
+M07-A13-02,M07-A13,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative colour invariance and media alternative are separate.,,,REVIEWED
+M07-A14-01,M07-A14,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Context, status, colour independence and autoplay independence of WhatsApp fallback are four observables.",,,REVIEWED
+M07-A14-02,M07-A14,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Context, status, colour independence and autoplay independence of WhatsApp fallback are four observables.",,,REVIEWED
+M07-A14-03,M07-A14,S15,S15,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Context, status, colour independence and autoplay independence of WhatsApp fallback are four observables.",,ADD-32,REVIEWED
+M07-A14-04,M07-A14,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Context, status, colour independence and autoplay independence of WhatsApp fallback are four observables.",,,REVIEWED
+M07-A15-01,M07-A15,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale save, failed save recovery and no work lost are separate.",,,REVIEWED
+M07-A15-02,M07-A15,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale save, failed save recovery and no work lost are separate.",,,REVIEWED
+M07-A15-03,M07-A15,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale save, failed save recovery and no work lost are separate.",,,REVIEWED
+M07-A16-01,M07-A16,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,Approved contrast standard not yet Founder-approved (CSA-02: do not freeze WCAG target without approval); criterion undefined.,,,REVIEWED
+M07-A16-02,M07-A16,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Focus checked"" lacks pass condition. Rewrite: visible focus indicator on every interactive control in critical journeys.",,,REVIEWED
+M07-A16-03,M07-A16,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Target size checked"" lacks threshold. Rewrite once target-size threshold approved.",,,REVIEWED
+M07-A16-04,M07-A16,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Error recovery checked"" lacks pass condition. Rewrite: each error state offers a path that retains input.",,,REVIEWED
+M07-A16-05,M07-A16,S15,S15,AMBIGUOUS,N,EXECUTABLE,PROCESS_EVIDENCE,Y: EXECUTABLE -> PROCESS_EVIDENCE,"Manual assistive-technology check is process evidence; ""critical journeys"" not enumerated (see ADD-34).",,ADD-34,REVIEWED
+CSA-A01-01,CSA-A01,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Reach, command acceptance and receipt/failure are three stages of the direct-rights path; behavioural scenario, executable not process.",,,REVIEWED
+CSA-A01-02,CSA-A01,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Reach, command acceptance and receipt/failure are three stages of the direct-rights path; behavioural scenario, executable not process.",,,REVIEWED
+CSA-A01-03,CSA-A01,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Reach, command acceptance and receipt/failure are three stages of the direct-rights path; behavioural scenario, executable not process.",,,REVIEWED
+CSA-A02-01,CSA-A02,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Stop-wins, pending execution bypass, pending egress bypass and race record are four separate checks.",,,REVIEWED
+CSA-A02-02,CSA-A02,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Stop-wins, pending execution bypass, pending egress bypass and race record are four separate checks.",,,REVIEWED
+CSA-A02-03,CSA-A02,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Stop-wins, pending execution bypass, pending egress bypass and race record are four separate checks.",,,REVIEWED
+CSA-A02-04,CSA-A02,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Stop-wins, pending execution bypass, pending egress bypass and race record are four separate checks.",,,REVIEWED
+CSA-A03-01,CSA-A03,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Settlement time, charge, refund, retry-termination and retry-settlement are separate authoritative values/effects.",,,REVIEWED
+CSA-A03-02,CSA-A03,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Settlement time, charge, refund, retry-termination and retry-settlement are separate authoritative values/effects.",,,REVIEWED
+CSA-A03-03,CSA-A03,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Settlement time, charge, refund, retry-termination and retry-settlement are separate authoritative values/effects.",,,REVIEWED
+CSA-A03-04,CSA-A03,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Settlement time, charge, refund, retry-termination and retry-settlement are separate authoritative values/effects.",,,REVIEWED
+CSA-A03-05,CSA-A03,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Settlement time, charge, refund, retry-termination and retry-settlement are separate authoritative values/effects.",,,REVIEWED
+CSA-A04-01,CSA-A04,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Scope, custody exclusion, foreign denial and receipt are separate.",,,REVIEWED
+CSA-A04-02,CSA-A04,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Scope, custody exclusion, foreign denial and receipt are separate.",,,REVIEWED
+CSA-A04-03,CSA-A04,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Scope, custody exclusion, foreign denial and receipt are separate.",,,REVIEWED
+CSA-A04-04,CSA-A04,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Scope, custody exclusion, foreign denial and receipt are separate.",,,REVIEWED
+CSA-A05-01,CSA-A05,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Eligible-lesson scope, numerical proof, unrelated records and downstream projection are separate.",,,REVIEWED
+CSA-A05-02,CSA-A05,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Eligible-lesson scope, numerical proof, unrelated records and downstream projection are separate.",,,REVIEWED
+CSA-A05-03,CSA-A05,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Eligible-lesson scope, numerical proof, unrelated records and downstream projection are separate.",,,REVIEWED
+CSA-A05-04,CSA-A05,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Eligible-lesson scope, numerical proof, unrelated records and downstream projection are separate.",,,REVIEWED
+CSA-A06-01,CSA-A06,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Entitlement, commercial state, no frontend budget and no counter are separate.",,,REVIEWED
+CSA-A06-02,CSA-A06,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Entitlement, commercial state, no frontend budget and no counter are separate.",,,REVIEWED
+CSA-A06-03,CSA-A06,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Entitlement, commercial state, no frontend budget and no counter are separate.",,,REVIEWED
+CSA-A06-04,CSA-A06,S13,S13,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Entitlement, commercial state, no frontend budget and no counter are separate.",,,REVIEWED
+CSA-A07-01,CSA-A07,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Action parity, historical links, rights reachability and rollback are separate migration checks (executed against old/new routes).",,,REVIEWED
+CSA-A07-02,CSA-A07,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Action parity, historical links, rights reachability and rollback are separate migration checks (executed against old/new routes).",,,REVIEWED
+CSA-A07-03,CSA-A07,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Action parity, historical links, rights reachability and rollback are separate migration checks (executed against old/new routes).",,,REVIEWED
+CSA-A07-04,CSA-A07,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Action parity, historical links, rights reachability and rollback are separate migration checks (executed against old/new routes).",,,REVIEWED
+CSA-A08-01,CSA-A08,S02,S02,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Second synthetic profession on common shell and absence of DMA branching are separate.,,,REVIEWED
+CSA-A08-02,CSA-A08,S02,S02,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Second synthetic profession on common shell and absence of DMA branching are separate.,,,REVIEWED
+CSA-A09-01,CSA-A09,S06,S06,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Draft preservation, durable reconciliation and no duplicate reasoning are separate.",,,REVIEWED
+CSA-A09-02,CSA-A09,S06,S06,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Draft preservation, durable reconciliation and no duplicate reasoning are separate.",,,REVIEWED
+CSA-A09-03,CSA-A09,S06,S06,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Draft preservation, durable reconciliation and no duplicate reasoning are separate.",,,REVIEWED
+CSA-A10-01,CSA-A10,S01,S01,AMBIGUOUS,N,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"""Three environments"" ambiguous: desktop/mobile/WhatsApp channels or design candidates A/B/C (P08).",,ADD-35,REVIEWED
+CSA-A10-02,CSA-A10,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Measurement/approval records, not product behaviour: process evidence.",,,REVIEWED
+CSA-A10-03,CSA-A10,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Measurement/approval records, not product behaviour: process evidence.",,,REVIEWED
+CSA-A10-04,CSA-A10,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Measurement/approval records, not product behaviour: process evidence.",,,REVIEWED
+CSA-A10-05,CSA-A10,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Measurement/approval records, not product behaviour: process evidence.",,,REVIEWED
+AR-01-01,AR-01,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Direct rights reachable with inference down; behavioural.,,,REVIEWED
+AR-02-01,AR-02,S04,S04,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Retention-with-provenance and exclusion are separate.,,,REVIEWED
+AR-02-02,AR-02,S04,S04,OMISSION_LINKED,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Retention-with-provenance and exclusion are separate.,,ADD-39,REVIEWED
+AR-03-01,AR-03,S04,S04,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One employment and no duplicate charge are separate.,,,REVIEWED
+AR-03-02,AR-03,S04,S04,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One employment and no duplicate charge are separate.,,,REVIEWED
+AR-04-01,AR-04,S07,S07,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Incomplete tile and no celebration are separate.,,,REVIEWED
+AR-04-02,AR-04,S07,S07,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Incomplete tile and no celebration are separate.,,,REVIEWED
+AR-05-01,AR-05,S07,S07,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One celebration and no replay on reload are separate.,,,REVIEWED
+AR-05-02,AR-05,S07,S07,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One celebration and no replay on reload are separate.,,,REVIEWED
+AR-06-01,AR-06,S10,S10,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Single check: revised creative needs fresh acceptance.,,,REVIEWED
+AR-07-01,AR-07,S11,S11,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One durable outcome and no duplicate reasoning are separate.,,,REVIEWED
+AR-07-02,AR-07,S11,S11,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,One durable outcome and no duplicate reasoning are separate.,,,REVIEWED
+AR-08-01,AR-08,S12,S12,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Unknown shown and no causal ROI are separate.,,,REVIEWED
+AR-08-02,AR-08,S12,S12,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Unknown shown and no causal ROI are separate.,,,REVIEWED
+AR-09-01,AR-09,S14,S14,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Subject, version and no re-entry are three observables.",,,REVIEWED
+AR-09-02,AR-09,S14,S14,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Subject, version and no re-entry are three observables.",,,REVIEWED
+AR-09-03,AR-09,S14,S14,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Subject, version and no re-entry are three observables.",,,REVIEWED
+AR-10-01,AR-10,S15,S15,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Draft preserved and approved evidence unchanged are separate.,,,REVIEWED
+AR-10-02,AR-10,S15,S15,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,Draft preserved and approved evidence unchanged are separate.,,,REVIEWED
+AR-11-01,AR-11,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Historical links, rights and no data loss are separate.",,,REVIEWED
+AR-11-02,AR-11,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Historical links, rights and no data loss are separate.",,,REVIEWED
+AR-11-03,AR-11,S16,S16,ATOMIC,Y,PROCESS_EVIDENCE,EXECUTABLE,Y: PROCESS_EVIDENCE -> EXECUTABLE,"Historical links, rights and no data loss are separate.",,,REVIEWED
+P02-A01-01,P02-A01,S03,S03,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Accessible without hire and evidence content are separate.,,,REVIEWED
+P02-A01-02,P02-A01,S03,S03,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Accessible without hire and evidence content are separate.,,,REVIEWED
+P02-A02-01,P02-A02,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Provenance, preview, exclusion and no re-asking are four observables.",,,REVIEWED
+P02-A02-02,P02-A02,S04,S04,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Readable"" subjective. Rewrite: preview renders non-empty authoritative content without error.",,,REVIEWED
+P02-A02-03,P02-A02,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Provenance, preview, exclusion and no re-asking are four observables.",,,REVIEWED
+P02-A02-04,P02-A02,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Provenance, preview, exclusion and no re-asking are four observables.",,,REVIEWED
+P02-A03-01,P02-A03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending truth, refresh, cross-tenant denial and no fabricated completion are four.",,,REVIEWED
+P02-A03-02,P02-A03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending truth, refresh, cross-tenant denial and no fabricated completion are four.",,,REVIEWED
+P02-A03-03,P02-A03,S04,S04,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,"Pending truth, refresh, cross-tenant denial and no fabricated completion are four.",,ADD-40,REVIEWED
+P02-A03-04,P02-A03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Pending truth, refresh, cross-tenant denial and no fabricated completion are four.",,,REVIEWED
+P02-A04-01,P02-A04,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authoritative ranges, uncertainty and no mention-count score are separate.",,,REVIEWED
+P02-A04-02,P02-A04,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authoritative ranges, uncertainty and no mention-count score are separate.",,,REVIEWED
+P02-A04-03,P02-A04,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Authoritative ranges, uncertainty and no mention-count score are separate.",,,REVIEWED
+P02-A05-01,P02-A05,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Priorities, current quote, no auto-upgrade and no invented capacity are separate.",,,REVIEWED
+P02-A05-02,P02-A05,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Priorities, current quote, no auto-upgrade and no invented capacity are separate.",,,REVIEWED
+P02-A05-03,P02-A05,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Priorities, current quote, no auto-upgrade and no invented capacity are separate.",,,REVIEWED
+P02-A05-04,P02-A05,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Priorities, current quote, no auto-upgrade and no invented capacity are separate.",,,REVIEWED
+P02-A06-01,P02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One employment, stale digest refusal, no duplicate welcome/charge and no implicit approval are separate.",,,REVIEWED
+P02-A06-02,P02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One employment, stale digest refusal, no duplicate welcome/charge and no implicit approval are separate.",,,REVIEWED
+P02-A06-03,P02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One employment, stale digest refusal, no duplicate welcome/charge and no implicit approval are separate.",,,REVIEWED
+P02-A06-04,P02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One employment, stale digest refusal, no duplicate welcome/charge and no implicit approval are separate.",,,REVIEWED
+P02-A06-05,P02-A06,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One employment, stale digest refusal, no duplicate welcome/charge and no implicit approval are separate.",,,REVIEWED
+P03-A01-01,P03-A01,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale authority refusal, current version shown, acceptance-only no publish are separate.",,,REVIEWED
+P03-A01-02,P03-A01,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale authority refusal, current version shown, acceptance-only no publish are separate.",,,REVIEWED
+P03-A01-03,P03-A01,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Stale authority refusal, current version shown, acceptance-only no publish are separate.",,,REVIEWED
+P03-A02-01,P03-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Brief shown, limitation visible, no fake preview, no fake receipt are separate.",,,REVIEWED
+P03-A02-02,P03-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Brief shown, limitation visible, no fake preview, no fake receipt are separate.",,,REVIEWED
+P03-A02-03,P03-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Brief shown, limitation visible, no fake preview, no fake receipt are separate.",,,REVIEWED
+P03-A02-04,P03-A02,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Brief shown, limitation visible, no fake preview, no fake receipt are separate.",,,REVIEWED
+P03-A03-01,P03-A03,S02,S02,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Inert fallback, safe navigation, no markup execution are separate.",,,REVIEWED
+P03-A03-02,P03-A03,S02,S02,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Inert fallback, safe navigation, no markup execution are separate.",,,REVIEWED
+P03-A03-03,P03-A03,S02,S02,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Inert fallback, safe navigation, no markup execution are separate.",,,REVIEWED
+P04-A01-01,P04-A01,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One outcome, revocation fence and no duplicate notification are separate.",,,REVIEWED
+P04-A01-02,P04-A01,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One outcome, revocation fence and no duplicate notification are separate.",,,REVIEWED
+P04-A01-03,P04-A01,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"One outcome, revocation fence and no duplicate notification are separate.",,,REVIEWED
+P04-A02-01,P04-A02,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Period labelling, evidence visibility and no causal claim are separate.",,,REVIEWED
+P04-A02-02,P04-A02,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Period labelling, evidence visibility and no causal claim are separate.",,,REVIEWED
+P04-A02-03,P04-A02,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Period labelling, evidence visibility and no causal claim are separate.",,,REVIEWED
+P04-A03-01,P04-A03,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Recorded-only label, erasure gate and no improvement claim are separate.",,,REVIEWED
+P04-A03-02,P04-A03,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Recorded-only label, erasure gate and no improvement claim are separate.",,,REVIEWED
+P04-A03-03,P04-A03,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Recorded-only label, erasure gate and no improvement claim are separate.",,,REVIEWED
+P05-A01-01,P05-A01,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Replay outcome, stale refresh, no repeat reasoning/animation are runtime behaviours (replay fixtures), not design evidence.",,,REVIEWED
+P05-A01-02,P05-A01,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Replay outcome, stale refresh, no repeat reasoning/animation are runtime behaviours (replay fixtures), not design evidence.",,,REVIEWED
+P05-A01-03,P05-A01,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Replay outcome, stale refresh, no repeat reasoning/animation are runtime behaviours (replay fixtures), not design evidence.",,,REVIEWED
+P05-A01-04,P05-A01,S14,S14,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Replay outcome, stale refresh, no repeat reasoning/animation are runtime behaviours (replay fixtures), not design evidence.",,,REVIEWED
+P05-A02-01,P05-A02,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Expired, wrong member, recovery and no cross-relationship read are separate.",,,REVIEWED
+P05-A02-02,P05-A02,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Expired, wrong member, recovery and no cross-relationship read are separate.",,,REVIEWED
+P05-A02-03,P05-A02,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Expired, wrong member, recovery and no cross-relationship read are separate.",,,REVIEWED
+P05-A02-04,P05-A02,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Expired, wrong member, recovery and no cross-relationship read are separate.",,,REVIEWED
+P05-A03-01,P05-A03,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"No contribution, draft recovered and no unreviewed submission are separate.",,,REVIEWED
+P05-A03-02,P05-A03,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"No contribution, draft recovered and no unreviewed submission are separate.",,,REVIEWED
+P05-A03-03,P05-A03,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"No contribution, draft recovered and no unreviewed submission are separate.",,,REVIEWED
+P05-A04-01,P05-A04,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Limitation, quarantine-failure block and no fake success are separate.",,,REVIEWED
+P05-A04-02,P05-A04,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Limitation, quarantine-failure block and no fake success are separate.",,,REVIEWED
+P05-A04-03,P05-A04,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Limitation, quarantine-failure block and no fake success are separate.",,,REVIEWED
+P05-A05-01,P05-A05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Truthful fallback, secure link and no duplicate work are separate.",,,REVIEWED
+P05-A05-02,P05-A05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Truthful fallback, secure link and no duplicate work are separate.",,,REVIEWED
+P05-A05-03,P05-A05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Truthful fallback, secure link and no duplicate work are separate.",,,REVIEWED
+P05-A06-01,P05-A06,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard draft, resize draft, focus, send and no duplicate send are separate.",,,REVIEWED
+P05-A06-02,P05-A06,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard draft, resize draft, focus, send and no duplicate send are separate.",,,REVIEWED
+P05-A06-03,P05-A06,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Focus remains accessible"" undefined. Rewrite: focus stays on composer and is not obscured by keyboard.",,,REVIEWED
+P05-A06-04,P05-A06,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard draft, resize draft, focus, send and no duplicate send are separate.",,,REVIEWED
+P05-A06-05,P05-A06,S15,S15,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Keyboard draft, resize draft, focus, send and no duplicate send are separate.",,,REVIEWED
+P05-A07-01,P05-A07,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single fence check on queued egress after consent revocation.,,,REVIEWED
+D01-01,D01,"S01,S14,S15",S14,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"Umbrella statement; realised only by J10, M03-A11, AR-09, M02-A07 rows.",,,REVIEWED
+D01-02,D01,"S01,S14,S15",S01,AMBIGUOUS,N,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"""Equally capable"" has no measure; closes via CSA-A10 measured desktop task thresholds.",,,REVIEWED
+D01-03,D01,"S01,S14,S15",S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Observable by repository/dependency scan: no native app project added.,,,REVIEWED
+D02-01,D02,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Observable by token-diff and hardcoded-colour check; overlaps M07-A01.,,,REVIEWED
+D02-02,D02,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Existing skins still select and render.,,,REVIEWED
+D02-03,D02,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Existing themes still select and render.,,,REVIEWED
+D02-04,D02,S15,S15,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Language preferences still read and write.,,,REVIEWED
+D03-01,D03,"S03,S04",S03,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Free profiling admission without payment; overlaps M02-A01-01, J01-01.",,,REVIEWED
+D03-02,D03,"S03,S04",S04,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Hire before induction then induction runs without repeat.,,,REVIEWED
+D03-03,D03,"S03,S04",S04,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Hire during induction preserves induction.,,,REVIEWED
+D03-04,D03,"S03,S04",S04,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Hire after induction preserves induction.,,,REVIEWED
+D03-05,D03,"S03,S04",S04,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Confirmed induction is not re-asked; overlaps M02-A05, M03-A06-02.",,,REVIEWED
+D04-01,D04,"S07,S08",S08,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Profile outputs include goals; quality measured by CBA01.,,,REVIEWED
+D04-02,D04,"S07,S08",S08,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Profile outputs include opportunities.,,,REVIEWED
+D04-03,D04,"S07,S08",S08,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Professional foundation"" undefined as a declaration output.",,,REVIEWED
+D05-01,D05,"S08,S13",S08,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Suitable"" is a judgement; observable only through M03-A05 rows (catalogue, quote, agenda).",,,REVIEWED
+D05-02,D05,"S08,S13",S08,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Early-hire output is validation or evidenced upgrade recommendation; overlaps M03-A06/A07.,,,REVIEWED
+D05-03,D05,"S08,S13",S08,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,No proactive downgrade; overlaps M03-A08-01.,,,REVIEWED
+D05-04,D05,"S08,S13",S13,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Rights"" unspecified; observable via M03-A08-02, J09, CSA-A01.",,,REVIEWED
+D06-01,D06,S04,S04,ATOMIC,Y,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,Copy review per locale: welcome contains thanks.,,,REVIEWED
+D06-02,D06,S04,S04,ATOMIC,Y,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,Copy review per locale: welcome expresses excitement (rubric needed).,,,REVIEWED
+D06-03,D06,S04,S04,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Employed language reflects our business"" undefined; M02 says welcome expresses ownership of our business.",,,REVIEWED
+D06-04,D06,S04,S04,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Concise and professional"" needs a Founder-approved copy rubric or length limit.",,,REVIEWED
+D07-01,D07,"S07,S14","S07,S14",DECOMPOSE,N (compound),DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Purpose and status are two observables; already realised by BP05-01 and BP05-02 (no new rows).,D07-01-a: Tile purpose visible [= BP05-01] [EXISTING]; D07-01-b: Tile status visible [= BP05-02] [EXISTING],,REVIEWED
+D07-02,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05 / M02-A02-02.,,,REVIEWED
+D07-03,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05-03.,,,REVIEWED
+D07-04,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05-04.,,,REVIEWED
+D07-05,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05-05.,,,REVIEWED
+D07-06,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05-06.,,,REVIEWED
+D07-07,D07,"S07,S14",S07,AMBIGUOUS,N,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Noun-phrase title with no pass condition; observable only through BP05-07.,,,REVIEWED
+D08-01,D08,S07,S07,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Deferral record: geometry/fitment/3D not changed this iteration.,,,REVIEWED
+D09-01,D09,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Decision record: adaptive hub remains working design.,,,REVIEWED
+D09-02,D09,S01,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Decision record: no pre-selection among A/B/C.,,,REVIEWED
+D10-01,D10,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Review record: slices reuse backbone (D15 decision gate).,,,REVIEWED
+D10-02,D10,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Gate record: design approval precedes productive code (implementation gate).,,,REVIEWED
+D11-01,D11,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Handover record retained.,,,REVIEWED
+D11-02,D11,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Institutional review record precedes engineering.,,,REVIEWED
+D12-01,D12,S06,S06,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Duplicate of COMP-01; send action visible.,,,REVIEWED
+D12-02,D12,S06,S06,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Duplicate of COMP-03; keyboard submission.,,,REVIEWED
+D12-03,D12,S06,S06,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Duplicate of COMP-06; microphone affordance (transport-gated).,,,REVIEWED
+D12-04,D12,S06,S06,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Duplicate of COMP-07; supported attachments affordance (transport-gated).,,,REVIEWED
+D12-05,D12,S06,S06,AMBIGUOUS,N,DESIGN_EVIDENCE,DESIGN_EVIDENCE,N,"""Professional engagement language"" is a copy-quality judgement; needs rubric.",,,REVIEWED
+D13-01,D13,S02,S02,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,UI strings show DiMaP; not Maya/DigiWao.,,,REVIEWED
+D13-02,D13,S02,S02,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,Internal DMA identifiers unchanged (source scan).,,,REVIEWED
+D14-01,D14,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Review record: specimens not treated as rigid boundaries.,,,REVIEWED
+D14-02,D14,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Review record: normative vs illustrative classification present.,,,REVIEWED
+D15-01,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve core wiring: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-02,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve data lineage: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-03,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve persistence: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-04,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve reasoning: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-05,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve commercial logic: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-06,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,"Preserve constitutional policy: Governance constraint verified by decision-gate record and path diff; protected-path inventory not enumerated, so not machine-verifiable yet.",,,REVIEWED
+D15-07,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Reuse justification record under D15 decision gate.,,,REVIEWED
+D15-08,D15,S01–S16,S01–S16,DECOMPOSE,N (compound),PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Minimal-ness is a review judgement; backward compatibility is a testable contract.,D15-08-a: Extension is minimal and justified under D15 decision gate [PROCESS_EVIDENCE]; D15-08-b: Extension is backward compatible with existing consumers [EXECUTABLE],,REVIEWED
+D15-09,D15,S01–S16,S01,ATOMIC,Y,PROCESS_EVIDENCE,PROCESS_EVIDENCE,N,Founder-authorisation record for any fundamental change.,,,REVIEWED
+J01-01,J01,S03,S03,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Journey transition checks; free admission and welcome are separate.,,,REVIEWED
+J01-02,J01,S03,S03,AMBIGUOUS,N,EXECUTABLE,DESIGN_EVIDENCE,Y: EXECUTABLE -> DESIGN_EVIDENCE,"""Meaningful welcome"" has no criterion; needs a copy rubric.",,,REVIEWED
+J02-01,J02,S07,S07,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Journey stages (selection, evaluation, declaration, animation, replay) are separate; tile selection testable so executable.",,,REVIEWED
+J02-02,J02,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Journey stages (selection, evaluation, declaration, animation, replay) are separate; tile selection testable so executable.",,,REVIEWED
+J02-03,J02,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Journey stages (selection, evaluation, declaration, animation, replay) are separate; tile selection testable so executable.",,,REVIEWED
+J02-04,J02,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Journey stages (selection, evaluation, declaration, animation, replay) are separate; tile selection testable so executable.",,,REVIEWED
+J02-05,J02,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Journey stages (selection, evaluation, declaration, animation, replay) are separate; tile selection testable so executable.",,,REVIEWED
+J03-01,J03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Quote, billing confirmation, retention, no-repeat, welcome once are separate stages.",,,REVIEWED
+J03-02,J03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Quote, billing confirmation, retention, no-repeat, welcome once are separate stages.",,,REVIEWED
+J03-03,J03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Quote, billing confirmation, retention, no-repeat, welcome once are separate stages.",,,REVIEWED
+J03-04,J03,S04,S04,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""No repeat"" lacks object. Rewrite: confirmed induction questions are not re-asked.",,,REVIEWED
+J03-05,J03,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Quote, billing confirmation, retention, no-repeat, welcome once are separate stages.",,,REVIEWED
+J04-01,J04,S04,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Recommendation evidence belongs to S08 (assessment), not S04.",,,REVIEWED
+J04-02,J04,S04,S04,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Separately"" from what unstated. Rewrite: employment-contract acceptance is a distinct recorded act from recommendation review and payment.",,,REVIEWED
+J04-03,J04,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Conversion journey stages are separate observables.,,,REVIEWED
+J04-04,J04,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Conversion journey stages are separate observables.,,,REVIEWED
+J05-01,J05,S05,S05,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Natural reference"" is not observable. Rewrite: customer wording resolves to one exact proposal version or one clarification.",,,REVIEWED
+J05-02,J05,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Direction journey stages are separate observables.,,,REVIEWED
+J05-03,J05,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Direction journey stages are separate observables.,,,REVIEWED
+J05-04,J05,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Direction journey stages are separate observables.,,,REVIEWED
+J06-01,J06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative journey stages are separate observables.,,,REVIEWED
+J06-02,J06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative journey stages are separate observables.,,,REVIEWED
+J06-03,J06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative journey stages are separate observables.,,,REVIEWED
+J06-04,J06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Creative journey stages are separate observables.,,,REVIEWED
+J07-01,J07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive journey stages are separate observables.,,,REVIEWED
+J07-02,J07,S11,S11,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""Governed delivery"" unstated. Rewrite: delivery occurs only through the outbox with consent and stop checks.",,,REVIEWED
+J07-03,J07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive journey stages are separate observables.,,,REVIEWED
+J07-04,J07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive journey stages are separate observables.,,,REVIEWED
+J07-05,J07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive journey stages are separate observables.,,,REVIEWED
+J08-01,J08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Review journey outcomes are separate observables.,,,REVIEWED
+J08-02,J08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Review journey outcomes are separate observables.,,,REVIEWED
+J08-03,J08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Review journey outcomes are separate observables.,,,REVIEWED
+J08-04,J08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Review journey outcomes are separate observables.,,,REVIEWED
+J09-01,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-02,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-03,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-04,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-05,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-06,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-07,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J09-08,J09,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each direct command is its own journey path; strong-auth and receipt are cross-cutting checks applied per command.,,,REVIEWED
+J10-01,J10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Switch journey stages are separate observables.,,,REVIEWED
+J10-02,J10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Switch journey stages are separate observables.,,,REVIEWED
+J10-03,J10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Switch journey stages are separate observables.,,,REVIEWED
+J10-04,J10,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Switch journey stages are separate observables.,,,REVIEWED
+M01-01,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-02,M01,S01,S14,OMISSION_LINKED,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Channel change belongs to S14; draft sync across WhatsApp/web is not claimed (M06), so ""where supported"" must be explicit (ADD-23).",,ADD-23,REVIEWED
+M01-03,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-04,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-05,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-06,M01,S01,S01,OMISSION_LINKED,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,ADD-38,REVIEWED
+M01-07,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-08,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+M01-09,M01,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Workplace behaviours are runtime UI state; the specimen proves nothing, so executable.",,,REVIEWED
+COMP-01,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-02,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-03,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-04,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-05,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-06,COMP,S06,S06,OMISSION_LINKED,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,ADD-37,REVIEWED
+COMP-07,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-08,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-09,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-10,COMP,S06,S06,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,"Failure is unspecified; composer standard names upload and voice failure, plus send failure.",COMP-10-a: Send failure is visible [EXECUTABLE]; COMP-10-b: Upload failure is visible [EXECUTABLE]; COMP-10-c: Voice failure is visible [EXECUTABLE],,REVIEWED
+COMP-11,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-12,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-13,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Composer MUST/SHOULD behaviours; each is a separate control or state.,,,REVIEWED
+COMP-14,COMP,S06,S06,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Conditional ""where supported"" scope is explicit; source marks cancel/retry SHOULD, not MUST, so gate as advisory.",,,REVIEWED
+COMP-15,COMP,S06,S06,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"""History can be revisited"" undefined (message history vs input history); SHOULD item in composer standard.",,,REVIEWED
+BP03-01,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-02,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-03,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-04,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-05,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-06,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-07,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-08,BP03,S01,S01,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"Trigger for preserving scroll anchor not stated (outcome change, theme, new message).",,,REVIEWED
+BP03-09,BP03,S01,S01,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,Trigger for preserving draft not stated; overlaps M01-01/02.,,,REVIEWED
+BP03-10,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-11,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP03-12,BP03,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each outcome interaction or direct navigation path is a separate capability.,,,REVIEWED
+BP04-01,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-02,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-03,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-04,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-05,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-06,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-07,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-08,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-09,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP04-10,BP04,S09,S09,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Media and copy review are independent presentations.,BP04-10-a: Actual media is shown for review [EXECUTABLE]; BP04-10-b: Actual caption/copy is shown for review [EXECUTABLE],,REVIEWED
+BP04-11,BP04,S09,S09,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Each direction field, calendar view or review capability is separate.",,,REVIEWED
+BP05-01,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-02,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-03,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-04,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-05,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-06,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-07,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP05-08,BP05,S07,S07,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each tile state is a separate visual/state observable.,,,REVIEWED
+BP09-01,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-02,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-03,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-04,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-05,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-06,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+BP09-07,BP09,S01,S01,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each mandatory state is a separate design case.,,,REVIEWED
+P06-01,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-02,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-03,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-04,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-05,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-06,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-07,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P06-08,P06,S13,S13,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Each rights/commercial control is a separate observable.,,,REVIEWED
+P08-01,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-02,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-03,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-04,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-05,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-06,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-07,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-08,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-09,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-10,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+P08-11,P08,S01,S01,ATOMIC,Y,DESIGN_EVIDENCE,PROCESS_EVIDENCE,Y: DESIGN_EVIDENCE -> PROCESS_EVIDENCE,"Usability-study protocol/record items; evidence is the study record, not product code.",,,REVIEWED
+R01-01,R01,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reconciliation outcome (continuous induction), separate observables.",,,REVIEWED
+R01-02,R01,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reconciliation outcome (continuous induction), separate observables.",,,REVIEWED
+R01-03,R01,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reconciliation outcome (continuous induction), separate observables.",,,REVIEWED
+R01-04,R01,S04,S04,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,"Reconciliation outcome (continuous induction), separate observables.",,,REVIEWED
+R02-01,R02,S08,S08,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single guard: negative mentions cannot inflate maturity.,,,REVIEWED
+R03-01,R03,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Single guard: no mandatory selector with multiple admitted skills.,,,REVIEWED
+R04-01,R04,S07,S07,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Animate-once, clarification, reduced-motion are separate; runtime state, so executable.",,,REVIEWED
+R04-02,R04,S07,S07,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Animate-once, clarification, reduced-motion are separate; runtime state, so executable.",,,REVIEWED
+R04-03,R04,S07,S07,ATOMIC,Y,DESIGN_EVIDENCE,EXECUTABLE,Y: DESIGN_EVIDENCE -> EXECUTABLE,"Animate-once, clarification, reduced-motion are separate; runtime state, so executable.",,,REVIEWED
+R05-01,R05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,WhatsApp continuity checks are separate.,,,REVIEWED
+R05-02,R05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,WhatsApp continuity checks are separate.,,,REVIEWED
+R05-03,R05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,WhatsApp continuity checks are separate.,,,REVIEWED
+R05-04,R05,S14,S14,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,WhatsApp continuity checks are separate.,,,REVIEWED
+R06-01,R06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Work and review checks are separate.,,,REVIEWED
+R06-02,R06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Work and review checks are separate.,,,REVIEWED
+R06-03,R06,S10,S10,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Work and review checks are separate.,,,REVIEWED
+R07-01,R07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive insight checks are separate.,,,REVIEWED
+R07-02,R07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive insight checks are separate.,,,REVIEWED
+R07-03,R07,S11,S11,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Proactive insight checks are separate.,,,REVIEWED
+R08-01,R08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Learning checks are separate.,,,REVIEWED
+R08-02,R08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Learning checks are separate.,,,REVIEWED
+R08-03,R08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Learning checks are separate.,,,REVIEWED
+R08-04,R08,S12,S12,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Learning checks are separate.,,,REVIEWED
+R09-01,R09,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"Sentence fragment of split R09; ""essential actions"" depend on an agreed essential-action catalogue (ADD-34).",,,REVIEWED
+R09-02,R09,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"Sentence fragment of split R09; ""essential actions"" depend on an agreed essential-action catalogue (ADD-34).",,,REVIEWED
+R09-03,R09,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"Sentence fragment of split R09; ""essential actions"" depend on an agreed essential-action catalogue (ADD-34).",,,REVIEWED
+R09-04,R09,S15,S15,AMBIGUOUS,N,EXECUTABLE,EXECUTABLE,N,"Sentence fragment of split R09; ""essential actions"" depend on an agreed essential-action catalogue (ADD-34).",,,REVIEWED
+R01-I01-01,R01-I01,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (multiple admitted skills).,,,REVIEWED
+R01-I01-02,R01-I01,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,"Three independent outcomes: persisted contribution, routing evidence, professional response.",R01-I01-02-a: One contribution is durably persisted [EXECUTABLE]; R01-I01-02-b: Governed routing evidence is recorded [EXECUTABLE]; R01-I01-02-c: A professional response is returned [EXECUTABLE],,REVIEWED
+R01-I01-03,R01-I01,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (multiple admitted skills).,,,REVIEWED
+R01-I02-01,R01-I02,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Clarification count and absence of skill menu are separate; business-language wording is a copy check.,R01-I02-01-a: Exactly one clarification question is asked [EXECUTABLE]; R01-I02-01-b: No skill menu or internal capability names are offered [EXECUTABLE],,REVIEWED
+R01-I02-02,R01-I02,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (ambiguous intent).,,,REVIEWED
+R01-I03-01,R01-I03,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (stale version).,,,REVIEWED
+R01-I03-02,R01-I03,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Substitution and approval are separate forbidden effects.,R01-I03-02-a: Stale reference is not silently substituted by the current version [EXECUTABLE]; R01-I03-02-b: Stale reference is not approved [EXECUTABLE],,REVIEWED
+R01-I04-01,R01-I04,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (cross-channel replay).,,,REVIEWED
+R01-I04-02,R01-I04,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Reservation and work are separate durable effects.,R01-I04-02-a: Replay creates no duplicate reservation [EXECUTABLE]; R01-I04-02-b: Replay creates no duplicate work [EXECUTABLE],,REVIEWED
+R01-I05-01,R01-I05,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Held capability and stop fence are separate triggers.,R01-I05-01-a: Held capability prevents dispatch [EXECUTABLE]; R01-I05-01-b: Stop fence prevents dispatch [EXECUTABLE],,REVIEWED
+R01-I05-02,R01-I05,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (held capability / stop fence).,,,REVIEWED
+R01-I06-01,R01-I06,S05,S05,DECOMPOSE,N (compound),EXECUTABLE,EXECUTABLE,N,Context delivery and not forcing a journey stage are separate.,R01-I06-01-a: Each tab receives relevant authoritative context [EXECUTABLE]; R01-I06-01-b: No journey stage is forced on the customer [EXECUTABLE],,REVIEWED
+R01-I06-02,R01-I06,S05,S05,ATOMIC,Y,EXECUTABLE,EXECUTABLE,N,Intent routing trace fixture (workspace tabs).,,,REVIEWED
+M02-A09-01-a,M02-A09-01,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M02-A09-01,,,DECOMPOSED_CHILD
+M02-A09-01-b,M02-A09-01,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M02-A09-01,,,DECOMPOSED_CHILD
+M02-A09-02-a,M02-A09-02,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M02-A09-02,,,DECOMPOSED_CHILD
+M02-A09-02-b,M02-A09-02,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M02-A09-02,,,DECOMPOSED_CHILD
+M03-A13-03-a,M03-A13-03,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M03-A13-03,,,DECOMPOSED_CHILD
+M03-A13-03-b,M03-A13-03,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M03-A13-03,,,DECOMPOSED_CHILD
+M04-A11-01-a,M04-A11-01,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M04-A11-01,,,DECOMPOSED_CHILD
+M04-A11-01-b,M04-A11-01,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M04-A11-01,,,DECOMPOSED_CHILD
+M06-A04-01-a,M06-A04-01,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M06-A04-01,,,DECOMPOSED_CHILD
+M06-A04-01-b,M06-A04-01,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M06-A04-01,,,DECOMPOSED_CHILD
+M07-A04-02-a,M07-A04-02,,S15,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Decomposed child of M07-A04-02,,,DECOMPOSED_CHILD
+M07-A04-02-b,M07-A04-02,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of M07-A04-02,,,DECOMPOSED_CHILD
+D07-01-a,D07-01,,"S07,S14",ATOMIC,Y,,EXISTING,N/A (new),Decomposed child of D07-01,,,LINK_TO_EXISTING_ROW
+D07-01-b,D07-01,,"S07,S14",ATOMIC,Y,,EXISTING,N/A (new),Decomposed child of D07-01,,,LINK_TO_EXISTING_ROW
+D15-08-a,D15-08,,S01–S16,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Decomposed child of D15-08,,,DECOMPOSED_CHILD
+D15-08-b,D15-08,,S01–S16,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of D15-08,,,DECOMPOSED_CHILD
+COMP-10-a,COMP-10,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of COMP-10,,,DECOMPOSED_CHILD
+COMP-10-b,COMP-10,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of COMP-10,,,DECOMPOSED_CHILD
+COMP-10-c,COMP-10,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of COMP-10,,,DECOMPOSED_CHILD
+BP04-10-a,BP04-10,,S09,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of BP04-10,,,DECOMPOSED_CHILD
+BP04-10-b,BP04-10,,S09,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of BP04-10,,,DECOMPOSED_CHILD
+R01-I01-02-a,R01-I01-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I01-02,,,DECOMPOSED_CHILD
+R01-I01-02-b,R01-I01-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I01-02,,,DECOMPOSED_CHILD
+R01-I01-02-c,R01-I01-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I01-02,,,DECOMPOSED_CHILD
+R01-I02-01-a,R01-I02-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I02-01,,,DECOMPOSED_CHILD
+R01-I02-01-b,R01-I02-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I02-01,,,DECOMPOSED_CHILD
+R01-I03-02-a,R01-I03-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I03-02,,,DECOMPOSED_CHILD
+R01-I03-02-b,R01-I03-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I03-02,,,DECOMPOSED_CHILD
+R01-I04-02-a,R01-I04-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I04-02,,,DECOMPOSED_CHILD
+R01-I04-02-b,R01-I04-02,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I04-02,,,DECOMPOSED_CHILD
+R01-I05-01-a,R01-I05-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I05-01,,,DECOMPOSED_CHILD
+R01-I05-01-b,R01-I05-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I05-01,,,DECOMPOSED_CHILD
+R01-I06-01-a,R01-I06-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I06-01,,,DECOMPOSED_CHILD
+R01-I06-01-b,R01-I06-01,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Decomposed child of R01-I06-01,,,DECOMPOSED_CHILD
+ADD-01,M02,,S03,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M02 Journey: trial language does not claim employment,Trial-state wording does not claim employment before hire,anchor M02-A01-01,ADDED_OMISSION
+ADD-02,M02,,S07,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M02 Interaction: do not hardcode sample tile labels or order,Tile labels and order render from the authoritative declaration,anchor M02-A02-02,ADDED_OMISSION
+ADD-03,M02,,S07,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M02 Interaction: uncertain or conflicting facts remain reviewable,Uncertain or conflicting facts stay visible for review and correction,anchor M02-A03-01,ADDED_OMISSION
+ADD-04,M02/M03,,S08,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M02/M03: progress is completeness, not marketing maturity or commercial fit","Puzzle progress is shown as completeness, distinct from maturity and commercial fit",anchor M02-A11-01,ADDED_OMISSION
+ADD-05,M03,,S08,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M03 Experience: profile independent of recommendation,Completed profile is readable without a package recommendation or quote,anchor M03-A01-01,ADDED_OMISSION
+ADD-06,M03,,S08,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M03 states: unknown fit asks for evidence, asserts no fit",Unknown package fit asks for evidence and asserts no fit,anchor M03-A06-01,ADDED_OMISSION
+ADD-07,M03,,S08,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M03: no promised outcomes, invented pricing or unavailable media/execution","Recommendation promises no outcome, price or capability not in the authoritative source",anchor M03-A05-03,ADDED_OMISSION
+ADD-08,M03/Journeys,,S08,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: Journeys/CX scope S08: no new score formula or quote calculator in Web,Web computes no maturity score or quote and displays authoritative values,anchor M03-A05-02,ADDED_OMISSION
+ADD-09,M03,,S08,ATOMIC,Y,,DESIGN_EVIDENCE,N/A (new),Semantic omission: M03: extra capacity allocated productively within agreed objectives,Hired customer with extra capacity sees how it is allocated within agreed objectives,anchor M03-A08-01,ADDED_OMISSION
+ADD-10,M04,,S05,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M04: no campaign setup wizard; point to any supported subject,No setup wizard precedes direction and any supported subject can be pointed to,anchor M04-A01-02,ADDED_OMISSION
+ADD-11,M04,,S10,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M04: respect expiry,Expired approval or scope confirmation is refused,anchor M04-A09-05,ADDED_OMISSION
+ADD-12,M04/Blueprint 4,,S10,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: Blueprint decisions outcome: exact scope, version, consequences, expiry","Decision view shows exact scope, version, consequences and expiry",anchor M04-A09-01,ADDED_OMISSION
+ADD-13,M04/CA11,,S09,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: P09-A016, CA11: asset access safety",Asset retrieval for a foreign or unauthorised relationship is denied,anchor M04-A04-01,ADDED_OMISSION
+ADD-14,M04,,S09,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M04: show version, limitations, review checks","Artifact view shows version, limitations and review checks",anchor M04-A13-04,ADDED_OMISSION
+ADD-15,M05,,S12,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M05 outcome presentation: comparable period and unit,Each metric shows its comparable period and unit,anchor M05-A06-03,ADDED_OMISSION
+ADD-16,M05,,S12,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M05 outcome presentation: source,Each metric shows its source,anchor M05-A06-03,ADDED_OMISSION
+ADD-17,M05,,S12,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M05: separate observed, attribution, proxy, cost, verified impact","Observed outcome, attribution, contribution proxy, actual cost and verified impact are presented as distinct",anchor M05-A08-01,ADDED_OMISSION
+ADD-18,M05,,S11,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M05: proposed, authorised, executed, measured distinct","Proposed, authorised, executed and measured work are shown as distinct states",anchor M05-A05-01,ADDED_OMISSION
+ADD-19,M05,,S11,ATOMIC,Y,,DESIGN_EVIDENCE,N/A (new),Semantic omission: M05 (SHOULD): attention prioritises consequential decisions over raw logs,Attention list ranks consequential decisions above raw logs,anchor M05-A13-01,ADDED_OMISSION
+ADD-20,M05,,S11,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Semantic omission: M05: do not implement a frontend reasoning engine,Web issues no inference or reasoning calls (design/code review record),anchor M05-A01-01,ADDED_OMISSION
+ADD-21,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 Journey: do not infer membership from phone number alone,Membership is not inferred from a phone number alone,anchor M06-A01-01,ADDED_OMISSION
+ADD-22,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 Switching: no bearer secrets or private facts in URL,Handoff URL carries no bearer secret or private fact,anchor M06-A08-01,ADDED_OMISSION
+ADD-23,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06: unsent drafts need not sync; do not claim they do,UI does not claim unsent drafts sync between WhatsApp and web,anchor M01-02,ADDED_OMISSION
+ADD-24,M06,,S14,ATOMIC,Y,,DESIGN_EVIDENCE,N/A (new),Semantic omission: M06 Jigsaw: disclose media playback is client-controlled,Media playback is disclosed as client-controlled,anchor M06-A07-01,ADDED_OMISSION
+ADD-25,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 Proactive: respect window and template,Proactive message outside the message window uses an approved template or is not sent,anchor M06-A11-01,ADDED_OMISSION
+ADD-26,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 Proactive: respect quiet-time,Quiet-time is respected for proactive messages,anchor M06-A12-01,ADDED_OMISSION
+ADD-27,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 Profile: never compute maturity in renderer,WhatsApp renderer displays authoritative profile values and computes none,anchor M03-A11-01,ADDED_OMISSION
+ADD-28,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M06 Flow: encrypted exchange, validation, replay protection, versioning (conditional on Flow admission)","If Flow is admitted its data exchange is encrypted, validated, replay-protected and versioned",anchor M06-A13-01,ADDED_OMISSION
+ADD-29,M06,,S14,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M06 sequence: verified inbound webhook,Unverified inbound webhook is rejected without processing,anchor M06-A06-01,ADDED_OMISSION
+ADD-30,M07,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M07: explicit translation is derivative view with provenance,Explicit translation is a derivative view with provenance and leaves original text and version unchanged,anchor M07-A07-01,ADDED_OMISSION
+ADD-31,M07,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M07: jigsaw equivalent list and status,Jigsaw equivalent list and status are available alongside the graphic,anchor M07-A09-01,ADDED_OMISSION
+ADD-32,M07,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M07: non-colour status cues,Web status is conveyed by non-colour cues,anchor M07-A14-03,ADDED_OMISSION
+ADD-33,M07,,S15,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: M07: preserve density, corners, depth, motion, dock placement","Existing density, corners, depth, motion and dock-placement preferences continue to apply",anchor M07-A01-01,ADDED_OMISSION
+ADD-34,Charter 11/R09,,S01,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Semantic omission: Charter 11: 100% of agreed essential journey catalogue,Essential journey catalogue is enumerated and Founder-agreed,anchor M07-A16-05,ADDED_OMISSION
+ADD-35,Charter 11,,S01,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Semantic omission: Charter 11 measures,"Measured task set includes reach-professional, proposal review and WhatsApp-to-web handoff",anchor CSA-A10-01,ADDED_OMISSION
+ADD-36,Charter 5,,S10,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: Charter 5: never present queued work as completed,"Queued or delayed work is shown as pending, never completed",anchor M04-A14-01,ADDED_OMISSION
+ADD-37,Composer standard MUST,,S06,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: Composer MUST: accessible controls,Every composer control exposes an accessible name and is keyboard-operable,anchor COMP-06,ADDED_OMISSION
+ADD-38,M02/M01,,S01,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: M02 Channel composition: desktop simultaneous conversation and outcome,Desktop shows conversation and contextual outcome simultaneously,anchor M01-06,ADDED_OMISSION
+ADD-39,Journeys intro/CX scope S04,,S04,ATOMIC,Y,,EXECUTABLE,N/A (new),Semantic omission: Journeys: do not migrate storage; no physical identity consolidation,Conversion merges or migrates no relationship storage or identifier,anchor AR-02-02,ADDED_OMISSION
+ADD-40,Blueprint 2/9,,S04,ATOMIC,Y,,EXECUTABLE,N/A (new),"Semantic omission: Blueprint: trial expiry, retention, erasure remain binding",Expired or erased trial scope is not restored or copied on hire,anchor P02-A03-03,ADDED_OMISSION
+ADD-41,CBA07,,S03,ATOMIC,Y,,PROCESS_EVIDENCE,N/A (new),Semantic omission: CBA07: free-profiling unit economics unverified,Free-profiling session cost (inference and media) is recorded for unit-economics review,anchor M02-A01-01,ADDED_OMISSION

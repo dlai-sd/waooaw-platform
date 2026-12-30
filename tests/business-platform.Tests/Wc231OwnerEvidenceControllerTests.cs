@@ -67,6 +67,7 @@ public sealed class Wc231OwnerEvidenceControllerTests
         new(id, "marketing.plan", "private lesson text", null, null, null, DateTimeOffset.UtcNow);
 
     [Fact]
+    // covers CSA-A04-03
     public async Task TheRoutesAreOffUnlessEnabledAndAnyoneButAParticipantGetsNotFound()
     {
         var off = Build(enabled: false, participant: true);

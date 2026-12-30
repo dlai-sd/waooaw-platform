@@ -247,6 +247,12 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "employment_protocol_enabled": bool,
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
+    # WC-232: the experience, intent-first and three retirement switches. Booleans only, off when absent, present in every environment.
+    "wc232_experience_enabled": bool,
+    "wc232_intent_first_enabled": bool,
+    "wc232_retire_legacy_skill_selector": bool,
+    "wc232_retire_legacy_relationship_body": bool,
+    "wc232_retire_legacy_maturity_score": bool,
     # WC-220 (R065): who confirms the payment that starts a hire. PROVIDER by default; SIMULATED runs the workflow with no money moving and
     # exists only for Demo and UAT (Production rejects the key before Terraform).
     "payment_confirmation_mode": ("PROVIDER", "SIMULATED"),

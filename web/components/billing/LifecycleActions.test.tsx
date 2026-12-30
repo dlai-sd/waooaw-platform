@@ -1,3 +1,4 @@
+// covers J09-04, J09-08, CSA-A03-02, CSA-A03-04, CSA-A03-05, P06-03
 // Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R006
 // Constitutional basis: C-023, C-038, C-049, C-059, C-090
 

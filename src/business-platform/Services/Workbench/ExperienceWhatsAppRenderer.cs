@@ -15,6 +15,11 @@ public static class ExperienceWhatsAppRenderer
 {
     public const string NoLinkLine = "Open the workbench in the secure portal to continue.";
 
+    // A block WhatsApp cannot show and that declares no text fallback is named, never silently dropped.
+    public const string UnavailableLine =
+        "Part of this cannot be shown in WhatsApp. Open it in the secure portal to see it.";
+    private const string UnavailableType = "UNAVAILABLE";
+
     private static readonly HashSet<string> Native = new(StringComparer.Ordinal)
     {
         "TEXT",
@@ -27,6 +32,7 @@ public static class ExperienceWhatsAppRenderer
     {
         var parts = new List<string>();
         var optionsSeen = false;
+        var unavailableSeen = false;
         var linkLabel = ExperienceBlockBuilder.WorkbenchLinkLabel;
         foreach (var (type, data) in Flatten(blocks))
         {
@@ -34,6 +40,10 @@ public static class ExperienceWhatsAppRenderer
             {
                 case "TEXT" when Text(data, "text") is { } text:
                     parts.Add(text);
+                    break;
+                case UnavailableType when !unavailableSeen:
+                    unavailableSeen = true;
+                    parts.Add(UnavailableLine);
                     break;
                 case "CHOICES" when !optionsSeen && Labels(data) is { Count: > 0 } labels:
                     optionsSeen = true;
@@ -77,8 +87,14 @@ public static class ExperienceWhatsAppRenderer
                 yield return (block.Type, block.Data);
                 continue;
             }
+            var shown = false;
             foreach (var fallback in block.Fallback.Where(item => Native.Contains(item.Type)))
+            {
+                shown = true;
                 yield return (fallback.Type, fallback.Data);
+            }
+            if (!shown)
+                yield return (UnavailableType, default);
         }
     }
 

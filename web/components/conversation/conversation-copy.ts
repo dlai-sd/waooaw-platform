@@ -13,6 +13,7 @@ export interface ConversationCopy {
   chooseSkillHint: string;
   pointingTag: string;
   stopPointing: string;
+  pinPointing: string;
   pointingPlaceholder: string;
   quickLabel: string;
   quickYes: string;
@@ -42,6 +43,7 @@ const en: ConversationCopy = {
   chooseSkillHint: 'Choose a skill in the options menu to send.',
   pointingTag: 'Pointing at: {label}',
   stopPointing: 'Stop pointing at {label}',
+  pinPointing: 'Keep pointing at {label} for my next messages',
   pointingPlaceholder: 'Tell me about {label}, or press Esc to let it go',
   quickLabel: 'Quick answers',
   quickYes: 'Yes, that is right',
@@ -71,6 +73,7 @@ const hi: ConversationCopy = {
   chooseSkillHint: 'भेजने के लिए विकल्प मेनू से कोई स्किल चुनें।',
   pointingTag: 'चुना हुआ: {label}',
   stopPointing: '{label} से ध्यान हटाएँ',
+  pinPointing: 'मेरे अगले संदेशों के लिए {label} पर ध्यान बनाए रखें',
   pointingPlaceholder: '{label} के बारे में बताइए, या छोड़ने के लिए Esc दबाइए',
   quickLabel: 'जल्दी जवाब',
   quickYes: 'हाँ, यह सही है',
@@ -100,6 +103,7 @@ const mr: ConversationCopy = {
   chooseSkillHint: 'पाठवण्यासाठी पर्याय मेनूमधून एखादे स्किल निवडा.',
   pointingTag: 'निवडलेले: {label}',
   stopPointing: '{label} वरून लक्ष काढा',
+  pinPointing: 'माझ्या पुढील संदेशांसाठी {label} वर लक्ष ठेवा',
   pointingPlaceholder: '{label} बद्दल सांगा, किंवा सोडण्यासाठी Esc दाबा',
   quickLabel: 'झटपट उत्तरे',
   quickYes: 'हो, हे बरोबर आहे',

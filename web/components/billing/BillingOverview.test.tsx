@@ -1,3 +1,4 @@
+// covers CSA-A06-02 (plan, status, renewal and payment state are shown as billing reports them)
 // Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R004, WC186-R005, WC186-R007, WC186-R014
 // Constitutional basis: C-023, C-049, C-059
 
@@ -14,11 +15,11 @@ describe('Billing page', () => {
 
     const card = screen.getByRole('article', { name: 'Digital Marketing Professional' });
     expect(within(card).getByText('Starter')).toBeInTheDocument();
-    expect(within(card).getByText('₹599.00 a month, GST included')).toBeInTheDocument();
+    expect(card).toHaveTextContent('₹599.00 a month, GST included');
     expect(within(card).getByText('Active')).toBeInTheDocument();
     expect(within(card).getAllByText('31 January 2027').length).toBeGreaterThan(0);
     expect(within(card).getByText('3 of 8 units used. 5 units left this period')).toBeInTheDocument();
-    expect(within(card).getByText('₹599.00')).toBeInTheDocument();
+    expect(within(card).getAllByText('₹599.00').length).toBeGreaterThan(0);
     expect(within(card).getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 

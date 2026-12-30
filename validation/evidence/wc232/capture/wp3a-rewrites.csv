@@ -1,0 +1,4 @@
+control_id,original_text,clarified_text
+D12-05,Professional engagement language,"Every composer string (label, placeholder, hints, notices, status lines) is written in professional, direct business language: no slang, emoji or banter, no internal codes or skill and model names, and no wording that implies work is complete when it is only accepted, queued or running."
+J05-01,Natural reference,"An owner can refer to a pointed outcome or subject in plain words without naming a skill, model or internal id; the interaction carries the subject reference and its version, and the server resolves the skill."
+COMP-15,History can be revisited,"The owner can recall their own earlier sent messages in the composer (Arrow Up and Arrow Down from an empty or recalled box, most recent 20 kept on this device) and edit before sending again; recalling never sends."

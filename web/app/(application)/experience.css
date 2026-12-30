@@ -1,0 +1,211 @@
+/* Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S01, S15 (WC232 WP1). Constitutional basis: C-059.
+   Semantic tokens only (globals.css / skins.css); logical properties so RTL needs no override; no colour-only status. */
+.xp-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-inline: 16px;
+  color: var(--color-text);
+  background: var(--color-surface-subtle);
+}
+.xp-skip a {
+  position: absolute;
+  inset-inline-start: -9999px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.xp-skip a:focus {
+  position: static;
+  display: inline-block;
+  padding: 8px 12px;
+  min-block-size: 44px;
+  outline: 2px solid var(--color-focus);
+}
+.xp-notice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 6px;
+  border-radius: var(--skin-r-m, 8px);
+  background: var(--color-surface);
+}
+.xp-body button,
+.xp-notice button,
+.xp-rights a {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.xp-rights button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+/* D4: stand-alone links and the workspace nav in the experience reach the 44x44 target; links inside running text keep the
+   inline exception and their layout. */
+:where(.xp-rights, .xp-skip) a,
+.xp-outcome a:not(p a, li a),
+.xp-shell .workspace-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+/* The width control is a range input in a label: the label row and the thumb track are at least 44px high. */
+.xp-desktop-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+}
+.xp-desktop-tools input[type="range"] {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.xp-outcome {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--skin-r-l, 8px);
+  padding: 12px;
+  min-inline-size: 0;
+}
+.xp-body button:focus-visible,
+.xp-rights a:focus-visible,
+.xp-outcome:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.xp-desktop-tools {
+  display: none;
+}
+
+/* Mobile: the conversation leads; the outcome is a full-screen sheet opened on request, then returns to the conversation. */
+.xp-outcome {
+  display: none;
+}
+.xp-shell[data-sheet="open"] .xp-outcome {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  border-radius: 0;
+}
+.xp-shell[data-sheet="open"] .xp-sheet-toggle {
+  display: none;
+}
+.xp-sheet-back {
+  inline-size: 100%;
+}
+/* The application layout's persistent dock is the conversation: the outcome is then simply the page. */
+.xp-shell[data-conversation="dock"] .xp-outcome {
+  display: block;
+}
+.xp-shell[data-conversation="dock"] .xp-sheet-toggle,
+.xp-shell[data-conversation="dock"] .xp-outcome-bar {
+  display: none;
+}
+
+.xp-rights ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.xp-rights li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.xp-status {
+  border: 1px solid var(--color-border);
+  border-radius: var(--skin-r-s, 6px);
+  padding-inline: 8px;
+  color: var(--color-text);
+  background: var(--color-surface-strong);
+}
+.xp-status[data-state="STOPPED"],
+.xp-status[data-state="FORBIDDEN"] {
+  border-color: var(--color-error);
+}
+.xp-unavailable {
+  border: 1px dashed var(--color-border);
+  padding: 10px;
+}
+
+/* Density and dock placement choices continue to apply through the shell's data attributes (ADD-33). */
+.app-shell[data-density="compact"] .xp-shell {
+  gap: 8px;
+}
+.app-shell[data-dock="bottom"] .xp-shell {
+  padding-block-end: 72px;
+}
+
+/* Desktop: conversation and contextual outcome together (ADD-38), resizable and collapsible. */
+@media (min-width: 1024px) {
+  .xp-body {
+    display: grid;
+    grid-template-columns: minmax(0, var(--xp-conversation, 40%)) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .xp-shell[data-collapsed="true"] .xp-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xp-body:not(:has(.xp-conversation)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xp-outcome,
+  .xp-shell[data-sheet="open"] .xp-outcome {
+    display: block;
+    position: static;
+    border-radius: var(--skin-r-l, 8px);
+  }
+  .xp-outcome[hidden] {
+    display: none;
+  }
+  .xp-sheet-toggle,
+  .xp-sheet-back,
+  .xp-outcome-bar {
+    display: none;
+  }
+  .xp-desktop-tools {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp-outcome {
+    transition: opacity 150ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-shell * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A fieldset only groups its controls for assistive technology here; it draws no border of its own. */
+.xp-outcome-sections fieldset,
+.xp-shell fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+/* Links drawn as stand-alone actions in the outcome sections (export, data request) keep a 44 by 44 target. */
+.xp-outcome-sections a[download],
+.xp-outcome-sections a[href^="/settings"] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}

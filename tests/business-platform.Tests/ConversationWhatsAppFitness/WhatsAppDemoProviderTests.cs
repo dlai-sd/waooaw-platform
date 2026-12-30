@@ -24,6 +24,7 @@ public sealed class WhatsAppDemoProviderTests
     [InlineData("UNRESOLVED", true)]
     [InlineData("FAILED", true)]
     [InlineData("UNRESOLVED", false)]
+    // covers M06-A06-01, P05-A01-01, P05-A01-03, M06-A12-01: a replayed webhook returns the prior outcome, starts no new reasoning and queues one reply
     public async Task RelationshipWebhookReplayNeverRestartsFailedProfessionalWork(
         string deliveryState,
         bool contributionAvailable
@@ -927,14 +928,24 @@ public sealed class WhatsAppDemoProviderTests
             (_, _) =>
             {
                 calls++;
-                throw new InvalidOperationException("A suppressed delivery must not reach provider egress.");
+                throw new InvalidOperationException(
+                    "A suppressed delivery must not reach provider egress."
+                );
             }
         );
         var gate = new RecordingSyntheticGate(suppress: true);
         var outcome = await Adapter(fixture, factory, synthetic: gate)
             .DispatchAsync(fixture.Request, CancellationToken.None);
         Assert.Equal("NOT_SENT", outcome.State);
-        Assert.Equal(Waooaw.BusinessPlatform.Services.AcceptanceSynthetic.SyntheticDeliveryGate.SuppressedReason, outcome.FailureReason);
+        Assert.Equal(
+            Waooaw
+                .BusinessPlatform
+                .Services
+                .AcceptanceSynthetic
+                .SyntheticDeliveryGate
+                .SuppressedReason,
+            outcome.FailureReason
+        );
         Assert.Equal(0, calls);
         Assert.Equal(1, gate.Calls);
         Assert.StartsWith("+", gate.Recipient);
@@ -952,7 +963,9 @@ public sealed class WhatsAppDemoProviderTests
                 return Task.FromResult(
                     new HttpResponseMessage(HttpStatusCode.OK)
                     {
-                        Content = JsonContent.Create(new { messages = new[] { new { id = "wamid.sandbox-recipient" } } }),
+                        Content = JsonContent.Create(
+                            new { messages = new[] { new { id = "wamid.sandbox-recipient" } } }
+                        ),
                     }
                 );
             }
@@ -970,7 +983,10 @@ public sealed class WhatsAppDemoProviderTests
     {
         var fixture = await SeedAsync();
         using var factory = new ClientFactory(
-            (_, _) => throw new InvalidOperationException("Ineligible recipient must not reach provider egress.")
+            (_, _) =>
+                throw new InvalidOperationException(
+                    "Ineligible recipient must not reach provider egress."
+                )
         );
         var credentials = new Credentials(async () =>
         {
@@ -994,7 +1010,11 @@ public sealed class WhatsAppDemoProviderTests
         public int Calls { get; private set; }
         public string? Recipient { get; private set; }
 
-        public Task<bool> SuppressAsync(WhatsAppProviderDispatchRequest request, string recipient, CancellationToken ct)
+        public Task<bool> SuppressAsync(
+            WhatsAppProviderDispatchRequest request,
+            string recipient,
+            CancellationToken ct
+        )
         {
             Calls++;
             Recipient = recipient;
@@ -1005,6 +1025,7 @@ public sealed class WhatsAppDemoProviderTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    // covers M06-A11-01, P05-A07-01: consent revoked (opt-out) before egress prevents delivery
     public async Task ConsentAndServiceWindowAreRecheckedAfterProtectedReads(bool optOut)
     {
         var fixture = await SeedAsync();
@@ -2854,6 +2875,7 @@ public sealed class WhatsAppDemoProviderTests
     }
 
     [Fact]
+    // covers M06-A11-02: a stop latch fences queued egress
     public async Task ExpiryAndStopFencePreventEgressWithoutDiscardingTheCanonicalMessage()
     {
         var fixture = await SeedAsync();
@@ -2897,6 +2919,7 @@ public sealed class WhatsAppDemoProviderTests
     [InlineData("DELIVERED", "DELIVERED")]
     [InlineData("READ", "DELIVERED")]
     [InlineData("FAILED", "REJECTED")]
+    // covers M06-A16-02: delivery observations are reconciled from shared evidence and never cause a resend
     public async Task ReconciliationUsesSharedDeliveryEvidenceAndNeverSendsAgain(
         string state,
         string expected
@@ -3072,7 +3095,8 @@ public sealed class WhatsAppDemoProviderTests
         WhatsAppJourneyOptions? channel = null,
         IWhatsAppProviderCredentials? credentials = null,
         Microsoft.Extensions.Logging.ILogger<WhatsAppCloudProviderAdapter>? logger = null,
-        Waooaw.BusinessPlatform.Services.AcceptanceSynthetic.ISyntheticDeliveryGate? synthetic = null
+        Waooaw.BusinessPlatform.Services.AcceptanceSynthetic.ISyntheticDeliveryGate? synthetic =
+            null
     ) =>
         new(
             factory,

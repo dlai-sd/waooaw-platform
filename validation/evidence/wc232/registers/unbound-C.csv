@@ -1,0 +1,107 @@
+control_id,story,assertion,clarified_assertion,primary_lane
+M02-A07-01,S14,Channel switch retains professional identity,,dotnet+web
+M02-A07-02,S14,Channel switch retains accepted progress,,dotnet+web
+M03-A11-01,S14,Channels show same assessment version,,dotnet+web
+M04-A11-02,S14,Stale approval is not reused,,dotnet+web
+M05-A01-02,S11,Insight links evidence,,python+dotnet+web
+M05-A01-03,S11,Professional outcome is durably declared,,python+dotnet+web
+M05-A03-02,S11,Repeated event produces one notification,,python+dotnet+web
+M05-A04-02,S11,Revoked authority fences new reasoning,,python+dotnet+web
+M05-A04-03,S11,Stop fences new reasoning,,python+dotnet+web
+M05-A04-04,S11,Applicable revocation fence prevents stale delivery,,python+dotnet+web
+M05-A06-02,S12,Measured zero shown zero,,web+dotnet
+M05-A06-03,S12,Stale evidence labelled,,web+dotnet
+M05-A07-02,S12,Incompatible units do not yield lift,,web+dotnet
+M05-A08-02,S12,Actual fee comes from authoritative billing,,web+dotnet
+M05-A08-03,S12,Attribution uncertainty visible,,web+dotnet
+M05-A09-02,S12,Applied lesson not labelled improvement without measurement,,web+dotnet
+M05-A10-02,S12,Prior evidence history preserved,,web+dotnet
+M05-A11-01,S14,Channel switch retains exact subject,,dotnet+web
+M05-A13-02,S11,Review cadence alone does not force inference spend,,python+dotnet+web
+M05-A14-02,S12,Causal claim requires evidence,,web+dotnet
+M05-A14-03,S12,No guaranteed outcome,,web+dotnet
+M06-A01-01,S14,Linked participant sees correct relationship,,dotnet+web
+M06-A02-01,S14,Selection binds stable piece ID,,dotnet+web
+M06-A02-02,S14,Selection binds version rather than label,,dotnet+web
+M06-A03-01,S14,Stale reply refreshes context,,dotnet+web
+M06-A03-02,S14,Stale reply causes no mutation,,dotnet+web
+M06-A05-01,S14,Clarification leaves tile incomplete,,dotnet+web
+M06-A05-02,S14,Clarification triggers no celebration,,dotnet+web
+M06-A06-01,S14,Webhook replay causes no repeat reasoning,,dotnet+web
+M06-A06-02,S14,Webhook replay causes no repeat animation,,dotnet+web
+M06-A07-02,S14,Fallback link targets exact subject,,dotnet+web
+M06-A08-02,S14,Web reads current authoritative state,,dotnet+web
+M06-A09-01,S14,Web revision appears on next WhatsApp interaction,,dotnet+web
+M06-A10-01,S14,Consequential action requires current authority,,dotnet+web
+M06-A10-02,S14,Applicable step-up required,,dotnet+web
+M06-A10-03,S14,Casual reply cannot publish,,dotnet+web
+M06-A11-01,S14,Revoked consent fences queued egress,,dotnet+web
+M06-A11-02,S14,Stop fences applicable queued egress,,dotnet+web
+M06-A12-01,S14,Duplicate event produces one notification,,dotnet+web
+M06-A13-02,S14,Unsupported client has secure Web alternative,,dotnet+web
+M06-A14-01,S14,Locale preserved,,dotnet+web
+M06-A14-02,S14,RTL text readable,"In a right-to-left locale the WhatsApp text and the web handoff surface show the same words in reading order, with identifiers and figures kept intact and readable",dotnet+web
+M06-A14-03,S14,Equivalent text available,"Every WhatsApp reply and web handoff state that uses a non-text element (media, list, Flow) also carries an equivalent plain-text statement of the same content or its unavailability",dotnet+web
+M06-A15-01,S14,Early hire preserves accepted progress,,dotnet+web
+M06-A15-02,S14,Professional identity unchanged,,dotnet+web
+M06-A16-01,S14,Media delivery cost recorded,,dotnet+web
+M06-A16-02,S14,Delivery evidence reconciled,,dotnet+web
+AR-07-02,S11,No duplicate reasoning,,python+dotnet+web
+AR-08-02,S12,No causal ROI inferred,,web+dotnet
+AR-09-01,S14,Exact authorised subject retained,,dotnet+web
+AR-09-02,S14,Version retained,,dotnet+web
+AR-09-03,S14,No reentry of confirmed facts,,dotnet+web
+P04-A01-02,S11,Revocation fences applicable delivery,,python+dotnet+web
+P04-A01-03,S11,No duplicate notification,,python+dotnet+web
+P04-A02-02,S12,Evidence visible,,web+dotnet
+P04-A02-03,S12,No causal ROI claim,,web+dotnet
+P04-A03-03,S12,No measured improvement claim,,web+dotnet
+P05-A01-01,S14,Replay returns prior outcome,,dotnet+web
+P05-A01-02,S14,Stale selection refreshes without mutation,,dotnet+web
+P05-A01-03,S14,No repeat reasoning,,dotnet+web
+P05-A01-04,S14,No repeat animation,,dotnet+web
+P05-A02-03,S14,Authenticated recovery offered,,dotnet+web
+P05-A03-02,S06,Draft recovered,,web
+P05-A04-03,S06,No fake upload success,,web
+P05-A05-02,S14,Unsupported Flow produces secure subject link,,dotnet+web
+P05-A05-03,S14,No duplicate professional work,,dotnet+web
+P05-A07-01,S14,Consent revoked before egress prevents applicable delivery,,dotnet+web
+J05-01,S05,Natural reference,"An owner can refer to a pointed outcome or subject in plain words without naming a skill, model or internal id; the interaction carries the subject reference and its version, and the server resolves the skill.",dotnet+web
+J05-02,S05,Versioned proposal,,dotnet+web
+J05-03,S05,Exact owner decision,,dotnet+web
+J07-02,S11,Governed delivery,"A meaningful standing outcome reaches the customer only through the governed delivery path: once per triggering event, only when grounded in evidence, never when the professional concluded no action, and never after stop, pause or revocation fences it; if that path is not confirmed in the environment the customer sees a truthful unavailable state.",python+dotnet+web
+J07-05,S11,Consent respected,,python+dotnet+web
+J08-03,S12,No fabricated attribution,,web+dotnet
+J10-01,S14,Authorised handoff,,dotnet+web
+J10-02,S14,Exact subject,,dotnet+web
+J10-03,S14,No reentry,,dotnet+web
+J10-04,S14,No duplicate contribution,,dotnet+web
+M01-02,S14,Draft survives channel change where supported,,dotnet+web
+COMP-03,S06,Enter submits,,web
+COMP-04,S06,Shift Enter inserts newline,,web
+COMP-05,S06,IME composition does not submit,,web
+COMP-09,S06,Voice processing visible,,web
+R05-01,S14,Exact tile selected,,dotnet+web
+R07-02,S11,No unnecessary action,,python+dotnet+web
+R08-04,S12,Export right,,web+dotnet
+R01-I01-03,S05,no unauthorized side effect.,,dotnet+web
+R01-I02-02,S05,no consequential execution.,,dotnet+web
+R01-I05-02,S05,no fallback to unauthorized capability.,,dotnet+web
+R01-I06-02,S05,explicit context differences remain visible.,,dotnet+web
+M02-A09-01-b,S06,Unsupported attachment creates no ingestion record,,web
+M02-A09-02-b,S06,Unsupported voice creates no canonical contribution,,web
+M04-A11-01-a,S14,Cross-channel link to a current artifact opens that exact artifact version,,dotnet+web
+M04-A11-01-b,S14,Cross-channel link to a superseded artifact shows an explicit supersession explanation,,dotnet+web
+M06-A04-01-a,S14,Accepted contribution applies the authorised evidence change,,dotnet+web
+M06-A04-01-b,S14,Accepted contribution completes no other tile or evidence,,dotnet+web
+COMP-10-c,S06,Voice failure is visible,,web
+R01-I01-02-a,S05,One contribution is durably persisted,,dotnet+web
+R01-I01-02-b,S05,Governed routing evidence is recorded,,dotnet+web
+R01-I01-02-c,S05,A professional response is returned,,dotnet+web
+R01-I03-02-b,S05,Stale reference is not approved,,dotnet+web
+R01-I04-02-b,S05,Replay creates no duplicate work,,dotnet+web
+R01-I05-01-a,S05,Held capability prevents dispatch,,dotnet+web
+R01-I06-01-a,S05,Each tab receives relevant authoritative context,,dotnet+web
+R01-I06-01-b,S05,No journey stage is forced on the customer,,dotnet+web
+ADD-26,S14,Quiet-time is respected for proactive messages,,dotnet+web
+ADD-29,S14,Unverified inbound webhook is rejected without processing,,dotnet+web

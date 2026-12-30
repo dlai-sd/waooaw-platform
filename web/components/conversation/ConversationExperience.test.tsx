@@ -1362,5 +1362,28 @@ describe('ConversationExperience', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Stop pointing at Our Instagram' }));
       expect(currentPointTarget()).toBeNull();
     });
+
+    it('keeps a pinned tile pointed across a sent message until it is unpinned (M01-04, BP03-03)', async () => {
+      const mock = installFetch(async (_url, init) =>
+        init?.method === 'POST'
+          ? acceptedSubmission('00000000-0000-4000-8000-000000000002')
+          : jsonResponse(timeline([]))
+      );
+      render(<ConversationExperience relationshipId={relationshipId} />);
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+      act(() => setPointTarget(tile));
+      const pin = screen.getByRole('button', { name: 'Keep pointing at Our Instagram for my next messages' });
+      expect(pin).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(pin);
+      expect(pin).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, that is right' }));
+      await waitFor(() => expect(postsOf(mock)).toHaveLength(1));
+      expect(currentPointTarget()).toEqual(expect.objectContaining({ targetId: 'instagram' }));
+      expect(screen.getByText('Our Instagram')).toBeVisible();
+      fireEvent.click(pin);
+      expect(pin).toHaveAttribute('aria-pressed', 'false');
+      act(() => setPointTarget(null, 'sent'));
+      expect(currentPointTarget()).toBeNull();
+    });
   });
 });

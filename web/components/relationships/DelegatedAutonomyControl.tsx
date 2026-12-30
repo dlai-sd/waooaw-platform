@@ -17,6 +17,8 @@ const sentences: Record<Status['state'], string> = {
   REVOKED: 'Working on its own is switched off. You can allow it again at any time.',
 };
 
+const revisionLabel = 'Authority revision:';
+
 const labels: Record<Action, string> = {
   GRANT: 'Allow it to work on its own',
   PAUSE: 'Pause working on its own',
@@ -65,6 +67,11 @@ export function DelegatedAutonomyControl({
     <section className="delegated-autonomy" aria-labelledby="delegated-autonomy-title">
       <h2 id="delegated-autonomy-title">Working on its own</h2>
       <p>{sentences[status.state]}</p>
+      {typeof status.revision === 'number' ? (
+        <p className="xp-note">
+          {revisionLabel} <bdi>{status.revision}</bdi>
+        </p>
+      ) : null}
       <div className="decision-actions">
         {status.allowed.map((action) => (
           <button key={action} type="button" disabled={busy} onClick={() => void change(action)}>

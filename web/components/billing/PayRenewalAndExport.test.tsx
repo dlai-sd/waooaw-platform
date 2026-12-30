@@ -1,3 +1,4 @@
+// covers J09-05, CSA-A04-04 (export offered, and a failed export says nothing was changed)
 // Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R005, WC186-R008
 // Constitutional basis: C-023, C-049, C-059
 

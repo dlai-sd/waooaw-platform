@@ -34,3 +34,8 @@ e4d678ee5953c7f788e1aa5c6e417a3c9c805245:tests/business-platform.Tests/Wc225F/Wc
 31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:110
 31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-6-preferences-retracted.json:generic-api-key:119
 31df89ec7f765bf6d6a96afaffa833cde73e4a60:test-results/wc228-wire/engagement-context-5-record.json:generic-api-key:131
+# WC-232 test fixtures: synthetic idempotency-key UUIDs in web unit tests, not secrets.
+af12ebd7f1760f251822925acc2a3eaf7333cd52:web/lib/experience/creative/creative.test.ts:generic-api-key:208
+1daeae9a46198fb9186192ecf821de09749575c0:web/app/api/conversations/[relationshipId]/contributions/route.test.ts:generic-api-key:10
+1daeae9a46198fb9186192ecf821de09749575c0:web/lib/experience/creative/creative.test.ts:generic-api-key:167
+1daeae9a46198fb9186192ecf821de09749575c0:web/lib/experience/shared.test.ts:generic-api-key:11

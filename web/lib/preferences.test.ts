@@ -1,3 +1,4 @@
+// covers D02-03, D02-04 (the light and dark themes and the eleven locales are unchanged)
 // Implements: architecture/reference/ux/hybrid-ui-acceptance-contract.md §Accessibility, Language, and RTL
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 

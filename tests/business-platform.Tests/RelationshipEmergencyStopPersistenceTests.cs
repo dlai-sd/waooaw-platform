@@ -41,6 +41,7 @@ public sealed class RelationshipEmergencyStopPersistenceTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    // covers P06-01
     public async Task GatewayOutageLeavesLocalLatchButDoesNotReturnConfirmedStop(bool rpcFailure)
     {
         var relationshipFactory = new InMemoryEmploymentRelationshipFactory(

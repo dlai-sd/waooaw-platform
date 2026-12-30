@@ -18,7 +18,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-27: WC-211 delivered (PR #739 merged as c40fe8f28a)
+Version:              v1.45.0 — state as of 2026-12-28: WC-211 delivered (PR #739 merged as c40fe8f28a)
 Epoch:                1 — Foundation
 Constitutional Claims: 98 ratified (gaps at C-087/C-092/C-093) | ADRs: 74
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
@@ -30,7 +30,7 @@ Infrastructure:       Azure live — waooaw-dev-kv (Key Vault) · OIDC auth · S
 Monitoring:           Sprint Dashboard: github.com/dlai-sd/waooaw-platform/issues/7
 Web:                  Next.js App Router — WC-078 public acquisition + WC-077 identity foundations merged
 CCT inventory:        82 institutionally declared · 82 centrally catalogued · no unified 72/72 run
-Sprint Registry:      SPRINT-REGISTRY.md — 222 Work Contracts recorded · 163 with merged-PR evidence · 59 without
+Sprint Registry:      SPRINT-REGISTRY.md — 223 Work Contracts recorded · 163 with merged-PR evidence · 60 without
 Agent references:     Current state=PROJECT_STATE.md · WC/PR coverage=SPRINT-REGISTRY.md · services=COMPONENT-QUICK-REF.md · decisions=ADR-INDEX.md
 Company:              DLAI Satellite Data (OPC) Pvt Ltd · CIN: U62090PN2024OPC230499 · Pune, India
 Stewards:             Yogesh Khandge (Founder) · Sujay Khandge (Business Growth) · Ojal Khandge (Ethics Officer)

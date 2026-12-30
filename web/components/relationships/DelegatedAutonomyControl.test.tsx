@@ -1,3 +1,4 @@
+// covers CSA-A01-02, J09-01 (an eligible owner's pause is accepted and shown)
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DelegatedAutonomyControl } from './DelegatedAutonomyControl';
 
@@ -47,6 +48,8 @@ describe('DelegatedAutonomyControl', () => {
     render(<DelegatedAutonomyControl relationshipId={id} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Pause working on its own' }));
     expect(await screen.findByText(/is paused/)).toBeVisible();
+    expect(screen.getByText('Authority revision:')).toHaveTextContent('Authority revision: 2');
+    expect(screen.getByText('2').tagName).toBe('BDI');
     expect(JSON.parse(String(jest.mocked(fetch).mock.calls[1][1]?.body))).toEqual({ action: 'PAUSE' });
   });
 

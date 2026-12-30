@@ -620,6 +620,7 @@ public sealed class HireEndToEndChainPostgresTests(HireChainDatabase database)
     private HireChainWorld World() => new(database);
 
     [Fact]
+    // covers J03-01, J03-02, J04-02
     public async Task APaidHireGoesFromTheStarterQuoteThroughContractAcceptanceAndCheckoutToAnActiveRelationshipWithItsWorkspace()
     {
         var world = World();
@@ -738,6 +739,7 @@ public sealed class HireEndToEndChainPostgresTests(HireChainDatabase database)
     }
 
     [Fact]
+    // covers M03-A09-01, M03-A09-02
     public async Task APackageClosedAfterTheQuoteIsRefusedBeforeAnyChargeAndAPriceChangeAsksTheCustomerAgain()
     {
         var world = World();
@@ -883,6 +885,7 @@ public sealed class HireEndToEndChainPostgresTests(HireChainDatabase database)
     }
 
     [Fact]
+    // covers M03-A10-01, AR-03-01, P02-A06-01
     public async Task APaymentWhoseActivationFailsIsKeptAndActivatesOnceWhenTheCustomerRetries()
     {
         var world = World();
@@ -940,6 +943,7 @@ public sealed class HireEndToEndChainPostgresTests(HireChainDatabase database)
     }
 
     [Fact]
+    // covers M03-A10-02, AR-03-02, P02-A06-04
     public async Task APayClickRepeatedWithTheSameKeyIsOneCheckoutAndWithANewKeyNeverBuysTheContractTwice()
     {
         var world = World();

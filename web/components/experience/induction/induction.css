@@ -1,0 +1,106 @@
+/* Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S04, S07 (WC232 WP2). Constitutional basis: C-059.
+   Semantic tokens only; logical properties so RTL needs no override; status is a glyph and a word as well as any colour.
+   No animation is declared here: all motion stays in the existing puzzle stylesheet and its reduced-motion rule. */
+.xi-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.xi-status {
+  margin: 0;
+  min-block-size: 1.5em;
+  padding-inline: 12px;
+  color: var(--color-text);
+}
+.xi-stage[data-mode="celebration"] .xi-status,
+.xi-stage[data-mode="celebrationAll"] .xi-status,
+.xi-stage[data-mode="enlightenment"] .xi-status,
+.xi-stage[data-mode="gracefulFit"] .xi-status {
+  border-inline-start: 6px solid var(--color-focus);
+}
+.xi-stage[data-mode="processing"] .xi-status,
+.xi-stage[data-mode="attentive"] .xi-status,
+.xi-stage[data-mode="clarifying"] .xi-status {
+  border-inline-start: 6px dashed var(--color-border);
+}
+.xi-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--skin-r-m, 8px);
+  background: var(--color-surface);
+}
+.xi-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xi-tile {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--skin-r-s, 6px);
+}
+.xi-tile[data-review="true"] {
+  border-style: dashed;
+  border-width: 2px;
+}
+.xi-tile button {
+  min-block-size: 44px;
+  text-align: start;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.xi-tile button[aria-pressed="true"] {
+  outline: 2px solid var(--color-focus);
+}
+.xi-tile button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.xi-detail {
+  color: var(--color-text-muted, var(--color-text));
+  font-size: 0.9em;
+}
+
+.xi-welcome,
+.xi-continuity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 6px;
+  border-radius: var(--skin-r-m, 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.xi-welcome h2,
+.xi-continuity h3 {
+  margin: 0;
+}
+.xi-welcome button,
+.xi-continuity button {
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding-inline: 16px;
+}
+.xi-welcome button:focus-visible,
+.xi-continuity button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.xi-piece[data-availability="UNKNOWN_INTERIM"],
+.xi-timeline[data-availability="UNKNOWN_INTERIM"] {
+  border-style: dashed;
+}

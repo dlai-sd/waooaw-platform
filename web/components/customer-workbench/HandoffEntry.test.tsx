@@ -3,6 +3,8 @@
 import { render, screen } from '@testing-library/react';
 import { frameFixture } from '@/components/operation/operation-test-data';
 import { snapshotFixture } from '@/components/workbench/workbench-test-data';
+import { handoffCopy } from '@/lib/experience/channels/copy';
+import { decisionFromRedemption, HANDOFF_REDEMPTION_ROUTE_AVAILABLE } from '@/lib/experience/channels/handoff';
 import { sendWorkbenchCommand } from '@/lib/workbench-client';
 import { workbenchMessages } from '@/lib/workbench-i18n';
 import { HandoffEntry, planFocus } from './HandoffEntry';
@@ -103,6 +105,61 @@ describe('HandoffEntry', () => {
     expect(screen.getByRole('link', { name: 'Open my workbench' })).toHaveAttribute('href', '/relationships/rel-1');
     expect(window.location.search).toBe('');
     expect(sendWorkbenchCommand).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HandoffEntry refusal through the handoff surface (WC-232 S14 R05-02..04, P05-A02)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it.each([
+    [404, 'FOREIGN'],
+    [401, 'SIGNED_OUT'],
+  ])('shows the %s answer as %s with a way back and no draft-sync claim', async (status, kind) => {
+    jest.mocked(sendWorkbenchCommand).mockResolvedValue({
+      ok: false,
+      status,
+      problem: {},
+      strongAuthRequired: false,
+    } as never);
+
+    const { container } = render(
+      <HandoffEntry
+        copy={workbenchMessages('en')}
+        frame={frameFixture()}
+        handoffCopy={handoffCopy('en').copy}
+        initial={snapshotFixture()}
+        relationshipId="rel-1"
+        today="2026-12-03"
+        token="h-test"
+      />
+    );
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(container.querySelector('[data-decision]')).toHaveAttribute('data-decision', kind);
+    expect(screen.getByRole('link', { name: handoffCopy('en').copy.handoffRecover })).toHaveAttribute(
+      'href',
+      '/relationships/rel-1'
+    );
+    expect(screen.getByText(handoffCopy('en').copy.draftNotCarried)).toBeInTheDocument();
+    expect(sendWorkbenchCommand).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('decisionFromRedemption', () => {
+  const subject = { relationshipId: 'r', subjectId: 's', subjectVersion: '1' };
+  it.each([
+    [{ ok: true as const, subject }, 'OPEN'],
+    [{ ok: false as const, status: 404 }, 'FOREIGN'],
+    [{ ok: false as const, status: 403 }, 'FOREIGN'],
+    [{ ok: false as const, status: 401 }, 'SIGNED_OUT'],
+  ])('decides %j as %s', (result, kind) => {
+    expect(decisionFromRedemption(result)?.kind).toBe(kind);
+  });
+
+  it('claims nothing when redemption itself was unavailable', () => {
+    expect(decisionFromRedemption({ ok: false, status: 0 })).toBeNull();
+    expect(decisionFromRedemption({ ok: false, status: 503 })).toBeNull();
+    expect(HANDOFF_REDEMPTION_ROUTE_AVAILABLE).toBe(true);
   });
 });
 

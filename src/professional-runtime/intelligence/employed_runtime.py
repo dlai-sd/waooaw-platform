@@ -37,6 +37,7 @@ from intelligence.employed_spend import TurnAllowanceSpend
 from intelligence.engagement_policy import EmployedEngagementPolicy
 from intelligence.history import history_from_snapshot, select_history
 from intelligence.skill_readiness import SkillInfo, skill_views
+from intelligence.skill_authority import SkillAuthority
 from intelligence.lesson_assessment import served_learning
 from intelligence.learning import applicable_to_goals, citable_ids, learned_from_check, lessons_with_standing, verified_citations
 from intelligence.loop import (
@@ -463,7 +464,9 @@ class EmployedLoopRuntime:
         lessons = [_with_learning(lesson) for lesson in lessons]
         return replace(inputs, lessons=tuple(lessons), unavailable=(*inputs.unavailable, *unavailable))
 
-    def _discover(self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any) -> list[Any]:
+    def _discover(
+        self, mandate: Any, stop: EmployedStopPort, relationship_id: str, satisfied: Any, authorized: Any = None
+    ) -> list[Any]:
         """Discovery over what the admission pinned. A resolution that cannot answer admits nothing: every capability reads NOT_ADMITTED."""
         assert self._admitted is not None
         try:
@@ -475,6 +478,7 @@ class EmployedLoopRuntime:
             admitted=admitted,
             skill_held=lambda skill: stop.skill_held(skill, relationship_id),
             satisfied=satisfied,
+            authorized=authorized,
         )
 
     def _admitted_skills(
@@ -783,8 +787,14 @@ class EmployedLoopRuntime:
         )
         recorder = LocalSettler()
         tools = frozenset(tool for capability in self._declaration.capabilities.values() for tool in capability.tools)
+        # A capability of a skill other than the mandate's own runs only on authority the platform states for that skill (WC232 G1); the non-employed paths are unchanged.
+        authority = (
+            SkillAuthority(getattr(body, "skill_authority", None), mandate.skill_id, getattr(mandate, "exclusions", ())).permits
+            if self._employed_hold
+            else None
+        )
         # Eligibility reads only the capability checks of the policy, which do not touch the text gate.
-        eligibility = EmployedEngagementPolicy(None, declared_tools=tools)
+        eligibility = EmployedEngagementPolicy(None, declared_tools=tools, skill_eligible=authority)
         served = getattr(body, "context_snapshot", None)
         served = served if isinstance(served, Mapping) else None
         clock = self._clock or (lambda: now)
@@ -814,7 +824,7 @@ class EmployedLoopRuntime:
             return PauseState() if self._enabled() else PauseState(frozenset({type_id}))
 
         planner_stop = PausableStop(stop, type_id, read_pause)
-        found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied)
+        found = None if self._admitted is None else self._discover(mandate, stop, relationship_id, satisfied, authority)
         discovered = None if found is None else set(eligible_ids(found))
         remembered = self._remembered(relationship_id, now, owner_said, served)
         verified, approved = skill_readiness_from_snapshot(served, now)
@@ -931,6 +941,7 @@ class EmployedLoopRuntime:
             store=self._store,
             executor=executor,
             declared_tools=tools,
+            skill_eligible=authority,
             step_checks=(
                 learned_from_check(lambda: citable),
                 replan_check(self._facts, relationship_id, lambda: {str(item.get("id")) for item in inputs.workstreams}),

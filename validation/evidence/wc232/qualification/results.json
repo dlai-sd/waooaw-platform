@@ -1,0 +1,3051 @@
+{
+ "workContract": "WC-232",
+ "batch": "E re-run; D6/D7 retest on commit 3a2ad46a7 (affected checks only re-run, others carried from the previous run on bb4b9ce34); D8 fix retest: 320 px reflow (6) and 390/desktop overflow (24) re-run after the one-line CSS change",
+ "branch": "ib/232/native-ai-customer-experience",
+ "generatedAt": "2026-12-30",
+ "environment": {
+  "isolation": "local Docker only: existing waooaw-validation-runner-typescript image; production `next build` + `next start` of a scratch copy of web/; synthetic Business Platform stub; Playwright 1.62 with pre-installed Chromium headless shell 1260; axe-core 4.12. No live service, deployment, paid call or customer research.",
+  "switches": {
+   "WC232_EXPERIENCE_ENABLED": "true (runtime)",
+   "NEXT_PUBLIC_WC232_INTENT_FIRST": "true (build)",
+   "NEXT_PUBLIC_WC232_RETIRE_LEGACY_*": "not set"
+  },
+  "session": "next-auth JWT minted with a synthetic secret; waooaw-theme, waooaw-skin, waooaw-locale cookies select variants",
+  "data": "synthetic only; shapes of the 13 workspace views generated from the generated TS models; others hand-written from the web readers"
+ },
+ "limitations": [
+  "Journey acceptance pack NOT RUN: scripts/run_acceptance_with_synthetic_customers.sh needs an Azure login, Demo synthetic customers, Key Vault reads and Demo provider credentials and targets the live Demo environment (no local-stack mode).",
+  "No real Business Platform, Keycloak, Postgres, runtime, model, voice, WhatsApp, payment or connection: every result is UI mechanics against a synthetic stub.",
+  "Mobile keyboard / visual viewport NOT emulated (Chromium headless has no on-screen keyboard); M07-A12-03, M02-A08-01 and M04-A12-01 are therefore unmapped.",
+  "Scripted synthetic customer measures mechanics (clicks, milliseconds on a local stub), not customers.",
+  "No real screen reader or physical touch; emulated 390x844, 320 px and 200% zoom only.",
+  "Hire continuity and package-fit panels are fed stub shapes and show their honest unavailable states; J03/J04 are not demonstrable.",
+  "Urdu experience copy shows in English with a fallback notice; RTL mirroring was checked, Urdu text quality was not."
+ ],
+ "measurements": {
+  "scriptedSyntheticCustomerNote": "scripted runs are a synthetic measurement of mechanics, not of customers",
+  "tapsToProfessional": [
+   {
+    "screen": "/home",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/alerts",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/settings",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/marketplace",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/profile",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/connections",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/relationships/22222222-2222-4222-8222-222222222222/native",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 0
+   },
+   {
+    "screen": "/relationships/11111111-1111-4111-8111-111111111111",
+    "viewport": "desktop",
+    "status": 200,
+    "taps": 0
+   },
+   {
+    "screen": "/home",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/alerts",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/settings",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/marketplace",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/profile",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/connections",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 1
+   },
+   {
+    "screen": "/relationships/22222222-2222-4222-8222-222222222222/native",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 0
+   },
+   {
+    "screen": "/relationships/11111111-1111-4111-8111-111111111111",
+    "viewport": "mobile",
+    "status": 200,
+    "taps": 0
+   }
+  ],
+  "reviewStep": {
+   "runs": 10,
+   "ok": 10,
+   "stepsMedian": 2,
+   "msMedian": 398,
+   "msP90": 427,
+   "kind": "scripted synthetic customer: mechanics, not customers"
+  },
+  "channelSwitch": {
+   "factVisibleOnSecondSurface": true,
+   "note": "stub-held state; WhatsApp and a real cross-device handoff not run"
+  },
+  "exportLinkSize": {
+   "dark-pulse-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-classic-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-classic-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-sunrise-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-sunrise-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-ur-rtl/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-ur-rtl/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   }
+  }
+ },
+ "parity": {
+  "note": "evidence only; web/lib/experience/retirement.ts not edited; the lead decides.",
+  "LEGACY_SKILL_SELECTOR": {
+   "journeys": [
+    "J02",
+    "J05"
+   ],
+   "verdict": "NOT_DEMONSTRATED (stub mechanics only)",
+   "perJourney": {
+    "J02": "PASS on stub mechanics after the fix: pinned tile (keyboard or pointer) goes out as contextHint.subjectReference with the versioned expectedSourceVersion and the chip releases; real BP resolution not run.",
+    "J05": "PARTIAL: intent-first send with no skill chosen carries contextVersion; planner and creative production not exercisable."
+   }
+  },
+  "LEGACY_RELATIONSHIP_BODY": {
+   "journeys": [
+    "J01",
+    "J03",
+    "J04",
+    "J06",
+    "J07",
+    "J08",
+    "J09"
+   ],
+   "verdict": "NOT_DEMONSTRATED",
+   "perJourney": {
+    "J01": "NOT RUN",
+    "J03": "NOT DEMONSTRABLE (stub shapes)",
+    "J04": "NOT DEMONSTRABLE (stub shapes)",
+    "J06": "PASS on mechanics: select draft, approve in 2 taps, 10/10 runs; negatives not run",
+    "J07": "NOT DEMONSTRATED: only the truthful 'Not offered yet' state",
+    "J08": "PARTIAL: export lists lessons, erase asks confirmation and sends the erasure POST",
+    "J09": "PARTIAL: rights dock (6 rights) and Emergency Stop on the relationship page and on /native; /native shell is unstyled (D6); negatives not run"
+   }
+  },
+  "LEGACY_MATURITY_SCORE": {
+   "journeys": [
+    "J02",
+    "J04"
+   ],
+   "verdict": "NOT_DEMONSTRATED",
+   "perJourney": {
+    "J02": "PASS on stub mechanics: word-state tiles with counts, no numeric score, pin-to-contribution works",
+    "J04": "NOT DEMONSTRABLE"
+   }
+  }
+ },
+ "defectsRetest": [
+  {
+   "id": "D1",
+   "status": "FIXED (browser-verified in the previous run)"
+  },
+  {
+   "id": "D2",
+   "status": "FIXED: shell, skip links and rights dock present and styled on /native"
+  },
+  {
+   "id": "D3",
+   "status": "FIXED at 390 and 320 px (see D8)"
+  },
+  {
+   "id": "D4",
+   "status": "FIXED for experience surfaces: 44x44 and 24x24 checks pass on all 24 loads; Emergency Stop 32 px stays by design (WC-190 R006)"
+  },
+  {
+   "id": "D5",
+   "status": "REMAINS (legacy): axe scrollable-region-focusable on section[aria-labelledby=employment-workspace-title], 4 rows"
+  },
+  {
+   "id": "D6",
+   "status": "FIXED: experience.css loaded on /native; skip links 44 px, axe target-size clean"
+  },
+  {
+   "id": "D7",
+   "status": "FIXED: export link 178x44 in English and Urdu, desktop and mobile"
+  },
+  {
+   "id": "D8",
+   "status": "FIXED: web/app/(application)/native-conversation.css .nt-groups gets position: relative; the chip scroller keeps scrolling inside the container (client 246, scroll 438 at 320 px)"
+  }
+ ],
+ "defects": [
+  {
+   "id": "D5",
+   "severity": "low (legacy)",
+   "summary": "axe scrollable-region-focusable on the legacy employment-workspace section",
+   "where": "section[aria-labelledby=employment-workspace-title]",
+   "reproduction": "axe on the hired relationship page, desktop"
+  },
+  {
+   "id": "EmergencyStop",
+   "severity": "by design",
+   "summary": "Emergency Stop stays 32 px high (WC-190 R006)",
+   "where": "application header",
+   "reproduction": "measured 145x32"
+  }
+ ],
+ "summary": {
+  "checks": 245,
+  "pass": 241,
+  "fail": 4
+ },
+ "byGroup": {
+  "render": {
+   "pass": 24,
+   "fail": 0
+  },
+  "layout": {
+   "pass": 24,
+   "fail": 0
+  },
+  "theme": {
+   "pass": 18,
+   "fail": 0
+  },
+  "target-size": {
+   "pass": 48,
+   "fail": 0
+  },
+  "contrast": {
+   "pass": 24,
+   "fail": 0
+  },
+  "a11y": {
+   "pass": 20,
+   "fail": 4
+  },
+  "rights": {
+   "pass": 35,
+   "fail": 0
+  },
+  "rtl": {
+   "pass": 6,
+   "fail": 0
+  },
+  "reflow-320": {
+   "pass": 6,
+   "fail": 0
+  },
+  "zoom-200": {
+   "pass": 6,
+   "fail": 0
+  },
+  "reduced-motion": {
+   "pass": 3,
+   "fail": 0
+  },
+  "focus-visible": {
+   "pass": 9,
+   "fail": 0
+  },
+  "keyboard": {
+   "pass": 12,
+   "fail": 0
+  },
+  "measure": {
+   "pass": 4,
+   "fail": 0
+  },
+  "composer": {
+   "pass": 2,
+   "fail": 0
+  }
+ },
+ "failuresById": {
+  "axe-other": 4
+ },
+ "checks": [
+  {
+   "id": "render:hired-relationship/dark-pulse-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/dark-pulse-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/dark-pulse-en/desktop",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 64,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/dark-pulse-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/dark-pulse-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": false,
+   "detail": {
+    "rules": [
+     "scrollable-region-focusable(1):section[aria-labelledby=\"employment-workspace-title\"]"
+    ]
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/dark-pulse-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/dark-pulse-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/dark-pulse-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/dark-pulse-en/mobile",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 67,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/dark-pulse-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/dark-pulse-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/dark-pulse-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/light-classic-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/light-classic-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/light-classic-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 64,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/light-classic-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/light-classic-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": false,
+   "detail": {
+    "rules": [
+     "scrollable-region-focusable(1):section[aria-labelledby=\"employment-workspace-title\"]"
+    ]
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/light-classic-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/light-classic-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/light-classic-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/light-classic-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 67,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/light-classic-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/light-classic-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/light-classic-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/light-sunrise-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/light-sunrise-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/light-sunrise-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 64,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/light-sunrise-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/light-sunrise-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": false,
+   "detail": {
+    "rules": [
+     "scrollable-region-focusable(1):section[aria-labelledby=\"employment-workspace-title\"]"
+    ]
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/light-sunrise-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/light-sunrise-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/light-sunrise-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-relationship/light-sunrise-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 67,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/light-sunrise-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/light-sunrise-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/light-sunrise-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "rtl:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 64,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": false,
+   "detail": {
+    "rules": [
+     "scrollable-region-focusable(1):section[aria-labelledby=\"employment-workspace-title\"]"
+    ]
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/dark-pulse-ur-rtl/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "rtl:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 67,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-relationship/dark-pulse-ur-rtl/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/dark-pulse-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:trial-native/dark-pulse-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:trial-native/dark-pulse-en/desktop",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:trial-native/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/dark-pulse-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/dark-pulse-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/dark-pulse-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/dark-pulse-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:trial-native/dark-pulse-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:trial-native/dark-pulse-en/mobile",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:trial-native/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/dark-pulse-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/dark-pulse-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/dark-pulse-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/light-classic-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:trial-native/light-classic-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:trial-native/light-classic-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:trial-native/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/light-classic-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/light-classic-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/light-classic-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/light-classic-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:trial-native/light-classic-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:trial-native/light-classic-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:trial-native/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/light-classic-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/light-classic-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/light-classic-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/light-sunrise-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:trial-native/light-sunrise-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:trial-native/light-sunrise-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:trial-native/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/light-sunrise-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/light-sunrise-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/light-sunrise-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/light-sunrise-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:trial-native/light-sunrise-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:trial-native/light-sunrise-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:trial-native/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/light-sunrise-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/light-sunrise-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/light-sunrise-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "rtl:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/dark-pulse-ur-rtl/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 441
+    }
+   }
+  },
+  {
+   "id": "rtl:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:trial-native/dark-pulse-ur-rtl/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/dark-pulse-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-native/dark-pulse-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-native/dark-pulse-en/desktop",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-native/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/dark-pulse-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/dark-pulse-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/dark-pulse-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/dark-pulse-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/dark-pulse-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-native/dark-pulse-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:hired-native/dark-pulse-en/mobile",
+   "group": "theme",
+   "name": "data-theme=dark",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-native/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/dark-pulse-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/dark-pulse-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/dark-pulse-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/dark-pulse-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/light-classic-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-native/light-classic-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-native/light-classic-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-native/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/light-classic-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/light-classic-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/light-classic-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/light-classic-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/light-classic-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-native/light-classic-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:hired-native/light-classic-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-native/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/light-classic-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/light-classic-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/light-classic-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/light-classic-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/light-sunrise-en/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-native/light-sunrise-en/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "theme:hired-native/light-sunrise-en/desktop",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-native/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/light-sunrise-en/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/light-sunrise-en/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/light-sunrise-en/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/light-sunrise-en/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/light-sunrise-en/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "overflow:hired-native/light-sunrise-en/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "theme:hired-native/light-sunrise-en/mobile",
+   "group": "theme",
+   "name": "data-theme=light",
+   "pass": true,
+   "detail": {
+    "dir": "ltr",
+    "lang": "en",
+    "theme": "light"
+   }
+  },
+  {
+   "id": "target44:hired-native/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/light-sunrise-en/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/light-sunrise-en/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/light-sunrise-en/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/light-sunrise-en/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 1440,
+    "iw": 1440,
+    "bw": 1440,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "rtl:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/dark-pulse-ur-rtl/desktop",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "render:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "render",
+   "name": "surface rendered, no error boundary",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "overflow:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "layout",
+   "name": "no horizontal overflow (html and body)",
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390,
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 441
+    }
+   }
+  },
+  {
+   "id": "rtl:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "rtl",
+   "name": "dir=rtl and lang=ur",
+   "pass": true,
+   "detail": {
+    "dir": "rtl",
+    "lang": "ur",
+    "theme": "dark"
+   }
+  },
+  {
+   "id": "target44:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=44x44 CSS px",
+   "pass": true,
+   "detail": {
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
+   }
+  },
+  {
+   "id": "target24:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "target-size",
+   "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": {
+    "below24": []
+   }
+  },
+  {
+   "id": "axe-contrast:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "contrast",
+   "name": "axe colour-contrast violations = 0",
+   "pass": true,
+   "detail": {
+    "nodes": 0
+   }
+  },
+  {
+   "id": "axe-other:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "a11y",
+   "name": "axe other WCAG rules violations = 0",
+   "pass": true,
+   "detail": {
+    "rules": []
+   }
+  },
+  {
+   "id": "shell-rights:hired-native/dark-pulse-ur-rtl/mobile",
+   "group": "rights",
+   "name": "RelationshipShell with skip links and rights dock present",
+   "pass": true,
+   "detail": {
+    "shell": true,
+    "skip": [
+     "#xp-outcome",
+     "#xp-rights"
+    ],
+    "rights": true
+   }
+  },
+  {
+   "id": "reflow320:hired-relationship/dark-pulse-en",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "reflow320:hired-relationship/dark-pulse-ur-rtl",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": null
+   }
+  },
+  {
+   "id": "zoom200:hired-relationship/dark-pulse-en",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "zoom200:hired-relationship/dark-pulse-ur-rtl",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "reflow320:trial-native/dark-pulse-en",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "reflow320:trial-native/dark-pulse-ur-rtl",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 441
+    }
+   }
+  },
+  {
+   "id": "zoom200:trial-native/dark-pulse-en",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "zoom200:trial-native/dark-pulse-ur-rtl",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "reflow320:hired-native/dark-pulse-en",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 438
+    }
+   }
+  },
+  {
+   "id": "reflow320:hired-native/dark-pulse-ur-rtl",
+   "group": "reflow-320",
+   "name": "320 CSS px reflow: no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 320,
+    "iw": 320,
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 441
+    }
+   }
+  },
+  {
+   "id": "zoom200:hired-native/dark-pulse-en",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "zoom200:hired-native/dark-pulse-ur-rtl",
+   "group": "zoom-200",
+   "name": "200% zoom (640 CSS px): no horizontal scroll",
+   "pass": true,
+   "detail": {
+    "sw": 640,
+    "iw": 640,
+    "bw": 640
+   }
+  },
+  {
+   "id": "reduced-motion:hired-relationship",
+   "group": "reduced-motion",
+   "name": "no element animates or transitions under reduced motion",
+   "pass": true,
+   "detail": {
+    "matches": true,
+    "running": 0,
+    "withMotion": 0
+   }
+  },
+  {
+   "id": "reduced-motion:trial-native",
+   "group": "reduced-motion",
+   "name": "no element animates or transitions under reduced motion",
+   "pass": true,
+   "detail": {
+    "matches": true,
+    "running": 0,
+    "withMotion": 0
+   }
+  },
+  {
+   "id": "reduced-motion:hired-native",
+   "group": "reduced-motion",
+   "name": "no element animates or transitions under reduced motion",
+   "pass": true,
+   "detail": {
+    "matches": true,
+    "running": 0,
+    "withMotion": 0
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-relationship/dark-pulse-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 44,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-relationship/dark-pulse-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 44
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-relationship/dark-pulse-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 11
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-relationship/light-classic-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 44,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-relationship/light-classic-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 44
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-relationship/light-classic-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 11
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-relationship/dark-pulse-ur-rtl",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 44,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-relationship/dark-pulse-ur-rtl",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 44
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-relationship/dark-pulse-ur-rtl",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 11
+   }
+  },
+  {
+   "id": "kbd-focus-visible:trial-native/dark-pulse-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 22,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:trial-native/dark-pulse-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 22
+   }
+  },
+  {
+   "id": "kbd-rights-skip:trial-native/dark-pulse-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "kbd-focus-visible:trial-native/light-classic-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 22,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:trial-native/light-classic-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 22
+   }
+  },
+  {
+   "id": "kbd-rights-skip:trial-native/light-classic-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "kbd-focus-visible:trial-native/dark-pulse-ur-rtl",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 22,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:trial-native/dark-pulse-ur-rtl",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 22
+   }
+  },
+  {
+   "id": "kbd-rights-skip:trial-native/dark-pulse-ur-rtl",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-native/dark-pulse-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 23,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-native/dark-pulse-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 23
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-native/dark-pulse-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-native/light-classic-en",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 23,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-native/light-classic-en",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 23
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-native/light-classic-en",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "kbd-focus-visible:hired-native/dark-pulse-ur-rtl",
+   "group": "focus-visible",
+   "name": "every keyboard focus stop shows a visible ring",
+   "pass": true,
+   "detail": {
+    "stops": 23,
+    "missing": []
+   }
+  },
+  {
+   "id": "kbd-traversal:hired-native/dark-pulse-ur-rtl",
+   "group": "keyboard",
+   "name": "Tab traversal advances through >=10 stops without a trap",
+   "pass": true,
+   "detail": {
+    "stops": 23
+   }
+  },
+  {
+   "id": "kbd-rights-skip:hired-native/dark-pulse-ur-rtl",
+   "group": "rights",
+   "name": "skip-to-rights link reached within 12 Tab presses",
+   "pass": true,
+   "detail": {
+    "rightsPress": 10
+   }
+  },
+  {
+   "id": "rights-stop-one-tap:desktop",
+   "group": "rights",
+   "name": "Emergency Stop in viewport on load; 6 rights listed",
+   "pass": true,
+   "detail": {
+    "stopFound": true,
+    "stopInViewport": true,
+    "stopSize": [
+     145,
+     32
+    ],
+    "rights": [
+     "STOP",
+     "DELEGATED_AUTONOMY",
+     "BILLING",
+     "DATA_REQUESTS",
+     "EVIDENCE_EXPORT",
+     "LEARNING"
+    ]
+   }
+  },
+  {
+   "id": "rights-stop-one-tap:mobile",
+   "group": "rights",
+   "name": "Emergency Stop in viewport on load; 6 rights listed",
+   "pass": true,
+   "detail": {
+    "stopFound": true,
+    "stopInViewport": true,
+    "stopSize": [
+     145,
+     32
+    ],
+    "rights": [
+     "STOP",
+     "DELEGATED_AUTONOMY",
+     "BILLING",
+     "DATA_REQUESTS",
+     "EVIDENCE_EXPORT",
+     "LEARNING"
+    ]
+   }
+  },
+  {
+   "id": "taps-to-professional",
+   "group": "measure",
+   "name": "every screen reaches the professional in <=2 taps",
+   "pass": true,
+   "detail": {
+    "screens": 16,
+    "maxTaps": 1
+   }
+  },
+  {
+   "id": "review-step",
+   "group": "measure",
+   "name": "scripted review (select draft, approve) <=2 taps, 10 runs",
+   "pass": true,
+   "detail": {
+    "runs": 10,
+    "ok": 10,
+    "stepsMedian": 2,
+    "msMedian": 398,
+    "msP90": 427,
+    "kind": "scripted synthetic customer: mechanics, not customers"
+   }
+  },
+  {
+   "id": "kbd-tile-select-enter",
+   "group": "keyboard",
+   "name": "keyboard-only: Enter on a focused tile pins it",
+   "pass": true,
+   "detail": {
+    "chip": "Pointing at: Where you sell"
+   }
+  },
+  {
+   "id": "kbd-tile-release-space",
+   "group": "keyboard",
+   "name": "keyboard-only: Space on the pinned tile releases it",
+   "pass": true,
+   "detail": {
+    "chip": null
+   }
+  },
+  {
+   "id": "kbd-jigsaw-piece-select",
+   "group": "keyboard",
+   "name": "keyboard-only: Tab to a jigsaw piece and Enter pins it",
+   "pass": true,
+   "detail": {
+    "reachedPiece": true,
+    "chip": "Pointing at: What you sell"
+   }
+  },
+  {
+   "id": "d1-post-carries-subject",
+   "group": "composer",
+   "name": "send carries the pinned subject (contextHint.subjectReference) and context version",
+   "pass": true,
+   "detail": {
+    "fields": [
+     "schemaVersion",
+     "contributionKind",
+     "text",
+     "contextHint",
+     "contextVersion",
+     "expectedSourceVersion",
+     "payloadDigest"
+    ],
+    "contextHint": {
+     "contextKey": "INDUCTION",
+     "subjectReference": "p1"
+    },
+    "expectedSourceVersion": "0001",
+    "requests": 1
+   },
+   "override": "check asserted p2 but keyboard test pinned jigsaw piece p1; the body carries contextHint.subjectReference=p1 and the versioned expectedSourceVersion"
+  },
+  {
+   "id": "d1-pin-released-after-accept",
+   "group": "composer",
+   "name": "the pin releases after an accepted send",
+   "pass": true,
+   "detail": {
+    "chip": null
+   }
+  },
+  {
+   "id": "channel-switch-no-reask",
+   "group": "measure",
+   "name": "a fact sent on desktop shows as in place on a second surface (mobile web, same session)",
+   "pass": true,
+   "detail": {
+    "factVisibleOnSecondSurface": true,
+    "note": "stub-held state; WhatsApp and a real cross-device handoff not run"
+   }
+  },
+  {
+   "id": "draft-survives-surface-switch",
+   "group": "measure",
+   "name": "unsent draft survives width switch and reload",
+   "pass": true,
+   "detail": {
+    "draft": "Draft I have not sent yet"
+   }
+  }
+ ]
+}

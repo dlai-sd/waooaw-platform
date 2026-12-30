@@ -14,6 +14,8 @@ import {
   CircleCheck,
   Clock3,
   LoaderCircle,
+  Pin,
+  PinOff,
   RotateCcw,
   SlidersHorizontal,
   Square,
@@ -36,10 +38,12 @@ import { subscribeDrafts } from '@/lib/conversation/notices';
 import {
   currentActiveTab,
   currentPointTarget,
+  isPointPinned,
   type OutputPoint,
   publishConversationActivity,
   publishOutputDeclared,
   publishOwnerMessage,
+  setPointPinned,
   setPointTarget,
   subscribePointTarget,
   subscribeTurnRequest,
@@ -47,6 +51,10 @@ import {
 import { type ConversationProblem, readConversationProblem, REQUEST_REFUSED_CODE } from '@/lib/conversation/problem';
 import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 import { handleComposerKey } from './composer-keys';
+import { composerCopy } from '@/lib/experience/composer/composer-copy';
+import { retirementActive } from '@/lib/experience/retirement';
+import { useExperienceFlags } from '@/components/experience/ExperienceFlagsProvider';
+import { newAttempt, noticeFor, sendIntent } from '@/lib/experience/composer/composer-logic';
 import { conversationCopy, fillCopy, restartText, unavailableText } from './conversation-copy';
 
 // WC205-R011: two or more of the customer's messages in a row that the professional could not process are shown as one calm
@@ -82,6 +90,9 @@ export function failedRuns(messages: ConversationMessageV1[]): FailedRun[] {
   flush();
   return runs;
 }
+
+// WC232-R005: runtime switch (WC232_INTENT_FIRST_ENABLED), default off. On, the composer sends intent-first through the channel-neutral route.
+// WC232-R016: it is also the route once the legacy skill selector is retired (parity PASS with evidence, and its switch on).
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -398,6 +409,10 @@ export function ConversationExperience({
   heading,
   aboveComposer,
 }: ConversationExperienceProps) {
+  const flags = useExperienceFlags();
+  const INTENT_FIRST =
+    flags.intentFirst ||
+    retirementActive('LEGACY_SKILL_SELECTOR', undefined, { LEGACY_SKILL_SELECTOR: flags.retireSkillSelector });
   const workbench = variant === 'workbench';
   const copy = useExperienceCopy();
   const words = conversationCopy(voiceLanguage);
@@ -421,6 +436,7 @@ export function ConversationExperience({
   const [errorMeta, setErrorMeta] = useState<ErrorMeta>();
   const [announcement, setAnnouncement] = useState('');
   const [pointed, setPointed] = useState<PointedTile | null>(null);
+  const [pinned, setPinned] = useState(false);
   const [pointTags, setPointTags] = useState<Record<string, string>>({});
   const [menuOpen, setMenuOpen] = useState(false);
   // Messages whose original cannot be retried (the platform refused it, or it never arrived): the customer edits and sends again.
@@ -432,7 +448,11 @@ export function ConversationExperience({
   // WC220-R013 and WC221 J-02: the tile the customer chose on the board shows as a chip in the box.
   useEffect(() => {
     setPointed(currentPointTarget());
-    return subscribePointTarget((change) => setPointed(change.target));
+    setPinned(isPointPinned());
+    return subscribePointTarget((change) => {
+      setPointed(change.target);
+      setPinned(change.pinned === true);
+    });
   }, []);
 
   // WC221 J-03: the label a message was sent with stays for the session, so the message keeps its "Pointing at" tag.
@@ -848,12 +868,58 @@ export function ConversationExperience({
     window.setTimeout(() => draftField.current?.focus(), 0);
   }
 
+  async function sendIntentFirst(text: string, pointTarget?: { outputId: string; targetId: string; label?: string }) {
+    setError('');
+    setSending(true);
+    // The pointed tile travels as a versioned subject (tile id + the declaration that showed it); never a skill.
+    const point = pointTarget ?? currentPointTarget();
+    const outcome = await sendIntent({
+      relationshipId,
+      attempt: newAttempt(text),
+      locale,
+      ...(point
+        ? {
+            subject: {
+              subjectId: point.targetId,
+              subjectVersion: point.outputId,
+              contextKey: 'INDUCTION',
+              label: point.label,
+            },
+          }
+        : {}),
+      contextSource: async () => {
+        const response = await fetch(`/api/conversations/${encodeURIComponent(relationshipId)}/context-version`, {
+          cache: 'no-store',
+        });
+        return response.ok ? ((await response.json()) as { contextVersion: string }) : null;
+      },
+    }).catch(() => null);
+    setSending(false);
+    if (outcome?.kind === 'ACCEPTED') {
+      localStorage.removeItem(storageKey(relationshipId, 'draft'));
+      setDraft('');
+      // Released only on an accepted send; a pin keeps it (setPointTarget refuses to release a pinned point).
+      if (point) setPointTarget(null, 'sent');
+      publishConversationActivity('sent');
+      await fetchTimeline({ afterCursor: authoritativeCursor || undefined }).catch(() => undefined);
+      return;
+    }
+    // The draft stays in the box on every refusal; one plain sentence says what to do, never a skill menu.
+    setError((outcome ? noticeFor(outcome, composerCopy)?.text : null) ?? composerCopy.unavailable);
+  }
+
   async function sendMessage(request?: {
     text: string;
     pointTarget?: { outputId: string; targetId: string; label?: string };
   }) {
     const text = (request?.text ?? draft).trim();
     if (!text || sending || queued) return;
+    // WC232-R005: with the experience on, the message goes through the channel-neutral route; the server resolves the skill and the
+    // customer never names one. Off (the default), the delivered skill-named path below is unchanged and stays the safety path.
+    if (INTENT_FIRST) {
+      await sendIntentFirst(text, request?.pointTarget);
+      return;
+    }
     if (!selectedSkillId) {
       if (conversationSkills.length > 1) setMenuOpen(true);
       return;
@@ -967,7 +1033,7 @@ export function ConversationExperience({
   const manySkills = conversationSkills.length > 1;
   const noSkills = skillsLoaded && !conversationSkills.length;
   const stoppedView = stopped || (noSkills && /STOP/i.test(skillsReason ?? ''));
-  const needsChoice = skillsLoaded && manySkills && !selectedSkillId;
+  const needsChoice = !INTENT_FIRST && skillsLoaded && manySkills && !selectedSkillId;
   const sendLabel = queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send';
   const skillControlId = `conversation-skill-${relationshipId}`;
   const placeholder = pointed
@@ -1204,6 +1270,15 @@ export function ConversationExperience({
             <span className="composer-chip" data-state={pointed.state}>
               <span className="composer-chip-label">{pointed.label}</span>
               <button
+                aria-label={fillCopy(words.pinPointing, { label: pointed.label })}
+                aria-pressed={pinned}
+                className="composer-chip-remove"
+                onClick={() => setPointPinned(!pinned)}
+                type="button"
+              >
+                {pinned ? <PinOff aria-hidden="true" size={14} /> : <Pin aria-hidden="true" size={14} />}
+              </button>
+              <button
                 aria-label={fillCopy(words.stopPointing, { label: pointed.label })}
                 className="composer-chip-remove"
                 onClick={() => setPointTarget(null, 'cleared')}
@@ -1219,7 +1294,7 @@ export function ConversationExperience({
             <legend className="visually-hidden">{words.quickLabel}</legend>
             {[words.quickYes, words.quickNo].map((answer) => (
               <button
-                disabled={sending || Boolean(queued) || !selectedSkillId}
+                disabled={sending || Boolean(queued) || (!INTENT_FIRST && !selectedSkillId)}
                 key={answer}
                 onClick={() =>
                   void sendMessage({
@@ -1268,7 +1343,7 @@ export function ConversationExperience({
               Cancel response
             </button>
           ) : null}
-          {manySkills && !stoppedView ? (
+          {manySkills && !INTENT_FIRST && !stoppedView ? (
             <div className="composer-skill" data-open={menuOpen}>
               <button
                 aria-controls={`${skillControlId}-menu`}
@@ -1301,7 +1376,7 @@ export function ConversationExperience({
           <button
             aria-label={sendLabel}
             className="send-command"
-            disabled={!draft.trim() || !selectedSkillId || sending || Boolean(queued) || stopped}
+            disabled={!draft.trim() || (!INTENT_FIRST && !selectedSkillId) || sending || Boolean(queued) || stopped}
             type="submit"
           >
             {sending ? (

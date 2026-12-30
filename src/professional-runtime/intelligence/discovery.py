@@ -12,13 +12,14 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 
-from planner_declaration import PlannerDeclaration
+from planner_declaration import Capability, PlannerDeclaration
 
 NOT_ADMITTED = "NOT_ADMITTED"
 HELD = "HELD"
 REQUIRES_UNMET = "REQUIRES_UNMET"
 NOT_DECLARED = "NOT_DECLARED"
-REASONS = (NOT_ADMITTED, HELD, REQUIRES_UNMET, NOT_DECLARED)
+NOT_AUTHORIZED = "NOT_AUTHORIZED"
+REASONS = (NOT_ADMITTED, HELD, REQUIRES_UNMET, NOT_DECLARED, NOT_AUTHORIZED)
 
 SkillHeld = Callable[[str], bool]
 
@@ -50,6 +51,13 @@ def _held(skill_held: SkillHeld | None, skill_id: str) -> bool:
         return True
 
 
+def _authorized(authorized: Callable[[Capability], bool], capability: Capability) -> bool:
+    try:
+        return bool(authorized(capability))
+    except Exception:
+        return False
+
+
 def discover(
     declaration: PlannerDeclaration,
     *,
@@ -57,6 +65,7 @@ def discover(
     skill_held: SkillHeld | None = None,
     satisfied: Collection[str] = (),
     requested: Sequence[str] | None = None,
+    authorized: Callable[[Capability], bool] | None = None,
 ) -> list[Discovery]:
     """One result per capability id, in id order. `admitted` is the (skill id, version) pairs the admission pinned; `requested` asks about named
     ids, so an id the declaration does not hold answers NOT_DECLARED."""
@@ -76,6 +85,8 @@ def discover(
             reasons.append(NOT_ADMITTED)
         if _held(skill_held, capability.skill_id):
             reasons.append(HELD)
+        if authorized is not None and not _authorized(authorized, capability):
+            reasons.append(NOT_AUTHORIZED)
         if not set(capability.requires) <= ready:
             reasons.append(REQUIRES_UNMET)
         results.append(Discovery(capability_id, capability.skill_id, capability.skill_version, not reasons, tuple(reasons)))
@@ -94,6 +105,7 @@ def discovery_record(results: Sequence[Discovery]) -> list[dict[str, object]]:
 __all__ = [
     "HELD",
     "NOT_ADMITTED",
+    "NOT_AUTHORIZED",
     "NOT_DECLARED",
     "REASONS",
     "REQUIRES_UNMET",

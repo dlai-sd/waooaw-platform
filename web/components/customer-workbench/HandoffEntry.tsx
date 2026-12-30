@@ -12,6 +12,9 @@ import type { WorkbenchHandoffConsumption, WorkbenchSnapshot } from '@/lib/api/w
 import { LEGACY_TOOL_SURFACE } from '@/lib/navigation-model';
 import { sendWorkbenchCommand } from '@/lib/workbench-client';
 import type { WorkbenchMessages } from '@/lib/workbench-i18n';
+import { HandoffSurface } from '@/components/experience/channels/HandoffSurface';
+import type { HandoffCopy } from '@/lib/experience/channels/copy';
+import { decisionFromRedemption, type HandoffDecision } from '@/lib/experience/channels/handoff';
 import { CustomerWorkbench } from './CustomerWorkbench';
 
 const planContext = /^plan(?::([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?$/i;
@@ -24,7 +27,7 @@ export function planFocus(contextRef: string | null | undefined): { itemId: stri
 
 type Outcome =
   | { kind: 'redeeming' }
-  | { kind: 'failed' }
+  | { kind: 'failed'; decision: HandoffDecision | null }
   | { kind: 'plan'; itemId: string | null }
   | { kind: 'legacy'; purpose: string };
 
@@ -35,9 +38,10 @@ type Props = {
   today: string;
   initial: WorkbenchSnapshot;
   copy: WorkbenchMessages;
+  handoffCopy?: HandoffCopy;
 };
 
-export function HandoffEntry({ relationshipId, token, frame, today, initial, copy }: Props) {
+export function HandoffEntry({ relationshipId, token, frame, today, initial, copy, handoffCopy }: Props) {
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'redeeming' });
   const redeemed = useRef(false);
 
@@ -52,7 +56,7 @@ export function HandoffEntry({ relationshipId, token, frame, today, initial, cop
       });
       window.history.replaceState(null, '', window.location.pathname);
       if (!result.ok) {
-        setOutcome({ kind: 'failed' });
+        setOutcome({ kind: 'failed', decision: decisionFromRedemption(result) });
         return;
       }
       const focus = planFocus(result.data.contextRef);
@@ -61,6 +65,16 @@ export function HandoffEntry({ relationshipId, token, frame, today, initial, cop
   }, [relationshipId, token]);
 
   if (outcome.kind === 'redeeming') return <p aria-busy="true">Opening your link…</p>;
+  if (outcome.kind === 'failed' && outcome.decision && handoffCopy)
+    return (
+      <main className="workspace-shell">
+        <HandoffSurface
+          copy={handoffCopy}
+          decision={outcome.decision}
+          recoverHref={`/relationships/${encodeURIComponent(relationshipId)}`}
+        />
+      </main>
+    );
   if (outcome.kind === 'failed')
     return (
       <main className="workspace-shell">

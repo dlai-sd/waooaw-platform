@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.RealWork;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -86,9 +87,101 @@ public sealed class ChannelNeutralConversationController(
     ConversationStopFence stopFence,
     ChannelContinuityService continuityService,
     IOptions<Wc120ConversationOptions> options,
-    IDbContextFactory<EmploymentRelationshipDbContext>? relationshipFactory = null
+    IDbContextFactory<EmploymentRelationshipDbContext>? relationshipFactory = null,
+    RealWorkArtifactService? artifacts = null
 ) : ControllerBase
 {
+    // WC232 M07-A08-01: the customer's selected locale rides the X-Customer-Locale header because the published
+    // contribution body has no locale field; anything outside this set is ignored and the locale stays undetermined.
+    private static readonly HashSet<string> ContributionLocales = new(StringComparer.Ordinal)
+    {
+        "en-IN",
+        "hi-IN",
+        "mr-IN",
+        "ta-IN",
+        "te-IN",
+        "kn-IN",
+        "gu-IN",
+        "bn-IN",
+        "ml-IN",
+        "pa-IN",
+        "ur-IN",
+    };
+
+    private string RequestedLocale() =>
+        Request.Headers["X-Customer-Locale"].ToString().Trim() is var value
+        && ContributionLocales.Contains(value)
+            ? value
+            : "und";
+
+    /// <summary>
+    /// WC232 J05-02: a pointed subject with a version is resolved against its authoritative current version before any
+    /// evidence or execution. Null verified subject with no problem means nothing verifiable was pointed at (unchanged behaviour).
+    /// </summary>
+    private async Task<(VerifiedSubjectV1? Subject, IActionResult? Problem)> VerifySubjectAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        ConversationContributionRequestV1 request,
+        CancellationToken cancellationToken
+    )
+    {
+        var reference = request.ContextHint?.SubjectReference;
+        var version = request.ExpectedSourceVersion;
+        if (
+            string.IsNullOrWhiteSpace(reference)
+            || string.IsNullOrWhiteSpace(version)
+            || !Guid.TryParse(reference, out var subjectId)
+        )
+            return (null, null);
+        IActionResult Stale() =>
+            Conflict(
+                ProblemBody(
+                    StatusCodes.Status409Conflict,
+                    "CONVERSATION_CONTEXT_STALE",
+                    "The pointed item has changed and must be refreshed."
+                )
+            );
+        IActionResult NotAccessible() =>
+            NotFound(
+                ProblemBody(
+                    StatusCodes.Status404NotFound,
+                    "CONVERSATION_NOT_ACCESSIBLE",
+                    "The pointed item is not accessible."
+                )
+            );
+        var canonical = subjectId.ToString("D");
+        if (subjectId == relationshipId)
+            return string.Equals(version, request.ContextVersion, StringComparison.Ordinal)
+                ? (new VerifiedSubjectV1("EMPLOYMENT_RELATIONSHIP", canonical, version), null)
+                : (null, Stale());
+        var artifact = artifacts?.Get(tenantId, relationshipId, subjectId);
+        if (artifact is not null)
+            return
+                artifact.Status != ArtifactStatus.Superseded
+                && string.Equals(
+                    artifact.Version.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    version,
+                    StringComparison.Ordinal
+                )
+                ? (new VerifiedSubjectV1("ARTIFACT", canonical, version), null)
+                : (null, Stale());
+        var observation = await contextService.IsCurrentObservationVersionAsync(
+            tenantId,
+            participantId,
+            relationshipId,
+            subjectId,
+            version,
+            cancellationToken
+        );
+        if (observation is true)
+        {
+            return (new VerifiedSubjectV1("CONTEXT_OBSERVATION", canonical, version), null);
+        }
+
+        return observation is false ? (null, Stale()) : (null, NotAccessible());
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetCanonicalConversationAsync(
         Guid relationshipId,
@@ -456,6 +549,16 @@ public sealed class ChannelNeutralConversationController(
                     )
                 );
 
+            var (verifiedSubject, subjectProblem) = await VerifySubjectAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                request,
+                cancellationToken
+            );
+            if (subjectProblem is not null)
+                return subjectProblem;
+
             string text;
             string locale;
             if (request.ContributionKind == "REVIEWED_VOICE")
@@ -481,9 +584,18 @@ public sealed class ChannelNeutralConversationController(
             else
             {
                 text = request.Text!.Trim();
-                locale = "und";
+                locale = RequestedLocale();
             }
 
+            // WC232-R005 (EA-1 Option A): the skill is a server-resolved mandate pin, as on WhatsApp. The context hint is
+            // presentation context only and never names the skill; no admitted skill returns SELECTION_REQUIRED.
+            var skillId = await conversationService.ResolveChannelSkillAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                cancellationToken,
+                idempotencyKey
+            );
             var result = await conversationService.SendAsync(
                 tenantId,
                 participantId,
@@ -492,11 +604,12 @@ public sealed class ChannelNeutralConversationController(
                 new SendConversationMessageRequestV1(
                     "1.0",
                     idempotencyKey,
-                    request.ContextHint?.ContextKey ?? "CONVERSATION",
+                    skillId,
                     [new ConversationTextBlockV1("1.0", "TEXT", text, locale)],
                     locale,
                     ContextVersion: request.ContextVersion,
-                    PayloadDigest: request.PayloadDigest
+                    PayloadDigest: request.PayloadDigest,
+                    Subject: verifiedSubject
                 ),
                 cancellationToken
             );
@@ -530,6 +643,13 @@ public sealed class ChannelNeutralConversationController(
                     },
                     problem = (object?)null,
                 }
+            );
+        }
+        catch (ConversationStoppedException)
+        {
+            return StatusCode(
+                423,
+                ProblemBody(423, "CONVERSATION_STOPPED", "Conversation execution is stopped.")
             );
         }
         catch (ConversationContextConflictException exception)
@@ -1236,6 +1356,9 @@ public sealed class ChannelNeutralConversationController(
             "CONVERSATION_AUTHORITY_DENIED" => "assurance_required",
             "CONVERSATION_CONTEXT_STALE" => "context_stale",
             "CONVERSATION_CONTEXT_AMBIGUOUS" => "context_ambiguous",
+            // WC232-R005: no single admitted skill can be pinned for this contribution; the published code set has no
+            // skill-specific value, and an ambiguous context is exactly this condition.
+            "CONVERSATION_SKILL_SELECTION_REQUIRED" => "context_ambiguous",
             "CONVERSATION_IDEMPOTENCY_CONFLICT" => "idempotency_conflict",
             "CONVERSATION_STATE_CONFLICT" => "source_version_conflict",
             "CONVERSATION_HANDOFF_CONFLICT" => "source_version_conflict",

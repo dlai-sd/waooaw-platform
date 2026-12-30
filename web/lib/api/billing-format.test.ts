@@ -1,3 +1,4 @@
+// covers CSA-A03-01 (the end date shown is the server's effective date)
 // Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R004, WC186-R005, WC186-R006, WC186-R014
 // Constitutional basis: C-023, C-038, C-049, C-059, C-090
 
@@ -45,6 +46,19 @@ describe('the consequence a customer reads before confirming', () => {
       'No refund is made for the days left in this period.',
       'You can export your evidence for 90 days after it ends, until 1 May 2027.',
     ]);
+  });
+
+  it('terminate shows the server refund figure as returned, and never promises one when it is absent (CSA-A03-03, P06-05)', () => {
+    const terminate = { ...base, commandKind: 'TERMINATE_RELATIONSHIP', effectiveAt: '2027-01-31T00:00:00Z' } as const;
+    const shown = consequenceLines({ ...terminate, refundFeePaise: 12345 });
+    expect(shown).toContain(
+      'Billing returns a refund figure of ₹123.45 for this change. The amount is confirmed by billing.'
+    );
+    const unknown = consequenceLines(terminate);
+    expect(unknown).toContain(
+      'Any refund for the days left in this period is confirmed by billing. No amount is promised here.'
+    );
+    expect(unknown.join(' ')).not.toMatch(/No refund is made/);
   });
 
   it('terminate says so when ending was already asked for, or the Hire already ended', () => {

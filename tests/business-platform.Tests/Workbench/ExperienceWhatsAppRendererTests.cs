@@ -67,6 +67,7 @@ public sealed class ExperienceWhatsAppRendererTests
         Assert.DoesNotContain("workbench:abc", text);
     }
 
+    // covers M06-A14-03: a block WhatsApp cannot show is carried by its declared plain-text equivalent
     [Fact]
     public void Render_FlattensBlocksWhatsAppCannotShowToTheirFallback()
     {

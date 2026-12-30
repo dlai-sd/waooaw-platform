@@ -346,6 +346,7 @@ public sealed class Wc215ApprovalArtifactTests
     }
 
     [Fact]
+    // covers M04-A10-02
     public async Task ApprovingTheSameVersionTwiceReturnsTheSameArtifactAndTheSameEvidence()
     {
         var rig = new Rig();
@@ -361,6 +362,7 @@ public sealed class Wc215ApprovalArtifactTests
     }
 
     [Fact]
+    // covers M04-A07-02
     public async Task AnEditedItemHasANewDigestAndANewArtifactAndTheOldApprovalDoesNotApplyToIt()
     {
         var rig = new Rig();
@@ -441,6 +443,7 @@ public sealed class Wc215ApprovalArtifactTests
     [InlineData("system")]
     [InlineData(WorkbenchAudiences.Steward)]
     [InlineData(WorkbenchAudiences.Beneficiary)]
+    // covers M04-A10-04
     public async Task ApprovalAndScopeAreRefusedForAgentStewardBeneficiaryAndSystemAudiences(
         string audience
     )
@@ -526,6 +529,7 @@ public sealed class Wc215ApprovalArtifactTests
     // ───────────────────────── scope act (R025, R027, R028) ─────────────────────────
 
     [Fact]
+    // covers M04-A09-01, M04-A09-02, M04-A09-03, M04-A09-04
     public async Task ScopeComesOnlyFromTheOwnersSeparateActAndBindsArtifactDigestVersionPlatformAccountAndWindow()
     {
         var rig = new Rig();
@@ -619,6 +623,7 @@ public sealed class Wc215ApprovalArtifactTests
     }
 
     [Fact]
+    // covers M04-A09-05, M04-A10-01
     public async Task AChangedDecisionSpaceVersionGivesScopeConfirmationStale()
     {
         var rig = new Rig();
@@ -1044,6 +1049,7 @@ public sealed class Wc215ApprovalArtifactTests
     }
 
     [Fact]
+    // covers M04-A07-03
     public async Task ASuccessorOfAnApprovedArtifactInheritsNeitherItsApprovalNorItsScope()
     {
         var rig = new Rig();

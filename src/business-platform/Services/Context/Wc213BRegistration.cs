@@ -60,6 +60,7 @@ public static class Wc213BRegistration
         services.AddScoped<IMessageReferenceWriter, MessageReferenceWriter>();
         services.AddScoped<IHeldSkillsReader, HeldSkillsReader>();
         services.AddScoped<IHeldSkillCandidates, AdmittedSkillCandidates>();
+        services.AddScoped<ISkillAuthorityReader, SkillAuthorityReader>();
         services.AddScoped<ProfessionalTrace.ProfessionalTurnTraceService>();
         services.AddSingleton<ReservationLifecycle.IReservationLifecycleStore>(
             _ => new ReservationLifecycle.PostgresReservationLifecycleStore(connection)

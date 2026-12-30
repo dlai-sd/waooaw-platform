@@ -154,3 +154,31 @@ it('turns voice off while Emergency Stop is active', () => {
   render(<Harness onText={jest.fn()} stopped />);
   expect(screen.getByRole('button', { name: 'Speak your message' })).toBeDisabled();
 });
+
+// covers COMP-09, COMP-10-c: processing is shown while the words are being made, and a failed transcription is visible
+it('shows that the voice is being processed, then a visible failure when the transcript cannot be made (COMP-09, COMP-10-c)', async () => {
+  let release: (response: Response) => void = () => undefined;
+  const pending = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST' && typeof init.body === 'string') {
+      return JSON.parse(init.body).action === 'create'
+        ? jsonResponse({ sessionId }, 201)
+        : jsonResponse({ state: 'CANCELLED' });
+    }
+    if (init?.method === 'POST') return jsonResponse({ state: 'TRANSCRIBING' }, 202);
+    return url.includes('resource=transcript') ? pending : jsonResponse({}, 404);
+  }) as unknown as typeof fetch;
+  const onText = jest.fn();
+  render(<Harness onText={onText} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Speak your message' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Stop and write it as text' }));
+  expect(await screen.findByText('Turning your voice into text…')).toBeTruthy();
+
+  release(jsonResponse({ title: 'x' }, 500));
+  await waitFor(() => expect(screen.queryByText('Turning your voice into text…')).toBeNull());
+  expect(screen.getByText('x')).toBeTruthy();
+  expect(onText).not.toHaveBeenCalled();
+});

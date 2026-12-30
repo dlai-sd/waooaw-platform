@@ -1,0 +1,93 @@
+control_id,story,assertion,clarified_assertion,primary_lane
+M02-A02-01,S07,Natural contribution updates same logical understanding as tile-directed contribution,,web
+M02-A04-01,S07,Accepted evidence creates authoritative declaration,,web
+M02-A04-03,S07,Reload displays settled state without celebration,,web
+M02-A05-02,S04,Profile progress survives hire,,web+dotnet
+M02-A05-03,S04,Unsubmitted draft survives hire,,web+dotnet
+M02-A05-04,S04,Selected subject remains available through authorised lineage,,web+dotnet
+M02-A11-03,S08,Replay produces no duplicate contribution,,web
+M02-A11-04,S08,Failed submission has recoverable state,"A failed contribution submission keeps the customer's draft and the chosen subject and allows a retry with the same idempotency key, without creating a duplicate contribution.",web
+M02-A11-05,S08,Locale survives contribution,,web
+M03-A04-02,S08,Correction preserves previous evidence version,,web
+M03-A05-02,S08,Displayed price matches current quote,,web
+M03-A05-03,S08,Recommendation cites evidenced agenda,,web
+M03-A06-02,S08,Confirmed facts are not requested again,,web
+M03-A07-02,S08,Current-package priorities remain actionable,"When the hired package is insufficient, the priorities it can cover are shown from server data and stay selectable by the customer; no capacity is invented by the client.",web
+M03-A09-01,S04,Stale quote cannot be accepted,,web+dotnet
+M03-A09-02,S04,Refreshed quote requires fresh acceptance,,web+dotnet
+M03-A10-01,S04,Pending payment status remains pending,,web+dotnet
+M03-A10-02,S04,Payment replay does not duplicate charge,,web+dotnet
+M03-A10-03,S04,Profile survives payment interruption,,web+dotnet
+M03-A12-01,S10,Payment does not approve plan,,web
+M03-A12-02,S10,Payment does not authorise publication,,web
+M04-A02-01,S09,Calendar and creative share work ID,,web
+M04-A02-02,S09,Calendar and creative share current version,,web
+M04-A04-04,S09,Failed retrieval shows recoverable error,,web
+M04-A06-01,S10,Revision feedback persists,,web
+M04-A06-02,S10,Pending revision state is visible,,web
+M04-A06-03,S10,No replacement artifact shown before declaration,,web
+M04-A07-02,S10,Replacement invalidates stale acceptance,,web
+M04-A07-03,S10,Replacement invalidates stale scope,,web
+M04-A09-01,S10,Scope binds item ID,,web
+M04-A09-02,S10,Scope binds version digest,,web
+M04-A09-03,S10,Scope binds channel,,web
+M04-A09-04,S10,Scope binds timing,,web
+M04-A09-05,S10,Scope requires current authority,,web
+M04-A10-01,S10,Stale command denied,,web
+M04-A10-02,S10,Duplicate command causes no duplicate effect,,web
+M04-A10-03,S10,Revoked actor denied,,web
+M04-A10-04,S10,Foreign actor denied,,web
+M04-A13-03,S09,Audio availability is truthful,,web
+M04-A13-04,S09,Asset provenance is visible,,web
+M04-A14-02,S10,Execution failure is visible,,web
+AR-03-01,S04,Payment replay produces one employment,,web+dotnet
+AR-03-02,S04,No duplicate charge,,web+dotnet
+AR-04-01,S07,Clarification leaves tile incomplete,,web
+AR-04-02,S07,No celebration,,web
+AR-05-01,S07,Accepted declaration celebrates once,,web
+AR-05-02,S07,Reload does not replay,,web
+P02-A01-02,S03,Assessment contains evidence,,web
+P02-A02-02,S04,Linked preview readable,"A preview carried from the trial by reference is readable in the hire workspace through its authorised source, or is shown as unavailable with a supported way to refresh.",web+dotnet
+P02-A02-03,S04,Excluded facts not copied,,web+dotnet
+P02-A02-04,S04,Confirmed questions not repeated,,web+dotnet
+P02-A04-03,S08,No mention-count score,,web
+P02-A05-01,S08,Current-package priorities shown,,web
+P02-A06-01,S04,Payment replay yields one employment,,web+dotnet
+P02-A06-02,S04,Stale plan digest refused,,web+dotnet
+P02-A06-04,S04,No duplicate charge,,web+dotnet
+P02-A06-05,S04,No implicit approval,,web+dotnet
+P03-A01-02,S10,Current version shown,,web
+P03-A01-03,S10,Acceptance alone does not publish,,web
+D03-03,S04,Hire during induction,,web+dotnet
+D03-04,S04,Hire after induction,,web+dotnet
+D03-05,S04,No repeat of confirmed induction,,web+dotnet
+D04-01,S08,Profiling establishes goals,,web
+D04-02,S08,Profiling identifies opportunities,,web
+D07-04,S07,Processing state,"While a contribution is pending the board shows a processing state, with an equivalent in words when motion is reduced.",web
+D07-06,S07,Graceful fit,"After acceptance the tile settles into its exact slot (graceful fit), with an equivalent in words when motion is reduced.",web
+J02-02,S07,Evidence evaluated,,web
+J03-01,S04,Authoritative quote accepted,,web+dotnet
+J03-02,S04,Billing confirms employment,,web+dotnet
+J03-03,S04,Progress retained,,web+dotnet
+J03-04,S04,No repeat,After a hire a confirmed induction is not repeated: confirmed tiles and carried confirmed facts are not asked again.,web+dotnet
+J04-01,S08,Recommendation evidenced,,web
+J04-02,S04,Contract accepted separately,"The employment contract is accepted by an explicit separate act, never implied by profiling, a recommendation or a payment.",web+dotnet
+J04-03,S04,Provenance retained,,web+dotnet
+J04-04,S04,No automatic plan approval,,web+dotnet
+J06-04,S10,Separate scope act,,web
+BP04-02,S09,Direction exposes palette,,web
+BP04-03,S09,Direction exposes narrative,,web
+BP04-04,S09,Direction exposes tone,,web
+BP04-05,S09,Direction exposes objective,,web
+BP04-07,S09,Calendar week view,,web
+BP04-08,S09,Calendar platform view,,web
+BP04-09,S09,Calendar storyboard view,,web
+BP05-05,S07,Enlightenment follows accepted evidence,,web
+BP05-06,S07,Tile lands in exact slot,,web
+BP05-07,S07,Celebration follows accepted change,,web
+R01-02,S04,Progress retained,,web+dotnet
+R01-03,S04,Facts retained,,web+dotnet
+R01-04,S04,Profile retained across channels,,web+dotnet
+R04-02,S07,Clarification does not complete,,web
+R06-01,S10,Actual version reviewed,,web
+BP04-10-b,S09,Actual caption/copy is shown for review,,web

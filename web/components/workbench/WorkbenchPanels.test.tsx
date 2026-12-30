@@ -1,3 +1,4 @@
+// covers P06-04 (top-up is offered only where the service says it is available)
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C6-05
 // Constitutional basis: C-001, C-042, C-059, C-063, ADR-051
 

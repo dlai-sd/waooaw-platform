@@ -47,6 +47,7 @@ public sealed class QuietHoursCheckTests
     [InlineData(22, 0, 10, 10)]
     [InlineData(9, 0, 9, 10)]
     [InlineData(21, 0, 10, 10)]
+    // covers ADD-26: a proactive (marketing) message outside the quiet-time window is moved to the next window start
     public async Task AMarketingMessageOutsideTheWindowMovesToTheNextWindowStart(
         int hour,
         int minute,

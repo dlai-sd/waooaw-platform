@@ -51,6 +51,10 @@ public static class TrialEndHireRegistration
         services.AddScoped<HireStartService>();
         services.AddScoped<HirePaidSignal>();
         services.AddScoped<HireGoalConfirmationService>();
+        services.TryAddScoped<IStoredDeclarationReader, EfStoredDeclarationReader>();
+        services.TryAddScoped<IHiredPackageSource, BillingCurrentPackageSource>();
+        services.AddScoped<TrialHireContinuityService>();
+        services.AddScoped<PackageFitService>();
         services.AddScoped<TrialAdmissionGate>();
         services.AddScoped<TrialQueueService>();
         services.AddScoped<TrialEconomicsService>();

@@ -59,7 +59,13 @@ public sealed class WorkbenchWhatsAppResponder(
                 ct
             );
             var view = await projection.BuildAsync(context, WhatsApp, ct);
-            var handoff = await handoffs.CreateAsync(context, "WEB_WORKBENCH", null, ct);
+            // The progress reply reports the current plan, so the fallback link opens the plan; no plan keeps the link generic.
+            var handoff = await handoffs.CreateAsync(
+                context,
+                "WEB_WORKBENCH",
+                view.CurrentPlanVersion is null ? null : "plan",
+                ct
+            );
             return ExperienceWhatsAppRenderer.Render(
                 view.Blocks,
                 handoffs.UrlFor(handoff, relationshipId)

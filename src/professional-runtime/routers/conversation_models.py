@@ -311,11 +311,16 @@ class StartExecutionRequestV1(AliasModel):
     held_skills_unavailable: bool | None = Field(default=None, alias="heldSkillsUnavailable")
     held_skills_at: str | None = Field(default=None, alias="heldSkillsAt")
     held_skills_max_age_seconds: int | None = Field(default=None, alias="heldSkillsMaxAgeSeconds", ge=1)
+    # WC-232: what the platform already holds for each admitted skill of the relationship (authority state, the skill's own constitutional actions, exclusions). Optional.
+    skill_authority: list[dict[str, Any]] | None = Field(default=None, alias="skillAuthority")
 
     @model_serializer(mode="wrap")
     def serialize_request(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         # An absent reservation, binding or snapshot leaves the canonical form, so a request without them keeps the digest it always had.
         result = cast(dict[str, Any], handler(self))
+        if self.skill_authority is None:
+            result.pop("skillAuthority", None)
+            result.pop("skill_authority", None)
         if self.reasoning_reservation is None:
             result.pop("reasoningReservation", None)
             result.pop("reasoning_reservation", None)

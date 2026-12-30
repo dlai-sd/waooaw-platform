@@ -126,6 +126,7 @@ def test_anything_business_platform_did_not_sign_or_beyond_reading_and_proposing
     assert code(**resolved) == expected
 
 
+# covers R07-02: no-action is concluded only when nothing was produced
 def test_conclusion_is_no_action_only_when_nothing_was_produced() -> None:
     empty = SimpleNamespace(result=SimpleNamespace(proposals=[], escalations=[], owner_lines=[]), turn_records=[])
     assert module.conclusion_of(empty) == "NO_ACTION_REQUIRED"
@@ -241,6 +242,7 @@ def test_the_shared_fixture_the_business_platform_sends_is_accepted_by_the_runti
     assert module.validation_code(request, uuid.UUID(raw["mandate"]["relationshipId"]), later) is None
 
 
+# covers M05-A04-02, M05-A04-04, P04-A01-02: a revoked standing turn registers no further proposal
 def test_the_fence_stops_proposal_registration_for_a_revoked_turn_and_never_touches_other_turns() -> None:
     import asyncio
 
@@ -267,6 +269,7 @@ def test_the_fence_stops_proposal_registration_for_a_revoked_turn_and_never_touc
     assert Gateway.calls == 1
 
 
+# covers M05-A04-03: a cancel (stop) arriving mid-turn fences the turn's effects
 def test_a_cancel_that_arrives_while_the_loop_runs_fences_its_effects(monkeypatch: pytest.MonkeyPatch) -> None:
     from intelligence import standing_fence
 
@@ -305,6 +308,7 @@ def _gateway(handler: Any) -> Any:
     )
 
 
+# covers M05-A01-03: an autonomous turn declares its outcome durably by naming its dispatch on each artifact
 def test_an_autonomous_turn_names_its_dispatch_on_each_artifact_and_other_turns_do_not() -> None:
     import asyncio
 

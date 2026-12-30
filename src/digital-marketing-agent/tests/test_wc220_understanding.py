@@ -230,6 +230,18 @@ def test_t9_04_the_fallback_reader_gives_the_pointed_piece_the_words_and_still_p
     assert shaped["recent"]["landed"] == ["fee", "ig"]
 
 
+# covers M02-A02-01, M06-A04-01-b: the same words land on the same piece whether the owner pointed at its tile or just said them, and no other piece moves
+def test_a_natural_contribution_updates_the_same_piece_as_the_tile_directed_one_and_no_other() -> None:
+    natural = states_of(turn(FEE_EN))
+    directed = states_of(turn(FEE_EN, pointed="fee"))
+
+    assert natural["fee"] == directed["fee"]
+    assert natural["fee"]["state"] == "CONFIRMED"
+    for states in (natural, directed):
+        assert [key for key, piece in states.items() if piece["state"] == "CONFIRMED"] == ["fee"]
+        assert [key for key, piece in states.items() if piece["value"] is not None] == ["fee"]
+
+
 # T9-05
 @pytest.mark.parametrize("message", [FEE_EN, FEE_HI, FEE_MR])
 def test_t9_05_english_hindi_and_marathi_place_the_same_amount(message: str) -> None:
