@@ -165,6 +165,11 @@ consume it (for example the two WC-232 switches to the feature-settings Terrafor
 the gates mapped to that key, a **key with no mapping selects everything**, an added or removed key is treated as a change to every consumer of its parent, and a test requires every key present in every settings file to be mapped
 or explicitly marked unknown. Key mappings are derived from the real readers, never from names. A file that cannot be parsed, or a diff that touches the structure (not only values), broadens.
 
+**Implemented (30 December 2026; evidence `validation/evidence/wc233/impact-classification-results.md`).** An explicit `config_dependencies` contract in the catalog (readers with roles and `validated_by`, keys that select
+**gates only**, never components), a lightweight `quality:settings` gate (schema and propagation, 8.2 s end to end locally) and a lightweight `quality:state` gate (derived-document currency and governance, a strict subset of
+`quality:scripts`, which keeps everything), hosted jobs for both, and the previously unwired settings, fast-path, policy and WC-233 tests wired. PR #771: 43 gates and 7 image builds became 7 gates and 0 builds. Unknown impact, malformed or
+incomparable configuration, undeclared readers and shared dependencies still broaden everything.
+
 Fold Code Quality's PR jobs into the one plan and one runner resolution of `ci.yaml`, preserving job names and the no-run-on-`main` behaviour (N05). `code-quality.yaml` shrinks to the weekly full run and reuses the same plan. Plan and static preflight run in parallel; runner supply is limited to the runners the plan names. A single aggregator job reports the required status; a legitimately inapplicable path still reports (no stranded required check). Concurrency cancellation stays. Exit: AC13, AC15. Not switched until D2 gives the required check names.
 
 ### S05 Fingerprints, trusted candidate, exact-digest scan, attestation, promotion (P0, WP3)

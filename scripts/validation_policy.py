@@ -10,8 +10,9 @@ import json
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
 
@@ -21,6 +22,68 @@ SELECTION_SCHEMA = "waooaw.change-impact/v1"
 
 def _matches(path: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)
+
+
+def _leaf_paths(value: object, prefix: str = "") -> list[tuple[str, object]]:
+    """Dotted paths of every leaf of a JSON document. A list, a scalar and an empty object are leaves (a list is compared whole)."""
+    if isinstance(value, dict) and value:
+        leaves: list[tuple[str, object]] = []
+        for key in sorted(value):
+            leaves.extend(_leaf_paths(value[key], f"{prefix}.{key}" if prefix else str(key)))
+        return leaves
+    return [(prefix, value)]
+
+
+def _git_blob(revision: str, path: str) -> str | None:
+    git = shutil.which("git")
+    if git is None or not revision:
+        return None
+    completed = subprocess.run(  # noqa: S603
+        [git, "show", f"{revision}:{path}"], check=False, capture_output=True, text=True
+    )
+    return completed.stdout if completed.returncode == 0 else None
+
+
+def changed_config_keys(
+    path: str,
+    base_sha: str,
+    head_sha: str,
+    read_blob: Callable[[str, str], str | None] = _git_blob,
+) -> set[str] | None:
+    """Dotted key paths whose value differs between base and head, or None when they cannot be compared (the caller broadens).
+
+    A key present on one side only counts as changed. A new file counts every key as changed. A deleted, unreadable or
+    non-object file returns None: key-level selection is only ever a narrowing of a comparison that succeeded.
+    """
+    if not base_sha or not head_sha:
+        return None
+    head_text = read_blob(head_sha, path)
+    if head_text is None:
+        return None
+    base_text = read_blob(base_sha, path)
+    try:
+        head_document = json.loads(head_text)
+        base_document = {} if base_text is None else json.loads(base_text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(head_document, dict) or not isinstance(base_document, dict):
+        return None
+    head = dict(_leaf_paths(head_document))
+    base = dict(_leaf_paths(base_document)) if base_document else {}
+
+    def signature(value: object) -> str:
+        # Strict, order-independent, type-aware: true is not 1, 1 is not 1.0, and a list is compared whole.
+        return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+    return {
+        key for key in set(head) | set(base) if key not in head or key not in base or signature(head[key]) != signature(base[key])
+    }
+
+
+def _config_owner(keys: dict[str, object], key: str) -> str | None:
+    """The most specific declared key that is the changed key or one of its ancestors."""
+    candidates = [declared for declared in keys if key == declared or key.startswith(f"{declared}.")]
+    return max(candidates, key=len) if candidates else None
 
 
 def _cycles(components: dict[str, dict[str, object]]) -> list[str]:
@@ -81,6 +144,18 @@ def validate_policy(policy: dict[str, object]) -> list[str]:
             for scope in scoped_paths.values():
                 if isinstance(scope, dict):
                     referenced.update(scope.get("gates", []))
+        config_dependencies = policy.get("config_dependencies", {})
+        if isinstance(config_dependencies, dict):
+            for definition in config_dependencies.values():
+                if not isinstance(definition, dict):
+                    continue
+                referenced.update(gate for gate in definition.get("gates", []) if isinstance(gate, str))
+                for mapping in (definition.get("keys") or {}).values():
+                    if isinstance(mapping, dict):
+                        referenced.update(gate for gate in mapping.get("gates", []) if isinstance(gate, str))
+                for reader in (definition.get("readers") or {}).values():
+                    if isinstance(reader, dict):
+                        referenced.update(gate for gate in reader.get("validated_by", []) if isinstance(gate, str))
         for gate_id in sorted(referenced):
             gate = gates.get(gate_id)
             if not isinstance(gate, dict):
@@ -104,6 +179,34 @@ def validate_policy(policy: dict[str, object]) -> list[str]:
             inputs = precheck.get("inputs")
             if not isinstance(inputs, list) or not inputs or not all(isinstance(item, str) and item for item in inputs):
                 violations.append(f"PRECHECK_INPUTS_MISSING: {precheck_id}")
+    config_dependencies = policy.get("config_dependencies", {})
+    if not isinstance(config_dependencies, dict):
+        violations.append("CONFIG_DEPENDENCIES_INVALID")
+    else:
+        reader_roles = {"runtime", "behaviour", "propagation", "schema", "mention"}
+        for config_id, definition in config_dependencies.items():
+            if (
+                not isinstance(definition, dict)
+                or not isinstance(definition.get("paths"), list)
+                or not definition["paths"]
+                or not isinstance(definition.get("gates"), list)
+                or not definition["gates"]
+                or not isinstance(definition.get("keys"), dict)
+                or not isinstance(definition.get("readers"), dict)
+            ):
+                violations.append(f"CONFIG_DEPENDENCY_INVALID: {config_id}")
+                continue
+            for key, mapping in definition["keys"].items():
+                if not isinstance(mapping, dict):
+                    violations.append(f"CONFIG_KEY_INVALID: {config_id}: {key}")
+                elif "components" in mapping:
+                    # Build impact is never inferred from configuration: a key selects gates, not components (and so no image build).
+                    violations.append(f"CONFIG_KEY_COMPONENTS_NOT_ALLOWED: {config_id}: {key}")
+            for reader, detail in definition["readers"].items():
+                if not isinstance(detail, dict) or detail.get("role") not in reader_roles:
+                    violations.append(f"CONFIG_READER_INVALID: {config_id}: {reader}")
+                elif detail["role"] in {"behaviour", "propagation", "schema"} and not detail.get("validated_by"):
+                    violations.append(f"CONFIG_READER_UNVALIDATED: {config_id}: {reader}")
     scoped_paths = policy.get("scoped_paths", {})
     if not isinstance(scoped_paths, dict):
         violations.append("SCOPED_PATHS_INVALID")
@@ -147,6 +250,7 @@ def classify_paths(
     boundary: Literal["story", "milestone"] = "milestone",
     gate_trust: dict[str, dict[str, bool]] | None = None,
     parser_agreement: bool = True,
+    read_blob: Callable[[str, str], str | None] = _git_blob,
 ) -> dict[str, object]:
     if boundary not in {"story", "milestone"}:
         raise ValueError(f"unsupported selection boundary: {boundary}")
@@ -169,10 +273,46 @@ def classify_paths(
     global_patterns = policy.get("global_triggers", [])
     scoped_paths = policy.get("scoped_paths", {})
     documentation_patterns = policy.get("documentation_only", [])
+    config_value = policy.get("config_dependencies", {})
+    config_policies: dict[str, dict[str, Any]] = (
+        {identifier: item for identifier, item in config_value.items() if isinstance(item, dict)}
+        if isinstance(config_value, dict)
+        else {}
+    )
     for path in changed_paths:
         if isinstance(global_patterns, list) and _matches(path, global_patterns):
             force_full = True
             reasons.append(f"global trigger: {path}")
+            continue
+        config_id = next(
+            (
+                identifier
+                for identifier, definition in config_policies.items()
+                if isinstance(definition.get("paths"), list) and _matches(path, definition["paths"])
+            ),
+            None,
+        )
+        if config_id is not None:
+            definition = config_policies[config_id]
+            directly_selected_gates.update(gate for gate in definition.get("gates", []) if isinstance(gate, str))
+            changed_keys = changed_config_keys(path, base_sha, head_sha, read_blob)
+            if changed_keys is None:
+                force_full = True
+                reasons.append(f"config file not comparable: {path}")
+                continue
+            declared = definition.get("keys", {})
+            for key in sorted(changed_keys):
+                owner = _config_owner(declared, key) if isinstance(declared, dict) else None
+                if owner is None:
+                    force_full = True
+                    reasons.append(f"unmapped config key: {path}: {key}")
+                    continue
+                mapping = declared[owner] if isinstance(declared[owner], dict) else {}
+                directly_selected_gates.update(gate for gate in mapping.get("gates", []) if isinstance(gate, str))
+                selected.update(component for component in mapping.get("components", []) if isinstance(component, str))
+                reasons.append(f"config key owner {config_id}: {path}: {key}")
+            if not changed_keys:
+                reasons.append(f"config file content unchanged: {path}")
             continue
         scopes = (
             [

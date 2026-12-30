@@ -40,13 +40,23 @@ def test_documentation_and_checkpoint_paths_select_only_always_on_gates() -> Non
         "work-contracts/WC-121-demo-whatsapp-provider-enablement-work-component.md",
         "reviews/R-999-author-review.md",
         "blockers/CB-999-example.md",
-        "constitution/PROJECT_STATE.md",
     ):
         result = classify_paths(policy, [path])
         assert result["authoritative"] is True
         assert result["full"] is False
         assert result["selected_components"] == []
         assert set(result["selected_gates"]) == set(policy["always_on_gates"])
+
+
+def test_derived_state_documents_select_the_state_gate_in_addition_to_the_always_on_gates() -> None:
+    # WC-233 S04: constitution/PROJECT_STATE.md is derived state, checked for currency, not documentation by filename.
+    policy = load_policy()
+
+    result = classify_paths(policy, ["constitution/PROJECT_STATE.md"])
+
+    assert result["full"] is False
+    assert result["selected_components"] == []
+    assert set(result["selected_gates"]) == set(policy["always_on_gates"]) | {"quality:state"}
 
 
 def test_story_scope_stays_direct_while_milestone_includes_reverse_dependencies() -> None:
@@ -153,6 +163,7 @@ def test_deployment_workflow_change_selects_release_without_service_builds() -> 
         "authorization-tier-check",
         "constitutional-commit-gate",
         "quality:commitlint",
+        "quality:settings",
         "release-qualification",
         "secrets",
     ]
@@ -210,6 +221,7 @@ def test_local_prechecks_are_scoped_independently_from_full_hosted_inventory() -
         "dotnet_quality_business_platform",
         "gitleaks",
         "release_qualification",
+        "scripts_quality",
         "test_web",
         "typescript_dependency_scan",
         "typescript_quality",

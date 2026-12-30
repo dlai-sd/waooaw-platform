@@ -151,6 +151,32 @@ jobs:
           gate-id: quality:sql
           token: ${{ secrets.GITHUB_TOKEN }}
 
+  # ─── Derived state and governance: currency, process control, governance tests (WC-233 S04) ─────────
+  state-quality:
+    name: State — derived documents and governance (quality:state)
+    runs-on: ubuntu-latest
+    needs: [runner-supply, validation-plan]
+    if: contains(fromJSON(needs.validation-plan.outputs.execution_gates), 'quality:state')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-validation-gate
+        with:
+          gate-id: quality:state
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  # ─── Settings contract: schema and propagation of platform settings (WC-233 S04) ─────────
+  settings-quality:
+    name: Settings — contract (quality:settings)
+    runs-on: ubuntu-latest
+    needs: [runner-supply, validation-plan]
+    if: contains(fromJSON(needs.validation-plan.outputs.execution_gates), 'quality:settings')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-validation-gate
+        with:
+          gate-id: quality:settings
+          token: ${{ secrets.GITHUB_TOKEN }}
+
   # ─── Proto: buf lint + format ────────────────────────────────────────────
   proto-quality:
     name: Proto — buf lint + breaking
@@ -271,6 +297,8 @@ jobs:
       - scripts-quality
       - typescript-quality
       - sql-quality
+      - settings-quality
+      - state-quality
       - proto-quality
       - observability-security
       - traceability-scan
@@ -284,7 +312,7 @@ jobs:
           expected-gates: >-
             ["quality:commitlint","quality:dotnet:constitutional-engine","quality:dotnet:business-platform",
             "quality:python:professional-runtime","quality:python:ai-runtime","quality:scripts",
-            "quality:typescript","quality:sql","quality:proto","quality:observability",
+            "quality:typescript","quality:sql","quality:settings","quality:state","quality:proto","quality:observability",
             "quality:traceability","quality:constitutional-naming"]
           token: ${{ secrets.GITHUB_TOKEN }}
           artifact-name: wc109-shadow-code-quality-${{ github.run_id }}

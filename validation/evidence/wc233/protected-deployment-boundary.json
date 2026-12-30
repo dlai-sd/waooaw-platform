@@ -1,5 +1,5 @@
 {
-  "base_sha": "8a9d68206c9a29d849ede418a5bfd5e97eb71b65",
+  "base_sha": "680062abf19b821425883681a921a8d04e6f48cc",
   "deploy_yaml_sha256": "34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d",
   "entries": {
     ".github/workflows/application-lifecycle.yaml": {
@@ -20,7 +20,7 @@
     },
     "infrastructure": {
       "files": 370,
-      "sha256": "0b432e9fa4736b4b7dbd562d5a58a06ce2a1d7152d8158e0607fc4c2b9620b9d"
+      "sha256": "178923b37c8c04b1dcf67603766d12520e3d0239519caf56fbd61f9c8643ae78"
     },
     "scripts/goal006_*": {
       "files": 43,

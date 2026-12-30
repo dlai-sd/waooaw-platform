@@ -79,6 +79,39 @@
       }
     },
     "documentation_only": {"type": "array", "items": {"type": "string"}},
+    "config_dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["paths", "gates", "readers", "keys"],
+        "properties": {
+          "paths": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "gates": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "readers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["role"],
+              "properties": {
+                "role": {"enum": ["runtime", "behaviour", "propagation", "schema", "mention"]},
+                "validated_by": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+                "note": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "keys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {"gates": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}},
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "enforced_activation": {"type": "object"},
     "prechecks": {
       "type": "object",

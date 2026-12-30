@@ -70,14 +70,22 @@ commands:
   wc123-session-readiness: {shell: "pytest tests/pipeline/test_wc123_session_readiness.py tests/pipeline/test_wc124_db_provisioner.py tests/pipeline/test_wc143_database_chain_record.py tests/pipeline/test_wc177_database_update.py tests/identity-foundation/test_identity_artifacts.py -q"}
   wc123-session-contract: {shell: "sh scripts/validation_control/run_wc123_session_contract.sh"}
   wc136-experience-contract: {shell: "pytest tests/contract/test_wc136_experience_contract.py tests/contract/test_wc136_generated_clients.py tests/contract/test_wc136_dma_experience_scenarios.py tests/contract/test_wc174_modes_and_boundaries.py tests/contract/test_wc174_two_image_conformance.py -q"}
-  quality-scripts: {shell: "ruff check scripts/ --config pyproject.toml && ruff format --check scripts/ && python scripts/acceptance_static_gates.py check --base-ref origin/main && pytest tests/pipeline/test_acceptance_static_gates.py tests/pipeline/test_acceptance_infrastructure.py -q && python scripts/ai_resource_governance.py --repository /workspace && pytest tests/scripts/test_ai_resource_governance.py -q && pytest tests/validation_control/test_unified_execution_contract.py tests/validation_control/test_wc104_rollback.py tests/validation_control/test_runner_contracts.py tests/validation_control/test_runner_supply.py tests/validation_control/test_catalog_contract.py tests/validation_control/test_gate_equivalence.py tests/validation_control/test_qualification_change_scope.py -q && pytest tests/validation_control/test_pilot.py tests/validation_control/test_wc109_value_pilot.py -q && pytest tests/pipeline/test_goal006_runner_bootstrap.py tests/pipeline/test_goal006_runner_image_workflow.py tests/pipeline/test_wc132_demo_reset_recovery.py tests/pipeline/test_goal006_deployment_inputs.py tests/pipeline/test_wc091_environment_readiness.py tests/pipeline/test_wc120_whatsapp_activation.py tests/pipeline/test_wc133_whatsapp_operations.py tests/pipeline/test_goal006_demo_revision_cleanup.py tests/pipeline/test_wc134_dispatch_rollout.py tests/pipeline/test_private_listener_startup_guard.py tests/pipeline/test_roadmap_single_source.py tests/pipeline/test_wc168_catalog_read.py tests/pipeline/test_wc168_blocked_outbox_read.py tests/pipeline/test_wc168_temporal_drain_wait.py -q && pytest tests/visitor_simulation -q && pytest tests/professional_evaluation -q && pytest tests/blast_radius -q && python scripts/professional_evaluation/qualify.py --candidate \"$(git rev-parse HEAD)\" --out test-results/professional-qualification --matrix-only && python scripts/sync_platform_state.py --check && python scripts/verify_process_control.py --check && pytest tests/platform/test_platform_state_sync.py tests/platform/test_platform_state_derivation.py tests/pipeline/test_process_control_verifier.py tests/pipeline/test_platform_it_process_intake.py -q && pytest tests/pipeline/test_prepare_pr_body.py -k platform_state -q && pytest tests/pipeline/test_pre_push_binding_hook.py -q && python scripts/seed-prompts.py --dry-run"}
+  quality-scripts: {shell: "ruff check scripts/ --config pyproject.toml && ruff format --check scripts/ && python scripts/acceptance_static_gates.py check --base-ref origin/main && pytest tests/pipeline/test_acceptance_static_gates.py tests/pipeline/test_acceptance_infrastructure.py -q && python scripts/ai_resource_governance.py --repository /workspace && pytest tests/scripts/test_ai_resource_governance.py -q && pytest tests/validation_control/test_unified_execution_contract.py tests/validation_control/test_wc104_rollback.py tests/validation_control/test_runner_contracts.py tests/validation_control/test_runner_supply.py tests/validation_control/test_catalog_contract.py tests/validation_control/test_gate_equivalence.py tests/validation_control/test_qualification_change_scope.py -q && pytest tests/validation_control/test_pilot.py tests/validation_control/test_wc109_value_pilot.py -q && pytest tests/pipeline/test_goal006_runner_bootstrap.py tests/pipeline/test_goal006_runner_image_workflow.py tests/pipeline/test_wc132_demo_reset_recovery.py tests/pipeline/test_goal006_deployment_inputs.py tests/pipeline/test_wc091_environment_readiness.py tests/pipeline/test_wc120_whatsapp_activation.py tests/pipeline/test_wc133_whatsapp_operations.py tests/pipeline/test_goal006_demo_revision_cleanup.py tests/pipeline/test_wc134_dispatch_rollout.py tests/pipeline/test_private_listener_startup_guard.py tests/pipeline/test_roadmap_single_source.py tests/pipeline/test_wc168_catalog_read.py tests/pipeline/test_wc168_blocked_outbox_read.py tests/pipeline/test_wc168_temporal_drain_wait.py -q && pytest tests/visitor_simulation -q && pytest tests/professional_evaluation -q && pytest tests/blast_radius -q && python scripts/professional_evaluation/qualify.py --candidate \"$(git rev-parse HEAD)\" --out test-results/professional-qualification --matrix-only && python scripts/sync_platform_state.py --check && python scripts/verify_process_control.py --check && pytest tests/platform/test_platform_state_sync.py tests/platform/test_platform_state_derivation.py tests/pipeline/test_process_control_verifier.py tests/pipeline/test_platform_it_process_intake.py -q && pytest tests/pipeline/test_prepare_pr_body.py -k platform_state -q && pytest tests/pipeline/test_pre_push_binding_hook.py -q && pytest tests/pipeline/test_wc233_deploy_interface.py tests/pipeline/test_wc233_protected_boundary.py tests/pipeline/test_wc233_ci_metrics.py tests/pipeline/test_wc233_staged_candidate.py tests/pipeline/test_wc233_runner_capacity.py tests/pipeline/test_wc233_impact_classification.py tests/pipeline/test_validation_policy.py tests/pipeline/test_ci_validation_efficiency.py -q && python scripts/seed-prompts.py --dry-run"}
   quality-commitlint: {shell: "sh scripts/validation_control/run_commitlint_quality_gate.sh"}
   quality-dotnet-constitutional-engine: {shell: "sh scripts/validation_control/run_dotnet_quality_gate.sh src/constitutional-engine constitutional-engine"}
   quality-dotnet-business-platform: {shell: "sh scripts/validation_control/run_dotnet_quality_gate.sh src/business-platform business-platform"}
   quality-python-professional-runtime: {shell: "sh scripts/validation_control/run_python_quality_gate.sh src/professional-runtime /workspace/src/professional-runtime"}
   quality-python-ai-runtime: {shell: "sh scripts/validation_control/run_python_quality_gate.sh src/ai-runtime /workspace/src/ai-runtime:/workspace/src/trust-layer"}
   quality-typescript: {shell: "sh scripts/validation_control/run_typescript_quality_gate.sh"}
+  # WC-233 S04: the lightweight derived-state and governance gate. Currency of every derived surface (sync --check regenerates and compares), process control,
+  # the AI resource governance check and the tests that read the derived documents. quality:scripts keeps all of these as well (nothing is removed from it),
+  # so selecting only this gate for a derived-document change loses no check that the document could affect; it omits only Python lint, type checks, the
+  # professional evaluation suite and the other script tests, none of which read a derived document.
+  quality-state: {shell: "python scripts/ai_resource_governance.py --repository /workspace && pytest tests/scripts/test_ai_resource_governance.py tests/scripts/test_constitutional_fast_path.py -q && python scripts/sync_platform_state.py --check && python scripts/verify_process_control.py --check && pytest tests/platform/test_platform_state_sync.py tests/platform/test_platform_state_derivation.py tests/pipeline/test_process_control_verifier.py tests/pipeline/test_platform_it_process_intake.py -q && pytest tests/pipeline/test_prepare_pr_body.py -k platform_state -q"}
   quality-sql: {shell: "sqlfluff lint infrastructure/postgres/init/ --config .sqlfluff --format github-annotation --annotation-level warning || true"}
+  # WC-233 S04: the settings-contract gate. Schema and propagation of platform settings (and the readiness reader), seconds not minutes. It is not
+  # consumer behavioural qualification: keys read by a behavioural consumer select that consumer's gate directly (config_dependencies).
+  quality-settings: {shell: "pytest tests/pipeline/test_goal006_deployment_inputs.py tests/pipeline/test_wc212_dma_settings.py tests/pipeline/test_wc213_approval_window_setting.py tests/pipeline/test_wc218_media_infrastructure.py tests/pipeline/test_wc225_employed_settings.py tests/pipeline/test_wc232_experience_switches.py tests/professional_evaluation/test_wc225_readiness.py -q"}
   quality-proto: {shell: "sh scripts/validation_control/run_proto_quality_gate.sh"}
   quality-observability: {shell: "sh scripts/validation_control/run_observability_quality_gate.sh"}
   quality-traceability: {shell: "sh scripts/validation_control/run_traceability_quality_gate.sh"}
@@ -176,6 +184,8 @@ gates:
   quality:python:ai-runtime: {<<: *python_static, gate_id: "quality:python:ai-runtime", command_id: quality-python-ai-runtime, global_trigger: true}
   quality:typescript: {<<: *python_static, gate_id: "quality:typescript", runner_id: typescript, command_id: quality-typescript, resources: *typescript_resources, global_trigger: true}
   quality:sql: {<<: *python_static, gate_id: "quality:sql", command_id: quality-sql, global_trigger: true}
+  quality:settings: {<<: *python_static, gate_id: "quality:settings", command_id: quality-settings, evidence_class: contract, global_trigger: true}
+  quality:state: {<<: *python_static, gate_id: "quality:state", command_id: quality-state, evidence_class: contract, global_trigger: true}
   quality:proto: {<<: *python_static, gate_id: "quality:proto", command_id: quality-proto, global_trigger: true}
   quality:observability: {<<: *python_static, gate_id: "quality:observability", command_id: quality-observability, evidence_class: security, global_trigger: true}
   quality:traceability: {<<: *python_static, gate_id: "quality:traceability", command_id: quality-traceability, evidence_class: contract, global_trigger: true}
@@ -222,6 +232,8 @@ full_gates:
   - quality:python:ai-runtime
   - quality:typescript
   - quality:sql
+  - quality:settings
+  - quality:state
   - quality:proto
   - quality:observability
   - quality:traceability
@@ -374,7 +386,17 @@ scoped_paths:
       - .github/workflows/private-runner-infrastructure.yaml
       - .github/workflows/workload-lease-reconciliation.yaml
       - tests/pipeline/test_goal006_*.py
-    gates: [release-qualification]
+    gates: [release-qualification, quality:settings]
+  settings-contract-tests:
+    # WC-233 S04: the settings tests that no gate ran before. Editing one is validated by the settings gate that runs it, not by the whole platform.
+    # test_goal006_deployment_inputs.py is owned by deployment-workflows above (a path may have one owner) and that scope now also selects quality:settings.
+    paths:
+      - tests/pipeline/test_wc212_dma_settings.py
+      - tests/pipeline/test_wc213_approval_window_setting.py
+      - tests/pipeline/test_wc218_media_infrastructure.py
+      - tests/pipeline/test_wc225_employed_settings.py
+      - tests/pipeline/test_wc232_experience_switches.py
+    gates: [quality:settings]
   web-session-store:
     # Init-chain ownership/RLS changes (e.g. the WC-124 handoff) can break SECURITY DEFINER session writes.
     paths:
@@ -415,18 +437,86 @@ scoped_paths:
     paths:
       - architecture/reference/engineering-map/**
     gates: [quality:traceability]
+  derived-state-documents:
+    # WC-233 S04: every surface written by scripts/sync_platform_state.py and scripts/derive_platform_state.py. They are not harmless by filename: the
+    # derived values are checked for currency, and knowledge/index.md and ARCHITECTURE.md are read by the governance and fast-path tests. A change
+    # selects quality:state (currency, process control, governance, the tests that read these documents); it no longer selects the heavy
+    # quality:scripts, which still contains every one of those checks.
+    paths:
+      - README.md
+      - ARCHITECTURE.md
+      - SPRINT-REGISTRY.md
+      - knowledge/index.md
+      - constitution/AGENT-ENTRY.md
+      - constitution/PROJECT_STATE.md
+      - architecture/reference/work-contract-delivery-ledger.yaml
+    gates: [quality:state]
+# WC-233 S04: key-level dependencies of structured configuration, an explicit reviewable contract. Three kinds of validation are kept apart:
+#   schema       the file has the expected shape and values are in range         -> every change runs the settings gate
+#   propagation  the values reach the deployment inputs and Terraform variables  -> every change runs the settings gate
+#   behaviour    a consumer behaves correctly under the value                    -> the consumer's own gate, selected directly
+# The settings gate (quality:settings) is schema and propagation only; it is not a substitute for behavioural qualification, which is why a
+# key read by a behavioural consumer lists that consumer's gate. Build impact is separate again: selection here adds gates, never
+# components, so a settings change never rebuilds an image (no Dockerfile copies these files; they are applied at deploy time by the
+# protected deployment engine, which is outside the pull-request gates). Unknown stays conservative: a changed key with no entry, a file
+# that cannot be compared (missing base or head, malformed JSON, deleted file) and a reader that is not declared all broaden validation to
+# everything. Source scanning only discovers readers and detects drift (tests/pipeline/test_wc233_impact_classification.py); this
+# contract, not the scan, is what narrows selection.
+config_dependencies:
+  platform-settings:
+    paths:
+      - infrastructure/platform-settings/*.json
+    gates: [quality:settings]
+    readers:
+      .github/workflows/environment-deployment.yaml: {role: runtime, note: "protected deployment engine; applies the values at deploy time"}
+      infrastructure/terraform/phase2/environments/demo/foundation/main.tf: {role: runtime, note: "protected Terraform; documents the keys"}
+      scripts/professional_evaluation/readiness.py: {role: behaviour, validated_by: [quality:settings], note: "readiness checks read the employed switches; tests/professional_evaluation/test_wc225_readiness.py runs in quality:settings and the whole evaluation suite in quality:scripts"}
+      scripts/wc220_safe_fetch_caller_key.py: {role: mention, note: "text only: tells the Founder where to put a public key"}
+      tests/business-platform.Tests/AcceptanceSynthetic/SyntheticEffectsTests.cs: {role: behaviour, validated_by: [test-dotnet:business-platform]}
+      tests/pipeline/test_goal006_deployment_inputs.py: {role: propagation, validated_by: [quality:settings, quality:scripts, release-qualification]}
+      tests/pipeline/test_wc212_dma_settings.py: {role: schema, validated_by: [quality:settings]}
+      tests/pipeline/test_wc213_approval_window_setting.py: {role: schema, validated_by: [quality:settings]}
+      tests/pipeline/test_wc218_media_infrastructure.py: {role: schema, validated_by: [quality:settings]}
+      tests/pipeline/test_wc225_employed_settings.py: {role: schema, validated_by: [quality:settings]}
+      tests/pipeline/test_wc232_experience_switches.py: {role: propagation, validated_by: [quality:settings]}
+    keys:
+      # Behaviour: read by tests/business-platform.Tests/AcceptanceSynthetic/SyntheticEffectsTests.cs. Direct gate, no image build.
+      feature_settings.acceptance_synthetic_tenants_enabled:
+        gates: [test-dotnet:business-platform]
+      # Every other key: schema and propagation only. "behaviour: none declared" states that no consumer test reads the value, so the
+      # settings gate is the whole pre-merge validation; a consumer that starts reading a key must be added as a reader above.
+      feature_settings.employed_adapter_gateway_enabled: {}
+      feature_settings.employed_adapters: {}
+      feature_settings.offering_usage_estimate_enabled: {}
+      feature_settings.trial_model_pass_enabled: {}
+      feature_settings.trial_model: {}
+      feature_settings.workbench_enabled: {}
+      feature_settings.wallet_authority: {}
+      feature_settings.trial_identity_binding_mode: {}
+      feature_settings.whatsapp_stop_acknowledgement_enabled: {}
+      feature_settings.acceptance_synthetic_whatsapp_messages_per_minute: {}
+      feature_settings.employment_protocol_enabled: {}
+      feature_settings.employment_protocol_rollback_epoch: {}
+      feature_settings.web_conversation_enabled: {}
+      feature_settings.payment_confirmation_mode: {}
+      feature_settings.trial_planner_enabled: {}
+      feature_settings.trial_observation_enabled: {}
+      feature_settings.trial_spend_enabled: {}
+      feature_settings.trial_spend_cap_enabled: {}
+      feature_settings.trial_reader_timeout_seconds: {}
+      feature_settings.dma_skill_completion_enabled: {}
+      feature_settings.graph_api_version: {}
+      feature_settings.wc232_experience_enabled: {}
+      feature_settings.wc232_intent_first_enabled: {}
+      safe_fetch_worker.enabled: {}
+      platform_access.founders: {}
 documentation_only:
-  - README.md
   - CHANGELOG.md
   - docs/**
   - work-contracts/**
   - reviews/**
   - blockers/**
-  - constitution/PROJECT_STATE.md
   - ROADMAP.md
-  - SPRINT-REGISTRY.md
-  - constitution/AGENT-ENTRY.md
-  - architecture/reference/work-contract-delivery-ledger.yaml
   - architecture/reference/ai-native/agent-skills-export-index.v1.json
   - infrastructure/postgres/prepared/**
 prechecks:
