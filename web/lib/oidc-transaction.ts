@@ -51,7 +51,7 @@ export function normalizeOidcCallback(
           : callback.pathname,
     };
   if (
-    (callback.pathname === '/login' && intent !== 'LOGIN') ||
+    (callback.pathname === '/login' && intent !== 'LOGIN' && intent !== 'SYNTHETIC_LOGIN') ||
     (callback.pathname === '/register' && !['REGISTER', 'TRIAL', 'HIRE'].includes(intent)) ||
     !['/login', '/register'].includes(callback.pathname)
   )

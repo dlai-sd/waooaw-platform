@@ -86,6 +86,24 @@ describe('authentication views', () => {
     expect(screen.queryByRole('link', { name: 'Create account' })).not.toBeInTheDocument();
   });
 
+  it('offers the synthetic customer sign-in only in Demo', async () => {
+    const original = process.env.WAOOAW_ENVIRONMENT;
+    try {
+      process.env.WAOOAW_ENVIRONMENT = 'uat';
+      const { unmount } = render(await LoginView({ searchParams: Promise.resolve({}) }));
+      expect(screen.queryByRole('button', { name: /Synthetic Customer Sign-in/ })).not.toBeInTheDocument();
+      unmount();
+
+      process.env.WAOOAW_ENVIRONMENT = 'demo';
+      render(await LoginView({ searchParams: Promise.resolve({}) }));
+      expect(screen.getByRole('button', { name: /Synthetic Customer Sign-in/ })).toBeInTheDocument();
+      expect(screen.getByTestId('provider-commands')).toBeInTheDocument();
+    } finally {
+      if (original === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      else process.env.WAOOAW_ENVIRONMENT = original;
+    }
+  });
+
   it('preserves a safe protected target through registration', async () => {
     render(await LoginView({ searchParams: Promise.resolve({ returnTo: '/settings' }) }));
 

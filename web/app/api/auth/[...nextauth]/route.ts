@@ -10,6 +10,7 @@ import {
 } from '@/lib/oidc-transaction';
 import { logServerFailure } from '@/lib/server-diagnostics';
 import { sessionTokenFromRequest } from '@/lib/server-auth';
+import { runSyntheticOnly, syntheticIntent, syntheticSignInEnabled } from '@/lib/synthetic-sign-in';
 import { googleStepUpSearch, isStepUpStart, signedInWithGoogle } from '@/lib/step-up-start';
 import { type OidcTransactionEnvelope, consumeOidcTransaction, createOidcTransaction } from '@/lib/web-session-store';
 import NextAuth from 'next-auth';
@@ -125,7 +126,9 @@ async function authenticatedResponse(...args: Parameters<typeof handler>) {
     if (limited) return limited;
   }
   const initiation = isInitiation ? await initiationInput(request, applicationOrigin) : null;
-  if (isInitiation && !initiation)
+  const syntheticStartRefused =
+    initiation?.intent === syntheticIntent && (providerClass !== 'EMAIL' || !syntheticSignInEnabled());
+  if (isInitiation && (!initiation || syntheticStartRefused))
     return NextResponse.json(
       { code: 'IDENTITY_ACTION_DENIED' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
@@ -134,7 +137,8 @@ async function authenticatedResponse(...args: Parameters<typeof handler>) {
   if (isCallback && !transaction) return deniedCallback(applicationOrigin);
 
   const googleStepUp = isInitiation && providerClass === 'EMAIL' ? await googleStepUpRequest(request) : null;
-  const response = await handler(...((googleStepUp ? [googleStepUp, ...args.slice(1)] : args) as typeof args));
+  const invoke = () => handler(...((googleStepUp ? [googleStepUp, ...args.slice(1)] : args) as typeof args));
+  const response = await (transaction?.intent === syntheticIntent ? runSyntheticOnly(invoke) : invoke());
   if (isInitiation && initiation && providerClass) {
     const result = (await response
       .clone()

@@ -423,4 +423,83 @@ describe('NextAuth OIDC transaction boundary', () => {
     expect(response.headers.get('location')).toContain('/auth/error?error=OAuthCallback');
     expect(mockNextAuthHandler).not.toHaveBeenCalled();
   });
+
+  describe('synthetic customer sign-in', () => {
+    const originalEnvironment = process.env.WAOOAW_ENVIRONMENT;
+    const start = (provider: string) =>
+      POST(
+        new NextRequest(`https://app.example/api/auth/signin/${provider}`, {
+          method: 'POST',
+          body: new URLSearchParams({ callbackUrl: '/login?returnTo=/home', waooawIntent: 'SYNTHETIC_LOGIN' }),
+        })
+      );
+
+    afterEach(() => {
+      if (originalEnvironment === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      else process.env.WAOOAW_ENVIRONMENT = originalEnvironment;
+    });
+
+    it.each(['uat', 'production', undefined])('refuses to start outside Demo (%p)', async (environment) => {
+      if (environment === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      else process.env.WAOOAW_ENVIRONMENT = environment;
+
+      const response = await start('keycloak');
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual({ code: 'IDENTITY_ACTION_DENIED' });
+      expect(mockNextAuthHandler).not.toHaveBeenCalled();
+      expect(createOidcTransaction).not.toHaveBeenCalled();
+    });
+
+    it('refuses to start through a social provider even in Demo', async () => {
+      process.env.WAOOAW_ENVIRONMENT = 'demo';
+
+      expect((await start('keycloak-google')).status).toBe(400);
+      expect(mockNextAuthHandler).not.toHaveBeenCalled();
+    });
+
+    it('starts through the existing Keycloak provider in Demo and binds the synthetic intent', async () => {
+      process.env.WAOOAW_ENVIRONMENT = 'demo';
+      mockNextAuthHandler.mockResolvedValue(initiationResponse());
+
+      const response = await start('keycloak');
+
+      expect(response.status).toBe(200);
+      expect(createOidcTransaction).toHaveBeenCalledWith(
+        state,
+        expect.any(String),
+        'EMAIL',
+        expect.objectContaining({ intent: 'SYNTHETIC_LOGIN', callbackPath: '/login?returnTo=%2Fhome' })
+      );
+    });
+
+    it('runs the callback inside the synthetic-only scope', async () => {
+      process.env.WAOOAW_ENVIRONMENT = 'demo';
+      jest.mocked(consumeOidcTransaction).mockResolvedValue({
+        state,
+        providerClass: 'EMAIL',
+        intent: 'SYNTHETIC_LOGIN',
+        callbackPath: '/login?returnTo=%2Fhome',
+        protocolCookies,
+      });
+      const { syntheticSignInAllowed } = jest.requireActual('@/lib/synthetic-sign-in');
+      let admitted: boolean | undefined;
+      mockNextAuthHandler.mockImplementation(async () => {
+        admitted = syntheticSignInAllowed({ email: 'person@example.com', preferred_username: 'person' });
+        return Response.redirect('https://app.example/login', 303);
+      });
+      const cookie = [
+        '__Host-waooaw-oidc-browser=browser-binding',
+        ...Object.entries(protocolCookies).map(([name, value]) => `${name}=${value}`),
+      ].join('; ');
+
+      await GET(
+        new NextRequest(`https://app.example/api/auth/callback/keycloak?state=${state}&code=opaque`, {
+          headers: { cookie },
+        })
+      );
+
+      expect(admitted).toBe(false);
+    });
+  });
 });

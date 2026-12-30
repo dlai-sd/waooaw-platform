@@ -13,6 +13,7 @@ import {
   revokeSession,
 } from '@/lib/web-session-store';
 import { logServerFailure } from '@/lib/server-diagnostics';
+import { syntheticSignInAllowed } from '@/lib/synthetic-sign-in';
 import { isApprovedShadowSubject, serverSessionMode } from '@/lib/server-session-mode';
 
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Authentication Boundaries
@@ -353,6 +354,11 @@ export const authOptions: NextAuthOptions = {
       }
     : {}),
   callbacks: {
+    signIn({ profile }) {
+      if (syntheticSignInAllowed(profile)) return true;
+      logServerFailure('identity.synthetic_sign_in.denied', undefined, {}, 'warn');
+      return false;
+    },
     async jwt({ token, account, profile }) {
       if (account?.access_token) {
         token.accessToken = account.access_token;

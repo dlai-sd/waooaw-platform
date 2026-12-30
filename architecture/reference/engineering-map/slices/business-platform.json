@@ -121,7 +121,7 @@
   },
   {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
-   "sha": "5961e084ce411c63",
+   "sha": "3e77a50d09bc9150",
    "lines": 1385,
    "symbols": [
     "record RegisteredContextHintV1:16",

@@ -21,7 +21,7 @@ interface StoredTokenEnvelope {
 
 export interface OidcTransactionEnvelope {
   state: string;
-  intent: 'LOGIN' | 'REGISTER' | 'TRIAL' | 'HIRE';
+  intent: 'LOGIN' | 'REGISTER' | 'TRIAL' | 'HIRE' | 'SYNTHETIC_LOGIN';
   callbackPath: string;
   protocolCookies: Record<string, string>;
 }

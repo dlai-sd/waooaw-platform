@@ -460,11 +460,11 @@ def test_probe_authorization_admits_only_the_business_platform_delegation_key() 
 
 
 def _bp_signed_request(
-    identity: str, signer: ec.EllipticCurvePrivateKey, body: bytes, actor_subject: str, **overrides: Any
+    identity: str, signer: ec.EllipticCurvePrivateKey, body: bytes, actor_subject: str, now: int | None = None, **overrides: Any
 ) -> Request:
     # Mirrors ProviderGenerationProbe.cs AuthenticatedProviderProbeGateway + WorkloadIdentityClient.Sign: sorted keys,
     # compact JSON with System.Text.Json default string escaping, digest over the RAW body bytes, nil tenant/relationship.
-    now = int(datetime.now(timezone.utc).timestamp())
+    now = int(datetime.now(timezone.utc).timestamp()) if now is None else now
     values: dict[str, Any] = {
         "actor_source": "BP_SESSION", "actor_subject": actor_subject, "command_id": "corr-bp", "contract_major": 1,
         "correlation_id": "corr-bp", "effective_role": "FOUNDER", "envelope_id": "0b0f7a3e-0000-4000-8000-000000000001",
@@ -510,7 +510,7 @@ def test_probe_verifier_accepts_the_business_platform_signer_byte_for_byte() -> 
     )
     body = b'{"providers":[{"name":"openai","model":null},{"name":"google","model":"gemini-2.0-flash"}]}'
     for subject in ("founder-1", "o'brien+ops@example.com", "<Zoe & Co>", "caf\u00e9"):
-        request = _bp_signed_request(BP_IDENTITY, bp_key, body, subject, envelope_id=f"env-{hash(subject)}")
+        request = _bp_signed_request(BP_IDENTITY, bp_key, body, subject, now=now, envelope_id=f"env-{hash(subject)}")
         context = _authorize(auth, request, body)
         assert context is not None and context.actor_subject == subject and context.tenant_id == NIL_ID
     # Non-founder role, a tenant or relationship binding, or a wrong actor source never reaches the provider chain.
@@ -520,7 +520,7 @@ def test_probe_verifier_accepts_the_business_platform_signer_byte_for_byte() -> 
         {"relationship_id": "3f2b0a8e-0000-4000-8000-000000000002"},
         {"actor_source": "WORKLOAD"},
     ):
-        assert _authorize(auth, _bp_signed_request(BP_IDENTITY, bp_key, body, "founder-1", **override), body) is None
+        assert _authorize(auth, _bp_signed_request(BP_IDENTITY, bp_key, body, "founder-1", now=now, **override), body) is None
 
 
 class RecordingAuth:
