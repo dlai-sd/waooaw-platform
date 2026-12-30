@@ -5,13 +5,14 @@
 | Field | Value |
 |---|---|
 | Office | Platform IT Expert (Office 10, INST-010) prepares this contract; the Founder accepts and merges |
-| Status | **PREPARED FOR FOUNDER AUTHORISATION. PRODUCTIVE IMPLEMENTATION NOT AUTHORISED.** No workflow, script, Dockerfile, policy or setting is changed by this contract's preparation |
-| Number | **WC-233 proposed.** `SPRINT-REGISTRY.md` ends at WC-232, no `WC-233` exists on `origin/main`, in a branch name or in an open pull request. WC-168 to WC-173 stay reserved. The handover's "do not assume WC-233" was honoured by checking the live registry |
-| Roadmap | Not listed in `ROADMAP.md` (Iteration 1 is current). Taking this work is a **roadmap deviation that needs the Founder's written approval** (FR-006). `ROADMAP.md` is not edited by this contract |
+| Status | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE. IMPLEMENTATION AUTHORISED INCREMENTALLY** under existing governance. Reserved to the Founder and not authorised: ratification of the V7 amendment (D3), any security exclusion, any repository security-setting or permission change, any spend, and any expansion of deployment authority |
+| Number | **WC-233 approved.** `SPRINT-REGISTRY.md` ends at WC-232, no `WC-233` exists on `origin/main`, in a branch name or in an open pull request. WC-168 to WC-173 stay reserved |
+| Roadmap | Not listed in `ROADMAP.md` (Iteration 1 is current). **Roadmap deviation approved in writing by the Founder on 30 December 2026 (FR-006).** `ROADMAP.md` is not edited by this contract; the approval is recorded here, as WC-232 recorded its own |
 | Source brief | `tests/Inputs/WAOOAW-CICD-Optimization-PIE-Handover-v1.1.md` (sha256 `745e36258532f80b66d659691e82a57912d3a618792e50360b4a6c6bffe289da`, 213 lines, read in full). Findings F01 to F08, stories S01 to S10 and acceptance criteria AC01 to AC22 are carried forward unchanged in meaning |
 | Main baseline | `origin/main` `fd68585bba63848e2049d3c3d30b3f37d2a1d253` (PR #769 merged), the same snapshot the brief examined. Re-verified on 30 December 2026 |
 | Process control | `validation/process-control.yaml` r025-5bbcd14ee053 |
-| Non-negotiable constraint | `deploy.yaml` stays the sole deployment mechanism for Demo, UAT and Production. Its dispatch authority, signed exact-seven release manifest, immutable digests and environment isolation are not weakened (section 4) |
+| Non-negotiable constraint | **`.github/workflows/deploy.yaml` is a protected architectural boundary** and the sole deployment mechanism for Demo, UAT and Production. WC-233 does not modify it, and does not indirectly alter deployment behaviour through the deployment engine, `scripts/goal006_*`, `infrastructure/`, environment configuration or deployment authorisation controls. Baseline digest of `deploy.yaml`: `34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d`, recorded with the other protected digests in `validation/evidence/wc233/protected-deployment-boundary.json` and verified by `scripts/ci_metrics/protected_boundary.py verify` at every work package and at closure. Deployment performance is assessed read-only (`validation/evidence/wc233/deployment-assessment.md`) and any optimisation needs a separate Work Contract and Founder authorisation (section 4) |
+| Founder decisions | 30 December 2026: D1 approved; D2 read-only access in principle; D3 direction accepted, amendment not ratified; D4 no mandatory local CodeQL; D5 no exclusions; D6 process-control refresh inside WC-233 if governance permits; D7 conditional Demo deployment through `deploy.yaml`; D8 no spend. Section 11 records each |
 | Ledger | `work-contracts/WC-233-requirements.yaml` (`WC233-R001` to `WC233-R037`) |
 | Implementing office | Platform IT Expert, after explicit Founder authorisation in the session that implements |
 
@@ -80,7 +81,7 @@ waits are the unmeasured remainder, and S01 records them.
 | Build and publish work as the main lever for ten minutes | N01 and N03 show tests and the serial front end are the lever; publication is off the critical path | Order: S07 and S03 and S04 trimming first for elapsed time; S05 and S06 for cost, reliability and D3 |
 | Component-level fingerprints replace `HEAD^{tree}` (F07) | Correct, but keep the tree key as a verified fast path: identical tree means identical inputs | Fingerprint = tree-independent closure; `HEAD^{tree}` equality accepted as a sufficient (never necessary) proof |
 | CodeQL local gate as a shift-left candidate | Hosted CodeQL (<= 352 s) finishes before the 409 s test job, so it adds no elapsed time; a local scan costs 3 to 6 minutes, 1 to 2 GB and the 5.5 GB we have | Recommend hosted-only authoritative analysis plus fast lint feedback; local CodeQL is a catalog diagnostic, never default (D4, section 8) |
-| Do all validation locally once, then Docker once at the end | Agreed (Founder instruction of 30 December 2026). Workflow changes cannot be fully proven in Docker | One consolidated Docker pass for logic and contracts; hosted runs of this branch's own pull request prove the workflow graph; the five-second static preflight (V11) runs per commit |
+| Do all validation locally once, then Docker once at the end | Partly superseded by the Founder correction of 30 December 2026: each work package is qualified in Docker (targeted, with negative and interface tests) and one consolidated pass follows | Section 6; hosted runs of this branch's own pull request prove the workflow graph; the five-second static preflight (V11) runs per commit |
 | Move expensive gates earlier | Admission must stay independent of runner supply, or it never starts first | S03 gives admission its own minimal path (section 5, S03) |
 
 ## 4. `deploy.yaml` interface contract (characterised before any change)
@@ -94,7 +95,7 @@ must pass on `origin/main` before any workflow change.
 | Upstream release selection | Latest `main` SHA must have a **successful `ci.yaml` run, event `push`**; `ci.yaml` must not be renamed, split or re-triggered in a way that changes that lookup | new test: the run lookup and workflow file name |
 | Upstream artifact | Unexpired artifact `goal006-exact-seven-release-<main sha>` from that run, holding `registry-release-manifest.json`, evidence and the attestation bundle | new test over `release-manifest` job and `goal006_registry_manifest.py` |
 | Downstream consumption | `environment-deployment.yaml` runs `gh attestation verify` on the manifest and on every `oci://` image, requires exactly seven members, deploys by digest | existing `test_goal006_release_simulator.py`, `test_goal006_six_member_packaging.py`, `test_goal006_image_home.py` |
-| What may change | How the digests in the manifest were produced (built or carried forward and verified) and how fast. **Nothing in the artifact name, manifest schema, attestation subject, seven-member set or the dispatch authority** | S06 acceptance |
+| What may change | How the digests in the manifest were produced (built or carried forward and verified) and how fast, in `ci.yaml` and its producers only. **Nothing in `deploy.yaml` (digest pinned), the deployment engine, `scripts/goal006_*`, `infrastructure/`, the artifact name, manifest schema, attestation subject, seven-member set, registry permissions, environment authorisation or the dispatch authority** | S06 acceptance; `protected_boundary.py verify` |
 
 Consequences the design obeys: the carried-forward digests must have been attested by this repository's workflow; the `main` run that
 publishes the manifest must still conclude `success` only when every prerequisite listed in `release-manifest` passed (no skipped
@@ -113,7 +114,7 @@ qualification happens once (Founder instruction, 30 December 2026). Order matter
 | WP2 | S03 hosted half, S04, hosted half of S10 | Hosted graph: `.github/workflows/ci.yaml`, `code-quality.yaml`, `validation-plan.yaml`, `validation-runner-supply.yaml`, CodeQL configuration, required-status aggregation | WP0; names fixed by D2 |
 | WP3 | S05, S06, runner promotion (N02), layer half of S07 | Artifact identity and release: fingerprint module, `scripts/image_promotion.sh`, `ci.yaml` publish and `release-manifest`, the seven service Dockerfiles, runner promotion | WP2 graph shape, D3 |
 | WP4 | S07 (suites) | Test-suite speed: Business Platform sharding and compile reuse, coverage aggregation, PostgreSQL fixtures, Web pnpm cache | WP0 (profile); independent of WP1 to WP3 |
-| WP5 | S10 (non-hosted half), S08 | CodeQL shift-left (lint rules, catalog diagnostic, evidence schema, specimen audit) and `deploy.yaml` and Azure mirroring review (characterisation plus proven opportunities only) | WP0; WP1 evidence contract; WP3 for S08 |
+| WP5 | S10 (non-hosted half), S08 | CodeQL shift-left (lint rules, catalog diagnostic, evidence schema, `validation/evidence/**` consumption audit) and the **read-only** deployment assessment (no deployment file is edited) | WP0; WP1 evidence contract; WP3 for the carry-forward finding |
 | WP6 | S09 | Policy, agent instructions, retirement, metrics regression tests, process-control refresh | after parity of WP1 to WP5 |
 
 Implementation order: WP0, then WP1, WP2 and WP4 in parallel, then WP3, then WP5, then WP6. Every package is one or more signed commits
@@ -152,9 +153,13 @@ Fold Code Quality's PR jobs into the one plan and one runner resolution of `ci.y
 
 Profile Business Platform first (394 s catalog gate): sharding, restore and compile reuse, PostgreSQL fixtures (V2 to V5 unchanged), coverage aggregation across shards with 90% line and 80% branch thresholds unchanged (V7), runner sizing only after elimination of work. Dockerfiles: narrow `COPY src/` in Business Platform, remove the duplicate public COPY, add a pnpm cache mount to Web, keep `SECURITY_REFRESH` daily freshness (security refresh stays a distinct, early layer). Inspect all seven service Dockerfiles and the infrastructure runner files before any claim of complete impact coverage. Exit: measured improvement with no coverage or isolation regression.
 
-### S08 `deploy.yaml`, Azure mirroring, unchanged revisions (P2, WP5)
+### S08 Deployment characterisation and read-only assessment (P2, WP5)
 
-Characterise (section 4), profile the 37-minute Apply step, and implement only proven opportunities (for example missing-digest-only mirroring and skipping revisions whose digest and configuration are unchanged) with authority. Not in the ten-minute budget (separate measurement). UAT and Production are not touched. Exit: AC12, and Demo deployment through `deploy.yaml` (R035).
+**Read-only. WC-233 implements no deployment performance improvement.** Characterise the interface (section 4, protected-boundary digests) and
+record the bottlenecks, evidence and optimisation opportunities of the observed 44 min 49 s Demo deployment (Apply demo 37 min 7 s) in the separate
+assessment `validation/evidence/wc233/deployment-assessment.md`. Measure only through the Actions API and logs with a read-only token. Opportunities
+DO1 to DO6 go to a separate Work Contract if the Founder authorises it. UAT and Production are not touched. Exit: AC12 (interface and manifest
+compatibility), the assessment delivered, and the closing Demo qualification through the unchanged `deploy.yaml` (R035).
 
 ### S09 Policy, instructions, tests, retirement (P0 throughout, WP6)
 
@@ -164,20 +169,36 @@ Amend the speed policy (new rules only; V7 unchanged unless D3 is ratified), off
 
 See section 8. Exit: AC16 to AC22.
 
-## 6. Strategic plan: combining similar items for time and cost
+## 6. Qualification strategy (Founder correction of 30 December 2026)
 
-| Combination | What is merged | Saving |
-|---|---|---|
-| One edit pass per file family | The seven work packages above: `ci.yaml` and the sibling workflows are edited once (WP2, WP3 add disjoint jobs in sequence), Dockerfiles once (WP3), `prepare_pr_body.*` once (WP1) | No file is reopened by a later story; one review per component area |
-| One Docker qualification | All stories implemented first; **one** consolidated Docker run executes the new and changed tests for every package: `tests/pipeline` (policy, evidence reuse, interface, negative fixtures), `tests/validation_control`, metrics harness tests, Business Platform shard and coverage aggregation, Web build with cache, workflow lint | Runner images pulled and built once; a single failure list; the brief's per-story Docker cost avoided |
-| Per-commit cheap check only | `scripts/preflight_changed.sh` (about 5 s, Docker, V11) per commit | Static mistakes caught without a story-level Docker run |
-| One hosted qualification | The branch's pull request run exercises the new graph for real; shadow comparison against the old path exists only inside that run and is removed with the old path | No standing duplicate pipeline |
-| One benchmark campaign | S01 baseline, WP4 before and after, S06 and S10 comparisons share the same synthetic changes and the 10+ observations | The benchmark dataset is built once |
-| One CodeQL evidence design | S10 uses the S02 evidence contract and the S04 plan; no second script chain | No isolated heavyweight gate |
-| One process-control refresh | Digest-bound edits (N06) are batched into the final commit | One revision bump |
+The seven-work-package structure stands. Implementing everything before qualifying anything does **not**. Every work package carries:
 
-What cannot be combined: the characterisation tests for `deploy.yaml` run **before** any workflow change (they must pass on
-unchanged `main`), and the Demo deployment runs after the merge on `main` (it deploys the merged release).
+| Per work package | Content |
+|---|---|
+| Targeted Docker qualification | Only the tests that exercise the behaviour that package changed, run in the existing Docker runners |
+| Negative tests | Failure and security cases relevant to the package (forged or stale evidence, fork pull request, missing digest, failed admission, wrong scan subject, and so on) |
+| Interface regression | `tests/pipeline/test_wc233_deploy_interface.py` and `protected_boundary.py verify` pass after the package |
+| Evidence and traceability | Results recorded against the requirement rows and acceptance criteria in the qualification record |
+| Signed, recoverable commit | One signed commit per package that can be reverted alone |
+
+Then **one consolidated qualification pass** after all packages, with the full set of new and changed tests, the hosted run of the branch's
+pull request and the benchmark campaign. The full suite is not repeated after every commit. The five-second static preflight (V11) runs at
+commit time and is not a substitute for package qualification. Edits are ordered for engineering correctness, not to avoid touching a file twice.
+
+| Cost control | How |
+|---|---|
+| Targeted, not full | Package qualification selects tests by impact; Business Platform and Web suites run only in the package that changes them (WP4) |
+| One benchmark campaign | The S01 baseline, WP4 before and after and the S06 and S10 comparisons share synthetic changes and the 10 or more observations |
+| One CodeQL evidence design | S10 reuses the S02 evidence contract and the S04 plan |
+| One process-control refresh | Digest-bound edits are refreshed once, in the final signed commit, after every other package is qualified (D6). The digests are never refreshed early to legitimise an unqualified change; if governance requires independent Founder approval of that refresh, that process is followed |
+
+Priority inside the sequence: **WP4 (Business Platform test performance) is profiled first and implemented early**, because the measured
+409 to 421 second job is the critical path of both hosted pipelines (N01). Profiling covers compile and restore reuse, test parallelism, fixture and
+PostgreSQL pool initialisation (V2 to V5), database isolation, container start-up, resource contention and coverage aggregation. Coverage,
+isolation and qualification scope are not reduced to meet a time target.
+
+What cannot be combined: the characterisation tests run **before** any workflow change (they pass on unchanged `main`, evidence below), and the
+Demo qualification runs after Founder merge, successful `main` CI and verified release attestation (D7).
 
 ## 7. Performance budgets (proposed; replaced by measured numbers at S01)
 
@@ -237,10 +258,12 @@ at `fd68585b` is the recorded fallback, and the last good release manifest artif
 Roll back on an integrity failure, a missing required check, a wrongly promoted artifact or an unexplained material regression.
 Governance is never disabled to roll back. Rollback is rehearsed on this branch's pull request, not in UAT or Production.
 
-Qualification sequence: (1) characterisation tests on unchanged `main`; (2) per-commit five-second preflight; (3) **one** consolidated Docker
-pass after all packages are implemented; (4) hosted run of the branch pull request; (5) benchmark campaign of at least 10 routine and the
-required scenario observations (`tests` matrix of the brief, section 6, plus the S10 scenarios) on synthetic or authorised changes;
-(6) Founder merge; (7) `main` CI; (8) authorised Demo deployment through `deploy.yaml`; (9) retirement ledger and final report.
+Qualification sequence: (1) characterisation tests and protected-boundary record on unchanged `main` (done in WP0); (2) per work package: targeted
+Docker qualification, negative tests, interface regression, `protected_boundary.py verify`, signed commit, with the five-second preflight at commit
+time; (3) **one** consolidated Docker pass after all packages; (4) hosted run of the branch pull request; (5) benchmark campaign of at least 10
+routine and the required scenario observations (the brief's section 6 matrix plus the S10 scenarios) on synthetic or authorised changes;
+(6) process-control refresh in the final signed commit (D6); (7) Founder merge; (8) `main` CI and release attestation verified; (9) Demo qualification
+through the unchanged `deploy.yaml` (D7); (10) retirement ledger and final report, with environment deployment time and Founder waiting time reported separately.
 
 ## 10. Traceability
 
@@ -271,7 +294,7 @@ at qualification. Nothing is PASS without exact-head evidence.
 | WC233-R005 | S05 complete component fingerprints with transitive closure, deterministic and omission-resistant |
 | WC233-R006 | S06 main release assembly with verified carry-forward digests and runner promotion by identity |
 | WC233-R007 | S07 expensive suites and Docker layers improved with measured results and no coverage or isolation regression |
-| WC233-R008 | S08 `deploy.yaml`, Azure mirroring and unchanged revisions reviewed; only proven opportunities implemented with authority |
+| WC233-R008 | S08 read-only deployment assessment of the Demo deployment recorded separately with bottlenecks, evidence and optimisation opportunities; no deployment change implemented under WC-233 |
 | WC233-R009 | S09 speed policy, agent instructions, process tests, retirement and metrics regression tests |
 | WC233-R010 | S10 CodeQL shift-left and authoritative hosted analysis per section 8 |
 | WC233-R011 | AC01 invalid commit, PR metadata or ledger detected within 60 seconds of admission starting; first actionable CI failure within 2 minutes including queue where feasible |
@@ -297,8 +320,8 @@ at qualification. Nothing is PASS without exact-head evidence.
 | WC233-R031 | AC21 any non-shipping exclusion is approved, narrow, audited and leakage-tested, otherwise existing coverage remains |
 | WC233-R032 | AC22 before and after CodeQL timings, peak disk, runner-minutes and critical path show net improvement or document unresolved constraints for the Founder |
 | WC233-R033 | Governance parity matrix: signed commits, exact-head binding, C-059, C-065, C-066, commitlint, ledger integrity, trusted runner identity, environment security, branch protection unchanged or stronger |
-| WC233-R034 | `deploy.yaml` upstream and downstream interface characterised and pinned by tests that pass on unchanged `main` before any workflow change |
-| WC233-R035 | Mandatory closure: successful authorised Demo deployment through `deploy.yaml`; UAT and Production untouched |
+| WC233-R034 | `deploy.yaml` protected boundary: baseline digest recorded and verified unchanged at every work package and at closure, with the deployment engine, `scripts/goal006_*` and `infrastructure/` digests; upstream and downstream interface characterised and pinned by tests that pass on unchanged `main` before any workflow change |
+| WC233-R035 | Mandatory closure: successful Demo qualification exclusively through the existing `deploy.yaml`, only after PR qualification, Founder merge, successful `main` CI and verified release attestation; UAT and Production untouched |
 | WC233-R036 | Staged rollout, known-good workflow and manifest rollback path rehearsed in authorised non-production scope, with no governance disabled |
 | WC233-R037 | Benchmark dataset (at least 10 routine observations, median and p90, cold and warm, queue and active, failures separate), AC ledger, current and target DAGs and final performance report |
 
@@ -308,30 +331,74 @@ at qualification. Nothing is PASS without exact-head evidence.
 
 This programme changes engineering delivery only. It adds no customer surface, agent skill, prompt or channel.
 
-## 11. Founder decisions required
+## 11. Founder decisions (30 December 2026) and what each requires
 
-| Id | Decision | Recommendation and evidence |
+| Id | Decision | Effect on this contract |
 |---|---|---|
-| D1 | Authorise WC-233, the roadmap deviation from Iteration 1, one branch and one pull request in seven signed work-package commits, and the grouped single Docker qualification | Recommend yes. Precedent: WC-170 and WC-232 |
-| D2 | Provide read access or output for branch protection and rulesets (required check names), code-scanning default setup and alerts, repository variables (`WAOOAW_IMAGE_PROMOTION`, `WAOOAW_IMAGE_REFRESH_EPOCH`) and package permissions | Needed before S04 renames or aggregation and before S10 setup decisions; every call returned 403 to this session. Until then job names stay unchanged |
-| D3 | Amend V7 to allow `main` to reuse hosted PR test evidence when the merge tree equals the validated tree (nightly full suite stays) | Recommend ship S01 to S07 first, measure, then decide. Without D3 the journey is about 15 minutes (section 7); with it about 11 to 12 |
-| D4 | Mandatory local CodeQL | Recommend **no**: hosted CodeQL is off the critical path and local needs 1 to 2 GB on a 5.5 GB-free machine |
-| D5 | Any specimen exclusion under `validation/evidence/**` | Recommend none until the S10 audit proves non-consumption |
-| D6 | Process-control refresh for N06 files inside this pull request or in its own Founder-merged pull request | Prior practice in this repository is a separate pull request; the verifier itself only needs a revision bump. Recommend one final commit here unless you want it separate |
-| D7 | Demo deployment authority for closure through `deploy.yaml` (plan, then apply), and whether the Apply step may be profiled | Needed at closure only; no UAT or Production |
-| D8 | No new runner purchase or spend | Recommend none; eliminate work first |
+| D1 | **Approved.** WC-233, one branch, one pull request, seven signed work-package commits, subject to the per-package qualification of section 6 | Roadmap deviation recorded in Record Control |
+| D2 | **Approved in principle, read-only.** No change to repository security settings or permissions without separate authorisation | Exact read-only requests are listed in section 11.1 |
+| D3 | **Direction accepted, amendment not ratified.** Design and benchmark trusted hosted PR evidence reuse on `main`; V7 stays as written | Section 11.2 sets the equivalence conditions and the amendment package that will be presented |
+| D4 | **No mandatory local CodeQL.** Hosted CodeQL stays authoritative; lightweight lint and optional targeted local analysis | Section 8 |
+| D5 | **No security exclusions.** Audit `validation/evidence/**` for consumption; any justified exclusion returns as a separate decision | S10 audit; R031 |
+| D6 | **Process-control refresh inside WC-233**, preferably the final signed commit, if governance permits; follow independent Founder approval if mandated; never refresh early | Section 6. Nothing in `scripts/verify_process_control.py` or the manifest forbids it (a revision bump is all it requires); the repository's earlier practice of a separate pull request is a practice, not a rule, and will be followed if you direct it |
+| D7 | **Conditional Demo deployment authority.** Only after PR qualification, Founder merge, successful `main` CI and verified release attestation, through `deploy.yaml` only; no direct Azure deployment, alternative workflow or bypass; UAT and Production untouched | R035; section 4 |
+| D8 | **No new runner purchase or spend** | Existing infrastructure and architecture first; no new runner image unless measurements justify it |
+
+### 11.1 Read-only access for D2 (nothing is changed with these)
+
+| Need | Read-only command or setting | Why |
+|---|---|---|
+| Required checks and review rules | `gh api repos/dlai-sd/waooaw-platform/branches/main/protection` and `gh api repos/dlai-sd/waooaw-platform/rulesets`, then one `gh api repos/dlai-sd/waooaw-platform/rulesets/<id>` per ruleset (token scope `repo` administration read) | Required check names for S04; whether signed commits and merge protection are enforced |
+| Code scanning | `gh api repos/dlai-sd/waooaw-platform/code-scanning/default-setup`; `gh api "repos/dlai-sd/waooaw-platform/code-scanning/alerts?state=open&per_page=100"`; `gh api "repos/dlai-sd/waooaw-platform/code-scanning/analyses?per_page=30"` (scope `security_events` read) | Default versus advanced setup, duplicate scans, alert baseline for S10 |
+| Repository variables | `gh api repos/dlai-sd/waooaw-platform/actions/variables` (scope `repo`; names and values, no secrets) | `WAOOAW_IMAGE_PROMOTION`, `WAOOAW_IMAGE_REFRESH_EPOCH` |
+| Actions permissions | `gh api repos/dlai-sd/waooaw-platform/actions/permissions` and `.../actions/permissions/workflow` | Default token permissions and fork pull request policy (S05, trust model) |
+| Package settings | `gh api /orgs/dlai-sd/packages?package_type=container` or the user equivalent, then `.../packages/container/<name>` (scope `read:packages`) | Registry visibility and write rights (promotion permissions) |
+| Run and job timing | `gh api repos/dlai-sd/waooaw-platform/actions/runs/<id>/jobs` (already available) | Benchmark collection |
+| Any of the above through the UI | Founder pastes the output of the pages Settings, Branches and Rules; Code security; Actions, General; Packages | Alternative if a token with these scopes is not issued |
+
+### 11.2 V7 amendment package (D3): conditions, measurements and what will be presented
+
+V7 is **not** changed. Identical merge trees alone are insufficient. For `main` to reuse hosted pull request evidence, all of the following must
+hold and be machine-verified, and failure of any one means the full suite runs on `main`:
+
+| Equivalence condition | Verification |
+|---|---|
+| Same gate inputs | Per-gate input digest on the merged commit equals the digest recorded on the validated head (the existing selector `wc104-gate-inputs`) |
+| Same runner identity and attestation | Runner digest identical and its attestation verified against this repository's trusted workflow (no tag-only trust) |
+| Same validation configuration | Catalog version, graph version and gate implementation digests identical |
+| Same dependencies | Lockfile, restore and base-image digests identical; security freshness epoch within its window |
+| Same execution environment | Environment and service identity digests identical (PostgreSQL pool image, Temporal server, browsers) |
+| Provenance | Evidence issued by a trusted hosted workflow run for this repository, signed or attested, on the pull request's merge ref, never by local or fork code |
+| Merge strategy | Squash, merge and rebase each produce a different commit; the rule compares trees and input digests, not commit ids, and a rebase onto a moved `main` is a new candidate |
+| Concurrent changes | If `main` moved after the evidence was produced, the merge-result inputs are recomputed; any affected gate reruns |
+| Stale evidence | Age limit and security-freshness limit; vulnerability-database gates (`reusable: false`) always rerun |
+| Nightly | The full suite and coverage gate still run nightly and on demand |
+
+Deliverable at the end of WP3, before any ratification request: the measured benefit (`main` minutes with and without reuse), the trust guarantees, the
+negative qualification results (forged, stale, wrong tree, moved `main`, rebased, fork, runner change, config change, lockfile change, expired
+freshness) and the residual risks. The behaviour ships **disabled** and is enabled only by a ratified V7 amendment.
+
+### 11.3 Validation runner promotion
+
+Investigate promoting the exact validated .NET runner digest from PR CI to `main`. Trust is by digest, provenance and attestation: the digest the PR
+validated is attested by this repository's workflow, verified with `gh attestation verify` on `oci://` at promotion, and its identity digest recomputed
+from the repository inputs; a matching tag alone is never trusted.
 
 ## Definition Of Done
 
 Every requirement `WC233-R001` to `R037` is PASS at the exact candidate commit with named evidence (test id, run URL, measurement, artifact),
 the consolidated Docker run and the hosted run are green, the benchmark meets the section 7 budgets or the Founder records an exception, no
-superseded path or instruction remains (retirement ledger), Demo is deployed through `deploy.yaml` from the merged release, author review is
-bound to the final head, and the pull request is handed to the Founder. No unmet criterion is closed without a written Founder exception.
+superseded path or instruction remains (retirement ledger), `deploy.yaml` and the protected boundary are digest-identical to the baseline, the separate
+deployment assessment is delivered, the optimised `main` CI produces a valid signed exact-seven manifest, Demo is deployed through the unchanged
+`deploy.yaml` from the merged release with deployment compatibility and recovery demonstrated, remaining limitations and obligations are documented,
+author review is bound to the final head, and the pull request is handed to the Founder. No unmet criterion is closed without a written Founder exception.
 
 ## Stop Conditions
 
-Stop and report if: the Founder has not authorised implementation; any change would alter the `deploy.yaml` dispatch authority, manifest
-schema, attestation subject, seven-member set or environment isolation; a gate would be skipped but reported as PASS; evidence reuse would
-cross a trust boundary (local to hosted, fork to trusted); a coverage threshold, V7 or a required check would be lowered without Founder
-authority; disk headroom drops below a measured budget; the characterisation tests do not pass on unchanged `main`; UAT or Production
-action would be needed.
+Stop and report if: the Founder has not authorised implementation; any change would modify `deploy.yaml`, the deployment engine, `scripts/goal006_*`,
+`infrastructure/`, environment configuration or deployment authorisation (the protected-boundary check fails); any change would alter the manifest
+schema, attestation subject, seven-member set or environment isolation; a deployment optimisation is proposed for implementation (it needs its own
+Work Contract); a gate would be skipped but reported as PASS; evidence reuse would cross a trust boundary (local to hosted, fork to trusted); a
+coverage threshold, V7 or a required check would be lowered, or V7 amendment behaviour enabled, without ratification; a security exclusion, setting
+or permission change, spend, or UAT or Production action would be needed; disk headroom drops below a measured budget; the characterisation tests do
+not pass on unchanged `main`.

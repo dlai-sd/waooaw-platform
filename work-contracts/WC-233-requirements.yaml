@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: f1bf4f8dec0a522e35e2940705eb3cab770842aed0a7743c90c488c510f1f2ae
+contract_digest: a413de7666963c2edb0ee8fb7bd2018f781fb49ac1d5cb7ca0048283b92223c2
 implementation_scope: true
 result: PLANNED
 
@@ -60,8 +60,8 @@ requirements:
   - <<: *defaults
     requirement_id: WC233-R008
     source: Handover S08; AC12; contract N04
-    observable_outcome: deploy.yaml, Azure mirroring and unchanged revisions reviewed; only proven opportunities implemented with authority; UAT and Production untouched
-    test_path_or_plan: characterisation tests plus profile of the Demo Apply step
+    observable_outcome: Read-only assessment of the Demo deployment recorded separately with bottlenecks, evidence and optimisation opportunities; no deployment change implemented under WC-233; UAT and Production untouched
+    test_path_or_plan: validation/evidence/wc233/deployment-assessment.md reviewed; protected_boundary.py verify shows no deployment file changed
     dependencies: WC233-R034
   - <<: *defaults
     requirement_id: WC233-R009
@@ -218,16 +218,16 @@ requirements:
   - <<: *defaults
     requirement_id: WC233-R034
     source: Non-negotiable constraint; contract section 4
-    observable_outcome: deploy.yaml upstream and downstream interface contract characterised and pinned by tests that pass on unchanged main before any workflow change
-    test_path_or_plan: new interface tests plus test_goal006_deployment_inputs.py, test_goal006_release_simulator.py, test_goal006_six_member_packaging.py, test_goal006_image_home.py
+    observable_outcome: "The deploy.yaml protected boundary: baseline digest recorded and verified unchanged at every work package and at closure with the engine, scripts/goal006_* and infrastructure digests; interface characterised and pinned by tests that pass on unchanged main before any workflow change"
+    test_path_or_plan: tests/pipeline/test_wc233_deploy_interface.py, test_wc233_protected_boundary.py, scripts/ci_metrics/protected_boundary.py verify against validation/evidence/wc233/protected-deployment-boundary.json, plus the existing test_goal006_deployment_inputs.py, test_goal006_release_simulator.py, test_goal006_six_member_packaging.py and test_goal006_image_home.py
     dependencies: none
   - <<: *defaults
     requirement_id: WC233-R035
     source: Founder mandate, programme closure criterion
-    observable_outcome: Successful authorised Demo deployment through deploy.yaml from the merged release; UAT and Production untouched
+    observable_outcome: Successful Demo qualification exclusively through the existing deploy.yaml, only after PR qualification, Founder merge, successful main CI and verified release attestation; UAT and Production untouched
     test_path_or_plan: Environment Deployment run URL (plan then apply) dispatched under Founder decision D7
     dependencies: WC233-R022
-    residual_risk: Needs separate Founder deployment authority; Demo only
+    residual_risk: Conditional Demo authority only; no direct Azure deployment, alternative workflow or bypass
   - <<: *defaults
     requirement_id: WC233-R036
     source: Handover section 8
