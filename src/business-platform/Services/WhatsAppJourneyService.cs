@@ -1141,9 +1141,9 @@ public sealed partial class WhatsAppJourneyService
                     skillId = null;
                     status = "CONTEXT_SELECTION_REQUIRED";
                     reply =
-                        "I need the current task before I can continue. "
-                        + "Open this relationship in the secure portal and choose the skill or task, "
-                        + "then return here. No professional work was started.";
+                        "I need to know which piece of work this is about before I can continue. "
+                        + "Open this relationship in the secure portal, pick the piece of work, "
+                        + "then return here. Nothing has been started yet.";
                     journeyReply = true;
                 }
                 if (skillId is not null)

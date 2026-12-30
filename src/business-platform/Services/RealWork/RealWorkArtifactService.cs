@@ -48,7 +48,8 @@ public sealed record ArtifactView(
     JsonElement Content,
     ArtifactProvenance? Provenance = null,
     DateTimeOffset? ProposedAt = null,
-    string? WorkRef = null
+    string? WorkRef = null,
+    Guid? OriginDispatchId = null
 );
 
 internal sealed record ArtifactPayload(
@@ -437,7 +438,8 @@ public sealed partial class RealWorkArtifactService(
                         created.Content,
                         created.Provenance,
                         record.CreatedAt,
-                        created.WorkRef
+                        created.WorkRef,
+                        created.OriginDispatchId
                     );
                     break;
                 case RealWorkKinds.ArtifactSubmitted:
