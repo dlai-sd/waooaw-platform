@@ -435,12 +435,12 @@ describe('NextAuth OIDC transaction boundary', () => {
       );
 
     afterEach(() => {
-      if (originalEnvironment === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      if (originalEnvironment === undefined) Reflect.deleteProperty(process.env, 'WAOOAW_ENVIRONMENT');
       else process.env.WAOOAW_ENVIRONMENT = originalEnvironment;
     });
 
     it.each(['uat', 'production', undefined])('refuses to start outside Demo (%p)', async (environment) => {
-      if (environment === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      if (environment === undefined) Reflect.deleteProperty(process.env, 'WAOOAW_ENVIRONMENT');
       else process.env.WAOOAW_ENVIRONMENT = environment;
 
       const response = await start('keycloak');

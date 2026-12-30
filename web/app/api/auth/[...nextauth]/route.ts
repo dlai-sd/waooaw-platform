@@ -8,10 +8,10 @@ import {
   protocolCookiesMatch,
   providerClassFromPath,
 } from '@/lib/oidc-transaction';
-import { logServerFailure } from '@/lib/server-diagnostics';
 import { sessionTokenFromRequest } from '@/lib/server-auth';
-import { runSyntheticOnly, syntheticIntent, syntheticSignInEnabled } from '@/lib/synthetic-sign-in';
+import { logServerFailure } from '@/lib/server-diagnostics';
 import { googleStepUpSearch, isStepUpStart, signedInWithGoogle } from '@/lib/step-up-start';
+import { runSyntheticOnly, syntheticIntent, syntheticSignInEnabled } from '@/lib/synthetic-sign-in';
 import { type OidcTransactionEnvelope, consumeOidcTransaction, createOidcTransaction } from '@/lib/web-session-store';
 import NextAuth from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';

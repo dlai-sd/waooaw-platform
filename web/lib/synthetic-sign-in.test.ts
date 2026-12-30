@@ -11,7 +11,7 @@ const synthetic = { email: 'acc-persistent05-a@synthetic.waooaw.test', preferred
 const original = process.env.WAOOAW_ENVIRONMENT;
 
 afterEach(() => {
-  if (original === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+  if (original === undefined) Reflect.deleteProperty(process.env, 'WAOOAW_ENVIRONMENT');
   else process.env.WAOOAW_ENVIRONMENT = original;
 });
 
@@ -56,7 +56,7 @@ describe('synthetic customer sign-in', () => {
 
   it('rejects even a synthetic identity outside Demo and when the environment is unknown', async () => {
     for (const environment of ['uat', 'production', undefined]) {
-      if (environment === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      if (environment === undefined) Reflect.deleteProperty(process.env, 'WAOOAW_ENVIRONMENT');
       else process.env.WAOOAW_ENVIRONMENT = environment;
       await runSyntheticOnly(async () => expect(syntheticSignInAllowed(synthetic)).toBe(false));
     }

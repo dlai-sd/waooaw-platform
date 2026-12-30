@@ -99,7 +99,7 @@ describe('authentication views', () => {
       expect(screen.getByRole('button', { name: /Synthetic Customer Sign-in/ })).toBeInTheDocument();
       expect(screen.getByTestId('provider-commands')).toBeInTheDocument();
     } finally {
-      if (original === undefined) delete process.env.WAOOAW_ENVIRONMENT;
+      if (original === undefined) Reflect.deleteProperty(process.env, 'WAOOAW_ENVIRONMENT');
       else process.env.WAOOAW_ENVIRONMENT = original;
     }
   });
