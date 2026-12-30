@@ -88,16 +88,14 @@ authority line unchanged. Pushes to main always retain their required qualificat
 ## Author Review
 
 <!--
-Before creating a PR, push the branch and run:
-scripts/prepare_pr_body.sh --body-file /tmp/pr-body.md --base origin/main
-Applicable runtime/deployment diffs automatically run the real-container lifecycle gate and add its
-evidence to this body. Submit that exact prepared file. Any new commit makes this review stale.
-For an already-open PR, prevent a push/check race with:
-scripts/prepare_pr_body.sh --body-file /tmp/pr-body.md --base origin/main \
-	--allow-unpushed-head --update-pr PR_NUMBER
-Push only after that command succeeds. Immediately after push, rerun without the two final options
-and add `--precheck-evidence-file /tmp/pr-body.precheck-evidence.json`; update the PR body again to
-verify the authoritative remote head without repeating the expensive local gates.
+The authoritative procedure is standards/ENGINEERING-DELIVERY-PROCESS.md; follow it, do not restate it here.
+Before creating a PR: work on a named branch, push it (no PR exists yet), fill this template into $PWD/test-results/pr-body.md and run:
+scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main \
+	--expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"
+Then create the PR from that exact prepared file. Applicable runtime/deployment diffs automatically run the real-container lifecycle gate
+and add its evidence to this body. Any new commit makes this review stale. For an already-open PR, prepare with
+--allow-unpushed-head --update-pr PR_NUMBER before the push. Never pass evidence-file flags by hand; the script reuses exact-head
+evidence itself.
 -->
 - [ ] Reviewed the complete diff against the authorized scope
 - [ ] Reviewed test and quality-gate results

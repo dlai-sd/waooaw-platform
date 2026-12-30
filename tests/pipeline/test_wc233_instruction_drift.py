@@ -27,11 +27,7 @@ ACTIVE_SURFACES = (
     ".githooks/pre-push",
 )
 # Surfaces that describe the PR preparation procedure must delegate to the authoritative process, not restate it.
-PROCEDURE_SURFACES = tuple(
-    path
-    for path in ACTIVE_SURFACES
-    if path not in {".githooks/pre-commit", ".githooks/pre-push", ".github/pull_request_template.md"}
-)
+PROCEDURE_SURFACES = tuple(path for path in ACTIVE_SURFACES if path not in {".githooks/pre-commit", ".githooks/pre-push"})
 
 
 def read(path: str) -> str:
@@ -93,3 +89,19 @@ def test_the_prepare_entry_point_refuses_a_missing_candidate_identity() -> None:
 def test_there_is_one_supported_prepare_script_and_no_second_preparation_entry_point() -> None:
     entry_points = sorted(path.name for path in (ROOT / "scripts").glob("*prepare*pr*body*.sh"))
     assert entry_points == ["prepare_pr_body.sh"]
+
+
+def test_the_process_orders_state_refresh_before_validation_and_requires_a_pushed_named_branch() -> None:
+    text = read(PROCESS)
+    assert text.index("run_platform_state_refresh.sh") < text.index("scripts/validate_candidate.sh"), (
+        "refresh changes the staged tree; validation evidence is bound to the exact tree, so refresh comes first"
+    )
+    assert "named branch" in text and "git push -u origin" in text
+    assert text.index("git push -u origin") < text.index("scripts/prepare_pr_body.sh"), "the preparer needs the branch on origin"
+
+
+@pytest.mark.parametrize("path", ACTIVE_SURFACES)
+def test_no_active_surface_instructs_the_retired_evidence_file_or_tmp_body_flow(path: str) -> None:
+    text = read(path)
+    assert "--precheck-evidence-file /tmp" not in text, f"{path} still instructs a hand-passed evidence file"
+    assert "--body-file /tmp/pr-body.md --base origin/main\n" not in text or path != ".github/pull_request_template.md"
