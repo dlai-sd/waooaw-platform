@@ -20,8 +20,21 @@ restate the procedure. If one disagrees with this file, this file wins and the o
 | 7. Founder review and merge | The Founder only | You never merge your own PR |
 
 `scripts/prepare_pr_body.py`, `scripts/precheck_orchestrator.py` and `scripts/validation_control/run_staged_prechecks.py` are
-implementation of steps 2 and 6, not entry points. Do not call them directly, do not pass evidence-file flags by hand, do not run
+implementation of steps 3 and 5, not entry points. Do not call them directly, do not pass evidence-file flags by hand, do not run
 the lifecycle gate yourself and never bypass `.githooks/pre-push` with `--no-verify`.
+
+## Things that surprise a first-time author
+
+- A new `work-contracts/WC-NNN-*.md` needs `work-contracts/WC-NNN-requirements.yaml` (copy the ledger shape from
+  `work-contracts/IMPLEMENTATION-WORK-CONTRACT-TEMPLATE.md`; contract numbers from WC-221 also need the AI-native marker, and
+  `scripts/validate_requirement_ledger.py` is the check). The 5-second preflight does not look for a missing ledger; preparation does.
+- The state refresh (step 2) normally rewrites `README.md`, `SPRINT-REGISTRY.md` and `constitution/AGENT-ENTRY.md`, even for a
+  one-file documentation change. That is expected; stage and commit them with the change.
+- The first validation of a new tree has nothing to reuse and pays every selected gate once. Preparation then reuses that evidence for the
+  same tree; only the scans that are never reusable run again.
+- Fill the PR template by replacing its placeholders; delete sections that do not apply (the Agent Lifecycle Gate when no agent spec is
+  touched, the Spec-Code Traceability matrix when no `src/` file is touched). Keep every field name the preparer reads.
+- The diff is the whole branch against `origin/main`, so gate selection covers every commit on the branch, not only your last one.
 
 ## Evidence rules
 

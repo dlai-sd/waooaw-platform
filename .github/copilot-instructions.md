@@ -118,7 +118,7 @@ The GitHub Issue body IS additional Work Contract context. After completing BOOT
    - `agent(spec): description` — agent spec change (new agent or update)
 5. **Update `constitution/PROJECT_STATE.md`** IN-PROGRESS CHECKPOINT after each milestone commit (BOOTSTRAP SESSION CHECKPOINTING rule).
 6. **Open a PR** using the `.github/pull_request_template.md` format when all Work Contract tasks are DONE.
-  After the final push, run `scripts/prepare_pr_body.sh --body-file /tmp/pr-body.md --base origin/main`
+  After the final push, run `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"`
   and submit that exact prepared file. The one authoritative procedure, with the exact commands, is
   `standards/ENGINEERING-DELIVERY-PROCESS.md`; follow it and do not restate it. Do not open the PR before this C-059/C-065 precheck passes.
   This is the only PR-preparation path (CI Validation Speed Policy V9): do not pass evidence-file flags by hand,
