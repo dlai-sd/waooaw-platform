@@ -88,3 +88,12 @@ These are projections from local data and are **not** claimed until a hosted run
 One run per configuration for the timed phases (the 2 and 4 CPU test durations came from two separate runs, plus one no-coverage run); the hosted numbers are a single job. The local machine
 has 8 cores and 31 GB, so the 4-CPU result is the closest local analogue of the hosted 4 vCPU runner but not identical (the hosted runner also runs the Docker daemon and the sibling
 PostgreSQL containers on the same 4 vCPUs). The harness mounted the repository read-only; no result files were written to the repository.
+
+## 8. Reliability observation on the critical-path job (retry cost)
+
+`main` CI run 52699790174 (merge of PR #770, `8a9d68206`) failed on attempt 1 and passed on attempt 2. The only failed job was this one (`test-dotnet:business-platform`, 07:06:57 to 07:13:18,
+6 min 21 s): 1 failed of 7827, `Wc229AutonomousEventTests.ARecordIsConsumedByExactlyOneDispatchEvenWhenManyBatchesRaceForIt`, `Npgsql.PostgresException 23514: new row for relation
+"autonomous_dispatches" violates check constraint "autonomous_dispatches_trigger_identity_check"`. The same test passed in the PR run and in attempt 2. That is an intermittent failure in a concurrency
+test: either a test race or a real product race. It is outside WC-233 scope and is **reported, not fixed here**; it costs a full re-run of the critical-path job (about 6 minutes plus queue) each time it
+fires, so it counts against AC11 as a retry. The metrics harness records such runs as `retries` and `failures`, separate from the clean sample (`scripts/ci_metrics/baseline.py`). The hosted test duration on this
+merge run was 3 m 16 s (7827 tests), against 3 m 45 s on the PR run: the day-to-day spread of the job is at least 30 s, which the hosted before and after measurement must account for with repeated runs.

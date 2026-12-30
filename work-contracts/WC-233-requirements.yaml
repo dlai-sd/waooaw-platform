@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: 70f34106595d0fb270d39193f19c99c86b56cd87e898dc790042572db0be4348
+contract_digest: b45ed276138ec7be045c85443ffa6df9f56ce038d3fb072a44f88d97ec1d8a12
 implementation_scope: true
 result: PLANNED
 
@@ -48,15 +48,15 @@ requirements:
   - <<: *defaults
     requirement_id: WC233-R006
     source: Handover S06, F06; AC06, AC10 to AC12; Founder elevation of 30 December 2026
-    observable_outcome: Digest churn causes established by experiment and removed (commit-specific labels, attestation and timestamp variance), and main assembles an exact-seven manifest that carries forward verified immutable digests for unaffected members; runner images promote by attested digest, never by tag; publication separated from merge validation
+    observable_outcome: Digest churn causes established by experiment and removed (commit-specific labels, attestation and timestamp variance), and main assembles an exact-seven manifest that carries forward verified immutable digests for unaffected members with their original build identity kept truthful and the current release manifest recording each member's admission (built or carried-forward, with verification results); runner images promote by attested digest, never by tag; publication separated from merge validation; WC-141 reconciled with no duplicated obligation
     test_path_or_plan: Qualification matrix of the contract S06 (documentation-only, single component, shared dependency, multi-component, reuse, invalidation, negative, compatibility, closing Demo revision capture) over tests/pipeline release-assembly tests, the four goal006 suites, test_wc233_deploy_interface.py and a hosted main run
     dependencies: WC233-R005, WC233-R034
   - <<: *defaults
     requirement_id: WC233-R007
     source: Handover S07, F08; contract N01
-    observable_outcome: Business Platform and other expensive suites and Docker layers improved with measured results, coverage thresholds and isolation unchanged
-    test_path_or_plan: Business Platform gate with aggregated coverage, Web build with cache, before and after benchmark rows
-    dependencies: WC233-R001
+    observable_outcome: Business Platform gate uses runner-capacity-aware resource allocation (resolved at run time and recorded in the evidence), with the hosted result measured before any further test-class optimisation; coverage thresholds, test isolation and every test for equivalent inputs unchanged; other expensive suites and Docker layers improved with measured results
+    test_path_or_plan: Business Platform gate with identical test count and coverage, hosted before and after measurement, Web build with cache, benchmark rows
+    dependencies: WC233-R001, WC233-R002
   - <<: *defaults
     requirement_id: WC233-R008
     source: Handover S08; AC12; contract N04
@@ -219,7 +219,7 @@ requirements:
     requirement_id: WC233-R034
     source: Non-negotiable constraint; contract section 4
     observable_outcome: "The deploy.yaml protected boundary: baseline digest recorded and verified unchanged at every work package and at closure with the engine, scripts/goal006_* and infrastructure digests; interface characterised and pinned by tests that pass on unchanged main before any workflow change"
-    test_path_or_plan: tests/pipeline/test_wc233_deploy_interface.py, test_wc233_protected_boundary.py, scripts/ci_metrics/protected_boundary.py verify against validation/evidence/wc233/protected-deployment-boundary.json, plus the existing test_goal006_deployment_inputs.py, test_goal006_release_simulator.py, test_goal006_six_member_packaging.py and test_goal006_image_home.py
+    test_path_or_plan: tests/pipeline/test_wc233_deploy_interface.py, test_wc233_protected_boundary.py, scripts/ci_metrics/protected_boundary.py verify against validation/evidence/wc233/protected-deployment-boundary.json, plus the existing test_goal006_deployment_inputs.py, test_goal006_release_simulator.py, test_goal006_six_member_packaging.py and test_goal006_image_home.py; these tests are wired into a required hosted catalog gate (tests/pipeline runs in CI only when a gate names the test, so an unwired test would never run)
     dependencies: none
   - <<: *defaults
     requirement_id: WC233-R035

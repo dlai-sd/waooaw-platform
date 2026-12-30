@@ -54,6 +54,7 @@ manifest for head `3214c32d` on the same day. Settings that need administrator r
 | N07 | Local disk is a hard constraint. | `df -h /`: 63 GB, 55 GB used, 5.5 GB free (91%); local runner images already hold about 23 GB | No new local image or CodeQL pack is pulled until a measured disk budget exists. This supports D4 |
 | N08 | AC03 may already hold for an unchanged head. | Speed policy V9 and `test_exact_head_evidence_written_by_an_earlier_run_is_reused_and_stale_evidence_is_not` | S01 measures it first; S02 closes the real gap (evidence from consolidated testing, not only from prepare) |
 | N09 | The brief's four stages do not each rerun every gate: the repeated work is local prepare against hosted PR CI (six gates) and hosted PR CI against `main` CI (the same full suite, V7). | Section 1 F02 and the two runs above | D3 is the only way the ten-minute journey and V7 both hold |
+| N10 | **`tests/pipeline` is not run as a suite in CI.** Only pipeline tests that a catalog gate names run; the init-chain ratchet `test_wc124_init_chain_lint.py` is named by none and **fails on `main`** (five findings, reproduced in Docker). | `validation/engineering-validation.yaml` (no gate names it); `deployment-assessment.md` section 8.1 | WC-233's own new tests (`test_wc233_*.py`) would never run in CI either. WC-233 wires them into a hosted catalog gate (S09, R034). The init-chain ratchet is wired by the deployment Work Contract with the SQL correction |
 
 ## 2. Measured baseline (one observation, not a benchmark)
 
@@ -164,6 +165,18 @@ Fold Code Quality's PR jobs into the one plan and one runner resolution of `ci.y
 
 ### S06 Main release assembly with verified carry-forward (P0, WP3; elevated by the Founder, 30 December 2026)
 
+**Provenance model (Founder direction, 30 December 2026): build identity and release admission are two different facts and are never merged.**
+
+| Fact | Where it lives | Rule |
+|---|---|---|
+| **Original build identity** of an image: the commit and run that built it, its input fingerprint, its builder workflow and its attestation | The image's own attestation (`attest-build-provenance`, bound to the digest) and the per-member record `build: {source_commit, run_id, input_fingerprint, attested_at}` | Truthful and immutable. A carried-forward image **keeps** its original build identity; it is never restamped with the current commit or run, and no new attestation claims the current run built it |
+| **Release admission** of a digest into this release | The current release manifest (`source_commit`, run id of the current `main` CI run, signed and attested as today) plus a per-member `admission` record: `{disposition: built | carried-forward, verified: {attestation, scan, fingerprint, freshness}, verified_at, verified_by_run}` | The manifest states that **this run verified and admitted** that digest; it does not claim this run built it |
+| Security freshness | A fresh Trivy scan of the exact digest in the current run, plus an age limit on the original build tied to the daily refresh epoch | A carried digest older than the freshness window, or failing the fresh scan, is rebuilt |
+
+Compatibility: the existing manifest schema `waooaw.registry-release/v1` and the consumers (`goal006_registry_manifest.py --verify-manifest`, `gh attestation verify` on the manifest and each `oci://` image) are unchanged. The
+`build` and `admission` records are carried inside each member's existing `evidence` structure so no required field is added or removed, and the contract tests of section 4 pin that. Whether the existing
+verifier tolerates the extra fields is proven by a test before any workflow change; if it does not, the records move to a sibling evidence file in the same artifact instead of the manifest.
+
 **S06a. Digest churn, root cause first.** Proven from six releases (`validation/evidence/wc233/deployment-assessment.md`, 6.2): two releases with no change under any
 component, Dockerfile or workflow still produced seven new digests. Causes, each to be isolated by experiment in WP3 before any fix: (1) commit-specific labels
 (`org.waooaw.spec_version`, `org.waooaw.build_date`, `org.opencontainers.image.revision`) change the image configuration on every commit; (2) BuildKit
@@ -199,7 +212,13 @@ Exit: AC06, AC10 to AC12. D3 decides whether `main` may reuse hosted PR test evi
 
 ### S07 Expensive suites and Docker layers (P2, WP3 layers, WP4 suites)
 
-Profile Business Platform first (394 s catalog gate): sharding, restore and compile reuse, PostgreSQL fixtures (V2 to V5 unchanged), coverage aggregation across shards with 90% line and 80% branch thresholds unchanged (V7), runner sizing only after elimination of work. Dockerfiles: narrow `COPY src/` in Business Platform, remove the duplicate public COPY, add a pnpm cache mount to Web, keep `SECURITY_REFRESH` daily freshness (security refresh stays a distinct, early layer). Inspect all seven service Dockerfiles and the infrastructure runner files before any claim of complete impact coverage. Exit: measured improvement with no coverage or isolation regression.
+Profile (done: `validation/evidence/wc233/bp-test-profile.md`). Direction accepted by the Founder on 30 December 2026: **runner-capacity-aware resource allocation**, not another fixed limit. The gate's CPU
+(and memory) allocation is resolved at run time from the runner the job actually received (for example `cpus` = the runner's CPU count, bounded below by today's 2 and above by an explicit ceiling, with headroom
+for the sibling PostgreSQL containers), declared once in `validation/engineering-validation.yaml` as a rule rather than a number, and recorded in the execution evidence so the allocation is part of the
+evidence identity. Implemented after the WP1 evidence contract. The hosted result is **measured before any further optimisation of the longest test classes**; those classes are split only if the hosted
+measurement shows they are still the critical path, with identical tests, coverage (90.04% line, 81.01% branch today; thresholds 90 and 80 unchanged) and isolation (V2 to V5). No further effort goes to restore,
+coverage collection or container start-up unless new evidence changes their priority (profile: 2 s, about 0 s and 17 container starts). Sharding and compile reuse stay options only if the hosted measurement
+demands them, and only with a merged-coverage identity proof and a fingerprinted, attested artifact. Dockerfiles: narrow `COPY src/` in Business Platform, remove the duplicate public COPY, add a pnpm cache mount to Web, keep `SECURITY_REFRESH` daily freshness (security refresh stays a distinct, early layer). Inspect all seven service Dockerfiles and the infrastructure runner files before any claim of complete impact coverage. Exit: measured improvement with no coverage or isolation regression.
 
 ### S08 Deployment characterisation and read-only assessment (P2, WP5)
 
@@ -405,6 +424,9 @@ This programme changes engineering delivery only. It adds no customer surface, a
 | Any of the above through the UI | Founder pastes the output of the pages Settings, Branches and Rules; Code security; Actions, General; Packages | Alternative if a token with these scopes is not issued |
 
 ### 11.2 V7 amendment package (D3): conditions, measurements and what will be presented
+
+**WC-141 reconciliation.** The reuse requirements already exist as `WC141-R001` to `R007` (scoped, not implemented). This package implements them **by reference** and adds the stricter D3 conditions below as
+additions; no row restates them. See `validation/evidence/wc233/wc141-wc177-reconciliation.md`.
 
 V7 is **not** changed. Identical merge trees alone are insufficient. For `main` to reuse hosted pull request evidence, all of the following must
 hold and be machine-verified, and failure of any one means the full suite runs on `main`:

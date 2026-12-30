@@ -194,10 +194,10 @@ carry `CACHE_HIT: true`: **hit, verified.** A hit still ran a 66 s foundation pl
 | DO2 | Reduce repeated plans per run | engine Terraform steps (foundation, workload, activation) | 6.7: five distinct plans |
 | DO3 | Overlap independent readiness waits | engine readiness steps | 6.1 rows 12, 16, 18 (72, 62, 51 s) |
 | DO4 | Run the WhatsApp activation off the image-release path when no provider change is requested | engine lines 4179 to 4196; `scripts/wc134_demo_whatsapp_autopilot.py` | 6.5: 215 s (11% of the 2010 s) |
-| DO5 | Make the update or reuse path available by fixing the five init SQL files so the guards pass | `infrastructure/postgres/init/99zzzzzzzz-wc229-*`, `wc230-05`, `wc231-02`, `wc231-03`; `scripts/wc143_database_chain_record.py` | 6.3 and 6.4: path `full` drove 964 s (48%) of the categorised time |
+| DO5 | Make the update or reuse path available by correcting the five init SQL files so the guards pass (section 8), and wire the init-chain ratchet | `infrastructure/postgres/init/99zzzzzzzz-wc229-08`, `wc229-09`, `wc230-05`, `wc231-02`, `wc231-03`; `scripts/wc124_init_chain_lint.py`; `scripts/wc143_database_chain_record.py`; `tests/pipeline/test_wc124_init_chain_lint.py` | 6.3, 6.4 and section 7: the `full` path put 964 s of step time in the database category, of which at most 678 to 817 s is avoidable on a reuse path (not 48%) |
 | DO6 | Per-step timing in a run summary, including the WhatsApp autopilot phases and the private broker phases | engine; `scripts/wc134_demo_whatsapp_autopilot.py` | 6.5 and 6.8: only start and end are logged |
 
-DO5 is the largest and the cheapest to reason about; it needs no Azure change. All of DO1 to DO6 touch protected paths, so none is implemented here.
+DO5 is the largest and the cheapest to reason about; it needs no Azure change and does not weaken any guard. All of DO1 to DO6 touch protected paths, so none is implemented here.
 
 ### 6.10 Existing deployment optimisation work contracts and outstanding obligations (status as recorded in each file)
 
@@ -207,7 +207,63 @@ DO5 is the largest and the cheapest to reason about; it needs no Azure change. A
 | WC-127 | ACR image home and in-region mirroring | no `Status` row in the file; the mirror step is live in `ci.yaml` and the engine |
 | WC-134 | WhatsApp Demo rollout and standing activation policy | repository implementation qualified; public and live acceptance not complete |
 | WC-140, WC-142, WC-143, WC-145, WC-146 | Demo deployment-time reduction phases 1 to 3, database-chain evidence reuse, CI layer-cache reuse | implemented, Founder review pending as written |
-| WC-141 | **Digest-gated reuse on merge** | **scoped only, implementation not started.** Overlaps S06 of WC-233; WC-233 reconciles to it and must not duplicate it |
-| WC-177 | Deployment time and database update path | groomed and verified locally, awaiting Founder; its vendor-plan code is nevertheless live in the engine (6.3), so the recorded status and the deployed behaviour disagree |
+| WC-141 | **Digest-gated reuse of PR validation on merge** (reuse of gate results, not images) | scoped only, implementation not started (PR #609). Its requirements `WC141-R001` to `R007` are the design that WC-233 D3 package implements, by reference. Its decision table explicitly leaves "image retag instead of rebuild" to a separate Work Contract, which is S06 of WC-233 |
+| WC-177 | Deployment time and database update path | recorded as "groomed and verified locally, awaiting Founder review, implementation not started", but **implemented and merged**: PRs #660 (contract), #661 (update path), #662, #664, #666. The vendor-plan and update-path code is live in the engine (6.3). The recorded status is stale |
 
-Outstanding obligation to carry into the separate Work Contract: reconcile WC-141 and WC-177 status with what is deployed before designing DO1 and DO5.
+Reconciliation record and proposed status corrections: `validation/evidence/wc233/wc141-wc177-reconciliation.md`.
+
+## 7. Reconciliation of the 964 seconds with the 37-minute Apply step
+
+| Base | Seconds | 964 s as a share |
+|---|---|---|
+| The 25 listed steps | 2010 | 48% |
+| The whole `Apply demo` job | 2227 (37 min 7 s) | 43% |
+| The whole run | 2689 (44 min 49 s) | 36% |
+| Remaining 217 s of Apply | steps shorter than 19 s | not categorised |
+
+The 964 s is the time of the database-category steps, **not** the time a better path would save. Each step carries its own run condition in the engine:
+
+| Condition (engine `if:`) | Steps | Seconds | Avoidable by a reuse path |
+|---|---|---|---|
+| `vendor_reuse != 'true'` | vendor migrations 234, Temporal qualification 168, connection budget reclaim 19 | 421 | yes, when the vendor digest is proven unchanged |
+| `database-chain reuse != 'true'` (and for the first, schema reconciliation required) | open reconciliation authority 100, database provisioner 91, quiesce consumers 66 | 257 | yes, when the chain is reused |
+| Tied to authority transitions (`handoff_required` or `revocation_required`, always-run cleanup) | finalize handoff 69, remove bootstrap authority 46, delete provisioner 24 | 139 | only if the authority was never opened |
+| Unconditional on Demo and UAT apply | PgBouncer preflight 62, resume PgBouncer 48, additive Billing migration 37 | 147 | no |
+
+**Upper bound of avoidable time: 421 + 257 = 678 s, up to 817 s with the authority steps (30% to 37% of Apply; 25% to 30% of the run).** The 48% figure is a share of
+categorised step time, not an achievable saving. A saving must be measured on a run that takes the reuse or update path.
+
+## 8. The five SQL files: precise guard failures and their nature
+
+The engine reason string comes from `scripts/wc143_database_chain_record.py`, which applies `scripts/wc124_init_chain_lint.py` (the idempotent standard, plus the update-class rules for
+files whose first line is `-- wc177-apply: update`). All five files declare that header. Re-running the lint in Docker reproduces the engine's findings exactly:
+
+| File (added in commit `9993a98be`, 28 December) | Line | Rule | The statement and the reason it fails |
+|---|---|---|---|
+| `99zzzzzzzz-wc229-08-lesson-claims-cause.sql` | 10 | `add-constraint-without-do-guard` | `ALTER TABLE ... ADD CONSTRAINT ledger_lesson_assertions_assertion_check CHECK (...)` is preceded by `DROP CONSTRAINT IF EXISTS` of the **same name in a separate statement** (line 9) |
+| `99zzzzzzzz-wc229-09-shared-cost-period.sql` | 13 | `add-constraint-without-do-guard` | same pattern for `shared_cost_events_period_check` (drop on line 12, add on line 13) |
+| `99zzzzzzzz-wc230-05-suspension-reporting.sql` | 15 | `add-constraint-without-do-guard` | same pattern for `platform_suspension_events_event_check` (drop on line 14) |
+| `99zzzzzzzz-wc231-02-lesson-payload-store-erasure-and-consent-gate.sql` | 11, 12, 124, 125 | `statement-without-set-local-role` | `GRANT USAGE, CREATE ON SCHEMA payload_store TO bp_owner` and `GRANT USAGE ON SCHEMA payload_store TO business_app` run before `SET LOCAL ROLE`; two `GRANT ... TO business_app` run after `RESET ROLE` |
+| `99zzzzzzzz-wc231-03-match-identity-and-reconciliation-chain.sql` | 215 | `statement-without-set-local-role` | one `GRANT SELECT, INSERT ON business.ledger_* ... TO business_app` runs after `RESET ROLE` |
+
+**Classification: unintended migration-authoring defects, not legitimate incompatible migrations.**
+
+| Files | Evidence | Why the guard is right and the file is wrong |
+|---|---|---|
+| wc229-08, wc229-09, wc230-05 | Each file runs inside one transaction (the update job wraps it) and the `DROP CONSTRAINT IF EXISTS` immediately precedes the `ADD CONSTRAINT` of the same name, so the effect **is** repeatable. The lint accepts the pair only when both appear in **one** `ALTER TABLE` statement (`scripts/wc124_init_chain_lint.py`, `added - dropped` within one statement) | The files are semantically idempotent but written in the two-statement form the standard does not accept. They are compliant in intent, non-conforming in form. The form the lint accepts is `ALTER TABLE t DROP CONSTRAINT IF EXISTS c, ADD CONSTRAINT c CHECK (...)` |
+| wc231-02 lines 11, 12, 124, 125; wc231-03 line 215 | The update job runs as a login role that holds `bp_owner` and `wbe_owner` **without a default role** (docstring of `update_rule_findings`), so a statement outside `SET LOCAL ROLE` runs with no owner rights. `payload_store` is owned by `bp_owner` (`infrastructure/postgres/init/60-wc124-principal-handoff.sql` line 39) and the `ledger_*` tables are created under `bp_owner`, so each `GRANT` is within the owner's rights **if** it runs under `SET LOCAL ROLE bp_owner`. `GRANT USAGE, CREATE ON SCHEMA payload_store TO bp_owner` is redundant: an owner already holds those rights | A grant outside the owner role would be refused on the update path at run time (permission denied), so the guard prevents a failure rather than a style issue. The same statements succeed on the full path because the provisioner has wider rights, which is why the files "worked" before |
+
+The guards are correct and must not be weakened. The corrections that satisfy them without changing the migrations' effect are: merge each drop and add into one `ALTER TABLE` statement (three
+files); move the four-plus-one `GRANT` statements inside the `SET LOCAL ROLE bp_owner` scope and drop the redundant grant to `bp_owner` (two files). **Not applied here:** these files are under
+`infrastructure/`, a protected path, and editing an applied init file changes its recorded digest (`test_wc124_init_chain_lint.py` header comment), so the correction and its Demo effect belong
+to the separate deployment Work Contract.
+
+### 8.1 Why this was not caught: a CI wiring gap
+
+`tests/pipeline/test_wc124_init_chain_lint.py::test_repository_init_chain_meets_the_idempotent_authoring_standard` is a ratchet: it fails on any finding that is not in `KNOWN_FINDINGS`, and
+its header says "every new init file must be clean". **On `main` at `fd68585bb` that test fails** (reproduced in Docker: 5 new findings, exactly the five files above). It did not block PR #769
+because the hosted catalog runs only the pipeline tests that a gate names explicitly (151 files in `tests/pipeline`; the init-chain test is named by no gate, only by the engineering map and the
+office card). The same gap would leave WC-233's own new tests unexecuted in CI; WC-233 wires them into a catalog gate (contract S09, R034). Wiring the init-chain ratchet is deferred to the deployment
+Work Contract together with the SQL correction, because wiring it alone would fail `main` CI.
+
+Outstanding obligation for the separate Work Contract: correct the five files, wire the ratchet, correct the WC-141 and WC-177 records, and measure the update path before claiming any saving.
