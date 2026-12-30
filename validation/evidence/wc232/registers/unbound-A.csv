@@ -1,0 +1,141 @@
+control_id,story,assertion,clarified_assertion,primary_lane
+M02-A08-01,S15,Mobile keyboard leaves send accessible,,web
+M02-A08-02,S15,Reduced motion settles without animation,,web
+M02-A08-03,S15,Screen reader announces tile state,,web
+M03-A13-02,S15,RTL status remains readable,"In a right-to-left locale every status word and its non-colour cue stays in reading order, unclipped and not mirrored out of meaning",web
+M04-A12-01,S15,Mobile keyboard leaves review actions accessible,,web
+M04-A12-02,S15,Screen reader exposes review actions,,web
+M04-A12-03,S15,Theme changes preserve review actions,,web
+M04-A12-04,S15,Localised status preserves decision semantics,,web
+M05-A12-02,S13,Disabled capability respects activation gate,,web+dotnet
+M07-A01-01,S15,Every outcome uses existing skin tokens,,web
+M07-A02-01,S15,Custom accent meets approved contrast or accessible fallback,,web
+M07-A02-02,S15,Preference not silently lost,,web
+M07-A03-01,S15,Theme switch preserves draft,,web
+M07-A03-02,S15,Theme switch preserves selection,,web
+M07-A03-03,S15,Theme switch preserves scroll anchor,,web
+M07-A03-04,S15,Theme switch preserves work ID,,web
+M07-A04-01,S15,Preference persistence across devices verified,,web
+M07-A05-01,S15,All eleven locales audited for untranslated chrome,,web
+M07-A05-02,S15,All eleven locales audited for structured labels,,web
+M07-A06-01,S15,Urdu mixed identifiers readable,"In Urdu, Latin-script identifiers embedded in right-to-left text display in the correct order and remain readable and copyable",web
+M07-A06-02,S15,Urdu prices readable,"In Urdu, a server-supplied price displays with its currency and digits in the correct order and is unchanged in value",web
+M07-A06-03,S15,Urdu timestamps readable,"In Urdu, a server-supplied timestamp displays date and time in the correct order and is unchanged in value",web
+M07-A07-01,S15,Language switch preserves original conversation,,web
+M07-A07-02,S15,Language switch preserves approved digest,,web
+M07-A08-01,S15,Professional locale reaches reasoning,,web
+M07-A08-02,S15,Response locale appropriate,"The professional's reply is in the customer's selected locale, or the fallback locale is stated explicitly when it cannot be",web
+M07-A08-03,S15,Code switching handled,A customer message that mixes languages is understood as written and answered in the selected locale without being rejected or rewritten,web
+M07-A08-04,S15,Fallback explicit,,web
+M07-A09-01,S15,Keyboard-only jigsaw selection works,,web
+M07-A09-02,S15,Keyboard-only composer works,,web
+M07-A09-03,S15,Keyboard-only consequential decision works,,web
+M07-A10-01,S15,Processing announced,,web
+M07-A10-02,S15,Clarification announced,,web
+M07-A10-03,S15,Accepted evidence announced once,,web
+M07-A11-01,S15,Reduced motion settles authoritative state,,web
+M07-A11-02,S15,Non-motion reward feedback retained,"With reduced motion on, completion and reward feedback is still conveyed by non-motion cues (text, icon, state change) and nothing is lost",web
+M07-A12-01,S15,320 CSS px reflow preserves essential controls,,web
+M07-A12-02,S15,Zoom preserves essential controls,,web
+M07-A12-03,S15,Mobile keyboard preserves essential controls,,web
+M07-A12-04,S15,Complex media has accessible alternative,,web
+M07-A13-01,S15,Creative colours unchanged across skins,,web
+M07-A13-02,S15,Media alternative available,,web
+M07-A14-01,S15,WhatsApp fallback preserves context,,web
+M07-A14-02,S15,Fallback preserves status,,web
+M07-A14-03,S15,No colour-only dependency,,web
+M07-A14-04,S15,No autoplay dependency,,web
+M07-A15-01,S15,Stale preference save visible,,web
+M07-A15-02,S15,Failed preference save recoverable,,web
+M07-A15-03,S15,No work lost,,web
+M07-A16-01,S15,Contrast checked against approved standard,Text and non-text contrast on every experience surface is checked against WCAG 2.2 AA in each skin and theme,web
+M07-A16-02,S15,Focus checked,"Every interactive element has a visible focus indicator and a logical focus order, and focus is not stolen or lost on updates",web
+M07-A16-03,S15,Target size checked,Every interactive target meets the WCAG 2.2 AA minimum target size (44 by 44 CSS pixels used here),web
+M07-A16-04,S15,Error recovery checked,Every error names what failed and offers a way to correct or retry without losing the customer's work,web
+CSA-A01-02,S13,Eligible owner command accepted,,web+dotnet
+CSA-A02-01,S13,Stop race obeys controlling fence,,web+dotnet
+CSA-A02-02,S13,Pending execution cannot bypass fence,,web+dotnet
+CSA-A02-03,S13,Pending egress cannot bypass fence,,web+dotnet
+CSA-A02-04,S13,Race evidence retained,,web+dotnet
+CSA-A03-01,S13,Effective termination time authoritative,,web+dotnet
+CSA-A03-02,S13,Charge authoritative,,web+dotnet
+CSA-A03-03,S13,Eligible refund authoritative,,web+dotnet
+CSA-A03-04,S13,Retry does not duplicate termination,,web+dotnet
+CSA-A03-05,S13,Retry does not duplicate settlement,,web+dotnet
+CSA-A04-01,S13,Export scoped to authorised relationship,,web+dotnet
+CSA-A04-02,S13,Custody exclusions preserved,,web+dotnet
+CSA-A04-03,S13,Foreign participant denied,,web+dotnet
+CSA-A04-04,S13,Receipt or failure visible,,web+dotnet
+CSA-A05-01,S13,Selective erasure limited to eligible lesson,,web+dotnet
+CSA-A05-02,S13,Numerical proof preserved as required,,web+dotnet
+CSA-A05-03,S13,Unrelated records preserved,,web+dotnet
+CSA-A05-04,S13,Downstream projections respect erasure,,web+dotnet
+CSA-A06-01,S13,Entitlement authoritative,,web+dotnet
+CSA-A06-02,S13,Commercial state authoritative,,web+dotnet
+CSA-A06-03,S13,No fabricated frontend budget,,web+dotnet
+CSA-A06-04,S13,No conversation counter,,web+dotnet
+CSA-A07-01,S16,All supported actions have parity before retirement,,web
+CSA-A07-02,S16,Historical links resolve,,web
+CSA-A07-03,S16,Rights remain reachable,,web
+CSA-A07-04,S16,Rollback preserves records,,web
+CSA-A08-01,S02,Second admitted profession uses common shell,,web
+AR-10-01,S15,Locale change preserves draft,,web
+AR-10-02,S15,Approved evidence unchanged,,web
+AR-11-01,S16,Rollback preserves historical links,,web
+AR-11-02,S16,Rights retained,,web
+AR-11-03,S16,No data loss,,web
+P03-A03-02,S02,Safe navigation available,,web
+P05-A06-01,S15,Mobile keyboard preserves draft,,web
+P05-A06-02,S15,Desktop resize preserves draft,,web
+P05-A06-03,S15,Focus remains accessible,"Keyboard focus stays on, or returns to, the composer or the control that was in use after an update, resize or send",web
+P05-A06-04,S15,Send remains accessible,,web
+P05-A06-05,S15,No duplicate send,,web
+D01-03,S01,No native app stack,,web
+D02-01,S15,Preserve semantic CSS tokens,,web
+D02-02,S15,Preserve skins,,web
+D02-03,S15,Preserve themes,,web
+D02-04,S15,Preserve language preferences,,web
+J09-01,S13,Direct pause,,web+dotnet
+J09-02,S13,Direct revoke,,web+dotnet
+J09-04,S13,Direct termination,,web+dotnet
+J09-05,S13,Direct export,,web+dotnet
+J09-06,S13,Direct erasure,,web+dotnet
+J09-07,S13,Applicable strong auth,,web+dotnet
+J09-08,S13,Durable receipt,,web+dotnet
+M01-01,S01,Draft survives outcome change,,web
+M01-03,S01,Explicit selection overrides suggestion,,web
+M01-04,S01,Pinned work survives new message,,web
+M01-05,S01,Focus is not stolen,,web
+M01-09,S01,Acceptance distinct from publication,,web
+BP03-01,S01,Open outcome,,web
+BP03-02,S01,Point to outcome,,web
+BP03-03,S01,Pin outcome,,web
+BP03-04,S01,Expand outcome,,web
+BP03-05,S01,Collapse outcome,,web
+BP03-06,S01,Revisit outcome,,web
+BP03-07,S01,Reason for suggested outcome visible,,web
+BP03-08,S01,Preserve scroll anchor,"Opening, collapsing or revisiting an outcome leaves the customer's scroll position in the conversation and the outcome unchanged",web
+BP03-09,S01,Preserve draft,"Opening, collapsing, resizing or revisiting an outcome leaves an unsent draft intact",web
+BP03-11,S01,Direct billing navigation,,web
+BP03-12,S01,Direct data rights navigation,,web
+BP09-02,S01,Empty state visible,,web
+BP09-03,S01,Stale state visible,,web
+BP09-04,S01,Offline state visible,,web
+BP09-05,S01,Denied state visible,,web
+BP09-06,S01,Stopped state visible,,web
+BP09-07,S01,Retry state visible,,web
+P06-01,S13,Local stop latch distinct from confirmed cessation,,web+dotnet
+P06-02,S13,Pending reconciliation visible,,web+dotnet
+P06-03,S13,Settlement not calculated in Web,,web+dotnet
+P06-04,S13,Topup availability reflects gate,,web+dotnet
+P06-05,S13,Unused lot refund comes from authoritative settlement,,web+dotnet
+P06-06,S13,Selective erasure distinct from full data request,,web+dotnet
+P06-07,S13,Authority revision visible,,web+dotnet
+P06-08,S13,Appeal reachable,,web+dotnet
+R09-01,S15,Essential actions equivalent across themes,Every essential action is present and operable with the same labels in each skin and theme,web
+R09-02,S15,Across locales,"Every essential action is present and operable in each of the eleven supported locales, falling back explicitly where text is untranslated",web
+R09-03,S15,Across RTL,"Every essential action is present, operable and in correct reading order in right-to-left layout",web
+M07-A04-02-b,S15,Preference precedence behaves as documented on both,,web
+D15-08-b,S01,Extension is backward compatible with existing consumers,,web
+ADD-30,S15,Explicit translation is a derivative view with provenance and leaves original text and version unchanged,,web
+ADD-33,S15,"Existing density, corners, depth, motion and dock-placement preferences continue to apply",,web

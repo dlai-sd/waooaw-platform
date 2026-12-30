@@ -8147,24 +8147,24 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CeFit01CanonicalContinuityTests.cs",
-   "sha": "33fcb2a431f6cda8",
-   "lines": 36,
+   "sha": "da3f1e26ca0eb5f8",
+   "lines": 85,
    "symbols": [
-    "class CeFit01CanonicalContinuityTests:4"
+    "class CeFit01CanonicalContinuityTests:6"
    ]
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CeFit02ServerContextTests.cs",
-   "sha": "6018ab774b0cc39f",
-   "lines": 46,
+   "sha": "a5d6a54fecaaa390",
+   "lines": 47,
    "symbols": [
     "class CeFit02ServerContextTests:5"
    ]
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CeFit03ContextStalenessTests.cs",
-   "sha": "55530b0eb2825fd4",
-   "lines": 28,
+   "sha": "ba12dfdb4b7db40e",
+   "lines": 29,
    "symbols": [
     "class CeFit03ContextStalenessTests:5"
    ]
@@ -8179,8 +8179,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CeFit05RepeatQuestionCorpusTests.cs",
-   "sha": "77b7b50de8cf0943",
-   "lines": 68,
+   "sha": "d17ab49fa93462db",
+   "lines": 69,
    "symbols": [
     "class CeFit05RepeatQuestionCorpusTests:6"
    ]
@@ -8203,8 +8203,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CeFit08ConcurrentIntentTests.cs",
-   "sha": "06ba20172f5cdaab",
-   "lines": 70,
+   "sha": "3d56ae429d9b947a",
+   "lines": 71,
    "symbols": [
     "class CeFit08ConcurrentIntentTests:5"
    ]
@@ -8259,8 +8259,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/ChannelNeutralConversationControllerTests.cs",
-   "sha": "583d6f464dcbb002",
-   "lines": 980,
+   "sha": "bc2b13a32fc42bd4",
+   "lines": 981,
    "symbols": [
     "class ChannelNeutralConversationControllerTests:14"
    ]
@@ -8283,8 +8283,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/CustomerChannelApprovalStepUpTests.cs",
-   "sha": "816f0cba6cd4f767",
-   "lines": 130,
+   "sha": "aa49c90932ca53f3",
+   "lines": 131,
    "symbols": [
     "class CustomerChannelApprovalStepUpTests:10"
    ]
@@ -8319,16 +8319,16 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/Wc232S05MultiSkillDemonstrationTests.cs",
-   "sha": "4d7a6673896d7bde",
-   "lines": 276,
+   "sha": "f4fdc1f941a3e80a",
+   "lines": 295,
    "symbols": [
     "class Wc232S05MultiSkillDemonstrationTests:20"
    ]
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/Wc232S14ChannelParityTests.cs",
-   "sha": "0f62af58543e1d69",
-   "lines": 225,
+   "sha": "b06bd9bf62315b79",
+   "lines": 307,
    "symbols": [
     "class Wc232S14ChannelParityTests:19"
    ]
@@ -8359,8 +8359,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/WhatsAppDemoProviderTests.cs",
-   "sha": "a0a60bb6e4a568dc",
-   "lines": 3318,
+   "sha": "d20fe89f7888ecff",
+   "lines": 3342,
    "symbols": [
     "class WhatsAppDemoProviderTests:20"
    ]
@@ -8519,8 +8519,8 @@
   },
   {
    "path": "tests/business-platform.Tests/CustomerBillingPostgresTests.cs",
-   "sha": "9c676688f74d08d1",
-   "lines": 935,
+   "sha": "7edccbe12cea575e",
+   "lines": 938,
    "symbols": [
     "class CustomerBillingPostgresTests:30"
    ]
@@ -8753,8 +8753,8 @@
   },
   {
    "path": "tests/business-platform.Tests/EmploymentDispatchStopPostgresTests.cs",
-   "sha": "3169f68683c7e604",
-   "lines": 139,
+   "sha": "def6159fd496ceaf",
+   "lines": 231,
    "symbols": [
     "class EmploymentDispatchStopPostgresTests:8"
    ]
@@ -8971,8 +8971,8 @@
   },
   {
    "path": "tests/business-platform.Tests/HireEndToEndChainPostgresTests.cs",
-   "sha": "d5691e237b864274",
-   "lines": 1106,
+   "sha": "4b14f632c579d9b2",
+   "lines": 1110,
    "symbols": [
     "class HireChainDatabase:35",
     "class BillingWire:81",
@@ -9396,8 +9396,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs",
-   "sha": "553c2659d372f392",
-   "lines": 1134,
+   "sha": "acde2d387139b87d",
+   "lines": 1135,
    "symbols": [
     "class MessagingSafetyTests:19"
    ]
@@ -9736,8 +9736,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs",
-   "sha": "63378456572b35d5",
-   "lines": 254,
+   "sha": "12c9c3c313aee94c",
+   "lines": 255,
    "symbols": [
     "class QuietHoursCheckTests:12"
    ]
@@ -10309,8 +10309,8 @@
   },
   {
    "path": "tests/business-platform.Tests/RelationshipEmergencyStopPersistenceTests.cs",
-   "sha": "ec177422882441f3",
-   "lines": 602,
+   "sha": "6db4b1c225ce022e",
+   "lines": 603,
    "symbols": [
     "class RelationshipEmergencyStopPersistenceTests:16"
    ]
@@ -10615,8 +10615,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialEndHire/TrialHireContinuityAndPackageFitTests.cs",
-   "sha": "a952ac2f49f9ff88",
-   "lines": 295,
+   "sha": "29432b19c0f550fa",
+   "lines": 297,
    "symbols": [
     "class TrialHireContinuityAndPackageFitTests:11"
    ]
@@ -10631,8 +10631,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialEndHire/TrialHireTests.cs",
-   "sha": "44b80636715fe020",
-   "lines": 486,
+   "sha": "34a9ea0243032f3d",
+   "lines": 700,
    "symbols": [
     "class TrialHireTests:11"
    ]
@@ -11014,8 +11014,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
-   "sha": "43db8f074ceebc0f",
-   "lines": 1590,
+   "sha": "54bbbb66d5b42c40",
+   "lines": 1596,
    "symbols": [
     "class Wc215ApprovalArtifactTests:15",
     "record Call:24"
@@ -11023,10 +11023,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc216RoleCheckTests.cs",
-   "sha": "c60732b1317ea5bc",
-   "lines": 436,
+   "sha": "2f304884f32d7651",
+   "lines": 464,
    "symbols": [
-    "class Wc216RoleCheckTests:20"
+    "class Wc216RoleCheckTests:21"
    ]
   },
   {
@@ -11287,8 +11287,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc228OwnerMemoryTests.cs",
-   "sha": "9b8e88518d057a37",
-   "lines": 264,
+   "sha": "3908a69df6a17e4a",
+   "lines": 265,
    "symbols": [
     "class Wc228OwnerMemoryTests:12"
    ]
@@ -11351,8 +11351,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc229AutonomousEventTests.cs",
-   "sha": "261a4d47c2b0e015",
-   "lines": 1113,
+   "sha": "f481d5bb09a8aa58",
+   "lines": 1119,
    "symbols": [
     "class Wc229AutonomousDatabase:16",
     "class FakeConstitution:65",
@@ -11471,16 +11471,16 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc231EvidenceExportTests.cs",
-   "sha": "8954bdc0d0bd1930",
-   "lines": 182,
+   "sha": "d4629cf17e75005e",
+   "lines": 205,
    "symbols": [
     "class Wc231EvidenceExportTests:13"
    ]
   },
   {
    "path": "tests/business-platform.Tests/Wc231LessonStorageTests.cs",
-   "sha": "9340d140f8d1eb86",
-   "lines": 501,
+   "sha": "f54f7a91aa114545",
+   "lines": 503,
    "symbols": [
     "class Wc231Database:11",
     "class Wc231LessonStorageTests:90"
@@ -11496,16 +11496,16 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc231OwnerEvidenceControllerTests.cs",
-   "sha": "ae40e08d8d00d768",
-   "lines": 118,
+   "sha": "badab6bdadfbf927",
+   "lines": 119,
    "symbols": [
     "class Wc231OwnerEvidenceControllerTests:17"
    ]
   },
   {
    "path": "tests/business-platform.Tests/WhatsAppJourneyServiceTests.cs",
-   "sha": "563d887d22ce1d36",
-   "lines": 2521,
+   "sha": "9644d6b778ae43c3",
+   "lines": 2522,
    "symbols": [
     "class WhatsAppJourneyServiceTests:22"
    ]
@@ -11560,8 +11560,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Workbench/ExperienceWhatsAppRendererTests.cs",
-   "sha": "327c229d046bd308",
-   "lines": 150,
+   "sha": "df0a50d2659b6a7d",
+   "lines": 151,
    "symbols": [
     "class ExperienceWhatsAppRendererTests:10"
    ]
@@ -11707,8 +11707,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Workbench/WorkbenchProjectionBuildTests.cs",
-   "sha": "db70cc8954add4dd",
-   "lines": 840,
+   "sha": "5713512218aeb240",
+   "lines": 856,
    "symbols": [
     "class WorkbenchProjectionBuildTests:13"
    ]
@@ -11790,8 +11790,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Workbench/WorkbenchWhatsAppResponderTests.cs",
-   "sha": "d6ed409ee30acb5a",
-   "lines": 82,
+   "sha": "02109ec5142d7cde",
+   "lines": 113,
    "symbols": [
     "class WorkbenchWhatsAppResponderTests:10"
    ]
