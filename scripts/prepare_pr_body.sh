@@ -37,7 +37,7 @@ if [[ " $* " != *" --preflight-only "* && "${WAOOAW_SKIP_PREFLIGHT:-}" != "1" ]]
   fi
 fi
 
-GH_TOKEN="$github_token" docker compose --profile test run --rm --no-deps \
+GH_TOKEN="$github_token" docker compose --profile test-control run --rm --no-deps \
   --user "$user_id:$socket_gid" \
   -e DOCKER_HOST="unix://$docker_socket" \
   -e GH_TOKEN \
@@ -49,4 +49,4 @@ GH_TOKEN="$github_token" docker compose --profile test run --rm --no-deps \
   -v "$repository_root:$repository_root" \
   -v "$git_common_dir:$git_common_dir" \
   -w "$repository_root" \
-  test-runner python scripts/prepare_pr_body.py "$@"
+  test-runner-control python scripts/prepare_pr_body.py "$@"

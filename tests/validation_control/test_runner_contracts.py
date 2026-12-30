@@ -52,7 +52,7 @@ def test_stack_runners_are_non_root_bounded_and_source_mounted() -> None:
 
 
 def test_socket_is_absent_from_every_runner_by_default() -> None:
-    for runner_name in (*RUNNERS, "test-runner"):
+    for runner_name in (*RUNNERS, "test-runner", "test-runner-control"):
         runner = COMPOSE["services"][runner_name]
         assert all("docker.sock" not in volume for volume in runner["volumes"])
 
@@ -67,17 +67,45 @@ def test_qualification_uses_canonical_docker_socket_authority() -> None:
     assert "stat -c '%g'" not in qualification
 
 
-def test_local_catalog_gate_uses_full_runner_and_canonical_socket_authority() -> None:
+def test_local_catalog_gate_uses_the_control_runner_and_canonical_socket_authority() -> None:
     launcher = (ROOT / "scripts/validation_control/run_local_catalog_gate.sh").read_text(encoding="utf-8")
 
     assert "run_with_docker_socket.sh" in launcher
-    assert "--profile test run --rm --no-deps" in launcher
-    assert 'test-runner "$@"' in launcher
+    assert "--profile test-control run --rm --no-deps" in launcher
+    assert 'test-runner-control "$@"' in launcher
     assert "test-runner-python" not in launcher
     assert '"$repository:$repository:ro"' in launcher
     assert '"$git_common_dir:$git_common_dir:ro"' in launcher
     assert '"$repository/test-results:$repository/test-results"' in launcher
     assert '"$docker_socket:$docker_socket"' in launcher
+
+
+def test_pr_preparation_runs_in_the_control_runner_not_the_full_runner() -> None:
+    """WC233-R002: preparation orchestrates; it never needs the browser, .NET, Node or Temporal of the full runner."""
+    preparation = (ROOT / "scripts/prepare_pr_body.sh").read_text(encoding="utf-8")
+    assert "--profile test-control run --rm --no-deps" in preparation
+    assert "test-runner-control python scripts/prepare_pr_body.py" in preparation
+    assert "--profile test run" not in preparation
+
+    runner = COMPOSE["services"]["test-runner-control"]
+    assert runner["read_only"] is True
+    assert runner["cap_drop"] == ["ALL"]
+    assert runner["security_opt"] == ["no-new-privileges:true"]
+    assert runner["profiles"] == ["test-control"]
+    assert all("docker.sock" not in volume for volume in runner["volumes"])
+    assert ".:/workspace:ro" in runner["volumes"]
+
+
+def test_control_runner_image_carries_only_orchestration_tools() -> None:
+    dockerfile = (ROOT / "architecture/reference/dockerfiles/Dockerfile.test-runner-control").read_text(encoding="utf-8")
+    instructions = "\n".join(line for line in dockerfile.splitlines() if not line.lstrip().startswith("#"))
+
+    for forbidden in ("playwright", "dotnet", "nodejs", "npm", "pnpm", "temporal", "chromium", "requirements-test.txt"):
+        assert forbidden not in instructions.lower(), forbidden
+    for required in ("git", "gh", "jq", "docker-compose", "PyYAML=="):
+        assert required in instructions, required
+    assert "@sha256:" in instructions  # base images are pinned by digest
+    assert "USER waooaw" in instructions
 
 
 def test_precommit_does_not_run_prechecks_and_pr_preparation_runs_them_once() -> None:
@@ -106,7 +134,7 @@ def test_business_platform_test_gate_requests_testcontainers_socket() -> None:
 
 
 def test_stack_runners_declare_non_root_uid_and_gid() -> None:
-    for runner_name in (*RUNNERS, "test-runner"):
+    for runner_name in (*RUNNERS, "test-runner", "test-runner-control"):
         assert COMPOSE["services"][runner_name]["user"] == "1000:1000"
 
 

@@ -69,10 +69,10 @@ done
 IFS=$old_ifs
 
 scripts/validation_control/run_with_docker_socket.sh \
-    docker compose --project-directory "$repository" --profile test run --rm --no-deps \
+    docker compose --project-directory "$repository" --profile test-control run --rm --no-deps \
     -v "$repository:$repository:ro" \
     -v "$repository/test-results:$repository/test-results" \
     -v "$git_common_dir:$git_common_dir:ro" \
     -v "$docker_socket:$docker_socket" \
     -w "$repository" \
-    test-runner "$@"
+    test-runner-control "$@"

@@ -183,6 +183,31 @@ services:
     profiles:
       - test                            # only starts when --profile test is specified
 
+  # WC-233 S02: control plane for PR preparation and staged validation. Orchestrates only: it starts the specialised gate
+  # runners through the Docker socket and reads their evidence, so it needs none of the full runner's browser, .NET or Node.
+  test-runner-control:
+    image: ${WAOOAW_RUNNER_CONTROL_IMAGE:-waooaw-platform-test-runner-control:local}
+    build:
+      context: .
+      dockerfile: architecture/reference/dockerfiles/Dockerfile.test-runner-control
+    user: "1000:1000"
+    volumes:
+      - .:/workspace:ro
+      - ./test-results:/workspace/test-results
+    group_add: ["${DOCKER_GID:-0}"]
+    read_only: true
+    tmpfs: ["/tmp:size=1g,mode=1777,exec"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2.0
+    mem_limit: 2g
+    pids_limit: 512
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /workspace
+    profiles:
+      - test-control
+
   test-runner-azure:
     image: ${WAOOAW_RUNNER_AZURE_IMAGE:-waooaw-platform-test-runner-azure:local}
     build:
