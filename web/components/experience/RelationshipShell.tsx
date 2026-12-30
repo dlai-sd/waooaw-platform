@@ -88,9 +88,9 @@ export function RelationshipShell({
         <a href="#xp-rights">{copy.skipToRights}</a>
       </nav>
       {translated ? null : (
-        <p className="xp-notice" data-testid="xp-fallback" role="status">
+        <output className="xp-notice" data-testid="xp-fallback">
           {copy.localeFallbackNotice}
-        </p>
+        </output>
       )}
       {message && status !== 'ready' ? (
         <p className="xp-notice" data-testid="xp-notice" role={status === 'loading' ? 'status' : 'alert'}>
