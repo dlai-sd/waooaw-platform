@@ -79,12 +79,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("record", "verify"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--record-file", type=Path, default=Path("validation/evidence/wc233/protected-deployment-boundary.json"))
+    parser.add_argument("--base-sha", help="the origin/main commit the record describes (record only)")
     arguments = parser.parse_args(argv)
     current = snapshot(arguments.root)
     record_file = arguments.root / arguments.record_file
     if arguments.command == "record":
         record_file.parent.mkdir(parents=True, exist_ok=True)
-        record_file.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        stored = {**current, "base_sha": arguments.base_sha} if arguments.base_sha else current
+        record_file.write_text(json.dumps(stored, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"recorded deploy.yaml {current['deploy_yaml_sha256']}")
         return 0
     found = differences(json.loads(record_file.read_text(encoding="utf-8")), current)

@@ -1,4 +1,5 @@
 {
+  "base_sha": "8a9d68206c9a29d849ede418a5bfd5e97eb71b65",
   "deploy_yaml_sha256": "34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d",
   "entries": {
     ".github/workflows/application-lifecycle.yaml": {
@@ -19,11 +20,11 @@
     },
     "infrastructure": {
       "files": 370,
-      "sha256": "1830e8b47c7f5f1ea669678c41d89923c6b7fee4e528673add5e5d1a2d60d269"
+      "sha256": "0b432e9fa4736b4b7dbd562d5a58a06ce2a1d7152d8158e0607fc4c2b9620b9d"
     },
     "scripts/goal006_*": {
       "files": 43,
-      "sha256": "af1bb60bd19905e96d87c31137ff4459d85193c470a265919e393070c186dd90"
+      "sha256": "376c3df9d5696370e300f84e62da34af990247fc4b841bb1d10afc23ed9b3a47"
     }
   },
   "schema": "waooaw.wc233-protected-boundary/v1"
