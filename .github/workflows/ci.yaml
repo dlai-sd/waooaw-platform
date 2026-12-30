@@ -291,6 +291,7 @@ jobs:
       packages: write
       id-token: write
       attestations: write
+      actions: read
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -333,11 +334,73 @@ jobs:
         env:
           REFRESH_EPOCH: ${{ vars.WAOOAW_IMAGE_REFRESH_EPOCH }}
         run: echo "value=${REFRESH_EPOCH:-daily}-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      # WC-233 S06: carry an unchanged member's previous digest instead of rebuilding it. Every doubt (no previous manifest, changed
+      # fingerprint, stale build, attestation, evidence or scan failure) falls back to the build below; the carry is never final on
+      # the manifest's word alone. The image keeps its original build identity; the release manifest admits it (admission record).
+      - name: Evaluate carry-forward candidate
+        id: carry-candidate
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MEMBER: ${{ matrix.service.name }}
+          PREFIX: ${{ env.REGISTRY_PREFIX }}
+        run: |
+          set -euo pipefail
+          fingerprint=$(python3 scripts/component_fingerprint.py --revision "$GITHUB_SHA" | jq -r --arg m "$MEMBER" '.fingerprints[$m] // empty')
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "candidate=false" >> "$GITHUB_OUTPUT"
+          mkdir -p previous
+          gh run list --workflow ci.yaml --branch main --event push --status success --limit 6 \
+            --json databaseId,headSha --jq '.[] | select(.headSha != "'"$GITHUB_SHA"'") | "\(.databaseId) \(.headSha)"' |
+            while read -r run_id head_sha; do
+              if gh run download "$run_id" -n "goal006-exact-seven-release-$head_sha" -D previous 2>/dev/null; then break; fi
+            done || true
+          previous_manifest=$(find previous -name registry-release-manifest.json | head -1)
+          decision=$(python3 scripts/release_carry_forward.py decide --previous-manifest "${previous_manifest:-/nonexistent}" \
+            --member "$MEMBER" --fingerprint "$fingerprint")
+          echo "$decision" | tee carry-decision.json
+          [ "$(jq -r .carry carry-decision.json)" = true ] || exit 0
+          digest=$(jq -r .digest carry-decision.json)
+          original_run=$(jq -r .original_run_id carry-decision.json)
+          image="$PREFIX/$MEMBER@$digest"
+          gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" >/dev/null
+          mkdir -p carry-evidence
+          (cd carry-evidence && gh attestation download "oci://$image" --repo "$GITHUB_REPOSITORY" && cat ./*.jsonl > "$MEMBER.signature.jsonl")
+          docker buildx imagetools inspect "$image" --format '{{ json .Provenance }}' > "carry-evidence/$MEMBER.provenance.json"
+          python3 scripts/release_carry_forward.py check-evidence --provenance "carry-evidence/$MEMBER.provenance.json" \
+            --bundle "carry-evidence/$MEMBER.signature.jsonl" --digest "$digest" --original-run-id "$original_run"
+          echo "candidate=true" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Scan the exact carried digest
+        id: carry-scan
+        if: steps.carry-candidate.outputs.candidate == 'true'
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@2736533278103862a861f4a35ebac3e97854d956
+        with:
+          image-ref: ${{ env.REGISTRY_PREFIX }}/${{ matrix.service.name }}@${{ steps.carry-candidate.outputs.digest }}
+          format: sarif
+          output: carry-scan-${{ matrix.service.name }}.sarif
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          exit-code: 1
+      - name: Admit the carried digest into this release
+        id: carry
+        if: steps.carry-candidate.outputs.candidate == 'true' && steps.carry-scan.outcome == 'success'
+        env:
+          IMAGE: ${{ env.REGISTRY_PREFIX }}/${{ matrix.service.name }}
+          DIGEST: ${{ steps.carry-candidate.outputs.digest }}
+        run: |
+          # A tag move only: the digest, layers and attestations are unchanged, so the Trivy job scans the same exact digest.
+          docker buildx imagetools create --tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE@$DIGEST"
+          echo "carry=true" >> "$GITHUB_OUTPUT"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
       # Build once, promote by digest: when the pull request published a validated candidate for exactly this tree, promote that digest instead of building
       # (scripts/image_promotion.sh). No candidate (variable off, fork, main moved) resolves to nothing and the build below runs as it always did.
       - name: Resolve a validated candidate for this tree
         id: candidate
-        if: vars.WAOOAW_IMAGE_PROMOTION == 'on'
+        if: vars.WAOOAW_IMAGE_PROMOTION == 'on' && steps.carry.outputs.carry != 'true'
         continue-on-error: true
         run: |
           key="$(scripts/image_promotion.sh key)"
@@ -348,7 +411,7 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Publish attested image
         id: image
-        if: steps.candidate.outputs.digest == ''
+        if: steps.candidate.outputs.digest == '' && steps.carry.outputs.carry != 'true'
         uses: docker/build-push-action@v5
         with:
           context: ${{ matrix.service.context }}
@@ -373,7 +436,7 @@ jobs:
 
       - name: Resolve the digest that was published
         id: published
-        run: echo "digest=${{ steps.candidate.outputs.digest || steps.image.outputs.digest }}" >> "$GITHUB_OUTPUT"
+        run: echo "digest=${{ steps.carry.outputs.digest || steps.candidate.outputs.digest || steps.image.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
       - name: Record immutable registry digest
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -396,7 +459,7 @@ jobs:
             --output acr-mirror.json
 
       - name: Attest published image digest
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.carry.outputs.carry != 'true'
         id: image-attestation-primary
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
@@ -424,8 +487,14 @@ jobs:
         env:
           PRIMARY_BUNDLE: ${{ steps.image-attestation-primary.outputs.bundle-path }}
           RETRY_BUNDLE: ${{ steps.image-attestation-retry.outputs.bundle-path }}
+          CARRIED: ${{ steps.carry.outputs.carry }}
+          MEMBER: ${{ matrix.service.name }}
         run: |
-          if test -n "$PRIMARY_BUNDLE" && test -f "$PRIMARY_BUNDLE"; then
+          if test "$CARRIED" = true; then
+            # The original attestation, verified above, is the member's attestation: no new one claims this run built the image.
+            bundle_path="carry-evidence/$MEMBER.signature.jsonl"
+            test -s "$bundle_path"
+          elif test -n "$PRIMARY_BUNDLE" && test -f "$PRIMARY_BUNDLE"; then
             bundle_path=$PRIMARY_BUNDLE
           elif test -n "$RETRY_BUNDLE" && test -f "$RETRY_BUNDLE"; then
             bundle_path=$RETRY_BUNDLE
@@ -458,6 +527,25 @@ jobs:
         with:
           name: goal006-attestation-${{ matrix.service.name }}
           path: release-attestation
+          if-no-files-found: error
+          retention-days: 90
+      - name: Record release admission
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CARRIED: ${{ steps.carry.outputs.carry }}
+          FINGERPRINT: ${{ steps.carry-candidate.outputs.fingerprint }}
+          MEMBER: ${{ matrix.service.name }}
+        run: |
+          mkdir -p release-admission
+          if test "$CARRIED" != true; then echo '{"carry":false,"reason":"built"}' > carry-decision.json; fi
+          python3 scripts/release_carry_forward.py admit --decision carry-decision.json --fingerprint "$FINGERPRINT" \
+            --built-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --run-id "$GITHUB_RUN_ID" > "release-admission/$MEMBER.json"
+      - name: Upload release admission
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: goal006-admission-${{ matrix.service.name }}
+          path: release-admission
           if-no-files-found: error
           retention-days: 90
 
@@ -1269,16 +1357,27 @@ jobs:
           path: release-evidence
           merge-multiple: true
 
+      - name: Download exact-seven release admissions
+        uses: actions/download-artifact@v4
+        with:
+          pattern: goal006-admission-*
+          path: release-admissions
+          merge-multiple: true
+
       - name: Create immutable registry manifest
         run: |
           mkdir -p release/goal006/evidence
           cp release-evidence/* release/goal006/evidence/
+          jq -n 'reduce inputs as $record ({}; . + {($record.member): $record.admission})' \
+            < <(for file in release-admissions/*.json; do jq -c --arg member "$(basename "$file" .json)" '{member: $member, admission: .}' "$file"; done) \
+            > release-admissions.json
           python scripts/goal006_registry_manifest.py \
             release-digests \
             release/goal006/evidence \
             release/goal006/registry-release-manifest.json \
             --source-commit '${{ github.sha }}' \
-            --run-id '${{ github.run_id }}'
+            --run-id '${{ github.run_id }}' \
+            --admissions release-admissions.json
 
       - name: Attest immutable registry manifest
         id: attestation

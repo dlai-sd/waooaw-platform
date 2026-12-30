@@ -27,5 +27,18 @@
       "sha256": "376c3df9d5696370e300f84e62da34af990247fc4b841bb1d10afc23ed9b3a47"
     }
   },
+  "authorized_exceptions": {
+    "scripts/goal006_*": {
+      "amended": {
+        "files": 43,
+        "sha256": "99a0afe13a9938de6851278e73b488f971bc0d406add501e9fee60dd0a4fa3df"
+      },
+      "amended_file_sha256": "848f2623a752b3ad2d63c5d35f2acc66a26311b2e5e9065a49eb56736bd76103",
+      "authorization": "Founder decision, 30 December 2026: Option B, a narrowly scoped exception for carried-forward release members",
+      "baseline_file_sha256": "86b86e37a70d9f0eee63e9a34eb8823adbe90746f38c76a7348ca5ae2497f36e",
+      "path": "scripts/goal006_registry_manifest.py",
+      "requirement": "WC233-R006"
+    }
+  },
   "schema": "waooaw.wc233-protected-boundary/v1"
 }

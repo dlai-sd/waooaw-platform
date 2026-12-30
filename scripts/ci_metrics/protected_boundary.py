@@ -68,9 +68,15 @@ def differences(recorded: dict[str, object], current: dict[str, object]) -> list
     recorded_entries = recorded["entries"]
     current_entries = current["entries"]
     assert isinstance(recorded_entries, dict) and isinstance(current_entries, dict)
+    exceptions = recorded.get("authorized_exceptions", {})
     for entry, value in recorded_entries.items():
-        if current_entries.get(entry) != value:
-            found.append(f"{entry} changed (files {value['files']} -> {current_entries.get(entry, {}).get('files')})")
+        if current_entries.get(entry) == value:
+            continue
+        exception = exceptions.get(entry) if isinstance(exceptions, dict) else None
+        # An authorised exception pins the exact amended state: any further change is a violation again.
+        if isinstance(exception, dict) and current_entries.get(entry) == exception.get("amended"):
+            continue
+        found.append(f"{entry} changed (files {value['files']} -> {current_entries.get(entry, {}).get('files')})")
     return found
 
 

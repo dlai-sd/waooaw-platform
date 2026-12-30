@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: 636f34b0f2bd275106443b0f63ffcce0000fa7384cc47b9446b59caabebb330e
+contract_digest: 747bf2b4920e3e7355a7e3dde718b8db5f66c72c6200e5d4651c3ed33dc63232
 implementation_scope: true
 result: PLANNED
 
@@ -51,6 +51,7 @@ requirements:
     observable_outcome: Digest churn causes established by experiment and removed (commit-specific labels, attestation and timestamp variance), and main assembles an exact-seven manifest that carries forward verified immutable digests for unaffected members with their original build identity kept truthful and the current release manifest recording each member's admission (built or carried-forward, with verification results); runner images promote by attested digest, never by tag; publication separated from merge validation; WC-141 reconciled with no duplicated obligation
     test_path_or_plan: Qualification matrix of the contract S06 (documentation-only, single component, shared dependency, multi-component, reuse, invalidation, negative, compatibility, closing Demo revision capture) over tests/pipeline release-assembly tests, the four goal006 suites, test_wc233_deploy_interface.py and a hosted main run
     dependencies: WC233-R005, WC233-R034
+    residual_risk: Protected-boundary exception (Founder Option B, 30 December 2026) limited to scripts/goal006_registry_manifest.py (carried-forward admission); recorded and pinned in protected-deployment-boundary.json authorized_exceptions, baseline not regenerated; labels and timestamp experiments are deferred technical debt, carry-forward on matching fingerprints removes the churn for unchanged members
   - <<: *defaults
     requirement_id: WC233-R007
     source: Handover S07, F08; contract N01

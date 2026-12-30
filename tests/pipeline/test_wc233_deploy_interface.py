@@ -151,6 +151,7 @@ def test_every_member_digest_scan_and_attestation_is_collected_per_service() -> 
         "packages": "write",
         "id-token": "write",
         "attestations": "write",
+        "actions": "read",  # WC-233 S06: read the previous release manifest to carry unchanged members forward
     }
     assert "github.event_name == 'push'" in publish["if"] and "refs/heads/main" in publish["if"]
     assert text("ci.yaml").count("actions/attest-build-provenance@v2") >= 3  # service, runner, manifest
