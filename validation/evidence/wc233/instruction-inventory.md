@@ -15,7 +15,6 @@ process; they do not restate it.
 | `.github/agent-context/office-platform-it-expert.md` | PIE and Office sessions (digest-bound) | Points at the process; digest refreshed in the final commit (D6) |
 | `.github/skills/forward-fix-demo-iteration/SKILL.md` | Forward-fix sessions | Hand-written body instruction retired; points at the process |
 | `architecture/reference/implementation-working-patterns.md` | Engineering sessions | Points at the process; "about 15 minutes" claim removed |
-| `architecture/reference/agents/platform-it-expert-agent.md` | PIE agent spec | Points at the process |
 | `standards/CI-VALIDATION-SPEED-POLICY.md` | Policy (digest-bound) | Points at the process for procedure |
 | `.github/pull_request_template.md` | PR authors | Already prescribes `prepare_pr_body.sh` and the exact-head binding; unchanged |
 | `.githooks/pre-commit`, `.githooks/pre-push` | Every commit and push | Usage text names the candidate identity flags; binding hook unchanged |

@@ -22,7 +22,6 @@ ACTIVE_SURFACES = (
     ".github/agent-context/office-platform-it-expert.md",
     ".github/skills/forward-fix-demo-iteration/SKILL.md",
     "architecture/reference/implementation-working-patterns.md",
-    "architecture/reference/agents/platform-it-expert-agent.md",
     "standards/CI-VALIDATION-SPEED-POLICY.md",
     ".githooks/pre-commit",
     ".githooks/pre-push",
