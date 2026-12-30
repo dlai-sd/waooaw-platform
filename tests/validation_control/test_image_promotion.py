@@ -43,8 +43,8 @@ def test_the_merge_job_builds_unless_a_validated_candidate_was_found_and_never_b
     resolve = step("publish", "Resolve a validated candidate for this tree")
     build = step("publish", "Publish attested image")
 
-    assert resolve["if"] == "vars.WAOOAW_IMAGE_PROMOTION == 'on'" and resolve["continue-on-error"] is True
-    assert build["if"] == "steps.candidate.outputs.digest == ''", (
+    assert resolve["if"] == "vars.WAOOAW_IMAGE_PROMOTION == 'on' && steps.carry.outputs.carry != 'true'" and resolve["continue-on-error"] is True
+    assert build["if"] == "steps.candidate.outputs.digest == '' && steps.carry.outputs.carry != 'true'", (
         "an absent or failed lookup leaves the output empty, so the build runs"
     )
     assert "image_promotion.sh promote" in resolve["run"] and "sha-${{ github.sha }}" in resolve["run"]
