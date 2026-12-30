@@ -10,7 +10,7 @@ import { inductionCopy } from './induction/copy';
 const others = supportedLocales.filter((locale) => locale !== 'en');
 const english = experienceCopy('en').copy;
 const englishInduction = inductionCopy('en').copy;
-const nonLatin = /[^\u0001-\u024F\s\p{P}\p{S}\d]/u;
+const nonLatin = /[^\u0020-\u024F\s\p{P}\p{S}\d]/u;
 
 function audited(locale: string) {
   const shell = experienceCopy(locale).copy;

@@ -21,6 +21,7 @@ import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../../../native-conversation.css';
 import '../../../native-trial.css';
+import '../../../experience.css';
 
 // The output window of the AI native conversation. The conversation itself is the delivered dock, mounted by the shell for every
 // /relationships/{id} route, so this page draws only the window beside it.

@@ -200,3 +200,12 @@
   padding: 0;
   min-inline-size: 0;
 }
+
+/* Links drawn as stand-alone actions in the outcome sections (export, data request) keep a 44 by 44 target. */
+.xp-outcome-sections a[download],
+.xp-outcome-sections a[href^="/settings"] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
