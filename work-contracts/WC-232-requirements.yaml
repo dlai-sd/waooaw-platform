@@ -22,6 +22,8 @@ requirements:
     test_path_or_plan: web/__tests__ shell and layout tests plus journey pack; rows S01 in assertion-binding.csv
   - <<: *defaults
     requirement_id: WC232-R002
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/registers/controlling-acceptance-register.csv, validation/evidence/wc232/registers/story-rollup.csv (S02 7 of 7 automated), validation/evidence/wc232/qualification.md]
     source: D13; S02; API06
     observable_outcome: A profession-neutral renderer shows declarations from the existing outputs route, DiMaP is the public identity, the internal DMA designation is unchanged, an unknown declaration renders a truthful unavailable block
     test_path_or_plan: web/__tests__ renderer tests with two-profession declaration fixtures
@@ -45,8 +47,8 @@ requirements:
     test_path_or_plan: positive multi-capability fixture and negative fixtures per P01-fitment-disposition.md, written after the EA-1 determination fixes the entry contract; AI-native rule 2 is demonstrated only by this fixture's PASS
     initial_state: new
     dependencies: WC232-R001; EA-1 Option A (neutral route calls ResolveChannelSkillAsync) and its gates G1 and G2
-    residual_risk: If G1 fails (a non-anchor intent cannot run with sound authority) this becomes a Founder D15 decision; the loop must be on (G2) or the existing SELECTION_REQUIRED applies and intent-first is not claimed
-    result: PLANNED
+    residual_risk: "28 of 30 S05 rows pass (positive multi-capability reasoning, per-skill authority enforcement, operation-level and consequential-action controls). J05-02 and J05-03 are not met: the neutral contribution route ignores SubjectReference, so the proposal and owner decision are not bound to the subject version on the server. Needs a Founder disposition (validation/evidence/wc232/qualification.md section 5)"
+    result: BLOCKED
   - <<: *defaults
     requirement_id: WC232-R006
     source: D12; M02-A09; COMP; S06; API13
@@ -61,47 +63,63 @@ requirements:
     dependencies: WC232-R002
   - <<: *defaults
     requirement_id: WC232-R008
+    result: BLOCKED
+    residual_risk: "32 of 40 S08 rows pass. Not met: M03-A05-03 and J04-01 (the recommendation declaration carries no evidence references), M03-A07-02 and P02-A05-01 (the package-fit declaration carries no priorities), D04-02 (the profile declaration has no opportunities field); each needs a producer-side change or a Founder disposition (qualification.md section 5)"
     source: D05; R02; M03; S08; API06
     observable_outcome: The profile and package fit come from the authoritative contract with no frontend scoring; an unhired owner sees a suitable package recommendation, an early hire sees the fit validated or an upgrade justified against current entitlement by a minimal read-only server comparison, no proactive downgrade is shown, negative facts never raise maturity; unknown is interim only and never PASS
     test_path_or_plan: web/__tests__ profile tests with a negative-fact fixture
     dependencies: WC232-R007
   - <<: *defaults
     requirement_id: WC232-R009
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/registers/controlling-acceptance-register.csv, validation/evidence/wc232/registers/story-rollup.csv (S09 30 of 30 automated), validation/evidence/wc232/qualification.md]
     source: M04; BP04; S09; API07, API08
     observable_outcome: Campaign brief, calendar and media are presented from the existing real-work and calendar contracts; a hint is not a slot; media access is checked
     test_path_or_plan: web/__tests__ calendar and media tests
     dependencies: WC232-R002
   - <<: *defaults
     requirement_id: WC232-R010
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/registers/controlling-acceptance-register.csv, validation/evidence/wc232/registers/story-rollup.csv (S10 34 of 34 automated), validation/evidence/wc232/qualification.md]
     source: J06; R06; M04; S10; API07
     observable_outcome: Feedback creates a version, a revision invalidates a stale approval, scope is exact and separate, and a receipt is bound to the digest
     test_path_or_plan: web/__tests__ approval and scope tests; negative stale and out-of-scope cases
     dependencies: WC232-R009
   - <<: *defaults
     requirement_id: WC232-R011
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/registers/controlling-acceptance-register.csv, validation/evidence/wc232/registers/story-rollup.csv (S11 27 automated, 2 by record), validation/evidence/wc232/qualification.md]
     source: J07; R07; M05; S11; API09
     observable_outcome: A meaningful standing outcome reaches the customer once, grounded and deduplicated; nothing is sent when nothing is meaningful; a revoke fences pending actions
     test_path_or_plan: web and tests/business-platform.Tests projection tests; python slice for standing turns read-only
     dependencies: WC232-R002
   - <<: *defaults
     requirement_id: WC232-R012
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/registers/controlling-acceptance-register.csv, validation/evidence/wc232/registers/story-rollup.csv (S12 34 of 34 automated), validation/evidence/wc232/qualification.md]
     source: J08; R08; M05; S12; API10
     observable_outcome: A correction is visible, an applied lesson is distinguished from measured improvement, and export and selective erasure work through the existing ledger routes, with a truthful unavailable state when the flag is off
     test_path_or_plan: web/__tests__ learning tests; tests/business-platform.Tests Wc231 suites stay green
     dependencies: WC232-R011
   - <<: *defaults
     requirement_id: WC232-R013
+    result: BLOCKED
+    residual_risk: "40 of 43 S13 rows pass. Not met: P06-02 (no pending-reconciliation state is projected for a stop) and P06-08 (no appeal route exists among the direct rights); both need a backend projection or route that does not exist (qualification.md section 5)"
     source: J09; P06; CSA-A01 to A06; S13; API11
     observable_outcome: Stop, delegation, billing, termination and data rights are directly reachable without inference from the first slice using the existing controls and step-up unchanged (no new strong authentication, no amendment), no commercial figure is computed in Web, selective lesson erasure is exposed only as the existing flagged route with a plain unavailable state, and no consent-withdraw control is shown because no owner route exists
     test_path_or_plan: web/__tests__ rights tests plus authority negatives (denied membership, expired consent, stop and revoke race)
   - <<: *defaults
     requirement_id: WC232-R014
+    result: BLOCKED
+    residual_risk: "72 of 76 S14 rows pass. Not met: M06-A07-02 (the WhatsApp progress responder issues its fallback handoff without a subject reference, so the link opens the workbench and not the exact subject; fixing it changes the responder contract) (qualification.md section 5)"
     source: M06; J10; R05; P05; S14; API12
     observable_outcome: WhatsApp carries the same exact subject, rejects a stale or foreign target, hands off to web in the same state, and uses professional media, list or Flow only where admitted, through the synthetic provider
     test_path_or_plan: tests/business-platform.Tests WhatsApp renderer and continuity tests with a synthetic provider; journey pack
     dependencies: WC232-R005, WC232-R007
   - <<: *defaults
     requirement_id: WC232-R015
+    result: BLOCKED
+    residual_risk: "60 of 77 S15 rows pass automatically. Not met: M07-A05-01/02 (experience chrome is translated only for some composer strings; ten locales show a stated English fallback), M07-A08-01 (the neutral contribution request carries no locale), ADD-30 (no explicit-translation capability). Pending real-browser evidence: reflow, zoom, contrast, focus, target size, keyboard and manual assistive-technology checks (qualification.md sections 5 and 6)"
     source: D02; M07; R09; S15; API14
     observable_outcome: Existing tokens, skins, themes and languages are preserved; locale reaches the conversation route; RTL, mobile keyboard, reduced motion, contrast and keyboard operation meet WCAG 2.2 Level AA on the applicable Web experience (desktop web and mobile web; WhatsApp is the third environment) with manual checks on the core journeys; the B+C direction shares one shell and renderer
     test_path_or_plan: web/__tests__ token and locale tests plus manual accessibility evidence
@@ -113,6 +131,8 @@ requirements:
     dependencies: WC232-R001 to WC232-R015
   - <<: *defaults
     requirement_id: WC232-R017
+    result: PASS
+    evidence_refs: [validation/evidence/wc232/capture/ (one capture record per package and gap, with routes, identity, authority, idempotency, errors and residuals), validation/evidence/wc232/qualification.md]
     source: Brief section 3.3 and 3.5; API register required contract completion
     observable_outcome: For each affected slice the method, path, schema, version, identity, authority, idempotency, state, errors and fixture are captured from generated contracts and source before its code; no endpoint is invented
     test_path_or_plan: contract capture record per slice under validation/evidence/wc232/
@@ -125,6 +145,8 @@ requirements:
     result: PLANNED
   - <<: *defaults
     requirement_id: WC232-R019
+    result: PASS
+    evidence_refs: ["validation/evidence/wc232/registers/controlling-acceptance-register.csv (604 rows reconciled, 602 active and 2 deferred, each with a recorded result)", validation/evidence/wc232/registers/design-process-evidence.csv, validation/evidence/wc232/registers/story-rollup.csv]
     source: Brief section 3.4; CL01, CL05 registers
     observable_outcome: All 15 decisions, 10 journeys, 172 parents, 42 findings and the 604 active assertions of the controlling register (547 originals retained, 16 compound superseded by 32 children, 41 added from existing scope) keep original IDs and are bound to a story, package, lane and evidence class; each carries a recorded result; the 45 ambiguous rows are rewritten without changing the obligation
     test_path_or_plan: validation/evidence/wc232/registers/controlling-acceptance-register.csv and a count check in the consolidated run
