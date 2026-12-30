@@ -1,6 +1,7 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C6-05
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007
 // Implements: work-contracts/WC-222-ai-native-completion.md WC222-R005
+// Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S01 (flagged experience shell)
 // Constitutional basis: C-001, C-059, ADR-051
 // Constitutional basis: C-059, C-063, C-101
 
@@ -31,6 +32,10 @@ import { CustomerWorkbench } from '@/components/customer-workbench/CustomerWorkb
 import { HandoffEntry } from '@/components/customer-workbench/HandoffEntry';
 import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
 import { HireProgress } from '@/components/billing/HireProgress';
+import { RelationshipShell } from '@/components/experience/RelationshipShell';
+import { experienceCopy } from '@/lib/experience/copy';
+import { ExperienceOutcome } from '@/components/experience/ExperienceOutcome';
+import '../../experience.css';
 
 // The states a paid Hire passes through before it is operational, and the skill states that count as chosen.
 const hireStates = new Set([
@@ -41,13 +46,46 @@ const hireStates = new Set([
 ]);
 const enabledSkillStates = new Set(['ACTIVE', 'ENABLED', 'APPROVED']);
 
-export default async function RelationshipPage({
-  params,
-  searchParams,
-}: {
+type RelationshipPageProps = {
   params: Promise<{ relationshipId: string }>;
   searchParams?: Promise<{ handoff?: string | string[]; surface?: string | string[]; mode?: string | string[] }>;
-}) {
+};
+
+// WC232 WP1: the experience shell (outcome beside the persistent conversation, rights always one tap away) wraps the
+// existing page only while WC232_EXPERIENCE_ENABLED is "true". Off (the default) the page below is untouched.
+export default async function RelationshipPage(props: RelationshipPageProps) {
+  const content = await RelationshipPageContent(props);
+  if (process.env.WC232_EXPERIENCE_ENABLED !== 'true') return content;
+  const accessToken = await getServerAccessToken();
+  if (!accessToken) return content;
+  const { relationshipId } = await props.params;
+  const [relationship, { locale }] = await Promise.all([
+    getRelationship(relationshipId, accessToken),
+    getRequestI18n(),
+  ]);
+  const operational = relationship.state === 'ACTIVE' || relationship.state === 'TRIAL_ACTIVE';
+  return (
+    <RelationshipShell
+      copy={experienceCopy(locale).copy}
+      outcome={
+        <>
+          {operational ? (
+            <ExperienceOutcome
+              locale={locale}
+              relationshipId={relationshipId}
+              stopped={isStopped(relationship.state)}
+            />
+          ) : null}
+          {content}
+        </>
+      }
+      relationshipId={relationshipId}
+      stopped={isStopped(relationship.state)}
+    />
+  );
+}
+
+async function RelationshipPageContent({ params, searchParams }: RelationshipPageProps) {
   const accessToken = await getServerAccessToken();
   if (!accessToken) redirect('/login');
   const { relationshipId } = await params;

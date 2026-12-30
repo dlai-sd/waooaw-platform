@@ -47,6 +47,9 @@ import {
 import { type ConversationProblem, readConversationProblem, REQUEST_REFUSED_CODE } from '@/lib/conversation/problem';
 import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 import { handleComposerKey } from './composer-keys';
+import { composerCopy } from '@/lib/experience/composer/composer-copy';
+import { retirementActive } from '@/lib/experience/retirement';
+import { newAttempt, noticeFor, sendIntent } from '@/lib/experience/composer/composer-logic';
 import { conversationCopy, fillCopy, restartText, unavailableText } from './conversation-copy';
 
 // WC205-R011: two or more of the customer's messages in a row that the professional could not process are shown as one calm
@@ -82,6 +85,11 @@ export function failedRuns(messages: ConversationMessageV1[]): FailedRun[] {
   flush();
   return runs;
 }
+
+// WC232-R005: build-time switch, default off. On, the composer sends intent-first through the channel-neutral route.
+// WC232-R016: it is also the route once the legacy skill selector is retired (parity PASS with evidence, and its switch on).
+const INTENT_FIRST =
+  process.env.NEXT_PUBLIC_WC232_INTENT_FIRST === 'true' || retirementActive('LEGACY_SKILL_SELECTOR');
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -848,12 +856,46 @@ export function ConversationExperience({
     window.setTimeout(() => draftField.current?.focus(), 0);
   }
 
+  async function sendIntentFirst(text: string) {
+    setError('');
+    setSending(true);
+    const outcome = await sendIntent({
+      relationshipId,
+      attempt: newAttempt(text),
+      locale,
+      contextSource: async () => {
+        const response = await fetch(`/api/conversations/${encodeURIComponent(relationshipId)}/context-version`, {
+          cache: 'no-store',
+        });
+        return response.ok ? ((await response.json()) as { contextVersion: string }) : null;
+      },
+    }).catch(() => null);
+    setSending(false);
+    if (outcome?.kind === 'ACCEPTED') {
+      localStorage.removeItem(storageKey(relationshipId, 'draft'));
+      setDraft('');
+      publishConversationActivity('sent');
+      await fetchTimeline({ afterCursor: authoritativeCursor || undefined }).catch(() => undefined);
+      return;
+    }
+    // The draft stays in the box on every refusal; one plain sentence says what to do, never a skill menu.
+    setError(
+      (outcome ? noticeFor(outcome, composerCopy)?.text : null) ?? composerCopy.unavailable
+    );
+  }
+
   async function sendMessage(request?: {
     text: string;
     pointTarget?: { outputId: string; targetId: string; label?: string };
   }) {
     const text = (request?.text ?? draft).trim();
     if (!text || sending || queued) return;
+    // WC232-R005: with the experience on, the message goes through the channel-neutral route; the server resolves the skill and the
+    // customer never names one. Off (the default), the delivered skill-named path below is unchanged and stays the safety path.
+    if (INTENT_FIRST) {
+      await sendIntentFirst(text);
+      return;
+    }
     if (!selectedSkillId) {
       if (conversationSkills.length > 1) setMenuOpen(true);
       return;
@@ -967,7 +1009,7 @@ export function ConversationExperience({
   const manySkills = conversationSkills.length > 1;
   const noSkills = skillsLoaded && !conversationSkills.length;
   const stoppedView = stopped || (noSkills && /STOP/i.test(skillsReason ?? ''));
-  const needsChoice = skillsLoaded && manySkills && !selectedSkillId;
+  const needsChoice = !INTENT_FIRST && skillsLoaded && manySkills && !selectedSkillId;
   const sendLabel = queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send';
   const skillControlId = `conversation-skill-${relationshipId}`;
   const placeholder = pointed
@@ -1219,7 +1261,7 @@ export function ConversationExperience({
             <legend className="visually-hidden">{words.quickLabel}</legend>
             {[words.quickYes, words.quickNo].map((answer) => (
               <button
-                disabled={sending || Boolean(queued) || !selectedSkillId}
+                disabled={sending || Boolean(queued) || (!INTENT_FIRST && !selectedSkillId)}
                 key={answer}
                 onClick={() =>
                   void sendMessage({
@@ -1268,7 +1310,7 @@ export function ConversationExperience({
               Cancel response
             </button>
           ) : null}
-          {manySkills && !stoppedView ? (
+          {manySkills && !INTENT_FIRST && !stoppedView ? (
             <div className="composer-skill" data-open={menuOpen}>
               <button
                 aria-controls={`${skillControlId}-menu`}
@@ -1301,7 +1343,7 @@ export function ConversationExperience({
           <button
             aria-label={sendLabel}
             className="send-command"
-            disabled={!draft.trim() || !selectedSkillId || sending || Boolean(queued) || stopped}
+            disabled={!draft.trim() || (!INTENT_FIRST && !selectedSkillId) || sending || Boolean(queued) || stopped}
             type="submit"
           >
             {sending ? (

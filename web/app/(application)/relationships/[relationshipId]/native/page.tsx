@@ -11,7 +11,9 @@ import { getNativeTrialFacts } from '@/lib/api/native-trial';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { logServerFailure } from '@/lib/server-failure';
-import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
+import { nativeEntryAvailable, findByKind } from '@/lib/native-conversation/outputs';
+import { readPuzzle } from '@/lib/puzzle/declaration';
+import { ExperienceHirePanels } from '@/components/experience/ExperienceHirePanels';
 import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../../../native-conversation.css';
@@ -63,6 +65,19 @@ export default async function NativeConversationPage({ params }: { params: Promi
         stopped={isStopped(relationship.state)}
         trial={facts}
       />
+      {process.env.WC232_EXPERIENCE_ENABLED === 'true' ? (
+        <ExperienceHirePanels
+          hired={hired}
+          locale={locale}
+          packages={packages}
+          puzzle={(() => {
+            const declaration = findByKind(outputs, 'PUZZLE');
+            return declaration ? readPuzzle(declaration) : null;
+          })()}
+          relationshipId={relationshipId}
+          trial={facts}
+        />
+      ) : null}
     </div>
   );
 }
