@@ -215,7 +215,7 @@ for (const [id, file] of pages) {
         return null;
       };
       const toCreative = await reach('creative'); await ctx.close();
-      const c2 = await open(vn, w, h, file, '?stage=employed'); const toRights = await reach.call(null, 'rights').catch(() => null);
+      await open(vn, w, h, file, '?stage=employed'); await reach.call(null, 'rights').catch(() => null);
       const reach2 = async target => { if (await vis(c2.page, `[data-go=${target}]`)) return 1; for (const o of ['#b-menubtn', '[data-t=more]', '#c-seg [data-s=hub]', '#c-seg [data-s=work]']) { if (await clickVis(c2.page, o)) { if (await vis(c2.page, `[data-go=${target}]`)) return 2; } } return null; };
       const stop1 = await vis(c2.page, '[data-act=stop]'); const r2 = await reach2('rights');
       res.taps[vn] = { homeToProfessionalSpace: taps, identityVisibleAfter: identity, composerVisibleAfter: composerVisible, extraTapsToComposerIfHidden: composerVisible ? 0 : 1, tapsToCreativeFromProfessionalLanding: toCreative, tapsToRightsPage: r2, stopButtonVisibleOnLanding: stop1 };

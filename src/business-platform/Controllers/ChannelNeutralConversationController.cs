@@ -174,12 +174,12 @@ public sealed class ChannelNeutralConversationController(
             version,
             cancellationToken
         );
-        return observation switch
+        if (observation is true)
         {
-            true => (new VerifiedSubjectV1("CONTEXT_OBSERVATION", canonical, version), null),
-            false => (null, Stale()),
-            null => (null, NotAccessible()),
-        };
+            return (new VerifiedSubjectV1("CONTEXT_OBSERVATION", canonical, version), null);
+        }
+
+        return observation is false ? (null, Stale()) : (null, NotAccessible());
     }
 
     [HttpGet]

@@ -150,7 +150,21 @@
   function renderSurface(id) {
     const KNOWN = ['creative', 'hire', 'home', 'learning', 'plan', 'profile', 'results', 'rights', 'today', 'understanding', 'whatsapp'];
     const key = KNOWN.find(k => k === id) || 'today';
-    const f = S_[key];
+    const f = () => {
+      switch (key) {
+        case 'creative': return S_.creative();
+        case 'hire': return S_.hire();
+        case 'home': return S_.home();
+        case 'learning': return S_.learning();
+        case 'plan': return S_.plan();
+        case 'profile': return S_.profile();
+        case 'results': return S_.results();
+        case 'rights': return S_.rights();
+        case 'understanding': return S_.understanding();
+        case 'whatsapp': return S_.whatsapp();
+        default: return S_.today();
+      }
+    };
     if (id !== 'rights' && id !== 'home' && S.sim !== 'normal') {
       const m = S.sim;
       if (m === 'loading') return banners() + '<div class="card" aria-busy="true" role="status"><div class="meter"><i style="width:55%;inset-inline-start:0"></i></div><div class="meter"><i style="width:35%;inset-inline-start:0"></i></div><p class="muted">Loading…</p></div>';
