@@ -122,10 +122,13 @@ jobs:
           HEAD_SHA: ${{ steps.range.outputs.head_sha }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
+          # The nightly and manual runs are full inventories: the policy treats them as a push.
+          policy_event="$EVENT_NAME"
+          if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "workflow_dispatch" ]]; then policy_event=push; fi
           python scripts/validation_policy.py \
             --policy validation/engineering-validation.yaml \
             --base "$BASE_SHA" --head "$HEAD_SHA" \
-            --event "$EVENT_NAME" \
+            --event "$policy_event" \
             --changed-file-list test-results/wc102/changed-files.status \
             --output test-results/wc102/change-impact.json \
             > /dev/null

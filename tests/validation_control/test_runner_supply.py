@@ -446,7 +446,7 @@ def test_web_ci_executes_catalog_gate_without_duplicate_command_or_runner_mappin
     job = workflow["jobs"]["test-web"]
     rendered = json.dumps(job)
 
-    assert set(job["needs"]) == {"runner-supply", "validation-plan"}
+    assert set(job["needs"]) == {"runner-supply", "validation-plan", "reuse-evidence"}  # WC-233 V7
     assert "./.github/actions/run-validation-gate" in rendered
     assert '"gate-id": "test-web"' in rendered
     assert '"runner-id": "typescript"' not in rendered
@@ -462,8 +462,10 @@ def test_dotnet_ci_executes_catalog_gates_without_duplicate_commands_or_runner_m
     job = workflow["jobs"]["test-dotnet"]
     rendered = json.dumps(job)
 
-    assert set(job["needs"]) == {"runner-supply", "validation-plan"}
-    assert job["strategy"]["matrix"]["include"] == ("${{ fromJSON(needs.validation-plan.outputs.dotnet_test_matrix) }}")
+    assert set(job["needs"]) == {"runner-supply", "validation-plan", "reuse-evidence"}  # WC-233 V7
+    assert job["strategy"]["matrix"]["include"] == (
+        "${{ fromJSON(needs.reuse-evidence.outputs.dotnet_test_matrix || needs.validation-plan.outputs.dotnet_test_matrix) }}"
+    )
     assert "./.github/actions/run-validation-gate" in rendered
     assert '"runner-id": "dotnet"' not in rendered
     assert "dotnet restore" not in rendered
@@ -479,8 +481,10 @@ def test_python_ci_executes_catalog_gates_without_duplicate_commands_or_runner_m
     job = workflow["jobs"]["test-python"]
     rendered = json.dumps(job)
 
-    assert set(job["needs"]) == {"runner-supply", "validation-plan"}
-    assert job["strategy"]["matrix"]["include"] == ("${{ fromJSON(needs.validation-plan.outputs.python_test_matrix) }}")
+    assert set(job["needs"]) == {"runner-supply", "validation-plan", "reuse-evidence"}  # WC-233 V7
+    assert job["strategy"]["matrix"]["include"] == (
+        "${{ fromJSON(needs.reuse-evidence.outputs.python_test_matrix || needs.validation-plan.outputs.python_test_matrix) }}"
+    )
     assert "./.github/actions/run-validation-gate" in rendered
     assert '"runner-id": "python"' not in rendered
     assert "matrix.source" not in rendered

@@ -1,7 +1,8 @@
 # WC-233 decision package: V7 and V10 (two separately ratifiable amendments)
 
-Status: **proposal only. Nothing here is implemented or enabled.** V7 and V10 stay exactly as written until the Founder ratifies each
-amendment separately. This replaces no existing rule; it is the package requested on 30 December 2026.
+Status: **ratified by the Founder on 30 December 2026 and implemented on PR #772** (V10: `LOCAL_ADMISSION_PRECHECKS` in `scripts/prepare_pr_body.py`, policy text amended;
+V7: `scripts/main_evidence_reuse.py`, the `reuse-evidence` and `gate-evidence` jobs, the `main_evidence_reuse` catalogue block, a nightly full run). The two amendments were ratified
+separately; the Founder's conditions are recorded in `final-qualification-report.md` section 9. The sections below are the proposal that was ratified.
 
 ## 1. Why
 

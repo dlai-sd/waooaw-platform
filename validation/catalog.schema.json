@@ -79,6 +79,16 @@
       }
     },
     "documentation_only": {"type": "array", "items": {"type": "string"}},
+    "main_evidence_reuse": {
+      "type": "object",
+      "required": ["enabled", "gates", "max_age_hours"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "gates": {"type": "array", "items": {"type": "string"}},
+        "max_age_hours": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
     "config_dependencies": {
       "type": "object",
       "additionalProperties": {

@@ -52,6 +52,46 @@ from validate_author_review import validate_author_review  # noqa: E402
 HEAD = "a" * 40
 
 
+@pytest.fixture(autouse=True)
+def developer_prechecks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests exercise the whole pre-check graph; V10 narrows only the default local preparation to the admission set."""
+    monkeypatch.setenv("WAOOAW_DEVELOPER_PRECHECKS", "1")
+
+
+def test_default_local_preparation_runs_only_the_admission_set(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """V10 (ratified 30 December 2026): heavy pre-checks are hosted-authoritative; gitleaks stays local."""
+    monkeypatch.delenv("WAOOAW_DEVELOPER_PRECHECKS", raising=False)
+    monkeypatch.setattr("prepare_pr_body.git", lambda *arguments: "b" * 40)
+    monkeypatch.setattr(
+        "prepare_pr_body.selected_prechecks", lambda changed: {"gitleaks", "scripts_quality", "typescript_quality", "test_web"}
+    )
+    monkeypatch.setattr("prepare_pr_body.shutil.which", lambda executable: f"/usr/bin/{executable}")
+    monkeypatch.setattr("prepare_pr_body.gate_input_digest", lambda head, patterns: "p" * 64)
+    monkeypatch.setattr(
+        "prepare_pr_body.gate_execution_identity",
+        lambda repository, gate, head, git_common_dir: {
+            "catalog_version": "test",
+            "gate_id": gate,
+            "command_id": gate,
+            "gate_implementation_digest": "i" * 64,
+            "runner_digest": "r" * 64,
+            "environment_digest": "e" * 64,
+            "service_digest": "s" * 64,
+        },
+    )
+    changed = ["scripts/example.py", "web/components/Button.tsx"]
+    names = {node.name for node in precheck_nodes(tmp_path, tmp_path / ".git", "origin/main", HEAD, changed)}
+    assert names == {"gitleaks"}, "no heavyweight pre-check runs locally by default"
+    monkeypatch.setenv("WAOOAW_DEVELOPER_PRECHECKS", "1")
+    developer = {node.name for node in precheck_nodes(tmp_path, tmp_path / ".git", "origin/main", HEAD, changed)}
+    assert developer == {"gitleaks", "scripts_quality", "typescript_quality", "test_web"}
+
+
+def test_the_admission_set_is_exactly_the_early_secret_scan() -> None:
+    from prepare_pr_body import LOCAL_ADMISSION_PRECHECKS
+
+    assert LOCAL_ADMISSION_PRECHECKS == frozenset({"gitleaks"})
+
 def test_prepare_body_canonicalizes_author_review_for_current_head() -> None:
     source = """## Summary
 
@@ -481,7 +521,7 @@ def test_precheck_evidence_must_match_base_and_head() -> None:
         "base_sha": "b" * 40,
         "commit_sha": HEAD,
         "changed_file_digest": digest,
-        "graph_version": "wc109-prechecks-v14",
+        "graph_version": "wc109-prechecks-v15",
         "configuration_digest": "c" * 64,
         "runner_digest": "r" * 64,
     }
@@ -505,7 +545,7 @@ def test_exact_head_evidence_written_by_an_earlier_run_is_reused_and_stale_evide
         "base_sha": "b" * 40,
         "commit_sha": HEAD,
         "changed_file_digest": digest,
-        "graph_version": "wc109-prechecks-v14",
+        "graph_version": "wc109-prechecks-v15",
         "configuration_digest": "c" * 64,
         "runner_digest": "r" * 64,
     }
@@ -571,7 +611,7 @@ def test_precheck_evidence_rejects_configuration_or_runner_mismatch() -> None:
         "base_sha": "b" * 40,
         "commit_sha": HEAD,
         "changed_file_digest": "d" * 64,
-        "graph_version": "wc109-prechecks-v14",
+        "graph_version": "wc109-prechecks-v15",
         "configuration_digest": "c" * 64,
         "runner_digest": "r" * 64,
     }
@@ -736,7 +776,7 @@ def test_run_ci_prechecks_builds_current_gate_graph(monkeypatch, tmp_path: Path)
     assert all("docker compose" not in " ".join(node.command) for node in nodes)
     assert all("run_release_qualification.sh" not in " ".join(node.command) for node in nodes)
     assert all(node.command[node.command.index("--base") + 1] == "b" * 40 for node in nodes)
-    assert captured["graph_version"] == "wc109-prechecks-v14"
+    assert captured["graph_version"] == "wc109-prechecks-v15"
     assert captured["configuration_digest"] == configuration_digest()
     assert captured["runner_digest"] == runner_digest(nodes)
     assert nodes[0].runner_digest == "r" * 64

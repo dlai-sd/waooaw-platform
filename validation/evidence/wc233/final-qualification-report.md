@@ -134,9 +134,38 @@ exercises (about 30 minutes). These are development and qualification costs, not
 what the baseline preparation cost, and the local and hosted runs still duplicate each other; the C-065 poll change and "prepare before opening the PR" remove idle waiting, not validation.
 The ten-minute objective is met for documentation and configuration changes before the `main` run and is **not yet demonstrated** end to end for any shape.
 
+**Update after V10 (measured on this branch, 55.7 s):** with the admission set the local candidate validation for this full-impact branch is 55.7 s instead of 9 m 31 s to 9 m 43 s,
+so the local segment of every row above becomes about 1 minute plus body binding. The heavy gates now run once, on hosted CI. The preparation after a commit was not re-measured under V10 at the
+time of writing (it follows the first push of this head). The `main` segment with V7 reuse and carry-forward is not measured until the `main` run exists.
+
 ## 8. Release-qualification test list result
 
 The 33 files named by `scripts/run_release_qualification.sh` (preflight and tests lanes), run once in the Python runner with the git object store mounted:
 **1120 passed, 1 xfailed, 0 failed, in 1 m 41 s.** (An xfail is an expected failure already marked in the repository.) Before the five pin updates the same
 list had 3 failures from this branch's workflow changes (plus the unrelated C-059 failure in a different directory, which is not in this list).
 The container lanes (postgres, trial-chain, database-update, demo-data, simulator, Azure) run on hosted `main` and are not claimed.
+
+## 9. Ratified amendments (Founder, 30 December 2026) and what was built
+
+**V10 ratified as proposed; V7 ratified to build and enable with all ten section 11.2 conditions.** Founder conditions: eliminate redundant execution without reducing mandatory
+validation coverage; any missing, stale, unverifiable or mismatched evidence runs the affected gate in full; release-specific qualification, security checks and nightly full
+validation preserved; V10 keeps signed commits, local secret scanning, lightweight admission, author accountability and exact-head binding, with hosted heavyweight checks
+mandatory before merge; deployment interface and release integrity preserved; positive and negative qualification; complete cycle measured; instructions updated. Instruction on
+the nightly run: nothing is built that reads or acts on it in automated mode.
+
+| Amendment | What changed | Qualification |
+|---|---|---|
+| V10 | Local preparation runs only the admission set (secret scan plus the static checks and body binding). Heavy pre-checks are developer testing behind `WAOOAW_DEVELOPER_PRECHECKS=1`. Policy text and process amended | `test_prepare_pr_body.py` (admission set, developer mode, graph version); measured on this branch: **staged validation 55.7 s with 1 node executed (gitleaks), against 9 m 31 s to 9 m 43 s before** |
+| V7 | `scripts/main_evidence_reuse.py`, catalogue block `main_evidence_reuse` (only `test-dotnet:*`, `test-python:*`, `test-web`), PR job `gate-evidence` (same-repository pull requests, attested), `main` job `reuse-evidence`, release-manifest rule that accepts a skipped heavy test job only when every one of its gates was reused | `test_wc233_main_evidence_reuse.py`: 68 tests. Positive: reuse when every condition holds, merge-commit id irrelevant. Negative (each runs the gate in full): missing or malformed evidence, unverified or wrong-trigger or wrong-repository or wrong-run attestation, run not a successful same-repository pull request run, fork head, wrong pull request or head, other repository, stale, future or untimed evidence, any change to configuration (workflow, actions, catalogue, policy code, verifier, compose, validation control scripts), changed input, lockfile or new input file, catalogue impact of the diff, runner change, missing runner digest, failed or forged gate record, disabled or malformed catalogue block. Security scans, builds, release qualification and admission gates are asserted never reusable |
+| Nightly | None existed (only the weekly Code Quality run). Daily schedule and manual trigger added to `ci.yaml`: full inventory, no reuse, no publish, no release, own concurrency group | Wiring tests. **Not run yet**; first run happens after merge. No automation reads or acts on it |
+
+How the ten V7 conditions map: gate inputs (per-gate input digest plus the catalogue's own impact analysis of the diff since the pull request head), runner identity (runner digest from the
+attested runner manifests), validation configuration (digest of the workflows, actions, catalogue, policy code and validation control scripts), dependencies and environment (component
+paths including lockfiles, and `docker-compose.yml`, inside the same digests), provenance (artifact attestation checked by `gh attestation verify`, then trigger, repository, workflow and run
+compared with the evidence and the run metadata), merge strategy (commit ids are never compared), concurrent changes (the diff since the pull request head is classified), staleness (72 hours),
+nightly (added). Governance note: the verifier is itself in the configuration digest, so a pull request that changes it cannot be reused for its own merge.
+
+**Not proven before merge, stated plainly.** The hosted parts of V7 run only on `main`: the `gh attestation verify` output fields (`sourceRepositoryURI`, `githubWorkflowTrigger`,
+`buildSignerURI`, `runInvocationURI`) are parsed from the documented certificate shape and any mismatch fails closed to a full run, so the first `main` run decides whether reuse actually
+activates. System Python with PyYAML is assumed on the hosted runner (no package install is allowed in governed workflows); if it is absent the evidence job produces nothing and `main` runs everything.
+The `gate-evidence` job on this pull request will show whether evidence production works before merge.

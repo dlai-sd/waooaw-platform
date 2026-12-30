@@ -71,6 +71,7 @@ docker compose --profile test-control run --rm --no-deps \
   --user "$user_id:$socket_gid" \
   -e DOCKER_HOST="unix://$docker_socket" \
   -e HOME=/tmp \
+  -e WAOOAW_DEVELOPER_PRECHECKS="${WAOOAW_DEVELOPER_PRECHECKS:-0}" \
   -e WAOOAW_EXPECTED_WORKTREE="$expected_worktree" \
   -e WAOOAW_EXPECTED_HEAD="$expected_head" \
   -e WAOOAW_VALIDATE_BASE="${WAOOAW_VALIDATE_BASE:-origin/main}" \

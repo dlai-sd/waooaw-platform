@@ -42,6 +42,7 @@ GH_TOKEN="$github_token" docker compose --profile test-control run --rm --no-dep
   -e DOCKER_HOST="unix://$docker_socket" \
   -e GH_TOKEN \
   -e HOME=/tmp \
+  -e WAOOAW_DEVELOPER_PRECHECKS="${WAOOAW_DEVELOPER_PRECHECKS:-0}" \
   -e GIT_CONFIG_COUNT=1 \
   -e GIT_CONFIG_KEY_0=safe.directory \
   -e GIT_CONFIG_VALUE_0="$repository_root" \

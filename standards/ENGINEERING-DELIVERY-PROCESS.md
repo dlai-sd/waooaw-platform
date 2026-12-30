@@ -13,7 +13,7 @@ restate the procedure. If one disagrees with this file, this file wins and the o
 |---|---|---|
 | 1. Fast check | `scripts/preflight_changed.sh` | Seconds (about 10 s measured): the static gates' own tools on the files you changed |
 | 2. State refresh | `sh scripts/run_platform_state_refresh.sh`, then stage the result | Derived documents and the ledger are never edited by hand. Do this **before** validation: it changes the staged tree, and validation evidence is bound to the exact tree |
-| 3. Stage and validate | `git add <files>` then `scripts/validate_candidate.sh --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` | The catalog pre-checks for the staged tree, bound to `origin/main`; writes the evidence preparation reuses. Refuses unless worktree, HEAD and staged tree match git itself. Only the gates the changed paths select run; the diff is the whole branch against `origin/main` |
+| 3. Stage and validate | `git add <files>` then `scripts/validate_candidate.sh --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` | **Local admission only (policy V10, ratified 30 December 2026):** the secret scan on the staged candidate, bound to `origin/main`, plus the checks above; seconds, not minutes. Heavy gates are authoritative on hosted CI for the exact head and are mandatory before merge. To run one locally as developer testing, set `WAOOAW_DEVELOPER_PRECHECKS=1`; that result is never a substitute for the hosted one. Refuses unless worktree, HEAD and staged tree match git itself |
 | 4. Commit | `git commit -S` (conventional subject, a WC or IB reference) | Commit-msg hook checks the message; nothing else runs on commit. A signature that shows `E` in `git log --format=%G?` is only an unverifiable local key; the commit is still signed |
 | 5. Push the branch, prepare and bind | Work on a **named branch** (not a detached HEAD). `git push -u origin <branch>` (no pull request exists yet, so nothing runs). Fill `.github/pull_request_template.md` into `$PWD/test-results/pr-body.md` (documentation-only change with no issue: `Closes #` stays empty, use your own WC as the traceability reference), then `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` | The one preparation path: reuses valid exact-head evidence, runs only what is missing, writes the PR body bound to the head. The preparer needs the branch to exist on `origin`. Preparing before the PR is opened means the C-065 gate passes on its first look instead of waiting |
 | 6. Open the PR | `gh pr create --body-file "$PWD/test-results/pr-body.md"` | For a later commit on an open PR: prepare with `--allow-unpushed-head --update-pr N` (the body is read from the PR), then push |
@@ -41,6 +41,11 @@ the lifecycle gate yourself and never bypass `.githooks/pre-push` with `--no-ver
 - Evidence is bound to the exact tree or head, the base, the changed-file set, the gate configuration and the runner. Anything that
   differs is not reused. Stale or foreign evidence never passes; it is re-run.
 - gitleaks and the TypeScript dependency scan are never reused (security freshness).
+- Local pre-checks are the admission set only (V10). Hosted CI is authoritative for every heavy gate on the exact pull request head.
+- On `main`, a heavy test gate (`test-dotnet:*`, `test-python:*`, `test-web`) is skipped only when its pull request result is verified
+  equivalent by `scripts/main_evidence_reuse.py` (V7, ratified 30 December 2026): attested evidence from a successful same-repository pull
+  request run of the merged head, equal gate inputs, runner digest, validation configuration, dependencies and environment, not stale. Anything
+  unmet runs the gate in full. Security scans, builds, release qualification and the nightly full run are never reused.
 - Hosted CodeQL is the only authoritative CodeQL result. There is no mandatory local CodeQL; a local run is a diagnostic.
 - Hosted CI selects gates from the catalogue by changed paths and configuration keys. An unknown path or key runs everything.
 

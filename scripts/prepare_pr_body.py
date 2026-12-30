@@ -71,7 +71,12 @@ AI_NATIVE_NOT_APPLICABLE = "NOT_APPLICABLE (no customer touchpoint or skill touc
 AI_NATIVE_RATCHET_RUNNER = "scripts/run_ai_native_ratchet.py"
 AI_NATIVE_RATCHET_RESULT = "test-results/ai-native/ratchet-result.json"
 VALIDATION_POLICY_PATH = Path(__file__).resolve().parents[1] / "validation/engineering-validation.yaml"
-PRECHECK_GRAPH_VERSION = "wc109-prechecks-v14"
+PRECHECK_GRAPH_VERSION = "wc109-prechecks-v15"
+# V10 (ratified by the Founder, 30 December 2026): local PR preparation runs only the admission set. Every other pre-check is
+# authoritative on hosted CI for the exact head and runs locally only as developer testing (WAOOAW_DEVELOPER_PRECHECKS=1).
+# gitleaks stays local because a pushed secret is already exposed.
+LOCAL_ADMISSION_PRECHECKS = frozenset({"gitleaks"})
+DEVELOPER_PRECHECKS_ENVIRONMENT = "WAOOAW_DEVELOPER_PRECHECKS"
 # Cheap static checks gate the expensive test nodes so a format failure costs seconds, not a full test run.
 PRECHECK_DEPENDENCIES = {
     "test_web": "typescript_quality",
@@ -588,6 +593,8 @@ def precheck_nodes(
 ) -> list[PrecheckNode]:
     base_sha = git("rev-parse", base)
     applicable_prechecks = selected_prechecks(changed_files) - {"release_qualification"}
+    if os.environ.get(DEVELOPER_PRECHECKS_ENVIRONMENT) != "1":
+        applicable_prechecks &= LOCAL_ADMISSION_PRECHECKS
     loaded = yaml.safe_load(VALIDATION_POLICY_PATH.read_text(encoding="utf-8"))
     precheck_config = loaded.get("prechecks") if isinstance(loaded, dict) else None
     if not isinstance(precheck_config, dict):
