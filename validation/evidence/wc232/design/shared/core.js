@@ -32,7 +32,7 @@
       draft: S ? S.draft : '', att: S ? S.att : [], ctx: null, msgs: [], mid: 0, inflight: false, view: 'today', why: null, wa: { stop: false, log: [] }, from: null, modal: null
     };
     timers.forEach(clearTimeout); timers = [];
-    const hello = m => say('dimap', m);
+    const hello = (m, o) => say('dimap', m, o);
     if (stage === 'visitor') hello('Hello, I am DiMaP, a digital marketing professional. Tell me a little about your business and I will start building a picture. It is free, and nothing here needs payment.');
     if (stage === 'profiling') { hello('Welcome back. We have understood 3 of 6 parts of your business so far. Pick any piece, or just tell me more.'); say('me', 'हमें वीकडे बुकिंग बढ़ानी है, वीकेंड तो पहले ही भरे रहते हैं।'); say('dimap', 'Understood: weekends are full, weekdays have room. I will keep that in mind for goals.'); }
     if (stage === 'complete') hello('Your business picture is complete. I have a profile and a package suggestion ready. Review it whenever you like.', { link: ['profile', 'Open our profile'] });
@@ -148,7 +148,8 @@
 
   /* ---------- surface rendering with simulated states ---------- */
   function renderSurface(id) {
-    const f = S_[id] || S_.today;
+    const surfaces = new Map(Object.entries(S_));
+    const f = surfaces.get(id) || S_.today;
     if (id !== 'rights' && id !== 'home' && S.sim !== 'normal') {
       const m = S.sim;
       if (m === 'loading') return banners() + '<div class="card" aria-busy="true" role="status"><div class="meter"><i style="width:55%;inset-inline-start:0"></i></div><div class="meter"><i style="width:35%;inset-inline-start:0"></i></div><p class="muted">Loading…</p></div>';
@@ -355,7 +356,8 @@
   W.closePrefs = () => { const d = $('#prefs'); if (d) d.remove(); };
   W.topbarTools = () => `<button class="btn" data-hire-cta data-go="hire">${T('hire')}</button><button class="btn" id="prefsbtn" aria-label="${T('prefs')}" onclick="W.openPrefs()">🎨 🌐</button>`;
   W.reviewbar = (variant) => {
-    const L = (id, n) => `<a href="${id}.html${location.search}" ${variant === id ? 'aria-current="page"' : ''}>${variant === id ? '<b>' + n + '</b>' : n}</a>`;
+    const search = encodeURI(location.search).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+    const L = (id, n) => `<a href="${id}.html${search}" ${variant === id ? 'aria-current="page"' : ''}>${variant === id ? '<b>' + n + '</b>' : n}</a>`;
     return `<details class="rb" ${innerWidth >= 800 ? 'open' : ''}><summary>Specimen controls (not product UI)</summary><div class="reviewbar" role="toolbar" aria-label="Specimen controls"><b>WC-232 DS-1 · illustrative · synthetic</b>${L('a-workbench', 'A Workbench')} · ${L('b-conversation', 'B Conversation')} · ${L('c-hub', 'C Hub')} · <a href="index.html">Index</a><span class="sp"></span>
     <label>Stage <select id="rb-stage"><option value="visitor">New visitor</option><option value="profiling">Mid-profiling 3/6</option><option value="complete">Profile complete</option><option value="employed">Employed</option></select></label>
     <label>View <select id="rb-vp"><option value="auto">Auto (window)</option><option value="mobile">Mobile 390 frame</option></select></label>

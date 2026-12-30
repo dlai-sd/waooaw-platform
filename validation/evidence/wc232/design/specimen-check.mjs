@@ -126,7 +126,7 @@ for (const [id, file] of pages) {
     // creative: accept, scope separate, new version invalidates; stop blocks
     {
       const { ctx, page, rec } = await open(vn, w, h, file, '?stage=employed&view=creative');
-      let s = await st(page);
+      let s;
       chk('scope disabled before acceptance', await page.locator('[data-act=scope]').isDisabled());
       await page.locator('[data-act=accept]').click(); await page.locator('[data-act=scope]').click(); await page.locator('[data-act=modal-ok]').click(); s = await st(page);
       chk('accept then scope are two distinct acts, nothing published', s.accepted === s.ver && s.scope === s.ver && /not published/.test(await page.locator('#outcome').innerText()));
