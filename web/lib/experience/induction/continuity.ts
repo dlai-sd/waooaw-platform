@@ -4,7 +4,12 @@
 // Constitutional basis: C-001, C-023, C-026, C-059, C-063
 
 import type { Availability } from '@/lib/experience/availability';
-import type { CarriedItem, ContinuityPiece, TrialHireContinuity } from '@/lib/native-conversation/continuity';
+import type {
+  CarriedItem,
+  ContinuityPiece,
+  ContinuityPieceKind,
+  TrialHireContinuity,
+} from '@/lib/native-conversation/continuity';
 import { parseOutputsResponse } from '@/lib/native-conversation/outputs';
 import { readTrialStory } from '@/lib/native-conversation/trial';
 import type { StoryData } from '@/lib/native-conversation/trial-outputs';
@@ -82,6 +87,21 @@ export async function loadTrialTimeline(
   } catch {
     return null;
   }
+}
+
+// A subject the customer pointed at in free profiling stays available on the hire only through the lineage the Business Platform
+// declared (a carried piece's outputId) and read through the trial's own membership-gated outputs route. A subject outside that
+// lineage is not claimed here (null), so access is never widened.
+export type PointedLineage = { state: 'AVAILABLE' | 'NEWER' | 'UNAVAILABLE'; kind: ContinuityPieceKind; label: string };
+
+export function pointedLineage(
+  point: { outputId: string; label: string } | null,
+  reads: readonly PieceRead[]
+): PointedLineage | null {
+  const read = point ? reads.find((item) => item.piece.outputId === point.outputId) : undefined;
+  if (!point || !read) return null;
+  const state = read.availability !== 'AVAILABLE' ? 'UNAVAILABLE' : read.newer ? 'NEWER' : 'AVAILABLE';
+  return { state, kind: read.piece.kind, label: point.label };
 }
 
 // A carried fact reference is stored as `key:provenance:evidenceRef`. The customer sees the fact's name and how we came to know

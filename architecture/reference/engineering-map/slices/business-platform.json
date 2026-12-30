@@ -121,18 +121,18 @@
   },
   {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
-   "sha": "884c75cacb6db39c",
-   "lines": 1281,
+   "sha": "5961e084ce411c63",
+   "lines": 1385,
    "symbols": [
-    "record RegisteredContextHintV1:15",
-    "record ConversationContributionRequestV1:17",
-    "record CancellationRequestV1:28",
-    "record HandoffPrepareRequestV1:35",
-    "record HandoffActivateRequestV1:43",
-    "record HandoffRevertRequestV1:49",
-    "record HandoffReceiptV1:57",
-    "record CandidateConversationProblemV1:65",
-    "class ChannelNeutralConversationController:80"
+    "record RegisteredContextHintV1:16",
+    "record ConversationContributionRequestV1:18",
+    "record CancellationRequestV1:29",
+    "record HandoffPrepareRequestV1:36",
+    "record HandoffActivateRequestV1:44",
+    "record HandoffRevertRequestV1:50",
+    "record HandoffReceiptV1:58",
+    "record CandidateConversationProblemV1:66",
+    "class ChannelNeutralConversationController:81"
    ]
   },
   {
@@ -2727,8 +2727,8 @@
   },
   {
    "path": "src/business-platform/Services/ConversationContextProfileService.cs",
-   "sha": "f70505909a771b6d",
-   "lines": 952,
+   "sha": "9aa1ca887e282783",
+   "lines": 987,
    "symbols": [
     "class Wc120ConversationOptions:13",
     "record SourceVersionV1:32",
@@ -2942,44 +2942,45 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "2f8f6413aa7885a9",
-   "lines": 2693,
+   "sha": "3a286b43288f7ed1",
+   "lines": 2717,
    "symbols": [
     "class ConversationInputContract:20",
     "record ConversationTextBlockV1:49",
     "record ConversationChannelOrigin:56",
     "record ConversationWorkItemReferenceV1:58",
     "record SendConversationMessageRequestV1:65",
-    "record UpdateConversationReadPositionRequestV1:85",
-    "record ConversationMessageV1:91",
-    "record ConversationTimelinePageV1:114",
-    "record ConversationSubmissionV1:126",
-    "record ConversationReadPositionV1:135",
-    "record ConversationExecutionStatusV1:142",
-    "record ConversationExecutionCallerV1:153",
-    "record ConversationStreamEventV1:162",
-    "record ConversationCommandResult:174",
-    "record OperationalMandateV1:176",
-    "class ConversationNotAccessibleException:230",
-    "class ConversationIdempotencyConflictException:232",
-    "class ConversationStateConflictException:234",
-    "class ConversationCursorExpiredException:236",
-    "class ConversationRetryNotAllowedException:238",
-    "class ConversationStoppedException:240",
-    "class ConversationExecutionUnavailableException:242",
-    "class OperationalMandateUnavailableException:250",
-    "class ConversationRefusalReason:259",
-    "class ConversationRequestException:279",
-    "class ConversationCursorOptions:281",
-    "class ConversationCursorOptionsValidator:291",
-    "class ConversationCursorHealthCheck:308",
-    "interface IConversationExecutionGateway:329",
-    "interface IOperationalMandateResolver:353",
-    "record OperationalMandateReadiness:374",
-    "class UnconfiguredOperationalMandateResolver:376",
-    "class UnconfiguredConversationExecutionGateway:403",
-    "class ConversationCursorCodec:427",
-    "class ConversationService:524"
+    "record VerifiedSubjectV1:90",
+    "record UpdateConversationReadPositionRequestV1:91",
+    "record ConversationMessageV1:97",
+    "record ConversationTimelinePageV1:120",
+    "record ConversationSubmissionV1:132",
+    "record ConversationReadPositionV1:141",
+    "record ConversationExecutionStatusV1:148",
+    "record ConversationExecutionCallerV1:159",
+    "record ConversationStreamEventV1:168",
+    "record ConversationCommandResult:180",
+    "record OperationalMandateV1:182",
+    "class ConversationNotAccessibleException:236",
+    "class ConversationIdempotencyConflictException:238",
+    "class ConversationStateConflictException:240",
+    "class ConversationCursorExpiredException:242",
+    "class ConversationRetryNotAllowedException:244",
+    "class ConversationStoppedException:246",
+    "class ConversationExecutionUnavailableException:248",
+    "class OperationalMandateUnavailableException:256",
+    "class ConversationRefusalReason:265",
+    "class ConversationRequestException:285",
+    "class ConversationCursorOptions:287",
+    "class ConversationCursorOptionsValidator:297",
+    "class ConversationCursorHealthCheck:314",
+    "interface IConversationExecutionGateway:335",
+    "interface IOperationalMandateResolver:359",
+    "record OperationalMandateReadiness:380",
+    "class UnconfiguredOperationalMandateResolver:382",
+    "class UnconfiguredConversationExecutionGateway:409",
+    "class ConversationCursorCodec:433",
+    "class ConversationService:530"
    ]
   },
   {
@@ -7199,8 +7200,8 @@
   },
   {
    "path": "src/business-platform/Services/Workbench/WorkbenchWhatsAppResponder.cs",
-   "sha": "2944da11e2acb89c",
-   "lines": 79,
+   "sha": "a34b260eaedcb4f0",
+   "lines": 85,
    "symbols": [
     "interface IWorkbenchWhatsAppResponder:11",
     "class WorkbenchWhatsAppResponder:23"
@@ -8020,15 +8021,15 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/ConversationServiceTests.cs",
-   "sha": "394be77555fb622d",
-   "lines": 1995,
+   "sha": "ceb5976d24d57822",
+   "lines": 1998,
    "symbols": [
     "class InMemoryConversationFactory:19",
     "class ConversationConstitutionalGatewayStub:30",
     "class ConversationExecutionGatewayStub:58",
-    "class CapturingLogger:134",
-    "class OperationalMandateResolverStub:152",
-    "class ConversationServiceTests:238"
+    "class CapturingLogger:136",
+    "class OperationalMandateResolverStub:154",
+    "class ConversationServiceTests:240"
    ]
   },
   {
@@ -8259,10 +8260,10 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/ChannelNeutralConversationControllerTests.cs",
-   "sha": "bc2b13a32fc42bd4",
-   "lines": 981,
+   "sha": "2b7a0f708fc9652d",
+   "lines": 1156,
    "symbols": [
-    "class ChannelNeutralConversationControllerTests:14"
+    "class ChannelNeutralConversationControllerTests:15"
    ]
   },
   {
@@ -8319,8 +8320,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/Wc232S05MultiSkillDemonstrationTests.cs",
-   "sha": "f4fdc1f941a3e80a",
-   "lines": 295,
+   "sha": "63eed4fe028da118",
+   "lines": 299,
    "symbols": [
     "class Wc232S05MultiSkillDemonstrationTests:20"
    ]
@@ -10285,8 +10286,8 @@
   },
   {
    "path": "tests/business-platform.Tests/RealWorkTests.cs",
-   "sha": "398093e6a3bf4aca",
-   "lines": 936,
+   "sha": "9a51d1967c9879bc",
+   "lines": 965,
    "symbols": [
     "class RealWorkTests:11"
    ]
@@ -11790,8 +11791,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Workbench/WorkbenchWhatsAppResponderTests.cs",
-   "sha": "02109ec5142d7cde",
-   "lines": 113,
+   "sha": "c25994972ab68b67",
+   "lines": 204,
    "symbols": [
     "class WorkbenchWhatsAppResponderTests:10"
    ]

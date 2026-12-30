@@ -47,6 +47,7 @@ const view = (over: Partial<ProfileView> = {}): ProfileView => ({
     { dimId: 'd2', name: 'Reviews', rated: false, low: 0, high: 0, word: '', evidence: [] },
   ],
   limits: ['I cannot see paid ads'],
+  opportunities: { leak: '', lifts: [] },
   question: 'Which area matters most?',
   intro: '',
   ...over,

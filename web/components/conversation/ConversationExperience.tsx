@@ -864,13 +864,25 @@ export function ConversationExperience({
     window.setTimeout(() => draftField.current?.focus(), 0);
   }
 
-  async function sendIntentFirst(text: string) {
+  async function sendIntentFirst(text: string, pointTarget?: { outputId: string; targetId: string; label?: string }) {
     setError('');
     setSending(true);
+    // The pointed tile travels as a versioned subject (tile id + the declaration that showed it); never a skill.
+    const point = pointTarget ?? currentPointTarget();
     const outcome = await sendIntent({
       relationshipId,
       attempt: newAttempt(text),
       locale,
+      ...(point
+        ? {
+            subject: {
+              subjectId: point.targetId,
+              subjectVersion: point.outputId,
+              contextKey: 'INDUCTION',
+              label: point.label,
+            },
+          }
+        : {}),
       contextSource: async () => {
         const response = await fetch(`/api/conversations/${encodeURIComponent(relationshipId)}/context-version`, {
           cache: 'no-store',
@@ -882,6 +894,8 @@ export function ConversationExperience({
     if (outcome?.kind === 'ACCEPTED') {
       localStorage.removeItem(storageKey(relationshipId, 'draft'));
       setDraft('');
+      // Released only on an accepted send; a pin keeps it (setPointTarget refuses to release a pinned point).
+      if (point) setPointTarget(null, 'sent');
       publishConversationActivity('sent');
       await fetchTimeline({ afterCursor: authoritativeCursor || undefined }).catch(() => undefined);
       return;
@@ -899,7 +913,7 @@ export function ConversationExperience({
     // WC232-R005: with the experience on, the message goes through the channel-neutral route; the server resolves the skill and the
     // customer never names one. Off (the default), the delivered skill-named path below is unchanged and stays the safety path.
     if (INTENT_FIRST) {
-      await sendIntentFirst(text);
+      await sendIntentFirst(text, request?.pointTarget);
       return;
     }
     if (!selectedSkillId) {

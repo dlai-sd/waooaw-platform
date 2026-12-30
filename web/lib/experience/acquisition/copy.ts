@@ -47,7 +47,17 @@ const english = {
   goalsTitle: 'Goals we declared',
   goalsNone: 'No goals are declared in our profile yet.',
   opportunitiesTitle: 'Opportunities',
-  opportunitiesNone: 'The profile does not declare opportunities yet. I will not invent any.',
+  opportunitiesNone: 'The profile does not name an opportunity yet. I will not invent any.',
+  opportunitiesLifts: 'What the profile says would lift it',
+
+  // S08: the priorities the current package can cover (the plan's own counted levels).
+  prioritiesTitle: 'What our current package can cover',
+  prioritiesLine: '· {level}',
+  prioritiesActing: 'I can work on this with our package',
+  prioritiesWatching: 'I can watch this and advise, not act, with our package',
+  prioritiesOff: 'Not covered by our package right now',
+  prioritiesNote:
+    'These levels come from our plan and package. I do not rank them or promise a result. Choose one to talk about it.',
 
   // S08: package fit (server words only).
   fitTitle: 'Which package could suit us',

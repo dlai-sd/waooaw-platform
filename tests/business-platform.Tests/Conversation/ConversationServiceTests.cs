@@ -59,6 +59,7 @@ internal sealed class ConversationConstitutionalGatewayStub : IRelationshipConst
 internal sealed class ConversationExecutionGatewayStub : IConversationExecutionGateway
 {
     public int StartCount { get; private set; }
+    public string? LastLocale { get; private set; }
     public int CancelCount { get; private set; }
     public bool FailStart { get; set; }
     public bool RefuseStart { get; set; }
@@ -84,6 +85,7 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
     )
     {
         StartCount += 1;
+        LastLocale = locale;
         LastMandate = operationalMandate;
         LastExecutionId = executionId;
         LastIdempotencyKey = idempotencyKey;
@@ -1265,7 +1267,8 @@ public sealed class ConversationServiceTests
         );
         Assert.Equal(
             30,
-            Assert.IsType<ConversationProblemDetail>(Assert.IsType<ObjectResult>(outage).Value)
+            Assert
+                .IsType<ConversationProblemDetail>(Assert.IsType<ObjectResult>(outage).Value)
                 .RetryAfterSeconds
         );
     }

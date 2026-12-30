@@ -234,6 +234,35 @@ public sealed class RealWorkTests
         );
     }
 
+    // covers J05-03: the owner's decision binds the exact version (id and digest) the owner was shown
+    [Fact]
+    public async Task ADecisionBindsTheExactVersionAndRefusesASupersededOrForeignOne()
+    {
+        var h = new Harness();
+        var first = h.Artifacts.Propose(Tenant, Relationship, Proposal("""{"goal":"leads"}"""));
+        await h.Approve(first);
+        var successor = h.Artifacts.Propose(
+            Tenant,
+            Relationship,
+            Proposal("""{"goal":"visits"}""") with
+            {
+                SupersedesArtifactId = first.ArtifactId,
+            }
+        );
+        await h.Approve(successor);
+
+        var superseded = await Assert.ThrowsAsync<RealWorkConflictException>(() =>
+            h.Approve(first)
+        );
+        var foreign = await Assert.ThrowsAsync<RealWorkConflictException>(() =>
+            h.Approve(successor, Guid.NewGuid())
+        );
+
+        Assert.Equal("REAL_WORK_ARTIFACT_STATE_CONFLICT", superseded.Code);
+        Assert.Equal("REAL_WORK_ARTIFACT_NOT_FOUND", foreign.Code);
+        Assert.Equal(2, h.Artifacts.Get(Tenant, Relationship, successor.ArtifactId)!.Version);
+    }
+
     [Fact]
     public async Task ACorrectionIsASuccessorThatNeedsItsOwnTwoDecisions()
     {

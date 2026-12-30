@@ -15,6 +15,8 @@ import { nativeEntryAvailable, findByKind } from '@/lib/native-conversation/outp
 import { readPuzzle } from '@/lib/puzzle/declaration';
 import { ExperienceHirePanels } from '@/components/experience/ExperienceHirePanels';
 import { ExperienceNativePanels } from '@/components/experience/ExperienceNativePanels';
+import { RelationshipShell } from '@/components/experience/RelationshipShell';
+import { experienceCopy } from '@/lib/experience/copy';
 import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../../../native-conversation.css';
@@ -22,7 +24,30 @@ import '../../../native-trial.css';
 
 // The output window of the AI native conversation. The conversation itself is the delivered dock, mounted by the shell for every
 // /relationships/{id} route, so this page draws only the window beside it.
-export default async function NativeConversationPage({ params }: { params: Promise<{ relationshipId: string }> }) {
+// WC232: with the experience on, the same RelationshipShell as the relationship page wraps it (skip links, rights dock).
+export default async function NativeConversationPage(props: { params: Promise<{ relationshipId: string }> }) {
+  const content = await NativeConversationContent(props);
+  if (process.env.WC232_EXPERIENCE_ENABLED !== 'true') return content;
+  const accessToken = await getServerAccessToken();
+  if (!accessToken) return content;
+  const { relationshipId } = await props.params;
+  const [relationship, { locale }] = await Promise.all([
+    getRelationship(relationshipId, accessToken),
+    getRequestI18n(),
+  ]);
+  const { copy, translated } = experienceCopy(locale);
+  return (
+    <RelationshipShell
+      copy={copy}
+      translated={translated}
+      outcome={content}
+      relationshipId={relationshipId}
+      stopped={isStopped(relationship.state)}
+    />
+  );
+}
+
+async function NativeConversationContent({ params }: { params: Promise<{ relationshipId: string }> }) {
   const accessToken = await getServerAccessToken();
   if (!accessToken) redirect('/login');
   const { relationshipId } = await params;

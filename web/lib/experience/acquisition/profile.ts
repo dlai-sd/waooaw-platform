@@ -30,9 +30,13 @@ export type ProfileView = {
   maturity: Maturity;
   dimensions: DimensionView[];
   limits: string[];
+  // What the profile itself declares as the place to improve (its biggest leak) and the lifts it names for that dimension.
+  opportunities: { leak: string; lifts: { signalId: string; signal: string; text: string }[] };
   question: string;
   intro: string;
 };
+
+const noOpportunities: ProfileView['opportunities'] = { leak: '', lifts: [] };
 
 export function profileView(profile: ProfileData | null, puzzle: PuzzleData | null): ProfileView {
   const completeness = puzzle ? { done: puzzle.progress.inPlace, total: puzzle.progress.total } : null;
@@ -43,11 +47,13 @@ export function profileView(profile: ProfileData | null, puzzle: PuzzleData | nu
       maturity: { kind: 'UNKNOWN' },
       dimensions: [],
       limits: [],
+      opportunities: noOpportunities,
       question: '',
       intro: '',
     };
   const waiting = profile.state === 'NOT_READY' || profile.state === 'READY_TO_RUN';
   const level = profile.level;
+  const leakDimension = profile.dimensions.find((dimension) => dimension.leak);
   return {
     state: waiting ? 'WAITING' : 'READY',
     completeness,
@@ -74,6 +80,14 @@ export function profileView(profile: ProfileData | null, puzzle: PuzzleData | nu
           evidence: dimension.signals.map((signal) => signal.evidence).filter(Boolean),
         })),
     limits: profile.limits,
+    opportunities: waiting
+      ? noOpportunities
+      : {
+          leak: profile.leakText,
+          lifts: (leakDimension?.signals ?? []).flatMap((signal) =>
+            signal.upside ? [{ signalId: signal.signalId, signal: signal.name, text: signal.upside }] : []
+          ),
+        },
     question: profile.question,
     intro: profile.intro,
   };

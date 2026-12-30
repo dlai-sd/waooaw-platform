@@ -40,6 +40,18 @@ describe('contributions proxy', () => {
     expect(init.headers['Idempotency-Key']).toBe(key);
   });
 
+  it('forwards a supported locale header and drops an unsupported one (M07-A08-01)', async () => {
+    global.fetch = jest
+      .fn()
+      .mockImplementation(async () => new Response(JSON.stringify({ operationId: 'op' }), { status: 202 }));
+    const { POST } = await import('./route');
+    await POST(request(body, { 'Idempotency-Key': key, 'X-Customer-Locale': 'hi-IN' }), params);
+    await POST(request(body, { 'Idempotency-Key': key, 'X-Customer-Locale': 'xx-IN' }), params);
+    const calls = (global.fetch as jest.Mock).mock.calls;
+    expect(calls[0][1].headers['X-Customer-Locale']).toBe('hi-IN');
+    expect(calls[1][1].headers['X-Customer-Locale']).toBeUndefined();
+  });
+
   it('refuses a body that names a skill and does not call upstream', async () => {
     global.fetch = jest.fn();
     const { POST } = await import('./route');

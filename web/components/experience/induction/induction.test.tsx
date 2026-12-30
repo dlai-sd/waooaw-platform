@@ -314,4 +314,27 @@ describe('ContinuityPanel', () => {
     );
     expect(screen.getByText(copy.continuityNone)).toBeInTheDocument();
   });
+
+  it('M02-A05-04 keeps a pointed subject only through the carried lineage, and never claims one outside it', () => {
+    const point = { outputId: '0004', label: 'Pieces tile' };
+    const piece = linked.pieces[0];
+    const text = (state: 'AVAILABLE' | 'UNKNOWN_INTERIM', newer: boolean) =>
+      panel({
+        pointed: point,
+        pieces: [{ piece, availability: state, newer, declaration: null }],
+      });
+    const first = text('AVAILABLE', false);
+    expect(first.container.querySelector('[data-lineage="AVAILABLE"]')).toHaveTextContent(
+      'You were pointing at “Pieces tile” in our business profile pieces. It is still here'
+    );
+    first.unmount();
+    const second = text('AVAILABLE', true);
+    expect(second.container.querySelector('[data-lineage="NEWER"]')).not.toBeNull();
+    second.unmount();
+    const third = text('UNKNOWN_INTERIM', false);
+    expect(third.container.querySelector('[data-lineage="UNAVAILABLE"]')).not.toBeNull();
+    third.unmount();
+    const outside = panel({ pointed: { outputId: '9999', label: 'Other' } });
+    expect(outside.container.querySelector('[data-lineage]')).toBeNull();
+  });
 });

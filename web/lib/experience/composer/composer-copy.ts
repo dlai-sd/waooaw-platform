@@ -1,12 +1,14 @@
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S05, S06 (D12-05, COMP-10, COMP-14, COMP-15, ADD-37)
 // Constitutional basis: C-049, C-059, C-063
 
-// The words of the composer. Professional, direct and never casual (D12-05). English only: other locales fall back to it
-// through `experienceCopy`'s `translated` flag at the mount, and translating them is a recorded gap.
+import { chromeFor } from '../chrome-locales';
+
+// The words of the composer. Professional, direct and never casual (D12-05). Asking, directing and collaborating are all
+// invited in the placeholder. English is the source; see composerCopyFor for the localised essentials.
 export const composerCopy = {
   region: 'Message DiMaP',
   label: 'Your message to DiMaP',
-  placeholder: 'Direct DiMaP, ask a question or share what you need…',
+  placeholder: 'Ask DiMaP a question, give a direction, or work something out together…',
   hint: 'Enter sends. Shift+Enter starts a new line.',
   send: 'Send message',
   sending: 'Sending',
@@ -52,3 +54,9 @@ export const composerCopy = {
 } as const;
 
 export type ComposerCopy = { [Key in keyof typeof composerCopy]: string };
+
+// The composer essentials are localised (AI-written, chrome-locales.ts); the longer notices stay English.
+export function composerCopyFor(locale: string): ComposerCopy {
+  const chrome = chromeFor(locale);
+  return chrome ? { ...composerCopy, ...chrome.composer } : composerCopy;
+}

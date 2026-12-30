@@ -11,6 +11,8 @@
 .xp-skip a {
   position: absolute;
   inset-inline-start: -9999px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
 }
 .xp-skip a:focus {
   position: static;
@@ -32,6 +34,31 @@
 .xp-body button,
 .xp-notice button,
 .xp-rights a {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.xp-rights button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+/* D4: stand-alone links and the workspace nav in the experience reach the 44x44 target; links inside running text keep the
+   inline exception and their layout. */
+:where(.xp-rights, .xp-skip) a,
+.xp-outcome a:not(p a, li a),
+.xp-shell .workspace-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+/* The width control is a range input in a label: the label row and the thumb track are at least 44px high. */
+.xp-desktop-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+}
+.xp-desktop-tools input[type="range"] {
   min-block-size: 44px;
   min-inline-size: 44px;
 }

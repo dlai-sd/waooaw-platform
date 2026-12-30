@@ -2,9 +2,11 @@
 // Constitutional basis: C-059, C-063
 
 import type { SupportedLocale } from '@/lib/preferences';
+import { chromeFor } from './chrome-locales';
 
-// Chrome copy for the experience. Only English is authored in WP1; every other locale falls back to it and says so
-// (`translated: false`) instead of passing English off as translated. Translating the ten other locales is a gap.
+// Chrome copy for the experience. English is the authored source. The ten other locales get AI-written chrome translations
+// (chrome-locales.ts; retry reuses the existing i18n `tryAgain`); anything narrative stays English and says so
+// (`translated: false`) instead of passing English off as translated.
 const english = {
   skipToConversation: 'Skip to conversation',
   skipToOutcome: 'Skip to outcome',
@@ -47,5 +49,7 @@ const english = {
 export type ExperienceCopy = { [Key in keyof typeof english]: string };
 
 export function experienceCopy(locale: SupportedLocale | string): { copy: ExperienceCopy; translated: boolean } {
-  return { copy: english, translated: locale === 'en' };
+  const chrome = chromeFor(locale);
+  // translated stays false for a locale whose narrative is English: the chrome is localised, the fallback notice still shows.
+  return { copy: chrome ? { ...english, ...chrome.shell, retry: chrome.retry } : english, translated: locale === 'en' };
 }

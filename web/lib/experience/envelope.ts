@@ -3,6 +3,8 @@
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S01 (WC232-R005, EA-1 Option A)
 // Constitutional basis: C-023, C-026, C-059, C-063
 
+import { supportedLocales } from '@/lib/preferences';
+
 // The interaction envelope shared by web, voice and WhatsApp. It carries no skill: the skill is a server-resolved
 // mandate pin, so this module never sends a skillId and never defaults one.
 export type ContributionKind = 'TEXT' | 'REVIEWED_VOICE';
@@ -36,6 +38,13 @@ export const isIdempotencyKey = (value: string): boolean => uuidPattern.test(val
 
 export const newIdempotencyKey = (): string => crypto.randomUUID();
 
+// The published contribution body has no locale field, so the selected locale rides a header: a supported locale as
+// its language-region tag (for example hi-IN), or nothing when the locale is not one the platform supports.
+export function localeHeader(locale: string): string | null {
+  const language = locale.toLowerCase().split('-')[0];
+  return (supportedLocales as readonly string[]).includes(language) ? `${language}-IN` : null;
+}
+
 export function contributionPath(relationshipId: string): string {
   return `/api/conversations/${encodeURIComponent(relationshipId)}/contributions`;
 }
@@ -46,7 +55,7 @@ export async function sha256Hex(value: string): Promise<string> {
 }
 
 // The wire body of the neutral route. The envelope's subject rides as the context hint's reference and the expected
-// source version; the locale and Idempotency-Key are not body fields (the locale is resolved server-side).
+// source version; the Idempotency-Key and the locale are headers, not body fields.
 export async function buildContributionBody(
   envelope: InteractionEnvelope,
   digest: (value: string) => Promise<string> = sha256Hex
@@ -94,7 +103,11 @@ export async function submitContribution(
   try {
     response = await fetcher(contributionPath(envelope.relationshipId), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': envelope.idempotencyKey },
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': envelope.idempotencyKey,
+        ...(localeHeader(envelope.locale) ? { 'X-Customer-Locale': localeHeader(envelope.locale) as string } : {}),
+      },
       body: JSON.stringify(await buildContributionBody(envelope, options.digest)),
       cache: 'no-store',
     });

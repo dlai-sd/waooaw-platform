@@ -1,12 +1,16 @@
 // covers M07-A06-01, M07-A06-02, M07-A06-03 (bidi isolation of identifiers, prices and timestamps); M02-A05-03 (the unsent draft survives the hire); D04-01, D04-02 (goals and opportunities on the profile surface)
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { acquisitionCopy } from '@/lib/experience/acquisition/copy';
 import type { FitView } from '@/lib/experience/acquisition/fit';
 import type { ProfileView } from '@/lib/experience/acquisition/profile';
+import { profileView } from '@/lib/experience/acquisition/profile';
 import { creativeCopy } from '@/lib/experience/creative/copy';
 import { carryTrialDraft, conversationDraftKey } from '@/lib/experience/induction/draft-carry';
-import type { GoalsData } from '@/lib/native-conversation/panels';
+import { readProfile, type GoalsData } from '@/lib/native-conversation/panels';
+import { readPlan } from '@/lib/native-conversation/trial-outputs';
+import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 import { ProfileAuthority } from './acquisition/ProfileAuthority';
+import { PackagePriorities } from './acquisition/PackagePriorities';
 import { PackageFitCard } from './acquisition/PackageFitCard';
 import { ExecutionPanel } from './creative/DecisionPanel';
 
@@ -76,15 +80,63 @@ describe('goals and opportunities on the profile surface (D04-01, D04-02)', () =
     maturity: { kind: 'UNKNOWN' },
     dimensions: [],
     limits: [],
+    opportunities: { leak: '', lifts: [] },
     question: '',
     intro: '',
   };
   const goals = { goals: [{ goalId: 'g1', text: 'More local calls', by: 'by March' }] } as unknown as GoalsData;
 
-  it('renders the declared goals and says plainly that no opportunities are declared', () => {
+  it('renders the declared goals and says plainly that no opportunity is named when the profile names none', () => {
     render(<ProfileAuthority copy={copy} goals={goals} onPoint={jest.fn()} pointedId={null} view={view} />);
     expect(screen.getByText('More local calls · by March')).toBeInTheDocument();
     expect(screen.getByText(copy.opportunitiesNone)).toBeInTheDocument();
+  });
+
+  it('D04-02 shows the profile-declared leak and the lifts it names for that dimension, and invents none', () => {
+    const declaration = {
+      outputId: '0007',
+      componentId: 'profile',
+      componentKind: 'PROFILE',
+      kindVersion: 1,
+      data: {
+        state: 'READY',
+        leak: { dimensionId: 'd1', text: 'Our biggest leak looks like Local search' },
+        dimensions: [
+          {
+            dimensionId: 'd1',
+            name: 'Local search',
+            isLeak: true,
+            signals: [
+              { signalId: 's1', label: 'Posting rhythm', mode: 'OUTSIDE', lift: 'Regular posts would lift this' },
+              { signalId: 's2', label: 'No lift', mode: 'OUTSIDE' },
+            ],
+          },
+          {
+            dimensionId: 'd2',
+            name: 'Reviews',
+            signals: [{ signalId: 's3', label: 'Review count', mode: 'OUTSIDE', lift: 'Ask for reviews' }],
+          },
+        ],
+      },
+    } as unknown as OutputDeclaration;
+    const opportunities = profileView(readProfile(declaration), null).opportunities;
+    expect(opportunities.leak).toBe('Our biggest leak looks like Local search');
+    expect(opportunities.lifts).toEqual([
+      { signalId: 's1', signal: 'Posting rhythm', text: 'Regular posts would lift this' },
+    ]);
+    render(
+      <ProfileAuthority
+        copy={copy}
+        goals={null}
+        onPoint={jest.fn()}
+        pointedId={null}
+        view={{ ...view, opportunities }}
+      />
+    );
+    expect(screen.getByText('Our biggest leak looks like Local search')).toBeInTheDocument();
+    expect(screen.getByText('Posting rhythm: Regular posts would lift this')).toBeInTheDocument();
+    expect(screen.queryByText(/Ask for reviews/)).toBeNull();
+    expect(screen.queryByText(copy.opportunitiesNone)).toBeNull();
   });
 
   it('says no goals are declared when the declaration is absent, and shows nothing extra when not given', () => {
@@ -94,5 +146,44 @@ describe('goals and opportunities on the profile surface (D04-01, D04-02)', () =
     expect(screen.getByText(copy.goalsNone)).toBeInTheDocument();
     rerender(<ProfileAuthority copy={copy} onPoint={jest.fn()} pointedId={null} view={view} />);
     expect(screen.queryByText(copy.goalsNone)).toBeNull();
+  });
+});
+
+describe('current-package priorities (M03-A07-02, P02-A05-01)', () => {
+  const planDeclaration = {
+    outputId: '0003',
+    componentId: 'plan',
+    componentKind: 'PLAN',
+    kindVersion: 1,
+    state: 'DRAFT',
+    data: {
+      goalLine: 'More local calls',
+      tracks: [
+        { trackRef: 'found', dimensionId: 'd1', label: 'Being found', level: 'ACTING', levelText: 'Acting' },
+        {
+          trackRef: 'ads',
+          dimensionId: 'd2',
+          label: 'Paid ads',
+          level: 'OFF',
+          levelText: 'Off',
+          reasonText: 'Not in our package this month',
+        },
+      ],
+    },
+  } as unknown as OutputDeclaration;
+
+  it('shows every plan track at its server level, keeps each selectable and claims nothing beyond them', () => {
+    const onPoint = jest.fn();
+    render(<PackagePriorities copy={copy} onPoint={onPoint} plan={readPlan(planDeclaration)} pointedId="d1" />);
+    expect(screen.getByText('· Acting')).toBeInTheDocument();
+    expect(screen.getByText('Not in our package this month')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Being found' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Paid ads' }));
+    expect(onPoint).toHaveBeenCalledWith('d2', 'Paid ads: Off');
+  });
+
+  it('renders nothing when the plan declares no tracks', () => {
+    const { container } = render(<PackagePriorities copy={copy} onPoint={jest.fn()} plan={null} pointedId={null} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

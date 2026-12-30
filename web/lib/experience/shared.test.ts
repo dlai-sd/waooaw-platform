@@ -37,6 +37,13 @@ describe('interaction envelope', () => {
     expect(url).toBe(`/api/conversations/${envelope.relationshipId}/contributions`);
     expect(init.headers['Idempotency-Key']).toBe(key);
     expect(init.body).not.toMatch(/skill/i);
+    expect(init.headers['X-Customer-Locale']).toBe('hi-IN');
+  });
+
+  it('sends no locale header for an unsupported locale (M07-A08-01)', async () => {
+    const fetcher = reply(202, { operationId: 'op-1' });
+    await submitContribution({ ...envelope, locale: 'xx' }, { fetcher, digest });
+    expect(fetcher.mock.calls[0][1].headers['X-Customer-Locale']).toBeUndefined();
   });
 
   it('maps subject to the context hint and expected source version, and the digest to 64 hex', async () => {

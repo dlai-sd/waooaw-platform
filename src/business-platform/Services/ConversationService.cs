@@ -80,8 +80,14 @@ public sealed record SendConversationMessageRequestV1(
         ConversationWorkItemReferenceV1? WorkItem = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         string? PointedPieceId = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ActiveTab = null
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? ActiveTab = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        VerifiedSubjectV1? Subject = null
 );
+
+/// <summary>A pointed subject the server has already resolved to its current version (WC232 J05-02); it is never client-asserted.</summary>
+public sealed record VerifiedSubjectV1(string SubjectType, string SubjectReference, string Version);
 
 public sealed record UpdateConversationReadPositionRequestV1(
     string SchemaVersion,
@@ -1102,6 +1108,24 @@ public sealed class ConversationService
                 request.Channel,
                 cancellationToken
             );
+        if (references is not null && request.Subject is { } subject)
+            references = references with
+            {
+                Context = references.Context with
+                {
+                    SubjectType = subject.SubjectType,
+                    SubjectReference = subject.SubjectReference,
+                    SourceVersions =
+                    [
+                        .. references.Context.SourceVersions,
+                        new SourceVersionV1(
+                            "SUBJECT_" + subject.SubjectType,
+                            subject.SubjectReference,
+                            subject.Version
+                        ),
+                    ],
+                },
+            };
         await WhatsAppRelationshipRouting.RequireIngressCommitAsync(
             _whatsAppExecution,
             _whatsAppRouting,

@@ -2,6 +2,7 @@
 // Constitutional basis: C-059, C-063
 
 import type { SupportedLocale } from '@/lib/preferences';
+import { chromeFor } from '../chrome-locales';
 
 // The words around the induction: the welcome on hire, the carried-over understanding and the jigsaw's equivalent list and
 // status lines. The shared-team voice of the native copy is kept: "I" for the professional, "we / our" for the pair. The tile
@@ -14,7 +15,7 @@ const english = {
   welcomeNextBefore: 'We start our profile together, from the very first piece.',
   welcomeNextDuring: 'We carry on with our profile from exactly the piece where we stopped.',
   welcomeNextAfter: 'Our profile is already done, so we go straight to our goals and our plan.',
-  welcomeNextUnknown: 'We carry on from where we were. Nothing you confirmed will be asked again.',
+  welcomeNextUnknown: 'We carry on from where we were, and nothing you confirmed will be asked again.',
   welcomeDismiss: 'Let us begin',
   welcomeRegion: 'A welcome to our business',
 
@@ -50,6 +51,11 @@ const english = {
   pieceUnavailable: 'Not shown here yet. I cannot read it from this page, and I will not pretend it is done.',
   pieceNewer: 'This is the latest version from our free profiling.',
   pieceChecking: 'Reading it from our free profiling…',
+  pointedAvailable: 'You were pointing at “{label}” in our {kind}. It is still here, from our free profiling.',
+  pointedNewer:
+    'You were pointing at “{label}” in our {kind}. A newer version has been made since, so please point again if you meant the new one.',
+  pointedUnavailable:
+    'You were pointing at “{label}” in our {kind}. I cannot read it from this page right now, so I will not treat it as still selected.',
   pieceRefresh: 'Check again',
   pieceRefreshAsk: 'You can also ask me in the conversation to refresh it.',
 
@@ -81,5 +87,6 @@ const english = {
 export type InductionCopy = { [Key in keyof typeof english]: string };
 
 export function inductionCopy(locale: SupportedLocale | string): { copy: InductionCopy; translated: boolean } {
-  return { copy: english, translated: locale === 'en' };
+  const chrome = chromeFor(locale);
+  return { copy: chrome ? { ...english, ...chrome.tiles } : english, translated: locale === 'en' };
 }

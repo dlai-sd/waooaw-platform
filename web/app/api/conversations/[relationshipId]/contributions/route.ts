@@ -3,6 +3,7 @@
 
 import { type NextRequest, NextResponse } from 'next/server';
 import { isSameOriginRequest } from '@/lib/same-origin-request';
+import { supportedLocales } from '@/lib/preferences';
 import { accessTokenFromRequest } from '@/lib/server-auth';
 import { logServerFailure, readServerResponse } from '@/lib/server-failure';
 import { readRequestJson, withServerFailureBoundary } from '@/lib/server-failure-boundary';
@@ -34,6 +35,9 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
   if (!accessToken) return problem(401, 'CONVERSATION_SESSION_REQUIRED', 'Secure sign in is required.');
   const { relationshipId } = await params;
   const idempotencyKey = request.headers.get('Idempotency-Key') ?? '';
+  const locale = (request.headers.get('X-Customer-Locale') ?? '').trim();
+  const forwardedLocale =
+    /^[a-z]{2}-IN$/.test(locale) && (supportedLocales as readonly string[]).includes(locale.slice(0, 2));
   const body = await readRequestJson(request).catch(() => null);
   const fields = body !== null && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : null;
   if (
@@ -53,6 +57,7 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
           'Idempotency-Key': idempotencyKey,
+          ...(forwardedLocale ? { 'X-Customer-Locale': locale } : {}),
         },
         body: JSON.stringify(body),
         cache: 'no-store',

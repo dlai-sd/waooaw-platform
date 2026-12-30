@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Tests.Conversation;
 using Xunit;
 
@@ -869,6 +870,174 @@ public sealed class ChannelNeutralConversationControllerTests
         Assert.Empty(verify.Executions);
     }
 
+    // covers M07-A08-01: the selected locale reaches the stored content block and the dispatch; an unsupported one stays "und"
+    [Theory]
+    [InlineData("hi-IN", "hi-IN")]
+    [InlineData("xx-IN", "und")]
+    [InlineData(null, "und")]
+    public async Task ContributionCarriesTheSelectedLocaleToTheMessageAndTheDispatch(
+        string? header,
+        string expected
+    )
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        var gateway = new ConversationExecutionGatewayStub();
+        var controller = CreateController(context, gateway: gateway, locale: header);
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            Contribution(null, null),
+            CancellationToken.None
+        );
+
+        Assert.IsType<AcceptedResult>(result);
+        Assert.Equal(expected, gateway.LastLocale);
+        await using var db = context.Conversations.CreateDbContext();
+        var stored = db
+            .Messages.Where(value => value.Actor == "CUSTOMER")
+            .OrderByDescending(value => value.Sequence)
+            .First();
+        Assert.Contains($"\"language\":\"{expected}\"", stored.ContentJson);
+    }
+
+    private static ConversationContributionRequestV1 Contribution(
+        string? subject,
+        string? version
+    ) =>
+        new(
+            "1.0",
+            "TEXT",
+            "Please change this",
+            null,
+            new RegisteredContextHintV1("REVIEW", subject),
+            "workspace-1",
+            version,
+            new string('c', 64)
+        );
+
+    private static (RealWorkArtifactService Service, ArtifactView Artifact) ArtifactIn(
+        Guid tenantId,
+        Guid relationshipId,
+        string goal
+    )
+    {
+        var service = new RealWorkArtifactService(
+            new InMemoryRealWorkLedger(),
+            TimeProvider.System
+        );
+        var artifact = service.Propose(
+            tenantId,
+            relationshipId,
+            new ArtifactProposal(
+                "PLAN",
+                JsonDocument.Parse($$"""{"goal":"{{goal}}"}""").RootElement.Clone(),
+                "A plan"
+            )
+        );
+        return (service, artifact);
+    }
+
+    // covers J05-02: a matching artifact version is verified and recorded in the message's interaction context
+    [Fact]
+    public async Task ContributionPointingAtTheCurrentArtifactVersionRecordsTheVerifiedSubject()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        var (artifacts, artifact) = ArtifactIn(context.TenantId, context.RelationshipId, "leads");
+        var controller = CreateController(context, artifacts: artifacts);
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            Contribution(artifact.ArtifactId.ToString("D"), artifact.Version.ToString()),
+            CancellationToken.None
+        );
+
+        Assert.IsType<AcceptedResult>(result);
+        await using var db = context.Conversations.CreateDbContext();
+        var stored = db
+            .Messages.Where(value => value.Actor == "CUSTOMER")
+            .OrderByDescending(value => value.Sequence)
+            .First();
+        Assert.Contains("\"subjectType\":\"ARTIFACT\"", stored.InteractionContextJson);
+        Assert.Contains(artifact.ArtifactId.ToString("D"), stored.InteractionContextJson);
+        Assert.Contains("SUBJECT_ARTIFACT", stored.InteractionContextJson);
+    }
+
+    // covers J05-02, J05-03: a stale or foreign subject is refused before any execution starts
+    [Theory]
+    [InlineData("stale")]
+    [InlineData("foreign")]
+    [InlineData("unknown")]
+    public async Task ContributionPointingAtAStaleOrForeignSubjectIsRefusedBeforeAnyExecution(
+        string defect
+    )
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        var (artifacts, artifact) = ArtifactIn(
+            context.TenantId,
+            defect == "foreign" ? Guid.NewGuid() : context.RelationshipId,
+            "leads"
+        );
+        var gateway = new ConversationExecutionGatewayStub();
+        var controller = CreateController(context, gateway: gateway, artifacts: artifacts);
+        var subject = defect == "unknown" ? Guid.NewGuid() : artifact.ArtifactId;
+        var version = defect == "stale" ? "9" : artifact.Version.ToString();
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            Contribution(subject.ToString("D"), version),
+            CancellationToken.None
+        );
+
+        if (defect == "stale")
+        {
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Contains("context_stale", JsonSerializer.Serialize(conflict.Value));
+        }
+        else
+        {
+            var missing = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Contains("not_accessible", JsonSerializer.Serialize(missing.Value));
+        }
+        Assert.Equal(0, gateway.StartCount);
+        await using var db = context.Conversations.CreateDbContext();
+        Assert.Empty(db.Executions);
+    }
+
+    // covers J05-02: no pointed subject, or one that is not a server-held item, keeps the existing behaviour
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("tile-12", "output-3")]
+    public async Task ContributionWithoutAServerHeldSubjectBehavesAsBefore(
+        string? subject,
+        string? version
+    )
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await context.SeedConversationAsync(("WEB", "start"));
+        await SeedAcceptedSkillAsync(context, "skill-a");
+        var controller = CreateController(context);
+
+        var result = await controller.SubmitContributionAsync(
+            context.RelationshipId,
+            Contribution(subject, version),
+            CancellationToken.None
+        );
+
+        Assert.IsType<AcceptedResult>(result);
+        await using var db = context.Conversations.CreateDbContext();
+        var stored = db
+            .Messages.Where(value => value.Actor == "CUSTOMER")
+            .OrderByDescending(value => value.Sequence)
+            .First();
+        Assert.DoesNotContain("SUBJECT_", stored.InteractionContextJson);
+    }
+
     private static async Task SeedAcceptedSkillAsync(Wc120FitnessContext context, string skillId)
     {
         await using var db = context.Relationships.CreateDbContext();
@@ -892,14 +1061,17 @@ public sealed class ChannelNeutralConversationControllerTests
         IEmploymentCommandCoordinator? coordinator = null,
         ChannelContinuityService? continuity = null,
         string channel = "WEB",
-        string? conversationId = null
+        string? conversationId = null,
+        ConversationExecutionGatewayStub? gateway = null,
+        RealWorkArtifactService? artifacts = null,
+        string? locale = null
     )
     {
         var conversation = new ConversationService(
             context.Conversations,
             context.Relationships,
             new ConversationConstitutionalGatewayStub(),
-            new ConversationExecutionGatewayStub(),
+            gateway ?? new ConversationExecutionGatewayStub(),
             new OperationalMandateResolverStub(),
             new ConversationCursorCodec(
                 Options.Create(
@@ -922,7 +1094,8 @@ public sealed class ChannelNeutralConversationControllerTests
             context.StopFence,
             continuity!,
             Options.Create(context.Options),
-            context.Relationships
+            context.Relationships,
+            artifacts
         );
         var httpContext = new DefaultHttpContext();
         if (authorized)
@@ -953,6 +1126,8 @@ public sealed class ChannelNeutralConversationControllerTests
         }
         httpContext.Request.Headers["Idempotency-Key"] = Guid.NewGuid().ToString("D");
         httpContext.Request.Headers["X-Correlation-ID"] = Guid.NewGuid().ToString("D");
+        if (locale is not null)
+            httpContext.Request.Headers["X-Customer-Locale"] = locale;
         controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
         return controller;
     }

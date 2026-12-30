@@ -527,6 +527,41 @@ public sealed class ConversationContextProfileService(
             && string.Equals(workspace.WorkspaceVersion, contextVersion, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// WC232 J05-02: resolves a pointed profile observation of this relationship against its authoritative state.
+    /// Null when no such observation belongs to the relationship (foreign or unknown); false when it was superseded or its
+    /// source version differs from the one the customer saw (stale).
+    /// </summary>
+    public async Task<bool?> IsCurrentObservationVersionAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        Guid observationId,
+        string expectedVersion,
+        CancellationToken cancellationToken
+    )
+    {
+        await EnsureMembershipAsync(tenantId, participantId, relationshipId, cancellationToken);
+        await using var db = await conversationFactory.CreateDbContextAsync(cancellationToken);
+        var observation = await db
+            .ContextObservations.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.ObservationId == observationId,
+                cancellationToken
+            );
+        return observation is null
+            ? null
+            : observation.Current
+                && string.Equals(
+                    observation.SourceVersion,
+                    expectedVersion,
+                    StringComparison.Ordinal
+                );
+    }
+
     public async Task<ContextProfileV1> GetProfileAsync(
         Guid tenantId,
         Guid participantId,

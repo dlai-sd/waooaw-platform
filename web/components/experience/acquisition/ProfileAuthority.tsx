@@ -133,7 +133,22 @@ export function ProfileAuthority({
           </section>
           <section aria-label={copy.opportunitiesTitle} className="xa-block">
             <h3>{copy.opportunitiesTitle}</h3>
-            <output>{copy.opportunitiesNone}</output>
+            {view.opportunities.leak || view.opportunities.lifts.length ? (
+              <>
+                {view.opportunities.leak ? <p>{view.opportunities.leak}</p> : null}
+                {view.opportunities.lifts.length ? (
+                  <ul aria-label={copy.opportunitiesLifts}>
+                    {view.opportunities.lifts.map((lift) => (
+                      <li key={lift.signalId}>
+                        {lift.signal}: {lift.text}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </>
+            ) : (
+              <output>{copy.opportunitiesNone}</output>
+            )}
           </section>
         </>
       ) : null}

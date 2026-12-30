@@ -9,7 +9,7 @@ import { handleComposerKey, isComposing } from '@/components/conversation/compos
 import { VoiceMic, voiceLocale, type VoiceNote } from '@/components/conversation/VoiceMic';
 import { conversationActivityEvent } from '@/lib/conversation-events';
 import { conversationDraftKey, draftCarriedEvent } from '@/lib/experience/induction/draft-carry';
-import { composerCopy, type ComposerCopy } from '@/lib/experience/composer/composer-copy';
+import { composerCopyFor, type ComposerCopy } from '@/lib/experience/composer/composer-copy';
 import {
   appendHistory,
   cancelOperation,
@@ -73,7 +73,7 @@ export function Composer({
   admittedAttachmentTypes = [],
   uploader,
   onSubmitted,
-  copy = composerCopy,
+  copy = composerCopyFor(locale),
 }: ComposerProps) {
   const [draft, setDraft] = useState(() => readDraft(relationshipId));
   const [sending, setSending] = useState(false);

@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { DelegatedAutonomyControl } from '@/components/relationships/DelegatedAutonomyControl';
 import { ExperienceControls } from '@/components/shell/ExperienceControls';
 import type { RealWorkArtifactItem } from '@/lib/api/real-work-types';
-import { composerCopy } from '@/lib/experience/composer/composer-copy';
+import { composerCopy, composerCopyFor } from '@/lib/experience/composer/composer-copy';
 import { experienceCopy } from '@/lib/experience/copy';
 import { creativeCopy, type CreativeCopy } from '@/lib/experience/creative/copy';
 import { postFacts } from '@/lib/experience/creative/model';
@@ -355,7 +355,7 @@ describe('the composer keeps the draft and one send', () => {
     expect(box().value).toBe('Plan the launch');
     expect(screen.getByRole('button', { name: composerCopy.send })).toBeEnabled();
     rerender(<Composer contextSource={source} locale="ur" relationshipId={id} />);
-    expect(box().value).toBe('Plan the launch');
+    expect((screen.getByLabelText(composerCopyFor('ur').label) as HTMLTextAreaElement).value).toBe('Plan the launch');
     unmount();
     render(<Composer contextSource={source} relationshipId={id} />);
     expect(box().value).toBe('Plan the launch');

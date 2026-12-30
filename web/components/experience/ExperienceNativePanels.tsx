@@ -12,7 +12,9 @@ import { pointOf, selectTile } from '@/lib/experience/induction/tiles';
 import { nativeCopy } from '@/lib/native-conversation/copy';
 import { findByKind } from '@/lib/native-conversation/outputs';
 import { findCarrying, readGoals, readProfile } from '@/lib/native-conversation/panels';
+import { readPlan } from '@/lib/native-conversation/trial-outputs';
 import { type OutputDeclaration, readPuzzle } from '@/lib/puzzle/declaration';
+import { PackagePriorities } from './acquisition/PackagePriorities';
 import { ProfileAuthority } from './acquisition/ProfileAuthority';
 import { TileList } from './induction/TileList';
 
@@ -33,10 +35,13 @@ export function ExperienceNativePanels({
   const profileDeclaration = findCarrying(outputs, 'dimensions', 'PROFILE');
   const goalsDeclaration = findCarrying(outputs, 'goals', 'GOALS');
   const view = profileView(readProfile(profileDeclaration), puzzle);
+  const planDeclaration = outputs.find((item) => item.componentKind === 'PLAN' && item.kindVersion === 1);
+  const plan = readPlan(planDeclaration);
   if (!puzzle && !profileDeclaration) return null;
 
   const inPuzzle = pointed && puzzleDeclaration && pointed.outputId === puzzleDeclaration.outputId;
   const inProfile = pointed && profileDeclaration && pointed.outputId === profileDeclaration.outputId;
+  const inPlan = pointed && planDeclaration && pointed.outputId === planDeclaration.outputId;
   return (
     <div className="xp-native-panels">
       {puzzle && puzzleDeclaration ? (
@@ -61,6 +66,14 @@ export function ExperienceNativePanels({
         }
         pointedId={inProfile ? pointed.targetId : null}
         view={view}
+      />
+      <PackagePriorities
+        copy={acquisitionCopy(locale).copy}
+        onPoint={(targetId, label) =>
+          planDeclaration && setPointTarget({ outputId: planDeclaration.outputId, targetId, label })
+        }
+        plan={plan}
+        pointedId={inPlan ? pointed.targetId : null}
       />
     </div>
   );

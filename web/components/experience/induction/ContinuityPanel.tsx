@@ -8,7 +8,7 @@ import { ExperienceDeclarationRenderer } from '@/components/experience/Experienc
 import { StatusChip } from '@/components/experience/StatusChip';
 import type { ExperienceCopy } from '@/lib/experience/copy';
 import type { InductionCopy } from '@/lib/experience/induction/copy';
-import { readFact, type PieceRead } from '@/lib/experience/induction/continuity';
+import { pointedLineage, readFact, type PieceRead } from '@/lib/experience/induction/continuity';
 import { carriedOf, type ContinuityPieceKind, type TrialHireContinuity } from '@/lib/native-conversation/continuity';
 import { fillCopy } from '@/lib/native-conversation/copy';
 import { formatDay } from '@/lib/native-conversation/trial';
@@ -37,6 +37,7 @@ export function ContinuityPanel({
   timeline,
   onRefresh,
   renderNative,
+  pointed,
 }: {
   copy: InductionCopy;
   xpCopy: ExperienceCopy;
@@ -49,6 +50,8 @@ export function ContinuityPanel({
   timeline?: StoryData | null;
   onRefresh?: () => void;
   renderNative?: (declaration: OutputDeclaration) => ReactNode;
+  // The subject the customer is pointing at now; kept only when it belongs to a carried piece (M02-A05-04).
+  pointed?: { outputId: string; label: string } | null;
 }) {
   if (!continuity)
     return (
@@ -67,6 +70,12 @@ export function ContinuityPanel({
   const facts = carriedOf(continuity, 'FACT').map(readFact);
   const previews = carriedOf(continuity, 'PREVIEW').length;
   const lessons = carriedOf(continuity, 'LESSON').length;
+  const reads =
+    pieces ??
+    continuity.pieces.map(
+      (piece): PieceRead => ({ piece, availability: 'UNKNOWN_INTERIM', declaration: null, newer: false })
+    );
+  const lineage = pointedLineage(pointed ?? null, reads);
   const provenance = { STATED: copy.factYouTold, INFERRED: copy.factWorkedOut, OTHER: copy.factFromTrial };
   return (
     <section aria-labelledby="xi-continuity-title" className="xi-continuity">
@@ -99,12 +108,17 @@ export function ContinuityPanel({
           {copy.continuityLessons}: {fillCopy(copy.continuityCount, { n: lessons })}
         </p>
       ) : null}
-      {(
-        pieces ??
-        continuity.pieces.map(
-          (piece): PieceRead => ({ piece, availability: 'UNKNOWN_INTERIM', declaration: null, newer: false })
-        )
-      ).map((read) => (
+      {lineage ? (
+        <p data-lineage={lineage.state}>
+          {fillCopy(
+            { AVAILABLE: copy.pointedAvailable, NEWER: copy.pointedNewer, UNAVAILABLE: copy.pointedUnavailable }[
+              lineage.state
+            ],
+            { label: lineage.label, kind: kindWord(copy, lineage.kind) }
+          )}
+        </p>
+      ) : null}
+      {reads.map((read) => (
         <section
           aria-label={fillCopy(copy.pieceReferenced, { kind: kindWord(copy, read.piece.kind) })}
           className="xi-piece"

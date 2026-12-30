@@ -4,6 +4,8 @@
 // Constitutional basis: C-001, C-059
 
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { currentPointTarget, subscribePointTarget } from '@/lib/conversation-events';
 import type { CardPackage } from '@/lib/native-conversation/packages';
 import { fitView } from '@/lib/experience/acquisition/fit';
 import { acquisitionCopy } from '@/lib/experience/acquisition/copy';
@@ -40,6 +42,8 @@ export function ExperienceHirePanels({
   const acquisition = acquisitionCopy(locale).copy;
   const { continuity, pieces, timeline, refresh } = useHireContinuity(relationshipId);
   const { fit, capacity } = usePackageFit(relationshipId);
+  const [pointed, setPointed] = useState(() => currentPointTarget());
+  useEffect(() => subscribePointTarget((change) => setPointed(change.target)), []);
   const employed = isEmployed(hired, trial);
   if (!hired) return null;
   return (
@@ -56,6 +60,7 @@ export function ExperienceHirePanels({
         locale={locale}
         onRefresh={refresh}
         pieces={pieces}
+        pointed={pointed}
         timeline={timeline}
         xpCopy={experienceCopy(locale).copy}
       />
