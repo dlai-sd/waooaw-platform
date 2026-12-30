@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-232
 contract_path: work-contracts/WC-232-native-ai-customer-experience.md
-contract_digest: 3689625767eb3b7f587d96500db2e6fb1e4911d03b8356613a920519a645a9a9
+contract_digest: 9c0dca0639f2e642014e9d2c9d42722734d068ecc33bd63925bfe3910153fbeb
 implementation_scope: true
 result: PLANNED
 
