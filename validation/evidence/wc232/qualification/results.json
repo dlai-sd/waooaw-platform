@@ -1,6 +1,6 @@
 {
  "workContract": "WC-232",
- "batch": "E re-run against the fixed tree (HEAD bb4b9ce34 plus a test-only edit)",
+ "batch": "E re-run; D6/D7 retest on commit 3a2ad46a7 (affected checks only re-run, others carried from the previous run on bb4b9ce34); D8 fix retest: 320 px reflow (6) and 390/desktop overflow (24) re-run after the one-line CSS change",
  "branch": "ib/232/native-ai-customer-experience",
  "generatedAt": "2026-12-30",
  "environment": {
@@ -133,6 +133,48 @@
   "channelSwitch": {
    "factVisibleOnSecondSurface": true,
    "note": "stub-held state; WhatsApp and a real cross-device handoff not run"
+  },
+  "exportLinkSize": {
+   "dark-pulse-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-classic-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-classic-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-sunrise-en/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "light-sunrise-en/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-ur-rtl/desktop": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   },
+   "dark-pulse-ur-rtl/mobile": {
+    "text": "Download everything learned",
+    "w": 178,
+    "h": 44
+   }
   }
  },
  "parity": {
@@ -184,57 +226,57 @@
  "defectsRetest": [
   {
    "id": "D1",
-   "status": "FIXED (browser-verified)",
-   "evidence": "POST body now has contextHint {contextKey INDUCTION, subjectReference p1} and expectedSourceVersion 0001; chip releases after accepted send; keyboard Enter/Space on tile and Enter on jigsaw piece pin and release"
+   "status": "FIXED (browser-verified in the previous run)"
   },
   {
    "id": "D2",
-   "status": "PARTIALLY FIXED",
-   "evidence": "/native now renders .xp-shell, skip links and rights dock, but see D6"
+   "status": "FIXED: shell, skip links and rights dock present and styled on /native"
   },
   {
    "id": "D3",
-   "status": "FIXED at 390 px",
-   "evidence": "Urdu 390 px overflow checks pass on both native pages"
+   "status": "FIXED at 390 and 320 px (see D8)"
   },
   {
    "id": "D4",
-   "status": "PARTIALLY FIXED",
-   "evidence": "relationship page: only 'Download everything learned' remains (178x17 in English, 178x31 in Urdu); on /native the new target sizes do not apply (D6)"
+   "status": "FIXED for experience surfaces: 44x44 and 24x24 checks pass on all 24 loads; Emergency Stop 32 px stays by design (WC-190 R006)"
   },
   {
    "id": "D5",
-   "status": "REMAINS (legacy, as stated)",
-   "evidence": "axe scrollable-region-focusable on section[aria-labelledby=employment-workspace-title], hired relationship page"
-  }
- ],
- "defects": [
+   "status": "REMAINS (legacy): axe scrollable-region-focusable on section[aria-labelledby=employment-workspace-title], 4 rows"
+  },
   {
    "id": "D6",
-   "severity": "medium",
-   "summary": "experience.css is not loaded on the /native route, so the shell wrapped there is unstyled",
-   "where": "web/app/(application)/relationships/[relationshipId]/native/page.tsx imports native-conversation.css and native-trial.css but not ../../experience.css (the relationship page imports it)",
-   "reproduction": "WC232_EXPERIENCE_ENABLED=true, open /relationships/<id>/native at any width: .xp-skip a computed min-height 0 px (44 px on the relationship page), skip links 97x17, .xp-sheet-toggle and other shell controls below 44 px, axe target-size on a[href$=#xp-outcome], and at 320 px body scrollWidth 386 vs 320 (reflow fails on both native pages)"
+   "status": "FIXED: experience.css loaded on /native; skip links 44 px, axe target-size clean"
   },
   {
    "id": "D7",
-   "severity": "low",
-   "summary": "'Download everything learned' link below target size",
-   "where": "LearningLedgerPanel on the relationship page",
-   "reproduction": "relationship page, any variant: 178x17 (English), 178x31 (Urdu)"
+   "status": "FIXED: export link 178x44 in English and Urdu, desktop and mobile"
   },
+  {
+   "id": "D8",
+   "status": "FIXED: web/app/(application)/native-conversation.css .nt-groups gets position: relative; the chip scroller keeps scrolling inside the container (client 246, scroll 438 at 320 px)"
+  }
+ ],
+ "defects": [
   {
    "id": "D5",
    "severity": "low (legacy)",
    "summary": "axe scrollable-region-focusable on the legacy employment-workspace section",
    "where": "section[aria-labelledby=employment-workspace-title]",
-   "reproduction": "axe on the hired relationship page"
+   "reproduction": "axe on the hired relationship page, desktop"
+  },
+  {
+   "id": "EmergencyStop",
+   "severity": "by design",
+   "summary": "Emergency Stop stays 32 px high (WC-190 R006)",
+   "where": "application header",
+   "reproduction": "measured 145x32"
   }
  ],
  "summary": {
   "checks": 245,
-  "pass": 183,
-  "fail": 62
+  "pass": 241,
+  "fail": 4
  },
  "byGroup": {
   "render": {
@@ -250,16 +292,16 @@
    "fail": 0
   },
   "target-size": {
-   "pass": 6,
-   "fail": 42
+   "pass": 48,
+   "fail": 0
   },
   "contrast": {
    "pass": 24,
    "fail": 0
   },
   "a11y": {
-   "pass": 8,
-   "fail": 16
+   "pass": 20,
+   "fail": 4
   },
   "rights": {
    "pass": 35,
@@ -270,8 +312,8 @@
    "fail": 0
   },
   "reflow-320": {
-   "pass": 2,
-   "fail": 4
+   "pass": 6,
+   "fail": 0
   },
   "zoom-200": {
    "pass": 6,
@@ -299,10 +341,7 @@
   }
  },
  "failuresById": {
-  "target44": 24,
-  "target24": 18,
-  "axe-other": 16,
-  "reflow320": 4
+  "axe-other": 4
  },
  "checks": [
   {
@@ -324,7 +363,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -342,39 +382,21 @@
    "id": "target44:hired-relationship/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 64,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -430,7 +452,8 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": null
    }
   },
   {
@@ -448,39 +471,21 @@
    "id": "target44:hired-relationship/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 67,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -534,7 +539,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -552,39 +558,21 @@
    "id": "target44:hired-relationship/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 64,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -640,7 +628,8 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": null
    }
   },
   {
@@ -658,39 +647,21 @@
    "id": "target44:hired-relationship/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 67,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -744,7 +715,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -762,39 +734,21 @@
    "id": "target44:hired-relationship/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 64,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -850,7 +804,8 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": null
    }
   },
   {
@@ -868,39 +823,21 @@
    "id": "target44:hired-relationship/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 67,
-    "below44": 1,
-    "below24": 1,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-relationship/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -954,7 +891,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -972,21 +910,12 @@
    "id": "target44:hired-relationship/dark-pulse-ur-rtl/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 64,
-    "below44": 1,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 31,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -1051,7 +980,8 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": null
    }
   },
   {
@@ -1069,21 +999,12 @@
    "id": "target44:hired-relationship/dark-pulse-ur-rtl/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
     "interactive": 67,
-    "below44": 1,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Download everything learned",
-      "w": 178,
-      "h": 31,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -1146,7 +1067,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -1164,103 +1086,21 @@
    "id": "target44:trial-native/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -1276,11 +1116,9 @@
    "id": "axe-other:trial-native/dark-pulse-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -1316,7 +1154,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -1334,103 +1176,21 @@
    "id": "target44:trial-native/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 42,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -1446,11 +1206,9 @@
    "id": "axe-other:trial-native/dark-pulse-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -1486,7 +1244,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -1504,103 +1263,21 @@
    "id": "target44:trial-native/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -1616,11 +1293,9 @@
    "id": "axe-other:trial-native/light-classic-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -1656,7 +1331,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -1674,103 +1353,21 @@
    "id": "target44:trial-native/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 42,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -1786,11 +1383,9 @@
    "id": "axe-other:trial-native/light-classic-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -1826,7 +1421,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -1844,103 +1440,21 @@
    "id": "target44:trial-native/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -1956,11 +1470,9 @@
    "id": "axe-other:trial-native/light-sunrise-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -1996,7 +1508,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -2014,103 +1530,21 @@
    "id": "target44:trial-native/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 42,
-    "below44": 10,
-    "below24": 9,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 32,
-      "xp": true
-     }
-    ]
+    "interactive": 40,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:trial-native/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Working on its own: pause or",
-      "w": 221,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -2126,11 +1560,9 @@
    "id": "axe-other:trial-native/light-sunrise-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -2166,7 +1598,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -2184,53 +1617,12 @@
    "id": "target44:trial-native/dark-pulse-ur-rtl/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 42,
-    "below44": 10,
+    "interactive": 40,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "نتیجے پر جائیں",
-      "w": 43,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "اپنے حقوق پر جائیں",
-      "w": 81,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "نتیجہ دکھائیں",
-      "w": 62,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "گفتگو پر واپس",
-      "w": 71,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 37,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -2293,7 +1685,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 441
+    }
    }
   },
   {
@@ -2311,53 +1707,12 @@
    "id": "target44:trial-native/dark-pulse-ur-rtl/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 42,
-    "below44": 10,
+    "interactive": 40,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "نتیجے پر جائیں",
-      "w": 43,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "اپنے حقوق پر جائیں",
-      "w": 81,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "نتیجہ دکھائیں",
-      "w": 62,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "گفتگو پر واپس",
-      "w": 71,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "",
-      "label": "Stop all agent work now",
-      "w": 145,
-      "h": 37,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -2420,7 +1775,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -2438,103 +1794,21 @@
    "id": "target44:hired-native/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 44,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/dark-pulse-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -2550,11 +1824,9 @@
    "id": "axe-other:hired-native/dark-pulse-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -2590,7 +1862,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -2608,103 +1884,21 @@
    "id": "target44:hired-native/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/dark-pulse-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -2720,11 +1914,9 @@
    "id": "axe-other:hired-native/dark-pulse-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -2760,7 +1952,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -2778,103 +1971,21 @@
    "id": "target44:hired-native/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 44,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/light-classic-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -2890,11 +2001,9 @@
    "id": "axe-other:hired-native/light-classic-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -2930,7 +2039,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -2948,103 +2061,21 @@
    "id": "target44:hired-native/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/light-classic-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -3060,11 +2091,9 @@
    "id": "axe-other:hired-native/light-classic-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -3100,7 +2129,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -3118,103 +2148,21 @@
    "id": "target44:hired-native/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 44,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 42,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/light-sunrise-en/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -3230,11 +2178,9 @@
    "id": "axe-other:hired-native/light-sunrise-en/desktop",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -3270,7 +2216,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 438
+    }
    }
   },
   {
@@ -3288,103 +2238,21 @@
    "id": "target44:hired-native/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 11,
-    "below24": 10,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "interactive": 41,
+    "below44": 0,
+    "below24": 0,
+    "sample": []
    }
   },
   {
    "id": "target24:hired-native/light-sunrise-en/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=24x24 CSS px (WCAG 2.2 AA)",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "below24": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to outcome",
-      "w": 97,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "Skip to your rights",
-      "w": 109,
-      "h": 17,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "Show outcome",
-      "w": 106,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "Back to conversation",
-      "w": 140,
-      "h": 23,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 17,
-      "xp": true
-     }
-    ]
+    "below24": []
    }
   },
   {
@@ -3400,11 +2268,9 @@
    "id": "axe-other:hired-native/light-sunrise-en/mobile",
    "group": "a11y",
    "name": "axe other WCAG rules violations = 0",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "rules": [
-     "target-size(3):a[href$=\"#xp-outcome\"]"
-    ]
+    "rules": []
    }
   },
   {
@@ -3440,7 +2306,8 @@
    "detail": {
     "sw": 1440,
     "iw": 1440,
-    "bw": 1440
+    "bw": 1440,
+    "chipsScroll": null
    }
   },
   {
@@ -3458,53 +2325,12 @@
    "id": "target44:hired-native/dark-pulse-ur-rtl/desktop",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 11,
+    "interactive": 41,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "نتیجے پر جائیں",
-      "w": 43,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "اپنے حقوق پر جائیں",
-      "w": 81,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "نتیجہ دکھائیں",
-      "w": 62,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "گفتگو پر واپس",
-      "w": 71,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 846,
-      "h": 25,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -3567,7 +2393,11 @@
    "detail": {
     "sw": 390,
     "iw": 390,
-    "bw": 390
+    "bw": 390,
+    "chipsScroll": {
+     "client": 316,
+     "scroll": 441
+    }
    }
   },
   {
@@ -3585,53 +2415,12 @@
    "id": "target44:hired-native/dark-pulse-ur-rtl/mobile",
    "group": "target-size",
    "name": "experience-surface controls >=44x44 CSS px",
-   "pass": false,
+   "pass": true,
    "detail": {
-    "interactive": 43,
-    "below44": 11,
+    "interactive": 41,
+    "below44": 0,
     "below24": 0,
-    "sample": [
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "نتیجے پر جائیں",
-      "w": 43,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "اپنے حقوق پر جائیں",
-      "w": 81,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-toggle",
-      "label": "نتیجہ دکھائیں",
-      "w": 62,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "xp-sheet-back",
-      "label": "گفتگو پر واپس",
-      "w": 71,
-      "h": 31,
-      "xp": true
-     },
-     {
-      "tag": "A",
-      "cls": "",
-      "label": "See package options and bill",
-      "w": 356,
-      "h": 25,
-      "xp": true
-     }
-    ]
+    "sample": []
    }
   },
   {
@@ -3683,7 +2472,8 @@
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 320
+    "bw": 320,
+    "chipsScroll": null
    }
   },
   {
@@ -3694,7 +2484,8 @@
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 320
+    "bw": 320,
+    "chipsScroll": null
    }
   },
   {
@@ -3723,22 +2514,30 @@
    "id": "reflow320:trial-native/dark-pulse-en",
    "group": "reflow-320",
    "name": "320 CSS px reflow: no horizontal scroll",
-   "pass": false,
+   "pass": true,
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 373
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 438
+    }
    }
   },
   {
    "id": "reflow320:trial-native/dark-pulse-ur-rtl",
    "group": "reflow-320",
    "name": "320 CSS px reflow: no horizontal scroll",
-   "pass": false,
+   "pass": true,
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 373
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 441
+    }
    }
   },
   {
@@ -3767,22 +2566,30 @@
    "id": "reflow320:hired-native/dark-pulse-en",
    "group": "reflow-320",
    "name": "320 CSS px reflow: no horizontal scroll",
-   "pass": false,
+   "pass": true,
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 373
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 438
+    }
    }
   },
   {
    "id": "reflow320:hired-native/dark-pulse-ur-rtl",
    "group": "reflow-320",
    "name": "320 CSS px reflow: no horizontal scroll",
-   "pass": false,
+   "pass": true,
    "detail": {
     "sw": 320,
     "iw": 320,
-    "bw": 373
+    "bw": 320,
+    "chipsScroll": {
+     "client": 246,
+     "scroll": 441
+    }
    }
   },
   {

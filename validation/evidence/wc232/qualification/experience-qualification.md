@@ -1,6 +1,6 @@
 # WC-232 experience qualification: re-run on the fixed tree
 
-Date 2026-12-30. Tree: HEAD bb4b9ce34 plus a test-only edit; nothing committed or pushed, no product source edited. Data: `results.json` (245 check rows, measurements, parity, defect retest), `row-results.csv` (register mapping), `shots/` (18 downscaled JPEGs, about 0.75 MB; the earlier screenshots were replaced) and `focus-puzzle-piece.png`.
+Date 2026-12-30. Tree: commit 3a2ad46a7 plus one CSS line in `native-conversation.css` (D8, the only product edit allowed). Affected checks only were re-run on fresh production builds; other rows carried from the earlier run on bb4b9ce34. Nothing committed or pushed. Data: `results.json`, `row-results.csv`, `shots/` and `focus-puzzle-piece.png`.
 
 ## Environment
 
@@ -10,7 +10,7 @@ Existing `waooaw-validation-runner-typescript` image: production `next build` (`
 
 The journey acceptance pack with synthetic customers: it needs an Azure login, Demo synthetic customers, Key Vault reads and Demo provider credentials, and it targets the live Demo environment. No real Business Platform, Keycloak, Postgres, model, voice, WhatsApp or payment. Mobile keyboard / visual viewport was not emulated. Every result is UI mechanics against a stub.
 
-## Results: 245 checks, 183 PASS, 62 FAIL (earlier run: 224, 173, 51)
+## Results: 245 checks, 241 PASS, 4 FAIL (previous run: 237 PASS, 8 FAIL; first run 183 PASS, 62 FAIL)
 
 | Check | Result |
 |---|---|
@@ -23,12 +23,12 @@ The journey acceptance pack with synthetic customers: it needs an Azure login, D
 | Keyboard traversal without trap | 9/9 |
 | Focus ring on every stop (desktop) | 9/9 (SVG piece has its own ring) |
 | 200% zoom (640 CSS px) | 6/6 |
-| 320 px reflow | 2/6 (relationship page passes; both /native pages fail, body 386 vs 320) |
+| 320 px reflow | 6/6 (was 2/6) |
 | Reduced motion | 3/3 |
 | Emergency Stop in view on load, 6 rights listed | 2/2 |
-| axe other rules | 8/24 (4 fail on the legacy employment-workspace region, D5; 12 fail on target-size on /native, D6) |
-| Target size 44 px (experience surfaces) | 0/24 |
-| Target size 24 px (WCAG 2.2 AA) | 6/24 |
+| axe other rules | 20/24 (4 fail, all the legacy employment-workspace region, D5) |
+| Target size 44 px (experience surfaces) | 24/24 (was 0/24) |
+| Target size 24 px (WCAG 2.2 AA) | 24/24 (was 6/24) |
 
 ## D1 reproduction (fixed)
 
@@ -40,18 +40,16 @@ Taps to the professional from 8 screens at 2 viewports: at most 1. Review step (
 
 ## Remaining failures
 
-- **D6 (medium, new finding):** `native/page.tsx` does not import `../../experience.css`. The shell now wraps `/native` but is unstyled there: skip links 97x17 (min-height 0 px; 44 px on the relationship page), shell controls under 44 px, axe `target-size` on `a[href$="#xp-outcome"]`, and 320 px body overflow (386 px). This causes the 16 native-page 44 px failures (the other 8 are D7) and all 4 reflow failures.
-- **D7 (low):** "Download everything learned" in LearningLedgerPanel: 178x17 (English), 178x31 (Urdu); the only 44 px failure left on the relationship page.
-- **D5 (legacy, as stated):** axe `scrollable-region-focusable` on `section[aria-labelledby=employment-workspace-title]`.
-- Emergency Stop stays 32 px by design (WC-190 R006); it is not counted as a defect.
+- **D5 (legacy):** axe `scrollable-region-focusable` on `section[aria-labelledby=employment-workspace-title]`, 4 rows (hired relationship page, desktop, all variants).
+- **Emergency Stop 32 px** in the application header stays by design (WC-190 R006); it is outside the target-size checks.
 
 ## Defect retest
 
-D1 fixed (verified). D2 partly: shell present on /native, styling missing (D6). D3 fixed at 390 px. D4 partly (see D6, D7). D5 remains.
+D1, D2, D3, D4, D6, D7 fixed. **D8 fixed** after the one-line CSS change in `web/app/(application)/native-conversation.css`: `.nt-groups` gets `position: relative`. Cause: the chips contain absolutely positioned visually-hidden text; the scroller was not positioned, so that text escaped the overflow clip and widened the page to 415 px at 320 px. Retest on a fresh build: 320 px reflow 6/6 (dark and Urdu, three pages), 390 px and desktop overflow 24/24, chip scroller still scrolls inside the container (client 246, scroll 438). D5 remains.
 
-## Register mapping (`row-results.csv`, 17 rows)
+## Register mapping (`row-results.csv`, 17 rows: 6 PASS_BROWSER, 0 FAIL_BROWSER, 11 PARTIAL_BROWSER)
 
-4 PASS_BROWSER (M07-A12-02, M07-A16-01, M07-A16-02, M07-A09-01), 2 FAIL_BROWSER (M07-A12-01, M07-A16-03), 11 PARTIAL_BROWSER (M07-A09-02, M02-A08-02, R09-01, R09-03, M05-A12-01, AR-01-01, M01-08, CSA-A01-01, ADD-37, and CSA-A10-01 and CSA-A10-04 as scripted mechanics only). M07-A12-03, M02-A08-01, M04-A12-01 and R09-04 are unmapped: no mobile keyboard was emulated. M07-A16-04/05, M07-A12-04 and CSA-A10-02/03/05 are unmapped.
+6 PASS_BROWSER (M07-A12-01, M07-A12-02, M07-A16-01, M07-A16-02, M07-A16-03, M07-A09-01), 11 PARTIAL_BROWSER (M07-A09-02, M02-A08-02, R09-01, R09-03, M05-A12-01, AR-01-01, M01-08, CSA-A01-01, ADD-37, and CSA-A10-01 and CSA-A10-04 as scripted mechanics only). M07-A12-03, M02-A08-01, M04-A12-01 and R09-04 are unmapped: no mobile keyboard was emulated. M07-A16-04/05, M07-A12-04 and CSA-A10-02/03/05 are unmapped.
 
 ## Parity (evidence only; `retirement.ts` unchanged)
 

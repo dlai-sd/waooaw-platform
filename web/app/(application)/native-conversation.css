@@ -852,6 +852,8 @@
 
 /* ---- On a phone the board shows one group of pieces at a time ---- */
 .nt-groups {
+  /* D8: the chips' absolutely positioned visually-hidden text escaped this scroller and widened the page at 320 px; a positioned scroller contains it. */
+  position: relative;
   min-inline-size: 0;
   max-inline-size: 100%;
   display: flex;
