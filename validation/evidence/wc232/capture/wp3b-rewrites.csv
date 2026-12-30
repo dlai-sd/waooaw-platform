@@ -1,0 +1,4 @@
+control_id,original_text,clarified_text
+M06-A14-02,RTL text readable,"In a right-to-left locale the WhatsApp text and the web handoff surface show the same words in reading order, with identifiers and figures kept intact and readable"
+M06-A14-03,Equivalent text available,"Every WhatsApp reply and web handoff state that uses a non-text element (media, list, Flow) also carries an equivalent plain-text statement of the same content or its unavailability"
+D01-01,Same relationship experience across three channels,"Web, WhatsApp and voice show the same professional identity, relationship, subject and state; a channel that cannot show an element names it as unavailable instead of changing the facts"
