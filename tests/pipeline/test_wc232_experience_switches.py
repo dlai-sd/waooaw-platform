@@ -75,10 +75,14 @@ def test_no_build_time_switch_names_remain_in_the_web_app() -> None:
         assert "NEXT_PUBLIC_WC232_" not in dockerfile.read_text(encoding="utf-8")
 
 
+DEMO_ACTIVATION = {"wc232_experience_enabled": True, "wc232_intent_first_enabled": True}
+
+
 @pytest.mark.parametrize("environment", ["demo", "uat", "prod"])
-def test_no_environment_file_carries_a_switch_value(environment: str) -> None:
+def test_only_demo_activates_the_two_experience_switches_and_no_retirement_switch_is_set(environment: str) -> None:
     committed = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())["feature_settings"]
-    assert [key for key in committed if key.startswith("wc232_")] == [], environment
+    carried = {key: value for key, value in committed.items() if key.startswith("wc232_")}
+    assert carried == (DEMO_ACTIVATION if environment == "demo" else {}), environment
 
 
 def test_the_backend_never_reads_a_switch_so_client_visible_configuration_is_not_authority() -> None:

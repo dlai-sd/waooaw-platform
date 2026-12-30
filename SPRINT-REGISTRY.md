@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-28 · **Version:** 1.45.0 · **Work Contracts:** 223 Work Contracts recorded · 163 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-30 · **Version:** 1.45.0 · **Work Contracts:** 223 Work Contracts recorded · 164 with merged-PR evidence · 59 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-232 | AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER) | **ADMISSION COMPLETE EXCEPT FINAL VISUAL APPROVAL | none recorded |
+| WC-232 | AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER) | **ADMISSION COMPLETE EXCEPT FINAL VISUAL APPROVAL | #770 (IN PROGRESS: ledger rows open) |
 | WC-231 | Learning ledger free-text storage, selective erasure and reconciliation chain conformance (PROPOSED NUMBER; corrective contract coordinated… | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |
 | WC-230 | Employment lifecycle and pro-rata billing conformance (PROPOSED NUMBER; corrective contract coordinated with WC-229) | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |
 | WC-229 | DMA professional competency upgrade: recurring marketing work, measured and improved (NUMBER APPROVED, WD-37; REVISION 3) | **PREPARATION COMPLETE FOR INDEPENDENT IMPLEMENTATION-READINESS REVIEW - IMPLEMENTATION NOT AUTHORIZED.** No productive | #769, #768 (IN PROGRESS: ledger rows open) |

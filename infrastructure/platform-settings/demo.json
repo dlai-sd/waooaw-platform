@@ -27,7 +27,9 @@
     "employed_adapter_gateway_enabled": false,
     "employed_adapters": [],
     "offering_usage_estimate_enabled": false,
-    "graph_api_version": "v27.0"
+    "graph_api_version": "v27.0",
+    "wc232_experience_enabled": true,
+    "wc232_intent_first_enabled": true
   },
   "safe_fetch_worker": {
     "enabled": false
