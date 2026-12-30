@@ -476,3 +476,57 @@ def test_a_source_change_does_not_gain_or_lose_the_script_gate_tests_it_had() ->
 
 def test_unknown_paths_still_broaden() -> None:
     assert is_full(classify_paths(POLICY, ["somewhere/unclassified.bin"], base_sha=BASE, head_sha=HEAD))
+
+
+# ── execution parity: every test the settings and state gates carry is still executed for every relevant change ──
+
+
+def _command_of(gate: str) -> str:
+    gate_definition = POLICY["gates"].get(gate)
+    if gate_definition is None:
+        return ""
+    command = POLICY["commands"].get(gate_definition["command_id"], {})
+    return str(command.get("shell", ""))
+
+
+def _executed_by_selected_gates(result: dict[str, object], needle: str) -> bool:
+    directory = needle.rsplit("/", 1)[0] + "/"
+    return is_full(result) or any(
+        needle in _command_of(gate) or f"pytest {directory.rstrip('/')} " in _command_of(gate) for gate in gates(result)
+    )
+
+
+def _tests_in(command_name: str) -> list[str]:
+    return [token for token in POLICY["commands"][command_name]["shell"].split() if token.startswith("tests/")]
+
+
+@pytest.mark.parametrize("command_name", ["quality-settings", "quality-state"])
+def test_every_test_of_the_new_gates_runs_when_the_test_itself_changes(command_name: str) -> None:
+    for token in _tests_in(command_name):
+        test_file = token.split("::")[0]
+        result = classify_paths(POLICY, [test_file], base_sha=BASE, head_sha=HEAD)
+        assert _executed_by_selected_gates(result, test_file), f"editing {test_file} would not run it"
+
+
+def test_every_settings_reader_change_runs_the_test_that_claims_to_validate_it() -> None:
+    readers = POLICY["config_dependencies"]["platform-settings"]["readers"]
+    for path, detail in readers.items():
+        for gate in detail.get("validated_by", []):
+            result = classify_paths(POLICY, [path], base_sha=BASE, head_sha=HEAD)
+            assert gate in gates(result) or is_full(result), f"changing reader {path} does not run {gate}"
+
+
+@pytest.mark.parametrize(
+    "path", ["scripts/sync_platform_state.py", "scripts/verify_process_control.py", "scripts/ai_resource_governance.py"]
+)
+def test_a_source_change_to_a_state_checker_still_runs_the_heavy_script_gate_and_the_state_tests(path: str) -> None:
+    result = classify_paths(POLICY, [path], base_sha=BASE, head_sha=HEAD)
+    assert "quality:scripts" in gates(result) or is_full(result)
+
+
+def test_quality_scripts_still_contains_every_test_of_the_state_and_settings_gates_that_it_had() -> None:
+    scripts = POLICY["commands"]["quality-scripts"]["shell"]
+    for command_name in ("quality-state",):
+        for token in _tests_in(command_name):
+            assert token in scripts, f"{token} was removed from quality:scripts"
+    assert "tests/pipeline/test_goal006_deployment_inputs.py" in scripts

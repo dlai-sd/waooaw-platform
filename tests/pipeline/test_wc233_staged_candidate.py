@@ -72,3 +72,51 @@ def test_the_candidate_commit_does_not_move_head_or_the_index(repository: Path) 
 
     assert run(repository, "rev-parse", "HEAD") == head_before
     assert run(repository, "write-tree") == index_before
+
+
+def test_identity_is_admitted_only_for_the_named_worktree_and_head(tmp_path: Path) -> None:
+    assert staged.identity_failures(tmp_path, "abc", str(tmp_path), "abc") == []
+
+
+def test_a_different_worktree_is_rejected(tmp_path: Path) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    failures = staged.identity_failures(tmp_path, "abc", str(other), "abc")
+    assert any("selected worktree" in failure for failure in failures)
+
+
+def test_a_different_head_is_rejected(tmp_path: Path) -> None:
+    failures = staged.identity_failures(tmp_path, "abc", str(tmp_path), "def")
+    assert any("local HEAD" in failure for failure in failures)
+
+
+@pytest.mark.parametrize(("worktree", "head"), [(None, "abc"), ("/x", None), ("", ""), (None, None)])
+def test_missing_identity_is_rejected(tmp_path: Path, worktree: str | None, head: str | None) -> None:
+    assert staged.identity_failures(tmp_path, "abc", worktree, head)
+
+
+def test_a_relative_worktree_is_rejected(tmp_path: Path) -> None:
+    assert staged.identity_failures(tmp_path, "abc", "relative/path", "abc")
+
+
+def test_the_shell_entrypoint_refuses_without_identity_before_running_anything() -> None:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "validate_candidate.sh"
+    text = script.read_text(encoding="utf-8")
+    assert text.index("--expected-worktree") < text.index("preflight_changed.sh")
+    assert "WAOOAW_EXPECTED_HEAD" in text
+
+
+def test_a_staged_tree_that_changed_after_validation_began_is_rejected(tmp_path: Path) -> None:
+    failures = staged.identity_failures(tmp_path, "abc", str(tmp_path), "abc", staged_tree="t2", expected_tree="t1")
+    assert any("staged tree" in failure for failure in failures)
+
+
+def test_a_matching_staged_tree_is_admitted(tmp_path: Path) -> None:
+    assert staged.identity_failures(tmp_path, "abc", str(tmp_path), "abc", staged_tree="t1", expected_tree="t1") == []
+
+
+def test_identity_is_checked_against_actual_repository_state_not_the_caller(repository: Path) -> None:
+    # The values that are compared come from git itself (HEAD, write-tree, toplevel), the caller only names expectations.
+    actual_head = staged.git("rev-parse", "HEAD")
+    assert staged.identity_failures(repository, actual_head, str(repository), actual_head) == []
+    assert staged.identity_failures(repository, actual_head, str(repository), "0" * 40)

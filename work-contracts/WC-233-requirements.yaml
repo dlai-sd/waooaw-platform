@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: 22a0c3916ff22920b2b293850791e0425b083f8ec1727b7a2251bf2a4a2bf769
+contract_digest: 636f34b0f2bd275106443b0f63ffcce0000fa7384cc47b9446b59caabebb330e
 implementation_scope: true
 result: PLANNED
 
@@ -247,3 +247,10 @@ requirements:
     test_path_or_plan: tests/pipeline scope-before-runner test over run_release_qualification.sh and the workflow, Azure lane profile in validation/evidence/wc233, composition verification tests with the four goal006 suites, hosted main run before and after
     dependencies: WC233-R005, WC233-R006, WC233-R034
     residual_risk: V7 is unratified, so platform lanes stay on every main push; the saving is bounded to runner set-up, lane internals and a cheaper composition check
+  - <<: *defaults
+    requirement_id: WC233-R039
+    source: Founder mandate under S09, 30 December 2026; AC14, AC15
+    observable_outcome: One canonical PR preparation entry point and one authoritative validation and evidence policy; exact-head-bound generated PR content; agent instructions and every inventoried instruction surface consistent; superseded preparation paths removed or deprecated in the retirement ledger; automated enforcement against stale evidence, unsupported preparation paths, candidate identity mismatch, instruction drift and governance bypass; a fresh-session exercise prepares a representative PR with correct gate selection, valid evidence reuse and compliant binding
+    test_path_or_plan: validation/evidence/wc233/instruction-inventory.md, tests/pipeline instruction-drift and identity-admission tests, fresh-session transcript and evidence, verify_process_control.py --check after the D6 refresh
+    dependencies: WC233-R002, WC233-R009
+    residual_risk: Digest-bound instruction files change only in the final process-control refresh, so the fresh-session exercise runs after that refresh; V7 stays unratified

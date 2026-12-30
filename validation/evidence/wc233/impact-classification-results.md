@@ -55,18 +55,25 @@ Source scanning discovers readers; the contract decides. `test_a_new_or_removed_
 
 ## 6. Parity and what was not removed
 
-Nothing was removed from `quality:scripts`. `quality:state` is a strict subset of what `quality:scripts` already ran (governance script and test, `sync_platform_state --check`, `verify_process_control --check`, the platform-state and process-control tests, the `prepare_pr_body -k platform_state` test) plus `test_constitutional_fast_path`, which nothing ran. `quality:settings` adds tests that nothing ran, and keeps `test_goal006_deployment_inputs` in both gates. A test asserts every required check is present in both commands and that the state gate contains none of the heavy parts (ruff, mypy, professional evaluation, visitor simulation, blast radius). Removing the duplicates from `quality:scripts` is left until the hosted runs show identical coverage; it is a pure saving of seconds and is not needed for the benchmark.
+Nothing was removed from `quality:scripts`. `quality:state` is a strict subset of what `quality:scripts` runs (governance script and test, `sync_platform_state --check`, `verify_process_control --check`, the platform-state and process-control tests, the `prepare_pr_body -k platform_state` test). The execution-parity tests found one gap that this document first got wrong: `test_constitutional_fast_path` was in the state gate but in no other gate on `main`, so it is now also in `quality:scripts` and the "strict subset" claim is asserted. The same tests corrected two reader claims in the catalog: the readiness reader is validated by `quality:scripts` on a source change (which runs the whole evaluation suite), and `test_goal006_deployment_inputs` is validated by `quality:settings` and `release-qualification` when edited (it is in `quality:scripts` only on full selections; the pre-merge deployment-config contract selection is a superset of `main`'s). Parity is now tested for every test of both gates on (a) editing the test, (b) editing each declared reader, and (c) the gate subset relation. Removing the duplicates from `quality:scripts` is not done and is left until hosted runs show identical coverage; it is a seconds-only saving and is not needed for the benchmark.
 
 ## 7. Required-check compatibility
 
 No existing job was renamed or removed (a pinned list of 28 job names in `ci.yaml` and `code-quality.yaml` is asserted). The two new jobs (`Settings — contract (quality:settings)`, `State — derived documents and governance (quality:state)`) are conditional on their own gate, so they are **skipped, not failed,** when not selected. Both aggregators run under `always()`, and the QA campaign blocks only on a `failure` result, so skipped heavy jobs never block a merge; GitHub counts a skipped required check as passing. Branch protection could not be read (D2); the names above are the compatibility contract until it is.
 
-## 8. Local qualification results
+## 8. Local qualification results (local only; no hosted saving is claimed until the PR run exists)
 
 | Check | Result |
 |---|---|
-| `tests/pipeline/test_wc233_impact_classification.py` | 55 passed (added, modified, removed, nested, multiple, new reader, generic consumer, mapping drift, semantic no-op, type change, list order, mixed settings and source, malformed, missing revisions, deleted, derived documents, shared dependencies, hosted wiring, required-check names) |
-| `tests/validation_control`, `test_validation_policy`, `test_ci_validation_efficiency`, `test_wc233_deploy_interface`, `test_wc233_runner_capacity` | 641 passed; 2 fail only because the container cannot read a linked worktree's git directory (`test_image_promotion` and `test_wc109_baseline`), and one preparation test fails for the same reason; they run on a normal clone in CI |
-| `quality:settings` through the python runner | 359 tests, 1.17 s of tests, 8.2 s total |
-| `quality:state` through the python runner | about 34 s total with one worktree-only failure (the `-k platform_state` preparation test) |
-| `protected_boundary.py verify` | unchanged after re-baselining on `680062abf` (the branch changes no protected path) |
+| `tests/pipeline/test_wc233_impact_classification.py` | 62 passed (adds execution-parity tests: every test of both gates runs on its own edit and on each declared reader edit; state is a subset of scripts) |
+| Policy, efficiency, staged-candidate and `tests/validation_control` | 632 passed with the three below failing only without the git object store |
+| The three earlier failures (`test_image_promotion`, `test_wc109_baseline`, `test_prepare_pr_body -k platform_state`) | **Reproduced and explained, then passed.** Without the git common dir mounted all three fail with `fatal: not a git repository: …/.git/worktrees/waooaw-it-233`. With the common dir mounted (what the control runner does) two pass; `test_wc109_baseline` then failed with `Not a valid commit name c8652f68…` because that baseline commit existed upstream but was not in the local object store. After `git fetch origin c8652f68…`, all 67 tests of those three files pass |
+| mypy `scripts/validation_policy.py` | `origin/main`'s file and the branch's file give the **identical** 5 errors (compared by message with line numbers removed). The branch had added 3 and they were removed by typing, with no suppression; the remaining 5 are pre-existing and unchanged |
+| `quality:settings` through the python runner (local) | 359 tests, 1.17 s of tests, 8.2 s total |
+| `quality:state` through the python runner (local) | about 34 s total |
+| `protected_boundary.py verify` | unchanged |
+| Candidate identity admission | `validate_candidate.sh` and the orchestrator now refuse unless the caller names the exact worktree and HEAD (negative tests: wrong worktree, wrong HEAD, missing, relative, and the shell order check) |
+
+## 9. Hosted results
+
+None yet. They will be recorded from the branch PR run, separately from the local numbers above.

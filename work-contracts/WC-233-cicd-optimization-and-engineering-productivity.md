@@ -13,7 +13,7 @@
 | Process control | `validation/process-control.yaml` r025-5bbcd14ee053 |
 | Non-negotiable constraint | **`.github/workflows/deploy.yaml` is a protected architectural boundary** and the sole deployment mechanism for Demo, UAT and Production. WC-233 does not modify it, and does not indirectly alter deployment behaviour through the deployment engine, `scripts/goal006_*`, `infrastructure/`, environment configuration or deployment authorisation controls. Baseline digest of `deploy.yaml`: `34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d`, recorded with the other protected digests in `validation/evidence/wc233/protected-deployment-boundary.json` and verified by `scripts/ci_metrics/protected_boundary.py verify` at every work package and at closure. Deployment performance is assessed read-only (`validation/evidence/wc233/deployment-assessment.md`) and any optimisation needs a separate Work Contract and Founder authorisation (section 4) |
 | Founder decisions | 30 December 2026: D1 approved; D2 read-only access in principle; D3 direction accepted, amendment not ratified; D4 no mandatory local CodeQL; D5 no exclusions; D6 process-control refresh inside WC-233 if governance permits; D7 conditional Demo deployment through `deploy.yaml`; D8 no spend. Section 11 records each |
-| Ledger | `work-contracts/WC-233-requirements.yaml` (`WC233-R001` to `WC233-R038`; R038 added under S06 on Founder approval of G1, 30 December 2026) |
+| Ledger | `work-contracts/WC-233-requirements.yaml` (`WC233-R001` to `WC233-R039`; R039 added under S09 on the Founder mandate of 30 December 2026; R038 added under S06 on Founder approval of G1, 30 December 2026) |
 | Implementing office | Platform IT Expert, after explicit Founder authorisation in the session that implements |
 
 ## Outcome
@@ -267,6 +267,19 @@ compatibility), the assessment delivered, and the closing Demo qualification thr
 
 Amend the speed policy (new rules only; V7 unchanged unless D3 is ratified), office card, `AI-RESOURCE-GOVERNANCE` references and process tests; add performance regression tests over the metrics harness; retire every superseded script, workflow path, instruction and stale test after its replacement has passed, recorded in a retirement ledger with the removing commit. Process-control refresh last (D6). Exit: AC14, AC15.
 
+**Founder mandate (30 December 2026): process migration and future AI-agent continuity is a mandatory closure deliverable (WC233-R039).** It is not deferrable technical debt. It delivers:
+
+1. One canonical PR preparation entry point (`scripts/prepare_pr_body.sh`, with `scripts/validate_candidate.sh` as its consolidated local validation step), and no other supported preparation path.
+2. One authoritative validation and evidence policy (the catalog plus `standards/CI-VALIDATION-SPEED-POLICY.md`), referenced and not restated elsewhere.
+3. Generated, exact-head-bound PR content (the prepared body is produced by the script only, bound to worktree and head).
+4. Revised agent instructions listing the supported commands.
+5. Consistent instructions across every surface in the inventory below.
+6. Removal or explicit deprecation, recorded in the retirement ledger, of superseded preparation paths, instructions and tooling.
+7. Automated enforcement: tests that fail on stale evidence, unsupported preparation paths, candidate identity mismatch, instruction drift (a stale command mentioned in any inventoried surface) and governance bypass.
+8. A fresh-session qualification: an agent with no knowledge of this conversation, given only repository instructions, discovers and follows the process and prepares a representative PR with correct gate selection, valid evidence reuse and compliant exact-head binding. The recorded transcript and evidence are the closure artifact.
+
+Inventory of instruction surfaces to reconcile (initial, from repository discovery; the final list is recorded in `validation/evidence/wc233/instruction-inventory.md`): `.github/copilot-instructions.md`, `.github/pull_request_template.md`, `.github/agent-context/office-*.md` (the Platform IT Expert card is digest-bound), `.github/skills/*` (for example `forward-fix-demo-iteration`), `.githooks/pre-commit` and `pre-push`, `README.md`, `constitution/BOOTSTRAP.md` and `AGENT-ENTRY.md`, `standards/CI-VALIDATION-SPEED-POLICY.md`, `architecture/reference/implementation-working-patterns.md`, `architecture/reference/agents/platform-it-expert-agent.md`, `architecture/reference/pipeline/*`, the work-contract template and handover templates, and the preparation scripts (`prepare_pr_body.*`, `precheck_orchestrator.py`, `run_staged_prechecks.py`, `validate_candidate.sh`, `preflight_*.sh`, `run_platform_state_refresh.sh`). Historical work contracts, reviews and blockers are records, not instructions, and are not rewritten. Constitutional authority and V7 are unchanged; digest-bound files change only in the final process-control refresh (D6).
+
 ### S10 CodeQL shift-left and authoritative hosted analysis (P0, WP2 and WP5)
 
 See section 8. Exit: AC16 to AC22.
@@ -427,6 +440,7 @@ at qualification. Nothing is PASS without exact-head evidence.
 | WC233-R036 | Staged rollout, known-good workflow and manifest rollback path rehearsed in authorised non-production scope, with no governance disabled |
 | WC233-R037 | Benchmark dataset (at least 10 routine observations, median and p90, cold and warm, queue and active, failures separate), AC ledger, current and target DAGs and final performance report; cost reported as wall clock, job-minutes, registry transfer and cache traffic (hosted minutes are not billed while the repository is public) |
 | WC233-R038 | S06 release qualification optimisation: qualification scope evaluated before any validation runner is resolved or pulled; the 378 s Azure lane profiled with its internal bottlenecks named; redundant execution and set-up removed and contention and parallelism evaluated from measurement; independently qualified immutable component evidence plus exact-seven release composition verification; before and after critical path, compute and reliability reported; no narrowing of `main` qualification before V7 ratification |
+| WC233-R039 | S09 process migration and AI-agent continuity (Founder mandate): one canonical PR preparation entry point, one authoritative validation and evidence policy, generated exact-head-bound PR content, updated and consistent instructions across the inventoried surfaces, superseded paths removed or deprecated, automated enforcement against stale evidence, unsupported preparation paths, candidate identity mismatch and instruction drift, and a fresh-session qualification exercise that prepares a representative PR from repository instructions alone |
 
 ## AI-Native Conformance
 
