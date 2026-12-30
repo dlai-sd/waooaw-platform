@@ -3,6 +3,7 @@
 **Status:** Standing policy, introduced by IB-139. Founder-directed: CI and pre-commit runs must not be slow because of avoidable repeated work, and agents must not invent a new approach each time.
 **Applies to:** every office and agent that adds or changes tests, validation gates, pre-checks or the CI workflow.
 **Authority:** this standard records decisions; it grants no deployment, merge or gate-waiver authority. Lowering a gate threshold or skipping a gate needs a Work Contract and Founder authorization.
+**Procedure:** the one authoritative step-by-step process, with the supported commands, is `standards/ENGINEERING-DELIVERY-PROCESS.md` ([link](ENGINEERING-DELIVERY-PROCESS.md)); this policy holds the rules, not the procedure.
 
 ## 1. Rules
 

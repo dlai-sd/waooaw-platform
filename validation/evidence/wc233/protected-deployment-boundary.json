@@ -31,9 +31,9 @@
     "scripts/goal006_*": {
       "amended": {
         "files": 43,
-        "sha256": "99a0afe13a9938de6851278e73b488f971bc0d406add501e9fee60dd0a4fa3df"
+        "sha256": "8c5d55b2005eb14ba376866d62f84d23f2d9fd2672124cfc5da06f026ff5898e"
       },
-      "amended_file_sha256": "848f2623a752b3ad2d63c5d35f2acc66a26311b2e5e9065a49eb56736bd76103",
+      "amended_file_sha256": "49d1d3b97934d00020dc57347c0206008b64a1bd298dbba8813ee7e23bfaa293",
       "authorization": "Founder decision, 30 December 2026: Option B, a narrowly scoped exception for carried-forward release members",
       "baseline_file_sha256": "86b86e37a70d9f0eee63e9a34eb8823adbe90746f38c76a7348ca5ae2497f36e",
       "path": "scripts/goal006_registry_manifest.py",

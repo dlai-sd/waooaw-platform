@@ -1,0 +1,47 @@
+# Engineering Delivery Process (authoritative)
+
+Status: authoritative for every office, agent and session that changes this repository. Owner: Platform IT Expert.
+Origin: WC-233. Policy rules live in [CI-VALIDATION-SPEED-POLICY.md](CI-VALIDATION-SPEED-POLICY.md); the validation catalogue
+`validation/engineering-validation.yaml` is the only definition of which gates run. Other instruction files point here and do not
+restate the procedure. If one disagrees with this file, this file wins and the other file is a defect.
+
+**Validate once. Build once. Verify evidence. Promote by digest. Deploy with authority.**
+
+## The path from edit to merge (the only supported path)
+
+| Step | Command (Docker only; never host Python) | What it does |
+|---|---|---|
+| 1. Fast check | `scripts/preflight_changed.sh` | About five seconds: the static gates' own tools on the files you changed |
+| 2. Stage and validate | `git add <files>` then `scripts/validate_candidate.sh --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` | The catalog pre-checks for the staged tree, bound to `origin/main`; writes the evidence preparation reuses. Refuses unless worktree, HEAD and staged tree match git itself |
+| 3. State refresh | `sh scripts/run_platform_state_refresh.sh`, commit the result | Derived documents and the ledger are never edited by hand |
+| 4. Commit | `git commit -S` (conventional subject, a WC or IB reference) | Commit-msg hook checks the message; nothing else runs on commit |
+| 5. Push, open the PR | `git push`, `gh pr create` with `.github/pull_request_template.md` | |
+| 6. Prepare and bind | `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)" --update-pr N` | The one preparation path: reuses valid exact-head evidence, runs only what is missing, generates the PR body bound to the pushed head |
+| 7. Founder review and merge | The Founder only | You never merge your own PR |
+
+`scripts/prepare_pr_body.py`, `scripts/precheck_orchestrator.py` and `scripts/validation_control/run_staged_prechecks.py` are
+implementation of steps 2 and 6, not entry points. Do not call them directly, do not pass evidence-file flags by hand, do not run
+the lifecycle gate yourself and never bypass `.githooks/pre-push` with `--no-verify`.
+
+## Evidence rules
+
+- Evidence is bound to the exact tree or head, the base, the changed-file set, the gate configuration and the runner. Anything that
+  differs is not reused. Stale or foreign evidence never passes; it is re-run.
+- gitleaks and the TypeScript dependency scan are never reused (security freshness).
+- Hosted CodeQL is the only authoritative CodeQL result. There is no mandatory local CodeQL; a local run is a diagnostic.
+- Hosted CI selects gates from the catalogue by changed paths and configuration keys. An unknown path or key runs everything.
+
+## Release and deployment
+
+- `main` CI builds the exact-seven release. An unchanged member (same input fingerprint, fresh, attestation and exact-digest scan
+  verified) is carried forward with its original build identity; the signed manifest admits all seven and marks each built or
+  carried-forward. Any doubt rebuilds. See `scripts/component_fingerprint.py` and `scripts/release_carry_forward.py`.
+- `.github/workflows/deploy.yaml` is the sole deployment mechanism for Demo, UAT and Production. It, the deployment engine,
+  `scripts/goal006_*`, `infrastructure/` and deployment configuration change only through a deployment Work Contract. The
+  protected-boundary record `validation/evidence/wc233/protected-deployment-boundary.json` is verified with
+  `python scripts/ci_metrics/protected_boundary.py verify`.
+
+## Governance that does not move
+
+Founder-only: merge, V7 amendment, security settings, spend, deployment authority. Process-control digests
+(`validation/process-control.yaml`) are refreshed only in their own Founder-merged step (`verify_process_control.py --refresh`).

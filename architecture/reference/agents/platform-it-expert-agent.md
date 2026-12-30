@@ -397,7 +397,7 @@ pytest tests/ -v --cov=src --cov-report=xml
 - If neither the Codespaces helper/token nor a hosted Actions author token is available, record
   publication as blocked. Authentication failure is not permission to invent a credential path.
 
-After final author review and the final push, populate the template, then run
+After final author review and the final push, populate the template, then follow `standards/ENGINEERING-DELIVERY-PROCESS.md` (the one authoritative procedure) and run
 `scripts/prepare_pr_body.sh --body-file /tmp/pr-body.md --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"`. The preparer
 refuses an unpushed or stale branch, binds Author Review to the authoritative remote SHA, and runs
 C-059 and C-065 before PR creation. Applicable runtime/deployment changes also run the exact-image

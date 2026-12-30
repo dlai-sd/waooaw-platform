@@ -184,9 +184,7 @@ def _verify_member_provenance(
     try:
         _validate_provenance(evidence_directory / f"{member}.provenance.json", run_id)
         if carried:
-            _validate_attestation_binding(
-                evidence_directory / f"{member}.signature.jsonl", image.rsplit("@", 1)[-1], run_id
-            )
+            _validate_attestation_binding(evidence_directory / f"{member}.signature.jsonl", image.rsplit("@", 1)[-1], run_id)
     except (ValueError, OSError):
         return [f"{member}:PROVENANCE_RUN_MISMATCH"]
     return []
@@ -263,9 +261,7 @@ def validate_registry_manifest(
             if "admission" in record:
                 violations.extend(_admission_violations(member, record["admission"], current_run))
                 if evidence_directory is not None:
-                    violations.extend(
-                        _verify_member_provenance(member, record, str(image), evidence_directory, current_run)
-                    )
+                    violations.extend(_verify_member_provenance(member, record, str(image), evidence_directory, current_run))
             if evidence_directory is not None:
                 files = {
                     "scan": evidence_directory / f"trivy-{member}.sarif",
