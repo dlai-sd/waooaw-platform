@@ -35,6 +35,7 @@ import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
 import { HireProgress } from '@/components/billing/HireProgress';
 import { RelationshipShell } from '@/components/experience/RelationshipShell';
 import { experienceCopy } from '@/lib/experience/copy';
+import { readExperienceFlags } from '@/lib/experience/flags';
 import { ExperienceOutcome } from '@/components/experience/ExperienceOutcome';
 import '../../experience.css';
 
@@ -56,7 +57,7 @@ type RelationshipPageProps = {
 // existing page only while WC232_EXPERIENCE_ENABLED is "true". Off (the default) the page below is untouched.
 export default async function RelationshipPage(props: RelationshipPageProps) {
   const content = await RelationshipPageContent(props);
-  if (process.env.WC232_EXPERIENCE_ENABLED !== 'true') return content;
+  if (!readExperienceFlags().experience) return content;
   const accessToken = await getServerAccessToken();
   if (!accessToken) return content;
   const { relationshipId } = await props.params;

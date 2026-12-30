@@ -19,6 +19,7 @@ import { RelationshipShell } from '@/components/experience/RelationshipShell';
 import { experienceCopy } from '@/lib/experience/copy';
 import { isStopped } from '@/lib/native-conversation/stopped';
 import { getServerAccessToken } from '@/lib/server-auth';
+import { readExperienceFlags } from '@/lib/experience/flags';
 import '../../../native-conversation.css';
 import '../../../native-trial.css';
 import '../../../experience.css';
@@ -28,7 +29,7 @@ import '../../../experience.css';
 // WC232: with the experience on, the same RelationshipShell as the relationship page wraps it (skip links, rights dock).
 export default async function NativeConversationPage(props: { params: Promise<{ relationshipId: string }> }) {
   const content = await NativeConversationContent(props);
-  if (process.env.WC232_EXPERIENCE_ENABLED !== 'true') return content;
+  if (!readExperienceFlags().experience) return content;
   const accessToken = await getServerAccessToken();
   if (!accessToken) return content;
   const { relationshipId } = await props.params;
@@ -92,10 +93,8 @@ async function NativeConversationContent({ params }: { params: Promise<{ relatio
         stopped={isStopped(relationship.state)}
         trial={facts}
       />
-      {process.env.WC232_EXPERIENCE_ENABLED === 'true' ? (
-        <ExperienceNativePanels locale={locale} outputs={outputs.outputs} />
-      ) : null}
-      {process.env.WC232_EXPERIENCE_ENABLED === 'true' ? (
+      {readExperienceFlags().experience ? <ExperienceNativePanels locale={locale} outputs={outputs.outputs} /> : null}
+      {readExperienceFlags().experience ? (
         <ExperienceHirePanels
           hired={hired}
           locale={locale}

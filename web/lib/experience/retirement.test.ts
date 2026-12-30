@@ -9,7 +9,7 @@ const records = (status: ParityRecord['status'], evidence: string | null): Recor
   LEGACY_RELATIONSHIP_BODY: { journeys: ['J01'], status, evidence },
   LEGACY_MATURITY_SCORE: { journeys: ['J02'], status, evidence },
 });
-const on = { LEGACY_SKILL_SELECTOR: 'true', LEGACY_RELATIONSHIP_BODY: 'true', LEGACY_MATURITY_SCORE: 'true' };
+const on = { LEGACY_SKILL_SELECTOR: true, LEGACY_RELATIONSHIP_BODY: true, LEGACY_MATURITY_SCORE: true };
 
 describe('retirement controls (inactive until parity is demonstrated)', () => {
   it('ships with every legacy path not demonstrated, so nothing is retired', () => {

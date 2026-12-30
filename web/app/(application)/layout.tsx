@@ -7,6 +7,8 @@
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { ProtectedAppShell } from '@/components/shell/ProtectedAppShell';
+import { ExperienceFlagsProvider } from '@/components/experience/ExperienceFlagsProvider';
+import { readExperienceFlags } from '@/lib/experience/flags';
 import { StateView } from '@/components/system/StateView';
 import type { WorkspaceLayoutPreferencesV1 } from '@/lib/api/generated/models/WorkspaceLayoutPreferencesV1';
 import { getIdentitySession, getWorkspaceLayoutPreferences } from '@/lib/api/identity';
@@ -25,7 +27,14 @@ import '../skins.css';
 import '../layout-parts.css';
 import '../founder-pages.css';
 
+// WC232: the activation switches are read per request (this layout is dynamic through the auth cookies) and handed to the shell and
+// the dock; they choose presentation only, never authority.
 export default async function ApplicationLayout({ children }: { children: ReactNode }) {
+  const flags = readExperienceFlags();
+  return <ExperienceFlagsProvider flags={flags}>{await ApplicationShellLayout({ children })}</ExperienceFlagsProvider>;
+}
+
+async function ApplicationShellLayout({ children }: { children: ReactNode }) {
   const accessToken = await getServerAccessToken();
   if (!accessToken) redirect('/login');
   const identity = await getIdentitySession(accessToken);

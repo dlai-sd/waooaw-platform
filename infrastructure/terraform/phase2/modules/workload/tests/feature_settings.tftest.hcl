@@ -506,3 +506,38 @@ run "the_employed_gateway_needs_a_valid_adapter_list" {
 
   expect_failures = [var.feature_settings]
 }
+
+run "the_wc232_web_switches_are_off_by_default_and_reach_the_web_app_alone" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for name in ["WC232_EXPERIENCE_ENABLED", "WC232_INTENT_FIRST_ENABLED", "WC232_RETIRE_LEGACY_SKILL_SELECTOR", "WC232_RETIRE_LEGACY_RELATIONSHIP_BODY", "WC232_RETIRE_LEGACY_MATURITY_SCORE"] :
+      local.feature_settings_runtime["web"][name] == "false"
+    ])
+    error_message = "Every WC-232 web switch must be off by default."
+  }
+
+  assert {
+    condition = alltrue([
+      for service in ["business-platform", "professional-runtime", "billing-engine", "ai-runtime", "constitutional-engine"] :
+      !contains(keys(local.feature_settings_runtime[service]), "WC232_EXPERIENCE_ENABLED")
+    ])
+    error_message = "Only the web app is given the WC-232 switches."
+  }
+}
+
+run "a_stated_wc232_switch_turns_on_alone" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      wc232_intent_first_enabled = true
+    }
+  }
+
+  assert {
+    condition     = local.feature_settings_runtime["web"]["WC232_INTENT_FIRST_ENABLED"] == "true" && local.feature_settings_runtime["web"]["WC232_EXPERIENCE_ENABLED"] == "false"
+    error_message = "A stated WC-232 switch must turn on alone."
+  }
+}

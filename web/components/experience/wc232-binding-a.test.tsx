@@ -545,7 +545,7 @@ describe('S16 retirement changes the presentation only', () => {
     LEGACY_RELATIONSHIP_BODY: { journeys: ['J01'], status, evidence: 'qualification run' },
     LEGACY_MATURITY_SCORE: { journeys: ['J04'], status, evidence: 'qualification run' },
   });
-  const on = { LEGACY_SKILL_SELECTOR: 'true', LEGACY_RELATIONSHIP_BODY: 'true', LEGACY_MATURITY_SCORE: 'true' };
+  const on = { LEGACY_SKILL_SELECTOR: true, LEGACY_RELATIONSHIP_BODY: true, LEGACY_MATURITY_SCORE: true };
 
   it('keeps every right reachable once a path is retired, and rolls back by the switch with nothing read or written (CSA-A07-03, CSA-A07-04, AR-11-02, AR-11-03)', () => {
     const calls = jest.fn();

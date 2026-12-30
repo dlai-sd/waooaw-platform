@@ -53,6 +53,7 @@ import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 import { handleComposerKey } from './composer-keys';
 import { composerCopy } from '@/lib/experience/composer/composer-copy';
 import { retirementActive } from '@/lib/experience/retirement';
+import { useExperienceFlags } from '@/components/experience/ExperienceFlagsProvider';
 import { newAttempt, noticeFor, sendIntent } from '@/lib/experience/composer/composer-logic';
 import { conversationCopy, fillCopy, restartText, unavailableText } from './conversation-copy';
 
@@ -90,9 +91,8 @@ export function failedRuns(messages: ConversationMessageV1[]): FailedRun[] {
   return runs;
 }
 
-// WC232-R005: build-time switch, default off. On, the composer sends intent-first through the channel-neutral route.
+// WC232-R005: runtime switch (WC232_INTENT_FIRST_ENABLED), default off. On, the composer sends intent-first through the channel-neutral route.
 // WC232-R016: it is also the route once the legacy skill selector is retired (parity PASS with evidence, and its switch on).
-const INTENT_FIRST = process.env.NEXT_PUBLIC_WC232_INTENT_FIRST === 'true' || retirementActive('LEGACY_SKILL_SELECTOR');
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -409,6 +409,10 @@ export function ConversationExperience({
   heading,
   aboveComposer,
 }: ConversationExperienceProps) {
+  const flags = useExperienceFlags();
+  const INTENT_FIRST =
+    flags.intentFirst ||
+    retirementActive('LEGACY_SKILL_SELECTOR', undefined, { LEGACY_SKILL_SELECTOR: flags.retireSkillSelector });
   const workbench = variant === 'workbench';
   const copy = useExperienceCopy();
   const words = conversationCopy(voiceLanguage);
