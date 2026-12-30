@@ -2850,6 +2850,59 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-06-lesson-assertions.sql",
+   "sha": "7ad1c20ae589a480",
+   "lines": 42,
+   "symbols": [
+    "table business.ledger_lesson_assertions",
+    "index idx_ledger_lesson_assertions_relationship",
+    "trigger trg_ledger_lesson_assertions_append_only",
+    "policy ledger_lesson_assertions_relationship_isolation",
+    "policy ledger_lesson_assertions_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-07-shared-cost.sql",
+   "sha": "0f12551bb87f7c65",
+   "lines": 41,
+   "symbols": [
+    "table business.shared_cost_events",
+    "table business.shared_cost_allocations",
+    "function business.reject_shared_cost_mutation",
+    "trigger trg_shared_cost_events_append_only",
+    "trigger trg_shared_cost_allocations_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-08-lesson-claims-cause.sql",
+   "sha": "a6003abfe6a335e3",
+   "lines": 16
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-09-shared-cost-period.sql",
+   "sha": "c9d3c75ddc121b77",
+   "lines": 19
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-10-component-usage-view.sql",
+   "sha": "711a7c6db61f3369",
+   "lines": 26,
+   "symbols": [
+    "view business.v_component_usage_by_month"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc229-11-lesson-application-executions.sql",
+   "sha": "fc5decaec7d92c46",
+   "lines": 37,
+   "symbols": [
+    "table business.ledger_lesson_application_executions",
+    "trigger trg_ledger_lesson_application_executions_append_only",
+    "policy ledger_lesson_application_executions_relationship_isolation",
+    "policy ledger_lesson_application_executions_owner"
+   ]
+  },
+  {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-01-lifecycle-rule-fence.sql",
    "sha": "a0b55c7d24cb40a1",
    "lines": 35,
@@ -2867,6 +2920,56 @@
     "table business.platform_suspension_events",
     "function business.reject_platform_suspension_event_mutation",
     "trigger trg_platform_suspension_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-03-refund-processing-costs.sql",
+   "sha": "ae04179b76628710",
+   "lines": 32,
+   "symbols": [
+    "table business.refund_processing_costs",
+    "function business.reject_refund_processing_cost_mutation",
+    "trigger trg_refund_processing_costs_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-04-topup-lots.sql",
+   "sha": "f412ea0d01fcaac9",
+   "lines": 43,
+   "symbols": [
+    "table business.topup_lots",
+    "index idx_topup_lots_relationship",
+    "table business.topup_lot_events",
+    "function business.reject_topup_lot_mutation",
+    "trigger trg_topup_lots_append_only",
+    "trigger trg_topup_lot_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-05-suspension-reporting.sql",
+   "sha": "c0648b996343db85",
+   "lines": 18
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-06-topup-funding.sql",
+   "sha": "26f14770f6d019f8",
+   "lines": 59,
+   "symbols": [
+    "table business.offering_reservation_topup_funding",
+    "index idx_topup_funding_lot",
+    "table business.offering_topup_cap_steps",
+    "function business.reject_topup_funding_mutation",
+    "trigger trg_topup_funding_append_only",
+    "trigger trg_topup_cap_steps_append_only",
+    "view business.v_topup_cap_held_steps"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc230-07-topup-retained-earmark.sql",
+   "sha": "ce91472966f278ae",
+   "lines": 22,
+   "symbols": [
+    "view business.v_topup_retained_earmarks"
    ]
   },
   {

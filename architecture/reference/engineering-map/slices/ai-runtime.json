@@ -381,6 +381,18 @@
    ]
   },
   {
+   "path": "src/ai-runtime/media/targets.py",
+   "sha": "d8450d186496514e",
+   "lines": 72,
+   "symbols": [
+    "class MediaTargetError:22",
+    "def load:26",
+    "def state_of:44",
+    "def refuse_unfounded_claim:50",
+    "def disclosure:56"
+   ]
+  },
+  {
    "path": "src/ai-runtime/media/vendors/__init__.py",
    "sha": "2457aa77874ef23c",
    "lines": 4
@@ -1314,6 +1326,18 @@
     "def test_without_a_text_reader_approved_text_is_unverified_and_a_human_review_is_requested:122",
     "def test_a_brief_with_no_approved_text_is_not_inspected_and_says_nothing_about_text:131",
     "def test_the_approved_text_of_a_tool_call_is_bounded_lines_of_short_text:139"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc229_multimedia_target.py",
+   "sha": "7d1acb50e9a7e064",
+   "lines": 68,
+   "symbols": [
+    "def test_every_declared_target_has_lifecycle_formats_admission_requirement_phase_and_costing:13",
+    "def test_a_target_missing_a_required_field_fails_the_check:18",
+    "def test_a_target_is_dormant_until_its_executor_is_registered_and_a_false_claim_is_refused:41",
+    "def test_a_video_request_with_an_image_only_provider_is_disclosed_as_dormant_with_what_exists:50",
+    "def test_the_catalogue_disclosure_is_generated_from_the_media_targets_so_the_two_cannot_disagree:57"
    ]
   },
   {

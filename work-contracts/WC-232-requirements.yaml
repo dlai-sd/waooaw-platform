@@ -50,7 +50,7 @@ requirements:
   - <<: *defaults
     requirement_id: WC232-R006
     source: D12; M02-A09; COMP; S06; API13
-    observable_outcome: The composer has a send action, keyboard submission, microphone and attachments only where admitted, draft survival and recovery, and shows an unavailable affordance truthfully
+    observable_outcome: The composer has a send action, keyboard submission, microphone via the existing reviewed voice route, contextual interaction, submission, draft survival and recovery, accessible controls, and shows the unsupported-attachment limitation truthfully without ingesting anything. Attachment ingestion itself (D12-04, COMP-07) is a Founder-approved scope exception deferred to a separate future backbone work contract (DEFERRED, never PASS; reason for deferral is in contract section 5A); no attachment storage, ingestion or custody is built in WC-232
     test_path_or_plan: web/__tests__ composer matrix tests
     dependencies: WC232-R001
   - <<: *defaults
