@@ -570,6 +570,12 @@ jobs:
         include: ${{ fromJSON(needs.validation-plan.outputs.dotnet_test_matrix) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve runner-aware CPU allocation
+        run: |
+          available=$(nproc)
+          allocation=$(sh scripts/validation_control/resolve_runner_cpus.sh)
+          echo "WAOOAW_RUNNER_DOTNET_CPUS=$allocation" >> "$GITHUB_ENV"
+          echo "### .NET runner allocation: $allocation of $available CPUs (floor 2, ceiling 4)" >> "$GITHUB_STEP_SUMMARY"
       - name: Resolve Docker socket group for Testcontainers
         run: echo "DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> "$GITHUB_ENV"
       - name: Execute catalog .NET gate (C-076, C-080)

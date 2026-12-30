@@ -118,7 +118,10 @@ services:
     tmpfs: ["/tmp:size=2g,mode=1777,exec"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    cpus: 2.0
+    # WC-233 S07: runner-aware CPU allocation. The hosted job resolves the allocation from the runner it received (floor 2, ceiling 4)
+    # and exports it; any other caller keeps the historical 2.0. The hosted Business Platform compile and test run were bound by this
+    # cap on a 4-vCPU runner (measured: compile 108 s to 73 s, tests 232 s to 157 s at 4 CPUs).
+    cpus: ${WAOOAW_RUNNER_DOTNET_CPUS:-2.0}
     mem_limit: 4g
     pids_limit: 512
     extra_hosts: ["host.docker.internal:host-gateway"]

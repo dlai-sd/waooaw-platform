@@ -38,7 +38,9 @@ def test_stack_runners_are_non_root_bounded_and_source_mounted() -> None:
         assert runner["read_only"] is True
         assert runner["cap_drop"] == ["ALL"]
         assert runner["security_opt"] == ["no-new-privileges:true"]
-        assert runner["cpus"] == 2.0
+        assert runner["cpus"] == (
+            "${WAOOAW_RUNNER_DOTNET_CPUS:-2.0}" if runner_name == "test-runner-dotnet" else 2.0
+        )  # WC-233 S07: only the .NET runner's allocation is runner-aware, defaulting to the historical 2.0
         assert runner["mem_limit"] == "4g"
         assert runner["pids_limit"] == 512
 

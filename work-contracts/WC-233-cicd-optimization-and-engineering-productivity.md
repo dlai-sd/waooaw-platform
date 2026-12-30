@@ -233,6 +233,15 @@ Exit: AC06, AC10 to AC12. D3 decides whether `main` may reuse hosted PR test evi
 
 ### S07 Expensive suites and Docker layers (P2, WP3 layers, WP4 suites)
 
+**Test architecture and dependency lifecycle investigation (Founder addition, 30 December 2026; executed in WP4; maps to WC233-R007, R020, R021, R037).** Result in `validation/evidence/wc233/bp-test-architecture.md`: .NET is not inherently slower
+than Python (unit 6.3 ms, service 11.9 ms, Constitutional Engine 5 ms per test against 18 to 21 ms for Python); 812 real-PostgreSQL tests (10.5% of tests) take 74% of the test time, and about half of a database test is rebuilding the same
+schema (391 DDL statements, 0.5 s of 1.2 s; 82 distinct recipes in 256 sampled databases). Ranked opportunities: O1 runner-aware CPU (implemented, below), O2 per-recipe schema templates with per-test clones, O3 one admin connection per lease
+and no process-wide pool clearing, O4 longest-class-first ordering, O5 splitting the six longest classes. Constraints that bind every opportunity: every test, assertion and coverage threshold is kept, every test keeps its own database,
+real database integration tests are never replaced by mocks, and the cluster reset still proves cleanliness (V4). Each is benchmarked before and after on the fixed representative set named in that document.
+
+**O1 implemented (first, as agreed):** `docker-compose.yml` `test-runner-dotnet` takes `cpus: ${WAOOAW_RUNNER_DOTNET_CPUS:-2.0}`, so every other caller keeps 2.0; the hosted `test-dotnet` job resolves the allocation from the runner it received
+with `scripts/validation_control/resolve_runner_cpus.sh` (floor 2, ceiling 4, fail closed on invalid input), exports it and records it in the job summary. Hosted measurement comes before O2 to O5 are decided.
+
 Profile (done: `validation/evidence/wc233/bp-test-profile.md`). Direction accepted by the Founder on 30 December 2026: **runner-capacity-aware resource allocation**, not another fixed limit. The gate's CPU
 (and memory) allocation is resolved at run time from the runner the job actually received (for example `cpus` = the runner's CPU count, bounded below by today's 2 and above by an explicit ceiling, with headroom
 for the sibling PostgreSQL containers), declared once in `validation/engineering-validation.yaml` as a rule rather than a number, and recorded in the execution evidence so the allocation is part of the
