@@ -38,29 +38,35 @@ def git(*arguments: str, env: dict[str, str] | None = None) -> str:
     return completed.stdout.strip()
 
 
-def staged_candidate() -> tuple[str, str, list[str]]:
-    base = git("rev-parse", "HEAD")
-    tree = git("write-tree")
-    changed_files = git("diff", "--cached", "--name-only", "--diff-filter=ACMR").splitlines()
-    if not changed_files:
+def staged_candidate(base_ref: str) -> tuple[str, str, list[str]]:
+    """The staged tree as a candidate commit on HEAD, bound to the same base and changed-file set PR preparation uses.
+
+    PR preparation binds to ``origin/main`` and ``git diff --name-only <base>..<head>``. Evidence produced against any
+    other base (for example HEAD's parent) has a different changed-file digest and is not reusable by preparation.
+    """
+    if not git("diff", "--cached", "--name-only"):
         raise ValueError("staged prechecks require at least one staged file")
+    base = git("rev-parse", base_ref)
+    parent = git("rev-parse", "HEAD")
+    tree = git("write-tree")
     identity = {
         **os.environ,
         "GIT_AUTHOR_NAME": "WAOOAW staged precheck",
         "GIT_AUTHOR_EMAIL": "staged-precheck@waooaw.invalid",
         "GIT_COMMITTER_NAME": "WAOOAW staged precheck",
         "GIT_COMMITTER_EMAIL": "staged-precheck@waooaw.invalid",
-        "GIT_AUTHOR_DATE": git("show", "-s", "--format=%aI", base),
-        "GIT_COMMITTER_DATE": git("show", "-s", "--format=%cI", base),
+        "GIT_AUTHOR_DATE": git("show", "-s", "--format=%aI", parent),
+        "GIT_COMMITTER_DATE": git("show", "-s", "--format=%cI", parent),
     }
-    candidate = git("commit-tree", tree, "-p", base, "-m", "chore(validation): staged precheck", env=identity)
+    candidate = git("commit-tree", tree, "-p", parent, "-m", "chore(validation): staged precheck", env=identity)
+    changed_files = git("diff", "--name-only", f"{base}..{candidate}").splitlines()
     return base, candidate, changed_files
 
 
 def main() -> int:
     repository = Path(git("rev-parse", "--show-toplevel"))
     git_common_dir = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
-    base, candidate, changed_files = staged_candidate()
+    base, candidate, changed_files = staged_candidate(os.environ.get("WAOOAW_VALIDATE_BASE", "origin/main"))
     nodes = [
         node
         for node in precheck_nodes(repository, git_common_dir, base, candidate, changed_files)
