@@ -37,7 +37,7 @@ describe('Billing page', () => {
 
     expect(getBillingOverview).toHaveBeenCalledWith('customer-token');
     expect(screen.getByRole('heading', { name: 'Billing', level: 1 })).toBeVisible();
-    expect(screen.getByText('₹599.00 a month, GST included')).toBeVisible();
+    expect(screen.getByText('₹599.00').closest('p')).toHaveTextContent('₹599.00 a month, GST included');
     expect(screen.getByRole('link', { name: 'Open WAOOAW/2026-27/000042' })).toBeVisible();
     expect(screen.queryByText('Billing is not available yet')).not.toBeInTheDocument();
   });

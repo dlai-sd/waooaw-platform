@@ -374,7 +374,12 @@ describe('the composer keeps the draft and one send', () => {
 
   it('sends once however many times Enter is pressed while the first send is open (P05-A06-05)', async () => {
     let finish: (value: unknown) => void = () => undefined;
-    mockSubmit.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    mockSubmit.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
     render(<Composer contextSource={source} relationshipId={id} />);
     fireEvent.change(box(), { target: { value: 'Once only' } });
     fireEvent.keyDown(box(), { key: 'Enter' });

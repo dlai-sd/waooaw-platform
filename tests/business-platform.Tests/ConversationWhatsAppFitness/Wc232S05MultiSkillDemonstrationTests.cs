@@ -241,7 +241,11 @@ public sealed class Wc232S05MultiSkillDemonstrationTests
 
         Assert.IsType<AcceptedResult>(result);
         await using var db = rig.Context.Conversations.CreateDbContext();
-        var stored = Assert.Single(db.Messages.Where(value => value.Actor == "CUSTOMER").ToList());
+        var stored = db
+            .Messages.Where(value => value.Actor == "CUSTOMER")
+            .OrderByDescending(value => value.Sequence)
+            .First();
+        Assert.Equal(2, db.Messages.Count(value => value.Actor == "CUSTOMER")); // the seeded message and this one, once
         Assert.NotNull(stored.EvidenceRecordId);
         Assert.NotEqual(Guid.Empty, stored.EvidenceRecordId!.Value);
         Assert.Equal(1, rig.Gateway.StartCount);
