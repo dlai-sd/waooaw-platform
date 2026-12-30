@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-233
 contract_path: work-contracts/WC-233-cicd-optimization-and-engineering-productivity.md
-contract_digest: a413de7666963c2edb0ee8fb7bd2018f781fb49ac1d5cb7ca0048283b92223c2
+contract_digest: 70f34106595d0fb270d39193f19c99c86b56cd87e898dc790042572db0be4348
 implementation_scope: true
 result: PLANNED
 
@@ -47,9 +47,9 @@ requirements:
     dependencies: WC233-R001
   - <<: *defaults
     requirement_id: WC233-R006
-    source: Handover S06, F06; AC06, AC10 to AC12
-    observable_outcome: Main assembles the exact-seven manifest from changed and re-verified carried-forward digests; runner images promote by identity; publication separated from merge validation
-    test_path_or_plan: tests/pipeline release-assembly and goal006 simulator tests plus hosted main run
+    source: Handover S06, F06; AC06, AC10 to AC12; Founder elevation of 30 December 2026
+    observable_outcome: Digest churn causes established by experiment and removed (commit-specific labels, attestation and timestamp variance), and main assembles an exact-seven manifest that carries forward verified immutable digests for unaffected members; runner images promote by attested digest, never by tag; publication separated from merge validation
+    test_path_or_plan: Qualification matrix of the contract S06 (documentation-only, single component, shared dependency, multi-component, reuse, invalidation, negative, compatibility, closing Demo revision capture) over tests/pipeline release-assembly tests, the four goal006 suites, test_wc233_deploy_interface.py and a hosted main run
     dependencies: WC233-R005, WC233-R034
   - <<: *defaults
     requirement_id: WC233-R007

@@ -121,6 +121,23 @@ Implementation order: WP0, then WP1, WP2 and WP4 in parallel, then WP3, then WP5
 on one branch, each revertable on its own (rollback, section 9). No workflow replacement is retired until its replacement has passed on this
 branch's hosted run.
 
+### 5.1 Work-package dependency map and sequencing changes (30 December 2026)
+
+```
+WP0 baseline, boundary, interface pins   [done, a5d070b69]
+  |-- WP4 Business Platform profiling (read-only, started now: no dependency)      -> WP4 implementation after WP1 evidence contract is fixed
+  |-- WP1 local control plane (S02, S03 local)  --------------------------------+
+  |-- WP2 hosted graph (S03 hosted, S04, S10 hosted)  ---------------------------+--> WP3 artifact identity and release (S05, S06, D3 package)
+                                                                                 +--> WP5 CodeQL non-hosted, deployment assessment (assessment done)
+                                                                                      \--> WP6 policy, retirement, process-control refresh (last)
+```
+
+| Change | Justification | Obligation kept |
+|---|---|---|
+| WP4 profiling runs first and in parallel; WP4 implementation is scheduled right after the WP1 evidence contract, ahead of WP2 and WP3 build-out | The 409 to 421 s Business Platform job decides both hosted critical paths (N01); profiling needs nothing else | WP1, WP2 and WP3 obligations are unchanged and each keeps its own targeted qualification; no WP1 to WP3 requirement is deferred, merged or dropped |
+| S06 is elevated and split: **S06a digest churn root cause and removal of commit-specific image metadata** moves into WP3 ahead of promotion; **S06b exact-seven assembly** follows | Section 5 digest finding: unchanged members get new digests every release | S06 acceptance now includes the qualification matrix of S06 below |
+| Deployment assessment (S08) is delivered now, not at WP5 | Founder clarification; read-only | No deployment implementation; boundary verification at every package |
+
 ### S01 Baseline and current-state audit (P0, WP0)
 
 Inventory every trigger, gate, hook, runner, dependency and artifact; build the current DAG with timings and trust gaps; reconcile IB-139
@@ -145,9 +162,40 @@ Fold Code Quality's PR jobs into the one plan and one runner resolution of `ci.y
 
 (a) `scripts/` fingerprint module: component source, lockfiles, consumed shared libraries and generated contracts, Dockerfile and build arguments, toolchain and base digest, security refresh key, transitive closure from the existing impact graph; unknown input broadens. (b) PR builds **once**, pushes the candidate by digest, scans that digest, and records an attestation binding fingerprint to digest. (c) Promotion verifies candidate trust (built by this repository's trusted workflow on a same-repository PR; fork PRs never publish), scan freshness and fingerprint on the merged inputs; otherwise rebuild or fail closed with a recorded reason. (d) Permissions: `packages: write` only on the candidate job and only for same-repository PRs; no widening. (e) The promotion variable ceases to be a switch: the path is on, and its failure modes are tested. Exit: AC04 to AC09.
 
-### S06 Main release assembly with verified carry-forward (P1, WP3)
+### S06 Main release assembly with verified carry-forward (P0, WP3; elevated by the Founder, 30 December 2026)
 
-`main` verifies merged inputs, then assembles the seven-member manifest from published digests of changed members plus carried-forward digests of unchanged members, each re-verified (attestation, scan age, fingerprint). Runner images promote by identity tag (N02). Publication is separated from merge validation. The `release-manifest` job's prerequisites, artifact name, schema, attestation subject and seven members are unchanged (section 4). Exit: AC06, AC10 to AC12. D3 decides whether `main` may reuse hosted PR test evidence on an identical merge tree.
+**S06a. Digest churn, root cause first.** Proven from six releases (`validation/evidence/wc233/deployment-assessment.md`, 6.2): two releases with no change under any
+component, Dockerfile or workflow still produced seven new digests. Causes, each to be isolated by experiment in WP3 before any fix: (1) commit-specific labels
+(`org.waooaw.spec_version`, `org.waooaw.build_date`, `org.opencontainers.image.revision`) change the image configuration on every commit; (2) BuildKit
+attestations (`provenance: mode=max`, `sbom: true`) and the build-time `created` change the index digest on every build; (3) the daily security refresh (`apt` or
+`apk upgrade`) legitimately changes layers across days, a control that is preserved; (4) `main` rebuilds all seven by policy. Direction: remove commit-specific
+metadata from the image and carry commit identity in the attested manifest (`source_commit`, run id, and a new per-member `input_fingerprint`), which already binds
+commit to digest; fix timestamps (`SOURCE_DATE_EPOCH`) where it makes equal inputs equal; carry forward a prior digest only when the fingerprint matches, the digest's
+attestation verifies, and a fresh vulnerability scan of that exact digest passes within the freshness window, otherwise rebuild. The one human use of the label
+(release build pack line 104) is replaced by the manifest. WC-141 (digest-gated reuse on merge) is scoped but not implemented: WC-233 reconciles to it and records the
+overlap rather than duplicating it.
+
+**S06b. Exact-seven assembly.** `main` verifies merged inputs, then assembles the seven-member manifest from published digests of changed members plus carried-forward
+digests of unchanged members, each re-verified (attestation, scan age, fingerprint). Runner images promote by digest with attestation verification (N02, section 11.3),
+never by tag. Publication is separated from merge validation. The `release-manifest` job's prerequisites, artifact name, schema, attestation subject and seven members are
+unchanged (section 4), and a carried-forward member still appears in `goal006-digest-*`, `goal006-scan-*` and `goal006-attestation-*` so `environment-deployment.yaml`
+verification (`gh attestation verify` on the manifest and every `oci://` image) is unchanged.
+
+**Qualification matrix (targeted Docker and hosted, with negative tests):**
+
+| Scenario | Required proof |
+|---|---|
+| Documentation-only | No image built; seven digests carried forward; manifest valid and attested |
+| Single component (isolated Web) | One image built; six carried forward and re-verified; manifest identical for the six |
+| Shared dependency (shared library, generated contract, lockfile, base image digest) | Every transitive dependent invalidated and rebuilt; unrelated members carried forward |
+| Multi-component | The correct affected set; no member missed, none rebuilt unnecessarily |
+| Reuse correctness | A rebuild of equal inputs is never required; a carried digest equals the previously attested digest |
+| Invalidation correctness | Changing any input in the fingerprint closure changes the fingerprint and forces a rebuild |
+| Negative | Missing or unverifiable attestation, failed or stale scan, fingerprint mismatch, wrong member, tampered manifest: fail closed or rebuild with a recorded reason |
+| Compatibility | `test_wc233_deploy_interface.py`, the four `goal006` suites and `protected_boundary.py verify` pass; the manifest validates under `goal006_registry_manifest.py` unchanged |
+| Closing Demo | Container Apps latest revision names for the seven members recorded before and after the authorised Demo qualification, so the real effect on revision creation is measured, not assumed |
+
+Exit: AC06, AC10 to AC12. D3 decides whether `main` may reuse hosted PR test evidence on an identical merge tree.
 
 ### S07 Expensive suites and Docker layers (P2, WP3 layers, WP4 suites)
 
