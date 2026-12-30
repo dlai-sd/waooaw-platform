@@ -91,6 +91,26 @@ jobs:
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # WC-233 N02: on main, promote the exact digest a pull request already built and attested for this runner identity (the identity is a
+          # content hash of the runner's inputs, so equal identity means equal inputs). Trust is the digest plus a verified attestation from this
+          # repository, never a tag. Any doubt falls through to the build below.
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            suffix="-${IDENTITY_TAG#identity-}"
+            package="${REPOSITORY##*/}"
+            candidate=$(gh api --paginate "/users/${GITHUB_REPOSITORY_OWNER}/packages/container/${package}/versions" \
+              --jq ".[] | select(any(.metadata.container.tags[]?; startswith(\"candidate-\") and endswith(\"$suffix\"))) | .name" 2>/dev/null | head -n 1 || true)
+            if [[ "$candidate" =~ ^sha256:[0-9a-f]{64}$ ]] \
+              && gh attestation verify "oci://$REPOSITORY@$candidate" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+              && docker buildx imagetools create --tag "$REPOSITORY:$IDENTITY_TAG" "$REPOSITORY@$candidate" >/dev/null 2>&1; then
+              {
+                echo "hit=true"
+                echo "digest=$candidate"
+                echo "build_count=0"
+                echo "cache_outcome=promoted-attested-candidate"
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           echo "hit=false" >> "$GITHUB_OUTPUT"
       # The builder is needed only to build; a trusted hit resolves with the preinstalled buildx CLI (imagetools), so a hit no longer pays for creating a builder.
       - name: Set up Docker Buildx for the trusted miss

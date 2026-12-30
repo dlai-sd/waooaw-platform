@@ -118,7 +118,10 @@ services:
     tmpfs: ["/tmp:size=2g,mode=1777,exec"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    cpus: 2.0
+    # WC-233 S07: runner-aware CPU allocation. The hosted job resolves the allocation from the runner it received (floor 2, ceiling 4)
+    # and exports it; any other caller keeps the historical 2.0. The hosted Business Platform compile and test run were bound by this
+    # cap on a 4-vCPU runner (measured: compile 108 s to 73 s, tests 232 s to 157 s at 4 CPUs).
+    cpus: ${WAOOAW_RUNNER_DOTNET_CPUS:-2.0}
     mem_limit: 4g
     pids_limit: 512
     extra_hosts: ["host.docker.internal:host-gateway"]
@@ -182,6 +185,31 @@ services:
       RUFF_CACHE_DIR: /tmp/ruff_cache
     profiles:
       - test                            # only starts when --profile test is specified
+
+  # WC-233 S02: control plane for PR preparation and staged validation. Orchestrates only: it starts the specialised gate
+  # runners through the Docker socket and reads their evidence, so it needs none of the full runner's browser, .NET or Node.
+  test-runner-control:
+    image: ${WAOOAW_RUNNER_CONTROL_IMAGE:-waooaw-platform-test-runner-control:local}
+    build:
+      context: .
+      dockerfile: architecture/reference/dockerfiles/Dockerfile.test-runner-control
+    user: "1000:1000"
+    volumes:
+      - .:/workspace:ro
+      - ./test-results:/workspace/test-results
+    group_add: ["${DOCKER_GID:-0}"]
+    read_only: true
+    tmpfs: ["/tmp:size=1g,mode=1777,exec"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2.0
+    mem_limit: 2g
+    pids_limit: 512
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /workspace
+    profiles:
+      - test-control
 
   test-runner-azure:
     image: ${WAOOAW_RUNNER_AZURE_IMAGE:-waooaw-platform-test-runner-azure:local}

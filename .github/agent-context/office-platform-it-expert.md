@@ -87,7 +87,7 @@ own PR, access or mutate a provider without exact authority, or invoke another i
    Contract index), AGENT-ENTRY, ARCHITECTURE and knowledge/ADR counts, and refreshes `validation/process-control.yaml`
    (revision, version, digests). Never hand-edit those derived facts; `prepare_pr_body.py` fails the PR when any
    is stale. Update the hand-maintained `constitution/PROJECT_STATE.md` checkpoint text only when it changes.
-7. After the final push, prepare the exact PR body with
+7. After the final push, prepare the exact PR body (the authoritative procedure is `standards/ENGINEERING-DELIVERY-PROCESS.md`) with
    `scripts/prepare_pr_body.sh --body-file /tmp/pr-body.md --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"`;
    create the PR
    from that file without rewriting it. Applicable runtime/deployment changes automatically run the

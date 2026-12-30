@@ -13,9 +13,13 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # The nightly full validation (policy V7): every gate runs, nothing is reused, nothing is published or deployed. Manual dispatch is the same run on demand.
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'workflow_dispatch' && 'manual' || 'ci' }}
   cancel-in-progress: true
 
 env:
@@ -291,6 +295,7 @@ jobs:
       packages: write
       id-token: write
       attestations: write
+      actions: read
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -333,11 +338,73 @@ jobs:
         env:
           REFRESH_EPOCH: ${{ vars.WAOOAW_IMAGE_REFRESH_EPOCH }}
         run: echo "value=${REFRESH_EPOCH:-daily}-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      # WC-233 S06: carry an unchanged member's previous digest instead of rebuilding it. Every doubt (no previous manifest, changed
+      # fingerprint, stale build, attestation, evidence or scan failure) falls back to the build below; the carry is never final on
+      # the manifest's word alone. The image keeps its original build identity; the release manifest admits it (admission record).
+      - name: Evaluate carry-forward candidate
+        id: carry-candidate
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MEMBER: ${{ matrix.service.name }}
+          PREFIX: ${{ env.REGISTRY_PREFIX }}
+        run: |
+          set -euo pipefail
+          fingerprint=$(python3 scripts/component_fingerprint.py --revision "$GITHUB_SHA" | jq -r --arg m "$MEMBER" '.fingerprints[$m] // empty')
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "candidate=false" >> "$GITHUB_OUTPUT"
+          mkdir -p previous
+          gh run list --workflow ci.yaml --branch main --event push --status success --limit 6 \
+            --json databaseId,headSha --jq '.[] | select(.headSha != "'"$GITHUB_SHA"'") | "\(.databaseId) \(.headSha)"' |
+            while read -r run_id head_sha; do
+              if gh run download "$run_id" -n "goal006-exact-seven-release-$head_sha" -D previous 2>/dev/null; then break; fi
+            done || true
+          previous_manifest=$(find previous -name registry-release-manifest.json | head -1)
+          decision=$(python3 scripts/release_carry_forward.py decide --previous-manifest "${previous_manifest:-/nonexistent}" \
+            --member "$MEMBER" --fingerprint "$fingerprint")
+          echo "$decision" | tee carry-decision.json
+          [ "$(jq -r .carry carry-decision.json)" = true ] || exit 0
+          digest=$(jq -r .digest carry-decision.json)
+          original_run=$(jq -r .original_run_id carry-decision.json)
+          image="$PREFIX/$MEMBER@$digest"
+          gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" >/dev/null
+          mkdir -p carry-evidence
+          (cd carry-evidence && gh attestation download "oci://$image" --repo "$GITHUB_REPOSITORY" && cat ./*.jsonl > "$MEMBER.signature.jsonl")
+          docker buildx imagetools inspect "$image" --format '{{ json .Provenance }}' > "carry-evidence/$MEMBER.provenance.json"
+          python3 scripts/release_carry_forward.py check-evidence --provenance "carry-evidence/$MEMBER.provenance.json" \
+            --bundle "carry-evidence/$MEMBER.signature.jsonl" --digest "$digest" --original-run-id "$original_run"
+          echo "candidate=true" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Scan the exact carried digest
+        id: carry-scan
+        if: steps.carry-candidate.outputs.candidate == 'true'
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@2736533278103862a861f4a35ebac3e97854d956
+        with:
+          image-ref: ${{ env.REGISTRY_PREFIX }}/${{ matrix.service.name }}@${{ steps.carry-candidate.outputs.digest }}
+          format: sarif
+          output: carry-scan-${{ matrix.service.name }}.sarif
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          exit-code: 1
+      - name: Admit the carried digest into this release
+        id: carry
+        if: steps.carry-candidate.outputs.candidate == 'true' && steps.carry-scan.outcome == 'success'
+        env:
+          IMAGE: ${{ env.REGISTRY_PREFIX }}/${{ matrix.service.name }}
+          DIGEST: ${{ steps.carry-candidate.outputs.digest }}
+        run: |
+          # A tag move only: the digest, layers and attestations are unchanged, so the Trivy job scans the same exact digest.
+          docker buildx imagetools create --tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE@$DIGEST"
+          echo "carry=true" >> "$GITHUB_OUTPUT"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
       # Build once, promote by digest: when the pull request published a validated candidate for exactly this tree, promote that digest instead of building
       # (scripts/image_promotion.sh). No candidate (variable off, fork, main moved) resolves to nothing and the build below runs as it always did.
       - name: Resolve a validated candidate for this tree
         id: candidate
-        if: vars.WAOOAW_IMAGE_PROMOTION == 'on'
+        if: vars.WAOOAW_IMAGE_PROMOTION == 'on' && steps.carry.outputs.carry != 'true'
         continue-on-error: true
         run: |
           key="$(scripts/image_promotion.sh key)"
@@ -348,7 +415,7 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Publish attested image
         id: image
-        if: steps.candidate.outputs.digest == ''
+        if: steps.candidate.outputs.digest == '' && steps.carry.outputs.carry != 'true'
         uses: docker/build-push-action@v5
         with:
           context: ${{ matrix.service.context }}
@@ -373,7 +440,7 @@ jobs:
 
       - name: Resolve the digest that was published
         id: published
-        run: echo "digest=${{ steps.candidate.outputs.digest || steps.image.outputs.digest }}" >> "$GITHUB_OUTPUT"
+        run: echo "digest=${{ steps.carry.outputs.digest || steps.candidate.outputs.digest || steps.image.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
       - name: Record immutable registry digest
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -396,7 +463,7 @@ jobs:
             --output acr-mirror.json
 
       - name: Attest published image digest
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.carry.outputs.carry != 'true'
         id: image-attestation-primary
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
@@ -424,8 +491,14 @@ jobs:
         env:
           PRIMARY_BUNDLE: ${{ steps.image-attestation-primary.outputs.bundle-path }}
           RETRY_BUNDLE: ${{ steps.image-attestation-retry.outputs.bundle-path }}
+          CARRIED: ${{ steps.carry.outputs.carry }}
+          MEMBER: ${{ matrix.service.name }}
         run: |
-          if test -n "$PRIMARY_BUNDLE" && test -f "$PRIMARY_BUNDLE"; then
+          if test "$CARRIED" = true; then
+            # The original attestation, verified above, is the member's attestation: no new one claims this run built the image.
+            bundle_path="carry-evidence/$MEMBER.signature.jsonl"
+            test -s "$bundle_path"
+          elif test -n "$PRIMARY_BUNDLE" && test -f "$PRIMARY_BUNDLE"; then
             bundle_path=$PRIMARY_BUNDLE
           elif test -n "$RETRY_BUNDLE" && test -f "$RETRY_BUNDLE"; then
             bundle_path=$RETRY_BUNDLE
@@ -458,6 +531,25 @@ jobs:
         with:
           name: goal006-attestation-${{ matrix.service.name }}
           path: release-attestation
+          if-no-files-found: error
+          retention-days: 90
+      - name: Record release admission
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CARRIED: ${{ steps.carry.outputs.carry }}
+          FINGERPRINT: ${{ steps.carry-candidate.outputs.fingerprint }}
+          MEMBER: ${{ matrix.service.name }}
+        run: |
+          mkdir -p release-admission
+          if test "$CARRIED" != true; then echo '{"carry":false,"reason":"built"}' > carry-decision.json; fi
+          python3 scripts/release_carry_forward.py admit --decision carry-decision.json --fingerprint "$FINGERPRINT" \
+            --built-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --run-id "$GITHUB_RUN_ID" > "release-admission/$MEMBER.json"
+      - name: Upload release admission
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: goal006-admission-${{ matrix.service.name }}
+          path: release-admission
           if-no-files-found: error
           retention-days: 90
 
@@ -559,17 +651,88 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ─── .NET unit tests ──────────────────────────────────────────────────────
+  # V7 (amended, Founder ratification 30 December 2026): on `main`, skip a heavy test gate only when its pull request result is verified equivalent
+  # (scripts/main_evidence_reuse.py). Runs on every event so dependants never see a skipped need; off `main` it is a no-op. Any failure here, or
+  # any unmet condition, leaves the plan's own matrices untouched, so the gate runs in full.
+  reuse-evidence:
+    name: Resolve trusted pull request evidence (V7)
+    runs-on: ubuntu-latest
+    needs: [runner-supply, validation-plan]
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+      pull-requests: read
+    outputs:
+      reused_gates: ${{ steps.resolve.outputs.reused_gates }}
+      dotnet_test_matrix: ${{ steps.resolve.outputs.dotnet_test_matrix }}
+      python_test_matrix: ${{ steps.resolve.outputs.python_test_matrix }}
+      web_reused: ${{ steps.resolve.outputs.web_reused }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          fetch-depth: 0
+      - name: Download runner identities
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wc104-runner-*
+          path: runner-manifests
+          merge-multiple: true
+      - name: Resolve reusable pull request evidence
+        id: resolve
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOTNET_MATRIX: ${{ needs.validation-plan.outputs.dotnet_test_matrix }}
+          PYTHON_MATRIX: ${{ needs.validation-plan.outputs.python_test_matrix }}
+        run: |
+          set -euo pipefail
+          mkdir -p reuse
+          python3 scripts/main_evidence_reuse.py resolve --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" \
+            --runner-manifests runner-manifests --workdir reuse --output reuse/reuse.json
+          reused=$(jq -c .reused reuse/reuse.json)
+          {
+            echo "reused_gates=$reused"
+            echo "dotnet_test_matrix=$(jq -c --argjson reused "$reused" 'map(select(.gate as $g | $reused | index($g) | not))' <<< "$DOTNET_MATRIX")"
+            echo "python_test_matrix=$(jq -c --argjson reused "$reused" 'map(select(.gate as $g | $reused | index($g) | not))' <<< "$PYTHON_MATRIX")"
+            echo "web_reused=$(jq -r '(.reused | index("test-web")) != null' reuse/reuse.json)"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### V7 trusted evidence reuse"
+            echo "Reused: $reused"
+            echo "Rejected (run in full): $(jq -c .rejected reuse/reuse.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain the reuse decision
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-evidence-reuse-${{ github.sha }}
+          path: reuse/reuse.json
+          if-no-files-found: ignore
+          retention-days: 90
+
   test-dotnet:
     name: .NET unit tests
     runs-on: ubuntu-latest
-    needs: [runner-supply, validation-plan]
-    if: needs.validation-plan.outputs.dotnet_test_matrix != '[]'
+    needs: [runner-supply, validation-plan, reuse-evidence]
+    if: (needs.reuse-evidence.outputs.dotnet_test_matrix || needs.validation-plan.outputs.dotnet_test_matrix) != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.validation-plan.outputs.dotnet_test_matrix) }}
+        include: ${{ fromJSON(needs.reuse-evidence.outputs.dotnet_test_matrix || needs.validation-plan.outputs.dotnet_test_matrix) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve runner-aware CPU allocation
+        run: |
+          available=$(nproc)
+          allocation=$(sh scripts/validation_control/resolve_runner_cpus.sh)
+          echo "WAOOAW_RUNNER_DOTNET_CPUS=$allocation" >> "$GITHUB_ENV"
+          echo "### .NET runner allocation: $allocation of $available CPUs (floor 2, ceiling 4)" >> "$GITHUB_STEP_SUMMARY"
       - name: Resolve Docker socket group for Testcontainers
         run: echo "DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> "$GITHUB_ENV"
       - name: Execute catalog .NET gate (C-076, C-080)
@@ -622,11 +785,11 @@ jobs:
   test-python:
     name: Python unit tests + lint
     runs-on: ubuntu-latest
-    needs: [runner-supply, validation-plan]
-    if: needs.validation-plan.outputs.python_test_matrix != '[]'
+    needs: [runner-supply, validation-plan, reuse-evidence]
+    if: (needs.reuse-evidence.outputs.python_test_matrix || needs.validation-plan.outputs.python_test_matrix) != '[]'
     strategy:
       matrix:
-        include: ${{ fromJSON(needs.validation-plan.outputs.python_test_matrix) }}
+        include: ${{ fromJSON(needs.reuse-evidence.outputs.python_test_matrix || needs.validation-plan.outputs.python_test_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Resolve Docker socket group for Testcontainers
@@ -760,8 +923,8 @@ jobs:
   test-web:
     name: Web unit tests + type check
     runs-on: ubuntu-latest
-    needs: [runner-supply, validation-plan]
-    if: contains(fromJSON(needs.validation-plan.outputs.execution_gates), 'test-web')
+    needs: [runner-supply, validation-plan, reuse-evidence]
+    if: contains(fromJSON(needs.validation-plan.outputs.execution_gates), 'test-web') && needs.reuse-evidence.outputs.web_reused != 'true'
     steps:
       - uses: actions/checkout@v4
       - name: Execute catalog web gate (C-076, C-080)
@@ -792,6 +955,64 @@ jobs:
       - name: Enforce catalog web gate result
         if: steps.runner-build.outcome != 'success'
         run: exit 1
+
+  # V7: the certificate `main` may later verify. Only for pull requests from this repository (a fork token cannot attest), after the heavy test
+  # gates, and only for gates that ran and passed. It changes no result; a failure here costs `main` its optional reuse, never a gate.
+  gate-evidence:
+    name: Attest hosted gate evidence (V7)
+    runs-on: ubuntu-latest
+    needs: [validation-plan, runner-supply, test-dotnet, test-python, test-web]
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.validation-plan.result == 'success'
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download runner identities
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wc104-runner-*
+          path: runner-manifests
+          merge-multiple: true
+      - name: Write gate evidence
+        env:
+          DOTNET_MATRIX: ${{ needs.validation-plan.outputs.dotnet_test_matrix }}
+          PYTHON_MATRIX: ${{ needs.validation-plan.outputs.python_test_matrix }}
+          DOTNET_RESULT: ${{ needs.test-dotnet.result }}
+          PYTHON_RESULT: ${{ needs.test-python.result }}
+          WEB_RESULT: ${{ needs.test-web.result }}
+        run: |
+          set -euo pipefail
+          results=$(jq -n --argjson d "$DOTNET_MATRIX" --argjson p "$PYTHON_MATRIX" \
+            --arg dr "$DOTNET_RESULT" --arg pr "$PYTHON_RESULT" --arg wr "$WEB_RESULT" '
+              (if $dr == "success" then ($d | map({(.gate): "success"}) | add // {}) else {} end)
+              + (if $pr == "success" then ($p | map({(.gate): "success"}) | add // {}) else {} end)
+              + (if $wr == "success" then {"test-web": "success"} else {} end)')
+          mkdir -p evidence
+          python3 scripts/main_evidence_reuse.py produce --repository "$GITHUB_REPOSITORY" --head "${{ github.event.pull_request.head.sha }}" \
+            --results "$results" --runner-manifests runner-manifests --output evidence/gate-evidence.json \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --pr-number "${{ github.event.pull_request.number }}" --pr-head-sha "${{ github.event.pull_request.head.sha }}"
+      - name: Attest gate evidence
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: evidence/gate-evidence.json
+      - name: Retain gate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-evidence-${{ github.event.pull_request.head.sha }}
+          path: evidence/gate-evidence.json
+          if-no-files-found: error
+          retention-days: 30
 
   # ─── OpenAPI spec lint ────────────────────────────────────────────────────
   spec-lint:
@@ -831,7 +1052,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          queries: security-and-quality
+          config-file: ./.github/codeql/codeql-config.yml
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}
@@ -1047,9 +1268,9 @@ jobs:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
           # A PR body is bound by scripts/prepare_pr_body.sh after the PR exists, which can take longer than the runner supply.
-          # Poll for up to 30 minutes so the first run reads the bound body instead of failing on a stale placeholder.
-          attempts: "30"
-          retry-delay-seconds: "60"
+          # Poll every 10 seconds, for up to 30 minutes, so the gate passes seconds after the body is bound (WC-233: prepare before opening the PR so it passes on the first look).
+          attempts: "180"
+          retry-delay-seconds: "10"
 
   # ─── Authorization boundary check (C-066) ─────────────────────────────────
   # Every PR may run CI. Authorization to enter main is enforced by the
@@ -1195,6 +1416,8 @@ jobs:
       - test-dotnet
       - test-python
       - test-web
+      - reuse-evidence
+      - validation-plan
       - spec-lint
       - sast
       - trivy
@@ -1215,12 +1438,27 @@ jobs:
           DOTNET_RESULT: ${{ needs.test-dotnet.result }}
           PYTHON_RESULT: ${{ needs.test-python.result }}
           WEB_RESULT: ${{ needs.test-web.result }}
+          DOTNET_PLANNED: ${{ needs.validation-plan.outputs.dotnet_test_matrix }}
+          DOTNET_REMAINING: ${{ needs.reuse-evidence.outputs.dotnet_test_matrix }}
+          PYTHON_PLANNED: ${{ needs.validation-plan.outputs.python_test_matrix }}
+          PYTHON_REMAINING: ${{ needs.reuse-evidence.outputs.python_test_matrix }}
+          WEB_REUSED: ${{ needs.reuse-evidence.outputs.web_reused }}
           SPEC_LINT_RESULT: ${{ needs.spec-lint.result }}
           SAST_RESULT: ${{ needs.sast.result }}
           TRIVY_RESULT: ${{ needs.trivy.result }}
           DEPENDENCY_SCAN_RESULT: ${{ needs.dep-scan.result }}
           LICENSE_RESULT: ${{ needs.license-check.result }}
         run: |
+          # V7: a heavy test job may be skipped only because every one of its gates was verified equivalent to a passing pull request run
+          # (the reuse step emptied its matrix, or marked the web gate reused). A skip for any other reason still refuses the release.
+          fully_reused() {
+            case "$1" in
+              test-dotnet) test "$DOTNET_PLANNED" != "[]" && test "$DOTNET_REMAINING" = "[]" ;;
+              test-python) test "$PYTHON_PLANNED" != "[]" && test "$PYTHON_REMAINING" = "[]" ;;
+              test-web) test "$WEB_REUSED" = "true" ;;
+              *) return 1 ;;
+            esac
+          }
           for prerequisite in \
             "publish=$PUBLISH_RESULT" \
             "publish-runner-images=$RUNNER_IMAGES_RESULT" \
@@ -1235,6 +1473,10 @@ jobs:
             "license-check=$LICENSE_RESULT"; do
             name=${prerequisite%%=*}
             result=${prerequisite#*=}
+            if test "$result" = skipped && fully_reused "$name"; then
+              echo "Release prerequisite $name was skipped because its pull request evidence was verified and reused."
+              continue
+            fi
             test "$result" = success || {
               echo "Release prerequisite $name concluded $result; refusing to omit the exact-seven artifact." >&2
               exit 1
@@ -1263,16 +1505,27 @@ jobs:
           path: release-evidence
           merge-multiple: true
 
+      - name: Download exact-seven release admissions
+        uses: actions/download-artifact@v4
+        with:
+          pattern: goal006-admission-*
+          path: release-admissions
+          merge-multiple: true
+
       - name: Create immutable registry manifest
         run: |
           mkdir -p release/goal006/evidence
           cp release-evidence/* release/goal006/evidence/
+          jq -n 'reduce inputs as $record ({}; . + {($record.member): $record.admission})' \
+            < <(for file in release-admissions/*.json; do jq -c --arg member "$(basename "$file" .json)" '{member: $member, admission: .}' "$file"; done) \
+            > release-admissions.json
           python scripts/goal006_registry_manifest.py \
             release-digests \
             release/goal006/evidence \
             release/goal006/registry-release-manifest.json \
             --source-commit '${{ github.sha }}' \
-            --run-id '${{ github.run_id }}'
+            --run-id '${{ github.run_id }}' \
+            --admissions release-admissions.json
 
       - name: Attest immutable registry manifest
         id: attestation

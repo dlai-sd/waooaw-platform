@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-30 · **Version:** 1.45.0 · **Work Contracts:** 223 Work Contracts recorded · 164 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-30 · **Version:** 1.45.0 · **Work Contracts:** 224 Work Contracts recorded · 164 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,6 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
+| WC-233 | CI/CD optimization and engineering productivity transformation (PROPOSED NUMBER) | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE | none recorded |
 | WC-232 | AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER) | **ADMISSION COMPLETE EXCEPT FINAL VISUAL APPROVAL | #770 (IN PROGRESS: ledger rows open) |
 | WC-231 | Learning ledger free-text storage, selective erasure and reconciliation chain conformance (PROPOSED NUMBER; corrective contract coordinated… | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |
 | WC-230 | Employment lifecycle and pro-rata billing conformance (PROPOSED NUMBER; corrective contract coordinated with WC-229) | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |
@@ -273,7 +274,7 @@ whole Work Contract is complete).
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |
 | WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 (IN PROGRESS: ledger rows open) |
 | WC-178 | Demo Live Journey Defects Found By Synthetic Customers | OPEN | #666, #665 (IN PROGRESS: ledger rows open) |
-| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW | #664, #662, #661, #660 (IN PROGRESS: ledger rows open) |
+| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | IMPLEMENTED ON MAIN (pull requests #661, #662, #664, #666 merged) | #664, #662, #661, #660 (IN PROGRESS: ledger rows open) |
 | WC-176 | Registration, Trial, Hire And Customer Pages To Full Extent | GROOMED, AWAITING FOUNDER REVIEW OF SCOPE AND THE SIX FOUNDER DECISIONS | #663, #658 (IN PROGRESS: ledger rows open) |
 | WC-175 | Demo Registration, Trial, Hire And Founder Screen Defects | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #659, #657, #656, #655 (IN PROGRESS: ledger rows open) |
 | WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #759, #739, #717, #687, #650, #649 (IN PROGRESS: ledger rows open) |

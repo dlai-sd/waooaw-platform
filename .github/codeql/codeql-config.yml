@@ -1,0 +1,6 @@
+# The one CodeQL configuration for hosted analysis (WC-233 S10, WC233-R026).
+# Same query suite the workflow used inline. No paths-ignore and no query filters: Founder decision D5 authorises no security
+# exclusions. Any change here broadens analysis to every language and is a security-sensitive change.
+name: waooaw-codeql
+queries:
+  - uses: security-and-quality

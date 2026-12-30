@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import re
@@ -101,6 +102,94 @@ def _validate_signature_bundle(path: Path) -> None:
         raise ValueError(f"invalid GitHub attestation bundle: {path.name}")
 
 
+# WC-233 (Founder-authorised exception to the protected boundary): a release member may be carried forward from an earlier
+# release. It keeps its truthful original build identity; the current manifest admits it. The original run id is never
+# taken from the manifest alone: it must equal the run in the image's own BuildKit provenance and in the signed
+# attestation statement bound to the exact digest. Cryptographic verification stays with `gh attestation verify`.
+ADMISSION_DISPOSITIONS = frozenset({"built", "carried-forward"})
+FINGERPRINT_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
+RUN_ID_PATTERN = re.compile(r"^[0-9]{1,20}$")
+
+
+def _attestation_statements(path: Path) -> list[Mapping[str, Any]]:
+    statements: list[Mapping[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            payload = json.loads(line)["dsseEnvelope"]["payload"]
+            statement = json.loads(base64.b64decode(payload, validate=True))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid GitHub attestation statement: {path.name}") from exc
+        if not isinstance(statement, Mapping):
+            raise ValueError(f"invalid GitHub attestation statement: {path.name}")
+        statements.append(statement)
+    return statements
+
+
+def _validate_attestation_binding(path: Path, image_digest: str, original_run_id: str) -> None:
+    """The signed statement must name this exact digest and have been produced by the original run."""
+    for statement in _attestation_statements(path):
+        subjects = statement.get("subject")
+        invocation = (
+            statement.get("predicate", {}).get("runDetails", {}).get("metadata", {}).get("invocationId")
+            if isinstance(statement.get("predicate"), Mapping)
+            else None
+        )
+        digest_matches = isinstance(subjects, list) and any(
+            isinstance(subject, Mapping) and f"sha256:{subject.get('digest', {}).get('sha256')}" == image_digest
+            for subject in subjects
+        )
+        run_matches = isinstance(invocation, str) and f"/actions/runs/{original_run_id}/" in f"{invocation}/"
+        if digest_matches and run_matches:
+            return
+    raise ValueError(f"attestation does not bind the digest to original run {original_run_id}: {path.name}")
+
+
+def _admission_violations(member: str, admission: Any, current_run_id: str | None) -> list[str]:
+    if not isinstance(admission, Mapping):
+        return [f"{member}:ADMISSION_INVALID"]
+    violations: list[str] = []
+    disposition = admission.get("disposition")
+    fingerprint = admission.get("input_fingerprint")
+    if disposition not in ADMISSION_DISPOSITIONS:
+        violations.append(f"{member}:ADMISSION_DISPOSITION_INVALID")
+    if fingerprint is not None and not FINGERPRINT_PATTERN.fullmatch(str(fingerprint)):
+        violations.append(f"{member}:ADMISSION_FINGERPRINT_INVALID")
+    if disposition == "carried-forward":
+        if fingerprint is None:
+            violations.append(f"{member}:CARRIED_WITHOUT_FINGERPRINT")
+        if not RUN_ID_PATTERN.fullmatch(str(admission.get("original_run_id", ""))):
+            violations.append(f"{member}:ORIGINAL_RUN_INVALID")
+        elif current_run_id is not None and str(admission.get("original_run_id")) == current_run_id:
+            violations.append(f"{member}:CARRIED_FROM_CURRENT_RUN")
+        if not COMMIT_PATTERN.fullmatch(str(admission.get("original_source_commit", ""))):
+            violations.append(f"{member}:ORIGINAL_COMMIT_INVALID")
+    return violations
+
+
+def _verify_member_provenance(
+    member: str,
+    record: Mapping[str, Any],
+    image: str,
+    evidence_directory: Path,
+    current_run_id: str | None,
+) -> list[str]:
+    """Which run must the evidence files name: the current run, or the original run of a carried member."""
+    admission = record.get("admission")
+    carried = isinstance(admission, Mapping) and admission.get("disposition") == "carried-forward"
+    run_id = str(admission.get("original_run_id")) if carried and isinstance(admission, Mapping) else current_run_id
+    if run_id is None:
+        return []
+    try:
+        _validate_provenance(evidence_directory / f"{member}.provenance.json", run_id)
+        if carried:
+            _validate_attestation_binding(evidence_directory / f"{member}.signature.jsonl", image.rsplit("@", 1)[-1], run_id)
+    except (ValueError, OSError):
+        return [f"{member}:PROVENANCE_RUN_MISMATCH"]
+    return []
+
+
 def validate_registry_manifest(
     manifest: Mapping[str, Any],
     expected_source_commit: str | None = None,
@@ -168,6 +257,11 @@ def validate_registry_manifest(
                 or not HEX_DIGEST_PATTERN.fullmatch(str(signature.get("sha256", "")))
             ):
                 violations.append(f"{member}:SIGNATURE_EVIDENCE_INVALID")
+            current_run = str(qualification.get("github_run_id")) if isinstance(qualification, Mapping) else None
+            if "admission" in record:
+                violations.extend(_admission_violations(member, record["admission"], current_run))
+                if evidence_directory is not None:
+                    violations.extend(_verify_member_provenance(member, record, str(image), evidence_directory, current_run))
             if evidence_directory is not None:
                 files = {
                     "scan": evidence_directory / f"trivy-{member}.sarif",
@@ -192,7 +286,15 @@ def validate_registry_manifest(
     return sorted(violations)
 
 
-def create_registry_manifest(digest_directory: Path, evidence_directory: Path, source_commit: str, run_id: str) -> dict[str, Any]:
+def create_registry_manifest(
+    digest_directory: Path,
+    evidence_directory: Path,
+    source_commit: str,
+    run_id: str,
+    admissions: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    if admissions is not None and set(admissions) != RELEASE_MEMBERS:
+        raise ValueError("admissions must cover exactly the seven release members")
     digest_files = {path.stem: path for path in digest_directory.glob("*.digest")}
     if set(digest_files) != RELEASE_MEMBERS:
         raise ValueError("digest directory must contain exactly the seven release-member digest files")
@@ -211,8 +313,16 @@ def create_registry_manifest(digest_directory: Path, evidence_directory: Path, s
     for member in RELEASE_MEMBERS:
         _validate_scan(scan_files[member])
         _validate_sbom(sbom_files[member])
-        _validate_provenance(provenance_files[member], run_id)
+        admission = admissions[member] if admissions is not None else None
+        violations_for_admission = _admission_violations(member, admission, run_id) if admissions is not None else []
+        if violations_for_admission:
+            raise ValueError(", ".join(violations_for_admission))
+        carried = admission is not None and admission.get("disposition") == "carried-forward"
+        provenance_run = str(admission["original_run_id"]) if carried and admission is not None else run_id
+        _validate_provenance(provenance_files[member], provenance_run)
         _validate_signature_bundle(signature_files[member])
+        if carried:
+            _validate_attestation_binding(signature_files[member], images[member].rsplit("@", 1)[-1], provenance_run)
     evidence = {
         member: {
             "scan": {
@@ -241,6 +351,9 @@ def create_registry_manifest(digest_directory: Path, evidence_directory: Path, s
         }
         for member in sorted(RELEASE_MEMBERS)
     }
+    if admissions is not None:
+        for member in RELEASE_MEMBERS:
+            evidence[member]["admission"] = dict(admissions[member])
     manifest = {
         "schema": "waooaw.registry-release/v1",
         "immutable": True,
@@ -267,6 +380,7 @@ def main() -> int:
     parser.add_argument("--expected-source-commit")
     parser.add_argument("--expected-run-id")
     parser.add_argument("--evidence-directory", type=Path)
+    parser.add_argument("--admissions", type=Path)
     args = parser.parse_args()
     if args.verify_manifest is not None:
         manifest = json.loads(args.verify_manifest.read_text(encoding="utf-8"))
@@ -280,7 +394,10 @@ def main() -> int:
         return 0 if not violations else 1
     if None in (args.digest_directory, args.evidence_directory, args.output, args.source_commit, args.run_id):
         parser.error("creation requires digest_directory, evidence_directory, output, --source-commit and --run-id")
-    manifest = create_registry_manifest(args.digest_directory, args.evidence_directory, args.source_commit, args.run_id)
+    admissions = json.loads(args.admissions.read_text(encoding="utf-8")) if args.admissions else None
+    manifest = create_registry_manifest(
+        args.digest_directory, args.evidence_directory, args.source_commit, args.run_id, admissions
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0

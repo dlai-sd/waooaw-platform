@@ -1,0 +1,44 @@
+{
+  "base_sha": "680062abf19b821425883681a921a8d04e6f48cc",
+  "deploy_yaml_sha256": "34d4cabe95d7c3a47d17b8dae815471f45de2a3ec52f074f0d9e21c9904dc76d",
+  "entries": {
+    ".github/workflows/application-lifecycle.yaml": {
+      "files": 1,
+      "sha256": "83006d0fc8bd03af3c099924312a9883c0f5ee69a530350205ba67ea6bf5c500"
+    },
+    ".github/workflows/deploy.yaml": {
+      "files": 1,
+      "sha256": "393b860ad6515361be7c5b7d84b59aaf00f27c72afee8d959ca5293bf512c6a4"
+    },
+    ".github/workflows/environment-deployment-verification.yaml": {
+      "files": 1,
+      "sha256": "82abba1c0abfb57cc4a386a1c48e32322e0b84bfeec236d99a543b81ee92d3f8"
+    },
+    ".github/workflows/environment-deployment.yaml": {
+      "files": 1,
+      "sha256": "8f15184e10aa8769be4f4cf180f980d9c1c8e30e2c8b0ec0700273fb3acbb8fd"
+    },
+    "infrastructure": {
+      "files": 370,
+      "sha256": "178923b37c8c04b1dcf67603766d12520e3d0239519caf56fbd61f9c8643ae78"
+    },
+    "scripts/goal006_*": {
+      "files": 43,
+      "sha256": "376c3df9d5696370e300f84e62da34af990247fc4b841bb1d10afc23ed9b3a47"
+    }
+  },
+  "authorized_exceptions": {
+    "scripts/goal006_*": {
+      "amended": {
+        "files": 43,
+        "sha256": "8c5d55b2005eb14ba376866d62f84d23f2d9fd2672124cfc5da06f026ff5898e"
+      },
+      "amended_file_sha256": "49d1d3b97934d00020dc57347c0206008b64a1bd298dbba8813ee7e23bfaa293",
+      "authorization": "Founder decision, 30 December 2026: Option B, a narrowly scoped exception for carried-forward release members",
+      "baseline_file_sha256": "86b86e37a70d9f0eee63e9a34eb8823adbe90746f38c76a7348ca5ae2497f36e",
+      "path": "scripts/goal006_registry_manifest.py",
+      "requirement": "WC233-R006"
+    }
+  },
+  "schema": "waooaw.wc233-protected-boundary/v1"
+}

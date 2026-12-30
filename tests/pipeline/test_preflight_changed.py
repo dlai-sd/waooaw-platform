@@ -23,7 +23,7 @@ def _shell(command_id: str) -> str:
 
 def test_pr_preparation_runs_the_preflight_before_any_expensive_step() -> None:
     assert "scripts/preflight_changed.sh" in PREPARE
-    assert PREPARE.index("scripts/preflight_changed.sh") < PREPARE.index("docker compose --profile test run")
+    assert PREPARE.index("scripts/preflight_changed.sh") < PREPARE.index("docker compose --profile test-control run")
     assert 'WAOOAW_SKIP_PREFLIGHT' in PREPARE, "a re-bind of an already prepared head can skip it explicitly"
 
 

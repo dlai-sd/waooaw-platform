@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-177
 contract_path: work-contracts/WC-177-deployment-time-and-database-update-path.md
-contract_digest: b1b996ce0a67af207411978a8fba3b31874d56a85bfaea968136b2f292434730
+contract_digest: 32bf0939de924852074fa46531bf31955fbd116f3343f51d522e09cf85e34a02
 implementation_scope: true
 result: PLANNED
 

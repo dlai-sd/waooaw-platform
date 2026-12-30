@@ -84,6 +84,7 @@ def test_ci_publishes_only_main_with_attestations_and_digest_artifacts() -> None
         "packages": "write",
         "id-token": "write",
         "attestations": "write",
+        "actions": "read",  # WC-233 S06: read the previous release manifest for carry-forward
     }
     assert "push: false" in workflow
     assert "load: true" in workflow
@@ -127,9 +128,9 @@ def test_ci_has_deterministic_spec_and_fixable_vulnerability_gates() -> None:
     assert "steps.affected.outputs.build" not in workflow
     assert workflow.count("Build pull-request image") == 1
     assert workflow.count("Scan pull-request image") == 1
-    assert workflow.count("scanners: vuln") == 2
-    assert workflow.count("ignore-unfixed: true") == 2
-    assert workflow.count("severity: CRITICAL,HIGH") == 2
+    assert workflow.count("scanners: vuln") == 3  # pull-request image, release image, exact carried digest (WC-233 S06)
+    assert workflow.count("ignore-unfixed: true") == 3  # WC-233 S06: the exact carried digest scan
+    assert workflow.count("severity: CRITICAL,HIGH") == 3  # WC-233 S06: the exact carried digest scan
     assert workflow.count("exit-code: 1") >= 2
 
 

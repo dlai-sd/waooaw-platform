@@ -153,7 +153,7 @@ def test_author_review_is_required_and_machine_enforced() -> None:
         '-e GIT_CONFIG_KEY_0=safe.directory',
         '-v "$repository_root:$repository_root"',
         '-v "$git_common_dir:$git_common_dir"',
-        'test-runner python scripts/prepare_pr_body.py "$@"',
+        'test-runner-control python scripts/prepare_pr_body.py "$@"',
     ):
         assert required_process_control in launcher
 

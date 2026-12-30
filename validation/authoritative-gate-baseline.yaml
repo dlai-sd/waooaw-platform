@@ -27,6 +27,8 @@ workflows:
       - quality:scripts
       - quality:typescript
       - quality:sql
+      - quality:settings
+      - quality:state
       - quality:proto
       - quality:observability
       - quality:traceability

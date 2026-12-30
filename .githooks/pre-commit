@@ -6,6 +6,5 @@
 # scripts/prepare_pr_body.sh (run_ci_prechecks), which reuses its own exact-head evidence on later binds. Running them
 # here as well cost 10 to 40 minutes for every small repair commit. The commit message check stays in commit-msg and the
 # exact-head binding check stays in pre-push. To run the staged prechecks by hand:
-#   scripts/validation_control/run_with_docker_socket.sh docker compose --profile test run --rm --no-deps \
-#     test-runner python scripts/validation_control/run_staged_prechecks.py
+#   git add <files>; scripts/validate_candidate.sh --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"   (WC-233: the canonical consolidated validation; PR preparation then reuses its evidence)
 exit 0

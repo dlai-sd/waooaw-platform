@@ -40,7 +40,9 @@
 
 ## Pull request
 
-1. Push the branch, then `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body-NNN.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` (about 15 minutes; absolute body path; log to `/tmp`; worktree must be committed).
+The authoritative procedure is `standards/ENGINEERING-DELIVERY-PROCESS.md`; this section lists only repository-specific habits.
+
+1. Push the branch, then `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body-NNN.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` (absolute body path; log to `/tmp`; worktree must be committed). Run `scripts/validate_candidate.sh` first on the staged tree so preparation reuses its evidence.
 2. `gh pr create` with the repository template, then the comment `@dlai-sd Ready for Founder review and merge. PR is complete.`
 3. `PROJECT_STATE.md` must stay under 200 lines (`tests/platform/test_platform_state_derivation.py`); keep one table row per contract.
 4. Never `git add -A` while scratch files sit in `test-results/` or `/tmp` copies of the tree; check `git status` first.

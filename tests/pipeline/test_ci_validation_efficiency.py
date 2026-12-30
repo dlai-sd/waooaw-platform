@@ -333,8 +333,12 @@ def test_required_gate_aggregation_is_preserved() -> None:
 def test_costly_ci_jobs_are_guarded_by_the_validation_plan() -> None:
     ci = load_ci()
 
-    assert ci["jobs"]["test-dotnet"]["if"] == "needs.validation-plan.outputs.dotnet_test_matrix != '[]'"
-    assert ci["jobs"]["test-python"]["if"] == "needs.validation-plan.outputs.python_test_matrix != '[]'"
+    assert ci["jobs"]["test-dotnet"]["if"] == (
+        "(needs.reuse-evidence.outputs.dotnet_test_matrix || needs.validation-plan.outputs.dotnet_test_matrix) != '[]'"
+    )
+    assert ci["jobs"]["test-python"]["if"] == (
+        "(needs.reuse-evidence.outputs.python_test_matrix || needs.validation-plan.outputs.python_test_matrix) != '[]'"
+    )
     for job_id in ("test-web", "spec-lint", "sast", "dep-scan", "license-check"):
         condition = ci["jobs"][job_id].get("if", "")
         assert "needs.validation-plan.outputs.execution_gates" in condition, job_id
@@ -358,7 +362,11 @@ def test_csharp_codeql_is_buildless_without_reducing_query_coverage() -> None:
     assert sast["strategy"]["matrix"]["language"] == ["csharp", "python", "javascript"]
     init = next(step for step in sast["steps"] if step.get("uses") == "github/codeql-action/init@v4")
     assert init["with"]["build-mode"] == "none"
-    assert init["with"]["queries"] == "security-and-quality"
+    assert init["with"]["config-file"] == "./.github/codeql/codeql-config.yml"
+    assert "queries" not in init["with"], "the query suite lives in the one version-controlled configuration"
+    config = yaml.safe_load((ROOT / ".github/codeql/codeql-config.yml").read_text(encoding="utf-8"))
+    assert config["queries"] == [{"uses": "security-and-quality"}]
+    assert not {"paths-ignore", "paths", "query-filters"} & set(config), "D5: no security exclusions are authorised"
     assert "github/codeql-action/autobuild" not in rendered
 
 
@@ -422,6 +430,11 @@ def test_main_release_manifest_fails_when_a_prerequisite_is_not_successful() -> 
         "TRIVY_RESULT",
         "DEPENDENCY_SCAN_RESULT",
         "LICENSE_RESULT",
+        "DOTNET_PLANNED",
+        "DOTNET_REMAINING",
+        "PYTHON_PLANNED",
+        "PYTHON_REMAINING",
+        "WEB_REUSED",
     }
     assert 'test "$result" = success' in prerequisite["run"]
 

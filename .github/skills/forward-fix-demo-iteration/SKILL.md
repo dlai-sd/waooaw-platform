@@ -55,9 +55,8 @@ When the full run is complete, open **one retrospective PR** from the session br
 branch, the durable form of each ledger row, the updated skills and runbooks, and the evidence of the final run. Rules:
 
 - The Founder merges it and dispatches a fresh deployment as the formal release; this office never dispatches.
-- Hand-write the body from the pull request template and bind it to the pushed head. Run `scripts/prepare_pr_body.sh` only
-  when a changed path needs the runtime lifecycle gate (the workload Terraform module, the professional runtime); then run it
-  with the absolute body path, after `sh scripts/run_platform_state_refresh.sh`.
+- Prepare and bind the body only through `scripts/prepare_pr_body.sh`, exactly as `standards/ENGINEERING-DELIVERY-PROCESS.md` describes
+  (absolute body path, after `sh scripts/run_platform_state_refresh.sh`); a hand-written body is not bound to the head and is not accepted.
 - After the formal deployment, verify the ledger rows survived it and re-run the journeys once.
 
 ## Evidence
