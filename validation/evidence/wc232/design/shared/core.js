@@ -148,8 +148,9 @@
 
   /* ---------- surface rendering with simulated states ---------- */
   function renderSurface(id) {
-    const surfaces = new Map(Object.entries(S_));
-    const f = surfaces.get(id) || S_.today;
+    const KNOWN = ['creative', 'hire', 'home', 'learning', 'plan', 'profile', 'results', 'rights', 'today', 'understanding', 'whatsapp'];
+    const key = KNOWN.find(k => k === id) || 'today';
+    const f = S_[key];
     if (id !== 'rights' && id !== 'home' && S.sim !== 'normal') {
       const m = S.sim;
       if (m === 'loading') return banners() + '<div class="card" aria-busy="true" role="status"><div class="meter"><i style="width:55%;inset-inline-start:0"></i></div><div class="meter"><i style="width:35%;inset-inline-start:0"></i></div><p class="muted">Loading…</p></div>';
