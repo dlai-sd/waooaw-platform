@@ -110,7 +110,7 @@ requires any of them the merge would be blocked or, worse, silently unprotected.
 
 ## 7. Final performance accounting (each actual execution counted once; local and hosted kept apart)
 
-**Hosted, full-impact pull request (measured):** head `b06ec0014` 8 m 12 s; head `c69d7584c` 8 m 49 s (CI) and 5 m 17 s (Code Quality); both green. Baseline was 9 m 49 s. The
+**Hosted, full-impact pull request (measured):** head `b06ec0014` 8 m 12 s; head `c69d7584c` 8 m 49 s (CI) and 5 m 17 s (Code Quality); head `cbd98a132` (V10 and V7 built in) **7 m 26 s** (CI run 52761266234, 57 checks passed, 15 skipped by design); all green. Baseline was 9 m 49 s. The
 .NET job is 314 s against 409 to 421 s. Sum of job time on the first run: 2298 s (CI) and 1182 s (Code Quality). The `main` run is not measured (baseline 12 m 49 s).
 
 **Local mandatory validation for this head (what an author pays before the hosted run), cold:**
@@ -165,7 +165,10 @@ paths including lockfiles, and `docker-compose.yml`, inside the same digests), p
 compared with the evidence and the run metadata), merge strategy (commit ids are never compared), concurrent changes (the diff since the pull request head is classified), staleness (72 hours),
 nightly (added). Governance note: the verifier is itself in the configuration digest, so a pull request that changes it cannot be reused for its own merge.
 
-**Not proven before merge, stated plainly.** The hosted parts of V7 run only on `main`: the `gh attestation verify` output fields (`sourceRepositoryURI`, `githubWorkflowTrigger`,
-`buildSignerURI`, `runInvocationURI`) are parsed from the documented certificate shape and any mismatch fails closed to a full run, so the first `main` run decides whether reuse actually
-activates. System Python with PyYAML is assumed on the hosted runner (no package install is allowed in governed workflows); if it is absent the evidence job produces nothing and `main` runs everything.
-The `gate-evidence` job on this pull request will show whether evidence production works before merge.
+**Proven before merge on this pull request (head `cbd98a132`, CI run 52761266234).** The `gate-evidence` job passed on the hosted runner (18 s, system Python with PyYAML works, attestation created). The
+evidence artifact was downloaded and checked with `gh attestation verify --format json`: the certificate fields the verifier reads exist exactly as parsed (`sourceRepositoryURI`, `githubWorkflowTrigger` =
+`pull_request`, `buildSignerURI` = `.../.github/workflows/ci.yaml@refs/pull/772/merge`, `runInvocationURI` with the run id). The pure verifier was then run on that real evidence, the real attestation fields,
+the run's real runner manifests and the head tree: **it reused 5 gates** (`test-dotnet:business-platform`, `test-dotnet:constitutional-engine`, `test-python:ai-runtime`, `test-python:professional-runtime`,
+`test-web`) and rejected 2 (`test-python:billing-engine`, `test-python:digital-marketing-agent`, because the pull request did not run them), with no global rejection. What is still unproven is the `main`-side
+glue: finding the merged pull request through the API after a real merge, fetching `pull/N/head`, and the runner digests on `main` equalling the pull request's (they do when the runner identity is unchanged, by the identity tag
+and the attested promotion). The `reuse-evidence` job ran as a no-op on this pull request (4 s). If any of that fails on `main`, nothing is reused and `main` runs every gate.
