@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-141
 contract_path: work-contracts/WC-141-digest-gated-reuse-on-merge.md
-contract_digest: 298b165a78a93d55409711049dd07317da7b5a95071f9c971b6815f8e9db9979
+contract_digest: 519cc531a0cd920f53e84fed17a4807f2766e2c5b675a1f6c926068decc111c5
 implementation_scope: true
 result: PLANNED
 

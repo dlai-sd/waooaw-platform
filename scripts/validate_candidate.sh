@@ -73,6 +73,7 @@ docker compose --profile test-control run --rm --no-deps \
   -e HOME=/tmp \
   -e WAOOAW_EXPECTED_WORKTREE="$expected_worktree" \
   -e WAOOAW_EXPECTED_HEAD="$expected_head" \
+  -e WAOOAW_VALIDATE_BASE="${WAOOAW_VALIDATE_BASE:-origin/main}" \
   -e WAOOAW_EXPECTED_TREE="$staged_tree" \
   -e GIT_CONFIG_COUNT=1 \
   -e GIT_CONFIG_KEY_0=safe.directory \

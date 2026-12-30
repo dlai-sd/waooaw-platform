@@ -15,8 +15,8 @@ restate the procedure. If one disagrees with this file, this file wins and the o
 | 2. Stage and validate | `git add <files>` then `scripts/validate_candidate.sh --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)"` | The catalog pre-checks for the staged tree, bound to `origin/main`; writes the evidence preparation reuses. Refuses unless worktree, HEAD and staged tree match git itself |
 | 3. State refresh | `sh scripts/run_platform_state_refresh.sh`, commit the result | Derived documents and the ledger are never edited by hand |
 | 4. Commit | `git commit -S` (conventional subject, a WC or IB reference) | Commit-msg hook checks the message; nothing else runs on commit |
-| 5. Push, open the PR | `git push`, `gh pr create` with `.github/pull_request_template.md` | |
-| 6. Prepare and bind | `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)" --update-pr N` | The one preparation path: reuses valid exact-head evidence, runs only what is missing, generates the PR body bound to the pushed head |
+| 5. Prepare and bind, before opening the PR | Fill `.github/pull_request_template.md` into `$PWD/test-results/pr-body.md`, then `scripts/prepare_pr_body.sh --body-file "$PWD/test-results/pr-body.md" --base origin/main --expected-worktree "$PWD" --expected-head "$(git rev-parse HEAD)" --allow-unpushed-head` | The one preparation path: reuses valid exact-head evidence, runs only what is missing, writes the PR body bound to the head. Preparing first means the C-065 gate passes on its first look instead of waiting |
+| 6. Push, open the PR | `git push`, then `gh pr create --body-file "$PWD/test-results/pr-body.md"` | For a later commit on an open PR: prepare with `--allow-unpushed-head --update-pr N` (the body is read from the PR), then push |
 | 7. Founder review and merge | The Founder only | You never merge your own PR |
 
 `scripts/prepare_pr_body.py`, `scripts/precheck_orchestrator.py` and `scripts/validation_control/run_staged_prechecks.py` are

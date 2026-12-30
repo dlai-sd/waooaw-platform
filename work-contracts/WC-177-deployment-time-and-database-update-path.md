@@ -8,7 +8,7 @@
 | Office | Platform IT Expert (INST-010) |
 | Initiative | IB-134 (Demo rollout recovery); continues WC-142, WC-143, WC-145 and WC-146 |
 | Founder assignment | Current conversation, 2026-11-27: "how can we improve Database path as well? there can be a path to refresh and apply full db. But we shall have 'db update' only path which shall make it faster/cheaper with avoiding overheads? any ways uat and prod will work in this fashion", then "verify these unverified points ... cost of implementing a work contract and finding that few points should have verified earlier", then "yes, please write a work contract detailed enough and mention need to updating constitutional components during implementation so documentation reflect these changes for future sessions." |
-| Status | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW. Implementation has not started and needs the Founder's explicit authorization for the session, chunk by chunk. Requirements that name a Founder decision (D1 to D3) stop at that decision. |
+| Status | IMPLEMENTED ON MAIN (pull requests #661, #662, #664, #666 merged). Reconciled by WC-233 on 30 December 2026: Founder acceptance and per-row ledger evidence are not recorded (the ledger result stays PLANNED until the owner records it); the update path selected `full` on Demo run 52418988844 because five init files fail the update-class guards, which belongs to the separate deployment Work Contract. Requirements that name a Founder decision (D1 to D3) stop at that decision |
 | Baseline | `origin/main` at `18e76536` (PR #659 merged); measured run 45983274213 (Demo, success, 40 minutes) |
 | Requirement ledger | [WC-177-requirements.yaml](./WC-177-requirements.yaml) |
 | Constitutional basis | C-023, C-059, C-063, C-065 |

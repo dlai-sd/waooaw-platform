@@ -147,7 +147,9 @@ def test_manifest_accepts_one_producer_and_rejects_mutable_or_mismatched_supply(
             validate_supply_manifest(invalid, specification)
 
 
-@pytest.mark.parametrize("cache_outcome", ["registry-hit", "trusted-identity-hit", "candidate-identity-hit"])
+@pytest.mark.parametrize(
+    "cache_outcome", ["registry-hit", "trusted-identity-hit", "candidate-identity-hit", "promoted-attested-candidate"]
+)
 def test_manifest_accepts_verified_zero_build_cache_outcomes(tmp_path: Path, cache_outcome: str) -> None:
     repository, config = fixture_repository(tmp_path)
     specification = runner_specification(config, repository, "python")
@@ -570,8 +572,8 @@ def test_c065_ci_retries_catalog_gate_without_duplicate_command_or_runner_mappin
     assert set(job["needs"]) == {"runner-supply", "validation-plan"}
     assert len(gate_steps) == 1
     assert all(step["with"]["gate-id"] == "author-review-gate" for step in gate_steps)
-    assert gate_steps[0]["with"]["attempts"] == "30"
-    assert gate_steps[0]["with"]["retry-delay-seconds"] == "60"
+    assert gate_steps[0]["with"]["attempts"] == "180"
+    assert gate_steps[0]["with"]["retry-delay-seconds"] == "10"
     assert '"runner-id"' not in rendered
     assert "python scripts/validate_author_review.py" not in rendered
     assert "python scripts/validate_runtime_lifecycle_evidence.py" not in rendered
@@ -636,3 +638,13 @@ def test_full_runner_includes_buildx_for_clean_local_runner_supply() -> None:
 
     assert "docker-buildx" in full["system_packages"]
     assert "    docker-buildx \\\n" in dockerfile
+
+
+def test_main_promotes_only_a_verified_attested_digest_never_a_tag_and_builds_on_any_doubt() -> None:
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[2] / ".github/workflows/validation-runner-supply.yaml").read_text(encoding="utf-8")
+    block = text[text.index("WC-233 N02") : text.index('echo "hit=false"')]
+    assert "gh attestation verify" in block and "refs/heads/main" in block
+    assert "^sha256:[0-9a-f]{64}$" in block, "the promoted subject is a digest"
+    assert block.index("gh attestation verify") < block.index("imagetools create"), "verify before the tag is written"

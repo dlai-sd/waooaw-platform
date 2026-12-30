@@ -442,6 +442,21 @@ at qualification. Nothing is PASS without exact-head evidence.
 | WC233-R038 | S06 release qualification optimisation: qualification scope evaluated before any validation runner is resolved or pulled; the 378 s Azure lane profiled with its internal bottlenecks named; redundant execution and set-up removed and contention and parallelism evaluated from measurement; independently qualified immutable component evidence plus exact-seven release composition verification; before and after critical path, compute and reliability reported; no narrowing of `main` qualification before V7 ratification |
 | WC233-R039 | S09 process migration and AI-agent continuity (Founder mandate): one canonical PR preparation entry point, one authoritative validation and evidence policy, generated exact-head-bound PR content, updated and consistent instructions across the inventoried surfaces, superseded paths removed or deprecated, automated enforcement against stale evidence, unsupported preparation paths, candidate identity mismatch and instruction drift, and a fresh-session qualification exercise that prepares a representative PR from repository instructions alone |
 
+## 12. Closure status (30 December 2026, intermediate checkpoint, draft PR #772)
+
+Scope is frozen at the 39 requirements and the authorised verifier exception (D9). Status by requirement, with the evidence file:
+
+| State | Requirements | Evidence |
+|---|---|---|
+| Implemented and qualified locally in Docker; hosted proven where stated | R001 baseline harness, R002 and R012 staged evidence reuse and identity admission, R004, R014, R015, R018, R023 key-level impact and selection (hosted: settings 39 s, state 61 s), R007 runner-aware CPU (hosted: .NET job 314 s against 409 to 421 s), R033 and R034 boundary and interface protection, R008 deployment assessment, R031 D5 audit | `impact-classification-results.md`, `wp1-evidence-reuse.md`, `bp-test-profile.md`, `d5-evidence-audit.md`, `deployment-assessment.md`, `representative-benchmarks.md` |
+| Implemented, qualified locally, hosted proof only after merge on `main` | R005, R006, R017, R022 fingerprints, verified carry-forward, release admission, the verifier exception (D9); runner promotion by attested digest (N02, `validation-runner-supply.yaml`) | `test_wc233_*carry*`, `test_wc233_component_fingerprint.py`, `test_runner_supply.py`; the closing `main` run and the Demo qualification through `deploy.yaml` |
+| Done, one obligation open | R039 process migration (authoritative process, drift tests, inventory, retirement ledger; the fresh-session exercise remains), R009 and R024 and R025 (same), R026 CodeQL configuration | `instruction-inventory.md`, `test_wc233_instruction_drift.py` |
+| Decision package delivered, nothing enabled | V7 and V10 as separately ratifiable amendments; R012, R013, R019 hosted-evidence reuse (WC-141 requirements by reference) | `decision-package-v7-v10.md` |
+| Deferred with justification (technical debt, not WC-233 scope) | Compile-once, test sharding and deeper CodeQL optimisation (not the critical path after the CPU change); hosted admission without runner supply (measured start 88 s, saving under 30 s warm); one-plan consolidation of Code Quality into CI (renames required checks, which cannot be inspected until D2 is answered; the duplicated plan and supply cost about 40 s of parallel compute, not wall clock); S10 local lint rules, optional CodeQL diagnostic gate and evidence schema (R027 to R030 remainder) | `critical-path-evaluation.md` section 7, `instruction-inventory.md` section 5 |
+| After the Founder's merge | R016, R035, R036 `main` manifest, exact-seven validity and Demo deployment through `deploy.yaml`; R037 benchmark sample (the contract's 10 observations per shape cannot be produced without artificial pull requests; n is 1 to 2 now and the harness collects more from ordinary pull requests); R038 Azure lane timings from the `main` run | Closing runs |
+
+WC-141 and WC-177 status rows are reconciled in their own contracts (this pull request). D2 outputs are still outstanding.
+
 ## AI-Native Conformance
 
 **Touches a customer touchpoint or an agent skill:** NO

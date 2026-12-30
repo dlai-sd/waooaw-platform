@@ -274,7 +274,7 @@ whole Work Contract is complete).
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |
 | WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 (IN PROGRESS: ledger rows open) |
 | WC-178 | Demo Live Journey Defects Found By Synthetic Customers | OPEN | #666, #665 (IN PROGRESS: ledger rows open) |
-| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | GROOMED AND VERIFIED LOCALLY, AWAITING FOUNDER REVIEW | #664, #662, #661, #660 (IN PROGRESS: ledger rows open) |
+| WC-177 | Deployment Time Reduction, Phase 4: A Database Update Path And Faster Application Stages | IMPLEMENTED ON MAIN (pull requests #661, #662, #664, #666 merged) | #664, #662, #661, #660 (IN PROGRESS: ledger rows open) |
 | WC-176 | Registration, Trial, Hire And Customer Pages To Full Extent | GROOMED, AWAITING FOUNDER REVIEW OF SCOPE AND THE SIX FOUNDER DECISIONS | #663, #658 (IN PROGRESS: ledger rows open) |
 | WC-175 | Demo Registration, Trial, Hire And Founder Screen Defects | DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED | #659, #657, #656, #655 (IN PROGRESS: ledger rows open) |
 | WC-174 | Agent Operation: Modes, Calendar And The DMA Journey (Agent Operation Track, Milestone AO-M1) - GROOMED | **GROOMED 2026-11-26 (documents only).** The build is not authorized | #759, #739, #717, #687, #650, #649 (IN PROGRESS: ledger rows open) |

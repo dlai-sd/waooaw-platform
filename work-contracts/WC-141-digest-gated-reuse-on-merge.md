@@ -8,7 +8,7 @@
 | Authoring office | Platform IT Expert (INST-010), under Founder assignment in the current conversation (lightweight record; the Founder may re-assign the number or office) |
 | Initiative | IB-139 (continuation) |
 | Founder assignment | Current conversation: "how/what shall be reused in CI merge job so same pre checks dont run again on ci merge job"; "proceed to scope the digest-gated skipping" |
-| Status | SCOPED - implementation not started. This PR records scope and decisions only |
+| Status | SCOPED - implementation not started. This PR records scope and decisions only. Reconciled by WC-233 on 30 December 2026: the requirements are implemented through the WC-233 D3 package, disabled until the Founder ratifies the V7 amendment; image carry-forward is WC-233 S06. Status moves only when that package is qualified and the amendment is ratified |
 | Baseline | `origin/main` `d2b75e03` (WC-139 merged) |
 | Related contracts | WC-109 evidence envelope (dispositions `exact-candidate-reuse`, `verified-carry-forward`); WC-121 selective validation; WC-138 and WC-139 speed policy; WC-140 deploy-time reduction (no overlap: it changes `environment-deployment.yaml` and readiness scripts, not `ci.yaml`) |
 | Requirement ledger | [WC-141-requirements.yaml](./WC-141-requirements.yaml) |

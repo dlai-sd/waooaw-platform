@@ -1141,9 +1141,9 @@ jobs:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
           # A PR body is bound by scripts/prepare_pr_body.sh after the PR exists, which can take longer than the runner supply.
-          # Poll for up to 30 minutes so the first run reads the bound body instead of failing on a stale placeholder.
-          attempts: "30"
-          retry-delay-seconds: "60"
+          # Poll every 10 seconds, for up to 30 minutes, so the gate passes seconds after the body is bound (WC-233: prepare before opening the PR so it passes on the first look).
+          attempts: "180"
+          retry-delay-seconds: "10"
 
   # ─── Authorization boundary check (C-066) ─────────────────────────────────
   # Every PR may run CI. Authorization to enter main is enforced by the
