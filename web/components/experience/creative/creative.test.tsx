@@ -1,9 +1,11 @@
-// covers S09 P03-A02-02, M04-A13-02, ADD-14; S10 ADD-11, ADD-12, ADD-36, M04-A08-01, R06-03, M04-A14-01
+// covers S01 M01-09 (approving does not publish); S09 P03-A02-02, M04-A13-02, M04-A13-03, M04-A13-04, BP04-02, BP04-03, BP04-04, BP04-05, BP04-10-b, ADD-14; S10 ADD-11, ADD-12, ADD-36, M04-A08-01, M04-A09-01, M04-A09-02, M04-A09-03, M04-A09-04, R06-03, M04-A14-01, M04-A14-02, P03-A01-02, P03-A01-03, R06-01, J06-04
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ItemView } from '@/lib/agent-operation';
 import type { RealWorkArtifactItem } from '@/lib/api/real-work-types';
 import { creativeCopy } from '@/lib/experience/creative/copy';
 import { postFacts } from '@/lib/experience/creative/model';
 import { ArtifactView } from './ArtifactView';
+import { CampaignBrief } from './CreativeWorkspace';
 import { DecisionPanel } from './DecisionPanel';
 
 const { copy } = creativeCopy('en');
@@ -98,5 +100,52 @@ describe('DecisionPanel', () => {
       kind: 'ACCEPT_ARTIFACT_VERSION',
       artifactDigest: digest,
     });
+  });
+});
+
+describe('review surfaces', () => {
+  it('shows the actual caption, the AI-made flag and where the facts came from (BP04-10-b, M04-A13-04)', () => {
+    const item = make(
+      {},
+      { media: [{ assetRef: 'asset-1', aiGenerated: true }], evidence: [{ id: 'ev-7', provenance: 'OBSERVED' }] }
+    );
+    render(<ArtifactView caption="Fresh bread at 7am" chain={[item]} copy={copy} item={item} />);
+    expect(screen.getByText('Fresh bread at 7am')).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(copy.aiMade))).toBeInTheDocument();
+    expect(screen.getByText(copy.provenance)).toBeInTheDocument();
+    expect(screen.getByText('ev-7').tagName).toBe('BDI');
+    expect(screen.getByText('ev-7').closest('li')).toHaveTextContent('ev-7 · observed');
+  });
+
+  it('shows the recorded scope: this item, this version, the channel, the account and the timing (M04-A09-01..04)', () => {
+    const scope = { platform: 'FACEBOOK', accountId: 'page-1', windowStart: '2026-12-10', windowEnd: '2026-12-11' };
+    panel(make({ approval, scopeConfirmation: { ...approval, kind: 'SCOPE_CONFIRMATION', scope } as never }));
+    expect(screen.getByText(new RegExp(`${copy.scopeItem}; ${copy.scopeDigest}`))).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`${copy.scopeChannel}: FACEBOOK · ${copy.scopeAccount}: page-1`))
+    ).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`${copy.scopeTiming}: 2026-12-10 – 2026-12-11`))).toBeInTheDocument();
+    expect(screen.getByText(digest.slice(0, 12), { selector: 'code' })).toBeInTheDocument();
+  });
+
+  it('says plainly that an execution failed (M04-A14-02)', () => {
+    panel(make({ approval, scopeConfirmation: approval, executable: true }), { kind: 'FAILED', reason: 'E' } as never);
+    expect(screen.getByText(copy.claimFailed)).toBeInTheDocument();
+  });
+
+  it('draws the brief direction: theme, palette, narrative, tone and objective, and not set where the brief has none (BP04-02..05)', () => {
+    const brief = {
+      itemId: 'b1',
+      kind: 'CAMPAIGN_BRIEF',
+      title: 'Spring',
+      state: 'APPROVED',
+      payload: { theme: 'Spring', palette: ['#fff', '#000'], narrative: 'Fresh start', tone: 'Warm' },
+    } as unknown as ItemView;
+    render(<CampaignBrief brief={brief} copy={copy} />);
+    const row = (label: string) => screen.getByText(label).closest('div') as HTMLElement;
+    expect(row(copy.palette)).toHaveTextContent('#fff, #000');
+    expect(row(copy.narrative)).toHaveTextContent('Fresh start');
+    expect(row(copy.tone)).toHaveTextContent('Warm');
+    expect(row(copy.objective)).toHaveTextContent(copy.notSet);
   });
 });

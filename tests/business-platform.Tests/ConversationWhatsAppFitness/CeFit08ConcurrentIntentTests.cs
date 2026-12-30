@@ -5,6 +5,7 @@ namespace Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness;
 
 public sealed class CeFit08ConcurrentIntentTests
 {
+    // covers J10-04, P05-A05-03: concurrent web and WhatsApp intents commit one contribution and replay its outcome
     [Fact]
     public async Task ConcurrentWebAndWhatsAppIntent_CommitsOnce_ReplaysPriorOutcome_AndRejectsDivergentReuse()
     {

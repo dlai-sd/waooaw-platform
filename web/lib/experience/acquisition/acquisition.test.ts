@@ -1,6 +1,6 @@
 // covers S03 M02-A01-01, M03-A01-01, P02-A01-01, D03-01, J01-01, ADD-01;
 // S08 M02-A11-01, M02-A11-02, M03-A02-01, M03-A03-01, M03-A04-01, M03-A05-01, M03-A06-01, M03-A07-01, M03-A07-03, M03-A08-01, M03-A08-02,
-// P02-A04-01..03, P02-A05-02..04, D05-01..03, R02-01, ADD-04..08
+// P02-A04-01..03, P02-A04-03, M03-A05-02, P02-A05-02..04, D05-01..03, R02-01, ADD-04..08
 import type { CardPackage } from '@/lib/native-conversation/packages';
 import { parsePackageFit } from '@/lib/native-conversation/package-fit';
 import { readProfile } from '@/lib/native-conversation/panels';
@@ -84,6 +84,21 @@ describe('profile (S08)', () => {
     const view = profileView(readProfile(profileDeclaration()), null);
     expect(view.state).toBe('READY');
     expect(view.dimensions).toHaveLength(2);
+  });
+
+  it('maturity is the declaration range and does not move with how many facts or mentions are listed (P02-A04-03)', () => {
+    type Mutable = { data: { dimensions: { signals: unknown[] }[] } };
+    const noEvidence = profileDeclaration() as unknown as Mutable;
+    noEvidence.data.dimensions[0].signals = [];
+    const crowded = profileDeclaration() as unknown as Mutable;
+    crowded.data.dimensions[0].signals = Array.from({ length: 12 }, (_, index) => ({
+      signalId: `s${index}`,
+      label: 'Mention',
+      readText: 'Mentioned again',
+    }));
+    expect(profileView(readProfile(crowded as never), null).maturity).toEqual(
+      profileView(readProfile(noEvidence as never), null).maturity
+    );
   });
 
   it('binds a chosen dimension to the declaration version (M03-A04-01)', () => {

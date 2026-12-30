@@ -29,26 +29,42 @@ function Facts({ hire, billing }: { hire: BillingHire; billing: HireBilling }) {
       </div>
       <div>
         <dt>Price</dt>
-        <dd>{plan ? `${rupees(plan.priceInclGstPaise)} a month, GST included` : 'Not available'}</dd>
+        <dd>
+          {plan ? (
+            <>
+              <bdi>{rupees(plan.priceInclGstPaise)}</bdi> a month, GST included
+            </>
+          ) : (
+            'Not available'
+          )}
+        </dd>
       </div>
       <div>
         <dt>This period</dt>
         <dd>
-          {billing.periodStart ? `${longDate(billing.periodStart)} to ${longDate(billing.periodEnd)}` : 'Not started'}
+          {billing.periodStart ? (
+            <bdi>{`${longDate(billing.periodStart)} to ${longDate(billing.periodEnd)}`}</bdi>
+          ) : (
+            'Not started'
+          )}
         </dd>
       </div>
       <div>
         <dt>Next renewal</dt>
-        <dd>{billing.nextRenewalAt ? longDate(billing.nextRenewalAt) : 'None: this Hire is ending'}</dd>
+        <dd>{billing.nextRenewalAt ? <bdi>{longDate(billing.nextRenewalAt)}</bdi> : 'None: this Hire is ending'}</dd>
       </div>
       <div>
         <dt>Paid this period</dt>
-        <dd>{rupees(billing.feePaidPaise ?? 0)}</dd>
+        <dd>
+          <bdi>{rupees(billing.feePaidPaise ?? 0)}</bdi>
+        </dd>
       </div>
       {billing.creditAvailablePaise ? (
         <div>
           <dt>Credit for your next invoice</dt>
-          <dd>{rupees(billing.creditAvailablePaise)}</dd>
+          <dd>
+            <bdi>{rupees(billing.creditAvailablePaise)}</bdi>
+          </dd>
         </div>
       ) : null}
       {allowance ? (

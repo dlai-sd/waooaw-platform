@@ -19,7 +19,11 @@ function Entry({ copy, entry, locale }: { copy: AcquisitionCopy; entry: FitEntry
         </p>
       ) : null}
       {entry.priceInclGstPaise !== null ? (
-        <p>{fillCopy(copy.fitPrice, { price: formatPrice(entry.priceInclGstPaise, locale) })}</p>
+        <p>
+          {copy.fitPrice.split('{price}')[0]}
+          <bdi>{formatPrice(entry.priceInclGstPaise, locale)}</bdi>
+          {copy.fitPrice.split('{price}')[1]}
+        </p>
       ) : null}
     </div>
   );

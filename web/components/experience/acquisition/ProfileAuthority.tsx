@@ -6,6 +6,7 @@
 import { fillCopy } from '@/lib/native-conversation/copy';
 import type { AcquisitionCopy } from '@/lib/experience/acquisition/copy';
 import { profileSubject, type ProfileView } from '@/lib/experience/acquisition/profile';
+import type { GoalsData } from '@/lib/native-conversation/panels';
 import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 import './acquisition.css';
 
@@ -19,6 +20,7 @@ export function ProfileAuthority({
   pointedId,
   onPoint,
   onSubject,
+  goals,
 }: {
   copy: AcquisitionCopy;
   view: ProfileView;
@@ -28,6 +30,8 @@ export function ProfileAuthority({
   onPoint: (targetId: string, label: string) => void;
   // The chosen dimension as a versioned subject reference (context only, never a skill).
   onSubject?: (subject: { subjectId: string; subjectVersion: string }) => void;
+  // The goals declaration as read by readGoals; absent hides the goals and opportunities blocks, null says none are declared.
+  goals?: GoalsData | null;
 }) {
   const { maturity } = view;
   return (
@@ -109,6 +113,29 @@ export function ProfileAuthority({
           ) : null}
           {view.question ? <p>{fillCopy(copy.limitsQuestion, { question: view.question })}</p> : null}
         </section>
+      ) : null}
+      {goals !== undefined ? (
+        <>
+          <section aria-label={copy.goalsTitle} className="xa-block">
+            <h3>{copy.goalsTitle}</h3>
+            {goals?.goals.length ? (
+              <ul>
+                {goals.goals.map((goal) => (
+                  <li key={goal.goalId}>
+                    {goal.text}
+                    {goal.by ? ` · ${goal.by}` : ''}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <output>{copy.goalsNone}</output>
+            )}
+          </section>
+          <section aria-label={copy.opportunitiesTitle} className="xa-block">
+            <h3>{copy.opportunitiesTitle}</h3>
+            <output>{copy.opportunitiesNone}</output>
+          </section>
+        </>
       ) : null}
       <p className="xa-note">{copy.profileStandsAlone}</p>
     </section>

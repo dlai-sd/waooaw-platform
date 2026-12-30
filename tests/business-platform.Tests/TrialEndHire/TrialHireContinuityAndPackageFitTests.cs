@@ -109,6 +109,8 @@ public sealed class TrialHireContinuityAndPackageFitTests
     }
 
     [Fact]
+    // covers S04 early-hire continuity M06-A15-01: the carried references and pieces of the trial reach the hire
+    // covers M02-A05-02, R01-02, R01-03, J03-03, J04-03
     public async Task S04_a_trial_hire_returns_the_link_and_the_carried_references_with_provenance()
     {
         var (service, _, _, _) = Rig();

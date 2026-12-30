@@ -1,6 +1,8 @@
-// covers S11 M05-A01-01..03, M05-A02-01, M05-A03-01/02, M05-A04-01..04, M05-A05-01, M05-A13-01/02, AR-07-01/02, P04-A01-01..03,
+// covers S13 M05-A12-02, J09-06; S11 M05-A01-01..03, M05-A02-01, M05-A03-01/02, M05-A04-01..04, M05-A05-01, M05-A13-01/02, AR-07-01/02, P04-A01-01..03,
 // J07-01..04, R07-01..03, ADD-18, ADD-19, ADD-20; S12 M05-A06-01..03, M05-A07-01/02, M05-A08-01..03, M05-A09-01/02, M05-A10-01/02,
 // M05-A14-01..03, AR-08-01/02, P04-A02-01..03, P04-A03-01..03, J08-01..04, R08-01..04, ADD-15, ADD-16, ADD-17
+// covers S11 (explicit) M05-A01-02, M05-A03-02, M05-A04-04, P04-A01-02, P04-A01-03, J07-02, R07-02
+// covers S12 (explicit) M05-A06-02, M05-A06-03, M05-A07-02, M05-A08-02, M05-A08-03, M05-A09-02, M05-A14-03, P04-A03-03
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { experienceCopy } from '@/lib/experience/copy';
 import { comparability, ledgerRouteState, lessonsFromExport, metricView } from '@/lib/experience/learning/model';
@@ -206,5 +208,64 @@ describe('learning ledger', () => {
     await waitFor(() => expect(screen.getByText('The lesson text is erased.')).toBeInTheDocument());
     expect(calls).toContain('POST /api/relationships/r1/learning-ledger/lessons/l1/erasure');
     expect(screen.getByText(/does not delete the relationship/)).toBeInTheDocument();
+  });
+});
+
+describe('S12 evidence honesty', () => {
+  it('shows each figure with its period, unit and source and makes no causal, ROI or attribution claim of its own (M05-A14-02, AR-08-02, P04-A02-02, P04-A02-03, J08-03)', () => {
+    const week = { periodStart: '2026-11-01T00:00:00Z', periodEnd: '2026-11-08T00:00:00Z' };
+    const { container } = render(
+      <MetricEvidenceList
+        compare={[['a', 'b']]}
+        metrics={[
+          {
+            metricId: 'a',
+            label: 'Bookings',
+            role: 'OBSERVED_OUTCOME',
+            value: 12,
+            unit: 'count',
+            source: 'booking-log',
+            ...week,
+          },
+          {
+            metricId: 'b',
+            label: 'Share credited',
+            role: 'ATTRIBUTION',
+            value: 40,
+            unit: 'percent',
+            source: 'model',
+            ...week,
+          },
+        ]}
+      />
+    );
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('booking-log')).toBeInTheDocument();
+    expect(screen.getAllByText('2026-11-01T00:00:00Z – 2026-11-08T00:00:00Z', { selector: 'dd' })).toHaveLength(2);
+    expect(screen.getByText(/do not prove cause/)).toBeInTheDocument();
+    expect(screen.getByText(/Attribution uncertainty not reported/)).toBeInTheDocument();
+    expect(screen.getByText(/Not comparable: the units differ/)).toBeInTheDocument();
+    expect(container.textContent ?? '').not.toMatch(/\b(lift|ROI|caused|because of)\b/i);
+  });
+
+  it('keeps the earlier figure beside the corrected one and offers the export (M05-A10-02, R08-04)', async () => {
+    global.fetch = jest.fn(async (url: string) =>
+      String(url).endsWith('/learning-corrections')
+        ? reply(
+            {
+              items: [{ metric: 'Bookings', unit: 'count', was: 10, now: 8, reason: 'Duplicates removed', told: true }],
+            },
+            200
+          )
+        : String(url).endsWith('/learning-ledger/export')
+          ? reply({ lessons: [] }, 200)
+          : reply({}, 404)
+    ) as unknown as typeof fetch;
+    render(<LearningLedgerPanel relationshipId="r1" />);
+    expect(await screen.findByText(/Bookings \(count\): 10 → 8\. Duplicates removed/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Download everything learned' })).toHaveAttribute(
+      'href',
+      '/api/relationships/r1/learning-ledger/export'
+    );
   });
 });

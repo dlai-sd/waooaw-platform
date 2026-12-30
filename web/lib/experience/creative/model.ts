@@ -148,11 +148,22 @@ export function groupForView(
 // The artifact behind a calendar record, matched only on a reference the record itself carries; never guessed.
 export function artifactFor(item: ItemView, items: readonly RealWorkArtifactItem[]): RealWorkArtifactItem | null {
   const refs = [item.sourceRef, text(record(item.payload).artifactId), text(record(item.payload).proposalId)];
-  return (
+  let current =
     items
       .filter((entry) => refs.includes(entry.artifact.artifactId))
-      .sort((left, right) => right.artifact.version - left.artifact.version)[0] ?? null
-  );
+      .sort((left, right) => right.artifact.version - left.artifact.version)[0] ?? null;
+  // A reference to a version that has been replaced leads to the version that replaced it, so the calendar and the review
+  // agree; a successor that has not replaced it yet is not shown in its place.
+  const seen = new Set<string>();
+  while (current && current.artifact.status === 'SUPERSEDED' && !seen.has(current.artifact.artifactId)) {
+    seen.add(current.artifact.artifactId);
+    const successor: RealWorkArtifactItem | undefined = items.find(
+      (entry) => entry.artifact.supersedesArtifactId === current?.artifact.artifactId
+    );
+    if (!successor) break;
+    current = successor;
+  }
+  return current;
 }
 
 // The versions of one artifact, newest first, joined by the supersedes link. A prior version stays readable (M04-A07-01).

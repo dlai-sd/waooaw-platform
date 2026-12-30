@@ -38,6 +38,7 @@ const english = {
   emptyOutcome: 'Nothing to show yet.',
   loadingOutcome: 'Loading the outcome…',
   retry: 'Try again',
+  localeFallbackNotice: 'This page is shown in English. A translation is not available yet.',
   unavailableOutput: 'This item cannot be shown here yet.',
   unavailableOutputKind: 'Kind',
   openRelationship: 'Back to your professional',

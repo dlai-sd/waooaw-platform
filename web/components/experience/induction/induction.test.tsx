@@ -1,5 +1,7 @@
-// covers S07 BP05-01, BP05-02, BP05-03, BP05-04, BP05-08, D07-03..07, J02-01, J02-04, J02-05, R04-03, ADD-02, ADD-03, ADD-31, M02-A02-02;
-// S04 D06-01..04, M02-A06-01, J03-05, P02-A03-01, P02-A03-02, P02-A03-04, AR-02-02, ADD-39, ADD-40
+// covers S07 BP05-01, BP05-02, BP05-03, BP05-04, BP05-08, D07-03..07, D07-04, D07-06, J02-01, J02-04, J02-05, R04-03, M02-A04-03, AR-05-02, ADD-02, ADD-03, ADD-31, M02-A02-02;
+// S01 BP03-02; S15 M02-A08-03, M07-A10-01, M07-A10-02, M07-A10-03, M07-A11-02
+// S04 D06-01..04, M02-A06-01, J03-05, P02-A02-02, P02-A03-01, P02-A03-02, P02-A03-04, AR-02-02, ADD-39, ADD-40
+// covers S14 (explicit) M06-A02-01, M06-A02-02, M06-A05-01, M06-A05-02, M06-A06-02, P05-A01-04
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { currentPointTarget, setPointTarget } from '@/lib/conversation-events';
 import { experienceCopy } from '@/lib/experience/copy';
@@ -143,6 +145,7 @@ describe('InductionStage', () => {
     );
     const status = screen.getByRole('status', { name: copy.statusRegion });
     expect(status).toHaveTextContent(copy.statusEnlightenment);
+    expect(status).toHaveTextContent(copy.statusGracefulFit);
     expect(status).toHaveTextContent(copy.statusCelebration);
     const reloaded = render(
       <InductionStage

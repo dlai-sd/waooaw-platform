@@ -173,6 +173,7 @@ def refused_then_recovered(monkeypatch: pytest.MonkeyPatch, authority: Any, capa
         pytest.param("malformed", id="authority-data-malformed"),
     ],
 )
+# covers R01-I05-01-a, R01-I05-02: a capability without granted authority is never dispatched and never substituted
 def test_a_non_anchor_capability_without_granted_authority_is_refused_never_dispatched_and_the_planner_recovers(
     monkeypatch: pytest.MonkeyPatch, authority: Any
 ) -> None:

@@ -32,6 +32,7 @@ export function RelationshipShell({
   relationshipId,
   status = 'ready',
   stopped = false,
+  translated = true,
 }: {
   activeSessionIds?: string[];
   // Omitted when the application layout already mounts the persistent conversation dock.
@@ -43,6 +44,8 @@ export function RelationshipShell({
   relationshipId: string;
   status?: OutcomeStatus;
   stopped?: boolean;
+  // False when the customer's language has no authored copy yet: the English fallback is then stated, never passed off as translated.
+  translated?: boolean;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -84,6 +87,11 @@ export function RelationshipShell({
         <a href="#xp-outcome">{copy.skipToOutcome}</a>
         <a href="#xp-rights">{copy.skipToRights}</a>
       </nav>
+      {translated ? null : (
+        <p className="xp-notice" data-testid="xp-fallback" role="status">
+          {copy.localeFallbackNotice}
+        </p>
+      )}
       {message && status !== 'ready' ? (
         <p className="xp-notice" data-testid="xp-notice" role={status === 'loading' ? 'status' : 'alert'}>
           <span aria-hidden="true">●</span> {copy[message]}

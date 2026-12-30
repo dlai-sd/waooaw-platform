@@ -1,4 +1,4 @@
-// covers S03 M02-A01-01, M03-A01-01, J01-01, J01-02, P02-A01-01, ADD-01; S08 M03-A02-01, M03-A04-01, M03-A08-02, D05-01..03, ADD-04..08
+// covers S03 M02-A01-01, M03-A01-01, J01-01, J01-02, P02-A01-01, P02-A01-02 (a rated dimension shows the evidence behind it), ADD-01; S08 M03-A02-01, M03-A04-01, M03-A08-02, D05-01..03, ADD-04..08; S13 CSA-A06-01, CSA-A06-03
 import { fireEvent, render, screen } from '@testing-library/react';
 import { acquisitionCopy } from '@/lib/experience/acquisition/copy';
 import type { FitView } from '@/lib/experience/acquisition/fit';
@@ -59,6 +59,7 @@ describe('ProfileAuthority', () => {
     expect(screen.getByText(copy.completenessNote)).toBeInTheDocument();
     expect(screen.getByText(/Between 1 and 3 on a scale of 5/)).toBeInTheDocument();
     expect(screen.getByText(copy.dimensionUncertain)).toBeInTheDocument();
+    expect(screen.getByText('Listing found')).toBeInTheDocument();
     expect(screen.getByText(copy.profileStandsAlone)).toBeInTheDocument();
     expect(screen.queryByText(/price|₹|quote/i)).toBeNull();
   });

@@ -1,3 +1,4 @@
+// covers P06-01 (the request in flight is not shown as a confirmed stop)
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { announceStopped } from '@/lib/relationship-stopped';
 import { EmergencyStop } from './EmergencyStop';

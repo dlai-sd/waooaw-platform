@@ -104,6 +104,7 @@ describe('pre-hire checkout boundary', () => {
     global.fetch = originalFetch;
   });
 
+  // covers J04-02
   it('rejects Hire checkout without explicit Employment Contract acceptance', async () => {
     global.fetch = jest.fn();
     const { POST } = await import('./route');

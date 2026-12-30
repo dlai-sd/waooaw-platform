@@ -1,5 +1,6 @@
-// covers S04 M02-A05-01..04, M02-A06-01..02, D03-02..05, D06-01..04, R01-01..04, P02-A02-01..04, P02-A03-01..04, AR-02-01, AR-02-02, ADD-39, ADD-40;
-// S07 M02-A02-02, M02-A03-01, M02-A04-02..03, D07-02..07, BP05-01..08, R04-01..03, J02-01..05, AR-04, AR-05, ADD-02, ADD-03
+// covers S04 M02-A05-01..04, M02-A05-02, M02-A06-01..02, M03-A06-02, D03-02..05, D03-03, D03-04, D03-05, D06-01..04, R01-01..04, R01-02, R01-03, J03-03, J03-04, P02-A02-01..04, P02-A02-03, P02-A02-04, P02-A03-01..04, AR-02-01, AR-02-02, ADD-39, ADD-40;
+// S07 M02-A02-02, M02-A03-01, M02-A04-02..03, AR-04-01, AR-04-02, R04-02, D07-02..07, D07-06, BP05-01..08, BP05-05, BP05-07, AR-05-01, R04-01..03, J02-01..05, AR-04, AR-05, ADD-02, ADD-03
+// covers S14 (explicit) M06-A02-01, M06-A02-02, M06-A05-01, M06-A05-02, M06-A06-02, P05-A01-04, AR-09-03, J10-03, R05-01
 import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 import { parseContinuity } from '@/lib/native-conversation/continuity';
 import { inductionCopy } from './copy';
@@ -118,6 +119,15 @@ describe('jigsaw facts (S07)', () => {
     expect(currentMode({ selected: tile('ask'), pending: false, accepted: [] })).toBe('clarifying');
     expect(currentMode({ selected: tile('seen'), pending: true, accepted: [] })).toBe('processing');
     expect(currentMode({ selected: null, pending: false, accepted: [] })).toBe('idle');
+  });
+});
+
+describe('clarification (S07)', () => {
+  it('a clarification leaves the tile open and celebrates nothing (AR-04-01, AR-04-02, R04-02)', () => {
+    const groups = tileGroups(readPuzzle(puzzle('0001', 'ASKING')) as NonNullable<ReturnType<typeof readPuzzle>>);
+    expect(groups[0].tiles[0]).toMatchObject({ kind: 'ask', done: false });
+    expect(groups[0].done).toBe(0);
+    expect(acceptedModes({ seq: 1, recent: { landed: [], found: [], completed: [] }, becameDone: false })).toEqual([]);
   });
 });
 

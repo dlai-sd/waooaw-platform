@@ -76,6 +76,7 @@ public sealed class CustomerChannelApprovalStepUpTests
     [InlineData("other-provider")]
     [InlineData("stale-strong")]
     [InlineData("acr-without-method")]
+    // covers M06-A10-02, M06-A10-01: a channel approval needs a fresh strong sign-in by the current owner; every other assurance is refused
     public void EverythingElseIsRefused(string change)
     {
         var owner = change != "google-not-owner";

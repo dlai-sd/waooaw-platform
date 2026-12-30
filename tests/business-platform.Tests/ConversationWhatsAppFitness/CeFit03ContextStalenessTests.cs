@@ -5,6 +5,7 @@ namespace Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness;
 
 public sealed class CeFit03ContextStalenessTests
 {
+    // covers M06-A03-02, P05-A01-02, M04-A11-02, R01-I03-02-b: a stale context is refused before execution, so nothing is mutated or approved
     [Fact]
     public async Task SourceVersionChange_MarksAffectedContextStaleBeforeExecution_AndPreventsCurrentPresentation()
     {

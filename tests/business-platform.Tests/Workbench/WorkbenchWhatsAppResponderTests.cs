@@ -61,6 +61,37 @@ public sealed class WorkbenchWhatsAppResponderTests
         Assert.DoesNotContain("<", text);
     }
 
+    // covers M03-A11-01: the WhatsApp and web views of one relationship carry the same blocks at the same versions
+    [Fact]
+    public async Task TheWhatsAppAndWebViewsCarryTheSameBlocksAtTheSameVersions()
+    {
+        var harness = await WorkbenchHarness.CreateAsync();
+        var context = await harness.Projection.NarrowAsync(
+            harness.Context(),
+            CancellationToken.None
+        );
+
+        var web = await harness.Projection.BuildAsync(
+            context,
+            ChannelCapabilities.Default,
+            CancellationToken.None
+        );
+        var whatsApp = await harness.Projection.BuildAsync(
+            context,
+            ChannelCapabilities.Default with
+            {
+                Channel = "WHATSAPP",
+            },
+            CancellationToken.None
+        );
+
+        var shared = web
+            .Blocks.Join(whatsApp.Blocks, left => left.Id, right => right.Id, (l, r) => (l, r))
+            .ToList();
+        Assert.NotEmpty(shared);
+        Assert.All(shared, pair => Assert.Equal(pair.l.Version, pair.r.Version));
+    }
+
     [Fact]
     public async Task RenderProgress_ForARelationshipThatDoesNotExist_ReturnsNullInsteadOfThrowing()
     {

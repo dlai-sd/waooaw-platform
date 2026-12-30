@@ -1,5 +1,6 @@
-// covers S05 M02-A10-01, M02-A10-02, M04-A01-02, R03-01, R01-I01-01, R01-I02-01-a/b, R01-I03-01, R01-I03-02-a/b, R01-I04-01, R01-I04-02-a/b,
+// covers S05 M02-A10-01, M02-A10-02, M02-A11-03, M02-A11-04, M02-A11-05, M04-A01-02, R03-01, R01-I01-01, R01-I02-01-a/b, R01-I03-01, R01-I03-02-a/b, R01-I04-01, R01-I04-02-a/b,
 // J05-04, CSA-A09-03, COMP-13, ADD-10; S06 P05-A04-01..03, M02-A09-01-a/b, COMP-14, COMP-15, ADD-36
+// covers S05 (explicit) J05-01, R01-I03-02-b; S14 M06-A03-01
 import { composerCopy as copy } from './composer-copy';
 import {
   appendHistory,
@@ -111,6 +112,39 @@ describe('sendIntent', () => {
     const second = script({ kind: 'ACCEPTED', operationId: 'op', replayed: true });
     await sendIntent({ relationshipId: rel, attempt, contextSource: ctx, contextVersion: 'v2', submit: second.submit });
     expect(second.seen[0].idempotencyKey).toBe(first.seen[0].idempotencyKey);
+  });
+
+  it('a failed contribution keeps its subject and locale and is retried under the same key; a replay is one contribution (M02-A11-03, M02-A11-04, M02-A11-05)', async () => {
+    const attempt = newAttempt('Our hours changed');
+    const subject = { subjectId: 'tile-3', subjectVersion: '4', contextKey: 'INDUCTION' };
+    const first = script({ kind: 'UNAVAILABLE', retryable: true });
+    const failure = await sendIntent({
+      relationshipId: rel,
+      attempt,
+      contextSource: ctx,
+      subject,
+      locale: 'hi',
+      submit: first.submit,
+    });
+    expect(failure).toMatchObject({ kind: 'FAILED', retryable: true });
+    expect(attempt.text).toBe('Our hours changed');
+    const second = script({ kind: 'ACCEPTED', operationId: 'op', replayed: true });
+    const retried = await sendIntent({
+      relationshipId: rel,
+      attempt,
+      contextSource: ctx,
+      subject,
+      locale: 'hi',
+      submit: second.submit,
+    });
+    expect(retried).toMatchObject({ kind: 'ACCEPTED', replayed: true });
+    expect(second.seen[0]).toMatchObject({
+      idempotencyKey: first.seen[0].idempotencyKey,
+      subject: { subjectId: 'tile-3', subjectVersion: '4' },
+      locale: 'hi',
+      text: 'Our hours changed',
+    });
+    expect(first.seen[0].locale).toBe('hi');
   });
 
   it('does not send when no context can be read, and keeps the failure retryable', async () => {

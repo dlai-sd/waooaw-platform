@@ -181,6 +181,7 @@ public sealed class Wc232S05MultiSkillDemonstrationTests
             CancellationToken.None
         );
 
+    // covers J05-01 (server half): a contribution naming no skill is resolved to one accepted skill by the server
     [Fact]
     public async Task SeveralAcceptedSkillsAndNoCustomerSelectionProduceOneServerResolvedPinThatTheMandateAndGatewayReceive()
     {
@@ -202,6 +203,7 @@ public sealed class Wc232S05MultiSkillDemonstrationTests
         Assert.Equal("SKILL_REVIEW", stored.SkillId);
     }
 
+    // covers R01-I04-02-b: a replayed contribution starts no second piece of work
     [Fact]
     public async Task ReplayReusesTheOriginalSkillEvenWhenTheRouterWouldNowChooseAnother()
     {
@@ -216,6 +218,7 @@ public sealed class Wc232S05MultiSkillDemonstrationTests
         Assert.Equal("SKILL_ENQUIRY", Assert.Single(rig.Resolver.SkillIds));
     }
 
+    // covers R01-I01-03, R01-I02-02, R01-I05-02: a capability outside the accepted set starts no work and never falls back to it
     [Fact]
     public async Task ARouterChoiceOutsideTheAcceptedSetStartsNoWork()
     {
@@ -226,6 +229,22 @@ public sealed class Wc232S05MultiSkillDemonstrationTests
         Assert.IsNotType<AcceptedResult>(result);
         Assert.Equal(0, rig.Gateway.StartCount);
         Assert.Empty(rig.Resolver.SkillIds);
+    }
+
+    // covers R01-I01-02-a, R01-I01-02-b, R01-I01-02-c: one contribution is persisted once with its governed evidence record and execution starts once
+    [Fact]
+    public async Task OneContributionIsPersistedOnceWithGovernedEvidenceAndStartsOneExecution()
+    {
+        var rig = await CreateAsync("SKILL_REVIEW", false, Skills);
+
+        var result = await Contribute(rig);
+
+        Assert.IsType<AcceptedResult>(result);
+        await using var db = rig.Context.Conversations.CreateDbContext();
+        var stored = Assert.Single(db.Messages.Where(value => value.Actor == "CUSTOMER").ToList());
+        Assert.NotNull(stored.EvidenceRecordId);
+        Assert.NotEqual(Guid.Empty, stored.EvidenceRecordId!.Value);
+        Assert.Equal(1, rig.Gateway.StartCount);
     }
 
     [Fact]

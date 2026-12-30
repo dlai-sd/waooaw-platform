@@ -6,6 +6,7 @@ namespace Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness;
 
 public sealed class CeFit05RepeatQuestionCorpusTests
 {
+    // covers AR-09-03, J10-03: confirmed facts are never asked for again
     [Fact]
     public async Task ApprovedCorpus_ReportsRepeatedConfirmedFacts_WithoutPromotingInference()
     {

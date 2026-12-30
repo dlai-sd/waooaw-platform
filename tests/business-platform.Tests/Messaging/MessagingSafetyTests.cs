@@ -405,6 +405,7 @@ public sealed class MessagingSafetyTests
     }
 
     [Fact]
+    // covers CSA-A02-03
     public async Task AKillSwitchAnEmergencyStopOrAnUnreadableSwitchStopsDispatch()
     {
         var held = new MsgRig();

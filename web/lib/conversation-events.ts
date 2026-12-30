@@ -17,10 +17,12 @@ export const conversationActivityEvent = 'waooaw:conversation-activity';
 // TOLD, CONFIRMED or OPTIONAL); both are display facts and the server resolves the target by `targetId` alone.
 export type OutputPoint = { outputId: string; targetId: string; label: string; state?: string };
 export type PointRelease = 'cleared' | 'sent';
-export type PointChange = { target: OutputPoint | null; reason?: PointRelease };
+export type PointChange = { target: OutputPoint | null; reason?: PointRelease; pinned?: boolean };
 export type ConversationActivity = 'sent' | 'done';
 
 let pointed: OutputPoint | null = null;
+// A pin keeps the pointed subject across new messages for this page session only; it is never stored and never sent.
+let pinned = false;
 
 // The tab the customer is looking at on the native page; the dock sends it with each turn (R060). Null off the native page.
 export type NativeTab = 'INDUCT' | 'GOALS' | 'OPERATIONS';
@@ -43,10 +45,21 @@ export function currentPointTarget(): OutputPoint | null {
   return pointed;
 }
 
+export const isPointPinned = (): boolean => pinned;
+
 export function setPointTarget(target: OutputPoint | null, reason?: PointRelease): void {
+  if (target === null && reason === 'sent' && pinned) return;
+  if (!target || target.outputId !== pointed?.outputId || target.targetId !== pointed?.targetId) pinned = false;
   pointed = target;
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<PointChange>(pointTargetEvent, { detail: { target, reason } }));
+  window.dispatchEvent(new CustomEvent<PointChange>(pointTargetEvent, { detail: { target, reason, pinned } }));
+}
+
+export function setPointPinned(value: boolean): void {
+  if (!pointed) return;
+  pinned = value;
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<PointChange>(pointTargetEvent, { detail: { target: pointed, pinned } }));
 }
 
 export function publishOutputDeclared(payload: unknown): void {

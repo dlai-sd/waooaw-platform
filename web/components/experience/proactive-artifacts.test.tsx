@@ -1,4 +1,5 @@
 // covers S11 M05-A01-01..03, M05-A03-01/02, M05-A04-01..04, M05-A05-01, AR-07-01, P04-A01-01..03, J07-01, J07-03, J07-04, R07-01, R07-03, ADD-18, ADD-19, ADD-20
+// covers S11 (explicit) M05-A01-02, M05-A03-02, M05-A04-04, P04-A01-02, P04-A01-03, J07-02, R07-02
 import { render, screen } from '@testing-library/react';
 import type { RealWorkArtifactItem, RealWorkSnapshot, TimelineEvent } from '@/lib/api/real-work-types';
 import { experienceCopy } from '@/lib/experience/copy';

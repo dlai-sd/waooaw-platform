@@ -2,6 +2,7 @@
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063, FD-5, FD-22
 
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
@@ -96,6 +97,7 @@ public sealed class Wc216RoleCheckTests
     }
 
     [Fact]
+    // covers M04-A10-03: a participant whose membership was revoked is blocked on both decisions like any non-member
     public async Task TheDecisionCommandsOfAMemberWhoIsNeitherOwnerNorDelegateAreBlockedAndTheOwnersAreRecorded()
     {
         var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
@@ -110,14 +112,25 @@ public sealed class Wc216RoleCheckTests
         var delegateId = Guid.NewGuid();
         var evaluator = Guid.NewGuid();
         var outsider = Guid.NewGuid();
+        var removedOwner = Guid.NewGuid();
         await SeedAsync(
             factory,
             tenant,
             relationship,
             (owner, RelationshipParticipantRole.Employer),
             (delegateId, RelationshipParticipantRole.RelationshipManager),
-            (evaluator, RelationshipParticipantRole.Evaluator)
+            (evaluator, RelationshipParticipantRole.Evaluator),
+            (removedOwner, RelationshipParticipantRole.Employer)
         );
+        await using (var db = factory.CreateDbContext())
+        {
+            (
+                await db.RelationshipParticipants.SingleAsync(value =>
+                    value.ParticipantId == removedOwner
+                )
+            ).Status = "REVOKED";
+            await db.SaveChangesAsync();
+        }
         var service = new ConversationalEmploymentService();
         var workspace = Workspace(tenant, relationship);
         service.RegisterWorkspace(workspace);
@@ -178,16 +191,28 @@ public sealed class Wc216RoleCheckTests
 
         var forEvaluator = Propose("evaluator");
         var forOutsider = Propose("outsider");
+        var forRemoved = Propose("removed");
         var forOwner = Propose("owner");
         var forDelegate = Propose("delegate");
         var byEvaluator = await Run(evaluator, "ACCEPT_ARTIFACT_VERSION", forEvaluator);
         var byOutsider = await Run(outsider, "ACCEPT_ARTIFACT_VERSION", forOutsider);
+        var byRemoved = await Run(removedOwner, "ACCEPT_ARTIFACT_VERSION", forRemoved);
         var byOwner = await Run(owner, "ACCEPT_ARTIFACT_VERSION", forOwner);
         var byDelegate = await Run(delegateId, "ACCEPT_ARTIFACT_VERSION", forDelegate);
         var scopeByEvaluator = await Run(evaluator, "CONFIRM_SCOPE_BOUNDARY", forOwner);
+        var scopeByRemoved = await Run(removedOwner, "CONFIRM_SCOPE_BOUNDARY", forOwner);
         var scopeByOwner = await Run(owner, "CONFIRM_SCOPE_BOUNDARY", forOwner);
 
-        foreach (var blocked in new[] { byEvaluator, byOutsider, scopeByEvaluator })
+        foreach (
+            var blocked in new[]
+            {
+                byEvaluator,
+                byOutsider,
+                scopeByEvaluator,
+                byRemoved,
+                scopeByRemoved,
+            }
+        )
         {
             Assert.Equal("BLOCKED", blocked!.State);
             Assert.Contains("artifact-binding:REAL_WORK_ACT_NOT_PERMITTED", blocked.EvidenceRefs);
@@ -204,6 +229,9 @@ public sealed class Wc216RoleCheckTests
             decisions
                 .Check(tenant, relationship, forOutsider.ArtifactId, forOutsider.Digest)
                 .Approval
+        );
+        Assert.Null(
+            decisions.Check(tenant, relationship, forRemoved.ArtifactId, forRemoved.Digest).Approval
         );
         Assert.True(
             decisions.Check(tenant, relationship, forOwner.ArtifactId, forOwner.Digest).Executable

@@ -4,6 +4,7 @@
 // Constitutional basis: C-059, C-063
 
 import { useCallback, useEffect, useState } from 'react';
+import { carryTrialDraft, draftCarriedEvent } from '@/lib/experience/induction/draft-carry';
 import { loadTrialPieces, loadTrialTimeline, type PieceRead } from '@/lib/experience/induction/continuity';
 import { loadContinuity, type TrialHireContinuity } from '@/lib/native-conversation/continuity';
 import type { StoryData } from '@/lib/native-conversation/trial-outputs';
@@ -24,6 +25,12 @@ export function useHireContinuity(relationshipId: string) {
       const read = await loadContinuity(relationshipId);
       if (!live) return;
       setContinuity(read);
+      try {
+        if (carryTrialDraft(read.link?.trialRelationshipId, relationshipId))
+          window.dispatchEvent(new CustomEvent(draftCarriedEvent, { detail: relationshipId }));
+      } catch {
+        // A device that will not store the draft simply keeps the hire's own empty box.
+      }
       const [trialPieces, story] = await Promise.all([loadTrialPieces(read), loadTrialTimeline(read)]);
       if (!live) return;
       setPieces(trialPieces);

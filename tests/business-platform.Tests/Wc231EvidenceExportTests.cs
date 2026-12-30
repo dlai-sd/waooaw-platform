@@ -116,6 +116,7 @@ public sealed class Wc231EvidenceExportTests(Wc231Database database) : IClassFix
         new(Store(), new PostgresContextFactStore(database.App), TimeProvider.System);
 
     [Fact]
+    // covers CSA-A04-01
     public async Task TheExportHoldsEveryKindOfEvidenceOfOneRelationshipAndShowsErasedTextAsErased()
     {
         var scope = new LedgerScope(Guid.NewGuid(), Guid.NewGuid());
@@ -137,6 +138,28 @@ public sealed class Wc231EvidenceExportTests(Wc231Database database) : IClassFix
         Assert.Equal("business.name", Assert.Single(bundle.MemoryFacts).Key);
         Assert.Empty(bundle.SupersessionHistory);
         Assert.DoesNotContain("another relationship", JsonSerializer.Serialize(bundle));
+    }
+
+    [Fact]
+    // covers CSA-A05-04, CSA-A04-02
+    public async Task AnErasedLessonsTextIsInNoServedLessonNorAnyProjectionOfTheExportAndNoCredentialIsExported()
+    {
+        var scope = new LedgerScope(Guid.NewGuid(), Guid.NewGuid());
+        const string text = "Reels at 7pm got more saves";
+        var (lessonId, _) = await Seed(scope, text);
+        await Store().AddLessonApplicationsAsync(scope, [lessonId], "run-1:1", At, default);
+        Assert.Contains(text, JsonSerializer.Serialize(await Store().LessonsAsync(scope, default)));
+        await Store().EraseLessonAsync(scope, lessonId, "CUSTOMER_REQUEST", "owner", default);
+
+        var bundle = await Export().ExportAsync(scope.TenantId, scope.RelationshipId, default);
+
+        Assert.Empty(await Store().LessonsAsync(scope, default));
+        Assert.Equal(lessonId, Assert.Single(bundle.LessonApplications).LessonId);
+        var exported = JsonSerializer.Serialize(bundle);
+        Assert.DoesNotContain(text, exported);
+        Assert.Single(bundle.Reconciliations);
+        Assert.Single(bundle.MemoryFacts);
+        Assert.False(ContextCredentialScan.LooksLikeCredential(exported));
     }
 
     [Fact]

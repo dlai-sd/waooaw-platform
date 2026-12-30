@@ -205,6 +205,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
         );
 
     [Fact]
+    // covers AR-07-02, M05-A03-02: one triggering record is reasoned over by exactly one dispatch
     public async Task ARecordIsConsumedByExactlyOneDispatchEvenWhenManyBatchesRaceForIt()
     {
         var (_, _, scope) = NewScope();
@@ -241,6 +242,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    // covers AR-07-02, P04-A01-03: concurrent dispatchers of one event identity create one dispatch, so one reasoning and one outcome
     public async Task ConcurrentDispatchersOfOneIdentityCreateOneDispatch()
     {
         var (_, _, scope) = NewScope();
@@ -273,6 +275,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    // covers M05-A04-02, P04-A01-02: with no active (revoked) authority nothing is dispatched, so no new reasoning starts
     public async Task NoActiveAuthorityMeansNoDispatchAndNoClaim()
     {
         var (_, _, scope) = NewScope();
@@ -616,6 +619,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    // covers M05-A04-03: a stopped relationship claims nothing, so no new reasoning starts
     public async Task ASwitchOffMissingCeilingsInvalidTriggersAndAStoppedRelationshipClaimNothing()
     {
         var (tenant, relationship, scope) = NewScope();
@@ -709,6 +713,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    // covers R07-02, M05-A01-03: a no-action conclusion is durably recorded and takes no action
     public async Task ATurnThatConcludesNoActionRequiredIsRecordedAndItsUnusedAllowanceIsReleased()
     {
         var (tenant, relationship, scope) = NewScope();
@@ -869,6 +874,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
     }
 
     [Fact]
+    // covers M05-A04-04, P04-A01-02: once revocation is recorded no further registration (delivery of new work) is allowed
     public async Task ARevocationRacingManyRegistrationsLeavesNoneAllowedAfterItIsRecorded()
     {
         var (tenant, relationship, scope) = NewScope();

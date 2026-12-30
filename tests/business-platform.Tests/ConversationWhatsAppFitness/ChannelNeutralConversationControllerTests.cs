@@ -762,6 +762,7 @@ public sealed class ChannelNeutralConversationControllerTests
     }
 
     // WC232-R005: the neutral route resolves the skill on the server, as WhatsApp does; the context key never names it.
+    // covers R01-I06-01-b: the workspace-tab context key forces no journey stage on the customer
     [Fact]
     public async Task ContributionResolvesTheSkillOnTheServerAndIgnoresTheContextKey()
     {

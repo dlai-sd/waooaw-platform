@@ -1,3 +1,4 @@
+// covers CSA-A07-01 (a legacy path retires only on demonstrated parity)
 // Implements: work-contracts/WC-232-native-ai-customer-experience.md §3 S16 (WC232-R016; CSA-A07, AR-11)
 // Constitutional basis: C-059
 

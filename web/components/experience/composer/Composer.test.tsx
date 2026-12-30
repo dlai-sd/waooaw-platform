@@ -1,5 +1,7 @@
 // covers S06 COMP-01..09, COMP-10-a/b/c, COMP-11, COMP-13, COMP-14, COMP-15, D12-01..05, P05-A03-01..03, P05-A04-01..03,
-// M02-A09-01-a/b, M02-A09-02-a/b, CSA-A09-01, CSA-A09-02, ADD-37; S05 R01-I02-01-b, ADD-10, ADD-36
+// M02-A09-01-a/b, M02-A09-02-a/b, CSA-A09-01, CSA-A09-02, ADD-37; S05 R01-I02-01-b, ADD-10, ADD-36;
+// S01 M01-01; S15 M07-A09-02, M07-A10-01, M07-A10-02, M07-A16-04
+// covers S06 (explicit) COMP-03, COMP-04, COMP-05, M02-A09-01-b, M02-A09-02-b, P05-A04-03, P05-A03-02; S05 R01-I06-02
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { composerCopy as copy } from '@/lib/experience/composer/composer-copy';
 import { Composer } from './Composer';
@@ -31,7 +33,7 @@ describe('Composer', () => {
     for (const control of screen.getAllByRole('button')) expect(control).toHaveAccessibleName();
   });
 
-  it('submits on Enter, keeps Shift+Enter for new lines and ignores IME composition (COMP-02..05, D12-02)', async () => {
+  it('submits on Enter, keeps Shift+Enter for new lines and ignores IME composition (COMP-02, COMP-03, COMP-04, COMP-05, D12-02)', async () => {
     mockSubmit.mockResolvedValue({ kind: 'ACCEPTED', operationId: 'op', replayed: false });
     render(<Composer contextSource={contextSource} relationshipId={rel} />);
     type('Line one');
@@ -80,7 +82,7 @@ describe('Composer', () => {
     expect(box().value).toBe('Do the thing');
   });
 
-  it('explains the limitation for attachments and ingests nothing when none are admitted (COMP-07, P05-A04-01/03, M02-A09-01-a/b)', () => {
+  it('explains the limitation for attachments and ingests nothing when none are admitted (COMP-07, P05-A04-01, P05-A04-03, M02-A09-01-a, M02-A09-01-b)', () => {
     const uploader = jest.fn();
     const { container } = render(<Composer contextSource={contextSource} relationshipId={rel} uploader={uploader} />);
     fireEvent.click(screen.getByRole('button', { name: copy.attach }));
@@ -89,7 +91,7 @@ describe('Composer', () => {
     expect(uploader).not.toHaveBeenCalled();
   });
 
-  it('does not add a file whose upload failed the safety check and shows processing first (COMP-08, COMP-10-b, P05-A04-02)', async () => {
+  it('does not add a file whose upload failed the safety check and shows processing first (COMP-08, COMP-10-b, P05-A04-02, P05-A04-03)', async () => {
     let finish: (value: 'QUARANTINE_FAILED') => void = () => undefined;
     const uploader = jest.fn(
       () =>
@@ -115,7 +117,7 @@ describe('Composer', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(copy.attachQuarantineFailed);
   });
 
-  it('says voice is unavailable truthfully where the language or route is not admitted (COMP-06, M02-A09-02-a/b)', () => {
+  it('says voice is unavailable truthfully where the language or route is not admitted (COMP-06, M02-A09-02-a, M02-A09-02-b)', () => {
     render(<Composer contextSource={contextSource} relationshipId={rel} voiceLanguage="ta-IN" />);
     fireEvent.click(screen.getByRole('button', { name: copy.mic }));
     expect(screen.getByText(copy.micUnavailable)).toBeInTheDocument();
@@ -158,7 +160,7 @@ describe('Composer', () => {
     expect(box().value).toBe('Later');
   });
 
-  it('keeps the draft across a subject change (CSA-A09-01, ADD-10)', () => {
+  it('keeps the draft across a subject change and shows which subject it is about (CSA-A09-01, ADD-10, R01-I06-02)', () => {
     const { rerender } = render(<Composer contextSource={contextSource} relationshipId={rel} />);
     type('Half written');
     rerender(
@@ -170,5 +172,13 @@ describe('Composer', () => {
     );
     expect(box().value).toBe('Half written');
     expect(screen.getByText(/Spring campaign/)).toBeInTheDocument();
+  });
+
+  it('recovers an unsent draft when the composer is opened again (P05-A03-02)', () => {
+    const first = render(<Composer contextSource={contextSource} relationshipId={rel} />);
+    type('Unsent plan');
+    first.unmount();
+    render(<Composer contextSource={contextSource} relationshipId={rel} />);
+    expect(box().value).toBe('Unsent plan');
   });
 });

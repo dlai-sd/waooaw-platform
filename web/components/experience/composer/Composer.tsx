@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { handleComposerKey, isComposing } from '@/components/conversation/composer-keys';
 import { VoiceMic, voiceLocale, type VoiceNote } from '@/components/conversation/VoiceMic';
 import { conversationActivityEvent } from '@/lib/conversation-events';
+import { conversationDraftKey, draftCarriedEvent } from '@/lib/experience/induction/draft-carry';
 import { composerCopy, type ComposerCopy } from '@/lib/experience/composer/composer-copy';
 import {
   appendHistory,
@@ -49,7 +50,7 @@ export type ComposerProps = {
   copy?: ComposerCopy;
 };
 
-const draftKey = (relationshipId: string) => `waooaw:conversation:${relationshipId}:draft`;
+const draftKey = conversationDraftKey;
 
 function readDraft(relationshipId: string): string {
   try {
@@ -94,6 +95,15 @@ export function Composer({
   useEffect(() => {
     history.current = readHistory(localStorage, relationshipId);
     setDraft(readDraft(relationshipId));
+  }, [relationshipId]);
+
+  useEffect(() => {
+    const onCarried = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === relationshipId)
+        setDraft((current) => current || readDraft(relationshipId));
+    };
+    window.addEventListener(draftCarriedEvent, onCarried);
+    return () => window.removeEventListener(draftCarriedEvent, onCarried);
   }, [relationshipId]);
 
   useEffect(() => {

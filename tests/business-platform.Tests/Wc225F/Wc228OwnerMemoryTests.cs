@@ -3,9 +3,9 @@
 
 using System.Text.Json;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
-using Waooaw.BusinessPlatform.Tests.AgentOperation;
 using Waooaw.BusinessPlatform.Services.Context;
 using Waooaw.BusinessPlatform.Services.Ledger;
+using Waooaw.BusinessPlatform.Tests.AgentOperation;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests.Wc225F;
@@ -60,6 +60,7 @@ public sealed class Wc228OwnerMemoryTests
     }
 
     [Fact]
+    // covers M03-A04-02
     public async Task ACorrectionIsALaterStatementAndTheEarlierWordingStaysOnRecord()
     {
         var (service, _, _) = await NewAsync();

@@ -1,3 +1,4 @@
+// covers M07-A02-02, M07-A04-01, M07-A04-02-b (account and this browser keep one look; a newer local choice is not lost)
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R006, WC203-R007
 // Implements: work-contracts/WC-204-demo-walk-defects-and-landing-polish.md WC204-R004
 // Constitutional basis: C-026 (Tenant Isolation), C-049 (Honest Limitation), C-059 (Implementation Traceability)

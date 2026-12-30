@@ -1,4 +1,5 @@
 // covers S14 R05-02, R05-03, R05-04, P05-A02-01..04, M06-A01-02, M05-A11-02, M06-A09-02, ADD-21, ADD-22, ADD-23, ADD-24
+// covers S14 (explicit) M04-A11-01-a, M04-A11-01-b, M04-A11-02, M05-A11-01, AR-09-01, AR-09-02, J10-02, R05-01, M06-A01-01, M06-A08-02, P05-A02-03, M01-02, M06-A14-02
 import { render, screen } from '@testing-library/react';
 import { handoffCopy } from '@/lib/experience/channels/copy';
 import { canResubmit, decideHandoff, parseHandoffLink } from '@/lib/experience/channels/handoff';
@@ -66,6 +67,17 @@ describe('HandoffSurface', () => {
     expect(screen.getByText('Subject body')).toBeInTheDocument();
     expect(screen.getByText(copy.draftNotCarried)).toBeInTheDocument();
     expect(screen.getByText(copy.mediaClientControlled)).toBeInTheDocument();
+  });
+  it('lets a right-to-left subject read in its own direction with its identifiers and figures intact (M06-A14-02)', () => {
+    const words = 'تم قبول الخطة رقم INV-2041 بمبلغ ₹1,234.56';
+    render(
+      <HandoffSurface copy={copy} decision={{ kind: 'OPEN', subject: target }} recoverHref="/">
+        <p>{words}</p>
+      </HandoffSurface>
+    );
+    const body = screen.getByText(words);
+    expect(body.parentElement).toHaveAttribute('dir', 'auto');
+    expect(body.textContent).toBe(words);
   });
   it('shows no subject for a foreign target and offers authenticated recovery', () => {
     render(

@@ -1,3 +1,4 @@
+// covers J09-06 (an erasure request is confirmed before it is sent)
 // Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R006
 // Constitutional basis: C-023, C-049, C-059, C-063, C-078
 

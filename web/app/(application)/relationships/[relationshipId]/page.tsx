@@ -65,9 +65,11 @@ export default async function RelationshipPage(props: RelationshipPageProps) {
     getRequestI18n(),
   ]);
   const operational = relationship.state === 'ACTIVE' || relationship.state === 'TRIAL_ACTIVE';
+  const { copy, translated } = experienceCopy(locale);
   return (
     <RelationshipShell
-      copy={experienceCopy(locale).copy}
+      copy={copy}
+      translated={translated}
       outcome={
         <>
           {operational ? (

@@ -32,7 +32,7 @@ export function HandoffSurface({
   return (
     <section aria-label={copy.handoffRegion} className="xp-handoff" data-decision={decision.kind}>
       <p role={open ? 'status' : 'alert'}>{copy[messageKey[decision.kind]]}</p>
-      {open || decision.kind === 'STALE' ? children : null}
+      {open || decision.kind === 'STALE' ? <div dir="auto">{children}</div> : null}
       {open ? null : (
         <a href={recoverHref} style={{ minBlockSize: 44, display: 'inline-block', paddingBlock: 12 }}>
           {copy.handoffRecover}

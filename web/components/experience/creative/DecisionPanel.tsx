@@ -101,9 +101,13 @@ export function DecisionPanel({ relationshipId, copy, item, facts, commandContex
       <ol className="workbench-plain-list">
         <li>
           <strong>{copy.stepApprove}</strong>{' '}
-          {approval && stage !== 'APPROVAL_EXPIRED'
-            ? `${copy.done} · ${copy.decidedAt} ${approval.decidedAt}`
-            : copy.waiting}
+          {approval && stage !== 'APPROVAL_EXPIRED' ? (
+            <>
+              {copy.done} · {copy.decidedAt} <bdi>{approval.decidedAt}</bdi>
+            </>
+          ) : (
+            copy.waiting
+          )}
           <button
             className="primary-command"
             disabled={blocked || !mayApprove(stage)}
@@ -115,9 +119,13 @@ export function DecisionPanel({ relationshipId, copy, item, facts, commandContex
         </li>
         <li>
           <strong>{copy.stepScope}</strong>{' '}
-          {scopeConfirmation && stage !== 'SCOPE_EXPIRED' && stage !== 'SCOPE_STALE'
-            ? `${copy.done} · ${copy.decidedAt} ${scopeConfirmation.decidedAt}`
-            : copy.waiting}
+          {scopeConfirmation && stage !== 'SCOPE_EXPIRED' && stage !== 'SCOPE_STALE' ? (
+            <>
+              {copy.done} · {copy.decidedAt} <bdi>{scopeConfirmation.decidedAt}</bdi>
+            </>
+          ) : (
+            copy.waiting
+          )}
           <button
             className="primary-command"
             disabled={blocked || !mayConfirmScope(stage)}
@@ -145,10 +153,16 @@ export function ExecutionPanel({ copy, claim }: { copy: CreativeCopy; claim: Exe
         <fieldset aria-label={copy.receiptTitle}>
           <h5>{copy.receiptTitle}</h5>
           <p>
-            {copy.receiptDigest}: <code>{claim.receipt.digest.slice(0, 12)}</code>
+            {copy.receiptDigest}:{' '}
+            <bdi>
+              <code>{claim.receipt.digest.slice(0, 12)}</code>
+            </bdi>
           </p>
           <p>
-            {copy.receiptAt}: <time dateTime={claim.receipt.occurredAt}>{claim.receipt.occurredAt}</time>
+            {copy.receiptAt}:{' '}
+            <bdi>
+              <time dateTime={claim.receipt.occurredAt}>{claim.receipt.occurredAt}</time>
+            </bdi>
           </p>
           {claim.receipt.providerReference ? (
             <p>

@@ -135,6 +135,7 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
     }
 
     [Fact]
+    // covers CSA-A05-01, CSA-A05-02
     public async Task Selective_erasure_empties_the_payload_once_keeps_the_ledger_row_and_shows_erased_in_the_export()
     {
         var scope = NewScope();
@@ -189,6 +190,7 @@ public sealed class Wc231LessonStorageTests(Wc231Database database) : IClassFixt
     }
 
     [Fact]
+    // covers CSA-A05-03, CSA-A04-03
     public async Task One_relationship_cannot_erase_or_read_another_relationships_lesson()
     {
         var owner = NewScope();

@@ -1,4 +1,4 @@
-// covers WC-232 S10 FeedbackForm, S09 CreativeWorkspace states, S01/S09-S13 ExperienceOutcome, S04/S08 ExperienceHirePanels
+// covers WC-232 S10 FeedbackForm (M04-A06-01, M04-A06-02), S09 CreativeWorkspace states, S01/S09-S13 ExperienceOutcome, S04/S08 ExperienceHirePanels
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { operationApi, type ItemView } from '@/lib/agent-operation';
 import type { RealWorkArtifactItem } from '@/lib/api/real-work-types';

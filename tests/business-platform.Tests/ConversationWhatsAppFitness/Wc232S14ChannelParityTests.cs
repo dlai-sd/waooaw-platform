@@ -90,7 +90,7 @@ public sealed class Wc232S14ChannelParityTests
         Assert.True(handoff.ExpiresAt - Start <= TimeSpan.FromHours(1));
     }
 
-    // covers P05-A02-01, P05-A02-02, P05-A02-04, R05-04, M06-A01-02, ADD-21
+    // covers P05-A02-01, P05-A02-02, P05-A02-04, R05-04, M06-A01-02, M06-A01-01, J10-01, ADD-21: only the issued participant of the right relationship redeems, once
     [Fact]
     public async Task HandoffIsRefusedWhenExpiredForeignOrReused_AndNeverBindsByPhone()
     {
@@ -158,7 +158,7 @@ public sealed class Wc232S14ChannelParityTests
         );
     }
 
-    // covers M06-A07-01, P05-A05-01, M06-A13-01: no silent drop of a block WhatsApp cannot show
+    // covers M06-A07-01, P05-A05-01, M06-A13-01, P05-A05-02, M06-A13-02, M06-A14-03: no silent drop of a block WhatsApp cannot show; the secure web link is given
     [Fact]
     public void UnsupportedBlockWithoutFallbackIsNamedInPlainText()
     {
@@ -205,6 +205,88 @@ public sealed class Wc232S14ChannelParityTests
         );
 
         Assert.Contains("Monthly quote: ₹1,234.56 incl. GST ₹188.34", text);
+    }
+
+    // covers M05-A11-01, AR-09-01, AR-09-02, J10-02: the handoff redeems once to the exact subject and version it was issued with
+    [Fact]
+    public async Task HandoffRedeemsToTheExactSubjectAndVersionItWasIssuedWith()
+    {
+        var service = Handoffs(new Clock(Start));
+        var handoff = await service.CreateAsync(
+            Context(),
+            "WEB_WORKBENCH",
+            "piece-7@3",
+            CancellationToken.None
+        );
+
+        var redeemed = await service.TryConsumeAsync(
+            handoff.DestinationRef,
+            Tenant,
+            Relationship,
+            Owner,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(redeemed);
+        Assert.Equal("piece-7@3", redeemed!.ContextRef);
+        Assert.Null(
+            await service.TryConsumeAsync(
+                handoff.DestinationRef,
+                Tenant,
+                Relationship,
+                Owner,
+                CancellationToken.None
+            )
+        );
+    }
+
+    // covers M06-A14-01, M06-A14-02: right-to-left and non-Latin text, identifiers and figures reach WhatsApp unchanged and in order
+    [Fact]
+    public void RightToLeftAndNonLatinTextWithIdentifiersAndFiguresIsRenderedUnchanged()
+    {
+        const string arabic = "تم قبول الخطة رقم INV-2041 بمبلغ ₹1,234.56";
+        const string hindi = "आपकी योजना स्वीकार हुई: ऑर्डर #A-77";
+
+        var text = ExperienceWhatsAppRenderer.Render(
+            [Block("TEXT", new { text = arabic }), Block("TEXT", new { text = hindi })],
+            "https://app.example.test/relationships/r?handoff=h"
+        );
+
+        Assert.Contains(arabic, text);
+        Assert.Contains(hindi, text);
+        Assert.True(
+            text.IndexOf(arabic, StringComparison.Ordinal)
+                < text.IndexOf(hindi, StringComparison.Ordinal)
+        );
+    }
+
+    // covers M06-A10-03: a consequential choice is named for the workbench and never offered as a chat reply that could approve it
+    [Fact]
+    public void AConsequentialChoiceIsNamedForTheWorkbenchAndNeverOfferedAsAChatReply()
+    {
+        var text = ExperienceWhatsAppRenderer.Render(
+            [
+                Block(
+                    "DECISION",
+                    new { effect = "publish" },
+                    new ExperienceFallbackBlock(
+                        "TEXT",
+                        JsonSerializer.SerializeToElement(
+                            new { text = "The post is ready to publish." }
+                        )
+                    )
+                ),
+                Block(
+                    "CHOICES",
+                    new { choices = new[] { new { choiceId = "a", label = "Publish" } } }
+                ),
+            ],
+            "https://app.example.test/relationships/r?handoff=h"
+        );
+
+        Assert.Contains("Choices in the workbench: Publish", text);
+        Assert.DoesNotContain("reply", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("https://app.example.test/relationships/r?handoff=h", text);
     }
 
     // covers ADD-25: a message outside the 24-hour window is proactive; the adapter refuses template fields

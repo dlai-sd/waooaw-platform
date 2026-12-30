@@ -53,6 +53,7 @@ def test_each_meaningful_reason_engages_with_in_app_authority_only() -> None:
         assert (result["authority"], result["mayExecute"], result["maySpend"]) == ("IN_APP_MESSAGE", False, False)
 
 
+# covers J07-05: the customer's controls (off, paused, cancelled, quiet hours) win over any reason
 def test_the_customers_controls_win_over_any_reason() -> None:
     urgent = [reading(deadlineInDays=1)]
     expected = {
@@ -65,6 +66,7 @@ def test_the_customers_controls_win_over_any_reason() -> None:
         assert decide(urgent, [goal()], preferences=prefs)["suppressed"] == why
 
 
+# covers P04-A01-03, M05-A03-02: a repeated event is suppressed as a duplicate, so one notification
 def test_frequency_limits_and_duplicates_are_suppressed_and_a_retried_wake_is_idempotent() -> None:
     first = decide([reading(deadlineInDays=2)], [goal()])
     sent = {"goalId": "g1", "key": first["key"], "at": (NOW - timedelta(days=2)).isoformat()}
@@ -86,6 +88,7 @@ def test_a_goal_waiting_on_an_approval_is_not_chased() -> None:
     )
 
 
+# covers M05-A13-02: a review cadence alone is not a meaningful reason, so it engages nobody and spends no inference
 def test_a_met_target_is_raised_once_and_not_for_a_review_cadence() -> None:
     met = reading(state="TARGET_MET", next={"kind": "REVIEW_WITH_OWNER"}, evidence={"metric": "m", "value": 31})
     record = [{"goalId": "g1", "key": "x", "at": "2026-12-10T00:00:00+00:00", "state": "IN_PROGRESS"}]

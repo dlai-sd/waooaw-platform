@@ -99,6 +99,7 @@ public sealed class WhatsAppJourneyServiceTests
     [Theory]
     [InlineData("bad-signature", 403)]
     [InlineData("stale", 409)]
+    // covers ADD-29: an unverified (bad-signature) inbound is rejected and creates no identity or receipt
     public async Task InvalidOrStaleInboundCreatesNoIdentity(string scenario, int statusCode)
     {
         var (service, factory, _) = Create();

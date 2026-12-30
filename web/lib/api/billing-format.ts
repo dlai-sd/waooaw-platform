@@ -125,6 +125,15 @@ export function lockedPriceLines(billing: HireBilling): string[] {
   return lines;
 }
 
+/** The refund line states only the figure the server returned; an absent figure is left for billing to confirm and never promised. */
+function terminationRefundLine(consequence: Consequence): string {
+  const refund = consequence.refundFeePaise;
+  if (typeof refund !== 'number' || !Number.isFinite(refund))
+    return 'Any refund for the days left in this period is confirmed by billing. No amount is promised here.';
+  if (refund === 0) return 'No refund is made for the days left in this period.';
+  return `Billing returns a refund figure of ${rupees(refund)} for this change. The amount is confirmed by billing.`;
+}
+
 /** What a change will do, before the customer confirms it. Every line states a policy rule or a computed figure. */
 export function consequenceLines(consequence: Consequence): string[] {
   if (consequence.status === 'REJECTED' || consequence.status === 'BLOCKED' || consequence.status === 'UNAVAILABLE')
@@ -138,7 +147,7 @@ export function consequenceLines(consequence: Consequence): string[] {
         ...(consequence.alreadyScheduled ? ['You have already asked to end this Hire. Nothing changes.'] : []),
         `Your agent keeps working until ${when}, the end of the period you have paid for.`,
         'It will not renew after that.',
-        'No refund is made for the days left in this period.',
+        terminationRefundLine(consequence),
         `You can export your evidence for ${rules.exportWindowDays} days after it ends, until ${longDate(consequence.exportAvailableUntil)}.`,
       ];
     }

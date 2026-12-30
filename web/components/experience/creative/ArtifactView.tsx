@@ -29,26 +29,33 @@ function OwnerPicture({
   aiGenerated: boolean;
 }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // A refused or failed read stays "unavailable" and offers a retry, which re-runs the same authorised read.
   useEffect(() => {
     if (!src) return;
     let live = true;
     let made: string | null = null;
+    setFailed(false);
     void (async () => {
       try {
         const response = await fetch(src, { cache: 'no-store' });
-        if (!response.ok || !(response.headers.get('content-type') ?? '').startsWith('image/')) return;
+        if (!response.ok || !(response.headers.get('content-type') ?? '').startsWith('image/')) {
+          if (live) setFailed(true);
+          return;
+        }
         made = URL.createObjectURL(await response.blob());
         if (live) setUrl(made);
         else URL.revokeObjectURL(made);
       } catch {
-        // stays unavailable
+        if (live) setFailed(true);
       }
     })();
     return () => {
       live = false;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [src]);
+  }, [src, attempt]);
   return url ? (
     <li data-media="owner-preview" key={assetRef}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -61,6 +68,11 @@ function OwnerPicture({
       <p>
         {copy.assetReference}: <code>{assetRef}</code> · {aiGenerated ? copy.aiMade : copy.notAiMade}
       </p>
+      {failed ? (
+        <button onClick={() => setAttempt((count) => count + 1)} type="button">
+          {copy.retry}
+        </button>
+      ) : null}
     </li>
   );
 }
@@ -213,7 +225,7 @@ export function ArtifactView({
         <ul className="workbench-plain-list">
           {facts.reviewChecks.map((check) => (
             <li data-passed={check.passed} key={check.checkId}>
-              <span aria-hidden="true">{check.passed ? '✓' : '✕'}</span> {check.checkId}:{' '}
+              <span aria-hidden="true">{check.passed ? '✓' : '✕'}</span> <bdi>{check.checkId}</bdi>:{' '}
               {check.passed ? copy.checkPassed : copy.checkFailed}
               {check.detail ? ` · ${check.detail}` : ''}
             </li>
@@ -226,8 +238,13 @@ export function ArtifactView({
           <ul className="workbench-plain-list">
             {facts.evidence.map((entry) => (
               <li key={entry.id}>
-                {entry.id} · {entry.provenance.toLowerCase().replaceAll('_', ' ')}
-                {entry.observedAt ? ` · ${entry.observedAt}` : ''}
+                <bdi>{entry.id}</bdi> · {entry.provenance.toLowerCase().replaceAll('_', ' ')}
+                {entry.observedAt ? (
+                  <>
+                    {' · '}
+                    <bdi>{entry.observedAt}</bdi>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -1,3 +1,4 @@
+// covers M07-A02-01 (contrast guarantee for every palette accent)
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R005

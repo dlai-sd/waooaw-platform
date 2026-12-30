@@ -531,6 +531,7 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    // covers CSA-A03-01, CSA-A03-04, CSA-A03-05
     public async Task TerminateNeedsTheConfirmationAfterTheConsequenceAndADoubleClickIsOneChange()
     {
         var a = await SeedAsync();
@@ -662,6 +663,7 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    // covers CSA-A04-04
     public async Task AnExportThatCannotBeSignedAnswersUnavailableAndLogsTheRealCause()
     {
         // Found live on Demo: no signing key was configured, so every export answered 503 and nothing said why.
@@ -841,6 +843,7 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    // covers CSA-A06-02
     public async Task MyAgentsSaysPausedUntilTheDateBillingReportsWhileTheRelationshipStaysActive()
     {
         var a = await SeedAsync();

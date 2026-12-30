@@ -44,6 +44,10 @@ const english = {
   dimensionsLabel: 'What I looked at',
   limitsTitle: 'What I cannot see yet',
   limitsQuestion: 'The one thing that would help most: {question}',
+  goalsTitle: 'Goals we declared',
+  goalsNone: 'No goals are declared in our profile yet.',
+  opportunitiesTitle: 'Opportunities',
+  opportunitiesNone: 'The profile does not declare opportunities yet. I will not invent any.',
 
   // S08: package fit (server words only).
   fitTitle: 'Which package could suit us',

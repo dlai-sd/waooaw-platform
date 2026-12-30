@@ -1,7 +1,7 @@
 /** @jest-environment node */
 
-// covers S09 M04-A03-01, M04-A04-03, M04-A13-01..04, P03-A02-01..03, BP04-01..09, BP04-11, ADD-13, ADD-14;
-// S10 M04-A07-01..03, M04-A08-01, M04-A14-01..02, AR-06-01, R06-02, R06-03, ADD-11, ADD-36, P03-A02-04, J06-02, J06-03
+// covers S09 M04-A02-01, M04-A02-02, M04-A03-01, M04-A04-03, M04-A13-01..04, P03-A02-01..03, BP04-01..09, BP04-11, ADD-13, ADD-14;
+// S10 M04-A06-03, M04-A07-01..03, M04-A08-01, M04-A14-01..02, AR-06-01, R06-02, R06-03, ADD-11, ADD-36, P03-A02-04, J06-02, J06-03
 import type { ItemView } from '@/lib/agent-operation';
 import type { RealWorkArtifactItem, TimelineEvent } from '@/lib/api/real-work-types';
 import { feedbackEnvelope, requestRevision } from './feedback';
@@ -110,6 +110,16 @@ describe('media and artifact facts', () => {
   it('links an artifact only through a reference the record carries', () => {
     expect(artifactFor(item({ sourceRef: 'art-1' }), [art()])).not.toBeNull();
     expect(artifactFor(item(), [art()])).toBeNull();
+  });
+
+  it('shares the work id and the current version: a replaced version leads to its replacement, a pending successor does not (M04-A02-01, M04-A02-02, M04-A06-03)', () => {
+    const replaced = art({ status: 'SUPERSEDED' });
+    const successor = art({ artifactId: 'art-2', version: 2, digest: digestB, supersedesArtifactId: 'art-1' });
+    expect(artifactFor(item({ sourceRef: 'art-1' }), [replaced, successor])?.artifact.artifactId).toBe('art-2');
+    const pending = art({ artifactId: 'art-2', version: 2, digest: digestB, supersedesArtifactId: 'art-1' });
+    expect(artifactFor(item({ sourceRef: 'art-1' }), [art({ status: 'LOCKED' }), pending])?.artifact.artifactId).toBe(
+      'art-1'
+    );
   });
 });
 

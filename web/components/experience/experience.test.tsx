@@ -1,5 +1,5 @@
-// covers S01 BP03-10..12, M01-06, M01-07, M01-08, ADD-38, BP09-01..07; S13 M05-A12-01, CSA-A01-01, AR-01-01, J09-03;
-// S15 ADD-32, M03-A13-01, M07-A09, R09-04; S02 CSA-A08-02, P03-A03-01..03
+// covers S01 BP03-10..12, BP03-11, BP03-12, BP09-02, BP09-03, BP09-04, BP09-05, BP09-06, BP09-07, M01-06, M01-07, M01-08, ADD-38, BP09-01..07; S13 M05-A12-01, CSA-A01-01, AR-01-01, J09-03;
+// S15 ADD-32, M03-A13-01, M07-A09, R09-04; S02 CSA-A08-02, P03-A03-01..03, P03-A03-02
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { experienceCopy } from '@/lib/experience/copy';
 import { ExperienceDeclarationRenderer } from './ExperienceDeclarationRenderer';

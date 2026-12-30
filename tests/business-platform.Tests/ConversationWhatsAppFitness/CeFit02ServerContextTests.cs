@@ -5,6 +5,7 @@ namespace Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness;
 
 public sealed class CeFit02ServerContextTests
 {
+    // covers R01-I06-01-a: the context comes from authenticated current server state
     [Fact]
     public async Task RegisteredContext_UsesAuthenticatedCurrentServerState_AndRejectsForgedUnknownCrossSubjectReferences()
     {

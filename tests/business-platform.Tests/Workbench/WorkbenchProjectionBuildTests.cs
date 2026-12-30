@@ -513,6 +513,22 @@ public sealed class WorkbenchProjectionBuildTests
         );
     }
 
+    // covers M06-A09-01: the projection is read afresh on every call, so a revision made on the web shows in the very next WhatsApp view
+    [Fact]
+    public async Task Build_ForWhatsAppShowsAWebRevisionOnTheNextInteraction()
+    {
+        var fixture = await WorkbenchProjectionFixture.CreateAsync();
+        fixture.SetWorkspace();
+        var whatsApp = FullWeb with { Channel = "WHATSAPP" };
+
+        var before = await fixture.Service.BuildAsync(fixture.Context(), whatsApp, default);
+        await fixture.AddGoalAsync(status: "ACTIVE");
+        var after = await fixture.Service.BuildAsync(fixture.Context(), whatsApp, default);
+
+        Assert.Contains(before.Blocks, block => block.Id.StartsWith("goal-form-"));
+        Assert.DoesNotContain(after.Blocks, block => block.Id.StartsWith("goal-form-"));
+    }
+
     [Fact]
     public async Task Build_OffersTheGoalFormsOnlyWhileThereIsNoGoalAndTheRelationshipRuns()
     {

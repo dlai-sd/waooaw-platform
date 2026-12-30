@@ -14,6 +14,8 @@ import {
   CircleCheck,
   Clock3,
   LoaderCircle,
+  Pin,
+  PinOff,
   RotateCcw,
   SlidersHorizontal,
   Square,
@@ -36,10 +38,12 @@ import { subscribeDrafts } from '@/lib/conversation/notices';
 import {
   currentActiveTab,
   currentPointTarget,
+  isPointPinned,
   type OutputPoint,
   publishConversationActivity,
   publishOutputDeclared,
   publishOwnerMessage,
+  setPointPinned,
   setPointTarget,
   subscribePointTarget,
   subscribeTurnRequest,
@@ -428,6 +432,7 @@ export function ConversationExperience({
   const [errorMeta, setErrorMeta] = useState<ErrorMeta>();
   const [announcement, setAnnouncement] = useState('');
   const [pointed, setPointed] = useState<PointedTile | null>(null);
+  const [pinned, setPinned] = useState(false);
   const [pointTags, setPointTags] = useState<Record<string, string>>({});
   const [menuOpen, setMenuOpen] = useState(false);
   // Messages whose original cannot be retried (the platform refused it, or it never arrived): the customer edits and sends again.
@@ -439,7 +444,11 @@ export function ConversationExperience({
   // WC220-R013 and WC221 J-02: the tile the customer chose on the board shows as a chip in the box.
   useEffect(() => {
     setPointed(currentPointTarget());
-    return subscribePointTarget((change) => setPointed(change.target));
+    setPinned(isPointPinned());
+    return subscribePointTarget((change) => {
+      setPointed(change.target);
+      setPinned(change.pinned === true);
+    });
   }, []);
 
   // WC221 J-03: the label a message was sent with stays for the session, so the message keeps its "Pointing at" tag.
@@ -1242,6 +1251,15 @@ export function ConversationExperience({
           <div className="composer-chips">
             <span className="composer-chip" data-state={pointed.state}>
               <span className="composer-chip-label">{pointed.label}</span>
+              <button
+                aria-label={fillCopy(words.pinPointing, { label: pointed.label })}
+                aria-pressed={pinned}
+                className="composer-chip-remove"
+                onClick={() => setPointPinned(!pinned)}
+                type="button"
+              >
+                {pinned ? <PinOff aria-hidden="true" size={14} /> : <Pin aria-hidden="true" size={14} />}
+              </button>
               <button
                 aria-label={fillCopy(words.stopPointing, { label: pointed.label })}
                 className="composer-chip-remove"
