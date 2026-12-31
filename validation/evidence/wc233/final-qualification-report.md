@@ -172,3 +172,19 @@ the run's real runner manifests and the head tree: **it reused 5 gates** (`test-
 `test-web`) and rejected 2 (`test-python:billing-engine`, `test-python:digital-marketing-agent`, because the pull request did not run them), with no global rejection. What is still unproven is the `main`-side
 glue: finding the merged pull request through the API after a real merge, fetching `pull/N/head`, and the runner digests on `main` equalling the pull request's (they do when the runner identity is unchanged, by the identity tag
 and the attested promotion). The `reuse-evidence` job ran as a no-op on this pull request (4 s). If any of that fails on `main`, nothing is reused and `main` runs every gate.
+
+## 10. Post-merge results on `main` and Demo (31 December 2026)
+
+**The `main` runs.**
+
+| Run | Head | Result | Duration | What it showed |
+|---|---|---|---|---|
+| 52766033978 | `5fa43a233` (#772) | failed | 7 m 33 s | V7 activated: .NET, Python and web test jobs skipped on verified evidence, manifest created. Release-qualification preflight failed: one pin counted four `attest-build-provenance` uses and V7 added a fifth. Fixed by #773. My error: the release-qualification list was not re-run after V7. Baseline `main` was 12 m 49 s |
+| 52790447610 | `50328c389` (#773) | failed, then green on re-run | about 11 m (first attempt) | A timing race in the `ai-runtime` signer test (unrelated). #773 ran no heavy gates, so nothing was reused and all 7 test gates and all 7 images ran. All 7 images rebuilt, because the earlier successful `main` manifest recorded no admission |
+| 52797116943 | `cc1bed460` (#774, WC-234) | green | 7 m 51 s | V7 reused 3 gates (`test-python:ai-runtime`, `test-python:professional-runtime`, `test-web`); 4 were not reusable because the pull request did not run them. **Carry-forward: 6 of 7 images carried by digest, only `web` rebuilt.** Release manifest created, signed and attestation verified with `gh attestation verify` (exit 0) |
+
+**Demo through `deploy.yaml`.** `deploy.yaml` was not modified. Run 52794127810 (release `50328c389`) applied, then failed its independent verify step because #774 merged to `main` mid-run (the existing latest-`main` guard). It is a known guard, not a defect of WC-233. Run 52800454459 (release `cc1bed460`, environment `demo`, execution `apply`, image home `azure`) **succeeded in 27 m 07 s**; every job passed including `verify`. Production and UAT were untouched.
+
+Container App revisions on Demo, after the first apply and after the successful one: web 0000203 to 0000204, business-platform 0000354 to 0000357; the other ten apps (including `ai-runtime` 0000167, `professional-runtime` 0000189, `billing-engine` 0000178, `constitutional-engine` 0000163, `dma` 0000133) kept their revisions, so carried digests caused no new revision. All apps reported Healthy. The revisions before the very first run were not captured and are not claimed.
+
+**Row reconciliation.** R006, R016, R017, R022, R035 move from Post-merge to PASS on this evidence (carry-forward on `main`, attested manifest, Demo through `deploy.yaml`). R013, R019 and R023 move from Blocked to implemented: hosted V7 reuse works on `main` (68 verifier tests, 3 gates reused on 52797116943), with the limits that evidence exists only for gates the pull request ran and that reuse is a no-op for a pull request that ran no heavy gates; the under-10-second rebind of R013 is still measured only for the body step. R021 stays **not demonstrated**: `main` 7 m 51 s and hosted pull request 5 m 45 s (WC-234) are measured, but n is 1 and the Demo deployment is 27 m 07 s (the apply is about 23 minutes of the engine WC-233 may not change), so the 10-minute routine target is met only for the validation segment. R024 remains partial: no persistent dataset was added. R036 (rollback rehearsal), the nightly full run and the D2 consolidation are still open and are not claimed. Deferred items are unchanged.
