@@ -132,8 +132,11 @@ def test_no_key_is_enabled_by_the_machinery_itself() -> None:
     """Demo, UAT and Production carry no DMA value until the Founder authorizes one in a pull request.
 
     WC-213 adds the one required non-DMA key, graph_api_version, to every environment (Founder direction 2026-12-10).
-    The one exception is Demo's dma_skill_completion_enabled, authorised by the Founder on 2026-12-21 ("Terraform ... what was reason for you -
-    waiting on me?"): the AI Runtime reads DMA_SKILL_COMPLETION_ENABLED from its environment only, so without it a release turns the model path off.
+    The exceptions are Demo's dma_skill_completion_enabled, authorised by the Founder on 2026-12-21 ("Terraform ... what was reason for you -
+    waiting on me?"): the AI Runtime reads DMA_SKILL_COMPLETION_ENABLED from its environment only, so without it a release turns the model path off;
+    and Demo's dma_context_read_enabled, authorised by the Founder on 2026-12-31 ("Approve the consolidated business capability configuration
+    recommended in #789 ... You are authorized to prepare the minimal Demo-only configuration PR for enabling context read"): the professional reads what
+    the platform knows about the business, which independent professional-intelligence testing needs.
     """
     for environment in ("uat", "prod"):
         settings = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())
@@ -144,9 +147,12 @@ def test_no_key_is_enabled_by_the_machinery_itself() -> None:
         assert re.search(r'variable "feature_settings" \{[^}]*type\s+= any', variables, re.DOTALL), environment
 
 
-def test_demo_turns_on_only_the_founder_authorised_dma_key() -> None:
+def test_demo_turns_on_only_the_founder_authorised_dma_keys() -> None:
     demo = json.loads((ROOT / "infrastructure/platform-settings/demo.json").read_text())["feature_settings"]
-    assert {key: value for key, value in demo.items() if key.startswith("dma_")} == {"dma_skill_completion_enabled": True}
+    assert {key: value for key, value in demo.items() if key.startswith("dma_")} == {
+        "dma_skill_completion_enabled": True,
+        "dma_context_read_enabled": True,
+    }
     for environment in ("uat", "prod"):
         committed = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())["feature_settings"]
         assert "dma_skill_completion_enabled" not in committed and not [key for key in committed if key.startswith("dma_")]
@@ -155,12 +161,21 @@ def test_demo_turns_on_only_the_founder_authorised_dma_key() -> None:
 @pytest.mark.parametrize(
     "trial_model",
     [
-        {"provider": "google", "model": "gemini-flash-lite-latest", "tier": "MID", "input_paise_per_million": 2600, "output_paise_per_million": 21200},
+        {
+            "provider": "google",
+            "model": "gemini-flash-lite-latest",
+            "tier": "MID",
+            "input_paise_per_million": 2600,
+            "output_paise_per_million": 21200,
+        },
         {},
     ],
 )
 def test_trial_model_accepts_a_complete_value_or_none(trial_model: dict[str, Any]) -> None:
-    assert feature_settings_inputs({"feature_settings": {"trial_model": trial_model}})["feature_settings"]["trial_model"] == trial_model
+    assert (
+        feature_settings_inputs({"feature_settings": {"trial_model": trial_model}})["feature_settings"]["trial_model"]
+        == trial_model
+    )
 
 
 @pytest.mark.parametrize(

@@ -513,6 +513,7 @@ config_dependencies:
       feature_settings.trial_spend_cap_enabled: {}
       feature_settings.trial_reader_timeout_seconds: {}
       feature_settings.dma_skill_completion_enabled: {}
+      feature_settings.dma_context_read_enabled: {}
       feature_settings.graph_api_version: {}
       feature_settings.wc232_experience_enabled: {}
       feature_settings.wc232_intent_first_enabled: {}
