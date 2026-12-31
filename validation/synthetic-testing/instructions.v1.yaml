@@ -9,7 +9,7 @@ profession: digital-marketing-agent   # DMA is the first profession; add another
 environment: demo                     # https://cp.demo.waooaw.com only; UAT and Production are never in scope
 
 # Applies to every instruction unless the instruction overrides it.
-# Model-turn ceilings are MAXIMUM allowances set provisionally by the Founder (31 December 2026), not targets; recalibrate after five
+# Programme expenditure ceiling INR 300 with mandatory re-approval at INR 240 (Founder, 31 December 2026; register/spend.md). Model-turn ceilings are MAXIMUM allowances set provisionally by the Founder (31 December 2026), not targets; recalibrate after five
 # independent testing activities. A turn is one message the tester sends that the professional answers with the model. The customer's own
 # trial or hire allowance and the financial controls still apply on top; when the app says an allowance is used up, stop (do not top up).
 # No runtime limit is changed by this file.
@@ -55,7 +55,7 @@ instructions:
     say: "Test direct hiring"
     also_say: ["hire the professional straight away", "does hiring work", "hire and get inducted"]
     lifecycle_state:
-      start: AUTHENTICATED_REGISTERED with no relationship and no trial (a customer-A-like customer; record which in register/customers.md)
+      start: AUTHENTICATED_REGISTERED with no relationship and no trial (customer-C in register/customers.md)
       end: hire ACTIVE with an accessible workspace
       state_machine: architecture/reference/state-machines/customer-journeys.v1.yaml (acquisition)
     persona_dossier: tests/fixtures/professional-evaluation/wave1/dossiers.v1.json  # id dental-established (proposed); recorded per customer

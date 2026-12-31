@@ -6,10 +6,23 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 
 | Ref | Username | Lifecycle state (observed) | Dossier | Registry coverage | State-changing authority | Last observed |
 |---|---|---|---|---|---|---|
-| customer-A | `acc-persistent05-a` | Registered, no trial, no hire, not profiled; eligible for a fresh trial | not yet assigned (proposed `salon-new`) | Keycloak: verified 31 Dec 2026 (see below). Business Platform registry and tenant label: **NOT VERIFIED** (see below) | **None recorded** | 31 Dec 2026, live sign-in (PIE). The Dot has since authenticated it through 1Password (reported by the Founder, not PIE-verified) |
-| customer-B | `acc-persistent01-c` | Hire ACTIVE, relationship `a76d084c-5dc1-4982-a9ac-2d3ca6bddd0f`, workspace reachable | the business profiled at hire time (not recorded here; read it in the workspace) | as customer-A: Keycloak verified, registry and tenant label **NOT VERIFIED** | **None recorded** | 31 Dec 2026, live sign-in (PIE) |
-| persistent01 A, B, D | `acc-persistent01-a`, `-b`, `-d` | Hire ACTIVE (read-only check, 30 Dec 2026) | not recorded | Keycloak verified; registry **NOT VERIFIED** | None recorded | 30 Dec 2026 (PIE) |
-| persistent02 to 04 | `acc-persistent02-*` to `acc-persistent04-*` | Not inspected | not recorded | Keycloak verified (persistent02 A to D, 03 A to D, 04 A); registry **NOT VERIFIED** | None recorded | never |
+| customer-A | `acc-persistent05-a` | Registered, no trial, no hire, not profiled; eligible for a fresh trial (**reserved for the Dot's DMA trial and its later conversion; PIE makes no sign-in or change**) | not yet assigned (proposed `salon-new`) | Keycloak verified; tenant labelled, in registry run `persistent05` (verified 31 Dec 2026 after deployment, read-only registry route) | **None recorded** (individual journey authority will be issued to the Dot by the Founder) | 31 Dec 2026; the Dot has signed in through 1Password (Founder report, not PIE-verified) |
+| customer-B | `acc-persistent01-c` | Hire ACTIVE (plan Digital Marketing Agent Starter, locked price ₹1,800 incl. GST), relationship `a76d084c-5dc1-4982-a9ac-2d3ca6bddd0f`; allowance 0 of 47 units used (1 plan, 4 drafts, 4 assets, 4 observations, 4 publications, 30 proactive messages) | proposed `dental-established` (Smile Craft Dental Clinic); hire setup for the persistent customers used a Pune dental clinic. **The Dot confirms in the workspace's "Our Business" that it is a dental business before the first assessment** | Keycloak verified; tenant `051befb7…` labelled, in registry run `persistent01`; the deployed sign-in check logged `AlreadyLabelled` (31 Dec 2026 08:22 UTC) | **None recorded** | 31 Dec 2026, read-only sign-ins (PIE) |
+| customer-C | `acc-persistent04-a` | **Registered by PIE on 31 Dec 2026 08:29 UTC**; no trial, no hire (Marketplace offers the trial and an enabled Review Hire) | none assigned (proposed `dental-established` is for B; use `restaurant-local` or another not used for B) | Keycloak verified; tenant `6efea580…` labelled **at creation** in registry run `persistent04` (the persistent-run rule of #778, with the 24-hour registration long expired) | **None recorded** | 31 Dec 2026 (PIE) |
+| persistent01 A, B, D | `acc-persistent01-a`, `-b`, `-d` | Hire ACTIVE (read-only check, 30 Dec 2026) | not recorded | Keycloak verified; registry not individually checked | None recorded | 30 Dec 2026 (PIE) |
+| persistent02 A to D, persistent03 A to D | `acc-persistent02-*`, `acc-persistent03-*` | `-a` of each: Keycloak user exists but **not registered** (answered as a visitor, 31 Dec 2026); others not inspected | not recorded | Keycloak verified; not checked | None recorded | 31 Dec 2026 (PIE, read-only, `-a` only) |
+
+## Eligible customers by journey (31 December 2026)
+
+| Journey | Customer | Why eligible | Notes |
+|---|---|---|---|
+| Read-only exploration (zero model turns) | customer-A, B or C | all signed in, labelled | customer-A only when the Dot is not using it |
+| DMA trial and profiling | **customer-A** | registered, fresh trial, labelled | the single fresh trial is preserved for the Dot |
+| Trial-to-hire conversion | **customer-A**, after its trial | same customer and dossier | not available until the trial exists |
+| Direct hiring and induction | **customer-C** | registered, no trial, no hire, labelled at creation | the hire consumes its eligibility; payment in test mode only |
+| Professional intelligence and active employment | **customer-B** | hire ACTIVE, 47 allowance units unused, labelled | a conversation spends model allowance and can change the professional's memory |
+| Targeted defect retest | the customer named in the issue | | model turns only where the finding needs them |
+| Paid qualification exercise (proposed, awaiting Founder approval) | a **throwaway** customer created for it | none of A, B or C is touched | see `register/spend.md` |
 
 ## Authentication status (kept apart on purpose)
 
@@ -57,4 +70,4 @@ The Dot has scheduled its own unattended authentication experiment for customer-
 
 | Date (UTC) | Customer | From | To | Run | Authority |
 |---|---|---|---|---|---|
-| (none yet) | | | | | |
+| 31 Dec 2026 08:29 UTC | customer-C (`persistent04-a`) | visitor (Keycloak user, never registered) | registered | PIE, existing `registerfull` journey, zero model turns, no payment, no external message | Founder instruction of 31 December 2026 ("identify a dedicated eligible synthetic Customer C"); registration only |
