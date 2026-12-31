@@ -86,6 +86,27 @@ describe('DisclosureContinuation', () => {
     });
   });
 
+  it('Not now on the Hire review clears the chosen intent and the acceptance (retest of finding 782)', () => {
+    render(
+      <DisclosureContinuation
+        disclosureRevision="1.0.0"
+        initialIntent="hire"
+        professionalType="DIGITAL_MARKETING_LOCAL_SERVICE"
+        professionalVersion="1.0.0"
+        termsVersion="2026-07-18"
+        priceInrPaise={249900}
+        trialAvailable
+        trialDurationDays={14}
+      />
+    );
+    expect(screen.queryByText('Choose Trial or Hire')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Not now' }));
+
+    expect(screen.getByText('Choose Trial or Hire')).toBeInTheDocument();
+    expect(screen.queryByTestId('continuation')).not.toBeInTheDocument();
+  });
+
   it('offers a no-state-change path back to Marketplace', () => {
     render(
       <DisclosureContinuation

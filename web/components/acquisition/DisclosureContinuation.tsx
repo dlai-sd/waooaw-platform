@@ -79,6 +79,13 @@ export function DisclosureContinuation({
     setContinuation(null);
   }, [initialIntent, offerIdentity, priceInrPaise]);
 
+  // Not now returns to neutral browsing even when the link points at the page already open, where a plain link would keep this state.
+  function backToBrowsing() {
+    setSelectedIntent(undefined);
+    setAccepted(false);
+    setContinuation(null);
+  }
+
   function continueWith(intent: AcquisitionIntent) {
     if (!accepted) return;
     if (intent === 'hire' && (hireUnavailable || !billingComplete)) return;
@@ -343,7 +350,7 @@ export function DisclosureContinuation({
                   : copy.checkoutContinueHire}
           </button>
         ) : null}
-        <Link className="text-command" href="/marketplace">
+        <Link className="text-command" href="/marketplace" onClick={backToBrowsing}>
           {copy.checkoutNotNow}
         </Link>
       </div>
