@@ -10,7 +10,7 @@ fresh every time. Do not rely on what you read last time.
    (`dma-trial`, `direct-hire`, `trial-to-hire`, `professional-intelligence`, `explore-and-retest`). If a wrong guess could change a customer's
    state or spend model turns, ask one plain question first.
 3. **Pick the customer** the instruction names from `register/customers.md`. Do not use a customer whose register row says another activity is using it.
-   Do not start a state-changing step unless the register records the Founder's authority for that customer.
+   Do not start a state-changing step unless the register records the Founder's authority for that customer. That includes any message to the professional (it spends model allowance and can change the professional's memory), a trial, a hire, a payment or a connection. Without recorded authority you only navigate and read, with zero model turns.
 4. **Sign in** at `https://cp.demo.waooaw.com/login` with **Synthetic Customer Sign-in**, using the credential the Founder approved in 1Password.
    A session that expired, a one-time-code prompt or a rate-limit message is a finding to record, not something to work around. At most 3 sign-ins per customer per run.
 5. **Test like the customer.** Follow the instruction's steps, then explore what a curious customer of that business would do next, inside the instruction's safety stops and its model-turn ceiling. Play the owner from the named business dossier.

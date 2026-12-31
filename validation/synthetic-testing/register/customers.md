@@ -11,6 +11,17 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 | persistent01 A, B, D | `acc-persistent01-a`, `-b`, `-d` | Hire ACTIVE (read-only check, 30 Dec 2026) | not recorded | Keycloak verified; registry **NOT VERIFIED** | None recorded | 30 Dec 2026 (PIE) |
 | persistent02 to 04 | `acc-persistent02-*` to `acc-persistent04-*` | Not inspected | not recorded | Keycloak verified (persistent02 A to D, 03 A to D, 04 A); registry **NOT VERIFIED** | None recorded | never |
 
+## Authentication status (kept apart on purpose)
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Synthetic sign-in works through ordinary browser steps (Q01) | **Verified by PIE** on customer-A and customer-B, 31 Dec 2026; reported by the Founder for the Dot on customer-A | `validation/evidence/wc234/qualification-report.md`; the Dot's run is the Founder's report, not PIE-verified |
+| Credential entry through the approved 1Password item (Q02) | Reported by the Founder as working for customer-A, not independently qualified | Founder report |
+| Session continuity across separate Dot activities (Q03) | **Not yet qualified** | none |
+| **Unattended authentication**: re-authentication after expiry (Q04) and scheduled runs with the Founder away (Q05) | **Not independently qualified.** The Dot's credential-reuse experiment on customer-A is in progress | none yet |
+
+A successful sign-in is therefore not unattended authentication. Recurring autonomous testing is not operational until Q04 and Q05 pass.
+
 ## Identity and safeguard verification (PIE, 31 December 2026)
 
 **Verified (read-only, `scripts/run_demo_synthetic_customer.sh verify-persistent`, which lists the members of the Keycloak group `synthetic` and compares user ids; no customer was signed in):** `acc-persistent05-a` and `acc-persistent01-c` exist in the Demo Keycloak realm as members of the `synthetic` group with unchanged user ids (14 of 14 persistent users reported OK, including both). Group membership is admin-managed; customers cannot join or edit it.
@@ -30,7 +41,7 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 
 Notes:
 - Both customer-A and customer-B were created by the existing provisioner (`scripts/demo_synthetic_customer.py`) and verified by `verify-persistent`; neither was created, changed or deleted by the sign-in work. A customer is never deleted by testing.
-- **Autonomous state-changing testing is not authorised** until the registry coverage of the customer has been verified (PIE) and the Founder has written the authority and the budgets into the last two columns. Until then every instruction runs read-only for that customer, which means `dma-trial`, `direct-hire` and `trial-to-hire` are blocked for it and only `professional-intelligence` (conversation inside the existing allowance) and `explore-and-retest` apply, and only for customer-B.
+- **Autonomous state-changing testing is not authorised** until the registry coverage of the customer has been verified (PIE) and the Founder has written the authority and the budgets into the last two columns. Until then the only thing that may run is navigation and reading with zero model turns (the exploration mode of `explore-and-retest`). `dma-trial`, `direct-hire`, `trial-to-hire` and `professional-intelligence` are all blocked: a conversation with the professional is not read-only, because it spends the model allowance and can change the professional's memory.
 - A fresh trial can be started once per customer. Starting it is recorded here as a state change (the row moves to `TRIAL`) and the customer cannot return to "eligible for a fresh trial".
 - The label in `/workspaces/.synthetic-customers/*.json` (`A` to `D`) is the provisioner's own order and is not the same as the refs above.
 

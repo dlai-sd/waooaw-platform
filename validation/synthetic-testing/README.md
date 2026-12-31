@@ -30,7 +30,7 @@ still carry what the owner told us?", "have a look around as a new customer", "r
 The tester matches the sentence to the closest instruction by **meaning**, using the `also_say` phrases in `instructions.v1.yaml` as examples, not as a list of exact
 words. Rules: if two instructions fit, choose the one whose start state matches a customer that is available; if the sentence could change a
 customer's state or spend model turns in a way the Founder may not have meant, ask the Founder one plain question first; if the only doubt is
-between read-only instructions, pick the read-only one and say which. The sentence is copied verbatim into `register/runs.md`.
+between two instructions that only navigate and read, pick either and say which. **Read-only means zero model turns.** A conversation with the professional is never read-only: it spends the professional's model allowance and can change its memory, so it needs the Founder's recorded authority for that customer like a trial or a hire. The sentence is copied verbatim into `register/runs.md`.
 
 ## Rules for the Dot (ordinary customer behaviour only)
 
