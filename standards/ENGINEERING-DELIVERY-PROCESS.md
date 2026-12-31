@@ -7,6 +7,17 @@ restate the procedure. If one disagrees with this file, this file wins and the o
 
 **Validate once. Build once. Verify evidence. Promote by digest. Deploy with authority.**
 
+## Session start and after a deploy: findings from independent testing
+
+The customer's experience, the professional's intelligence and business value come first; this step exists to serve them, not to add process.
+Independent testers (waooawSyntheticTester) report each finding as one GitHub issue labelled `synthetic-finding`; the issue is the only record of the finding,
+the engineering response and the retest (`validation/synthetic-testing/README.md`, "Findings live in GitHub Issues").
+
+- **At the beginning of every engineering session**, before new work: `gh issue list --label synthetic-finding --state open`. Triage what is waiting (reply `CONFIRMED`, `NEED_INFO` or `NOT_A_DEFECT`, add a `priority:*` and a `component:*` label), work the confirmed ones that the owner's value ranks first, and tell the Founder the count and the top item in one line.
+- **After deploying a fix**, in the issue: remove `status:*`, add `awaiting:dot-retest`, and comment the pull request, merged commit, deployment run and, in plain words, what to retest and what the customer should now see.
+- **Never close a finding on your own check.** The Dot's `RETEST_PASSED` comment closes it; your own check is a separate `PIE_VERIFIED` comment. A `RETEST_FAILED` returns it to `status:in-progress`.
+- `EXPERIENCE_FINDING` and `INTELLIGENCE_FINDING` become engineering work when the Founder accepts them (`awaiting:founder-approval`); an `ACCEPTANCE_DEFECT` is a defect against a stated requirement and is fixed under its own work contract.
+
 ## The path from edit to merge (the only supported path)
 
 | Step | Command (Docker only; never host Python) | What it does |
