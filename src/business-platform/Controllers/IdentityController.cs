@@ -817,12 +817,22 @@ public sealed class IdentityController(
             return;
         try
         {
-            if (await syntheticRegistry.EnsureTenantLabelAsync(ProviderIssuer, SubjectClaim, tenantId, ct))
+            if (
+                await syntheticRegistry.EnsureTenantLabelAsync(
+                    ProviderIssuer,
+                    SubjectClaim,
+                    tenantId,
+                    ct
+                )
+            )
                 logger.LogInformation("Tenant {TenantId} labelled synthetic at sign-in.", tenantId);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogWarning(exception, "Synthetic tenant label check failed; the session continues.");
+            logger.LogWarning(
+                exception,
+                "Synthetic tenant label check failed; the session continues."
+            );
         }
     }
 

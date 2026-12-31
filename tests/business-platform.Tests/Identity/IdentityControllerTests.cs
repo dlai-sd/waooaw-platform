@@ -203,7 +203,9 @@ internal static class IdentityTestHelpers
             securityEvents: securityEvents,
             lifecycleService: lifecycleService,
             syntheticRegistry: syntheticRegistry,
-            syntheticOptions: Options.Create(new AcceptanceSyntheticOptions { Enabled = syntheticEnabled })
+            syntheticOptions: Options.Create(
+                new AcceptanceSyntheticOptions { Enabled = syntheticEnabled }
+            )
         )
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext },
@@ -1181,7 +1183,14 @@ public sealed class IdentitySessionProjectionTests
         var tenant = Guid.NewGuid();
         var registry = new Mock<ISyntheticAcceptanceRegistry>();
         registry
-            .Setup(r => r.EnsureTenantLabelAsync(issuer, "synthetic-subject-1", tenant, It.IsAny<CancellationToken>()))
+            .Setup(r =>
+                r.EnsureTenantLabelAsync(
+                    issuer,
+                    "synthetic-subject-1",
+                    tenant,
+                    It.IsAny<CancellationToken>()
+                )
+            )
             .ReturnsAsync(true);
         var authTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -1196,20 +1205,44 @@ public sealed class IdentitySessionProjectionTests
                 syntheticEnabled: enabled
             );
 
-        Assert.IsType<OkObjectResult>(await Controller(registry.Object, true).GetSessionAsync(CancellationToken.None));
-        registry.Verify(r => r.EnsureTenantLabelAsync(issuer, "synthetic-subject-1", tenant, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.IsType<OkObjectResult>(
+            await Controller(registry.Object, true).GetSessionAsync(CancellationToken.None)
+        );
+        registry.Verify(
+            r =>
+                r.EnsureTenantLabelAsync(
+                    issuer,
+                    "synthetic-subject-1",
+                    tenant,
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
 
         // Setting off: no registry query at all. No registry registered: nothing to call.
         var untouched = new Mock<ISyntheticAcceptanceRegistry>(MockBehavior.Strict);
-        Assert.IsType<OkObjectResult>(await Controller(untouched.Object, false).GetSessionAsync(CancellationToken.None));
-        Assert.IsType<OkObjectResult>(await Controller(null, true).GetSessionAsync(CancellationToken.None));
+        Assert.IsType<OkObjectResult>(
+            await Controller(untouched.Object, false).GetSessionAsync(CancellationToken.None)
+        );
+        Assert.IsType<OkObjectResult>(
+            await Controller(null, true).GetSessionAsync(CancellationToken.None)
+        );
 
         // A registry failure never fails the customer's session.
         var failing = new Mock<ISyntheticAcceptanceRegistry>();
         failing
-            .Setup(r => r.EnsureTenantLabelAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Setup(r =>
+                r.EnsureTenantLabelAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
             .ThrowsAsync(new InvalidOperationException("registry unavailable"));
-        Assert.IsType<OkObjectResult>(await Controller(failing.Object, true).GetSessionAsync(CancellationToken.None));
+        Assert.IsType<OkObjectResult>(
+            await Controller(failing.Object, true).GetSessionAsync(CancellationToken.None)
+        );
     }
 
     [Fact]
