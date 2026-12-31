@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-234
 contract_path: work-contracts/WC-234-demo-synthetic-customer-sign-in.md
-contract_digest: 0ad0cf363e84ffb5d7840aacb0f626d70e97cd61f706d3431a17c5e1e554a3e6
+contract_digest: da17f44a979d658941500df58cbf529b6e47146d4255eb791d3ee332e656c13c
 implementation_scope: true
 result: PLANNED
 
@@ -67,6 +67,12 @@ requirements:
     source: Founder authority section 9
     observable_outcome: Effort, preparation, hosted CI, main CI, evidence reuse and carry-forward results, Demo deployment and elapsed time reported against the WC-233 baseline
     test_path_or_plan: Run records collected from the pull request and main runs; no new benchmarking infrastructure
+  - <<: *defaults
+    requirement_id: WC234-R012
+    source: Founder instruction of 31 December 2026 (synthetic safety verification)
+    observable_outcome: A persistent synthetic customer keeps label eligibility after 24 hours at tenant creation and at the next sign-in; throwaway, deactivated and unregistered subjects are never labelled; idempotent; off when the registry is off; a registry failure never fails a session
+    test_path_or_plan: tests/business-platform.Tests SyntheticAcceptanceRegistryPostgresTests (WC234 test, PostgreSQL in Docker) and IdentityControllerTests (WC234 test)
+    dependencies: none
   - <<: *defaults
     requirement_id: WC234-R011
     source: Founder authority section 8; Q01 to Q08

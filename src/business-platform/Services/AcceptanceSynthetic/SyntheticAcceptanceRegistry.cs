@@ -18,6 +18,14 @@ public enum SyntheticSubjectRegistration
     LimitReached,
 }
 
+/// <summary>What labelling an existing tenant at sign-in found: the label already there, one written now, or no eligible registration.</summary>
+public enum SyntheticTenantLabelOutcome
+{
+    AlreadyLabelled,
+    Written,
+    NotEligible,
+}
+
 public enum SandboxRecipientRegistration
 {
     Created,
@@ -79,6 +87,20 @@ public interface ISyntheticAcceptanceRegistry
 
     Task<bool> IsSyntheticActorAsync(string issuer, string subject, CancellationToken ct);
 
+    /// <summary>
+    /// Labels an existing tenant of a registered synthetic subject that was never labelled (for example because it was
+    /// created after the registration's 24 hours). Idempotent: an already labelled tenant, a subject that is not
+    /// registered, a deactivated run and an expired throwaway registration change nothing. A persistent run's registration
+    /// never expires for labelling. The outcome tells a covered tenant (AlreadyLabelled) from one repaired now (Written)
+    /// and one that cannot be labelled (NotEligible).
+    /// </summary>
+    Task<SyntheticTenantLabelOutcome> EnsureTenantLabelAsync(
+        string issuer,
+        string subject,
+        Guid tenantId,
+        CancellationToken ct
+    );
+
     /// <summary>The run a tenant belongs to when it was labelled synthetic at creation; null for every real customer.</summary>
     Task<string?> FindTenantRunAsync(Guid tenantId, CancellationToken ct);
 
@@ -103,6 +125,12 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
     TimeProvider clock
 ) : ISyntheticAcceptanceRegistry
 {
+    /// <summary>
+    /// Persistent synthetic customers (run ids persistent00 to persistent99, kept by design across deployments) stay
+    /// eligible for the synthetic tenant label after the 24-hour registration window; a throwaway run's do not.
+    /// </summary>
+    public const string PersistentRunPattern = "^persistent[0-9][0-9]$";
+
     public const int MaximumActiveSubjects = 20;
     public const int MaximumRecipientsPerRun = 4;
     public static readonly TimeSpan RegistrationLifetime = TimeSpan.FromHours(24);
@@ -257,6 +285,36 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
                     .SingleAsync(ct);
             }
         );
+
+    public async Task<SyntheticTenantLabelOutcome> EnsureTenantLabelAsync(
+        string issuer,
+        string subject,
+        Guid tenantId,
+        CancellationToken ct
+    )
+    {
+        if (await FindTenantRunAsync(tenantId, ct) is not null)
+            return SyntheticTenantLabelOutcome.AlreadyLabelled;
+        var now = clock.GetUtcNow();
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var labelled = await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO business.synthetic_tenants (tenant_id, run_id, registration_id, labelled_at)
+            SELECT {tenantId}, subject.run_id, subject.registration_id, {now}
+            FROM business.synthetic_subjects AS subject
+            WHERE subject.issuer = {issuer} AND subject.subject = {subject}
+              AND subject.deactivated_at IS NULL
+              AND (subject.expires_at > {now} OR subject.run_id ~ {PersistentRunPattern})
+            ON CONFLICT (tenant_id) DO NOTHING
+            """,
+            ct
+        );
+        if (labelled > 0)
+            cache.Remove($"synthetic-tenant:{tenantId:N}");
+        return labelled > 0
+            ? SyntheticTenantLabelOutcome.Written
+            : SyntheticTenantLabelOutcome.NotEligible;
+    }
 
     public Task<string?> FindTenantRunAsync(Guid tenantId, CancellationToken ct) =>
         CachedAsync(

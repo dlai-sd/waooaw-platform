@@ -9,8 +9,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -267,7 +269,9 @@ public sealed class IdentityController(
     ILogger<IdentityController> logger,
     CustomerIdentityJourneyService? customerJourney = null,
     IdentitySecurityEventService? securityEvents = null,
-    IdentityLifecycleService? lifecycleService = null
+    IdentityLifecycleService? lifecycleService = null,
+    ISyntheticAcceptanceRegistry? syntheticRegistry = null,
+    IOptions<AcceptanceSyntheticOptions>? syntheticOptions = null
 ) : ControllerBase, IAsyncActionFilter
 {
     [NonAction]
@@ -786,6 +790,7 @@ public sealed class IdentityController(
                 statusCode: StatusCodes.Status401Unauthorized,
                 title: "Identity session is unavailable"
             );
+        await LabelSyntheticTenantAsync(membership.TenantId, ct);
         return Ok(
             new IdentitySessionResponse(
                 membership.AccountId,
@@ -802,6 +807,37 @@ public sealed class IdentityController(
                 "CONTINUE_TO_DEFAULT_TARGET"
             )
         );
+    }
+
+    // A synthetic customer's tenant that missed its label at creation is labelled at its next sign-in, so the delivery
+    // gate covers it. Off (no query) unless the registry is enabled; a failure never fails the session.
+    private async Task LabelSyntheticTenantAsync(Guid tenantId, CancellationToken ct)
+    {
+        if (syntheticRegistry is null || syntheticOptions?.Value.Enabled != true)
+            return;
+        try
+        {
+            var outcome = await syntheticRegistry.EnsureTenantLabelAsync(
+                ProviderIssuer,
+                SubjectClaim,
+                tenantId,
+                ct
+            );
+            // Covered and repaired tenants are logged so coverage can be read from the logs; a real customer's sign-in is not.
+            if (outcome != SyntheticTenantLabelOutcome.NotEligible)
+                logger.LogInformation(
+                    "Synthetic tenant label at sign-in: {Outcome} for tenant {TenantId}.",
+                    outcome,
+                    tenantId
+                );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                exception,
+                "Synthetic tenant label check failed; the session continues."
+            );
+        }
     }
 
     [HttpGet("profile")]

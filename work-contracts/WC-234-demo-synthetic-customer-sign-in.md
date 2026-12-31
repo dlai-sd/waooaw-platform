@@ -62,6 +62,7 @@ synthetic customer; no unrelated refactoring.
 | WC234-R009 | The change touches no deployment workflow, infrastructure, realm or synthetic customer data, and the protected-boundary check passes | Founder constraints |
 | WC234-R010 | Engineering productivity is measured and reported against the WC-233 baseline without new benchmarking infrastructure | Founder section 9 |
 | WC234-R011 | Dot qualification Q01 to Q08 is supported and recorded separately from PIE-verified acceptance; recurring autonomous testing is not declared operational until Q04 and Q05 pass; Dot limitations are recorded without speculative WAOOAW changes | Founder section 8 |
+| WC234-R012 | Synthetic safeguards cannot be lost to the 24-hour registration window: a persistent synthetic customer (run `persistentNN`, still active) stays eligible for the synthetic tenant label after the window, both when its tenant is created and, for an existing unlabelled tenant, at its next sign-in; a throwaway, deactivated or unregistered subject is never labelled; the sign-in step does nothing when the registry is off and never fails a session (Founder authority of 31 December 2026, "implement the minimum permanent correction if confirmed") | Founder instruction of 31 December 2026 |
 
 ## Design Notes
 
@@ -71,6 +72,7 @@ synthetic customer; no unrelated refactoring.
 - **Callback enforcement.** The callback handler runs inside an `AsyncLocalStorage` scope when the consumed transaction
   carries `SYNTHETIC_LOGIN`; the NextAuth `signIn` callback returns false inside that scope unless Demo and synthetic.
   Outside the scope the callback returns true, as before.
+- **Label gap (R012).** A tenant is labelled synthetic only when it is created, and only from an unexpired registration (24 hours). A persistent customer whose tenant was created after the window, or before the setting was on, stayed unlabelled and unprotected by the delivery gate, and nothing relabelled it. The correction is the narrowest that closes it: the label rule accepts a persistent run's registration beyond the window (one shared pattern, `PostgresSyntheticAcceptanceRegistry.PersistentRunPattern`), and `GET /api/v1/identity/session` calls the idempotent `EnsureTenantLabelAsync` for the signed-in customer's tenant. No database, grant, workflow or infrastructure change; the application role keeps INSERT only on the label table. ADR-055 decision 4 is not edited here; its 24-hour bound still applies to every throwaway run.
 - **Known limitation (R008).** The authoritative synthetic registry lives in the Business Platform and is not queryable from
   the web runtime without new productive code. The shape check is the narrower substitute; the stronger lookup needs Founder
   approval.
