@@ -88,6 +88,7 @@
   },
   "liveStrip": { "OBSERVE": "looking", "ASK": "asking", "WAIT": "waiting", "PROPOSE": "preparing", "CELEBRATE": "preparing" },
   "model": { "tier": "mid", "promptLayer": "skill_trial_planner@1", "reservePaise": 540 },
+  "composer": { "promptLayer": "skill_trial_composer@1", "tier": "mid", "reservePaise": 540 },
   "firstTurn": {
     "factPriority": ["review_count", "rating", "subscriber_count", "location_count", "hours_present", "website_found", "contact_whatsapp_link", "mobile_viewport"],
     "textKeyByFact": {
@@ -438,9 +439,9 @@
       "mr-IN": "मी आपला Instagram फक्त आपल्या स्वतःच्या कनेक्शनमधून पाहू शकतो, आणि ते अजून तयार नाही."
     },
     "ask.reason.generic": {
-      "en-IN": "I cannot see {label} on any public page, so I need to ask.",
-      "hi-IN": "मुझे किसी सार्वजनिक पेज पर {label} नहीं दिखता, इसलिए पूछना पड़ रहा है।",
-      "mr-IN": "मला कोणत्याही सार्वजनिक पानावर {label} दिसत नाही, म्हणून विचारावे लागत आहे."
+      "en-IN": "I have not seen {label} yet, so I need to ask.",
+      "hi-IN": "मैंने {label} अभी तक नहीं देखा है, इसलिए पूछना पड़ रहा है।",
+      "mr-IN": "मी {label} अजून पाहिलेले नाही, म्हणून विचारावे लागत आहे."
     },
     "ask.unlocks.default": { "en-IN": "It helps me describe us correctly.", "hi-IN": "इससे मैं हमें सही तरह से बता पाता हूँ।", "mr-IN": "यामुळे मी आपल्याबद्दल योग्य सांगू शकतो." },
     "ask.unlocks.business": { "en-IN": "It lets me describe us correctly.", "hi-IN": "इससे मैं हमें सही तरह से बता पाता हूँ।", "mr-IN": "यामुळे मी आपल्याबद्दल योग्य सांगू शकतो." },

@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-31 · **Version:** 1.45.0 · **Work Contracts:** 225 Work Contracts recorded · 166 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-31 · **Version:** 1.45.0 · **Work Contracts:** 227 Work Contracts recorded · 166 with merged-PR evidence · 61 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,9 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-234 | Demo-only synthetic customer sign-in | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (30 December 2026)** as a narrowly scoped change; the Founder's WC-233 closur | #789, #788, #775, #778, #779, #786, #777, #776, #774 (IN PROGRESS: ledger rows open) |
+| WC-236 | One profiling journey for trial and hire: the same jigsaw, score and proposal (PROPOSED NUMBER) | **PROPOSED | none recorded |
+| WC-235 | Unblock the native AI core and native AI experience: defects, root causes and fixes from synthetic testing (PROPOSED NUMBER) | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (31 December 2026: "now i want you to implement this work contract").** Parti | none recorded |
+| WC-234 | Demo-only synthetic customer sign-in | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (30 December 2026)** as a narrowly scoped change; the Founder's WC-233 closur | #790, #789, #788, #775, #778, #779, #786, #777, #776, #774 (IN PROGRESS: ledger rows open) |
 | WC-233 | CI/CD optimization and engineering productivity transformation (PROPOSED NUMBER) | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE | #775, #773, #772 (IN PROGRESS: ledger rows open) |
 | WC-232 | AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER) | **ADMISSION COMPLETE EXCEPT FINAL VISUAL APPROVAL | #770 (IN PROGRESS: ledger rows open) |
 | WC-231 | Learning ledger free-text storage, selective erasure and reconciliation chain conformance (PROPOSED NUMBER; corrective contract coordinated… | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |

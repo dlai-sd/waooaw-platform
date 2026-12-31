@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Awaitable, Mapping, Sequence
@@ -46,6 +47,7 @@ from runtime_switches import BUSINESS_PLATFORM, switch_is_on
 from runtime_workload_credentials import CredentialHolder
 from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
+from intelligence.text_gate import TextGate, normalise
 from trial_induction_planner import HookGate, InductionPlannerHook
 from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees, paise_from_tokens
 from trial_measure import logger as measure_logger
@@ -701,10 +703,12 @@ class GatedPlannerHook:
         observation_handler: Any | None = None,
         reader: ToolHandlerModel | None = None,
         data_directory: Path | None = None,
+        composer: ToolHandlerModel | None = None,
     ) -> None:
         self._hook, self._switches, self._environ, self._declaration = hook, switches, environ, declaration
         self.observation_handler = observation_handler
         self._reader = reader
+        self._composer = composer
         self._data_directory = data_directory
         self._active: set[str] = set()
         # WC-225: the employed loop's runtime when the AIR adapter and the mint route exist; the dispatch asks it, and it asks its own switch.
@@ -763,6 +767,63 @@ class GatedPlannerHook:
         else:
             measure_logger.info("trial.reader used keys=%s next=%s", sorted(reading), reading.get("nextPieceId"))
         return reading
+
+    def compose_reply(
+        self,
+        relationship_id: str,
+        owner_text: str | None,
+        draft: str,
+        *,
+        execution_ref: str,
+        piece_states: Mapping[str, Any] | None = None,
+        language: str = "en",
+    ) -> str | None:
+        """WC235-R005: the model writes the reply from the agent's own draft, the owner's words and the confirmed facts, inside the trial's allowance
+        and under a Business Platform pass. None (no composer, no allowance, no pass, too slow, or an answer the checks refuse) means the agent's
+        declared wording goes out unchanged. It never raises into the conversation path."""
+        if (
+            self._composer is None
+            or relationship_id not in self._active
+            or not (owner_text and owner_text.strip())
+            or not draft.strip()
+        ):
+            return None
+        composer, turn_id = self._composer, f"composer:{execution_ref}"
+        language_code = (language or "en").split("-")[0].lower() or "en"
+        timeout = reader_timeout(self._environ)
+        deadline = time.monotonic() + timeout
+        known = {
+            str(piece_id): str(state.get("state") if isinstance(state, Mapping) else state)
+            for piece_id, state in (piece_states or {}).items()
+        }
+        payload = json.dumps(
+            {
+                "ownerMessage": owner_text.strip()[:1200],
+                "draftReply": draft.strip()[:1500],
+                "pieceStates": known,
+                "language": language_code,
+            },
+            ensure_ascii=False,
+        )
+        try:
+
+            def ask() -> Mapping[str, Any] | None:
+                return (
+                    composer.read_words(relationship_id, turn_id, payload, language_code) if time.monotonic() < deadline else None
+                )
+
+            answer = _READER_POOL.submit(ask).result(timeout)
+        except TimeoutError:
+            logger.warning("Trial composer too slow (%.0fs): the declared wording goes out", timeout)
+            return None
+        except Exception:
+            logger.warning("Trial composer not used: the declared wording goes out", exc_info=True)
+            return None
+        reply = checked_composed_reply(answer, draft)
+        if reply is not None and violates_declared_guards(reply, self._declaration.section("guards")):
+            logger.warning("Trial composer reply refused by the declared guards: the declared wording goes out")
+            return None
+        return reply
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
@@ -979,6 +1040,9 @@ def build_trial_planner_hook(
     reader = _reader(
         declaration, environ, llm_handler, spend, scope, environment, bp_base_url, http, credentials, bridge, switches, holder
     )
+    composer = _composer(
+        declaration, environ, llm_handler, spend, scope, environment, bp_base_url, http, credentials, bridge, switches, holder
+    )
     skills = sorted({capability.skill_id for capability in declaration.capabilities.values()})
     planner = TurnPlanner(
         declaration,
@@ -1018,6 +1082,7 @@ def build_trial_planner_hook(
         observation_handler=observation_handler,
         reader=reader,
         data_directory=data_directory,
+        composer=composer,
     )
     if air_gateway is not None:
         gated.employed_loop = _employed_loop(
@@ -1557,6 +1622,90 @@ def _reader(
     return ToolHandlerModel(handler, spend, scope, environment, layer=layer, tier=tier, reserve_paise=reserve, passes=passes)
 
 
+# WC235-R005: the composer's own prompt layer. It is off unless the declaration's `composer` section (or TRIAL_COMPOSER_*) names a reserve.
+DEFAULT_COMPOSER_LAYER = "skill_trial_composer@1"
+COMPOSED_REPLY_MAX_CHARACTERS = 1200
+_FORBIDDEN_IN_REPLY = ("http://", "https://", "www.", "password", "otp")
+
+
+def composer_settings(declaration: PlannerDeclaration, environ: Mapping[str, str]) -> tuple[str, str, int] | None:
+    """(prompt layer, tier, reserved paise) of the reply composer, or None when no paise are reserved (the composer is then off)."""
+    section, model = declaration.section("composer"), declaration.section("model")
+    layer = environ.get("TRIAL_COMPOSER_PROMPT_LAYER") or section.get("promptLayer") or DEFAULT_COMPOSER_LAYER
+    if not isinstance(layer, str) or not layer.strip():
+        return None
+    tier = str(environ.get("TRIAL_COMPOSER_TIER") or section.get("tier") or model.get("tier", "local"))
+    try:
+        reserve = int(environ.get("TRIAL_COMPOSER_RESERVE_PAISE") or section.get("reservePaise") or 0)
+    except (TypeError, ValueError):
+        return None
+    return (layer.strip(), tier, reserve) if reserve > 0 else None
+
+
+def checked_composed_reply(answer: Mapping[str, Any] | None, draft: str) -> str | None:
+    """The model's reply when it passes the closed checks, else None. The reply is text only: it may not carry a link or ask for a credential,
+    must not be empty or over-long, and must still end in a question when the agent's draft does (the agent's flow keeps asking)."""
+    if not isinstance(answer, Mapping):
+        return None
+    reply = answer.get("reply")
+    if not isinstance(reply, str):
+        return None
+    reply = reply.strip()
+    if not reply or len(reply) > COMPOSED_REPLY_MAX_CHARACTERS:
+        return None
+    lowered = reply.lower()
+    if any(token in lowered for token in _FORBIDDEN_IN_REPLY):
+        return None
+    if draft.rstrip().endswith("?") and not reply.endswith("?"):
+        return None
+    return reply
+
+
+def violates_declared_guards(reply: str, guards: Mapping[str, Any]) -> bool:
+    """WC235-F3: the layer-1 text gate the employed professional's replies pass, applied to a composed trial reply with no further model call. A promise or
+    guarantee phrase from the declaration, or a personal-data pattern, refuses the reply, and the declared wording goes out instead."""
+    folded = normalise(reply)
+    phrases: list[str] = []
+    for entry in guards.get("guaranteePhrases") or []:
+        if isinstance(entry, Mapping):
+            phrases.extend(normalise(str(phrase)) for phrase in entry.get("phrases", []) if isinstance(phrase, str))
+    if phrases and TextGate._matches(folded, phrases):
+        return True
+    for entry in guards.get("personalDataPatterns") or []:
+        source = entry.get("pattern") if isinstance(entry, Mapping) else entry
+        if isinstance(source, str) and re.search(source, reply, re.IGNORECASE):
+            return True
+    return False
+
+
+def _composer(
+    declaration: PlannerDeclaration,
+    environ: Mapping[str, str],
+    handler: Any | None,
+    spend: Any,
+    scope: TenantScope,
+    environment: str,
+    bp_base_url: str,
+    http: httpx.AsyncClient,
+    credentials: Path | None,
+    bridge: AsyncBridge,
+    switches: object,
+    holder: CredentialHolder | None,
+) -> ToolHandlerModel | None:
+    """The model that writes the owner's reply: the same governed `llm.complete`, reservation and Business Platform pass as the reader, under the
+    composer's own layer. No reserve, no handler or no pass route means no composer, and the declared wording goes out."""
+    settings = composer_settings(declaration, environ)
+    if settings is None or handler is None:
+        return None
+    layer, tier, reserve = settings
+    passes = _pass_source(
+        declaration, bp_base_url, http, credentials, bridge, scope, switches, environ, holder=holder, layer=layer
+    )
+    if passes is None:
+        return None
+    return ToolHandlerModel(handler, spend, scope, environment, layer=layer, tier=tier, reserve_paise=reserve, passes=passes)
+
+
 __all__ = [
     "AsyncBridge",
     "BoundTurn",
@@ -1577,9 +1726,12 @@ __all__ = [
     "ToolHandlerModel",
     "TrialEvents",
     "build_trial_planner_hook",
+    "checked_composed_reply",
+    "composer_settings",
     "load_agent_data",
     "plausible_reading",
     "reader_settings",
     "reader_timeout",
     "spend_rates",
+    "violates_declared_guards",
 ]

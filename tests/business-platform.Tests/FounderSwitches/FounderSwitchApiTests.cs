@@ -242,6 +242,31 @@ public sealed class FounderSwitchApiTests
     }
 
     [Fact]
+    public async Task wc235_the_daily_ceiling_cannot_be_switched_on_until_its_amounts_are_set()
+    {
+        var unmet = await new SwitchRig()
+            .Founder()
+            .SetAsync(
+                "trial_daily_ceiling_enabled",
+                SwitchRig.Change("true", acknowledge: true),
+                default
+            );
+        Assert.Equal(409, SwitchRig.StatusOf(unmet));
+        Assert.Equal("needs_not_met", SwitchRig.CodeOf(unmet));
+
+        var met = await new SwitchRig(
+            settings: new Dictionary<string, string?>
+            {
+                ["TrialCeiling:DailyPaise"] = "10000",
+                ["TrialCeiling:FirstSlicePaise"] = "2000",
+            }
+        )
+            .Founder()
+            .SetAsync("trial_daily_ceiling_enabled", SwitchRig.Change("true"), default);
+        Assert.Equal(200, SwitchRig.StatusOf(met));
+    }
+
+    [Fact]
     public async Task wc219_fs_05_a_hard_need_that_is_unmet_refuses_with_the_list_until_the_credential_is_connected()
     {
         var rig = new SwitchRig();

@@ -593,8 +593,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/planner-declaration.v1.json",
-   "sha": "52eafe9bdf7657f2",
-   "lines": 514
+   "sha": "e1eca4a69f9ec40a",
+   "lines": 515
   },
   {
    "path": "src/digital-marketing-agent/contracts/planning-contract.v1.json",
@@ -4145,8 +4145,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/understanding.py",
-   "sha": "5b494289ca1af3c0",
-   "lines": 1720,
+   "sha": "756ab798042012a4",
+   "lines": 1721,
    "symbols": [
     "class UnderstandingInvalid:85",
     "class ReaderUnavailable:89",
@@ -4204,13 +4204,13 @@
     "def _answer_check:1013",
     "def _raise_concern:1089",
     "def understand_turn:1118",
-    "def _with_result:1602",
-    "def confirmed_requirement_refs:1616",
-    "def reader_from_payload:1631",
-    "def _from_payload_or_planner:1643",
-    "def raw_choice:1649",
-    "def understanding_requested:1654",
-    "def run_payload_turn:1659"
+    "def _with_result:1603",
+    "def confirmed_requirement_refs:1617",
+    "def reader_from_payload:1632",
+    "def _from_payload_or_planner:1644",
+    "def raw_choice:1650",
+    "def understanding_requested:1655",
+    "def run_payload_turn:1660"
    ]
   },
   {
@@ -6411,8 +6411,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc223_conversation.py",
-   "sha": "720d164c3612f186",
-   "lines": 263,
+   "sha": "f7d0d97d777c49eb",
+   "lines": 273,
    "symbols": [
     "def turn:23",
     "def reply:39",
@@ -6436,7 +6436,8 @@
     "def test_a_services_list_is_kept_item_by_item_and_never_cut_in_the_middle_of_a_word:218",
     "def planner_turn:229",
     "def test_the_agent_asks_the_piece_the_model_prefers_only_when_that_piece_is_still_askable:244",
-    "def test_the_models_preference_never_replaces_a_question_the_customer_has_not_answered_and_a_declined_piece_stays_declined:254"
+    "def test_the_models_preference_never_replaces_a_question_the_customer_has_not_answered_and_a_declined_piece_stays_declined:254",
+    "def test_wc235_a_bare_choice_answers_the_name_question_even_when_the_model_reader_returned_a_reading:265"
    ]
   },
   {
@@ -9100,8 +9101,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc223_conversation.py",
-   "sha": "720d164c3612f186",
-   "lines": 263,
+   "sha": "f7d0d97d777c49eb",
+   "lines": 273,
    "symbols": [
     "def turn:23",
     "def reply:39",
@@ -9125,7 +9126,8 @@
     "def test_a_services_list_is_kept_item_by_item_and_never_cut_in_the_middle_of_a_word:218",
     "def planner_turn:229",
     "def test_the_agent_asks_the_piece_the_model_prefers_only_when_that_piece_is_still_askable:244",
-    "def test_the_models_preference_never_replaces_a_question_the_customer_has_not_answered_and_a_declined_piece_stays_declined:254"
+    "def test_the_models_preference_never_replaces_a_question_the_customer_has_not_answered_and_a_declined_piece_stays_declined:254",
+    "def test_wc235_a_bare_choice_answers_the_name_question_even_when_the_model_reader_returned_a_reading:265"
    ]
   },
   {

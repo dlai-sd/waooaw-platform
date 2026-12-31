@@ -453,16 +453,32 @@ export function NativeWorkspace({
     );
   }
 
+  // WC235-R004: a hire that has not yet confirmed its profile and a goal is told, before it writes, what has to happen first.
+  const hireNext =
+    hiredNow && !goalsConfirmed ? (
+      <section className="nt-card-panel nt-lockp">
+        <h2>{copy.hireNextTitle}</h2>
+        <p className="nt-hint">{copy.hireNextLead}</p>
+        <ul className="nt-req">
+          {requirement(inductApproved, copy.hireNextProfile)}
+          {requirement(goalsConfirmed, copy.hireNextGoal)}
+        </ul>
+      </section>
+    ) : null;
+
   function induct() {
     if (!puzzleDeclaration)
       return (
-        <section className="nt-card-panel nt-start">
-          <h2>{copy.startTitle}</h2>
-          <p className="nt-hint">{copy.startLine}</p>
-          <button className="nt-start-go" onClick={inviteComposer} type="button">
-            {copy.startButton}
-          </button>
-        </section>
+        <>
+          {hireNext}
+          <section className="nt-card-panel nt-start">
+            <h2>{copy.startTitle}</h2>
+            <p className="nt-hint">{copy.startLine}</p>
+            <button className="nt-start-go" onClick={inviteComposer} type="button">
+              {copy.startButton}
+            </button>
+          </section>
+        </>
       );
     if (!puzzle) {
       const lines = plainFallback(puzzleDeclaration);

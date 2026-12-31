@@ -108,9 +108,12 @@ async function RelationshipPageContent({ params, searchParams }: RelationshipPag
   // A trial that uses the AI native conversation has one place to describe the business and set goals: the jigsaw workspace.
   // The older evaluation journey and its business form stay for every other relationship.
   const summary = relationships.items.find((item) => item.relationshipId === relationshipId);
+  // WC235-R002: an active hire reaches the same native workspace as a trial (one induction whatever the hire timing), under the
+  // experience flag. A hire still being set up (contract, funding) keeps the delivered setup page.
+  const nativeHire = relationship.state === 'ACTIVE' && readExperienceFlags().experience;
   if (
-    summary?.acquisitionMode === 'TRIAL' &&
-    (relationship.state === 'TRIAL_ACTIVE' || isStopped(relationship.state))
+    nativeHire ||
+    (summary?.acquisitionMode === 'TRIAL' && (relationship.state === 'TRIAL_ACTIVE' || isStopped(relationship.state)))
   ) {
     const nativeOutputs = await getWorkspaceOutputs(relationshipId, accessToken);
     if (nativeEntryAvailable(nativeOutputs)) redirect(`/relationships/${encodeURIComponent(relationshipId)}/native`);

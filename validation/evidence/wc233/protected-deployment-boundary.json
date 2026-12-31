@@ -19,8 +19,8 @@
       "sha256": "8f15184e10aa8769be4f4cf180f980d9c1c8e30e2c8b0ec0700273fb3acbb8fd"
     },
     "infrastructure": {
-      "files": 370,
-      "sha256": "68de231c3e07a25c099b552a6d6723e945d08be1b386d41454a5ebf9e1b3e610"
+      "files": 371,
+      "sha256": "852ae0c492e95099dc7704a7031e42f1fe79e9f58d8b40f33d645ea4c52e0eaa"
     },
     "scripts/goal006_*": {
       "files": 43,

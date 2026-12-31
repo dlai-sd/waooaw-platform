@@ -66,9 +66,10 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
   const story = facts.story?.available ? facts.story.story : null;
   const ended = status?.status === 'EXPIRED';
   const step = currentHireStep(facts);
-  if ((!ended && !story) || step?.reason === 'ALREADY_HIRED') return null;
-
   const href = hireHref(step, hireDefaults);
+  // WC235-R008: a live trial can be hired from before it has a story. The link carries the trial's own id, so the picture is carried over once.
+  if ((!ended && !story && !href) || step?.reason === 'ALREADY_HIRED') return null;
+
   const retention = status?.retention ?? null;
   const retained = retention?.retainUntil ? formatDay(retention.retainUntil, locale) : '';
   return (

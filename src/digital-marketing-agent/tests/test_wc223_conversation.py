@@ -260,3 +260,13 @@ def test_the_models_preference_never_replaces_a_question_the_customer_has_not_an
     # With the planner off the preference is ignored altogether.
     off = planner_turn(planner={"enabled": False})["nextQuestion"]["pieceId"]
     assert planner_turn(preferredPieceId="fee", planner={"enabled": False})["nextQuestion"]["pieceId"] == off
+
+
+def test_wc235_a_bare_choice_answers_the_name_question_even_when_the_model_reader_returned_a_reading(asking_where: dict[str, Any]) -> None:
+    typed = turn("our business name is RoopStudio", asking_where["pieceStates"])
+    stray = read([{"pieceId": "offer", "status": "STATED", "value": "2", "evidence": {"quote": "2"}}], answeredPieceId="offer")
+
+    chosen = turn("2", typed["pieceStates"], number=2, readerResult=stray)
+
+    assert (chosen["pieceStates"]["name"]["state"], chosen["pieceStates"]["name"]["value"]) == ("CONFIRMED", "RoopStudio")
+    assert chosen["pieceStates"]["name"]["pending"] is None

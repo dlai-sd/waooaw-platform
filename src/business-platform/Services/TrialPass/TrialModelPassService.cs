@@ -288,9 +288,15 @@ public sealed class TrialModelPassService(
     public const int ReaderLayerVersion2 = 2;
     public const string ReaderLayerPin2 = "skill_trial_reader@2";
 
+    // WC235-R005: the reply composer's layer, the third layer a trial pass may name. It writes the owner's reply from the agent's draft; it never decides.
+    public const string ComposerLayerName = "skill_trial_composer";
+    public const int ComposerLayerVersion = 1;
+    public const string ComposerLayerPin = "skill_trial_composer@1";
+
     private static readonly IReadOnlyDictionary<string, (string Name, int Version)> AllowedLayers =
         new Dictionary<string, (string Name, int Version)>(StringComparer.Ordinal)
         {
+            [ComposerLayerPin] = (ComposerLayerName, ComposerLayerVersion),
             [LayerPin] = (LayerName, LayerVersion),
             [ReaderLayerPin] = (ReaderLayerName, ReaderLayerVersion),
             [ReaderLayerPin2] = (ReaderLayerName, ReaderLayerVersion2),

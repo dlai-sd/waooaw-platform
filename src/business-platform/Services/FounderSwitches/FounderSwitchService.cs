@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.TrialEndHire;
 using Waooaw.BusinessPlatform.Services.TrialPass;
 
 namespace Waooaw.BusinessPlatform.Services.FounderSwitches;
@@ -314,6 +315,13 @@ public sealed class FounderSwitchService(
                 && need.Target == FounderSwitchCatalogue.TrialModelSettingsTarget
             )
                 met = TrialPassInferenceOptions.AllComplete(configuration);
+            else if (
+                need.Kind == SwitchNeedKind.Setting
+                && need.Target == FounderSwitchCatalogue.TrialCeilingAmountsTarget
+            )
+                met =
+                    TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.DailyPaiseKey, 0) > 0
+                    && TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.FirstSlicePaiseKey, 0) > 0;
             views.Add(new SwitchNeedView(need.Text, need.Hard, met));
         }
 
