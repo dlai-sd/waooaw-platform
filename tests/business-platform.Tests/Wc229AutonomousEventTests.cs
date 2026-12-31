@@ -218,7 +218,7 @@ public sealed class Wc229AutonomousEventTests(Wc229AutonomousDatabase database)
                     Task.Run(() =>
                         store.BeginAsync(
                             scope,
-                            "sha256:" + new string((char)('a' + i), 64),
+                            "sha256:" + new string("0123456789abcdef"[i], 64),
                             [Obs("obs-shared"), Obs($"obs-own-{i:D2}")],
                             null,
                             Ceilings,
