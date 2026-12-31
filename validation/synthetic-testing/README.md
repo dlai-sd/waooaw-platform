@@ -6,9 +6,11 @@ personas, state machines, acceptance plans and criteria stay in their own author
 
 | File | Purpose |
 |---|---|
+| [START-HERE.md](START-HERE.md) | One page for the Dot: the eight things to do, in order, at the start of every testing activity |
 | [instructions.v1.yaml](instructions.v1.yaml) | The five business-level instructions and, for each, the customer state, persona, dossier, expected outcomes, evaluation criteria, safety limits, budget and evidence |
 | [register/customers.md](register/customers.md) | Which synthetic customer is in which lifecycle state, and what testing has changed it |
 | [register/defects.md](register/defects.md) | Confirmed defects, the independent retest of each, and the verdict |
+| [register/spend.md](register/spend.md) | Model-turn and cost tracking for the Dot's testing, separate from the engineering evaluation ledger |
 | [register/runs.md](register/runs.md) | One line per testing run: who, which instruction, which customer, which repository commit, outcome |
 | [finding-template.md](finding-template.md) | The fields for reporting a finding or proposing a testing-only update without repository write access |
 
@@ -78,7 +80,7 @@ Superseded instructions stay in Git history; a new version of `instructions.v1.y
 The Founder's provisional ceilings are maximum model turns per run: exploration 5, DMA trial and profiling 25, direct hiring and induction 25, trial-to-hire 15, professional intelligence and active employment 40, targeted defect retest 10. They are not targets. They will be recalibrated after five independent testing activities, and **no runtime limit is changed by this manifest.**
 
 - **Per-customer allowances still bind.** The trial and hire allowances and the billing-engine credit guard are enforced by the product; a ceiling above what a customer has left simply ends the run earlier (a safety stop, not a defect).
-- **Financial controls.** The only recorded paid-model ledger is the evaluation ledger `scripts/professional_evaluation/spend_ledger.v1.json` and its reservation record `validation/evidence/wave1/wc228-expenditure-reservation.md` (authorised 960.00, spent 752.79, balance 207.21 INR at that record, 115.00 of it already reserved; measured rate INR 5.0 to 5.9 per judged 8-turn conversation). **Turns the Dot sends in Demo are not written to that ledger**, so they are not counted against it. One pass of every instruction at its ceiling is 120 turns; at the evaluation rate (about INR 0.6 to 0.75 per turn, which includes a judge Demo does not run, so an upper estimate that has not been measured for Demo) that is roughly INR 75 to 90. The Founder should state which budget pays for the Dot's Demo turns; until then the ceilings above are the only cap.
+- **Financial controls.** The only recorded paid-model ledger is the evaluation ledger `scripts/professional_evaluation/spend_ledger.v1.json` and its reservation record `validation/evidence/wave1/wc228-expenditure-reservation.md` (authorised 960.00, spent 752.79, balance 207.21 INR at that record, 115.00 of it already reserved; measured rate INR 5.0 to 5.9 per judged 8-turn conversation). **Turns the Dot sends in Demo are not written to that ledger**, so they are not counted against it. One pass of every instruction at its ceiling is 120 turns; at the evaluation rate (about INR 0.6 to 0.75 per turn, which includes a judge Demo does not run, so an upper estimate that has not been measured for Demo) that is roughly INR 75 to 90. Dot spend is tracked separately in [register/spend.md](register/spend.md), using the platform's own usage figure as the cost authority; the Founder's INR cap for it is awaited there, and until then the ceilings above are the only cap.
 
 ## How PIE uses it
 

@@ -26,7 +26,7 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 | WhatsApp per-minute limit for synthetic tenants, test verification code | Registry and the same setting | Same setting |
 | Telemetry tag `waooaw.synthetic` and exclusion from business metrics | `IsSyntheticActorAsync` (subject row exists; expiry and deactivation are not checked) | Subject row present |
 
-To complete verification PIE needs one of: a read-only SQL read of those two tables for these two customers and the setting's state (Founder choice of method), or the Founder's explicit approval of an idempotent registry call with the outcome reported as it is (`201` would mean the customer was **not** covered until now).
+**Correction in progress (PR #778, WC-234 R012):** persistent customers keep label eligibility beyond the 24 hours, and the identity session labels an existing unlabelled tenant at the customer's next sign-in. Once deployed, the Business Platform logs one line per sign-in of a synthetic customer: `Synthetic tenant label at sign-in: AlreadyLabelled` (covered), `Written` (the gap existed and is repaired now) or, when neither line appears, the customer is not eligible (not registered, deactivated, or an expired throwaway). PIE reads that line from Log Analytics after signing in as customer-B (never as customer-A while the Dot's experiment runs) and records the outcome here. Customer-A is verified the same way after the Dot's experiment ends.
 
 Notes:
 - Both customer-A and customer-B were created by the existing provisioner (`scripts/demo_synthetic_customer.py`) and verified by `verify-persistent`; neither was created, changed or deleted by the sign-in work. A customer is never deleted by testing.
