@@ -67,6 +67,13 @@ internal sealed class FakeSyntheticAcceptanceRegistry : ISyntheticAcceptanceRegi
             ? throw new InvalidOperationException("registry down")
             : Task.FromResult(Actors.Contains((issuer, subject)));
 
+    public Task<bool> EnsureTenantLabelAsync(
+        string issuer,
+        string subject,
+        Guid tenantId,
+        CancellationToken ct
+    ) => Task.FromResult(false);
+
     public Task<string?> FindTenantRunAsync(Guid tenantId, CancellationToken ct) =>
         Task.FromResult(TenantRuns.GetValueOrDefault(tenantId));
 

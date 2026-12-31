@@ -33,7 +33,8 @@ public sealed class SyntheticTenantInheritance(
             SELECT {tenantId}, subject.run_id, subject.registration_id, {now}
             FROM business.synthetic_subjects AS subject
             WHERE subject.issuer = {actor.Issuer} AND subject.subject = {actor.Subject}
-              AND subject.deactivated_at IS NULL AND subject.expires_at > {now}
+              AND subject.deactivated_at IS NULL
+              AND (subject.expires_at > {now} OR subject.run_id ~ {PostgresSyntheticAcceptanceRegistry.PersistentRunPattern})
             ON CONFLICT (tenant_id) DO NOTHING
             """,
             ct

@@ -417,6 +417,41 @@ public sealed class SyntheticAcceptanceRegistryPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WC234_APersistentSubjectKeepsItsLabelEligibility_AfterTheRegistrationWindow_AThrowawayDoesNot()
+    {
+        await _registry.RegisterSubjectAsync(Issuer, "subject-persist-01", "persistent05", "provisioner", default);
+        await _registry.RegisterSubjectAsync(Issuer, "subject-throwaway1", Run, "provisioner", default);
+        await _registry.RegisterSubjectAsync(Issuer, "subject-persist-02", "persistent06", "provisioner", default);
+        await _registry.DeactivateRunAsync("persistent06", default);
+        _time.Now = Start.Add(PostgresSyntheticAcceptanceRegistry.RegistrationLifetime).AddDays(30);
+        var inheritance = Inheritance(enabled: true);
+
+        // At creation, long after the 24 hours: only the persistent, still active subject labels its tenant.
+        var persistentAtCreation = await InheritAsync(inheritance, "subject-persist-01");
+        var throwawayAtCreation = await InheritAsync(inheritance, "subject-throwaway1");
+        var deactivatedAtCreation = await InheritAsync(inheritance, "subject-persist-02");
+        Assert.Equal("persistent05", await _registry.FindTenantRunAsync(persistentAtCreation, default));
+        Assert.Null(await _registry.FindTenantRunAsync(throwawayAtCreation, default));
+        Assert.Null(await _registry.FindTenantRunAsync(deactivatedAtCreation, default));
+
+        // At sign-in, for tenants that already exist: the same rule, written once and never twice.
+        var existing = Guid.NewGuid();
+        Assert.True(await _registry.EnsureTenantLabelAsync(Issuer, "subject-persist-01", existing, default));
+        Assert.False(await _registry.EnsureTenantLabelAsync(Issuer, "subject-persist-01", existing, default));
+        Assert.Equal("persistent05", await _registry.FindTenantRunAsync(existing, default));
+        foreach (var subject in new[] { "subject-throwaway1", "subject-persist-02", "subject-unregistered" })
+        {
+            var tenant = Guid.NewGuid();
+            Assert.False(await _registry.EnsureTenantLabelAsync(Issuer, subject, tenant, default));
+            Assert.Null(await _registry.FindTenantRunAsync(tenant, default));
+        }
+        Assert.False(
+            await _registry.EnsureTenantLabelAsync("https://other.invalid/realms/x", "subject-persist-01", Guid.NewGuid(), default)
+        );
+        Assert.Equal(2L, await ScalarAsync<long>("SELECT count(*) FROM business.synthetic_tenants"));
+    }
+
+    [Fact]
     public async Task WC159_R001_WithTheSettingOffNoTenantIsLabelledAndTheRegistryIsNotEvenQueried()
     {
         await _registry.RegisterSubjectAsync(
