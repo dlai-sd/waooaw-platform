@@ -67,8 +67,9 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
   const ended = status?.status === 'EXPIRED';
   const step = currentHireStep(facts);
   const href = hireHref(step, hireDefaults);
-  // WC235-R008: a live trial can be hired from before it has a story. The link carries the trial's own id, so the picture is carried over once.
-  if ((!ended && !story && !href) || step?.reason === 'ALREADY_HIRED') return null;
+  // WC235-R008: a live trial can be hired before it has a story, and the link carries the trial's own id so the picture is carried over once. When the
+  // server cannot offer the hire it says why in plain words, and the owner reads that and not silence.
+  if ((!ended && !story && !step) || step?.reason === 'ALREADY_HIRED') return null;
 
   const retention = status?.retention ?? null;
   const retained = retention?.retainUntil ? formatDay(retention.retainUntil, locale) : '';

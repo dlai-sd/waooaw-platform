@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from trial_planner_runtime import GatedPlannerHook, checked_composed_reply, composer_settings
+from trial_planner_runtime import COMPOSER_STEP_INDEX, GatedPlannerHook, checked_composed_reply, composer_settings
 from wc124_init_chain_lint import lint_sql, update_rule_findings
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +30,10 @@ class _Declaration:
 
 def test_the_composer_is_off_until_a_reserve_is_named() -> None:
     assert composer_settings(_Declaration(), {}) is None
-    assert composer_settings(_Declaration({"reservePaise": 540}), {}) == ("skill_trial_composer@1", "mid", 540)
-    assert composer_settings(_Declaration({"reservePaise": 540}), {"TRIAL_COMPOSER_RESERVE_PAISE": "x"}) is None
+    assert composer_settings(_Declaration({"reservePaise": 70}), {}) == ("skill_trial_composer@1", "mid", 70)
+    assert composer_settings(_Declaration({"reservePaise": 70}), {"TRIAL_COMPOSER_RESERVE_PAISE": "x"}) is None
+    # a zero reserve switches the composer off without a deployment
+    assert composer_settings(_Declaration({"reservePaise": 70}), {"TRIAL_COMPOSER_RESERVE_PAISE": "0"}) is None
 
 
 def test_a_composed_reply_passes_only_when_it_is_plain_text_and_keeps_the_draft_question() -> None:
@@ -64,7 +66,8 @@ def test_an_active_relationship_gets_the_models_reply_and_a_slow_model_gets_the_
         def __init__(self, delay: float, reply: str) -> None:
             self.delay, self.reply, self.payload = delay, reply, None
 
-        def read_words(self, relationship_id: str, turn_id: str, payload: str, language: str) -> dict:
+        def read_words(self, relationship_id: str, turn_id: str, payload: str, language: str, step_index: int = 0) -> dict:
+            self.step_index = step_index
             time.sleep(self.delay)
             self.payload = payload
             return {"reply": self.reply}
@@ -76,6 +79,8 @@ def test_an_active_relationship_gets_the_models_reply_and_a_slow_model_gets_the_
         "rel", "what should we try first?", "Who are your customers?", execution_ref="e", piece_states={"who": {"state": "TOLD"}}
     )
     assert composed == "Lunch-hour offers often help slow afternoons. Who are your customers?"
+    # its own step, so its pass key never equals the reader's (AI Runtime refuses one key bound to two requests)
+    assert fast.step_index == COMPOSER_STEP_INDEX != 0
     assert '"who": "TOLD"' in (fast.payload or "")
 
     slow = _Composer(2.5, "Too late?")

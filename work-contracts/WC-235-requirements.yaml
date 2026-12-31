@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-235
 contract_path: work-contracts/WC-235-native-ai-core-and-ux-unblock.md
-contract_digest: f294d06a90f79003b6ac71fce79242b6484910610a057c6728cec8d3291117a5
+contract_digest: 37fddabe9f5fd6813b4ecd442266b410c7b67df5d30f7ea583ab4c4858309a32
 implementation_scope: true
 result: PLANNED
 

@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 356,
-   "digest": "a37b7acdffaf23ae",
+   "digest": "ebecaee60de3dfff",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 613,
-   "digest": "afe637852c07a947",
+   "digest": "f7db8d3341409827",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",

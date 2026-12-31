@@ -584,11 +584,13 @@ class ToolHandlerModel:
         text = json.dumps({"context": context, "refused": reasons}, sort_keys=True)
         return self._complete(relationship_id, turn_id, step_index, len(reasons), text)
 
-    def read_words(self, relationship_id: str, turn_id: str, text: str, language: str = "en") -> Mapping[str, Any] | None:
+    def read_words(
+        self, relationship_id: str, turn_id: str, text: str, language: str = "en", step_index: int = 0
+    ) -> Mapping[str, Any] | None:
         """One governed model call over free text under this model's own layer, reservation and pass: the JSON object it answered, or None (the
         switch is off, no allowance, no pass, a timeout, or an answer that is not a JSON object). The caller then uses its rules."""
         try:
-            return self._complete(relationship_id, turn_id, 0, 0, text, language)
+            return self._complete(relationship_id, turn_id, step_index, 0, text, language)
         except TimeoutError:
             return None
 
@@ -809,7 +811,9 @@ class GatedPlannerHook:
 
             def ask() -> Mapping[str, Any] | None:
                 return (
-                    composer.read_words(relationship_id, turn_id, payload, language_code) if time.monotonic() < deadline else None
+                    composer.read_words(relationship_id, turn_id, payload, language_code, step_index=COMPOSER_STEP_INDEX)
+                    if time.monotonic() < deadline
+                    else None
                 )
 
             answer = _READER_POOL.submit(ask).result(timeout)
@@ -1624,6 +1628,9 @@ def _reader(
 
 # WC235-R005: the composer's own prompt layer. It is off unless the declaration's `composer` section (or TRIAL_COMPOSER_*) names a reserve.
 DEFAULT_COMPOSER_LAYER = "skill_trial_composer@1"
+# The pass's idempotency key is built from the invocation, the step and the tool request, and the reader shares the first two in a turn. The composer takes its
+# own step, so AI Runtime never sees one key bound to two different requests (it refuses that with 409).
+COMPOSER_STEP_INDEX = 8
 COMPOSED_REPLY_MAX_CHARACTERS = 1200
 _FORBIDDEN_IN_REPLY = ("http://", "https://", "www.", "password", "otp")
 

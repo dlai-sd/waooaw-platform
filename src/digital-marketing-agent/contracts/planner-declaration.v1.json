@@ -88,7 +88,7 @@
   },
   "liveStrip": { "OBSERVE": "looking", "ASK": "asking", "WAIT": "waiting", "PROPOSE": "preparing", "CELEBRATE": "preparing" },
   "model": { "tier": "mid", "promptLayer": "skill_trial_planner@1", "reservePaise": 540 },
-  "composer": { "promptLayer": "skill_trial_composer@1", "tier": "mid", "reservePaise": 540 },
+  "composer": { "promptLayer": "skill_trial_composer@1", "tier": "mid", "reservePaise": 70 },
   "firstTurn": {
     "factPriority": ["review_count", "rating", "subscriber_count", "location_count", "hours_present", "website_found", "contact_whatsapp_link", "mobile_viewport"],
     "textKeyByFact": {
