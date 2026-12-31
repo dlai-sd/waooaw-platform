@@ -43,7 +43,7 @@ AUTONOMOUS_HALT: false
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
 Last update: 2026-12-30 — WC-211 DMA Mesh Decision Record And Build Packs, Batch 2 delivered
 Latest completed sprint: WC-211 — DMA Mesh Decision Record And Build Packs, Batch 2 (PR #739 merged as c40fe8f28a)
-Latest recorded Work Contract: WC-234 — Demo-only synthetic customer sign-in (no merged PR recorded)
+Latest recorded Work Contract: WC-234 — Demo-only synthetic customer sign-in (IN PROGRESS, ledger rows open; merged PR #774)
 Constitutional Claims: 98 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 74 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)
