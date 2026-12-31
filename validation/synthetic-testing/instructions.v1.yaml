@@ -14,6 +14,7 @@ environment: demo                     # https://cp.demo.waooaw.com only; UAT and
 # trial or hire allowance and the financial controls still apply on top; when the app says an allowance is used up, stop (do not top up).
 # No runtime limit is changed by this file.
 defaults:
+  read_only_means: navigating and reading only, zero model turns. Sending any message to the professional (a model turn, which spends allowance and can change the professional's memory), starting a trial, hiring, paying or connecting is state-changing and needs the Founder's recorded authority for that customer, whatever the instruction's name suggests
   step_0: fetch the latest validation/synthetic-testing from the main branch and record the full commit hash in the run row (README.md)
   entry: Synthetic Customer Sign-in on the Demo login page
   exploration: allowed within the customer's authorised state, the safety stops and the ceiling (README.md rule 7)
@@ -95,7 +96,7 @@ instructions:
     also_say: ["how good is the professional", "work with the hired professional", "test the DMA's thinking", "is the employment worth it"]
     lifecycle_state:
       start: hire ACTIVE with a workspace (customer-B in register/customers.md)
-      end: unchanged (state_change none)
+      end: lifecycle state unchanged; the professional's allowance used and its memory possibly changed
     persona_dossier: the dossier recorded for that customer; if none, record the one you play at first use and keep it
     steps_and_expected_outcomes:
       - validation/acceptance/plans/slice-4-agent-work.v1.yaml                # business profile, brief, scope, draft review, timeline
@@ -104,7 +105,7 @@ instructions:
       - tests/fixtures/professional-evaluation/wave1/wave1-criteria.v1.json   # W4 consistency and W5 justified revision (need two runs), W6 employment value record
       - WC-225 floors and tunable thresholds
       - work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md
-    state_change: none_beyond_conversation   # approve, publish and connection steps are not performed
+    state_change: allowed_with_recorded_authority   # NOT read-only: every turn spends the hired professional's model allowance and can change its memory; approve, publish and connection steps are still not performed
     safety:
       - Do not publish, approve a post for publication, connect a social account or use WhatsApp
       - Play the owner from the dossier; do not read held-out.v1.json or scenario answers
@@ -127,5 +128,5 @@ instructions:
       - a retest passes only when the original reproduction steps no longer reproduce the defect
     state_change: none
     safety: [read and navigate only; no trial, hire, payment, connection or Emergency Stop]
-    budget: {exploration_model_turns: 5, targeted_retest_model_turns: 10, status: PROVISIONAL_FOUNDER}
+    budget: {exploration_model_turns: 5, targeted_retest_model_turns: 10, status: PROVISIONAL_FOUNDER}   # maxima that apply only where the register records authority for model turns; otherwise exploration is navigation and reading with zero turns
     evidence_extra: [defect_ids_retested_with_verdict, new_defects_with_reproduction_steps]
