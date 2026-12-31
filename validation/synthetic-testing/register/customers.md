@@ -36,7 +36,7 @@ Notes:
 
 ## Reporting route
 
-Not yet recorded. Until the Founder records one (GitHub issue titled `[synthetic-finding] ...`, or the Founder's chat), findings go to the Founder's chat (`../README.md`).
+GitHub issues with the **Synthetic finding** form (`../README.md`). The Dot's GitHub access (open issues and comment only) is **not yet confirmed by the Founder**; until it is, the Dot gives the same fields to the Founder and PIE opens the issue and says so in its first comment.
 
 ## Concurrent activity
 

@@ -9,10 +9,10 @@ personas, state machines, acceptance plans and criteria stay in their own author
 | [START-HERE.md](START-HERE.md) | One page for the Dot: the eight things to do, in order, at the start of every testing activity |
 | [instructions.v1.yaml](instructions.v1.yaml) | The five business-level instructions and, for each, the customer state, persona, dossier, expected outcomes, evaluation criteria, safety limits, budget and evidence |
 | [register/customers.md](register/customers.md) | Which synthetic customer is in which lifecycle state, and what testing has changed it |
-| [register/defects.md](register/defects.md) | Confirmed defects, the independent retest of each, and the verdict |
+| [register/defects.md](register/defects.md) | A pointer to the findings (GitHub issues labelled `synthetic-finding`), not a second record |
 | [register/spend.md](register/spend.md) | Model-turn and cost tracking for the Dot's testing, separate from the engineering evaluation ledger |
 | [register/runs.md](register/runs.md) | One line per testing run: who, which instruction, which customer, which repository commit, outcome |
-| [finding-template.md](finding-template.md) | The fields for reporting a finding or proposing a testing-only update without repository write access |
+| [Synthetic finding form](../../.github/ISSUE_TEMPLATE/synthetic-finding.yml) | The one way to report a finding or propose a testing-only update; the issue holds the finding, the response and the retest |
 
 ## Step 0 for every testing activity: fetch the current instructions
 
@@ -57,23 +57,42 @@ Finding classes (column `Class` in the defects register): `ACCEPTANCE_DEFECT` (c
 (the professional's answer, reasoning, memory or judgement falls short of the dossier or a criterion; name the criterion or the fact missed),
 `TESTER_LIMITATION`. An `EXPERIENCE_FINDING` or `INTELLIGENCE_FINDING` is advice to the Founder and PIE; it becomes engineering work only when the Founder accepts it.
 
-## How findings and proposed testing updates reach the repository
+## Findings live in GitHub Issues: one issue, one record
 
-The Dot has **no repository write authority and needs none**. It reports through one of two routes, whichever the Founder has enabled (recorded in
-[register/customers.md](register/customers.md) under "Reporting route"); until one is recorded the route is the Founder's chat.
+Every finding has **one** GitHub issue, opened with the **Synthetic finding** form (`.github/ISSUE_TEMPLATE/synthetic-finding.yml`; blank issues are
+disabled, so the form is the way in). The issue is the single authoritative place for the finding, PIE's engineering response and the Dot's independent retest
+evidence. Nothing is copied into a second register. The Dot needs only the ability to open issues and comment; it has no repository write authority.
+Until the Founder has given the Dot that access (recorded in [register/customers.md](register/customers.md) under "Reporting route"), the Dot reports the same fields to the Founder, and PIE opens the issue for it and says so in the first comment.
 
-1. **A GitHub issue**, titled `[synthetic-finding] <one line>`, using the fields in [finding-template.md](finding-template.md). This needs only the ability to open an issue.
-2. **A report to the Founder** with the same fields, who forwards it to PIE.
+The existing label-driven delivery board is the project view: `is:issue label:synthetic-finding`. No new board, dashboard or automation is added; the existing
+`project-automation` workflow keeps working because only existing labels move a finding along, plus two new ones, `synthetic-finding` and `awaiting:dot-retest`.
 
-PIE turns each report into rows in the registers by pull request and links the issue. A **proposed testing-only update** (a new exploration idea, a clearer step, a dossier fact that does not match what the product does, a budget that was too tight) goes in the same report under "Proposed update". PIE
-reviews it against the authoritative sources, applies it as a documentation pull request, and the Founder merges. Nobody changes a dossier, criterion or acceptance plan through this route; a proposed change to those goes to their owner as a normal work item.
+| Stage | Who | Labels after the step | What is written in the issue |
+|---|---|---|---|
+| 1. Reported | Dot | `synthetic-finding`, `status:waiting` | The form: class, why it matters to the owner, steps, expected against actual, customer and state, commit read at Step 0, time |
+| 2. Triaged | PIE, at the start of its next session | adds `priority:critical`, `priority:high` or `priority:medium`, and a `component:*` label | A reply: `CONFIRMED` (reproduced, with PIE's steps), `NEED_INFO` (one specific question), or `NOT_A_DEFECT` (reason; the issue is closed) |
+| 3. In progress | PIE | `status:in-progress` | The pull request. `EXPERIENCE_FINDING` and `INTELLIGENCE_FINDING` become engineering work only when the Founder accepts them (`awaiting:founder-approval`) |
+| 4. Fix deployed | PIE | remove `status:*`, add `awaiting:dot-retest` | Pull request, merged commit, deployment run, and in plain words what to retest and what the customer should now see |
+| 5. Retested | Dot, in a later run | unchanged | A comment: `RETEST_PASSED` or `RETEST_FAILED`, what was done differently from the original steps (nothing, if possible), time, screenshots |
+| 6. Closed | PIE | pass: issue closed as completed, `status:done`; fail: remove `awaiting:dot-retest`, back to `status:in-progress` | One line naming the retest comment. PIE's own check is a separate `PIE_VERIFIED` comment and never closes an issue |
+
+Priorities follow the owner's value first: customer experience, the professional's intelligence and business value come before any engineering tidiness. A finding that is
+not a defect but is a better way for the owner to be served is welcome and is judged on that, not on process.
+
+**Proposed testing-only updates** go in the form's last field. PIE applies an accepted one as a documentation pull request that names the issue; nobody
+changes a dossier, criterion or acceptance plan through this route, and a proposed change to those goes to their owner as a normal work item.
+
+**For PIE (and any engineering session):** at the beginning of every session run `gh issue list --label synthetic-finding --state open` and deal with what is
+waiting (stages 2 to 4) before new work; after deploying a fix, do stage 4 for the issues it fixes. This is also written in
+`standards/ENGINEERING-DELIVERY-PROCESS.md`.
 
 ## Preserving history
 
-Registers are append-only. A row is never deleted or rewritten; a correction is a new row that names the one it corrects. Screenshots and transcripts
-are kept as evidence by PIE under `validation/evidence/synthetic-testing/` in one folder per run id (linked from the run row), never edited, and checked for secrets before they are committed.
-Every run row records the repository commit the Dot read at Step 0, so any later reader can see which instructions a result was produced under.
-Superseded instructions stay in Git history; a new version of `instructions.v1.yaml` is a new file version noted in its `version` field.
+Issues are never deleted; a closed finding stays searchable (`label:synthetic-finding is:closed`) as regression knowledge, and a reopened one keeps its thread. The registers that are
+not findings are append-only: a row is never deleted or rewritten, a correction is a new row that names the one it corrects. Run-level evidence that is not about one finding
+(transcripts and screenshots of a whole run) is kept by PIE under `validation/evidence/synthetic-testing/` in one folder per run id, linked from the run row, never edited and checked
+for secrets before it is committed. Every issue and run row records the repository commit the Dot read at Step 0, so a later reader can see which instructions produced it.
+Superseded instructions stay in Git history; a new version of `instructions.v1.yaml` is noted in its `version` field.
 
 ## Budget basis (checked 31 December 2026)
 
@@ -84,12 +103,12 @@ The Founder's provisional ceilings are maximum model turns per run: exploration 
 
 ## How PIE uses it
 
-PIE is the maintainer. When a run finds a defect, PIE confirms it in [register/defects.md](register/defects.md) (`CONFIRMED`), fixes it under its own work contract, and records `FIXED` with the pull request. **Only an independent retest by the Dot, in a later run, moves a defect to `RETEST_PASSED`**; PIE's own check is recorded separately as `PIE_VERIFIED` and never replaces it. Limitations that belong to the Dot or its tooling are recorded as `TESTER_LIMITATION` and do not trigger application changes.
+PIE is the maintainer. It works the issues as the table above says, fixes under its own work contract, and keeps the registers. **Only the Dot's independent retest comment closes a finding**; PIE's own check is recorded separately as `PIE_VERIFIED`. A `TESTER_LIMITATION` finding records a limit of the testing tool and triggers no application change.
 
 ## Cumulative knowledge, kept simple
 
 - **Customer lifecycle tracking** is the table in `register/customers.md`: one row per customer, updated whenever a run changes its state.
-- **Confirmed defects and retests** are rows in `register/defects.md`; a defect is never deleted, only closed with its retest evidence.
+- **Confirmed defects and retests** are GitHub issues labelled `synthetic-finding` (`register/defects.md` only points there).
 - **Run history** is one line per run in `register/runs.md`.
 - Each new instruction or profession is a new block in `instructions.v1.yaml` that points at that profession's own dossiers, criteria and acceptance plans. DMA (Digital Marketing Agent) is the first; nothing in the protocol above is DMA-specific.
 

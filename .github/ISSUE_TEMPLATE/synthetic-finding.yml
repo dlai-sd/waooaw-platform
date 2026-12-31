@@ -1,0 +1,93 @@
+name: "Synthetic finding"
+description: "A finding from independent testing as a customer (Dot or PIE). One issue per finding; the issue is the single record of the finding, the engineering response and the independent retest."
+title: "[synthetic-finding] "
+labels:
+  - "synthetic-finding"
+  - "status:waiting"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plain words, as a customer would say it. Never include a password, one-time code, authenticator secret, token, cookie or a real person's data.
+        How this works: `validation/synthetic-testing/README.md`. Screenshots can be dragged into any field or comment.
+
+  - type: dropdown
+    id: finding-class
+    attributes:
+      label: "What kind of finding is it?"
+      options:
+        - "ACCEPTANCE_DEFECT - something that contradicts a stated requirement or acceptance claim"
+        - "EXPERIENCE_FINDING - a customer would be confused, blocked or put off"
+        - "INTELLIGENCE_FINDING - the professional's answer, reasoning, memory or judgement falls short"
+        - "TESTER_LIMITATION - a limit of the testing tool, not of the product"
+    validations:
+      required: true
+
+  - type: textarea
+    id: why-it-matters
+    attributes:
+      label: "Why it matters to the owner"
+      description: "The effect on customer experience, the professional's intelligence or business value, in one or two sentences."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "What you did (numbered, as a customer would)"
+      placeholder: "1. ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: "What you expected, and what happened"
+      description: "Name the requirement, criterion or business-dossier fact if you know it. Include any reference or correlation number the page showed."
+    validations:
+      required: true
+
+  - type: input
+    id: instruction
+    attributes:
+      label: "Testing instruction and the Founder's sentence"
+      placeholder: "dma-trial - 'Test DMA trial'"
+    validations:
+      required: true
+
+  - type: input
+    id: customer
+    attributes:
+      label: "Customer and lifecycle state at the time"
+      placeholder: "customer-A, registered, no trial"
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: "Repository commit you read at Step 0 (full hash)"
+    validations:
+      required: true
+
+  - type: input
+    id: time
+    attributes:
+      label: "UTC time it happened"
+    validations:
+      required: true
+
+  - type: input
+    id: turns
+    attributes:
+      label: "Model turns and sign-ins used in this run"
+      placeholder: "12 turns, 2 sign-ins"
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposed-update
+    attributes:
+      label: "Proposed update to the testing instructions (optional, testing-only)"
+    validations:
+      required: false

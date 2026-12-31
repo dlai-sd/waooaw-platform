@@ -22,7 +22,7 @@ defaults:
   evidence:
     per_step: [utc_time, customer, action, observation, screenshot_without_secrets]
     per_defect: [numbered_reproduction_steps, expected_vs_actual, page_reference_or_correlation_id_if_shown, screenshot]
-    record_in: [register/runs.md, register/customers.md, register/defects.md]
+    record_in: [register/runs.md, register/customers.md]   # findings are GitHub issues labelled synthetic-finding (README.md)
   verdicts: [PASS, FAIL, BLOCKED-BY-FLAG, NOT-COVERED, NOT-WITNESSED, ENV-UNAVAILABLE, FLAKY]   # as in validation/acceptance/plans
   stop_and_record: [real_payment_prompt, real_person_data_requested, message_outside_sandbox, host_other_than_demo, credential_visible, allowance_exhausted]
 
@@ -121,7 +121,7 @@ instructions:
     persona_dossier: the dossier recorded for the chosen customer
     steps_and_expected_outcomes:
       - validation/acceptance/plans/slice-5-navigation-alerts-oversight.v1.yaml   # navigation, alerts, oversight as exploration charters
-      - register/defects.md   # every row with status FIXED is retested independently, in the order listed
+      - GitHub issues labelled awaiting:dot-retest   # each is retested independently, oldest first; comment RETEST_PASSED or RETEST_FAILED
     evaluation_criteria:
       - hybrid UI contract architecture/reference/ux/hybrid-ui-acceptance-contract.md
       - a retest passes only when the original reproduction steps no longer reproduce the defect
