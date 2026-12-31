@@ -218,8 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-234 | Demo-only synthetic customer sign-in | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (30 December 2026)** as a narrowly scoped change; the Founder's WC-233 closur | #779, #786, #777, #776, #774 (IN PROGRESS: ledger rows open) |
-| WC-233 | CI/CD optimization and engineering productivity transformation (PROPOSED NUMBER) | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE | #773, #772 (IN PROGRESS: ledger rows open) |
+| WC-234 | Demo-only synthetic customer sign-in | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (30 December 2026)** as a narrowly scoped change; the Founder's WC-233 closur | #775, #778, #779, #786, #777, #776, #774 (IN PROGRESS: ledger rows open) |
+| WC-233 | CI/CD optimization and engineering productivity transformation (PROPOSED NUMBER) | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE | #775, #773, #772 (IN PROGRESS: ledger rows open) |
 | WC-232 | AI-native customer experience transformation: one relationship across desktop, mobile web and WhatsApp (PROPOSED NUMBER) | **ADMISSION COMPLETE EXCEPT FINAL VISUAL APPROVAL | #770 (IN PROGRESS: ledger rows open) |
 | WC-231 | Learning ledger free-text storage, selective erasure and reconciliation chain conformance (PROPOSED NUMBER; corrective contract coordinated… | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |
 | WC-230 | Employment lifecycle and pro-rata billing conformance (PROPOSED NUMBER; corrective contract coordinated with WC-229) | **PREPARED FOR FOUNDER AUTHORISATION | #769, #768 (IN PROGRESS: ledger rows open) |

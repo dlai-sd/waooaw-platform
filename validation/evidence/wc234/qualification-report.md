@@ -60,7 +60,7 @@ capability. **Recurring autonomous testing is not declared operational: Q04 and 
 | Automated execution in that span | 40 m 43 s (5:45 plus 7:51 plus 27:07) | | |
 | Founder and other waiting | about 11 m: merge 36 s after green, about 10 m 20 s from `main` green to dispatch (after the earlier deployment attempt failed on the stale-main guard) | | |
 
-**Benchmark programme (Founder, 31 December 2026).** Further CI optimisation and the D2 one-plan consolidation are deferred. #774 is the first post-WC-233 benchmark and the next 10 pull requests are observed with the same table; nothing new is built to measure them.
+**Benchmark programme (Founder, 31 December 2026, amended the same day).** Further CI optimisation and the D2 one-plan consolidation are deferred. #774 is the first post-WC-233 benchmark and the next **15** pull requests are observed (CodeQL time and critical path, eligible versus actual reuse, invalidation reasons, extra validation from rebases and concurrent merges, elapsed time) in `ci-observation-sample.md`, with pull requests processed concurrently as normal; nothing new is built to measure them.
 
 Not delivered: a 10-minute end-to-end routine change. The validation segment (hosted PR CI plus `main`) is 13 m 36 s here, and
 the deployment is 27 minutes on its own. The deployment engine and `deploy.yaml` are protected and were not changed, so the
