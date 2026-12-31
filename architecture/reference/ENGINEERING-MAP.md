@@ -44,6 +44,7 @@ Postgres-backed Python tests need `WC134_METER_POSTGRES_ADMIN_URL` and a compose
 | Observation sources, fetch worker | `src/professional-runtime/{observation/,tool_handlers/observation.py}`, `src/safe-fetch-worker/`, BP `Services/Observation/` |
 | Kill switch, prompt layer admin | BP `Controllers/{SkillKillSwitchAdminController,PromptLayerAdminController}.cs`, `Services/PlatformAccess/FounderAdminGate.cs` |
 | Feature settings | `scripts/goal006_deployment_inputs.py`, `infrastructure/terraform/phase2/modules/workload/{feature-settings,main}.tf` |
+| Synthetic customer testing (what to test, as whom, limits, evidence, defects) | `validation/synthetic-testing/README.md`, `instructions.v1.yaml`, `register/{customers,defects,runs}.md`; it points at the dossiers, plans and criteria and holds none of them |
 | Replay fixtures | `tests/fixtures/dma-mesh/` read only through `scripts/extract_dma_mesh_fixtures.py` `load_scenario` / `load_walkthrough` |
 
 ## 4. Gotchas that cost time (keep this short; add one line per new surprise)
@@ -57,11 +58,11 @@ Postgres-backed Python tests need `WC134_METER_POSTGRES_ADMIN_URL` and a compose
 - Anything under `src/business-platform/Controllers` that calls `FindFirstValue("participant_id")` fails a guard test: put shared helpers in `Services/`.
 - DMA image copies only `runtime_contract`, `digital_marketing`, `contracts`; the PR image has neither `runtime_contract` nor `jsonschema`,
   so rules are duplicated and a test keeps both copies equal.
-- Brainstorm page data are JS literals: never copy scenario text into tests; the pages hold 38 scenarios, not the 39 the contract says.
+- Brainstorm page data are JS literals: never copy scenario text into tests. The count is 38: `tests/fixtures/dma-mesh/scenarios/` holds 38 extracted conformance scenarios and `tests/contract/test_dma_mesh_fixtures.py` requires at least 38. WC-212 R001 says 39; that sentence is stale, the contract is not edited, trust the fixtures.
 - Workspace mounts are read-only in `docker compose run`: for coverage set `-e COVERAGE_FILE=/tmp/.cov`; for .NET use the writable `docker run` form in section 2.
 - Never run host `python`, `pip`, `pytest`, or `sed -i`. Use Docker runners and the edit tools.
 - Disk fills fast (runner images are 1 to 7 GB): when `df -h /` passes about 90%, run `docker container prune -f`, `docker image prune -f`
-  and `docker builder prune -af`, and remove old `fwd-*` Demo images; keep the `waooaw-platform-test-runner-*` images.
+  and `docker builder prune -af`, and remove old `fwd-*` Demo images; keep the `waooaw-platform-test-runner-*` images. `scripts/preflight_changed.sh` and `preflight_parity.sh` default to `waooaw-platform-test-runner-full:local` (7.6 GB); if you removed it, set `WAOOAW_PREFLIGHT_PYTHON_IMAGE` to the validation Python runner instead of rebuilding.
 
 ## 5. Update duty (every run, before the last commit)
 

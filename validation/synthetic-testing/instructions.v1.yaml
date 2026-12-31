@@ -1,0 +1,120 @@
+schema: waooaw.synthetic-testing-instructions/v1
+version: 1
+status: PROPOSED_FOR_FOUNDER_REVIEW
+purpose: >
+  Five business-level testing instructions for PIE and waooawSyntheticTester. Every field points at an existing authoritative
+  file; nothing here restates a dossier, criterion, state machine or acceptance step. Read README.md first for the rules that
+  apply to every instruction.
+profession: digital-marketing-agent   # DMA is the first profession; add another profession as a new block of instructions, not a new format
+environment: demo                     # https://cp.demo.waooaw.com only; UAT and Production are never in scope
+
+# Applies to every instruction unless the instruction overrides it. All numeric budgets are PROPOSED until the Founder accepts
+# them in register/customers.md (a budget a customer does not have approved is zero).
+defaults:
+  entry: Synthetic Customer Sign-in on the Demo login page
+  sign_ins_per_customer_per_run: 3
+  authentication_events: record as findings (MFA_CHALLENGE, AUTH_RATE_LIMITED, SIGN_IN_REQUIRED redirect); never work around
+  evidence:
+    per_step: [utc_time, customer, action, observation, screenshot_without_secrets]
+    per_defect: [numbered_reproduction_steps, expected_vs_actual, page_reference_or_correlation_id_if_shown, screenshot]
+    record_in: [register/runs.md, register/customers.md, register/defects.md]
+  verdicts: [PASS, FAIL, BLOCKED-BY-FLAG, NOT-COVERED, NOT-WITNESSED, ENV-UNAVAILABLE, FLAKY]   # as in validation/acceptance/plans
+  stop_and_record: [real_payment_prompt, real_person_data_requested, message_outside_sandbox, host_other_than_demo, credential_visible, allowance_exhausted]
+
+instructions:
+  - id: dma-trial
+    say: "Test DMA trial"
+    lifecycle_state:
+      start: AUTHENTICATED_REGISTERED with no relationship (customer-A in register/customers.md)
+      end: trial started, professional workspace reachable (acquisition state MY_AGENT_READY)
+      state_machine: architecture/reference/state-machines/customer-journeys.v1.yaml (acquisition)
+    persona_dossier: tests/fixtures/professional-evaluation/wave1/dossiers.v1.json  # id salon-new on first use; then the dossier recorded for the customer
+    steps_and_expected_outcomes:
+      - validation/acceptance/plans/slice-1-discover-to-connect.v1.yaml   # Discover, Sign in, Start trial, Trial retry refused
+      - validation/acceptance/plans/slice-8-ai-native-trial.v1.yaml       # S40-S45 trial pages and first two messages; S46-S52 recovery claims
+    evaluation_criteria:
+      - claims and depth targets of the steps above
+      - tests/fixtures/professional-evaluation/wave1/wave1-criteria.v1.json   # W2 affordability, W3 package fit where a plan is proposed
+      - WC-225 floors and tunable thresholds (read from the Founder quality-thresholds screen, never copied)
+    state_change: allowed_once_with_recorded_authority   # starting the trial uses the customer's single fresh-trial eligibility
+    safety:
+      - Trial start, and Emergency Stop in particular, cannot be undone: do not press Emergency Stop (slice-1 and S54 use a throwaway customer)
+      - public pages are read under the trial/hire terms checkbox; no separate permission screen
+      - flagged steps (ai_native_trial_ui, trial_end_hire_enabled) report BLOCKED-BY-FLAG, never a pass
+    budget: {model_turns: 2, extended_conversation_quality_turns: 6, status: PROPOSED}   # the first two messages are real model turns that spend the customer's trial allowance
+    evidence_extra: [trial_start_time, trial_allowance_shown_before_and_after]
+
+  - id: direct-hire
+    say: "Test direct hiring"
+    lifecycle_state:
+      start: AUTHENTICATED_REGISTERED with no relationship and no trial (a customer-A-like customer; record which in register/customers.md)
+      end: hire ACTIVE with an accessible workspace
+      state_machine: architecture/reference/state-machines/customer-journeys.v1.yaml (acquisition)
+    persona_dossier: tests/fixtures/professional-evaluation/wave1/dossiers.v1.json  # id dental-established (proposed); recorded per customer
+    steps_and_expected_outcomes:
+      - validation/acceptance/plans/slice-1-discover-to-connect.v1.yaml   # Accept contract, Pay onboarding amount, Replay and decline
+      - validation/acceptance/plans/slice-3-hire-and-selection.v1.yaml    # S10 coupon, S11 one-use My Agents selection
+    evaluation_criteria:
+      - claims and depth targets of the steps above
+      - disclosure, coupon and payable amount shown before any payment; billing overview lists the hire as ACTIVE afterwards
+    state_change: allowed_only_in_payment_test_mode_with_recorded_authority
+    safety:
+      - Only the Demo test coupon and the provider's test mode; if the page does not clearly show test mode, stop before entering any payment detail
+      - never use a real card, UPI handle or phone number
+    budget: {model_turns: 0, status: PROPOSED}
+    evidence_extra: [amount_shown_before_payment, billing_overview_after, relationship_reference_if_shown]
+
+  - id: trial-to-hire
+    say: "Test trial-to-hire conversion"
+    lifecycle_state:
+      start: trial in progress (a customer whose register row says TRIAL)
+      end: hire ACTIVE, with the trial's facts carried into induction
+      state_machine: architecture/reference/state-machines/customer-journeys.v1.yaml (acquisition)
+    persona_dossier: the dossier already recorded for that customer (the same business must run through trial and hire)
+    steps_and_expected_outcomes:
+      - validation/acceptance/plans/slice-8-ai-native-trial.v1.yaml   # trial chips that lead to hire (flag trial_end_hire_enabled)
+      - validation/acceptance/plans/slice-1-discover-to-connect.v1.yaml
+    evaluation_criteria:
+      - tests/fixtures/professional-evaluation/wave1/wave1-criteria.v1.json   # W1 induction continuity (at most 0.10 re-asked), W2 affordability
+    state_change: allowed_once_with_recorded_authority
+    safety: [same as direct-hire for payment, same as dma-trial for flags]
+    budget: {model_turns: 4, status: PROPOSED}
+    evidence_extra: [facts_given_in_trial, questions_asked_in_induction, any_fact_asked_again]
+    known_gap: no existing plan covers the whole trial-to-hire conversion in one run; the run is the first evidence of it
+
+  - id: professional-intelligence
+    say: "Test professional intelligence and active employment"
+    lifecycle_state:
+      start: hire ACTIVE with a workspace (customer-B in register/customers.md)
+      end: unchanged (state_change none)
+    persona_dossier: the dossier recorded for that customer; if none, record the one you play at first use and keep it
+    steps_and_expected_outcomes:
+      - validation/acceptance/plans/slice-4-agent-work.v1.yaml                # business profile, brief, scope, draft review, timeline
+      - validation/acceptance/plans/slice-6-agent-operation-dma-journey.v1.yaml   # workbench, induct, goals, plan (web side only)
+    evaluation_criteria:
+      - tests/fixtures/professional-evaluation/wave1/wave1-criteria.v1.json   # W4 consistency and W5 justified revision (need two runs), W6 employment value record
+      - WC-225 floors and tunable thresholds
+      - work-contracts/WC-227-wave1-professional-intelligence-and-employment-value.md
+    state_change: none_beyond_conversation   # approve, publish and connection steps are not performed
+    safety:
+      - Do not publish, approve a post for publication, connect a social account or use WhatsApp
+      - Play the owner from the dossier; do not read held-out.v1.json or scenario answers
+    budget: {model_turns: 10, status: PROPOSED}   # real model turns inside the hired professional's own allowance; stop when it says exhausted
+    evidence_extra: [transcript_of_each_turn, which_dossier_fact_each_answer_used_or_missed, employment_value_record_fields_seen]
+
+  - id: explore-and-retest
+    say: "Explore customer experience and retest defects"
+    lifecycle_state:
+      start: any customer in register/customers.md
+      end: unchanged (state_change none)
+    persona_dossier: the dossier recorded for the chosen customer
+    steps_and_expected_outcomes:
+      - validation/acceptance/plans/slice-5-navigation-alerts-oversight.v1.yaml   # navigation, alerts, oversight as exploration charters
+      - register/defects.md   # every row with status FIXED is retested independently, in the order listed
+    evaluation_criteria:
+      - hybrid UI contract architecture/reference/ux/hybrid-ui-acceptance-contract.md
+      - a retest passes only when the original reproduction steps no longer reproduce the defect
+    state_change: none
+    safety: [read and navigate only; no trial, hire, payment, connection or Emergency Stop]
+    budget: {model_turns: 6, status: PROPOSED}
+    evidence_extra: [defect_ids_retested_with_verdict, new_defects_with_reproduction_steps]
