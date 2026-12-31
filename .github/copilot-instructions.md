@@ -17,9 +17,11 @@ and `scripts/run_engineering_map.sh --find <term>` (Docker) instead of searching
 names. A run that changes code regenerates the map (`--write`) before its last commit.
 
 **Independent testing findings (every engineering session):** at the beginning, run `gh issue list --label synthetic-finding --state open`
-and handle what is waiting before new work; after deploying a fix, hand its issue to the Dot with `awaiting:dot-retest`. The procedure is
-in `standards/ENGINEERING-DELIVERY-PROCESS.md` (section "Session start and after a deploy") and `validation/synthetic-testing/README.md`;
-customer experience, professional intelligence and business value come first.
+and triage what is waiting (investigate, reproduce, diagnose; investigation only). **Autonomous testing is not authority to change the
+product:** never implement a product change for a finding unless the Founder has explicitly authorised that finding in its issue, and
+leave an unauthorised pull request open and untouched. After deploying an authorised fix, hand its issue to the Dot with
+`awaiting:dot-retest`. The procedure is in `standards/ENGINEERING-DELIVERY-PROCESS.md` (section "Session start and after a deploy")
+and `validation/synthetic-testing/README.md`; customer experience, professional intelligence and business value come first.
 
 Do not start the BOOTSTRAP sequence automatically. Run it only when the Founder explicitly asks for or approves bootstrap in the current conversation. If bootstrap is required but has not been authorized, ask for permission before reading `constitution/BOOTSTRAP.md`.
 

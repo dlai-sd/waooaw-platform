@@ -57,6 +57,20 @@ Finding classes (column `Class` in the defects register): `ACCEPTANCE_DEFECT` (c
 (the professional's answer, reasoning, memory or judgement falls short of the dossier or a criterion; name the criterion or the fact missed),
 `TESTER_LIMITATION`. An `EXPERIENCE_FINDING` or `INTELLIGENCE_FINDING` is advice to the Founder and PIE; it becomes engineering work only when the Founder accepts it.
 
+## Authority boundary: autonomous testing is not authority to change the product
+
+Founder rule (31 December 2026). Autonomous testing exists to find things out; it never changes the product by itself.
+
+| Who | May | May not |
+|---|---|---|
+| The Dot | Independently discover, report and recommend improvements, including ones no requirement mentions | Change the repository, the product or any setting; decide that a finding will be fixed |
+| PIE | Investigate, reproduce, diagnose and triage findings; keep the testing setup working (instructions, registers, issue form, labels, and corrections that are necessary to unblock the authorised synthetic testing setup itself) | Implement a **product** change for a finding (code, copy, pricing, behaviour, configuration) without the Founder's **explicit authorisation for that finding** |
+| The Founder | Authorise a finding for implementation, in writing in the issue | |
+
+Every product-affecting finding therefore carries `awaiting:founder-approval` from triage until the Founder authorises it in the issue. Authorisation is per finding, not
+standing: a comment by the Founder in the issue (for example "authorised: fix") is the record. Only then does PIE move it to `status:in-progress`.
+A pull request already prepared for a finding that has not been authorised is left open and untouched until it is.
+
 ## Findings live in GitHub Issues: one issue, one record
 
 Every finding has **one** GitHub issue, opened with the **Synthetic finding** form (`.github/ISSUE_TEMPLATE/synthetic-finding.yml`; blank issues are
@@ -70,9 +84,9 @@ The existing label-driven delivery board is the project view: `is:issue label:sy
 | Stage | Who | Labels after the step | What is written in the issue |
 |---|---|---|---|
 | 1. Reported | Dot | `synthetic-finding`, `status:waiting` | The form: class, why it matters to the owner, steps, expected against actual, customer and state, commit read at Step 0, time |
-| 2. Triaged | PIE, at the start of its next session | adds `priority:critical`, `priority:high` or `priority:medium`, and a `component:*` label | A reply: `CONFIRMED` (reproduced, with PIE's steps), `NEED_INFO` (one specific question), or `NOT_A_DEFECT` (reason; the issue is closed) |
-| 3. In progress | PIE | `status:in-progress` | The pull request. `EXPERIENCE_FINDING` and `INTELLIGENCE_FINDING` become engineering work only when the Founder accepts them (`awaiting:founder-approval`) |
-| 4. Fix deployed | PIE | remove `status:*`, add `awaiting:dot-retest` | Pull request, merged commit, deployment run, and in plain words what to retest and what the customer should now see |
+| 2. Triaged | PIE, at the start of its next session | adds `priority:critical`, `priority:high` or `priority:medium`, a `component:*` label, and `awaiting:founder-approval` when the finding would need a product change | A reply: `CONFIRMED` (reproduced, with PIE's steps), `NEED_INFO` (one specific question), or `NOT_A_DEFECT` (reason; the issue is closed) |
+| 3. Authorised and in progress | PIE, only after the Founder authorises this finding in the issue | `status:in-progress` (`awaiting:founder-approval` removed) | The pull request. Without that authorisation the issue stays at stage 2 and nothing is implemented |
+| 4. Authorised fix deployed | PIE | remove `status:*`, add `awaiting:dot-retest` | Pull request, merged commit, deployment run, and in plain words what to retest and what the customer should now see |
 | 5. Retested | Dot, in a later run | unchanged | A comment: `RETEST_PASSED` or `RETEST_FAILED`, what was done differently from the original steps (nothing, if possible), time, screenshots |
 | 6. Closed | PIE | pass: issue closed as completed, `status:done`; fail: remove `awaiting:dot-retest`, back to `status:in-progress` | One line naming the retest comment. PIE's own check is a separate `PIE_VERIFIED` comment and never closes an issue |
 
