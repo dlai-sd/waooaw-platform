@@ -1,6 +1,6 @@
 schema: waooaw.synthetic-testing-instructions/v1
 version: 1
-status: PROPOSED_FOR_FOUNDER_REVIEW
+status: PROPOSED_FOR_FOUNDER_REVIEW   # budgets set provisionally by the Founder on 31 December 2026
 purpose: >
   Five business-level testing instructions for PIE and waooawSyntheticTester. Every field points at an existing authoritative
   file; nothing here restates a dossier, criterion, state machine or acceptance step. Read README.md first for the rules that
@@ -8,10 +8,15 @@ purpose: >
 profession: digital-marketing-agent   # DMA is the first profession; add another profession as a new block of instructions, not a new format
 environment: demo                     # https://cp.demo.waooaw.com only; UAT and Production are never in scope
 
-# Applies to every instruction unless the instruction overrides it. All numeric budgets are PROPOSED until the Founder accepts
-# them in register/customers.md (a budget a customer does not have approved is zero).
+# Applies to every instruction unless the instruction overrides it.
+# Model-turn ceilings are MAXIMUM allowances set provisionally by the Founder (31 December 2026), not targets; recalibrate after five
+# independent testing activities. A turn is one message the tester sends that the professional answers with the model. The customer's own
+# trial or hire allowance and the financial controls still apply on top; when the app says an allowance is used up, stop (do not top up).
+# No runtime limit is changed by this file.
 defaults:
+  step_0: fetch the latest validation/synthetic-testing from the main branch and record the full commit hash in the run row (README.md)
   entry: Synthetic Customer Sign-in on the Demo login page
+  exploration: allowed within the customer's authorised state, the safety stops and the ceiling (README.md rule 7)
   sign_ins_per_customer_per_run: 3
   authentication_events: record as findings (MFA_CHALLENGE, AUTH_RATE_LIMITED, SIGN_IN_REQUIRED redirect); never work around
   evidence:
@@ -24,6 +29,7 @@ defaults:
 instructions:
   - id: dma-trial
     say: "Test DMA trial"
+    also_say: ["try the free trial", "see how the trial feels", "start a trial and tell the professional about the business", "profile the business"]
     lifecycle_state:
       start: AUTHENTICATED_REGISTERED with no relationship (customer-A in register/customers.md)
       end: trial started, professional workspace reachable (acquisition state MY_AGENT_READY)
@@ -41,11 +47,12 @@ instructions:
       - Trial start, and Emergency Stop in particular, cannot be undone: do not press Emergency Stop (slice-1 and S54 use a throwaway customer)
       - public pages are read under the trial/hire terms checkbox; no separate permission screen
       - flagged steps (ai_native_trial_ui, trial_end_hire_enabled) report BLOCKED-BY-FLAG, never a pass
-    budget: {model_turns: 2, extended_conversation_quality_turns: 6, status: PROPOSED}   # the first two messages are real model turns that spend the customer's trial allowance
+    budget: {model_turns: 25, status: PROVISIONAL_FOUNDER}   # trial and profiling; the first two messages are real model turns that spend the customer's trial allowance
     evidence_extra: [trial_start_time, trial_allowance_shown_before_and_after]
 
   - id: direct-hire
     say: "Test direct hiring"
+    also_say: ["hire the professional straight away", "does hiring work", "hire and get inducted"]
     lifecycle_state:
       start: AUTHENTICATED_REGISTERED with no relationship and no trial (a customer-A-like customer; record which in register/customers.md)
       end: hire ACTIVE with an accessible workspace
@@ -61,11 +68,12 @@ instructions:
     safety:
       - Only the Demo test coupon and the provider's test mode; if the page does not clearly show test mode, stop before entering any payment detail
       - never use a real card, UPI handle or phone number
-    budget: {model_turns: 0, status: PROPOSED}
+    budget: {model_turns: 25, status: PROVISIONAL_FOUNDER}   # hiring and induction
     evidence_extra: [amount_shown_before_payment, billing_overview_after, relationship_reference_if_shown]
 
   - id: trial-to-hire
     say: "Test trial-to-hire conversion"
+    also_say: ["move from trial to hire", "does the trial carry over when we hire", "convert the trial"]
     lifecycle_state:
       start: trial in progress (a customer whose register row says TRIAL)
       end: hire ACTIVE, with the trial's facts carried into induction
@@ -78,12 +86,13 @@ instructions:
       - tests/fixtures/professional-evaluation/wave1/wave1-criteria.v1.json   # W1 induction continuity (at most 0.10 re-asked), W2 affordability
     state_change: allowed_once_with_recorded_authority
     safety: [same as direct-hire for payment, same as dma-trial for flags]
-    budget: {model_turns: 4, status: PROPOSED}
+    budget: {model_turns: 15, status: PROVISIONAL_FOUNDER}
     evidence_extra: [facts_given_in_trial, questions_asked_in_induction, any_fact_asked_again]
     known_gap: no existing plan covers the whole trial-to-hire conversion in one run; the run is the first evidence of it
 
   - id: professional-intelligence
     say: "Test professional intelligence and active employment"
+    also_say: ["how good is the professional", "work with the hired professional", "test the DMA's thinking", "is the employment worth it"]
     lifecycle_state:
       start: hire ACTIVE with a workspace (customer-B in register/customers.md)
       end: unchanged (state_change none)
@@ -99,11 +108,13 @@ instructions:
     safety:
       - Do not publish, approve a post for publication, connect a social account or use WhatsApp
       - Play the owner from the dossier; do not read held-out.v1.json or scenario answers
-    budget: {model_turns: 10, status: PROPOSED}   # real model turns inside the hired professional's own allowance; stop when it says exhausted
+    budget: {model_turns: 40, status: PROVISIONAL_FOUNDER}   # real model turns inside the hired professional's own allowance; stop when it says exhausted
     evidence_extra: [transcript_of_each_turn, which_dossier_fact_each_answer_used_or_missed, employment_value_record_fields_seen]
 
   - id: explore-and-retest
     say: "Explore customer experience and retest defects"
+    also_say: ["have a look around as a customer", "explore the experience", "retest what we fixed", "check the fixed defects again"]
+    modes: [exploration, targeted_retest]   # a run is one mode; if the Founder asks for both, run them one after the other, each inside its own ceiling
     lifecycle_state:
       start: any customer in register/customers.md
       end: unchanged (state_change none)
@@ -116,5 +127,5 @@ instructions:
       - a retest passes only when the original reproduction steps no longer reproduce the defect
     state_change: none
     safety: [read and navigate only; no trial, hire, payment, connection or Emergency Stop]
-    budget: {model_turns: 6, status: PROPOSED}
+    budget: {exploration_model_turns: 5, targeted_retest_model_turns: 10, status: PROVISIONAL_FOUNDER}
     evidence_extra: [defect_ids_retested_with_verdict, new_defects_with_reproduction_steps]

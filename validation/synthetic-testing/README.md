@@ -9,13 +9,26 @@ personas, state machines, acceptance plans and criteria stay in their own author
 | [instructions.v1.yaml](instructions.v1.yaml) | The five business-level instructions and, for each, the customer state, persona, dossier, expected outcomes, evaluation criteria, safety limits, budget and evidence |
 | [register/customers.md](register/customers.md) | Which synthetic customer is in which lifecycle state, and what testing has changed it |
 | [register/defects.md](register/defects.md) | Confirmed defects, the independent retest of each, and the verdict |
-| [register/runs.md](register/runs.md) | One line per testing run: who, which instruction, which customer, outcome |
+| [register/runs.md](register/runs.md) | One line per testing run: who, which instruction, which customer, which repository commit, outcome |
+| [finding-template.md](finding-template.md) | The fields for reporting a finding or proposing a testing-only update without repository write access |
 
-## How the Founder uses it
+## Step 0 for every testing activity: fetch the current instructions
 
-Say one sentence, for example "Test the DMA trial", "Test direct hiring", "Explore customer experience and retest defects".
-The tester finds the instruction by its `id` in `instructions.v1.yaml`, follows it, and records the run. The Founder does not need to
-name files, customers, dossiers or budgets; the instruction carries them.
+Before doing anything else, the Dot opens the repository's `main` branch in its browser, at
+`https://github.com/dlai-sd/waooaw-platform/tree/main/validation/synthetic-testing`, and reads this README, `instructions.v1.yaml`
+and the registers **as they are now**. It never relies on an earlier reading, a summary or a remembered copy.
+It records the **full commit hash** the page shows for the latest commit on that folder (and the time it looked) in the run record.
+If the repository cannot be read, the run is `BLOCKED: instructions unavailable` and nothing else is done; older instructions are not used.
+If the instructions change while a run is in progress, finish the run on the commit recorded at the start and say so.
+
+## How the Founder uses it (natural language)
+
+Say what you want in ordinary business words. Examples: "Test the DMA trial", "see whether hiring works", "does moving from trial to hire
+still carry what the owner told us?", "have a look around as a new customer", "retest what we fixed". No command syntax, ids or file names.
+The tester matches the sentence to the closest instruction by **meaning**, using the `also_say` phrases in `instructions.v1.yaml` as examples, not as a list of exact
+words. Rules: if two instructions fit, choose the one whose start state matches a customer that is available; if the sentence could change a
+customer's state or spend model turns in a way the Founder may not have meant, ask the Founder one plain question first; if the only doubt is
+between read-only instructions, pick the read-only one and say which. The sentence is copied verbatim into `register/runs.md`.
 
 ## Rules for the Dot (ordinary customer behaviour only)
 
@@ -25,7 +38,47 @@ name files, customers, dossiers or budgets; the instruction carries them.
 4. **Stay inside the instruction.** Use only the customer, persona and dossier it names. Do not start a trial, hire, payment, connection or Emergency Stop unless the instruction marks that step `state_change: allowed` **and** the Founder has recorded state-changing authority for the customer in [register/customers.md](register/customers.md). Several of these steps cannot be undone.
 5. **Safety stops.** Stop the run and record it if you see: a real payment prompt; a request for your own phone number, email or any real person's data; anything that would send a message outside the sandbox; a host other than Demo; a credential or secret on screen; or the customer's own message or AI allowance showing as used up. Never top up or work around an allowance.
 6. **Evidence.** For each step record the UTC time, customer, what you did, what you saw, and a screenshot that shows no credential, code or session value. A defect needs numbered reproduction steps, expected against actual, and any reference or correlation number shown on the page. Cut anything sensitive from the screenshot instead of keeping it.
-7. **Do not read the answer first.** Dossier facts are for playing the business owner. Do not open `held-out.v1.json` or the scenario answers when playing a persona.
+7. **Explore, within the limits.** Beyond the predefined steps, follow what a curious customer of this business would do next: try the page the step did not mention, ask the professional an unexpected but realistic question, leave and come back, use a small screen. Exploration is welcome inside the customer's authorised state, the instruction's safety stops and the model-turn ceiling. Note each exploratory path as `exploratory` with why you took it, so it can be repeated. An exploratory path never starts a trial, hire, payment, connection or Emergency Stop.
+8. **Do not read the answer first.** Dossier facts are for playing the business owner. Do not open `held-out.v1.json` or the scenario answers when playing a persona.
+
+## Two kinds of evidence, never mixed
+
+| | Engineering acceptance (PIE) | Independent evaluation (the Dot) |
+|---|---|---|
+| Question | Does the product meet what was specified? | Is the experience, and the professional's intelligence, good for this customer? |
+| Measured against | Work-contract requirements and acceptance criteria, acceptance-plan claims (levels L1 to L5), ledger rows | The customer's own goals in the dossier, plain usability, and the WC-227 and WC-225 criteria used as lenses |
+| Verdict words | PASS, PARTIAL, BLOCKED in the ledger and qualification reports | A finding class (below); a run verdict from `validation/acceptance/plans` (PASS, FAIL, BLOCKED-BY-FLAG, ...) |
+| Who may close it | PIE, with evidence at the exact candidate | The Dot's later independent retest closes a defect; nothing the Dot sees marks an acceptance criterion PASS |
+
+Finding classes (column `Class` in the defects register): `ACCEPTANCE_DEFECT` (contradicts a stated requirement or acceptance claim; name it),
+`EXPERIENCE_FINDING` (a customer would be confused, blocked or put off, and no stated requirement is contradicted), `INTELLIGENCE_FINDING`
+(the professional's answer, reasoning, memory or judgement falls short of the dossier or a criterion; name the criterion or the fact missed),
+`TESTER_LIMITATION`. An `EXPERIENCE_FINDING` or `INTELLIGENCE_FINDING` is advice to the Founder and PIE; it becomes engineering work only when the Founder accepts it.
+
+## How findings and proposed testing updates reach the repository
+
+The Dot has **no repository write authority and needs none**. It reports through one of two routes, whichever the Founder has enabled (recorded in
+[register/customers.md](register/customers.md) under "Reporting route"); until one is recorded the route is the Founder's chat.
+
+1. **A GitHub issue**, titled `[synthetic-finding] <one line>`, using the fields in [finding-template.md](finding-template.md). This needs only the ability to open an issue.
+2. **A report to the Founder** with the same fields, who forwards it to PIE.
+
+PIE turns each report into rows in the registers by pull request and links the issue. A **proposed testing-only update** (a new exploration idea, a clearer step, a dossier fact that does not match what the product does, a budget that was too tight) goes in the same report under "Proposed update". PIE
+reviews it against the authoritative sources, applies it as a documentation pull request, and the Founder merges. Nobody changes a dossier, criterion or acceptance plan through this route; a proposed change to those goes to their owner as a normal work item.
+
+## Preserving history
+
+Registers are append-only. A row is never deleted or rewritten; a correction is a new row that names the one it corrects. Screenshots and transcripts
+are kept as evidence by PIE under `validation/evidence/synthetic-testing/` in one folder per run id (linked from the run row), never edited, and checked for secrets before they are committed.
+Every run row records the repository commit the Dot read at Step 0, so any later reader can see which instructions a result was produced under.
+Superseded instructions stay in Git history; a new version of `instructions.v1.yaml` is a new file version noted in its `version` field.
+
+## Budget basis (checked 31 December 2026)
+
+The Founder's provisional ceilings are maximum model turns per run: exploration 5, DMA trial and profiling 25, direct hiring and induction 25, trial-to-hire 15, professional intelligence and active employment 40, targeted defect retest 10. They are not targets. They will be recalibrated after five independent testing activities, and **no runtime limit is changed by this manifest.**
+
+- **Per-customer allowances still bind.** The trial and hire allowances and the billing-engine credit guard are enforced by the product; a ceiling above what a customer has left simply ends the run earlier (a safety stop, not a defect).
+- **Financial controls.** The only recorded paid-model ledger is the evaluation ledger `scripts/professional_evaluation/spend_ledger.v1.json` and its reservation record `validation/evidence/wave1/wc228-expenditure-reservation.md` (authorised 960.00, spent 752.79, balance 207.21 INR at that record, 115.00 of it already reserved; measured rate INR 5.0 to 5.9 per judged 8-turn conversation). **Turns the Dot sends in Demo are not written to that ledger**, so they are not counted against it. One pass of every instruction at its ceiling is 120 turns; at the evaluation rate (about INR 0.6 to 0.75 per turn, which includes a judge Demo does not run, so an upper estimate that has not been measured for Demo) that is roughly INR 75 to 90. The Founder should state which budget pays for the Dot's Demo turns; until then the ceilings above are the only cap.
 
 ## How PIE uses it
 

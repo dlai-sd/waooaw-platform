@@ -1,13 +1,13 @@
 # Confirmed defects and independent retests
 
-A defect is added only when it has numbered reproduction steps. It is never deleted. Statuses, in order: `REPORTED`
+Classes are explained in `../README.md` (`ACCEPTANCE_DEFECT`, `EXPERIENCE_FINDING`, `INTELLIGENCE_FINDING`, `TESTER_LIMITATION`). Rows are append-only; a correction is a new row naming the one it corrects. A defect is added only when it has numbered reproduction steps. It is never deleted. Statuses, in order: `REPORTED`
 (by the Dot or PIE), `CONFIRMED` (PIE reproduced it), `FIXED` (pull request merged and deployed), `RETEST_PASSED` or
 `RETEST_FAILED` (independent retest by the Dot in a later run). `PIE_VERIFIED` is a separate column and never replaces the
 independent retest. `TESTER_LIMITATION` rows record a limit of the testing tool, not of the application; they trigger no change.
 
-| ID | Found (UTC) | Found by | Customer | Instruction | Summary | Reproduction steps (numbered) | Expected vs actual | Status | Fix (PR) | PIE_VERIFIED | Independent retest (UTC, run, verdict) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| (none yet) | | | | | | | | | | | |
+| ID | Found (UTC) | Found by | Class | Repository commit read | Customer | Instruction | Summary | Reproduction steps (numbered) | Expected vs actual | Status | Fix (PR) | PIE_VERIFIED | Independent retest (UTC, run, verdict) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| (none yet) | | | | | | | | | | | | | |
 
 ## Known observations that are not yet defects
 
