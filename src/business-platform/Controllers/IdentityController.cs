@@ -817,15 +817,19 @@ public sealed class IdentityController(
             return;
         try
         {
-            if (
-                await syntheticRegistry.EnsureTenantLabelAsync(
-                    ProviderIssuer,
-                    SubjectClaim,
-                    tenantId,
-                    ct
-                )
-            )
-                logger.LogInformation("Tenant {TenantId} labelled synthetic at sign-in.", tenantId);
+            var outcome = await syntheticRegistry.EnsureTenantLabelAsync(
+                ProviderIssuer,
+                SubjectClaim,
+                tenantId,
+                ct
+            );
+            // Covered and repaired tenants are logged so coverage can be read from the logs; a real customer's sign-in is not.
+            if (outcome != SyntheticTenantLabelOutcome.NotEligible)
+                logger.LogInformation(
+                    "Synthetic tenant label at sign-in: {Outcome} for tenant {TenantId}.",
+                    outcome,
+                    tenantId
+                );
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

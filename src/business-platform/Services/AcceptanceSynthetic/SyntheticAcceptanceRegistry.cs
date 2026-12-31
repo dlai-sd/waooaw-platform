@@ -18,6 +18,14 @@ public enum SyntheticSubjectRegistration
     LimitReached,
 }
 
+/// <summary>What labelling an existing tenant at sign-in found: the label already there, one written now, or no eligible registration.</summary>
+public enum SyntheticTenantLabelOutcome
+{
+    AlreadyLabelled,
+    Written,
+    NotEligible,
+}
+
 public enum SandboxRecipientRegistration
 {
     Created,
@@ -83,9 +91,10 @@ public interface ISyntheticAcceptanceRegistry
     /// Labels an existing tenant of a registered synthetic subject that was never labelled (for example because it was
     /// created after the registration's 24 hours). Idempotent: an already labelled tenant, a subject that is not
     /// registered, a deactivated run and an expired throwaway registration change nothing. A persistent run's registration
-    /// never expires for labelling. Returns true only when a label was written.
+    /// never expires for labelling. The outcome tells a covered tenant (AlreadyLabelled) from one repaired now (Written)
+    /// and one that cannot be labelled (NotEligible).
     /// </summary>
-    Task<bool> EnsureTenantLabelAsync(
+    Task<SyntheticTenantLabelOutcome> EnsureTenantLabelAsync(
         string issuer,
         string subject,
         Guid tenantId,
@@ -277,7 +286,7 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
             }
         );
 
-    public async Task<bool> EnsureTenantLabelAsync(
+    public async Task<SyntheticTenantLabelOutcome> EnsureTenantLabelAsync(
         string issuer,
         string subject,
         Guid tenantId,
@@ -285,7 +294,7 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
     )
     {
         if (await FindTenantRunAsync(tenantId, ct) is not null)
-            return false;
+            return SyntheticTenantLabelOutcome.AlreadyLabelled;
         var now = clock.GetUtcNow();
         await using var db = await factory.CreateDbContextAsync(ct);
         var labelled = await db.Database.ExecuteSqlInterpolatedAsync(
@@ -302,7 +311,9 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
         );
         if (labelled > 0)
             cache.Remove($"synthetic-tenant:{tenantId:N}");
-        return labelled > 0;
+        return labelled > 0
+            ? SyntheticTenantLabelOutcome.Written
+            : SyntheticTenantLabelOutcome.NotEligible;
     }
 
     public Task<string?> FindTenantRunAsync(Guid tenantId, CancellationToken ct) =>

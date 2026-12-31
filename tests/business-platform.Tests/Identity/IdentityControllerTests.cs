@@ -1191,7 +1191,7 @@ public sealed class IdentitySessionProjectionTests
                     It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(true);
+            .ReturnsAsync(SyntheticTenantLabelOutcome.Written);
         var authTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         IdentityController Controller(ISyntheticAcceptanceRegistry? used, bool enabled) =>

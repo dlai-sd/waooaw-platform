@@ -457,10 +457,12 @@ public sealed class SyntheticAcceptanceRegistryPostgresTests : IAsyncLifetime
 
         // At sign-in, for tenants that already exist: the same rule, written once and never twice.
         var existing = Guid.NewGuid();
-        Assert.True(
+        Assert.Equal(
+            SyntheticTenantLabelOutcome.Written,
             await _registry.EnsureTenantLabelAsync(Issuer, "subject-persist-01", existing, default)
         );
-        Assert.False(
+        Assert.Equal(
+            SyntheticTenantLabelOutcome.AlreadyLabelled,
             await _registry.EnsureTenantLabelAsync(Issuer, "subject-persist-01", existing, default)
         );
         Assert.Equal("persistent05", await _registry.FindTenantRunAsync(existing, default));
@@ -474,10 +476,14 @@ public sealed class SyntheticAcceptanceRegistryPostgresTests : IAsyncLifetime
         )
         {
             var tenant = Guid.NewGuid();
-            Assert.False(await _registry.EnsureTenantLabelAsync(Issuer, subject, tenant, default));
+            Assert.Equal(
+                SyntheticTenantLabelOutcome.NotEligible,
+                await _registry.EnsureTenantLabelAsync(Issuer, subject, tenant, default)
+            );
             Assert.Null(await _registry.FindTenantRunAsync(tenant, default));
         }
-        Assert.False(
+        Assert.Equal(
+            SyntheticTenantLabelOutcome.NotEligible,
             await _registry.EnsureTenantLabelAsync(
                 "https://other.invalid/realms/x",
                 "subject-persist-01",
