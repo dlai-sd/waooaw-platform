@@ -32,14 +32,16 @@ internal static class TrialPg
 public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrialHireLinkStore
 {
     private const string Columns =
-        "tenant_id, hire_relationship_id, trial_id, trial_relationship_id, link_kind, linked_at";
+        "tenant_id, hire_relationship_id, trial_id, trial_relationship_id, link_kind, linked_at, carry_completed_at, acquisition_intent_id";
 
+    // No conflict target: the primary key (one link per hire) and the unique claim on the trial (one hire per trial) both make this a no-op.
     public async Task<bool> AddAsync(TrialHireLink link, CancellationToken cancellationToken)
     {
         await using var connection = await TrialPg.OpenAsync(connectionString, cancellationToken);
         await using var command = new NpgsqlCommand(
-            $"INSERT INTO business.trial_hire_links ({Columns}) VALUES (@t, @h, @trial, @tr, @k, @at) "
-                + "ON CONFLICT (tenant_id, hire_relationship_id) DO NOTHING",
+            "INSERT INTO business.trial_hire_links "
+                + "(tenant_id, hire_relationship_id, trial_id, trial_relationship_id, link_kind, linked_at, acquisition_intent_id) "
+                + "VALUES (@t, @h, @trial, @tr, @k, @at, @intent) ON CONFLICT DO NOTHING",
             connection
         );
         TrialPg.Add(command, "t", link.TenantId);
@@ -48,8 +50,39 @@ public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrial
         TrialPg.Add(command, "tr", link.TrialRelationshipId);
         TrialPg.Add(command, "k", link.LinkKind);
         TrialPg.Add(command, "at", link.LinkedAt);
+        TrialPg.Add(command, "intent", link.AcquisitionIntentId);
         return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
     }
+
+    public async Task<bool> MarkCarryCompletedAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        DateTimeOffset at,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var connection = await TrialPg.OpenAsync(connectionString, cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "UPDATE business.trial_hire_links SET carry_completed_at = @at "
+                + "WHERE tenant_id = @t AND hire_relationship_id = @h AND carry_completed_at IS NULL",
+            connection
+        );
+        TrialPg.Add(command, "t", tenantId);
+        TrialPg.Add(command, "h", hireRelationshipId);
+        TrialPg.Add(command, "at", at);
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
+    }
+
+    public Task<IReadOnlyList<TrialHireLink>> PendingCarryAsync(
+        int limit,
+        CancellationToken cancellationToken
+    ) =>
+        ReadAsync(
+            "WHERE carry_completed_at IS NULL",
+            _ => { },
+            cancellationToken,
+            Math.Clamp(limit, 1, 500)
+        );
 
     public async Task<TrialHireLink?> ByHireAsync(
         Guid tenantId,
@@ -75,7 +108,7 @@ public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrial
     ) =>
         (
             await ReadAsync(
-                "WHERE tenant_id = @t AND trial_id = @trial",
+                "WHERE tenant_id = @t AND trial_id = @trial AND NOT claim_quarantined",
                 command =>
                 {
                     TrialPg.Add(command, "t", tenantId);
@@ -103,12 +136,13 @@ public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrial
     private async Task<IReadOnlyList<TrialHireLink>> ReadAsync(
         string where,
         Action<NpgsqlCommand> bind,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int limit = 5000
     )
     {
         await using var connection = await TrialPg.OpenAsync(connectionString, cancellationToken);
         await using var command = new NpgsqlCommand(
-            $"SELECT {Columns} FROM business.trial_hire_links {where} ORDER BY linked_at LIMIT 5000",
+            $"SELECT {Columns} FROM business.trial_hire_links {where} ORDER BY linked_at LIMIT {limit}",
             connection
         );
         bind(command);
@@ -122,7 +156,9 @@ public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrial
                     reader.GetGuid(2),
                     reader.GetGuid(3),
                     reader.GetString(4),
-                    reader.GetFieldValue<DateTimeOffset>(5)
+                    reader.GetFieldValue<DateTimeOffset>(5),
+                    reader.IsDBNull(6) ? null : reader.GetFieldValue<DateTimeOffset>(6),
+                    reader.IsDBNull(7) ? null : reader.GetGuid(7)
                 )
             );
         return rows;

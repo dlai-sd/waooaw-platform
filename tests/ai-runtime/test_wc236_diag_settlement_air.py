@@ -150,48 +150,124 @@ async def test_b1_the_hosted_gateway_path_withholds_the_text_the_provider_really
     assert owner.settle.await_count == 1 and owner.release.await_count == 0 and store.result.state == "UNRESOLVED"
 
 
-async def test_b2_a_non_listed_exception_from_the_settle_escapes_the_service_and_nothing_is_stored_or_released() -> None:
-    """B2. PREDICTION: the except list is (ValueError, OSError, TimeoutError, httpx.HTTPError). The owner raises RuntimeError("Workload credential is not yet available")
-    when its signing key is unset (the Key Vault form before the first snapshot or after a failed rotation). That is not caught.
-    INVARIANT: every reserve reaches a recorded state; an uncertain provider outcome must be stored before the request ends.
-    ACTUAL: CONFIRMED (a NEW finding, not in 12.4). After the provider answered, the RuntimeError escapes `execute` and the HTTP handler `_execute` (which has no generic handler): the
-    exception reaches the ASGI layer (a 500). No result is saved (store.result None, writes 0), the claim stays (admission and dispatch both claimed), release is not called, and
-    the reservation stays RESERVED. The content is withheld (never returned). A redelivery finds the claim taken and the result absent: ORIGINAL_OUTCOME_UNKNOWN, no second provider call."""
-    request, context_values, key, base, _permit = scenario()
+async def test_r016_a_non_listed_exception_from_the_settle_is_stored_as_an_unresolved_outcome_not_left_unrecorded() -> None:
+    """R016. The owner raises RuntimeError("Workload credential is not yet available") when its signing key is unset. The service records it as an uncertain provider
+    outcome: UNRESOLVED / PROVIDER_OUTCOME_UNKNOWN is saved once, with the permit's reservation identities, no text, and no release; a redelivery finds the stored outcome
+    and never dispatches the provider again."""
+    request, context_values, key, base, permit = scenario()
     bp = ScriptedBusinessPlatform("200")
     provider, store = Provider(), Store()
     service = GovernedGenerationService(store, SettleOwner(base, _real_owner(bp, credential=False)), provider)
     delegated = _delegated(request, context_values, key)
-    with pytest.raises(RuntimeError, match="not yet available"):
-        await service.execute(request, delegated, key, recovery=False)
+    result = await service.execute(request, delegated, key, recovery=False)
+    assert (result.state, result.reason, result.text) == ("UNRESOLVED", "PROVIDER_OUTCOME_UNKNOWN", None)
+    assert (result.reservation_id, result.commercial_reservation_id) == (permit.reservation_id, permit.commercial_reservation_id)
     assert provider.calls == 1 and bp.received == []
-    assert store.result is None and store.writes == 0 and store.admission_claimed and store.claimed
+    assert store.result == result and store.writes == 1 and store.admission_claimed and store.claimed
     assert base.release.await_count == 0
     replay = await service.execute(request, delegated, key, recovery=False)
-    assert (replay.state, replay.reason, replay.text) == ("UNRESOLVED", "ORIGINAL_OUTCOME_UNKNOWN", None)
-    assert provider.calls == 1 and base.reconcile.await_count == 1
+    assert replay == result and provider.calls == 1 and base.reconcile.await_count == 1
 
 
-async def test_b2_through_the_http_handler_the_same_escape_is_an_unhandled_exception_not_a_governed_answer() -> None:
-    """B2 (HTTP layer). ACTUAL: CONFIRMED: `_execute` re-raises the RuntimeError (no catch-all), so the caller sees a transport-level 500 with no `code`. Compare B1, where the same
-    fault of BP yields a governed 200 UNRESOLVED body. The PR/BP callers treat any non-200 as unresolved; the AIR record of the attempt is missing."""
+async def test_r016_through_the_http_handler_a_credential_failure_is_a_governed_unresolved_answer() -> None:
+    """R016. `_execute` answers HTTP 200 with the stored UNRESOLVED outcome for an owner credential failure (no unhandled exception, no missing AIR record)."""
     request, context, key, owner, _permit = scenario()
     owner.settle.side_effect = RuntimeError("Workload credential is not yet available")
     store = Store()
-    with pytest.raises(RuntimeError, match="not yet available"):
-        await b1._http(GovernedGenerationService(store, owner, Provider()), request, context, key)
-    assert store.result is None and owner.release.await_count == 0
+    response = await b1._http(GovernedGenerationService(store, owner, Provider()), request, context, key)
+    body = json.loads(response.body)
+    assert response.status_code == 200 and (body["state"], body["reason"]) == ("UNRESOLVED", "PROVIDER_OUTCOME_UNKNOWN")
+    assert store.result is not None and owner.release.await_count == 0
 
 
-async def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_healed_reservation_does_not_restore_the_text() -> (
-    None
-):
-    """B3. PREDICTION: replay finds the stored UNRESOLVED result and calls owner.reconcile; it does not re-dispatch; if BP reports SETTLED the result stays UNRESOLVED and gains the
-    financial evidence ("Financial knowledge does not restore output or authorize another attempt").
-    INVARIANT: no second provider call; a settled cost must come with retrievable content, or with an explicit refusal of it.
-    ACTUAL: CONFIRMED. (a) Reconcile answers UNRESOLVED: the stored result is returned unchanged, provider calls stay 1. (b) BP reconciles and reports SETTLED for the same reservation:
-    the replay still returns UNRESOLVED/PROVIDER_OUTCOME_UNKNOWN with no text and the receipt's evidence id; the generation endpoint for recovery (`recover-content`) returns the
-    stored UNRESOLVED result with no text. The customer is charged (SETTLED) and has no content, now permanently: financial healing never heals the content."""
+class RecoveringStore(Store):
+    """The in-memory store plus the secured-output methods of the real store (tenant-scoped row keyed by the original claim)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.held, self.state, self.remedy = None, None, None
+
+    async def save_withheld(self, tenant, relationship, key, result) -> None:
+        if self.held is None and self.state is None:
+            self.held, self.state = result, "HELD"
+
+    async def lookup_withheld(self, *_):
+        return self.held, self.state, self.remedy
+
+    async def record_recovery_outcome(self, tenant, relationship, key, request, state, remedy) -> None:
+        if self.state in ("SUPPRESSED", "UNRECOVERABLE"):
+            return
+        self.state, self.remedy = state, remedy
+        if state in ("SUPPRESSED", "UNRECOVERABLE"):
+            self.held = None
+
+
+async def _hosted_unresolved(settled: bool = True):
+    request, context, key, owner, permit = hosted_scenario()
+    owner.settle.side_effect = httpx.HTTPStatusError(
+        "bp unavailable", request=httpx.Request("POST", "https://bp.invalid"), response=httpx.Response(503)
+    )
+    gateway, _hosted, seen = hosted_gateway(owner, openai_reply(10, 7))
+    store = RecoveringStore()
+    service = GovernedGenerationService(store, owner, gateway)
+    first = await service.execute(request, context, key, recovery=False)
+    assert (first.state, first.reason, first.text) == ("UNRESOLVED", "PROVIDER_OUTCOME_UNKNOWN", None)
+    assert store.state == "HELD" and store.held.text == "Synthetic hosted output" and len(seen) == 1
+    owner.reconcile.return_value = InferenceReceipt(
+        state="SETTLED" if settled else "RELEASED",
+        reservationId=permit.reservation_id,
+        commercialReservationId=permit.commercial_reservation_id,
+        evidenceId=permit.evidence_id,
+        maximumCostPaise=permit.maximum_cost_paise,
+        expiresAt=permit.expires_at,
+    )
+    return service, store, request, context, key, owner, seen
+
+
+async def test_r016_after_reconciliation_the_secured_output_is_delivered_without_redispatch_or_a_second_charge() -> None:
+    """R016. The authorised output survives a failed settle under the original identity; when BP reconciles SETTLED, authority is rechecked and the original COMPLETED result
+    is delivered: the provider is not called again, settle is not repeated, and the delivery is recorded."""
+    service, store, request, context, key, owner, seen = await _hosted_unresolved()
+    delivered = await service.execute(request, context, key, recovery=False)
+    assert (delivered.state, delivered.text) == ("COMPLETED", "Synthetic hosted output")
+    assert len(seen) == 1 and owner.settle.await_count == 1 and owner.release.await_count == 0
+    assert store.state == "DELIVERED"
+
+
+async def test_r016_an_unreadable_secured_output_table_leaves_the_outcome_unresolved_as_on_an_older_database() -> None:
+    service, store, request, context, key, _owner, seen = await _hosted_unresolved()
+
+    async def unavailable(*_):
+        raise RuntimeError("relation business.conversation_generation_withheld does not exist")
+
+    store.lookup_withheld = unavailable
+    result = await service.execute(request, context, key, recovery=False)
+    assert (result.state, result.text, result.reason) == ("UNRESOLVED", None, "PROVIDER_OUTCOME_UNKNOWN") and len(seen) == 1
+
+
+async def test_r016_revoked_authority_suppresses_the_secured_output_and_records_the_commercial_remedy() -> None:
+    service, store, request, context, key, owner, seen = await _hosted_unresolved()
+    resolved = owner.resolve.return_value
+    owner.resolve.side_effect = ValueError("Current inference authority changed")
+    suppressed = await service.execute(request, context, key, recovery=False)
+    assert (suppressed.state, suppressed.text, suppressed.reason) == ("UNRESOLVED", None, "CONTENT_SUPPRESSED:CHARGE_REFUND_DUE")
+    assert (store.state, store.remedy, store.held) == ("SUPPRESSED", "CHARGE_REFUND_DUE", None)
+    owner.resolve.side_effect = None
+    owner.resolve.return_value = resolved
+    again = await service.execute(request, context, key, recovery=False)
+    assert again.text is None and again.reason == "CONTENT_SUPPRESSED:CHARGE_REFUND_DUE" and len(seen) == 1
+
+
+async def test_r016_a_released_reservation_records_a_terminal_unrecoverable_outcome_with_no_charge() -> None:
+    service, store, request, context, key, _owner, seen = await _hosted_unresolved(settled=False)
+    result = await service.execute(request, context, key, recovery=False)
+    assert (result.state, result.text, result.reason) == ("UNRESOLVED", None, "RESULT_UNRECOVERABLE:NO_CHARGE_RELEASED")
+    assert (store.state, store.remedy, store.held) == ("UNRECOVERABLE", "NO_CHARGE_RELEASED", None) and len(seen) == 1
+
+
+async def test_r016_without_secured_output_a_healed_reservation_alone_never_restores_text_or_redispatches() -> None:
+    """Legacy/unsecured case (this store has no secured-output methods): financial knowledge alone never restores output or authorizes another attempt; with secured output
+    the recovery tests above deliver it."""
     request, context_values, key, base, permit = scenario()
     provider, store = Provider(), Store()
     service = GovernedGenerationService(store, SettleOwner(base, _real_owner(ScriptedBusinessPlatform("503"))), provider)

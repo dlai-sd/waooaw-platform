@@ -497,7 +497,10 @@ def test_a_call_that_reports_no_cost_keeps_the_hold_and_a_refusal_that_dispatche
     ToolHandlerModel(Handler(ok), unmeasured, scope_with_turn(), "demo", layer="l@1", tier="mid", reserve_paise=540).propose(
         MODEL_CONTEXT
     )
-    assert list(unmeasured.settled.values()) == [540]
+    assert (
+        list(unmeasured.settled.values()) == []
+    )  # R007: a call that reports no cost keeps its hold; it is exposure with a reconciliation obligation, not consumption
+    assert len(unmeasured.reservations) == 1
     refused = InMemorySpendPort()
     no = SimpleNamespace(status="REFUSED", data={}, error_code="allowance_reached", cost_rupees=0.0)
     assert (

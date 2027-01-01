@@ -158,12 +158,7 @@ class WalletLedger:
             valid = owner_ref is not None and relationship_id is not None
         elif account_class in ("TRIAL", "SETUP_GRANT"):
             owner_kind, scope_kind = "PLATFORM", "RELATIONSHIP"
-            valid = (
-                owner_ref is None
-                and relationship_id is not None
-                and bool(agent_type)
-                and bool(agent_version)
-            )
+            valid = owner_ref is None and relationship_id is not None and bool(agent_type) and bool(agent_version)
         elif account_class == "ACQUISITION":
             owner_kind, scope_kind = "PLATFORM", "MARKETPLACE"
             valid = owner_ref is None
@@ -240,9 +235,10 @@ class WalletLedger:
         environment: str | None = None,
     ) -> WalletAccount | None:
         row = (
-            await self._session.execute(
-                text(
-                    """
+            (
+                await self._session.execute(
+                    text(
+                        """
                     SELECT * FROM business.wallet_accounts
                     WHERE tenant_id = :tenant AND account_class = :account_class
                       AND COALESCE(relationship_id, :nil) = :relationship
@@ -251,31 +247,35 @@ class WalletLedger:
                       AND COALESCE(lead_ref, '') = :lead
                       AND COALESCE(environment, '') = :environment
                     """
-                ),
-                {
-                    "tenant": str(tenant_id),
-                    "account_class": account_class,
-                    "nil": _NIL_UUID,
-                    "relationship": str(relationship_id) if relationship_id is not None else _NIL_UUID,
-                    "skill": skill_id or "",
-                    "campaign": campaign_ref or "",
-                    "lead": lead_ref or "",
-                    "environment": environment or "",
-                },
+                    ),
+                    {
+                        "tenant": str(tenant_id),
+                        "account_class": account_class,
+                        "nil": _NIL_UUID,
+                        "relationship": str(relationship_id) if relationship_id is not None else _NIL_UUID,
+                        "skill": skill_id or "",
+                        "campaign": campaign_ref or "",
+                        "lead": lead_ref or "",
+                        "environment": environment or "",
+                    },
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         return _account_from(row) if row is not None else None
 
     async def get_account(self, tenant_id: UUID, account_id: UUID) -> WalletAccount | None:
         row = (
-            await self._session.execute(
-                text(
-                    "SELECT * FROM business.wallet_accounts "
-                    "WHERE tenant_id = :tenant AND account_id = :account"
-                ),
-                {"tenant": str(tenant_id), "account": str(account_id)},
+            (
+                await self._session.execute(
+                    text("SELECT * FROM business.wallet_accounts WHERE tenant_id = :tenant AND account_id = :account"),
+                    {"tenant": str(tenant_id), "account": str(account_id)},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         return _account_from(row) if row is not None else None
 
     # ------------------------------------------------------------------ credit
@@ -299,8 +299,8 @@ class WalletLedger:
         valid_from, valid_until = as_utc(valid_from), as_utc(valid_until)
         if valid_until <= valid_from:
             raise WalletError("WALLET_AMOUNT_INVALID", "validity window")
-        resolved_source = source_kind or DEFAULT_SOURCE_KIND.get(lot_kind) or (
-            GRANT_SOURCE_KIND_BY_ACCOUNT_CLASS.get(account.account_class)
+        resolved_source = (
+            source_kind or DEFAULT_SOURCE_KIND.get(lot_kind) or (GRANT_SOURCE_KIND_BY_ACCOUNT_CLASS.get(account.account_class))
         )
         if resolved_source not in SOURCE_KINDS:
             raise WalletError("WALLET_ACCOUNT_INVALID", "source_kind")
@@ -325,14 +325,15 @@ class WalletLedger:
         if entry is not None:
             self._require_same_digest(entry, digest)
             lot = (
-                await self._session.execute(
-                    text(
-                        "SELECT * FROM business.wallet_lots "
-                        "WHERE tenant_id = :tenant AND lot_id = :lot"
-                    ),
-                    {"tenant": str(account.tenant_id), "lot": str(entry["lot_id"])},
+                (
+                    await self._session.execute(
+                        text("SELECT * FROM business.wallet_lots WHERE tenant_id = :tenant AND lot_id = :lot"),
+                        {"tenant": str(account.tenant_id), "lot": str(entry["lot_id"])},
+                    )
                 )
-            ).mappings().one()
+                .mappings()
+                .one()
+            )
             return WalletCreditReceipt(
                 lot_id=UUID(str(lot["lot_id"])),
                 account_id=account.account_id,
@@ -567,9 +568,7 @@ class WalletLedger:
                 at=now,
             )
         await self._observe(spend_events.SPEND_SETTLED, tenant_id, row, actual_paise, "OVERRUN" if overrun else "OK")
-        return self._reservation_receipt(
-            await self._reservation_row(tenant_id, reservation_id), replayed=False
-        )
+        return self._reservation_receipt(await self._reservation_row(tenant_id, reservation_id), replayed=False)
 
     async def release(
         self,
@@ -608,12 +607,8 @@ class WalletLedger:
             evidence_id=non_dispatch_evidence_id,
             at=now,
         )
-        await self._observe(
-            spend_events.SPEND_RELEASED, tenant_id, row, int(row["reserved_paise"]), "NOT_DISPATCHED"
-        )
-        return self._reservation_receipt(
-            await self._reservation_row(tenant_id, reservation_id), replayed=False
-        )
+        await self._observe(spend_events.SPEND_RELEASED, tenant_id, row, int(row["reserved_paise"]), "NOT_DISPATCHED")
+        return self._reservation_receipt(await self._reservation_row(tenant_id, reservation_id), replayed=False)
 
     async def mark_unknown(self, tenant_id: UUID, reservation_id: UUID) -> WalletReservationReceipt:
         """An unknown outcome keeps the hold: UNKNOWN reservations still reduce availability."""
@@ -629,22 +624,21 @@ class WalletLedger:
             ),
             {"tenant": str(tenant_id), "reservation": str(reservation_id)},
         )
-        return self._reservation_receipt(
-            await self._reservation_row(tenant_id, reservation_id), replayed=False
-        )
+        return self._reservation_receipt(await self._reservation_row(tenant_id, reservation_id), replayed=False)
 
-    async def get_reservation(
-        self, tenant_id: UUID, reservation_id: UUID
-    ) -> WalletReservationReceipt | None:
+    async def get_reservation(self, tenant_id: UUID, reservation_id: UUID) -> WalletReservationReceipt | None:
         row = (
-            await self._session.execute(
-                text(
-                    "SELECT * FROM business.wallet_reservations "
-                    "WHERE tenant_id = :tenant AND reservation_id = :reservation"
-                ),
-                {"tenant": str(tenant_id), "reservation": str(reservation_id)},
+            (
+                await self._session.execute(
+                    text(
+                        "SELECT * FROM business.wallet_reservations WHERE tenant_id = :tenant AND reservation_id = :reservation"
+                    ),
+                    {"tenant": str(tenant_id), "reservation": str(reservation_id)},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         return self._reservation_receipt(row, replayed=False) if row is not None else None
 
     # ------------------------------------------------------------------ expire / balance
@@ -675,9 +669,64 @@ class WalletLedger:
                 amount=lot["available"],
                 reservation_id=None,
                 idempotency_key=key,
-                digest=canonical_digest(
-                    {"op": "expire", "lot": str(lot["lot_id"]), "paise": lot["available"]}
-                ),
+                digest=canonical_digest({"op": "expire", "lot": str(lot["lot_id"]), "paise": lot["available"]}),
+                component_id=None,
+                invocation_id=None,
+                evidence_id=None,
+                at=self._now(),
+            )
+            written.append(WalletExpiryReceipt(lot["lot_id"], lot["available"]))
+        return written
+
+    async def close_lots_by_source(self, tenant_id: UUID, source_kind: str, source_ref: str) -> list[WalletExpiryReceipt]:
+        """Close the lots named by their source before their date: the unspent, unreserved value is written off as an EXPIRE entry.
+
+        Lots are immutable, so closing is an entry, never an edit. It is keyed by the lot and the amount written off, so a replay
+        writes nothing; a reservation still held settles or releases against the lot as before.
+        """
+        rows = (
+            (
+                await self._session.execute(
+                    text(
+                        f"SELECT l.account_id, {_LOT_COLUMNS} FROM business.wallet_lots l "
+                        "WHERE l.tenant_id = :tenant AND l.source_kind = :kind AND l.source_ref = :ref "
+                        "ORDER BY l.created_at, l.lot_id"
+                    ),
+                    {"tenant": str(tenant_id), "kind": source_kind, "ref": source_ref},
+                )
+            )
+            .mappings()
+            .all()
+        )
+        written: list[WalletExpiryReceipt] = []
+        for row in rows:
+            account_id = UUID(str(row["account_id"]))
+            await self._lock_account(tenant_id, account_id, require_active=False)
+            # The amounts are read again under the account lock.
+            current = (
+                (
+                    await self._session.execute(
+                        text(
+                            f"SELECT {_LOT_COLUMNS} FROM business.wallet_lots l WHERE l.tenant_id = :tenant AND l.lot_id = :lot"
+                        ),
+                        {"tenant": str(tenant_id), "lot": str(row["lot_id"])},
+                    )
+                )
+                .mappings()
+                .one()
+            )
+            lot = _lot_view(current)
+            if lot["available"] <= 0:
+                continue
+            await self._insert_entry(
+                tenant_id=tenant_id,
+                account_id=account_id,
+                lot_id=lot["lot_id"],
+                kind="EXPIRE",
+                amount=lot["available"],
+                reservation_id=None,
+                idempotency_key=uuid5(NAMESPACE_URL, f"wallet-close:{lot['lot_id']}:{lot['expired']}"),
+                digest=canonical_digest({"op": "close", "lot": str(lot["lot_id"]), "paise": lot["available"]}),
                 component_id=None,
                 invocation_id=None,
                 evidence_id=None,
@@ -707,14 +756,17 @@ class WalletLedger:
     async def _lock_account(self, tenant_id: UUID, account_id: UUID, *, require_active: bool) -> None:
         lock = " FOR UPDATE" if self._is_postgres() else ""
         row = (
-            await self._session.execute(
-                text(
-                    "SELECT status FROM business.wallet_accounts "
-                    f"WHERE tenant_id = :tenant AND account_id = :account{lock}"
-                ),
-                {"tenant": str(tenant_id), "account": str(account_id)},
+            (
+                await self._session.execute(
+                    text(
+                        f"SELECT status FROM business.wallet_accounts WHERE tenant_id = :tenant AND account_id = :account{lock}"
+                    ),
+                    {"tenant": str(tenant_id), "account": str(account_id)},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         if row is None:
             raise WalletError("WALLET_ACCOUNT_UNKNOWN")
         if require_active and row["status"] != "ACTIVE":
@@ -723,18 +775,20 @@ class WalletLedger:
     async def _require_active(self, tenant_id: UUID, account_id: UUID) -> None:
         await self._lock_account(tenant_id, account_id, require_active=True)
 
-    async def _entry(
-        self, tenant_id: UUID, idempotency_key: UUID, kind: str
-    ) -> Mapping[str, Any] | None:
+    async def _entry(self, tenant_id: UUID, idempotency_key: UUID, kind: str) -> Mapping[str, Any] | None:
         return (
-            await self._session.execute(
-                text(
-                    "SELECT * FROM business.wallet_entries "
-                    "WHERE tenant_id = :tenant AND idempotency_key = :key AND entry_kind = :kind"
-                ),
-                {"tenant": str(tenant_id), "key": str(idempotency_key), "kind": kind},
+            (
+                await self._session.execute(
+                    text(
+                        "SELECT * FROM business.wallet_entries "
+                        "WHERE tenant_id = :tenant AND idempotency_key = :key AND entry_kind = :kind"
+                    ),
+                    {"tenant": str(tenant_id), "key": str(idempotency_key), "kind": kind},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
 
     @staticmethod
     def _require_same_digest(entry: Mapping[str, Any], digest: str) -> None:
@@ -786,15 +840,17 @@ class WalletLedger:
             },
         )
 
-    async def _lots(
-        self, tenant_id: UUID, account_id: UUID, at: datetime, *, expired: bool = False
-    ) -> list[dict[str, Any]]:
+    async def _lots(self, tenant_id: UUID, account_id: UUID, at: datetime, *, expired: bool = False) -> list[dict[str, Any]]:
         rows = (
-            await self._session.execute(
-                _stmt(_EXPIRED_LOTS if expired else _ACTIVE_LOTS, "at"),
-                {"tenant": str(tenant_id), "account": str(account_id), "at": at},
+            (
+                await self._session.execute(
+                    _stmt(_EXPIRED_LOTS if expired else _ACTIVE_LOTS, "at"),
+                    {"tenant": str(tenant_id), "account": str(account_id), "at": at},
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         return [_lot_view(row) for row in rows]
 
     async def _fenced(self, tenant_id: UUID, account_id: UUID) -> bool:
@@ -820,14 +876,17 @@ class WalletLedger:
 
     async def _reservation_row(self, tenant_id: UUID, reservation_id: UUID) -> Mapping[str, Any]:
         row = (
-            await self._session.execute(
-                text(
-                    "SELECT * FROM business.wallet_reservations "
-                    "WHERE tenant_id = :tenant AND reservation_id = :reservation"
-                ),
-                {"tenant": str(tenant_id), "reservation": str(reservation_id)},
+            (
+                await self._session.execute(
+                    text(
+                        "SELECT * FROM business.wallet_reservations WHERE tenant_id = :tenant AND reservation_id = :reservation"
+                    ),
+                    {"tenant": str(tenant_id), "reservation": str(reservation_id)},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         if row is None:
             raise WalletError("WALLET_RESERVATION_UNKNOWN")
         return row
@@ -854,14 +913,18 @@ class WalletLedger:
 
     async def _observe(self, event: str, tenant_id: UUID, row: Mapping[str, Any], paise: int, reason: str) -> None:
         attribution = (
-            await self._session.execute(
-                text(
-                    "SELECT relationship_id, skill_id, campaign_ref, lead_ref FROM business.wallet_accounts "
-                    "WHERE tenant_id = :tenant AND account_id = :account"
-                ),
-                {"tenant": str(tenant_id), "account": str(row["account_id"])},
+            (
+                await self._session.execute(
+                    text(
+                        "SELECT relationship_id, skill_id, campaign_ref, lead_ref FROM business.wallet_accounts "
+                        "WHERE tenant_id = :tenant AND account_id = :account"
+                    ),
+                    {"tenant": str(tenant_id), "account": str(row["account_id"])},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         spend_events.emit_spend_event(
             event,
             account_class=str(row["pinned_account_class"]),
@@ -875,9 +938,7 @@ class WalletLedger:
             lead_ref=None if attribution is None else attribution["lead_ref"],
         )
 
-    async def _resolve(
-        self, tenant_id: UUID, reservation_id: UUID, state: str, actual: int, at: datetime
-    ) -> None:
+    async def _resolve(self, tenant_id: UUID, reservation_id: UUID, state: str, actual: int, at: datetime) -> None:
         result = await self._session.execute(
             _stmt(
                 """
@@ -899,9 +960,7 @@ class WalletLedger:
         if result.rowcount != 1:
             raise WalletError("WALLET_IDEMPOTENCY_CONFLICT", "reservation already resolved")
 
-    def _reservation_receipt(
-        self, row: Mapping[str, Any], *, replayed: bool
-    ) -> WalletReservationReceipt:
+    def _reservation_receipt(self, row: Mapping[str, Any], *, replayed: bool) -> WalletReservationReceipt:
         reserved = int(row["reserved_paise"])
         actual = int(row["actual_paise"]) if row["actual_paise"] is not None else None
         overrun = max(0, actual - reserved) if actual is not None else 0

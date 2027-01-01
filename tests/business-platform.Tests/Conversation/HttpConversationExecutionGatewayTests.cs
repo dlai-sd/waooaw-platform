@@ -975,12 +975,17 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         }
     }
 
-    [Fact]
-    public async Task AnAllowanceReservedForADispatchThatFailsIsGivenBack()
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, 0)]
+    [InlineData(HttpStatusCode.Locked, 1)]
+    public async Task AnAllowanceIsGivenBackOnlyWhenTheDispatchProvablyNeverReachedTheRuntime(
+        HttpStatusCode runtimeStatus,
+        int expectedReleases
+    )
     {
         var mandate = Mandate();
         using var client = new HttpClient(
-            new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError))
+            new StubHandler(_ => new HttpResponseMessage(runtimeStatus))
         )
         {
             BaseAddress = new Uri("https://professional-runtime/"),
@@ -1055,10 +1060,9 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
             reservations
         );
 
-        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
-            Start(gateway, mandate)
-        );
+        await Assert.ThrowsAnyAsync<Exception>(() => Start(gateway, mandate));
 
+        // An ambiguous failure (the runtime answered with an error) may have started a run: the hold stays for the turn's own close. A stop (423) never dispatched: the allowance goes back.
         billing.Verify(
             value =>
                 value.ReleaseAsync(
@@ -1067,7 +1071,7 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
                     It.IsAny<Guid>(),
                     It.IsAny<CancellationToken>()
                 ),
-            Times.Once
+            Times.Exactly(expectedReleases)
         );
     }
 

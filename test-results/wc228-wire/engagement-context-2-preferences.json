@@ -5,7 +5,7 @@
     "kinds": {
       "facts": [
         {
-          "id": "fact_2da81992885e1b77",
+          "id": "fact_f5e55ddf4066c6fd",
           "kind": "facts",
           "title": "owner.engagement_preferences",
           "value": {
@@ -14,7 +14,7 @@
             "maximumPerWeek": 3
           },
           "provenance": "SAID",
-          "sourceRef": "owner-memory:engagement-preferences:de73808fb9d440f99fd950a5b4b1d7ac",
+          "sourceRef": "owner-memory:engagement-preferences:72d2b66533964448b9dde41564240d1c",
           "confidence": null,
           "state": "RECORDED",
           "observedAt": "2026-12-10T06:30:00+00:00",

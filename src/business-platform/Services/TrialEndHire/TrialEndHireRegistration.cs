@@ -48,6 +48,7 @@ public static class TrialEndHireRegistration
         services.AddScoped<TrialStoryService>();
         services.AddScoped<TrialRetentionService>();
         services.AddScoped<TrialHireLinkService>();
+        services.AddScoped<ICarriedContextSource, TrialCarriedContextSource>();
         services.AddScoped<HireStartService>();
         services.AddScoped<HirePaidSignal>();
         services.AddScoped<HireGoalConfirmationService>();
@@ -60,6 +61,7 @@ public static class TrialEndHireRegistration
         services.AddScoped<TrialEconomicsService>();
         services.AddScoped<TrialCostReportService>();
         services.AddHostedService<TrialRetentionHostedService>();
+        services.AddHostedService<TrialCarryOverHostedService>();
         services.AddHostedService<TrialQueueHostedService>();
         return services;
     }

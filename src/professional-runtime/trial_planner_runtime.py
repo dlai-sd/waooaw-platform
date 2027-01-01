@@ -16,10 +16,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import re
 import threading
 import time
-from collections.abc import Awaitable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -31,6 +30,7 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from conversation_layer.expression import checked_model_reply, violates_guards
 from holder_client_support import HotReloadClientTls, holder_async_client, holder_sync_client, signing_identity
 from owner_notifications import (
     ALERT_OPERATION,
@@ -47,9 +47,9 @@ from runtime_switches import BUSINESS_PLATFORM, switch_is_on
 from runtime_workload_credentials import CredentialHolder
 from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
-from intelligence.text_gate import TextGate, normalise
 from trial_induction_planner import HookGate, InductionPlannerHook
-from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees, paise_from_tokens
+from trial_induction import profiling_engagement
+from trial_measure import KIND_MODEL, MEASURES, RateUnavailable, paise_from_rupees, paise_from_tokens
 from trial_measure import logger as measure_logger
 from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, TrialPassSource, use_grant
 from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
@@ -72,6 +72,7 @@ from trial_ports import (
     Reservation,
 )
 from trial_tools import TrialToolSet
+from turn_degradation import DEPENDENCY_OUTAGE, UNCERTAINTY, cause_for_refusal, cause_for_tool, classify
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -135,6 +136,10 @@ class BoundTurn:
     actor_role: str = ""
     mandate_id: str = ""
     mandate_digest: str = ""
+    # WC236-R001: "TRIAL" or "HIRE" when the signed envelope is a profiling engagement (see trial_induction.profiling_engagement), else empty.
+    engagement: str = ""
+    professional_type: str = ""
+    professional_version: str = ""
 
 
 class TenantScope:
@@ -143,6 +148,14 @@ class TenantScope:
 
     def __init__(self) -> None:
         self._bound: dict[str, BoundTurn] = {}
+        self._traffic = threading.local()
+
+    def note_state_call(self) -> None:
+        """WC236-R022: one more planner-state call made by the turn running on this thread (measured per turn, never stored)."""
+        self._traffic.count = getattr(self._traffic, "count", 0) + 1
+
+    def state_calls(self) -> int:
+        return int(getattr(self._traffic, "count", 0))
 
     def bind(self, mandate: Any, execution_ref: str) -> BoundTurn:
         turn = BoundTurn(
@@ -161,6 +174,9 @@ class TenantScope:
             str(getattr(mandate, "actor_role", "")),
             str(getattr(mandate, "mandate_id", "")),
             str(getattr(mandate, "mandate_digest", "")),
+            profiling_engagement(mandate) or "",
+            str(getattr(mandate, "professional_type", "")),
+            str(getattr(mandate, "professional_version", "")),
         )
         self._bound[turn.relationship_id] = turn
         return turn
@@ -230,6 +246,9 @@ class BpPlannerClient:
     def state(self, op: str, relationship_id: str, **fields: Any) -> dict[str, Any]:
         tenant = str(self._scope.tenant_for(relationship_id))
         payload = {"schemaVersion": "1.0", "tenantId": tenant, "relationshipId": relationship_id, "op": op, **fields}
+        note = getattr(self._scope, "note_state_call", None)
+        if note is not None:
+            note()
         return self._call(self._state, "trial-planner", relationship_id, payload)
 
     def cancel_nudges(self, relationship_id: str) -> int:
@@ -348,6 +367,15 @@ def _day_of(record: Mapping[str, Any]) -> str:
     return str(record.get("occurredAt", ""))[:10]
 
 
+def live_effective_stop(client: BpPlannerClient, relationship_id: str) -> bool:
+    """The relationship's current effective stop state, read live from Business Platform (never from a turn's bound snapshot). An answer that is
+    missing or not a boolean raises, and every caller turns that into a stop."""
+    stopped = client.state("STOP_STATE", relationship_id).get("stopped")
+    if not isinstance(stopped, bool):
+        raise PlannerStateUnavailable("STOP_STATE_UNKNOWN")
+    return stopped
+
+
 class BpStopPort:
     """StopPort over the platform's own answers: the mandate's stop flag and the adapter barrier for the Emergency Stop, the signed kill switch
     read for the skills, and the Founder switch. Anything unreadable raises, and the stop checks turn that into a stop."""
@@ -364,9 +392,14 @@ class BpStopPort:
 
     def emergency_stop(self, relationship_id: str) -> bool:
         turn = self._scope.turn(relationship_id)
-        if turn.stopped or turn.lifecycle != "TRIAL_ACTIVE":
+        if turn.lifecycle != "TRIAL_ACTIVE" and turn.engagement != "HIRE":
             return True
-        return bool(self._gateway is not None and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id))
+        # The bound turn is a snapshot taken when the turn began; a stop made through Business Platform during the turn, or a release after it, is read
+        # live from the current effective stop state, which decides. An adapter barrier that outlived a release is removed.
+        live = live_effective_stop(self._client, relationship_id)
+        if self._gateway is not None and not live and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id):
+            self._gateway.release_relationship(turn.tenant_id, relationship_id)
+        return live or turn.stopped
 
     def skill_held(self, skill_id: str, relationship_id: str) -> bool:
         held = self._client.state("SKILL_HELD", relationship_id, skills=[skill_id]).get("held")
@@ -398,6 +431,61 @@ class BpChasePort:
 
     def cancel_queued(self, relationship_id: str) -> int:
         return self._client.cancel_nudges(relationship_id)
+
+
+class BpTurnLease:
+    """WC236-R020: the durable per-relationship turn lease, over the planner-state route (TURN_LEASE). The holder is the execution, so a retry, a restart or a
+    second worker of the SAME execution takes it again, and another execution waits (bounded) until it is released or its lifetime passes. The turn binding
+    (before_turn, TURN_GET) stays the idempotency of what the turn wrote; this is what keeps two turns from running at once across workers."""
+
+    GRANTED, WAITED, BUSY = "GRANTED", "WAITED", "BUSY"
+
+    def __init__(
+        self,
+        client: BpPlannerClient,
+        *,
+        lifetime_seconds: int = 120,
+        wait_seconds: float = 25.0,
+        poll_seconds: float = 0.5,
+        grace_seconds: int = 120,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._client, self._lifetime, self._wait, self._poll = client, lifetime_seconds, wait_seconds, poll_seconds
+        # Founder-reserved threshold (safe default): how long a message waits for an earlier one that shows no sign of life before that one is recorded as abandoned.
+        self._grace = grace_seconds
+        self._sleep, self._clock = sleep, clock
+
+    @staticmethod
+    def holder_for(execution_ref: str) -> str:
+        # The state route's key pattern starts with a letter.
+        return "x:" + str(execution_ref).lower()
+
+    def acquire(self, relationship_id: str, execution_ref: str, sequence: int | None = None, previous: int | None = None) -> str:
+        """GRANTED at once, WAITED after an earlier message's turn (or another execution's) ended, BUSY when it did not end in time. The order key is the
+        message's acceptance sequence and the one accepted before it, so a later message never starts before an earlier one is DONE or ABANDONED, whichever
+        worker picked it up first. A route that cannot be read raises."""
+        holder, started, waited = self.holder_for(execution_ref), self._clock(), False
+        fields: dict[str, Any] = {"holder": holder, "leaseSeconds": self._lifetime, "graceSeconds": self._grace}
+        if sequence is not None:
+            fields["sequence"] = int(sequence)
+        if previous is not None:
+            fields["previousSequence"] = int(previous)
+        while True:
+            answer = self._client.state("TURN_LEASE", relationship_id, **fields)
+            if answer.get("granted") is True:
+                return self.WAITED if waited else self.GRANTED
+            if self._clock() - started >= self._wait:
+                return self.BUSY
+            waited = True
+            self._sleep(self._poll)
+
+    def release(self, relationship_id: str, execution_ref: str, terminal: bool = True) -> None:
+        """Gives the turn up. A finished turn (terminal) is recorded DONE and lets the next message start; a failed one keeps its place for its own retry."""
+        fields: dict[str, Any] = {"holder": self.holder_for(execution_ref), "release": True}
+        if not terminal:
+            fields["terminal"] = False
+        self._client.state("TURN_LEASE", relationship_id, **fields)
 
 
 class BpLedgerRead:
@@ -448,17 +536,32 @@ class TrialEvents:
         return True
 
 
+def first_observe_capability(declaration: PlannerDeclaration) -> str | None:
+    """The declared capability that observes a registered source and needs nothing else first (the same one the agent offers its targets under)."""
+    return next(
+        (
+            capability.capability_id
+            for capability in declaration.capabilities.values()
+            if "OBSERVE" in capability.actions and not capability.requires
+        ),
+        None,
+    )
+
+
 class StateContextPort:
     """ContextPort from the context the agent's last turn declared (`plannerContext`) and the facts that follow it. With none, the planner has
     nothing to choose from and waits."""
 
-    def __init__(self, facts: BpFactsPort) -> None:
+    def __init__(self, facts: BpFactsPort, first_capability: str | None = None) -> None:
         self._facts = facts
+        # WC236-R022: the declared capability that reads a registered source; with it, a first wake (nothing stored yet) is offered what the owner
+        # registered, so even the first reply can be informed by an observation. Absent, a first wake waits as before.
+        self._first_capability = first_capability
 
     def snapshot(self, relationship_id: str, now: datetime) -> PlannerContext:
         stored = self._facts.get(relationship_id, CONTEXT_KEY)
         if not isinstance(stored, Mapping):
-            return PlannerContext()
+            return self._registered_only(relationship_id)
         asks = tuple(
             AskCandidate(
                 str(ask["askId"]),
@@ -493,6 +596,21 @@ class StateContextPort:
             domain=stored.get("domain") if isinstance(stored.get("domain"), str) else None,
             domain_flavours=flavours if isinstance(flavours, Mapping) else {},
         )
+
+    def _registered_only(self, relationship_id: str) -> PlannerContext:
+        if self._first_capability is None:
+            return PlannerContext()
+        refs = self._facts.get(relationship_id, "observation_refs")
+        targets = (
+            tuple(
+                ObserveTarget(ref, "customer_profiling", self._first_capability)
+                for _, ref in sorted(refs.items())
+                if isinstance(ref, str) and ref.startswith("https://")
+            )
+            if isinstance(refs, Mapping)
+            else ()
+        )
+        return PlannerContext(observe_targets=targets)
 
 
 class GatedObservation:
@@ -548,6 +666,59 @@ class GatedSpend:
         return bool(inner.tranche_open(relationship_id)) if inner is not None else False
 
 
+class _TappedSpend:
+    """The spend port as a stage sees it, noting why a reservation was refused."""
+
+    def __init__(self, inner: Any, tap: threading.local) -> None:
+        self._inner, self._tap = inner, tap
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def reserve(self, relationship_id: str, turn_id: str, paise: int) -> Any:
+        outcome = self._inner.reserve(relationship_id, turn_id, paise)
+        if not hasattr(outcome, "reservation_id"):
+            self._tap.cause = cause_for_refusal(getattr(outcome, "reason", None))
+        return outcome
+
+
+class _TappedPasses:
+    """The pass source as a stage sees it, noting why no pass was issued."""
+
+    def __init__(self, inner: Any, tap: threading.local) -> None:
+        self._inner, self._tap = inner, tap
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def grant_for(self, *args: Any, **kwargs: Any) -> Any:
+        grant = self._inner.grant_for(*args, **kwargs)
+        if grant is None:
+            why = getattr(self._inner, "last_refusal", None)
+            if isinstance(why, BaseException):
+                self._tap.cause = classify(why)
+            elif isinstance(why, str):
+                self._tap.cause = cause_for_refusal(why) if why in ("DISABLED",) else classify(RuntimeError(why))
+        return grant
+
+
+class _TappedHandler:
+    """The governed model call as a stage sees it, noting why it did not complete."""
+
+    def __init__(self, inner: Any, tap: threading.local) -> None:
+        self._inner, self._tap = inner, tap
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def handle(self, context: Any, request: Any) -> Any:
+        outcome = self._inner.handle(context, request)
+        status = getattr(outcome, "status", "FAILED")
+        if status != "OK":
+            self._tap.cause = cause_for_tool(status, getattr(outcome, "error_code", None))
+        return outcome
+
+
 class ToolHandlerModel:
     """ModelPort over the trial-safe `llm.complete` tool handler. The call is the delivered governed inference: AI Runtime reserves, generates and
     settles it against the trial lot; the planner reserves the declared amount first, so the cap holds even if the handler misbehaves. A closed
@@ -570,6 +741,16 @@ class ToolHandlerModel:
         # With a pass source the model is reached only under a one-turn pass Business Platform issued for this reservation (TRIAL_MODEL_PASS_ENABLED);
         # without a pass the call is not made and the planner chooses with its code scorer.
         self._passes = passes
+        # WC236-R020: what this stage's reservation, pass and governed call answered, read at the seams (never inside the settlement), so a stage that
+        # gave nothing can say why: dependency outage, entitlement exhausted, authority refused or uncertainty.
+        self._tap = threading.local()
+        self._spend = _TappedSpend(spend, self._tap)
+        self._handler = _TappedHandler(handler, self._tap)
+        self._passes = _TappedPasses(passes, self._tap) if passes is not None else None
+
+    def last_cause(self) -> str:
+        """The cause of the last model call of this stage on this thread that gave nothing (UNCERTAINTY when every seam answered and the answer was unusable)."""
+        return getattr(self._tap, "cause", None) or UNCERTAINTY
 
     def propose(self, context: Mapping[str, Any]) -> Mapping[str, Any] | None:
         return self._ask(context, [])
@@ -582,6 +763,7 @@ class ToolHandlerModel:
         step_index = int(context.get("stepIndex", 0))
         turn_id = f"model:{context.get('runId', '')}:{step_index}:{len(reasons)}"
         text = json.dumps({"context": context, "refused": reasons}, sort_keys=True)
+        self._tap.cause = None
         return self._complete(relationship_id, turn_id, step_index, len(reasons), text)
 
     def read_words(
@@ -590,8 +772,10 @@ class ToolHandlerModel:
         """One governed model call over free text under this model's own layer, reservation and pass: the JSON object it answered, or None (the
         switch is off, no allowance, no pass, a timeout, or an answer that is not a JSON object). The caller then uses its rules."""
         try:
+            self._tap.cause = None
             return self._complete(relationship_id, turn_id, step_index, 0, text, language)
         except TimeoutError:
+            self._tap.cause = DEPENDENCY_OUTAGE
             return None
 
     def _complete(
@@ -663,6 +847,8 @@ class ToolHandlerModel:
                             reservation.reservation_id if reservation is not None else "",
                         )
                 if getattr(outcome_tool, "error_code", None) in ("model_unavailable", "outcome_unknown"):
+                    # The provider may have answered: the outcome is unknown, so the hold is exposure with a reconciliation obligation, not a charge.
+                    keep_hold, measured, outcome_word = True, False, "OUTCOME_UNKNOWN_HOLD_KEPT"
                     raise TimeoutError
                 return None
             data = getattr(outcome_tool, "data", {})
@@ -674,8 +860,18 @@ class ToolHandlerModel:
             elif self._tier == "local":
                 actual, measured = 0, True
             elif isinstance(reported_in, int) and isinstance(reported_out, int) and not isinstance(reported_in, bool):
-                # The governed call reports the tokens it used and no rupees: the hold goes back down to what those tokens cost at the upper-bound price.
-                actual, measured = min(self._reserve, paise_from_tokens(reported_in, reported_out)), True
+                # The governed call reports the tokens it used and no rupees: the hold goes back down to what those tokens cost at the approved rate.
+                try:
+                    actual, measured = min(self._reserve, paise_from_tokens(reported_in, reported_out)), True
+                except RateUnavailable:
+                    # No approved rate: the cost cannot be priced and is never guessed at an upper bound. The hold stays as exposure to be reconciled.
+                    logger.error(
+                        "Trial model call cannot be priced: no approved model rate is configured; reservation held for reconciliation"
+                    )
+                    keep_hold, measured = True, False
+            else:
+                # Content without a reported usage is not final consumption: the hold stays for reconciliation rather than becoming the charge.
+                keep_hold, measured = True, False
             outcome_word = "OK"
             parsed = parse_json_object(data["text"]) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
             if parsed is None:
@@ -686,13 +882,14 @@ class ToolHandlerModel:
             return parsed
         except (ValueError, TypeError):
             logger.warning("Trial model call raised a value or type error", exc_info=True)
+            keep_hold = keep_hold or outcome_word == "UNKNOWN"
             return None
         finally:
             MEASURES.record(
                 KIND_MODEL,
                 relationship_id,
                 self._layer,
-                paise=actual,
+                paise=0 if keep_hold and not measured else actual,
                 reserved_paise=self._reserve,
                 input_tokens=int(tokens.get("input") or 0),
                 output_tokens=int(tokens.get("output") or 0),
@@ -756,22 +953,34 @@ class GatedPlannerHook:
         try:
             text, question = reader_input(owner_text, language_code, pointed_piece_id, piece_states, pieces)
 
+            box: dict[str, str] = {}
+
             def ask() -> Mapping[str, Any] | None:
                 # A call that waited in the queue past its deadline is never made: the owner's reply has gone on without it.
-                return reader.read_words(relationship_id, turn_id, text, language_code) if time.monotonic() < deadline else None
+                if time.monotonic() >= deadline:
+                    box["cause"] = DEPENDENCY_OUTAGE
+                    return None
+                answer_now = reader.read_words(relationship_id, turn_id, text, language_code)
+                if answer_now is None:
+                    box["cause"] = reader.last_cause()  # read on the pool thread the call ran on
+                return answer_now
 
             answer = _READER_POOL.submit(ask).result(timeout)
         except TimeoutError:
             logger.warning("Trial reader too slow (%.0fs): the agent reads the words with its rules", timeout)
+            self._degraded(relationship_id, "reader", cause=DEPENDENCY_OUTAGE)
             return None
-        except Exception:
+        except Exception as error:
             logger.warning("Trial reader not used: the agent reads the words with its rules", exc_info=True)
+            self._degraded(relationship_id, "reader", error)
             return None
         if answer is None:
             logger.warning("Trial reader returned nothing: the agent reads the words with its rules")
+            self._degraded(relationship_id, "reader", cause=box.get("cause", UNCERTAINTY))
             return None
         reading = sanitise_reading(answer, question, known_pieces, len(owner_text.split()) > TRUST_EMPTY_VERDICT_WORDS)
         if reading is None:
+            self._degraded(relationship_id, "reader", cause=UNCERTAINTY)
             logger.warning(
                 "Trial reader answer is not an understanding result (keys=%s, facts=%s): the agent reads the words with its rules",
                 sorted(answer),
@@ -820,27 +1029,67 @@ class GatedPlannerHook:
             },
             ensure_ascii=False,
         )
+        box: dict[str, str] = {}
         try:
 
             def ask() -> Mapping[str, Any] | None:
-                return (
-                    composer.read_words(relationship_id, turn_id, payload, language_code, step_index=COMPOSER_STEP_INDEX)
-                    if time.monotonic() < deadline
-                    else None
-                )
+                if time.monotonic() >= deadline:
+                    box["cause"] = DEPENDENCY_OUTAGE
+                    return None
+                answer_now = composer.read_words(relationship_id, turn_id, payload, language_code, step_index=COMPOSER_STEP_INDEX)
+                if answer_now is None:
+                    box["cause"] = composer.last_cause()  # read on the pool thread the call ran on
+                return answer_now
 
             answer = _READER_POOL.submit(ask).result(timeout)
         except TimeoutError:
             logger.warning("Trial composer too slow (%.0fs): the declared wording goes out", timeout)
+            self._degraded(relationship_id, "composer", cause=DEPENDENCY_OUTAGE)
             return None
-        except Exception:
+        except Exception as error:
             logger.warning("Trial composer not used: the declared wording goes out", exc_info=True)
+            self._degraded(relationship_id, "composer", error)
             return None
         reply = checked_composed_reply(answer, draft)
         if reply is not None and violates_declared_guards(reply, self._declaration.section("guards")):
             logger.warning("Trial composer reply refused by the declared guards: the declared wording goes out")
+            self._degraded(relationship_id, "composer", cause=UNCERTAINTY)
             return None
+        if reply is None:
+            # An answer that was there but unusable is uncertainty; no answer says which seam gave nothing.
+            self._degraded(relationship_id, "composer", cause=box.get("cause", UNCERTAINTY) if answer is None else UNCERTAINTY)
         return reply
+
+    def _degraded(
+        self, relationship_id: str, stage: str, error: BaseException | None = None, *, cause: str | None = None
+    ) -> None:
+        """WC236-R020: a stage that gave nothing is recorded by stage and cause (dependency outage, entitlement exhausted, authority refused or
+        uncertainty) on the turn's own record; the turn goes on without the stage. Never raises."""
+        noted = getattr(getattr(self._hook, "degradations", None), "note", None)
+        if noted is not None:
+            try:
+                noted(relationship_id, stage, error, cause=cause)
+            except Exception:
+                logger.warning("Stage degradation not recorded", exc_info=True)
+
+    def stored_piece_states(self, relationship_id: str) -> dict[str, str]:
+        """The piece states the last finished turn of the relationship left, for a turn that was queued behind it."""
+        reader = getattr(self._hook, "stored_piece_states", None)
+        return reader(relationship_id) if reader is not None and relationship_id in self._active else {}
+
+    def begin_turn(
+        self, relationship_id: str, mandate: Any, execution_ref: str, sequence: int | None = None, previous: int | None = None
+    ) -> str:
+        """WC236-R020: the durable turn, taken in message order before anything of this turn runs. "UNLEASED" when the planner is off or no lease route is wired."""
+        if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
+            return "UNLEASED"
+        begin = getattr(self._hook, "begin_turn", None)
+        return begin(relationship_id, mandate, execution_ref, sequence, previous) if begin is not None else "UNLEASED"
+
+    def end_turn(self, relationship_id: str, execution_ref: str, terminal: bool = True) -> None:
+        end = getattr(self._hook, "end_turn", None)
+        if end is not None:
+            end(relationship_id, execution_ref, terminal)
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
@@ -1070,9 +1319,10 @@ def build_trial_planner_hook(
         facts=facts,
         stop=stop,
         chase=chase,
-        contexts=StateContextPort(facts),
+        contexts=StateContextPort(facts, first_observe_capability(declaration)),
         store=store,
         model=model,
+        suppress_noop=True,
     )
 
     def run(wake: Wake) -> Any:
@@ -1090,6 +1340,7 @@ def build_trial_planner_hook(
         scope=scope,
         ledger=BpLedgerRead(client, skills),
         events=events,
+        lease=BpTurnLease(client, grace_seconds=_turn_order_grace(environ)),
     )
     gated = GatedPlannerHook(
         hook,
@@ -1247,7 +1498,7 @@ def _employed_loop(
         admitted=admitted,
         # The context is the snapshot the dispatch envelope carries; without one the runtime says it is not available.
         context_entries=context_reader(SnapshotContextPort(None), context_for, enabled=True),
-        kill_switch=RuntimeKillSwitch(scope.turn, gateway),
+        kill_switch=RuntimeKillSwitch(scope.turn, gateway, lambda relationship_id: live_effective_stop(client, relationship_id)),
         verify_for=verify_for,
         executor_for=executor_for,
         step_rates=spend_rates(environ, data_directory),
@@ -1513,7 +1764,15 @@ def _real_spend(
     With no credentials folder the billing client signs from the holder's current snapshot and presents its hot-reloaded client certificate."""
     if not billing_base_url:
         return None
-    from trial_spend import TrialSpend, TrialSpendClient, TrialSpendPort, open_tranche
+    from trial_spend import (
+        EngagementSpendPort,
+        HireSetupGrantSpend,
+        HireSpendPort,
+        TrialSpend,
+        TrialSpendClient,
+        TrialSpendPort,
+        open_tranche,
+    )
 
     if credentials is not None:
         client = TrialSpendClient.from_credentials(billing_base_url, credentials)
@@ -1521,11 +1780,20 @@ def _real_spend(
         client = TrialSpendClient.from_holder(billing_base_url, holder_sync_client(tls or HotReloadClientTls(holder)), holder)
     else:
         return None
-    return TrialSpendPort(
-        TrialSpend(client, spend_rates(environ, directory), enabled=True),
+    rates = spend_rates(environ, directory)
+    trial = TrialSpendPort(
+        TrialSpend(client, rates, enabled=True),
         scope.tenant_for,
         lambda relationship_id: open_tranche(events.read(relationship_id)),
     )
+
+    def agent_for(relationship_id: str) -> tuple[str, str]:
+        turn = scope.turn(relationship_id)
+        return turn.professional_type, turn.professional_version
+
+    # WC236-R002: a hire's profiling turn holds from the per-hire setup grant; a trial's from its tranche. One port, routed by the bound turn's engagement.
+    hire = HireSpendPort(HireSetupGrantSpend(client, rates, enabled=True), scope.tenant_for, agent_for)
+    return EngagementSpendPort(trial, hire, lambda relationship_id: scope.turn(relationship_id).engagement)
 
 
 def _real_observation(
@@ -1582,6 +1850,16 @@ DEFAULT_READER_LAYER = "skill_trial_reader@2"
 # How long the owner's reply waits for the model; after it the agent's rules read the words and the late call settles on its own.
 DEFAULT_READER_TIMEOUT_SECONDS = 8.0
 _READER_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="trial-reader")
+
+
+def _turn_order_grace(environ: Mapping[str, str]) -> int:
+    """TURN_ORDER_GRACE_SECONDS (Founder-reserved threshold; safe default 120, kept between 10 and 900): how long a message waits for an earlier one that shows no
+    sign of life before that one is recorded as abandoned."""
+    try:
+        seconds = int(float(environ.get("TURN_ORDER_GRACE_SECONDS") or 120))
+    except (TypeError, ValueError):
+        seconds = 120
+    return min(max(seconds, 10), 900)
 
 
 def reader_timeout(environ: Mapping[str, str]) -> float:
@@ -1644,8 +1922,6 @@ DEFAULT_COMPOSER_LAYER = "skill_trial_composer@1"
 # The pass's idempotency key is built from the invocation, the step and the tool request, and the reader shares the first two in a turn. The composer takes its
 # own step, so AI Runtime never sees one key bound to two different requests (it refuses that with 409).
 COMPOSER_STEP_INDEX = 8
-COMPOSED_REPLY_MAX_CHARACTERS = 1200
-_FORBIDDEN_IN_REPLY = ("http://", "https://", "www.", "password", "otp")
 
 
 def composer_settings(declaration: PlannerDeclaration, environ: Mapping[str, str]) -> tuple[str, str, int] | None:
@@ -1663,39 +1939,13 @@ def composer_settings(declaration: PlannerDeclaration, environ: Mapping[str, str
 
 
 def checked_composed_reply(answer: Mapping[str, Any] | None, draft: str) -> str | None:
-    """The model's reply when it passes the closed checks, else None. The reply is text only: it may not carry a link or ask for a credential,
-    must not be empty or over-long, and must still end in a question when the agent's draft does (the agent's flow keeps asking)."""
-    if not isinstance(answer, Mapping):
-        return None
-    reply = answer.get("reply")
-    if not isinstance(reply, str):
-        return None
-    reply = reply.strip()
-    if not reply or len(reply) > COMPOSED_REPLY_MAX_CHARACTERS:
-        return None
-    lowered = reply.lower()
-    if any(token in lowered for token in _FORBIDDEN_IN_REPLY):
-        return None
-    if draft.rstrip().endswith("?") and not reply.endswith("?"):
-        return None
-    return reply
+    """The closed checks of the one expression stage (`conversation_layer.expression`) applied to a model's trial reply."""
+    return checked_model_reply(answer, draft)
 
 
 def violates_declared_guards(reply: str, guards: Mapping[str, Any]) -> bool:
-    """WC235-F3: the layer-1 text gate the employed professional's replies pass, applied to a composed trial reply with no further model call. A promise or
-    guarantee phrase from the declaration, or a personal-data pattern, refuses the reply, and the declared wording goes out instead."""
-    folded = normalise(reply)
-    phrases: list[str] = []
-    for entry in guards.get("guaranteePhrases") or []:
-        if isinstance(entry, Mapping):
-            phrases.extend(normalise(str(phrase)) for phrase in entry.get("phrases", []) if isinstance(phrase, str))
-    if phrases and TextGate._matches(folded, phrases):
-        return True
-    for entry in guards.get("personalDataPatterns") or []:
-        source = entry.get("pattern") if isinstance(entry, Mapping) else entry
-        if isinstance(source, str) and re.search(source, reply, re.IGNORECASE):
-            return True
-    return False
+    """WC235-F3: the declared layer-1 text gate of the one expression stage, applied to a composed trial reply with no further model call."""
+    return violates_guards(reply, guards)
 
 
 def _composer(

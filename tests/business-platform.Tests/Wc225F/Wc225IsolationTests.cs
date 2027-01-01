@@ -428,6 +428,35 @@ public sealed class Wc225IsolationTests
     }
 
     [Fact]
+    public async Task Wc236R013_TheTraceNamesTheBindingInForceAndEveryElementStillUnbound()
+    {
+        var store = new Wc225TurnStore();
+        var run = Guid.NewGuid();
+        store.Add(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            0,
+            Wc225Kit.TurnRecord("T", Guid.NewGuid().ToString("D"), "fact_a")
+        );
+
+        var trace = await new ProfessionalTurnTraceService(store).ReadAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            run,
+            default
+        );
+
+        var binding = trace!.Binding!;
+        Assert.Equal("ADMISSION_ONLY", binding.BindingCompleteness);
+        Assert.Empty(binding.BoundElements);
+        Assert.Contains("promptLayerPins", binding.UnboundElements);
+        Assert.Contains("modelProfile", binding.UnboundElements);
+        Assert.Equal(11, binding.UnboundElements.Count);
+        Assert.Equal("provider_x", trace.ModelRoute.Provider);
+    }
+
+    [Fact]
     public async Task ModelRequestAndCostSettlementOfOneTenantNeverTouchTheOthers()
     {
         var billing = new Wc225Billing { Maximum = 3 };

@@ -57,10 +57,35 @@ public sealed record SwitchView(
     bool AppliesLive,
     IReadOnlyList<SwitchNeedView> Needs,
     string? ChangedBy,
-    DateTimeOffset? ChangedAt
+    DateTimeOffset? ChangedAt,
+    // WC236-R009 effective-setting read-back: where the static value came from, which value wins, and whether the static value is superseded.
+    string EffectiveSource = EffectiveSettings.SourceDefault,
+    string Precedence = EffectiveSettings.PrecedenceRule,
+    string StaticValueStatus = EffectiveSettings.StaticInForce,
+    bool Conflict = false,
+    bool Invalid = false,
+    string? Note = null,
+    IReadOnlyList<string>? Consumers = null
 );
 
-public sealed record SwitchListView(string Environment, IReadOnlyList<SwitchView> Switches);
+public sealed record SwitchListView(
+    string Environment,
+    IReadOnlyList<SwitchView> Switches,
+    string CatalogueDigest = "",
+    string Precedence = EffectiveSettings.PrecedenceRule
+);
+
+/// <summary>The closed words of the effective-setting read-back (WC236-R009).</summary>
+public static class EffectiveSettings
+{
+    public const string SourceEnvironment = "environment";
+    public const string SourceDefault = "default";
+    public const string SourceFounderOverride = "founder_override";
+    public const string StaticInForce = "in_force";
+    public const string StaticSuperseded = "superseded";
+    public const string PrecedenceRule =
+        "Founder override, then environment setting, then catalogue default";
+}
 
 public enum SwitchSetStatus
 {
@@ -117,7 +142,28 @@ public sealed class FounderSwitchService(
         var views = new List<SwitchView>();
         foreach (var definition in FounderSwitchCatalogue.All)
             views.Add(await ViewAsync(definition, overrides, ct));
-        return new SwitchListView(Environment, views);
+        return new SwitchListView(Environment, views, CatalogueDigest());
+    }
+
+    /// <summary>The digest of the loaded catalogue (key, default, options, consumers and configuration keys), so an operator can tell which version is loaded.</summary>
+    public static string CatalogueDigest()
+    {
+        var text = string.Join(
+            '\n',
+            FounderSwitchCatalogue
+                .All.OrderBy(d => d.Key, StringComparer.Ordinal)
+                .Select(d =>
+                    $"{d.Key}|{d.DefaultValue}|{string.Join(',', d.Options ?? [])}|{string.Join(',', d.Consumers)}|{string.Join(',', d.BpConfigKeys)}"
+                )
+        );
+        return "sha256:"
+            + Convert
+                .ToHexString(
+                    System.Security.Cryptography.SHA256.HashData(
+                        System.Text.Encoding.UTF8.GetBytes(text)
+                    )
+                )
+                .ToLowerInvariant();
     }
 
     public async Task<SwitchSetResult> SetAsync(
@@ -261,13 +307,22 @@ public sealed class FounderSwitchService(
     )
     {
         var lockReason = LockReason(definition);
-        var baseValue = BaseValue(definition);
+        var (baseValue, settingsSource, settingsInvalid) = BaseState(definition);
+        var stored = overrides.TryGetValue(definition.Key, out var found) ? found : null;
         var runtime =
-            lockReason is null
-            && overrides.TryGetValue(definition.Key, out var found)
-            && definition.Allows(found.Value)
-                ? found
+            lockReason is null && stored is not null && definition.Allows(stored.Value)
+                ? stored
                 : null;
+        var overrideIgnored = stored is not null && runtime is null;
+        var superseded = runtime is not null && runtime.Value != baseValue;
+        var note =
+            overrideIgnored
+                ? "A stored Founder override is ignored (locked or not an allowed value); the static value applies."
+            : settingsInvalid
+                ? "The environment value is not an allowed value and is ignored; the default applies."
+            : superseded
+                ? $"The static value '{baseValue}' ({settingsSource}) is superseded by the Founder override."
+            : null;
         var needs = definition.Locked ? [] : await NeedsAsync(definition, overrides, ct);
         return new SwitchView(
             definition.Key,
@@ -285,7 +340,16 @@ public sealed class FounderSwitchService(
             definition.AppliesLive,
             needs,
             runtime?.ChangedBy,
-            runtime?.ChangedAt
+            runtime?.ChangedAt,
+            runtime is null ? settingsSource : EffectiveSettings.SourceFounderOverride,
+            EffectiveSettings.PrecedenceRule,
+            runtime is not null
+                ? EffectiveSettings.StaticSuperseded
+                : EffectiveSettings.StaticInForce,
+            superseded || overrideIgnored,
+            overrideIgnored || settingsInvalid,
+            note,
+            definition.Consumers
         );
     }
 
@@ -337,8 +401,11 @@ public sealed class FounderSwitchService(
     }
 
     /// <summary>The settings value: the configuration as it is without the runtime overlay, or the default when this service cannot see it.</summary>
-    private string BaseValue(SwitchDefinition definition)
+    private string BaseValue(SwitchDefinition definition) => BaseState(definition).Value;
+
+    private (string Value, string Source, bool Invalid) BaseState(SwitchDefinition definition)
     {
+        var invalid = false;
         foreach (var key in definition.BpConfigKeys)
         {
             var raw = SettingsValue(key);
@@ -346,16 +413,26 @@ public sealed class FounderSwitchService(
                 continue;
             raw = raw.Trim();
             if (definition.Locked)
-                return raw.Length <= 200 ? raw : raw[..200];
+                return (
+                    raw.Length <= 200 ? raw : raw[..200],
+                    EffectiveSettings.SourceEnvironment,
+                    false
+                );
             if (definition.Kind == SwitchDefinition.BoolKind)
-                return string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
-                    ? "true"
-                    : "false";
+                return (
+                    string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
+                        ? "true"
+                        : "false",
+                    EffectiveSettings.SourceEnvironment,
+                    !string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(raw, "false", StringComparison.OrdinalIgnoreCase)
+                );
             if (definition.Allows(raw))
-                return raw;
+                return (raw, EffectiveSettings.SourceEnvironment, false);
+            invalid = true;
         }
 
-        return definition.DefaultValue;
+        return (definition.DefaultValue, EffectiveSettings.SourceDefault, invalid);
     }
 
     private string? SettingsValue(string key)

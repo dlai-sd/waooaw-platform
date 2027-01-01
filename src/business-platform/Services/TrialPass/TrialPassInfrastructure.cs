@@ -241,13 +241,18 @@ public sealed class PostgresTrialPassParents(string connectionString) : ITrialPa
 /// </summary>
 public sealed class SignedTrialReservationProof(
     HttpClient client,
-    Func<DelegatedRequestContext, string, string, string, string> sign
+    Func<DelegatedRequestContext, string, string, string, string> sign,
+    string? accountClass = null
 ) : ITrialReservationProof
 {
     public const string Route = "/internal/v1/relationships/{relationshipId}/trial-spend/proof";
     public const string Operation = "wbeGetTrialSpendProof";
 
-    public static SignedTrialReservationProof For(WorkloadIdentityClient identity, Uri billing) =>
+    public static SignedTrialReservationProof For(
+        WorkloadIdentityClient identity,
+        Uri billing,
+        string? accountClass = null
+    ) =>
         new(
             identity.CreateClient(billing, "billing-engine"),
             (context, route, operation, digest) =>
@@ -260,7 +265,8 @@ public sealed class SignedTrialReservationProof(
                     1,
                     digest,
                     DateTimeOffset.UtcNow
-                )
+                ),
+            accountClass
         );
 
     public async Task<long?> HeldPaiseAsync(
@@ -272,8 +278,12 @@ public sealed class SignedTrialReservationProof(
     {
         try
         {
-            // The exact bytes billing hashes: its compact, key-sorted JSON of the one member.
-            var bytes = Encoding.UTF8.GetBytes($"{{\"reservationId\":\"{reservationId:D}\"}}");
+            // The exact bytes billing hashes: its compact, key-sorted JSON of the members (the account class only when it is not the trial's).
+            var bytes = Encoding.UTF8.GetBytes(
+                accountClass is null
+                    ? $"{{\"reservationId\":\"{reservationId:D}\"}}"
+                    : $"{{\"accountClass\":\"{accountClass}\",\"reservationId\":\"{reservationId:D}\"}}"
+            );
             var key = Guid.NewGuid().ToString("D");
             var context = new DelegatedRequestContext(
                 "business-platform",
@@ -337,6 +347,21 @@ public sealed class SignedTrialReservationProof(
             return null;
         }
     }
+}
+
+/// <summary>WC236-R002: the same signed proof, asked of the relationship's per-hire SETUP_GRANT account (the body names the account class).</summary>
+public sealed class SignedHireReservationProof(SignedTrialReservationProof inner)
+    : IHireReservationProof
+{
+    public static SignedHireReservationProof For(WorkloadIdentityClient identity, Uri billing) =>
+        new(SignedTrialReservationProof.For(identity, billing, "SETUP_GRANT"));
+
+    public Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    ) => inner.HeldPaiseAsync(tenantId, relationshipId, reservationId, ct);
 }
 
 /// <summary>Reads the mandate snapshot Business Platform stored for a dispatch, by its idempotency identity. A read only: no schema is added.</summary>
@@ -507,6 +532,17 @@ public static class TrialPassRegistration
                 ? SignedTrialReservationProof.For(identity, billing)
                 : new UnconfiguredTrialReservationProof()
         );
+        services.AddSingleton<IHireReservationProof>(provider =>
+            provider.GetService<WorkloadIdentityClient>() is { } identity
+            && Uri.TryCreate(
+                configuration["BillingEngine:RelationshipWorkspaceBaseUrl"],
+                UriKind.Absolute,
+                out var billing
+            )
+            && billing.Scheme == Uri.UriSchemeHttps
+                ? SignedHireReservationProof.For(identity, billing)
+                : new UnconfiguredHireReservationProof()
+        );
         services.AddSingleton<Func<TrialModelPassOptions>>(() =>
             TrialModelPassOptions.From(configuration)
         );
@@ -574,7 +610,8 @@ public static class TrialPassRegistration
                 )
                 : null,
             provider.GetRequiredService<IDomainLayerSource>(),
-            provider.GetRequiredService<IActiveGoalCheck>()
+            provider.GetRequiredService<IActiveGoalCheck>(),
+            provider.GetRequiredService<IHireReservationProof>()
         ));
         services.AddSingleton(
             provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(

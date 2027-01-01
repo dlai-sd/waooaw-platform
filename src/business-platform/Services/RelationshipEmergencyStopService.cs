@@ -13,6 +13,13 @@ namespace Waooaw.BusinessPlatform.Services;
 
 public sealed record RelationshipEmergencyStopDispatch(Guid EvidenceId, DateTimeOffset ConfirmedAt);
 
+/// <summary>Undispatched outbox rows suppressed by a stop, and the rows already handed to the provider (dispatching, uncertain) which a stop cannot recall.</summary>
+public sealed record EmergencyStopOutboxReport(
+    int SuppressedUndispatched,
+    int AlreadyDispatching,
+    int UncertainAtProvider
+);
+
 public sealed class EmergencyStopReconciliationPendingException(Exception innerException)
     : Exception("Emergency Stop is latched locally; reconciliation is pending.", innerException);
 
@@ -168,10 +175,18 @@ public sealed class RelationshipEmergencyStopService(
                 );
             }
         }
-        if (latch.StoppedByParticipantId != participantId)
+        var rearmed = false;
+        if (latch.State == "EVIDENCE_CONFIRMED" && conversations.Database.IsRelational())
+        {
+            rearmed = await RearmLatchAfterReleaseAsync(conversations, latch, cancellationToken);
+            if (rearmed)
+                await conversations.Entry(latch).ReloadAsync(cancellationToken);
+        }
+        if (!rearmed && latch.StoppedByParticipantId != participantId)
             throw new ConstitutionalActionDeniedException(
                 "Emergency Stop reconciliation requires the original participant."
             );
+        await ApplyStopToOutboxAsync(conversations, tenantId, relationshipId, cancellationToken);
         if (latch.State == "EVIDENCE_CONFIRMED")
         {
             if (
@@ -315,6 +330,142 @@ public sealed class RelationshipEmergencyStopService(
             latch.EvidenceId!.Value,
             cancellationToken
         );
+    }
+
+    // The latch is insert-only per relationship, so a second emergency after a release re-arms the same row (state, evidence reference and confirmation are
+    // the columns the runtime login may update) and appends a new STOPPED effective version before anything else, so the fence is closed first. Returns
+    // false when the latest effective state is not RELEASED (an ordinary reconciliation or replay).
+    private async Task<bool> RearmLatchAfterReleaseAsync(
+        ConversationStoreDbContext conversations,
+        RelationshipEmergencyStopLatch latch,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var transaction = await conversations.Database.BeginTransactionAsync(
+            cancellationToken
+        );
+        await conversations.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT set_config('app.current_tenant_id', {latch.TenantId.ToString("D")}, true)",
+            cancellationToken
+        );
+        await conversations.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT ai_runtime.lock_employment_dispatch({latch.TenantId}, {latch.RelationshipId.ToString("D")})",
+            cancellationToken
+        );
+        if (
+            !await EmploymentEffectiveStopState.IsReleasedAsync(
+                conversations.Database,
+                latch.TenantId,
+                latch.RelationshipId,
+                cancellationToken
+            )
+        )
+            return false;
+        var updated = await conversations
+            .EmergencyStopLatches.Where(value =>
+                value.LatchId == latch.LatchId && value.State == "EVIDENCE_CONFIRMED"
+            )
+            .ExecuteUpdateAsync(
+                updates =>
+                    updates
+                        .SetProperty(value => value.State, "LATCHED")
+                        .SetProperty(value => value.EvidenceId, (Guid?)null)
+                        .SetProperty(value => value.EvidenceConfirmedAt, (DateTimeOffset?)null),
+                cancellationToken
+            );
+        if (updated != 1)
+            return false;
+        await EmploymentEffectiveStopState.RecordAsync(
+            conversations.Database,
+            latch.TenantId,
+            latch.RelationshipId,
+            EmploymentEffectiveStopState.Stopped,
+            $"{latch.LatchId:D}:rearm:{Guid.NewGuid():N}",
+            null,
+            cancellationToken
+        );
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    /// <summary>
+    /// What a stop did to the relationship's WhatsApp outbox, by what it could and could not recall. Suppressed work was never handed to the provider.
+    /// Dispatching and uncertain work was (or may have been) handed to the provider: it cannot be recalled, is never resent, and is resolved only from
+    /// the provider's own status evidence through the original outbox identity.
+    /// </summary>
+    public async Task<EmergencyStopOutboxReport> ApplyStopToOutboxAsync(
+        ConversationStoreDbContext conversations,
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!conversations.Database.IsRelational())
+            return new EmergencyStopOutboxReport(0, 0, 0);
+        try
+        {
+            await using var transaction = await conversations.Database.BeginTransactionAsync(
+                cancellationToken
+            );
+            await EmploymentEffectiveStopState.LockDispatchAsync(
+                conversations.Database,
+                tenantId,
+                relationshipId,
+                cancellationToken
+            );
+            var environment = conversationOptions.Value.Environment;
+            var now = DateTimeOffset.UtcNow;
+            // Only rows no worker holds are suppressed here; a leased row is caught by the dispatch decision, which reads the same stop under the same lock.
+            var suppressed = await conversations
+                .ConversationOutbox.Where(value =>
+                    value.Environment == environment
+                    && value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.PortalContextId == null
+                    && value.State == "PENDING"
+                )
+                .ExecuteUpdateAsync(
+                    updates =>
+                        updates
+                            .SetProperty(value => value.State, "BLOCKED")
+                            .SetProperty(
+                                value => value.BlockedReason,
+                                WhatsAppOutboxService.StopSuppressedReason
+                            )
+                            .SetProperty(value => value.UpdatedAt, now),
+                    cancellationToken
+                );
+            var dispatching = await conversations.ConversationOutbox.CountAsync(
+                value =>
+                    value.Environment == environment
+                    && value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.State == "DISPATCHING",
+                cancellationToken
+            );
+            var uncertain = await conversations.ConversationOutbox.CountAsync(
+                value =>
+                    value.Environment == environment
+                    && value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.State == "UNRESOLVED",
+                cancellationToken
+            );
+            await transaction.CommitAsync(cancellationToken);
+            logger.LogInformation(
+                "Emergency Stop outbox: {Suppressed} undispatched suppressed; {Dispatching} dispatching and {Uncertain} uncertain cannot be recalled and are reconciled from provider evidence only.",
+                suppressed,
+                dispatching,
+                uncertain
+            );
+            return new EmergencyStopOutboxReport(suppressed, dispatching, uncertain);
+        }
+        catch (Exception exception) when (exception is DbUpdateException or Npgsql.NpgsqlException)
+        {
+            // The fence is already closed; the dispatch decision suppresses any row this did not reach.
+            logger.LogWarning(exception, "Emergency Stop outbox report could not be produced.");
+            return new EmergencyStopOutboxReport(0, 0, 0);
+        }
     }
 
     private async Task RecordPendingEvidenceSignalAsync(

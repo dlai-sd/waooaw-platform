@@ -146,7 +146,6 @@ public sealed class TrialEndServiceTests
 
     [Theory]
     [InlineData("ACTIVE")]
-    [InlineData("CONVERTED")]
     [InlineData(null)]
     public async Task ATrialTheBillingOwnerDoesNotReportExpiredIsLeftRunning(string? billingStatus)
     {
@@ -160,6 +159,32 @@ public sealed class TrialEndServiceTests
         await using var db = factory.CreateDbContext();
         Assert.Equal(
             EmploymentRelationshipState.TrialActive,
+            (
+                await db.EmploymentRelationships.SingleAsync(value =>
+                    value.RelationshipId == relationshipId
+                )
+            ).State
+        );
+        Assert.Empty(
+            await db.CustomerAlerts.Where(value => value.TenantId == tenant).ToListAsync()
+        );
+    }
+
+    [Fact]
+    // WC236-R005: a trial the customer hired (Billing reports CONVERTED) is closed, not left running, and the customer is not told their trial has ended without a hire
+    public async Task ATrialTheBillingOwnerReportsConvertedIsClosedWithoutAnEndOfTrialAlert()
+    {
+        var (service, factory, tenant, relationshipId) = await CreateAsync(
+            "CONVERTED",
+            Now.AddHours(-1)
+        );
+
+        Assert.Equal(1, await service.EndDueTrialsAsync(default));
+        Assert.Equal(0, await service.EndDueTrialsAsync(default));
+
+        await using var db = factory.CreateDbContext();
+        Assert.Equal(
+            EmploymentRelationshipState.Configuring,
             (
                 await db.EmploymentRelationships.SingleAsync(value =>
                     value.RelationshipId == relationshipId

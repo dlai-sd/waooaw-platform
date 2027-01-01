@@ -28,6 +28,13 @@ public sealed record FromTrialCheck(
     string? TrialStatus
 );
 
+/// <summary>Another hire already holds this trial: a trial converts into one hire only.</summary>
+public sealed class TrialAlreadyClaimedException(Guid trialId)
+    : Exception("The trial is already linked to another hire.")
+{
+    public Guid TrialId { get; } = trialId;
+}
+
 public sealed record CarryOverReport(
     int Facts,
     int Previews,
@@ -57,17 +64,15 @@ public sealed class StorePreviewSource(IDbContextFactory<ConversationStoreDbCont
         await using var db = await conversations.CreateDbContextAsync(cancellationToken);
         var rows = await db
             .OutputDeclarations.AsNoTracking()
-            .Where(row => row.TenantId == tenantId && row.RelationshipId == trialRelationshipId)
+            .Where(row =>
+                row.TenantId == tenantId
+                && row.RelationshipId == trialRelationshipId
+                && (row.ComponentKind.Contains("PREVIEW") || row.ComponentKind.Contains("PLAN"))
+            )
             .OrderByDescending(row => row.DeclaredAt)
             .Take(200)
             .ToListAsync(cancellationToken);
-        return rows.Where(row =>
-                row.ComponentKind.Contains("PREVIEW", StringComparison.Ordinal)
-                || row.ComponentKind.Contains("PLAN", StringComparison.Ordinal)
-            )
-            .Select(row => row.OutputId)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
+        return rows.Select(row => row.OutputId).Distinct(StringComparer.Ordinal).ToArray();
     }
 }
 
@@ -109,7 +114,8 @@ public sealed class TrialHireLinkService(
         Guid fromTrialId,
         string professionalType,
         string professionalVersion,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Guid? acquisitionIntentId = null
     )
     {
         // A trial of another customer is simply not found for this tenant, so nothing about it is disclosed.
@@ -128,12 +134,18 @@ public sealed class TrialHireLinkService(
             )
         )
             return Refused(FromTrialCodes.OtherProfessional);
-        if (await links.ByTrialAsync(tenantId, fromTrialId, cancellationToken) is not null)
+        // A trial is claimed once. The claim of the same acquisition intent is its own earlier attempt (a replay), which goes on to heal its carry-over.
+        var claim = await links.ByTrialAsync(tenantId, fromTrialId, cancellationToken);
+        var replay =
+            claim is not null
+            && acquisitionIntentId is { } intent
+            && claim.AcquisitionIntentId == intent;
+        if (claim is not null && !replay)
             return Refused(FromTrialCodes.AlreadyConverted);
         var status = await billing.GetStatusAsync(tenantId, fromTrialId, cancellationToken);
         if (status is null)
             return Refused(FromTrialCodes.Unreadable);
-        if (status.Status == "CONVERTED")
+        if (status.Status == "CONVERTED" && !replay)
             return Refused(FromTrialCodes.AlreadyConverted);
         if (status.Status == "EXPIRED")
         {
@@ -159,12 +171,17 @@ public sealed class TrialHireLinkService(
         return new FromTrialCheck(true, null, binding, status.Status);
     }
 
-    /// <summary>Links the hire relationship to the trial and carries the picture over. Safe to repeat.</summary>
+    /// <summary>
+    /// Links the hire relationship to the trial and carries the picture over. Safe to repeat and safe to run twice at once: the link is the claim of the
+    /// trial (one hire per trial, enforced by the store), and the carry-over is finished only when every item is in, so a partial carry is done again by
+    /// the next run. A trial already held by another hire is refused with <see cref="TrialAlreadyClaimedException"/>.
+    /// </summary>
     public async Task<CarryOverReport> LinkAndCarryOverAsync(
         Guid tenantId,
         Guid hireRelationshipId,
         FromTrialCheck check,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Guid? acquisitionIntentId = null
     )
     {
         if (!check.Ok || check.Binding is null)
@@ -181,10 +198,15 @@ public sealed class TrialHireLinkService(
                 check.Binding.TrialId,
                 check.Binding.RelationshipId,
                 kind,
-                now
+                now,
+                null,
+                acquisitionIntentId
             ),
             cancellationToken
         );
+        var own = await links.ByHireAsync(tenantId, hireRelationshipId, cancellationToken);
+        if (own is null || own.TrialId != check.Binding.TrialId)
+            throw new TrialAlreadyClaimedException(check.Binding.TrialId);
         if (added)
         {
             await funnel.TryRecordAsync(
@@ -207,10 +229,87 @@ public sealed class TrialHireLinkService(
             hireRelationshipId,
             cancellationToken
         );
-        if (added)
-            await funnel.TryRecordAsync("carry_over_done", null, null, cancellationToken);
+        await CompleteCarryAsync(tenantId, hireRelationshipId, cancellationToken);
         return report;
     }
+
+    private async Task CompleteCarryAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            await links.MarkCarryCompletedAsync(
+                tenantId,
+                hireRelationshipId,
+                clock.GetUtcNow(),
+                cancellationToken
+            )
+        )
+            await funnel.TryRecordAsync("carry_over_done", null, null, cancellationToken);
+    }
+
+    /// <summary>Whether this hire's carry-over still has to finish (a link with no finished carry-over).</summary>
+    public async Task<bool> CarryPendingAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        CancellationToken cancellationToken
+    ) =>
+        await links.ByHireAsync(tenantId, hireRelationshipId, cancellationToken)
+            is { CarryCompletedAt: null };
+
+    /// <summary>
+    /// Finishes the carry-over of a hire whose earlier run stopped halfway. Keyed by the hire relationship; every item is carried once, so what was
+    /// already in is left and only what is missing is added. Null when the hire has no link or its carry-over already finished.
+    /// </summary>
+    public async Task<CarryOverReport?> ResumeCarryOverAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        var link = await links.ByHireAsync(tenantId, hireRelationshipId, cancellationToken);
+        if (link is null || link.CarryCompletedAt is not null)
+            return null;
+        var report = await CarryOverAsync(
+            tenantId,
+            link.TrialRelationshipId,
+            hireRelationshipId,
+            cancellationToken
+        );
+        await CompleteCarryAsync(tenantId, hireRelationshipId, cancellationToken);
+        return report;
+    }
+
+    /// <summary>One sweep over the links whose carry-over is unfinished; a link that fails stays pending for the next sweep. Returns how many finished.</summary>
+    public async Task<int> HealPendingAsync(int limit, CancellationToken cancellationToken)
+    {
+        var healed = 0;
+        foreach (var link in await links.PendingCarryAsync(limit, cancellationToken))
+            try
+            {
+                if (
+                    await ResumeCarryOverAsync(
+                        link.TenantId,
+                        link.HireRelationshipId,
+                        cancellationToken
+                    )
+                    is not null
+                )
+                    healed++;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Interlocked.Increment(ref healFailures);
+            }
+        return healed;
+    }
+
+    private int healFailures;
+
+    /// <summary>How many carry-overs failed during sweeps since this process started, for the operator to read.</summary>
+    public int HealFailures => Volatile.Read(ref healFailures);
 
     public async Task<CarryOverReport> CarryOverAsync(
         Guid tenantId,
@@ -316,6 +415,42 @@ public sealed class TrialHireLinkService(
     }
 
     private static FromTrialCheck Refused(string code) => new(false, code, null, null);
+}
+
+/// <summary>Runs the carry-over sweep every five minutes while the Founder switch is on: a hire whose carry-over stopped halfway is finished without anyone asking. A failed run is retried at the next tick.</summary>
+public sealed class TrialCarryOverHostedService(
+    IServiceScopeFactory scopes,
+    IConfiguration configuration,
+    ILogger<TrialCarryOverHostedService> logger
+) : BackgroundService
+{
+    private const int BatchSize = 50;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        do
+        {
+            if (!TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.EndHireKey))
+                continue;
+            try
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                var healed = await scope
+                    .ServiceProvider.GetRequiredService<TrialHireLinkService>()
+                    .HealPendingAsync(BatchSize, stoppingToken);
+                if (healed > 0)
+                    logger.LogInformation(
+                        "The trial carry-over sweep finished {Count} hires.",
+                        healed
+                    );
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger.LogError(exception, "The trial carry-over sweep failed; it is retried.");
+            }
+        } while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
 }
 
 /// <summary>Where the payment reference of a hire relationship's activation is read from.</summary>

@@ -252,7 +252,7 @@ public sealed class ConversationSkillCatalogueTests
     }
 
     [Fact]
-    public async Task AHireRelationshipNeverDerivesTrialConversationSkills()
+    public async Task R003_AHireThatStillHoldsAnOpenTrialBindingDerivesNoAdvisorySkills()
     {
         using var fixture = await TrialConversationFixture.CreateAsync(
             new TrialConversationOptions { State = EmploymentRelationshipState.Active }
@@ -260,7 +260,7 @@ public sealed class ConversationSkillCatalogueTests
 
         await AssertNotDerivedAsync(
             fixture,
-            ConversationSkillReason.NotTrialActive,
+            ConversationSkillReason.TrialBindingStillOpen,
             ConversationSkillReason.NoAcceptedSkill
         );
 
@@ -269,6 +269,30 @@ public sealed class ConversationSkillCatalogueTests
                 source.GetAsync(It.IsAny<AdmittedManifestRequest>(), It.IsAny<CancellationToken>()),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task R003_AHireWithoutAnOpenTrialBindingDerivesTheAdviceOnlyProfilingSkill()
+    {
+        using var fixture = await TrialConversationFixture.CreateAsync(
+            new TrialConversationOptions
+            {
+                State = EmploymentRelationshipState.Active,
+                TrialStatus = "CONVERTED",
+            }
+        );
+        await using var db = fixture.Factory.CreateDbContext();
+        var relationship = await db.EmploymentRelationships.SingleAsync();
+
+        var derivation = await fixture.Catalogue.DeriveTrialSkillsAsync(
+            db,
+            relationship,
+            fixture.Caller,
+            CancellationToken.None
+        );
+
+        Assert.Null(derivation.ReasonCode);
+        Assert.Contains(derivation.Skills, skill => skill.SkillId == "CUSTOMER_PROFILING");
     }
 
     [Fact]

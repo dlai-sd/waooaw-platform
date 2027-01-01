@@ -100,14 +100,17 @@ internal sealed class Wc236ListLogger<T> : ILogger<T>
 
 public sealed class Wc236DiagSettlementTests
 {
-    private static readonly OfferingUsageOwnerUnavailableException Down = new("billing unavailable");
+    private static readonly OfferingUsageOwnerUnavailableException Down = new(
+        "billing unavailable"
+    );
 
     private sealed class Wired
     {
         public Wc225Billing Billing { get; } = new() { Maximum = 4 };
         public Wc236FlakyBilling Flaky { get; }
         public Wc236ListLogger<BillingReasoningReservations> Log { get; } = new();
-        public OperationalMandateV1 Mandate { get; } = Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1);
+        public OperationalMandateV1 Mandate { get; } =
+            Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1);
         public Guid Execution { get; } = Guid.NewGuid();
         public IProfessionalReasoningReservations Reservations { get; }
 
@@ -164,7 +167,10 @@ public sealed class Wc236DiagSettlementTests
 
         Assert.Equal(OfferingUsageStates.Reserved, held.State);
         Assert.Equal(0, held.ActualUnits);
-        Assert.DoesNotContain(wired.Billing.Calls, call => call.StartsWith("settle", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            wired.Billing.Calls,
+            call => call.StartsWith("settle", StringComparison.Ordinal)
+        );
         Assert.Single(wired.Log.Warnings);
         Assert.Contains("could not be returned or settled", wired.Log.Warnings[0]);
         Assert.Contains(nameof(OfferingUsageOwnerUnavailableException), wired.Log.Warnings[0]);
@@ -238,8 +244,66 @@ public sealed class Wc236DiagSettlementTests
     }
 
     [Fact]
+    public async Task R007_ARetryableCloseSurfacesTheFailureAndRepeatsFromTheOriginalReservationWithoutADoubleSettle()
+    {
+        // The worker's close is CloseRetryableAsync: a failure to settle is thrown (so the execution stays non-terminal and the worker repeats it), the reservation still
+        // stands, and the repeat settles once from the original reservation; a further repeat settles nothing more.
+        var wired = new Wired();
+        var held = await wired.ReserveAsync();
+        wired.Flaky.SettleThrows = Down;
+        var close = () =>
+            wired.Reservations.CloseRetryableAsync(
+                Wc225Kit.TenantA,
+                Wc225Kit.Rel1,
+                wired.Mandate.IdempotencyIdentity,
+                wired.Execution,
+                Spend(3),
+                default
+            );
+
+        await Assert.ThrowsAsync<ReasoningCloseIncompleteException>(close);
+        Assert.Equal(OfferingUsageStates.Reserved, held.State);
+
+        wired.Flaky.SettleThrows = null;
+        await close();
+        await close();
+
+        Assert.Equal(OfferingUsageStates.Settled, held.State);
+        Assert.Equal(3, held.ActualUnits);
+        Assert.Single(
+            wired.Billing.Calls,
+            call => call.StartsWith("settle", StringComparison.Ordinal)
+        );
+    }
+
+    [Fact]
+    public async Task R007_AnAmbiguousDispatchFailureKeepsTheHoldSoACompletedRunIsBilledOnce()
+    {
+        // A dispatch failure that may have reached the runtime does not release the hold: the run can still complete, and its close settles the reservation once.
+        var gateway = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/HttpConversationExecutionGateway.cs"
+            )
+        );
+        Assert.Contains("if (!DispatchMayHaveReachedRuntime(dispatchError))", gateway);
+        var wired = new Wired();
+        var held = await wired.ReserveAsync();
+
+        await wired.CloseAsync(Spend(3));
+
+        Assert.Equal(OfferingUsageStates.Settled, held.State);
+        Assert.Equal(3, held.ActualUnits);
+        Assert.Single(
+            wired.Billing.Calls,
+            call => call.StartsWith("settle", StringComparison.Ordinal)
+        );
+    }
+
+    [Fact]
     public async Task C_ADispatchFailureReleasesTheHoldSoALaterCloseOfWorkThatReallyRanIsNeverBilled()
     {
+        // Still true at the reservation service for a release that really happened (a refusal proves non-dispatch); the gateway now releases only then (see
+        // R007_AnAmbiguousDispatchFailureKeepsTheHoldSoACompletedRunIsBilledOnce), so an ambiguous failure never reaches this state.
         // PREDICTION: a dispatch that FAILED after reserve releases the hold; if PR in fact ran, the later CloseAsync (with a reported spend) finds a non-RESERVED hold and the
         // turn is never billed (under-charge).
         // INVARIANT: consumption is recorded once, at its real amount; a release is proof of non-dispatch only when the dispatch truly did not happen.
@@ -254,7 +318,10 @@ public sealed class Wc236DiagSettlementTests
 
         Assert.Equal(OfferingUsageStates.Released, held.State);
         Assert.Equal(0, held.ActualUnits);
-        Assert.DoesNotContain(wired.Billing.Calls, call => call.StartsWith("settle", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            wired.Billing.Calls,
+            call => call.StartsWith("settle", StringComparison.Ordinal)
+        );
         Assert.Empty(wired.Log.Warnings);
     }
 
@@ -268,30 +335,56 @@ public sealed class Wc236DiagSettlementTests
         var wired = new Wired();
         wired.Flaky.ReserveThrows = Down;
 
-        var reservation = await wired.Reservations.ReserveAsync(wired.Mandate, wired.Execution, default);
+        var reservation = await wired.Reservations.ReserveAsync(
+            wired.Mandate,
+            wired.Execution,
+            default
+        );
 
         Assert.Null(reservation);
         Assert.Empty(wired.Billing.ByExecution);
     }
 
     [Fact]
-    public void C_TheRuntimeTerminalRowIsWrittenBeforeTheCloseSoTheWorkerNeverRetries()
+    public void R007_TheAllowanceClosesBeforeTheRuntimeTerminalRowSoAFailedCloseIsRetriedByTheWorker()
     {
-        // PREDICTION: ConversationRuntimeEventIngestion sets RuntimeTerminal before the worker calls allowance.CloseAsync; the worker's candidate query excludes terminal rows,
-        // so a swallowed close failure is never retried; HttpConversationExecutionGateway releases after a failed dispatch and rethrows.
-        // ACTUAL: CONFIRMED by source order: ApplyAsync (which writes RuntimeTerminal = true for completed/failed/cancelled/stopped) comes before allowance.CloseAsync in the
-        // same event loop iteration; the query requires !row.RuntimeTerminal; there is no other caller of allowance.CloseAsync in the conversation path.
-        var worker = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationRuntimeEventWorker.cs"));
-        var ingestion = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationRuntimeEventIngestion.cs"));
-        Assert.True(worker.IndexOf("await ingestion.ApplyAsync(", StringComparison.Ordinal) < worker.IndexOf("await allowance.CloseAsync(", StringComparison.Ordinal));
+        // The worker closes the allowance (retryably) before ApplyAsync writes RuntimeTerminal; a failed close leaves the execution non-terminal and the candidate query
+        // (which requires !row.RuntimeTerminal) picks it up again after its backoff. The gateway still rethrows a dispatch failure after any release.
+        var worker = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/ConversationRuntimeEventWorker.cs"
+            )
+        );
+        var ingestion = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/ConversationRuntimeEventIngestion.cs"
+            )
+        );
+        Assert.True(
+            worker.IndexOf("await allowance.CloseRetryableAsync(", StringComparison.Ordinal)
+                < worker.IndexOf("await ingestion.ApplyAsync(", StringComparison.Ordinal)
+        );
         Assert.Contains("&& !row.RuntimeTerminal", worker);
-        Assert.Single(Regex.Matches(worker, @"allowance\.CloseAsync\("));
-        var terminal = ingestion.IndexOf("execution.RuntimeTerminal = true;", StringComparison.Ordinal);
+        Assert.Contains("TrialPass.ReasoningCloseIncompleteException", worker);
+        Assert.Single(Regex.Matches(worker, @"allowance\.CloseRetryableAsync\("));
+        var terminal = ingestion.IndexOf(
+            "execution.RuntimeTerminal = true;",
+            StringComparison.Ordinal
+        );
         Assert.True(terminal > 0);
         Assert.Contains("\"execution.completed\"", ingestion[(terminal - 700)..terminal]);
-        var gateway = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/HttpConversationExecutionGateway.cs"));
-        var release = gateway.IndexOf("await reasoningReservations.ReleaseAsync(", StringComparison.Ordinal);
-        Assert.True(release > 0 && gateway.IndexOf("throw;", release, StringComparison.Ordinal) > release);
+        var gateway = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/HttpConversationExecutionGateway.cs"
+            )
+        );
+        var release = gateway.IndexOf(
+            "await reasoningReservations.ReleaseAsync(",
+            StringComparison.Ordinal
+        );
+        Assert.True(
+            release > 0 && gateway.IndexOf("throw;", release, StringComparison.Ordinal) > release
+        );
     }
 
     [Fact]
@@ -300,15 +393,25 @@ public sealed class Wc236DiagSettlementTests
         // PREDICTION: AuthenticatedOfferingUsageGateway throws OfferingUsageOwnerUnavailableException for non-2xx (409 settle conflict included), TaskCanceled (the 10 s timeout),
         // HttpRequestException and a 404; so callers cannot tell a lost reply from a refused settle.
         // ACTUAL: CONFIRMED by source (non-2xx at ~328; catch of HttpRequestException, TaskCanceledException, WbeOfferingNotFoundException at ~340-347).
-        var gateway = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/AuthenticatedOfferingUsageGateway.cs"));
+        var gateway = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/AuthenticatedOfferingUsageGateway.cs"
+            )
+        );
         Assert.Contains("if (!response.IsSuccessStatusCode)", gateway);
-        Assert.Matches(@"is\s+HttpRequestException\s+or\s+TaskCanceledException\s+or\s+WbeOfferingNotFoundException", gateway);
+        Assert.Matches(
+            @"is\s+HttpRequestException\s+or\s+TaskCanceledException\s+or\s+WbeOfferingNotFoundException",
+            gateway
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // B (BP side of generation): ConversationInferenceOwner settle ordering, state split, healing and callers. Source-level only (see the header).
 
-    private static string OwnerSource() => File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationInferenceOwner.cs"));
+    private static string OwnerSource() =>
+        File.ReadAllText(
+            RepositoryPaths.Resolve("src/business-platform/Services/ConversationInferenceOwner.cs")
+        );
 
     private static string Between(string text, string from, string to)
     {
@@ -328,15 +431,25 @@ public sealed class Wc236DiagSettlementTests
         // INVARIANT: the two records of one cost agree, or the disagreement is visibly flagged and repairable.
         // ACTUAL: CONFIRMED by source order in SettleAsync: the UPDATE of operational_state and `transaction.CommitAsync` precede `_offeringUsage.SettleAsync`, and the
         // `SET wbe_state={offeringReceipt.State}` UPDATE follows it in a separate transaction. Not exercised at runtime (no fixture): see the header.
-        var settle = Between(OwnerSource(), "public async Task SettleAsync(", "public async Task<ConversationInferenceReceiptV1> ReconcileAsync(");
+        var settle = Between(
+            OwnerSource(),
+            "public async Task SettleAsync(",
+            "public async Task<ConversationInferenceReceiptV1> ReconcileAsync("
+        );
         var commit = settle.IndexOf("await transaction.CommitAsync(ct);", StringComparison.Ordinal);
         var billing = settle.IndexOf("var offeringReceipt = release", StringComparison.Ordinal);
-        var coordinator = settle.IndexOf("SET wbe_state={offeringReceipt.State}", StringComparison.Ordinal);
+        var coordinator = settle.IndexOf(
+            "SET wbe_state={offeringReceipt.State}",
+            StringComparison.Ordinal
+        );
         Assert.True(0 < commit && commit < billing && billing < coordinator);
         Assert.Contains("operational_state={state}", settle[..commit]);
         Assert.Contains("actual_paise={actual}", settle[..commit]);
         // Billing's unit for this settle is tokens (input + output), not paise.
-        Assert.Contains("checked(request.InputTokens!.Value + request.OutputTokens!.Value)", settle);
+        Assert.Contains(
+            "checked(request.InputTokens!.Value + request.OutputTokens!.Value)",
+            settle
+        );
     }
 
     [Fact]
@@ -347,18 +460,45 @@ public sealed class Wc236DiagSettlementTests
         // ACTUAL: CONFIRMED by source. The healing branch exists; the files that mention IConversationInferenceOwner are the owner, the trial-pass owner, the controller and Program.cs
         // (registration), none of which is a hosted service; the only `.ReconcileAsync(` call on the owner outside itself is the controller's.
         var source = OwnerSource();
-        var reconcile = Between(source, "public async Task<ConversationInferenceReceiptV1> ReconcileAsync(", "private const string UnpinnedClass");
-        Assert.Contains("row.State == \"SETTLED\" && commercialReceipt.State == \"RESERVED\"", reconcile);
-        Assert.Contains("row.State == \"RELEASED\" && commercialReceipt.State == \"RESERVED\"", reconcile);
-        var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(RepositoryPaths.Resolve("src/business-platform/Services/ConversationInferenceOwner.cs"))!, ".."));
+        var reconcile = Between(
+            source,
+            "public async Task<ConversationInferenceReceiptV1> ReconcileAsync(",
+            "private const string UnpinnedClass"
+        );
+        Assert.Contains(
+            "row.State == \"SETTLED\" && commercialReceipt.State == \"RESERVED\"",
+            reconcile
+        );
+        Assert.Contains(
+            "row.State == \"RELEASED\" && commercialReceipt.State == \"RESERVED\"",
+            reconcile
+        );
+        var root = Path.GetFullPath(
+            Path.Combine(
+                Path.GetDirectoryName(
+                    RepositoryPaths.Resolve(
+                        "src/business-platform/Services/ConversationInferenceOwner.cs"
+                    )
+                )!,
+                ".."
+            )
+        );
         var users = Directory
             .EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Where(path => File.ReadAllText(path).Contains("IConversationInferenceOwner", StringComparison.Ordinal))
+            .Where(path =>
+                File.ReadAllText(path)
+                    .Contains("IConversationInferenceOwner", StringComparison.Ordinal)
+            )
             .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(
-            ["Controllers/ConversationInferenceController.cs", "Program.cs", "Services/ConversationInferenceOwner.cs", "Services/TrialPass/TrialPassInferenceOwner.cs"],
+            [
+                "Controllers/ConversationInferenceController.cs",
+                "Program.cs",
+                "Services/ConversationInferenceOwner.cs",
+                "Services/TrialPass/TrialPassInferenceOwner.cs",
+            ],
             users
         );
         foreach (var user in users.Where(path => path != "Program.cs"))
@@ -367,7 +507,9 @@ public sealed class Wc236DiagSettlementTests
             Assert.DoesNotContain("BackgroundService", text);
             Assert.DoesNotContain("IHostedService", text);
         }
-        var controller = File.ReadAllText(Path.Combine(root, "Controllers/ConversationInferenceController.cs"));
+        var controller = File.ReadAllText(
+            Path.Combine(root, "Controllers/ConversationInferenceController.cs")
+        );
         Assert.Contains("owner.ReconcileAsync(caller, value, ct)", controller);
     }
 
@@ -384,14 +526,19 @@ public sealed class Wc236DiagSettlementTests
     [InlineData(8192, 2048, 66)]
     [InlineData(0, 100, 3)]
     [InlineData(1000, 0, 3)]
-    public void D1_TheBusinessPlatformCeilsEachComponentAndPrSettlesAtTheCeilingOfTheSum(long input, long output, long bp)
+    public void D1_TheBusinessPlatformAndPrPriceTheSameTokensIdenticallyFromOneRateArtifact(
+        long input,
+        long output,
+        long bp
+    )
     {
-        // PREDICTION: BP Cost = ceil(in*2600/1e6) + ceil(out*21200/1e6); PR paise_from_tokens = ceil((in*2600 + out*21200)/1e6); BP is never lower and at most 1 paise higher.
-        // ACTUAL: CONFIRMED: this class pins the BP column; the Python test (test_wc236_diag_settlement_trial.py::test_d1_*) pins the PR column (1, 3, 5, 7, 9, 13, 65, 3, 3) for
-        // the same pairs; the difference is 0 or 1. A full-size call (8192/2048) costs at most 66 paise at these rates: the 540-paise planner hold is 8x that.
+        // R008: one basis. BP Cost = ceil(in*2600/1e6) + ceil(out*21200/1e6) (CEIL_COMPONENT_PER_MILLION, the AI Runtime approved rate artifact); the Python test
+        // (test_wc236_diag_settlement_trial.py::test_r008_*) pins the identical PR column for the same pairs. A full-size call (8192/2048) costs at most 66 paise at these rates.
         Assert.Equal(bp, (long)ConversationInferenceOwner.Cost(2600, 21200, input, output));
-        var pr = (long)Math.Ceiling(((decimal)input * 2600m + (decimal)output * 21200m) / 1_000_000m);
-        Assert.InRange(bp - pr, 0, 1);
+        var pr =
+            (long)Math.Ceiling((decimal)input * 2600m / 1_000_000m)
+            + (long)Math.Ceiling((decimal)output * 21200m / 1_000_000m);
+        Assert.Equal(bp, pr);
     }
 
     [Fact]
@@ -400,7 +547,11 @@ public sealed class Wc236DiagSettlementTests
         // PREDICTION: TrialPassInferenceOwner prices with ConversationInferenceOwner.Cost and refuses a settle whose cost exceeds the grant's ceiling (= the PR reserve), which is
         // how "actual above ceiling" turns a completed call into an AIR withheld result; the ceiling equals the reserve, so an honest call (<= 66 paise) never trips it.
         // ACTUAL: CONFIRMED by source (TrialPassInferenceOwner.cs ~242-250 for reserve, ~330-336 for settle).
-        var source = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs"));
+        var source = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/TrialPass/TrialPassInferenceOwner.cs"
+            )
+        );
         Assert.Equal(2, Regex.Matches(source, @"ConversationInferenceOwner\.Cost\(").Count);
         Assert.Equal(2, Regex.Matches(source, @"> grant\.Record\.CeilingPaise").Count);
     }

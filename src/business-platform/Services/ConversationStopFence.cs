@@ -19,7 +19,7 @@ public sealed class ConversationStopFence(
     )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db
+        var latched = await db
             .EmergencyStopLatches.AsNoTracking()
             .AnyAsync(
                 value =>
@@ -27,6 +27,13 @@ public sealed class ConversationStopFence(
                     && value.TenantId == tenantId
                     && value.RelationshipId == relationshipId
                     && (value.State == "LATCHED" || value.State == "EVIDENCE_CONFIRMED"),
+                cancellationToken
+            );
+        return latched
+            && await EmploymentEffectiveStopState.LatchIsCurrentAsync(
+                db.Database,
+                tenantId,
+                relationshipId,
                 cancellationToken
             );
     }

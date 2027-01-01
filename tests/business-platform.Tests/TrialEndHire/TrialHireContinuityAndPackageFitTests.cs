@@ -173,7 +173,8 @@ public sealed class TrialHireContinuityAndPackageFitTests
         JsonElement? recommendation,
         bool onTrial = true,
         bool linked = true,
-        string? basis = null
+        string? basis = null,
+        bool diagnosed = true
     )
     {
         var links = new MemoryHireLinks();
@@ -190,11 +191,27 @@ public sealed class TrialHireContinuityAndPackageFitTests
             );
         var declarations = new FakeDeclarations();
         if (recommendation is { } found)
-            declarations.ByRelationship[onTrial ? TrialRelationship : Hire] =
-            [
-                new StoredDeclarationRef("PLAN", "out-plan", Kit.T0, found),
-            ];
+        {
+            var stored = new List<StoredDeclarationRef> { new("PLAN", "out-plan", Kit.T0, found) };
+            if (diagnosed)
+                stored.Add(new("PROFILE", "out-profile", Kit.T0, null));
+            declarations.ByRelationship[onTrial ? TrialRelationship : Hire] = stored;
+        }
         return new PackageFitService(links, declarations, new FakeHired(hiredCode, basis));
+    }
+
+    [Fact]
+    public async Task R004_a_package_is_not_suggested_before_the_professional_diagnosis_exists()
+    {
+        var before = await Fit("STARTER", Recommendation("GROWTH"), diagnosed: false)
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+        var after = await Fit("STARTER", Recommendation("GROWTH"))
+            .ReadAsync(Access(Kit.Tenant), Hire, default);
+
+        Assert.Equal(PackageFitStates.NoRecommendation, before.State);
+        Assert.Null(before.Recommendation);
+        Assert.Equal("STARTER", before.HiredPackageCode);
+        Assert.Equal(PackageFitStates.Differs, after.State);
     }
 
     [Fact]

@@ -13,7 +13,7 @@ import json
 import logging
 import os
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 from collections.abc import Awaitable, Callable
 from uuid import NAMESPACE_URL, UUID, uuid5
 from urllib.parse import urlparse
@@ -25,6 +25,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from employment_auth import EmploymentAuthError
 from employment_persistence import EmploymentDispatchStoppedError
+import model_policy_cap
 from pii.scrubber import ScrubFailedError, scrub
 from providers.hosted.base import HOSTED_ADAPTER_HOSTS, MODEL_NAME
 
@@ -185,7 +186,8 @@ PROFESSIONAL_RESPONSE = "PROFESSIONAL_RESPONSE"
 SKILL_COMPLETION = "SKILL_COMPLETION"
 CONVERSATION_SERVICE = "CONVERSATION_SERVICE"
 GENERATION_KINDS = frozenset({PROFESSIONAL_RESPONSE, SKILL_COMPLETION, CONVERSATION_SERVICE})
-SCRUBBED_KINDS = frozenset({SKILL_COMPLETION, CONVERSATION_SERVICE})
+SCRUBBED_KINDS = GENERATION_KINDS
+TIER_FALLBACK_KINDS = frozenset({SKILL_COMPLETION, CONVERSATION_SERVICE})
 # One tier down only, never up and never sideways (ADR-065 decision 4).
 TIER_BELOW = {"FRONTIER": "MID", "MID": "LOCAL"}
 
@@ -344,7 +346,8 @@ class GenerationResult(BaseModel):
     reservation_id: UUID | None = Field(default=None, alias="reservationId")
     commercial_reservation_id: UUID | None = Field(default=None, alias="commercialReservationId")
     evidence_id: UUID | None = Field(default=None, alias="evidenceId")
-    # WC-212: the model that answered, the tier it fell back from, and the classes the scrub replaced (SKILL_COMPLETION and CONVERSATION_SERVICE only).
+    # WC-212: the model that answered, the tier it fell back from and the classes the scrub replaced are reported for SKILL_COMPLETION and
+    # CONVERSATION_SERVICE only: a conversation reply keeps its original wire shape, which the Professional Runtime checks key by key (WC236-R016).
     model_used: str | None = Field(default=None, alias="modelUsed")
     fallback_from: str | None = Field(default=None, alias="fallbackFrom")
     scrubbed_classes: list[str] | None = Field(default=None, alias="scrubbedClasses")
@@ -613,6 +616,9 @@ def prompt_artifact_digest(system_prompt: str, wrapper: str) -> str:
 
 
 SPEND_CAP_REACHED = "SPEND_CAP_REACHED"
+# The commercial remedy recorded with a terminal recovery outcome: the charge stands and must be reversed, or nothing was charged.
+REMEDY_REFUND_DUE = "CHARGE_REFUND_DUE"
+REMEDY_NO_CHARGE = "NO_CHARGE_RELEASED"
 
 
 def _refusal_code(response: httpx.Response) -> str | None:
@@ -732,7 +738,11 @@ class GovernedGenerationService:
                     and result.commercial_reservation_id != receipt.commercial_reservation_id
                 ):
                     raise ValueError("Recovered commercial receipt changed the original reservation")
-                # Financial knowledge does not restore output or authorize another attempt.
+                # Financial knowledge alone does not restore output or authorize another attempt; only output secured under the original identity can be
+                # delivered, after its authority is rechecked.
+                recovered = await self._recover_withheld(request, context, key, result, receipt)
+                if recovered is not None:
+                    return recovered
                 return GenerationResult(
                     executionId=request.execution_id,
                     requestDigest=request.request_digest,
@@ -774,8 +784,8 @@ class GovernedGenerationService:
             operation = request.operational_mandate["conversationOperation"]
             dispatch, scrubbed_classes, fallback_from = request, None, None
             if operation["kind"] in SCRUBBED_KINDS:
-                # C-078: personal data is replaced before any model sees the input, for every tier. If the scrub step fails the
-                # call is refused; there is no unscrubbed fallback (ADR-065 decision 5).
+                # C-078: personal data is replaced before any model sees the input, for every tier and every kind (WC236-R016 closed the
+                # conversation-reply gap). If the scrub step fails the call is refused; there is no unscrubbed fallback (ADR-065 decision 5).
                 try:
                     scrubbed = scrub(request.input.text)
                     dispatch = request.model_copy(
@@ -783,7 +793,8 @@ class GovernedGenerationService:
                     )
                 except (ScrubFailedError, ValueError) as error:
                     raise ValueError("Scrub step failed") from error
-                scrubbed_classes = list(scrubbed.classes)
+                scrubbed_classes = list(scrubbed.classes) if operation["kind"] in TIER_FALLBACK_KINDS else None
+            if operation["kind"] in TIER_FALLBACK_KINDS:
                 binding, fallback_from = await self._available_binding(request, context, key, binding)
             if (
                 binding.prompt_digest != operation["promptPolicy"]["digest"]
@@ -797,6 +808,7 @@ class GovernedGenerationService:
                 or binding.region not in binding.residency_regions
             ):
                 raise ValueError("Resolved policy does not admit this agent skill")
+            model_policy_cap.check(operation["modelPolicy"].get("ref", ""), binding.tier, binding.region)
             input_tokens = self.provider.count_prompt(binding, dispatch)
             if input_tokens > 8192:
                 raise ValueError("Bound tokenizer rejects prompt above 8192 tokens")
@@ -835,11 +847,13 @@ class GovernedGenerationService:
                 reservationId=permit.reservation_id,
                 commercialReservationId=permit.commercial_reservation_id,
                 evidenceId=permit.evidence_id,
-                modelUsed=binding.model if operation["kind"] in SCRUBBED_KINDS else None,
+                modelUsed=binding.model if operation["kind"] in TIER_FALLBACK_KINDS else None,
                 fallbackFrom=fallback_from,
                 scrubbedClasses=scrubbed_classes,
             )
-        except (ValueError, OSError, TimeoutError, httpx.HTTPError) as error:
+        except (ValueError, OSError, TimeoutError, httpx.HTTPError, RuntimeError) as error:
+            # RuntimeError covers an owner or credential failure that is not one of the typed failures: it is recorded as an uncertain outcome, never left
+            # as an unrecorded claim.
             logger.warning(
                 "Governed generation withheld: %s%s",
                 type(error).__name__,
@@ -884,8 +898,127 @@ class GovernedGenerationService:
                 reservationId=permit.reservation_id if permit is not None else None,
                 commercialReservationId=(permit.commercial_reservation_id if permit is not None else None),
             )
-        await self.repository.save(context.tenant_id, request.relationship_ref, key, result)
+            withheld = getattr(error, "withheld_output", None)
+            if withheld is not None and permit is not None:
+                await self._secure_withheld(
+                    request, context, key, binding, permit, operation, fallback_from, scrubbed_classes, withheld, input_tokens
+                )
+        try:
+            await self.repository.save(context.tenant_id, request.relationship_ref, key, result)
+        except EmploymentDispatchStoppedError as stopped:
+            # The caller is told whether the provider was reached, so it can reconcile its own hold from evidence: a stop before dispatch means no
+            # execution occurred; once the provider started, the outcome is not assumed.
+            stopped.execution_occurred = provider_started  # type: ignore[attr-defined]
+            raise
         return result
+
+    async def _secure_withheld(
+        self,
+        request: GenerationRequest,
+        context: Any,
+        key: UUID,
+        binding: InferenceBinding,
+        permit: InferencePermit,
+        operation: Any,
+        fallback_from: str | None,
+        scrubbed_classes: list[str] | None,
+        withheld: tuple[str, int, int],
+        counted_input_tokens: int,
+    ) -> None:
+        """Persist the authorised output under the original identity so delivery can be recovered after reconciliation without a second dispatch."""
+        save = getattr(self.repository, "save_withheld", None)
+        if save is None:
+            return
+        text, input_tokens, output_tokens = withheld
+        if input_tokens != counted_input_tokens:
+            # A provider report above the permit is an overrun: the output is never released, secured or not.
+            return
+        try:
+            held = GenerationResult(
+                executionId=request.execution_id,
+                requestDigest=request.request_digest,
+                state="COMPLETED",
+                text=text,
+                inputTokens=input_tokens,
+                outputTokens=output_tokens,
+                reservationId=permit.reservation_id,
+                commercialReservationId=permit.commercial_reservation_id,
+                evidenceId=permit.evidence_id,
+                modelUsed=binding.model if operation["kind"] in TIER_FALLBACK_KINDS else None,
+                fallbackFrom=fallback_from,
+                scrubbedClasses=scrubbed_classes,
+            )
+            await save(context.tenant_id, request.relationship_ref, key, held)
+        except Exception:
+            logger.warning("Authorised output could not be secured for recovery; the outcome stays unresolved", exc_info=True)
+
+    async def _recover_withheld(
+        self, request: GenerationRequest, context: Any, key: UUID, result: GenerationResult | None, receipt: InferenceReceipt
+    ) -> GenerationResult | None:
+        """After the financial outcome is known: deliver the secured output (current authority rechecked, no redispatch, no second charge), or suppress it and
+        record the terminal outcome and the commercial remedy. None when there is nothing secured, or the outcome is not yet decidable."""
+        lookup = getattr(self.repository, "lookup_withheld", None)
+        record = getattr(self.repository, "record_recovery_outcome", None)
+        if lookup is None or record is None or result is None or result.reason != "PROVIDER_OUTCOME_UNKNOWN":
+            return None
+        tenant, relationship = context.tenant_id, request.relationship_ref
+        try:
+            held, state, remedy = await lookup(tenant, relationship, key, request)
+        except GenerationIdempotencyBindingConflict:
+            raise
+        except Exception:
+            # An older database without the secured-output table behaves as before: nothing was secured.
+            logger.warning("Secured output could not be read; the outcome stays unresolved", exc_info=True)
+            return None
+
+        def terminal(outcome_state: str, outcome_remedy: str | None) -> GenerationResult:
+            label = "CONTENT_SUPPRESSED" if outcome_state == "SUPPRESSED" else "RESULT_UNRECOVERABLE"
+            return GenerationResult(
+                executionId=request.execution_id,
+                requestDigest=request.request_digest,
+                state="UNRESOLVED",
+                reason=f"{label}:{outcome_remedy}",
+                reservationId=receipt.reservation_id,
+                commercialReservationId=receipt.commercial_reservation_id,
+                evidenceId=receipt.evidence_id,
+            )
+
+        if state in ("SUPPRESSED", "UNRECOVERABLE"):
+            return terminal(state, remedy)
+        if receipt.state == "RELEASED":
+            await record(tenant, relationship, key, request, "UNRECOVERABLE", REMEDY_NO_CHARGE)
+            return terminal("UNRECOVERABLE", REMEDY_NO_CHARGE)
+        if receipt.state != "SETTLED":
+            return None
+        if held is None:
+            await record(tenant, relationship, key, request, "UNRECOVERABLE", REMEDY_REFUND_DUE)
+            return terminal("UNRECOVERABLE", REMEDY_REFUND_DUE)
+        if held.reservation_id != receipt.reservation_id or held.commercial_reservation_id != receipt.commercial_reservation_id:
+            raise ValueError("Recovered financial receipt changed the original reservation")
+        try:
+            request.verify_binding(context, key, recovery=False)
+            binding = await self.owner.resolve(request, context, key)
+            if binding.conversation_context is not None:
+                binding.conversation_context.verify_request(request)
+            operation = request.operational_mandate["conversationOperation"]
+            if (
+                binding.prompt_digest != operation["promptPolicy"]["digest"]
+                or binding.model_policy_digest != operation["modelPolicy"]["digest"]
+            ):
+                raise ValueError("Stored output no longer has current original-owner authority")
+        except (ValueError, EmploymentAuthError):
+            await record(tenant, relationship, key, request, "SUPPRESSED", REMEDY_REFUND_DUE)
+            return terminal("SUPPRESSED", REMEDY_REFUND_DUE)
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code >= 500:
+                return None
+            await record(tenant, relationship, key, request, "SUPPRESSED", REMEDY_REFUND_DUE)
+            return terminal("SUPPRESSED", REMEDY_REFUND_DUE)
+        except (OSError, TimeoutError, httpx.HTTPError):
+            return None
+        if state != "DELIVERED":
+            await record(tenant, relationship, key, request, "DELIVERED", None)
+        return cast(GenerationResult, held)
 
 
 async def _execute(
@@ -941,8 +1074,11 @@ async def _execute(
     except EmploymentAuthError as error:
         logger.warning("service_auth decision=deny target=ai-runtime route=%s step=%s", route, getattr(error, "step", ""))
         return JSONResponse({"code": "GENERATION_UNAUTHORIZED"}, status_code=401)
-    except EmploymentDispatchStoppedError:
-        return JSONResponse({"code": "GENERATION_STOPPED"}, status_code=423)
+    except EmploymentDispatchStoppedError as stopped:
+        return JSONResponse(
+            {"code": "GENERATION_STOPPED", "executionOccurred": bool(getattr(stopped, "execution_occurred", False))},
+            status_code=423,
+        )
     except GenerationIdempotencyBindingConflict as error:
         logger.warning("Generation idempotency binding conflict before dispatch: %s", error)
         return JSONResponse({"code": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"}, status_code=409)

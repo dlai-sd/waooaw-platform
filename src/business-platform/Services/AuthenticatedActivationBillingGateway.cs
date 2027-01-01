@@ -42,6 +42,9 @@ public sealed class AuthenticatedActivationBillingGateway : IActivationBillingGa
             ["payment_evidence_id"] = null,
             ["payment_reference"] = null,
         };
+        // Sent only for a hire that came from a trial, so a request without it is byte-for-byte the delivered one.
+        if (request.FromTrialId is { } fromTrialId)
+            body["from_trial_id"] = fromTrialId;
         var bodyBytes = JsonSerializer.SerializeToUtf8Bytes(body);
         var digest = Convert.ToHexStringLower(SHA256.HashData(bodyBytes));
         var context = new DelegatedRequestContext(

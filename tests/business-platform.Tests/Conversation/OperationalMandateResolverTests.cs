@@ -597,7 +597,11 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
             CancellationToken.None
         );
         // A mandate stored before WC-221: the customer's text as the purpose, signed with the old escaping.
-        var legacy = first with { OperationalPurpose = "a+b & <c>", MandateDigest = string.Empty };
+        var legacy = first with
+        {
+            OperationalPurpose = "a+b & <c>",
+            MandateDigest = string.Empty,
+        };
         legacy = legacy with { MandateDigest = OperationalMandateResolver.LegacyDigest(legacy) };
         Guid snapshotId;
         OperationalMandateSnapshot stored;
@@ -790,24 +794,24 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
                 EvidenceId = Guid.NewGuid(),
             }
         );
-        db.RelationshipGoals.Add(
-            new RelationshipGoal
-            {
-                TenantId = tenantId,
-                RelationshipId = relationshipId,
-                GoalId = goalId,
-                Goal = "Confirm customer profile",
-                Measure = "confirmed fields",
-                Status = "ACTIVE",
-            }
-        );
+        var goalRecord = new RelationshipGoal
+        {
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            GoalId = goalId,
+            Goal = "Confirm customer profile",
+            Measure = "confirmed fields",
+            Status = "ACCEPTED",
+            UpdatedAt = new DateTimeOffset(DateTime.UtcNow.Ticks / 10 * 10, TimeSpan.Zero),
+        };
+        db.RelationshipGoals.Add(goalRecord);
         db.RelationshipGoalDecisions.Add(
             new RelationshipGoalDecision
             {
                 TenantId = tenantId,
                 RelationshipId = relationshipId,
                 GoalId = goalId,
-                GoalVersion = "1",
+                GoalVersion = RelationshipConfigurationService.GetGoalVersion(goalRecord),
                 SkillId = "CUSTOMER_PROFILING",
                 SkillVersion = "1.0.0",
                 Measure = "confirmed fields",

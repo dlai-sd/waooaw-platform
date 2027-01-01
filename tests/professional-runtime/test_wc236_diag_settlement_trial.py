@@ -42,7 +42,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import test_wc236_diag_stop_release_pr as b1
-from trial_measure import paise_from_tokens
+from trial_measure import RateUnavailable, paise_from_tokens
 from trial_planner_runtime import TenantScope, ToolHandlerModel
 from trial_ports import CapReached
 from trial_spend import STILL_LEARNING_KEY, TrialSpend, TrialSpendClient, TrialSpendPort
@@ -55,7 +55,10 @@ RATES = {"model.mid": 540, "observe.read": 100, "context.read": 0}
 SHARES = {"T1": 40, "T2": 20, "T3": 20, "T4": 20}
 SETTINGS = SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=True, TRIAL_SPEND_CAP_PAISE=20000, TRIAL_TRANCHE_SHARES=SHARES)
 MODEL_RATES = {"TRIAL_MODEL_INPUT_PAISE_PER_MILLION": "2600", "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION": "21200"}
-READ_TOKENS = (2000, 150)  # 9 paise at 2600/21200 per million, inside the measured 5 to 19 paise of a read
+READ_TOKENS = (
+    2000,
+    100,
+)  # 9 paise at 2600/21200 per million (each component rounded up), inside the measured 5 to 19 paise of a read
 COMPOSE_TOKENS = (1500, 100)  # 7 paise, inside the measured 6 to 7 paise of a composer call
 
 
@@ -84,6 +87,7 @@ def _load_billing() -> SimpleNamespace:
             "entity_models": "wallet.entity_models",
             "reservation_proof": "trial.reservation_proof",
             "spend_events": "wallet.spend_events",
+            "hold_reconciliation": "wallet.hold_reconciliation",
         }
         return SimpleNamespace(**{key: importlib.import_module(module) for key, module in names.items()})
     finally:
@@ -462,32 +466,28 @@ async def test_a4_a_planner_turn_during_a_billing_outage_reports_a_spent_allowan
 # A5 uncertain provider outcome
 
 
-async def test_a5_an_unknown_provider_outcome_settles_the_whole_reserve_as_the_cost_and_never_becomes_unknown(rig: Rig) -> None:
-    """A5. PREDICTION: outcome_unknown is a TimeoutError in ToolHandlerModel; the finally settles `actual = reserve` (540); the wallet state is SETTLED 540, never UNKNOWN;
-    content withheld (None / TimeoutError).
-    INVARIANT: a reserved amount is not actual cost; an uncertain outcome is neither a success nor a charge; the wallet has an UNKNOWN state that nothing uses.
-    ACTUAL: CONFIRMED. The planner model raises TimeoutError (propose) and the reader returns None; the hold is SETTLED at 540 (actual = reserve); available 19,460.
-    If the provider in fact did nothing, the customer was charged 540 for no call (over-recording); if it ran, 540 overstates by ~30x. Neither is UNKNOWN."""
+async def test_r007_an_unknown_provider_outcome_keeps_the_hold_as_exposure_and_is_never_settled_at_the_reserve(rig: Rig) -> None:
+    """R007/R008. An uncertain provider outcome (outcome_unknown) is exposure with a reconciliation obligation, not a charge: the content is withheld and the hold stays
+    RESERVED at 540 (the Billing hold reconciler moves it to UNKNOWN after its expiry); nothing is settled at the reserve and nothing is released."""
     handler = ReplyHandler(None, status="FAILED", code="outcome_unknown")
     with pytest.raises(TimeoutError):
         await _thread(
             rig.model(540, handler, "skill_trial_planner@1").propose, {"relationshipId": rig.rel_s, "runId": "r5", "stepIndex": 0}
         )
     assert await _thread(rig.model(540, handler).read_words, rig.rel_s, "reader:a5", "words") is None
-    assert await rig.holds() == [("SETTLED", 540, 540), ("SETTLED", 540, 540)]
+    assert await rig.holds() == [("RESERVED", 540, None), ("RESERVED", 540, None)]
     assert await rig.available() == 20000 - 1080
 
 
-async def test_a5_a_call_that_reports_no_tokens_is_charged_the_whole_reserve_and_a_binding_conflict_keeps_the_hold(
+async def test_r008_a_call_that_reports_no_tokens_is_not_final_consumption_and_a_binding_conflict_keeps_the_hold(
     rig: Rig,
 ) -> None:
-    """A5. PREDICTION: tokens absent and no costRupees -> measured stays False and the reserve is the charge; binding_conflict keeps the hold RESERVED (deliberately) and
-    logs a warning. AIR returns no costRupees, so the only priced path is tokens.
-    ACTUAL: CONFIRMED: SETTLED 540 for a content-returning call without token counts; RESERVED 540 held after the conflict (documented: no automatic recovery releases it)."""
+    """R008. Content without reported usage is not priced at the reserve: the hold stays as exposure. binding_conflict keeps its hold as before. AIR returns no costRupees,
+    so the only priced path is tokens at the approved rate."""
     assert await _thread(rig.model(540, ReplyHandler(None)).read_words, rig.rel_s, "reader:a5b", "words") == CONTENT
     conflict = ReplyHandler(None, status="REFUSED", code="binding_conflict")
     assert await _thread(rig.model(540, conflict).read_words, rig.rel_s, "reader:a5c", "words") is None
-    assert await rig.holds() == [("SETTLED", 540, 540), ("RESERVED", 540, None)]
+    assert await rig.holds() == [("RESERVED", 540, None), ("RESERVED", 540, None)]
     ai_runtime = "".join(path.read_text(encoding="utf-8") for path in (SRC / "ai-runtime").glob("*.py"))
     assert "costRupees" not in ai_runtime
 
@@ -609,18 +609,101 @@ def _python_sources() -> list[Path]:
     return [path for path in sorted(SRC.rglob("*.py")) if not {"proto", "node_modules"} & set(path.parts)]
 
 
-def test_d3_nothing_in_src_marks_a_wallet_hold_unknown_or_releases_one_on_expiry() -> None:
-    """D3. PREDICTION: `WalletLedger.mark_unknown` has no non-test caller in src; no code selects wallet_reservations.expires_at to release holds; the only writers of a
-    wallet reservation's state are the ledger's `_resolve` (settle/release) and `mark_unknown` itself.
-    ACTUAL: CONFIRMED by scan. The single mention of mark_unknown is its definition; the only readers of `expires_at` on wallet_reservations are the ledger's own INSERT and
-    trial/reservation_proof.py (a read); the allowance ReservationSweeper acts on business.offering_component_reservations (a different table)."""
-    mentions = [
-        (str(path.relative_to(ROOT)), number)
-        for path in _python_sources()
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if "mark_unknown" in line
-    ]
-    assert mentions == [("src/billing-engine/wallet/ledger.py", 618)]
+async def _apply_obligation_table(rig: Rig) -> None:
+    """The wc236 init file, minus its role switches (the throwaway database is owned by a superuser)."""
+    source = (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-wallet-reconciliation-obligations.sql").read_text(
+        encoding="utf-8"
+    )
+    body = "\n".join(line for line in source.splitlines() if not line.startswith("--"))
+    for statement in body.split(";"):
+        statement = statement.strip()
+        if statement and not statement.upper().startswith(("SET LOCAL", "RESET ROLE", "GRANT")):
+            async with rig.factory() as session, session.begin():
+                await session.execute(text(statement))
+
+
+async def test_r007_an_expired_hold_becomes_unknown_with_an_obligation_and_is_resolved_by_its_original_reservation(
+    rig: Rig,
+) -> None:
+    """R007. The flag-gated reconciler moves a RESERVED hold past its expiry to UNKNOWN (it still reduces availability) with one obligation keyed by the reservation; a
+    settle by the same reservation identity resolves both and is idempotent; the report keeps exposure (held) apart from consumption (settled)."""
+    await _apply_obligation_table(rig)
+    reservation = await _thread(rig.port.reserve, rig.rel_s, "reader:r007", 540)
+    assert not isinstance(reservation, CapReached)
+    reservation_id = UUID(reservation.reservation_id)
+    later = datetime.now(timezone.utc) + timedelta(hours=2)
+    off = BE.hold_reconciliation.WalletHoldReconciler(rig.factory, SimpleNamespace(), lambda: later)
+    assert await off.run() == 0 and await rig.holds() == [("RESERVED", 540, None)]
+    on = BE.hold_reconciliation.WalletHoldReconciler(
+        rig.factory,
+        SimpleNamespace(WALLET_HOLD_RECONCILIATION_ENABLED=True, WALLET_HOLD_RECONCILIATION_GRACE_MINUTES=15),
+        lambda: later,
+    )
+    assert (
+        await on.run() >= 1 and await on.run() == 0
+    )  # the reconciler is global: holds left by earlier tests in the same database are resolved too
+    assert await rig.holds() == [("UNKNOWN", 540, None)] and await rig.available() == 19460
+    async with rig.factory() as session:
+        account = (await BE.ledger.WalletLedger(session).find_account(rig.tenant, "TRIAL", relationship_id=rig.rel)).account_id
+    report = await on.exposure_report(rig.tenant, account)
+    assert (report["heldUnknownPaise"], report["consumedSettledPaise"], report["openObligations"]) == (
+        540,
+        0,
+        [str(reservation_id)],
+    )
+    # time alone, however long, neither settles nor releases: the hold stays UNKNOWN and the obligation stays open
+    much_later = later + timedelta(days=30)
+    forever = BE.hold_reconciliation.WalletHoldReconciler(
+        rig.factory,
+        SimpleNamespace(WALLET_HOLD_RECONCILIATION_ENABLED=True, WALLET_HOLD_RECONCILIATION_GRACE_MINUTES=1),
+        lambda: much_later,
+    )
+    assert await forever.run() == 0 and await forever.run() == 0
+    assert await rig.holds() == [("UNKNOWN", 540, None)]
+    assert (await on.exposure_report(rig.tenant, account))["openObligations"] == [str(reservation_id)]
+    # evidence of the wrong kind, a nil id or an empty reference is refused before any ledger write
+    Evidence = BE.hold_reconciliation.OutcomeEvidence
+    for refused in (
+        lambda: on.settle(rig.tenant, reservation_id, 9, Evidence("NON_DISPATCH", uuid4(), "x")),
+        lambda: on.release(rig.tenant, reservation_id, Evidence("USAGE", uuid4(), "x")),
+        lambda: on.settle(rig.tenant, reservation_id, 9, Evidence("USAGE", UUID(int=0), "x")),
+        lambda: on.release(rig.tenant, reservation_id, Evidence("NON_DISPATCH", uuid4(), " ")),
+    ):
+        with pytest.raises(BE.entity_models.WalletError) as error:
+            await refused()
+        assert error.value.code == "WALLET_OUTCOME_EVIDENCE_REQUIRED"
+    assert await rig.holds() == [("UNKNOWN", 540, None)]
+    evidence = Evidence("USAGE", uuid4(), "provider-usage:turn-r007")
+    assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"
+    assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"
+    async with rig.factory() as session:
+        recorded = (
+            await session.execute(
+                text(
+                    "SELECT resolution, evidence_kind, evidence_id::text FROM business.wallet_reconciliation_obligations WHERE reservation_id = :r"
+                ),
+                {"r": str(reservation_id)},
+            )
+        ).one()
+    assert tuple(recorded) == ("SETTLED", "USAGE", str(evidence.evidence_id))
+    report = await on.exposure_report(rig.tenant, account)
+    assert (report["exposurePaise"], report["consumedSettledPaise"], report["openObligations"]) == (0, 9, [])
+    assert await rig.available() == 20000 - 9
+
+
+def test_r007_a_wallet_hold_is_marked_unknown_only_by_the_reconciler_and_nothing_releases_one_on_expiry() -> None:
+    """R007. `mark_unknown` is defined by the ledger and called only by the flag-gated WalletHoldReconciler; the only writers of a wallet reservation's state remain the
+    ledger's settle/release/mark_unknown; the readers of `expires_at` on wallet_reservations are the proof route (a read), the ledger's own INSERT and the reconciler, which
+    moves a due hold to UNKNOWN with an obligation and releases nothing."""
+    mentions = sorted(
+        {
+            str(path.relative_to(ROOT))
+            for path in _python_sources()
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if "mark_unknown" in line
+        }
+    )
+    assert mentions == ["src/billing-engine/wallet/hold_reconciliation.py", "src/billing-engine/wallet/ledger.py"]
     assert not list(SRC.rglob("*.cs")) or not any(
         "mark_unknown" in path.read_text(encoding="utf-8", errors="ignore") for path in SRC.rglob("*.cs")
     )
@@ -649,6 +732,7 @@ def test_d3_nothing_in_src_marks_a_wallet_hold_unknown_or_releases_one_on_expiry
     )
     assert [reader.split(":")[0] for reader in readers] == [
         "src/billing-engine/trial/reservation_proof.py",
+        "src/billing-engine/wallet/hold_reconciliation.py",
         "src/billing-engine/wallet/ledger.py",
     ]
     assert "offering_component_reservations" in (BILLING / "meter" / "reservation_sweeper.py").read_text(encoding="utf-8")
@@ -747,28 +831,28 @@ async def test_d4_a_spend_event_is_logged_before_the_transaction_commits_so_a_ro
 
 
 PAIRS = [
-    (1, 1, 1, 2),
-    (400, 60, 3, 4),
-    (1000, 100, 5, 6),
+    (1, 1, 2, 2),
+    (400, 60, 4, 4),
+    (1000, 100, 6, 6),
     (1500, 100, 7, 7),
-    (2000, 150, 9, 10),
+    (2000, 150, 10, 10),
     (3000, 200, 13, 13),
-    (8192, 2048, 65, 66),
+    (8192, 2048, 66, 66),
     (0, 100, 3, 3),
     (1000, 0, 3, 3),
 ]
 
 
 @pytest.mark.parametrize(("tokens_in", "tokens_out", "pr_paise", "bp_paise"), PAIRS)
-def test_d1_pr_prices_the_sum_and_the_business_platform_ceils_each_component_so_bp_is_never_lower_and_at_most_one_paise_higher(
+def test_r008_pr_and_the_business_platform_price_the_same_tokens_identically_from_one_rate_artifact(
     monkeypatch: pytest.MonkeyPatch, tokens_in: int, tokens_out: int, pr_paise: int, bp_paise: int
 ) -> None:
-    """D1. PREDICTION: at 2600/21200 paise per million PR's paise_from_tokens (ceil of the sum) is at most 1 paise below the BP Cost (ceil of each component).
-    ACTUAL: CONFIRMED for every pair: PR value is the fixed column, BP value is asserted identically in the .NET Wc236DiagSettlementTests (same table); the difference is 0 or 1.
-    Consequence: a settle at PR's amount can be 1 paise under BP's evidence ceiling, never over. The full-size call (8192/2048) is 65/66 paise; the 540 reserve is 8x the
-    largest call the binding can cost. AIR returns no costRupees (asserted in the A5 test), so every PR price is token-derived."""
+    """R008. One pricing basis: the approved artifact rounds each component up (CEIL_COMPONENT_PER_MILLION), in PR as in the Business Platform. The same token pair
+    is the same paise (the .NET Wc236DiagSettlementTests holds the same table). A missing rate raises RateUnavailable (asserted below), never an upper-bound charge."""
     for name, value in MODEL_RATES.items():
         monkeypatch.setenv(name, value)
-    assert paise_from_tokens(tokens_in, tokens_out) == pr_paise
-    assert bp_paise - pr_paise in (0, 1)
+    assert paise_from_tokens(tokens_in, tokens_out) == pr_paise == bp_paise
     assert -(-(tokens_in * 2600) // 1_000_000) + -(-(tokens_out * 21200) // 1_000_000) == bp_paise
+    monkeypatch.delenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    with pytest.raises(RateUnavailable):
+        paise_from_tokens(tokens_in, tokens_out)

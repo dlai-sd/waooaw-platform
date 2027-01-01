@@ -62,6 +62,8 @@ class TrialSpendRemainingRequest(_Strict):
 
 class TrialSpendProofRequest(_Strict):
     reservation_id: uuid.UUID = Field(alias="reservationId")
+    # WC236-R002: a hire's advice-only profiling pass rests on the per-hire SETUP_GRANT account; absent, the trial's (the body a trial sends is unchanged).
+    account_class: Literal["SETUP_GRANT"] | None = Field(default=None, alias="accountClass")
 
 
 def _enabled() -> Settings:
@@ -80,11 +82,13 @@ def _tenant(request: Request, route: str, operation: str, relationship_id: uuid.
             route,
             operation,
             payload,
-            lambda ctx: ctx.relationship_id == str(relationship_id)
-            and bool(ctx.tenant_id)
-            and bool(ctx.actor_subject)
-            and ctx.correlation_id == correlation_id
-            and ctx.idempotency_key == key,
+            lambda ctx: (
+                ctx.relationship_id == str(relationship_id)
+                and bool(ctx.tenant_id)
+                and bool(ctx.actor_subject)
+                and ctx.correlation_id == correlation_id
+                and ctx.idempotency_key == key
+            ),
         )
         return uuid.UUID(context.tenant_id)
     except ServiceAuthError as error:
@@ -167,7 +171,9 @@ async def trial_spend_proof(
         idempotency_key,
     )
     async with get_session_factory()() as session:
-        proof = await reservation_proof(session, tenant, relationship_id, body.reservation_id)
+        proof = await reservation_proof(
+            session, tenant, relationship_id, body.reservation_id, account_class=body.account_class or "TRIAL"
+        )
     if proof is None:
         raise HTTPException(status_code=404, detail={"code": "TRIAL_RESERVATION_NOT_FOUND"})
     return proof

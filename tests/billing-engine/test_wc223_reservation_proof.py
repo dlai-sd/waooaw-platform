@@ -113,14 +113,14 @@ def route(wallet_db, monkeypatch):
 
     monkeypatch.setattr(spend_routes, "_verify", verified)
     monkeypatch.setattr(spend_routes, "get_session_factory", lambda: wallet_db)
-    monkeypatch.setattr(
-        spend_routes, "Settings", lambda: ON if state.enabled else SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=False)
-    )
+    monkeypatch.setattr(spend_routes, "Settings", lambda: ON if state.enabled else SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=False))
     return state
 
 
 def _request():
-    return SimpleNamespace(headers={"X-Correlation-ID": "corr-1"}, method="POST", scope={}, app=SimpleNamespace(state=SimpleNamespace()))
+    return SimpleNamespace(
+        headers={"X-Correlation-ID": "corr-1"}, method="POST", scope={}, app=SimpleNamespace(state=SimpleNamespace())
+    )
 
 
 async def _ask(route, relationship, reservation):
@@ -176,3 +176,25 @@ async def test_the_route_does_not_exist_until_the_spend_cap_is_on_and_refuses_an
 def test_no_shared_token_route_for_the_proof_remains():
     assert not hasattr(trial_router, "get_reservation_proof")
     assert all(getattr(route_, "path", "") != "/trial/reservation-proof" for route_ in trial_router.router.routes)
+
+
+def test_the_proof_request_names_the_setup_grant_only_when_a_hire_pass_asks():
+    """WC236-R002: a trial's body is unchanged (so its signed digest is); a hire's names the SETUP_GRANT account; no other account class is accepted."""
+    reservation = str(uuid.uuid4())
+    plain = spend_routes.TrialSpendProofRequest.model_validate({"reservationId": reservation})
+    hire = spend_routes.TrialSpendProofRequest.model_validate({"reservationId": reservation, "accountClass": "SETUP_GRANT"})
+    assert plain.model_dump(by_alias=True, mode="json", exclude_none=True) == {"reservationId": reservation}
+    assert hire.model_dump(by_alias=True, mode="json", exclude_none=True) == {
+        "accountClass": "SETUP_GRANT",
+        "reservationId": reservation,
+    }
+    with pytest.raises(ValueError):
+        spend_routes.TrialSpendProofRequest.model_validate({"reservationId": reservation, "accountClass": "ACQUISITION"})
+
+
+async def test_a_trial_reservation_is_not_a_setup_grant_proof_and_an_unknown_account_class_finds_nothing(wallet_db):
+    async with wallet_db() as session, session.begin():
+        reservation = await _reserved(session)
+        assert await reservation_proof(session, TENANT, RELATIONSHIP, reservation, account_class="SETUP_GRANT") is None
+        assert await reservation_proof(session, TENANT, RELATIONSHIP, reservation, account_class="ACQUISITION") is None
+        assert (await reservation_proof(session, TENANT, RELATIONSHIP, reservation))["held"] is True

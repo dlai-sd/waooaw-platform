@@ -79,11 +79,43 @@ public sealed class TrialRetentionService(
     TrialFunnelService funnel,
     IOptions<TrialEndOptions> options,
     TimeProvider clock,
-    ILogger<TrialRetentionService> logger
+    ILogger<TrialRetentionService> logger,
+    IConfiguration? configuration = null
 )
 {
     public const string PurgeRequester = "trial-retention-purge";
+
+    /// <summary>
+    /// True erases the trial scope of a CONVERTED trial when its retention ends and its carry-over finished. Off by default: the hire reads carried lessons and
+    /// previews from the trial's own record, so the trial is kept (state HIRED) until the Founder decides how long a converted trial's record is kept.
+    /// </summary>
+    public const string PurgeConvertedKey = "TrialEndHire:PurgeConvertedTrial";
     private const int BatchSize = 50;
+
+    /// <summary>
+    /// Marks a trial the customer hired, at the moment it is closed. It has an end date like any trial, so the retention job decides it; once per trial.
+    /// No "ended without a hire" event is raised.
+    /// </summary>
+    public async Task<TrialRetentionMark> MarkConvertedAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        Guid trialId,
+        DateTimeOffset convertedAt,
+        CancellationToken cancellationToken
+    )
+    {
+        var mark = new TrialRetentionMark(
+            tenantId,
+            trialRelationshipId,
+            trialId,
+            convertedAt,
+            convertedAt.AddDays(Math.Max(1, options.Value.RetentionDays)),
+            TrialRetentionStates.Retained,
+            null
+        );
+        await store.MarkAsync(mark, cancellationToken);
+        return await store.GetAsync(tenantId, trialRelationshipId, cancellationToken) ?? mark;
+    }
 
     /// <summary>Marks a trial that ended without a hire. Once per trial; a repeat changes nothing.</summary>
     public async Task<TrialRetentionMark> MarkEndedAsync(
@@ -121,19 +153,31 @@ public sealed class TrialRetentionService(
         {
             try
             {
-                if (
-                    await links.ByTrialAsync(mark.TenantId, mark.TrialId, cancellationToken)
-                    is not null
-                )
+                var link = await links.ByTrialAsync(mark.TenantId, mark.TrialId, cancellationToken);
+                if (link is not null)
                 {
-                    await store.SetStateAsync(
-                        mark.TenantId,
-                        mark.TrialRelationshipId,
-                        TrialRetentionStates.Hired,
-                        clock.GetUtcNow(),
-                        cancellationToken
-                    );
-                    continue;
+                    // A trial hired after it ended (the customer returned) is kept. A converted trial waits for its carry-over to finish; once it has, it is
+                    // kept for the hire or, when the Founder's setting says so, erased like any trial.
+                    var erase =
+                        link.LinkKind == TrialHireLinkKinds.Conversion
+                        && link.CarryCompletedAt is not null
+                        && TrialEndHireSwitches.On(configuration, PurgeConvertedKey);
+                    if (
+                        link.LinkKind == TrialHireLinkKinds.Conversion
+                        && link.CarryCompletedAt is null
+                    )
+                        continue;
+                    if (!erase)
+                    {
+                        await store.SetStateAsync(
+                            mark.TenantId,
+                            mark.TrialRelationshipId,
+                            TrialRetentionStates.Hired,
+                            clock.GetUtcNow(),
+                            cancellationToken
+                        );
+                        continue;
+                    }
                 }
                 await erasure.EraseAsync(
                     mark.TenantId,

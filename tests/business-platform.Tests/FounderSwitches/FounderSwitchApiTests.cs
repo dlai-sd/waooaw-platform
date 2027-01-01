@@ -712,4 +712,60 @@ public sealed class FounderSwitchApiTests
             .ToArray();
         Assert.Equal(["DELETE", "GET", "PUT"], verbs);
     }
+
+    [Fact]
+    public async Task wc236_r009_b4_an_override_of_the_model_pass_is_the_effective_value_and_the_environment_value_is_labelled_superseded()
+    {
+        var rig = new SwitchRig(
+            settings: new Dictionary<string, string?>
+            {
+                ["TrialPlanner:Enabled"] = "true",
+                ["TrialModelPass:Enabled"] = "true",
+            }
+        );
+        await rig.Store.ApplyAsync(
+            Guid.NewGuid(),
+            "trial_model_pass_enabled",
+            "false",
+            "stop the pass",
+            "founder-1",
+            false,
+            SwitchRig.Now,
+            default
+        );
+
+        var body = SwitchRig.BodyOf(await rig.Founder().ListAsync(default));
+        var pass = Item(body, "trial_model_pass_enabled");
+        var planner = Item(body, "trial_planner_enabled");
+
+        Assert.Equal("false", pass.GetProperty("effectiveValue").GetString());
+        Assert.Equal("founder_override", pass.GetProperty("effectiveSource").GetString());
+        Assert.Equal("true", pass.GetProperty("baseValue").GetString());
+        Assert.Equal("superseded", pass.GetProperty("staticValueStatus").GetString());
+        Assert.True(pass.GetProperty("conflict").GetBoolean());
+        Assert.False(pass.GetProperty("invalid").GetBoolean());
+        Assert.Contains("superseded", pass.GetProperty("note").GetString());
+        Assert.Contains(
+            "pr",
+            pass.GetProperty("consumers").EnumerateArray().Select(c => c.GetString())
+        );
+        Assert.Equal("environment", planner.GetProperty("effectiveSource").GetString());
+        Assert.Equal("in_force", planner.GetProperty("staticValueStatus").GetString());
+        Assert.False(planner.GetProperty("conflict").GetBoolean());
+        Assert.StartsWith("sha256:", body.GetProperty("catalogueDigest").GetString());
+        Assert.Contains("Founder override", body.GetProperty("precedence").GetString());
+    }
+
+    [Fact]
+    public async Task wc236_r009_an_unset_switch_reads_the_default_source()
+    {
+        var rig = new SwitchRig();
+
+        var body = SwitchRig.BodyOf(await rig.Founder().ListAsync(default));
+        var untouched = Item(body, "trial_spend_enabled");
+
+        Assert.Equal("default", untouched.GetProperty("effectiveSource").GetString());
+        Assert.Equal("false", untouched.GetProperty("effectiveValue").GetString());
+        Assert.False(untouched.GetProperty("invalid").GetBoolean());
+    }
 }

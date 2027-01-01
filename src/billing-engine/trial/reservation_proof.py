@@ -26,17 +26,25 @@ async def reservation_proof(
     relationship_id: uuid.UUID,
     reservation_id: uuid.UUID,
     now: datetime | None = None,
+    account_class: str = "TRIAL",
 ) -> dict[str, object] | None:
-    """None when no such reservation exists on this relationship's TRIAL account; otherwise its state and what it holds."""
+    """None when no such reservation exists on this relationship's TRIAL (or, for a hire's pass, SETUP_GRANT) account; otherwise its state and what it holds."""
+    if account_class not in ("TRIAL", "SETUP_GRANT"):
+        return None
     row = (
         await session.execute(
             text(
                 "SELECT r.state, r.reserved_paise, r.expires_at FROM business.wallet_reservations r "
                 "JOIN business.wallet_accounts a ON a.tenant_id = r.tenant_id AND a.account_id = r.account_id "
                 "WHERE r.tenant_id = :tenant AND r.reservation_id = :reservation "
-                "AND a.account_class = 'TRIAL' AND a.relationship_id = :relationship"
+                "AND a.account_class = :account_class AND a.relationship_id = :relationship"
             ),
-            {"tenant": str(tenant_id), "reservation": str(reservation_id), "relationship": str(relationship_id)},
+            {
+                "tenant": str(tenant_id),
+                "reservation": str(reservation_id),
+                "relationship": str(relationship_id),
+                "account_class": account_class,
+            },
         )
     ).one_or_none()
     if row is None:
@@ -50,5 +58,7 @@ async def reservation_proof(
         "state": state,
         "held": held,
         "heldPaise": reserved if held else 0,
+        # Exposure is what the ledger still counts against the lot: an expired or unknown hold is still exposure until it is settled or released.
+        "exposurePaise": reserved if state in ("RESERVED", "UNKNOWN") else 0,
         "expiresAt": expires_at.isoformat(),
     }

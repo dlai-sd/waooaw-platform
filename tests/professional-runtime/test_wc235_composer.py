@@ -212,7 +212,7 @@ def test_conversation_generation_reports_no_cost_so_the_call_is_priced_from_its_
     monkeypatch,
 ) -> None:
     # PRICING: AI Runtime's conversation result carries no costRupees, so the tool outcome reads 0.0 and the settlement falls to the token
-    # price. The composer's real call (1,935 in, 70 out) at the configured Demo rates is 6.5 paise, rounded up to 7 (matches the live measure).
+    # price. The composer's real call (1,935 in, 70 out) at the configured Demo rates is 5.03 + 1.48 paise, each component rounded up: 6 + 2 = 8.
     tokens_only = SimpleNamespace(
         status="OK", data={"text": "{}", "tokens": {"input": 1935, "output": 70}}, error_code=None, cost_rupees=0.0
     )
@@ -220,23 +220,21 @@ def test_conversation_generation_reports_no_cost_so_the_call_is_priced_from_its_
     monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "21200")
     spend, model = _spend_and_model(tokens_only)
     _call(model)
-    assert list(spend.settled.values()) == [7]
-    # With no rate configured the price is the rates file's upper bound (92 paise for the same tokens), capped at the reserve: safe, never zero
+    assert list(spend.settled.values()) == [8]
+    # WC236-R008: with no approved rate the call is not priced at an upper bound; the hold stays as exposure to reconcile and nothing is settled
     monkeypatch.delenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION")
     monkeypatch.delenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
     spend, model = _spend_and_model(tokens_only)
     _call(model)
-    assert list(spend.settled.values()) == [70]
+    assert spend.settled == {} and spend.releases == 0
 
 
-def test_an_uncertain_outcome_keeps_the_reserve_as_a_conservative_upper_bound_and_never_settles_zero() -> None:
-    # LIMITATION, not final accounting: an unknown provider outcome settles the whole reserve because nothing measured it. That is the
-    # existing conservative fallback (an upper bound, not confirmed consumption); reconciling the real amount needs the ledger lifecycle
-    # evidence and the provider's own billing, as the incident record states.
+def test_an_uncertain_outcome_keeps_the_hold_as_exposure_and_is_never_settled_at_the_reserve() -> None:
+    # WC236-R008: unknown usage is not final consumption. The hold stays for reconciliation by its original reservation; it is neither charged nor released.
     for code in ("outcome_unknown", "model_unavailable"):
         spend, model = _spend_and_model(SimpleNamespace(status="FAILED", data={}, error_code=code, cost_rupees=0.0))
         _call(model)
-        assert list(spend.settled.values()) == [70]
+        assert spend.settled == {} and spend.releases == 0
 
 
 def test_a_conflict_with_no_earlier_dispatch_keeps_the_hold_and_settles_nothing() -> None:

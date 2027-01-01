@@ -1,7 +1,7 @@
-// Architecture-Asset: as-implemented-reference-architecture.md#12.3 | finding F9 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
-// WC-236 diagnostic batch 3 (Business Platform): "a trial customer hires the professional after completing profiling". CHARACTERISATION tests.
-// Each test asserts the ACTUAL behaviour of the UNCHANGED code and records the PREDICTION (reference architecture section 12.3) and the INVARIANT
-// it relates to. Select with: dotnet test --filter "FullyQualifiedName~Wc236DiagConversion".
+// Architecture-Asset: as-implemented-reference-architecture.md#12.3 | finding F9 | story S2 | desired behaviour (WC236-R005): converted from the batch 3 characterisation; the tests that still carry a PREDICTION note characterise behaviour R005 keeps
+// WC-236 batch 3 (Business Platform): "a trial customer hires the professional after completing profiling". Tests named R005_ assert the desired behaviour; the
+// others characterise carry-over content that the contract keeps (what is copied and how).
+// Select with: dotnet test --filter "FullyQualifiedName~Wc236DiagConversion".
 //
 // Interpretation rules applied: a link row is not memory consumed by the professional; stored understanding is not consumed understanding; a hire
 // relationship existing is not the hired professional being able to act. Each test records what the customer experiences, what is lost or re-asked.
@@ -100,6 +100,7 @@ public sealed class Wc236DiagConversionFixture : IAsyncLifetime
             {
                 "99zzzzzzzz-wc213-03-context-facts.sql",
                 "99zzzzzzzz-wc220-03-bp-trial-end-hire.sql",
+                "99zzzzzzzz-wc236-10-trial-conversion-identity.sql",
             }
         )
             await ExecuteAsync(
@@ -257,10 +258,9 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
                 TenantId = tenant,
                 RelationshipId = relationship,
                 ParticipantId = participant,
-                Role =
-                    trialId is null
-                        ? RelationshipParticipantRole.Employer
-                        : RelationshipParticipantRole.Evaluator,
+                Role = trialId is null
+                    ? RelationshipParticipantRole.Employer
+                    : RelationshipParticipantRole.Evaluator,
                 BoundEvidenceId = Guid.NewGuid(),
             }
         );
@@ -354,7 +354,10 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
         await context.SaveChangesAsync();
     }
 
-    protected async Task<List<object?[]>> RowsAsync(string sql, params (string Name, object Value)[] args)
+    protected async Task<List<object?[]>> RowsAsync(
+        string sql,
+        params (string Name, object Value)[] args
+    )
     {
         await using var connection = new NpgsqlConnection(Db.ConnectionFor());
         await connection.OpenAsync();
@@ -410,7 +413,15 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
         );
         await store.AddLessonAsync(
             scope,
-            new LessonRecord($"ls_{name}", "SKILL_ONE", $"line {name}", null, null, $"rc_{name}", at),
+            new LessonRecord(
+                $"ls_{name}",
+                "SKILL_ONE",
+                $"line {name}",
+                null,
+                null,
+                $"rc_{name}",
+                at
+            ),
             default
         );
     }
@@ -456,15 +467,81 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
             trialExpiresAt ?? Now.AddDays(5)
         );
         // SAID: the owner's own words, old or new. OBSERVED fresh and stale (30-day rule). Google-derived. A statement the owner later retracted.
-        await AppendAsync(tenant, trialRelationship, Fact("business.name", "SAID", new { text = "Sharma Dental" }, "msg:1", Now.AddDays(-5)));
-        await AppendAsync(tenant, trialRelationship, Fact("business.location", "SAID", new { text = "Baner, Pune" }, "msg:2", Now.AddDays(-400)));
-        await AppendAsync(tenant, trialRelationship, Fact("site.hours", "OBSERVED", new { text = "9 to 6" }, "obs:hours", Now.AddDays(-10), sourceRef: "observation:abc"));
-        await AppendAsync(tenant, trialRelationship, Fact("site.services", "OBSERVED", new { text = "scaling" }, "obs:services", Now.AddDays(-45)));
-        await AppendAsync(tenant, trialRelationship, Fact("google.rating", "OBSERVED", new { text = "4.6" }, "obs:rating", Now.AddDays(-2), google: true, retentionDays: 30, expiresAt: Now.AddDays(20)));
-        await AppendAsync(tenant, trialRelationship, Fact("owner.nickname", "SAID", new { text = "Bob" }, "msg:3", Now.AddDays(-20)));
-        await AppendAsync(tenant, trialRelationship, Fact("owner.nickname", "SAID", new { retracted = true }, "msg:4", Now.AddDays(-19)));
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact("business.name", "SAID", new { text = "Sharma Dental" }, "msg:1", Now.AddDays(-5))
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact(
+                "business.location",
+                "SAID",
+                new { text = "Baner, Pune" },
+                "msg:2",
+                Now.AddDays(-400)
+            )
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact(
+                "site.hours",
+                "OBSERVED",
+                new { text = "9 to 6" },
+                "obs:hours",
+                Now.AddDays(-10),
+                sourceRef: "observation:abc"
+            )
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact(
+                "site.services",
+                "OBSERVED",
+                new { text = "scaling" },
+                "obs:services",
+                Now.AddDays(-45)
+            )
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact(
+                "google.rating",
+                "OBSERVED",
+                new { text = "4.6" },
+                "obs:rating",
+                Now.AddDays(-2),
+                google: true,
+                retentionDays: 30,
+                expiresAt: Now.AddDays(20)
+            )
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact("owner.nickname", "SAID", new { text = "Bob" }, "msg:3", Now.AddDays(-20))
+        );
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact("owner.nickname", "SAID", new { retracted = true }, "msg:4", Now.AddDays(-19))
+        );
         for (var i = 0; i < extraFacts; i++)
-            await AppendAsync(tenant, trialRelationship, Fact($"extra.fact_{i:D3}", "SAID", new { text = "x" + i }, $"msg:x{i}", Now.AddDays(-2)));
+            await AppendAsync(
+                tenant,
+                trialRelationship,
+                Fact(
+                    $"extra.fact_{i:D3}",
+                    "SAID",
+                    new { text = "x" + i },
+                    $"msg:x{i}",
+                    Now.AddDays(-2)
+                )
+            );
         await DeclareAsync(
             tenant,
             trialRelationship,
@@ -474,7 +551,12 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
                 ("PLAN", "out_plan", Now.AddDays(-3), null),
                 ("WEBSITE_PREVIEW", "out_wp", Now.AddDays(-3), null),
                 ("MARKET_SNAPSHOT", "out_snap", Now.AddDays(-3), null),
-                ("PUZZLE", "out_puzzle", Now.AddDays(-2), """{"business_name":{"state":"CONFIRMED","value":"Sharma Dental"}}"""),
+                (
+                    "PUZZLE",
+                    "out_puzzle",
+                    Now.AddDays(-2),
+                    """{"business_name":{"state":"CONFIRMED","value":"Sharma Dental"}}"""
+                ),
                 ("PROFILE", "out_profile", Now.AddDays(-2), null),
                 ("GOALS", "out_goals", Now.AddDays(-1), null),
             ]
@@ -485,11 +567,21 @@ public abstract class Wc236ConvBase(Wc236DiagConversionFixture db)
         return new TrialPicture(tenant, trialRelationship, trialId, conversation, ledger);
     }
 
-    internal async Task<(Path Path, FromTrialCheck Check)> CheckAsync(TrialPicture trial, InMemoryLedgerStore? ledger = null, IContextFactStore? facts = null)
+    internal async Task<(Path Path, FromTrialCheck Check)> CheckAsync(
+        TrialPicture trial,
+        InMemoryLedgerStore? ledger = null,
+        IContextFactStore? facts = null
+    )
     {
         var path = BuildPath(facts, ledger ?? trial.Ledger);
         path.Billing.Status = Kits.Kit.Status(trial.TrialId, "ACTIVE", Now.AddDays(5), 5);
-        var check = await path.Link.ValidateAsync(trial.Tenant, trial.TrialId, ProfessionalType, "1.0.0", default);
+        var check = await path.Link.ValidateAsync(
+            trial.Tenant,
+            trial.TrialId,
+            ProfessionalType,
+            "1.0.0",
+            default
+        );
         Assert.True(check.Ok, check.Code);
         return (path, check);
     }
@@ -525,19 +617,41 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
             ("r", hire)
         );
         Assert.Equal(
-            ["business.location", "business.name", "owner.nickname", "owner.nickname", "site.hours"],
+            [
+                "business.location",
+                "business.name",
+                "owner.nickname",
+                "owner.nickname",
+                "site.hours",
+            ],
             rows.Select(row => (string)row[0]!).ToArray()
         );
         // Provenance is kept, but the writer becomes PLATFORM even for words the owner said in chat (the original OWNER_CHAT writer is lost).
         Assert.All(rows, row => Assert.Equal("PLATFORM", row[2]));
-        Assert.Equal(["SAID", "SAID", "SAID", "SAID", "OBSERVED"], rows.Select(row => (string)row[1]!).ToArray());
-        Assert.Equal(["msg:2", "msg:1", "msg:3", "msg:4", "obs:hours"], rows.Select(row => (string)row[3]!).ToArray());
+        Assert.Equal(
+            ["SAID", "SAID", "SAID", "SAID", "OBSERVED"],
+            rows.Select(row => (string)row[1]!).ToArray()
+        );
+        Assert.Equal(
+            ["msg:2", "msg:1", "msg:3", "msg:4", "obs:hours"],
+            rows.Select(row => (string)row[3]!).ToArray()
+        );
         // The observation date is the trial's own date: a fact copied on day 25 of its 30 is not refreshed, and a 400-day-old SAID fact is carried as it was.
         Assert.Equal(Now.AddDays(-400).UtcDateTime, (DateTime)rows[0][4]!);
         Assert.All(rows, row => Assert.False((bool)row[5]!));
         // source_ref is not persisted: there is no such column, so the trial's own fact also reads back with its evidence ref as its source.
-        Assert.Equal(0, await CountAsync("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'business' AND table_name = 'context_facts' AND column_name = 'source_ref'"));
-        var trialFacts = await path.Facts.ListAsync(trial.Tenant, trial.TrialRelationship, Now, default);
+        Assert.Equal(
+            0,
+            await CountAsync(
+                "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'business' AND table_name = 'context_facts' AND column_name = 'source_ref'"
+            )
+        );
+        var trialFacts = await path.Facts.ListAsync(
+            trial.Tenant,
+            trial.TrialRelationship,
+            Now,
+            default
+        );
         Assert.Equal("obs:hours", trialFacts.Single(fact => fact.Key == "site.hours").Source);
 
         // References only, never copies.
@@ -555,11 +669,19 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
                 ("PREVIEW", "out_plan"),
                 ("PREVIEW", "out_wp"),
             ],
-            carried.OrderBy(item => item.Kind, StringComparer.Ordinal).ThenBy(item => item.SourceRef, StringComparer.Ordinal).ToArray()
+            carried
+                .OrderBy(item => item.Kind, StringComparer.Ordinal)
+                .ThenBy(item => item.SourceRef, StringComparer.Ordinal)
+                .ToArray()
         );
         // PUZZLE, PROFILE, GOALS and the market snapshot are not carried: the PUZZLE piece states stay in the trial conversation.
-        Assert.DoesNotContain(carried, item => item.SourceRef is "out_puzzle" or "out_profile" or "out_goals" or "out_snap");
+        Assert.DoesNotContain(
+            carried,
+            item => item.SourceRef is "out_puzzle" or "out_profile" or "out_goals" or "out_snap"
+        );
         Assert.Contains("carry_over_done", path.Funnel.Items.Select(item => item.Name));
+        // The carry-over is recorded as finished, so nothing is left for a retry.
+        Assert.False(await path.Link.CarryPendingAsync(trial.Tenant, hire, default));
     }
 
     // PREDICTION (12.3 Memory): the continuity projection returns the link, the carried references (cap 200) and the latest PUZZLE, PROFILE, PLAN, GOALS declarations as references.
@@ -579,52 +701,85 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
         Assert.Equal(trial.TrialId, continuity.Link.SourceTrialId);
         Assert.Equal(10, continuity.Carried.Count);
         Assert.Equal(
-            [("GOALS", "out_goals"), ("PLAN", "out_plan"), ("PROFILE", "out_profile"), ("PUZZLE", "out_puzzle")],
+            [
+                ("GOALS", "out_goals"),
+                ("PLAN", "out_plan"),
+                ("PROFILE", "out_profile"),
+                ("PUZZLE", "out_puzzle"),
+            ],
             continuity.Pieces.Select(piece => (piece.Kind, piece.OutputId)).ToArray()
         );
         Assert.All(continuity.Pieces, piece => Assert.Equal("REFERENCED_FROM_TRIAL", piece.State));
         // PLAN is both a carried PREVIEW-kind reference and a piece: the same declaration twice, as an id only.
-        Assert.Contains(continuity.Carried, item => item.Kind == "PREVIEW" && item.Ref == "out_plan");
+        Assert.Contains(
+            continuity.Carried,
+            item => item.Kind == "PREVIEW" && item.Ref == "out_plan"
+        );
         // A hire that is not linked answers an empty continuity, not an error.
-        Assert.Same(TrialHireContinuity.None, await path.Continuity.ReadAsync(trial.Tenant, Guid.NewGuid(), default));
+        Assert.Same(
+            TrialHireContinuity.None,
+            await path.Continuity.ReadAsync(trial.Tenant, Guid.NewGuid(), default)
+        );
     }
 
-    // PREDICTION (12.3 Memory): the carried references are capped at 200 in the projection, and the preview scan looks at the 200 newest declarations only.
-    // ACTUAL refinement: the cap in the projection orders by kind (FACT, LESSON, PREVIEW) so previews and lessons are cut first; the 200 newest declarations are
-    // taken BEFORE the PREVIEW/PLAN filter, so a noisy trial hides older previews.
+    // R005 (desired behaviour; was the prediction that the preview scan takes the 200 newest declarations BEFORE the PREVIEW/PLAN filter): a noisy trial no longer hides
+    // its older previews, because the filter is applied before the cap.
+    // Characterised limit that remains (not part of R005): the continuity projection caps at 200 ordered by kind, so 200 carried facts push lessons and previews out of
+    // that projection (the carry rows themselves, and the context read that consumes lessons, are unaffected).
     [Fact]
-    public async Task S1_the_two_caps_of_200_cut_previews_and_lessons_first_and_a_noisy_trial_hides_older_previews()
+    public async Task R005_a_noisy_trial_no_longer_hides_older_previews_and_the_projection_cap_still_cuts_previews_and_lessons_first()
     {
         var trial = await SeedTrialPictureAsync(extraFacts: 195);
         var hire = Guid.NewGuid();
         var (path, check) = await CheckAsync(trial);
-        // 100 older previews, then 150 newer non-preview declarations: the newest 200 hold only 50 of the 100 previews.
+        // 100 older previews, then 150 newer non-preview declarations: every preview is still linked.
         await DeclareAsync(
             trial.Tenant,
             trial.TrialRelationship,
             Guid.NewGuid(),
-            Enumerable.Range(0, 100).Select(i => ("PREVIEW", $"old_p{i:D3}", Now.AddDays(-100).AddMinutes(i), (string?)null))
-                .Concat(Enumerable.Range(0, 150).Select(i => ("MARKET_SNAPSHOT", $"new_s{i:D3}", Now.AddDays(-50).AddMinutes(i), (string?)null)))
+            Enumerable
+                .Range(0, 100)
+                .Select(i =>
+                    ("PREVIEW", $"old_p{i:D3}", Now.AddDays(-100).AddMinutes(i), (string?)null)
+                )
+                .Concat(
+                    Enumerable
+                        .Range(0, 150)
+                        .Select(i =>
+                            (
+                                "MARKET_SNAPSHOT",
+                                $"new_s{i:D3}",
+                                Now.AddDays(-50).AddMinutes(i),
+                                (string?)null
+                            )
+                        )
+                )
         );
 
         var report = await path.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default);
 
-        // The newest 200 declarations are the picture's 7, the 150 snapshots and only 43 of the 100 old previews: 3 + 43 preview references, not 3 + 100.
-        Assert.Equal(46, report.Previews);
+        // The picture's 3 previews and plans plus all 100 old previews.
+        Assert.Equal(103, report.Previews);
         Assert.Equal(200, report.Facts);
         Assert.Equal(2, report.Lessons);
         var continuity = await path.Continuity.ReadAsync(trial.Tenant, hire, default);
         Assert.Equal(TrialHireContinuityService.MaximumItems, continuity.Carried.Count);
         Assert.Equal(200, continuity.Carried.Count(item => item.Kind == "FACT"));
         Assert.DoesNotContain(continuity.Carried, item => item.Kind is "LESSON" or "PREVIEW");
-        Assert.True(await CountAsync("SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h", ("h", hire)) > 200);
+        Assert.True(
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            ) > 200
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // Scenario 2: failure windows
     // ------------------------------------------------------------------------------------------------------------------------------------
 
-    private sealed class FlakyFacts(IContextFactStore inner, int succeedBeforeFailure) : IContextFactStore
+    private sealed class FlakyFacts(IContextFactStore inner, int succeedBeforeFailure)
+        : IContextFactStore
     {
         private int _calls;
 
@@ -639,29 +794,59 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
         {
             if (Interlocked.Increment(ref _calls) > succeedBeforeFailure)
                 throw new InvalidOperationException("injected: the fact store is unavailable");
-            return await inner.AppendAsync(tenantId, relationshipId, fact, writtenBy, recordedAt, ct);
+            return await inner.AppendAsync(
+                tenantId,
+                relationshipId,
+                fact,
+                writtenBy,
+                recordedAt,
+                ct
+            );
         }
 
-        public Task<IReadOnlyList<ContextFact>> ListAsync(Guid tenantId, Guid relationshipId, DateTimeOffset now, CancellationToken ct) =>
-            inner.ListAsync(tenantId, relationshipId, now, ct);
+        public Task<IReadOnlyList<ContextFact>> ListAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            DateTimeOffset now,
+            CancellationToken ct
+        ) => inner.ListAsync(tenantId, relationshipId, now, ct);
     }
 
-    // PREDICTION (12.3 Failure windows): a carry-over that throws after the link insert leaves the link with partial carry; the code comment says "retried safely" but
-    // no caller re-runs it and a repeat confirm exits early; an incomplete carry-over is not healed by the acquisition path.
-    // INVARIANT: a hire that says "carried from your trial" must not be silently incomplete.
+    // R005 (desired behaviour; was the prediction that a carry-over that throws after the link leaves a partial carry nothing heals): the link stands and is marked as not finished;
+    // the same acquisition intent is recognised as its own earlier claim; a finishing run (the sweep, the replay of a completed intent or the first read of the carried context)
+    // adds only what is missing, records "carry done" once and leaves nothing pending.
+    // INVARIANT: a hire that says "carried from your trial" is completed, not silently incomplete.
     [Fact]
-    public async Task S2_a_carry_over_that_throws_after_the_link_leaves_a_partial_carry_that_no_repeat_continuation_heals()
+    public async Task R005_a_carry_over_that_throws_after_the_link_is_pending_recognised_on_replay_and_healed_without_duplicates()
     {
         var trial = await SeedTrialPictureAsync();
         var hire = Guid.NewGuid();
+        var intent = Guid.NewGuid();
         var (_, check) = await CheckAsync(trial);
-        var flaky = BuildPath(new FlakyFacts(new PostgresContextFactStore(Db.ConnectionFor()), 2), trial.Ledger);
+        var flaky = BuildPath(
+            new FlakyFacts(new PostgresContextFactStore(Db.ConnectionFor()), 2),
+            trial.Ledger
+        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => flaky.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            flaky.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default, intent)
+        );
 
         // Partial state: the link stands, two of five facts landed, no previews, no lessons, and the "carry done" event was never recorded.
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h", ("h", hire)));
-        Assert.Equal(2, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @h", ("h", hire)));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Equal(
+            2,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hire)
+            )
+        );
         var carried = await flaky.Carry.ListAsync(trial.Tenant, hire, default);
         Assert.Equal(2, carried.Count(item => item.Kind == "FACT"));
         Assert.DoesNotContain(carried, item => item.Kind is "PREVIEW" or "LESSON");
@@ -672,33 +857,96 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
         Assert.True(continuity.TrialHire);
         Assert.Equal(2, continuity.Carried.Count);
 
-        // A repeat acquisition continuation: (a) a COMPLETED intent returns before any trial code (source order), (b) a not-COMPLETED intent
-        // re-validates, and Validate refuses its own earlier link as FROM_TRIAL_ALREADY_CONVERTED.
-        var repeat = await flaky.Link.ValidateAsync(trial.Tenant, trial.TrialId, ProfessionalType, "1.0.0", default);
-        Assert.False(repeat.Ok);
-        Assert.Equal(FromTrialCodes.AlreadyConverted, repeat.Code);
-        var controller = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Controllers/AcquisitionController.cs"));
-        var completedReturn = controller.IndexOf("acquisitionIntent.Status == \"COMPLETED\"", StringComparison.Ordinal);
+        // The link is unfinished and the replay of the same acquisition intent is recognised as its own claim; any other intent is still refused.
+        Assert.True(await flaky.Link.CarryPendingAsync(trial.Tenant, hire, default));
+        // This path has its own Billing substitute; give it the same trial status the check used.
+        flaky.Billing.Status = Kits.Kit.Status(trial.TrialId, "ACTIVE", Now.AddDays(5), 5);
+        Assert.True(
+            (
+                await flaky.Link.ValidateAsync(
+                    trial.Tenant,
+                    trial.TrialId,
+                    ProfessionalType,
+                    "1.0.0",
+                    default,
+                    intent
+                )
+            ).Ok
+        );
+        var other = await flaky.Link.ValidateAsync(
+            trial.Tenant,
+            trial.TrialId,
+            ProfessionalType,
+            "1.0.0",
+            default,
+            Guid.NewGuid()
+        );
+        Assert.Equal(FromTrialCodes.AlreadyConverted, other.Code);
+        // The controller: a completed intent finishes the carry-over before it answers, and a claimed trial is refused with the stable code.
+        var controller = File.ReadAllText(
+            RepositoryPaths.Resolve("src/business-platform/Controllers/AcquisitionController.cs")
+        );
+        var completedReturn = controller.IndexOf(
+            "acquisitionIntent.Status == \"COMPLETED\"",
+            StringComparison.Ordinal
+        );
+        var resume = controller.IndexOf(
+            "trialHire.ResumeCarryOverAsync(",
+            StringComparison.Ordinal
+        );
         var validate = controller.IndexOf("trialHire!.ValidateAsync(", StringComparison.Ordinal);
-        var carryCall = controller.IndexOf("trialHire.LinkAndCarryOverAsync(", StringComparison.Ordinal);
-        var marksCompleted = controller.IndexOf("acquisitionIntent.Status = \"COMPLETED\"", carryCall, StringComparison.Ordinal);
-        Assert.True(0 < completedReturn && completedReturn < validate && validate < carryCall && carryCall < marksCompleted);
-        // The catch around the carry logs a warning and carries on (the text says "is retried"); nothing retries.
+        var carryCall = controller.IndexOf(
+            "trialHire.LinkAndCarryOverAsync(",
+            StringComparison.Ordinal
+        );
+        var marksCompleted = controller.IndexOf(
+            "acquisitionIntent.Status = \"COMPLETED\"",
+            carryCall,
+            StringComparison.Ordinal
+        );
+        Assert.True(
+            0 < completedReturn
+                && completedReturn < resume
+                && resume < validate
+                && validate < carryCall
+                && carryCall < marksCompleted
+        );
         var catchBlock = controller[carryCall..marksCompleted];
-        Assert.Contains("catch (Exception exception) when (exception is not OperationCanceledException)", catchBlock);
+        Assert.Contains("catch (TrialAlreadyClaimedException)", catchBlock);
+        Assert.Contains("FromTrialProblem(FromTrialCodes.AlreadyConverted)", catchBlock);
         Assert.Contains("failed and is retried", catchBlock);
-        Assert.DoesNotContain("throw;", catchBlock);
-        // No caller anywhere in src re-runs it.
-        Assert.Equal(["Controllers/AcquisitionController.cs", "Services/TrialEndHire/TrialHireLinkService.cs"], SourceFilesContaining("src/business-platform", "CarryOverAsync("));
 
-        // The service itself IS safe to repeat: a healthy re-run completes the carry with no duplicates, but records no "carry done" because the link was not added again.
+        // The sweep finishes it: only what is missing is added, "carry done" is recorded once, and nothing is left pending.
         var healthy = BuildPath(ledger: trial.Ledger);
-        var healed = await healthy.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default);
-        Assert.Equal(new CarryOverReport(3, 3, 2, 1), healed);
-        Assert.Equal(5, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @h", ("h", hire)));
-        Assert.Equal(10, await CountAsync("SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h", ("h", hire)));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h", ("h", hire)));
-        Assert.DoesNotContain("carry_over_done", healthy.Funnel.Items.Select(item => item.Name));
+        Assert.True(await healthy.Link.HealPendingAsync(50, default) >= 1);
+        Assert.False(await healthy.Link.CarryPendingAsync(trial.Tenant, hire, default));
+        Assert.Equal(
+            5,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Equal(
+            10,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Contains("carry_over_done", healthy.Funnel.Items.Select(item => item.Name));
+        Assert.Null(await healthy.Link.ResumeCarryOverAsync(trial.Tenant, hire, default));
+        Assert.DoesNotContain(
+            await healthy.Links.PendingCarryAsync(500, default),
+            link => link.HireRelationshipId == hire
+        );
     }
 
     // PREDICTION (12.3): double-confirm is guarded by the link primary key and ON CONFLICT DO NOTHING; two concurrent link+carry calls on one key leave one link and no duplicates.
@@ -717,232 +965,640 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
             Task.Run(() => second.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default))
         );
 
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h", ("h", hire)));
-        Assert.Equal(5, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @h", ("h", hire)));
-        Assert.Equal(10, await CountAsync("SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h", ("h", hire)));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_hire_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Equal(
+            5,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.Equal(
+            10,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h",
+                ("h", hire)
+            )
+        );
         // Each item is counted by exactly one of the two callers.
-        Assert.Equal((5, 3, 2), (reports.Sum(value => value.Facts), reports.Sum(value => value.Previews), reports.Sum(value => value.Lessons)));
-        Assert.Equal(1, first.Funnel.Items.Count(item => item.Name == "hire_intent_created") + second.Funnel.Items.Count(item => item.Name == "hire_intent_created"));
+        Assert.Equal(
+            (5, 3, 2),
+            (
+                reports.Sum(value => value.Facts),
+                reports.Sum(value => value.Previews),
+                reports.Sum(value => value.Lessons)
+            )
+        );
+        Assert.Equal(
+            1,
+            first.Funnel.Items.Count(item => item.Name == "hire_intent_created")
+                + second.Funnel.Items.Count(item => item.Name == "hire_intent_created")
+        );
     }
 
-    // NEW FINDING (not in the prediction): the link key is the HIRE relationship, not the trial. Two hire relationships that validated the same trial before either
-    // linked (two acquisition intents, two idempotency keys) both link and both receive a full copy of the trial picture.
+    // R005 (desired behaviour; was the new finding that two hire relationships validated before either linked both link to the same trial and each gets a full copy):
+    // the claim of a trial is unique, enforced by the store, so the second hire is refused and copies nothing; two hires racing for one trial leave exactly one link.
     // INVARIANT: one trial converts to one hire.
     [Fact]
-    public async Task S2_two_hire_relationships_validated_before_either_linked_both_link_to_the_same_trial_and_each_gets_a_full_copy()
+    public async Task R005_two_hire_relationships_validated_before_either_linked_cannot_both_claim_the_trial()
     {
         var trial = await SeedTrialPictureAsync();
         var (path, check) = await CheckAsync(trial);
-        var second = await path.Link.ValidateAsync(trial.Tenant, trial.TrialId, ProfessionalType, "1.0.0", default);
+        var second = await path.Link.ValidateAsync(
+            trial.Tenant,
+            trial.TrialId,
+            ProfessionalType,
+            "1.0.0",
+            default
+        );
         Assert.True(second.Ok);
         var hireOne = Guid.NewGuid();
         var hireTwo = Guid.NewGuid();
 
         await path.Link.LinkAndCarryOverAsync(trial.Tenant, hireOne, check, default);
-        await path.Link.LinkAndCarryOverAsync(trial.Tenant, hireTwo, second, default);
+        var refused = await Assert.ThrowsAsync<TrialAlreadyClaimedException>(() =>
+            path.Link.LinkAndCarryOverAsync(trial.Tenant, hireTwo, second, default)
+        );
 
-        Assert.Equal(2, await CountAsync("SELECT count(*) FROM business.trial_hire_links WHERE trial_id = @t", ("t", trial.TrialId)));
-        Assert.Equal(5, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @h", ("h", hireOne)));
-        Assert.Equal(5, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @h", ("h", hireTwo)));
-        // After both links, the next validation refuses: the window is the read-then-write gap only.
-        Assert.Equal(FromTrialCodes.AlreadyConverted, (await path.Link.ValidateAsync(trial.Tenant, trial.TrialId, ProfessionalType, "1.0.0", default)).Code);
+        Assert.Equal(trial.TrialId, refused.TrialId);
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_hire_links WHERE trial_id = @t",
+                ("t", trial.TrialId)
+            )
+        );
+        Assert.Equal(
+            5,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hireOne)
+            )
+        );
+        Assert.Equal(
+            0,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hireTwo)
+            )
+        );
+        Assert.Equal(
+            0,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_carry_over_links WHERE hire_relationship_id = @h",
+                ("h", hireTwo)
+            )
+        );
+        Assert.Equal(
+            FromTrialCodes.AlreadyConverted,
+            (
+                await path.Link.ValidateAsync(
+                    trial.Tenant,
+                    trial.TrialId,
+                    ProfessionalType,
+                    "1.0.0",
+                    default
+                )
+            ).Code
+        );
+
+        // The same race with both callers at once: one wins, the other is refused, one link stands.
+        var racing = await SeedTrialPictureAsync();
+        var (racePath, raceCheck) = await CheckAsync(racing);
+        var results = await Task.WhenAll(
+            Enumerable
+                .Range(0, 2)
+                .Select(_ =>
+                    Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await racePath.Link.LinkAndCarryOverAsync(
+                                racing.Tenant,
+                                Guid.NewGuid(),
+                                raceCheck,
+                                default
+                            );
+                            return true;
+                        }
+                        catch (TrialAlreadyClaimedException)
+                        {
+                            return false;
+                        }
+                    })
+                )
+        );
+        Assert.Equal(1, results.Count(won => won));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_hire_links WHERE trial_id = @t",
+                ("t", racing.TrialId)
+            )
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // Scenario 5: memory consumption on the first hired turn
     // ------------------------------------------------------------------------------------------------------------------------------------
 
-    private static IConfiguration SnapshotConfiguration() =>
-        Wc225Kit.Config(
-            (ProfessionalLoopSwitches.KeyFor(Wc225Kit.TypeA), "true"),
-            ("SkillEngine:ContextReadEnabled", "true"),
-            ("SkillEngine:ImprovementLedgerEnabled", "true")
-        );
-
-    private ContextSnapshotBuilder SnapshotBuilder(InMemoryLedgerStore ledger)
+    private ContextSnapshotBuilder SnapshotBuilder(
+        InMemoryLedgerStore ledger,
+        Path? carriedFrom = null,
+        int reconfirmSaidDays = 0
+    )
     {
         var clock = new Wc225Clock(Now);
+        var configuration = Wc225Kit.Config(
+            (ProfessionalLoopSwitches.KeyFor(Wc225Kit.TypeA), "true"),
+            ("SkillEngine:ContextReadEnabled", "true"),
+            ("SkillEngine:ImprovementLedgerEnabled", "true"),
+            (TrialCarriedContextSource.ReconfirmSaidDaysKey, reconfirmSaidDays.ToString())
+        );
+        var carried = carriedFrom is null
+            ? null
+            : new TrialCarriedContextSource(
+                carriedFrom.Links,
+                carriedFrom.Carry,
+                carriedFrom.Link,
+                ConversationFactory(),
+                configuration,
+                clock
+            );
         var read = new ContextReadService(
             new PostgresContextFactStore(Db.ConnectionFor()),
             new Wc213FakeObserved(),
             new InMemoryAgentOperationStore(),
             new FakeConnections(),
             new Wc225SilentDenials(),
-            clock
+            clock,
+            carried
         );
         return new ContextSnapshotBuilder(
             read,
-            SnapshotConfiguration(),
+            configuration,
             clock,
             null,
-            new ImprovementLedgerService(ledger, new NoGoals(), new Wc225SilentDenials(), clock)
+            new ImprovementLedgerService(ledger, new NoGoals(), new Wc225SilentDenials(), clock),
+            carried: carried
         );
     }
 
-    // PREDICTION (12.3 Memory): the employed loop reads the hire relationship's OWN context_facts, goals, offers, workstreams and lessons; carried facts are present;
-    // goals, offers and lessons are empty on the first turn; the carried references are not read.
-    // INVARIANT: stored understanding is not consumed understanding.
+    // R005 (desired behaviour; was the prediction that the first hired turn sees carried facts only as ordinary rows and no lessons): the carried facts are served with their
+    // provenance and date and labelled as carried; the lessons the trial learned are served through the same snapshot, read from the trial's record by the carried lesson ids;
+    // the retraction still hides the retracted statement; a told fact past the reconfirmation period (the Founder's setting, off by default) is served as needing the owner's
+    // confirmation; nothing else (profile, goals, offers, workstreams) is invented.
+    // INVARIANT: stored understanding is consumed, with its provenance and freshness, and never silently stale.
     [Fact]
-    public async Task S5_the_first_hired_turn_sees_the_carried_facts_and_no_goals_offers_lessons_or_profile_and_the_retraction_still_holds()
+    public async Task R005_the_first_hired_turn_consumes_the_carried_facts_and_lessons_with_provenance_and_freshness_and_the_retraction_still_holds()
     {
         var trial = await SeedTrialPictureAsync();
         var hire = Guid.NewGuid();
         var (path, check) = await CheckAsync(trial);
         await path.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default);
-        var builder = SnapshotBuilder(trial.Ledger);
+        var builder = SnapshotBuilder(trial.Ledger, path);
 
         var hired = await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, hire), default);
-        var trialSide = await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, trial.TrialRelationship), default);
 
         Assert.NotNull(hired);
         var facts = hired.Kinds["facts"];
-        // The nickname the owner retracted in the trial is hidden in the hire too (statement and marker carried with their dates); stale and Google facts are absent.
-        Assert.Equal(["business.location", "business.name", "site.hours"], facts.Select(entry => entry.Title).OrderBy(title => title, StringComparer.Ordinal).ToArray());
+        // The nickname the owner retracted in the trial is hidden in the hire too; stale and Google facts are absent.
         Assert.Equal(
-            new Dictionary<string, string> { ["business.location"] = "SAID", ["business.name"] = "SAID", ["site.hours"] = "OBSERVED" },
+            ["business.location", "business.name", "site.hours"],
+            facts
+                .Select(entry => entry.Title)
+                .OrderBy(title => title, StringComparer.Ordinal)
+                .ToArray()
+        );
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["business.location"] = "SAID",
+                ["business.name"] = "SAID",
+                ["site.hours"] = "OBSERVED",
+            },
             facts.ToDictionary(entry => entry.Title, entry => entry.Provenance)
         );
-        // Carried facts present; everything else the employed loop reads is empty in the hire scope.
+        // Served as carried, with the trial's own date, so the professional can tell a carried fact from one the hire learned.
+        Assert.All(facts, entry => Assert.Equal(CarriedStates.FromTrial, entry.State));
+        Assert.Equal(
+            Now.AddDays(-400),
+            facts.Single(entry => entry.Title == "business.location").ObservedAt
+        );
         foreach (var kind in new[] { "profile", "goals", "approved_offers", "workstreams" })
             Assert.Empty(hired.Kinds[kind]);
-        Assert.True(hired.Ledger is null || hired.Ledger.Lessons.Count == 0);
-        // The lessons exist (two under the trial relationship) and are linked by reference, but the hire's snapshot does not see them.
-        Assert.Equal(2, trialSide!.Ledger!.Lessons.Count);
-        Assert.Equal(2, (await path.Carry.ListAsync(trial.Tenant, hire, default)).Count(item => item.Kind == "LESSON"));
-        // Nothing of the conversation (PUZZLE piece states, previews) is in the snapshot either.
+        // The lessons the trial learned reach the hired turn, by id and with their own evidence.
+        Assert.Equal(
+            ["ls_one", "ls_two"],
+            hired
+                .Ledger!.Lessons.Select(lesson => lesson.LessonId)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToArray()
+        );
         Assert.Null(hired.Conversation);
+
+        // A told fact older than the reconfirmation period is served as needing the owner's renewed confirmation; a fresh one is not.
+        var cautious = await SnapshotBuilder(trial.Ledger, path, reconfirmSaidDays: 100)
+            .BuildAsync(Wc225Kit.Mandate(trial.Tenant, hire), default);
+        var states = cautious!
+            .Kinds["facts"]
+            .ToDictionary(entry => entry.Title, entry => entry.State);
+        Assert.Equal(CarriedStates.Reconfirm, states["business.location"]);
+        Assert.Equal(CarriedStates.FromTrial, states["business.name"]);
+        Assert.Equal(CarriedStates.FromTrial, states["site.hours"]);
+        // A hire that did not come from a trial is served exactly as before: no carried label, no borrowed lessons.
+        var directHire = Guid.NewGuid();
+        var direct = await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, directHire), default);
+        Assert.Empty(direct!.Kinds["facts"]);
+        Assert.True(direct.Ledger is null || direct.Ledger.Lessons.Count == 0);
     }
 
-    // PREDICTION (12.3 Memory): nothing dereferences trial_carry_over_links or the continuity outputs; the only consumers are the continuity HTTP read, package fit,
-    // goal confirmation and the trial-hire check; no code skips induction questions because of carried facts.
-    // INVARIANT: a reference nobody reads is not memory.
+    // R005: a hire whose carry-over stopped halfway is finished by the first read of its carried context, so the professional never consumes a half-copied picture.
     [Fact]
-    public void S5_no_runtime_reader_dereferences_the_carry_over_tables_or_the_continuity_outputs()
+    public async Task R005_reading_the_carried_context_finishes_an_unfinished_carry_over_first()
     {
-        var writers = SourceFilesContaining("src/business-platform", "ICarryOverStore", "trial_carry_over_links", "PostgresCarryOverStore");
+        var trial = await SeedTrialPictureAsync();
+        var hire = Guid.NewGuid();
+        var (_, check) = await CheckAsync(trial);
+        var flaky = BuildPath(
+            new FlakyFacts(new PostgresContextFactStore(Db.ConnectionFor()), 2),
+            trial.Ledger
+        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            flaky.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default)
+        );
+        var healthy = BuildPath(ledger: trial.Ledger);
+
+        var carried = await new TrialCarriedContextSource(
+            healthy.Links,
+            healthy.Carry,
+            healthy.Link,
+            ConversationFactory(),
+            Kits.Kit.Config(),
+            new Wc225Clock(Now)
+        ).ForHireAsync(trial.Tenant, hire, default);
+
+        Assert.True(carried!.CarryFinished);
+        Assert.Equal(5, carried.FactRefs.Count);
         Assert.Equal(
-            ["Services/TrialEndHire/PostgresTrialEndHireStores.cs", "Services/TrialEndHire/TrialEndHirePorts.cs", "Services/TrialEndHire/TrialEndHireRegistration.cs", "Services/TrialEndHire/TrialHireContinuityService.cs", "Services/TrialEndHire/TrialHireLinkService.cs"],
+            ["ls_one", "ls_two"],
+            carried.LessonIds.OrderBy(id => id, StringComparer.Ordinal).ToArray()
+        );
+        Assert.Equal(
+            5,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @h",
+                ("h", hire)
+            )
+        );
+        Assert.False(await healthy.Link.CarryPendingAsync(trial.Tenant, hire, default));
+    }
+
+    // R005 (desired behaviour; was the prediction that nothing dereferences the carry-over): the carry tables are read by the one carried-context source, which the
+    // context read, the dispatch snapshot and the profiling gateway consume; those consumers never touch the tables or the link store themselves.
+    // Characterised limit that remains (front-end work package): the hire setup form still asks for the business name, location and nature; the server does not pre-fill them.
+    [Fact]
+    public void R005_the_carry_tables_are_read_only_through_the_one_carried_context_source()
+    {
+        Assert.Equal(
+            [
+                "Services/Context/ContextReadService.cs",
+                "Services/Context/ContextSnapshotBuilder.cs",
+                "Services/HttpConversationExecutionGateway.cs",
+                "Services/TrialEndHire/TrialCarriedContextSource.cs",
+                "Services/TrialEndHire/TrialEndHireRegistration.cs",
+            ],
+            SourceFilesContaining("src/business-platform", "ICarriedContextSource")
+        );
+        var writers = SourceFilesContaining(
+            "src/business-platform",
+            "ICarryOverStore",
+            "trial_carry_over_links",
+            "PostgresCarryOverStore"
+        );
+        Assert.Equal(
+            [
+                "Services/TrialEndHire/PostgresTrialEndHireStores.cs",
+                "Services/TrialEndHire/TrialCarriedContextSource.cs",
+                "Services/TrialEndHire/TrialEndHirePorts.cs",
+                "Services/TrialEndHire/TrialEndHireRegistration.cs",
+                "Services/TrialEndHire/TrialHireContinuityService.cs",
+                "Services/TrialEndHire/TrialHireLinkService.cs",
+            ],
             writers
         );
-        var continuity = SourceFilesContaining("src/business-platform", "TrialHireContinuityService", "TrialHireContinuity ", "IStoredDeclarationReader");
+        var continuity = SourceFilesContaining(
+            "src/business-platform",
+            "TrialHireContinuityService",
+            "TrialHireContinuity ",
+            "IStoredDeclarationReader"
+        );
         Assert.Equal(
-            ["Controllers/TrialHireContinuityController.cs", "Services/TrialEndHire/TrialEndHireRegistration.cs", "Services/TrialEndHire/TrialHireContinuityService.cs"],
+            [
+                "Controllers/TrialHireContinuityController.cs",
+                "Services/TrialEndHire/TrialEndHireRegistration.cs",
+                "Services/TrialEndHire/TrialHireContinuityService.cs",
+            ],
             continuity
         );
-        // The link table is read by the trial-hire checks only (never by the context, conversation, gateway or mandate code).
-        var linkReaders = SourceFilesContaining("src/business-platform", "ITrialHireLinkStore", "trial_hire_links", "IsTrialHireAsync");
-        Assert.DoesNotContain(linkReaders, file => file.StartsWith("Services/Context/", StringComparison.Ordinal) || file.Contains("Conversation", StringComparison.Ordinal) || file.Contains("Mandate", StringComparison.Ordinal));
-        // The record every reader of the hire's facts goes through (ContextReadService) and the snapshot builder mention neither the link, nor carry-over, nor the trial.
-        foreach (var file in new[] { "Services/Context/ContextReadService.cs", "Services/Context/ContextSnapshotBuilder.cs", "Services/Context/ContextStores.cs" })
+        // The consumers see the source, never the link store or the tables.
+        foreach (
+            var file in new[]
+            {
+                "Services/Context/ContextReadService.cs",
+                "Services/Context/ContextSnapshotBuilder.cs",
+                "Services/HttpConversationExecutionGateway.cs",
+            }
+        )
         {
             var text = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/" + file));
-            Assert.DoesNotContain("CarryOver", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("carry_over", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("TrialHire", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("trial_hire", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("ICarryOverStore", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("ITrialHireLinkStore", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("trial_carry_over", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("trial_hire_links", text, StringComparison.Ordinal);
         }
-        // The hire setup asks for the business name, location and nature again and is not pre-filled from the trial: its request has no trial reference.
-        var setup = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Controllers/EmploymentRelationshipsController.cs"));
+        var setup = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Controllers/EmploymentRelationshipsController.cs"
+            )
+        );
         Assert.Contains("(Field: \"NAME\", Value: request.BusinessName)", setup);
         Assert.Contains("(Field: \"LOCATION\", Value: request.Location)", setup);
         Assert.Contains("(Field: \"BUSINESS_NATURE\", Value: request.BusinessNature)", setup);
     }
 
-    // PREDICTION (12.3 Memory): the hire's conversation is new, so profiling piece states start empty. The piece states the agent is handed are read by ConversationId only.
-    // INVARIANT: understanding the trial conversation reached (piece states) is not consumed by the hired conversation.
+    // R005 (desired behaviour; was the prediction that the hire's conversation starts with no piece states): the profiling progress the trial reached is served to the hire as
+    // the same piece states the induction already reads (the gateway falls back to them only when the hire's own conversation has none): a told piece keeps its value, basis
+    // and evidence; a change still waiting for the owner's decision and the asked flag are not carried; a public observation older than the freshness window is left out so it is
+    // observed again. A hire that did not come from a trial has none, and the conversation's own states still come first.
     [Fact]
-    public async Task S5_the_hire_conversation_starts_with_no_piece_states_while_the_trial_conversation_has_them()
+    public async Task R005_the_hire_conversation_starts_from_the_profiling_the_trial_reached_with_pending_and_stale_pieces_left_out()
     {
         var trial = await SeedTrialPictureAsync();
+        await DeclareAsync(
+            trial.Tenant,
+            trial.TrialRelationship,
+            trial.Conversation,
+            [
+                (
+                    "PUZZLE",
+                    "out_puzzle_2",
+                    Now.AddDays(-1),
+                    """{"business_name":{"state":"CONFIRMED","value":"Sharma Dental","basis":"STATED","evidenceRef":"msg:1","asked":true,"pending":{"value":"Sharma Dentistry"}},"site_hours":{"state":"SEEN","value":"9 to 6","basis":"OBSERVED","evidenceRef":"obs:hours"},"near":"WAIT"}"""
+                ),
+            ]
+        );
+        var hire = Guid.NewGuid();
+        var (path, check) = await CheckAsync(trial);
+        await path.Link.LinkAndCarryOverAsync(trial.Tenant, hire, check, default);
+        TrialCarriedContextSource Source(DateTimeOffset at) =>
+            new(
+                path.Links,
+                path.Carry,
+                path.Link,
+                ConversationFactory(),
+                Kits.Kit.Config(),
+                new Wc225Clock(at)
+            );
+
+        var fresh = await Source(Now).PieceStatesAsync(trial.Tenant, hire, default);
+
+        Assert.Equal(
+            ["business_name", "near", "site_hours"],
+            fresh!.Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray()
+        );
+        Assert.Equal("Sharma Dental", fresh["business_name"].GetProperty("value").GetString());
+        Assert.Equal("STATED", fresh["business_name"].GetProperty("basis").GetString());
+        Assert.Equal("msg:1", fresh["business_name"].GetProperty("evidenceRef").GetString());
+        Assert.False(fresh["business_name"].TryGetProperty("pending", out _));
+        Assert.False(fresh["business_name"].TryGetProperty("asked", out _));
+        Assert.Equal("WAIT", fresh["near"].GetString());
+        Assert.True(
+            OutputDeclarationShape.PieceStatesAreValid(JsonSerializer.SerializeToElement(fresh))
+        );
+
+        // Sixty days later the public observation is past the freshness window and is observed again; what the owner told stays.
+        var later = await Source(Now.AddDays(60)).PieceStatesAsync(trial.Tenant, hire, default);
+        Assert.Equal(
+            ["business_name", "near"],
+            later!.Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray()
+        );
+
+        // Not a trial hire: nothing is borrowed. The conversation's own states come first (the gateway reads them before asking the source).
+        Assert.Null(await Source(Now).PieceStatesAsync(trial.Tenant, Guid.NewGuid(), default));
         var gateway = new HttpConversationExecutionGateway(null!, stores: ConversationFactory());
-        var method = typeof(HttpConversationExecutionGateway).GetMethod("PieceStatesAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-
-        async Task<IReadOnlyDictionary<string, JsonElement>?> StatesOf(Guid conversation) =>
-            await (Task<IReadOnlyDictionary<string, JsonElement>?>)method.Invoke(gateway, [conversation, CancellationToken.None])!;
-
-        var trialStates = await StatesOf(trial.Conversation);
-        var hireStates = await StatesOf(Guid.NewGuid());
-
-        Assert.Equal(["business_name"], trialStates!.Keys.ToArray());
-        Assert.Null(hireStates);
+        var method = typeof(HttpConversationExecutionGateway).GetMethod(
+            "PieceStatesAsync",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+        )!;
+        var own = await (Task<IReadOnlyDictionary<string, JsonElement>?>)
+            method.Invoke(gateway, [trial.Conversation, CancellationToken.None])!;
+        Assert.Contains("business_name", own!.Keys);
+        Assert.Null(
+            await (Task<IReadOnlyDictionary<string, JsonElement>?>)
+                method.Invoke(gateway, [Guid.NewGuid(), CancellationToken.None])!
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // Scenario 6: retention and purge
     // ------------------------------------------------------------------------------------------------------------------------------------
 
-    // PREDICTION (12.3 Purge): only RETAINED rows past retain_until are taken; a trial with a link becomes HIRED and is kept, otherwise erased and PURGED; a converted trial
-    // with no retention row never reaches the purge.
-    // INVARIANT: the data retention promise ("kept for N days, then removed") holds for every ended trial; a converted trial's data has its own end.
+    // R005 (desired behaviour; was the prediction that a converted trial has no retention mark and is never looked at): a converted trial gets its mark at the moment it is closed,
+    // so the retention job decides it like any trial: it waits while its carry-over is unfinished, and once finished it is kept for the hire (HIRED, the default) or erased
+    // (PURGED) when the Founder's setting says so. A trial that ended and was hired later is kept; an unhired one is purged.
+    // INVARIANT: the data retention promise holds for every ended trial; a converted trial's data has its own end date.
     [Fact]
-    public async Task S6_an_expired_trial_hired_later_is_kept_an_unhired_one_is_purged_and_a_converted_trial_without_a_mark_is_never_looked_at()
+    public async Task R005_a_converted_trial_is_marked_waits_for_its_carry_over_and_is_then_kept_or_purged_by_the_founders_setting()
     {
         var connection = Db.ConnectionFor();
         var store = new PostgresTrialRetentionStore(connection);
         var links = new PostgresTrialHireLinkStore(connection);
         var erasure = new Kits.FakeErasure();
         var clock = new Wc225Clock(Now);
-        var service = new TrialRetentionService(
-            store,
-            links,
-            erasure,
-            new TrialFunnelService(new Kits.MemoryFunnel(), Kits.Kit.Config(), clock),
-            Kits.Kit.Retention(90),
-            clock,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<TrialRetentionService>.Instance
-        );
+        TrialRetentionService Service(IConfiguration? configuration) =>
+            new(
+                store,
+                links,
+                erasure,
+                new TrialFunnelService(new Kits.MemoryFunnel(), Kits.Kit.Config(), clock),
+                Kits.Kit.Retention(90),
+                clock,
+                Microsoft
+                    .Extensions
+                    .Logging
+                    .Abstractions
+                    .NullLogger<TrialRetentionService>
+                    .Instance,
+                configuration
+            );
+        var service = Service(null);
         var tenant = Guid.NewGuid();
         var (hiredTrial, hiredRel) = (Guid.NewGuid(), Guid.NewGuid());
         var (lapsedTrial, lapsedRel) = (Guid.NewGuid(), Guid.NewGuid());
-        var (convertedTrial, convertedRel) = (Guid.NewGuid(), Guid.NewGuid());
+        var (convertedTrial, convertedRel, convertedHire) = (
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid()
+        );
         var ended = Now.AddDays(-100);
         await service.MarkEndedAsync(tenant, hiredRel, hiredTrial, ended, default);
         await service.MarkEndedAsync(tenant, lapsedRel, lapsedTrial, ended, default);
-        // The converted trial: billing converted it, BP never ended it, so no mark exists. It keeps its facts.
-        await SeedRelationshipAsync(tenant, convertedRel, EmploymentRelationshipState.TrialActive, convertedTrial, Now.AddDays(-20));
-        await AppendAsync(tenant, convertedRel, Fact("business.name", "SAID", new { text = "Sharma Dental" }, "msg:1", Now.AddDays(-30)));
-        await links.AddAsync(new TrialHireLink(tenant, Guid.NewGuid(), hiredTrial, hiredRel, TrialHireLinkKinds.Return, Now.AddDays(-50)), default);
-        await links.AddAsync(new TrialHireLink(tenant, Guid.NewGuid(), convertedTrial, convertedRel, TrialHireLinkKinds.Conversion, Now.AddDays(-25)), default);
+        await SeedRelationshipAsync(
+            tenant,
+            convertedRel,
+            EmploymentRelationshipState.TrialActive,
+            convertedTrial,
+            Now.AddDays(-20)
+        );
+        await AppendAsync(
+            tenant,
+            convertedRel,
+            Fact("business.name", "SAID", new { text = "Sharma Dental" }, "msg:1", Now.AddDays(-30))
+        );
+        await links.AddAsync(
+            new TrialHireLink(
+                tenant,
+                Guid.NewGuid(),
+                hiredTrial,
+                hiredRel,
+                TrialHireLinkKinds.Return,
+                Now.AddDays(-50)
+            ),
+            default
+        );
+        await links.AddAsync(
+            new TrialHireLink(
+                tenant,
+                convertedHire,
+                convertedTrial,
+                convertedRel,
+                TrialHireLinkKinds.Conversion,
+                Now.AddDays(-25)
+            ),
+            default
+        );
+        // Closing the converted trial writes its mark, with an end date of its own (the conversion time plus the retention period).
+        var mark = await service.MarkConvertedAsync(
+            tenant,
+            convertedRel,
+            convertedTrial,
+            ended,
+            default
+        );
+        Assert.Equal(TrialRetentionStates.Retained, mark.State);
+        Assert.Equal(ended.AddDays(90), mark.RetainUntil);
+        Assert.Equal(
+            convertedTrial,
+            (await store.GetByTrialAsync(tenant, convertedTrial, default))!.TrialId
+        );
 
         var purged = await service.PurgeDueAsync(default);
 
+        // The unhired trial is purged and the one hired after it ended is kept; the converted trial waits because its carry-over has not finished.
         Assert.Equal(1, purged);
-        Assert.Equal(TrialRetentionStates.Hired, (await store.GetAsync(tenant, hiredRel, default))!.State);
+        Assert.Equal(
+            TrialRetentionStates.Hired,
+            (await store.GetAsync(tenant, hiredRel, default))!.State
+        );
         var lapsed = (await store.GetAsync(tenant, lapsedRel, default))!;
         Assert.Equal(TrialRetentionStates.Purged, lapsed.State);
         Assert.NotNull(lapsed.PurgedAt);
-        var erased = Assert.Single(erasure.Calls);
-        Assert.Equal((tenant, lapsedRel, TrialRetentionService.PurgeRequester), erased);
-        // The converted trial (even with a link) has no retention row at all: the purge job cannot see it, today or in any future run.
-        Assert.Null(await store.GetAsync(tenant, convertedRel, default));
-        Assert.Null(await store.GetByTrialAsync(tenant, convertedTrial, default));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.context_facts WHERE relationship_id = @r", ("r", convertedRel)));
+        Assert.Equal(
+            (tenant, lapsedRel, TrialRetentionService.PurgeRequester),
+            Assert.Single(erasure.Calls)
+        );
+        Assert.Equal(
+            TrialRetentionStates.Retained,
+            (await store.GetAsync(tenant, convertedRel, default))!.State
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @r",
+                ("r", convertedRel)
+            )
+        );
+
+        // Once the carry-over has finished and by default (the Founder has not decided to erase it) the trial is kept for the hire that reads it; nothing is erased.
+        Assert.True(await links.MarkCarryCompletedAsync(tenant, convertedHire, Now, default));
         Assert.Equal(0, await service.PurgeDueAsync(default));
+        Assert.Equal(
+            TrialRetentionStates.Hired,
+            (await store.GetAsync(tenant, convertedRel, default))!.State
+        );
         Assert.DoesNotContain(erasure.Calls, call => call.Item2 == convertedRel);
-        // The row the job would need is only ever inserted by TrialEndService, for a trial Billing reports EXPIRED (see the authority tests): the only caller.
-        var callers = SourceFilesContaining("src/business-platform", ".MarkEndedAsync(");
-        Assert.Equal(["Services/TrialEndService.cs"], callers);
+
+        // With the setting on, a converted trial whose carry-over finished is erased at the end of its retention, like any trial.
+        var (trial2, rel2, hire2) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        await service.MarkConvertedAsync(tenant, rel2, trial2, ended, default);
+        await links.AddAsync(
+            new TrialHireLink(
+                tenant,
+                hire2,
+                trial2,
+                rel2,
+                TrialHireLinkKinds.Conversion,
+                Now.AddDays(-25)
+            ),
+            default
+        );
+        await links.MarkCarryCompletedAsync(tenant, hire2, Now, default);
+        Assert.Equal(
+            1,
+            await Service(Kits.Kit.Config((TrialRetentionService.PurgeConvertedKey, "true")))
+                .PurgeDueAsync(default)
+        );
+        Assert.Equal(
+            TrialRetentionStates.Purged,
+            (await store.GetAsync(tenant, rel2, default))!.State
+        );
+        Assert.Contains(erasure.Calls, call => call.Item2 == rel2);
+
+        // The marks are written by the trial-end service only (an expired trial, or a converted one when it is closed).
+        Assert.Equal(
+            ["Services/TrialEndService.cs"],
+            SourceFilesContaining(
+                "src/business-platform",
+                ".MarkEndedAsync(",
+                ".MarkConvertedAsync("
+            )
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // Scenario 7: direct hire comparison
     // ------------------------------------------------------------------------------------------------------------------------------------
 
-    // PREDICTION (12.3 Memory): a direct hire starts with empty facts, piece states and lessons; a trial hire differs only by the carried fact rows (the first-turn snapshot).
-    // ACTUAL refinement: the continuity read and the carried references differ too, but the first-turn snapshot differs ONLY by fact rows.
+    // R005 (desired behaviour; was the prediction that the first-turn snapshot differs only by fact rows): a direct hire starts with nothing; a trial hire differs by exactly what
+    // the trial carried, its facts and its lessons, and by nothing invented (profile, goals, offers, workstreams, conversation stay the same).
     [Fact]
-    public async Task S7_a_direct_hire_and_a_trial_hire_differ_on_the_first_turn_only_by_the_carried_fact_rows()
+    public async Task R005_a_direct_hire_and_a_trial_hire_differ_on_the_first_turn_only_by_what_the_trial_carried()
     {
         var trial = await SeedTrialPictureAsync();
         var trialHire = Guid.NewGuid();
         var directHire = Guid.NewGuid();
-        await SeedRelationshipAsync(trial.Tenant, directHire, EmploymentRelationshipState.Configuring);
+        await SeedRelationshipAsync(
+            trial.Tenant,
+            directHire,
+            EmploymentRelationshipState.Configuring
+        );
         var (path, check) = await CheckAsync(trial);
         await path.Link.LinkAndCarryOverAsync(trial.Tenant, trialHire, check, default);
-        var builder = SnapshotBuilder(trial.Ledger);
+        var builder = SnapshotBuilder(trial.Ledger, path);
 
-        var fromTrial = (await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, trialHire), default))!;
-        var direct = (await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, directHire), default))!;
+        var fromTrial = (
+            await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, trialHire), default)
+        )!;
+        var direct = (
+            await builder.BuildAsync(Wc225Kit.Mandate(trial.Tenant, directHire), default)
+        )!;
 
         Assert.Equal(3, fromTrial.Kinds["facts"].Count);
         Assert.Empty(direct.Kinds["facts"]);
@@ -951,15 +1607,27 @@ public sealed class Wc236DiagConversionPostgresTests(Wc236DiagConversionFixture 
             Assert.Empty(fromTrial.Kinds[kind]);
             Assert.Empty(direct.Kinds[kind]);
         }
-        Assert.Equal(direct.Ledger?.Lessons.Count ?? 0, fromTrial.Ledger?.Lessons.Count ?? 0);
+        Assert.Equal(2, fromTrial.Ledger?.Lessons.Count ?? 0);
+        Assert.Equal(0, direct.Ledger?.Lessons.Count ?? 0);
         Assert.Equal(direct.Conversation, fromTrial.Conversation);
-        // Piece states: both hire conversations are new.
-        var gateway = new HttpConversationExecutionGateway(null!, stores: ConversationFactory());
-        var method = typeof(HttpConversationExecutionGateway).GetMethod("PieceStatesAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        foreach (var conversation in new[] { Guid.NewGuid(), Guid.NewGuid() })
-            Assert.Null(await (Task<IReadOnlyDictionary<string, JsonElement>?>)method.Invoke(gateway, [conversation, CancellationToken.None])!);
+        // The profiling progress differs the same way: the trial hire starts from the trial's piece states, the direct hire from none.
+        var source = new TrialCarriedContextSource(
+            path.Links,
+            path.Carry,
+            path.Link,
+            ConversationFactory(),
+            Kits.Kit.Config(),
+            new Wc225Clock(Now)
+        );
+        Assert.Equal(
+            ["business_name"],
+            (await source.PieceStatesAsync(trial.Tenant, trialHire, default))!.Keys.ToArray()
+        );
+        Assert.Null(await source.PieceStatesAsync(trial.Tenant, directHire, default));
         // The continuity read is where they differ: references only.
         Assert.True((await path.Continuity.ReadAsync(trial.Tenant, trialHire, default)).TrialHire);
-        Assert.False((await path.Continuity.ReadAsync(trial.Tenant, directHire, default)).TrialHire);
+        Assert.False(
+            (await path.Continuity.ReadAsync(trial.Tenant, directHire, default)).TrialHire
+        );
     }
 }

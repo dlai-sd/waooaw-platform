@@ -20,6 +20,8 @@ from httpx import ASGITransport
 from digital_marketing.adapter import create_adapter
 from runtime_contract.http import create_app
 from trial_induction import (
+    HIRE_WELCOME,
+    INDUCTION_AGENDA,
     INDUCTION_COMPLETE,
     MAXIMUM_REPLY_CHARACTERS,
     TRIAL_NOTICE,
@@ -189,7 +191,8 @@ def test_a_finished_induction_says_so_and_still_carries_the_trial_notice() -> No
         "confirmedRequirementRefs": ["DMA-IND-007"],
     }
 
-    assert render_reply(done) == f"{TRIAL_NOTICE}\n\n{INDUCTION_COMPLETE}"
+    assert render_reply(done) == f"{TRIAL_NOTICE}\n\n{INDUCTION_AGENDA}\n\n{INDUCTION_COMPLETE}"
+    assert render_reply(done, engagement="HIRE").startswith(f"{HIRE_WELCOME}\n\n{INDUCTION_AGENDA}")
     assert render_reply({**done, "confirmedRequirementRefs": [], "pieceStates": {"who": {"state": "CONFIRMED"}}}).endswith(
         INDUCTION_COMPLETE
     )

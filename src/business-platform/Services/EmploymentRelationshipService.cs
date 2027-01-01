@@ -919,6 +919,18 @@ public sealed class EmploymentRelationshipService
                 originatingStop
             );
         }
+        else if (
+            explicitEmergencyRelease
+            && targetState
+                is EmploymentRelationshipState.Active
+                    or EmploymentRelationshipState.Paused
+        )
+        {
+            // A stop still pending reconciliation (the relationship never reached StoppedEmergency) is completed or retried, never released as an ordinary transition.
+            throw new ConstitutionalActionDeniedException(
+                "Emergency Stop release requires a completed Stop."
+            );
+        }
 
         var actionType = originatingStop is null
             ? "TRANSITION_EMPLOYMENT_RELATIONSHIP"
@@ -951,9 +963,9 @@ public sealed class EmploymentRelationshipService
         relationship.StateVersion += 1;
         relationship.UpdatedAt = DateTimeOffset.UtcNow;
         relationship.StoppedAt =
-            targetState == EmploymentRelationshipState.StoppedEmergency
-                ? DateTimeOffset.UtcNow
-                : relationship.StoppedAt;
+            targetState == EmploymentRelationshipState.StoppedEmergency ? DateTimeOffset.UtcNow
+            : originatingStop is not null ? null
+            : relationship.StoppedAt;
         db.RelationshipStateHistory.Add(
             new RelationshipStateHistory
             {
@@ -970,7 +982,27 @@ public sealed class EmploymentRelationshipService
             }
         );
 
+        // A release appends a RELEASED effective stop state in the same transaction as the relationship transition: dispatch is restored, the
+        // halted work is not re-authorised (stopped executions stay terminal), and the latch, the fence row and earlier versions are untouched.
+        await using var releaseTransaction =
+            originatingStop is not null && db.Database.IsNpgsql()
+                ? await db.Database.BeginTransactionAsync(cancellationToken)
+                : null;
         await db.SaveChangesAsync(cancellationToken);
+        if (originatingStop is not null)
+        {
+            await EmploymentEffectiveStopState.RecordAsync(
+                db.Database,
+                tenantId,
+                relationshipId,
+                EmploymentEffectiveStopState.Released,
+                evidenceId.ToString("D"),
+                originatingStop.EvidenceId.ToString("D"),
+                cancellationToken
+            );
+            if (releaseTransaction is not null)
+                await releaseTransaction.CommitAsync(cancellationToken);
+        }
         if (targetState == EmploymentRelationshipState.Terminated)
         {
             await PurgeConnectionsAfterTerminationAsync(

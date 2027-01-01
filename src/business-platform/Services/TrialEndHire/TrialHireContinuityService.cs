@@ -309,16 +309,19 @@ public sealed class PackageFitService(
         var link = await links.ByHireAsync(tenantId, relationshipId, cancellationToken);
         var own = await declarations.LatestAsync(tenantId, relationshipId, cancellationToken);
         var (kept, origin) = Newest(own, "SELF");
+        var keptFrom = own;
         if (kept is null && link is not null && link.TenantId == tenantId)
-            (kept, origin) = Newest(
-                await declarations.LatestAsync(
-                    tenantId,
-                    link.TrialRelationshipId,
-                    cancellationToken
-                ),
-                "TRIAL"
+        {
+            var trialItems = await declarations.LatestAsync(
+                tenantId,
+                link.TrialRelationshipId,
+                cancellationToken
             );
-        if (kept?.Recommendation is not { } recommendation)
+            (kept, origin) = Newest(trialItems, "TRIAL");
+            keptFrom = trialItems;
+        }
+        // WC236-R004 (P4): a package is suggested only after the professional diagnosis (the stored business picture) exists for the same engagement.
+        if (kept?.Recommendation is not { } recommendation || !Diagnosed(keptFrom))
             return new PackageFitView(
                 PackageFitStates.NoRecommendation,
                 hiredCode,
@@ -364,6 +367,11 @@ public sealed class PackageFitService(
             current.Basis
         );
     }
+
+    private static readonly string[] DiagnosisKinds = ["PROFILE", "PUZZLE"];
+
+    private static bool Diagnosed(IReadOnlyList<StoredDeclarationRef> items) =>
+        items.Any(item => DiagnosisKinds.Contains(item.ComponentKind));
 
     private static (StoredDeclarationRef? Kept, string Origin) Newest(
         IReadOnlyList<StoredDeclarationRef> items,

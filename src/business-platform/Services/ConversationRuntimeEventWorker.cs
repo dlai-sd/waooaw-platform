@@ -167,11 +167,8 @@ public sealed class ConversationRuntimeEventWorker(
             )
             {
                 RequireAuthority();
-                await ingestion.ApplyAsync(origin, value, cancellationToken);
-                if (ownerStatements is not null && value.EventType == "execution.completed")
-                    await RecordOwnerStatementsAsync(db, origin, value.Data, cancellationToken);
-                if (messageReferences is not null && value.EventType == "execution.completed")
-                    await RecordMessageReferencesAsync(db, origin, cancellationToken);
+                // The allowance closes before the runtime terminal state is written: a close that cannot reach billing leaves the execution
+                // non-terminal, so the worker repeats it from the original reservation (idempotent by reservation identity).
                 if (
                     allowance is not null
                     && value.EventType
@@ -192,7 +189,7 @@ public sealed class ConversationRuntimeEventWorker(
                             TrialPass.ReasoningMeteringAnomalies.Malformed
                         );
                     }
-                    await allowance.CloseAsync(
+                    await allowance.CloseRetryableAsync(
                         origin.Caller.TenantId,
                         origin.Caller.RelationshipId,
                         origin.IdempotencyKey,
@@ -201,6 +198,11 @@ public sealed class ConversationRuntimeEventWorker(
                         cancellationToken
                     );
                 }
+                await ingestion.ApplyAsync(origin, value, cancellationToken);
+                if (ownerStatements is not null && value.EventType == "execution.completed")
+                    await RecordOwnerStatementsAsync(db, origin, value.Data, cancellationToken);
+                if (messageReferences is not null && value.EventType == "execution.completed")
+                    await RecordMessageReferencesAsync(db, origin, cancellationToken);
             }
         }
         catch (ConversationStoppedException)
@@ -236,6 +238,7 @@ public sealed class ConversationRuntimeEventWorker(
                     is ConversationExecutionUnavailableException
                         or ConversationStateConflictException
                         or ConversationIdempotencyConflictException
+                        or TrialPass.ReasoningCloseIncompleteException
                         or System.Text.Json.JsonException
             )
         {

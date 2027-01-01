@@ -41,7 +41,8 @@ public sealed class TrialEndService(
     TimeProvider clock,
     ILogger<TrialEndService> logger,
     IConfiguration? configuration = null,
-    TrialRetentionService? retention = null
+    TrialRetentionService? retention = null,
+    ITrialHireLinkStore? links = null
 )
 {
     public const string AlertCategory = "TRIAL";
@@ -63,6 +64,8 @@ public sealed class TrialEndService(
     public async Task<int> EndDueTrialsAsync(CancellationToken ct)
     {
         var now = clock.GetUtcNow();
+        // A hired trial leaves the trial state before its expiry, so it cannot crowd out an expired one below.
+        var ended = await CloseLinkedConversionsAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var due = await (
             from binding in db.RelationshipTrialBindings.AsNoTracking()
@@ -93,12 +96,25 @@ public sealed class TrialEndService(
             .ToListAsync(ct);
 
         var endHire = TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.EndHireKey);
-        var ended = 0;
         foreach (var item in due)
         {
             try
             {
                 var status = await owners.GetWbeTrialStatusAsync(item.TenantId, item.TrialId, ct);
+                // WC236-R005: a trial the customer hired is closed (no end-of-trial alert, no "ended without a hire"); it is never left asking Billing forever.
+                if (status?.Status == "CONVERTED")
+                {
+                    if (
+                        await CloseConvertedTrialAsync(
+                            item.TenantId,
+                            item.RelationshipId,
+                            item.TrialId,
+                            ct
+                        )
+                    )
+                        ended++;
+                    continue;
+                }
                 if (status?.Status != "EXPIRED")
                     continue;
                 // Alert first: it is deduplicated, so a retry after a failed transition never repeats it.
@@ -176,6 +192,151 @@ public sealed class TrialEndService(
             }
         }
         return ended;
+    }
+
+    /// <summary>
+    /// Closes the trial of a customer who hired (Billing reports CONVERTED): the trial relationship leaves the trial state, so it no longer holds
+    /// advisory authority next to the hire, and its retention mark is written so the retention job decides what happens to its record. Safe to repeat.
+    /// False when it could not be closed yet.
+    /// </summary>
+    public async Task<bool> CloseConvertedTrialAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        Guid trialId,
+        CancellationToken ct
+    )
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var relationship = await db
+            .EmploymentRelationships.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value => value.TenantId == tenantId && value.RelationshipId == trialRelationshipId,
+                ct
+            );
+        if (relationship is null)
+            return false;
+        if (relationship.State == EmploymentRelationshipState.TrialActive)
+        {
+            var participant = await db
+                .RelationshipParticipants.AsNoTracking()
+                .Where(value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == trialRelationshipId
+                    && value.ParticipantId == relationship.InitiatingParticipantId
+                    && value.Status == "ACTIVE"
+                )
+                .FirstOrDefaultAsync(ct);
+            if (participant is null)
+            {
+                logger.LogWarning(
+                    "Trial {TrialId} was hired but its relationship has no active customer participant to record the closing.",
+                    trialId
+                );
+                return false;
+            }
+            await relationships.TransitionAsync(
+                tenantId,
+                trialRelationshipId,
+                participant.ParticipantId,
+                participant.Role,
+                EmploymentRelationshipState.Configuring,
+                Guid.NewGuid(),
+                explicitEmergencyRelease: false,
+                ct
+            );
+        }
+        if (
+            retention is not null
+            && TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.EndHireKey)
+        )
+            try
+            {
+                await retention.MarkConvertedAsync(
+                    tenantId,
+                    trialRelationshipId,
+                    trialId,
+                    clock.GetUtcNow(),
+                    ct
+                );
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger.LogWarning(
+                    exception,
+                    "Hired trial {TrialId} could not be marked for retention yet.",
+                    trialId
+                );
+                return false;
+            }
+        return true;
+    }
+
+    // Trials linked to a hire that Billing has converted are closed at the next look, so a closing that failed at payment is retried.
+    private async Task<int> CloseLinkedConversionsAsync(CancellationToken ct)
+    {
+        if (links is null)
+            return 0;
+        var now = clock.GetUtcNow();
+        var recent = (await links.ListAsync(now.AddDays(-30), now.AddMinutes(1), ct))
+            .Where(link => link.LinkKind == TrialHireLinkKinds.Conversion)
+            .OrderByDescending(link => link.LinkedAt)
+            .Take(100)
+            .ToList();
+        if (recent.Count == 0)
+            return 0;
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var relationshipIds = recent.Select(link => link.TrialRelationshipId).ToArray();
+        var open = (
+            await db
+                .EmploymentRelationships.AsNoTracking()
+                .Where(value =>
+                    relationshipIds.Contains(value.RelationshipId)
+                    && value.State == EmploymentRelationshipState.TrialActive
+                )
+                .Select(value => new { value.TenantId, value.RelationshipId })
+                .ToListAsync(ct)
+        ).ToHashSet();
+        var closed = 0;
+        foreach (
+            var link in recent
+                .Where(candidate =>
+                    open.Contains(
+                        new { candidate.TenantId, RelationshipId = candidate.TrialRelationshipId }
+                    )
+                )
+                .Take(BatchSize)
+        )
+        {
+            try
+            {
+                var status = await owners.GetWbeTrialStatusAsync(link.TenantId, link.TrialId, ct);
+                if (
+                    status?.Status == "CONVERTED"
+                    && await CloseConvertedTrialAsync(
+                        link.TenantId,
+                        link.TrialRelationshipId,
+                        link.TrialId,
+                        ct
+                    )
+                )
+                    closed++;
+            }
+            catch (Exception exception)
+                when (exception
+                        is IllegalRelationshipTransitionException
+                            or ConstitutionalActionDeniedException
+                            or DbUpdateException
+                            or HttpRequestException
+                )
+            {
+                logger.LogWarning(
+                    exception,
+                    "Hired trial {TrialId} could not be closed yet; it is retried.",
+                    link.TrialId
+                );
+            }
+        }
+        return closed;
     }
 
     // The mark is a record for the retention job; losing it must never stop the end of a trial, and it is written again at the next look.

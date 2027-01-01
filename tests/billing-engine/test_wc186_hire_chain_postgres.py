@@ -267,7 +267,9 @@ class Hire:
             },
         )
 
-    async def webhook(self, payment: dict[str, Any] | None = None, event: str = "payment.captured", event_id: str | None = None) -> httpx.Response:
+    async def webhook(
+        self, payment: dict[str, Any] | None = None, event: str = "payment.captured", event_id: str | None = None
+    ) -> httpx.Response:
         body, headers = self.env.razorpay.webhook(event, payment or self.payment, event_id)
         return await self.env.client.post("/payments/webhooks/razorpay", content=body, headers=headers)
 
@@ -328,7 +330,9 @@ class Hire:
 
     async def relationship_checkout(self, checkout_intent_id: UUID | None = None) -> httpx.Response:
         """What the Business Platform asks Billing once the contract is accepted (HttpRelationshipPaymentGateway)."""
-        response = await self.env.client.post("/payments/relationship-checkout", json=self.relationship_checkout_body(checkout_intent_id))
+        response = await self.env.client.post(
+            "/payments/relationship-checkout", json=self.relationship_checkout_body(checkout_intent_id)
+        )
         if response.status_code == 200 and response.json().get("commercial_evidence_id"):
             self.evidence_id = UUID(response.json()["commercial_evidence_id"])
         return response
@@ -450,8 +454,8 @@ async def starter_on_sale(session_factory: Any, contracts_root: Path, ce: Any) -
 
 @pytest.fixture
 async def env(
-    admin_url: str,  # noqa: F811
-    session_factory: Any,  # noqa: F811
+    admin_url: str,
+    session_factory: Any,
     settings: Any,
     razorpay: RazorpayStandIn,
     starter_on_sale: Any,
@@ -478,10 +482,13 @@ async def test_a_paid_hire_goes_from_the_starter_quote_to_an_active_subscription
     assert env.razorpay.order_requests == 1
     assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(customer.account_id))], "one GST invoice for the amount paid"
     # The payment is bound to the relationship the continuation created, and the customer was charged once.
-    assert env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == "CAPTURED"
-    assert env.scalar("SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == str(
-        customer.relationship_id
+    assert (
+        env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent)
+        == "CAPTURED"
     )
+    assert env.scalar(
+        "SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent
+    ) == str(customer.relationship_id)
 
     # The contract is accepted, then the first checkout call finds the payment already taken and returns it, never an order.
     checkout = await hire.accepted_and_checked_out()
@@ -490,19 +497,22 @@ async def test_a_paid_hire_goes_from_the_starter_quote_to_an_active_subscription
     assert env.razorpay.order_requests == 1, "binding a captured payment to the contract must not open a second order"
 
     subscription = await hire.activate()
-    assert env.rows("SELECT status, outcome_subscription_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == [
-        ("ACTIVATED", str(subscription))
-    ]
-    assert env.scalar("SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)) == str(
-        customer.tenant_id
-    ), "billing files the subscription under the organisation, not under the paying account"
-    # The package is pinned to the relationship and the first period is credited: the customer has what they paid for.
+    assert env.rows(
+        "SELECT status, outcome_subscription_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id
+    ) == [("ACTIVATED", str(subscription))]
     assert env.scalar(
-        "SELECT p.agent_type || '/' || p.bundle_tier FROM business.relationship_commercial_authorities a "
-        "JOIN institutional.bundle_profiles p ON p.id = a.bundle_profile_id WHERE a.tenant_id = %s AND a.relationship_id = %s",
-        str(customer.tenant_id),
-        str(customer.relationship_id),
-    ) == f"{AGENT_TYPE}/{PACKAGE_CODE}"
+        "SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)
+    ) == str(customer.tenant_id), "billing files the subscription under the organisation, not under the paying account"
+    # The package is pinned to the relationship and the first period is credited: the customer has what they paid for.
+    assert (
+        env.scalar(
+            "SELECT p.agent_type || '/' || p.bundle_tier FROM business.relationship_commercial_authorities a "
+            "JOIN institutional.bundle_profiles p ON p.id = a.bundle_profile_id WHERE a.tenant_id = %s AND a.relationship_id = %s",
+            str(customer.tenant_id),
+            str(customer.relationship_id),
+        )
+        == f"{AGENT_TYPE}/{PACKAGE_CODE}"
+    )
     assert env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == 1
     assert (
         env.scalar(
@@ -541,15 +551,31 @@ async def test_a_hundred_percent_coupon_hire_charges_nothing_and_still_activates
     assert checkout.json()["payable_inr_paise"] == 0
 
     subscription = await hire.activate(zero_price=True)
-    assert env.scalar("SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)) == str(
-        customer.tenant_id
+    assert env.scalar(
+        "SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)
+    ) == str(customer.tenant_id)
+    assert (
+        env.scalar(
+            "SELECT status FROM business.zero_price_commercial_outcomes WHERE relationship_id = %s", str(customer.relationship_id)
+        )
+        == "ACTIVATED"
     )
-    assert env.scalar("SELECT status FROM business.zero_price_commercial_outcomes WHERE relationship_id = %s", str(customer.relationship_id)) == "ACTIVATED"
-    assert env.scalar("SELECT count(*) FROM business.payment_intents WHERE relationship_id = %s", str(customer.relationship_id)) == 0, "no payment exists"
-    assert env.scalar("SELECT count(*) FROM business.tax_documents WHERE payer_customer_id = %s", str(customer.account_id)) == 0, "no money, no invoice"
+    assert (
+        env.scalar("SELECT count(*) FROM business.payment_intents WHERE relationship_id = %s", str(customer.relationship_id)) == 0
+    ), "no payment exists"
+    assert (
+        env.scalar("SELECT count(*) FROM business.tax_documents WHERE payer_customer_id = %s", str(customer.account_id)) == 0
+    ), "no money, no invoice"
     # The customer still has what the coupon gave them: the package is pinned and the first period starts, at a fee of nothing.
-    assert env.rows("SELECT fee_paid_paise FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == [(0,)]
-    assert env.scalar("SELECT count(*) FROM business.relationship_commercial_authorities WHERE tenant_id = %s", str(customer.tenant_id)) == 1
+    assert env.rows("SELECT fee_paid_paise FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == [
+        (0,)
+    ]
+    assert (
+        env.scalar(
+            "SELECT count(*) FROM business.relationship_commercial_authorities WHERE tenant_id = %s", str(customer.tenant_id)
+        )
+        == 1
+    )
 
 
 async def test_the_messages_billing_exchanges_with_the_business_platform_are_the_ones_both_sides_pin(env: Environment) -> None:
@@ -562,7 +588,9 @@ async def test_the_messages_billing_exchanges_with_the_business_platform_are_the
 
     assert set(hire.relationship_checkout_body()) == set(WIRE["relationship_checkout_request"])
     assert set(WIRE["relationship_checkout_captured_response"]) <= set(checkout.json())
-    assert set(PaidActivationBody.model_fields) == set(WIRE["paid_activation_request"])
+    assert set(PaidActivationBody.model_fields) == set(WIRE["paid_activation_request"]) | set(
+        WIRE["paid_activation_optional_request"]
+    )
     assert {"status", "subscription_id"} == set(WIRE["paid_activation_response"])
     assert set(PaidActivationResult.__dataclass_fields__) == set(WIRE["paid_activation_response"])
 
@@ -575,7 +603,10 @@ async def test_a_declined_card_then_a_retry_on_the_same_order_pays_once_and_invo
     assert (await hire.webhook(declined, event="payment.failed")).status_code == 200
     refused = await hire.confirm(declined)
     assert refused.status_code == 409 and refused.json()["detail"]["code"] == "PAYMENT_NOT_CAPTURED"
-    assert env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == "AWAITING_PROVIDER"
+    assert (
+        env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent)
+        == "AWAITING_PROVIDER"
+    )
     assert env.invoices_of(declined["id"]) == [], "a declined card is never invoiced"
 
     # The customer tries again on the same order with another card.
@@ -585,9 +616,15 @@ async def test_a_declined_card_then_a_retry_on_the_same_order_pays_once_and_invo
     assert (await hire.webhook()).status_code == 200
 
     assert env.razorpay.order_requests == 1, "the retry reuses the order"
-    assert env.scalar("SELECT razorpay_payment_id FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == retry["id"]
+    assert (
+        env.scalar("SELECT razorpay_payment_id FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent)
+        == retry["id"]
+    )
     assert env.invoices_of(retry["id"]) == [(STARTER_PRICE_PAISE, str(hire.customer.account_id))]
-    assert env.scalar("SELECT count(*) FROM business.pre_hire_checkout_orders WHERE customer_id = %s", str(hire.customer.account_id)) == 1
+    assert (
+        env.scalar("SELECT count(*) FROM business.pre_hire_checkout_orders WHERE customer_id = %s", str(hire.customer.account_id))
+        == 1
+    )
 
 
 async def test_a_confirmed_payment_is_invoiced_even_when_razorpay_never_sends_the_webhook(env: Environment) -> None:
@@ -611,7 +648,10 @@ async def test_a_payment_for_less_than_the_price_is_never_accepted_as_the_hire(e
     refused = await hire.confirm(short)
 
     assert refused.status_code == 409 and refused.json()["detail"]["code"] == "PAYMENT_NOT_CAPTURED"
-    assert env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == "AWAITING_PROVIDER"
+    assert (
+        env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent)
+        == "AWAITING_PROVIDER"
+    )
     assert (await hire.bind()).status_code == 409, "an unpaid checkout cannot be bound to a relationship"
 
 
@@ -626,7 +666,10 @@ async def test_a_double_click_on_pay_opens_one_order_and_charges_one_payment(env
     settled = await hire.start()
     assert settled.json()["outcome_kind"] == "RAZORPAY_CHECKOUT_REQUIRED"
     assert settled.json()["provider_order_reference"] == hire.order_id
-    assert env.scalar("SELECT count(*) FROM business.pre_hire_checkout_orders WHERE customer_id = %s", str(hire.customer.account_id)) == 1
+    assert (
+        env.scalar("SELECT count(*) FROM business.pre_hire_checkout_orders WHERE customer_id = %s", str(hire.customer.account_id))
+        == 1
+    )
 
     # The same double click on the confirmation, and the webhook delivered twice at once, still settle one payment.
     hire.pay()
@@ -638,7 +681,9 @@ async def test_a_double_click_on_pay_opens_one_order_and_charges_one_payment(env
     assert env.scalar("SELECT count(*) FROM business.razorpay_captures WHERE payment_id = %s", hire.payment["id"]) == 1
 
 
-async def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_resumed_without_paying_again(env: Environment) -> None:
+async def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_resumed_without_paying_again(
+    env: Environment,
+) -> None:
     hire = Hire(env, env.customer())
     await hire.start()
     hire.pay()
@@ -646,9 +691,14 @@ async def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_re
     assert (await hire.webhook()).status_code == 200
 
     payment_id = hire.payment["id"]
-    assert env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == "CAPTURED"
+    assert (
+        env.scalar("SELECT status FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent)
+        == "CAPTURED"
+    )
     assert env.scalar("SELECT status FROM business.razorpay_captures WHERE payment_id = %s", payment_id) == "COMPLETED"
-    assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(hire.customer.account_id))], "the invoice does not wait for the browser"
+    assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(hire.customer.account_id))], (
+        "the invoice does not wait for the browser"
+    )
 
     # Back on the page the same hire resumes as paid: no second order is opened.
     resumed = await hire.start()
@@ -679,10 +729,17 @@ async def test_a_webhook_before_the_bind_and_again_after_activation_changes_noth
     assert resent.status_code == 200, resent.text
 
     assert env.scalar("SELECT status FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == "ACTIVATED"
-    assert env.scalar("SELECT outcome_subscription_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == str(subscription)
+    assert env.scalar(
+        "SELECT outcome_subscription_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id
+    ) == str(subscription)
     assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(hire.customer.account_id))]
-    assert env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(hire.customer.tenant_id)) == 1
-    assert env.scalar("SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == str(hire.customer.relationship_id)
+    assert (
+        env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(hire.customer.tenant_id))
+        == 1
+    )
+    assert env.scalar(
+        "SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent
+    ) == str(hire.customer.relationship_id)
 
 
 async def test_retrying_each_step_of_the_same_payment_never_doubles_it(env: Environment) -> None:
@@ -721,11 +778,14 @@ async def test_retrying_each_step_of_the_same_payment_never_doubles_it(env: Envi
     assert env.razorpay.order_requests == 1
     assert env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(customer.tenant_id)) == 1
     assert env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == 1
-    assert env.scalar(
-        "SELECT count(*) FROM business.wallet_lots l JOIN business.wallet_accounts a ON a.account_id = l.account_id AND a.tenant_id = l.tenant_id "
-        "WHERE a.tenant_id = %s AND a.account_class = 'SUBSCRIPTION'",
-        str(customer.tenant_id),
-    ) == 1
+    assert (
+        env.scalar(
+            "SELECT count(*) FROM business.wallet_lots l JOIN business.wallet_accounts a ON a.account_id = l.account_id AND a.tenant_id = l.tenant_id "
+            "WHERE a.tenant_id = %s AND a.account_class = 'SUBSCRIPTION'",
+            str(customer.tenant_id),
+        )
+        == 1
+    )
     assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(customer.account_id))]
 
 
@@ -742,15 +802,24 @@ async def test_two_customers_paying_at_once_never_see_or_touch_each_other(env: E
     for hire, subscription, other in ((first, first_subscription, second), (second, second_subscription, first)):
         customer = hire.customer
         assert env.invoices_of(hire.payment["id"]) == [(STARTER_PRICE_PAISE, str(customer.account_id))]
-        assert env.scalar("SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)) == str(customer.tenant_id)
-        assert env.scalar("SELECT customer_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", hire.payment["id"]) == str(customer.account_id)
+        assert env.scalar(
+            "SELECT organisation_id::text FROM business.paid_subscriptions WHERE subscription_id = %s", str(subscription)
+        ) == str(customer.tenant_id)
+        assert env.scalar(
+            "SELECT customer_id::text FROM business.payment_intents WHERE razorpay_payment_id = %s", hire.payment["id"]
+        ) == str(customer.account_id)
         assert env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == 1
-        assert env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(other.customer.tenant_id)) == 1
+        assert (
+            env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(other.customer.tenant_id))
+            == 1
+        )
         # Each customer's hire is refused to the other customer, whatever they send.
         assert (await other.confirm(hire.payment, customer_id=other.customer.account_id)).status_code == 409
         stolen_bind = await other.bind(relationship_id=customer.relationship_id)
         assert stolen_bind.status_code == 409, "a customer cannot bind a payment to someone else's relationship"
-        assert env.scalar("SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent) == str(customer.relationship_id)
+        assert env.scalar(
+            "SELECT relationship_id::text FROM business.pre_hire_checkout_orders WHERE checkout_intent_id = %s", hire.intent
+        ) == str(customer.relationship_id)
     assert first.payment["id"] != second.payment["id"] and env.razorpay.order_requests == 2
 
 
@@ -772,7 +841,9 @@ async def test_a_payment_captured_whose_activation_fails_is_never_lost_and_activ
         await hire.activate()
 
     # Nothing half-done is left, and the payment is still recorded, invoiced and waiting for another try.
-    assert env.scalar("SELECT status FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == "FAILED_RETRYABLE"
+    assert (
+        env.scalar("SELECT status FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == "FAILED_RETRYABLE"
+    )
     assert env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(customer.tenant_id)) == 0
     assert env.scalar("SELECT count(*) FROM business.relationship_periods WHERE tenant_id = %s", str(customer.tenant_id)) == 0
     assert env.invoices_of(payment_id) == [(STARTER_PRICE_PAISE, str(customer.account_id))]
@@ -820,7 +891,10 @@ async def test_a_customer_who_closed_the_browser_and_pays_again_has_the_unused_f
     assert env.scalar("SELECT status FROM business.razorpay_captures WHERE payment_id = %s", first.payment["id"]) == "REFUND_DUE"
     assert env.scalar("SELECT status FROM business.razorpay_captures WHERE payment_id = %s", second.payment["id"]) == "COMPLETED"
     assert env.invoices_of(first.payment["id"]) == [(STARTER_PRICE_PAISE, str(first.customer.account_id))]
-    assert env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(first.customer.tenant_id)) == 1
+    assert (
+        env.scalar("SELECT count(*) FROM business.paid_subscriptions WHERE organisation_id = %s", str(first.customer.tenant_id))
+        == 1
+    )
 
 
 async def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_an_activated_one_is_not(
@@ -843,7 +917,10 @@ async def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_
 
 
 async def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption(
-    env: Environment, session_factory: Any, contracts_root: Path, ce: Any  # noqa: F811
+    env: Environment,
+    session_factory: Any,
+    contracts_root: Path,
+    ce: Any,  # noqa: F811
 ) -> None:
     # Found live on Demo: a Hire paid at half price (DEMO50) still opened its first period at the full price, because the
     # coupon was looked up through the wrong checkout id and never redeemed. Refunds and the Billing page read that fee.
@@ -854,8 +931,14 @@ async def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the
             _service(session, contracts_root, validator),
             PricingKind.COUPON,
             {
-                "code": "HALF50", "agentType": AGENT_TYPE, "agentVersion": AGENT_VERSION, "percentOff": 50,
-                "capPaise": 500000, "expiresAt": expires, "reason": "Demo testing", "maxRedemptions": 15,
+                "code": "HALF50",
+                "agentType": AGENT_TYPE,
+                "agentVersion": AGENT_VERSION,
+                "percentOff": 50,
+                "capPaise": 500000,
+                "expiresAt": expires,
+                "reason": "Demo testing",
+                "maxRedemptions": 15,
             },
         )
     assert coupon.state in (VersionState.AUTHORIZED, VersionState.EFFECTIVE)

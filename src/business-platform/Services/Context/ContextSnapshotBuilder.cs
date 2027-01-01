@@ -161,7 +161,8 @@ public sealed class ContextSnapshotBuilder(
     ISkillReadinessReader? readiness = null,
     IOwnerMemoryService? ownerMemory = null,
     IPendingApprovalReader? pendingApprovals = null,
-    IObservationFactSource? observations = null
+    IObservationFactSource? observations = null,
+    TrialEndHire.ICarriedContextSource? carried = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -389,68 +390,23 @@ public sealed class ContextSnapshotBuilder(
             return null;
         try
         {
-            var lessons = await ledger.IndependentLessonsWithIdentityAsync(
-                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
-                mandate.RelationshipId,
-                MaximumLessons,
-                ct
-            );
-            var applied = await ledger.LessonApplicationEvidenceAsync(
-                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
-                mandate.RelationshipId,
-                lessons.Select(pair => pair.Lesson).ToArray(),
-                ct
-            );
+            var own = await LessonsForAsync(mandate.TenantId, mandate.RelationshipId, null, ct);
+            // WC236-R005: what the trial learned and the hire carried is read from the trial's own record, by the carried lesson ids, and served next to the hire's own.
+            var fromTrial = Array.Empty<SnapshotLesson>() as IReadOnlyList<SnapshotLesson>;
+            if (
+                carried is not null
+                && await carried.ForHireAsync(mandate.TenantId, mandate.RelationshipId, ct)
+                    is { LessonIds.Count: > 0 } carriedContext
+            )
+                fromTrial = await LessonsForAsync(
+                    mandate.TenantId,
+                    carriedContext.TrialRelationshipId,
+                    carriedContext.LessonIds,
+                    ct
+                );
             return new SnapshotLedger(
-                lessons
-                    .Select(pair => new SnapshotLesson(
-                        pair.Lesson.LessonId,
-                        pair.Lesson.Text,
-                        pair.Lesson.SkillId,
-                        pair.Lesson.CreatedFromReconciliationId,
-                        Ledger.ResultDerivations.Independent,
-                        pair.Identity is null
-                            ? null
-                            : new SnapshotLessonIdentity(
-                                pair.Identity.GoalId,
-                                pair.Identity.GoalRevision,
-                                pair.Identity.Metric,
-                                pair.Identity.Unit,
-                                pair.Identity.Population
-                            ),
-                        applied.TryGetValue(pair.Lesson.LessonId, out var evidence)
-                            ? evidence
-                                .Select(item => new SnapshotLessonApplication(
-                                    item.WorkRef,
-                                    item.AppliedAt,
-                                    item.GoalRef,
-                                    item.GoalRevision,
-                                    new SnapshotWindow(
-                                        item.Baseline.Value,
-                                        item.Baseline.Start,
-                                        item.Baseline.End,
-                                        item.Metric,
-                                        item.Unit,
-                                        item.Population,
-                                        item.Baseline.GoalRevision
-                                    ),
-                                    item.History.Select(window => ToSnapshotWindow(window))
-                                        .ToArray(),
-                                    item.Later.Select(window => ToSnapshotWindow(window)).ToArray(),
-                                    item.ExecutionRef is null ? null : true
-                                ))
-                                .ToArray()
-                            : null,
-                        pair.Lesson.Kind,
-                        pair.Lesson.ValidUntil,
-                        pair.Lesson.CausalBasis,
-                        pair.Lesson.SupersededBy,
-                        pair.Lesson.ContradictedBy,
-                        applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
-                            ? IndependentCount(forCount)
-                            : null,
-                        pair.Lesson.ClaimsCause
-                    ))
+                own.Concat(fromTrial)
+                    .DistinctBy(lesson => lesson.LessonId, StringComparer.Ordinal)
                     .ToArray(),
                 now
             );
@@ -459,6 +415,83 @@ public sealed class ContextSnapshotBuilder(
         {
             logger?.LogWarning("No ledger lessons in the snapshot: {Type}.", error.GetType().Name);
             return null;
+        }
+    }
+
+    private async Task<IReadOnlyList<SnapshotLesson>> LessonsForAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        IReadOnlySet<string>? only,
+        CancellationToken ct
+    )
+    {
+        {
+            var found = (
+                await ledger!.IndependentLessonsWithIdentityAsync(
+                    new Ledger.LedgerScope(tenantId, relationshipId),
+                    relationshipId,
+                    MaximumLessons,
+                    ct
+                )
+            ).ToList();
+            var lessons = only is null
+                ? found
+                : found.Where(pair => only.Contains(pair.Lesson.LessonId)).ToList();
+            var applied = await ledger.LessonApplicationEvidenceAsync(
+                new Ledger.LedgerScope(tenantId, relationshipId),
+                relationshipId,
+                lessons.Select(pair => pair.Lesson).ToArray(),
+                ct
+            );
+            return lessons
+                .Select(pair => new SnapshotLesson(
+                    pair.Lesson.LessonId,
+                    pair.Lesson.Text,
+                    pair.Lesson.SkillId,
+                    pair.Lesson.CreatedFromReconciliationId,
+                    Ledger.ResultDerivations.Independent,
+                    pair.Identity is null
+                        ? null
+                        : new SnapshotLessonIdentity(
+                            pair.Identity.GoalId,
+                            pair.Identity.GoalRevision,
+                            pair.Identity.Metric,
+                            pair.Identity.Unit,
+                            pair.Identity.Population
+                        ),
+                    applied.TryGetValue(pair.Lesson.LessonId, out var evidence)
+                        ? evidence
+                            .Select(item => new SnapshotLessonApplication(
+                                item.WorkRef,
+                                item.AppliedAt,
+                                item.GoalRef,
+                                item.GoalRevision,
+                                new SnapshotWindow(
+                                    item.Baseline.Value,
+                                    item.Baseline.Start,
+                                    item.Baseline.End,
+                                    item.Metric,
+                                    item.Unit,
+                                    item.Population,
+                                    item.Baseline.GoalRevision
+                                ),
+                                item.History.Select(window => ToSnapshotWindow(window)).ToArray(),
+                                item.Later.Select(window => ToSnapshotWindow(window)).ToArray(),
+                                item.ExecutionRef is null ? null : true
+                            ))
+                            .ToArray()
+                        : null,
+                    pair.Lesson.Kind,
+                    pair.Lesson.ValidUntil,
+                    pair.Lesson.CausalBasis,
+                    pair.Lesson.SupersededBy,
+                    pair.Lesson.ContradictedBy,
+                    applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
+                        ? IndependentCount(forCount)
+                        : null,
+                    pair.Lesson.ClaimsCause
+                ))
+                .ToArray();
         }
     }
 

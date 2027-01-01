@@ -14,6 +14,7 @@ public static class ConversationSkillBasis
 {
     public const string CustomerAccepted = "CUSTOMER_ACCEPTED";
     public const string TrialAdvisoryDefault = "TRIAL_ADVISORY_DEFAULT";
+    public const string HireAdvisoryDefault = "HIRE_ADVISORY_DEFAULT";
 }
 
 /// <summary>Stable, privacy-safe reasons a conversation skill is not available (never a value, never a secret).</summary>
@@ -21,6 +22,8 @@ public static class ConversationSkillReason
 {
     public const string NoAcceptedSkill = "NO_ACCEPTED_SKILL";
     public const string NotTrialActive = "NOT_TRIAL_ACTIVE";
+    public const string NotHireActive = "NOT_HIRE_ACTIVE";
+    public const string TrialBindingStillOpen = "TRIAL_BINDING_STILL_OPEN";
     public const string RelationshipStopped = "RELATIONSHIP_STOPPED";
     public const string TrialBindingInactive = "TRIAL_BINDING_INACTIVE";
     public const string TrialExpired = "TRIAL_EXPIRED";
@@ -100,7 +103,9 @@ public sealed class ConversationSkillCatalogue(
     {
         var skills = await AcceptedSkillsAsync(db, relationship, cancellationToken);
         var reason = ConversationSkillReason.NoAcceptedSkill;
-        if (relationship.State == EmploymentRelationshipState.TrialActive)
+        // WC236-R003: a hire also has the advice-only profiling skill (understanding and advice need no verified goal); every other skill needs its acceptance.
+        var hire = relationship.State == EmploymentRelationshipState.Active;
+        if (relationship.State == EmploymentRelationshipState.TrialActive || hire)
         {
             var derivation = await DeriveTrialSkillsAsync(
                 db,
@@ -116,11 +121,13 @@ public sealed class ConversationSkillCatalogue(
                     new ConversationSkill(
                         skill.SkillId,
                         skill.SkillVersion,
-                        ConversationSkillBasis.TrialAdvisoryDefault
+                        hire
+                            ? ConversationSkillBasis.HireAdvisoryDefault
+                            : ConversationSkillBasis.TrialAdvisoryDefault
                     )
                 );
             }
-            reason = derivation.ReasonCode ?? reason;
+            reason = hire ? reason : derivation.ReasonCode ?? reason;
         }
         return new ConversationSkillSet(skills, skills.Count == 0 ? reason : null);
     }
@@ -161,7 +168,10 @@ public sealed class ConversationSkillCatalogue(
         CancellationToken cancellationToken
     )
     {
-        var lifecycle = await CheckTrialLifecycleAsync(db, relationship, cancellationToken);
+        var lifecycle =
+            relationship.State == EmploymentRelationshipState.Active
+                ? await CheckHireAdvisoryLifecycleAsync(db, relationship, cancellationToken)
+                : await CheckTrialLifecycleAsync(db, relationship, cancellationToken);
         if (lifecycle.ReasonCode is not null)
             return new TrialSkillDerivation([], lifecycle.ReasonCode);
         var (manifest, manifestReason) = await ReadManifestAsync(
@@ -217,6 +227,34 @@ public sealed class ConversationSkillCatalogue(
         return binding.ExpiresAt.Value <= DateTimeOffset.UtcNow
             ? new TrialLifecycle(ConversationSkillReason.TrialExpired, binding.BindingId)
             : new TrialLifecycle(null, binding.BindingId);
+    }
+
+    /// <summary>
+    /// WC236-R003: the hire's advice-only envelope needs an Active relationship that is not stopped and holds no open Trial
+    /// binding (a hire that still carries its trial lot is governed by the Trial lifecycle, never by both).
+    /// </summary>
+    internal static async Task<TrialLifecycle> CheckHireAdvisoryLifecycleAsync(
+        EmploymentRelationshipDbContext db,
+        EmploymentRelationship relationship,
+        CancellationToken cancellationToken
+    )
+    {
+        if (relationship.State != EmploymentRelationshipState.Active)
+            return new TrialLifecycle(ConversationSkillReason.NotHireActive, Guid.Empty);
+        if (relationship.StoppedAt.HasValue)
+            return new TrialLifecycle(ConversationSkillReason.RelationshipStopped, Guid.Empty);
+        var open = await db
+            .RelationshipTrialBindings.AsNoTracking()
+            .AnyAsync(
+                value =>
+                    value.TenantId == relationship.TenantId
+                    && value.RelationshipId == relationship.RelationshipId
+                    && value.Status == "ACTIVE",
+                cancellationToken
+            );
+        return open
+            ? new TrialLifecycle(ConversationSkillReason.TrialBindingStillOpen, Guid.Empty)
+            : new TrialLifecycle(null, Guid.Empty);
     }
 
     /// <summary>

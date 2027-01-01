@@ -1105,5 +1105,8 @@ public sealed class HireEndToEndChainPostgresTests(HireChainDatabase database)
             .Order(StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(Names("paid_activation_request"), built);
+        // WC236-R005: the trial identity is sent only for a hire that came from a trial, so the delivered message is unchanged without it.
+        foreach (var optional in Names("paid_activation_optional_request"))
+            Assert.Contains($"body[\"{optional}\"] = ", gateway, StringComparison.Ordinal);
     }
 }

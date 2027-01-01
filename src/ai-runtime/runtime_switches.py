@@ -9,6 +9,7 @@ anything on. A value that is not exactly one of the closed words is ignored. No 
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 from collections.abc import Awaitable, Callable, Iterator, Mapping
 from typing import Final
@@ -39,6 +40,43 @@ def acceptable(key: str, value: object) -> bool:
     return value in CLOSED_WORDS.get(key, BOOLEAN_WORDS)
 
 
+PRECEDENCE: Final = "Founder override, then environment setting, then default"
+
+
+def overlay_digest() -> str:
+    """The digest of the overlay table this service loaded, so an operator can compare it with the Business Platform catalogue (WC236-R009)."""
+    text = "\n".join(
+        f"{key}|{','.join(names)}|{','.join(CLOSED_WORDS.get(key, BOOLEAN_WORDS))}"
+        for key, names in sorted(SWITCH_ENVIRONMENT.items())
+    )
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def effective_settings(switches: RuntimeSwitches, environ: Mapping[str, str]) -> dict[str, object]:
+    """For each overlaid key: the value in force, where it came from, the static environment value, and whether that value is superseded or invalid."""
+    rows: dict[str, dict[str, object]] = {}
+    for key, names in sorted(SWITCH_ENVIRONMENT.items()):
+        static = next((environ[name] for name in names if name in environ), None)
+        static_usable = static is not None and acceptable(key, static)
+        override = switches.value(key)
+        if override is not None:
+            value, source = override, "founder_override"
+        elif static is not None and static_usable:
+            value, source = static, "environment"
+        else:
+            value, source = ("NONE" if key in CLOSED_WORDS else "false"), "default"
+        rows[key] = {
+            "value": value,
+            "source": source,
+            "environmentNames": list(names),
+            "staticValue": static,
+            "staticValueStatus": "superseded" if override is not None else "in_force" if static_usable else "not_set",
+            "conflict": override is not None and static is not None and static != override,
+            "invalid": static is not None and not static_usable,
+        }
+    return {"precedence": PRECEDENCE, "overlayDigest": overlay_digest(), "failedPolls": switches.failures, "switches": rows}
+
+
 class RuntimeSwitches:
     def __init__(self, fetch: Fetch | None = None) -> None:
         self._fetch = fetch
@@ -60,6 +98,10 @@ class RuntimeSwitches:
 
     def value(self, key: str) -> str | None:
         return self._values.get(key)
+
+    def effective(self, environ: Mapping[str, str]) -> dict[str, object]:
+        """Read-back of what is in force for every overlaid key: value, source, the static value and whether it is superseded (WC236-R009)."""
+        return effective_settings(self, environ)
 
     def overlay(self, base: Mapping[str, str]) -> Mapping[str, str]:
         return EnvironmentOverlay(base, self)

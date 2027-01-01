@@ -46,6 +46,7 @@ Postgres-backed Python tests need `WC134_METER_POSTGRES_ADMIN_URL` and a compose
 | Feature settings | `scripts/goal006_deployment_inputs.py`, `infrastructure/terraform/phase2/modules/workload/{feature-settings,main}.tf` |
 | Synthetic customer testing (what to test, as whom, limits, evidence, defects) | `validation/synthetic-testing/README.md`, `instructions.v1.yaml`, `register/{customers,defects,runs}.md`; it points at the dossiers, plans and criteria and holds none of them |
 | Replay fixtures | `tests/fixtures/dma-mesh/` read only through `scripts/extract_dma_mesh_fixtures.py` `load_scenario` / `load_walkthrough` |
+| WC-236 (one profiling path, money recovery, stop and release, conversion, readiness, settings register) | `work-contracts/WC-236-*.md` ("Execution plan" maps work packages to requirements, with the ledger), `validation/evidence/wc236/implementation-status.md`; BP `Services/{OperationalMandateResolver,PurchaseReadiness,EmploymentEffectiveStopState}.cs`, `TrialEndHire/`, `TrialPass/`; PR `{trial_measure,trial_spend,turn_degradation}.py`, `conversation_layer/expression.py`; Billing `wallet/hold_reconciliation.py`, `trial/hire_conversion.py`; `scripts/check_admission_register.py` |
 
 ## 4. Gotchas that cost time (keep this short; add one line per new surprise)
 

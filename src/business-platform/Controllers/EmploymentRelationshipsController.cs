@@ -1669,6 +1669,16 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         {
             return Conflict(new { error = "ACCEPTED_CONTRACT_REQUIRED" });
         }
+        catch (PurchaseNotReadyException)
+        {
+            return Conflict(
+                new
+                {
+                    error = "PURCHASE_NOT_READY",
+                    detail = PurchaseNotReadyException.CustomerMessage,
+                }
+            );
+        }
         catch (PaymentItemizationMismatchException exception)
         {
             return Conflict(

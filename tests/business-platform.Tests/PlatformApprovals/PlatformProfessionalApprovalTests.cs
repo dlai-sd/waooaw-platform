@@ -592,6 +592,54 @@ public sealed class PlatformProfessionalApprovalTests
     }
 
     [Fact]
+    public async Task Wc236R018D2_ActivationIsPreventedWhenARunningImageDigestIsRequiredAndNoneIsConfigured()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(value => value.ContentRootPath).Returns(FindBusinessPlatformRoot());
+        var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [PlatformProfessionalApprovalService.RequireRunningImageDigestKey] = "true",
+                }
+            )
+            .Build();
+        var service = new PlatformProfessionalApprovalService(
+            new ProfessionalCatalog(environment.Object),
+            new InMemoryPlatformProfessionalApprovalStore(),
+            factory,
+            new FixedClock(Now),
+            null,
+            null,
+            configuration
+        );
+        await service.DecideAsync(
+            Type,
+            "1.0.0",
+            PlatformApprovalActions.Approve,
+            "founder-1",
+            null,
+            default
+        );
+        var tenant = Guid.NewGuid();
+
+        var admission = await service.EnsureWorkspaceAdmissionAsync(
+            tenant,
+            Guid.NewGuid(),
+            Type,
+            "1.0.0",
+            default
+        );
+
+        Assert.Null(admission);
+        await using var db = factory.CreateDbContext();
+        Assert.Empty(
+            await db.AgentAdmissions.Where(value => value.TenantId == tenant).ToListAsync()
+        );
+    }
+
+    [Fact]
     public async Task ARefusedDecisionReturnsItsStatus()
     {
         var (service, _) = Create();

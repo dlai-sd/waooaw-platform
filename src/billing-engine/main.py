@@ -30,6 +30,7 @@ from payment.renewals import run_renewal_sweep
 from markup.router import router as pricing_router
 from markup import thread_catalog
 from meter.reservation_sweeper import ReservationSweeper
+from wallet.hold_reconciliation import WalletHoldReconciler
 from meter.router import router as meter_router
 from meter.service import MeterService
 from procurement.router import router as procurement_router
@@ -163,6 +164,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             trigger=IntervalTrigger(minutes=1),
             id="wbe_reservation_expiry_sweep",
             name="WBE offering reservation expiry sweep",
+            replace_existing=True,
+        )
+
+    if settings.WALLET_HOLD_RECONCILIATION_ENABLED:
+        # WC236-R007: an expired wallet hold becomes an UNKNOWN hold with an obligation; it is resolved by its reservation identity, never released by time.
+        scheduler.add_job(
+            WalletHoldReconciler(get_session_factory(), settings).run,
+            trigger=IntervalTrigger(minutes=5),
+            id="wbe_wallet_hold_reconciliation",
+            name="WBE wallet hold reconciliation sweep",
             replace_existing=True,
         )
 

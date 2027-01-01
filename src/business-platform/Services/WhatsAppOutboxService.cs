@@ -119,6 +119,9 @@ public sealed class WhatsAppOutboxService(
     IOptionsMonitor<ProtocolOptions>? protocolOptions = null
 )
 {
+    // WC236-R019: why undispatched work ends. Work already handed to the provider is not recallable; it is recorded by its provider outcome and this signal.
+    public const string StopSuppressedReason = "SUPPRESSED_BY_STOP";
+    public const string DispatchedBeforeStopSignal = "DISPATCHED_BEFORE_STOP";
     private static readonly TimeSpan ServiceWindow = WhatsAppMessageClassifier.ServiceWindow;
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromSeconds(60);
     private readonly Wc120ConversationOptions _conversationOptions = conversationOptions.Value;
@@ -925,21 +928,28 @@ public sealed class WhatsAppOutboxService(
             cancellationToken
         );
         var record = await OwnedLeaseAsync(db, outboxId, workerId, cancellationToken);
+        // The fence check and the DISPATCHING record are one decision under the relationship's dispatch lock (the lock a stop takes), inside this
+        // transaction: a stop either committed before it (this dispatch is suppressed) or finds DISPATCHING recorded (it is already dispatched).
+        if (customerTransaction is not null && record.RelationshipId is { } lockedRelationship)
+            await EmploymentEffectiveStopState.LockDispatchAsync(
+                db.Database,
+                record.TenantId,
+                lockedRelationship,
+                cancellationToken
+            );
+        var stoppedByStop =
+            record.RelationshipId is { } relationshipId
+            && await stopFence.IsLatchedAsync(record.TenantId, relationshipId, cancellationToken);
         if (
             record.LeaseExpiresAt <= now
-            || (
-                record.RelationshipId is { } relationshipId
-                && await stopFence.IsLatchedAsync(
-                    record.TenantId,
-                    relationshipId,
-                    cancellationToken
-                )
-            )
+            || stoppedByStop
             || !await IsCurrentlyEligibleAsync(record, now, cancellationToken)
         )
         {
             record.State = "BLOCKED";
-            record.BlockedReason = "CURRENT_ELIGIBILITY_DENIED";
+            record.BlockedReason = stoppedByStop
+                ? StopSuppressedReason
+                : "CURRENT_ELIGIBILITY_DENIED";
             record.LeaseOwner = null;
             record.LeaseExpiresAt = null;
             record.HeartbeatAt = null;
@@ -1001,6 +1011,23 @@ public sealed class WhatsAppOutboxService(
             cancellationToken
         );
         var record = await OwnedLeaseAsync(db, outboxId, workerId, cancellationToken);
+        // Re-read the effective stop under the dispatch lock after the provider answered, so the outcome is recorded truthfully against the stop:
+        // an answer that arrives after a stop is still recorded (the message was handed to the provider), never retried or resent because of it.
+        var stoppedAtResult = false;
+        if (customerTransaction is not null && record.RelationshipId is { } resultRelationship)
+        {
+            await EmploymentEffectiveStopState.LockDispatchAsync(
+                db.Database,
+                record.TenantId,
+                resultRelationship,
+                cancellationToken
+            );
+            stoppedAtResult = await stopFence.IsLatchedAsync(
+                record.TenantId,
+                resultRelationship,
+                cancellationToken
+            );
+        }
         if (!IsDigest(observation.ObservationDigest))
             throw new ArgumentException(
                 "Observation digest must be lowercase SHA-256.",
@@ -1025,6 +1052,7 @@ public sealed class WhatsAppOutboxService(
             "REJECTED" => observation.FailureReason ?? "PROVIDER_REJECTED",
             "NOT_SENT" when observation.FailureReason == SyntheticDeliveryGate.SuppressedReason =>
                 SyntheticDeliveryGate.SuppressedReason,
+            "NOT_SENT" when stoppedAtResult => StopSuppressedReason,
             "NOT_SENT" => "DISPATCH_AUTHORITY_DENIED",
             _ => null,
         };
@@ -1041,6 +1069,15 @@ public sealed class WhatsAppOutboxService(
             record.State = "BLOCKED";
             record.BlockedReason = "ATTEMPT_LIMIT_REACHED";
         }
+        if (stoppedAtResult && observation.State is "PROVIDER_ACCEPTED" or "UNKNOWN" or "DELIVERED")
+            db.OperationalSignals.Add(
+                Signal(
+                    record.Environment,
+                    "OUTBOUND",
+                    DispatchedBeforeStopSignal,
+                    observation.ObservedAt
+                )
+            );
         if (record.State == "UNRESOLVED")
         {
             db.OperationalSignals.Add(
@@ -1055,6 +1092,7 @@ public sealed class WhatsAppOutboxService(
         else if (
             record.State == "BLOCKED"
             && record.BlockedReason != SyntheticDeliveryGate.SuppressedReason
+            && record.BlockedReason != StopSuppressedReason
         )
         {
             db.OperationalSignals.Add(
@@ -2068,11 +2106,12 @@ public sealed class WhatsAppOutboxService(
                 cancellationToken
             );
             if (
-                await runtime
-                    .Database.SqlQuery<int>(
-                        $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {record.TenantId} AND relationship_ref = {relationshipId.ToString("D")}"
-                    )
-                    .AnyAsync(cancellationToken)
+                await EmploymentEffectiveStopState.IsStoppedAsync(
+                    runtime.Database,
+                    record.TenantId,
+                    relationshipId,
+                    cancellationToken
+                )
                 || !await IsCurrentlyEligibleAsync(
                     record,
                     clock.GetUtcNow(),

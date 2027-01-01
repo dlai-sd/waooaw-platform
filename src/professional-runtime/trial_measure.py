@@ -10,6 +10,7 @@ owner message, a prompt or a completion. Domain-neutral: nothing here knows whic
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -43,27 +44,56 @@ def paise_from_rupees(rupees: float) -> int:
     return max(0, int((Decimal(str(rupees)) * 100).to_integral_value(rounding=ROUND_CEILING)))
 
 
-# The upper-bound price of trial-spend-rates.v1.json (reference model: 4.0 USD in and 20.0 USD out per million tokens, 100 INR per USD). It is used only
-# when no rate is configured; with TRIAL_MODEL_*_PAISE_PER_MILLION set (the same values the Business Platform binding uses, from one Terraform
-# variable) a call is charged what the configured model really costs.
-INPUT_PAISE_PER_MILLION_TOKENS = 40_000
-OUTPUT_PAISE_PER_MILLION_TOKENS = 200_000
+# One pricing basis (WC236-R008): the AI Runtime approved rate artifact (schemaVersion 1.0, INR, CEIL_COMPONENT_PER_MILLION, input and output paise per
+# million tokens), the same values the Business Platform binding uses (one Terraform variable). Those rates are the institutional cost of a call; the
+# customer charge is that cost (no markup in a trial) and the provider's invoice is reconciled separately. A missing or invalid rate raises
+# RateUnavailable: there is no upper-bound fallback and a charge is never raised silently.
+RATE_SCHEMA_VERSION = "1.0"
+RATE_ROUNDING = "CEIL_COMPONENT_PER_MILLION"
 
 
-def _configured_rate(name: str, fallback: int) -> int:
+class RateUnavailable(RuntimeError):  # noqa: N818 (named for the condition, as the other refusal classes of this module)
+    """No approved model rate is configured (or its digest disagrees); the call cannot be priced."""
+
+
+def _configured_rate(name: str) -> int:
     try:
         value = int(os.environ.get(name, ""))
     except ValueError:
-        return fallback
-    return value if value > 0 else fallback
+        raise RateUnavailable(name) from None
+    if value <= 0:
+        raise RateUnavailable(name)
+    return value
+
+
+def rate_artifact_digest(input_rate: int, output_rate: int) -> str:
+    """The digest the AI Runtime computes over the resolved rates of an approved binding."""
+    artifact = {
+        "schemaVersion": RATE_SCHEMA_VERSION,
+        "currency": "INR",
+        "rounding": RATE_ROUNDING,
+        "inputPaisePerMillion": input_rate,
+        "outputPaisePerMillion": output_rate,
+    }
+    body = json.dumps(artifact, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+    return "sha256:" + hashlib.sha256(body).hexdigest()
+
+
+def approved_rates() -> tuple[int, int]:
+    """(input, output) paise per million tokens from the approved artifact; TRIAL_MODEL_RATE_DIGEST, when set, must match it."""
+    input_rate = _configured_rate("TRIAL_MODEL_INPUT_PAISE_PER_MILLION")
+    output_rate = _configured_rate("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    digest = os.environ.get("TRIAL_MODEL_RATE_DIGEST", "")
+    if digest and digest != rate_artifact_digest(input_rate, output_rate):
+        raise RateUnavailable("TRIAL_MODEL_RATE_DIGEST")
+    return input_rate, output_rate
 
 
 def paise_from_tokens(input_tokens: int, output_tokens: int) -> int:
-    """What a call really used, priced at the configured model rates (else the rates file's conservative upper bound) and rounded up, for a call that
-    reports tokens but no cost."""
-    input_rate = _configured_rate("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", INPUT_PAISE_PER_MILLION_TOKENS)
-    output_rate = _configured_rate("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", OUTPUT_PAISE_PER_MILLION_TOKENS)
-    return max(0, -(-(max(0, input_tokens) * input_rate + max(0, output_tokens) * output_rate) // 1_000_000))
+    """What a call used, priced at the approved rates with each component rounded up (the Business Platform rounding). Raises RateUnavailable when no
+    approved rate is configured."""
+    input_rate, output_rate = approved_rates()
+    return -(-(max(0, input_tokens) * input_rate) // 1_000_000) + -(-(max(0, output_tokens) * output_rate) // 1_000_000)
 
 
 @dataclass(frozen=True)
@@ -167,4 +197,16 @@ def summarise(records: Iterable[Measured]) -> dict[str, Any]:
 
 MEASURES = MeasureLog()
 
-__all__ = ["KIND_MODEL", "KIND_OBSERVE", "MEASURES", "MeasureLog", "Measured", "paise_from_rupees", "summarise"]
+__all__ = [
+    "KIND_MODEL",
+    "KIND_OBSERVE",
+    "MEASURES",
+    "MeasureLog",
+    "Measured",
+    "RateUnavailable",
+    "approved_rates",
+    "paise_from_rupees",
+    "paise_from_tokens",
+    "rate_artifact_digest",
+    "summarise",
+]

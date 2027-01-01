@@ -37,7 +37,8 @@ public sealed record ActivationBillingRequest(
     string PaymentReference,
     Guid PaymentEvidenceId,
     Guid CorrelationId,
-    string CommercialOutcomeKind = "CAPTURED"
+    string CommercialOutcomeKind = "CAPTURED",
+    Guid? FromTrialId = null
 );
 
 public sealed record ActivationBillingOutcome(Guid SubscriptionId, string Status);
@@ -73,7 +74,9 @@ public sealed class ActivationOrchestrationService(
     IRelationshipConstitutionalGateway constitutionalGateway,
     IActivationBillingGateway billingGateway,
     IOfferabilityGuard offerabilityGuard,
-    Waooaw.BusinessPlatform.Services.TrialEndHire.HirePaidSignal? hirePaid = null
+    Waooaw.BusinessPlatform.Services.TrialEndHire.HirePaidSignal? hirePaid = null,
+    Waooaw.BusinessPlatform.Services.TrialEndHire.ITrialHireLinkStore? trialLinks = null,
+    TrialEndService? trialEnd = null
 )
 {
     private static readonly ConcurrentDictionary<string, CanonicalTupleLock> CanonicalTupleLocks =
@@ -183,6 +186,15 @@ public sealed class ActivationOrchestrationService(
 
         var professionalType = await ValidateEligibilityAsync(request, cancellationToken);
         await EnterActivationPendingAsync(request, cancellationToken);
+        // WC236-R005: the trial this hire was validated against and linked to is the trial Billing converts, by its identity.
+        var trialLink =
+            request.CommercialOutcomeKind == "CAPTURED" && trialLinks is not null
+                ? await trialLinks.ByHireAsync(
+                    request.TenantId,
+                    request.RelationshipId,
+                    cancellationToken
+                )
+                : null;
 
         ActivationBillingOutcome billingOutcome;
         try
@@ -199,7 +211,8 @@ public sealed class ActivationOrchestrationService(
                     request.PaymentReference,
                     request.PaymentEvidenceId,
                     request.CorrelationId,
-                    request.CommercialOutcomeKind
+                    request.CommercialOutcomeKind,
+                    trialLink?.TrialId
                 ),
                 cancellationToken
             );
@@ -260,6 +273,21 @@ public sealed class ActivationOrchestrationService(
         );
         if (hirePaid is not null)
             await hirePaid.TryEmitAsync(request.PaymentReference, cancellationToken);
+        // The hire is active, so the trial it came from stops holding authority. A failure here never undoes the activation: the next poll of the trial-end service closes it.
+        if (trialLink is not null && trialEnd is not null)
+            try
+            {
+                await trialEnd.CloseConvertedTrialAsync(
+                    request.TenantId,
+                    trialLink.TrialRelationshipId,
+                    trialLink.TrialId,
+                    cancellationToken
+                );
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // Retried by TrialEndService.EndDueTrialsAsync, which reads the same link.
+            }
         return completed;
     }
 

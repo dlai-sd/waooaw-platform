@@ -204,6 +204,8 @@ class PaidActivationBody(StrictModel):
     payment_reference: str | None = Field(default=None, min_length=1, max_length=128)
     payment_evidence_id: uuid.UUID | None = None
     correlation_id: uuid.UUID
+    # The trial BP validated and linked this hire to; Billing converts exactly that trial. Absent for a hire with no trial.
+    from_trial_id: uuid.UUID | None = None
 
 
 class OfferabilityValidationRequest(CamelStrictModel):
@@ -817,6 +819,9 @@ async def activate_paid_relationship(
     route = "/internal/v1/relationships/{relationshipId}/paid-activation"
     operation = "activatePaidRelationship"
     payload = body.model_dump(mode="json")
+    # The trial identity is in the signed body only when BP sent one, so a request without it is the delivered request.
+    if payload.get("from_trial_id") is None:
+        payload.pop("from_trial_id", None)
     try:
         context = _authorize(request, route, operation, relationship_id, payload, idempotency_key)
         _rebind_paid_activation(context, relationship_id, body, idempotency_key)
@@ -859,6 +864,7 @@ async def activate_paid_relationship(
                         payment_reference=outcome_reference,
                         payment_evidence_id=evidence_id,
                         correlation_id=body.correlation_id,
+                        from_trial_id=body.from_trial_id,
                     )
                 )
         finally:

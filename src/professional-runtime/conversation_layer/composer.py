@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from conversation_layer.expression import CUSTOMER_DRAFT_KINDS, ExpressedWorkProduct, ExpressionStage
 from conversation_layer.language import FALLBACK, LanguageService
 from conversation_layer.owner_message import validate_owner_message
 from conversation_layer.router import ConversationServicePort, ConversationServiceUnavailableError
 from conversation_layer.voice_conduct import CHANNEL_CAPS, VoiceConductLinter, VoiceInput
 
-CUSTOMER_DRAFT_KINDS = frozenset({"MESSAGE_REPLY", "MESSAGE_OUTBOUND"})
 PHRASES = {
     "skill_not_in_plan": "That part is not in your plan.",
     "skill_not_ready": "That part is not ready yet.",
@@ -87,6 +87,7 @@ class VoiceComposer:
         self._service = service
         self._languages = languages
         self._linter = linter or VoiceConductLinter()
+        self._expression = ExpressionStage(self._linter)
         # COMPOSE stays off until the scrub step is confirmed (GO-R017): the deterministic template still words every message.
         self._model_enabled = model_enabled and service is not None
 
@@ -175,8 +176,12 @@ class VoiceComposer:
         text = proposal.get("draftText")
         if kind not in CUSTOMER_DRAFT_KINDS or not isinstance(text, str):
             raise ValueError("not a customer draft")
-        result = self._linter.lint(VoiceInput(text, "portal", (), (), (), closes=True))
-        return ApprovalItem(str(kind), text, tuple(result.rules))
+        expressed = self._expression.work_product(kind, text)
+        return ApprovalItem(expressed.kind, expressed.text, expressed.lint_rules)
+
+    def work_product(self, kind: object, text: object) -> ExpressedWorkProduct:
+        """Content, screenplay and advertisement copy keep their professional meaning: the one expression stage returns them as written."""
+        return self._expression.work_product(kind, text)
 
     def compose_proposal(self, proposal: Mapping[str, Any]) -> ComposedMessage:
         """The one refusal of the boundary: a customer draft is never composed or rewritten here (GO-R024)."""

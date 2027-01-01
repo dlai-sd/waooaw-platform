@@ -35,7 +35,8 @@ public sealed class ContextReadService(
     IAgentOperationStore items,
     ICustomerConnectionInterface connections,
     IScopeDenialLog denials,
-    TimeProvider clock
+    TimeProvider clock,
+    TrialEndHire.ICarriedContextSource? carried = null
 )
 {
     private const string LifeOfRelationship = "relationship_life_plus_90_days";
@@ -146,6 +147,9 @@ public sealed class ContextReadService(
             )
             .ToList();
         var seen = await observed.ListAsync(scope.TenantId, scope.RelationshipId, now, ct);
+        var carriedFrom = carried is null
+            ? null
+            : await carried.ForHireAsync(scope.TenantId, scope.RelationshipId, ct);
         return said.Concat(seen)
             .GroupBy(fact => (fact.Key, fact.Provenance, fact.Source))
             .Select(group => group.First())
@@ -159,13 +163,45 @@ public sealed class ContextReadService(
                 fact.Provenance,
                 fact.Source,
                 null,
-                "RECORDED",
+                CarriedState(fact, carriedFrom, now),
                 fact.ObservedAt,
                 new ContextRetention(
                     fact.RetentionDays,
                     fact.GoogleDerived ? "google_derived" : LifeOfRelationship
                 )
             ));
+    }
+
+    /// <summary>
+    /// A fact copied from the trial keeps its provenance and date and is served as carried, so the professional knows it came from the trial. A told
+    /// fact older than the reconfirmation period (off by default) is served as needing the owner's confirmation, and a public observation older than the
+    /// freshness window as needing a new look: neither is used as current without the owner's renewed say or a new observation.
+    /// </summary>
+    private static string CarriedState(
+        ContextFact fact,
+        TrialEndHire.CarriedContext? carriedFrom,
+        DateTimeOffset now
+    )
+    {
+        if (carriedFrom is null)
+            return "RECORDED";
+        var carriedRef = $"{fact.Key}:{fact.Provenance}:{fact.EvidenceRef}";
+        if (
+            !carriedFrom.FactRefs.Contains(carriedRef.Length > 256 ? carriedRef[..256] : carriedRef)
+        )
+            return "RECORDED";
+        if (
+            fact.Provenance == ContextProvenance.Observed
+            && fact.ObservedAt < now.AddDays(-carriedFrom.FreshObservedDays)
+        )
+            return TrialEndHire.CarriedStates.Reobserve;
+        if (
+            carriedFrom.ReconfirmSaidDays > 0
+            && fact.Provenance == ContextProvenance.Said
+            && fact.ObservedAt < now.AddDays(-carriedFrom.ReconfirmSaidDays)
+        )
+            return TrialEndHire.CarriedStates.Reconfirm;
+        return TrialEndHire.CarriedStates.FromTrial;
     }
 
     /// <summary>Only an approved PLAN_NODE the owner's approval still stands on is a workstream. A change of state is a newer approved item of the same workstream: the latest is served as it is, earlier ones are labelled SUPERSEDED.</summary>

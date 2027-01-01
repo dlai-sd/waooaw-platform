@@ -1,8 +1,9 @@
-# Architecture-Asset: as-implemented-reference-architecture.md#12.5 | findings F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
-"""WC-236 diagnostic batch 1 (Professional Runtime): emergency stop during inference, then release. CHARACTERISATION tests.
+# Architecture-Asset: as-implemented-reference-architecture.md#12.5 | findings F8 | story S9 | WC236-R019 | converted to desired-behaviour assertions
+"""WC-236 R019 (Professional Runtime): emergency stop during inference, then release.
 
-Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and records the PREDICTION it tests (reference architecture
-sections 8 and 12.5) and the INVARIANT it relates to. Where the actual behaviour differs from the prediction the docstring says so.
+Converted from the diagnostic batch 1 characterisation tests (evidence: validation/evidence/wc236/diag-batch1-stop-release.md) into assertions of the
+desired behaviour: the planner and the employed turn read the current effective stop state live, a stop before dispatch is settled at zero and a stop
+after it is kept for reconciliation, and the adapter barrier is set by the emergency-stop router.
 Select with: pytest -k wc236_diag (the repository runs pytest with --strict-markers, so the selector is the file name, not a marker).
 No network and no provider: the AIR reply is a stub; the spend port is in memory and records every call.
 """
@@ -92,14 +93,18 @@ class RecordingSpend(InMemorySpendPort):
 
 
 class StoppedAirGateway:
-    """AIR's answer to a generation whose result save meets a dispatch stop: HTTP 423 GENERATION_STOPPED (conversation_generation._execute)."""
+    """AIR's answer to a generation that meets a dispatch stop: HTTP 423 GENERATION_STOPPED with whether the provider was reached
+    (conversation_generation._execute)."""
 
-    def __init__(self, status: int = 423, code: str = "GENERATION_STOPPED") -> None:
-        self.status, self.code, self.calls = status, code, 0
+    def __init__(self, status: int = 423, code: str = "GENERATION_STOPPED", execution_occurred: bool | None = None) -> None:
+        self.status, self.code, self.calls, self.execution_occurred = status, code, 0, execution_occurred
 
     async def generate(self, trusted: Any, key: Any, payload: dict[str, Any]) -> httpx.Response:
         self.calls += 1
-        return httpx.Response(self.status, json={"code": self.code})
+        body: dict[str, Any] = {"code": self.code}
+        if self.execution_occurred is not None:
+            body["executionOccurred"] = self.execution_occurred
+        return httpx.Response(self.status, json=body)
 
 
 class Bridge:
@@ -145,45 +150,53 @@ def _model_over_stopped_air(spend: RecordingSpend, reserve: int, gateway: Stoppe
 
 
 @pytest.mark.parametrize("reserve", [540, 70])
-def test_s4_a_model_call_discarded_by_a_stop_is_settled_at_the_full_reserve_not_at_actual_cost(reserve: int) -> None:
-    """S4. PREDICTION: PR settles the whole reserve (540 planner / 70 reader paise) for a call AIR discarded with 423, not the actual cost.
-    INVARIANT: a reserved amount is not actual cost; cost owner of a halted call is explicit (sections 9, 12.5).
-    ACTUAL: CONFIRMED. AIR's 423 is a non-200, so TrialPassGeneration answers UNRESOLVED/POLICY_OR_DEPENDENCY_UNAVAILABLE, the handler maps it to
-    FAILED/model_unavailable, ToolHandlerModel raises TimeoutError and its `finally` settles `actual = reserve` (the hold is the assumed cost until
-    a call reports otherwise). The owner's wallet is charged the full reserve although no text was kept; AIR itself settled actual tokens on its own path."""
+def test_r019_a_stop_before_dispatch_releases_the_hold_at_zero_because_no_execution_occurred(reserve: int) -> None:
+    """R019 (S4). DESIRED: when AIR says the stop landed before any provider call (`executionOccurred` false) the model call is refused without a
+    charge: the hold goes back at zero, it is neither the full reserve nor left reserved, and the planner falls back to its code scorer (None)."""
     spend = RecordingSpend()
-    gateway = StoppedAirGateway()
+    gateway = StoppedAirGateway(execution_occurred=False)
     model = _model_over_stopped_air(spend, reserve, gateway)
+    assert model.propose({"relationshipId": RELATIONSHIP, "runId": "r1", "stepIndex": 0}) is None
+    assert gateway.calls == 1 and spend.reserve_calls == 1
+    assert [(paid, held) for _, held, paid in spend.releases] == [(0, reserve)]
+    assert list(spend.settled.values()) == [0]
+
+
+@pytest.mark.parametrize("execution_occurred", [True, None])
+def test_r019_a_stop_after_the_provider_started_or_an_answer_that_does_not_say_keeps_the_hold_for_reconciliation(
+    execution_occurred: bool | None,
+) -> None:
+    """R019 (S4). DESIRED: a stop after the provider started (or an answer that does not say) is an unknown outcome: the hold is neither released as
+    unspent nor charged at the full reserve; it stays RESERVED for reconciliation by its original reservation identity."""
+    spend = RecordingSpend()
+    model = _model_over_stopped_air(spend, 540, StoppedAirGateway(execution_occurred=execution_occurred))
     with pytest.raises(TimeoutError):
         model.propose({"relationshipId": RELATIONSHIP, "runId": "r1", "stepIndex": 0})
-    assert gateway.calls == 1
-    assert spend.reserve_calls == 1
-    assert [(paid, held) for _, held, paid in spend.releases] == [(reserve, reserve)]
-    assert list(spend.settled.values()) == [reserve]
+    assert spend.releases == [] and spend.settled == {}
+    assert len(spend.reservations) == 1
 
 
-def test_s4_read_words_swallows_the_stop_as_a_timeout_and_still_settles_the_full_reserve() -> None:
-    """S4. PREDICTION: the free-text reader path (`read_words`, reserve 70) turns the discarded call into None and the rules run on.
-    ACTUAL: CONFIRMED; None is returned (no stop is surfaced to the caller) and the whole reserve is settled.
-    INVARIANT: the stop is a state, not a timeout: a 423 GENERATION_STOPPED is indistinguishable here from any other non-200."""
+def test_r019_read_words_after_a_stop_before_dispatch_returns_none_and_releases_the_hold_at_zero() -> None:
+    """R019 (S4). DESIRED: the free-text reader path (`read_words`, reserve 70) returns None after a stop before dispatch and the hold goes back at zero."""
     spend = RecordingSpend()
-    model = _model_over_stopped_air(spend, 70, StoppedAirGateway())
+    model = _model_over_stopped_air(spend, 70, StoppedAirGateway(execution_occurred=False))
     assert model.read_words(RELATIONSHIP, "reader:1", "owner words") is None
-    assert list(spend.settled.values()) == [70]
+    assert list(spend.settled.values()) == [0]
 
 
-def test_s4_any_non_200_from_air_is_charged_the_same_so_the_stop_has_no_own_cost_owner() -> None:
-    """S4. PREDICTION: no stop-specific accounting exists in PR: 423 GENERATION_STOPPED and 503 are charged identically.
-    ACTUAL: CONFIRMED (same settled amount for both). INVARIANT: none violated by this test; it evidences the absence of stop-aware settlement."""
-    amounts = []
-    for status, code in ((423, "GENERATION_STOPPED"), (503, "GENERATION_AUTHORITY_UNAVAILABLE")):
+def test_r019_a_stop_is_not_charged_like_any_other_non_200_when_it_says_nothing_executed() -> None:
+    """R019 (S4). DESIRED: the stop has its own settlement: 423 with nothing executed releases at zero, while a 503 (outcome unknown) is not released."""
+    results = []
+    for status, code, occurred in ((423, "GENERATION_STOPPED", False), (503, "GENERATION_AUTHORITY_UNAVAILABLE", None)):
         spend = RecordingSpend()
-        with pytest.raises(TimeoutError):
-            _model_over_stopped_air(spend, 540, StoppedAirGateway(status, code)).propose(
+        try:
+            _model_over_stopped_air(spend, 540, StoppedAirGateway(status, code, occurred)).propose(
                 {"relationshipId": RELATIONSHIP, "runId": "r1", "stepIndex": 0}
             )
-        amounts.append(list(spend.settled.values()))
-    assert amounts == [[540], [540]]
+        except TimeoutError:
+            pass
+        results.append(list(spend.settled.values()))
+    assert results == [[0], []]
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -223,18 +236,20 @@ class ObserveModelHandler:
 
 
 class StubBpClient:
-    """What BpStopPort asks Business Platform: only the per-skill kill switch. No call returns the relationship's latch."""
+    """What BpStopPort asks Business Platform: the per-skill kill switch and the relationship's current effective stop state (`stopped`, set by a test
+    at the moment a stop or a release lands)."""
 
     def __init__(self) -> None:
         self.kinds: list[str] = []
+        self.stopped = False
 
     def state(self, kind: str, relationship_id: str, **kwargs: Any) -> dict[str, Any]:
         self.kinds.append(kind)
-        return {"held": False}
+        return {"held": False, "stopped": self.stopped}
 
 
 class BpLatch:
-    """The Business Platform latch (a stop made through BP). PR has no reader for it in this wiring."""
+    """The Business Platform latch (a stop made through BP); a test sets it at the moment the stop lands."""
 
     latched = False
 
@@ -280,61 +295,59 @@ def _wake() -> Wake:
     )
 
 
-def test_s4_a_stop_made_through_bp_mid_turn_is_not_seen_by_the_trial_planner_which_keeps_reserving() -> None:
-    """S4. PREDICTION: the planner's stop port reads the mandate snapshot flag bound at turn start plus an in-process adapter barrier; a BP stop
-    landing after step 1 is neither, so the planner continues and reserves further model paise after the stop.
-    INVARIANT: no new work after a stop; the fence covers admission, not a running multi-step turn (section 12.5 'Not fenced').
-    ACTUAL: CONFIRMED. The run executes every step up to the cap with the BP latch set after the first model call: reserves made after the stop > 0.
-    (The CE/AIR database fence is not in this path: the model handler here is the stubbed provider boundary; in production the AIR claim would refuse
-    the later calls with 423, and each refused call would then be charged at the full reserve as shown in the S4 settlement tests.)"""
-    latch = BpLatch()
+def test_r019_a_stop_made_through_bp_mid_turn_halts_the_trial_planner_which_reserves_nothing_more() -> None:
+    """R019 (S4). DESIRED: the planner's stop port reads the current effective stop state live; a BP stop landing after step 1 ends the turn with
+    EMERGENCY_STOP at the next step and no model call or observation is reserved after it, apart from the already admitted step's own observation."""
+    client = StubBpClient()
     scope = _bound_scope(stopped=False)
     spend = RecordingSpend()
 
     def stop_lands(call_number: int) -> None:
         if call_number == 1:
-            latch.latched = True
+            client.stopped = True
             spend.stopped = True
 
     handler = ObserveModelHandler(stop_lands)
-    stop_port = BpStopPort(StubBpClient(), scope, None, {"TRIAL_PLANNER_ENABLED": "true"}, gateway=None)
+    stop_port = BpStopPort(client, scope, None, {"TRIAL_PLANNER_ENABLED": "true"}, gateway=None)
     result = asyncio.run(_planner(stop_port, spend, handler, scope).run(_wake(), max_steps=4))
-    assert latch.latched
-    assert [record.get("stop") for record in result.records] == [None, None, None, None]
-    # Steps 1 to 3 each reserve a model call (540), the last step's refused proposal is repaired with one more (540), and steps 0 to 2 each
-    # reserve an observation (100): all after the stop landed.
-    assert spend.reserved_after_stop.count(540) == 4 and spend.reserved_after_stop.count(100) == 3
-    assert handler.calls == 5
-
-
-def test_s4_control_when_the_stop_is_visible_to_the_port_the_planner_halts_and_reserves_nothing_more() -> None:
-    """S4 control. The same run, but the stop is visible to the port (as it would be if PR could read the latch): the next step ends the turn with
-    EMERGENCY_STOP and no reserve is made after the stop. Proves the difference above is the missing signal, not the planner."""
-    from trial_replay import InMemoryStop
-
-    stop = InMemoryStop()
-    scope = _bound_scope()
-    spend = RecordingSpend()
-
-    def stop_lands(call_number: int) -> None:
-        if call_number == 1:
-            stop.emergency.add(RELATIONSHIP)
-            spend.stopped = True
-
-    handler = ObserveModelHandler(stop_lands)
-    result = asyncio.run(_planner(stop, spend, handler, scope).run(_wake(), max_steps=4))
     assert handler.calls == 1
-    # Only the already admitted step's own observation is reserved; no further model call is reserved.
     assert spend.reserved_after_stop == [100]
     assert result.records[-1]["stop"]["reason"] == "EMERGENCY_STOP"
 
 
-def test_s4_the_bound_turn_is_a_snapshot_a_later_stop_does_not_change_the_flag_the_port_reads() -> None:
-    """S4/S5. PREDICTION: BpStopPort.emergency_stop reads `turn.stopped` from the mandate bound at turn start; nothing refreshes it mid-turn.
-    ACTUAL: CONFIRMED: with stopped=False at bind time the port answers False however long the turn runs; with stopped=True at bind it answers True."""
-    port = BpStopPort(StubBpClient(), _bound_scope(stopped=False), None, {}, gateway=None)
+def test_r019_an_unreadable_stop_state_stops_the_turn_and_reserves_nothing() -> None:
+    """R019 (S4). DESIRED: an effective stop state that cannot be read is a stop (STOP_UNKNOWN), never a silent 'not stopped'."""
+
+    class Unreadable(StubBpClient):
+        def state(self, kind: str, relationship_id: str, **kwargs: Any) -> dict[str, Any]:
+            return {"held": False}
+
+    scope = _bound_scope()
+    spend = RecordingSpend()
+    handler = ObserveModelHandler(lambda call_number: None)
+    stop_port = BpStopPort(Unreadable(), scope, None, {"TRIAL_PLANNER_ENABLED": "true"}, gateway=None)
+    result = asyncio.run(_planner(stop_port, spend, handler, scope).run(_wake(), max_steps=4))
+    assert handler.calls == 0 and spend.reserve_calls == 0
+    assert result.records[-1]["stop"]["reason"] == "STOP_UNKNOWN"
+
+
+def test_r019_the_stop_port_reads_the_current_effective_state_a_stop_a_release_and_a_second_stop() -> None:
+    """R019 (S4/S5). DESIRED: the bound turn is only a snapshot; the current effective state decides. A stop is seen, a release is seen (and removes an
+    adapter barrier that outlived it), and a second stop after the release is seen again. A turn bound while stopped stays stopped."""
+    client = StubBpClient()
+    barrier = AgentRuntimeAdapterGateway(resolver=None)  # type: ignore[arg-type]
+    port = BpStopPort(client, _bound_scope(stopped=False), None, {}, gateway=barrier)
     assert port.emergency_stop(RELATIONSHIP) is False
-    assert BpStopPort(StubBpClient(), _bound_scope(stopped=True), None, {}, gateway=None).emergency_stop(RELATIONSHIP) is True
+    client.stopped = True
+    assert port.emergency_stop(RELATIONSHIP) is True
+    barrier.hold_relationship(TENANT, RELATIONSHIP, "stop-evidence")
+    client.stopped = False  # the release records a new effective state
+    assert port.emergency_stop(RELATIONSHIP) is False
+    assert barrier.is_relationship_stopped(TENANT, RELATIONSHIP) is False
+    client.stopped = True
+    assert port.emergency_stop(RELATIONSHIP) is True
+    client.stopped = False
+    assert BpStopPort(client, _bound_scope(stopped=True), None, {}, gateway=None).emergency_stop(RELATIONSHIP) is True
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -358,27 +371,11 @@ def _calls_named(attr: str) -> list[tuple[str, int, str, int]]:
     return found
 
 
-def test_s5_the_adapter_gateway_emergency_stop_has_no_caller_in_src_so_the_barrier_is_never_set_in_production() -> None:
-    """S5. PREDICTION: AgentRuntimeAdapterGateway.emergency_stop(environment, activation, envelope, stop_evidence_ref) has no caller in src.
-    INVARIANT: a stop must reach running adapter/tool calls (ADR-062 decision 8); the barrier read by `is_relationship_stopped`/`is_stopped` is set only here.
-    ACTUAL: CONFIRMED by AST scan of every call named `emergency_stop` under src/: the only 4-argument call shape (gateway signature) is absent;
-    every other caller is the one-argument StopPort query (`stop.emergency_stop(relationship_id)`), or the adapter-client call inside the gateway itself
-    (2 arguments), and nothing assigns `_stop_barriers` except the gateway's own emergency_stop and resume methods."""
-    calls = _calls_named("emergency_stop")
-    assert [call for call in calls if call[3] >= 4] == []
-    gateway_calls = [call for call in calls if call[3] == 4]
-    assert gateway_calls == []
-    assert sorted(set((call[0], call[2], call[3]) for call in calls)) == sorted(
-        {
-            ("src/agent-adapters/runtime_contract/http.py", "adapter", 2),
-            ("src/professional-runtime/adapter_gateway.py", "resolved.client", 2),
-            ("src/professional-runtime/intelligence/employed_runtime.py", "stop", 1),
-            ("src/professional-runtime/intelligence/pause.py", "self._inner", 1),
-            ("src/professional-runtime/trial_planner.py", "self._stop", 1),
-            ("src/professional-runtime/trial_planner_runtime.py", "stop", 1),
-            ("src/professional-runtime/trial_planner_runtime.py", "stop", 1),
-        }
-    )
+def test_r019_the_adapter_barrier_has_a_production_writer() -> None:
+    """R019 (S5). DESIRED: the barrier `is_relationship_stopped` / `is_stopped` read is set by a production caller (the emergency-stop router, through
+    `hold_relationship`) and removed by `release_relationship` or `resume`; it is no longer set only by a direct call that a test makes."""
+    calls = _calls_named("hold_relationship")
+    assert [(call[0], call[2]) for call in calls] == [("src/professional-runtime/routers/emergency_stop.py", "gateway")]
     source = (SRC / "professional-runtime" / "adapter_gateway.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     writers = set()
@@ -391,31 +388,43 @@ def test_s5_the_adapter_gateway_emergency_stop_has_no_caller_in_src_so_the_barri
                     and isinstance(node.ctx, ast.Store)
                 ):
                     writers.add(method.name)
-    assert writers == {"emergency_stop"}
-    assert (
-        "_stop_barriers.pop" in source or "del self._stop_barriers" in source
-    )  # resume clears it; only a caller of emergency_stop sets it
+    assert writers == {"emergency_stop", "hold_relationship"}
+    assert "del self._stop_barriers" in source
 
 
-def test_s5_no_route_of_the_pr_emergency_stop_router_sets_the_adapter_barrier() -> None:
-    """S5. PREDICTION: routers/emergency_stop.py writes CE only; the wiring docstring that says it 'sets' the barrier is wrong.
-    ACTUAL: CONFIRMED: the router never mentions the adapter gateway, the barrier, or `_stop_barriers`."""
+def test_r019_the_pr_emergency_stop_router_sets_the_adapter_barrier_once_the_stop_is_confirmed() -> None:
+    """R019 (S5). DESIRED: the PR emergency-stop router sets the adapter gateway's barrier for the relationship after Constitutional Engine confirms
+    the stop, on both the REST and the WebSocket path, and a missing gateway never fails a confirmed stop."""
+    from routers.emergency_stop import EmergencyStopAuthority, _hold_adapter_barrier
+
     text = (SRC / "professional-runtime" / "routers" / "emergency_stop.py").read_text(encoding="utf-8")
-    assert "adapter_gateway" not in text and "_stop_barriers" not in text and "is_relationship_stopped" not in text
-    assert "trigger_emergency_stop" in text
+    assert text.count("_hold_adapter_barrier(") == 3  # the definition and the two confirmed paths
+    gateway = AgentRuntimeAdapterGateway(resolver=None)  # type: ignore[arg-type]
+    app = SimpleNamespace(state=SimpleNamespace(adapter_gateway=gateway))
+    authority = EmergencyStopAuthority(tenant_id=TENANT, customer_id="c-1", contract_id=RELATIONSHIP)
+    _hold_adapter_barrier(app, authority, SimpleNamespace(emergency_stop_record_id="EMERGENCY_STOP:e1"))
+    assert gateway.is_relationship_stopped(TENANT, RELATIONSHIP) is True
+    _hold_adapter_barrier(SimpleNamespace(state=SimpleNamespace()), authority, SimpleNamespace(emergency_stop_record_id="e1"))
 
 
-def test_s5_a_bp_stop_leaves_the_running_turns_kill_switch_open_because_the_barrier_is_empty_and_the_snapshot_is_old() -> None:
-    """S5. PREDICTION: adapter and tool calls inside a running employed turn are not fenced by a stop made through BP.
-    ACTUAL: CONFIRMED at the port level: RuntimeKillSwitch (the employed loop's switch) answers held=False after a BP stop because the turn snapshot says
-    stopped=False and the real AgentRuntimeAdapterGateway has an empty barrier (nothing in src sets it). It answers held=True only if the snapshot says
-    stopped or the barrier was set by calling the gateway directly, which only a test does."""
+def test_r019_a_bp_stop_closes_the_running_turns_kill_switch_through_the_barrier_and_a_release_reopens_it() -> None:
+    """R019 (S5). DESIRED: the employed turn's kill switch is held once the barrier is set (and by the live effective state), and a release, which
+    records a new effective state, removes the barrier and reopens it. An adapter execute is refused while the barrier is set."""
+    from adapter_gateway import AdapterGatewayError
+
     gateway = AgentRuntimeAdapterGateway(resolver=None)  # type: ignore[arg-type]
     turn = SimpleNamespace(tenant_id=TENANT, stopped=False)
-    switch = RuntimeKillSwitch(lambda relationship_id: turn, gateway)
+    live = {"stopped": False}
+    switch = RuntimeKillSwitch(lambda relationship_id: turn, gateway, lambda relationship_id: live["stopped"])
     assert switch.held("CUSTOMER_PROFILING", RELATIONSHIP) is False
-    gateway._stop_barriers[(TENANT, RELATIONSHIP, "agent-1")] = (
-        "stop-evidence"  # what only a direct call to gateway.emergency_stop does
-    )
+    live["stopped"] = True
+    gateway.hold_relationship(TENANT, RELATIONSHIP, "stop-evidence")
     assert switch.held("CUSTOMER_PROFILING", RELATIONSHIP) is True
+    envelope = SimpleNamespace(tenant_ref=TENANT, relationship_id=RELATIONSHIP, agent_instance_id="agent-9")
+    assert gateway.is_stopped(envelope) is True
+    with pytest.raises(AdapterGatewayError):
+        gateway.execute("demo", None, envelope, {})  # type: ignore[arg-type]
+    live["stopped"] = False
+    assert switch.held("CUSTOMER_PROFILING", RELATIONSHIP) is False
+    assert gateway.is_stopped(envelope) is False
     assert "llm.complete" in TOOLS

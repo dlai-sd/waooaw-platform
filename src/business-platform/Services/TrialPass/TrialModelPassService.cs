@@ -27,6 +27,7 @@ public static class TrialModelPassCodes
     public const string ParentUnknown = "TRIAL_PASS_PARENT_UNKNOWN";
     public const string NotTrial = "TRIAL_PASS_NOT_TRIAL";
     public const string NotEmployed = "TRIAL_PASS_NOT_EMPLOYED";
+    public const string NotHireProfiling = "HIRE_PASS_NOT_PROFILING";
     public const string Stopped = "TRIAL_PASS_STOPPED";
     public const string ReservationUnproven = "TRIAL_PASS_RESERVATION_UNPROVEN";
     public const string CeilingAboveReservation = "TRIAL_PASS_CEILING_ABOVE_RESERVATION";
@@ -174,6 +175,20 @@ public interface ITrialReservationProof
     );
 }
 
+/// <summary>WC236: the same proof, asked of the relationship's per-hire setup grant account instead of its trial account.</summary>
+public interface IHireReservationProof : ITrialReservationProof { }
+
+/// <summary>For hosts with no billing client: no hire pass can be minted.</summary>
+public sealed class UnconfiguredHireReservationProof : IHireReservationProof
+{
+    public Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    ) => Task.FromResult<long?>(null);
+}
+
 /// <summary>For tests and hosts with no billing client: no pass can be minted, because the pass never relies on the caller's word for a reservation.</summary>
 public sealed class UnconfiguredTrialReservationProof : ITrialReservationProof
 {
@@ -240,7 +255,8 @@ public sealed class TrialModelPassService(
     TimeProvider clock,
     IEmployedReservationProof? employedReservations = null,
     IDomainLayerSource? domainLayers = null,
-    IActiveGoalCheck? activeGoals = null
+    IActiveGoalCheck? activeGoals = null,
+    IHireReservationProof? hireReservations = null
 )
 {
     // Read on every call, so a Founder switch turned off stops the next mint or check.
@@ -305,6 +321,11 @@ public sealed class TrialModelPassService(
     // WC225-R032: an employed professional's reasoning loop is the same pass under the same scrubbed kind, with its own two prompt layers and purpose.
     public const string TrialKind = "TRIAL";
     public const string EmployedKind = "EMPLOYED";
+
+    // WC236-R002/R003: a hire's advice-only profiling turn. It uses the trial's layers and model policy but is its own kind: its parent is the hire advisory
+    // mandate (Active, Live, not stopped), its reservation is proven on the relationship's per-hire setup grant, and it is recorded under its own action name.
+    public const string HireProfilingKind = "HIRE_PROFILING";
+    public const string HirePurpose = "HIRE_PROFILING_THINKING";
     public const string ReasonerLayerPin = "professional_reasoner@1";
     public const string GuardLayerPin = "professional_guard@1";
     public const string EmployedPurpose = "PROFESSIONAL_REASONING";
@@ -384,9 +405,10 @@ public sealed class TrialModelPassService(
     {
         if (!options.Enabled)
             throw new TrialModelPassException(TrialModelPassCodes.Off);
-        if (request.EngagementKind is not (TrialKind or EmployedKind))
+        if (request.EngagementKind is not (TrialKind or EmployedKind or HireProfilingKind))
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
         var employed = request.EngagementKind == EmployedKind;
+        var hire = request.EngagementKind == HireProfilingKind;
         if (!LayersFor(employed).TryGetValue(request.Layer, out var wanted))
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
         // The text that carries the owner points is served only while the platform records what the owner states: the two can never disagree.
@@ -440,12 +462,19 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
         if (parent.RelationshipStopped || parent.Mandate["stopped"]?.GetValue<bool>() != false)
             throw new TrialModelPassException(TrialModelPassCodes.Stopped);
+        var advisoryParent = IsHireAdvisory(parent.Mandate);
         if (
-            Text(parent.Mandate, "relationshipLifecycle") != LifecycleFor(employed)
-            || Text(parent.Mandate, "engagementMode") != ModeFor(employed)
+            Text(parent.Mandate, "relationshipLifecycle") != LifecycleFor(employed || hire)
+            || Text(parent.Mandate, "engagementMode") != ModeFor(employed || hire)
+            // The hire's advice-only envelope is minted only under the hire kind, and the hire kind only under it: the employed allowance and the
+            // setup grant are never interchangeable.
+            || (hire && !advisoryParent)
+            || (employed && advisoryParent)
         )
             throw new TrialModelPassException(
-                employed ? TrialModelPassCodes.NotEmployed : TrialModelPassCodes.NotTrial
+                hire ? TrialModelPassCodes.NotHireProfiling
+                : employed ? TrialModelPassCodes.NotEmployed
+                : TrialModelPassCodes.NotTrial
             );
 
         var layer =
@@ -455,7 +484,7 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
 
         var held =
-            await HeldAsync(request, parent, employed, ct)
+            await HeldAsync(request, parent, employed, hire, ct)
             ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
         if (request.ReservedPaise > held)
             throw new TrialModelPassException(TrialModelPassCodes.CeilingAboveReservation);
@@ -482,7 +511,8 @@ public sealed class TrialModelPassService(
             expires,
             now,
             wanted,
-            employed
+            employed,
+            hire
         );
         var record = new TrialModelPassRecord(
             passId,
@@ -540,6 +570,10 @@ public sealed class TrialModelPassService(
             || (
                 Text(terms, "engagementKind") == EmployedKind
                 && Text(presented, "operationalPurpose") != EmployedPurpose
+            )
+            || (
+                Text(terms, "engagementKind") == HireProfilingKind
+                && Text(presented, "operationalPurpose") != HirePurpose
             )
             || Text(operation?["promptPolicy"] as JsonObject, "ref") != named.Name
             || presented["permittedActions"] is not JsonArray { Count: 1 } actions
@@ -641,9 +675,9 @@ public sealed class TrialModelPassService(
             || stored["stopped"]?.GetValue<bool>() != false
             || stored["trialPass"] is not JsonObject terms
             || Text(stored, "relationshipLifecycle")
-                != LifecycleFor(Text(terms, "engagementKind") == EmployedKind)
-            || Text(stored, "engagementMode")
-                != ModeFor(Text(terms, "engagementKind") == EmployedKind)
+                != LifecycleFor(IsLive(Text(terms, "engagementKind")))
+            || Text(stored, "engagementMode") != ModeFor(IsLive(Text(terms, "engagementKind")))
+            || (Text(terms, "engagementKind") == HireProfilingKind && !IsHireAdvisory(stored))
             || terms["ceilingPaise"]?.GetValue<long>() != record.CeilingPaise
             || Text(terms, "reservationId") != record.ReservationId.ToString("D")
         )
@@ -660,6 +694,10 @@ public sealed class TrialModelPassService(
             || (
                 Text(terms, "engagementKind") == EmployedKind
                 && Text(stored, "operationalPurpose") != EmployedPurpose
+            )
+            || (
+                Text(terms, "engagementKind") == HireProfilingKind
+                && Text(stored, "operationalPurpose") != HirePurpose
             )
             || Text(policy, "ref") != named.Name
             || Text(policy, "version") != named.Version.ToString()
@@ -729,13 +767,34 @@ public sealed class TrialModelPassService(
 
     private static string LifecycleFor(bool employed) => employed ? "ACTIVE" : "TRIAL_ACTIVE";
 
+    /// <summary>Employed and hire-profiling passes both rest on a live, active relationship; the trial pass on a trial.</summary>
+    private static bool IsLive(string? kind) => kind is EmployedKind or HireProfilingKind;
+
+    /// <summary>The hire's advice-only envelope is named by the budget reference the resolver signs into it (the same prefix the runtime recognises).</summary>
+    internal static bool IsHireAdvisory(JsonObject mandate) =>
+        Text(mandate, "budgetAllowanceRef")
+            ?.StartsWith(
+                OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+                StringComparison.Ordinal
+            ) == true;
+
     private async Task<long?> HeldAsync(
         TrialModelPassRequest request,
         TrialPassParent parent,
         bool employed,
+        bool hire,
         CancellationToken ct
     )
     {
+        if (hire)
+            return hireReservations is null
+                ? null
+                : await hireReservations.HeldPaiseAsync(
+                    request.TenantId,
+                    request.RelationshipId,
+                    request.ReservationId,
+                    ct
+                );
         if (!employed)
             return await reservations.HeldPaiseAsync(
                 request.TenantId,
@@ -773,7 +832,8 @@ public sealed class TrialModelPassService(
         DateTimeOffset expires,
         DateTimeOffset now,
         (string Name, int Version) wanted,
-        bool employed
+        bool employed,
+        bool hire = false
     )
     {
         var mandate = (JsonObject)parent.DeepClone();
@@ -782,7 +842,10 @@ public sealed class TrialModelPassService(
         );
         mandate["mandateId"] = passId.ToString("D");
         mandate["idempotencyIdentity"] = identity.ToString("D");
-        mandate["operationalPurpose"] = employed ? EmployedPurpose : Purpose;
+        mandate["operationalPurpose"] =
+            employed ? EmployedPurpose
+            : hire ? HirePurpose
+            : Purpose;
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
         mandate["promptVersion"] = wanted.Version.ToString();
@@ -822,6 +885,8 @@ public sealed class TrialModelPassService(
         // Only an employed pass names its kind, so a trial pass keeps exactly the digest it always had.
         if (employed)
             terms["engagementKind"] = EmployedKind;
+        else if (hire)
+            terms["engagementKind"] = HireProfilingKind;
         mandate["trialPass"] = terms;
         mandate["mandateDigest"] = string.Empty;
         mandate["mandateDigest"] = DigestOf(mandate);

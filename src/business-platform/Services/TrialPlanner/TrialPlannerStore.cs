@@ -55,6 +55,30 @@ public interface ITrialPlannerStore
         string dayKey,
         CancellationToken ct
     );
+
+    /// <summary>
+    /// WC236-R020: takes the relationship's turn for <paramref name="holder"/> (an execution) in message order: see <see cref="TurnOrderState"/>. One decision
+    /// under a row lock; no schema of its own.
+    /// </summary>
+    Task<TurnGate> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        long? sequence,
+        long? previous,
+        TimeSpan grace,
+        CancellationToken ct
+    ) => throw new NotSupportedException();
+
+    /// <summary>Gives the lease up, and only if <paramref name="holder"/> still holds it; a finished turn (<paramref name="terminal"/>) is recorded DONE.</summary>
+    Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        bool terminal,
+        CancellationToken ct
+    ) => throw new NotSupportedException();
 }
 
 public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialPlannerStore
@@ -218,6 +242,112 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
 
     private static JsonElement? Parse(string? text) =>
         text is null ? null : JsonDocument.Parse(text).RootElement.Clone();
+
+    // WC236-R020: the order and the lease live in the planner's own state table under one key; the row is locked for the decision, so two workers are ordered by
+    // the database (no new table, no schema change). The clock is the database's.
+    private const string OrderKey = "turn_order";
+
+    private async Task<T> WithOrderAsync<T>(
+        Guid tenantId,
+        Guid relationshipId,
+        Func<TurnOrderState, DateTimeOffset, T> decide,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using (
+                var seed = new NpgsqlCommand(
+                    "INSERT INTO business.trial_planner_state (tenant_id, relationship_id, key, value_json) VALUES (@t,@r,@k,'{}'::jsonb) ON CONFLICT DO NOTHING",
+                    connection,
+                    transaction
+                )
+            )
+            {
+                seed.Parameters.AddWithValue("t", tenantId);
+                seed.Parameters.AddWithValue("r", relationshipId);
+                seed.Parameters.AddWithValue("k", OrderKey);
+                await seed.ExecuteNonQueryAsync(ct);
+            }
+            TurnOrderState state;
+            DateTimeOffset now;
+            await using (
+                var read = new NpgsqlCommand(
+                    "SELECT value_json::text, now() FROM business.trial_planner_state WHERE tenant_id = @t AND relationship_id = @r AND key = @k FOR UPDATE",
+                    connection,
+                    transaction
+                )
+            )
+            {
+                read.Parameters.AddWithValue("t", tenantId);
+                read.Parameters.AddWithValue("r", relationshipId);
+                read.Parameters.AddWithValue("k", OrderKey);
+                await using var reader = await read.ExecuteReaderAsync(ct);
+                await reader.ReadAsync(ct);
+                state = TurnOrderState.Parse(reader.GetString(0));
+                now = reader.GetFieldValue<DateTimeOffset>(1);
+            }
+            var result = decide(state, now);
+            await using (
+                var write = new NpgsqlCommand(
+                    "UPDATE business.trial_planner_state SET value_json = @v::jsonb, updated_at = now() WHERE tenant_id = @t AND relationship_id = @r AND key = @k",
+                    connection,
+                    transaction
+                )
+            )
+            {
+                write.Parameters.AddWithValue("t", tenantId);
+                write.Parameters.AddWithValue("r", relationshipId);
+                write.Parameters.AddWithValue("k", OrderKey);
+                write.Parameters.AddWithValue("v", state.ToJson());
+                await write.ExecuteNonQueryAsync(ct);
+            }
+            await transaction.CommitAsync(ct);
+            return result;
+        }
+    }
+
+    public Task<TurnGate> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        long? sequence,
+        long? previous,
+        TimeSpan grace,
+        CancellationToken ct
+    ) =>
+        WithOrderAsync(
+            tenantId,
+            relationshipId,
+            (state, now) => state.Acquire(holder, sequence, previous, now, lifetime, grace),
+            ct
+        );
+
+    public Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        bool terminal,
+        CancellationToken ct
+    ) =>
+        WithOrderAsync(
+            tenantId,
+            relationshipId,
+            (state, _) =>
+            {
+                state.Release(holder, terminal);
+                return true;
+            },
+            ct
+        );
 }
 
 /// <summary>A store that lives in memory, for tests of the service and the controller.</summary>
@@ -228,6 +358,44 @@ public sealed class InMemoryTrialPlannerStore : ITrialPlannerStore
         (Guid, Guid, int),
         (string Day, bool Large, JsonElement Record)
     > _turns = new();
+    private readonly object _leaseGate = new();
+    private readonly Dictionary<Guid, TurnOrderState> _orders = new();
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    public Task<TurnGate> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        long? sequence,
+        long? previous,
+        TimeSpan grace,
+        CancellationToken ct
+    )
+    {
+        lock (_leaseGate)
+        {
+            if (!_orders.TryGetValue(relationshipId, out var state))
+                _orders[relationshipId] = state = new TurnOrderState();
+            return Task.FromResult(
+                state.Acquire(holder, sequence, previous, Clock.GetUtcNow(), lifetime, grace)
+            );
+        }
+    }
+
+    public Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        bool terminal,
+        CancellationToken ct
+    )
+    {
+        lock (_leaseGate)
+            if (_orders.TryGetValue(relationshipId, out var state))
+                state.Release(holder, terminal);
+        return Task.CompletedTask;
+    }
 
     public Task<JsonElement?> GetFactAsync(
         Guid tenantId,

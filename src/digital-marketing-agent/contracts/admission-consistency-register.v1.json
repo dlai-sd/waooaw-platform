@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "registerId": "AGENT_ADMISSION_CONSISTENCY",
+  "implements": "work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md (WC236-R018, R009, R013; discrepancy register D1 to D7)",
+  "constitutionalBasis": "C-059 (Implementation Traceability)",
+  "purpose": "The one governed register of what the admission record, the skill catalogue, the planner declaration, the published layers, the languages, the model policy, the version strings and the effective settings say, and which disagreements were reconciled, decided or reserved for the Founder. scripts/check_admission_register.py observes the same facts from the sources and fails on any difference from `expected`, so a new disagreement cannot enter unnoticed. A status of FOUNDER_RESERVED means the detection is implemented and the decision (which changes what customers see) is not taken here.",
+  "statuses": ["RECONCILED", "DECIDED", "FOUNDER_RESERVED"],
+  "sources": {
+    "admission": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
+    "canonicalDigest": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.canonical-digest",
+    "compatibilityTuple": "src/digital-marketing-agent/contracts/compatibility-tuple.v1.json",
+    "plannerDeclaration": "src/digital-marketing-agent/contracts/planner-declaration.v1.json",
+    "skillBlocks": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
+    "promptLayers": "src/digital-marketing-agent/contracts/prompt-layers",
+    "policies": "architecture/reference/prompts/dma-conversation-policies.v1.json",
+    "languagesSetting": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
+    "professionalRuntimeSwitches": "src/professional-runtime/runtime_switches.py",
+    "aiRuntimeSwitches": "src/ai-runtime/runtime_switches.py",
+    "aiRuntimeModelPolicyCap": "src/ai-runtime/model_policy_cap.py",
+    "trialPassLayers": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
+    "readerDefault": "src/professional-runtime/trial_planner_runtime.py",
+    "switchCatalogue": "src/business-platform/Services/FounderSwitches",
+    "approvalService": "src/business-platform/Services/PlatformApprovals/PlatformProfessionalApprovalService.cs",
+    "adapter": "src/digital-marketing-agent/digital_marketing/adapter.py",
+    "discovery": "src/professional-runtime/intelligence/discovery.py",
+    "skillExpertise": "src/digital-marketing-agent/contracts/skill-expertise.v1.json",
+    "runtimeLanguages": "src/professional-runtime/intelligence/employed_runtime.py",
+    "competencyCases": "src/digital-marketing-agent/tests/fixtures/competency/wc236-competency-cases.json",
+    "imageBinding": "infrastructure/terraform/phase2/modules/workload/workload-identity.tf"
+  },
+  "discrepancies": {
+    "D1": {
+      "title": "Skills admitted, declared by the planner, and in the catalogue",
+      "status": "DECIDED",
+      "decision": "Governed admission: a skill is offered only when it is admitted, and the admission record is the authority. The planner declaration is the catalogue of capabilities a skill could offer; a capability whose skill is not admitted is NOT_ADMITTED, not offered (intelligence/discovery.py excludes it with the reason NOT_ADMITTED), so the declaration and the admission no longer disagree about what can run. ACCOUNT_SETUP_AND_HEALTH and COMPETITIVE_INTELLIGENCE stay declared and NOT_ADMITTED; admitting either is a separate admission act (new admission version and digest) that needs the DMA Review Expert review, which is not done here. The frozen lists below make any other change fail the check. What the product page advertises is outside this repository check and must follow the admitted list.",
+      "expected": {
+        "admitted": ["CONTENT_STRATEGY_AND_CALENDAR", "CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"],
+        "declaredByPlanner": ["ACCOUNT_SETUP_AND_HEALTH", "COMPETITIVE_INTELLIGENCE", "CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"],
+        "declaredNotAdmitted": ["ACCOUNT_SETUP_AND_HEALTH", "COMPETITIVE_INTELLIGENCE"],
+        "notOfferedCapabilities": ["ACCOUNT_HEALTH", "NEARBY_READ", "NEARBY_SET"],
+        "notAdmittedRuleInDiscovery": true,
+        "admittedNotInCatalogue": [],
+        "declaredNotInCatalogue": [],
+        "catalogueSize": 41
+      }
+    },
+    "D2": {
+      "title": "The admission Demo trusts, and its artifact binding to the running image",
+      "status": "DECIDED",
+      "decision": "The admission content the platform admits is the single file named in sources.admission, referenced by the Business Platform image, its project and the deployment workflow and nowhere else; its canonical digest file must match. Its artifactDigest is a build-time placeholder equal to the compatibility tuple ociDigest and is never the running image: the running image digest is supplied by deployment as AgentPackages:ArtifactDigests:<type> (and DMA_ARTIFACT_DIGEST to the adapter, which refuses a call for any other digest). With AgentPackages:RequireRunningImageDigest=true the platform refuses to create or refresh a workspace admission that has no configured image digest instead of deriving one. The setting defaults to off and is not set in any environment file; enabling it on an environment is a deployment step. Moving the file out of tests/fixtures is a mechanical rename across the Dockerfile, project, workflow and tests and is recorded as pending.",
+      "expected": {
+        "sourcePath": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
+        "referencedByImage": true,
+        "referencedByProject": true,
+        "referencedByWorkflow": true,
+        "canonicalDigestMatches": true,
+        "admissionArtifactDigestEqualsTupleOciDigest": true,
+        "platformRequiresRunningImageDigestWhenSet": true,
+        "adapterChecksRunningImageDigest": true,
+        "deploymentBindsImageDigest": true
+      }
+    },
+    "D3": {
+      "title": "Which version string is authoritative",
+      "status": "DECIDED",
+      "decision": "The admission record is authoritative: professional version 1.0.0, skill version 1.0.0 for every admitted and declared skill, specification revision 3.1 and protocol 1.0.0. The compatibility tuple repeats these and adds two values of its own: the manifest version 1.4.0 (the content-social manifest, a different document from skill-blocks manifest 1.0.0) and the protocol label '1.0-candidate', which is the WC-115 candidate label of the tuple and is not negotiated. The values below are frozen; any change to one without the others fails the check.",
+      "expected": {
+        "professionalVersion": { "admission": "1.0.0", "tuple": "1.0.0", "plannerContract": "1.0.0" },
+        "skillVersions": ["1.0.0"],
+        "specificationRevision": { "admission": "3.1", "tuple": "3.1" },
+        "manifestVersion": { "tuple": "1.4.0", "skillBlocks": "1.0.0" },
+        "protocolVersion": { "admission": "1.0.0", "tuple": "1.0-candidate" },
+        "adapterVersion": { "tuple": "1.0.0" }
+      }
+    },
+    "D4": {
+      "title": "Published assets: layers pinned, layers in the repository, drafts",
+      "status": "FOUNDER_RESERVED",
+      "decision": "Reviewed assets only. No layer is claimed reviewed: L3 v1 (the running pin), L3 v2 and the L4 instruction layers carry a NOT DOMAIN REVIEWED marker, L3 v3 exists unmarked and unpublished, and every skill expertise entry is DRAFT_NOT_REVIEWED. The running pin stays digital_marketing_expertise@1 until the DMA Review Expert reviews a successor; v2, v3 and the L4 drafts are unreviewed and unpublished and are not referenced as in force. The check fails if the admission pins any other L3 version, if an admission names an L4 draft, or if the planner declaration lets a draft expertise status be consulted. The reader layer versions 1 and 2 both stay accepted (rollback is a setting change) and the runtime default is version 2. Reserved to the Founder: publishing or promoting any layer, and whether the live v1 pin may stay in force while still marked unreviewed. The lists below are frozen.",
+      "expected": {
+        "l3Pinned": ["digital_marketing_expertise@1"],
+        "inForceUnpublishedVersions": [],
+        "inForceUnreviewed": ["digital_marketing_expertise.l3.md"],
+        "l4DraftsReferencedByAdmission": [],
+        "expertiseConsultableStatuses": [],
+        "expertiseReviewStatuses": ["DRAFT_NOT_REVIEWED"],
+        "l3FileVersions": [1, 2, 3],
+        "readerVersionsAcceptedByBusinessPlatform": [1, 2],
+        "readerDefaultInProfessionalRuntime": "skill_trial_reader@2",
+        "draftMarkerFiles": [
+          "digital_marketing_expertise.l3.md",
+          "digital_marketing_expertise.l3.v2.md",
+          "skill_account_setup_health.l4.md",
+          "skill_content_calendar.l4.md",
+          "skill_customer_profiling.l4.md",
+          "skill_facebook_page.l4.md",
+          "skill_instagram_publishing.l4.md",
+          "skill_market_research_maturity.l4.md",
+          "skill_website_development.l4.md"
+        ]
+      }
+    },
+    "D5": {
+      "title": "Languages",
+      "status": "DECIDED",
+      "decision": "One canonical locale vocabulary: the primary subtag (en, hi, mr); a locale (en-IN, hi-IN, mr-IN) is compared by it, and the runtime maps each subtag to its locale (intelligence/employed_runtime.py LANGUAGES). Qualified-language rule: a language is claimed (in the admission or as an enabled environment default) only when it has a qualified DMA Review Expert language reviewer, recorded in policy.qualifiedLanguages. No reviewer is qualified yet (WC-236 Founder corrections: reviewers are deferred to WC-229 P0.3/WD-29), so policy.qualifiedLanguages is empty and the two live claims, en and hi, are recorded as claimedPendingQualification: they are not widened and any new claim, such as mr, fails the check until a reviewer is qualified and the language is added to qualifiedLanguages. mr stays allowed by the environment setting and required by the competency cases but is not claimed. The en-IN default reconciles with the admission's en; hi-IN and mr-IN are allowed values, not claims. The lists below are frozen.",
+      "policy": {
+        "qualifiedLanguages": [],
+        "claimedPendingQualification": ["en", "hi"]
+      },
+      "expected": {
+        "admission": ["en", "hi"],
+        "environmentDefault": ["en-IN"],
+        "environmentAllowed": ["en-IN", "hi-IN", "mr-IN"],
+        "allowedButNotAdmitted": ["mr"],
+        "defaultNotAdmitted": [],
+        "runtimeLanguageVocabulary": ["en", "hi", "mr"],
+        "competencyRequiredLanguages": ["en", "hi", "mr"],
+        "claimed": ["en", "hi"],
+        "qualified": [],
+        "claimedWithoutQualifiedCoverage": [],
+        "claimedPendingQualification": ["en", "hi"],
+        "qualifiedOutsideCompetencySet": [],
+        "notClaimed": ["mr"]
+      }
+    },
+    "D6": {
+      "title": "Model policy: provider-neutral class, provider chosen by governed configuration",
+      "status": "FOUNDER_RESERVED",
+      "decision": "The policy is provider-neutral in meaning: HOSTED_SARVAM_CAPPED stands for the class MID_TIER_IN_REGION_CAPPED (tier MID, region IN, prompt and output token caps from the policy content). Which provider fills the class is governed binding configuration, never a name in the admission, so AI Runtime (src/ai-runtime/model_policy_cap.py) checks the bound tier and region, not the provider, and the check confirms the class equals the policy content. Renaming the policy id to a neutral name is a new versioned admission: it changes the admission fixture src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json (or a v1.1.0 successor), its .canonical-digest, the three promptPolicy/modelPolicy digests in dma-conversation-policies.v1.json, and the files that hash them (tests/contract/test_dma_conversation_policies.py, test_wc188_admission_digest_join.py, the workflow's admission digest), and needs digests computed in the Docker runner; it is not done here. Enforcement defaults to observe because an environment whose binding is outside the class (for example a lower-tier fallback) would be refused; switching an environment to AIR_MODEL_POLICY_ENFORCEMENT=enforce is the Founder's activation decision after its binding is verified, and is set in no environment file.",
+      "expected": {
+        "admittedModelPolicies": ["model-policy:DMA/CONVERSATION/HOSTED_SARVAM_CAPPED"],
+        "policyClasses": { "HOSTED_SARVAM_CAPPED": { "neutralClass": "MID_TIER_IN_REGION_CAPPED", "tiers": ["MID"], "regions": ["IN"] } },
+        "policyContentClass": { "model-policy:DMA/CONVERSATION/HOSTED_SARVAM_CAPPED": { "tiers": ["MID"], "regions": ["IN"], "maxPromptTokens": 8192, "maxOutputTokens": 2048 } },
+        "classMatchesPolicyContent": true,
+        "providerNameCompared": false,
+        "airEnforcementDefault": "observe"
+      }
+    },
+    "D7": {
+      "title": "Overlay coverage of the Founder switches",
+      "status": "RECONCILED",
+      "decision": "Business Platform applies every allowed override as configuration above the settings values (RuntimeSwitchConfigurationSource); Professional Runtime overlays the 11 keys it reads and AI Runtime the 5 it reads. A key absent from an overlay is one the catalogue does not list that service as a consumer of, so the environment value is the effective value there. Every overlaid key is in the Business Platform catalogue, AI Runtime overlays no key Professional Runtime does not, and the Founder switch view shows value, source, precedence and the superseded static value for each key.",
+      "expected": {
+        "professionalRuntimeKeys": [
+          "ai_native_trial_ui",
+          "dma_media_image_vendor",
+          "dma_media_images_enabled",
+          "dma_media_uploads_enabled",
+          "dma_policy_checks_enabled",
+          "dma_professional_loop_enabled",
+          "dma_scheduler_enabled",
+          "trial_model_pass_enabled",
+          "trial_observation_enabled",
+          "trial_planner_enabled",
+          "trial_spend_enabled"
+        ],
+        "aiRuntimeKeys": [
+          "dma_media_image_vendor",
+          "dma_media_images_enabled",
+          "dma_media_uploads_enabled",
+          "dma_policy_checks_enabled",
+          "dma_scheduler_enabled"
+        ],
+        "aiRuntimeOnlyKeys": [],
+        "keysMissingFromCatalogue": []
+      }
+    }
+  }
+}

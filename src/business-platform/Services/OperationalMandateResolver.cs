@@ -51,6 +51,32 @@ public sealed class OperationalMandateResolver(
         $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"waooaw:{TrialAdvisoryProfile.ToLowerInvariant()}-profile:{TrialAdvisoryProfileRevision}"))).ToLowerInvariant()}";
 
     /// <summary>
+    /// WC236-R003: the hire's advice-only profile. Activity-specific authority: understanding and advice, observation, proposal and
+    /// consequential execution have distinct prerequisites, and skill identity alone is never the goal gate. This profile carries
+    /// understanding and advice only (no verified goal, no Decision Space, no spend outside the per-hire setup grant); every other
+    /// skill, and every proposal or consequential action, still needs the accepted contract, the Decision Space and the verified goal.
+    /// </summary>
+    internal const int HireAdvisoryProfileRevision = 1;
+    internal const string HireAdvisoryProfile = "HIRE_ADVISORY";
+
+    /// <summary>The signed budget reference of a hire advisory mandate: the runtime and the reservation service recognise the envelope by it.</summary>
+    public const string HireAdvisoryBudgetPrefix = "profile:HIRE_ADVISORY:";
+
+    internal static readonly string HireAdvisoryProfileDigest =
+        $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"waooaw:{HireAdvisoryProfile.ToLowerInvariant()}-profile:{HireAdvisoryProfileRevision}"))).ToLowerInvariant()}";
+
+    /// <summary>The refusals that mean "the governed (goal-verified) envelope is not available"; only these may fall back to advice.</summary>
+    private static readonly IReadOnlySet<string> HireGovernedRefusals = new HashSet<string>(
+        StringComparer.Ordinal
+    )
+    {
+        ConversationRefusalReason.NoAcceptedSkill,
+        ConversationRefusalReason.GoalNotVerified,
+        ConversationRefusalReason.ContractMissing,
+        ConversationRefusalReason.SkillNotCurrent,
+    };
+
+    /// <summary>
     /// WC-221 C-01: the purpose every conversation mandate carries. Customer text never enters the signed mandate, so
     /// the mandate digest cannot depend on how a character is escaped (the runtime recomputes it from the same fields).
     /// </summary>
@@ -293,7 +319,144 @@ public sealed class OperationalMandateResolver(
             cancellationToken
         );
 
+    /// <summary>
+    /// WC236-R003: the governed envelope first (accepted skill, verified goal, Decision Space, accepted contract). Only when it is
+    /// refused for want of those, and the named skill is the admitted advice-only skill, a live hire gets the advisory profile.
+    /// A refusal for any other reason, or for any other skill, stands.
+    /// </summary>
     private static async Task<OperationalMandateV1> ResolveCoreAsync(
+        EmploymentRelationshipDbContext db,
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        Guid idempotencyKey,
+        Guid constitutionalEvidenceId,
+        string skillId,
+        string operationalPurpose,
+        bool requireExisting,
+        ConversationSkillCatalogue? catalogue,
+        Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
+        CancellationToken cancellationToken,
+        StandingAuthorityRef? standing = null
+    )
+    {
+        try
+        {
+            return await ResolveGovernedAsync(
+                db,
+                tenantId,
+                participantId,
+                relationshipId,
+                idempotencyKey,
+                constitutionalEvidenceId,
+                skillId,
+                operationalPurpose,
+                requireExisting,
+                catalogue,
+                refresher,
+                cancellationToken,
+                standing
+            );
+        }
+        catch (OperationalMandateUnavailableException refusal)
+            when (standing is null && HireGovernedRefusals.Contains(refusal.Reason))
+        {
+            var advisory = await TryResolveHireAdvisoryAsync(
+                db,
+                catalogue,
+                tenantId,
+                participantId,
+                relationshipId,
+                idempotencyKey,
+                constitutionalEvidenceId,
+                skillId,
+                requireExisting,
+                refresher,
+                cancellationToken
+            );
+            if (advisory is null)
+                throw;
+            return advisory;
+        }
+    }
+
+    private static async Task<OperationalMandateV1?> TryResolveHireAdvisoryAsync(
+        EmploymentRelationshipDbContext db,
+        ConversationSkillCatalogue? catalogue,
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        Guid idempotencyKey,
+        Guid constitutionalEvidenceId,
+        string skillId,
+        bool requireExisting,
+        Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
+        CancellationToken cancellationToken
+    )
+    {
+        var relationship = await db.EmploymentRelationships.SingleOrDefaultAsync(
+            value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
+            cancellationToken
+        );
+        var participant = await db
+            .RelationshipParticipants.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.ParticipantId == participantId
+                    && value.Status == "ACTIVE",
+                cancellationToken
+            );
+        if (
+            relationship is null
+            || participant is null
+            || relationship.State != EmploymentRelationshipState.Active
+            || relationship.StoppedAt.HasValue
+            || !relationship.ProfessionalAdmissionId.HasValue
+        )
+            return null;
+        var replay = await db
+            .OperationalMandateSnapshots.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.IdempotencyIdentity == idempotencyKey,
+                cancellationToken
+            );
+        var replayMandate = replay is null
+            ? null
+            : JsonSerializer.Deserialize<OperationalMandateV1>(replay.MandateJson, JsonOptions);
+        if (replay is not null && replayMandate is null)
+            return null;
+        try
+        {
+            return await ResolveTrialAdvisoryAsync(
+                db,
+                catalogue,
+                relationship,
+                participant,
+                replay,
+                replayMandate,
+                requireExisting,
+                idempotencyKey,
+                constitutionalEvidenceId,
+                skillId,
+                ConversationPurpose,
+                refresher,
+                cancellationToken,
+                hire: true
+            );
+        }
+        catch (OperationalMandateUnavailableException)
+        {
+            // Not the advice-only skill, or the lifecycle does not allow it: the governed refusal stands.
+            return null;
+        }
+    }
+
+    private static async Task<OperationalMandateV1> ResolveGovernedAsync(
         EmploymentRelationshipDbContext db,
         Guid tenantId,
         Guid participantId,
@@ -500,7 +663,7 @@ public sealed class OperationalMandateResolver(
                     value.TenantId == tenantId
                     && value.RelationshipId == relationshipId
                     && value.GoalId == skill.GoalId.Value
-                    && value.Status == "ACTIVE",
+                    && value.Status == "ACCEPTED",
                 cancellationToken
             );
         var goalDecision = await db
@@ -558,6 +721,7 @@ public sealed class OperationalMandateResolver(
             goal is null
             || goalDecision?.Decision != "VERIFIED"
             || goalDecision.SkillId != skillId
+            || goalDecision.GoalVersion != RelationshipConfigurationService.GetGoalVersion(goal)
             || contextRevision == 0
             || configurationRevision == 0
             || goalRevision == 0
@@ -822,14 +986,21 @@ public sealed class OperationalMandateResolver(
         string skillId,
         string operationalPurpose,
         Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool hire = false
     )
     {
-        var lifecycle = await ConversationSkillCatalogue.CheckTrialLifecycleAsync(
-            db,
-            relationship,
-            cancellationToken
-        );
+        var lifecycle = hire
+            ? await ConversationSkillCatalogue.CheckHireAdvisoryLifecycleAsync(
+                db,
+                relationship,
+                cancellationToken
+            )
+            : await ConversationSkillCatalogue.CheckTrialLifecycleAsync(
+                db,
+                relationship,
+                cancellationToken
+            );
         if (lifecycle.ReasonCode is not null)
             throw new OperationalMandateUnavailableException(
                 ConversationRefusalReason.TrialLifecycle
@@ -931,7 +1102,7 @@ public sealed class OperationalMandateResolver(
             participant.ParticipantId,
             RelationshipRoleCodec.ToDatabase(participant.Role),
             RelationshipStateCodec.ToDatabase(relationship.State),
-            "TRIAL",
+            hire ? "LIVE" : "TRIAL",
             admission.ProfessionalTypeId,
             runtimeBinding.ReleaseSequence,
             admission.ProfessionalVersion,
@@ -947,25 +1118,29 @@ public sealed class OperationalMandateResolver(
                 .GetProperty("schemaVersion")
                 .GetString()!,
             adapter.GetProperty("protocolVersion").GetString()!,
-            TrialAdvisoryProfileDigest,
+            hire ? HireAdvisoryProfileDigest : TrialAdvisoryProfileDigest,
             derived.SkillId,
             derived.SkillVersion,
             runtimeBinding.InputSchemaDigest,
             runtimeBinding.OutputSchemaDigest,
             runtimeBinding.PromptVersion,
             runtimeBinding.PromptDigest,
-            TrialAdvisoryProfileRevision,
-            TrialAdvisoryProfileRevision,
-            TrialAdvisoryProfileRevision,
-            TrialAdvisoryProfileRevision,
-            $"profile:{TrialAdvisoryProfile}:{relationship.RelationshipId:D}:no-spend",
+            hire ? HireAdvisoryProfileRevision : TrialAdvisoryProfileRevision,
+            hire ? HireAdvisoryProfileRevision : TrialAdvisoryProfileRevision,
+            hire ? HireAdvisoryProfileRevision : TrialAdvisoryProfileRevision,
+            hire ? HireAdvisoryProfileRevision : TrialAdvisoryProfileRevision,
+            hire
+                ? $"{HireAdvisoryBudgetPrefix}{relationship.RelationshipId:D}:setup-grant"
+                : $"profile:{TrialAdvisoryProfile}:{relationship.RelationshipId:D}:no-spend",
             admission.CurrentRevision,
-            [$"trial-binding:{lifecycle.BindingId:D}"],
+            hire
+                ? [$"hire-advisory:{relationship.RelationshipId:D}"]
+                : [$"trial-binding:{lifecycle.BindingId:D}"],
             false,
             null,
             operationalPurpose,
             derived.AdvisoryActions,
-            ["UNDECLARED_ACTION"],
+            hire ? ["UNDECLARED_ACTION", "CONSEQUENTIAL_EXECUTION"] : ["UNDECLARED_ACTION"],
             NewDeadline(),
             idempotencyKey,
             $"ce-decision:{constitutionalEvidenceId:D}",
@@ -1144,4 +1319,107 @@ public sealed class OperationalMandateResolver(
         builder.Append('}');
         return $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString()))).ToLowerInvariant()}";
     }
+
+    #region WC-236 R021: readiness of the purchased capabilities, read before payment is taken
+
+    /// <summary>
+    /// The existing mandate readiness (admission, its current revision, contract and decision evidence, operational authority and an exact active runtime binding
+    /// for every accepted skill) plus what a purchase adds: at least one purchased skill, the exact binding of each (for the asset check), and the commercial
+    /// configuration of the accepted contract. It reads only; the goal predicate is not consulted.
+    /// </summary>
+    public async Task<PurchaseReadiness> GetPurchaseReadinessAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        var baseline = await GetReadinessAsync(
+            tenantId,
+            participantId,
+            relationshipId,
+            cancellationToken
+        );
+        var blocked = baseline.BlockedReasons.ToList();
+        await using var db = await relationshipFactory.CreateDbContextAsync(cancellationToken);
+        var relationship = await db
+            .EmploymentRelationships.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
+                cancellationToken
+            );
+        if (
+            relationship?.AcceptedContractId is not { } contractId
+            || relationship.ProfessionalAdmissionId is not { } admissionId
+        )
+            return new PurchaseReadiness(false, blocked, []);
+        var skills = await db
+            .RelationshipSkillConfigurations.AsNoTracking()
+            .Where(value =>
+                value.TenantId == tenantId
+                && value.RelationshipId == relationshipId
+                && value.Status == "ACCEPTED"
+            )
+            .ToListAsync(cancellationToken);
+        if (skills.Count == 0)
+            blocked.Add("No purchased capability is configured for this hire.");
+        var bindings = new List<PurchasedSkillBinding>();
+        foreach (var skill in skills)
+        {
+            var binding = await db
+                .AgentSkillRuntimeBindings.AsNoTracking()
+                .FirstOrDefaultAsync(
+                    value =>
+                        value.TenantId == tenantId
+                        && value.AdmissionId == admissionId
+                        && value.SkillId == skill.SkillId
+                        && value.SkillVersion == skill.SkillVersion
+                        && value.SupersededAt == null,
+                    cancellationToken
+                );
+            if (binding is not null)
+                bindings.Add(
+                    new PurchasedSkillBinding(
+                        skill.SkillId,
+                        skill.SkillVersion,
+                        binding.PromptVersion,
+                        binding.PromptDigest
+                    )
+                );
+        }
+        var contract = await db
+            .EmploymentContractVersions.AsNoTracking()
+            .FirstOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.ContractId == contractId,
+                cancellationToken
+            );
+        EmploymentContractCommercialTerms? terms = null;
+        try
+        {
+            terms = contract is null
+                ? null
+                : JsonSerializer.Deserialize<EmploymentContractCommercialTerms>(
+                    contract.PriceTaxSummaryJson,
+                    JsonOptions
+                );
+        }
+        catch (JsonException)
+        {
+            // An unreadable configuration is a commercial configuration that is not available.
+        }
+        if (
+            terms is null
+            || terms.GrossAmountInrPaise <= 0
+            || !string.Equals(terms.Currency, "INR", StringComparison.Ordinal)
+            || string.IsNullOrWhiteSpace(terms.OfferingId)
+            || string.IsNullOrWhiteSpace(terms.BundleTier)
+        )
+            blocked.Add("The commercial configuration of the accepted offering is unavailable.");
+        return new PurchaseReadiness(blocked.Count == 0, blocked.Distinct().ToArray(), bindings);
+    }
+
+    #endregion
 }

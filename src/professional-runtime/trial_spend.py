@@ -561,3 +561,146 @@ class TrialSpendPort:
             )
         except Exception:
             return False
+
+
+# WC236-R002: a hire's advice-only profiling draws on the per-hire setup grant, never on a trial tranche. Billing's wallet is the authority on the grant
+# (credited once per relationship, 30 days): it answers SETUP_GRANT_EXHAUSTED when a hold does not fit, and that answer is a refusal, not an error.
+SETUP_GRANT_RESERVE_ROUTE = "/internal/v1/relationships/{relationshipId}/setup-grant/reserve"
+SETUP_GRANT_EXHAUSTED = "SETUP_GRANT_EXHAUSTED"
+# No read of the grant's balance exists beyond the hold itself: the largest single hold billing accepts stands for "ask by reserving".
+UNMETERED_REMAINING_PAISE = 100_000_000
+
+
+class HireSetupGrantSpend(TrialSpend):
+    """The service under the hire's port: the same rates, settle and release as the trial's, with the hold taken from the setup grant."""
+
+    def reserve_setup_grant(
+        self,
+        tenant_id: UUID,
+        relationship_id: UUID,
+        turn_id: str,
+        component_id: str,
+        paise: int,
+        agent_type: str,
+        agent_version: str,
+    ) -> Held:
+        if not self._enabled or self._client is None:
+            return Held(DISABLED, reason=DISABLED)
+        if paise <= 0:
+            return Held(RESERVED, paise=0)
+        if not agent_type or not agent_version:
+            return Held(REFUSED, reason=RELATIONSHIP_INVALID)
+        key = turn_key(relationship_id, turn_id)
+        body = {
+            "agentType": agent_type,
+            "agentVersion": agent_version,
+            "componentId": component_id,
+            "maximumPaise": paise,
+            "invocationId": str(uuid5(key, "invocation")),
+            "ownerEvidenceId": str(uuid5(key, "evidence")),
+        }
+        try:
+            response = self._client.post_json(
+                SETUP_GRANT_RESERVE_ROUTE,
+                f"/internal/v1/relationships/{relationship_id}/setup-grant/reserve",
+                "wbeReserveSetupGrant",
+                tenant_id,
+                relationship_id,
+                body,
+                key,
+            )
+            answer = response.json() if response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            return Held(UNAVAILABLE, reason=BILLING_UNAVAILABLE, message_key=CHECKING_KEY)
+        if not isinstance(answer, dict) or answer.get("status") not in (RESERVED, SETUP_GRANT_EXHAUSTED):
+            return Held(UNAVAILABLE, reason=BILLING_UNAVAILABLE, message_key=CHECKING_KEY)
+        if answer["status"] == SETUP_GRANT_EXHAUSTED:
+            return Held(REFUSED, reason=SETUP_GRANT_EXHAUSTED)
+        try:
+            reservation_id = UUID(str(answer["reservationId"]))
+        except (KeyError, ValueError):
+            return Held(UNAVAILABLE, reason=BILLING_UNAVAILABLE, message_key=CHECKING_KEY)
+        return Held(
+            RESERVED,
+            reservation_id=reservation_id,
+            paise=int(answer.get("reservedPaise", paise)),
+            replayed=bool(answer.get("replayed")),
+        )
+
+
+class HireSpendPort(TrialSpendPort):
+    """The SpendPort of a hire's profiling turn: holds come from the setup grant and are refused beyond it. `agent_for` names the professional type and
+    version the grant was opened for (from the signed mandate)."""
+
+    def __init__(
+        self,
+        spend: HireSetupGrantSpend,
+        tenant_for: Callable[[str], UUID],
+        agent_for: Callable[[str], tuple[str, str]],
+        components_for: Callable[[Any], Sequence[tuple[str, int]]] = default_components,
+    ) -> None:
+        super().__init__(spend, tenant_for, lambda _relationship: None, components_for)
+        self._grant = spend
+        self._agent_for = agent_for
+
+    def reserve(self, relationship_id: str, turn_id: str, paise: int) -> PortReservation | CapReached:
+        try:
+            relationship = UUID(relationship_id)
+        except ValueError:
+            return CapReached(0, RELATIONSHIP_INVALID)
+        try:
+            tenant = self._tenant_for(relationship_id)
+            agent_type, agent_version = self._agent_for(relationship_id)
+        except Exception:
+            return CapReached(0, TENANT_UNAVAILABLE)
+        components = getattr(self._last, "components", ())
+        held = self._grant.reserve_setup_grant(
+            tenant,
+            relationship,
+            turn_id,
+            components[0][0] if components else "unattributed",
+            paise,
+            agent_type,
+            agent_version,
+        )
+        if held.ok:
+            return PortReservation(str(held.reservation_id or ""), relationship_id, turn_id, held.paise)
+        return CapReached(0, held.reason or SETUP_GRANT_EXHAUSTED)
+
+    def remaining(self, relationship_id: str) -> int:
+        return UNMETERED_REMAINING_PAISE if self._grant.enabled else 0
+
+    def tranche_open(self, relationship_id: str) -> bool:
+        return self._grant.enabled
+
+
+class EngagementSpendPort:
+    """One SpendPort for the planner, the reader and the composer, routing each hold by the engagement the bound turn runs under (trial tranche or hire
+    setup grant). The release goes to the route of the port that made the hold."""
+
+    def __init__(self, trial: TrialSpendPort, hire: HireSpendPort, engagement_for: Callable[[str], str]) -> None:
+        self._trial, self._hire, self._engagement_for = trial, hire, engagement_for
+
+    def _port(self, relationship_id: str) -> TrialSpendPort:
+        try:
+            return self._hire if self._engagement_for(relationship_id) == "HIRE" else self._trial
+        except Exception:
+            return self._trial
+
+    def estimate(self, step: Any) -> int:
+        return self._trial.estimate(step)
+
+    def reserve(self, relationship_id: str, turn_id: str, paise: int) -> PortReservation | CapReached:
+        port = self._port(relationship_id)
+        # The pre-flight components of the step priced just now live on the trial port's thread-local; hand them to the port that holds.
+        port._last.components = getattr(self._trial._last, "components", ())
+        return port.reserve(relationship_id, turn_id, paise)
+
+    def release(self, reservation: PortReservation, actual_paise: int) -> None:
+        self._port(reservation.relationship_id).release(reservation, actual_paise)
+
+    def remaining(self, relationship_id: str) -> int:
+        return self._port(relationship_id).remaining(relationship_id)
+
+    def tranche_open(self, relationship_id: str) -> bool:
+        return self._port(relationship_id).tranche_open(relationship_id)

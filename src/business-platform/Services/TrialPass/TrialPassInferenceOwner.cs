@@ -181,7 +181,13 @@ public sealed class ConstitutionalTrialPassEvidence(
                 request.OperationalMandate.ProfessionalType,
                 action.Replace(
                     "CONVERSATION_MODEL_",
-                    "TRIAL_MODEL_PASS_",
+                    // WC236-R002: a hire's advice-only profiling turn is recorded under its own action name, never the trial's.
+                    request.OperationalMandate.BudgetAllowanceRef.StartsWith(
+                        OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+                        StringComparison.Ordinal
+                    )
+                        ? "HIRE_PROFILING_PASS_"
+                        : "TRIAL_MODEL_PASS_",
                     StringComparison.Ordinal
                 ),
                 correlation,

@@ -22,10 +22,14 @@ public static class TrialPlannerRegistration
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? "Host=localhost;Database=waooaw_bp;Username=business_app;";
         services.AddSingleton<ITrialPlannerStore>(_ => new PostgresTrialPlannerStore(connection));
+        services.AddSingleton<IEffectiveStopReader>(_ => new PostgresEffectiveStopReader(
+            connection
+        ));
         services.AddScoped(provider => new TrialPlannerService(
             provider.GetRequiredService<ITrialPlannerStore>(),
             provider.GetRequiredService<IKillSwitchStore>(),
-            provider.GetService<ITurnCitationRecorder>()
+            provider.GetService<ITurnCitationRecorder>(),
+            provider.GetService<IEffectiveStopReader>()
         ));
         services.AddScoped(provider => new TrialPlannerFactWriter(
             provider.GetRequiredService<ITrialPlannerStore>()

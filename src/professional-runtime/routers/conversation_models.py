@@ -205,6 +205,9 @@ class InductionContextV1(AliasModel):
     as_of: str | None = Field(default=None, alias="asOf")
     business_name: str | None = Field(default=None, alias="businessName", min_length=1, max_length=160)
     business_type: str | None = Field(default=None, alias="businessType", min_length=1, max_length=100)
+    # WC236-R020: the message's own acceptance sequence in its conversation (Business Platform's per-message sequence): the order the runtime keeps.
+    message_sequence: int | None = Field(default=None, alias="messageSequence", ge=1)
+    previous_message_sequence: int | None = Field(default=None, alias="previousMessageSequence", ge=1)
 
     @field_validator("business_name", "business_type")
     @classmethod
@@ -265,6 +268,10 @@ class InductionContextV1(AliasModel):
             "business_name",
             "businessType",
             "business_type",
+            "messageSequence",
+            "message_sequence",
+            "previousMessageSequence",
+            "previous_message_sequence",
         ):
             if result.get(name) is None:
                 result.pop(name, None)
