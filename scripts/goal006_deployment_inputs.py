@@ -286,6 +286,9 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     # Founder's authorization. The spend cap is off when absent; the reader timeout is the seconds the runtime waits on a page reader.
     "trial_model": TrialModel(),
     "trial_spend_cap_enabled": bool,
+    # WC236-R007: the wallet hold reconciler of the billing engine (off when absent) and its grace in whole minutes after the hold's expiry.
+    "wallet_hold_reconciliation_enabled": bool,
+    "wallet_hold_reconciliation_grace_minutes": BoundedInt(1, 1440),
     "trial_reader_timeout_seconds": BoundedInt(1, 20),
     # WC-220 (R061): the AI Native trial screen; the Founder switch of the same name overlays it live.
     "ai_native_trial_ui": bool,

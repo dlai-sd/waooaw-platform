@@ -3096,8 +3096,8 @@
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-11-billing-hire-start-one-per-trial.sql",
-   "sha": "6eb4ecf589afd9e3",
-   "lines": 54,
+   "sha": "384ea196113ea1ee",
+   "lines": 63,
    "symbols": [
     "table business.hire_start_quarantine",
     "view business.hire_start_quarantine_open"
