@@ -8,7 +8,20 @@
 -- carries no BEGIN or COMMIT.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
-SET LOCAL ROLE wbe_owner;
+-- The principal hand-off makes bp_owner the owner of every business table, so apply as bp_owner; only a table still owned by wbe_owner is altered as wbe_owner.
+SET LOCAL ROLE bp_owner;
+DO $owner$
+DECLARE
+    table_owner name;
+BEGIN
+    SELECT pg_get_userbyid(c.relowner) INTO table_owner FROM pg_class c WHERE c.oid = 'business.hire_starts'::regclass;
+    IF table_owner = 'wbe_owner' THEN
+        SET LOCAL ROLE wbe_owner;
+    ELSIF table_owner <> 'bp_owner' THEN
+        RAISE EXCEPTION 'business.hire_starts is owned by %, not by bp_owner or wbe_owner', table_owner USING ERRCODE = '42501';
+    END IF;
+END
+$owner$;
 
 ALTER TABLE business.hire_starts ADD COLUMN IF NOT EXISTS trial_claim_quarantined BOOLEAN NOT NULL DEFAULT FALSE;
 

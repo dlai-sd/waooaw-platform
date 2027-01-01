@@ -20,7 +20,7 @@
     },
     "infrastructure": {
       "files": 376,
-      "sha256": "a475aec7c7726d0310a5f5b47a7733a7bf3980b31c4dae047906a1ae912a07e4"
+      "sha256": "98a2db3876f922eb0f5f94373e92d1168142150795c393316aad23eebc26558c"
     },
     "scripts/goal006_*": {
       "files": 43,
