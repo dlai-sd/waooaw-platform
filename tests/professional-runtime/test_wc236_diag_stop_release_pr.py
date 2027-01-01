@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.5 | findings F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 1 (Professional Runtime): emergency stop during inference, then release. CHARACTERISATION tests.
 
 Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and records the PREDICTION it tests (reference architecture

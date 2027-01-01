@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 1 (AI Runtime): a stop landing during governed generation. CHARACTERISATION tests.
 
 Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and carries the PREDICTION (reference architecture section 12.5) and the

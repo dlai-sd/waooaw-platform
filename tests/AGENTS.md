@@ -42,6 +42,9 @@ def test_cct_{claim_id}_{description}():
     # test_cct_c001_emergency_stop_under_250ms
 ```
 
+## Architecture assets (reuse before writing)
+Cross-core behaviour is recorded in `architecture/reference/as-implemented-reference-architecture.md` (golden source). Its section 17 registers reusable characterisation tests (`Architecture-Asset:` tag on the first lines of each file). Before writing a test for a behaviour listed there, reuse or convert the registered asset; register any new asset in the same pull request. `tests/pipeline/test_architecture_asset_registry.py` checks the registry.
+
 ## No Real PII in Tests
 All test fixtures use synthetic data from `tests/fixtures/`.
 Never copy real customer names, emails, or phone numbers into test files.

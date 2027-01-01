@@ -11505,6 +11505,45 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Wc236DiagConversionAuthorityTests.cs",
+   "sha": "9e9c775ad3d6d46a",
+   "lines": 384,
+   "symbols": [
+    "class Wc236DiagConversionAuthorityTests:33"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc236DiagConversionPostgresTests.cs",
+   "sha": "9fd4728113cdec46",
+   "lines": 966,
+   "symbols": [
+    "class Wc236DiagConversionFixture:37",
+    "class Wc236ConvBase:131",
+    "class Path:169",
+    "record TrialPicture:434",
+    "class Wc236DiagConversionPostgresTests:497"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc236DiagSettlementTests.cs",
+   "sha": "7a3d815383477c7c",
+   "lines": 408,
+   "symbols": [
+    "class Wc236FlakyBilling:20",
+    "class Wc236ListLogger:78",
+    "class Wc236DiagSettlementTests:100"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc236DiagStopReleasePostgresTests.cs",
+   "sha": "2da991001d5199b6",
+   "lines": 670,
+   "symbols": [
+    "class Wc236DiagStopReleaseFixture:38",
+    "class Wc236DiagStopReleasePostgresTests:136"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/WhatsAppJourneyServiceTests.cs",
    "sha": "9644d6b778ae43c3",
    "lines": 2522,

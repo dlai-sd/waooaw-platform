@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 356,
-   "digest": "b7c88fa5a940a3d8",
+   "files": 363,
+   "digest": "ec8c3684e453ae2e",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -25,8 +25,8 @@
    ]
   },
   "ai-runtime": {
-   "files": 91,
-   "digest": "61ad6295e743a556",
+   "files": 93,
+   "digest": "b52c26380b61db12",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -36,8 +36,8 @@
    ]
   },
   "billing-engine": {
-   "files": 246,
-   "digest": "e86fe82f3094579d",
+   "files": 247,
+   "digest": "7275bb655b6f1f0d",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 1128,
-   "digest": "55cae8437167144b",
+   "files": 1132,
+   "digest": "95880fba453bc855",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -80,8 +80,8 @@
    ]
   },
   "constitutional-engine": {
-   "files": 48,
-   "digest": "888d7f6dc421c1ee",
+   "files": 49,
+   "digest": "73c2fee539b93242",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"

@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.3 | finding F9 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 3 (Billing): "a trial customer hires the professional after completing profiling". CHARACTERISATION tests.
 
 Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and carries the PREDICTION (reference architecture section 12.3) and the INVARIANT it

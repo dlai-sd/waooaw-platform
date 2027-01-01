@@ -1,3 +1,4 @@
+// Architecture-Asset: as-implemented-reference-architecture.md#12.3 | findings F1, F9 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
 // WC-236 diagnostic batch 3 (Business Platform), authority side: what the trial side looks like after conversion (scenario 3) and whether the hired
 // professional can act (scenario 4). CHARACTERISATION tests against the UNCHANGED code; each carries its PREDICTION (reference architecture section 12.3)
 // and INVARIANT. Select with: dotnet test --filter "FullyQualifiedName~Wc236DiagConversion".

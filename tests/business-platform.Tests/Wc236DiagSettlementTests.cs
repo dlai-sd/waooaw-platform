@@ -1,3 +1,4 @@
+// Architecture-Asset: as-implemented-reference-architecture.md#12.4 | findings F6, F7 | story S5 | characterisation: convert to desired-behaviour assertions when the story lands
 // WC-236 diagnostic batch 2 (Business Platform): inference succeeded, then settlement or billing fails. CHARACTERISATION tests.
 // Each test asserts the ACTUAL behaviour of the UNCHANGED code and records the PREDICTION (reference architecture sections 9 and 12.4) and the
 // INVARIANT it relates to. Select with: dotnet test --filter "FullyQualifiedName~Wc236Diag".

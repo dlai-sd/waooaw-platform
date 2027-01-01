@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | finding F5 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 4, scenario 2: two messages of one relationship that arrive without waiting for each other. CHARACTERISATION tests.
 
 The real route (`POST .../executions`) and the real dispatch activity run both turns on one event loop with a slow scripted model (real sleeps). Question: does the

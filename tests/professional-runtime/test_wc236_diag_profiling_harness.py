@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | findings F4, F5 | story S2 | shared harness of the profiling diagnostics; reuse it for the desired-behaviour tests
 """WC-236 diagnostic batch 4 (customer profiling, ten consecutive messages): the shared harness and its self-checks. CHARACTERISATION tests.
 
 Each test in the batch asserts the ACTUAL behaviour of the UNCHANGED implementation and carries its PREDICTION (reference architecture section 12.1 and the

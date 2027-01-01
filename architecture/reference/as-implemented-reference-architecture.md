@@ -1,7 +1,8 @@
 # WAOOAW As-Implemented Reference Architecture
 
-Status: DRAFT for Founder review. One reference document for what is built. It is not the intended design and it is not a
-status report.
+Status: **GOLDEN SOURCE of the as-implemented architecture** (Founder direction, 1 January 2027; in force when merged). One reference
+document for what is built. It is not the intended design and it is not a status report. Change control is in section 16; the
+reusable test assets are registered in section 17.
 
 ## 0. How to read this document
 
@@ -619,3 +620,47 @@ proactive scheduler; identity and mandate table inventory; outbox atomicity; pro
 Not resolvable from source (database or runtime state): Founder switch overrides, the live admission record, the priced value of
 the reasoning unit, provider spend, and whether any of the source-derived failure consequences in 12.3 to 12.5 occur on Demo.
 Each needs a read-only runtime query or a test, and none has been run.
+
+## 16. Golden source and change control
+
+This document is the golden source of what WAOOAW has built. Rules:
+
+1. **Locate before searching.** Any office reads the relevant section here and the engineering map before searching the tree
+   for how a cross-core behaviour works (`.github/copilot-instructions.md` engineering-map rule; `TRACEABILITY-PROTOCOL.md`
+   pre-code reading step 2a).
+2. **Update in the same change.** A pull request that changes behaviour described in sections 2 to 12 updates this document in
+   the same pull request: the section, its status term (section 0), and the registered assets (section 17).
+3. **Evidence stays dated and separate.** Incident and run evidence lives in `validation/evidence/` and is referenced here, not
+   copied (section 14). A claim that no test exercises is stated as such.
+4. **Intent and implementation are not merged.** Intent comes from accepted ADRs and work contracts; this document records
+   implementation, integration, effective configuration, observation and qualification.
+5. **Proposals do not enter as facts.** A proposed disposition (for example a WC-236 story) is referenced from the work
+   contract, never written here as built behaviour.
+6. **Asset registry is checked.** `tests/pipeline/test_architecture_asset_registry.py` fails when a registered asset is missing
+   or a test file carries an `Architecture-Asset:` tag that section 17 does not register.
+
+## 17. Registered architecture assets (reusable tests)
+
+Characterisation tests written for the WC-236 diagnostics (147 tests, passing against `b2c9970d3`). Each asserts the current
+behaviour and carries its prediction and invariant. They are reusable assets: when the named story lands, convert the
+assertion to the desired behaviour instead of writing a new test. Select by file name (pytest runs with strict markers):
+Python `-k wc236_diag`; .NET `--filter "FullyQualifiedName~Wc236Diag"`. Database-backed tests read `WC236_DIAG_DATABASE_URL`
+(Python) or `WC236_DIAG_NPGSQL` (.NET); each creates and drops its own database or schema. Commands are in the evidence records.
+
+| Section | Finding | Story | Test file | Evidence record |
+|---|---|---|---|---|
+| 12.1 | F4, F5 | S2 | `tests/professional-runtime/test_wc236_diag_profiling_harness.py` | `diag-batch4-profiling-conversation.md` (shared harness of the profiling diagnostics) |
+| 12.1 | F4, F5 | S2 | `tests/professional-runtime/test_wc236_diag_profiling_turns.py` | `diag-batch4-profiling-conversation.md` |
+| 12.1 | F4 | S2 | `tests/professional-runtime/test_wc236_diag_profiling_influence.py` | `diag-batch4-profiling-conversation.md` |
+| 12.1 | F5 | S2 | `tests/professional-runtime/test_wc236_diag_profiling_concurrency.py` | `diag-batch4-profiling-conversation.md` |
+| 12.3 | F1, F9 | S2 | `tests/business-platform.Tests/Wc236DiagConversionAuthorityTests.cs` | `diag-batch3-trial-to-hire.md`, `goal-status-verification.md` |
+| 12.3 | F9 | S2 | `tests/business-platform.Tests/Wc236DiagConversionPostgresTests.cs` | `diag-batch3-trial-to-hire.md` |
+| 12.3 | F9 | S2 | `tests/billing-engine/test_wc236_diag_conversion_billing.py` | `diag-batch3-trial-to-hire.md` |
+| 12.3 | F9 | S2 | `tests/professional-runtime/test_wc236_diag_conversion_memory.py` | `diag-batch3-trial-to-hire.md` |
+| 12.4 | F6, F7 | S5 | `tests/professional-runtime/test_wc236_diag_settlement_trial.py` | `diag-batch2-settlement-failure.md` |
+| 12.4 | F6 | S5 | `tests/ai-runtime/test_wc236_diag_settlement_air.py` | `diag-batch2-settlement-failure.md` |
+| 12.4 | F6, F7 | S5 | `tests/business-platform.Tests/Wc236DiagSettlementTests.cs` | `diag-batch2-settlement-failure.md` |
+| 12.5 | F8 | S9 | `tests/professional-runtime/test_wc236_diag_stop_release_pr.py` | `diag-batch1-stop-release.md` |
+| 12.5 | F8 | S9 | `tests/ai-runtime/test_wc236_diag_stop_release_air.py` | `diag-batch1-stop-release.md` |
+| 12.5 | F8 | S9 | `tests/business-platform.Tests/Wc236DiagStopReleasePostgresTests.cs` | `diag-batch1-stop-release.md` |
+| 12.5 | F8 | S9 | `tests/constitutional-engine.Tests/EmergencyStop/Wc236DiagEmergencyStopTemporalTests.cs` | `diag-batch1-stop-release.md` |

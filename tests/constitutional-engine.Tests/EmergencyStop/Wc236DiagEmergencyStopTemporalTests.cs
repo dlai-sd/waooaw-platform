@@ -1,3 +1,4 @@
+// Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
 // WC-236 diagnostic batch 1 (Constitutional Engine): emergency stop with and without a Temporal client. CHARACTERISATION tests.
 // Each test asserts the ACTUAL behaviour of the UNCHANGED service and records the PREDICTION (reference architecture section 8 and 12.5) and
 // the INVARIANT it relates to. Select with: dotnet test --filter "FullyQualifiedName~Wc236Diag".

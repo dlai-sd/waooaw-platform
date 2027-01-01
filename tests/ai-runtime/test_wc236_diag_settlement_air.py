@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.4 | finding F6 | story S5 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 2 (AI Runtime): the governed generation succeeded at the provider, then settlement through the Business Platform owner fails.
 CHARACTERISATION tests. Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and carries the PREDICTION (reference architecture
 section 12.4 Path B) and the INVARIANT it relates to. Select with: pytest -k wc236_diag (the repository runs --strict-markers, so the selector is the file name).

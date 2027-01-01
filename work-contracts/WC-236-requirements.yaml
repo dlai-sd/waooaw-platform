@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: 4f414c7a4fc830a2cd3416bd6b0ff23db54a1f9706dea2c5d5ca81df352dcc10
+contract_digest: 2f248ff347b26f224ceb6d48a2540353bd1a6095a40a57dc43bad24bb4643a05
 implementation_scope: true
 result: PLANNED
 
@@ -120,7 +120,7 @@ requirements:
     dependencies: none
   - <<: *defaults
     requirement_id: WC236-R019
-    source: Diagnostic batch 1 (stop and release), 1 January 2027; reference architecture 12.5. NEW; Founder to confirm inclusion
+    source: Diagnostic batch 1 (stop and release), 1 January 2027; reference architecture 12.5. NEW; inclusion confirmed by the Founder, 1 January 2027
     observable_outcome: Emergency stop reports completion only when new execution is prevented and in-flight execution is interrupted or its result suppressed, and reports pending otherwise; every stop consumer reads the current effective stop state; a release records a new effective state, restores dispatch and does not re-authorise halted work; a reservation stranded by a stop is reconciled from evidence of whether execution occurred
     test_path_or_plan: The diagnostic stop and release tests turned into assertions of the desired behaviour on real Postgres; a deployed Constitutional Engine with and without Temporal; a live Demo stop and release through the customer UI
     dependencies: WC236-R018
@@ -133,12 +133,12 @@ requirements:
   - <<: *defaults
     requirement_id: WC236-R021
     source: Diagnostic batch 3 and the goal-status verification, 1 January 2027; reference architecture 12.3. NEW
-    observable_outcome: A hire holds its first conversation or the customer is told before paying; the mandate's goal predicate and the stored goal status agree on one value, verified on the real schema, and hire readiness is read by the existing mandate readiness check before payment is taken
+    observable_outcome: A hire holds its first conversation or the customer is told before paying; the mandate accepts goal status ACCEPTED with a VERIFIED decision for the same goal version and skill (no schema change), the confirmation step moves a PROPOSED trial-hire goal to ACCEPTED in the same transaction as the decision, and hire readiness is read by the existing mandate readiness check before payment is taken
     test_path_or_plan: Real-Postgres mandate test for direct hire and trial hire; a hire refused before payment when not ready; a live Demo hire through the customer UI
     dependencies: WC236-R018
   - <<: *defaults
     requirement_id: WC236-R022
-    source: Diagnostic batch 4 (stage influence), 1 January 2027; reference architecture 12.1. NEW; Founder decision required
-    observable_outcome: Each planner step's outcome reaches its next decision and the planner's decision influences the professional's action with repeat suppression, or until that is qualified the planner is not run on the trial path; reserves are not spent on steps that cannot change the reply
+    source: Diagnostic batch 4 (stage influence), 1 January 2027; reference architecture 12.1. NEW; the Founder decided on 1 January 2027 that the planner is made outcome-aware
+    observable_outcome: Each planner step's outcome reaches its next decision and the planner's decision influences the professional's action (its ASK, observation and stop drive the owner's reply through the existing adapter operation and the composer), with repeat suppression; reserves are not spent on steps that cannot change the reply
     test_path_or_plan: Scripted and measured tests that a changed observation changes a later decision and the reply; calls and paise per turn within the budget set for the qualification run
     dependencies: WC236-R001

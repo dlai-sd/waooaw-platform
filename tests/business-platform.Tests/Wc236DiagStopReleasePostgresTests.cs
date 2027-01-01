@@ -1,3 +1,4 @@
+// Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
 // WC-236 diagnostic batch 1 (Business Platform): emergency stop with in-flight executions, then release. CHARACTERISATION tests.
 // Each test asserts the ACTUAL behaviour of the UNCHANGED code and records the PREDICTION (reference architecture sections 8 and 12.5) and the
 // INVARIANT it relates to. Select with: dotnet test --filter "FullyQualifiedName~Wc236Diag".

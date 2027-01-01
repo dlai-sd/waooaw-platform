@@ -51,6 +51,12 @@ Step 2: Read the component spec (architecture/reference/{component}/)
          → What are its interfaces (gRPC RPCs / REST endpoints)?
          → What are its constitutional obligations?
 
+Step 2a: For any behaviour that crosses cores, read the relevant section of
+         architecture/reference/as-implemented-reference-architecture.md (the golden source of what is built)
+         → What is implemented, integrated, configured, observed and qualified today?
+         → Which registered test assets (its section 17) already exercise it? Reuse them; a change to the behaviour
+           updates that document in the same pull request.
+
 Step 3: Read the relevant ADRs (adr/ADR-INDEX.md → follow references)
          → What technology choices are frozen?
          → What constraints apply?

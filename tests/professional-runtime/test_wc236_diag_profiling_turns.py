@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | findings F4, F5 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 4, scenarios 1, 4 and 5: ten consecutive messages through the real trial turn pipeline (calls, money, state traffic, the repeat of an
 empty observation, and the latency structure). CHARACTERISATION tests; see test_wc236_diag_profiling_harness.py for what is real and what is substituted.
 

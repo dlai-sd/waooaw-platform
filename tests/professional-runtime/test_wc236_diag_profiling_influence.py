@@ -1,3 +1,4 @@
+# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | finding F4 | story S2 | characterisation: convert to desired-behaviour assertions when the story lands
 """WC-236 diagnostic batch 4, scenario 3: do planner decisions and previous outcomes MEANINGFULLY INFLUENCE the next professional action?
 
 The Founder's question is answered by ablation and capture, never by counting calls. For each model stage (planner, reader, composer) and the deterministic adapter
