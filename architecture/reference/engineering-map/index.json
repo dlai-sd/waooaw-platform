@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 356,
-   "digest": "b7c88fa5a940a3d8",
+   "digest": "bd0d07ebb1c78b44",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"

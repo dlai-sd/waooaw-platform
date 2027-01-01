@@ -2661,7 +2661,7 @@
   },
   {
    "path": "tests/professional-runtime/test_conversation_execution.py",
-   "sha": "6b02c8b9b9dbbdb0",
+   "sha": "8209bbc64f8379c4",
    "lines": 4262,
    "symbols": [
     "class FakeConstitutionalGateway:71",
@@ -6245,8 +6245,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc235_composer.py",
-   "sha": "781f3e8000b6b493",
-   "lines": 248,
+   "sha": "d911751d86918fd2",
+   "lines": 270,
    "symbols": [
     "class _Declaration:23",
     "def test_the_composer_is_off_until_a_reserve_is_named:31",
@@ -6261,10 +6261,11 @@
     "def _call:182",
     "def test_the_error_codes_carry_only_the_pre_dispatch_conflict_to_a_refusal:197",
     "def test_a_completed_call_settles_on_what_it_measured:204",
-    "def test_an_uncertain_outcome_keeps_the_reserve_as_a_conservative_upper_bound_and_never_settles_zero:210",
-    "def test_a_conflict_with_no_earlier_dispatch_keeps_the_hold_and_settles_nothing:220",
-    "def test_a_conflicting_replay_never_releases_the_reservation_of_an_earlier_dispatched_execution:227",
-    "def test_a_conflicting_replay_while_the_original_is_still_unsettled_leaves_it_held:240"
+    "def test_conversation_generation_reports_no_cost_so_the_call_is_priced_from_its_tokens_at_the_configured_rates:211",
+    "def test_an_uncertain_outcome_keeps_the_reserve_as_a_conservative_upper_bound_and_never_settles_zero:232",
+    "def test_a_conflict_with_no_earlier_dispatch_keeps_the_hold_and_settles_nothing:242",
+    "def test_a_conflicting_replay_never_releases_the_reservation_of_an_earlier_dispatched_execution:249",
+    "def test_a_conflicting_replay_while_the_original_is_still_unsettled_leaves_it_held:262"
    ]
   },
   {
