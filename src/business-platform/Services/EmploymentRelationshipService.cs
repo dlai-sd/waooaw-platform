@@ -919,7 +919,12 @@ public sealed class EmploymentRelationshipService
                 originatingStop
             );
         }
-        else if (explicitEmergencyRelease)
+        else if (
+            explicitEmergencyRelease
+            && targetState
+                is EmploymentRelationshipState.Active
+                    or EmploymentRelationshipState.Paused
+        )
         {
             // A stop still pending reconciliation (the relationship never reached StoppedEmergency) is completed or retried, never released as an ordinary transition.
             throw new ConstitutionalActionDeniedException(
