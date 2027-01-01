@@ -1735,10 +1735,10 @@
   },
   {
    "path": "src/billing-engine/trial/service.py",
-   "sha": "c18d1ce1594b1370",
-   "lines": 668,
+   "sha": "a1ab7488bf9a58cf",
+   "lines": 692,
    "symbols": [
-    "class TrialService:56"
+    "class TrialService:57"
    ]
   },
   {
@@ -3089,8 +3089,8 @@
   },
   {
    "path": "tests/billing-engine/test_trial.py",
-   "sha": "506af86310a8c1ad",
-   "lines": 963,
+   "sha": "fe480c3644db2fc7",
+   "lines": 967,
    "symbols": [
     "def in_memory_engine:86",
     "def session_factory:100",
@@ -3138,18 +3138,18 @@
     "def test_legacy_mode_makes_no_wallet_writes:706",
     "def test_shadow_credit_failure_never_fails_the_legacy_trial:718",
     "def test_wallet_mode_credit_failure_fails_the_start_and_commits_nothing:732",
-    "def test_unavailable_pricing_falls_back_to_settings_in_wallet_mode:745",
-    "def _make_mock_trial_service:761",
-    "def _clear_overrides:778",
-    "def test_router_post_start_returns_200:783",
-    "def test_router_forwards_identity_hash_and_refuses_a_malformed_one:804",
-    "def test_router_post_start_service_error_propagates:836",
-    "def test_router_get_status_returns_200:856",
-    "def test_router_get_status_not_found_returns_404:885",
-    "def test_router_post_convert_with_ops_token_returns_200:898",
-    "def test_router_post_convert_without_ops_token_returns_403:916",
-    "def test_router_post_expire_with_ops_token_returns_expired:932",
-    "def test_router_post_expire_without_ops_token_returns_403:952"
+    "def test_unavailable_pricing_in_wallet_mode_starts_no_trial_and_credits_no_fallback_lot:746",
+    "def _make_mock_trial_service:765",
+    "def _clear_overrides:782",
+    "def test_router_post_start_returns_200:787",
+    "def test_router_forwards_identity_hash_and_refuses_a_malformed_one:808",
+    "def test_router_post_start_service_error_propagates:840",
+    "def test_router_get_status_returns_200:860",
+    "def test_router_get_status_not_found_returns_404:889",
+    "def test_router_post_convert_with_ops_token_returns_200:902",
+    "def test_router_post_convert_without_ops_token_returns_403:920",
+    "def test_router_post_expire_with_ops_token_returns_expired:936",
+    "def test_router_post_expire_without_ops_token_returns_403:956"
    ]
   },
   {
@@ -4267,6 +4267,25 @@
     "def test_r005_with_the_end_hire_switch_off_payment_converts_only_the_professionals_own_trial:208",
     "def test_r005_conversion_records_only_the_trial_and_the_hire_start_and_closing_the_entitlement_retires_the_trial_lot:242",
     "def test_r021_billing_activation_runs_after_the_capture_and_holds_no_readiness_read_because_bp_gates_before_any_order:312"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc236_trial_grant_bound.py",
+   "sha": "99d3e384bd587144",
+   "lines": 185,
+   "symbols": [
+    "class _BrokenSession:34",
+    "def test_r002_a_pricing_lookup_error_under_wallet_authority_starts_no_trial_and_credits_no_fallback_lot:50",
+    "def test_r002_the_same_error_outside_wallet_authority_keeps_the_delivered_settings_fallback:58",
+    "def test_r002_start_trial_asks_for_a_fail_closed_lookup_exactly_when_the_wallet_is_the_authority:64",
+    "def factory:77",
+    "def _grant:89",
+    "def _credited_account:101",
+    "def _reserve:119",
+    "def _held_paise:134",
+    "def test_r002_concurrent_reservations_can_never_hold_more_than_the_credited_lot:145",
+    "def test_r002_a_retry_with_the_same_identity_holds_once_and_a_failed_settle_keeps_the_hold:155",
+    "def test_r002_a_fallback_sized_lot_is_visible_by_amount_so_the_gate_can_refuse_to_start:174"
    ]
   },
   {

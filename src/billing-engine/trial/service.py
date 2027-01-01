@@ -38,6 +38,7 @@ from trial.hire_conversion import (
     recorded_hire_start,
 )
 from trial.models import ConvertResult, TrialStartResult, TrialStatus
+from trial.spend_cap import _CAP_GRANT_NAMESPACE as _SETTINGS_GRANT_VERSION
 from trial.spend_cap import cap_grant
 from wallet import metrics
 from wallet.log_safe import log_value
@@ -79,16 +80,29 @@ class TrialService:
         value = getattr(self._settings, name, default)
         return value if isinstance(value, str) and value in allowed else default
 
-    async def _lookup_trial_grant(self, agent_type: str, agent_version: str) -> PlatformGrant | None:
-        """The EFFECTIVE trial grant for the exact version; unavailable pricing means the settings fallback.
+    async def _lookup_trial_grant(
+        self, agent_type: str, agent_version: str, *, fail_closed: bool = False
+    ) -> PlatformGrant | None:
+        """The EFFECTIVE trial grant for the exact version.
 
-        With TRIAL_SPEND_CAP_ENABLED and no grant version, the lot is the 200-rupee cap setting (WC-220 R018).
+        With TRIAL_SPEND_CAP_ENABLED and no grant version, the lot is the 200-rupee cap setting (WC-220 R018). A pricing lookup that ERRORS is not
+        "no version": with ``fail_closed`` (WALLET authority, where the wallet lot is the only spending limit) the trial is not started, so a transient
+        pricing outage can never credit the 200-rupee fallback in place of the Founder's grant (WC236-R002).
         """
         grant: PlatformGrant | None = None
         try:
             async with self._session_factory() as session:
                 grant = await effective_grant(session, "TRIAL", agent_type, agent_version)
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
+            if fail_closed:
+                logger.error("Trial grant lookup unavailable; the trial is not started", exc_info=True)
+                raise HTTPException(
+                    status_code=503,
+                    detail={
+                        "code": "TRIAL_GRANT_UNAVAILABLE",
+                        "message": "The trial grant could not be resolved, so no trial was started. Try again shortly",
+                    },
+                ) from error
             logger.warning("Trial grant lookup unavailable; using settings fallback", exc_info=True)
         return cap_grant(self._settings, grant, agent_type, agent_version)
 
@@ -138,7 +152,11 @@ class TrialService:
         binding_mode = self._setting("TRIAL_IDENTITY_BINDING_MODE", _BINDING_MODES, "RECORD")
         wallet_mode = self._setting("WALLET_AUTHORITY", _WALLET_AUTHORITIES, "LEGACY")
         credit_wallet = wallet_mode != "LEGACY" and tenant_id is not None and relationship_id is not None
-        grant = await self._lookup_trial_grant(agent_type, agent_version) if credit_wallet else None
+        grant = (
+            await self._lookup_trial_grant(agent_type, agent_version, fail_closed=wallet_mode == "WALLET")
+            if credit_wallet
+            else None
+        )
 
         async with self._session_factory() as session:
             # C-088: one trial per customer per exact agent version (UNIQUE constraint)
@@ -315,7 +333,7 @@ class TrialService:
         accounts = PlatformAccounts(session)
 
         async def credit() -> None:
-            await accounts.credit_trial_grant(
+            receipt = await accounts.credit_trial_grant(
                 tenant_id,
                 relationship_id,
                 agent_type,
@@ -325,6 +343,12 @@ class TrialService:
                 expires_at,
                 grant=grant,
                 fallback_units=fallback_units,
+            )
+            # The credited amount and where it came from, for evidence before the first model call: a lot that is not the Founder's grant is visible here.
+            logger.info(
+                "Trial grant credited: credited_paise=%s source=%s",
+                receipt.credited_paise if receipt is not None else 0,
+                "grant_version" if grant is not None and grant.version_id != _SETTINGS_GRANT_VERSION else "settings",
             )
 
         if wallet_mode == "WALLET":
