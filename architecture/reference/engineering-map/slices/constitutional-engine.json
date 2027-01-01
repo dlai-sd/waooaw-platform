@@ -235,8 +235,8 @@
   },
   {
    "path": "tests/constitutional-engine.Tests/EmergencyStop/Wc236DiagEmergencyStopTemporalTests.cs",
-   "sha": "6fd3acb098ddcb21",
-   "lines": 205,
+   "sha": "23a44ede7a74d4fe",
+   "lines": 222,
    "symbols": [
     "class Wc236DiagEmergencyStopTemporalTests:24"
    ]

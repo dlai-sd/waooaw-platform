@@ -71,8 +71,8 @@
   },
   {
    "path": "src/billing-engine/config.py",
-   "sha": "ab226b7f9103788c",
-   "lines": 115,
+   "sha": "4fdb8f257ec225af",
+   "lines": 121,
    "symbols": [
     "class Settings:15"
    ]
@@ -762,21 +762,21 @@
   },
   {
    "path": "src/billing-engine/payment/models.py",
-   "sha": "f4bd443ee8234d30",
-   "lines": 171,
+   "sha": "9075ab0719c343ea",
+   "lines": 172,
    "symbols": [
-    "class PaymentEnvironment:12",
-    "class CheckoutOutcomeKind:18",
-    "class RelationshipCheckoutRequest:28",
-    "class RelationshipCheckoutResult:47",
-    "class WebhookEvent:80",
-    "class OnboardingOrderRequest:88",
-    "class OnboardingOrderResult:105",
-    "class PaymentCapturedEvent:114",
-    "class PaymentCaptureResult:134",
-    "class PaidActivationRequest:141",
-    "class PaidActivationResult:155",
-    "class ZeroPriceActivationRequest:161"
+    "class PaymentEnvironment:13",
+    "class CheckoutOutcomeKind:19",
+    "class RelationshipCheckoutRequest:29",
+    "class RelationshipCheckoutResult:48",
+    "class WebhookEvent:81",
+    "class OnboardingOrderRequest:89",
+    "class OnboardingOrderResult:106",
+    "class PaymentCapturedEvent:115",
+    "class PaymentCaptureResult:135",
+    "class PaidActivationRequest:142",
+    "class PaidActivationResult:156",
+    "class ZeroPriceActivationRequest:162"
    ]
   },
   {
@@ -847,8 +847,8 @@
   },
   {
    "path": "src/billing-engine/payment/paid_activation.py",
-   "sha": "d4229d45a88f2cda",
-   "lines": 204,
+   "sha": "ed53e0cc94030046",
+   "lines": 230,
    "symbols": [
     "class PaidActivationService:41"
    ]
@@ -1647,24 +1647,24 @@
   },
   {
    "path": "src/billing-engine/trial/hire_conversion.py",
-   "sha": "76c39e3a1cb00fbb",
-   "lines": 320,
+   "sha": "468375e71b000b31",
+   "lines": 317,
    "symbols": [
     "def end_hire_enabled:50",
     "def end_hire_enabled_from_environment:55",
     "def hire_start:60",
-    "def offer_applies:71",
-    "def offer_disclosure:76",
-    "def days_left:90",
-    "def india_date:96",
-    "class HireConversion:101",
-    "def provider_confirmed_at_of:121",
-    "def provider_time_basis_of:133",
-    "def recorded_hire_start:145",
-    "def _find_trial:169",
+    "def offer_applies:69",
+    "def offer_disclosure:74",
+    "def days_left:88",
+    "def india_date:94",
+    "class HireConversion:99",
+    "def provider_confirmed_at_of:119",
+    "def provider_time_basis_of:131",
+    "def recorded_hire_start:143",
+    "def _find_trial:171",
     "def convert_for_payment:195",
     "def hire_modes_for_trials:288",
-    "def close_trial_entitlement:310"
+    "def close_trial_entitlement:308"
    ]
   },
   {
@@ -1758,8 +1758,8 @@
   },
   {
    "path": "src/billing-engine/trial/spend_routes.py",
-   "sha": "505e475b59d06587",
-   "lines": 206,
+   "sha": "1c238a5d97fbd821",
+   "lines": 208,
    "symbols": [
     "class _Strict:47",
     "class TrialSpendReserveRequest:51",
@@ -1767,9 +1767,9 @@
     "class TrialSpendProofRequest:63",
     "def _enabled:69",
     "def _tenant:76",
-    "def reserve_trial_spend:99",
-    "def trial_spend_proof:154",
-    "def trial_spend_remaining:181"
+    "def reserve_trial_spend:101",
+    "def trial_spend_proof:156",
+    "def trial_spend_remaining:183"
    ]
   },
   {
@@ -1792,18 +1792,19 @@
   },
   {
    "path": "src/billing-engine/wallet/hold_reconciliation.py",
-   "sha": "b926a984e05beacc",
-   "lines": 182,
+   "sha": "54d9d917a00772bc",
+   "lines": 224,
    "symbols": [
-    "def hold_reconciliation_enabled:26",
-    "def _grace:34",
-    "class WalletHoldReconciler:39"
+    "class OutcomeEvidence:32",
+    "def hold_reconciliation_enabled:45",
+    "def _grace:53",
+    "class WalletHoldReconciler:64"
    ]
   },
   {
    "path": "src/billing-engine/wallet/ledger.py",
-   "sha": "4d0ea67c45b4f49e",
-   "lines": 976,
+   "sha": "98d9b23ef1cee8d1",
+   "lines": 981,
    "symbols": [
     "def _stmt:76",
     "def _lot_view:83",
@@ -2369,46 +2370,46 @@
   },
   {
    "path": "tests/billing-engine/test_paid_activation_postgres.py",
-   "sha": "054511366e7e68e1",
-   "lines": 242,
+   "sha": "9316b0d11e6a5a8e",
+   "lines": 269,
    "symbols": [
     "def postgres_activation:35",
-    "def postgres_zero_price_activation:121",
-    "def test_postgres_competing_paid_activation_has_one_canonical_outcome:175",
-    "def test_postgres_response_loss_replay_returns_stored_subscription:200",
-    "def test_postgres_zero_price_activation_replays_one_subscription:216"
+    "def postgres_zero_price_activation:132",
+    "def test_postgres_competing_paid_activation_has_one_canonical_outcome:195",
+    "def test_postgres_response_loss_replay_returns_stored_subscription:220",
+    "def test_postgres_zero_price_activation_replays_one_subscription:234"
    ]
   },
   {
    "path": "tests/billing-engine/test_payment.py",
-   "sha": "f00bcfbd6c8603d2",
-   "lines": 1835,
+   "sha": "66844f6688fd0ab1",
+   "lines": 1832,
    "symbols": [
-    "def test_razorpay_fetch_payment_rejects_non_opaque_identifiers:55",
-    "def test_relationship_checkout_reconciliation_is_exact_bound:181",
-    "def test_signed_razorpay_checkout_confirmation_uses_persisted_order:247",
-    "def test_pre_hire_checkout_is_idempotent_and_signature_verified:329",
-    "def test_coupon_reservation_is_consumed_once_when_zero_price_hire_is_bound:450",
-    "def test_pre_hire_checkout_rejects_invalid_signature:587",
-    "def test_pre_hire_webhook_records_capture_without_activating_wallet:642",
-    "def test_bound_pre_hire_capture_funds_exact_contract_without_second_order:731",
-    "def payment_engine:834",
-    "def payment_session:848",
-    "def fake_redis:855",
-    "class TestCCT_ONBOARD_01:864",
-    "class TestWC095RelationshipCheckout:1053",
-    "def test_demo_hire_preview_does_not_apply_a_coupon_automatically:1175",
-    "def test_hire_preview_applies_an_explicit_registry_validated_coupon:1203",
-    "def test_hire_preview_prefers_the_versioned_goodwill_coupon:1253",
-    "def test_hire_preview_refuses_a_versioned_coupon_that_is_not_applicable:1290",
-    "def test_non_demo_hire_preview_preserves_contract_bound_payment:1324",
-    "def test_hire_preview_enables_official_checkout_when_razorpay_is_ready:1360",
-    "class TestCCT_WEBHOOK_01:1395",
-    "def _mock_session:1603",
-    "def _fetchone:1610",
-    "def _contract_row:1616",
-    "class TestCCT_GRANDFATHER_01:1626",
-    "class TestPaymentRouterHTTP:1709"
+    "def test_razorpay_fetch_payment_rejects_non_opaque_identifiers:56",
+    "def test_relationship_checkout_reconciliation_is_exact_bound:182",
+    "def test_signed_razorpay_checkout_confirmation_uses_persisted_order:248",
+    "def test_pre_hire_checkout_is_idempotent_and_signature_verified:330",
+    "def test_coupon_reservation_is_consumed_once_when_zero_price_hire_is_bound:451",
+    "def test_pre_hire_checkout_rejects_invalid_signature:588",
+    "def test_pre_hire_webhook_records_capture_without_activating_wallet:643",
+    "def test_bound_pre_hire_capture_funds_exact_contract_without_second_order:732",
+    "def payment_engine:835",
+    "def payment_session:849",
+    "def fake_redis:856",
+    "class TestCCT_ONBOARD_01:865",
+    "class TestWC095RelationshipCheckout:1054",
+    "def test_demo_hire_preview_does_not_apply_a_coupon_automatically:1176",
+    "def test_hire_preview_applies_an_explicit_registry_validated_coupon:1204",
+    "def test_hire_preview_prefers_the_versioned_goodwill_coupon:1252",
+    "def test_hire_preview_refuses_a_versioned_coupon_that_is_not_applicable:1287",
+    "def test_non_demo_hire_preview_preserves_contract_bound_payment:1321",
+    "def test_hire_preview_enables_official_checkout_when_razorpay_is_ready:1357",
+    "class TestCCT_WEBHOOK_01:1392",
+    "def _mock_session:1600",
+    "def _fetchone:1607",
+    "def _contract_row:1613",
+    "class TestCCT_GRANDFATHER_01:1623",
+    "class TestPaymentRouterHTTP:1706"
    ]
   },
   {
@@ -3697,33 +3698,33 @@
   },
   {
    "path": "tests/billing-engine/test_wc186_hire_chain_postgres.py",
-   "sha": "cdbbddc296f741d2",
-   "lines": 873,
+   "sha": "9a46fde5d0707592",
+   "lines": 956,
    "symbols": [
     "def sign:91",
     "class RazorpayStandIn:96",
     "class Customer:164",
     "class Environment:180",
     "class Hire:215",
-    "def settings:393",
-    "def razorpay:420",
-    "def starter_on_sale:433",
-    "def env:452",
-    "def test_a_paid_hire_goes_from_the_starter_quote_to_an_active_subscription_with_its_first_period:471",
-    "def test_a_hundred_percent_coupon_hire_charges_nothing_and_still_activates:518",
-    "def test_the_messages_billing_exchanges_with_the_business_platform_are_the_ones_both_sides_pin:555",
-    "def test_a_declined_card_then_a_retry_on_the_same_order_pays_once_and_invoices_once:570",
-    "def test_a_confirmed_payment_is_invoiced_even_when_razorpay_never_sends_the_webhook:593",
-    "def test_a_payment_for_less_than_the_price_is_never_accepted_as_the_hire:606",
-    "def test_a_double_click_on_pay_opens_one_order_and_charges_one_payment:618",
-    "def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_resumed_without_paying_again:641",
-    "def test_a_webhook_before_the_bind_and_again_after_activation_changes_nothing:664",
-    "def test_retrying_each_step_of_the_same_payment_never_doubles_it:688",
-    "def test_two_customers_paying_at_once_never_see_or_touch_each_other:732",
-    "def test_a_payment_captured_whose_activation_fails_is_never_lost_and_activates_once_on_retry:757",
-    "def test_a_customer_who_closed_the_browser_and_pays_again_has_the_unused_first_payment_flagged_for_refund:788",
-    "def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_an_activated_one_is_not:826",
-    "def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption:845"
+    "def settings:397",
+    "def razorpay:424",
+    "def starter_on_sale:437",
+    "def env:456",
+    "def test_a_paid_hire_goes_from_the_starter_quote_to_an_active_subscription_with_its_first_period:475",
+    "def test_a_hundred_percent_coupon_hire_charges_nothing_and_still_activates:528",
+    "def test_the_messages_billing_exchanges_with_the_business_platform_are_the_ones_both_sides_pin:581",
+    "def test_a_declined_card_then_a_retry_on_the_same_order_pays_once_and_invoices_once:598",
+    "def test_a_confirmed_payment_is_invoiced_even_when_razorpay_never_sends_the_webhook:630",
+    "def test_a_payment_for_less_than_the_price_is_never_accepted_as_the_hire:643",
+    "def test_a_double_click_on_pay_opens_one_order_and_charges_one_payment:658",
+    "def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_resumed_without_paying_again:684",
+    "def test_a_webhook_before_the_bind_and_again_after_activation_changes_nothing:714",
+    "def test_retrying_each_step_of_the_same_payment_never_doubles_it:745",
+    "def test_two_customers_paying_at_once_never_see_or_touch_each_other:792",
+    "def test_a_payment_captured_whose_activation_fails_is_never_lost_and_activates_once_on_retry:826",
+    "def test_a_customer_who_closed_the_browser_and_pays_again_has_the_unused_first_payment_flagged_for_refund:859",
+    "def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_an_activated_one_is_not:900",
+    "def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption:919"
    ]
   },
   {
@@ -3796,29 +3797,29 @@
   },
   {
    "path": "tests/billing-engine/test_wc220_end_hire.py",
-   "sha": "fa916d436dfe64e2",
-   "lines": 537,
+   "sha": "30e58a7433322db6",
+   "lines": 554,
    "symbols": [
     "def _ts:66",
     "def _settings:71",
     "class _Wallet:78",
     "def session_factory:93",
-    "def _insert_trial:104",
-    "def _scalar:126",
-    "def _service:131",
-    "def test_t6_04_the_hire_start_is_the_provider_time_and_a_late_call_does_not_move_it:138",
-    "def test_t6_04_the_time_recorded_with_the_captured_payment_is_used_when_the_caller_sends_none:153",
-    "def test_t6_04_a_missing_provider_time_is_recorded_as_a_server_fallback_never_hidden:172",
-    "def test_t6_05_conversion_activates_the_subscription_and_marks_the_trial_converted:186",
-    "def test_t6_05_a_replay_returns_the_same_result_and_activates_nothing_twice:201",
-    "def test_t6_05_a_second_payment_cannot_convert_a_trial_that_was_already_converted:216",
-    "def test_t6_06_a_payment_confirmed_before_the_end_converts_an_expired_trial:231",
-    "def test_t6_06_a_payment_confirmed_after_the_end_is_a_normal_hire_with_no_trial_link_and_no_offer:247",
-    "def test_t6_06_a_trial_still_marked_active_after_its_end_is_expired_by_a_later_payment:263",
-    "def test_t6_07_a_profile_that_cannot_activate_converts_nothing_and_records_no_hire:278",
-    "def test_t6_08_the_offer_applies_exactly_when_the_payment_is_confirmed_on_or_before_the_trial_end:306",
-    "def test_t6_08_a_payment_at_14_5_days_no_longer_gets_the_offer_the_delivered_boundary_gave:318",
-    "def test_r056_with_the_switch_off_an_expired_trial_is_refused_and_the_delivered_boundary_applies:333",
+    "def _insert_trial:102",
+    "def _scalar:124",
+    "def _service:129",
+    "def test_t6_04_the_hire_start_is_the_provider_time_and_a_late_call_does_not_move_it:136",
+    "def test_t6_04_the_time_recorded_with_the_captured_payment_is_used_when_the_caller_sends_none:151",
+    "def test_t6_04_a_missing_provider_time_is_recorded_as_a_server_fallback_never_hidden:170",
+    "def test_t6_05_conversion_activates_the_subscription_and_marks_the_trial_converted:184",
+    "def test_t6_05_a_replay_returns_the_same_result_and_activates_nothing_twice:199",
+    "def test_t6_05_a_second_payment_cannot_convert_a_trial_that_was_already_converted:214",
+    "def test_t6_06_a_payment_confirmed_before_the_end_converts_an_expired_trial:229",
+    "def test_t6_06_a_payment_confirmed_after_the_end_is_a_normal_hire_with_no_trial_link_and_no_offer:245",
+    "def test_t6_06_a_trial_still_marked_active_after_its_end_is_expired_by_a_later_payment:261",
+    "def test_t6_07_a_profile_that_cannot_activate_converts_nothing_and_records_no_hire:276",
+    "def test_t6_08_the_offer_applies_exactly_when_the_payment_is_confirmed_on_or_before_the_trial_end:304",
+    "def test_t6_08_a_payment_at_14_5_days_no_longer_gets_the_offer_the_delivered_boundary_gave:316",
+    "def test_r056_with_the_switch_off_an_expired_trial_is_refused_and_the_delivered_boundary_applies:331",
     "def test_r056_the_switch_reads_only_an_exact_true_and_the_capture_option_follows_the_environment:351",
     "def test_r031_days_left_round_up_and_never_go_below_zero:364",
     "def _status:372",
@@ -3826,14 +3827,14 @@
     "def test_r031_the_status_carries_the_end_date_and_days_left_only_while_the_switch_is_on:397",
     "def test_r031_an_expired_trial_reports_zero_days_left:407",
     "def test_r033_the_provider_time_is_the_payment_created_at_in_unix_seconds_and_nothing_implausible:415",
-    "def test_r033_a_capture_keeps_the_provider_time_only_when_asked_and_the_first_record_wins:421",
-    "class _Clock:435",
-    "def _trial_account:443",
-    "def _spend:454",
-    "def test_t4_10_the_acquisition_cost_sums_equal_the_wallet_settlements_and_hold_nothing_personal:462",
-    "def test_t1_07_the_india_day_starts_at_half_past_six_in_the_evening_utc:495",
-    "def test_t1_07_a_start_is_admitted_only_when_not_paused_and_one_first_slice_fits:502",
-    "def test_t1_07_spend_yesterday_is_ignored_and_unspent_first_slices_of_todays_starts_are_held_back:509"
+    "def test_r033_a_capture_keeps_the_provider_time_only_when_asked_and_the_first_record_wins:428",
+    "class _Clock:442",
+    "def _trial_account:450",
+    "def _spend:466",
+    "def test_t4_10_the_acquisition_cost_sums_equal_the_wallet_settlements_and_hold_nothing_personal:479",
+    "def test_t1_07_the_india_day_starts_at_half_past_six_in_the_evening_utc:512",
+    "def test_t1_07_a_start_is_admitted_only_when_not_paused_and_one_first_slice_fits:519",
+    "def test_t1_07_spend_yesterday_is_ignored_and_unspent_first_slices_of_todays_starts_are_held_back:526"
    ]
   },
   {
@@ -3926,7 +3927,7 @@
   },
   {
    "path": "tests/billing-engine/test_wc223_reservation_proof.py",
-   "sha": "9c2051ff00cd88b0",
+   "sha": "687af826531b8e03",
    "lines": 201,
    "symbols": [
     "def _reserved:31",
@@ -3934,7 +3935,7 @@
     "def test_a_settled_released_or_expired_reservation_holds_nothing:63",
     "def test_another_tenant_relationship_or_unknown_reservation_is_not_found:89",
     "def route:98",
-    "def _request:122",
+    "def _request:120",
     "def _ask:126",
     "def test_the_signed_route_answers_the_proof_for_the_tenant_the_signature_names:133",
     "def test_another_tenant_relationship_or_reservation_is_404_on_the_signed_route:143",
@@ -4253,8 +4254,8 @@
   },
   {
    "path": "tests/billing-engine/test_wc236_diag_conversion_billing.py",
-   "sha": "98c4ee52e02770a7",
-   "lines": 316,
+   "sha": "161fd0a6290416ff",
+   "lines": 335,
    "symbols": [
     "def factory:69",
     "def _trial:84",
@@ -4263,9 +4264,9 @@
     "def _calls_in_order:117",
     "def test_r005_billing_converts_the_exact_trial_bp_validated_and_a_trial_converts_once:126",
     "def test_r005_the_conversion_takes_the_trial_row_lock_so_two_payments_cannot_claim_one_trial:185",
-    "def test_r005_with_the_end_hire_switch_off_payment_converts_only_the_professionals_own_trial:196",
-    "def test_r005_conversion_records_only_the_trial_and_the_hire_start_and_closing_the_entitlement_retires_the_trial_lot:230",
-    "def test_r021_billing_activation_runs_after_the_capture_and_holds_no_readiness_read_because_bp_gates_before_any_order:293"
+    "def test_r005_with_the_end_hire_switch_off_payment_converts_only_the_professionals_own_trial:208",
+    "def test_r005_conversion_records_only_the_trial_and_the_hire_start_and_closing_the_entitlement_retires_the_trial_lot:242",
+    "def test_r021_billing_activation_runs_after_the_capture_and_holds_no_readiness_read_because_bp_gates_before_any_order:312"
    ]
   },
   {
@@ -4338,8 +4339,8 @@
   },
   {
    "path": "tests/billing-engine/wc059_private_activation_server.py",
-   "sha": "c3b5bcf23e9ace8f",
-   "lines": 87,
+   "sha": "9579fdf954ef5c10",
+   "lines": 95,
    "symbols": [
     "def lifespan:32"
    ]

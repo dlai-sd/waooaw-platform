@@ -3055,21 +3055,22 @@
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-01-effective-stop-state.sql",
-   "sha": "d432b65669a915f2",
-   "lines": 117,
+   "sha": "862c52684c8b974a",
+   "lines": 164,
    "symbols": [
     "table business.employment_effective_stop_states",
     "policy employment_effective_stop_states_tenant",
     "function business.reject_effective_stop_state_mutation",
     "trigger trg_employment_effective_stop_states_append_only",
+    "function business.append_employment_stop_state",
     "function business.record_employment_stop_state",
     "function business.fence_employment_dispatch_on_stop"
    ]
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-01-wallet-reconciliation-obligations.sql",
-   "sha": "c3de4bc5a3170760",
-   "lines": 31,
+   "sha": "93f55bcd54f6b2f5",
+   "lines": 38,
    "symbols": [
     "table business.wallet_reconciliation_obligations",
     "index wallet_reconciliation_obligations_open"
@@ -3077,22 +3078,30 @@
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-02-generation-result-recovery.sql",
-   "sha": "6916c6dd1aa88c94",
-   "lines": 36,
+   "sha": "b34d4a10a77a56f7",
+   "lines": 38,
    "symbols": [
-    "table ai_runtime.conversation_generation_withheld",
+    "table business.conversation_generation_withheld",
     "policy generation_withheld_tenant_scope"
    ]
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-10-trial-conversion-identity.sql",
-   "sha": "29d13e98a4711bdc",
-   "lines": 33
+   "sha": "42c755e4ca77a6c6",
+   "lines": 68,
+   "symbols": [
+    "table business.trial_hire_link_quarantine",
+    "view business.trial_hire_link_quarantine_open"
+   ]
   },
   {
    "path": "infrastructure/postgres/init/99zzzzzzzz-wc236-11-billing-hire-start-one-per-trial.sql",
-   "sha": "d6aad8b6f7e0ab6f",
-   "lines": 25
+   "sha": "6eb4ecf589afd9e3",
+   "lines": 54,
+   "symbols": [
+    "table business.hire_start_quarantine",
+    "view business.hire_start_quarantine_open"
+   ]
   },
   {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",

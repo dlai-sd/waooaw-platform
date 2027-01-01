@@ -35,12 +35,12 @@
   },
   {
    "path": "src/trust-layer/ctg/governed_inference.py",
-   "sha": "48c00a7ed7d0e137",
-   "lines": 56,
+   "sha": "ed623d52a7bf3d57",
+   "lines": 69,
    "symbols": [
     "class GovernedSettlementFailed:15",
     "class AdmittedInferenceSocket:23",
-    "class GovernedInferenceToolGateway:29"
+    "class GovernedInferenceToolGateway:30"
    ]
   },
   {
