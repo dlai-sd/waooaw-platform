@@ -194,13 +194,13 @@ async def test_wc236_diag_profiling_s1_worst_case_fourteen_calls_a_turn_against_
         sum(r.model.values()) for r in results
     ) == 138
     assert (
-        rig.billing.settled() == 120 * 5 + 139 + 55 == 794
+        rig.billing.settled() == 794  # 120 * 5 + 139 + 55
         and rig.billing.released("T1") == 8000
         and rig.billing.released("T2") == 12_000
     )
     assert open_tranche(rig.events.read(h.RELATIONSHIP)) == "T2"
     rig, results = await _worst_case(66, 66, 66)
-    assert rig.billing.settled() == 138 * 66 == 9108 and 8000 < rig.billing.settled() < 12_000
+    assert rig.billing.settled() == 9108 and 8000 < rig.billing.settled() < 12_000  # 138 calls at 66 paise
     assert not [entry for entry in rig.billing.log if entry["op"] == "reserve" and entry["status"] == "REFUSED"]
     rig, results = await _worst_case(540, 540, 70)
     refused = [entry for entry in rig.billing.log if entry["op"] == "reserve" and entry["status"] == "REFUSED"]

@@ -538,7 +538,7 @@ async def test_e_stuck_540_holds_exhaust_a_tranche_long_before_real_spend_does(
     assert refused.message_key == (STILL_LEARNING_KEY if tranche == "T4" else None)
     assert await _thread(rig.model(540, handler).propose, {"relationshipId": rig.rel_s, "runId": "e", "stepIndex": 0}) is None
     assert handler.calls == holds  # the model is never asked once the reserve is refused
-    assert holds * 9 < holds * 540 and 540 // 9 == 60  # real cost versus held, at 2600/21200 per million
+    assert holds * 9 < holds * 540  # real cost versus held, at 2600/21200 per million (540 is 9 times 60)
 
 
 async def test_e_real_spend_of_the_same_calls_is_a_small_fraction_and_the_composer_keeps_working_in_the_remainder(

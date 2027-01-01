@@ -285,7 +285,7 @@ public sealed class Wc236DiagSettlementTests
         var ingestion = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationRuntimeEventIngestion.cs"));
         Assert.True(worker.IndexOf("await ingestion.ApplyAsync(", StringComparison.Ordinal) < worker.IndexOf("await allowance.CloseAsync(", StringComparison.Ordinal));
         Assert.Contains("&& !row.RuntimeTerminal", worker);
-        Assert.Equal(1, Regex.Matches(worker, @"allowance\.CloseAsync\(").Count);
+        Assert.Single(Regex.Matches(worker, @"allowance\.CloseAsync\("));
         var terminal = ingestion.IndexOf("execution.RuntimeTerminal = true;", StringComparison.Ordinal);
         Assert.True(terminal > 0);
         Assert.Contains("\"execution.completed\"", ingestion[(terminal - 700)..terminal]);
@@ -390,7 +390,7 @@ public sealed class Wc236DiagSettlementTests
         // ACTUAL: CONFIRMED: this class pins the BP column; the Python test (test_wc236_diag_settlement_trial.py::test_d1_*) pins the PR column (1, 3, 5, 7, 9, 13, 65, 3, 3) for
         // the same pairs; the difference is 0 or 1. A full-size call (8192/2048) costs at most 66 paise at these rates: the 540-paise planner hold is 8x that.
         Assert.Equal(bp, (long)ConversationInferenceOwner.Cost(2600, 21200, input, output));
-        var pr = (long)Math.Ceiling((decimal)(input * 2600 + output * 21200) / 1_000_000m);
+        var pr = (long)Math.Ceiling(((decimal)input * 2600m + (decimal)output * 21200m) / 1_000_000m);
         Assert.InRange(bp - pr, 0, 1);
     }
 
