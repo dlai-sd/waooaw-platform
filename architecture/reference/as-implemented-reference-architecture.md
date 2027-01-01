@@ -21,6 +21,15 @@ row here says so.
 | Observed | Seen operating in recorded evidence |
 | Qualified | Passed a stated acceptance test against the current customer experience |
 
+**Implementation examined.** `origin/main` commit `b2c9970d3cec28309fc0776cb86f384241dc2458` (WC-235 merge). `src/` and
+`infrastructure/` are identical to it at this document's commit. Section 12 scenarios were traced by reading source in five
+investigations; claims marked **V\*** were then re-read by the author, other claims carry file references from the
+investigations and have not all been re-read.
+
+**Evidence tags used in section 12.** V = source-verified behaviour; C = effective configuration derivable from source and
+Terraform only (Founder runtime overrides are a database overlay and cannot be read from source); O = observed in recorded
+Demo evidence; Q = test coverage.
+
 **Separation.** This document holds enduring architecture only. Dated findings, incident evidence and proposed WC-236
 dispositions are referenced in section 14 and are not repeated. **UNVERIFIED** means not established by the reading done so
 far. Code pins are file paths; line numbers drift and are given only where a claim is narrow.
@@ -49,7 +58,7 @@ Channels (WhatsApp, WBE) enter through BP. All cores sit behind private ingress 
 | Business Platform (.NET) | Tenants and identity, relationships, mandates, admissions and skill catalogue, prompt layers, platform switches, trial and hire records, conversations and outbox | Public `api/v1`, `internal/v1`, webhooks; authenticated clients to PR, Billing and CE |
 | Professional Runtime (Python) | Conversation execution, planning, tool loop, real-work timeline; holds no durable truth of its own beyond planner records stored through BP | Internal router; adapter gateway to DMA; clients to AIR, BP, Billing, CE |
 | AI Runtime (Python) | Governed generation: permits, scrubbing, idempotent generation records, provider calls | Generation API; stop barrier on `constitutional.employment_dispatch_stops` |
-| Constitutional Engine (.NET, gRPC) | Evidence records, authority licences, emergency stop events, evaluator verdicts | `ConstitutionalService`: RecordEvidence, ValidateAction, Grant/RevokeAuthorityLicense, EvaluatePolicy, TriggerEmergencyStop, RecordErasure, QueryEvidenceRecords |
+| Constitutional Engine (.NET, gRPC) | Evidence records, authority licences, emergency stop events, evaluator verdicts | `ConstitutionalService`: RecordEvidence, ValidateAction, Grant/RevokeAuthorityLicense, EvaluatePolicy, TriggerEmergencyStop, RecordErasure, QueryEvidenceRecords; Temporal client is optional and not registered (12.5) |
 | Billing Engine (Python) | Wallet, grant lots, reservations, settlements, subscription lifecycle, period cost cap | Reserve, settle, release, unknown-outcome; payment webhooks reach it through BP |
 | DMA adapter | Skill manifest, operations, domain contracts | Private descriptor at `/internal/v1/descriptor`; invoked only through the adapter gateway |
 
@@ -147,10 +156,10 @@ EXECUTE, VERIFY, IMPROVE. Each stage's implementation and wiring is tabulated in
 - **Evidence:** `RecordEvidence` and `QueryEvidenceRecords` (with `RecordErasure`), backed by `ConstitutionalDbContext` and an
   audit sink.
 - **Revocation:** `RevokeAuthorityLicense` writes an `AUTHORITY_REVOKE` action. Who calls it in a runtime path: UNVERIFIED.
-- **Emergency stop:** CE `TriggerEmergencyStop` with `EmergencyStopEvent`; the stop state lives in
-  `constitutional.employment_dispatch_stops`. AIR's generation store checks it on lookup and claim and raises
-  `EmploymentDispatchStoppedError`, a fail-closed barrier on that path. BP relationship and channel controllers expose stop
-  controls. End to end stop from Web to effect on an in-flight turn: UNVERIFIED.
+- **Emergency stop:** two cooperating records: a BP latch (`RelationshipEmergencyStopService`) whose insert trigger also writes
+  `constitutional.employment_dispatch_stops`, and CE `TriggerEmergencyStop` (evidence event plus the same row). Admission of new
+  work is serialised by one advisory lock shared by BP, CE and AIR. Enforcement windows, in-flight behaviour, result
+  suppression, cost and restoration are in section 12.5.
 - **Transport:** gRPC, internal only, mTLS (ADR-001, ADR-007).
 
 ## 9. Financial entitlements, pricing, reservation, settlement, recovery
@@ -163,17 +172,17 @@ EXECUTE, VERIFY, IMPROVE. Each stage's implementation and wiring is tabulated in
 - **Period cost cap** (`meter/period_cost_cap.py`, `allowance_service.py`): 40% of net fee for employed cost; enforcement flag
   `PERIOD_COST_CAP_ENFORCED` defaults to False in `config.py`. Its effective value on any environment is recorded in
   section 14 sources, not here.
-- **Reservation outcomes differ by caller.**
-  - Trial planner (`trial_planner_runtime.py`): no reservation means no model call; a tool refusal is zero actual; the hold is
-    released with the actual cost in `finally`, except the deliberate `keep_hold` path for uncertain or reused outcomes, which
-    keeps the hold.
-  - AIR (`conversation_generation.py`): an error after a permit and before the provider starts releases the permit; once the
-    provider starts, an uncertain outcome is `UNRESOLVED` and is not released in that path; `SPEND_CAP_REACHED` is a failed
-    refusal; provider usage invokes the settle callback.
-  - Recovery: the allowance sweeper expires overdue allowance reservations; there is no automatic recovery of a kept trial
-    wallet hold (stated in `trial_planner_runtime.py`).
-- **Pricing:** two calculations exist (AIR result versus PR per-million rates). The authority and reconciliation between them is
-  UNVERIFIED as an architectural rule.
+- **Three separate money paths, three owners.** Trial model passes: PR reserves and settles the wallet directly. Conversation
+  generation (AIR): BP reserves and settles through Billing's offering-usage allowance, mirrored into the wallet. Employed loop
+  turn: BP reserves one `professional_reasoning_turn` unit and closes it from the runtime terminal event. Failure behaviour per
+  path, including what happens to the content, is in section 12.4.
+- **Recovery is not uniform.** `WalletLedger.mark_unknown` has no caller outside tests, so no wallet hold ever becomes
+  `UNKNOWN`; a stuck `RESERVED` wallet hold has no expiry or sweeper and counts against availability indefinitely. The allowance
+  `ReservationSweeper` exists but runs only when `DMA_RESERVATION_EXPIRY_ENABLED` is on (default false; not set in
+  `platform-settings/demo.json`), and it covers allowance reservations, not trial wallet holds.
+- **Pricing:** two calculations. Business Platform evidence ceils each token component; PR (the amount that settles a trial
+  call) ceils the sum at `TRIAL_MODEL_*_PAISE_PER_MILLION` with fallback 40,000/200,000 when unset. They differ by at most 1
+  paise. AIR reports no `costRupees` for conversation generation, so PR prices from tokens.
 - **Subscription lifecycle:** payment webhook to `PaymentWebhookReceiver`; lifecycle credits the next period's lot; lifecycle
   services use the caller's session and never commit.
 
@@ -205,26 +214,286 @@ blocked in the dispatch workflow. Promotion ordering across environments: UNVERI
 **Configuration layers, lowest to highest precedence for switches that are overlaid.**
 1. Terraform environment variables per app (`feature-settings.tf`).
 2. Founder overrides in `business.platform_switch_overrides` (with append-only `platform_switch_events`), served by BP.
-3. Runtime overlay: PR has a platform-switch client, and AIR `RuntimeSwitches` overlays live values over its environment
-   configuration, polling BP every 15 seconds.
+3. Runtime overlay, polled from BP every 15 seconds. PR overlays 11 keys: five DMA scheduler and media keys plus
+   `ai_native_trial_ui`, `trial_planner_enabled`, `trial_spend_enabled`, `trial_observation_enabled`,
+   `trial_model_pass_enabled` and `dma_professional_loop_enabled` (`professional-runtime/runtime_switches.py`). AIR overlays
+   only five keys, none of them trial or loop keys (`ai-runtime/runtime_switches.py`). BP reads its own equivalent settings;
+   how BP applies Founder overrides to them was not read (UNVERIFIED).
 
-Consequence: for a switch that a core overlays, an environment value is not the effective value. Which keys each core overlays
-is **UNVERIFIED** except as cited. Effective values on Demo are dated findings (section 14).
+Consequence: an environment value is not the effective value for an overlaid key, and a Founder override does not reach a core
+that does not overlay that key. Effective values on Demo are dated findings (section 14).
 
 **Channels.** WhatsApp enters through BP with separate identities, secrets and telemetry per environment; callback acceptance
 and dispatch are off in the cited Terraform. Billing carries the WBE spend endpoint.
 
-## 12. End-to-end scenarios
+## 12. End-to-end scenario models
 
-Each step states how far it is established. "Observed" refers to recorded Demo evidence listed in section 14.
+Five scenarios, traced across the cores. Each gives the path, normal and failure behaviour, the owner of each decision and
+recovery obligation, measured or bounded quantities, and the evidence class. Dated incident and run evidence stays in section 14.
 
-| Scenario | Path | Established |
-|---|---|---|
-| A. Trial turn | Web, BP conversation, PR router, trial induction, reader and planner and composer passes each through BP trial pass, AIR generation, Billing reserve and settle, CE trial-pass evaluation | Observed end to end on Demo |
-| B. Hire turn | Web, BP, PR router, employed loop, context read, reasoner pass with composed L1 to L4, governance gate, adapter operation, verify | Implemented in parts; not observed; composer prerequisites are data (section 4) |
-| C. Trial to hire | Trial status and end-hire in BP, hire confirmation, payment webhook to Billing lifecycle, carry-over links, continuity projection | Read side implemented; write sequence and carry-over behaviour UNVERIFIED |
-| D. Emergency stop | Web or BP control, CE `TriggerEmergencyStop`, stop record, AIR barrier, PR real-work barrier | Barrier code implemented; end to end UNVERIFIED |
-| E. Renewal | Provider webhook, BP receiver, Billing lifecycle credits next lot | Implemented; observed on Demo UNVERIFIED |
+### 12.1 Customer-profiling conversation (trial turn, the operating path)
+
+**Path (V).** Web, BP conversation send, BP builds the envelope and asks for a reasoning reservation (absent for trial), PR
+router. The trial branch needs `operation is None`, mode TRIAL, lifecycle TRIAL_ACTIVE and an induction client. Inside
+`_dispatch_trial_induction` the stages run strictly in series: planner `before_turn`, reader (INDUCT tab only), adapter
+`INDUCTION_TURN` (HTTP to DMA, no model), `first_turn`, composer, `after_turn`. A stop from `before_turn` ends the turn.
+
+**Stage predicates (V).** Every stage can run zero times. Planner needs `trial_planner_enabled` and a runner and mandate, and a
+runner exception is swallowed (the turn continues). Reader needs active relationship, non-blank text, INDUCT tab and a pass
+route. Composer needs active relationship, non-blank text and draft, and a declared reserve above 0. Every model call also
+needs `trial_model_pass_enabled`, `trial_spend_enabled`, a granted reserve and a minted pass; failing any gives no model call and
+the planner falls back to its code scorer.
+
+**Planner loop (V).** Default 6 steps (hard limit 12, not reachable from this caller). One propose call per step plus at most
+one repair call when the gate refuses. OBSERVE is allowed only at steps 0 to 4; a no-op OBSERVE (no target, no executor is
+built) reserves `model.mid` 540 paise and settles 0. The model input carries no outcome of the previous step. The second
+"planner run" in the records is `after_turn`: a record with source `ADAPTER_TURN` and no model call.
+
+**One model call (V).** PR reserve at Billing, PR reads tranche events from BP, PR mints a one-turn pass at BP (BP checks the
+reservation with Billing), PR calls AIR through a bridge with a 12 s timeout, AIR makes four BP resolves, one reserve and one
+settle against BP, one provider POST (20 s timeout, no retry; permit at most 25 s), then PR settles or releases at Billing. CE
+evaluates twice per pass (reservation and usage). Pass ceiling at most 1000 paise, lifetime 120 s.
+
+**Bounds (V).** Model calls per turn: minimum 0, maximum 14 (6 planner steps x 2, 1 reader, 1 composer). Reserve sizes:
+planner 540, reader 540 (falls back to the planner figure), composer 70 paise. Token-bounded ceiling about 66 paise per call at
+the Demo rates. Worst-case reserved exposure per turn 7,090 paise; this is a reserve bound, not provider spend. Reader and
+composer wait at most the reader timeout (code default 8 s, Terraform default 12 s), sharing a pool of four workers; a late call
+still settles on its own. The planner has no wall-clock deadline in source.
+
+**Latency (V structure, inference on dominance).** The chain is serial, each planner step carries several signed BP and Billing
+POSTs, and the planner loop is the probable dominant term. `trial.measure` records `latency_ms` from just before the tool
+handler to its return; it excludes Billing reserve, pass mint, release, BP state reads and gate calls, so it cannot attribute
+wall-clock time per step. Per-stage wall time is not measured anywhere.
+
+**Observed (O).** Nine turns: 50 planner, 9 reader, 9 composer calls; 34 of 34 OBSERVE steps saw nothing; 68 settlements
+totalling 455 paise, 34 releases at 0; about 50.6 paise per turn; 16 to 20 s per turn; about 1,516 planner-state calls over 52
+steps. See `s46-interrupted-run-diagnosis.md`.
+
+**Q.** Step caps, one repair per step, budget at cap, composer behaviour, reader timeout bounds and BP pass service are tested.
+Not tested: the 14-call bound, repeated no-op OBSERVE churn, gate Billing POST count, and the 12 s bridge against AIR's longer
+permit window.
+
+### 12.2 Trial versus employed execution of the same skill
+
+**Shared (V).** `TurnPlanner` class, `Wake`, declaration file, state context port, the BP pass mint route, AIR
+`SKILL_COMPLETION` generation, Billing, CE `authorize_execution` at dispatch.
+
+**Legitimate engagement-policy differences (V).** Entitlement and lifecycle (trial lot versus reservation and `SkillAuthority`),
+spend source (wallet per call versus one allowance unit per turn), duration and tool allowlist (trial-safe tools versus declared
+tools), the reply gate (closed checks without a model versus layered gate with policy route and a guard model), and adapter
+transport (direct HTTP client versus `AgentRuntimeAdapterGateway` with descriptor verification).
+
+**Divergent skill-execution mechanisms (V).** Not engagement policy: (1) operation set: trial runs `INDUCTION_TURN` directly
+and treats `FIRST_PICTURE` as an observation read, employed proposes operations through the adapter gateway; (2) proposal
+schema 1 (model picks from a closed set) versus schema 2 (model writes the owner text); (3) prompt layers: trial passes send a
+named L4 only with no L3, employed sends pinned L3 plus reasoner and guard layers; (4) context assembly: BP planner-state reads
+per call versus the envelope's context snapshot; (5) reply authorship: the composer rewrites the adapter's draft versus the
+reasoner authors the reply.
+
+**Employed prerequisites (V).** BP returns a reasoning reservation only when the lifecycle is ACTIVE, mode LIVE, the
+per-professional loop switch is on, and reasoner and guard layers are published; otherwise null (absent). PR runs the loop only
+with a reservation, a built loop runtime, a non-reconcile call and a non-TRIAL mode. Employed minting also needs the trial
+switches (`TrialPlanner:Enabled` and `TrialModelPass:Enabled`), so the employed loop cannot run with those off. Adapter
+operations need `EMPLOYED_ADAPTER_GATEWAY_ENABLED` and a non-empty `EMPLOYED_ADAPTERS`.
+
+**Hired turn on Demo-like defaults (C).** Loop switch false and allowlist empty, so the reservation is absent and the loop does
+not run. The turn then goes to `PROFESSIONAL_RESPONSE` if the admitted skill declares it (the fixture does, and it also needs a
+per-relationship inference binding approval), giving one AIR reply with a 55 s timeout; if undeclared the customer gets
+`OPERATION_UNSUPPORTED` (the trial branch does not apply in LIVE mode); if the employment AIR gateway is missing the turn
+raises. "Absent" (no reservation attempted or returned) differs from "failed" (present, then the loop raised or went off): a
+failed loop falls through to `PROFESSIONAL_RESPONSE` with the hold still open until BP closes it.
+Whether Demo currently behaves this way depends on Founder overrides (database) and the live admission record; not readable
+from source. Reasoning-unit price is a Pricing Console value, registered `PENDING_FOUNDER_AUTH` with zero values in source.
+
+**O.** No employed turn has run. Employed reconcile was reached on trial turns and refused 422 nine of nine times.
+
+**Q.** Trial path has broad tests. Employed has dispatch, policy, wiring and BP spend tests. No test runs the same
+customer-profiling skill through both routes, no test runs an employed `INDUCTION_TURN` or `FIRST_PICTURE` through the adapter
+call, and none covers a hired turn falling to `PROFESSIONAL_RESPONSE` on default settings.
+
+### 12.3 Trial-to-hire conversion
+
+**Sequence (V).**
+1. Acquisition continuation: an already COMPLETED intent returns immediately. `ValidateAsync(fromTrialId)` is read-only.
+2. `AdmitFromAcquisitionAsync` creates a new hire relationship (distinct from the trial relationship), moving
+   Discovered, Interviewing, Configuring.
+3. `LinkAndCarryOverAsync` writes the link, copies facts and records carry-over items. It runs inside try/catch: a failure is
+   logged and the hire stands. Every store call uses its own connection; no transaction spans more than one statement.
+4. Hire setup saves context, goal (PROPOSED with evidence `INFERRED_PENDING_CONFIRMATION` for a trial hire), skills and Decision
+   Space in separate service calls.
+5. Payment: a deterministic Temporal workflow id per tenant, relationship, contract and payment digest. Billing, in one
+   transaction under a row lock, activates the subscription, converts the trial, pins the package, credits the period lot and
+   commits; failure rolls back and marks FAILED_RETRYABLE. Temporal retries up to five times. BP then records evidence and
+   completes the relationship as Active in a separate transaction.
+6. Goal confirmation (`CONFIRM_PLAN` with plan digest) verifies the goal after the relationship is Active.
+
+**Failure windows (V).** Billing committed but BP still ActivationPending: replay is safe (first answer returned). Crash after
+link, before carry-over, leaves a link with partial carry; the code comment says carry-over "is retried safely", but no caller
+re-runs it and a repeat confirm exits at step 1, so an incomplete carry-over is not healed by this path. Double-confirm is
+guarded by the link primary key, `ON CONFLICT DO NOTHING` clauses, the activation intent index and the deterministic workflow id.
+
+**Authority and the trial side (V).**
+- No mandate is created at conversion: `OperationalMandateResolver` builds one per turn. A hire mandate needs state Active,
+  accepted contract and authority snapshot, an ACTIVE admission, a runtime binding matching the accepted skill version, and an
+  ACTIVE goal with a VERIFIED decision. A trial hire's goal is PROPOSED until the owner confirms, so the full mandate is blocked
+  until then (`GoalNotVerified`). Engagement mode is `LIVE`.
+- The trial relationship is left as `TrialActive`. `TrialEndService` ends only trials that Billing reports EXPIRED; a CONVERTED
+  trial is skipped on every poll and stays in its ordered query of 25, so converted trials can crowd out expired ones
+  (follows from the code; untested). No retention mark is written for a converted trial.
+- The trial keeps its advisory authority until its own expiry: the conversation lifecycle check reads only the local binding.
+- The trial grant lot is not expired at conversion; it lapses on its date. The hire's lot is a separate period credit on a
+  subscription account. The trial spend cap, planner state and pass are untouched.
+- Billing selects the converted trial as the customer's latest ACTIVE or EXPIRED trial for that agent type, not by the
+  `fromTrialId` BP validated. With `end_hire_enabled` off the legacy branch converts every ACTIVE trial of the tenant.
+- `trial_end_hire_enabled` is in no settings file, so it is off by default: `fromTrialId` is ignored and no link or carry-over
+  happens. (C, source only; a Founder override may differ.)
+
+**Memory (V).**
+- Copied: eligible `context_facts` of the trial relationship, excluding Google-derived facts and OBSERVED facts older than 30
+  days, written as PLATFORM facts with provenance, evidence, observation date and expiry; `source_ref` is not persisted.
+  Observation-pipeline facts are not copied.
+- Linked by reference only: PREVIEW and PLAN ids (source scan at most the 200 newest declarations), lesson ids, and the
+  continuity pieces PUZZLE, PROFILE, PLAN, GOALS (read-only projection capped at 200).
+- **Nothing dereferences the references.** The only consumers are the continuity HTTP read, package fit, goal confirmation and
+  the trial-hire check. The employed loop reads the hire relationship's own `context_facts`, goals, offers, workstreams and
+  lessons; carried references are not read, and goals and offers are empty until created in the hire scope.
+- The hire's conversation is new, so profiling piece states start empty. The skill sees the carried facts; no code was found that
+  skips induction questions because of them. A direct hire starts with empty facts, piece states and lessons; a trial hire
+  differs only by the carried fact rows.
+- A first hired turn additionally needs a reasoning reservation, which needs the loop switch (off by default) and a hire lot
+  that exists only when wallet authority is not LEGACY and a package is pinned.
+
+**Purge (V).** A daily hosted service (when `TrialEnd:Enabled`) takes RETAINED rows past `retain_until`, 50 at a time. A trial
+with a link becomes HIRED and is kept; otherwise relationship erasure and the preview-purge SQL function run and the row becomes
+PURGED, on separate connections (a failure between them is retried next run).
+
+**O.** No conversion, carry-over or first hired turn has been observed. **Q.** Tested: validation, carry-over by reference,
+idempotent retry, return within retention, purge, continuity read, Billing conversion and late payment. Untested: the carry-over
+failure path, crash between link and carry, concurrent double-confirm, converted-trial crowding, the trial lot after conversion,
+the first hired turn's mandate and reservation, the `fromTrialId` mismatch, and any runtime reader of carried references.
+
+### 12.4 Inference succeeds, then settlement fails
+
+Three money paths (section 9). For each failure class: content, reservation, owner of recovery.
+
+**Path A, trial model pass (PR reserves and settles the wallet).** Reserve key `uuid5(relationship, turn_id:spend)`; settle and
+release keys derive from the reservation and the amount. PR to Billing timeout 15 s, no retry. Customer content is returned even
+when settlement fails.
+| Class | Content | Hold | Recovery |
+|---|---|---|---|
+| Thrown exception or timeout on the PR settle or release | Returned | Stays RESERVED; the port swallows the error and ignores the false return | None; the docstring claim "billing's own expiry returns it" is false for wallet reservations |
+| Non-2xx (409 changed amount or already resolved, 404) | Returned | Same | None |
+| AIR or BP evidence settle fails (for example actual above ceiling) | Model text withheld; AIR stores UNRESOLVED | PR settles the whole reserve (540 or 70) then raises a timeout; customer gets rules-based or declared wording | Settled at the reserve, an upper bound; never corrected |
+| Lost response, Billing committed | Returned | SETTLED; replay with the same amount returns the stored receipt, a different amount gets 409 | Idempotent |
+| PR bridge times out at 12 s while AIR completes | AIR result may be stored COMPLETED but is not released | PR settles the reserve | None |
+| Partial commit | Billing settle is one transaction (entry, balance derived by query); a log may claim SETTLED on a rolled-back transaction (telemetry is emitted before commit) | The cross-service gap is PR settle versus AIR and BP evidence, two calls | None |
+| Uncertain provider outcome | Withheld or fallback | Actual stays at the whole reserve; never moved to UNKNOWN | Conflict case `GENERATION_IDEMPOTENCY_BINDING_CONFLICT` keeps the hold deliberately |
+Replay safety: a replayed turn finds the pass consumed or the hold not RESERVED, gets no pass, PR releases at 0 (409, swallowed);
+no second model call and no double charge. Reservation expiry of 900 s is used only by the proof route.
+
+**Path B, AIR governed generation (BP reserves and settles through allowance, mirrored to the wallet).** BP to Billing timeout 10
+s, no retry; AIR to BP 15 s, no retry. Reserve is 8192 + 2048 units of `MODEL_GENERATION`. After the provider returns, BP commits
+its local row then calls Billing settle; Billing settles allowance, allocation and wallet mirror in one transaction. If the
+settle fails or Billing returns non-2xx, AIR withholds the content and saves UNRESOLVED without text; it does not release once
+the provider has started; PR signals `reconciliation.required` and the customer gets no text. Lost response: replay is safe if
+state, actual units and evidence match. Partial commit: BP's local commit and the Billing settle are not atomic; only
+`ReconcileAsync` heals it, and its only trigger is the participant endpoint, with no scheduled caller. Recovery: the allowance
+sweeper only when `DMA_RESERVATION_EXPIRY_ENABLED` is on (default off; `expires_at` is NULL when off, so nothing expires).
+
+**Path C, employed loop allowance.** BP reserves one `professional_reasoning_turn` unit (5-minute lifetime). PR settles nothing at
+Billing (in-memory holder, reports `reasoningSpend` in the terminal event); BP's event worker calls `CloseAsync` (settle
+`min(units, held)` or release). A close that throws or gets non-2xx is swallowed with a warning; ingestion has already set
+`RuntimeTerminal`, so the worker never retries; the hold stays RESERVED and the content is unaffected. A dispatch failure after
+reserve releases the hold; if PR actually ran, the later close finds a non-RESERVED hold and that turn is never billed
+(under-charge).
+
+**Exposure and concurrency (V).** A trial reserve is refused unless reserved + settled + new is within the cap (20,000 paise) and
+the released tranche (T1 40% = 8,000 paise). One hold is at most 540 paise; stuck holds reduce availability, not the spend
+bound. Reserves take a per-relationship advisory lock and `SELECT ... FOR UPDATE` on the account row.
+
+**O.** Four 409s left 4 x 540 = 2,160 paise of unmeasured settlements on 31 Dec; composer settles are about 7 paise after the
+fix; 68 reads settled 5 to 19 paise against 540 reserved; open holds 0 after the run. No observed settle failure after a
+successful inference. Provider spend is unconfirmed.
+**Q.** Ledger settle replay, changed-amount conflict, unknown retains hold; reserve replay and cap; uncertain outcome settles at
+reserve and conflict keeps hold; AIR unknown outcome. Untested: Billing settle returning non-200 or timing out with the hold
+asserted, BP evidence settle failing, the 12 s bridge, commit rollback, concurrent reserves on Postgres, BP commit then Billing
+failure, a failing `CloseAsync`, and any recovery of a stuck wallet hold.
+
+### 12.5 Emergency stop during professional execution
+
+**Trigger (V).** Web forwards only `contractId`. `StopAsync` lets any active participant stop. The service inserts the BP latch
+and commits; an insert trigger takes the shared advisory lock and writes `employment_dispatch_stops`, so the fence is live before
+any CE call. It then sends the non-terminal executions to CE with a 200 ms gRPC deadline and no retry. On timeout or
+RpcException it records a reconciliation signal and returns 503; the latch stays LATCHED and the relationship stays Active, but
+the database fence already blocks new work. On CE success the latch becomes EVIDENCE_CONFIRMED and the relationship is
+committed as StoppedEmergency under row locks.
+
+**CE (V\*).** One transaction writes the dispatch-stop row and the evidence event. It then signals Temporal per session, but the
+Temporal client is optional and not registered in CE's `Program.cs`, and CE receives no Temporal setting in Terraform; when
+the client is null every session is reported pending. Consequence (source-derived, not run): when in-flight executions exist,
+BP receives "pending" and returns 503 without reaching StoppedEmergency. A parallel stop in PR's `routers/emergency_stop.py`
+writes CE only, with no BP latch.
+
+**Prevention of new execution (V).**
+- Fenced: BP send (latch checked at entry and again just before start), BP reconciliation and runtime-event ingest, AIR
+  generation claim, lookup, dispatch begin, release and save (under the lock), PR dispatch through `authorize_execution`, BP
+  model reservation (CE `CONVERSATION_MODEL_RESERVATION`), WhatsApp enqueue, lease and worker begin-dispatch, WhatsApp inbound,
+  scheduler and proactive wakes, and the trial planner (`gate.stopped` ends the turn).
+- CE `ValidateAction` fences only `CONVERSATION_EXECUTION`, `CONVERSATION_MODEL_RESERVATION` and `TRIAL_MODEL_PASS_RESERVATION`,
+  reading without the advisory lock.
+- Not fenced: adapter and tool calls inside a running turn. The employed loop and the trial planner read the mandate snapshot
+  flag and an in-process adapter barrier; `AgentRuntimeAdapterGateway.emergency_stop` has no caller in `src`, so that barrier is
+  never set in production. `timeline_for_run`, which builds the timeline with CE checks before and after the provider call, has
+  no non-test caller found.
+- Trial model resolve checks only the pass's own stored `stopped` flag (no pre-provider re-check); the employed path has three
+  re-checks through `authorize()`.
+
+**Interruption of in-flight execution (V).** No code cancels the AIR provider call or the HTTP request to AIR. The conversation
+workflow marks the execution STOPPED and cancels its activity with TRY_CANCEL (cancellation reaches the activity on heartbeat),
+but CE's own signal is not sent (above); PR signals Temporal only at a dispatch boundary where it sees STOPPED.
+
+**Suppression of results (V).** AIR `save` takes the lock first, so a result after a stop raises
+`EmploymentDispatchStoppedError`, is not stored and surfaces as HTTP 423 `GENERATION_STOPPED`; the workflow drops late events;
+timeline and scheduler results after a stop are recorded as HALTED; BP ingest refuses events after a stop; a BP send after the
+stop records a STOPPED execution. WhatsApp gap: `BeginDispatchAsync` commits DISPATCHING, then the provider send runs with no
+lock held, so a stop in that window still sends.
+
+**Settlement of incurred cost (V\* for the first point).**
+- A stop landing between AIR `reserve` and `begin_dispatch` raises `EmploymentDispatchStoppedError`, a `RuntimeError` that is
+  not in the handler's caught exceptions (`ValueError, OSError, TimeoutError, httpx.HTTPError`), so the reservation is neither
+  released nor settled; no conversation-reservation sweeper was found, so it stays RESERVED until reconciled.
+- A stop after the provider starts: the gateway settles actual tokens before the post-call `authorize()`, then the text is
+  discarded. Settlement remains permitted after a stop.
+- The timeline does not release a spend reserved before its second barrier check halts the step.
+- Billing has no stop awareness; a halted call's cost has no stop-specific owner.
+
+**Restoration of authority (V\* for the dispatch fence).** Release needs the employer role, portal Tier-4 authentication at most
+5 minutes old, the string `RELEASE_EMERGENCY_STOP`, a justification, and the originating stop's evidence and correlation ids;
+target state Active or Paused; it records evidence and a history row. It changes only relationship state: the latch table allows
+only LATCHED and EVIDENCE_CONFIRMED with DELETE revoked, `employment_dispatch_stops` has INSERT and SELECT grants and no UPDATE or
+DELETE, and no code removes rows. Every latch and dispatch-stop check therefore keeps refusing after release, so a restored
+Active relationship does not regain dispatch (source-derived; not run). Halted work is discarded and not resumed; a stop retry
+after release is rejected as evidence reuse. The Web has no release route, only the generated client.
+
+**Races (V).** The advisory lock serialises BP latch, CE and AIR claims: a claim, dispatch, save or ingest either commits before
+the stop or sees it. Outside the lock: the provider call, the WhatsApp send and the CE `ValidateAction` read. Latch written but
+CE fails: customer protected by the fence, evidence pending. Executions created after the CE execution snapshot are missing from
+the CE session list but still blocked by the fence.
+
+**Configuration (C).** BP has `ConstitutionalEngine__GrpcUrl`; PR has `TEMPORAL_ADDRESS` in Demo only; BP `Temporal__Host` in
+Demo only; CE has no Temporal setting. `TrialPassInferenceOwner` carries a comment that the CE fence "does not apply" to trial,
+which contradicts CE's own action list.
+
+**O.** No in-flight stop behaviour observed; only a web route test and the presence of the header in the UI.
+**Q.** Tested: latch and CE outage, stop-commit races, advisory-lock admission across restart, execution targeting, fence
+resilience (persistence after restart, not after release), CE latency with mocked Temporal, AIR lock before claim and save (mock),
+PR stop revocation and scheduler dispatch, release authorisation. Untested: stop during a live provider call, latch clearing after
+release, CE `ValidateAction` stop denial, the WhatsApp check-to-send window, reservation release when a stop lands between
+reserve and begin_dispatch, and stop against a deployed CE with no Temporal client.
+
+### 12.6 Renewal (not traced)
+
+Provider webhook, BP receiver, Billing lifecycle credits the next period lot. Implemented; not traced in this revision.
 
 ## 13. Assessment frame (enduring)
 
@@ -253,7 +522,11 @@ classification; the code shows one dispatch path with branches and layers (secti
 
 Runtime comparison of admitted artefact digest with the running image; enforcement of the named model policy; owner of L5/L6
 construction; which capability and assignment files runtime reads; conversation-loop approval and verifier wiring; learning
-write path; CE fail-open or fail-closed behaviour and revocation callers; end to end emergency stop; hire write-side sequence
-and carry-over semantics; wallet hold recovery beyond the sweeper; pricing authority between AIR and PR; switch keys each core
-overlays; proactive scheduler; identity and mandate table inventory; outbox atomicity; promotion order across environments;
-roles of `identity-edge`, `temporal` and `auth-redis`.
+write path; CE fail-open or fail-closed behaviour and revocation callers; how BP applies Founder overrides to its own settings;
+proactive scheduler; identity and mandate table inventory; outbox atomicity; promotion order across environments; roles of
+`identity-edge`, `temporal` and `auth-redis`; whether the employed `FIRST_PICTURE` operation completes through `AdapterCall`
+(no tool-result loop found); whether a Billing credit-guard preflight runs per trial reserve; renewal (12.6).
+
+Not resolvable from source (database or runtime state): Founder switch overrides, the live admission record, the priced value of
+the reasoning unit, provider spend, and whether any of the source-derived failure consequences in 12.3 to 12.5 occur on Demo.
+Each needs a read-only runtime query or a test, and none has been run.
