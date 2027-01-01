@@ -8,7 +8,16 @@
 -- carries no BEGIN or COMMIT.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
-SET LOCAL ROLE wbe_owner;
+-- The principal hand-off makes bp_owner the owner of every business table, so apply as bp_owner; a table still owned by wbe_owner is altered as wbe_owner. A chain applied
+-- without the owner roles (a fresh database) is applied by the owning login itself, so any other owner needs no role switch.
+SET LOCAL ROLE bp_owner;
+DO $owner$
+BEGIN
+    IF (SELECT pg_get_userbyid(c.relowner) FROM pg_class c WHERE c.oid = 'business.hire_starts'::regclass) = 'wbe_owner' THEN
+        SET LOCAL ROLE wbe_owner;
+    END IF;
+END
+$owner$;
 
 ALTER TABLE business.hire_starts ADD COLUMN IF NOT EXISTS trial_claim_quarantined BOOLEAN NOT NULL DEFAULT FALSE;
 
