@@ -320,8 +320,16 @@ public sealed class FounderSwitchService(
                 && need.Target == FounderSwitchCatalogue.TrialCeilingAmountsTarget
             )
                 met =
-                    TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.DailyPaiseKey, 0) > 0
-                    && TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.FirstSlicePaiseKey, 0) > 0;
+                    TrialEndHireSwitches.Number(
+                        configuration,
+                        TrialEndHireSwitches.DailyPaiseKey,
+                        0
+                    ) > 0
+                    && TrialEndHireSwitches.Number(
+                        configuration,
+                        TrialEndHireSwitches.FirstSlicePaiseKey,
+                        0
+                    ) > 0;
             views.Add(new SwitchNeedView(need.Text, need.Hard, met));
         }
 

@@ -727,14 +727,17 @@ public sealed class ChannelNeutralConversationController(
         {
             ConversationRefusalReason.GoalNotVerified =>
                 "Your professional needs a verified goal before it can answer. Finish your business profile and confirm a goal first.",
-            ConversationRefusalReason.NoAcceptedSkill or ConversationRefusalReason.SkillNotCurrent
+            ConversationRefusalReason.NoAcceptedSkill
+            or ConversationRefusalReason.SkillNotCurrent
             or ConversationRefusalReason.SkillNotAdmitted =>
                 "Choose and accept a skill for your professional before it can answer.",
             ConversationRefusalReason.ContractMissing =>
                 "Accept your employment agreement before your professional can answer.",
-            ConversationRefusalReason.AdmissionInactive or ConversationRefusalReason.RelationshipNotActive =>
+            ConversationRefusalReason.AdmissionInactive
+            or ConversationRefusalReason.RelationshipNotActive =>
                 "Your professional is not active yet. Finish setting up your hire first.",
-            _ => "Your professional is not ready to answer yet. Finish the setup steps shown on this page.",
+            _ =>
+                "Your professional is not ready to answer yet. Finish the setup steps shown on this page.",
         };
 
     [HttpGet("contexts")]
