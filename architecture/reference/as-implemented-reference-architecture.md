@@ -495,6 +495,45 @@ reserve and begin_dispatch, and stop against a deployed CE with no Temporal clie
 
 Provider webhook, BP receiver, Billing lifecycle credits the next period lot. Implemented; not traced in this revision.
 
+### 12.7 Diagnostic confirmation of sections 12.1 to 12.5 (characterisation tests, unchanged code)
+
+Four batches of deterministic Docker tests ran against `b2c9970d3` (147 new tests, all passing; no paid inference; real Postgres
+where stated in the records). They confirm, qualify or correct the statements above. **Where this section and 12.1 to 12.5
+differ, this section governs.** Each record holds the per-scenario tables, source references and commands:
+`validation/evidence/wc236/diag-batch1-stop-release.md`, `diag-batch2-settlement-failure.md`, `diag-batch3-trial-to-hire.md`,
+`diag-batch4-profiling-conversation.md`. Tests are selected by file name `test_wc236_diag_*` and `Wc236Diag*`. Status: Q (tested).
+
+**Corrections to 12.1 to 12.5**
+
+| Section | Corrected statement |
+|---|---|
+| 12.1 | An unreadable stop signal ends the turn with a "paused" line before the adapter. Any other `before_turn` failure silently drops the planner, reader and composer together and changes the wording. The planner can observe only targets declared on an earlier turn. Messages of one relationship are not serialised: overlapping turns run in parallel, the second re-binds the first's mandate and repeats a question the first answered, and the turn that finishes last owns the stored state. After the owner's first answer the open tranche is T2 (12,000 cumulative), not T1. Each accepted step is gate-checked twice. |
+| 12.3 | The link key is the hire relationship, so two hires validated before either links can both link to the same trial with a full copy each. A non-COMPLETED repeat after a partial carry fails with `FROM_TRIAL_ALREADY_CONVERTED` against its own link, so a partial carry is not healed by this path and "carry done" is never recorded. Starvation needs 25 converted trials ahead of an expired one. The preview scan takes the 200 newest declarations before filtering. Carried SAID facts are rewritten with writer `PLATFORM`. |
+| 12.3 authority | The mandate resolver requires goal status `ACTIVE`; the repository schema constraint refuses that value and nothing writes it, so on the repository schema no goal can satisfy the resolver, direct hires included (`GOAL_NOT_VERIFIED`). Payment is captured and activation runs before any readiness read, so a hire that cannot answer is already charged. Whether Demo's schema differs is unverified. |
+| 12.4 | An uncertain provider outcome leaves the trial hold SETTLED at the full reserve (540 or 70), not held; neither case becomes UNKNOWN. Only a binding conflict keeps a hold. A 409 on settle means the hold was already terminal, so the later cost is unrecorded. A lost reply after commit is SETTLED at the actual amount. A thrown close or release is a stuck hold. A dispatch failure followed by a completed run is unbilled consumption. An owner `RuntimeError` after the provider answered escapes the generation handler: nothing stored, claim taken, reservation left RESERVED. Healing settlement through reconcile never restores withheld content. |
+| 12.5 | Pending arises only when executions are in flight. Release in the pending state is an ordinary Active to Paused transition with the latch still LATCHED. After a valid release the latch, the dispatch-stop row and `StoppedAt` all persist; a second emergency cannot use the stop path. The WhatsApp provider adapter re-checks the latch three times after dispatch begins; only the interval from the last check to the provider response is unfenced. The trial model pass settles the full reserve for any non-200 including 423, and two ledgers can both charge one discarded call. The trial planner does not see a Business Platform stop mid-turn (a run made 4 model reserves and 3 observation reserves after it landed). |
+
+**Confirmed quantities.** Ten-message profiling replay: 74 model calls (56 planner, 9 reader, 9 composer), 38 no-op OBSERVE steps,
+474 paise settled against 56,250 paise reserved, 1,545 Business Platform calls. Stuck 540-paise holds refuse the next reserve
+after 14 in T1, 22 in T2, 29 in T3 and 37 in T4; 14 stuck T1 holds hold 7,560 paise against about 126 paise of cost. 540 is 8
+times the largest call the binding can cost (66 paise). Concurrent reserves (12 on the ledger, 30 on the route) never
+over-reserve. Business Platform cost is never below PR's and at most 1 paise above.
+
+**Stage influence in the trial turn (tested).**
+
+| Stage | Verdict |
+|---|---|
+| Planner | Decorative or redundant. Five planner behaviours, a raising model and a mid-turn stop gave byte-identical replies; it writes no fact the next turn reads; its model input carries nothing from the previous step; it matters only through OBSERVE with a target, for one first-contact sentence. |
+| Reader | Decisive; its next-piece hint is advisory. |
+| Adapter | Decisive. |
+| Composer | Decisive in permission, redundant when it echoes the draft. |
+Real-model behaviour was not measured (scripted answers only), so this states what the code lets each stage change, not quality.
+
+**Not exercised by the tests:** the Business Platform settle and reconcile path on Postgres, the full acquisition continuation
+and paid activation end to end, Constitutional Engine `ValidateAction` on Postgres, the real WhatsApp send, Demo's schema and
+switch state, real latencies, and row-level security (tests used a superuser). Carry-over into the hired turn and the employed
+route for a hired profiling turn remain unobserved.
+
 ## 13. Assessment frame (enduring)
 
 For any capability, report the six-term status from section 0. Defects are one of three classes, never mixed:
