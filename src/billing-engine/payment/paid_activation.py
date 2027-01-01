@@ -27,6 +27,7 @@ from payment.lifecycle import credit_paid_period
 from payment.models import PaidActivationRequest, PaidActivationResult
 from payment.package_pin import pin_hire_package
 from trial.hire_conversion import (
+    close_trial_entitlement,
     convert_for_payment,
     end_hire_enabled_from_environment,
     hire_start,
@@ -115,7 +116,7 @@ class PaidActivationService:
                 provider_time = None if simulated else await provider_confirmed_at_of(self._db, request.payment_reference)
                 mode = MODE_SIMULATED if simulated else MODE_PROVIDER
                 confirmed_at, source = hire_start(simulated_at if simulated else provider_time, now, mode)
-                await convert_for_payment(
+                conversion = await convert_for_payment(
                     self._db,
                     customer_id=organisation_id,
                     agent_type=row.agent_type,
@@ -123,20 +124,33 @@ class PaidActivationService:
                     subscription_id=outcome.subscription_id,
                     confirmed_at=confirmed_at,
                     source=source,
+                    trial_id=request.from_trial_id,
                     confirmation_mode=mode,
                     provider_time_basis=(
                         None if simulated or provider_time is None
                         else await provider_time_basis_of(self._db, request.payment_reference)
                     ),
                 )
+                if conversion.trial_id is not None and mirror.wallet_authority() != "LEGACY":
+                    # The trial is closed in the same transaction: its unspent grant stops being spendable and the hire's own lot is the one allowance.
+                    await close_trial_entitlement(self._db, organisation_id, conversion.trial_id)
             else:
-                await self._db.execute(text(
+                # Only the professional's own trial (the validated one when BP names it) is converted by this payment.
+                legacy = (
                     "UPDATE trial_allocations SET status = 'CONVERTED', converted_at = :now, "
-                    "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
-                ).bindparams(
-                    now=database_time, subscription_id=database_uuid(outcome.subscription_id),
-                    customer_id=database_uuid(organisation_id),
-                ))
+                    "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE' "
+                    "AND agent_type = :agent_type"
+                )
+                parameters = {
+                    "now": database_time,
+                    "subscription_id": database_uuid(outcome.subscription_id),
+                    "customer_id": database_uuid(organisation_id),
+                    "agent_type": row.agent_type,
+                }
+                if request.from_trial_id is not None:
+                    legacy += " AND trial_id = :trial_id"
+                    parameters["trial_id"] = database_uuid(request.from_trial_id)
+                await self._db.execute(text(legacy).bindparams(**parameters))
             await self._db.execute(text(
                 "UPDATE payment_intents SET status = 'ACTIVATED', activated_at = :now, "
                 "outcome_subscription_id = :subscription_id WHERE razorpay_payment_id = :payment_reference"

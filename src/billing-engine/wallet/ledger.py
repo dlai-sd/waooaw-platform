@@ -686,6 +686,60 @@ class WalletLedger:
             written.append(WalletExpiryReceipt(lot["lot_id"], lot["available"]))
         return written
 
+    async def close_lots_by_source(
+        self, tenant_id: UUID, source_kind: str, source_ref: str
+    ) -> list[WalletExpiryReceipt]:
+        """Close the lots named by their source before their date: the unspent, unreserved value is written off as an EXPIRE entry.
+
+        Lots are immutable, so closing is an entry, never an edit. It is keyed by the lot and the amount written off, so a replay
+        writes nothing; a reservation still held settles or releases against the lot as before.
+        """
+        rows = (
+            await self._session.execute(
+                text(
+                    f"SELECT l.account_id, {_LOT_COLUMNS} FROM business.wallet_lots l "
+                    "WHERE l.tenant_id = :tenant AND l.source_kind = :kind AND l.source_ref = :ref "
+                    "ORDER BY l.created_at, l.lot_id"
+                ),
+                {"tenant": str(tenant_id), "kind": source_kind, "ref": source_ref},
+            )
+        ).mappings().all()
+        written: list[WalletExpiryReceipt] = []
+        for row in rows:
+            account_id = UUID(str(row["account_id"]))
+            await self._lock_account(tenant_id, account_id, require_active=False)
+            # The amounts are read again under the account lock.
+            current = (
+                await self._session.execute(
+                    text(
+                        f"SELECT {_LOT_COLUMNS} FROM business.wallet_lots l "
+                        "WHERE l.tenant_id = :tenant AND l.lot_id = :lot"
+                    ),
+                    {"tenant": str(tenant_id), "lot": str(row["lot_id"])},
+                )
+            ).mappings().one()
+            lot = _lot_view(current)
+            if lot["available"] <= 0:
+                continue
+            await self._insert_entry(
+                tenant_id=tenant_id,
+                account_id=account_id,
+                lot_id=lot["lot_id"],
+                kind="EXPIRE",
+                amount=lot["available"],
+                reservation_id=None,
+                idempotency_key=uuid5(NAMESPACE_URL, f"wallet-close:{lot['lot_id']}:{lot['expired']}"),
+                digest=canonical_digest(
+                    {"op": "close", "lot": str(lot["lot_id"]), "paise": lot["available"]}
+                ),
+                component_id=None,
+                invocation_id=None,
+                evidence_id=None,
+                at=self._now(),
+            )
+            written.append(WalletExpiryReceipt(lot["lot_id"], lot["available"]))
+        return written
+
     async def balance(self, account: WalletAccount, at: datetime) -> WalletBalance:
         at = as_utc(at)
         lots = await self._lots(account.tenant_id, account.account_id, at)

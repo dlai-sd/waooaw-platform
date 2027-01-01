@@ -14,6 +14,7 @@ import hashlib
 import json
 import logging
 import re
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -26,6 +27,7 @@ from trial_first_turn import FirstTurn, compose_first_turn, owner_language
 from trial_planner import (
     EVENT_TYPE,
     SCHEMA_VERSION,
+    STOP_REASONS,
     StopChecks,
     TrajectoryStore,
     Wake,
@@ -33,7 +35,10 @@ from trial_planner import (
     run_id_for,
     turn_id_for,
 )
+from trial_induction import profiling_engagement
+from trial_measure import logger as measure_logger
 from trial_ports import ChasePort, FactsPort, LedgerReadPort, ObservedFact, TimelinePort
+from turn_degradation import Degradations, as_notes
 
 logger = logging.getLogger(__name__)
 LAST_ASK_KEY = "last_ask"
@@ -75,6 +80,7 @@ EXPIRY_KEY = "trial_expires_at"
 REFS_KEY = "observation_refs"
 FINDINGS_KEY = "findings_confirmed"
 CONTEXT_KEY = "planner_context"
+PIECE_STATES_KEY = "piece_states"
 MAXIMUM_CONTEXT_CHARACTERS = 3400
 MAXIMUM_OBSERVED_FACTS = 12
 EVIDENCE_KEY = "observed_evidence_refs"
@@ -105,7 +111,10 @@ class InductionPlannerHook:
         scope: Any | None = None,
         ledger: LedgerReadPort | None = None,
         events: Any | None = None,
+        lease: Any | None = None,
     ) -> None:
+        self._lease = lease
+        self._begun: set[str] = set()
         self._declaration = declaration
         self._stop = stop
         self._chase = chase
@@ -115,6 +124,8 @@ class InductionPlannerHook:
         self._day = ChasePolicy(declaration)
         self._ask = declaration.section("ask")
         self._runner, self._scope, self._ledger, self._events = runner, scope, ledger, events
+        # WC236-R020: what each stage of the turn now running gave up, by relationship; the reader and the composer note into it too.
+        self.degradations = Degradations()
 
     def before_turn(
         self,
@@ -127,21 +138,69 @@ class InductionPlannerHook:
         now: datetime | None = None,
     ) -> HookGate:
         """Within one turn of an Emergency Stop, a kill switch or the planner switch: no new step, queued chases cancelled, one plain line.
-        Otherwise remember a skip, run the planner for this wake when it is fully wired, and hand the adapter what it needs."""
+        Otherwise remember a skip, run the planner for this wake when it is fully wired, and hand the adapter what it needs.
+
+        WC236-R020: an unreadable memory (the skip or the declined asks) or a failed planner run degrades that stage only, recorded by stage and cause;
+        the stop checks stay fail-closed and the reader, the composer and the adapter's own turn still run."""
         moment = now or datetime.now(timezone.utc)
+        if relationship_id in self._begun:
+            self._begun.discard(relationship_id)  # begin_turn already reset the turn's degradations and may have noted one
+        else:
+            self.degradations.reset(relationship_id)
         if self._scope is not None and mandate is not None:
             self._scope.bind(mandate, execution_ref or "")
         reason = self._stop.reason(relationship_id)
         if reason is not None:
             return HookGate(True, self._declaration.text("stop.line", language), reason, None, self._cancel(relationship_id))
-        self._remember_skip(relationship_id, owner_text)
-        context: dict[str, Any] = {"enabled": True, "declinedAsks": self.declined_asks(relationship_id)}
+        try:
+            self._remember_skip(relationship_id, owner_text)
+            declined = self.declined_asks(relationship_id)
+        except Exception as error:
+            self.degradations.note(relationship_id, "state", error)
+            declined = []
+        context: dict[str, Any] = {"enabled": True, "declinedAsks": declined}
         if self._runner is not None and mandate is not None:
             try:
                 self._enrich(context, relationship_id, owner_text, mandate, execution_ref or "", moment, language)
-            except Exception:
+            except Exception as error:
                 logger.warning("The trial planner run failed; the turn goes on without it", exc_info=True)
+                self.degradations.note(relationship_id, "planner", error)
+        if context.get("plannerStop") in STOP_REASONS:
+            # WC236-R022: a stop the planner met while it ran (a kill switch flipped after the first check) ends the turn like one met before it.
+            return HookGate(
+                True,
+                self._declaration.text("stop.line", language),
+                str(context["plannerStop"]),
+                None,
+                self._cancel(relationship_id),
+            )
         return HookGate(False, planner_context=context)
+
+    def begin_turn(self, relationship_id: str, mandate: Any | None, execution_ref: str) -> str:
+        """WC236-R020: take the relationship's durable turn lease for this execution. GRANTED or WAITED (another execution's turn ended first: the caller
+        starts from what it stored), BUSY when it did not end in time (the turn is retried, never run beside it), or UNLEASED when no lease is wired or
+        the route could not be read (recorded as a degraded state stage; the in-process order still holds)."""
+        self.degradations.reset(relationship_id)
+        self._begun.add(relationship_id)
+        if self._lease is None:
+            return "UNLEASED"
+        if self._scope is not None and mandate is not None:
+            self._scope.bind(mandate, execution_ref)
+        try:
+            return str(self._lease.acquire(relationship_id, execution_ref))
+        except Exception as error:
+            logger.warning("The turn lease could not be taken: the turn runs without it", exc_info=True)
+            self.degradations.note(relationship_id, "state", error)
+            return "UNLEASED"
+
+    def end_turn(self, relationship_id: str, execution_ref: str) -> None:
+        if self._lease is None:
+            return
+        try:
+            self._lease.release(relationship_id, execution_ref)
+        except Exception:
+            # The lease expires on its own; a release that fails never touches the turn that already answered.
+            logger.warning("The turn lease was not released", exc_info=True)
 
     def cancel_chases(self, relationship_id: str, mandate: Any | None = None, execution_ref: str | None = None) -> int:
         if self._scope is not None and mandate is not None:
@@ -195,18 +254,23 @@ class InductionPlannerHook:
                 ),
                 None,
             )
-        trial = mandate.engagement_mode == "TRIAL" and mandate.relationship_lifecycle == "TRIAL_ACTIVE"
+        engagement = profiling_engagement(mandate)
         wake = Wake(
             "OWNER_TURN",
             execution_ref,
             relationship_id,
             now,
-            mode="TRIAL_ADVISORY" if trial else None,
-            trial_expires_at=_moment(self._facts.get(relationship_id, EXPIRY_KEY)),
+            mode={"TRIAL": "TRIAL_ADVISORY", "HIRE": "HIRE_ADVISORY"}.get(engagement or ""),
+            trial_expires_at=_moment(self._facts.get(relationship_id, EXPIRY_KEY)) if engagement == "TRIAL" else None,
             trial_started_at=started,
             language=language,
         )
+        traffic = getattr(getattr(self, "_scope", None), "state_calls", None)
+        calls_before = traffic() if callable(traffic) else 0
+        clock = time.monotonic()
         result = self._runner(wake) if self._runner is not None else None
+        latency_ms = int((time.monotonic() - clock) * 1000)
+        state_calls = (traffic() - calls_before) if callable(traffic) else None
         checks = self._facts.get(relationship_id, ADDRESS_CHECKS_KEY)
         address_checks = [
             {"pieceId": entry["pieceId"], "address": entry["address"], "status": entry["status"]}
@@ -233,7 +297,62 @@ class InductionPlannerHook:
         ]
         if result.stop_reason is not None:
             context["plannerStop"] = result.stop_reason
+        self._drive_reply(context, result)
+        self._measure(relationship_id, result, latency_ms, state_calls)
         self._remember_evidence(relationship_id, context["observedFacts"])
+
+    @staticmethod
+    def _drive_reply(context: dict[str, Any], result: Any) -> None:
+        """WC236-R022: what the planner decided reaches the reply through the agent's own operation and the composer, never around them. The agent's
+        methodology still decides: the planner's ASK is a preference the agent accepts only when that question is still open, and the owner's
+        lines (an unreadable source, a refusal) are said before the agent's draft."""
+        asked = next(
+            (
+                record["asked"]["askId"]
+                for record in reversed(getattr(result, "records", []))
+                if record.get("action") == "ASK" and isinstance(record.get("asked"), Mapping) and record["asked"].get("askId")
+            ),
+            None,
+        )
+        if isinstance(asked, str):
+            context["plannerAskId"] = asked
+        lines = [
+            str(line["text"])[:400]
+            for line in getattr(result, "owner_lines", [])
+            if isinstance(line, Mapping) and line.get("kind") in ("UNREAD", "REFUSAL", "TEXT") and line.get("text")
+        ]
+        if lines:
+            context["ownerLines"] = list(dict.fromkeys(lines))[:3]
+        actions = [str(action) for action in getattr(result, "actions", [])]
+        context["plannerOutcome"] = {
+            "steps": len(actions),
+            "actions": actions[:8],
+            "observed": len(getattr(result, "facts", ())),
+            "repeatsSuppressed": sum(
+                1 for reason in getattr(result, "refused_reasons", []) if reason in ("REPEATED_OBSERVATION", "OBSERVATION_NOT_POSSIBLE")
+            ),
+        }
+
+    @staticmethod
+    def _measure(relationship_id: str, result: Any, latency_ms: int, state_calls: int | None) -> None:
+        """WC236-R022: one line per turn of what the planner cost: its steps and model calls, the state traffic, the latency, the peak amount held at
+        once and what was settled. Counts and paise only; never a word of the owner's or the agent's."""
+        records = getattr(result, "records", [])
+        spend = [record.get("spend") or {} for record in records]
+        measure_logger.info(
+            "trial.turn.planner relationship=%s steps=%s model_calls=%s state_calls=%s latency_ms=%s peak_reserved_paise=%s settled_paise=%s",
+            relationship_id,
+            len(records),
+            sum(
+                1 + int((record.get("gate") or {}).get("repairs", 0))
+                for record in records
+                if (record.get("gate") or {}).get("source") not in ("SCORER", "ADAPTER_TURN")
+            ),
+            state_calls,
+            latency_ms,
+            max((int(item.get("reservedPaise", 0)) for item in spend), default=0),
+            sum(int(item.get("settledPaise", 0)) for item in spend),
+        )
 
     def _remember_evidence(self, relationship_id: str, observed: list[dict[str, Any]]) -> None:
         """The evidence references of what the planner itself stored, kept (bounded, references only, never page text) so a later turn and the
@@ -330,9 +449,16 @@ class InductionPlannerHook:
         run_id = run_id_for(relationship_id, "ADAPTER_TURN", execution_ref)
         if hasattr(self._store, "for_relationship"):
             self._store.for_relationship(relationship_id)
-        self._remember_context(relationship_id, turn, now)
         if self._store.get(run_id, 0) is not None:
+            # WC236-R020: this turn was already recorded (a retry, a restart or a second worker): nothing is written or remembered a second time.
+            self.degradations.take(relationship_id)
             return False
+        try:
+            self._remember_context(relationship_id, turn, now)
+        except Exception as error:
+            # The turn's record is still written, and says which stage gave way.
+            logger.warning("The agent's context was not kept", exc_info=True)
+            self.degradations.note(relationship_id, "state", error)
         question = turn.get("nextQuestion") if isinstance(turn.get("nextQuestion"), Mapping) else None
         outputs = turn.get("outputs") if isinstance(turn.get("outputs"), list) else []
         action = "ASK" if question else ("PROPOSE" if outputs else "WAIT")
@@ -348,8 +474,13 @@ class InductionPlannerHook:
                 "skippable": question.get("skippable") is True,
                 "textDigest": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(),
             }
-            self._facts.put(relationship_id, LAST_ASK_KEY, question["askId"])
-            self._count_ask(relationship_id, str(question["askId"]))
+            try:
+                self._facts.put(relationship_id, LAST_ASK_KEY, question["askId"])
+                self._count_ask(relationship_id, str(question["askId"]))
+            except Exception as error:
+                logger.warning("The question asked was not remembered", exc_info=True)
+                self.degradations.note(relationship_id, "state", error)
+        degraded = self.degradations.take(relationship_id)
         record = {
             "schemaVersion": SCHEMA_VERSION,
             "eventType": EVENT_TYPE,
@@ -371,7 +502,7 @@ class InductionPlannerHook:
             "pathTags": [],
             "spend": {"estimatePaise": 0, "reservedPaise": 0, "settledPaise": 0},
             "gate": {"verdict": "ACCEPTED", "repairs": 0, "refusals": [], "source": "ADAPTER_TURN"},
-            "notes": [],
+            "notes": as_notes(degraded),
             "stop": None,
             "outputFallback": False,
             "linterFallback": False,
@@ -384,7 +515,11 @@ class InductionPlannerHook:
 
     def _remember_context(self, relationship_id: str, turn: Mapping[str, Any], now: datetime) -> None:
         """The context the agent declared for the planner's next wake is kept, bounded, so the planner reads it next time. The picture being ready
-        is a timeline event of its own."""
+        is a timeline event of its own. The piece-state words of the turn are kept first, under their own key, whatever the context's size or presence
+        (WC236-R020: a queued message starts from them)."""
+        words = self._state_words(turn)
+        if words:
+            self._facts.put(relationship_id, PIECE_STATES_KEY, words)
         declared = turn.get("plannerContext")
         if not isinstance(declared, Mapping):
             return
@@ -402,9 +537,28 @@ class InductionPlannerHook:
             kept["asks"] = list(kept["asks"])[: max(1, len(kept["asks"]) // 2)] if len(kept["asks"]) > 1 else []
         if len(json.dumps(kept, ensure_ascii=False)) > MAXIMUM_CONTEXT_CHARACTERS:
             return
+        # WC236-R020: the state word of every piece as this turn left it, so a later message that was admitted while this one ran starts from it
+        # (state words only: the owner's values live with the platform).
         self._facts.put(relationship_id, CONTEXT_KEY, kept)
         if self._events is not None and declared.get("pictureState") == "READY":
             self._events.add(relationship_id, "picture.ready", now)
+
+    @staticmethod
+    def _state_words(turn: Mapping[str, Any]) -> dict[str, str]:
+        states = turn.get("pieceStates")
+        if not isinstance(states, Mapping):
+            return {}
+        words = {
+            str(piece): str(state.get("state") if isinstance(state, Mapping) else state)[:16]
+            for piece, state in list(states.items())[:64]
+            if isinstance(piece, str) and len(piece) <= 64
+        }
+        return {piece: word for piece, word in words.items() if word and word != "None"}
+
+    def stored_piece_states(self, relationship_id: str) -> dict[str, str]:
+        """The piece states the last finished turn of this relationship left (state words), or nothing."""
+        states = self._facts.get(relationship_id, PIECE_STATES_KEY)
+        return dict(states) if isinstance(states, Mapping) else {}
 
 
 __all__ = ["LAST_ASK_KEY", "HookGate", "InductionPlannerHook", "SwitchStopPort"]

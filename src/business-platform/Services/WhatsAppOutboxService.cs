@@ -2068,11 +2068,12 @@ public sealed class WhatsAppOutboxService(
                 cancellationToken
             );
             if (
-                await runtime
-                    .Database.SqlQuery<int>(
-                        $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {record.TenantId} AND relationship_ref = {relationshipId.ToString("D")}"
-                    )
-                    .AnyAsync(cancellationToken)
+                await EmploymentEffectiveStopState.IsStoppedAsync(
+                    runtime.Database,
+                    record.TenantId,
+                    relationshipId,
+                    cancellationToken
+                )
                 || !await IsCurrentlyEligibleAsync(
                     record,
                     clock.GetUtcNow(),

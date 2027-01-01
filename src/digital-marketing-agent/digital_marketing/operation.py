@@ -671,6 +671,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
         )
         preferred = payload.get("preferredPieceId")
+        if not isinstance(preferred, str):
+            # WC236-R022: the runtime planner's chosen ask, when it names a question this turn's picture still asks, is the preference; the reader's
+            # own preference (the payload's) and the question already pending keep priority, so the methodology stays with this skill.
+            chosen = planner.get("plannerAskId")
+            preferred = next((ask["pieceId"] for ask in planner_view["asks"] if isinstance(chosen, str) and ask["askId"] == chosen), None)
         next_question = planner_question(
             planner_view,
             question["pieceId"] if question else None,

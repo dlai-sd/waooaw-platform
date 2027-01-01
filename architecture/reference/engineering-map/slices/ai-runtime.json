@@ -24,39 +24,39 @@
   },
   {
    "path": "src/ai-runtime/conversation_generation.py",
-   "sha": "fdbf2099d2eb8b51",
-   "lines": 980,
+   "sha": "6e478e9b5c1ab641",
+   "lines": 1109,
    "symbols": [
-    "class GenerationInput:35",
-    "class BatchGenerationSource:48",
-    "class BatchGenerationBinding:64",
-    "class SkillCompletionBinding:164",
-    "class ConversationServiceBinding:176",
-    "def _flag:193",
-    "def skill_completion_key:197",
-    "def conversation_service_key:203",
-    "class GenerationIdempotencyBindingConflict:207",
-    "class GenerationRequest:212",
-    "class GenerationResult:334",
-    "class ContentRecoveryPermission:378",
-    "class GenerationContentRecoveryResult:389",
-    "class GenerationContentRecoveryRequest:401",
-    "class ConversationResumeTurn:432",
-    "class ConversationResumeContext:441",
-    "class InferenceBinding:478",
-    "class InferencePermit:553",
-    "class InferenceReceipt:563",
-    "def canonical:600",
-    "def prompt_artifact_digest:604",
-    "def _refusal_code:618",
-    "class GenerationOwner:627",
-    "class GovernedProvider:640",
-    "class GenerationRepository:652",
-    "class GovernedGenerationService:665",
-    "def _execute:891",
-    "def generate:962",
-    "def reconcile:969",
-    "def recover_content:976"
+    "class GenerationInput:36",
+    "class BatchGenerationSource:49",
+    "class BatchGenerationBinding:65",
+    "class SkillCompletionBinding:165",
+    "class ConversationServiceBinding:177",
+    "def _flag:195",
+    "def skill_completion_key:199",
+    "def conversation_service_key:205",
+    "class GenerationIdempotencyBindingConflict:209",
+    "class GenerationRequest:214",
+    "class GenerationResult:336",
+    "class ContentRecoveryPermission:381",
+    "class GenerationContentRecoveryResult:392",
+    "class GenerationContentRecoveryRequest:404",
+    "class ConversationResumeTurn:435",
+    "class ConversationResumeContext:444",
+    "class InferenceBinding:481",
+    "class InferencePermit:556",
+    "class InferenceReceipt:566",
+    "def canonical:603",
+    "def prompt_artifact_digest:607",
+    "def _refusal_code:624",
+    "class GenerationOwner:633",
+    "class GovernedProvider:646",
+    "class GenerationRepository:658",
+    "class GovernedGenerationService:671",
+    "def _execute:1017",
+    "def generate:1091",
+    "def reconcile:1098",
+    "def recover_content:1105"
    ]
   },
   {
@@ -79,8 +79,8 @@
   },
   {
    "path": "src/ai-runtime/conversation_generation_store.py",
-   "sha": "79d721c6a603c616",
-   "lines": 162,
+   "sha": "d2802d86a240d2c3",
+   "lines": 222,
    "symbols": [
     "class ConversationGenerationStore:16"
    ]
@@ -135,14 +135,14 @@
   },
   {
    "path": "src/ai-runtime/employment_persistence.py",
-   "sha": "278e8eaf5295868a",
-   "lines": 255,
+   "sha": "bf782b80e94192b2",
+   "lines": 263,
    "symbols": [
     "class DatabaseConnection:17",
     "class EmploymentDispatchStoppedError:25",
-    "class StoredProposal:30",
-    "class EmploymentPatchRepository:39",
-    "class EmploymentPatchTransaction:136"
+    "class StoredProposal:40",
+    "class EmploymentPatchRepository:49",
+    "class EmploymentPatchTransaction:146"
    ]
   },
   {
@@ -461,6 +461,18 @@
    ]
   },
   {
+   "path": "src/ai-runtime/model_policy_cap.py",
+   "sha": "c3ecc1a7b4cfa92b",
+   "lines": 58,
+   "symbols": [
+    "def policy_name:27",
+    "def gap:31",
+    "def enforced:40",
+    "def observed:44",
+    "def check:48"
+   ]
+  },
+  {
    "path": "src/ai-runtime/mtls_protocol.py",
    "sha": "d63b6e112eea1152",
    "lines": 37,
@@ -658,12 +670,14 @@
   },
   {
    "path": "src/ai-runtime/runtime_switches.py",
-   "sha": "aa76350f9a9f6c7e",
-   "lines": 99,
+   "sha": "2be2d934c796c631",
+   "lines": 140,
    "symbols": [
-    "def acceptable:35",
-    "class RuntimeSwitches:42",
-    "class EnvironmentOverlay:76"
+    "def acceptable:36",
+    "def overlay_digest:46",
+    "def effective_settings:54",
+    "class RuntimeSwitches:79",
+    "class EnvironmentOverlay:117"
    ]
   },
   {
@@ -1136,8 +1150,8 @@
   },
   {
    "path": "tests/ai-runtime/test_wc212_skill_inference.py",
-   "sha": "5de952df1f704c7e",
-   "lines": 261,
+   "sha": "9f24bcf06830556c",
+   "lines": 299,
    "symbols": [
     "def build:30",
     "class RecordingProvider:66",
@@ -1153,7 +1167,9 @@
     "def test_the_scrub_replaces_each_recognized_class_and_names_it:228",
     "def test_the_scrub_leaves_ordinary_numbers_alone_and_a_non_text_input_fails_closed:233",
     "def test_a_failed_scrub_refuses_the_call_with_no_unscrubbed_fallback:240",
-    "def test_the_conversation_reply_path_keeps_its_wire_shape_and_its_scrub_free_input:253"
+    "def test_r016_the_conversation_reply_path_is_scrubbed_before_any_model_sees_the_input:253",
+    "def test_r016_the_replacement_route_reuses_the_governed_inference_mechanisms_of_the_retiring_kind:266",
+    "def test_r016_a_failed_scrub_refuses_the_conversation_reply_with_no_unscrubbed_fallback:288"
    ]
   },
   {
@@ -1346,8 +1362,8 @@
   },
   {
    "path": "tests/ai-runtime/test_wc236_diag_settlement_air.py",
-   "sha": "c2f40280d953c663",
-   "lines": 218,
+   "sha": "29f5e9a005a2f3e4",
+   "lines": 285,
    "symbols": [
     "class ScriptedBusinessPlatform:29",
     "def _real_owner:49",
@@ -1355,29 +1371,47 @@
     "class SettleOwner:92",
     "def test_b1_a_failed_settle_after_the_provider_answered_withholds_the_text_and_stores_unresolved_without_releasing:108",
     "def test_b1_the_hosted_gateway_path_withholds_the_text_the_provider_really_returned_when_the_settle_fails:132",
-    "def test_b2_a_non_listed_exception_from_the_settle_escapes_the_service_and_nothing_is_stored_or_released:153",
-    "def test_b2_through_the_http_handler_the_same_escape_is_an_unhandled_exception_not_a_governed_answer:175",
-    "def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_healed_reservation_does_not_restore_the_text:186"
+    "def test_r016_a_non_listed_exception_from_the_settle_is_stored_as_an_unresolved_outcome_not_left_unrecorded:153",
+    "def test_r016_through_the_http_handler_a_credential_failure_is_a_governed_unresolved_answer:172",
+    "class RecoveringStore:183",
+    "def _hosted_unresolved:205",
+    "def test_r016_after_reconciliation_the_secured_output_is_delivered_without_redispatch_or_a_second_charge:227",
+    "def test_r016_revoked_authority_suppresses_the_secured_output_and_records_the_commercial_remedy:237",
+    "def test_r016_a_released_reservation_records_a_terminal_unrecoverable_outcome_with_no_charge:250",
+    "def test_r016_without_secured_output_a_healed_reservation_alone_never_restores_text_or_redispatches:257"
    ]
   },
   {
    "path": "tests/ai-runtime/test_wc236_diag_stop_release_air.py",
-   "sha": "c1ed8b6cfb27a9ca",
-   "lines": 323,
+   "sha": "c3c8df13dd25ea94",
+   "lines": 366,
    "symbols": [
-    "class StopWindowStore:40",
-    "def _http:60",
-    "def test_s3_stop_between_reserve_and_begin_dispatch_leaves_the_reservation_neither_released_nor_settled_in_memory:69",
-    "def test_s3_stop_after_the_provider_started_settles_actual_tokens_then_discards_the_text_in_memory:91",
-    "def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_authorize_and_the_stopped_text_is_not_returned:110",
-    "def _admin:161",
-    "def _app_url:167",
-    "def database:175",
+    "class StopWindowStore:41",
+    "def _http:63",
+    "def test_r019_stop_between_reserve_and_begin_dispatch_releases_the_reservation_because_no_execution_occurred_in_memory:72",
+    "def test_r019_stop_after_the_provider_started_settles_actual_tokens_then_discards_the_text_in_memory:90",
+    "def test_r019_hosted_gateway_settles_actual_usage_before_the_post_call_authorize_and_the_stopped_text_is_not_returned:108",
+    "def _admin:157",
+    "def _app_url:163",
+    "def database:171",
     "def _latch:212",
-    "def _row:221",
-    "def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres:231",
-    "def test_s3_stop_after_provider_started_real_store_postgres:260",
-    "def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exists_and_the_app_login_cannot_remove_it_real_postgres:284"
+    "def _record:224",
+    "def _row:237",
+    "def test_r019_stop_between_reserve_and_begin_dispatch_releases_the_reservation_real_store_postgres:247",
+    "def test_r019_stop_after_provider_started_real_store_postgres:275",
+    "def test_r019_air_store_refuses_every_entry_while_stopped_and_the_runtime_logins_cannot_clear_the_fence_real_postgres:299",
+    "def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_stale_or_replayed_authority_is_refused_real_postgres:336"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc236_model_policy_cap.py",
+   "sha": "998d001150a70870",
+   "lines": 41,
+   "symbols": [
+    "def test_d6_a_binding_on_the_named_provider_agrees_and_another_provider_is_a_gap:14",
+    "def test_d6_the_default_observes_and_never_refuses:20",
+    "def test_d6_enforce_refuses_a_provider_the_policy_does_not_name_and_admits_the_named_one:26",
+    "def test_r009_ai_runtime_reads_back_an_override_over_its_environment_value:34"
    ]
   },
   {

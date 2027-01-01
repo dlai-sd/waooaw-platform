@@ -1,5 +1,6 @@
-# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | findings F4, F5 | story S2 | shared harness of the profiling diagnostics; reuse it for the desired-behaviour tests
-"""WC-236 diagnostic batch 4 (customer profiling, ten consecutive messages): the shared harness and its self-checks. CHARACTERISATION tests.
+# Architecture-Asset: as-implemented-reference-architecture.md#12.1 | findings F4, F5 | story S2 | shared harness of the profiling tests (desired behaviour, WC236-R001/R020/R022)
+"""WC-236 profiling path (customer profiling, ten consecutive messages): the shared harness and its self-checks. The diagnostic batch 4 characterised the
+defects; the tests of this batch now assert the DESIRED behaviour (R001, R010, R020, R022, R012) on the same harness.
 
 Each test in the batch asserts the ACTUAL behaviour of the UNCHANGED implementation and carries its PREDICTION (reference architecture section 12.1 and the
 S46 / trial-route records of WC-235) and the INVARIANT it relates to. Select with: pytest -k wc236_diag (the repository runs --strict-markers, so the
@@ -56,6 +57,7 @@ from trial_planner_runtime import (
     BpStopPort,
     BpTimelinePort,
     BpTrajectoryStore,
+    BpTurnLease,
     GatedPlannerHook,
     GatedSpend,
     StateContextPort,
@@ -63,6 +65,7 @@ from trial_planner_runtime import (
     ToolHandlerModel,
     TrialEvents,
     composer_settings,
+    first_observe_capability,
     load_agent_data,
     reader_settings,
     spend_rates,
@@ -180,8 +183,13 @@ class FakeBp:
         self.log: list[tuple[str, str]] = []
         self.fail: dict[str, Any] = {}
         self.held_after_skill_calls: int | None = None
+        self.leases: dict[str, str] = {}
+        self.scope: Any = None
+        self.lease_expired = False
 
     def state(self, op: str, relationship_id: str, **fields: Any) -> dict[str, Any]:
+        if self.scope is not None:
+            self.scope.note_state_call()  # what BpPlannerClient.state does, so a turn's state traffic is measured
         self.clock.wait("bp_state", self.delay)
         self.calls[op] += 1
         self.log.append((op, str(fields.get("key") or fields.get("runId") or "")))
@@ -208,6 +216,20 @@ class FakeBp:
         if op == "SKILL_HELD":
             held = self.held_after_skill_calls is not None and self.calls[op] > self.held_after_skill_calls
             return {"held": held}
+        if op == "STOP_STATE":
+            return {"stopped": False}
+        if op == "TURN_LEASE":
+            # The durable turn lease: granted when free, expired (the test sets `lease_expired`) or already the same holder's; released only by the holder.
+            holder = fields["holder"]
+            current = self.leases.get(relationship_id)
+            if fields.get("release") is True:
+                if current == holder:
+                    del self.leases[relationship_id]
+                return {"released": True}
+            if current is None or current == holder or self.lease_expired:
+                self.leases[relationship_id] = holder
+                return {"granted": True}
+            return {"granted": False}
         raise AssertionError(f"unexpected planner-state op {op}")
 
     def cancel_nudges(self, relationship_id: str) -> int:
@@ -532,8 +554,12 @@ class Rig:
         composer: bool = True,
         reader: bool = True,
         environ: dict[str, str] | None = None,
+        engagement: str = "TRIAL",
+        lease: bool = False,
+        lease_wait: float = 0.0,
     ) -> None:
         self.clock = clock or Clock()
+        self.engagement = engagement
         self.adapter_delay = adapter_delay
         self.environ = {**ENV, **(environ or {})}
         self.declaration, self.tools = load_agent_data(CONTRACTS)
@@ -544,6 +570,7 @@ class Rig:
         self.mints: list[dict[str, Any]] = []
         self.mint_delay = mint_delay
         self.scope = TenantScope()
+        self.bp.scope = self.scope
         facts = BpFactsPort(self.bp)  # type: ignore[arg-type]
         self.facts, self.events = facts, TrialEvents(facts)
         self.store = BpTrajectoryStore(self.bp)  # type: ignore[arg-type]
@@ -600,9 +627,10 @@ class Rig:
             facts=self.facts,
             stop=self.stop,
             chase=self.chase,
-            contexts=StateContextPort(self.facts),
+            contexts=StateContextPort(self.facts, first_observe_capability(self.declaration)),
             store=self.store,
             model=self.model,
+            suppress_noop=True,
         )
         self.gate_checks: list[dict[str, Any]] = []
         self._instrument_gate()
@@ -628,6 +656,7 @@ class Rig:
             scope=self.scope,
             ledger=BpLedgerRead(self.bp, self.skills),  # type: ignore[arg-type]
             events=self.events,
+            lease=BpTurnLease(self.bp, wait_seconds=lease_wait, poll_seconds=0.0) if lease else None,  # type: ignore[arg-type]
         )
         self.gated = GatedPlannerHook(
             self.hook,
@@ -725,12 +754,14 @@ class Rig:
         raw = tce._body(conversationOperation=None, idempotencyIdentity=key)
         mandate = raw["operationalMandate"]
         mandate.update(
-            relationshipLifecycle="TRIAL_ACTIVE",
-            engagementMode="TRIAL",
+            relationshipLifecycle="ACTIVE" if self.engagement == "HIRE" else "TRIAL_ACTIVE",
+            engagementMode="LIVE" if self.engagement == "HIRE" else "TRIAL",
             tenantId=TENANT,
             relationshipId=RELATIONSHIP,
             deadline="2099-01-01T00:00:00Z",
         )
+        if self.engagement == "HIRE":
+            mandate["budgetAllowanceRef"] = f"profile:HIRE_ADVISORY:{RELATIONSHIP}:setup-grant"
         raw["content"].update(text=text, language=language)
         raw["inductionContext"] = context
         mandate["mandateDigest"] = ""
@@ -810,6 +841,7 @@ class Rig:
                 uuid5(key, "correlation"),
                 ai_native_trial_ui=True,
                 planner_hook=self.gated if hook == "default" else hook,
+                engagement=self.engagement,
             )
         finally:
             self.client.induction_turn = original  # type: ignore[method-assign]

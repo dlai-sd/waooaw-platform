@@ -168,6 +168,12 @@ public sealed class ConversationRuntimeEventIngestion(
                     && (row.State == "LATCHED" || row.State == "EVIDENCE_CONFIRMED"),
                 cancellationToken
             )
+            && await EmploymentEffectiveStopState.LatchIsCurrentAsync(
+                db.Database,
+                tenantId,
+                execution.RelationshipId,
+                cancellationToken
+            )
         )
             throw new ConversationStoppedException();
         if (input.EvidenceRecordId is not { } evidence || evidence == Guid.Empty)
@@ -230,11 +236,12 @@ public sealed class ConversationRuntimeEventIngestion(
             cancellationToken
         );
         if (
-            await db
-                .Database.SqlQuery<int>(
-                    $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {source.TenantId} AND relationship_ref = {source.RelationshipId.ToString("D")}"
-                )
-                .AnyAsync(cancellationToken)
+            await EmploymentEffectiveStopState.IsStoppedAsync(
+                db.Database,
+                source.TenantId,
+                source.RelationshipId,
+                cancellationToken
+            )
         )
             throw new ConversationStoppedException();
         await db.Database.ExecuteSqlInterpolatedAsync(
@@ -422,11 +429,12 @@ public sealed class ConversationRuntimeEventIngestion(
                 cancellationToken
             );
             if (
-                await db
-                    .Database.SqlQuery<int>(
-                        $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {source.TenantId} AND relationship_ref = {source.RelationshipId.ToString("D")}"
-                    )
-                    .AnyAsync(cancellationToken)
+                await EmploymentEffectiveStopState.IsStoppedAsync(
+                    db.Database,
+                    source.TenantId,
+                    source.RelationshipId,
+                    cancellationToken
+                )
             )
                 throw new ConversationStoppedException();
             await db.Database.ExecuteSqlInterpolatedAsync(

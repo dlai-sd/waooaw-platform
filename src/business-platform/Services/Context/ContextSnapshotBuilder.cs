@@ -161,7 +161,8 @@ public sealed class ContextSnapshotBuilder(
     ISkillReadinessReader? readiness = null,
     IOwnerMemoryService? ownerMemory = null,
     IPendingApprovalReader? pendingApprovals = null,
-    IObservationFactSource? observations = null
+    IObservationFactSource? observations = null,
+    TrialEndHire.ICarriedContextSource? carried = null
 ) : IContextSnapshotBuilder
 {
     public const int MaximumEntries = 60;
@@ -389,20 +390,60 @@ public sealed class ContextSnapshotBuilder(
             return null;
         try
         {
-            var lessons = await ledger.IndependentLessonsWithIdentityAsync(
-                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
-                mandate.RelationshipId,
-                MaximumLessons,
-                ct
+            var own = await LessonsForAsync(mandate.TenantId, mandate.RelationshipId, null, ct);
+            // WC236-R005: what the trial learned and the hire carried is read from the trial's own record, by the carried lesson ids, and served next to the hire's own.
+            var fromTrial = Array.Empty<SnapshotLesson>() as IReadOnlyList<SnapshotLesson>;
+            if (
+                carried is not null
+                && await carried.ForHireAsync(mandate.TenantId, mandate.RelationshipId, ct)
+                    is { LessonIds.Count: > 0 } carriedContext
+            )
+                fromTrial = await LessonsForAsync(
+                    mandate.TenantId,
+                    carriedContext.TrialRelationshipId,
+                    carriedContext.LessonIds,
+                    ct
+                );
+            return new SnapshotLedger(
+                own.Concat(fromTrial)
+                    .DistinctBy(lesson => lesson.LessonId, StringComparer.Ordinal)
+                    .ToArray(),
+                now
             );
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger?.LogWarning("No ledger lessons in the snapshot: {Type}.", error.GetType().Name);
+            return null;
+        }
+    }
+
+    private async Task<IReadOnlyList<SnapshotLesson>> LessonsForAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        IReadOnlySet<string>? only,
+        CancellationToken ct
+    )
+    {
+        {
+            var found = (
+                await ledger!.IndependentLessonsWithIdentityAsync(
+                    new Ledger.LedgerScope(tenantId, relationshipId),
+                    relationshipId,
+                    MaximumLessons,
+                    ct
+                )
+            ).ToList();
+            var lessons = only is null
+                ? found
+                : found.Where(pair => only.Contains(pair.Lesson.LessonId)).ToList();
             var applied = await ledger.LessonApplicationEvidenceAsync(
-                new Ledger.LedgerScope(mandate.TenantId, mandate.RelationshipId),
-                mandate.RelationshipId,
+                new Ledger.LedgerScope(tenantId, relationshipId),
+                relationshipId,
                 lessons.Select(pair => pair.Lesson).ToArray(),
                 ct
             );
-            return new SnapshotLedger(
-                lessons
+            return lessons
                     .Select(pair => new SnapshotLesson(
                         pair.Lesson.LessonId,
                         pair.Lesson.Text,
@@ -451,14 +492,7 @@ public sealed class ContextSnapshotBuilder(
                             : null,
                         pair.Lesson.ClaimsCause
                     ))
-                    .ToArray(),
-                now
-            );
-        }
-        catch (Exception error) when (error is not OperationCanceledException)
-        {
-            logger?.LogWarning("No ledger lessons in the snapshot: {Type}.", error.GetType().Name);
-            return null;
+                    .ToArray();
         }
     }
 

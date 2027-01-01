@@ -54,8 +54,8 @@ async def postgres_activation():
                     status VARCHAR(32) NOT NULL,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), activated_at TIMESTAMPTZ);
                 CREATE TABLE business.trial_allocations (
-                    trial_id UUID PRIMARY KEY, customer_id UUID NOT NULL, status VARCHAR(32) NOT NULL,
-                    converted_at TIMESTAMPTZ, new_subscription_id UUID);
+                    trial_id UUID PRIMARY KEY, customer_id UUID NOT NULL, agent_type VARCHAR(20) NOT NULL DEFAULT 'DMA',
+                    status VARCHAR(32) NOT NULL, converted_at TIMESTAMPTZ, new_subscription_id UUID);
                 CREATE TABLE institutional.billing_profiles (
                     agent_type VARCHAR(64) PRIMARY KEY, status VARCHAR(32) NOT NULL);
             """)

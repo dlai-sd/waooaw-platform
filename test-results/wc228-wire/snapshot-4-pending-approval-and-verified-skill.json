@@ -30,7 +30,7 @@
         }
       },
       {
-        "id": "fact_2da81992885e1b77",
+        "id": "fact_c05e643a0190d914",
         "kind": "facts",
         "title": "owner.engagement_preferences",
         "value": {
@@ -39,7 +39,7 @@
           "maximumPerWeek": 3
         },
         "provenance": "SAID",
-        "sourceRef": "owner-memory:engagement-preferences:de73808fb9d440f99fd950a5b4b1d7ac",
+        "sourceRef": "owner-memory:engagement-preferences:212d9549eb2f4a22a1ee13eb61e3724d",
         "confidence": null,
         "state": "RECORDED",
         "observedAt": "2026-12-10T06:30:00+00:00",

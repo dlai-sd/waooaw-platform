@@ -260,12 +260,20 @@ public static class ConversationReconciliationBinding
         if (
             relationship.State == EmploymentRelationshipState.StoppedEmergency
             || relationship.StoppedAt is not null
-            || await db.EmergencyStopLatches.AnyAsync(
-                value =>
-                    value.TenantId == permission.TenantId
-                    && value.RelationshipId == permission.RelationshipId
-                    && (value.State == "LATCHED" || value.State == "EVIDENCE_CONFIRMED"),
-                ct
+            || (
+                await db.EmergencyStopLatches.AnyAsync(
+                    value =>
+                        value.TenantId == permission.TenantId
+                        && value.RelationshipId == permission.RelationshipId
+                        && (value.State == "LATCHED" || value.State == "EVIDENCE_CONFIRMED"),
+                    ct
+                )
+                && await EmploymentEffectiveStopState.LatchIsCurrentAsync(
+                    db.Database,
+                    permission.TenantId,
+                    permission.RelationshipId,
+                    ct
+                )
             )
         )
             throw new ConversationStoppedException();
@@ -672,11 +680,12 @@ public sealed class ConversationReconciliationService(
             clock
         );
         if (
-            await db
-                .Database.SqlQuery<int>(
-                    $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {permission.TenantId} AND relationship_ref = {permission.RelationshipId.ToString("D")}"
-                )
-                .AnyAsync(ct)
+            await EmploymentEffectiveStopState.IsStoppedAsync(
+                db.Database,
+                permission.TenantId,
+                permission.RelationshipId,
+                ct
+            )
         )
             throw new ConversationStoppedException();
         var execution =

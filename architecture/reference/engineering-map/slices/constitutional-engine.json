@@ -193,8 +193,8 @@
   },
   {
    "path": "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
-   "sha": "370b3f730202def7",
-   "lines": 1551,
+   "sha": "99504fc8a3e4f29f",
+   "lines": 1565,
    "symbols": [
     "class ConstitutionalEngineService:30"
    ]
@@ -235,8 +235,8 @@
   },
   {
    "path": "tests/constitutional-engine.Tests/EmergencyStop/Wc236DiagEmergencyStopTemporalTests.cs",
-   "sha": "2140021d112bc27a",
-   "lines": 206,
+   "sha": "6fd3acb098ddcb21",
+   "lines": 205,
    "symbols": [
     "class Wc236DiagEmergencyStopTemporalTests:24"
    ]
@@ -398,8 +398,8 @@
   },
   {
    "path": "tests/constitutional-engine.Tests/Services/ServiceBoundaryTests.cs",
-   "sha": "6a47f6c5d9977ce2",
-   "lines": 695,
+   "sha": "ad7530da3b408aac",
+   "lines": 698,
    "symbols": [
     "class ServiceBoundaryTests:17"
    ]

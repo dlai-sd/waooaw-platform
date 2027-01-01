@@ -128,11 +128,28 @@ internal sealed class MemoryHireLinks : ITrialHireLinkStore
 
     public Task<bool> AddAsync(TrialHireLink link, CancellationToken ct)
     {
-        if (Items.Any(item => item.TenantId == link.TenantId && item.HireRelationshipId == link.HireRelationshipId))
+        if (
+            Items.Any(item =>
+                item.TenantId == link.TenantId
+                && (item.HireRelationshipId == link.HireRelationshipId || item.TrialId == link.TrialId)
+            )
+        )
             return Task.FromResult(false);
         Items.Add(link);
         return Task.FromResult(true);
     }
+
+    public Task<bool> MarkCarryCompletedAsync(Guid tenantId, Guid hireRelationshipId, DateTimeOffset at, CancellationToken ct)
+    {
+        var index = Items.FindIndex(item => item.TenantId == tenantId && item.HireRelationshipId == hireRelationshipId && item.CarryCompletedAt is null);
+        if (index < 0)
+            return Task.FromResult(false);
+        Items[index] = Items[index] with { CarryCompletedAt = at };
+        return Task.FromResult(true);
+    }
+
+    public Task<IReadOnlyList<TrialHireLink>> PendingCarryAsync(int limit, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<TrialHireLink>>(Items.Where(item => item.CarryCompletedAt is null).Take(limit).ToArray());
 
     public Task<TrialHireLink?> ByHireAsync(Guid tenantId, Guid hireRelationshipId, CancellationToken ct) =>
         Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.HireRelationshipId == hireRelationshipId));

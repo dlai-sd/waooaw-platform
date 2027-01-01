@@ -1947,11 +1947,12 @@ public sealed class ConversationInferenceOwner(
             ct
         );
         if (
-            await db
-                .Database.SqlQuery<int>(
-                    $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id={caller.TenantId} AND relationship_ref={caller.RelationshipId.ToString("D")}"
-                )
-                .AnyAsync(ct)
+            await EmploymentEffectiveStopState.IsStoppedAsync(
+                db.Database,
+                caller.TenantId,
+                caller.RelationshipId,
+                ct
+            )
         )
             throw new ConversationStoppedException();
     }

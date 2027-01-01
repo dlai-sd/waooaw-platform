@@ -419,7 +419,24 @@ public interface IProfessionalReasoningReservations
         ReasoningSpend? spend,
         CancellationToken ct
     ) => CloseAsync(tenantId, relationshipId, idempotencyIdentity, executionId, ct);
+
+    /// <summary>
+    /// As <see cref="CloseAsync(Guid, Guid, Guid, Guid, ReasoningSpend?, CancellationToken)"/>, but a failure to return or settle the hold is thrown as
+    /// <see cref="ReasoningCloseIncompleteException"/> so the caller can retry from the original reservation; the close is idempotent by reservation identity.
+    /// </summary>
+    Task CloseRetryableAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        ReasoningSpend? spend,
+        CancellationToken ct
+    ) => CloseAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, ct);
 }
+
+/// <summary>The hold of a finished turn could not be settled or returned; the reservation still stands and the close can be repeated.</summary>
+public sealed class ReasoningCloseIncompleteException(Exception inner)
+    : Exception("The reasoning allowance of a finished turn is not yet closed.", inner);
 
 public sealed class NoReasoningReservations : IProfessionalReasoningReservations
 {
@@ -474,6 +491,11 @@ public sealed class BillingReasoningReservations(
         if (
             mandate.RelationshipLifecycle != "ACTIVE"
             || mandate.EngagementMode != "LIVE"
+            // WC236-R003: the advice-only profiling envelope runs under the per-hire setup grant, never the employed allowance.
+            || mandate.BudgetAllowanceRef.StartsWith(
+                OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+                StringComparison.Ordinal
+            )
             || !ProfessionalLoopSwitches.On(configuration, mandate.ProfessionalType)
             || !await LayersPublishedAsync(mandate.ProfessionalType, ct)
         )
@@ -577,12 +599,31 @@ public sealed class BillingReasoningReservations(
         CancellationToken ct
     ) => CloseAsync(tenantId, relationshipId, idempotencyIdentity, executionId, null, ct);
 
-    public async Task CloseAsync(
+    public Task CloseAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid idempotencyIdentity,
         Guid executionId,
         ReasoningSpend? spend,
+        CancellationToken ct
+    ) => CloseCoreAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, false, ct);
+
+    public Task CloseRetryableAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        ReasoningSpend? spend,
+        CancellationToken ct
+    ) => CloseCoreAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, true, ct);
+
+    private async Task CloseCoreAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid idempotencyIdentity,
+        Guid executionId,
+        ReasoningSpend? spend,
+        bool surfaceFailure,
         CancellationToken ct
     )
     {
@@ -602,7 +643,11 @@ public sealed class BillingReasoningReservations(
                 || !ProfessionalLoopSwitches.On(configuration, parts.ProfessionalType)
             )
                 return;
-            await EndAsync(parts, executionId, settleWhenUsed: true, ct, spend);
+            await EndAsync(parts, executionId, settleWhenUsed: true, ct, spend, surfaceFailure);
+        }
+        catch (ReasoningCloseIncompleteException)
+        {
+            throw;
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -610,6 +655,8 @@ public sealed class BillingReasoningReservations(
                 "The reasoning allowance of a finished turn could not be closed: {Type}.",
                 error.GetType().Name
             );
+            if (surfaceFailure)
+                throw new ReasoningCloseIncompleteException(error);
         }
     }
 
@@ -618,7 +665,8 @@ public sealed class BillingReasoningReservations(
         Guid executionId,
         bool settleWhenUsed,
         CancellationToken ct,
-        ReasoningSpend? spend = null
+        ReasoningSpend? spend = null,
+        bool surfaceFailure = false
     )
     {
         try
@@ -692,6 +740,8 @@ public sealed class BillingReasoningReservations(
                 "The reasoning allowance could not be returned or settled: {Type}.",
                 error.GetType().Name
             );
+            if (surfaceFailure)
+                throw new ReasoningCloseIncompleteException(error);
         }
     }
 

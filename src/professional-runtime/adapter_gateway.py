@@ -104,6 +104,9 @@ class AdapterResolver:
         return resolved
 
 
+RELATIONSHIP_BARRIER = "*"
+
+
 class AgentRuntimeAdapterGateway:
     """Verify activation and immutable descriptor bindings before generic dispatch."""
 
@@ -153,7 +156,7 @@ class AgentRuntimeAdapterGateway:
         envelope: Any,
         payload: dict[str, Any],
     ) -> Any:
-        barrier = self._stop_barriers.get(self._stop_scope(envelope))
+        barrier = self._barrier_for(envelope)
         if barrier is not None:
             raise AdapterGatewayError("ADAPTER_STOPPED")
         resolved = self.resolve_and_verify(environment, activation)
@@ -210,6 +213,20 @@ class AgentRuntimeAdapterGateway:
     def _stop_scope(envelope: Any) -> tuple[str, str, str]:
         return (envelope.tenant_ref, envelope.relationship_id, envelope.agent_instance_id)
 
+    def _barrier_for(self, envelope: Any) -> str | None:
+        scope = self._stop_scope(envelope)
+        return self._stop_barriers.get(scope) or self._stop_barriers.get((scope[0], scope[1], RELATIONSHIP_BARRIER))
+
+    def hold_relationship(self, tenant_ref: str, relationship_id: str, stop_evidence_ref: str) -> None:
+        """Sets the emergency-stop barrier for every agent instance of one relationship in this process, as the Emergency Stop confirmation is
+        returned. The durable truth is the effective stop state in the database; this barrier only makes the stop immediate for tool calls already
+        running here, and `release_relationship` removes it once the current effective state says the relationship is no longer stopped."""
+        self._stop_barriers[(tenant_ref, relationship_id, RELATIONSHIP_BARRIER)] = stop_evidence_ref
+
+    def release_relationship(self, tenant_ref: str, relationship_id: str) -> None:
+        for scope in [value for value in self._stop_barriers if value[0] == tenant_ref and value[1] == relationship_id]:
+            del self._stop_barriers[scope]
+
     def result(
         self,
         environment: str,
@@ -226,7 +243,7 @@ class AgentRuntimeAdapterGateway:
 
     def is_stopped(self, envelope: Any) -> bool:
         """True while the relationship's emergency-stop barrier is set; the loop dispatches no further tool (ADR-062 decision 8)."""
-        return self._stop_barriers.get(self._stop_scope(envelope)) is not None
+        return self._barrier_for(envelope) is not None
 
     def submit_tool_results(
         self,

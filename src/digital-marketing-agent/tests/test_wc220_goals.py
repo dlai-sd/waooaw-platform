@@ -698,6 +698,7 @@ def test_the_profile_shows_four_dimensions_as_ranges_in_words_with_counts_and_th
     assert by_id["rp"]["evidenceCounts"]["outside"] == 3 and by_id["rp"]["evidenceCounts"]["inside"] == 1
     assert data["leak"]["dimensionId"] == "aq" and by_id["aq"]["isLeak"] and data["level"]["confidenceWord"] == "POSSIBLE"
     assert data["recommendation"]["why"] and [d["name"] for d in data["dimensions"]][0] == "Digital Footprint"
+    assert list(data).index("leak") < list(data).index("recommendation"), "R012: the diagnosis is stated before the package fit"
     assert "judgement from what I can see today" in data["calibrationText"]
 
 

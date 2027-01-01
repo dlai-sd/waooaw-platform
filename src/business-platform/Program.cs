@@ -600,6 +600,7 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<EmploymentContractService>();
 builder.Services.AddScoped<EmploymentContractAcceptanceService>();
 builder.Services.AddScoped<IRelationshipPaymentGateway, HttpRelationshipPaymentGateway>();
+builder.Services.AddScoped<IPurchaseReadiness, PurchaseReadinessService>();
 builder.Services.AddScoped<RelationshipPaymentService>();
 if (
     workloadIdentity is not null

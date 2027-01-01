@@ -1,5 +1,13 @@
 # WC-236 diagnostic batch 1: emergency stop during inference, then release
 
+> **Status (WC236-R019 implemented):** the tests named below were converted to assertions of the desired behaviour and renamed `R019_...` / `test_r019_...`. The tables
+> record the diagnostic finding against the unchanged implementation and are kept as evidence. Behaviour now: the effective stop state is the newest version of
+> `business.employment_effective_stop_states` (init `99zzzzzzzz-wc236-01-effective-stop-state.sql`, append-only), read by every consumer; a release appends RELEASED, clears
+> `StoppedAt` and restores dispatch without re-authorising halted work; a repeated stop re-arms the latch and appends STOPPED; a release authority is single-use; a stop before
+> dispatch releases the AIR reservation and is reported to the caller (`executionOccurred`) so the trial hold is released at zero, a stop after dispatch stays unknown for
+> reconciliation; the trial planner and employed turn read `STOP_STATE` live; the emergency-stop router sets the adapter barrier. CE with no Temporal client still reports in-flight
+> sessions PENDING (truthful) and never blocks the database fence. Residual: the interval from the WhatsApp adapter's last fence check to the provider response.
+
 Scope: characterisation tests against the UNCHANGED implementation (src/ and infrastructure/ at origin/main b2c9970d3; no product change).
 Each test asserts the actual behaviour and carries its PREDICTION and INVARIANT in a comment. Predictions come from
 `architecture/reference/as-implemented-reference-architecture.md` sections 8 and 12.5. Interpretation rules applied: missing interruption is not

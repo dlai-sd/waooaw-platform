@@ -49,7 +49,7 @@ async def lifespan(_: FastAPI):
                 razorpay_order_id TEXT NOT NULL, razorpay_payment_id TEXT NOT NULL UNIQUE,
                 activated_at TEXT NOT NULL)""",
             "CREATE TABLE billing_profiles (agent_type TEXT PRIMARY KEY, status TEXT NOT NULL)",
-            "CREATE TABLE trial_allocations (trial_id TEXT PRIMARY KEY, customer_id TEXT NOT NULL, status TEXT NOT NULL, converted_at TEXT, new_subscription_id TEXT)",
+            "CREATE TABLE trial_allocations (trial_id TEXT PRIMARY KEY, customer_id TEXT NOT NULL, agent_type TEXT NOT NULL DEFAULT 'DMA', status TEXT NOT NULL, converted_at TEXT, new_subscription_id TEXT)",
         ):
             await session.execute(text(statement))
         await session.execute(text(
@@ -63,7 +63,7 @@ async def lifespan(_: FastAPI):
             :relationship_id, :accepted_contract_id, 3, :contract_hash,
             :contract_acceptance_id, :consent_id, :payment_evidence_id, 'DMA', 'STARTER')"""), seed)
         await session.execute(text(
-            "INSERT INTO trial_allocations VALUES (:trial_id, :customer_id, 'ACTIVE', NULL, NULL)"), seed)
+            "INSERT INTO trial_allocations (trial_id, customer_id, status) VALUES (:trial_id, :customer_id, 'ACTIVE')"), seed)
     yield
     await database.close_db()
 

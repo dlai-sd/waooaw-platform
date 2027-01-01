@@ -44,7 +44,7 @@ def wake(mode: str | None, expires: bool | None = True) -> Wake:
 
 
 def test_the_known_modes_are_the_trial_and_active_bounded_and_the_employed_mode_is_the_second() -> None:
-    assert KNOWN_MODES == {"TRIAL_ADVISORY", "ACTIVE_BOUNDED", "CONTINUITY_BOUNDED", "ESSENTIAL_ONLY"}
+    assert KNOWN_MODES == {"TRIAL_ADVISORY", "HIRE_ADVISORY", "ACTIVE_BOUNDED", "CONTINUITY_BOUNDED", "ESSENTIAL_ONLY"}
     assert EMPLOYED_MODE == "ACTIVE_BOUNDED" and EMPLOYED_MODE in KNOWN_MODES and EMPLOYED_MODE != TRIAL_MODE
 
 

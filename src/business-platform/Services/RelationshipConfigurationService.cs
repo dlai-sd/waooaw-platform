@@ -748,6 +748,9 @@ public sealed class RelationshipConfigurationService(
                 OccurredAt = occurredAt,
             };
             db.RelationshipGoalDecisions.Add(goalDecision);
+            // Verification and acceptance are one transaction: the decision binds the unchanged goal version (UpdatedAt is not touched).
+            if (normalizedDecision == "VERIFIED" && goal.Status == "PROPOSED")
+                goal.Status = "ACCEPTED";
             db.RelationshipIdempotency.Add(
                 new RelationshipIdempotency
                 {

@@ -286,7 +286,7 @@ def _reader_model(handler: _Handler, spend: Any, passes: Any | None = None) -> T
 
 def test_the_reader_reserves_calls_under_its_own_layer_and_settles() -> None:
     handler, spend = (
-        _Handler(SimpleNamespace(status="OK", data={"text": json.dumps(READING)}, error_code=None)),
+        _Handler(SimpleNamespace(status="OK", data={"text": json.dumps(READING)}, error_code=None, cost_rupees=0.04)),
         InMemorySpendPort(),
     )
     answer = _reader_model(handler, spend).read_words(RELATIONSHIP, "reader:e1", "{}")

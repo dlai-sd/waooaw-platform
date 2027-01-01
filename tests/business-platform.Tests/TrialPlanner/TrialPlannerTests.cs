@@ -236,6 +236,24 @@ public sealed class TrialPlannerStateTests
         switches.Unreadable = true;
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RunAsync(call, default));
     }
+
+    [Fact]
+    public async Task R019_TheStopStateAnswersTheCurrentEffectiveStopLiveAndAnUnreadableStateIsAnErrorNeverANotStopped()
+    {
+        var reader = new Mock<IEffectiveStopReader>();
+        var stopped = false;
+        reader
+            .Setup(value => value.IsStoppedAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => stopped);
+        var service = new TrialPlannerService(new InMemoryTrialPlannerStore(), new KillSwitches(), null, reader.Object);
+        var call = TrialPlannerParser.Parse(Body(new { op = "STOP_STATE" }));
+
+        Assert.False(JsonSerializer.SerializeToElement(await service.RunAsync(call, default), Json).GetProperty("stopped").GetBoolean());
+        stopped = true; // a stop or a release recorded after the turn began is read on the next call
+        Assert.True(JsonSerializer.SerializeToElement(await service.RunAsync(call, default), Json).GetProperty("stopped").GetBoolean());
+        var unreadable = new TrialPlannerService(new InMemoryTrialPlannerStore(), new KillSwitches());
+        await Assert.ThrowsAsync<TrialPlannerException>(() => unreadable.RunAsync(call, default));
+    }
 }
 
 public sealed class TrialNudgeCancelTests

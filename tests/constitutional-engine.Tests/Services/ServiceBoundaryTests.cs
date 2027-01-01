@@ -232,6 +232,7 @@ public sealed class ServiceBoundaryTests
     [InlineData("CONVERSATION_EXECUTION")]
     [InlineData("CONVERSATION_MODEL_RESERVATION")]
     [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
+    [InlineData("HIRE_PROFILING_PASS_RESERVATION")]
     public async Task ValidateAction_RejectsMalformedConversationParameters(string actionType)
     {
         var service = Service(
@@ -293,6 +294,7 @@ public sealed class ServiceBoundaryTests
     [Theory]
     [InlineData("CONVERSATION_MODEL_RESERVATION")]
     [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
+    [InlineData("HIRE_PROFILING_PASS_RESERVATION")]
     public async Task ValidateAction_RequiresReservationContractToMatchRelationship(
         string actionType
     )
@@ -315,6 +317,7 @@ public sealed class ServiceBoundaryTests
     [InlineData("CONVERSATION_EXECUTION")]
     [InlineData("CONVERSATION_MODEL_RESERVATION")]
     [InlineData("TRIAL_MODEL_PASS_RESERVATION")]
+    [InlineData("HIRE_PROFILING_PASS_RESERVATION")]
     public async Task ValidateAction_AllowsConversationWhenStopIsInactive(string actionType)
     {
         var relationship = Guid.NewGuid();

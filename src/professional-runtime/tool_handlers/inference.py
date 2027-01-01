@@ -24,6 +24,7 @@ REASON_CODES = {
     "RESERVATION_OUTCOME_UNKNOWN": "outcome_unknown",
     "POLICY_OR_DEPENDENCY_UNAVAILABLE": "model_unavailable",
     "GENERATION_IDEMPOTENCY_BINDING_CONFLICT": "binding_conflict",
+    "GENERATION_STOPPED_BEFORE_DISPATCH": "stopped_before_dispatch",
 }
 
 

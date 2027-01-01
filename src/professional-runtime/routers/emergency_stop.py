@@ -59,6 +59,18 @@ class EmergencyStopConfirmation(BaseModel):
     confirmed_at: datetime = Field(alias="confirmedAt")
 
 
+def _hold_adapter_barrier(app: Any, authority: EmergencyStopAuthority, result: Any) -> None:
+    """Sets the adapter gateway's emergency-stop barrier once Constitutional Engine has confirmed the stop, so tool calls already running in this
+    process are refused. A missing gateway is not an error: the durable effective stop state is the authority and is read on every step."""
+    gateway = getattr(getattr(app, "state", None), "adapter_gateway", None)
+    if gateway is None:
+        return
+    try:
+        gateway.hold_relationship(authority.tenant_id, authority.contract_id, str(result.emergency_stop_record_id))
+    except Exception:
+        logger.warning("Adapter gateway barrier could not be set after a confirmed Emergency Stop", exc_info=True)
+
+
 def _decode_segment(value: str) -> bytes:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
@@ -195,6 +207,7 @@ async def emergency_stop_rest(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Emergency Stop could not be confirmed",
         ) from error
+    _hold_adapter_barrier(request.app, authority, result)
     return EmergencyStopConfirmation.model_validate(
         {
             "emergencyStopRecordId": result.emergency_stop_record_id.removeprefix("EMERGENCY_STOP:"),
@@ -351,6 +364,7 @@ async def emergency_stop_websocket(websocket: WebSocket) -> None:
     except (ConstitutionalGatewayUnavailableError, TimeoutError, asyncio.TimeoutError):
         await _close_with_error(websocket, "INTERNAL", "Emergency Stop could not be confirmed")
         return
+    _hold_adapter_barrier(websocket.app, authority, result)
 
     try:
         await websocket.send_json(

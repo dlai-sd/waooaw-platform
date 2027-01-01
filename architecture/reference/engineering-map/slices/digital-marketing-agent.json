@@ -366,6 +366,11 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/contracts/admission-consistency-register.v1.json",
+   "sha": "ee247cec88f97341",
+   "lines": 146
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/assignments.v1.json",
    "sha": "333063263a32ffbd",
    "lines": 41
@@ -1771,8 +1776,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/goal_outputs.py",
-   "sha": "ff9027d41fac68bd",
-   "lines": 761,
+   "sha": "94daf8b90674fb75",
+   "lines": 763,
    "symbols": [
     "class GoalOutputInvalid:58",
     "def _t:64",
@@ -1793,9 +1798,9 @@
     "def build_goals_declaration:410",
     "def build_recommendation:492",
     "def build_profile_declaration:534",
-    "def build_plan_declaration:641",
-    "def build_preview_declaration:698",
-    "def plain_text_keep_lines:741"
+    "def build_plan_declaration:643",
+    "def build_preview_declaration:700",
+    "def plain_text_keep_lines:743"
    ]
   },
   {
@@ -1960,8 +1965,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/operation.py",
-   "sha": "829432da8fd3f8a6",
-   "lines": 1176,
+   "sha": "e652c3173da65344",
+   "lines": 1181,
    "symbols": [
     "def _key:80",
     "def _text:84",
@@ -1989,13 +1994,13 @@
     "def _clip_words:559",
     "def _registration_line:569",
     "def _understood_induction_turn:587",
-    "def induction_turn:817",
-    "def enrich_public_footprint:904",
-    "def propose_goals:941",
-    "def build_digest:973",
-    "def _plain:1047",
-    "def enrichment_start:1051",
-    "def enrichment_resume:1082"
+    "def induction_turn:822",
+    "def enrich_public_footprint:909",
+    "def propose_goals:946",
+    "def build_digest:978",
+    "def _plain:1052",
+    "def enrichment_start:1056",
+    "def enrichment_resume:1087"
    ]
   },
   {
@@ -4377,6 +4382,19 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/competency_runner.py",
+   "sha": "44c6fe93171b5384",
+   "lines": 93,
+   "symbols": [
+    "class CaseResult:25",
+    "def load_cases:45",
+    "def _first_index:49",
+    "def _language_ok:54",
+    "def criterion_holds:67",
+    "def score:89"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/conftest.py",
    "sha": "9e1de56f6540fd7d",
    "lines": 24
@@ -4385,6 +4403,11 @@
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
    "sha": "eb18427089777f60",
    "lines": 169
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/competency/wc236-competency-cases.json",
+   "sha": "356cb470640ea4e0",
+   "lines": 267
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
@@ -6144,8 +6167,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc220_goals.py",
-   "sha": "44e5ba6ba7c8b77c",
-   "lines": 1142,
+   "sha": "d0ed7c602efb64a1",
+   "lines": 1143,
    "symbols": [
     "def placed:65",
     "def component:73",
@@ -6197,34 +6220,34 @@
     "def journey:658",
     "def test_t5_11_goals_carry_a_fit_in_words_with_reasons_assumptions_and_steps_and_the_package_fit_is_words_only:665",
     "def test_the_profile_shows_four_dimensions_as_ranges_in_words_with_counts_and_the_leak:691",
-    "def test_the_profile_waits_for_the_induction_the_goals_and_a_yes:704",
-    "def test_t5_12_the_preview_is_a_preview_never_published_with_no_unit_used_and_claims_checked:712",
-    "def test_t5_12_a_draft_that_fails_the_claims_check_is_never_shown:727",
-    "def test_an_owner_edit_to_a_preview_is_a_learning_signal_that_changes_the_next_draft:736",
-    "def test_the_lessons_are_deterministic_bounded_and_never_touch_a_claim:754",
-    "def test_t5_08_no_number_about_how_likely_a_goal_is_reaches_a_client_and_the_words_pass_the_vocabulary_rules:773",
-    "def test_t9_09_every_built_declaration_matches_the_closed_schema_and_its_fallback_is_plain_text:794",
-    "def test_t9_09_an_undeclared_kind_an_action_a_lock_markup_or_a_number_for_likelihood_is_refused:805",
-    "def test_the_goal_without_a_page_or_a_count_gives_a_fit_in_words_asks_the_one_question_once_and_never_stops:843",
-    "def test_a_count_with_no_page_asks_for_the_page_first_then_the_count_and_the_judgement_still_reads_the_count:862",
-    "def test_observed_inputs_and_competitors_join_the_evidence_with_their_source_rule_and_an_unknown_source_is_live_only:870",
-    "def test_the_induct_tab_runs_no_goal_flow:891",
-    "def test_a_model_judgement_passes_through_the_same_guards_and_a_failed_one_falls_back_to_the_rule_judgement:911",
-    "def test_an_injected_reasoner_object_and_a_second_check_are_used_by_the_flow:928",
-    "def test_pointing_at_an_assumption_and_correcting_it_is_learned_and_read_by_the_next_judgement:943",
-    "def test_a_correction_with_a_promise_a_percentage_or_an_instruction_is_not_used_and_a_confirmation_is_not_a_correction:960",
-    "def test_the_correction_replaces_the_assumption_for_a_model_reasoner_too_through_the_packet:972",
-    "def test_t5_13_judgements_and_outcomes_are_logged_for_review_and_the_report_counts_and_fits_nothing:983",
-    "def test_new_owner_facing_text_speaks_as_we_never_as_you_and_passes_the_vocabulary_rules:1005",
-    "def test_the_goals_pack_holds_judgement_words_and_no_rate_prior_or_season_and_a_missing_text_is_refused:1018",
-    "def identifiers:1037",
-    "def keys_of:1059",
-    "def test_no_funnel_or_regression_module_exists_in_the_goal_code_or_the_goal_data:1067",
-    "def trial_payload:1089",
-    "def test_the_trial_turn_returns_the_goal_outputs_beside_the_puzzle_additively:1093",
-    "def test_the_trial_turn_asks_the_narrowing_question_through_the_flat_next_question_when_no_confirmation_is_due:1105",
-    "def test_the_induct_tab_and_a_turn_with_no_tab_return_the_puzzle_alone_and_record_the_outcome:1113",
-    "def test_the_adapter_guard_accepts_the_goal_outputs_and_refuses_a_locked_goal_or_a_forged_state:1122"
+    "def test_the_profile_waits_for_the_induction_the_goals_and_a_yes:705",
+    "def test_t5_12_the_preview_is_a_preview_never_published_with_no_unit_used_and_claims_checked:713",
+    "def test_t5_12_a_draft_that_fails_the_claims_check_is_never_shown:728",
+    "def test_an_owner_edit_to_a_preview_is_a_learning_signal_that_changes_the_next_draft:737",
+    "def test_the_lessons_are_deterministic_bounded_and_never_touch_a_claim:755",
+    "def test_t5_08_no_number_about_how_likely_a_goal_is_reaches_a_client_and_the_words_pass_the_vocabulary_rules:774",
+    "def test_t9_09_every_built_declaration_matches_the_closed_schema_and_its_fallback_is_plain_text:795",
+    "def test_t9_09_an_undeclared_kind_an_action_a_lock_markup_or_a_number_for_likelihood_is_refused:806",
+    "def test_the_goal_without_a_page_or_a_count_gives_a_fit_in_words_asks_the_one_question_once_and_never_stops:844",
+    "def test_a_count_with_no_page_asks_for_the_page_first_then_the_count_and_the_judgement_still_reads_the_count:863",
+    "def test_observed_inputs_and_competitors_join_the_evidence_with_their_source_rule_and_an_unknown_source_is_live_only:871",
+    "def test_the_induct_tab_runs_no_goal_flow:892",
+    "def test_a_model_judgement_passes_through_the_same_guards_and_a_failed_one_falls_back_to_the_rule_judgement:912",
+    "def test_an_injected_reasoner_object_and_a_second_check_are_used_by_the_flow:929",
+    "def test_pointing_at_an_assumption_and_correcting_it_is_learned_and_read_by_the_next_judgement:944",
+    "def test_a_correction_with_a_promise_a_percentage_or_an_instruction_is_not_used_and_a_confirmation_is_not_a_correction:961",
+    "def test_the_correction_replaces_the_assumption_for_a_model_reasoner_too_through_the_packet:973",
+    "def test_t5_13_judgements_and_outcomes_are_logged_for_review_and_the_report_counts_and_fits_nothing:984",
+    "def test_new_owner_facing_text_speaks_as_we_never_as_you_and_passes_the_vocabulary_rules:1006",
+    "def test_the_goals_pack_holds_judgement_words_and_no_rate_prior_or_season_and_a_missing_text_is_refused:1019",
+    "def identifiers:1038",
+    "def keys_of:1060",
+    "def test_no_funnel_or_regression_module_exists_in_the_goal_code_or_the_goal_data:1068",
+    "def trial_payload:1090",
+    "def test_the_trial_turn_returns_the_goal_outputs_beside_the_puzzle_additively:1094",
+    "def test_the_trial_turn_asks_the_narrowing_question_through_the_flat_next_question_when_no_confirmation_is_due:1106",
+    "def test_the_induct_tab_and_a_turn_with_no_tab_return_the_puzzle_alone_and_record_the_outcome:1114",
+    "def test_the_adapter_guard_accepts_the_goal_outputs_and_refuses_a_locked_goal_or_a_forged_state:1123"
    ]
   },
   {
@@ -6880,6 +6903,21 @@
     "def test_a_draft_that_says_it_was_applied_or_is_not_a_plan_does_not_validate:30",
     "def test_a_lifecycle_message_is_never_automatic_and_needs_the_owner_batch_approval:45",
     "def test_the_payload_must_cite_the_business_own_evidence_or_facts:52"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc236_competency_cases.py",
+   "sha": "43ce30fa0a093d38",
+   "lines": 73,
+   "symbols": [
+    "def _ids:19",
+    "def test_every_required_competency_and_language_is_covered:23",
+    "def test_every_criterion_is_classified_and_every_case_has_a_failing_example:28",
+    "def test_a_good_synthetic_output_meets_every_acceptance_criterion:37",
+    "def test_a_bad_synthetic_output_fails_exactly_the_declared_criteria_and_is_classified:43",
+    "def test_diagnosis_and_priorities_precede_the_package_fit_statement:50",
+    "def test_the_whatsapp_wording_comparison_and_real_model_assessment_stay_separate_pending_items:58",
+    "def test_the_one_expression_stage_returns_a_work_product_exactly_as_written:67"
    ]
   },
   {
@@ -7067,6 +7105,19 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/competency_runner.py",
+   "sha": "44c6fe93171b5384",
+   "lines": 93,
+   "symbols": [
+    "class CaseResult:25",
+    "def load_cases:45",
+    "def _first_index:49",
+    "def _language_ok:54",
+    "def criterion_holds:67",
+    "def score:89"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/conftest.py",
    "sha": "9e1de56f6540fd7d",
    "lines": 24
@@ -7075,6 +7126,11 @@
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
    "sha": "eb18427089777f60",
    "lines": 169
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/competency/wc236-competency-cases.json",
+   "sha": "356cb470640ea4e0",
+   "lines": 267
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
@@ -8834,8 +8890,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/test_wc220_goals.py",
-   "sha": "44e5ba6ba7c8b77c",
-   "lines": 1142,
+   "sha": "d0ed7c602efb64a1",
+   "lines": 1143,
    "symbols": [
     "def placed:65",
     "def component:73",
@@ -8887,34 +8943,34 @@
     "def journey:658",
     "def test_t5_11_goals_carry_a_fit_in_words_with_reasons_assumptions_and_steps_and_the_package_fit_is_words_only:665",
     "def test_the_profile_shows_four_dimensions_as_ranges_in_words_with_counts_and_the_leak:691",
-    "def test_the_profile_waits_for_the_induction_the_goals_and_a_yes:704",
-    "def test_t5_12_the_preview_is_a_preview_never_published_with_no_unit_used_and_claims_checked:712",
-    "def test_t5_12_a_draft_that_fails_the_claims_check_is_never_shown:727",
-    "def test_an_owner_edit_to_a_preview_is_a_learning_signal_that_changes_the_next_draft:736",
-    "def test_the_lessons_are_deterministic_bounded_and_never_touch_a_claim:754",
-    "def test_t5_08_no_number_about_how_likely_a_goal_is_reaches_a_client_and_the_words_pass_the_vocabulary_rules:773",
-    "def test_t9_09_every_built_declaration_matches_the_closed_schema_and_its_fallback_is_plain_text:794",
-    "def test_t9_09_an_undeclared_kind_an_action_a_lock_markup_or_a_number_for_likelihood_is_refused:805",
-    "def test_the_goal_without_a_page_or_a_count_gives_a_fit_in_words_asks_the_one_question_once_and_never_stops:843",
-    "def test_a_count_with_no_page_asks_for_the_page_first_then_the_count_and_the_judgement_still_reads_the_count:862",
-    "def test_observed_inputs_and_competitors_join_the_evidence_with_their_source_rule_and_an_unknown_source_is_live_only:870",
-    "def test_the_induct_tab_runs_no_goal_flow:891",
-    "def test_a_model_judgement_passes_through_the_same_guards_and_a_failed_one_falls_back_to_the_rule_judgement:911",
-    "def test_an_injected_reasoner_object_and_a_second_check_are_used_by_the_flow:928",
-    "def test_pointing_at_an_assumption_and_correcting_it_is_learned_and_read_by_the_next_judgement:943",
-    "def test_a_correction_with_a_promise_a_percentage_or_an_instruction_is_not_used_and_a_confirmation_is_not_a_correction:960",
-    "def test_the_correction_replaces_the_assumption_for_a_model_reasoner_too_through_the_packet:972",
-    "def test_t5_13_judgements_and_outcomes_are_logged_for_review_and_the_report_counts_and_fits_nothing:983",
-    "def test_new_owner_facing_text_speaks_as_we_never_as_you_and_passes_the_vocabulary_rules:1005",
-    "def test_the_goals_pack_holds_judgement_words_and_no_rate_prior_or_season_and_a_missing_text_is_refused:1018",
-    "def identifiers:1037",
-    "def keys_of:1059",
-    "def test_no_funnel_or_regression_module_exists_in_the_goal_code_or_the_goal_data:1067",
-    "def trial_payload:1089",
-    "def test_the_trial_turn_returns_the_goal_outputs_beside_the_puzzle_additively:1093",
-    "def test_the_trial_turn_asks_the_narrowing_question_through_the_flat_next_question_when_no_confirmation_is_due:1105",
-    "def test_the_induct_tab_and_a_turn_with_no_tab_return_the_puzzle_alone_and_record_the_outcome:1113",
-    "def test_the_adapter_guard_accepts_the_goal_outputs_and_refuses_a_locked_goal_or_a_forged_state:1122"
+    "def test_the_profile_waits_for_the_induction_the_goals_and_a_yes:705",
+    "def test_t5_12_the_preview_is_a_preview_never_published_with_no_unit_used_and_claims_checked:713",
+    "def test_t5_12_a_draft_that_fails_the_claims_check_is_never_shown:728",
+    "def test_an_owner_edit_to_a_preview_is_a_learning_signal_that_changes_the_next_draft:737",
+    "def test_the_lessons_are_deterministic_bounded_and_never_touch_a_claim:755",
+    "def test_t5_08_no_number_about_how_likely_a_goal_is_reaches_a_client_and_the_words_pass_the_vocabulary_rules:774",
+    "def test_t9_09_every_built_declaration_matches_the_closed_schema_and_its_fallback_is_plain_text:795",
+    "def test_t9_09_an_undeclared_kind_an_action_a_lock_markup_or_a_number_for_likelihood_is_refused:806",
+    "def test_the_goal_without_a_page_or_a_count_gives_a_fit_in_words_asks_the_one_question_once_and_never_stops:844",
+    "def test_a_count_with_no_page_asks_for_the_page_first_then_the_count_and_the_judgement_still_reads_the_count:863",
+    "def test_observed_inputs_and_competitors_join_the_evidence_with_their_source_rule_and_an_unknown_source_is_live_only:871",
+    "def test_the_induct_tab_runs_no_goal_flow:892",
+    "def test_a_model_judgement_passes_through_the_same_guards_and_a_failed_one_falls_back_to_the_rule_judgement:912",
+    "def test_an_injected_reasoner_object_and_a_second_check_are_used_by_the_flow:929",
+    "def test_pointing_at_an_assumption_and_correcting_it_is_learned_and_read_by_the_next_judgement:944",
+    "def test_a_correction_with_a_promise_a_percentage_or_an_instruction_is_not_used_and_a_confirmation_is_not_a_correction:961",
+    "def test_the_correction_replaces_the_assumption_for_a_model_reasoner_too_through_the_packet:973",
+    "def test_t5_13_judgements_and_outcomes_are_logged_for_review_and_the_report_counts_and_fits_nothing:984",
+    "def test_new_owner_facing_text_speaks_as_we_never_as_you_and_passes_the_vocabulary_rules:1006",
+    "def test_the_goals_pack_holds_judgement_words_and_no_rate_prior_or_season_and_a_missing_text_is_refused:1019",
+    "def identifiers:1038",
+    "def keys_of:1060",
+    "def test_no_funnel_or_regression_module_exists_in_the_goal_code_or_the_goal_data:1068",
+    "def trial_payload:1090",
+    "def test_the_trial_turn_returns_the_goal_outputs_beside_the_puzzle_additively:1094",
+    "def test_the_trial_turn_asks_the_narrowing_question_through_the_flat_next_question_when_no_confirmation_is_due:1106",
+    "def test_the_induct_tab_and_a_turn_with_no_tab_return_the_puzzle_alone_and_record_the_outcome:1114",
+    "def test_the_adapter_guard_accepts_the_goal_outputs_and_refuses_a_locked_goal_or_a_forged_state:1123"
    ]
   },
   {
@@ -9570,6 +9626,21 @@
     "def test_a_draft_that_says_it_was_applied_or_is_not_a_plan_does_not_validate:30",
     "def test_a_lifecycle_message_is_never_automatic_and_needs_the_owner_batch_approval:45",
     "def test_the_payload_must_cite_the_business_own_evidence_or_facts:52"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc236_competency_cases.py",
+   "sha": "43ce30fa0a093d38",
+   "lines": 73,
+   "symbols": [
+    "def _ids:19",
+    "def test_every_required_competency_and_language_is_covered:23",
+    "def test_every_criterion_is_classified_and_every_case_has_a_failing_example:28",
+    "def test_a_good_synthetic_output_meets_every_acceptance_criterion:37",
+    "def test_a_bad_synthetic_output_fails_exactly_the_declared_criteria_and_is_classified:43",
+    "def test_diagnosis_and_priorities_precede_the_package_fit_statement:50",
+    "def test_the_whatsapp_wording_comparison_and_real_model_assessment_stay_separate_pending_items:58",
+    "def test_the_one_expression_stage_returns_a_work_product_exactly_as_written:67"
    ]
   },
   {

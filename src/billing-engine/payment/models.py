@@ -148,6 +148,7 @@ class PaidActivationRequest:
     payment_reference: str
     payment_evidence_id: UUID
     correlation_id: UUID
+    from_trial_id: UUID | None = None
 
 
 @dataclass(frozen=True)

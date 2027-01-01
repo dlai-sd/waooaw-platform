@@ -55,6 +55,26 @@ public interface ITrialPlannerStore
         string dayKey,
         CancellationToken ct
     );
+
+    /// <summary>
+    /// WC236-R020: takes the relationship's turn lease for <paramref name="holder"/> (an execution): granted when it is free, expired, or already this
+    /// holder's (a retry or a restart of the same execution), refused while another execution holds it. One atomic statement; no schema of its own.
+    /// </summary>
+    Task<bool> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        CancellationToken ct
+    ) => throw new NotSupportedException();
+
+    /// <summary>Gives the lease up, and only if <paramref name="holder"/> still holds it.</summary>
+    Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        CancellationToken ct
+    ) => throw new NotSupportedException();
 }
 
 public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialPlannerStore
@@ -218,6 +238,75 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
 
     private static JsonElement? Parse(string? text) =>
         text is null ? null : JsonDocument.Parse(text).RootElement.Clone();
+
+    // WC236-R020: the lease lives in the planner's own state table under one key; a conditional upsert is the atomic claim (no new table, no schema change).
+    private const string LeaseKey = "turn_lease";
+
+    public async Task<bool> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using var claim = new NpgsqlCommand(
+                "INSERT INTO business.trial_planner_state AS s (tenant_id, relationship_id, key, value_json) "
+                    + "VALUES (@t,@r,@k, jsonb_build_object('holder', @h::text, 'expiresAt', (now() + make_interval(secs => @s))::text)) "
+                    + "ON CONFLICT (tenant_id, relationship_id, key) DO UPDATE SET value_json = EXCLUDED.value_json, updated_at = now() "
+                    + "WHERE s.value_json->>'holder' = @h OR (s.value_json->>'expiresAt')::timestamptz < now()",
+                connection,
+                transaction
+            );
+            claim.Parameters.AddWithValue("t", tenantId);
+            claim.Parameters.AddWithValue("r", relationshipId);
+            claim.Parameters.AddWithValue("k", LeaseKey);
+            claim.Parameters.AddWithValue("h", holder);
+            claim.Parameters.AddWithValue("s", lifetime.TotalSeconds);
+            var granted = await claim.ExecuteNonQueryAsync(ct) > 0;
+            await transaction.CommitAsync(ct);
+            return granted;
+        }
+    }
+
+    public async Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        CancellationToken ct
+    )
+    {
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
+        await using (connection)
+        await using (transaction)
+        {
+            await using var release = new NpgsqlCommand(
+                "DELETE FROM business.trial_planner_state WHERE tenant_id = @t AND relationship_id = @r AND key = @k AND value_json->>'holder' = @h",
+                connection,
+                transaction
+            );
+            release.Parameters.AddWithValue("t", tenantId);
+            release.Parameters.AddWithValue("r", relationshipId);
+            release.Parameters.AddWithValue("k", LeaseKey);
+            release.Parameters.AddWithValue("h", holder);
+            await release.ExecuteNonQueryAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+    }
 }
 
 /// <summary>A store that lives in memory, for tests of the service and the controller.</summary>
@@ -228,6 +317,44 @@ public sealed class InMemoryTrialPlannerStore : ITrialPlannerStore
         (Guid, Guid, int),
         (string Day, bool Large, JsonElement Record)
     > _turns = new();
+    private readonly object _leaseGate = new();
+    private readonly Dictionary<Guid, (string Holder, DateTimeOffset Expires)> _leases = new();
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    public Task<bool> AcquireLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        TimeSpan lifetime,
+        CancellationToken ct
+    )
+    {
+        lock (_leaseGate)
+        {
+            var now = Clock.GetUtcNow();
+            if (
+                _leases.TryGetValue(relationshipId, out var current)
+                && current.Holder != holder
+                && current.Expires > now
+            )
+                return Task.FromResult(false);
+            _leases[relationshipId] = (holder, now + lifetime);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task ReleaseLeaseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string holder,
+        CancellationToken ct
+    )
+    {
+        lock (_leaseGate)
+            if (_leases.TryGetValue(relationshipId, out var current) && current.Holder == holder)
+                _leases.Remove(relationshipId);
+        return Task.CompletedTask;
+    }
 
     public Task<JsonElement?> GetFactAsync(
         Guid tenantId,

@@ -1,7 +1,7 @@
-// Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
-// WC-236 diagnostic batch 1 (Constitutional Engine): emergency stop with and without a Temporal client. CHARACTERISATION tests.
-// Each test asserts the ACTUAL behaviour of the UNCHANGED service and records the PREDICTION (reference architecture section 8 and 12.5) and
-// the INVARIANT it relates to. Select with: dotnet test --filter "FullyQualifiedName~Wc236Diag".
+// Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | WC236-R019 | converted to desired-behaviour assertions
+// WC-236 R019 (Constitutional Engine): emergency stop with and without a Temporal client. Converted from the diagnostic batch 1 characterisation
+// tests: with no client and work in flight the stop is reported PENDING (never complete) while the evidence and the database fence are written
+// regardless; with nothing in flight it completes. Select with: dotnet test --filter "FullyQualifiedName~Wc236Diag".
 // Level: the real ConstitutionalEngineService.TriggerEmergencyStop over EF InMemory stores (the CE test project has no PostgreSQL package; the
 // relational dispatch-stop insert is exercised against real PostgreSQL in the Business Platform twin Wc236DiagStopReleasePostgresTests).
 using FluentAssertions;
@@ -98,12 +98,11 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
         new FakeServerCallContext(new Metadata { { "x-tenant-id", Guid.NewGuid().ToString() } });
 
     [Fact]
-    public async Task S1_WithNoTemporalClientEveryInFlightSessionIsReportedPendingAndTheEvidenceIsStillWritten()
+    public async Task R019_WithNoTemporalClientEveryInFlightSessionIsReportedPendingAndTheEvidenceIsStillWritten()
     {
-        // PREDICTION: with ITemporalClient null and in-flight sessions, CE returns a response whose PendingSessions equals all sessions
-        // (so BP's gateway turns it into RpcException Unavailable and the relationship cannot reach StoppedEmergency).
-        // INVARIANT: missing interruption capability is not a successful stop; evidence-first (C-023) holds regardless.
-        // ACTUAL: CONFIRMED. The evidence row is persisted with TemporalSignalledAt null; the call itself does NOT throw.
+        // DESIRED: with ITemporalClient null and in-flight sessions, CE returns a response whose PendingSessions equals all sessions, so BP's gateway
+        // reports the stop pending (never complete); the evidence (and the database fence) are written regardless, so the missing client never
+        // blocks the fence. The call itself does not throw and TemporalSignalledAt stays null.
         var sessions = new[] { Guid.NewGuid(), Guid.NewGuid() };
         var service = Service(out var stops, temporal: null);
         var response = await service.TriggerEmergencyStop(Request(sessions), Context());
@@ -118,11 +117,11 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
     }
 
     [Fact]
-    public async Task S1_WithNoTemporalClientAndNoInFlightExecutionsTheStopReportsNoPendingSessionsSoItCanComplete()
+    public async Task R019_WithNoTemporalClientAndNoInFlightExecutionsTheStopReportsNoPendingSessionsSoItCanComplete()
     {
-        // PREDICTION (refinement of section 12.5): the 'pending' outcome needs in-flight executions; with none, the null client is not visible.
-        // ACTUAL: CONFIRMED. PendingSessions is empty, so BP may confirm the stop: the deployed no-client CE completes a stop only when
-        // there is nothing in flight. INVARIANT: none violated, but it shows the no-client defect is invisible until an execution exists.
+        // DESIRED: with no in-flight execution there is nothing to interrupt, so PendingSessions is empty and the stop can complete.
+        // A first call pays JIT and EF model-building cost, which the 100 ms budget is not about; a separate service warms the path.
+        await Service(out _, temporal: null).TriggerEmergencyStop(Request(), Context());
         var service = Service(out _, temporal: null);
         var response = await service.TriggerEmergencyStop(Request(), Context());
         response.PendingSessions.Should().BeEmpty();
@@ -130,7 +129,7 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
     }
 
     [Fact]
-    public async Task S1_WithAWorkingTemporalStubEverySessionIsSignalledAndNoneIsPending()
+    public async Task R019_WithAWorkingTemporalStubEverySessionIsSignalledAndNoneIsPending()
     {
         // PREDICTION: with a working client, all sessions are signalled, none pending, TemporalSignalledAt set (BP can then reach StoppedEmergency).
         // ACTUAL: CONFIRMED. NOTE the signal target is a workflow id equal to the execution/session id; whether a conversation workflow with that
@@ -153,7 +152,7 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
     }
 
     [Fact]
-    public async Task S1_ATemporalSignalFailureKeepsThatSessionPendingWhileANotFoundWorkflowIsNotPending()
+    public async Task R019_ATemporalSignalFailureKeepsThatSessionPendingWhileANotFoundWorkflowIsNotPending()
     {
         // PREDICTION: a generic signal failure is pending; a NotFound workflow is treated as 'no active workflow' and is NOT pending.
         // ACTUAL: CONFIRMED. INVARIANT: a session whose workflow is NotFound (for instance an in-flight HTTP call to AIR with no workflow under that id)
@@ -185,10 +184,10 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
     }
 
     [Fact]
-    public void S1_TheConstitutionalEngineProgramRegistersNoTemporalClient()
+    public void R019_TheConstitutionalEngineProgramRegistersNoTemporalClientSoPendingIsTheTruthfulAnswerForInFlightWork()
     {
-        // PREDICTION: CE's Program.cs registers no ITemporalClient (and no Temporal setting is bound), so the deployed client is null.
-        // ACTUAL: CONFIRMED by source inspection (a static test: Program.cs never mentions Temporal). The deployed configuration is not exercised.
+        // DESIRED (until a Temporal client is deployed and evidenced): CE's Program.cs registers no ITemporalClient, so the deployed client is null and
+        // the stop reports in-flight sessions PENDING instead of claiming interruption it cannot perform.
         var program = File.ReadAllText(Locate("src/constitutional-engine/Program.cs"));
         program.Should().NotContainEquivalentOf("temporal");
     }

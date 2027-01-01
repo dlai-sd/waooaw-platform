@@ -137,17 +137,80 @@ public sealed class TrialAdvisoryMandateTests
     }
 
     [Fact]
-    public async Task AHireRelationshipNeverReceivesTheAdvisoryProfile()
+    public async Task R003_AHireWithoutAVerifiedGoalReceivesTheAdviceOnlyProfileForTheProfilingSkillOnly()
     {
         using var fixture = await TrialConversationFixture.CreateAsync(
+            new TrialConversationOptions
+            {
+                State = EmploymentRelationshipState.Active,
+                TrialStatus = "CONVERTED",
+            }
+        );
+
+        var mandate = await Resolve(fixture, Guid.NewGuid(), Guid.NewGuid(), "CUSTOMER_PROFILING");
+
+        Assert.Equal("LIVE", mandate.EngagementMode);
+        Assert.Equal("ACTIVE", mandate.RelationshipLifecycle);
+        Assert.Equal(new[] { "PRESENT_PROFILE_PROPOSAL" }, mandate.PermittedActions);
+        Assert.Contains("CONSEQUENTIAL_EXECUTION", mandate.Exclusions);
+        Assert.Null(mandate.ConversationOperation);
+        Assert.Equal(
+            OperationalMandateResolver.HireAdvisoryProfileDigest,
+            mandate.CustomerContractDigest
+        );
+        Assert.StartsWith(
+            OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+            mandate.BudgetAllowanceRef,
+            StringComparison.Ordinal
+        );
+        Assert.StartsWith(
+            "hire-advisory:",
+            Assert.Single(mandate.ApprovalRefs),
+            StringComparison.Ordinal
+        );
+
+        // Skill identity alone is not the gate: any other skill still needs its accepted contract and verified goal.
+        var other = await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+            Resolve(
+                fixture,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                TrialConversationFixture.MarketResearch
+            )
+        );
+        // A hire with no accepted contract is refused at the first governed prerequisite (the contract); either way the refusal stands.
+        Assert.Contains(
+            other.Reason,
+            new[]
+            {
+                ConversationRefusalReason.ContractMissing,
+                ConversationRefusalReason.NoAcceptedSkill,
+            }
+        );
+    }
+
+    [Fact]
+    public async Task R003_AHireThatStillHoldsAnOpenTrialBindingOrIsStoppedGetsNoAdvisoryProfile()
+    {
+        using var open = await TrialConversationFixture.CreateAsync(
             new TrialConversationOptions { State = EmploymentRelationshipState.Active }
         );
-
         await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
-            Resolve(fixture, Guid.NewGuid(), Guid.NewGuid(), "CUSTOMER_PROFILING")
+            Resolve(open, Guid.NewGuid(), Guid.NewGuid(), "CUSTOMER_PROFILING")
+        );
+        using var stopped = await TrialConversationFixture.CreateAsync(
+            new TrialConversationOptions
+            {
+                State = EmploymentRelationshipState.Active,
+                TrialStatus = "CONVERTED",
+                Stopped = true,
+            }
+        );
+        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+            Resolve(stopped, Guid.NewGuid(), Guid.NewGuid(), "CUSTOMER_PROFILING")
         );
 
-        await using var db = fixture.Factory.CreateDbContext();
+        await using var db = open.Factory.CreateDbContext();
         Assert.Empty(await db.OperationalMandateSnapshots.ToListAsync());
     }
 

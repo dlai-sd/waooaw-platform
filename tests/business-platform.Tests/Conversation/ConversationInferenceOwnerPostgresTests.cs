@@ -1958,6 +1958,8 @@ public sealed class ConversationInferenceOwnerPostgresTests
                 CREATE TABLE identity.memberships (membership_id uuid, account_id uuid, tenant_id uuid, roles text[], status text);
                 CREATE TABLE business.organisations (tenant_id uuid, identity_managed bool, identity_status text);
                 CREATE TABLE constitutional.employment_dispatch_stops (tenant_id uuid, relationship_ref text);
+                CREATE TABLE business.employment_effective_stop_states (tenant_id uuid, relationship_ref text, state_version bigint, effective_state text);
+                GRANT SELECT ON business.employment_effective_stop_states TO PUBLIC;
                 CREATE FUNCTION ai_runtime.lock_employment_dispatch(uuid, text) RETURNS void LANGUAGE plpgsql AS $$
                 BEGIN PERFORM pg_advisory_xact_lock(hashtextextended('wc134-dispatch:' || $1::text || ':' || $2, 0)); END $$;
                 CREATE FUNCTION ai_runtime.employment_dispatch_relationship_key(text) RETURNS text LANGUAGE sql AS $$ SELECT $1 $$;

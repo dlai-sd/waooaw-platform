@@ -89,6 +89,12 @@ class TrialPassSource:
         self._call, self._turn_for, self._switches, self._environ, self._layer = call, turn_for, switches, environ, layer
         # The label the generation carries: the planner's own or the reader's, so a read and a plan are told apart in the evidence.
         self._operation = operation
+        self._last = threading.local()
+
+    @property
+    def last_refusal(self) -> BaseException | str | None:
+        """WC236-R020: why the last grant_for on this thread gave no grant (an error, or Business Platform's own refusal word); None when it gave one."""
+        return getattr(self._last, "why", None)
 
     def enabled(self) -> bool:
         return switch_is_on(self._switches, SWITCH, self._environ)
@@ -97,11 +103,14 @@ class TrialPassSource:
         self, relationship_id: str, turn_id: str, step_index: int, repairs: int, reservation_id: str, reserved_paise: int
     ) -> PassGrant | None:
         """The grant for one model call, or None (no switch, no bound turn, no reservation, or Business Platform said no): the planner then falls back."""
+        self._last.why = None
         if not self.enabled() or not reservation_id or reserved_paise <= 0:
+            self._last.why = "DISABLED" if not self.enabled() else "NO_RESERVATION"
             return None
         try:
             turn = self._turn_for(relationship_id)
             if not turn.mandate_id or not turn.mandate_digest:
+                self._last.why = "NOT_BOUND_MANDATE"
                 return None
             step = max(1, min(MAXIMUM_STEP, step_index + 1))
             tool_request_id = f"tr_planner{max(0, min(repairs, 9))}"
@@ -120,11 +129,16 @@ class TrialPassSource:
                 "reservedPaise": int(reserved_paise),
                 "layer": self._layer,
             }
+            if getattr(turn, "engagement", "") == "HIRE":
+                # WC236-R002: a hire's profiling turn asks for the hire kind, proven on the setup grant (the trial's body is unchanged).
+                body["engagementKind"] = "HIRE_PROFILING"
             answer = self._call(relationship_id, body)
-        except Exception:
+        except Exception as error:
+            self._last.why = error
             return None
         mandate = answer.get("mandate")
         if answer.get("status") != MINTED or not isinstance(mandate, Mapping):
+            self._last.why = str(answer.get("code") or answer.get("status") or "NOT_MINTED")
             return None
         try:
             ceiling = int(answer["ceilingPaise"])
@@ -223,6 +237,19 @@ class TrialPassGeneration:
                 # key does belong to an earlier execution, so the planner keeps the hold instead of releasing it. Every other 409, and
                 # every other failure, stays an unknown outcome and settles at the reserve.
                 return {"state": "REFUSED", "reason": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"}
+        if getattr(response, "status_code", 500) == 423:
+            try:
+                stopped = response.json()
+            except (ValueError, AttributeError):
+                stopped = None
+            if (
+                isinstance(stopped, dict)
+                and stopped.get("code") == "GENERATION_STOPPED"
+                and stopped.get("executionOccurred") is False
+            ):
+                # A stop that landed before any dispatch is evidence that no execution occurred: nothing was spent, so the hold goes back at zero.
+                # A stop after the provider started (or an answer that does not say) stays an unknown outcome, reconciled by the reservation identity.
+                return {"state": "REFUSED", "reason": "GENERATION_STOPPED_BEFORE_DISPATCH"}
         if getattr(response, "status_code", 500) != 200:
             return {"state": "UNRESOLVED", "reason": "POLICY_OR_DEPENDENCY_UNAVAILABLE"}
         answer = response.json()

@@ -168,7 +168,14 @@ public sealed class RelationshipEmergencyStopService(
                 );
             }
         }
-        if (latch.StoppedByParticipantId != participantId)
+        var rearmed = false;
+        if (latch.State == "EVIDENCE_CONFIRMED" && conversations.Database.IsRelational())
+        {
+            rearmed = await RearmLatchAfterReleaseAsync(conversations, latch, cancellationToken);
+            if (rearmed)
+                await conversations.Entry(latch).ReloadAsync(cancellationToken);
+        }
+        if (!rearmed && latch.StoppedByParticipantId != participantId)
             throw new ConstitutionalActionDeniedException(
                 "Emergency Stop reconciliation requires the original participant."
             );
@@ -315,6 +322,62 @@ public sealed class RelationshipEmergencyStopService(
             latch.EvidenceId!.Value,
             cancellationToken
         );
+    }
+
+    // The latch is insert-only per relationship, so a second emergency after a release re-arms the same row (state, evidence reference and confirmation are
+    // the columns the runtime login may update) and appends a new STOPPED effective version before anything else, so the fence is closed first. Returns
+    // false when the latest effective state is not RELEASED (an ordinary reconciliation or replay).
+    private async Task<bool> RearmLatchAfterReleaseAsync(
+        ConversationStoreDbContext conversations,
+        RelationshipEmergencyStopLatch latch,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var transaction = await conversations.Database.BeginTransactionAsync(
+            cancellationToken
+        );
+        await conversations.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT set_config('app.current_tenant_id', {latch.TenantId.ToString("D")}, true)",
+            cancellationToken
+        );
+        await conversations.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT ai_runtime.lock_employment_dispatch({latch.TenantId}, {latch.RelationshipId.ToString("D")})",
+            cancellationToken
+        );
+        if (
+            !await EmploymentEffectiveStopState.IsReleasedAsync(
+                conversations.Database,
+                latch.TenantId,
+                latch.RelationshipId,
+                cancellationToken
+            )
+        )
+            return false;
+        var updated = await conversations
+            .EmergencyStopLatches.Where(value =>
+                value.LatchId == latch.LatchId && value.State == "EVIDENCE_CONFIRMED"
+            )
+            .ExecuteUpdateAsync(
+                updates =>
+                    updates
+                        .SetProperty(value => value.State, "LATCHED")
+                        .SetProperty(value => value.EvidenceId, (Guid?)null)
+                        .SetProperty(value => value.EvidenceConfirmedAt, (DateTimeOffset?)null),
+                cancellationToken
+            );
+        if (updated != 1)
+            return false;
+        await EmploymentEffectiveStopState.RecordAsync(
+            conversations.Database,
+            latch.TenantId,
+            latch.RelationshipId,
+            EmploymentEffectiveStopState.Stopped,
+            $"{latch.LatchId:D}:rearm:{Guid.NewGuid():N}",
+            null,
+            cancellationToken
+        );
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
     private async Task RecordPendingEvidenceSignalAsync(

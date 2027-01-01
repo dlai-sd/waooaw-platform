@@ -81,6 +81,7 @@ class FakeBusinessPlatform:
         self.facts: dict[tuple[str, str], Any] = {}
         self.turns: dict[tuple[str, str, int], tuple[str, bool, dict[str, Any]]] = {}
         self.held: set[str] = set()
+        self.stopped = False
         self.unread_nudges: dict[str, int] = {}
         self.ledger_rows: list[dict[str, Any]] = []
         self.calls: list[tuple[str, dict[str, Any], str | None]] = []
@@ -139,6 +140,8 @@ class FakeBusinessPlatform:
             }
         if op == "SKILL_HELD":
             return {"held": any(skill in self.held for skill in payload["skills"])}
+        if op == "STOP_STATE":
+            return {"stopped": self.stopped}
         raise AssertionError(op)
 
 
@@ -384,15 +387,26 @@ def test_the_stop_port_reads_the_mandate_the_adapter_barrier_the_signed_kill_swi
     stack.scope.bind(mandate(relationship_lifecycle="ACTIVE"), "exec-3")
     assert port.emergency_stop(RELATIONSHIP) is True
     stack.scope.bind(mandate(), "exec-4")
+    stack.platform.stopped = True  # a stop made through Business Platform after the turn began is read live
     assert (
         BpStopPort(
             stack.client,
             stack.scope,
             stack.switches,
             {},
-            gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: True),
+            gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: False),
         ).emergency_stop(RELATIONSHIP)
         is True
+    )
+    stack.platform.stopped = False
+    released = []
+    barrier = SimpleNamespace(
+        is_relationship_stopped=lambda tenant, rel: True, release_relationship=lambda tenant, rel: released.append(rel)
+    )
+    # A barrier that outlived a release is removed and the current effective state decides.
+    assert (
+        BpStopPort(stack.client, stack.scope, stack.switches, {}, gateway=barrier).emergency_stop(RELATIONSHIP) is False
+        and released == [RELATIONSHIP]
     )
     assert BpStopPort(stack.client, stack.scope, RuntimeSwitches(), {}).planner_enabled() is False
 

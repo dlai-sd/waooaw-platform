@@ -32,6 +32,10 @@ public sealed class ConversationRuntimeProjectionPostgresTests
             CREATE TABLE constitutional.employment_dispatch_stops (
                 tenant_id uuid NOT NULL, relationship_ref text NOT NULL
             );
+            CREATE TABLE business.employment_effective_stop_states (
+                tenant_id uuid NOT NULL, relationship_ref text NOT NULL, state_version bigint NOT NULL, effective_state text NOT NULL
+            );
+            GRANT SELECT ON business.employment_effective_stop_states TO PUBLIC;
             CREATE FUNCTION ai_runtime.lock_employment_dispatch(uuid, text)
                 RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
             CREATE FUNCTION ai_runtime.employment_dispatch_relationship_key(text)

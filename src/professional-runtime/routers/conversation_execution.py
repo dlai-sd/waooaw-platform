@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import hashlib
 import hmac
 import json
@@ -68,11 +69,39 @@ from trial_induction import (
     declared_offer_connection,
     declared_outputs,
     declared_piece_states,
+    profiling_engagement,
     render_reply,
     understanding_counts,
 )
 
 router = APIRouter(prefix="/api/v1/internal/conversations", tags=["Conversation Execution"])
+
+
+class _RelationshipTurns:
+    """WC236-R020: one relationship's profiling turns run one at a time, in arrival order (the lock is fair), so a later message never re-binds the
+    turn an earlier message is still running and starts from what the earlier one stored. A replay of the same execution is idempotent through the
+    planner's stored steps (TURN_GET) and the one turn record (TURN_APPEND), which is what makes a retry or a restart safe across workers."""
+
+    def __init__(self) -> None:
+        self._locks: dict[str, tuple[asyncio.Lock, int]] = {}
+
+    @contextlib.asynccontextmanager
+    async def turn(self, relationship_id: str) -> Any:
+        lock, users = self._locks.get(relationship_id) or (asyncio.Lock(), 0)
+        queued = lock.locked()
+        self._locks[relationship_id] = (lock, users + 1)
+        try:
+            async with lock:
+                yield queued
+        finally:
+            lock_now, users_now = self._locks[relationship_id]
+            if users_now <= 1:
+                del self._locks[relationship_id]
+            else:
+                self._locks[relationship_id] = (lock_now, users_now - 1)
+
+
+_TURNS = _RelationshipTurns()
 
 
 def _ai_native_trial_ui_enabled(request: Request) -> bool:
@@ -607,6 +636,55 @@ async def _dispatch_trial_induction(
     correlation_id: uuid.UUID,
     ai_native_trial_ui: bool = False,
     planner_hook: Any | None = None,
+    engagement: str = "TRIAL",
+) -> None:
+    """WC236-R020: the profiling turn, one at a time per relationship: in this process by the fair lock, and across workers and restarts by the durable
+    turn lease (BP planner state, held by this execution). A turn that cannot get the lease in time is retried, never run beside the other one."""
+    relationship_id = str(body.operational_mandate.relationship_id)
+    hook = planner_hook if ai_native_trial_ui else None
+    async with _TURNS.turn(relationship_id) as queued:
+        leased = "UNLEASED"
+        if hook is not None and hasattr(hook, "begin_turn"):
+            try:
+                leased = await run_in_threadpool(hook.begin_turn, relationship_id, body.operational_mandate, str(execution_id))
+            except Exception:
+                logger.warning("The turn lease step failed: the turn runs without it", exc_info=True)
+            if leased == "BUSY":
+                raise RuntimeError("TURN_ORDERING_BUSY: an earlier turn of this relationship has not finished")
+        try:
+            await _run_profiling_turn(
+                client,
+                handle,
+                body,
+                context,
+                key,
+                execution_id,
+                correlation_id,
+                ai_native_trial_ui,
+                planner_hook,
+                engagement,
+                queued or leased == "WAITED",
+            )
+        finally:
+            if leased in ("GRANTED", "WAITED"):
+                try:
+                    await run_in_threadpool(hook.end_turn, relationship_id, str(execution_id))
+                except Exception:
+                    logger.warning("The turn lease was not released", exc_info=True)
+
+
+async def _run_profiling_turn(
+    client: AdapterTrialInductionClient,
+    handle: WorkflowHandle[Any, Any],
+    body: StartExecutionRequestV1,
+    context: BPServiceContext,
+    key: uuid.UUID,
+    execution_id: uuid.UUID,
+    correlation_id: uuid.UUID,
+    ai_native_trial_ui: bool = False,
+    planner_hook: Any | None = None,
+    engagement: str = "TRIAL",
+    queued: bool = False,
 ) -> None:
     """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action.
 
@@ -687,6 +765,16 @@ async def _dispatch_trial_induction(
             logger.info("Trial planner stopped the turn: reason=%s cancelled_chases=%s", gate.stop_reason, gate.cancelled_chases)
             return
         new_call["planner_context"] = gate.planner_context
+        if queued:
+            # WC236-R020: this message waited for an earlier one of the same relationship; what that turn left is newer than the snapshot this
+            # message was sent with, so the agent starts from it and does not ask again what was just answered.
+            try:
+                latest = await run_in_threadpool(hook.stored_piece_states, relationship_id)
+            except Exception:
+                logger.warning("The earlier turn's piece states were not read: the message's own snapshot is used", exc_info=True)
+                latest = {}
+            if latest:
+                new_call["piece_states"] = {**(new_call.get("piece_states") or {}), **latest}
         if new_call.get("active_tab") in (None, "INDUCT"):
             # WC222-R001: the model reads the owner's free text (inside the trial's allowance, under a Business Platform pass); a failed or refused
             # call sends nothing and the agent reads the words with its rules. The goal tabs have their own reader, which is not fed here.
@@ -722,8 +810,13 @@ async def _dispatch_trial_induction(
             language=body.content.language,
             **new_call,
         )
-        text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns)
+        text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns, engagement=engagement)
         if hook is not None:
+            # WC236-R022: what the planner found about the owner's sources (an address it could not read, a refused step) is said before the draft,
+            # so the composer and the owner both see it.
+            said = [line for line in ((gate.planner_context or {}).get("ownerLines") or []) if isinstance(line, str) and line not in text]
+            if said:
+                text = "\n\n".join([*said, text])
             # R011: the agent speaks first, about something it already observed. A turn the agent starts is not counted against the chat allowance.
             try:
                 first = hook.first_turn(
@@ -1002,6 +1095,7 @@ async def _dispatch_employment_proposal(
             and loop_runtime is not None
             and not reconcile_only
             and body.operational_mandate.engagement_mode != "TRIAL"
+            and profiling_engagement(body.operational_mandate) is None
             and await _dispatch_professional_loop(
                 loop_runtime, handle, body, context, idempotency_key, execution_id, reasoning_reservation
             )
@@ -1024,12 +1118,9 @@ async def _dispatch_employment_proposal(
             )
             return
         trial_induction = getattr(request.app.state, "trial_induction_client", None)
-        if (
-            operation is None
-            and trial_induction is not None
-            and body.operational_mandate.engagement_mode == "TRIAL"
-            and body.operational_mandate.relationship_lifecycle == "TRIAL_ACTIVE"
-        ):
+        # WC236-R001: the journey is chosen by the skill and the signed envelope (a Trial, or a hire's advice-only profile), not by the trial state.
+        engagement = profiling_engagement(body.operational_mandate)
+        if operation is None and trial_induction is not None and engagement is not None:
             await _dispatch_trial_induction(
                 trial_induction,
                 handle,
@@ -1040,6 +1131,7 @@ async def _dispatch_employment_proposal(
                 correlation_id,
                 ai_native_trial_ui=_ai_native_trial_ui_enabled(request),
                 planner_hook=getattr(request.app.state, "trial_planner_hook", None),
+                engagement=engagement,
             )
             return
         if operation is None:

@@ -138,7 +138,8 @@ public sealed class PaymentOwnerUnavailableException(string reason) : Exception(
 public sealed class RelationshipPaymentService(
     IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
     IRelationshipConstitutionalGateway constitutionalGateway,
-    IRelationshipPaymentGateway paymentGateway
+    IRelationshipPaymentGateway paymentGateway,
+    IPurchaseReadiness? purchaseReadiness = null
 )
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -294,6 +295,14 @@ public sealed class RelationshipPaymentService(
         if (!employer)
             throw new ConstitutionalActionDeniedException(
                 "Checkout requires an active same-tenant EMPLOYER binding."
+            );
+        // WC236-R021: what is being purchased must be deliverable before any order or capture exists.
+        if (purchaseReadiness is not null)
+            await purchaseReadiness.RequireReadyAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                cancellationToken
             );
         var acceptance =
             await db
@@ -515,6 +524,13 @@ public sealed class RelationshipPaymentService(
         if (!employer)
             throw new ConstitutionalActionDeniedException(
                 "Payment initiation requires an active same-tenant EMPLOYER binding."
+            );
+        if (purchaseReadiness is not null)
+            await purchaseReadiness.RequireReadyAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                cancellationToken
             );
         var acceptance =
             await db

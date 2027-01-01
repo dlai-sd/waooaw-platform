@@ -790,24 +790,24 @@ public sealed class OperationalMandateResolverTests(OwnerGatewayIdentityFixture 
                 EvidenceId = Guid.NewGuid(),
             }
         );
-        db.RelationshipGoals.Add(
-            new RelationshipGoal
-            {
-                TenantId = tenantId,
-                RelationshipId = relationshipId,
-                GoalId = goalId,
-                Goal = "Confirm customer profile",
-                Measure = "confirmed fields",
-                Status = "ACTIVE",
-            }
-        );
+        var goalRecord = new RelationshipGoal
+        {
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            GoalId = goalId,
+            Goal = "Confirm customer profile",
+            Measure = "confirmed fields",
+            Status = "ACCEPTED",
+            UpdatedAt = new DateTimeOffset(DateTime.UtcNow.Ticks / 10 * 10, TimeSpan.Zero),
+        };
+        db.RelationshipGoals.Add(goalRecord);
         db.RelationshipGoalDecisions.Add(
             new RelationshipGoalDecision
             {
                 TenantId = tenantId,
                 RelationshipId = relationshipId,
                 GoalId = goalId,
-                GoalVersion = "1",
+                GoalVersion = RelationshipConfigurationService.GetGoalVersion(goalRecord),
                 SkillId = "CUSTOMER_PROFILING",
                 SkillVersion = "1.0.0",
                 Measure = "confirmed fields",

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: c66507122005219bbf7c2ac58569e202f4eae0517fc764a5685718592a7fc5b7
+contract_digest: 0e02411fcb82a4ac80aed96b21c6709b559d5ff8c97eac55e05857ac58b99b02
 implementation_scope: true
 result: PLANNED
 
@@ -66,49 +66,49 @@ requirements:
     test_path_or_plan: Founder switch view tests showing effective value and source, and a live Demo read
   - <<: *defaults
     requirement_id: WC236-R010
-    source: Founder assessment 1 January 2027 (gap G1); WC-235 R004; WC-232 R004. CANDIDATE
+    source: Founder assessment 1 January 2027 (gap G1); WC-235 R004; WC-232 R004. COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: On any engagement, irrespective of goal readiness, DMA introduces itself, sets a professional agenda and begins understanding the customer's business inside the engagement's authority
-    test_path_or_plan: To be set after the integrated testing round; a live Demo journey through the customer UI only
+    test_path_or_plan: Professional Runtime and Business Platform tests that a hire without a verified goal receives the advice-only welcome, agenda and first business questions; consolidated Docker run; live Demo journey through the customer UI only (separate gate)
     dependencies: WC236-R001
   - <<: *defaults
     requirement_id: WC236-R011
-    source: Founder assessment 1 January 2027; WC-235 R011 F5 (deferred WhatsApp wording comparison). CANDIDATE
+    source: Founder assessment 1 January 2027; WC-235 R011 F5 (deferred WhatsApp wording comparison). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: Advice is contextual and skill-driven with no disguised templated response, and the deferred WhatsApp wording comparison is recorded and reconciled as its own traceable item
-    test_path_or_plan: To be set after the integrated testing round; customer-UI and WhatsApp wording comparison evidence
+    test_path_or_plan: Independent competency cases (knowledge, methodology, diagnosis, judgement, uncertainty, collaboration, qualified languages) run on synthetic output in the consolidated Docker run; WhatsApp wording comparison stays a separate evidence gate (FOUNDER_RESERVED budget)
     dependencies: WC236-R001
   - <<: *defaults
     requirement_id: WC236-R012
-    source: Founder assessment 1 January 2027 (principle P4). CANDIDATE
+    source: Founder assessment 1 January 2027 (principle P4). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: DMA identifies meaningful marketing problems and opportunities, explains its reasoning, recommends priorities and reasonable outcomes, and only then states whether the current package suffices
-    test_path_or_plan: To be set after the integrated testing round; synthetic customer assessment
+    test_path_or_plan: Competency cases with acceptance criteria asserting that diagnosis and priorities precede the package-fit statement; real-model assessment on a synthetic customer is a separate gate
     dependencies: WC236-R010
   - <<: *defaults
     requirement_id: WC236-R013
-    source: Founder assessment 1 January 2027 (principle P8). CANDIDATE
+    source: Founder assessment 1 January 2027 (principle P8). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: The actual reasoning uses the correct admitted expertise, skill version, customer context and model configuration, and the binding in force is observable
-    test_path_or_plan: To be set after the integrated testing round; activation-versus-expertise diagnosis
+    test_path_or_plan: Binding read-back test (admitted expertise, skill version, layers, model policy) plus competency cases that classify a failure as an activation defect or an expertise defect
     dependencies: WC236-R009
   - <<: *defaults
     requirement_id: WC236-R014
-    source: Founder assessment 1 January 2027 (principles P2 and P9). CANDIDATE
+    source: Founder assessment 1 January 2027 (principles P2 and P9). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: Shared profiling and induction replace obsolete or competing paths once the replacement is qualified, with no parallel intelligence path left behind
-    test_path_or_plan: To be set after the integrated testing round; retirement evidence after the replacement passes
+    test_path_or_plan: Replacement qualification test passes first; then a no-caller check proves each superseded ordinary, batch and recovery path is retired and no competing route is active
     dependencies: WC236-R001
   - <<: *defaults
     requirement_id: WC236-R015
-    source: Founder grooming disposition G1, 1 January 2027 (ADR-070 retained; WC-229, WC-230, WC-231 grounding). CANDIDATE
+    source: Founder grooming disposition G1, 1 January 2027 (ADR-070 retained; WC-229, WC-230, WC-231 grounding). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: One common conversation layer expresses customer-facing communication; the duplicate composition mechanisms converge into it; professional work products (content, screenplay, advertisement copy) keep their meaning and integrity
-    test_path_or_plan: To be set after the integrated testing round; evaluation of the existing layer against ADR-070's approved intent, and a work-product integrity check
+    test_path_or_plan: Composer convergence test (replies identical in meaning through one expression stage) and a work-product integrity check that content, screenplay and advertisement copy keep their meaning
     dependencies: WC236-R011
   - <<: *defaults
     requirement_id: WC236-R016
-    source: Founder grooming disposition G2, 1 January 2027 (PROFESSIONAL_RESPONSE retirement). CANDIDATE
+    source: Founder grooming disposition G2, 1 January 2027 (PROFESSIONAL_RESPONSE retirement). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: PROFESSIONAL_RESPONSE is retired as a declared skill operation and competing reply route; prompt and model governance, financial authority, evidence and attribution are reused; the scrubbing gap is closed and the replacement qualified before retirement
-    test_path_or_plan: To be set after the integrated testing round; scrub leak test on the replacement, versioned re-admission of the admitted skills, and qualification before retirement
+    test_path_or_plan: Scrub leak test on the replacement, versioned re-admission of the admitted skills, qualification before retirement; durable result recovery without redispatch for the setup grant, trial and employed allowances
     dependencies: WC236-R014
   - <<: *defaults
     requirement_id: WC236-R017
-    source: Founder grooming disposition G3, 1 January 2027 (DMA Review Expert role). CANDIDATE
+    source: Founder grooming disposition G3, 1 January 2027 (DMA Review Expert role). COMMITTED (Founder direction, 1 January 2027)
     observable_outcome: The DMA Review Expert role is defined with responsibilities, competency assessment (professional knowledge, methodology, judgement, customer collaboration, work-product quality, business outcomes) and independence from skill authors and implementers; language-specific reviewers may be qualified separately; no named holder is required
     test_path_or_plan: Role definition reviewed by the Founder; reviewer independence and competency criteria recorded against WC-229 P0.3 and WD-29
     dependencies: none

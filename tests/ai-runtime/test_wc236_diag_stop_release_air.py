@@ -1,8 +1,9 @@
 # Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | characterisation: convert to desired-behaviour assertions when the story lands
-"""WC-236 diagnostic batch 1 (AI Runtime): a stop landing during governed generation. CHARACTERISATION tests.
+# Architecture-Asset: as-implemented-reference-architecture.md#12.5 | finding F8 | story S9 | WC236-R019 | converted to desired-behaviour assertions
+"""WC-236 R019 (AI Runtime): a stop landing during governed generation, and a release.
 
-Each test asserts the ACTUAL behaviour of the UNCHANGED implementation and carries the PREDICTION (reference architecture section 12.5) and the
-INVARIANT it relates to. Select with: pytest -k wc236_diag   (the repository runs --strict-markers, so the selector is the file name).
+Converted from the diagnostic batch 1 characterisation tests (evidence: validation/evidence/wc236/diag-batch1-stop-release.md) into assertions of the
+desired behaviour. Select with: pytest -k wc236_diag   (the repository runs --strict-markers, so the selector is the file name).
 
 Levels:
   * tests named *_in_memory use the real GovernedGenerationService and the real HTTP handler `_execute` with a fake owner (the Business Platform
@@ -38,21 +39,23 @@ URL_ENV = "WC236_DIAG_DATABASE_URL"
 
 
 class StopWindowStore(Store):
-    """The in-memory store with a stop that can land at one of the fenced calls; the raise is what ConversationGenerationStore._lock raises."""
+    """The in-memory store with a stop that can land at one of the fenced calls; the raise is what ConversationGenerationStore._lock raises. A stop is
+    durable: once it has landed, every later call refuses too (the real store checks the fence under the lock in each call)."""
 
     def __init__(self, stop_at: str) -> None:
         super().__init__()
-        self.stop_at, self.events = stop_at, []
+        self.stop_at, self.events, self.stopped = stop_at, [], False
 
     async def begin_dispatch(self, *args):
         self.events.append("begin_dispatch")
         if self.stop_at == "begin_dispatch":
+            self.stopped = True
             raise EmploymentDispatchStoppedError("Generation stopped")
         return await super().begin_dispatch(*args)
 
     async def save(self, *args):
         self.events.append("save")
-        if self.stop_at == "save":
+        if self.stop_at == "save" or self.stopped:
             raise EmploymentDispatchStoppedError("Generation stopped")
         await super().save(*args)
 
@@ -66,33 +69,28 @@ def _http(service, request, context, key):
     return _execute(request, SimpleNamespace(app=app), key, False)
 
 
-async def test_s3_stop_between_reserve_and_begin_dispatch_leaves_the_reservation_neither_released_nor_settled_in_memory():
-    """S3. PREDICTION: EmploymentDispatchStoppedError (a RuntimeError) is not in the handler's caught exceptions (ValueError, OSError, TimeoutError,
-    httpx.HTTPError), so the reservation is neither released nor settled and stays RESERVED; the HTTP layer answers 423 GENERATION_STOPPED.
-    INVARIANT: every reservation reaches a terminal financial state (release/settle/unknown); reservation expiry is not proof of non-consumption.
-    ACTUAL: CONFIRMED. owner.reserve ran once; owner.release and owner.settle never ran; the provider was never called; nothing was saved; the HTTP
-    answer is 423 GENERATION_STOPPED. The exception is NOT caught by `execute`, so no UNRESOLVED/FAILED result is persisted either."""
+async def test_r019_stop_between_reserve_and_begin_dispatch_releases_the_reservation_because_no_execution_occurred_in_memory():
+    """R019 (S3, F8). DESIRED: a stop after the reserve and before any provider call is evidence that execution did not occur, so the reservation is
+    released by its original identity (never settled, never left RESERVED), nothing is dispatched, no result is stored, and the HTTP answer is 423.
+    INVARIANT: every reservation reaches a terminal financial state; expiry is not proof of non-consumption."""
     request, context, key, owner, _permit = scenario()
     provider, store = Provider(), StopWindowStore("begin_dispatch")
     service = GovernedGenerationService(store, owner, provider)
     with pytest.raises(EmploymentDispatchStoppedError):
         await service.execute(request, context, key, recovery=False)
-    assert isinstance(EmploymentDispatchStoppedError("x"), RuntimeError)
-    assert owner.reserve.await_count == 1 and owner.release.await_count == 0 and owner.settle.await_count == 0
-    assert provider.calls == 0 and store.result is None and store.events == ["begin_dispatch"]
-    # The HTTP layer, on a fresh delivery of the same kind of call, answers 423.
+    assert owner.reserve.await_count == 1 and owner.release.await_count == 1 and owner.settle.await_count == 0
+    assert provider.calls == 0 and store.result is None
     request, context, key, owner, _permit = scenario()
     service = GovernedGenerationService(StopWindowStore("begin_dispatch"), owner, Provider())
     response = await _http(service, request, context, key)
-    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
-    assert owner.reserve.await_count == 1 and owner.release.await_count == 0 and owner.settle.await_count == 0
+    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED", "executionOccurred": False}
+    assert owner.reserve.await_count == 1 and owner.release.await_count == 1 and owner.settle.await_count == 0
 
 
-async def test_s3_stop_after_the_provider_started_settles_actual_tokens_then_discards_the_text_in_memory():
-    """S3. PREDICTION: after the provider starts, the gateway settles actual tokens before the post-call authorize, then the text is discarded
-    (result save under the lock raises; HTTP 423 GENERATION_STOPPED; no stored text). Settlement remains permitted after a stop.
-    INVARIANT: result suppression after a stop; money spent is recorded at actual cost.
-    ACTUAL: CONFIRMED. Order of events: provider settle(actual 10/7 tokens) -> save (raises) ; owner.release never; stored result None; 423."""
+async def test_r019_stop_after_the_provider_started_settles_actual_tokens_then_discards_the_text_in_memory():
+    """R019 (S3). DESIRED: after the provider starts, the gateway settles actual tokens before the post-call authorize, then the text is discarded
+    (result save under the lock raises; HTTP 423 GENERATION_STOPPED; no stored text). Settlement remains permitted after a stop; the reservation is not
+    released (the provider ran)."""
     request, context, key, owner, _permit = scenario()
     events = []
     provider = Provider(prompt_tokens=10, output_tokens=7)
@@ -100,19 +98,17 @@ async def test_s3_stop_after_the_provider_started_settles_actual_tokens_then_dis
     store = StopWindowStore("save")
     service = GovernedGenerationService(store, owner, provider)
     response = await _http(service, request, context, key)
-    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
+    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED", "executionOccurred": True}
     assert provider.calls == 1 and events == [("settle", (10, 7))]
     assert store.result is None and store.events == ["begin_dispatch", "save"]
     assert owner.release.await_count == 0 and owner.reserve.await_count == 1
     assert "Synthetic professional output" not in response.body.decode()
 
 
-async def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_authorize_and_the_stopped_text_is_not_returned():
-    """S3. PREDICTION: through the real hosted gateway the order is resolve(s) -> HTTP dispatch -> settle(actual usage) -> post-call authorize
-    (owner.resolve) -> save; with a stop whose effect is a 423 on the post-call authorize and on save, the text is never returned or stored.
-    ACTUAL: CONFIRMED: the recorded order has `settle` before the last `resolve`, the settle carries the provider's reported usage (10/7), the
-    post-call authorize failure is caught as an httpx error (UNRESOLVED PROVIDER_OUTCOME_UNKNOWN is built), the save then raises the stop, and the
-    response is 423 with no text. The reservation was settled at actual, so it is terminal (unlike the reserve/begin_dispatch window)."""
+async def test_r019_hosted_gateway_settles_actual_usage_before_the_post_call_authorize_and_the_stopped_text_is_not_returned():
+    """R019 (S3). DESIRED: through the real hosted gateway the order is resolve(s) -> HTTP dispatch -> settle(actual usage) -> post-call authorize
+    (owner.resolve) -> save; with a stop whose effect is a 423 on the post-call authorize and on save, the text is never returned or stored, and the
+    reservation is settled at the provider's reported usage, so it is terminal."""
     request, context, key, owner, _permit = hosted_scenario()
     log = []
     state = {"stopped": False}
@@ -144,7 +140,7 @@ async def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_autho
     store = StopWindowStore("save")
     service = GovernedGenerationService(store, owner, gateway)
     response = await _http(service, request, context, key)
-    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
+    assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED", "executionOccurred": True}
     settles = [index for index, entry in enumerate(log) if isinstance(entry, tuple)]
     assert len(settles) == 1 and log.index("dispatch") < settles[0]
     assert (
@@ -193,6 +189,7 @@ def database():
             CREATE SCHEMA constitutional AUTHORIZATION ce_owner;
             GRANT USAGE ON SCHEMA constitutional TO constitutional_app;
             CREATE TABLE business.relationship_emergency_stop_latches (
+                latch_id UUID NOT NULL DEFAULT gen_random_uuid(),
                 tenant_id UUID NOT NULL, relationship_id UUID NOT NULL, PRIMARY KEY (tenant_id, relationship_id));
             ALTER TABLE business.relationship_emergency_stop_latches OWNER TO bp_owner;
             ALTER TABLE business.relationship_emergency_stop_latches ENABLE ROW LEVEL SECURITY;
@@ -204,6 +201,9 @@ def database():
             """
         )
         cursor.execute((ROOT / "infrastructure/postgres/init/85-wc134-employment-dispatch-stop-fence.sql").read_text())
+        cursor.execute(
+            "BEGIN;\n" + (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-effective-stop-state.sql").read_text() + "\nCOMMIT;"
+        )
         ddl = (ROOT / "infrastructure/postgres/init/95-wc134-governed-conversation-generation.sql").read_text()
         cursor.execute(ddl[: ddl.index("CREATE TABLE IF NOT EXISTS business.conversation_inference_bindings")] + "\nCOMMIT;")
     yield SimpleNamespace(admin_url=url, app_url=_app_url(url, password))
@@ -214,8 +214,24 @@ def _latch(admin_url: str, tenant: str, relationship: UUID) -> None:
     with _admin(admin_url) as connection, connection.cursor() as cursor:
         cursor.execute("BEGIN")
         cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant,))
-        cursor.execute("INSERT INTO business.relationship_emergency_stop_latches VALUES (%s, %s)", (tenant, str(relationship)))
+        cursor.execute(
+            "INSERT INTO business.relationship_emergency_stop_latches (tenant_id, relationship_id) VALUES (%s, %s)",
+            (tenant, str(relationship)),
+        )
         cursor.execute("COMMIT")
+
+
+def _record(admin_url: str, tenant: str, relationship: UUID, state: str, authority: str, origin: str | None = None):
+    """The append-only effective-state record, written through its one function (as Business Platform and the Constitutional Engine do)."""
+    with _admin(admin_url) as connection, connection.cursor() as cursor:
+        cursor.execute("BEGIN")
+        cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant,))
+        cursor.execute(
+            "SELECT business.record_employment_stop_state(%s::uuid, %s, %s, %s, %s)", (tenant, str(relationship), state, authority, origin)
+        )
+        version = cursor.fetchone()[0]
+        cursor.execute("COMMIT")
+        return version
 
 
 def _row(admin_url: str, tenant: str, relationship: UUID):
@@ -228,11 +244,10 @@ def _row(admin_url: str, tenant: str, relationship: UUID):
         return cursor.fetchone()
 
 
-async def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres(database):
-    """S3 with real persistence. The stop lands inside `owner.reserve` (after the claim, before begin_dispatch), written by the real latch insert trigger.
-    PREDICTION: begin_dispatch raises under the advisory lock; reservation neither released nor settled; row stays admission_claimed with no dispatch claim.
-    ACTUAL: CONFIRMED (see the assertions). INVARIANT: as the in-memory twin; additionally the durable claim is stranded (admission_claimed=true,
-    dispatch_claimed=false, no result), so a later delivery cannot dispatch either (claim refuses under the fence)."""
+async def test_r019_stop_between_reserve_and_begin_dispatch_releases_the_reservation_real_store_postgres(database):
+    """R019 with real persistence. The stop lands inside `owner.reserve` (after the claim, before begin_dispatch), written by the real latch insert trigger.
+    DESIRED: begin_dispatch refuses under the advisory lock; the reservation is released by its original identity (execution did not occur), never
+    settled; the provider is not called; a redelivery is refused at the claim and reserves nothing."""
     request, context, key, owner, permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
 
@@ -247,7 +262,7 @@ async def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres(da
         service = GovernedGenerationService(ConversationGenerationStore(pool), owner, provider)
         with pytest.raises(EmploymentDispatchStoppedError):
             await service.execute(request, context, key, recovery=False)
-        assert owner.reserve.await_count == 1 and owner.release.await_count == 0 and owner.settle.await_count == 0
+        assert owner.reserve.await_count == 1 and owner.release.await_count == 1 and owner.settle.await_count == 0
         assert provider.calls == 0
         assert _row(database.admin_url, tenant, relationship) == (True, False, True)
         with pytest.raises(EmploymentDispatchStoppedError):
@@ -257,9 +272,9 @@ async def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres(da
         await pool.close()
 
 
-async def test_s3_stop_after_provider_started_real_store_postgres(database):
-    """S3 with real persistence. The stop lands inside the provider call. PREDICTION: actual tokens are settled, the save is refused under the lock,
-    the HTTP answer is 423, and no text is stored. ACTUAL: CONFIRMED: dispatch_claimed=true, result_json NULL, settle called once with 10/7."""
+async def test_r019_stop_after_provider_started_real_store_postgres(database):
+    """R019 with real persistence. The stop lands inside the provider call. DESIRED: actual tokens are settled, the save is refused under the lock,
+    the HTTP answer is 423, and no text is stored (dispatch_claimed=true, result_json NULL, settle called once with 10/7)."""
     request, context, key, owner, _permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
     provider = Provider(prompt_tokens=10, output_tokens=7)
@@ -274,22 +289,18 @@ async def test_s3_stop_after_provider_started_real_store_postgres(database):
     try:
         service = GovernedGenerationService(ConversationGenerationStore(pool), owner, provider)
         response = await _http(service, request, context, key)
-        assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
+        assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED", "executionOccurred": True}
         assert owner.settle.await_count == 1 and owner.settle.await_args.args[-2:] == (10, 7) and owner.release.await_count == 0
         assert _row(database.admin_url, tenant, relationship) == (True, True, True)
     finally:
         await pool.close()
 
 
-async def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exists_and_the_app_login_cannot_remove_it_real_postgres(
+async def test_r019_air_store_refuses_every_entry_while_stopped_and_the_runtime_logins_cannot_clear_the_fence_real_postgres(
     database,
 ):
-    """S2 (AIR consumer). PREDICTION: claim, lookup, begin_dispatch and save all refuse once employment_dispatch_stops has the row, and no AIR/CE/BP
-    runtime login holds UPDATE or DELETE on it, so release (which changes only BP relationship state) cannot lift the AIR fence.
-    ACTUAL: CONFIRMED for the AIR store (every call raises EmploymentDispatchStoppedError) and for the grants as applied by the real script: the
-    runtime logins ai_runtime_app, constitutional_app and business_app get `permission denied` on UPDATE and DELETE. NOT a full statement that no
-    code or role can clear it: the table owner (ce_owner) and superusers can; no src code does. The release transition itself is exercised in the
-    Business Platform twin (Wc236DiagStopReleasePostgresTests)."""
+    """R019 (AIR consumer). DESIRED: claim, lookup, begin_dispatch and save all refuse while the relationship is effectively stopped, and no AIR/CE/BP
+    runtime login holds UPDATE or DELETE on the fence row or the effective-state record: only a recorded RELEASED version lifts the stop."""
     request, context, key, _owner, _permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
     _latch(database.admin_url, tenant, relationship)
@@ -320,3 +331,35 @@ async def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exis
             assert cursor.fetchone() == (False, False), role
         cursor.execute("SELECT has_table_privilege('ce_owner', 'constitutional.employment_dispatch_stops', 'DELETE')")
         assert cursor.fetchone()[0] is True  # the owning role (migration principal) can; nothing in src uses it
+
+
+async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_stale_or_replayed_authority_is_refused_real_postgres(database):
+    """R019. DESIRED: the effective stop is the newest version of the append-only record. Stop -> refused; release (RELEASED version, latch and fence
+    row untouched) -> the AIR store admits again; a second stop after the release -> refused again; a release whose originating stop evidence was
+    already used, or one with no stop to release, is refused; the record cannot be updated or deleted."""
+    request, context, key, _owner, _permit = scenario()
+    tenant, relationship = context.tenant_id, request.relationship_ref
+    _latch(database.admin_url, tenant, relationship)
+    pool = await asyncpg.create_pool(database.app_url, min_size=1, max_size=2)
+    try:
+        store = ConversationGenerationStore(pool)
+        with pytest.raises(EmploymentDispatchStoppedError):
+            await store.claim(tenant, relationship, key, request)
+        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-1", "stop-evidence-1") == 2
+        fresh, _prior = await store.claim(tenant, relationship, key, request)
+        assert fresh  # dispatch is restored; the halted work is not re-authorised (nothing is replayed by the release)
+        assert _record(database.admin_url, tenant, relationship, "STOPPED", "stop-evidence-2") == 3
+        with pytest.raises(EmploymentDispatchStoppedError):
+            await store.begin_dispatch(tenant, relationship, key, request)
+        with pytest.raises(psycopg2.Error):
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-2", "stop-evidence-1")  # already used
+        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-3", "stop-evidence-2") == 4
+        with pytest.raises(psycopg2.Error):
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-4", "stop-evidence-3")  # nothing to release: stale
+        with _admin(database.admin_url) as connection, connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM constitutional.employment_dispatch_stops")
+            assert cursor.fetchone()[0] >= 1  # the fence row is never removed (other tests of this database leave their own rows)
+            with pytest.raises(psycopg2.Error):
+                cursor.execute("DELETE FROM business.employment_effective_stop_states")
+    finally:
+        await pool.close()

@@ -39,6 +39,9 @@
     "payment_evidence_id",
     "payment_reference"
   ],
+  "paid_activation_optional_request": [
+    "from_trial_id"
+  ],
   "paid_activation_response": [
     "status",
     "subscription_id"

@@ -250,11 +250,49 @@ async def test_a_failed_scrub_refuses_the_call_with_no_unscrubbed_fallback(monke
     assert result.state == "FAILED" and result.text is None and provider.calls == 0 and owner.reserve.await_count == 0
 
 
-async def test_the_conversation_reply_path_keeps_its_wire_shape_and_its_scrub_free_input() -> None:
-    """GD-R011: a PROFESSIONAL_RESPONSE is not scrubbed or relabelled and its result has none of the new fields."""
-    request, context, key, owner, _ = scenario()
+async def test_r016_the_conversation_reply_path_is_scrubbed_before_any_model_sees_the_input() -> None:
+    """WC236-R016 scrub leak test (closes GD-R011's scrub-free input): a PROFESSIONAL_RESPONSE input is scrubbed before any model sees it and its
+    result keeps the original wire shape, which the Professional Runtime checks key by key."""
+    request, context, key, owner, _ = build("PROFESSIONAL_RESPONSE")
     provider = RecordingProvider()
     result = await GovernedGenerationService(Store(), owner, provider).execute(request, context, key, recovery=False)
-    assert result.state == "COMPLETED" and provider.seen == ["Synthetic customer request"]
+    assert result.state == "COMPLETED"
+    for raw in ("meera.k@example.org", "98765 43210", "ABCDE1234F", "4111 1111 1111 1111", "10.1.2.3"):
+        assert raw not in provider.seen[0]
     assert (result.model_used, result.fallback_from, result.scrubbed_classes) == (None, None, None)
     assert copy.deepcopy(request.skill_completion) is None and request.conversation_service is None
+
+
+async def test_r016_the_replacement_route_reuses_the_governed_inference_mechanisms_of_the_retiring_kind() -> None:
+    """WC236-R016 replacement qualification: every kind resolves, reserves (financial authority), records evidence, settles once and scrubs,
+    so retiring PROFESSIONAL_RESPONSE as a declared operation loses no governed mechanism."""
+    outcomes = {}
+    for kind in ("PROFESSIONAL_RESPONSE", "SKILL_COMPLETION", "CONVERSATION_SERVICE"):
+        request, context, key, owner, _ = build(kind)
+        provider = RecordingProvider()
+        result = await GovernedGenerationService(Store(), owner, provider).execute(request, context, key, recovery=False)
+        outcomes[kind] = (
+            result.state,
+            bool(result.reservation_id),
+            bool(result.commercial_reservation_id),
+            bool(result.evidence_id),
+            owner.reserve.await_count,
+            owner.settle.await_count,
+            "98765 43210" in provider.seen[0],
+        )
+    assert len(set(outcomes.values())) == 1, outcomes
+    assert outcomes["SKILL_COMPLETION"][:4] == ("COMPLETED", True, True, True)
+    assert outcomes["SKILL_COMPLETION"][-1] is False
+
+
+async def test_r016_a_failed_scrub_refuses_the_conversation_reply_with_no_unscrubbed_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    import conversation_generation as module
+
+    def broken(_text: str):
+        raise ScrubFailedError("down")
+
+    monkeypatch.setattr(module, "scrub", broken)
+    request, context, key, owner, _ = build("PROFESSIONAL_RESPONSE")
+    provider = RecordingProvider()
+    result = await GovernedGenerationService(Store(), owner, provider).execute(request, context, key, recovery=False)
+    assert result.state == "FAILED" and result.text is None and provider.calls == 0 and owner.reserve.await_count == 0

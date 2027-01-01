@@ -40,7 +40,8 @@ public sealed partial class HttpConversationExecutionGateway(
     Context.IContextSnapshotBuilder? contextSnapshots = null,
     Binding.IEmploymentPinReader? employmentPins = null,
     Context.IHeldSkillsReader? heldSkillsReader = null,
-    Context.ISkillAuthorityReader? skillAuthorityReader = null
+    Context.ISkillAuthorityReader? skillAuthorityReader = null,
+    TrialEndHire.ICarriedContextSource? carriedContext = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -265,6 +266,13 @@ public sealed partial class HttpConversationExecutionGateway(
         if (context is null || stores is null || !AiNativeTrialSwitch.IsOn(configuration))
             return context;
         var states = await PieceStatesAsync(conversationId, cancellationToken);
+        // WC236-R005: a hire's first conversation starts from the profiling the trial reached, so what the owner already told is not asked again.
+        if (states is null && carriedContext is not null)
+            states = await carriedContext.PieceStatesAsync(
+                mandate.TenantId,
+                mandate.RelationshipId,
+                cancellationToken
+            );
         var (pointed, tab) = await PointerAsync(messageId, cancellationToken);
         var approved = AiNativeTrial.WorkspaceOutputsService.InductionIsReady(
             employment,
@@ -666,17 +674,29 @@ public sealed partial class HttpConversationExecutionGateway(
                 cancellationToken
             );
         }
-        catch when (body.ReasoningReservation is not null && reasoningReservations is not null)
+        catch (Exception dispatchError)
+            when (body.ReasoningReservation is not null && reasoningReservations is not null)
         {
-            // A dispatch that failed or was refused after the allowance was reserved gives the allowance back; the release never hides the failure.
-            await reasoningReservations.ReleaseAsync(
-                operationalMandate,
-                runtimeExecutionId,
-                CancellationToken.None
-            );
+            // Only a dispatch that provably never reached the runtime gives the allowance back. After an ambiguous failure the run may exist and complete, so the
+            // hold stays and the turn's close settles or releases it once from the original reservation; the release never hides the failure.
+            if (!DispatchMayHaveReachedRuntime(dispatchError))
+                await reasoningReservations.ReleaseAsync(
+                    operationalMandate,
+                    runtimeExecutionId,
+                    CancellationToken.None
+                );
             throw;
         }
     }
+
+    private static bool DispatchMayHaveReachedRuntime(Exception error) =>
+        error switch
+        {
+            ConversationStoppedException => false,
+            ConversationExecutionUnavailableException { Reason: ConversationRefusalReason.RuntimeRefused } => false,
+            ConversationExecutionUnavailableException or HttpRequestException or OperationCanceledException => true,
+            _ => false,
+        };
 
     public async Task<BatchExecutionReceipt> StartBatchAsync(
         Guid conversationId,

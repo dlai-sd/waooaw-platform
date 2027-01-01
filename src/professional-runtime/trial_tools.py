@@ -14,9 +14,11 @@ from typing import Any, Protocol
 from tool_catalogue import TOOLS
 
 TRIAL_MODE = "TRIAL_ADVISORY"
+# WC236-R003: the hire's advice-only profiling envelope: the same tool restriction as the Trial, with no expiry of its own.
+HIRE_ADVISORY_MODE = "HIRE_ADVISORY"
 CONTINUITY_MODE = "CONTINUITY_BOUNDED"
 ESSENTIAL_MODE = "ESSENTIAL_ONLY"
-KNOWN_MODES = frozenset({TRIAL_MODE, "ACTIVE_BOUNDED", CONTINUITY_MODE, ESSENTIAL_MODE})
+KNOWN_MODES = frozenset({TRIAL_MODE, HIRE_ADVISORY_MODE, "ACTIVE_BOUNDED", CONTINUITY_MODE, ESSENTIAL_MODE})
 DENIED_IN_TRIAL = "ADAPTER_TOOL_DENIED_IN_TRIAL"
 MODE_UNKNOWN = "ADAPTER_TRIAL_MODE_UNKNOWN"
 TRIAL_EXPIRED = "ADAPTER_TRIAL_EXPIRED"
@@ -103,6 +105,11 @@ class TrialToolPolicy:
             return TrialDecision(False, MODE_UNKNOWN)
         if state.mode not in KNOWN_MODES:
             return TrialDecision(False, MODE_UNKNOWN, mode=state.mode)
+        if state.mode == HIRE_ADVISORY_MODE:
+            for tool in requested:
+                if tool not in declared or not self._tools.allows(tool):
+                    return TrialDecision(False, DENIED_IN_TRIAL, tool, state.mode)
+            return TrialDecision(True, mode=state.mode)
         if state.mode != TRIAL_MODE:
             return TrialDecision(True, mode=state.mode)
         if state.expires_at is None:
@@ -122,6 +129,7 @@ class TrialToolPolicy:
 
 __all__ = [
     "DENIED_IN_TRIAL",
+    "HIRE_ADVISORY_MODE",
     "KNOWN_MODES",
     "MODE_UNKNOWN",
     "TRIAL_EXPIRED",

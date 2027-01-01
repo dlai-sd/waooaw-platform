@@ -26,6 +26,16 @@ class EmploymentDispatchStoppedError(RuntimeError):
     """The durable relationship Stop barrier prohibits dispatch or result release."""
 
 
+# The current effective stop: the dispatch-stop fence row, unless the newest version of the append-only effective-stop record (WC-236) is RELEASED.
+# $1 is the tenant uuid and $2 the relationship reference; a fence row with no version is a stop.
+EFFECTIVE_STOP_PREDICATE = """EXISTS(SELECT 1 FROM constitutional.employment_dispatch_stops f WHERE f.tenant_id = $1::uuid
+    AND f.relationship_ref = ai_runtime.employment_dispatch_relationship_key($2))
+    AND NOT EXISTS(SELECT 1 FROM business.employment_effective_stop_states v WHERE v.tenant_id = $1::uuid
+    AND v.relationship_ref = ai_runtime.employment_dispatch_relationship_key($2) AND v.effective_state = 'RELEASED'
+    AND v.state_version = (SELECT max(m.state_version) FROM business.employment_effective_stop_states m
+    WHERE m.tenant_id = v.tenant_id AND m.relationship_ref = v.relationship_ref))"""
+
+
 @dataclass(frozen=True)
 class StoredProposal:
     tenant_id: str
@@ -139,9 +149,7 @@ class EmploymentPatchTransaction:
 
     async def ensure_not_stopped(self, tenant_id: str, relationship_ref: str) -> None:
         row = await self._connection.fetchrow(
-            """SELECT relationship_ref FROM constitutional.employment_dispatch_stops
-               WHERE tenant_id = $1::uuid
-                 AND relationship_ref = ai_runtime.employment_dispatch_relationship_key($2)""",
+            f"SELECT 1 AS stopped WHERE {EFFECTIVE_STOP_PREDICATE}",
             tenant_id,
             relationship_ref,
         )

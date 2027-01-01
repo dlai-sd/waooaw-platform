@@ -10,7 +10,7 @@ from uuid import UUID
 import asyncpg
 
 from conversation_generation import GenerationIdempotencyBindingConflict, GenerationRequest, GenerationResult
-from employment_persistence import DatabaseConnection, EmploymentDispatchStoppedError
+from employment_persistence import EFFECTIVE_STOP_PREDICATE, DatabaseConnection, EmploymentDispatchStoppedError
 
 
 class ConversationGenerationStore:
@@ -21,8 +21,7 @@ class ConversationGenerationStore:
         await connection.execute("SELECT set_config('app.current_tenant_id', $1, true)", tenant)
         await connection.execute("SELECT ai_runtime.lock_employment_dispatch($1::uuid, $2)", tenant, str(relationship))
         if await connection.fetchval(
-            "SELECT EXISTS(SELECT 1 FROM constitutional.employment_dispatch_stops WHERE tenant_id = $1::uuid "
-            "AND relationship_ref = ai_runtime.employment_dispatch_relationship_key($2))",
+            f"SELECT {EFFECTIVE_STOP_PREDICATE}",
             tenant,
             str(relationship),
         ):
@@ -158,4 +157,65 @@ class ConversationGenerationStore:
                 relationship,
                 key,
                 result.model_dump_json(by_alias=True),
+            )
+
+    async def save_withheld(self, tenant: str, relationship: UUID, key: UUID, result: GenerationResult) -> None:
+        """Secure an authorised output whose settlement is unresolved, under the original claim; the first secured output stands."""
+        async with self.pool.acquire() as connection, connection.transaction():
+            await self._lock(connection, tenant, relationship)
+            await connection.execute(
+                "INSERT INTO ai_runtime.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, content_json) "
+                "SELECT tenant_id, relationship_id, idempotency_key, execution_id, request_digest, $4::jsonb "
+                "FROM ai_runtime.conversation_generations WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3 "
+                "AND execution_id=$5 AND request_digest=$6 ON CONFLICT DO NOTHING",
+                tenant,
+                relationship,
+                key,
+                result.model_dump_json(by_alias=True),
+                result.execution_id,
+                result.request_digest,
+            )
+
+    async def lookup_withheld(
+        self, tenant: str, relationship: UUID, key: UUID, request: GenerationRequest
+    ) -> tuple[GenerationResult | None, str | None, str | None]:
+        """(secured output, recovery state, commercial remedy); all None when nothing was secured."""
+        async with self.pool.acquire() as connection, connection.transaction():
+            await self._lock(connection, tenant, relationship)
+            row = await connection.fetchrow(
+                "SELECT execution_id, request_digest, content_json, state, remedy FROM ai_runtime.conversation_generation_withheld "
+                "WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3",
+                tenant,
+                relationship,
+                key,
+            )
+            if row is None:
+                return None, None, None
+            if row["request_digest"] != request.request_digest or row["execution_id"] != request.execution_id:
+                raise GenerationIdempotencyBindingConflict("Generation idempotency binding conflict")
+            raw = row["content_json"]
+            held = GenerationResult.model_validate(json.loads(raw) if isinstance(raw, str) else raw) if raw is not None else None
+            return held, row["state"], row["remedy"]
+
+    async def record_recovery_outcome(
+        self, tenant: str, relationship: UUID, key: UUID, request: GenerationRequest, state: str, remedy: str | None
+    ) -> None:
+        """Record the terminal (or delivered) recovery state. A suppressed or unrecoverable outcome erases the secured content and cannot be undone."""
+        async with self.pool.acquire() as connection, connection.transaction():
+            await self._lock(connection, tenant, relationship)
+            await connection.execute(
+                "INSERT INTO ai_runtime.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, state, remedy) "
+                "SELECT tenant_id, relationship_id, idempotency_key, execution_id, request_digest, $4, $5 "
+                "FROM ai_runtime.conversation_generations WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3 "
+                "AND execution_id=$6 AND request_digest=$7 "
+                "ON CONFLICT (tenant_id, relationship_id, idempotency_key) DO UPDATE SET state=EXCLUDED.state, remedy=EXCLUDED.remedy, "
+                "content_json=CASE WHEN EXCLUDED.state IN ('SUPPRESSED','UNRECOVERABLE') THEN NULL ELSE ai_runtime.conversation_generation_withheld.content_json END, "
+                "updated_at=clock_timestamp() WHERE ai_runtime.conversation_generation_withheld.state IN ('HELD','DELIVERED')",
+                tenant,
+                relationship,
+                key,
+                state,
+                remedy,
+                request.execution_id,
+                request.request_digest,
             )

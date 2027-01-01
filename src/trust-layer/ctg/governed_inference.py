@@ -12,6 +12,14 @@ if TYPE_CHECKING:
     from conversation_generation import GenerationRequest, InferenceBinding, InferencePermit
 
 
+class GovernedSettlementFailed(RuntimeError):
+    """Settlement failed after the provider answered. The outcome is uncertain; the output is never released by this failure."""
+
+    def __init__(self, text: str, input_tokens: int, output_tokens: int) -> None:
+        super().__init__("Usage settlement failed after the provider answered")
+        self.withheld_output = (text, input_tokens, output_tokens)
+
+
 class AdmittedInferenceSocket(Protocol):
     def count_prompt(self, binding: InferenceBinding, request: GenerationRequest) -> int: ...
     async def invoke_admitted(self, binding: InferenceBinding, request: GenerationRequest,
@@ -38,6 +46,10 @@ class GovernedInferenceToolGateway:
         async with asyncio.timeout(min(30, remaining)):
             await authorize()
             text, input_tokens, output_tokens = await self.socket.invoke_admitted(binding, request, authorize)
-        # Usage is durably recorded even for an overrun; failed settlement never releases output.
-        await settle(input_tokens, output_tokens)
+        # Usage is durably recorded even for an overrun; failed settlement never releases output. The authorised output is handed to the caller inside the
+        # failure so it can be persisted securely and delivered after reconciliation, without dispatching the provider again.
+        try:
+            await settle(input_tokens, output_tokens)
+        except Exception as error:
+            raise GovernedSettlementFailed(text, input_tokens, output_tokens) from error
         return text, input_tokens, output_tokens

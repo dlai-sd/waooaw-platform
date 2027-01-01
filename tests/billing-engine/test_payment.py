@@ -169,6 +169,7 @@ _PAYMENT_DDL = [
     """CREATE TABLE IF NOT EXISTS trial_allocations (
         trial_id            TEXT PRIMARY KEY,
         customer_id         TEXT NOT NULL,
+        agent_type          TEXT NOT NULL DEFAULT 'DMA',
         status              TEXT NOT NULL,
         converted_at        TEXT,
         new_subscription_id TEXT

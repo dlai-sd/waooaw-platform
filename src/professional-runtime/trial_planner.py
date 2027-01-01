@@ -17,6 +17,7 @@ import re
 import time
 import uuid
 from collections.abc import Collection, Mapping, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
@@ -56,6 +57,11 @@ SCHEMA_VERSION = "1.0"
 # What a refused step may still give back as advice: what it would have started, or a question it asked again. Every other reason (consent, another
 # relationship, the step cap, the words themselves) leaves the refusal as it was.
 SALVAGEABLE_REASONS = EXECUTION_REFUSAL_REASONS | frozenset({"REPEATED_QUESTION"})
+# WC236-R022: a step that cannot change the reply (it observes nothing, or observes again what this run already observed) is refused without a
+# second model call and without a reserve; the planner carries on from its scorer.
+NOOP_REASONS = frozenset({"OBSERVATION_NOT_POSSIBLE", "REPEATED_OBSERVATION"})
+# The targets the running wake has already observed; per task, so planners shared by concurrent turns never see each other's.
+_RUN_OBSERVED: ContextVar[Collection[str]] = ContextVar("planner_run_observed", default=frozenset())
 FORBIDDEN_RECORD_KEYS = frozenset({"text", "message", "completion", "prompt"})
 STOP_REASONS = ("EMERGENCY_STOP", "KILL_SWITCH", "PLANNER_SWITCH_OFF", "STOP_UNKNOWN")
 _PROPOSAL_KEYS = frozenset({"action", "capabilityId", "target", "purpose", "askId", "moment", "text"})
@@ -486,6 +492,8 @@ class AdmissionGate:
         self._store = store
         self._linter = linter
         self._facts_keys = declaration.section("facts")
+        # WC236-R022: off by default; the profiling journey turns it on where no capability executor exists to run an observation without a target.
+        self.suppress_noop = False
 
     def check(
         self,
@@ -519,6 +527,14 @@ class AdmissionGate:
             reasons.append("CAPABILITY_NOT_DECLARED")
         if step.action == "OBSERVE" and step.target is not None:
             self._observe_reasons(step, capability, context, relationship, reasons)
+        noop = False
+        if self.suppress_noop and step.action == "OBSERVE":
+            if step.target is None:
+                reasons.append("OBSERVATION_NOT_POSSIBLE")
+                noop = True
+            elif str(step.target) in _RUN_OBSERVED.get():
+                reasons.append("REPEATED_OBSERVATION")
+                noop = True
         if step.action == "ASK":
             if step.schema_version == 2 and step.ask_id is None and step.text and step.text.strip():
                 # A conversational question: its words go through the same text gate, linter and policy as any owner-facing text, and it creates no ask card.
@@ -546,7 +562,7 @@ class AdmissionGate:
         bounded = getattr(self._policy, "bounded_reasons", None)
         if bounded is not None:
             reasons.extend(bounded(wake, capability))
-        estimate, costed = 0, self._is_costed(step, capability)
+        estimate, costed = 0, (False if noop else self._is_costed(step, capability))
         if costed:
             estimate = self._budget(step, relationship, reasons)
         if reasons:
@@ -682,6 +698,7 @@ class TurnPlanner:
         model: ModelPort | None = None,
         strip: StripPort | None = None,
         linter: Any | None = None,
+        suppress_noop: bool = False,
     ) -> None:
         self._declaration = declaration
         self._observation = observation
@@ -699,6 +716,7 @@ class TurnPlanner:
         self._stop = StopChecks(stop, {capability.skill_id for capability in declaration.capabilities.values()})
         self._policy: EngagementPolicy = policy if policy is not None else TrialEngagementPolicy(trial_tools)
         self._gate = AdmissionGate(declaration, self._policy, facts, spend, self._moments, self._chase, self._store, linter)
+        self._gate.suppress_noop = suppress_noop and executor is None
         self._keys = declaration.section("facts")
 
     @property
@@ -719,6 +737,7 @@ class TurnPlanner:
         result = RunResult(run_id, started_by="OWNER" if wake.kind == "OWNER_TURN" else "AGENT")
         run_facts: dict[str, ObservedFact] = {}
         observed: set[str] = set()
+        _RUN_OBSERVED.set(observed)
         self._gate.reset_text_cache()
         for index in range(cap):
             existing = self._store.get(run_id, index)
@@ -768,7 +787,7 @@ class TurnPlanner:
         final_reasons: list[str] = []
         try:
             raw = (
-                self._model.propose(self._model_context(wake, run_id, index, context, declined, cap))
+                self._model.propose(self._model_context(wake, run_id, index, context, declined, cap, result))
                 if self._model is not None
                 else None
             )
@@ -782,6 +801,9 @@ class TurnPlanner:
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
                 if verdict.accepted:
                     step = proposed
+                elif verdict.reasons and set(verdict.reasons) <= NOOP_REASONS:
+                    # A step that could change nothing is not worth a repair call: the scorer chooses the step (WC236-R022).
+                    refusals += verdict.reasons
                 else:
                     refusals += verdict.reasons
                     first_step, first_reasons = proposed, list(verdict.reasons)
@@ -789,7 +811,7 @@ class TurnPlanner:
                     repairs = 1
                     detail = getattr(self._policy, "repair_detail", None)
                     told = [*verdict.reasons, *(detail(proposed) if detail is not None and proposed is not None else ())]
-                    again = self._model.repair(self._model_context(wake, run_id, index, context, declined, cap), told)
+                    again = self._model.repair(self._model_context(wake, run_id, index, context, declined, cap, result), told)
                     noted = []
                     if self._schema == 2:
                         again, noted = normalise_v2(again)
@@ -967,13 +989,42 @@ class TurnPlanner:
         return record
 
     def _model_context(
-        self, wake: Wake, run_id: str, index: int, context: PlannerContext, declined: Collection[str], cap: int | None = None
+        self,
+        wake: Wake,
+        run_id: str,
+        index: int,
+        context: PlannerContext,
+        declined: Collection[str],
+        cap: int | None = None,
+        result: RunResult | None = None,
     ) -> dict[str, Any]:
-        """Facts and identifiers only: no raw page text and no owner text ever reaches the model through this."""
+        """Facts and identifiers only: no raw page text and no owner text ever reaches the model through this.
+
+        WC236-R022: on the outcome-aware journey, what the previous step did reaches the next decision as ids and counts (its action, what it saw, why
+        it was refused), and a target this run already observed is no longer offered, so the next step is chosen on what happened and not on the
+        same input again."""
         extra: dict[str, Any] = {}
+        targets = sorted(target.target_ref for target in context.observe_targets)
+        gate = getattr(self, "_gate", None)
+        if gate is not None and gate.suppress_noop and result is not None:
+            seen = _RUN_OBSERVED.get()
+            targets = [target for target in targets if target not in seen]
+            if index > 0 and result.records:
+                last = result.records[-1]
+                gate = last.get("gate") or {}
+                extra["previous"] = {
+                    "action": last.get("action"),
+                    "capability": last.get("capability"),
+                    "sawFacts": [str(item.get("factRef")) for item in (last.get("saw") or [])][:8],
+                    "seenNothing": last.get("action") == "OBSERVE" and not (last.get("saw") or []),
+                    "refused": list(gate.get("refusals") or [])[:6],
+                    "repairs": int(gate.get("repairs") or 0),
+                }
+                extra["observed"] = sorted(seen)
         if self._schema == 2:
             # What the employed request builder needs from the turn; still ids and words of the declaration, never owner text.
             extra = {
+                **extra,
                 "language": wake.language,
                 "script": wake.script,
                 "mode": wake.mode,
@@ -990,7 +1041,7 @@ class TurnPlanner:
             "actions": list(self._declaration.actions),
             "capabilities": sorted(self._declaration.capabilities),
             "asks": sorted(ask.ask_id for ask in context.asks if ask.ask_id not in declined),
-            "targets": sorted(target.target_ref for target in context.observe_targets),
+            "targets": targets,
             "satisfied": sorted(context.satisfied),
         }
 

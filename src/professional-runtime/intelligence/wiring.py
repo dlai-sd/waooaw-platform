@@ -211,13 +211,22 @@ class RuntimeKillSwitch:
     the bound turn of a relationship and raises for one that was never bound. Anything unreadable is an unknown switch (`KillSwitchUnknownError`),
     which the loop reads as a stop. A per-skill hold set by the Founder lives in Business Platform and is not read here (see the escalation)."""
 
-    def __init__(self, turn_of: Callable[[str], Any], gateway: Any | None) -> None:
-        self._turn_of, self._gateway = turn_of, gateway
+    def __init__(
+        self, turn_of: Callable[[str], Any], gateway: Any | None, live_stop: Callable[[str], bool] | None = None
+    ) -> None:
+        self._turn_of, self._gateway, self._live_stop = turn_of, gateway, live_stop
 
     def held(self, skill_id: str, relationship_id: str) -> bool:
         try:
             turn = self._turn_of(relationship_id)
             barrier = self._gateway is not None and self._gateway.is_relationship_stopped(turn.tenant_id, relationship_id)
+            if self._live_stop is not None:
+                # The current effective stop state, read live, decides. A barrier that outlived a release is removed; a stop the snapshot does
+                # not know is seen.
+                live = bool(self._live_stop(relationship_id))
+                if barrier and not live and self._gateway is not None:
+                    self._gateway.release_relationship(turn.tenant_id, relationship_id)
+                return live
             return bool(turn.stopped or barrier)
         except Exception as error:
             raise KillSwitchUnknownError from error

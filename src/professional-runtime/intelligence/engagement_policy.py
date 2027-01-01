@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol, runtime_checkable
 
 from planner_declaration import Capability
-from trial_tools import CONTINUITY_MODE, ESSENTIAL_MODE, KNOWN_MODES, TRIAL_MODE, TrialToolSet
+from trial_tools import CONTINUITY_MODE, ESSENTIAL_MODE, HIRE_ADVISORY_MODE, KNOWN_MODES, TRIAL_MODE, TrialToolSet
 
 logger = logging.getLogger(__name__)
 
@@ -141,6 +141,8 @@ class TrialEngagementPolicy:
     def mode_reason(self, wake: Wake) -> str | None:
         if wake.mode not in KNOWN_MODES:
             return "MODE_UNKNOWN"
+        if wake.mode == HIRE_ADVISORY_MODE:
+            return None
         if wake.mode != TRIAL_MODE:
             return "MODE_NOT_TRIAL"
         if wake.trial_expires_at is None:

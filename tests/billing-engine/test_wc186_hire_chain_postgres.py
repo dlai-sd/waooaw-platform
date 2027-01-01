@@ -562,7 +562,7 @@ async def test_the_messages_billing_exchanges_with_the_business_platform_are_the
 
     assert set(hire.relationship_checkout_body()) == set(WIRE["relationship_checkout_request"])
     assert set(WIRE["relationship_checkout_captured_response"]) <= set(checkout.json())
-    assert set(PaidActivationBody.model_fields) == set(WIRE["paid_activation_request"])
+    assert set(PaidActivationBody.model_fields) == set(WIRE["paid_activation_request"]) | set(WIRE["paid_activation_optional_request"])
     assert {"status", "subscription_id"} == set(WIRE["paid_activation_response"])
     assert set(PaidActivationResult.__dataclass_fields__) == set(WIRE["paid_activation_response"])
 

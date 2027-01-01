@@ -6,6 +6,7 @@
 # Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.7 (WC220-R029, WC220-R030)
 # Implements: work-contracts/WC-222-ai-native-completion.md WC222-R001
 # Implements: work-contracts/WC-223-ai-native-conversation-live.md WC223-R002, WC223-R003
+# Implements: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md WC236-R010
 # Constitutional basis: C-001, C-023, C-035, C-059, C-063, C-071, C-079, C-101
 
 from __future__ import annotations
@@ -45,6 +46,16 @@ SUMMARY_STATES = frozenset({"READY", "PARTIAL", "INCOMPLETE"})
 TRIAL_NOTICE = (
     "This is your Trial. Here I only ask questions and give advice: I do not use paid services, "
     "post anywhere, or act on any of your accounts."
+)
+# WC236-R010: on any engagement, whatever the goal's readiness, the professional introduces itself, says what it will do first and begins to
+# understand the business. Advice-only: it names no agent and promises no action (the skill's own question follows it).
+HIRE_WELCOME = (
+    "Welcome. I am the professional you hired. Until we agree a goal together, I only ask questions and give advice: "
+    "I do not use paid services, post anywhere, or act on any of your accounts."
+)
+INDUCTION_AGENDA = (
+    "Here is how we will begin: I learn about your business, tell you what I notice and what matters most, "
+    "and only then do we talk about next steps."
 )
 INDUCTION_COMPLETE = "I have what I need for now. Your next step is to review the profile in your workspace."
 # Said only when nothing is confirmed and the agent has no question of its own; two wordings so consecutive turns never repeat a sentence.
@@ -217,7 +228,34 @@ def _has_confirmed_pieces(turn: dict[str, Any]) -> bool:
     )
 
 
-def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None, turn_number: int = 0) -> str:
+HIRE_ADVISORY_BUDGET_PREFIX = "profile:HIRE_ADVISORY:"
+
+
+def profiling_engagement(mandate: Any) -> str | None:
+    """WC236-R001: which engagement runs the profiling journey, decided by the signed mandate's envelope and never by the trial state alone.
+    "TRIAL": an active Trial. "HIRE": a live, active, not stopped relationship whose mandate is the hire's advice-only profile (no conversation
+    operation, no verified goal needed) and whose budget reference names that profile. Anything else is not this journey."""
+    if getattr(mandate, "conversation_operation", None) is not None or getattr(mandate, "stopped", False):
+        return None
+    if mandate.engagement_mode == "TRIAL" and mandate.relationship_lifecycle == "TRIAL_ACTIVE":
+        return "TRIAL"
+    if (
+        mandate.engagement_mode == "LIVE"
+        and mandate.relationship_lifecycle == "ACTIVE"
+        and str(getattr(mandate, "budget_allowance_ref", "")).startswith(HIRE_ADVISORY_BUDGET_PREFIX)
+    ):
+        return "HIRE"
+    return None
+
+
+def render_reply(
+    turn: dict[str, Any],
+    *,
+    include_notice: bool = True,
+    note: str | None = None,
+    turn_number: int = 0,
+    engagement: str = "TRIAL",
+) -> str:
     """Bounded words for the customer; refuses any turn that claims a side effect. The Trial notice is stated once.
 
     A note is a sentence the platform wrote for a message that was not an answer; it replaces the agent's opening and the same
@@ -226,7 +264,8 @@ def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str
     """
     if turn.get("kind") != INDUCTION_OPERATION or turn.get("sideEffects") != [] or turn.get("summaryState") not in SUMMARY_STATES:
         raise TrialInductionError("TRIAL_REPLY_INVALID")
-    parts = [TRIAL_NOTICE] if include_notice and note is None else []
+    welcome = HIRE_WELCOME if engagement == "HIRE" else TRIAL_NOTICE
+    parts = [welcome, INDUCTION_AGENDA] if include_notice and note is None else []
     if note is not None:
         parts.append(_sentence(note))
     elif turn.get("opening") is not None:

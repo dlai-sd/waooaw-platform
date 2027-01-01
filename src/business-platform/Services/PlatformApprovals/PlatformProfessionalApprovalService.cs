@@ -247,6 +247,15 @@ public sealed class PlatformProfessionalApprovalService(
             ? value
             : null;
 
+    private bool RunningImageDigestRequired =>
+        string.Equals(
+            configuration?[RequireRunningImageDigestKey],
+            "true",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+    public const string RequireRunningImageDigestKey = "AgentPackages:RequireRunningImageDigest";
+
     public async Task<IReadOnlyList<PlatformProfessionalView>> ListAsync(CancellationToken ct)
     {
         var views = new List<PlatformProfessionalView>();
@@ -385,6 +394,10 @@ public sealed class PlatformProfessionalApprovalService(
         var artifactDigest =
             ConfiguredArtifactDigest(professionalType)
             ?? Sha256($"{approval.ContentDigest}|{approval.ReleaseRevision}");
+        // WC236-R018 D2: when the environment requires a running-image binding, a derived digest is not accepted; with no
+        // image digest configured the professional is not available, so activation is prevented and not silently derived.
+        if (RunningImageDigestRequired && ConfiguredArtifactDigest(professionalType) is null)
+            return null;
         var evidenceDigest = Sha256(
             $"{approval.ProfessionalType}|{approval.ProfessionalVersion}|{approval.ContentDigest}|{approval.DecidedBy}|{approval.DecidedAt:O}|{approval.StateVersion}"
         );

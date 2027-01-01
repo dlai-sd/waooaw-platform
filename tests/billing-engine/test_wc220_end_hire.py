@@ -339,8 +339,10 @@ async def test_r056_with_the_switch_off_an_expired_trial_is_refused_and_the_deli
         await service.convert_to_paid(expired, "pay_off_1", payment_confirmed_at=NOW - timedelta(days=7))
     assert refused.value.status_code == 409 and refused.value.detail["code"] == "TRIAL_NOT_ACTIVE"
 
-    late = await _insert_trial(session_factory, started_at=NOW - timedelta(days=14, hours=12), ends_at=NOW - timedelta(hours=12))
-    result = await service.convert_to_paid(late, "pay_off_2", payment_confirmed_at=NOW - timedelta(days=1))
+    # The delivered conversion reads the server clock, so this trial is placed relative to the real time, not the fixed NOW.
+    real_now = datetime.now(tz=timezone.utc)
+    late = await _insert_trial(session_factory, started_at=real_now - timedelta(days=14, hours=12), ends_at=real_now - timedelta(hours=12))
+    result = await service.convert_to_paid(late, "pay_off_2", payment_confirmed_at=real_now - timedelta(days=1))
     assert result.grandfather_applied is True  # the delivered "under 15 days" rule
     assert result.hire_started_at is None and result.offer_disclosure is None
     assert (await _scalar(session_factory, "SELECT COUNT(*) FROM hire_starts"))[0] == 0
@@ -473,7 +475,8 @@ async def test_t4_10_the_acquisition_cost_sums_equal_the_wallet_settlements_and_
                 "INSERT INTO trial_allocations (trial_id, customer_id, agent_type, agent_version, started_at, expires_at, status) "
                 "VALUES (:t, :c, 'DMA', '1.0.0', :s, :e, 'ACTIVE')"
             ),
-            {"t": str(trial_id), "c": str(TENANT), "s": _ts(NOW), "e": _ts(NOW + timedelta(days=14))},
+            # The cost read judges expiry by the real clock, so the trial's end is relative to real time, not the fixed NOW.
+            {"t": str(trial_id), "c": str(TENANT), "s": _ts(NOW), "e": _ts(datetime.now(tz=timezone.utc) + timedelta(days=14))},
         )
         await session.commit()
 

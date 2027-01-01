@@ -26,7 +26,23 @@ public sealed record ProfessionalTurnTrace(
     IReadOnlyList<TraceLayer>? PromptLayers = null,
     int? StopBoundaryIndex = null,
     IReadOnlyList<TraceVerdict>? VerifierVerdicts = null,
-    IReadOnlyList<TraceStep>? ExecutedSteps = null
+    IReadOnlyList<TraceStep>? ExecutedSteps = null,
+    TraceBinding? Binding = null
+);
+
+/// <summary>
+/// The binding in force for the turn (WC236-R013): which of the eleven version-binding elements the record names and which it leaves unbound,
+/// so an operator can tell an activation defect (an element the admission should have supplied is unbound) from an expertise defect.
+/// </summary>
+public sealed record TraceBinding(
+    string? BindingCompleteness,
+    IReadOnlyList<string> BoundElements,
+    IReadOnlyList<string> UnboundElements,
+    string? PolicyVersion,
+    string? ModelProfile,
+    string? ContextSchemaVersion,
+    int PromptLayerPinCount,
+    int DomainBlockPinCount
 );
 
 /// <summary>One step of the turn as the runtime recorded it: its own index, action, capability, the tools it ran and its outcome, as identifiers only.</summary>
@@ -143,8 +159,54 @@ public sealed partial class ProfessionalTurnTraceService(ITrialPlannerStore stor
                 PromptLayers = layers,
                 VerifierVerdicts = verdicts,
                 ExecutedSteps = executed,
+                Binding = BindingOf(Child(last, "binding")),
             }
             : null;
+    }
+
+    private static readonly string[] BindingElements =
+    [
+        "professionalTypeId",
+        "professionalVersion",
+        "admissionContentDigest",
+        "artifactDigest",
+        "policyVersion",
+        "promptLayerPins",
+        "domainBlockPins",
+        "contextSchemaVersion",
+        "toolRegistryDigest",
+        "modelProfile",
+        "costPolicyVersion",
+    ];
+
+    private static TraceBinding BindingOf(JsonElement? binding)
+    {
+        bool Bound(string name) =>
+            binding is { ValueKind: JsonValueKind.Object } parent
+            && parent.TryGetProperty(name, out var value)
+            && value.ValueKind switch
+            {
+                JsonValueKind.String => Text(binding, name) is not null,
+                JsonValueKind.Array => value.GetArrayLength() > 0,
+                JsonValueKind.Object => true,
+                _ => false,
+            };
+        int Count(string name) =>
+            binding is { ValueKind: JsonValueKind.Object } parent
+            && parent.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.Array
+                ? value.GetArrayLength()
+                : 0;
+        return new TraceBinding(
+            Text(binding, "bindingCompleteness"),
+            BindingElements.Where(Bound).ToArray(),
+            BindingElements.Where(name => !Bound(name)).ToArray(),
+            Text(binding, "policyVersion"),
+            Text(binding, "modelProfile"),
+            Text(binding, "contextSchemaVersion"),
+            Count("promptLayerPins"),
+            Count("domainBlockPins")
+        );
     }
 
     /// <summary>The tool names a step ran: a recorded tool is a name or an object whose <c>tool</c> is the name; anything else is dropped.</summary>

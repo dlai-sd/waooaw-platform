@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "workContract": "WC-236",
+  "requirements": ["WC236-R014", "WC236-R016"],
+  "rule": "A superseded path is retired only after its replacement qualification test has passed in the consolidated Docker run. While status is PENDING_QUALIFICATION the path must still exist and be kept off by configuration; when status is RETIRED the symbol must have no caller or declaration in src. The lead flips a status to RETIRED only with qualification PASSED and the removal in the same change.",
+  "entries": [
+    {
+      "id": "RET-01-professional-response-declared-operation",
+      "path": "PROFESSIONAL_RESPONSE as a declared skill operation and competing reply route",
+      "symbol": "PROFESSIONAL_RESPONSE",
+      "files": [
+        "src/ai-runtime/conversation_generation.py",
+        "src/professional-runtime/routers/conversation_execution.py",
+        "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+      ],
+      "replacement": "One governed inference envelope: SKILL_COMPLETION and CONVERSATION_SERVICE kinds (prompt and model governance, financial authority, evidence, attribution, scrub) called by the TurnPlanner spine",
+      "qualificationTests": [
+        "tests/ai-runtime/test_wc212_skill_inference.py::test_r016_the_conversation_reply_path_is_scrubbed_before_any_model_sees_the_input",
+        "tests/ai-runtime/test_wc212_skill_inference.py::test_r016_the_replacement_route_reuses_the_governed_inference_mechanisms_of_the_retiring_kind"
+      ],
+      "reAdmission": "Versioned re-admission of the three admitted skills through the repository admission tooling, after qualification (WP wp-config owns the register)",
+      "status": "PENDING_QUALIFICATION",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "RET-02-ordinary-reply-dispatch",
+      "path": "ordinary conversation reply dispatch through the declared PROFESSIONAL_RESPONSE operation",
+      "symbol": "_dispatch_professional_generation",
+      "files": ["src/professional-runtime/routers/conversation_execution.py"],
+      "replacement": "TurnPlanner spine with EngagementPolicy (R001) through the governed inference envelope",
+      "qualificationTests": ["tests/professional-runtime/test_wc236_expression_stage.py"],
+      "status": "PENDING_QUALIFICATION",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "RET-03-batch-dispatch",
+      "path": "batch conversation execution route",
+      "symbol": "_dispatch_batch_execution",
+      "files": ["src/professional-runtime/routers/conversation_execution.py"],
+      "replacement": "The same spine and envelope per item",
+      "qualificationTests": ["tests/professional-runtime/test_wc236_expression_stage.py"],
+      "status": "PENDING_QUALIFICATION",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "RET-04-recovery-dispatch",
+      "path": "AIR terminal snapshot recovery for a conversation reply",
+      "symbol": "_recover_air_terminal_snapshot",
+      "files": ["src/professional-runtime/routers/conversation_execution.py"],
+      "replacement": "Durable result recovery by original identity without redispatch, kept by the envelope (WP3)",
+      "qualificationTests": ["tests/ai-runtime/test_wc212_skill_inference.py::test_r016_the_replacement_route_reuses_the_governed_inference_mechanisms_of_the_retiring_kind"],
+      "status": "PENDING_QUALIFICATION",
+      "qualification": "NOT_RUN"
+    }
+  ]
+}

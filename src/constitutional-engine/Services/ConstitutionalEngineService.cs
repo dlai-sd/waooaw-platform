@@ -49,11 +49,15 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
     /// </summary>
     internal const string TrialModelPassReservationAction = "TRIAL_MODEL_PASS_RESERVATION";
 
+    /// <summary>WC236-R002: a hire's advice-only profiling model step under the per-hire setup grant: its own name, stop-fenced like the trial's.</summary>
+    internal const string HireProfilingPassReservationAction = "HIRE_PROFILING_PASS_RESERVATION";
+
     internal static bool IsStopFencedAction(string actionType) =>
         actionType
             is "CONVERSATION_EXECUTION"
                 or "CONVERSATION_MODEL_RESERVATION"
-                or TrialModelPassReservationAction;
+                or TrialModelPassReservationAction
+                or HireProfilingPassReservationAction;
 
     private const int CsamDetectedMaxContentBytes = 2048;
 
@@ -409,6 +413,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
                     req.ActionType
                         is "CONVERSATION_MODEL_RESERVATION"
                             or TrialModelPassReservationAction
+                            or HireProfilingPassReservationAction
                     && req.ContractId != relationshipId.ToString("D")
                 )
                     throw new RpcException(
@@ -431,7 +436,7 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
                     );
                     var stopped = await stopDb
                         .Database.SqlQuery<int>(
-                            $"SELECT 1 AS \"Value\" FROM constitutional.employment_dispatch_stops WHERE tenant_id = {tenant} AND relationship_ref = {relationshipId.ToString("D")}"
+                            $"SELECT 1 AS \"Value\" WHERE EXISTS (SELECT 1 FROM constitutional.employment_dispatch_stops f WHERE f.tenant_id = {tenant} AND f.relationship_ref = {relationshipId.ToString("D")}) AND NOT EXISTS (SELECT 1 FROM business.employment_effective_stop_states v WHERE v.tenant_id = {tenant} AND v.relationship_ref = {relationshipId.ToString("D")} AND v.effective_state = 'RELEASED' AND v.state_version = (SELECT max(m.state_version) FROM business.employment_effective_stop_states m WHERE m.tenant_id = v.tenant_id AND m.relationship_ref = v.relationship_ref))"
                         )
                         .AnyAsync(cts.Token);
                     if (stopped)
@@ -1006,6 +1011,11 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
                     $"INSERT INTO constitutional.employment_dispatch_stops (tenant_id, relationship_ref) VALUES ({tenantGuid}, {contractGuid.ToString("D")}) ON CONFLICT DO NOTHING",
                     cts.Token
                 );
+                // WC-236: the stop is also recorded as the relationship's newest effective state, so a stop after a release is in force again.
+                await emergencyDb.Database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT business.record_employment_stop_state({tenantGuid}, {contractGuid.ToString("D")}, 'STOPPED', {stopEventId.ToString("D")}, NULL)",
+                    cts.Token
+                );
                 await emergencyDb.Set<EmergencyStopEvent>().AddAsync(stopEvent, cts.Token);
                 await emergencyDb.SaveChangesAsync(cts.Token);
                 await transaction.CommitAsync(cts.Token);
@@ -1407,6 +1417,10 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
             );
             await db.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO constitutional.employment_dispatch_stops (tenant_id, relationship_ref) VALUES ({tenantId}, {contractId.ToString("D")}) ON CONFLICT DO NOTHING",
+                ct
+            );
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT business.record_employment_stop_state({tenantId}, {contractId.ToString("D")}, 'STOPPED', {stopEventId.ToString("D")}, NULL)",
                 ct
             );
             await db.Database.ExecuteSqlInterpolatedAsync(

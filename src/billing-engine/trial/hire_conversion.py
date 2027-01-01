@@ -169,17 +169,24 @@ async def recorded_hire_start(session: AsyncSession, payment_reference: str) -> 
 async def _find_trial(
     session: AsyncSession, customer_id: uuid.UUID, agent_type: str, trial_id: uuid.UUID | None
 ):
+    # The row lock makes two payments that name the same trial take turns, so one trial converts once.
+    lock = " FOR UPDATE" if session.bind is not None and session.bind.dialect.name == "postgresql" else ""
     if trial_id is not None:
+        # The validated trial, exactly: it must belong to this customer and this professional.
         query = text(
             "SELECT trial_id, started_at, expires_at, status FROM trial_allocations "
-            "WHERE trial_id = :trial_id AND customer_id = :customer_id"
+            "WHERE trial_id = :trial_id AND customer_id = :customer_id AND agent_type = :agent_type" + lock
         ).bindparams(bindparam("trial_id", type_=_UUID), bindparam("customer_id", type_=_UUID))
-        parameters: dict[str, object] = {"trial_id": str(trial_id), "customer_id": str(customer_id)}
+        parameters: dict[str, object] = {
+            "trial_id": str(trial_id),
+            "customer_id": str(customer_id),
+            "agent_type": agent_type,
+        }
     else:
         query = text(
             "SELECT trial_id, started_at, expires_at, status FROM trial_allocations "
             "WHERE customer_id = :customer_id AND agent_type = :agent_type AND status IN ('ACTIVE', 'EXPIRED') "
-            "ORDER BY started_at DESC LIMIT 1"
+            "ORDER BY started_at DESC LIMIT 1" + lock
         ).bindparams(bindparam("customer_id", type_=_UUID))
         parameters = {"customer_id": str(customer_id), "agent_type": agent_type}
     return (await session.execute(query, parameters)).fetchone()
@@ -298,4 +305,15 @@ async def hire_modes_for_trials(
         )
     ).fetchall()
     return [{"trialId": str(row[0]), "confirmationMode": str(row[1])} for row in rows]
+
+
+async def close_trial_entitlement(session: AsyncSession, customer_id: uuid.UUID, trial_id: uuid.UUID) -> int:
+    """Close the grant lot of a converted trial: its unspent, unreserved value is written off as an EXPIRE entry in the caller's transaction.
+
+    Returns the paise written off. A replay writes nothing, and a reservation already held settles or releases against the lot as before.
+    """
+    from wallet.ledger import WalletLedger
+
+    closed = await WalletLedger(session).close_lots_by_source(customer_id, "TRIAL_GRANT", f"trial:{trial_id}")
+    return sum(receipt.expired_paise for receipt in closed)
 

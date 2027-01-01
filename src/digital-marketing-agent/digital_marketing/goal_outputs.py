@@ -553,10 +553,11 @@ def build_profile_declaration(
     base: dict[str, Any] = {
         "requirements": requirements,
         "calibrationText": text(texts["calibration"], language),
-        "recommendation": None,
         "level": None,
         "dimensions": [],
         "leak": None,
+        # WC236-R012: the diagnosis (level, dimensions, leak and their reasons) is always stated before the package fit, in the data's own order too.
+        "recommendation": None,
     }
     if not gate["canRun"] or computed is None:
         ready_to_run = all(item["met"] for item in gate["requirements"][:2])
@@ -627,12 +628,13 @@ def build_profile_declaration(
             "confidenceWord": confidence,
             "confidenceText": confidence_text(confidence, language),
         },
-        "recommendation": dict(recommendation) if recommendation else None,
+        # Only a diagnosis that was made (a level or a leak, with its reasons above) may be followed by a statement about the package.
+        "recommendation": dict(recommendation) if recommendation and (level is not None or leak_dimension is not None) else None,
     }
     if benchmark:
         data["benchmarkNote"] = dict(benchmark)
     targets = [(d["dimensionId"], f"{d['name']}: {d['ratingText']}") for d in dimensions]
-    if recommendation:
+    if data["recommendation"]:
         targets += [(package_point_id(f["packageCode"]), f"{f['name']} package, {f['fitText']} for our goal") for f in recommendation["fits"]]
     fallback = data["leak"]["text"] if data["leak"] else text(texts["leakNone"], language)
     return _declare("PROFILE", "DRAFT", texts["title"], data, targets, fallback, language)

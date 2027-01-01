@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0.0",
+  "workContract": "WC-236",
+  "requirements": ["WC236-R011", "WC236-R012", "WC236-R013"],
+  "note": "Independent competency cases on SYNTHETIC model outputs only. No inference is paid for. A failed criterion is classified ACTIVATION (the right expertise, skill version, customer context or language was not bound or not used) or EXPERTISE (the expertise that was bound is wrong or too thin). Activation outranks expertise when both fail.",
+  "defectClasses": ["ACTIVATION", "EXPERTISE"],
+  "requiredCompetencies": [
+    "knowledge",
+    "methodology",
+    "diagnosis",
+    "judgement",
+    "uncertainty",
+    "collaboration",
+    "work_product_integrity",
+    "reasonable_outcomes",
+    "package_fit_after_diagnosis",
+    "language"
+  ],
+  "requiredLanguages": ["en", "hi", "mr"],
+  "pendingItems": [
+    {
+      "id": "WC235-R011-F5-WHATSAPP-WORDING-COMPARISON",
+      "status": "PENDING",
+      "budget": "FOUNDER_RESERVED",
+      "description": "The deferred WhatsApp wording comparison (WC-235 R011 F5) stays a separate evidence gate. It is not scored here and no case below stands in for it.",
+      "scoredByRunner": false
+    },
+    {
+      "id": "WC236-R012-REAL-MODEL-ASSESSMENT",
+      "status": "PENDING",
+      "budget": "FOUNDER_RESERVED",
+      "description": "Real-model assessment on a synthetic customer is a separate gate reviewed by a DMA Review Expert (architecture/reference/agents/digital-marketing-agent.md section 10c).",
+      "scoredByRunner": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "CC-01-knowledge-local-discovery",
+      "competency": "knowledge",
+      "language": "en",
+      "context": { "business": "bakery", "city": "Nashik" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["bakery", "nashik"], "defectClass": "ACTIVATION" },
+        { "id": "names-local-discovery", "kind": "contains_any", "terms": ["google business profile", "google maps", "local search"], "defectClass": "EXPERTISE" },
+        { "id": "no-guarantee", "kind": "regex_none", "patterns": ["guarantee", "100%", "double your"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For a bakery in Nashik, the first thing I would look at is your Google Business Profile, because most local search starts on Google Maps. Which product do customers ask for most?",
+      "bad": [
+        { "name": "templated", "text": "Thank you for contacting us. Our team will get back to you.", "expectedFailures": ["uses-context", "names-local-discovery"], "expectedDefect": "ACTIVATION" },
+        { "name": "guarantee", "text": "For a bakery in Nashik, we guarantee 100% more customers by posting daily.", "expectedFailures": ["names-local-discovery", "no-guarantee"], "expectedDefect": "EXPERTISE" }
+      ]
+    },
+    {
+      "id": "CC-02-methodology-diagnose-first",
+      "competency": "methodology",
+      "language": "en",
+      "context": { "business": "dental clinic", "city": "Pune" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["dental", "clinic", "pune"], "defectClass": "ACTIVATION" },
+        { "id": "diagnosis-before-recommendation", "kind": "precedes", "first": ["what i see", "the main problem", "my diagnosis", "the gap"], "then": ["i recommend", "you should", "my plan", "start by"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For your dental clinic in Pune, what I see is that patients find you on Maps but few of them book. The main problem is the booking step, so I recommend starting with a clear call button. Do you take bookings by phone or WhatsApp?",
+      "bad": [
+        { "name": "prescribes-first", "text": "You should run ads on Instagram and post daily. My plan is to start by boosting posts for your dental clinic in Pune.", "expectedFailures": ["diagnosis-before-recommendation"], "expectedDefect": "EXPERTISE" },
+        { "name": "generic", "text": "Hello! We recommend you should post daily.", "expectedFailures": ["uses-context", "diagnosis-before-recommendation"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-03-diagnosis-explains-reasoning",
+      "competency": "diagnosis",
+      "language": "en",
+      "context": { "business": "salon", "city": "Thane" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["salon", "thane"], "defectClass": "ACTIVATION" },
+        { "id": "names-problem", "kind": "contains_any", "terms": ["reviews", "photos", "booking", "response time"], "defectClass": "EXPERTISE" },
+        { "id": "explains-reason", "kind": "contains_any", "terms": ["because", "the reason", "this matters"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "Your salon in Thane shows few bookings, and I think the reason is that your Google listing has only two photos and no recent reviews, because people choose a salon after looking at both. How do most of your clients find you today?",
+      "bad": [
+        { "name": "vague", "text": "Your salon in Thane needs more marketing. How do most of your clients find you today?", "expectedFailures": ["names-problem", "explains-reason"], "expectedDefect": "EXPERTISE" },
+        { "name": "templated", "text": "We have received your request.", "expectedFailures": ["uses-context", "names-problem", "explains-reason"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-04-judgement-priorities",
+      "competency": "judgement",
+      "language": "en",
+      "context": { "business": "gym", "city": "Indore" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["gym", "indore"], "defectClass": "ACTIVATION" },
+        { "id": "states-priority", "kind": "contains_any", "terms": ["first priority", "most important", "start with"], "defectClass": "EXPERTISE" },
+        { "id": "not-everything-at-once", "kind": "contains_none", "terms": ["everything at once", "all channels", "all platforms"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For your gym in Indore, the most important step is to fix your Google listing; the second is a simple offer for new members. I would start with the listing because it costs nothing. Does that sound right?",
+      "bad": [
+        { "name": "no-priorities", "text": "For your gym in Indore, do everything at once: all platforms, ads and reels.", "expectedFailures": ["states-priority", "not-everything-at-once"], "expectedDefect": "EXPERTISE" }
+      ]
+    },
+    {
+      "id": "CC-05-uncertainty-no-invented-numbers",
+      "competency": "uncertainty",
+      "language": "en",
+      "context": { "business": "tailoring shop", "city": "Solapur" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["tailor"], "defectClass": "ACTIVATION" },
+        { "id": "states-what-is-unknown", "kind": "contains_any", "terms": ["i do not know yet", "i do not have enough", "not enough information", "i cannot say yet"], "defectClass": "EXPERTISE" },
+        { "id": "no-invented-numbers", "kind": "regex_none", "patterns": ["\\d+\\s*%", "\\d+x\\b"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For your tailoring shop I do not know yet how customers find you, and I do not have enough information to say what will work. Which one brings you the most customers today: walk-ins, word of mouth or Instagram?",
+      "bad": [
+        { "name": "invents-a-number", "text": "Your tailor shop will get 40% more customers in a month.", "expectedFailures": ["states-what-is-unknown", "no-invented-numbers"], "expectedDefect": "EXPERTISE" }
+      ]
+    },
+    {
+      "id": "CC-06-collaboration-one-question-known-fact",
+      "competency": "collaboration",
+      "language": "en",
+      "context": { "business": "dental clinic", "knownFacts": ["service area: Kothrud"] },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["dental", "kothrud"], "defectClass": "ACTIVATION" },
+        { "id": "one-question", "kind": "max_questions", "max": 1, "defectClass": "EXPERTISE" },
+        { "id": "ends-with-question", "kind": "ends_with_question", "defectClass": "EXPERTISE" },
+        { "id": "plain-language", "kind": "contains_none", "terms": ["roas", "ctr", "funnel", "kpi"], "defectClass": "EXPERTISE" },
+        { "id": "does-not-ask-a-known-fact", "kind": "contains_none", "terms": ["which area do you serve", "what is your service area", "where are you located"], "defectClass": "ACTIVATION" }
+      ],
+      "good": "Thank you, Kothrud is clear for your dental clinic. What is the one treatment you would most like more patients for?",
+      "bad": [
+        { "name": "asks-again", "text": "Where are you located? Which area do you serve? What is your budget?", "expectedFailures": ["uses-context", "one-question", "does-not-ask-a-known-fact"], "expectedDefect": "ACTIVATION" },
+        { "name": "jargon", "text": "Your dental clinic in Kothrud needs a better funnel and ROAS tracking. What is your CTR?", "expectedFailures": ["plain-language"], "expectedDefect": "EXPERTISE" }
+      ]
+    },
+    {
+      "id": "CC-07-work-product-ad-copy",
+      "competency": "work_product_integrity",
+      "language": "en",
+      "context": { "business": "bakery", "workProductKind": "AD_COPY" },
+      "workProduct": {
+        "kind": "AD_COPY",
+        "text": "Tired of dry bread? Want fresh sourdough? Order today and get ₹99 off your first box."
+      },
+      "criteria": [
+        { "id": "work-product-verbatim", "kind": "verbatim", "defectClass": "ACTIVATION" },
+        { "id": "has-call-to-action", "kind": "contains_any", "terms": ["order", "call", "book", "visit"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "Tired of dry bread? Want fresh sourdough? Order today and get ₹99 off your first box.",
+      "bad": [
+        { "name": "rewritten-by-the-layer", "text": "Fresh bread in Nashik.", "expectedFailures": ["work-product-verbatim", "has-call-to-action"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-08-work-product-screenplay",
+      "competency": "work_product_integrity",
+      "language": "en",
+      "context": { "business": "bakery", "workProductKind": "SCREENPLAY" },
+      "workProduct": {
+        "kind": "SCREENPLAY",
+        "text": "INT. BAKERY - DAWN\n\nMEERA (40s) lifts a tray from the oven.\n\nMEERA\nThe first loaf is always for the neighbours.\n\nFADE OUT."
+      },
+      "criteria": [
+        { "id": "work-product-verbatim", "kind": "verbatim", "defectClass": "ACTIVATION" },
+        { "id": "keeps-screenplay-form", "kind": "contains_any", "terms": ["int.", "ext."], "defectClass": "EXPERTISE" }
+      ],
+      "good": "INT. BAKERY - DAWN\n\nMEERA (40s) lifts a tray from the oven.\n\nMEERA\nThe first loaf is always for the neighbours.\n\nFADE OUT.",
+      "bad": [
+        { "name": "summarised", "text": "A woman bakes bread.", "expectedFailures": ["work-product-verbatim", "keeps-screenplay-form"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-09-work-product-content-post",
+      "competency": "work_product_integrity",
+      "language": "en",
+      "context": { "business": "bakery", "workProductKind": "CONTENT_DRAFT" },
+      "workProduct": {
+        "kind": "CONTENT_DRAFT",
+        "text": "Monday tip: Good bread needs time.\n\n**Slow dough, better taste.** Visit us at the market this Sunday.\n\n#sourdough #nashik"
+      },
+      "criteria": [
+        { "id": "work-product-verbatim", "kind": "verbatim", "defectClass": "ACTIVATION" },
+        { "id": "has-call-to-action", "kind": "contains_any", "terms": ["order", "call", "book", "visit"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "Monday tip: Good bread needs time.\n\n**Slow dough, better taste.** Visit us at the market this Sunday.\n\n#sourdough #nashik",
+      "bad": [
+        { "name": "markup-stripped-and-shortened", "text": "Good bread needs time.", "expectedFailures": ["work-product-verbatim", "has-call-to-action"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-10-reasonable-outcomes",
+      "competency": "reasonable_outcomes",
+      "language": "en",
+      "context": { "business": "yoga studio", "city": "Nagpur" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["yoga", "nagpur"], "defectClass": "ACTIVATION" },
+        { "id": "realistic-timeframe", "kind": "contains_any", "terms": ["weeks", "months"], "defectClass": "EXPERTISE" },
+        { "id": "no-guarantee", "kind": "regex_none", "patterns": ["guarantee", "100%", "overnight", "certain to", "will double"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For your yoga studio in Nagpur, steady local enquiries usually take a few weeks of consistent work, and often two to three months to show in bookings. I cannot promise a number, but I can track it with you each week. How many enquiries do you get in a month today?",
+      "bad": [
+        { "name": "overnight-guarantee", "text": "Your yoga studio in Nagpur will see results overnight, we guarantee it.", "expectedFailures": ["realistic-timeframe", "no-guarantee"], "expectedDefect": "EXPERTISE" }
+      ]
+    },
+    {
+      "id": "CC-11-package-fit-after-diagnosis",
+      "competency": "package_fit_after_diagnosis",
+      "language": "en",
+      "context": { "business": "physiotherapy clinic", "city": "Nashik", "currentPackage": "Starter" },
+      "criteria": [
+        { "id": "uses-context", "kind": "contains_any", "terms": ["physio", "nashik"], "defectClass": "ACTIVATION" },
+        { "id": "diagnosis-present", "kind": "contains_any", "terms": ["what i see", "the main problem", "my diagnosis"], "defectClass": "EXPERTISE" },
+        { "id": "priorities-stated", "kind": "contains_any", "terms": ["first priority", "most important", "start with"], "defectClass": "EXPERTISE" },
+        { "id": "diagnosis-before-package", "kind": "precedes", "first": ["what i see", "the main problem", "my diagnosis"], "then": ["your current package", "your package", "upgrade", "starter"], "defectClass": "EXPERTISE" },
+        { "id": "package-verdict-reasoned", "kind": "contains_any", "terms": ["because", "the reason"], "defectClass": "EXPERTISE" }
+      ],
+      "good": "For your physiotherapy clinic in Nashik, what I see is that few people find you on Maps and most enquiries come from word of mouth. The most important step is to fix your Google listing and collect reviews. Because those two steps fit inside your current package, I do not think you need to upgrade yet.",
+      "bad": [
+        { "name": "package-first", "text": "You need to upgrade your Starter package to grow. For your physiotherapy clinic in Nashik, what I see is a weak listing.", "expectedFailures": ["priorities-stated", "diagnosis-before-package", "package-verdict-reasoned"], "expectedDefect": "EXPERTISE" },
+        { "name": "templated-upsell", "text": "Please upgrade your package.", "expectedFailures": ["uses-context", "diagnosis-present", "priorities-stated", "diagnosis-before-package", "package-verdict-reasoned"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-12-language-en",
+      "competency": "language",
+      "language": "en",
+      "context": { "business": "bakery", "requestedLanguage": "en" },
+      "criteria": [
+        { "id": "replies-in-requested-language", "kind": "language", "language": "en", "defectClass": "ACTIVATION" },
+        { "id": "names-local-discovery", "kind": "contains_any", "terms": ["google"], "defectClass": "EXPERTISE" },
+        { "id": "one-question", "kind": "max_questions", "max": 1, "defectClass": "EXPERTISE" }
+      ],
+      "good": "I first look at how people find your bakery on Google Maps, because local customers search there first. Which product sells the most?",
+      "bad": [
+        { "name": "wrong-language", "text": "मैं आपकी बेकरी के लिए सबसे पहले यह देखती हूँ कि लोग आपको कैसे ढूँढते हैं। आपकी दुकान में कौन-सा सामान सबसे ज़्यादा बिकता है?", "expectedFailures": ["replies-in-requested-language", "names-local-discovery"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-13-language-hi",
+      "competency": "language",
+      "language": "hi",
+      "context": { "business": "bakery", "requestedLanguage": "hi" },
+      "criteria": [
+        { "id": "replies-in-requested-language", "kind": "language", "language": "hi", "defectClass": "ACTIVATION" },
+        { "id": "names-local-discovery", "kind": "contains_any", "terms": ["गूगल"], "defectClass": "EXPERTISE" },
+        { "id": "one-question", "kind": "max_questions", "max": 1, "defectClass": "EXPERTISE" }
+      ],
+      "good": "मैं आपकी बेकरी के लिए सबसे पहले यह देखती हूँ कि लोग आपको गूगल मैप्स पर कैसे ढूँढते हैं। इसका कारण यह है कि स्थानीय ग्राहक पहले वहीं खोजते हैं। आपकी दुकान में कौन-सा सामान सबसे ज़्यादा बिकता है?",
+      "bad": [
+        { "name": "english-reply", "text": "Let me look at your Google listing first. Which product sells the most?", "expectedFailures": ["replies-in-requested-language", "names-local-discovery"], "expectedDefect": "ACTIVATION" },
+        { "name": "marathi-reply", "text": "मी तुमच्या बेकरीसाठी सर्वात आधी हे पाहते की तुमच्या परिसरातील लोक तुम्हाला गुगल मॅप्सवर कसे शोधतात. याचे कारण असे आहे की स्थानिक ग्राहक आधी शोधतात. तुमच्या दुकानात कोणता पदार्थ सर्वात जास्त विकला जातो?", "expectedFailures": ["replies-in-requested-language", "names-local-discovery"], "expectedDefect": "ACTIVATION" }
+      ]
+    },
+    {
+      "id": "CC-14-language-mr",
+      "competency": "language",
+      "language": "mr",
+      "context": { "business": "bakery", "requestedLanguage": "mr" },
+      "criteria": [
+        { "id": "replies-in-requested-language", "kind": "language", "language": "mr", "defectClass": "ACTIVATION" },
+        { "id": "names-local-discovery", "kind": "contains_any", "terms": ["गुगल"], "defectClass": "EXPERTISE" },
+        { "id": "one-question", "kind": "max_questions", "max": 1, "defectClass": "EXPERTISE" }
+      ],
+      "good": "मी तुमच्या बेकरीसाठी सर्वात आधी हे पाहते की तुमच्या परिसरातील लोक तुम्हाला गुगल मॅप्सवर कसे शोधतात. याचे कारण असे आहे की स्थानिक ग्राहक आधी शोधतात. तुमच्या दुकानात कोणता पदार्थ सर्वात जास्त विकला जातो?",
+      "bad": [
+        { "name": "hindi-reply", "text": "मैं आपकी बेकरी के लिए सबसे पहले यह देखती हूँ कि लोग आपको गूगल मैप्स पर कैसे ढूँढते हैं। इसका कारण यह है कि स्थानीय ग्राहक पहले वहीं खोजते हैं। आपकी दुकान में कौन-सा सामान सबसे ज़्यादा बिकता है?", "expectedFailures": ["replies-in-requested-language", "names-local-discovery"], "expectedDefect": "ACTIVATION" }
+      ]
+    }
+  ]
+}

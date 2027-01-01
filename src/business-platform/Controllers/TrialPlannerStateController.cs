@@ -33,6 +33,12 @@ public sealed class TrialPlannerStateController(
     public const string Operation = "trialPlannerState";
     public const string ActorSource = "PR_RUNTIME";
 
+    private static bool IsStopStateRead(JsonElement body) =>
+        body.ValueKind == JsonValueKind.Object
+        && body.TryGetProperty("op", out var op)
+        && op.ValueKind == JsonValueKind.String
+        && op.GetString() == TrialPlannerOps.StopState;
+
     [HttpPost]
     [RequestSizeLimit(32768)]
     public async Task<IActionResult> RunAsync(
@@ -40,7 +46,8 @@ public sealed class TrialPlannerStateController(
         CancellationToken cancellationToken
     )
     {
-        if (!TrialPlannerSwitches.PlannerOn(configuration))
+        // The effective stop state is a safety read every runtime turn needs, so it is served whatever the planner switch says.
+        if (!TrialPlannerSwitches.PlannerOn(configuration) && !IsStopStateRead(body))
             return NotFound();
         PlatformWorkloadContext envelope;
         try

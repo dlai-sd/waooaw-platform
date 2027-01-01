@@ -20,9 +20,13 @@ public static class TrialPlannerOps
     public const string TurnGet = "TURN_GET";
     public const string LargeCount = "LARGE_COUNT";
     public const string SkillHeld = "SKILL_HELD";
+    public const string StopState = "STOP_STATE";
+
+    /// <summary>WC236-R020: the durable per-relationship turn lease (acquire or release), held by the execution that runs the turn.</summary>
+    public const string TurnLease = "TURN_LEASE";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(
-        [FactGet, FactPut, TurnAppend, TurnGet, LargeCount, SkillHeld],
+        [FactGet, FactPut, TurnAppend, TurnGet, LargeCount, SkillHeld, StopState, TurnLease],
         StringComparer.Ordinal
     );
 }
@@ -37,7 +41,10 @@ public sealed record TrialPlannerCall(
     Guid? RunId,
     int? StepIndex,
     string? Day,
-    IReadOnlyList<string> Skills
+    IReadOnlyList<string> Skills,
+    string? Holder = null,
+    int? LeaseSeconds = null,
+    bool Release = false
 );
 
 /// <summary>Reads a call from the wire. Anything outside the closed shape is refused, and a turn record that carries a text key is never stored.</summary>
@@ -61,6 +68,9 @@ public static partial class TrialPlannerParser
             "stepIndex",
             "day",
             "skills",
+            "holder",
+            "leaseSeconds",
+            "release",
         ],
         StringComparer.Ordinal
     );
@@ -133,6 +143,22 @@ public static partial class TrialPlannerParser
             throw new TrialPlannerException(RequestInvalid);
         if (step is < 0 or > 11)
             throw new TrialPlannerException(RequestInvalid);
+        var holder = Text(body, "holder");
+        if (holder is not null && !KeyPattern().IsMatch(holder))
+            throw new TrialPlannerException(RequestInvalid);
+        int? leaseSeconds =
+            body.TryGetProperty("leaseSeconds", out var rawLease)
+            && rawLease.ValueKind == JsonValueKind.Number
+            && rawLease.TryGetInt32(out var seconds)
+                ? seconds
+                : null;
+        if (leaseSeconds is < 1 or > 300)
+            throw new TrialPlannerException(RequestInvalid);
+        var release =
+            body.TryGetProperty("release", out var rawRelease)
+            && rawRelease.ValueKind == JsonValueKind.True;
+        if (op == TrialPlannerOps.TurnLease && (holder is null || (!release && leaseSeconds is null)))
+            throw new TrialPlannerException(RequestInvalid);
         Require(op, key, value, record, runId, step, day, skills);
         if (value is { } stored && stored.GetRawText().Length > MaximumValueCharacters)
             throw new TrialPlannerException(RequestInvalid);
@@ -156,7 +182,10 @@ public static partial class TrialPlannerParser
             runId,
             step,
             day,
-            skills
+            skills,
+            holder,
+            leaseSeconds,
+            release
         );
     }
 
@@ -182,6 +211,8 @@ public static partial class TrialPlannerParser
             TrialPlannerOps.TurnGet => run is not null && step is not null,
             TrialPlannerOps.LargeCount => day is not null,
             TrialPlannerOps.SkillHeld => skills.Count > 0,
+            TrialPlannerOps.StopState => true,
+            TrialPlannerOps.TurnLease => true,
             _ => false,
         };
         if (!ok)
@@ -231,13 +262,22 @@ public interface ITurnCitationRecorder
 public sealed class TrialPlannerService(
     ITrialPlannerStore store,
     IKillSwitchStore killSwitch,
-    ITurnCitationRecorder? citations = null
+    ITurnCitationRecorder? citations = null,
+    IEffectiveStopReader? stops = null
 )
 {
     public async Task<object> RunAsync(TrialPlannerCall call, CancellationToken ct)
     {
         switch (call.Op)
         {
+            case TrialPlannerOps.StopState:
+                // Without a reader the answer is unknown, and unknown is an error the planner turns into a stop.
+                if (stops is null)
+                    throw new TrialPlannerException(TrialPlannerParser.RequestInvalid);
+                return new
+                {
+                    stopped = await stops.IsStoppedAsync(call.TenantId, call.RelationshipId, ct),
+                };
             case TrialPlannerOps.FactGet:
             {
                 var value = await store.GetFactAsync(
@@ -306,6 +346,27 @@ public sealed class TrialPlannerService(
                     if (await killSwitch.IsHeldAsync(skill, call.RelationshipId, ct))
                         return new { held = true };
                 return new { held = false };
+            }
+            case TrialPlannerOps.TurnLease:
+            {
+                if (call.Release)
+                {
+                    await store.ReleaseLeaseAsync(
+                        call.TenantId,
+                        call.RelationshipId,
+                        call.Holder!,
+                        ct
+                    );
+                    return new { released = true };
+                }
+                var granted = await store.AcquireLeaseAsync(
+                    call.TenantId,
+                    call.RelationshipId,
+                    call.Holder!,
+                    TimeSpan.FromSeconds(call.LeaseSeconds!.Value),
+                    ct
+                );
+                return new { granted };
             }
             default:
                 throw new TrialPlannerException(TrialPlannerParser.RequestInvalid);

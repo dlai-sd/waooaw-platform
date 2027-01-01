@@ -238,8 +238,48 @@ public sealed class Wc236DiagSettlementTests
     }
 
     [Fact]
+    public async Task R007_ARetryableCloseSurfacesTheFailureAndRepeatsFromTheOriginalReservationWithoutADoubleSettle()
+    {
+        // The worker's close is CloseRetryableAsync: a failure to settle is thrown (so the execution stays non-terminal and the worker repeats it), the reservation still
+        // stands, and the repeat settles once from the original reservation; a further repeat settles nothing more.
+        var wired = new Wired();
+        var held = await wired.ReserveAsync();
+        wired.Flaky.SettleThrows = Down;
+        var close = () => wired.Reservations.CloseRetryableAsync(Wc225Kit.TenantA, Wc225Kit.Rel1, wired.Mandate.IdempotencyIdentity, wired.Execution, Spend(3), default);
+
+        await Assert.ThrowsAsync<ReasoningCloseIncompleteException>(close);
+        Assert.Equal(OfferingUsageStates.Reserved, held.State);
+
+        wired.Flaky.SettleThrows = null;
+        await close();
+        await close();
+
+        Assert.Equal(OfferingUsageStates.Settled, held.State);
+        Assert.Equal(3, held.ActualUnits);
+        Assert.Single(wired.Billing.Calls, call => call.StartsWith("settle", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task R007_AnAmbiguousDispatchFailureKeepsTheHoldSoACompletedRunIsBilledOnce()
+    {
+        // A dispatch failure that may have reached the runtime does not release the hold: the run can still complete, and its close settles the reservation once.
+        var gateway = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/HttpConversationExecutionGateway.cs"));
+        Assert.Contains("if (!DispatchMayHaveReachedRuntime(dispatchError))", gateway);
+        var wired = new Wired();
+        var held = await wired.ReserveAsync();
+
+        await wired.CloseAsync(Spend(3));
+
+        Assert.Equal(OfferingUsageStates.Settled, held.State);
+        Assert.Equal(3, held.ActualUnits);
+        Assert.Single(wired.Billing.Calls, call => call.StartsWith("settle", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task C_ADispatchFailureReleasesTheHoldSoALaterCloseOfWorkThatReallyRanIsNeverBilled()
     {
+        // Still true at the reservation service for a release that really happened (a refusal proves non-dispatch); the gateway now releases only then (see
+        // R007_AnAmbiguousDispatchFailureKeepsTheHoldSoACompletedRunIsBilledOnce), so an ambiguous failure never reaches this state.
         // PREDICTION: a dispatch that FAILED after reserve releases the hold; if PR in fact ran, the later CloseAsync (with a reported spend) finds a non-RESERVED hold and the
         // turn is never billed (under-charge).
         // INVARIANT: consumption is recorded once, at its real amount; a release is proof of non-dispatch only when the dispatch truly did not happen.
@@ -275,17 +315,16 @@ public sealed class Wc236DiagSettlementTests
     }
 
     [Fact]
-    public void C_TheRuntimeTerminalRowIsWrittenBeforeTheCloseSoTheWorkerNeverRetries()
+    public void R007_TheAllowanceClosesBeforeTheRuntimeTerminalRowSoAFailedCloseIsRetriedByTheWorker()
     {
-        // PREDICTION: ConversationRuntimeEventIngestion sets RuntimeTerminal before the worker calls allowance.CloseAsync; the worker's candidate query excludes terminal rows,
-        // so a swallowed close failure is never retried; HttpConversationExecutionGateway releases after a failed dispatch and rethrows.
-        // ACTUAL: CONFIRMED by source order: ApplyAsync (which writes RuntimeTerminal = true for completed/failed/cancelled/stopped) comes before allowance.CloseAsync in the
-        // same event loop iteration; the query requires !row.RuntimeTerminal; there is no other caller of allowance.CloseAsync in the conversation path.
+        // The worker closes the allowance (retryably) before ApplyAsync writes RuntimeTerminal; a failed close leaves the execution non-terminal and the candidate query
+        // (which requires !row.RuntimeTerminal) picks it up again after its backoff. The gateway still rethrows a dispatch failure after any release.
         var worker = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationRuntimeEventWorker.cs"));
         var ingestion = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationRuntimeEventIngestion.cs"));
-        Assert.True(worker.IndexOf("await ingestion.ApplyAsync(", StringComparison.Ordinal) < worker.IndexOf("await allowance.CloseAsync(", StringComparison.Ordinal));
+        Assert.True(worker.IndexOf("await allowance.CloseRetryableAsync(", StringComparison.Ordinal) < worker.IndexOf("await ingestion.ApplyAsync(", StringComparison.Ordinal));
         Assert.Contains("&& !row.RuntimeTerminal", worker);
-        Assert.Single(Regex.Matches(worker, @"allowance\.CloseAsync\("));
+        Assert.Contains("TrialPass.ReasoningCloseIncompleteException", worker);
+        Assert.Single(Regex.Matches(worker, @"allowance\.CloseRetryableAsync\("));
         var terminal = ingestion.IndexOf("execution.RuntimeTerminal = true;", StringComparison.Ordinal);
         Assert.True(terminal > 0);
         Assert.Contains("\"execution.completed\"", ingestion[(terminal - 700)..terminal]);
@@ -384,14 +423,13 @@ public sealed class Wc236DiagSettlementTests
     [InlineData(8192, 2048, 66)]
     [InlineData(0, 100, 3)]
     [InlineData(1000, 0, 3)]
-    public void D1_TheBusinessPlatformCeilsEachComponentAndPrSettlesAtTheCeilingOfTheSum(long input, long output, long bp)
+    public void D1_TheBusinessPlatformAndPrPriceTheSameTokensIdenticallyFromOneRateArtifact(long input, long output, long bp)
     {
-        // PREDICTION: BP Cost = ceil(in*2600/1e6) + ceil(out*21200/1e6); PR paise_from_tokens = ceil((in*2600 + out*21200)/1e6); BP is never lower and at most 1 paise higher.
-        // ACTUAL: CONFIRMED: this class pins the BP column; the Python test (test_wc236_diag_settlement_trial.py::test_d1_*) pins the PR column (1, 3, 5, 7, 9, 13, 65, 3, 3) for
-        // the same pairs; the difference is 0 or 1. A full-size call (8192/2048) costs at most 66 paise at these rates: the 540-paise planner hold is 8x that.
+        // R008: one basis. BP Cost = ceil(in*2600/1e6) + ceil(out*21200/1e6) (CEIL_COMPONENT_PER_MILLION, the AI Runtime approved rate artifact); the Python test
+        // (test_wc236_diag_settlement_trial.py::test_r008_*) pins the identical PR column for the same pairs. A full-size call (8192/2048) costs at most 66 paise at these rates.
         Assert.Equal(bp, (long)ConversationInferenceOwner.Cost(2600, 21200, input, output));
-        var pr = (long)Math.Ceiling(((decimal)input * 2600m + (decimal)output * 21200m) / 1_000_000m);
-        Assert.InRange(bp - pr, 0, 1);
+        var pr = (long)Math.Ceiling((decimal)input * 2600m / 1_000_000m) + (long)Math.Ceiling((decimal)output * 21200m / 1_000_000m);
+        Assert.Equal(bp, pr);
     }
 
     [Fact]

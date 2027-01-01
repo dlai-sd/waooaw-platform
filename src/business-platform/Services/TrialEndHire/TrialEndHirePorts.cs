@@ -109,14 +109,33 @@ public sealed record TrialHireLink(
     Guid TrialId,
     Guid TrialRelationshipId,
     string LinkKind,
-    DateTimeOffset LinkedAt
+    DateTimeOffset LinkedAt,
+    DateTimeOffset? CarryCompletedAt = null,
+    Guid? AcquisitionIntentId = null
 );
 
-/// <summary>The hire relationship that came from a trial. One row per hire relationship, written once.</summary>
+/// <summary>The hire relationship that came from a trial. One row per hire relationship and one per trial, written once.</summary>
 public interface ITrialHireLinkStore
 {
-    /// <summary>False when the hire relationship already had its link (an idempotent replay).</summary>
+    /// <summary>
+    /// False when the hire relationship already had its link (an idempotent replay) or when another hire already holds the trial (the
+    /// claim of a trial is unique); the caller reads the hire's own link to tell the two apart.
+    /// </summary>
     Task<bool> AddAsync(TrialHireLink link, CancellationToken cancellationToken);
+
+    /// <summary>Records that the carry-over of this hire finished. False when it was already recorded.</summary>
+    Task<bool> MarkCarryCompletedAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        DateTimeOffset at,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Links whose carry-over has not finished, oldest first, so a retry can heal them.</summary>
+    Task<IReadOnlyList<TrialHireLink>> PendingCarryAsync(
+        int limit,
+        CancellationToken cancellationToken
+    );
 
     Task<TrialHireLink?> ByHireAsync(
         Guid tenantId,

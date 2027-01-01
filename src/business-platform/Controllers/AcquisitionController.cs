@@ -404,6 +404,25 @@ public sealed partial class AcquisitionController(
                 && acquisitionIntent.TenantId == tenantId
                 && acquisitionIntent.ParticipantId == participantId
             )
+            {
+                // A completed intent that came from a trial finishes a carry-over that stopped halfway (best effort; the link keeps it pending).
+                if (intent == "HIRE" && request.FromTrialId is not null && trialHire is not null)
+                    try
+                    {
+                        await trialHire.ResumeCarryOverAsync(
+                            tenantId,
+                            acquisitionIntent.RelationshipId.Value,
+                            cancellationToken
+                        );
+                    }
+                    catch (Exception exception) when (exception is not OperationCanceledException)
+                    {
+                        logger.LogWarning(
+                            exception,
+                            "Finishing the trial carry-over of hire {RelationshipId} failed and is retried.",
+                            acquisitionIntent.RelationshipId.Value
+                        );
+                    }
                 return Ok(
                     new AcquisitionContinuationResponse(
                         acquisitionIntent.RelationshipId.Value,
@@ -413,6 +432,7 @@ public sealed partial class AcquisitionController(
                         true
                     )
                 );
+            }
             acquisitionIntent.TenantId = tenantId;
             acquisitionIntent.ParticipantId = participantId;
             acquisitionIntent.Status = "READY_TO_COMPLETE";
@@ -430,7 +450,8 @@ public sealed partial class AcquisitionController(
                 fromTrialId,
                 activeDisclosure.ProfessionalType,
                 activeDisclosure.ProjectionVersion,
-                cancellationToken
+                cancellationToken,
+                acquisitionIntent.AcquisitionIntentId
             );
             if (!fromTrial.Ok)
                 return FromTrialProblem(fromTrial.Code!);
@@ -562,15 +583,24 @@ public sealed partial class AcquisitionController(
                 );
             if (intent == "HIRE" && fromTrial is { Ok: true } && trialHire is not null)
             {
-                // The hire stands even if the carry-over fails halfway: every item is carried once, so it is retried safely.
+                // The hire stands even if the carry-over fails halfway: the link stays marked unfinished, so a later run (this intent again, the
+                // sweep or the first read of the carried context) finishes it. A trial another hire already holds is refused.
                 try
                 {
                     await trialHire.LinkAndCarryOverAsync(
                         tenantId,
                         result.Relationship.RelationshipId,
                         fromTrial,
-                        cancellationToken
+                        cancellationToken,
+                        acquisitionIntent.AcquisitionIntentId
                     );
+                }
+                catch (TrialAlreadyClaimedException)
+                {
+                    acquisitionIntent.Status = "UNRESOLVED";
+                    acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
+                    await db.SaveChangesAsync(cancellationToken);
+                    return FromTrialProblem(FromTrialCodes.AlreadyConverted);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
