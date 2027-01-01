@@ -666,7 +666,7 @@ async def _dispatch_trial_induction(
                 queued or leased == "WAITED",
             )
         finally:
-            if leased in ("GRANTED", "WAITED"):
+            if hook is not None and leased in ("GRANTED", "WAITED"):
                 try:
                     await run_in_threadpool(hook.end_turn, relationship_id, str(execution_id))
                 except Exception:

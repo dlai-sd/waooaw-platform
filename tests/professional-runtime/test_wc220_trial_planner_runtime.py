@@ -881,7 +881,7 @@ def test_the_gated_hook_gives_a_first_turn_only_while_the_planner_is_on_for_the_
 def test_the_router_puts_the_first_turn_before_the_delivered_reply_and_a_failure_never_blocks_it() -> None:
     router = (ROOT / "src/professional-runtime/routers/conversation_execution.py").read_text(encoding="utf-8")
     assert "hook.first_turn(" in router and 'text = f"{first.text}\\n\\n{text}"' in router
-    assert router.index("hook.first_turn(") > router.index("render_reply(turn")
+    assert router.index("hook.first_turn(") > router.index("text = render_reply(")
     assert "Trial first turn not composed" in router
 
 

@@ -61,7 +61,7 @@ def effective_settings(switches: RuntimeSwitches, environ: Mapping[str, str]) ->
         override = switches.value(key)
         if override is not None:
             value, source = override, "founder_override"
-        elif static_usable:
+        elif static is not None and static_usable:
             value, source = static, "environment"
         else:
             value, source = ("NONE" if key in CLOSED_WORDS else "false"), "default"

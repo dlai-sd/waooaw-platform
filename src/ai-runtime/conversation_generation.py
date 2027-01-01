@@ -13,7 +13,7 @@ import json
 import logging
 import os
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 from collections.abc import Awaitable, Callable
 from uuid import NAMESPACE_URL, UUID, uuid5
 from urllib.parse import urlparse
@@ -1011,7 +1011,7 @@ class GovernedGenerationService:
             return None
         if state != "DELIVERED":
             await record(tenant, relationship, key, request, "DELIVERED", None)
-        return held
+        return cast(GenerationResult, held)
 
 
 async def _execute(
