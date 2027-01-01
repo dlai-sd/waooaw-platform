@@ -26,7 +26,12 @@ ROOT = h.ROOT
 MSGS = [("yes", "en"), ("We are in Pune", "en"), ("We sell cakes to families", "en"), ("skip", "en"), ("no", "en")]
 SITE = "https://cafe.example/"
 REVIEWS = ObservationResult(facts=(ObservedFact("review_count", 42, "google.public", "2027-01-01", "obs:rc1"),))
-OTHER_REVIEWS = ObservationResult(facts=(ObservedFact("review_count", 7, "google.public", "2027-01-01", "obs:rc2"), ObservedFact("rating", 4.1, "google.public", "2027-01-01", "obs:rt2")))
+OTHER_REVIEWS = ObservationResult(
+    facts=(
+        ObservedFact("review_count", 7, "google.public", "2027-01-01", "obs:rc2"),
+        ObservedFact("rating", 4.1, "google.public", "2027-01-01", "obs:rt2"),
+    )
+)
 BLOCKED = ObservationResult(refused="BLOCKED", reason="ROBOTS")
 
 
@@ -51,7 +56,9 @@ async def test_wc236_diag_profiling_s3a_the_planner_model_input_has_no_trace_of_
     inputs = planner_inputs(rig, 0)
     assert len(inputs) == 8  # 6 proposals + 2 repairs
     keys = {frozenset(context) for _, context, _ in inputs}
-    assert keys == {frozenset({"actions", "asks", "capabilities", "relationshipId", "runId", "satisfied", "stepIndex", "targets"})}
+    assert keys == {
+        frozenset({"actions", "asks", "capabilities", "relationshipId", "runId", "satisfied", "stepIndex", "targets"})
+    }
     assert all({**context, "stepIndex": 0} == {**inputs[0][1], "stepIndex": 0} for _, context, _ in inputs)
     assert [context["stepIndex"] for kind, context, _ in inputs if kind == "propose"] == [0, 1, 2, 3, 4, 5]
     repairs = [(context["stepIndex"], refused) for kind, context, refused in inputs if kind == "repair"]
@@ -59,7 +66,9 @@ async def test_wc236_diag_profiling_s3a_the_planner_model_input_has_no_trace_of_
     assert not any(refused for kind, _, refused in inputs if kind == "propose")
 
 
-async def test_wc236_diag_profiling_s3a_a_different_observation_in_step_k_does_not_change_the_model_input_of_step_k_plus_1() -> None:
+async def test_wc236_diag_profiling_s3a_a_different_observation_in_step_k_does_not_change_the_model_input_of_step_k_plus_1() -> (
+    None
+):
     """PREDICTION: the outcome of the previous step is not in the next step's input, so a scripted change of that outcome changes nothing the model sees.
     ACTUAL: confirmed with a REAL observation. Step 0 reads the registered site (facts A, facts B with two facts, or a refusal) and step 1's input is byte-identical in all
     three runs; the read target is still offered as a target in step 1 (the model is never told it was read) and nothing of the facts or the refusal appears.
@@ -71,14 +80,16 @@ async def test_wc236_diag_profiling_s3a_a_different_observation_in_step_k_does_n
         rig = h.Rig(observation=InMemoryObservationPort({SITE: outcome}))
         rig.seed({"site": SITE})
         rig.llm.planner = h.PlannerScript(plan=[("OBS", None)])
-        await rig.turn("hello", advance=False)  # the agent's declared context (the site as a target) is stored by this turn's after_turn
+        await rig.turn(
+            "hello", advance=False
+        )  # the agent's declared context (the site as a target) is stored by this turn's after_turn
         rig.llm.planner = h.PlannerScript(plan=[(f"TARGET:{SITE}", None), h._O, ("ASK", None)])
         result = await rig.turn("hello again", advance=False)
         records = rig.records(result)
         assert [record["action"] for record in records] == ["OBSERVE", "OBSERVE", "ASK"]
         assert records[0]["toolsCalled"]  # step 0 really read the site (or was refused)
         saw.append([entry["evidenceRef"] for entry in records[0]["saw"]])
-        step_one = [call for call in rig.llm.by_turn(result.index, "planner") if call.step_index == 1][0]
+        step_one = next(call for call in rig.llm.by_turn(result.index, "planner") if call.step_index == 1)
         context = json.loads(step_one.text)["context"]
         assert context["targets"] == [SITE]  # the site that was just read is offered again
         assert not any(word in step_one.text for word in ("review", "42", "ROBOTS", "rating", "obs:"))
@@ -87,7 +98,9 @@ async def test_wc236_diag_profiling_s3a_a_different_observation_in_step_k_does_n
     assert len(step_one_inputs) == 1
 
 
-async def test_wc236_diag_profiling_s3a_on_the_first_turn_the_planner_is_offered_nothing_to_observe_even_with_a_registered_site() -> None:
+async def test_wc236_diag_profiling_s3a_on_the_first_turn_the_planner_is_offered_nothing_to_observe_even_with_a_registered_site() -> (
+    None
+):
     """PREDICTION: the planner can observe only targets the agent declared on an earlier turn (StateContextPort reads the stored `planner_context`).
     ACTUAL: on the first message the stored context is empty: asks [], targets [], satisfied [] although the site was registered (refs present); only from the second
     message is the site a target. So on the first reply an OBSERVE can only be the no-op, and the first reply can never be informed by an observation.
@@ -137,11 +150,20 @@ async def test_wc236_diag_profiling_s3b_the_owner_reads_the_adapters_question_wh
     assert disagreements >= 5 and disagreements > agreements
     source = (h.ROOT / "src/professional-runtime/trial_induction_planner.py").read_text(encoding="utf-8")
     enrich = next(node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef) and node.name == "_enrich")
-    used = {node.attr for node in ast.walk(enrich) if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "result"}
-    assert used == {"facts", "stop_reason"}  # ask_card, owner_lines, escalations, proposals, records and strip states of a run are never read
+    used = {
+        node.attr
+        for node in ast.walk(enrich)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "result"
+    }
+    assert used == {
+        "facts",
+        "stop_reason",
+    }  # ask_card, owner_lines, escalations, proposals, records and strip states of a run are never read
 
 
-async def test_wc236_diag_profiling_s3b_a_model_that_raises_a_planner_that_is_stopped_and_a_planner_that_waits_all_leave_the_reply_unchanged() -> None:
+async def test_wc236_diag_profiling_s3b_a_model_that_raises_a_planner_that_is_stopped_and_a_planner_that_waits_all_leave_the_reply_unchanged() -> (
+    None
+):
     """PREDICTION: a hook that fails never blocks the reply (WC220); a planner stop ends only the planner's own run.
     ACTUAL: (i) the planner model raising: the run raises, `_enrich` swallows it, reply identical, reader and composer still run; (ii) the kill switch flipping after the
     hook's own stop check: the run records WAIT with stop KILL_SWITCH, `plannerStop` reaches the adapter payload and nothing in the adapter reads it, so the reply is
@@ -155,18 +177,26 @@ async def test_wc236_diag_profiling_s3b_a_model_that_raises_a_planner_that_is_st
     rig.llm.raise_on = {"planner": RuntimeError("model down")}
     results = await play(rig)
     assert [result.reply for result in results] == base
-    assert all(result.model["reader"] == 1 and result.model["composer"] == 1 and result.model["planner_propose"] == 1 for result in results)
+    assert all(
+        result.model["reader"] == 1 and result.model["composer"] == 1 and result.model["planner_propose"] == 1
+        for result in results
+    )
     rig = h.Rig()
     rig.llm.planner = h.PlannerScript(plan=h.OBSERVED_PLANS[1])
     rig.bp.held_after_skill_calls = 4
     stopped = await rig.turn("yes")
     assert stopped.reply == base[0] and [record["action"] for record in rig.records(stopped)] == ["WAIT"]
-    assert rig.records(stopped)[0]["stop"] == {"reason": "KILL_SWITCH"} and rig.adapter_calls[0]["planner"]["plannerStop"] == "KILL_SWITCH"
+    assert (
+        rig.records(stopped)[0]["stop"] == {"reason": "KILL_SWITCH"}
+        and rig.adapter_calls[0]["planner"]["plannerStop"] == "KILL_SWITCH"
+    )
     assert stopped.model == {"reader": 1, "composer": 1}
     assert "plannerStop" not in (ROOT / "src/digital-marketing-agent/digital_marketing/operation.py").read_text(encoding="utf-8")
 
 
-async def test_wc236_diag_profiling_s3b_when_the_planner_hook_cannot_run_the_reply_changes_wording_and_the_three_model_stages_vanish_together() -> None:
+async def test_wc236_diag_profiling_s3b_when_the_planner_hook_cannot_run_the_reply_changes_wording_and_the_three_model_stages_vanish_together() -> (
+    None
+):
     """PREDICTION: a failing `before_turn` sets the hook to None: the delivered turn runs. The planner hook, not the planner model, switches the adapter's wording mode.
     ACTUAL: (i) a failing state read in `before_turn` (FACT_GET): no planner, reader or composer call, no `plannerContext`, a different wording for all five messages
     (the adapter's own question text, no ask card). (ii) a failing kill-switch read (SKILL_HELD) is read as STOP_UNKNOWN and ENDS the turn: the owner reads
@@ -177,7 +207,11 @@ async def test_wc236_diag_profiling_s3b_when_the_planner_hook_cannot_run_the_rep
     base = [result.reply for result in await play(base_rig)]
     bare = h.Rig()
     delivered = [result.reply for result in await play(bare, hook=None)]
-    assert len(set(delivered) & set(base)) == 0 and bare.llm.calls == [] and all("plannerContext" not in call and "planner" not in call for call in bare.adapter_calls)
+    assert (
+        len(set(delivered) & set(base)) == 0
+        and bare.llm.calls == []
+        and all("plannerContext" not in call and "planner" not in call for call in bare.adapter_calls)
+    )
     failing = h.Rig()
     failing.bp.fail = {"FACT_GET": PlannerStateUnavailable("BP down")}
     results = await play(failing)
@@ -185,7 +219,11 @@ async def test_wc236_diag_profiling_s3b_when_the_planner_hook_cannot_run_the_rep
     held = h.Rig()
     held.bp.fail = {"SKILL_HELD": PlannerStateUnavailable("BP down")}
     paused = await held.turn("yes")
-    assert paused.reply == "I have paused here. Nothing more will happen until we start again." and held.adapter_calls == [] and paused.handle.kinds() == ["response.delta", "execution.completed"]
+    assert (
+        paused.reply == "I have paused here. Nothing more will happen until we start again."
+        and held.adapter_calls == []
+        and paused.handle.kinds() == ["response.delta", "execution.completed"]
+    )
     held.bp.fail = {}
     recovered = await held.turn("yes")
     assert recovered.reply and recovered.reply.startswith("This is your Trial.") and len(held.adapter_calls) == 1
@@ -208,14 +246,24 @@ async def test_wc236_diag_profiling_s3b_the_planner_reaches_the_reply_only_throu
         turn = await rig.turn("hello again", advance=False)
         outcomes[label] = (rig, turn)
     rig, turn = outcomes["facts"]
-    assert turn.reply and turn.reply.startswith("I looked at our public Google page before saying hello: we have 42 reviews so far.")
+    assert turn.reply and turn.reply.startswith(
+        "I looked at our public Google page before saying hello: we have 42 reviews so far."
+    )
     assert rig.adapter_calls[1]["planner"]["observedFacts"][0]["key"] == "review_count"
     plain = outcomes["none"][1].reply
-    assert plain and plain.startswith("This is your Trial.") and turn.reply.endswith(plain)  # the whole of the difference is the one added sentence
+    assert (
+        plain and plain.startswith("This is your Trial.") and turn.reply.endswith(plain)
+    )  # the whole of the difference is the one added sentence
     rig, turn = outcomes["blocked"]
-    assert rig.adapter_calls[1]["planner"]["addressChecks"] == [{"pieceId": "site", "address": SITE, "status": "NOT_READABLE"}] and turn.reply == plain
+    assert (
+        rig.adapter_calls[1]["planner"]["addressChecks"] == [{"pieceId": "site", "address": SITE, "status": "NOT_READABLE"}]
+        and turn.reply == plain
+    )
     assert "address_checks" in rig.bp.facts[h.RELATIONSHIP]
-    packs = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "src/digital-marketing-agent/contracts/domain-packs").glob("*.induction.v1.json"))
+    packs = "".join(
+        path.read_text(encoding="utf-8")
+        for path in (ROOT / "src/digital-marketing-agent/contracts/domain-packs").glob("*.induction.v1.json")
+    )
     assert packs and "factPieces" not in packs
 
 
@@ -229,7 +277,11 @@ async def test_wc236_diag_profiling_s3c_the_planner_writes_no_fact_the_adapter_o
     never read by the hook.
     INVARIANT: stored understanding is not consumed understanding."""
     final: dict[str, dict] = {}
-    for name, planner in (("replay", h.PlannerScript(plan=h.OBSERVED_PLANS[1])), ("well", h.well_behaved), ("wait", h.PlannerScript(plan=[("WAIT", None)]))):
+    for name, planner in (
+        ("replay", h.PlannerScript(plan=h.OBSERVED_PLANS[1])),
+        ("well", h.well_behaved),
+        ("wait", h.PlannerScript(plan=[("WAIT", None)])),
+    ):
         rig = h.Rig()
         rig.llm.planner = planner
         await play(rig)
@@ -239,7 +291,13 @@ async def test_wc236_diag_profiling_s3c_the_planner_writes_no_fact_the_adapter_o
         facts["trial_events"] = [event["kind"] for event in facts["trial_events"]]
         final[name] = facts
         put = {key for op, key in rig.bp.log if op == "FACT_PUT"}
-        assert {key for key in put if not key.startswith(("ask_count:", "ask_declined:"))} <= {"trial_events", "last_ask", "planner_context", "declined_asks", "findings_confirmed"}
+        assert {key for key in put if not key.startswith(("ask_count:", "ask_declined:"))} <= {
+            "trial_events",
+            "last_ask",
+            "planner_context",
+            "declined_asks",
+            "findings_confirmed",
+        }
     assert final["replay"] == final["well"] == final["wait"]
     rig = h.Rig(observation=InMemoryObservationPort({SITE: BLOCKED}))
     rig.seed({"site": SITE})
@@ -253,10 +311,14 @@ async def test_wc236_diag_profiling_s3c_the_planner_writes_no_fact_the_adapter_o
     rig.llm.planner = h.PlannerScript(plan=[("WAIT", None)])
     await rig.turn("third", advance=False)
     read_next = {key for op, key in rig.bp.log[mark:] if op == "FACT_GET"}
-    assert "address_checks" in read_next and not {key for key in read_next if key.startswith(("observed:", "source_state:", "derived:"))}
+    assert "address_checks" in read_next and not {
+        key for key in read_next if key.startswith(("observed:", "source_state:", "derived:"))
+    }
 
 
-async def test_wc236_diag_profiling_s3c_what_changes_the_adapters_next_question_is_the_owners_words_and_the_hooks_memory_not_the_planner() -> None:
+async def test_wc236_diag_profiling_s3c_what_changes_the_adapters_next_question_is_the_owners_words_and_the_hooks_memory_not_the_planner() -> (
+    None
+):
     """PREDICTION: profile piece selection depends on the piece states the adapter itself declared, the asks the hook marked declined, and the refs; not the planner.
     ACTUAL: after 'yes' (adapter asks `ask_who`) the owner's 'skip' makes the HOOK store `ask_declined:ask_who`; the next payload carries `declinedAsks` ['ask_who'] and
     the adapter asks something else. This holds identically under the replay planner and the well-behaved planner. The piece states the next turn receives are the ones
@@ -271,11 +333,15 @@ async def test_wc236_diag_profiling_s3c_what_changes_the_adapters_next_question_
         asked[name] = [(rig.adapter_record(first) or {})["asked"]["askId"], (rig.adapter_record(second) or {})["asked"]["askId"]]
         assert rig.adapter_calls[1]["planner"]["declinedAsks"] == [asked[name][0]]
         assert asked[name][1] != asked[name][0]
-        assert rig.adapter_calls[1]["pieceStates"] == first.turn["pieceStates"]  # the states the agent declared come back unchanged
+        assert (
+            rig.adapter_calls[1]["pieceStates"] == first.turn["pieceStates"]
+        )  # the states the agent declared come back unchanged
     assert asked["replay"] == asked["well"]
 
 
-async def test_wc236_diag_profiling_s3c_observation_failed_is_derived_from_missing_references_not_from_a_failed_observation() -> None:
+async def test_wc236_diag_profiling_s3c_observation_failed_is_derived_from_missing_references_not_from_a_failed_observation() -> (
+    None
+):
     """PREDICTION: a previous outcome (an observation that failed) changes the adapter's next question; that is the one previous-outcome input the adapter reads.
     ACTUAL: the list `observationFailed` is `toObserve` (stored from the agent's own last turn) minus the registered references: a piece with no registered address is
     reported as a failed observation although NO observation was ever tried (no `observe.read` in any record; the planner's OBSERVE steps have no target). From the
@@ -296,11 +362,16 @@ async def test_wc236_diag_profiling_s3c_observation_failed_is_derived_from_missi
     registered.llm.planner = h.PlannerScript(plan=[("OBS", None)])
     await registered.turn("yes")
     await registered.turn("We are in Pune")
-    assert "site" not in registered.adapter_calls[1]["planner"]["observationFailed"] and len(registered.adapter_calls[1]["planner"]["observationFailed"]) == 10
+    assert (
+        "site" not in registered.adapter_calls[1]["planner"]["observationFailed"]
+        and len(registered.adapter_calls[1]["planner"]["observationFailed"]) == 10
+    )
 
 
 # ------------------------------------------------------------ 3d: the reader
-async def test_wc236_diag_profiling_s3d_the_reader_output_is_decisive_for_what_is_placed_and_advisory_for_the_next_piece() -> None:
+async def test_wc236_diag_profiling_s3d_the_reader_output_is_decisive_for_what_is_placed_and_advisory_for_the_next_piece() -> (
+    None
+):
     """PREDICTION: the reader's facts and next-piece hint reach the adapter (`readerResult`, `preferredPieceId`); the adapter's closed reader checks them and its rules
     are the fallback.
     ACTUAL: on 'We sell cakes to families' (after 'yes' and 'We are in Pune'): a capable reader places `serv` = cakes and `who` = families; NO reader (a non-JSON
@@ -332,11 +403,24 @@ async def test_wc236_diag_profiling_s3d_the_reader_output_is_decisive_for_what_i
             "asked": rig.adapter_record(results[2])["asked"]["askId"],
             "reply": results[2].reply,
         }
-    assert seen["capable"]["facts"] == 2 and seen["capable"]["serv"] == "cakes" and seen["capable"]["who"] == ("CONFIRMED", "families")
+    assert (
+        seen["capable"]["facts"] == 2
+        and seen["capable"]["serv"] == "cakes"
+        and seen["capable"]["who"] == ("CONFIRMED", "families")
+    )
     for name in ("none", "wrong_shape"):
-        assert not seen[name]["reader_result"] and seen[name]["serv"] is None and seen[name]["who"] == ("CONFIRMED", "We sell cakes to families")
+        assert (
+            not seen[name]["reader_result"]
+            and seen[name]["serv"] is None
+            and seen[name]["who"] == ("CONFIRMED", "We sell cakes to families")
+        )
     assert seen["none"] == seen["wrong_shape"]
-    assert seen["nothing_fits"]["reader_result"] and seen["nothing_fits"]["facts"] == 0 and seen["nothing_fits"]["serv"] is None and seen["nothing_fits"]["asked"] == "ask_who"
+    assert (
+        seen["nothing_fits"]["reader_result"]
+        and seen["nothing_fits"]["facts"] == 0
+        and seen["nothing_fits"]["serv"] is None
+        and seen["nothing_fits"]["asked"] == "ask_who"
+    )
     assert seen["prefer_fee"]["preferred"] == "fee" and seen["prefer_fee"]["asked"] == "ask_who" == seen["nothing_fits"]["asked"]
     assert len({value["reply"] for value in seen.values()}) >= 3  # the reader changes the owner-visible reply
 
@@ -355,11 +439,15 @@ async def test_wc236_diag_profiling_s3d_the_reader_sees_what_the_adapter_declare
     assert inputs[0] == inputs[1] == inputs[2]
     payload = json.loads(inputs[0][2])
     assert set(payload) == {"message", "language", "pointedPieceId", "openQuestion", "pieceStates", "known", "pieces"}
-    assert payload["pieceStates"]["where"] == "TOLD" and payload["known"]["where"] == "Pune"  # turn 2's input holds turn 1's result
+    assert (
+        payload["pieceStates"]["where"] == "TOLD" and payload["known"]["where"] == "Pune"
+    )  # turn 2's input holds turn 1's result
 
 
 # ------------------------------------------------------------ 3e: the composer
-async def test_wc236_diag_profiling_s3e_the_composer_sees_only_the_adapters_draft_and_states_and_can_replace_the_question() -> None:
+async def test_wc236_diag_profiling_s3e_the_composer_sees_only_the_adapters_draft_and_states_and_can_replace_the_question() -> (
+    None
+):
     """PREDICTION: the composer sees the draft, the owner's words and the piece states; the closed checks refuse a link, a credential ask, a lost question mark, an
     empty or long reply and a promise or personal-data phrase; anything else replaces the draft.
     ACTUAL: input keys {draftReply, language, ownerMessage, pieceStates}, identical under every planner behaviour (nothing of the planner or the reader but what the
@@ -410,6 +498,7 @@ async def test_wc236_diag_profiling_s3_stage_influence_by_ablation_on_five_messa
       adapter                       authors the draft in 5 of 5 (and is the only selector of the question)
     So per turn one of the three model stages (the reader) changes the owner-visible reply in the scripted scenarios, the composer when it rewrites, the planner never.
     INVARIANT: spend and latency should follow influence; here the stage that never changes the reply takes 56 of 74 calls."""
+
     def composer(payload: dict) -> dict:
         return {"reply": "Thanks! " + payload["draftReply"]}
 
@@ -429,9 +518,11 @@ async def test_wc236_diag_profiling_s3_stage_influence_by_ablation_on_five_messa
     planner_removed = await replies(planner=h.PlannerScript(plan=[("WAIT", None)]))
     reader_removed = await replies(planner=h.PlannerScript(plan=h.OBSERVED_PLANS[1]), reader=lambda payload: None)
     composer_removed = await replies(planner=h.PlannerScript(plan=h.OBSERVED_PLANS[1]), composer=None)
-    passthrough = await replies(planner=h.PlannerScript(plan=h.OBSERVED_PLANS[1]), composer=lambda payload: {"reply": payload["draftReply"]})
-    differ = lambda other: sum(1 for a, b in zip(reference, other) if a != b)  # noqa: E731
+    passthrough = await replies(
+        planner=h.PlannerScript(plan=h.OBSERVED_PLANS[1]), composer=lambda payload: {"reply": payload["draftReply"]}
+    )
+    differ = lambda other: sum(1 for a, b in zip(reference, other, strict=False) if a != b)  # noqa: E731
     assert differ(planner_removed) == 0
     assert differ(reader_removed) == 3
     assert differ(composer_removed) == 5
-    assert sum(1 for a, b in zip(composer_removed, passthrough) if a != b) == 0
+    assert sum(1 for a, b in zip(composer_removed, passthrough, strict=False) if a != b) == 0

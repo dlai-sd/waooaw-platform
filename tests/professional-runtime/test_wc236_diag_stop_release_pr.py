@@ -23,7 +23,6 @@ from adapter_gateway import AgentRuntimeAdapterGateway
 from intelligence.wiring import RuntimeKillSwitch
 from planner_declaration import PlannerDeclaration
 from tool_catalogue import TOOLS
-from tool_handlers import ToolContext
 from tool_handlers.inference import InferenceToolHandler
 from tool_loop import DocumentDeclarations
 from trial_model_pass import PassGrant, ReservedEstimate, TrialPassGeneration
@@ -258,7 +257,9 @@ def _planner(stop: Any, spend: RecordingSpend, handler: ObserveModelHandler, sco
         facts=facts,
         stop=stop,
         chase=InMemoryChase(),
-        contexts=StaticContexts(PlannerContext(observe_targets=targets, asks=(AskCandidate("ask_who", True, False, 4.0, 2, label="Who"),))),
+        contexts=StaticContexts(
+            PlannerContext(observe_targets=targets, asks=(AskCandidate("ask_who", True, False, 4.0, 2, label="Who"),))
+        ),
         strip=InMemoryStrip(),
         model=model,
     )
@@ -351,7 +352,9 @@ def _calls_named(attr: str) -> list[tuple[str, int, str, int]]:
             continue
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == attr:
-                found.append((str(path.relative_to(ROOT)), node.lineno, ast.unparse(node.func.value), len(node.args) + len(node.keywords)))
+                found.append(
+                    (str(path.relative_to(ROOT)), node.lineno, ast.unparse(node.func.value), len(node.args) + len(node.keywords))
+                )
     return found
 
 
@@ -382,10 +385,16 @@ def test_s5_the_adapter_gateway_emergency_stop_has_no_caller_in_src_so_the_barri
     for cls in [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "AgentRuntimeAdapterGateway"]:
         for method in [item for item in cls.body if isinstance(item, ast.FunctionDef)]:
             for node in ast.walk(method):
-                if isinstance(node, ast.Subscript) and ast.unparse(node.value) == "self._stop_barriers" and isinstance(node.ctx, ast.Store):
+                if (
+                    isinstance(node, ast.Subscript)
+                    and ast.unparse(node.value) == "self._stop_barriers"
+                    and isinstance(node.ctx, ast.Store)
+                ):
                     writers.add(method.name)
     assert writers == {"emergency_stop"}
-    assert "_stop_barriers.pop" in source or "del self._stop_barriers" in source  # resume clears it; only a caller of emergency_stop sets it
+    assert (
+        "_stop_barriers.pop" in source or "del self._stop_barriers" in source
+    )  # resume clears it; only a caller of emergency_stop sets it
 
 
 def test_s5_no_route_of_the_pr_emergency_stop_router_sets_the_adapter_barrier() -> None:
@@ -405,6 +414,8 @@ def test_s5_a_bp_stop_leaves_the_running_turns_kill_switch_open_because_the_barr
     turn = SimpleNamespace(tenant_id=TENANT, stopped=False)
     switch = RuntimeKillSwitch(lambda relationship_id: turn, gateway)
     assert switch.held("CUSTOMER_PROFILING", RELATIONSHIP) is False
-    gateway._stop_barriers[(TENANT, RELATIONSHIP, "agent-1")] = "stop-evidence"  # what only a direct call to gateway.emergency_stop does
+    gateway._stop_barriers[(TENANT, RELATIONSHIP, "agent-1")] = (
+        "stop-evidence"  # what only a direct call to gateway.emergency_stop does
+    )
     assert switch.held("CUSTOMER_PROFILING", RELATIONSHIP) is True
     assert "llm.complete" in TOOLS

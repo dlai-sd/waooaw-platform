@@ -55,7 +55,12 @@ def execution_state(monkeypatch: pytest.MonkeyPatch) -> tce.FakeTemporalClient:
 def wire(monkeypatch: pytest.MonkeyPatch, rig: h.Rig) -> None:
     monkeypatch.setattr(app.state, "trial_induction_client", rig.client, raising=False)
     monkeypatch.setattr(app.state, "trial_planner_hook", rig.gated, raising=False)
-    monkeypatch.setattr(app.state, "runtime_switches", SimpleNamespace(value=lambda key: "true" if key == "ai_native_trial_ui" else None), raising=False)
+    monkeypatch.setattr(
+        app.state,
+        "runtime_switches",
+        SimpleNamespace(value=lambda key: "true" if key == "ai_native_trial_ui" else None),
+        raising=False,
+    )
 
 
 class Plans(h.PlannerScript):
@@ -106,7 +111,11 @@ def asked_by_adapter(rig: h.Rig, execution_id: str) -> str | None:
 
 
 def declared_states(handle: tce.FakeWorkflowHandle) -> dict:
-    return next(event["data"]["pieceStates"] for event in handle.events if event["eventType"] == "output.declared" and "pieceStates" in event["data"])
+    return next(
+        event["data"]["pieceStates"]
+        for event in handle.events
+        if event["eventType"] == "output.declared" and "pieceStates" in event["data"]
+    )
 
 
 async def overlap(rig: h.Rig, client, monkeypatch: pytest.MonkeyPatch) -> dict:
@@ -151,7 +160,9 @@ def fresh_rig() -> h.Rig:
     return h.Rig(clock=h.Clock(real_scale=0.05), model_delay=1.0)
 
 
-async def test_wc236_diag_profiling_s2_a_second_message_is_accepted_and_run_in_parallel_with_the_first(client, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_wc236_diag_profiling_s2_a_second_message_is_accepted_and_run_in_parallel_with_the_first(
+    client, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """PREDICTION: nothing in the Professional Runtime serialises the messages of one relationship: each message is its own execution and its own workflow.
     ACTUAL: confirmed. B's start request is accepted (202) while A is still running; the two turns' model calls overlap in wall-clock time and interleave
     (A, A, B, A, B ...); both complete with exactly one reply and one completion each (nothing dropped, nothing duplicated); there is no lock, semaphore or
@@ -163,17 +174,35 @@ async def test_wc236_diag_profiling_s2_a_second_message_is_accepted_and_run_in_p
     a = calls_of(rig, FIRST, run_id_for(h.RELATIONSHIP, "OWNER_TURN", run["exec_a"]))
     b = calls_of(rig, SECOND, run_id_for(h.RELATIONSHIP, "OWNER_TURN", run["exec_b"]))
     assert len(a) == 8 and len(b) == 3  # A: 6 planner + reader + composer; B: 1 planner + reader + composer
-    assert any(x.wall[0] < y.wall[1] and y.wall[0] < x.wall[1] for x in a for y in b)  # at least one pair of A and B calls ran at the same time
+    assert any(
+        x.wall[0] < y.wall[1] and y.wall[0] < x.wall[1] for x in a for y in b
+    )  # at least one pair of A and B calls ran at the same time
     order = "".join("A" if call in a else "B" for call in sorted(a + b, key=lambda call: call.wall[0]))
     assert "AB" in order and "BA" in order  # interleaved, not A then B
     for execution in (run["exec_a"], run["exec_b"]):
         kinds = [event["eventType"] for event in app.state.temporal_client.handles[execution].events]
-        assert kinds.count("response.delta") == 1 and kinds.count("execution.completed") == 1 and kinds.count("execution.failed") == 0
-    sources = "".join((ROOT / "src/professional-runtime" / name).read_text(encoding="utf-8") for name in ("routers/conversation_execution.py", "activities/conversation_dispatch.py", "trial_induction_planner.py", "trial_planner_runtime.py"))
-    assert "asyncio.Lock" not in sources and "Semaphore" not in sources and "threading.Lock" not in sources.replace("self._lock", "")
+        assert (
+            kinds.count("response.delta") == 1
+            and kinds.count("execution.completed") == 1
+            and kinds.count("execution.failed") == 0
+        )
+    sources = "".join(
+        (ROOT / "src/professional-runtime" / name).read_text(encoding="utf-8")
+        for name in (
+            "routers/conversation_execution.py",
+            "activities/conversation_dispatch.py",
+            "trial_induction_planner.py",
+            "trial_planner_runtime.py",
+        )
+    )
+    assert (
+        "asyncio.Lock" not in sources and "Semaphore" not in sources and "threading.Lock" not in sources.replace("self._lock", "")
+    )
 
 
-async def test_wc236_diag_profiling_s2_the_later_message_rebinds_the_turn_under_the_earlier_one(client, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_wc236_diag_profiling_s2_the_later_message_rebinds_the_turn_under_the_earlier_one(
+    client, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """PREDICTION: `TenantScope` holds ONE bound turn per relationship (`_bound[relationship_id]`), set by `before_turn`, and the model calls read it when they are made.
     ACTUAL: after B's `before_turn`, the binding is B's (execution id and mandate). A's calls made afterwards carry B's execution as the tool context `invocation_id`,
     and the passes minted for A's later calls (planner, reader, composer) name B's mandate as `parentMandateId`; A's calls made before B arrived carry A's.
@@ -184,13 +213,21 @@ async def test_wc236_diag_profiling_s2_the_later_message_rebinds_the_turn_under_
     a = calls_of(rig, FIRST, run_id_for(h.RELATIONSHIP, "OWNER_TURN", run["exec_a"]))
     assert len(rig.scope._bound) == 1 and rig.scope.turn(h.RELATIONSHIP).execution_ref == run["exec_b"]
     assert {call.invocation_id for call in a} == {run["exec_a"], run["exec_b"]}
-    assert a[0].invocation_id == run["exec_a"] and a[-1].invocation_id == run["exec_b"]  # the first call before B arrived, the last (the composer) after
-    a_mints = [mint for mint in rig.mints if run["exec_a"] in mint["turnId"] or run_id_for(h.RELATIONSHIP, "OWNER_TURN", run["exec_a"]) in mint["turnId"]]
+    assert (
+        a[0].invocation_id == run["exec_a"] and a[-1].invocation_id == run["exec_b"]
+    )  # the first call before B arrived, the last (the composer) after
+    a_mints = [
+        mint
+        for mint in rig.mints
+        if run["exec_a"] in mint["turnId"] or run_id_for(h.RELATIONSHIP, "OWNER_TURN", run["exec_a"]) in mint["turnId"]
+    ]
     assert {mint["parentMandateId"] for mint in a_mints} == {run["mandate_a"], run["mandate_b"]}
     assert a_mints[0]["parentMandateId"] == run["mandate_a"] and a_mints[-1]["parentMandateId"] == run["mandate_b"]
 
 
-async def test_wc236_diag_profiling_s2_the_turn_that_finishes_last_owns_the_stored_state_and_the_second_message_repeats_an_answered_question(client, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_wc236_diag_profiling_s2_the_turn_that_finishes_last_owns_the_stored_state_and_the_second_message_repeats_an_answered_question(
+    client, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """PREDICTION: both turns read the piece states Business Platform held when they were sent, and the state the agent returns is stored per relationship.
     ACTUAL: A ('We are in Pune') and B ('We sell cakes to families') were sent with the same piece states, so neither saw the other's fact: A declares `where` and not
     `serv`, B declares `serv` and not `where`; B (sent second) asks `ask_where`, which A has just answered. B finishes first, A last, so the stored `last_ask` is A's
@@ -206,7 +243,9 @@ async def test_wc236_diag_profiling_s2_the_turn_that_finishes_last_owns_the_stor
     assert adapter_payloads[0]["pieceStates"] == adapter_payloads[1]["pieceStates"]
     assert asked_by_adapter(rig, run["exec_b"]) == "ask_where" and asked_by_adapter(rig, run["exec_a"]) != "ask_where"
     assert run["finished"] == ["B", "A"]
-    assert rig.bp.facts[h.RELATIONSHIP]["last_ask"] == asked_by_adapter(rig, run["exec_a"]) != asked_by_adapter(rig, run["exec_b"])
+    assert (
+        rig.bp.facts[h.RELATIONSHIP]["last_ask"] == asked_by_adapter(rig, run["exec_a"]) != asked_by_adapter(rig, run["exec_b"])
+    )
     sequential = h.Rig()
     await sequential.turn("yes")
     await sequential.turn(FIRST)
@@ -215,7 +254,9 @@ async def test_wc236_diag_profiling_s2_the_turn_that_finishes_last_owns_the_stor
     assert (sequential.adapter_record(second) or {})["asked"]["askId"] != "ask_where"
 
 
-async def test_wc236_diag_profiling_s2_the_same_message_sent_twice_is_one_execution(client, monkeypatch: pytest.MonkeyPatch, execution_state: tce.FakeTemporalClient) -> None:
+async def test_wc236_diag_profiling_s2_the_same_message_sent_twice_is_one_execution(
+    client, monkeypatch: pytest.MonkeyPatch, execution_state: tce.FakeTemporalClient
+) -> None:
     """PREDICTION: idempotency is the Idempotency-Key: the execution id is derived from it, the workflow id is the execution id.
     ACTUAL: an identical retry (same key, same body) gives 202 then 200 with the same execution id and ONE workflow started; the same key with a different message body is
     refused 409 (idempotency conflict); a different key for the same text is a second execution (a double tap with a fresh key is a new message).
@@ -228,13 +269,25 @@ async def test_wc236_diag_profiling_s2_the_same_message_sent_twice_is_one_execut
     again = await client.post(target["url"], headers=headers, json=raw)
     assert first.status_code == 202 and again.status_code == 200 and first.json()["executionId"] == again.json()["executionId"]
     assert len(execution_state.started) == 1
-    changed, _ = await post(client, rig, conversation, FIRST, key, rig.induction_context())  # a fresh message id under the same key
-    assert changed.status_code == 409 and changed.json()["code"] == "EXECUTION_IDEMPOTENCY_CONFLICT" and len(execution_state.started) == 1
+    changed, _ = await post(
+        client, rig, conversation, FIRST, key, rig.induction_context()
+    )  # a fresh message id under the same key
+    assert (
+        changed.status_code == 409
+        and changed.json()["code"] == "EXECUTION_IDEMPOTENCY_CONFLICT"
+        and len(execution_state.started) == 1
+    )
     other, _ = await post(client, rig, conversation, FIRST, uuid.uuid4(), rig.induction_context())
-    assert other.status_code == 202 and other.json()["executionId"] != first.json()["executionId"] and len(execution_state.started) == 2
+    assert (
+        other.status_code == 202
+        and other.json()["executionId"] != first.json()["executionId"]
+        and len(execution_state.started) == 2
+    )
 
 
-async def test_wc236_diag_profiling_s2_a_replayed_dispatch_finds_the_planner_steps_stored_but_runs_the_reader_composer_and_adapter_again() -> None:
+async def test_wc236_diag_profiling_s2_a_replayed_dispatch_finds_the_planner_steps_stored_but_runs_the_reader_composer_and_adapter_again() -> (
+    None
+):
     """PREDICTION: the planner's steps are unique on (run, step) in the store, so a replayed dispatch finds them (`TURN_GET`) instead of calling the model again.
     ACTUAL: the same execution dispatched twice: the second run makes NO planner model call (every step is replayed from the store) and writes no second ADAPTER_TURN
     record; it does call the reader and the composer again (their reservations are idempotent: replayed) and the adapter again, and the reply is appended again.
@@ -249,12 +302,28 @@ async def test_wc236_diag_profiling_s2_a_replayed_dispatch_finds_the_planner_ste
     mark = len(rig.billing.log)
     again = await rig.turn("yes", key=key, advance=False)
     assert first.execution_id == again.execution_id
-    assert first.model["planner_propose"] == 4 and again.model.get("planner_propose", 0) == 0 and again.model["reader"] == 1 and again.model["composer"] == 1
+    assert (
+        first.model["planner_propose"] == 4
+        and again.model.get("planner_propose", 0) == 0
+        and again.model["reader"] == 1
+        and again.model["composer"] == 1
+    )
     assert len(rig.records(again)) == 4 and rig.records(again) == rig.records(first)  # the same stored steps, not new ones
-    assert len([turn for turn in rig.bp.turns if turn[0] == run_id_for(h.RELATIONSHIP, "ADAPTER_TURN", str(first.execution_id))]) == 1
+    assert (
+        len([turn for turn in rig.bp.turns if turn[0] == run_id_for(h.RELATIONSHIP, "ADAPTER_TURN", str(first.execution_id))])
+        == 1
+    )
     replayed = [entry for entry in rig.billing.log[mark:] if entry["op"] == "reserve"]
-    assert replayed and all(entry["replayed"] for entry in replayed) and {h.category(entry["turn"]) for entry in replayed} == {"reader", "composer"}
-    assert len(rig.adapter_calls) == 2 and rig.adapter_calls[0]["planner"]["observationFailed"] == [] and len(rig.adapter_calls[1]["planner"]["observationFailed"]) == 11
+    assert (
+        replayed
+        and all(entry["replayed"] for entry in replayed)
+        and {h.category(entry["turn"]) for entry in replayed} == {"reader", "composer"}
+    )
+    assert (
+        len(rig.adapter_calls) == 2
+        and rig.adapter_calls[0]["planner"]["observationFailed"] == []
+        and len(rig.adapter_calls[1]["planner"]["observationFailed"]) == 11
+    )
     assert again.handle.reply() != first.handle.reply() and (rig.adapter_record(first) or {})["asked"]["askId"] == "ask_who"
 
 

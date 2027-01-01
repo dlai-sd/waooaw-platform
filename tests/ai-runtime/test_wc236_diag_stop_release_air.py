@@ -72,7 +72,7 @@ async def test_s3_stop_between_reserve_and_begin_dispatch_leaves_the_reservation
     INVARIANT: every reservation reaches a terminal financial state (release/settle/unknown); reservation expiry is not proof of non-consumption.
     ACTUAL: CONFIRMED. owner.reserve ran once; owner.release and owner.settle never ran; the provider was never called; nothing was saved; the HTTP
     answer is 423 GENERATION_STOPPED. The exception is NOT caught by `execute`, so no UNRESOLVED/FAILED result is persisted either."""
-    request, context, key, owner, permit = scenario()
+    request, context, key, owner, _permit = scenario()
     provider, store = Provider(), StopWindowStore("begin_dispatch")
     service = GovernedGenerationService(store, owner, provider)
     with pytest.raises(EmploymentDispatchStoppedError):
@@ -81,7 +81,7 @@ async def test_s3_stop_between_reserve_and_begin_dispatch_leaves_the_reservation
     assert owner.reserve.await_count == 1 and owner.release.await_count == 0 and owner.settle.await_count == 0
     assert provider.calls == 0 and store.result is None and store.events == ["begin_dispatch"]
     # The HTTP layer, on a fresh delivery of the same kind of call, answers 423.
-    request, context, key, owner, permit = scenario()
+    request, context, key, owner, _permit = scenario()
     service = GovernedGenerationService(StopWindowStore("begin_dispatch"), owner, Provider())
     response = await _http(service, request, context, key)
     assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
@@ -93,7 +93,7 @@ async def test_s3_stop_after_the_provider_started_settles_actual_tokens_then_dis
     (result save under the lock raises; HTTP 423 GENERATION_STOPPED; no stored text). Settlement remains permitted after a stop.
     INVARIANT: result suppression after a stop; money spent is recorded at actual cost.
     ACTUAL: CONFIRMED. Order of events: provider settle(actual 10/7 tokens) -> save (raises) ; owner.release never; stored result None; 423."""
-    request, context, key, owner, permit = scenario()
+    request, context, key, owner, _permit = scenario()
     events = []
     provider = Provider(prompt_tokens=10, output_tokens=7)
     owner.settle.side_effect = lambda *args: events.append(("settle", args[-2:]))
@@ -113,16 +113,17 @@ async def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_autho
     ACTUAL: CONFIRMED: the recorded order has `settle` before the last `resolve`, the settle carries the provider's reported usage (10/7), the
     post-call authorize failure is caught as an httpx error (UNRESOLVED PROVIDER_OUTCOME_UNKNOWN is built), the save then raises the stop, and the
     response is 423 with no text. The reservation was settled at actual, so it is terminal (unlike the reserve/begin_dispatch window)."""
-    request, context, key, owner, permit = hosted_scenario()
+    request, context, key, owner, _permit = hosted_scenario()
     log = []
-    sent = []
     state = {"stopped": False}
     binding = owner.resolve.return_value
 
     async def resolve(*_):
         log.append("resolve")
         if state["stopped"]:
-            raise httpx.HTTPStatusError("stopped", request=httpx.Request("POST", "https://bp.invalid"), response=httpx.Response(423))
+            raise httpx.HTTPStatusError(
+                "stopped", request=httpx.Request("POST", "https://bp.invalid"), response=httpx.Response(423)
+            )
         return binding
 
     async def settle(*args):
@@ -130,6 +131,7 @@ async def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_autho
 
     owner.resolve.side_effect = resolve
     owner.settle.side_effect = settle
+
     def handler(http_request):
         log.append("dispatch")
         state["stopped"] = True  # the stop lands while the provider call is in flight
@@ -145,7 +147,9 @@ async def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_autho
     assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED"}
     settles = [index for index, entry in enumerate(log) if isinstance(entry, tuple)]
     assert len(settles) == 1 and log.index("dispatch") < settles[0]
-    assert log[settles[0]][1][1] == 7 and "resolve" in log[settles[0] + 1 :]  # settled at actual output tokens, a resolve (the post-call authorize) follows
+    assert (
+        log[settles[0]][1][1] == 7 and "resolve" in log[settles[0] + 1 :]
+    )  # settled at actual output tokens, a resolve (the post-call authorize) follows
     assert store.result is None and owner.release.await_count == 0
     assert b"Synthetic hosted output" not in response.body
 
@@ -256,7 +260,7 @@ async def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres(da
 async def test_s3_stop_after_provider_started_real_store_postgres(database):
     """S3 with real persistence. The stop lands inside the provider call. PREDICTION: actual tokens are settled, the save is refused under the lock,
     the HTTP answer is 423, and no text is stored. ACTUAL: CONFIRMED: dispatch_claimed=true, result_json NULL, settle called once with 10/7."""
-    request, context, key, owner, permit = scenario()
+    request, context, key, owner, _permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
     provider = Provider(prompt_tokens=10, output_tokens=7)
     original = provider.generate
@@ -277,14 +281,16 @@ async def test_s3_stop_after_provider_started_real_store_postgres(database):
         await pool.close()
 
 
-async def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exists_and_the_app_login_cannot_remove_it_real_postgres(database):
+async def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exists_and_the_app_login_cannot_remove_it_real_postgres(
+    database,
+):
     """S2 (AIR consumer). PREDICTION: claim, lookup, begin_dispatch and save all refuse once employment_dispatch_stops has the row, and no AIR/CE/BP
     runtime login holds UPDATE or DELETE on it, so release (which changes only BP relationship state) cannot lift the AIR fence.
     ACTUAL: CONFIRMED for the AIR store (every call raises EmploymentDispatchStoppedError) and for the grants as applied by the real script: the
     runtime logins ai_runtime_app, constitutional_app and business_app get `permission denied` on UPDATE and DELETE. NOT a full statement that no
     code or role can clear it: the table owner (ce_owner) and superusers can; no src code does. The release transition itself is exercised in the
     Business Platform twin (Wc236DiagStopReleasePostgresTests)."""
-    request, context, key, owner, permit = scenario()
+    request, context, key, _owner, _permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
     _latch(database.admin_url, tenant, relationship)
     pool = await asyncpg.create_pool(database.app_url, min_size=1, max_size=2)
@@ -301,7 +307,9 @@ async def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exis
     finally:
         await pool.close()
     with _admin(database.admin_url) as connection, connection.cursor() as cursor:
-        cursor.execute("SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'constitutional.employment_dispatch_stops'::regclass")
+        cursor.execute(
+            "SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'constitutional.employment_dispatch_stops'::regclass"
+        )
         assert cursor.fetchone()[0] == "ce_owner"
         for role in ("ai_runtime_app", "constitutional_app", "business_app", "bp_owner", "air_owner"):
             cursor.execute(

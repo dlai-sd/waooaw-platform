@@ -48,7 +48,12 @@ class ScriptedBusinessPlatform:
 
 def _real_owner(bp: ScriptedBusinessPlatform, *, credential: bool = True) -> BusinessPlatformGenerationOwner:
     owner = BusinessPlatformGenerationOwner.__new__(BusinessPlatformGenerationOwner)
-    owner.endpoint, owner.issuer, owner.key_id, owner.audience = "https://business.test", "spiffe://air", "air-key", "urn:business"
+    owner.endpoint, owner.issuer, owner.key_id, owner.audience = (
+        "https://business.test",
+        "spiffe://air",
+        "air-key",
+        "urn:business",
+    )
     owner.key = ec.generate_private_key(ec.SECP256R1()) if credential else None
     owner.client = httpx.AsyncClient(transport=httpx.MockTransport(bp), follow_redirects=False, trust_env=False)
     return owner
@@ -57,9 +62,30 @@ def _real_owner(bp: ScriptedBusinessPlatform, *, credential: bool = True) -> Bus
 def _delegated(request, values, key) -> DelegatedContext:
     now = int(datetime.now(timezone.utc).timestamp())
     return DelegatedContext(
-        "1.0", "source-key", "spiffe://source", "source-audience", "POST", "/source", "sourceOperation", 1, values.actor_subject, "BP_SESSION",
-        values.effective_role, values.tenant_id, str(request.relationship_ref), "SOURCE", values.subject_reference, request.request_digest,
-        values.command_id, str(key), {}, now, now, now + 60, str(uuid4()), str(uuid4()),
+        "1.0",
+        "source-key",
+        "spiffe://source",
+        "source-audience",
+        "POST",
+        "/source",
+        "sourceOperation",
+        1,
+        values.actor_subject,
+        "BP_SESSION",
+        values.effective_role,
+        values.tenant_id,
+        str(request.relationship_ref),
+        "SOURCE",
+        values.subject_reference,
+        request.request_digest,
+        values.command_id,
+        str(key),
+        {},
+        now,
+        now,
+        now + 60,
+        str(uuid4()),
+        str(uuid4()),
     )
 
 
@@ -67,13 +93,21 @@ class SettleOwner:
     """resolve, reserve, release and reconcile are the scenario's recording doubles; settle is the real AIR owner over the scripted Business Platform."""
 
     def __init__(self, base, real) -> None:
-        self.resolve, self.reserve, self.release, self.reconcile, self.authorize_content = base.resolve, base.reserve, base.release, base.reconcile, base.authorize_content
+        self.resolve, self.reserve, self.release, self.reconcile, self.authorize_content = (
+            base.resolve,
+            base.reserve,
+            base.release,
+            base.reconcile,
+            base.authorize_content,
+        )
         self.settle = real.settle
         self.base = base
 
 
 @pytest.mark.parametrize("mode", ["503", "409", "lost", "connect"])
-async def test_b1_a_failed_settle_after_the_provider_answered_withholds_the_text_and_stores_unresolved_without_releasing(mode: str) -> None:
+async def test_b1_a_failed_settle_after_the_provider_answered_withholds_the_text_and_stores_unresolved_without_releasing(
+    mode: str,
+) -> None:
     """B1. PREDICTION (12.4 Path B): when the settle fails or BP answers non-2xx, AIR withholds the content and saves UNRESOLVED / PROVIDER_OUTCOME_UNKNOWN without text; it does
     not release once the provider has started; the reservation stays RESERVED for BP.
     INVARIANT: no content without a settled cost (settle-before-release); a provider outcome is never reported as failed-and-free; a swallowed error is not a settlement.
@@ -101,7 +135,9 @@ async def test_b1_the_hosted_gateway_path_withholds_the_text_the_provider_really
     the provider's reply text appears nowhere in the response; release not called. The customer paid the provider (real spend) for text nobody can read: unbilled at
     BP, unrecorded as spend, content lost; the hold stays RESERVED at the ceiling (8192 + 2048 tokens of the binding's rates)."""
     request, context, key, owner, _permit = hosted_scenario()
-    owner.settle.side_effect = httpx.HTTPStatusError("bp unavailable", request=httpx.Request("POST", "https://bp.invalid"), response=httpx.Response(503))
+    owner.settle.side_effect = httpx.HTTPStatusError(
+        "bp unavailable", request=httpx.Request("POST", "https://bp.invalid"), response=httpx.Response(503)
+    )
     gateway, _hosted, seen = hosted_gateway(owner, openai_reply(10, 7))
     store = Store()
     service = GovernedGenerationService(store, owner, gateway)
@@ -147,7 +183,9 @@ async def test_b2_through_the_http_handler_the_same_escape_is_an_unhandled_excep
     assert store.result is None and owner.release.await_count == 0
 
 
-async def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_healed_reservation_does_not_restore_the_text() -> None:
+async def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_healed_reservation_does_not_restore_the_text() -> (
+    None
+):
     """B3. PREDICTION: replay finds the stored UNRESOLVED result and calls owner.reconcile; it does not re-dispatch; if BP reports SETTLED the result stays UNRESOLVED and gains the
     financial evidence ("Financial knowledge does not restore output or authorize another attempt").
     INVARIANT: no second provider call; a settled cost must come with retrievable content, or with an explicit refusal of it.
@@ -162,8 +200,12 @@ async def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_h
     same = await service.execute(request, delegated, key, recovery=False)
     assert same == first and provider.calls == 1 and base.reconcile.await_count == 1
     base.reconcile.return_value = InferenceReceipt(
-        state="SETTLED", reservationId=permit.reservation_id, commercialReservationId=permit.commercial_reservation_id, evidenceId=permit.evidence_id,
-        maximumCostPaise=permit.maximum_cost_paise, expiresAt=permit.expires_at
+        state="SETTLED",
+        reservationId=permit.reservation_id,
+        commercialReservationId=permit.commercial_reservation_id,
+        evidenceId=permit.evidence_id,
+        maximumCostPaise=permit.maximum_cost_paise,
+        expiresAt=permit.expires_at,
     )
     healed = await service.execute(request, delegated, key, recovery=False)
     assert (healed.state, healed.reason, healed.text) == ("UNRESOLVED", "PROVIDER_OUTCOME_UNKNOWN", None)

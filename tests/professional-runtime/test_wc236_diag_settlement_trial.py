@@ -125,8 +125,14 @@ class Bridge(httpx.BaseTransport):
         if mode == "connect_error":
             self.log.append((name, "NOT_DELIVERED"))
             raise httpx.ConnectError("billing unreachable", request=request)
-        headers = {key: value for key, value in request.headers.items() if key.lower() in ("content-type", "idempotency-key", "x-correlation-id")}
-        future = asyncio.run_coroutine_threadsafe(self._client.request(request.method, path, content=request.read(), headers=headers), self._loop)
+        headers = {
+            key: value
+            for key, value in request.headers.items()
+            if key.lower() in ("content-type", "idempotency-key", "x-correlation-id")
+        }
+        future = asyncio.run_coroutine_threadsafe(
+            self._client.request(request.method, path, content=request.read(), headers=headers), self._loop
+        )
         response = future.result(timeout=60)
         self.log.append((name, f"DELIVERED_{response.status_code}"))
         if mode == "lost_response":
@@ -135,7 +141,9 @@ class Bridge(httpx.BaseTransport):
 
 
 class Rig:
-    def __init__(self, factory: async_sessionmaker[AsyncSession], client: httpx.AsyncClient, loop: asyncio.AbstractEventLoop) -> None:
+    def __init__(
+        self, factory: async_sessionmaker[AsyncSession], client: httpx.AsyncClient, loop: asyncio.AbstractEventLoop
+    ) -> None:
         self.factory, self.client, self.loop = factory, client, loop
         self.tenant, self.rel = uuid4(), uuid4()
         self.tranche = "T1"
@@ -188,7 +196,14 @@ class Rig:
         async with self.factory() as session, session.begin():
             grant = BE.spend_cap.cap_grant(SETTINGS, None, "DMA", "1.0.0")
             await BE.platform_accounts.PlatformAccounts(session).credit_trial_grant(
-                self.tenant, relationship, "DMA", "1.0.0", uuid4(), now - timedelta(hours=hours_ago), now + timedelta(days=14), grant=grant
+                self.tenant,
+                relationship,
+                "DMA",
+                "1.0.0",
+                uuid4(),
+                now - timedelta(hours=hours_ago),
+                now + timedelta(days=14),
+                grant=grant,
             )
 
     async def holds(self) -> list[tuple[str, int, int | None]]:
@@ -200,7 +215,9 @@ class Rig:
                 ),
                 {"t": str(self.tenant)},
             )
-            return [(str(state), int(reserved), None if actual is None else int(actual)) for state, reserved, actual in rows.all()]
+            return [
+                (str(state), int(reserved), None if actual is None else int(actual)) for state, reserved, actual in rows.all()
+            ]
 
     async def available(self) -> int:
         async with self.factory() as session:
@@ -211,20 +228,25 @@ class Rig:
     async def reserved_ids(self) -> list[str]:
         async with self.factory() as session:
             rows = await session.execute(
-                text("SELECT reservation_id FROM business.wallet_reservations WHERE tenant_id = :t AND state = 'RESERVED'"), {"t": str(self.tenant)}
+                text("SELECT reservation_id FROM business.wallet_reservations WHERE tenant_id = :t AND state = 'RESERVED'"),
+                {"t": str(self.tenant)},
             )
             return [str(row[0]) for row in rows.all()]
 
     async def remaining(self) -> dict[str, Any]:
         async with self.factory() as session:
-            snapshot = await BE.spend_cap.TrialSpend(session, BE.spend_cap.TranchePolicy(SHARES)).snapshot(self.tenant, self.rel, self.tranche)
+            snapshot = await BE.spend_cap.TrialSpend(session, BE.spend_cap.TranchePolicy(SHARES)).snapshot(
+                self.tenant, self.rel, self.tranche
+            )
             return snapshot.as_payload()
 
 
 class ReplyHandler:
     """The tool handler under ToolHandlerModel: a finished governed call (stub for the provider boundary only)."""
 
-    def __init__(self, tokens: tuple[int, int] | None = READ_TOKENS, *, status: str = "OK", code: str | None = None, before: Any = None) -> None:
+    def __init__(
+        self, tokens: tuple[int, int] | None = READ_TOKENS, *, status: str = "OK", code: str | None = None, before: Any = None
+    ) -> None:
         self.calls, self.tokens, self.status, self.code, self._before = 0, tokens, status, code, before
 
     def handle(self, context: Any, request: dict[str, Any]) -> Any:
@@ -234,7 +256,9 @@ class ReplyHandler:
         data: dict[str, Any] = {"text": '{"answer": "customer content"}'}
         if self.tokens is not None:
             data["tokens"] = {"input": self.tokens[0], "output": self.tokens[1]}
-        return SimpleNamespace(status=self.status, data=data if self.status == "OK" else {}, error_code=self.code, cost_rupees=0.0)
+        return SimpleNamespace(
+            status=self.status, data=data if self.status == "OK" else {}, error_code=self.code, cost_rupees=0.0
+        )
 
 
 CONTENT = {"answer": "customer content"}
@@ -312,7 +336,9 @@ async def test_a1_the_composer_hold_of_70_is_stranded_the_same_way(rig: Rig) -> 
     """A1. PREDICTION: the composer (reserve 70, actual about 6 to 7) is stranded identically. ACTUAL: CONFIRMED: content returned, hold RESERVED 70, available 19,930,
     the real cost 7 paise (so the stuck hold overstates by 63 paise, 10x). INVARIANT: as above."""
     rig.bridge.fault("/wallet/reservations/settle", "connect_error")
-    answer = await _thread(rig.model(70, ReplyHandler(COMPOSE_TOKENS), "skill_trial_composer@1").read_words, rig.rel_s, "composer:a1", "payload")
+    answer = await _thread(
+        rig.model(70, ReplyHandler(COMPOSE_TOKENS), "skill_trial_composer@1").read_words, rig.rel_s, "composer:a1", "payload"
+    )
     assert answer == CONTENT
     assert await rig.holds() == [("RESERVED", 70, None)] and await rig.available() == 19930
     assert paise_from_tokens(*COMPOSE_TOKENS) == 7
@@ -384,7 +410,9 @@ async def test_a3_a_lost_settle_response_commits_the_settle_and_a_replay_is_idem
 # A4 Billing outage on the NEXT reserve
 
 
-async def test_a4_a_billing_outage_on_the_next_reserve_makes_reader_composer_and_planner_model_fall_back_without_a_call_or_a_hold(rig: Rig) -> None:
+async def test_a4_a_billing_outage_on_the_next_reserve_makes_reader_composer_and_planner_model_fall_back_without_a_call_or_a_hold(
+    rig: Rig,
+) -> None:
     """A4. PREDICTION: reserve returns UNAVAILABLE -> CapReached -> no model call, no hold; the reader, composer and planner model each return None and the
     rules / declared wording / code scorer are used; no error reaches the customer.
     INVARIANT: fail closed on spend (no call without a hold) and degrade, not fail, the conversation.
@@ -393,7 +421,11 @@ async def test_a4_a_billing_outage_on_the_next_reserve_makes_reader_composer_and
     model that declined; reader and composer show the customer nothing at all about an outage; the planner is different (next test)."""
     rig.bridge.outage = True
     handler = ReplyHandler()
-    reader, composer, planner_model = rig.model(540, handler), rig.model(70, handler, "skill_trial_composer@1"), rig.model(540, handler, "skill_trial_planner@1")
+    reader, composer, planner_model = (
+        rig.model(540, handler),
+        rig.model(70, handler, "skill_trial_composer@1"),
+        rig.model(540, handler, "skill_trial_planner@1"),
+    )
     assert await _thread(reader.read_words, rig.rel_s, "reader:a4", "owner words") is None
     assert await _thread(composer.read_words, rig.rel_s, "composer:a4", "payload") is None
     assert await _thread(planner_model.propose, {"relationshipId": rig.rel_s, "runId": "r", "stepIndex": 0}) is None
@@ -421,7 +453,9 @@ async def test_a4_a_planner_turn_during_a_billing_outage_reports_a_spent_allowan
     assert handler.calls == 0
     assert await rig.holds() == []
     assert [(record.get("stop"), record.get("action")) for record in result.records] == [({"reason": "BUDGET_SPENT"}, "WAIT")]
-    assert [line["kind"] for line in result.owner_lines] == ["CAP"] and "used what a trial allows" in result.owner_lines[0]["text"]
+    assert [line["kind"] for line in result.owner_lines] == ["CAP"] and "used what a trial allows" in result.owner_lines[0][
+        "text"
+    ]
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
@@ -436,13 +470,17 @@ async def test_a5_an_unknown_provider_outcome_settles_the_whole_reserve_as_the_c
     If the provider in fact did nothing, the customer was charged 540 for no call (over-recording); if it ran, 540 overstates by ~30x. Neither is UNKNOWN."""
     handler = ReplyHandler(None, status="FAILED", code="outcome_unknown")
     with pytest.raises(TimeoutError):
-        await _thread(rig.model(540, handler, "skill_trial_planner@1").propose, {"relationshipId": rig.rel_s, "runId": "r5", "stepIndex": 0})
+        await _thread(
+            rig.model(540, handler, "skill_trial_planner@1").propose, {"relationshipId": rig.rel_s, "runId": "r5", "stepIndex": 0}
+        )
     assert await _thread(rig.model(540, handler).read_words, rig.rel_s, "reader:a5", "words") is None
     assert await rig.holds() == [("SETTLED", 540, 540), ("SETTLED", 540, 540)]
     assert await rig.available() == 20000 - 1080
 
 
-async def test_a5_a_call_that_reports_no_tokens_is_charged_the_whole_reserve_and_a_binding_conflict_keeps_the_hold(rig: Rig) -> None:
+async def test_a5_a_call_that_reports_no_tokens_is_charged_the_whole_reserve_and_a_binding_conflict_keeps_the_hold(
+    rig: Rig,
+) -> None:
     """A5. PREDICTION: tokens absent and no costRupees -> measured stays False and the reserve is the charge; binding_conflict keeps the hold RESERVED (deliberately) and
     logs a warning. AIR returns no costRupees, so the only priced path is tokens.
     ACTUAL: CONFIRMED: SETTLED 540 for a content-returning call without token counts; RESERVED 540 held after the conflict (documented: no automatic recovery releases it)."""
@@ -458,9 +496,18 @@ async def test_a5_a_call_that_reports_no_tokens_is_charged_the_whole_reserve_and
 # E stuck exposure versus actual cost, and the T1 effect
 
 
-@pytest.mark.parametrize(("tranche", "holds", "refusal"), [("T1", 14, "TRIAL_TRANCHE_NOT_RELEASED"), ("T2", 22, "TRIAL_TRANCHE_NOT_RELEASED"),
-                                                              ("T3", 29, "TRIAL_TRANCHE_NOT_RELEASED"), ("T4", 37, "TRIAL_CAP_REACHED")])
-async def test_e_stuck_540_holds_exhaust_a_tranche_long_before_real_spend_does(rig: Rig, tranche: str, holds: int, refusal: str) -> None:
+@pytest.mark.parametrize(
+    ("tranche", "holds", "refusal"),
+    [
+        ("T1", 14, "TRIAL_TRANCHE_NOT_RELEASED"),
+        ("T2", 22, "TRIAL_TRANCHE_NOT_RELEASED"),
+        ("T3", 29, "TRIAL_TRANCHE_NOT_RELEASED"),
+        ("T4", 37, "TRIAL_CAP_REACHED"),
+    ],
+)
+async def test_e_stuck_540_holds_exhaust_a_tranche_long_before_real_spend_does(
+    rig: Rig, tranche: str, holds: int, refusal: str
+) -> None:
     """E. PREDICTION: cap 20,000, T1 8,000 (40%): 14 stuck 540 holds refuse the 15th reserve in T1 (7,560 + 540 > 8,000); T2 22, T3 29, T4 37 (19,980 + 540 > 20,000).
     Stuck holds reduce availability, not the spend bound. After the refusal the model is never asked: reader, composer and planner all use their rules; the composer's
     70-paise holds still fit in the remainder until it too is exhausted.
@@ -494,12 +541,17 @@ async def test_e_stuck_540_holds_exhaust_a_tranche_long_before_real_spend_does(r
     assert holds * 9 < holds * 540 and 540 // 9 == 60  # real cost versus held, at 2600/21200 per million
 
 
-async def test_e_real_spend_of_the_same_calls_is_a_small_fraction_and_the_composer_keeps_working_in_the_remainder(rig: Rig) -> None:
+async def test_e_real_spend_of_the_same_calls_is_a_small_fraction_and_the_composer_keeps_working_in_the_remainder(
+    rig: Rig,
+) -> None:
     """E. PREDICTION: after 14 stuck reader holds in T1 (7,560), 440 paise remain in T1 and the 70-paise composer still fits 6 times (420).
     ACTUAL: CONFIRMED: six composer calls are served and the seventh is refused; together 7,980 of 8,000 are held while the real cost of all 20 calls is
     14 x 9 + 6 x 7 = 168 paise (about 2% of what is held)."""
     rig.bridge.fault("/wallet/reservations/settle", "connect_error", times=None)
-    reader, composer = rig.model(540, ReplyHandler(READ_TOKENS)), rig.model(70, ReplyHandler(COMPOSE_TOKENS), "skill_trial_composer@1")
+    reader, composer = (
+        rig.model(540, ReplyHandler(READ_TOKENS)),
+        rig.model(70, ReplyHandler(COMPOSE_TOKENS), "skill_trial_composer@1"),
+    )
 
     def cycle() -> tuple[int, int]:
         read = sum(reader.read_words(rig.rel_s, f"reader:f{n}", "w") == CONTENT for n in range(16))
@@ -534,7 +586,9 @@ async def test_d3_a_hold_past_its_expiry_still_counts_and_only_the_read_only_pro
         proof = await BE.reservation_proof.reservation_proof(session, rig.tenant, relationship, receipt.reservation_id)
         available_sql = (
             await session.execute(
-                text("SELECT business.wallet_available(:t, (SELECT account_id FROM business.wallet_accounts WHERE tenant_id = :t AND relationship_id = :r), now())"),
+                text(
+                    "SELECT business.wallet_available(:t, (SELECT account_id FROM business.wallet_accounts WHERE tenant_id = :t AND relationship_id = :r), now())"
+                ),
                 {"t": str(rig.tenant), "r": str(relationship)},
             )
         ).scalar_one()
@@ -560,20 +614,43 @@ def test_d3_nothing_in_src_marks_a_wallet_hold_unknown_or_releases_one_on_expiry
     wallet reservation's state are the ledger's `_resolve` (settle/release) and `mark_unknown` itself.
     ACTUAL: CONFIRMED by scan. The single mention of mark_unknown is its definition; the only readers of `expires_at` on wallet_reservations are the ledger's own INSERT and
     trial/reservation_proof.py (a read); the allowance ReservationSweeper acts on business.offering_component_reservations (a different table)."""
-    mentions = [(str(path.relative_to(ROOT)), number) for path in _python_sources() for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if "mark_unknown" in line]
+    mentions = [
+        (str(path.relative_to(ROOT)), number)
+        for path in _python_sources()
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "mark_unknown" in line
+    ]
     assert mentions == [("src/billing-engine/wallet/ledger.py", 618)]
-    assert not list(SRC.rglob("*.cs")) or not any("mark_unknown" in path.read_text(encoding="utf-8", errors="ignore") for path in SRC.rglob("*.cs"))
-    updates = sorted({str(path.relative_to(ROOT)) for path in SRC.rglob("*") if path.suffix in (".py", ".cs", ".sql") and re.search(r"(UPDATE\s+(business\.)?wallet_reservations|wallet_reservations\s+SET)", path.read_text(encoding="utf-8", errors="ignore"))})
+    assert not list(SRC.rglob("*.cs")) or not any(
+        "mark_unknown" in path.read_text(encoding="utf-8", errors="ignore") for path in SRC.rglob("*.cs")
+    )
+    updates = sorted(
+        {
+            str(path.relative_to(ROOT))
+            for path in SRC.rglob("*")
+            if path.suffix in (".py", ".cs", ".sql")
+            and re.search(
+                r"(UPDATE\s+(business\.)?wallet_reservations|wallet_reservations\s+SET)",
+                path.read_text(encoding="utf-8", errors="ignore"),
+            )
+        }
+    )
     assert updates == ["src/billing-engine/wallet/ledger.py"]
     readers = sorted(
         {
             f"{path.relative_to(ROOT)}:{node.lineno}"
             for path in _python_sources()
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
-            if isinstance(node, ast.Constant) and isinstance(node.value, str) and "wallet_reservations" in node.value and "expires_at" in node.value
+            if isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and "wallet_reservations" in node.value
+            and "expires_at" in node.value
         }
     )
-    assert [reader.split(":")[0] for reader in readers] == ["src/billing-engine/trial/reservation_proof.py", "src/billing-engine/wallet/ledger.py"]
+    assert [reader.split(":")[0] for reader in readers] == [
+        "src/billing-engine/trial/reservation_proof.py",
+        "src/billing-engine/wallet/ledger.py",
+    ]
     assert "offering_component_reservations" in (BILLING / "meter" / "reservation_sweeper.py").read_text(encoding="utf-8")
     assert "wallet_reservations" not in (BILLING / "meter" / "reservation_sweeper.py").read_text(encoding="utf-8")
 
@@ -593,7 +670,12 @@ async def test_d2_twelve_simultaneous_ledger_reserves_against_one_lot_never_over
             try:
                 async with session.begin():
                     await BE.ledger.WalletLedger(session).reserve(
-                        account, "model.mid", 3000, datetime.now(timezone.utc) + timedelta(hours=1), BE.entity_models.ReservationIdentity(), uuid4()
+                        account,
+                        "model.mid",
+                        3000,
+                        datetime.now(timezone.utc) + timedelta(hours=1),
+                        BE.entity_models.ReservationIdentity(),
+                        uuid4(),
                     )
                 return "RESERVED"
             except BE.entity_models.WalletError as error:
@@ -607,12 +689,15 @@ async def test_d2_twelve_simultaneous_ledger_reserves_against_one_lot_never_over
 async def test_d2_thirty_simultaneous_trial_spend_route_reserves_in_t1_never_exceed_the_tranche(rig: Rig) -> None:
     """D2. PREDICTION: the per-relationship advisory lock plus the account lock make the tranche bound (8,000) hold under concurrent route calls.
     ACTUAL: CONFIRMED through the real route with 30 concurrent 540-paise reserves (distinct turns): exactly 14 RESERVED (7,560), 16 REFUSED, none over 8,000."""
+
     async def one(number: int) -> str:
         turn = f"reader:d2{number}"
         key = str(BE.spend_cap.turn_key(rig.rel, turn))
         body = {"turnId": turn, "componentId": "model.mid", "paise": 540, "tranche": "T1", "ownerEvidenceId": str(uuid4())}
         response = await rig.client.post(
-            f"/internal/v1/relationships/{rig.rel}/trial-spend/reserve", json=body, headers={"Idempotency-Key": key, "X-Correlation-ID": key}
+            f"/internal/v1/relationships/{rig.rel}/trial-spend/reserve",
+            json=body,
+            headers={"Idempotency-Key": key, "X-Correlation-ID": key},
         )
         assert response.status_code == 200, response.text
         return str(response.json()["status"])
@@ -640,13 +725,20 @@ async def test_d4_a_spend_event_is_logged_before_the_transaction_commits_so_a_ro
         with pytest.raises(RuntimeError):
             async with session.begin():
                 await BE.ledger.WalletLedger(session).reserve(
-                    account, "model.mid", 540, datetime.now(timezone.utc) + timedelta(hours=1), BE.entity_models.ReservationIdentity(), uuid4()
+                    account,
+                    "model.mid",
+                    540,
+                    datetime.now(timezone.utc) + timedelta(hours=1),
+                    BE.entity_models.ReservationIdentity(),
+                    uuid4(),
                 )
                 raise RuntimeError("the commit fails or the work around it raises")
     assert any("spend_reserved" in record.getMessage() and "540" in record.getMessage() for record in caplog.records)
     assert await rig.holds() == [] and await rig.available() == 20000
     source = (BILLING / "wallet" / "ledger.py").read_text(encoding="utf-8")
-    assert source.index("spend_events.emit_spend_event(\n            spend_events.SPEND_RESERVED") < source.index("return WalletReservationReceipt(")
+    assert source.index("spend_events.emit_spend_event(\n            spend_events.SPEND_RESERVED") < source.index(
+        "return WalletReservationReceipt("
+    )
     assert "commit(" not in source.replace("never commits", "")
 
 
@@ -654,7 +746,17 @@ async def test_d4_a_spend_event_is_logged_before_the_transaction_commits_so_a_ro
 # D1 pricing: PR trial_measure versus the Business Platform Cost ceiling
 
 
-PAIRS = [(1, 1, 1, 2), (400, 60, 3, 4), (1000, 100, 5, 6), (1500, 100, 7, 7), (2000, 150, 9, 10), (3000, 200, 13, 13), (8192, 2048, 65, 66), (0, 100, 3, 3), (1000, 0, 3, 3)]
+PAIRS = [
+    (1, 1, 1, 2),
+    (400, 60, 3, 4),
+    (1000, 100, 5, 6),
+    (1500, 100, 7, 7),
+    (2000, 150, 9, 10),
+    (3000, 200, 13, 13),
+    (8192, 2048, 65, 66),
+    (0, 100, 3, 3),
+    (1000, 0, 3, 3),
+]
 
 
 @pytest.mark.parametrize(("tokens_in", "tokens_out", "pr_paise", "bp_paise"), PAIRS)

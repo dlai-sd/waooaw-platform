@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import test_wc236_diag_profiling_harness as h
 from trial_spend import open_tranche
+import itertools
 
 
 def totals(results: list[h.TurnResult]) -> Counter[str]:
@@ -43,15 +44,50 @@ async def test_wc236_diag_profiling_s1_ten_messages_replaying_the_observed_plann
     assert total["planner_propose"] == 48 and total["planner_repair"] == 8 and total["reader"] == 9 and total["composer"] == 9
     assert sum(total.values()) == 74
     blank = results[5]
-    assert blank.text.strip() == "" and blank.model == {"planner_propose": 3, "planner_repair": 1} | {k: 0 for k in blank.model if k not in ("planner_propose", "planner_repair")}
-    assert [sum(result.model.values()) for result in results] == [9, 6, 9, 7, 8, 4, 10, 6, 7, 8]  # planner + reader + composer per turn
+    assert blank.text.strip() == "" and blank.model == {"planner_propose": 3, "planner_repair": 1} | {
+        k: 0 for k in blank.model if k not in ("planner_propose", "planner_repair")
+    }
+    assert [sum(result.model.values()) for result in results] == [
+        9,
+        6,
+        9,
+        7,
+        8,
+        4,
+        10,
+        6,
+        7,
+        8,
+    ]  # planner + reader + composer per turn
     assert sum(rig.noop_observes(result) for result in results) == 38
-    assert all(not record["toolsCalled"] and not record["saw"] for result in results for record in rig.records(result) if record["action"] == "OBSERVE")
-    assert rig.billing.settled() == 474 == 56 * 5 + sum(h.READER_ACTUALS) - h.READER_ACTUALS[5] + sum(h.COMPOSER_ACTUALS) - h.COMPOSER_ACTUALS[5]
+    assert all(
+        not record["toolsCalled"] and not record["saw"]
+        for result in results
+        for record in rig.records(result)
+        if record["action"] == "OBSERVE"
+    )
+    assert (
+        rig.billing.settled()
+        == 474
+        == 56 * 5 + sum(h.READER_ACTUALS) - h.READER_ACTUALS[5] + sum(h.COMPOSER_ACTUALS) - h.COMPOSER_ACTUALS[5]
+    )
     assert rig.billing.reserved() == 0  # every hold was settled or released
     state = sum(rig.bp.calls.values())
-    assert state == 1505 and rig.bp.ledger_calls == 40  # 4 skills x 10 turns of ledger reads beside the state calls: 1,545 against ~1,680 predicted (-8%)
-    assert [bp_calls(result) for result in results] == [119, 124, 237, 143, 192, 95, 217, 117, 154, 147]  # about 168 a turn was observed; it follows the asks offered
+    assert (
+        state == 1505 and rig.bp.ledger_calls == 40
+    )  # 4 skills x 10 turns of ledger reads beside the state calls: 1,545 against ~1,680 predicted (-8%)
+    assert [bp_calls(result) for result in results] == [
+        119,
+        124,
+        237,
+        143,
+        192,
+        95,
+        217,
+        117,
+        154,
+        147,
+    ]  # about 168 a turn was observed; it follows the asks offered
 
 
 async def test_wc236_diag_profiling_s1_which_stage_runs_for_which_kind_of_message() -> None:
@@ -67,7 +103,9 @@ async def test_wc236_diag_profiling_s1_which_stage_runs_for_which_kind_of_messag
         assert result.model.get("reader", 0) == (1 if has_words else 0)
         assert result.model.get("composer", 0) == (1 if has_words else 0)
     bare = [results[0], results[6], results[9]]  # yes, no, skip
-    assert [result.text for result in bare] == ["yes", "no", "skip"] and all(result.model["reader"] == 1 and result.model["composer"] == 1 for result in bare)
+    assert [result.text for result in bare] == ["yes", "no", "skip"] and all(
+        result.model["reader"] == 1 and result.model["composer"] == 1 for result in bare
+    )
     reader_inputs = [call for call in rig.llm.calls if call.stage == "reader" and call.turn == 3]
     assert h.LONG_PARAGRAPH in reader_inputs[0].text.replace("\\u2019", "'") or len(h.LONG_PARAGRAPH) < 2000
     assert results[4].text.startswith("नमस्ते") and results[4].model["reader"] == 1 and results[4].model["composer"] == 1
@@ -110,7 +148,9 @@ async def test_wc236_diag_profiling_s1_billing_and_state_calls_per_gate_check() 
     assert rig.billing.counts["remaining"] == 156 == 4 * 38 + 2 * 2
 
 
-async def test_wc236_diag_profiling_s1_the_well_behaved_planner_gives_the_owner_the_same_ten_replies_for_a_fifth_of_the_calls() -> None:
+async def test_wc236_diag_profiling_s1_the_well_behaved_planner_gives_the_owner_the_same_ten_replies_for_a_fifth_of_the_calls() -> (
+    None
+):
     """PREDICTION: a planner that asks one question and stops costs one call a turn.
     ACTUAL: 10 planner calls (turn 1 has nothing offered so it waits), 28 calls in all against 74; 28 reserves and settlements, no OBSERVE hold, no `remaining`
     POST, about a third of the state calls. The ten replies are IDENTICAL to the replies under the observed planner.
@@ -128,7 +168,9 @@ async def test_wc236_diag_profiling_s1_the_well_behaved_planner_gives_the_owner_
     assert rig.billing.settled() == 10 * 5 + 139 + 55
 
 
-async def _worst_case(planner_actual: int | None, reader_actual: int | None = None, composer_actual: int | None = None) -> tuple[h.Rig, list[h.TurnResult]]:
+async def _worst_case(
+    planner_actual: int | None, reader_actual: int | None = None, composer_actual: int | None = None
+) -> tuple[h.Rig, list[h.TurnResult]]:
     rig = h.Rig()
     rig.llm.planner = h.PlannerScript(plan=h.WORST_PLAN)
     if planner_actual is not None:
@@ -148,8 +190,14 @@ async def test_wc236_diag_profiling_s1_worst_case_fourteen_calls_a_turn_against_
         at Billing 25 times; the cap holds (settled never above the open tranche) and the owner still gets ten replies from the adapter.
     INVARIANT: spend <= the open tranche <= the lot; a refused reserve never becomes a model call."""
     rig, results = await _worst_case(None)
-    assert [sum(result.model.values()) for result in results] == [14, 14, 14, 14, 14, 12, 14, 14, 14, 14] and sum(sum(r.model.values()) for r in results) == 138
-    assert rig.billing.settled() == 120 * 5 + 139 + 55 == 794 and rig.billing.released("T1") == 8000 and rig.billing.released("T2") == 12_000
+    assert [sum(result.model.values()) for result in results] == [14, 14, 14, 14, 14, 12, 14, 14, 14, 14] and sum(
+        sum(r.model.values()) for r in results
+    ) == 138
+    assert (
+        rig.billing.settled() == 120 * 5 + 139 + 55 == 794
+        and rig.billing.released("T1") == 8000
+        and rig.billing.released("T2") == 12_000
+    )
     assert open_tranche(rig.events.read(h.RELATIONSHIP)) == "T2"
     rig, results = await _worst_case(66, 66, 66)
     assert rig.billing.settled() == 138 * 66 == 9108 and 8000 < rig.billing.settled() < 12_000
@@ -187,7 +235,12 @@ async def test_wc236_diag_profiling_s4_nothing_detects_that_an_observe_saw_nothi
     records = rig.records(result)
     assert [record["action"] for record in records] == ["OBSERVE"] * 5 + ["WAIT"]
     for record in records[:5]:
-        assert record["gate"]["refusals"] == [] and record["gate"]["repairs"] == 0 and record["toolsCalled"] == [] and record["saw"] == []
+        assert (
+            record["gate"]["refusals"] == []
+            and record["gate"]["repairs"] == 0
+            and record["toolsCalled"] == []
+            and record["saw"] == []
+        )
         assert record["capability"]["capabilityId"] == "FIRST_PICTURE"
     assert records[5]["gate"]["refusals"] == ["STEP_CAP"] and records[5]["gate"]["repairs"] == 1 and records[5]["stop"] is None
     import json as _json
@@ -229,12 +282,21 @@ async def test_wc236_diag_profiling_s5_serial_critical_path_per_turn_and_for_ten
     clock = h.Clock()
     rig = h.observed_rig(clock=clock, model_delay=1.0, bp_delay=0.05, billing_delay=0.05, mint_delay=0.05, adapter_delay=0.5)
     results = await h.run_observed_ten(rig)
-    assert clock.calls["model"] == 74 and clock.calls["bp_state"] == sum(rig.bp.calls.values()) + rig.bp.ledger_calls and clock.calls["billing"] == 380
+    assert (
+        clock.calls["model"] == 74
+        and clock.calls["bp_state"] == sum(rig.bp.calls.values()) + rig.bp.ledger_calls
+        and clock.calls["billing"] == 380
+    )
     assert clock.calls["bp_mint"] == 74 and clock.calls["adapter"] == 10
     expected = 74 * 1.0 + clock.calls["bp_state"] * 0.05 + 380 * 0.05 + 74 * 0.05 + 10 * 0.5
     assert abs(clock.t - expected) < 1e-6 and abs(sum(result.seconds for result in results) - clock.t) < 1e-6
     shares = {kind: seconds / clock.t for kind, seconds in clock.seconds.items()}
-    assert 0.41 < shares["model"] < 0.42 and 0.43 < shares["bp_state"] < 0.44 and 0.10 < shares["billing"] < 0.11 and shares["adapter"] < 0.03
+    assert (
+        0.41 < shares["model"] < 0.42
+        and 0.43 < shares["bp_state"] < 0.44
+        and 0.10 < shares["billing"] < 0.11
+        and shares["adapter"] < 0.03
+    )
     assert [round(result.seconds, 2) for result in results] == [18.4, 14.5, 24.2, 16.9, 20.5, 10.45, 24.45, 14.15, 17.15, 18.25]
     # the order inside one turn: planner calls, then reader, then the adapter, then the composer
     turn = results[1]
@@ -246,7 +308,7 @@ async def test_wc236_diag_profiling_s5_serial_critical_path_per_turn_and_for_ten
     assert max(call.started for call in planner_calls) < reader_call.started < adapter_event[1] < composer_call.started
     # and no two virtual intervals of the run overlap
     ordered = sorted(clock.events, key=lambda event: event[1])
-    assert all(later[1] >= earlier[2] - 1e-9 for earlier, later in zip(ordered, ordered[1:]))
+    assert all(later[1] >= earlier[2] - 1e-9 for earlier, later in itertools.pairwise(ordered))
 
 
 async def test_wc236_diag_profiling_s5_with_free_state_and_billing_the_floor_is_the_model_calls_in_series() -> None:
@@ -276,6 +338,8 @@ async def test_wc236_diag_profiling_s5_real_sleeps_show_no_overlap_between_any_t
     await rig.turn(*h.MESSAGES[0])
     wall = h.time.monotonic() - started
     ordered = sorted(clock.events, key=lambda event: event[1])
-    assert len(ordered) > 200 and all(later[1] >= earlier[2] for earlier, later in zip(ordered, ordered[1:]))
-    assert len({event[3] for event in ordered}) >= 2  # planner work and reader/composer work ran on different threads, one after the other
+    assert len(ordered) > 200 and all(later[1] >= earlier[2] for earlier, later in itertools.pairwise(ordered))
+    assert (
+        len({event[3] for event in ordered}) >= 2
+    )  # planner work and reader/composer work ran on different threads, one after the other
     assert wall >= sum(end - start for _, start, end, _ in ordered)

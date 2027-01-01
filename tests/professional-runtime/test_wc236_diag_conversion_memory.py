@@ -21,7 +21,8 @@ from intelligence.loop import reservation_of
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 CARRY_TOKENS = re.compile(
-    r"carry_?over|carryover|trial_carry|trial_hire|trialhire|hire-continuity|hire_continuity|fromtrial|from_trial|referenced_from_trial", re.IGNORECASE
+    r"carry_?over|carryover|trial_carry|trial_hire|trialhire|hire-continuity|hire_continuity|fromtrial|from_trial|referenced_from_trial",
+    re.IGNORECASE,
 )
 
 
@@ -60,7 +61,9 @@ def test_s5_a_new_hire_conversation_starts_every_profiling_piece_in_wait_and_no_
         states = normalised_states(pack, None)
         assert states == initial_piece_states(pack)
         assert {state["state"] for state in states.values()} == {"WAIT"}
-        assert all(state["value"] is None and state["evidenceRef"] is None and state["asked"] is False for state in states.values())
+        assert all(
+            state["value"] is None and state["evidenceRef"] is None and state["asked"] is False for state in states.values()
+        )
         assert len(states) == 22
     for module in ("puzzle.py", "understanding.py"):
         source = (SRC / "digital-marketing-agent" / "digital_marketing" / module).read_text(encoding="utf-8")
@@ -78,7 +81,9 @@ def test_s5_a_new_hire_conversation_starts_every_profiling_piece_in_wait_and_no_
     assert readers and not ({"puzzle.py", "understanding.py"} & readers)
 
 
-def test_s4_without_a_reservation_the_hired_turn_falls_to_professional_response_or_operation_unsupported_and_never_to_the_trial_branch() -> None:
+def test_s4_without_a_reservation_the_hired_turn_falls_to_professional_response_or_operation_unsupported_and_never_to_the_trial_branch() -> (
+    None
+):
     """S4. PREDICTION (12.3 / 12.1): with the loop switch off BP sends no reservation; PR then runs PROFESSIONAL_RESPONSE if the admitted skill declares it, else
     answers OPERATION_UNSUPPORTED; the trial induction branch does not apply to an employed (LIVE) mandate.
     INVARIANT: a customer who has paid should get an answer from the professional, not a system notice.

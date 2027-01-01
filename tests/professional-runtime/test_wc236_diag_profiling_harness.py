@@ -30,10 +30,11 @@ import sys
 import threading
 import time
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -57,7 +58,6 @@ from trial_planner_runtime import (
     BpTrajectoryStore,
     GatedPlannerHook,
     GatedSpend,
-    PlannerStateUnavailable,
     StateContextPort,
     TenantScope,
     ToolHandlerModel,
@@ -67,7 +67,16 @@ from trial_planner_runtime import (
     reader_settings,
     spend_rates,
 )
-from trial_spend import RELEASE_ROUTE, REMAINING_ROUTE, RESERVE_ROUTE, SETTLE_ROUTE, TrialSpend, TrialSpendPort, open_tranche, turn_key
+from trial_spend import (
+    RELEASE_ROUTE,
+    REMAINING_ROUTE,
+    RESERVE_ROUTE,
+    SETTLE_ROUTE,
+    TrialSpend,
+    TrialSpendPort,
+    open_tranche,
+    turn_key,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "src" / "digital-marketing-agent" / "contracts"
@@ -253,36 +262,66 @@ class FakeBilling:
         self.clock.wait("billing", self.delay)
         if route == RESERVE_ROUTE:
             self.counts["reserve"] += 1
-            entry = {"op": "reserve", "turn": body["turnId"], "component": body["componentId"], "paise": body["paise"], "tranche": body["tranche"]}
+            entry = {
+                "op": "reserve",
+                "turn": body["turnId"],
+                "component": body["componentId"],
+                "paise": body["paise"],
+                "tranche": body["tranche"],
+            }
             wallet_key = turn_key(relationship_id, body["turnId"])
             if wallet_key in self.wallet:
                 row = self.wallet[wallet_key]
                 self.log.append({**entry, "status": "RESERVED", "replayed": True})
-                return httpx.Response(200, json={"status": "RESERVED", "reservationId": str(row["id"]), "reservedPaise": row["paise"], "replayed": True})
+                return httpx.Response(
+                    200,
+                    json={"status": "RESERVED", "reservationId": str(row["id"]), "reservedPaise": row["paise"], "replayed": True},
+                )
             paise = int(body["paise"])
             if self.exposure() + paise > self.lot:
                 self.log.append({**entry, "status": "REFUSED", "code": "TRIAL_CAP_REACHED"})
                 return httpx.Response(200, json={"status": "REFUSED", "code": "TRIAL_CAP_REACHED", "spend": {"atCap": True}})
             if self.exposure() + paise > self.released(body["tranche"]):
                 self.log.append({**entry, "status": "REFUSED", "code": "TRIAL_TRANCHE_NOT_RELEASED"})
-                return httpx.Response(200, json={"status": "REFUSED", "code": "TRIAL_TRANCHE_NOT_RELEASED", "spend": {"atCap": False}})
+                return httpx.Response(
+                    200, json={"status": "REFUSED", "code": "TRIAL_TRANCHE_NOT_RELEASED", "spend": {"atCap": False}}
+                )
             identity = uuid5(wallet_key, "reservation")
-            self.wallet[wallet_key] = {"id": identity, "paise": paise, "state": "RESERVED", "actual": 0, "component": body["componentId"], "turn": body["turnId"]}
+            self.wallet[wallet_key] = {
+                "id": identity,
+                "paise": paise,
+                "state": "RESERVED",
+                "actual": 0,
+                "component": body["componentId"],
+                "turn": body["turnId"],
+            }
             self.log.append({**entry, "status": "RESERVED", "replayed": False})
             self.peak_exposure = max(self.peak_exposure, self.exposure())
             self.peak_held = max(self.peak_held, self.reserved())
-            return httpx.Response(200, json={"status": "RESERVED", "reservationId": str(identity), "reservedPaise": paise, "replayed": False})
+            return httpx.Response(
+                200, json={"status": "RESERVED", "reservationId": str(identity), "reservedPaise": paise, "replayed": False}
+            )
         if route in (SETTLE_ROUTE, RELEASE_ROUTE):
             row = next(row for row in self.wallet.values() if str(row["id"]) == body["reservationId"])
             if route == SETTLE_ROUTE:
                 self.counts["settle"] += 1
                 actual = min(int(body["actualPaise"]), row["paise"])
                 row.update(state="SETTLED", actual=actual)
-                self.log.append({"op": "settle", "turn": row["turn"], "actual": actual, "reserved": row["paise"], "component": row["component"]})
+                self.log.append(
+                    {
+                        "op": "settle",
+                        "turn": row["turn"],
+                        "actual": actual,
+                        "reserved": row["paise"],
+                        "component": row["component"],
+                    }
+                )
             else:
                 self.counts["release"] += 1
                 row.update(state="RELEASED", actual=0)
-                self.log.append({"op": "release", "turn": row["turn"], "actual": 0, "reserved": row["paise"], "component": row["component"]})
+                self.log.append(
+                    {"op": "release", "turn": row["turn"], "actual": 0, "reserved": row["paise"], "component": row["component"]}
+                )
             return httpx.Response(200, json={"ok": True})
         if route == REMAINING_ROUTE:
             self.counts["remaining"] += 1
@@ -319,6 +358,8 @@ class ModelCall:
     thread: str
     started: float
     wall: tuple[float, float] = (0.0, 0.0)
+
+
 class ScriptedLlm:
     """The `llm.complete` tool handler: deterministic answers per stage, a fixed latency, a measured-actual stand-in in rupees. Every request is recorded."""
 
@@ -352,7 +393,9 @@ class ScriptedLlm:
         ):
             found = re.search(pattern, message)
             if found:
-                facts.append({"pieceId": piece, "status": "STATED", "value": found.group(1), "evidence": {"quote": found.group(1)}})
+                facts.append(
+                    {"pieceId": piece, "status": "STATED", "value": found.group(1), "evidence": {"quote": found.group(1)}}
+                )
         return {"schemaVersion": "1.0", "facts": facts}
 
     def handle(self, context: Any, request: dict[str, Any]) -> Any:
@@ -376,7 +419,17 @@ class ScriptedLlm:
             answer = self.composer(json.loads(text))
             paise = self.composer_actual(self.turn)
         call = ModelCall(
-            stage, kind, step, text, answer, paise, str(context.invocation_id), self.turn, threading.current_thread().name, started, (wall_start, time.monotonic())
+            stage,
+            kind,
+            step,
+            text,
+            answer,
+            paise,
+            str(context.invocation_id),
+            self.turn,
+            threading.current_thread().name,
+            started,
+            (wall_start, time.monotonic()),
         )
         with self._lock:
             self.calls.append(call)
@@ -410,7 +463,12 @@ class PlannerScript:
             pick = self.ask_pick if self.ask_pick in offered else (offered[-1] if offered else "ask_not_offered")
             return {"action": "ASK", "askId": pick}
         if kind.startswith("TARGET:"):
-            return {"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": kind.split(":", 1)[1], "purpose": "customer_profiling"}
+            return {
+                "action": "OBSERVE",
+                "capabilityId": "FIRST_PICTURE",
+                "target": kind.split(":", 1)[1],
+                "purpose": "customer_profiling",
+            }
         raise AssertionError(kind)
 
     def __call__(self, context: dict[str, Any], refused: list[str]) -> dict[str, Any]:
@@ -501,16 +559,37 @@ class Rig:
         self.observation = observation
         section = self.declaration.section("model")
         self.model = ToolHandlerModel(
-            self.llm, self.spend, self.scope, "demo", layer=section["promptLayer"], tier=section["tier"], reserve_paise=section["reservePaise"], passes=self._passes(section["promptLayer"])
+            self.llm,
+            self.spend,
+            self.scope,
+            "demo",
+            layer=section["promptLayer"],
+            tier=section["tier"],
+            reserve_paise=section["reservePaise"],
+            passes=self._passes(section["promptLayer"]),
         )
         reader_layer, reader_tier, reader_reserve = reader_settings(self.declaration, self.environ)  # type: ignore[misc]
         composer_layer, composer_tier, composer_reserve = composer_settings(self.declaration, self.environ)  # type: ignore[misc]
         self.reserves = {"planner": section["reservePaise"], "reader": reader_reserve, "composer": composer_reserve}
         self.reader_model = ToolHandlerModel(
-            self.llm, self.spend, self.scope, "demo", layer=reader_layer, tier=reader_tier, reserve_paise=reader_reserve, passes=self._passes(reader_layer)
+            self.llm,
+            self.spend,
+            self.scope,
+            "demo",
+            layer=reader_layer,
+            tier=reader_tier,
+            reserve_paise=reader_reserve,
+            passes=self._passes(reader_layer),
         )
         self.composer_model = ToolHandlerModel(
-            self.llm, self.spend, self.scope, "demo", layer=composer_layer, tier=composer_tier, reserve_paise=composer_reserve, passes=self._passes(composer_layer)
+            self.llm,
+            self.spend,
+            self.scope,
+            "demo",
+            layer=composer_layer,
+            tier=composer_tier,
+            reserve_paise=composer_reserve,
+            passes=self._passes(composer_layer),
         )
         self.planner = TurnPlanner(
             self.declaration,
@@ -646,19 +725,29 @@ class Rig:
         raw = tce._body(conversationOperation=None, idempotencyIdentity=key)
         mandate = raw["operationalMandate"]
         mandate.update(
-            relationshipLifecycle="TRIAL_ACTIVE", engagementMode="TRIAL", tenantId=TENANT, relationshipId=RELATIONSHIP, deadline="2099-01-01T00:00:00Z"
+            relationshipLifecycle="TRIAL_ACTIVE",
+            engagementMode="TRIAL",
+            tenantId=TENANT,
+            relationshipId=RELATIONSHIP,
+            deadline="2099-01-01T00:00:00Z",
         )
         raw["content"].update(text=text, language=language)
         raw["inductionContext"] = context
         mandate["mandateDigest"] = ""
-        canonical = json.dumps({k: v for k, v in mandate.items() if k != "mandateDigest"}, separators=(",", ":"), sort_keys=True).encode()
+        canonical = json.dumps(
+            {k: v for k, v in mandate.items() if k != "mandateDigest"}, separators=(",", ":"), sort_keys=True
+        ).encode()
         import hashlib
 
         mandate["mandateDigest"] = f"sha256:{hashlib.sha256(canonical).hexdigest()}"
         return raw
 
     def induction_context(self, **extra: Any) -> dict[str, Any]:
-        context: dict[str, Any] = {"answeredTurns": self.answered, "businessName": self.registered.get("name"), "businessType": self.registered.get("type")}
+        context: dict[str, Any] = {
+            "answeredTurns": self.answered,
+            "businessName": self.registered.get("name"),
+            "businessType": self.registered.get("type"),
+        }
         context = {k: v for k, v in context.items() if v is not None}
         if self.piece_states is not None:
             context["pieceStates"] = self.piece_states
@@ -737,7 +826,10 @@ class Rig:
             handle,
             turn,
             execution_id,
-            {name: after["model"].get(name, 0) - before["model"].get(name, 0) for name in set(after["model"]) | set(before["model"])},
+            {
+                name: after["model"].get(name, 0) - before["model"].get(name, 0)
+                for name in set(after["model"]) | set(before["model"])
+            },
             {"before": before, "after": after},
             self.adapter_calls[calls_before] if len(self.adapter_calls) > calls_before else None,
             self.clock.t - started,
@@ -753,7 +845,11 @@ class Rig:
 
     def records(self, result: TurnResult) -> list[dict[str, Any]]:
         run = self.run_id(result)
-        return [record for (run_id, _), record in sorted(self.bp.turns.items(), key=lambda item: (item[0][0], item[0][1])) if run_id == run]
+        return [
+            record
+            for (run_id, _), record in sorted(self.bp.turns.items(), key=lambda item: (item[0][0], item[0][1]))
+            if run_id == run
+        ]
 
     def adapter_record(self, result: TurnResult) -> dict[str, Any] | None:
         from trial_planner import run_id_for
@@ -769,7 +865,15 @@ class Rig:
 
 
 def category(turn_id: str) -> str:
-    return "planner" if turn_id.startswith("model:") else "reader" if turn_id.startswith("reader:") else "composer" if turn_id.startswith("composer:") else "step"
+    return (
+        "planner"
+        if turn_id.startswith("model:")
+        else "reader"
+        if turn_id.startswith("reader:")
+        else "composer"
+        if turn_id.startswith("composer:")
+        else "step"
+    )
 
 
 def observed_rig(**kwargs: Any) -> Rig:
@@ -799,7 +903,11 @@ async def test_wc236_diag_profiling_harness_runs_the_real_route_function_and_the
     assert result.handle.kinds() == ["response.delta", "output.declared", "execution.completed"]
     assert result.reply and result.reply.startswith("This is your Trial.")
     assert rig.adapter_calls and rig.adapter_calls[0]["planner"]["enabled"] is True
-    assert rig.reserves == {"planner": 540, "reader": 540, "composer": 70}  # the declared reserves, read from the declaration by the real settings functions
+    assert rig.reserves == {
+        "planner": 540,
+        "reader": 540,
+        "composer": 70,
+    }  # the declared reserves, read from the declaration by the real settings functions
     assert rig.adapter_record(result) is not None  # after_turn wrote its ADAPTER_TURN record through the real BpTrajectoryStore
 
 
@@ -811,4 +919,3 @@ async def test_wc236_diag_profiling_the_empty_request_message_is_refused_by_the_
     rig = Rig()
     with pytest.raises(ValidationError):
         rig.body("", "en", uuid5(NAMESPACE_URL, "x"), rig.induction_context())
-

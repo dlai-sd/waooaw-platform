@@ -81,7 +81,15 @@ async def factory():
     await engine.dispose()
 
 
-async def _trial(session: AsyncSession, customer: uuid.UUID, agent: str, version: str, started: datetime, ends: datetime, status: str = "ACTIVE") -> uuid.UUID:
+async def _trial(
+    session: AsyncSession,
+    customer: uuid.UUID,
+    agent: str,
+    version: str,
+    started: datetime,
+    ends: datetime,
+    status: str = "ACTIVE",
+) -> uuid.UUID:
     trial_id = uuid.uuid4()
     await session.execute(
         text(
@@ -115,7 +123,9 @@ def _calls_in_order(function: ast.AsyncFunctionDef) -> list[str]:
     return [name for _, _, name in sorted(calls)]
 
 
-async def test_s3_billing_converts_the_latest_active_or_expired_trial_of_the_agent_type_not_the_trial_bp_validated(factory) -> None:
+async def test_s3_billing_converts_the_latest_active_or_expired_trial_of_the_agent_type_not_the_trial_bp_validated(
+    factory,
+) -> None:
     """S3. PREDICTION (12.3 Authority and the trial side): Billing selects the converted trial as the customer's latest ACTIVE or EXPIRED trial for that agent
     type, not by the `fromTrialId` BP validated.
     INVARIANT: the trial that BP linked (and carried the picture from) is the trial Billing converts.
@@ -129,13 +139,25 @@ async def test_s3_billing_converts_the_latest_active_or_expired_trial_of_the_age
         validated = await _trial(session, customer, "DMA", "1.0.0", NOW - timedelta(days=12), NOW + timedelta(days=2))
         newer = await _trial(session, customer, "DMA", "1.1.0", NOW - timedelta(days=3), NOW + timedelta(days=11))
         first = await convert_for_payment(
-            session, customer_id=customer, agent_type="DMA", payment_reference="pay_one", subscription_id=uuid.uuid4(), confirmed_at=NOW, source="PROVIDER"
+            session,
+            customer_id=customer,
+            agent_type="DMA",
+            payment_reference="pay_one",
+            subscription_id=uuid.uuid4(),
+            confirmed_at=NOW,
+            source="PROVIDER",
         )
         states = await _statuses(session, customer)
         assert first.trial_id == newer and first.trial_converted and first.offer_applies
         assert states == {validated: "ACTIVE", newer: "CONVERTED"}
         second = await convert_for_payment(
-            session, customer_id=customer, agent_type="DMA", payment_reference="pay_two", subscription_id=uuid.uuid4(), confirmed_at=NOW, source="PROVIDER"
+            session,
+            customer_id=customer,
+            agent_type="DMA",
+            payment_reference="pay_two",
+            subscription_id=uuid.uuid4(),
+            confirmed_at=NOW,
+            source="PROVIDER",
         )
         assert second.trial_id == validated
         assert await _statuses(session, customer) == {validated: "CONVERTED", newer: "CONVERTED"}
@@ -143,12 +165,16 @@ async def test_s3_billing_converts_the_latest_active_or_expired_trial_of_the_age
     # BP sends Billing no trial id: no field on the request, no kwarg on the call.
     assert "trial_id" not in {field for field in PaidActivationRequest.__dataclass_fields__}
     convert_call = next(
-        node for node in ast.walk(_activate_source()) if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "convert_for_payment"
+        node
+        for node in ast.walk(_activate_source())
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "convert_for_payment"
     )
     assert "trial_id" not in {keyword.arg for keyword in convert_call.keywords}
 
 
-async def test_s3_with_the_end_hire_switch_off_payment_converts_every_active_trial_of_the_customer_of_any_agent_type(factory, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_s3_with_the_end_hire_switch_off_payment_converts_every_active_trial_of_the_customer_of_any_agent_type(
+    factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """S3. PREDICTION (12.3): with end_hire_enabled off, the legacy branch converts every ACTIVE trial of the tenant.
     INVARIANT: a payment for one professional converts only that professional's trial.
     ACTUAL: CONFIRMED, and wider than predicted: the statement filters on customer_id and status only, so an ACTIVE trial of a DIFFERENT agent type is converted
@@ -161,7 +187,9 @@ async def test_s3_with_the_end_hire_switch_off_payment_converts_every_active_tri
     legacy = next(
         node.value
         for node in ast.walk(tree)
-        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.startswith("UPDATE trial_allocations SET status = 'CONVERTED'")
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and node.value.startswith("UPDATE trial_allocations SET status = 'CONVERTED'")
     )
     assert "WHERE customer_id = :customer_id AND status = 'ACTIVE'" in legacy and "agent_type" not in legacy
     session_factory, _ = factory
@@ -169,13 +197,17 @@ async def test_s3_with_the_end_hire_switch_off_payment_converts_every_active_tri
     async with session_factory() as session:
         dma = await _trial(session, customer, "DMA", "1.0.0", NOW - timedelta(days=3), NOW + timedelta(days=11))
         dpa = await _trial(session, customer, "DPA", "1.0.0", NOW - timedelta(days=2), NOW + timedelta(days=12))
-        lapsed = await _trial(session, customer, "DCA", "1.0.0", NOW - timedelta(days=30), NOW - timedelta(days=16), status="EXPIRED")
+        lapsed = await _trial(
+            session, customer, "DCA", "1.0.0", NOW - timedelta(days=30), NOW - timedelta(days=16), status="EXPIRED"
+        )
         await session.execute(text(legacy), {"now": NOW, "subscription_id": uuid.uuid4(), "customer_id": customer})
         assert await _statuses(session, customer) == {dma: "CONVERTED", dpa: "CONVERTED", lapsed: "EXPIRED"}
         await session.commit()
 
 
-async def test_s3_conversion_touches_only_the_trial_allocation_and_hire_start_so_the_trial_grant_lot_stays_spendable(factory) -> None:
+async def test_s3_conversion_touches_only_the_trial_allocation_and_hire_start_so_the_trial_grant_lot_stays_spendable(
+    factory,
+) -> None:
     """S3. PREDICTION (12.3): the trial grant lot is not expired at conversion; it lapses on its date; the hire's lot is a separate period credit; the trial spend cap,
     planner state and pass are untouched.
     INVARIANT: after conversion one spending authority (the paid allowance) should act; a converted trial should not keep a spendable lot.
@@ -184,27 +216,42 @@ async def test_s3_conversion_touches_only_the_trial_allocation_and_hire_start_so
     its 200 rupees (20,000 paise) after the customer has paid.
     """
     session_factory, engine = factory
-    tenant, trial_relationship, customer = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    tenant, trial_relationship, _customer = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
     statements: list[str] = []
 
-    def record(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+    def record(conn, cursor, statement, parameters, context, executemany) -> None:
         statements.append(statement)
 
     async with session_factory() as session, session.begin():
         grant = cap_grant(SETTINGS, None, "DMA", "1.0.0")
         await PlatformAccounts(session).credit_trial_grant(
-            tenant, trial_relationship, "DMA", "1.0.0", uuid.uuid4(), NOW - timedelta(days=3), NOW + timedelta(days=11), grant=grant
+            tenant,
+            trial_relationship,
+            "DMA",
+            "1.0.0",
+            uuid.uuid4(),
+            NOW - timedelta(days=3),
+            NOW + timedelta(days=11),
+            grant=grant,
         )
     async with session_factory() as session:
         ledger = WalletLedger(session)
         account = await ledger.find_account(tenant, "TRIAL", relationship_id=trial_relationship)
         before = (await ledger.balance(account, NOW)).available_paise
-        snapshot_before = (await TrialSpend(session, TranchePolicy(SHARES)).snapshot(tenant, trial_relationship, "T1")).as_payload()
+        snapshot_before = (
+            await TrialSpend(session, TranchePolicy(SHARES)).snapshot(tenant, trial_relationship, "T1")
+        ).as_payload()
         trial = await _trial(session, tenant, "DMA", "1.0.0", NOW - timedelta(days=3), NOW + timedelta(days=11))
         event.listen(engine.sync_engine, "before_cursor_execute", record)
         try:
             converted = await convert_for_payment(
-                session, customer_id=tenant, agent_type="DMA", payment_reference="pay_lot", subscription_id=uuid.uuid4(), confirmed_at=NOW, source="PROVIDER"
+                session,
+                customer_id=tenant,
+                agent_type="DMA",
+                payment_reference="pay_lot",
+                subscription_id=uuid.uuid4(),
+                confirmed_at=NOW,
+                source="PROVIDER",
             )
             await session.commit()
         finally:
@@ -216,8 +263,12 @@ async def test_s3_conversion_touches_only_the_trial_allocation_and_hire_start_so
         ledger = WalletLedger(session)
         account = await ledger.find_account(tenant, "TRIAL", relationship_id=trial_relationship)
         assert (await ledger.balance(account, NOW)).available_paise == before == 20000
-        assert (await TrialSpend(session, TranchePolicy(SHARES)).snapshot(tenant, trial_relationship, "T1")).as_payload() == snapshot_before
-        valid_until = (await session.execute(text("SELECT max(valid_until) FROM wallet_lots WHERE tenant_id = :t"), {"t": tenant})).scalar_one()
+        assert (
+            await TrialSpend(session, TranchePolicy(SHARES)).snapshot(tenant, trial_relationship, "T1")
+        ).as_payload() == snapshot_before
+        valid_until = (
+            await session.execute(text("SELECT max(valid_until) FROM wallet_lots WHERE tenant_id = :t"), {"t": tenant})
+        ).scalar_one()
         assert valid_until > NOW
 
 
@@ -231,9 +282,17 @@ def test_s4_activation_captures_then_activates_converts_pins_credits_and_commits
     exists only when the wallet authority is not LEGACY (and then a package is pinned).
     """
     function = _activate_source()
-    order = [name for name in _calls_in_order(function) if name in {"activate_subscription", "convert_for_payment", "pin_hire_package", "credit_paid_period", "commit"}]
+    order = [
+        name
+        for name in _calls_in_order(function)
+        if name in {"activate_subscription", "convert_for_payment", "pin_hire_package", "credit_paid_period", "commit"}
+    ]
     assert order[:3] == ["activate_subscription", "convert_for_payment", "pin_hire_package"]
-    assert order.index("pin_hire_package") < order.index("credit_paid_period") < max(i for i, name in enumerate(order) if name == "commit")
+    assert (
+        order.index("pin_hire_package")
+        < order.index("credit_paid_period")
+        < max(i for i, name in enumerate(order) if name == "commit")
+    )
     source = (BILLING / "payment" / "paid_activation.py").read_text(encoding="utf-8")
     assert '"CAPTURED", "FAILED_RETRYABLE"' in source  # the charge (capture) is the precondition of activation
     assert 'if authority != "LEGACY":' in source
