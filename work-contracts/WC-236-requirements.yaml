@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: c5c9442f16056894406aa6fedf5f78ccc0273fce84d6407885b2808bc29ec108
+contract_digest: b4f55239012b0bb3c730ac519fb51becd0abd88eb5c6295db78b199c941b2830
 implementation_scope: true
 result: PLANNED
 
@@ -94,3 +94,21 @@ requirements:
     observable_outcome: Shared profiling and induction replace obsolete or competing paths once the replacement is qualified, with no parallel intelligence path left behind
     test_path_or_plan: To be set after the integrated testing round; retirement evidence after the replacement passes
     dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R015
+    source: Founder grooming disposition G1, 1 January 2027 (ADR-070 retained; WC-229, WC-230, WC-231 grounding). CANDIDATE
+    observable_outcome: One common conversation layer expresses customer-facing communication; the duplicate composition mechanisms converge into it; professional work products (content, screenplay, advertisement copy) keep their meaning and integrity
+    test_path_or_plan: To be set after the integrated testing round; evaluation of the existing layer against ADR-070's approved intent, and a work-product integrity check
+    dependencies: WC236-R011
+  - <<: *defaults
+    requirement_id: WC236-R016
+    source: Founder grooming disposition G2, 1 January 2027 (PROFESSIONAL_RESPONSE retirement). CANDIDATE
+    observable_outcome: PROFESSIONAL_RESPONSE is retired as a declared skill operation and competing reply route; prompt and model governance, financial authority, evidence and attribution are reused; the scrubbing gap is closed and the replacement qualified before retirement
+    test_path_or_plan: To be set after the integrated testing round; scrub leak test on the replacement, versioned re-admission of the admitted skills, and qualification before retirement
+    dependencies: WC236-R014
+  - <<: *defaults
+    requirement_id: WC236-R017
+    source: Founder grooming disposition G3, 1 January 2027 (DMA Review Expert role). CANDIDATE
+    observable_outcome: The DMA Review Expert role is defined with responsibilities, competency assessment (professional knowledge, methodology, judgement, customer collaboration, work-product quality, business outcomes) and independence from skill authors and implementers; language-specific reviewers may be qualified separately; no named holder is required
+    test_path_or_plan: Role definition reviewed by the Founder; reviewer independence and competency criteria recorded against WC-229 P0.3 and WD-29
+    dependencies: none
