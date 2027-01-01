@@ -21,6 +21,7 @@ The trial is an envelope around a skill: customer profiling. A hired professiona
 | Allowance for a hired professional's profiling conversation | The per-hire setup grant (₹20 for 30 days, seeded) |
 | Authority | Advice only: no actions, no approvals, no spend beyond the setup grant; goal verification and the mandate check for every other skill unchanged |
 | Profiling sequence | The same for trial and hire, up to the score and the proposal |
+| Profiling is a DMA professional skill, independent of the engagement wrapper (Founder direction, 1 January 2027) | Trial and employment supply commercial entitlement and authority only. The professional implementation is reused as it is; WC-236 adds no parallel intelligence path and no general platform enhancement |
 
 ## Verified findings (WC-235 R004 scoping, 31 December 2026)
 Six coupling points tie profiling to the trial envelope. Each is a point where the envelope must be separated from the skill.
@@ -33,6 +34,15 @@ Six coupling points tie profiling to the trial envelope. Each is a point where t
 | 5 | Spend is reserved against the trial allocation, which becomes CONVERTED on hire activation | Billing Engine `trial/spend_routes.py`, `paid_activation.py` | Reserve against the per-hire setup grant |
 | 6 | The planner's facts, the jigsaw and the planner hook are keyed to the trial relationship | `trial_planner_runtime.py` | Key them to the relationship, whichever envelope it is in |
 
+## Billing findings carried from WC-235 (Founder-accepted, 1 January 2027)
+Found while correcting the composer reservation incident. They are architectural, were not implemented under WC-235, and the hire's setup-grant spend (R002) depends on them, so they are carried here. Evidence is in `validation/evidence/wc235/incident-composer-reservation-2160-paise.md`.
+| # | Finding | Evidence | Principle to apply |
+|---|---|---|---|
+| B1 | A kept or unknown trial wallet hold has no automatic recovery. The ledger expires only unspent lot value, the balance counts `RESERVED` and `UNKNOWN` holds, `mark_unknown` has no caller and no route, and no worker sweeps trial wallet reservations | `wallet/ledger.py` (`_LOT_COLUMNS`, `expire`, `mark_unknown`) | Financial exposure is not actual consumption: keep them separate, with an identifiable reconciliation obligation for every uncertain hold |
+| B2 | Two pricing calculations: the Professional Runtime's `TRIAL_MODEL_*_PAISE_PER_MILLION` and AI Runtime's approved rate artifact. The conversation result carries no cost | `trial_measure.py`; `conversation_generation.py`; `inference.py` (`costRupees` defaults to 0.0) | One authoritative pricing and settlement basis |
+| B3 | An uncertain outcome settles the whole reserve as final consumption, and a missing rate falls back to an upper-bound price (92 paise for the composer's real call, capped at the reserve) | `trial_planner_runtime.py` `_complete`; `paise_from_tokens` | A missing price configuration must fail visibly and never silently inflate a customer charge; an upper bound is exposure, not consumption |
+| B4 | The live Professional Runtime has `TRIAL_MODEL_PASS_ENABLED=false` in its environment while passes work through the runtime switch override | Demo container env | The effective runtime configuration must be distinguishable from superseded static configuration |
+
 ## Requirements
 | ID | Requirement |
 |---|---|
@@ -42,6 +52,9 @@ Six coupling points tie profiling to the trial envelope. Each is a point where t
 | WC236-R004 | When profiling yields a score, a hire sees a package-fit suggestion: upgrade or stay, with the reason, from the existing authoritative producers; no frontend scoring |
 | WC236-R005 | Continuity: facts told in a trial are carried into the hire once, custody-safe, and never asked again (WC-232 S04) |
 | WC236-R006 | The trial's behaviour, spend and tests are unchanged (regression proof) |
+| WC236-R007 | Every uncertain or kept trial wallet hold carries an identifiable reconciliation obligation and is recovered or resolved by a mechanism; reports distinguish exposure (held) from consumption (settled) (B1, B3) |
+| WC236-R008 | One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime; a missing price configuration fails visibly and never silently raises a customer charge (B2, B3) |
+| WC236-R009 | The effective runtime configuration of a switch or setting is distinguishable from superseded static configuration, so an operator can tell which value is in force (B4) |
 
 ## Design questions to settle at the start of implementation
 Where to hold the envelope name so that the mandate digest stays stable; whether the closed engagement set grows or a profile field carries the envelope; how the setup grant is shown to the customer; which constitutional action names the hire profiling uses. Each is answered in the design section before code.

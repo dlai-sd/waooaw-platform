@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: 2b337c45e8f144fe78f3b206b3b6dea70696b893758a5a39edefee8a3bee5323
+contract_digest: 9eaf43427a6be5774d86049b3f139f438dc4f0e8036b2d882c87485667b461f1
 implementation_scope: true
 result: PLANNED
 
@@ -48,3 +48,19 @@ requirements:
     source: Regression guard
     observable_outcome: The trial's behaviour, spend and tests are unchanged
     test_path_or_plan: The existing trial suites in the consolidated qualification and a live trial journey
+  - <<: *defaults
+    requirement_id: WC236-R007
+    source: WC-235 incident record, finding B1 and B3 (Founder-accepted 1 January 2027)
+    observable_outcome: Every uncertain or kept trial wallet hold carries an identifiable reconciliation obligation and is recovered or resolved by a mechanism, and reports distinguish held exposure from settled consumption
+    test_path_or_plan: Billing Engine wallet tests for an unknown hold and its resolution, and the lifecycle evidence view on a live Demo trial
+  - <<: *defaults
+    requirement_id: WC236-R008
+    source: WC-235 incident record, finding B2 and B3 (Founder-accepted 1 January 2027)
+    observable_outcome: One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime, and a missing price configuration fails visibly and never silently raises a customer charge
+    test_path_or_plan: Cross-service pricing tests on the same token counts, a missing-rate refusal test, and a live Demo call reconciled to the provider measure
+    dependencies: WC236-R002
+  - <<: *defaults
+    requirement_id: WC236-R009
+    source: WC-235 incident record, finding B4 (Founder-accepted 1 January 2027)
+    observable_outcome: The effective runtime configuration of a switch or setting is distinguishable from superseded static configuration so an operator can tell which value is in force
+    test_path_or_plan: Founder switch view tests showing effective value and source, and a live Demo read
