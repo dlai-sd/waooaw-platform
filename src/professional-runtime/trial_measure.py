@@ -52,7 +52,7 @@ RATE_SCHEMA_VERSION = "1.0"
 RATE_ROUNDING = "CEIL_COMPONENT_PER_MILLION"
 
 
-class RateUnavailable(RuntimeError):
+class RateUnavailable(RuntimeError):  # noqa: N818 (named for the condition, as the other refusal classes of this module)
     """No approved model rate is configured (or its digest disagrees); the call cannot be priced."""
 
 

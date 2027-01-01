@@ -248,7 +248,7 @@ async def test_r016_revoked_authority_suppresses_the_secured_output_and_records_
 
 
 async def test_r016_a_released_reservation_records_a_terminal_unrecoverable_outcome_with_no_charge() -> None:
-    service, store, request, context, key, owner, seen = await _hosted_unresolved(settled=False)
+    service, store, request, context, key, _owner, seen = await _hosted_unresolved(settled=False)
     result = await service.execute(request, context, key, recovery=False)
     assert (result.state, result.text, result.reason) == ("UNRESOLVED", None, "RESULT_UNRECOVERABLE:NO_CHARGE_RELEASED")
     assert (store.state, store.remedy, store.held) == ("UNRECOVERABLE", "NO_CHARGE_RELEASED", None) and len(seen) == 1

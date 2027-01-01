@@ -168,12 +168,12 @@ async def recorded_hire_start(session: AsyncSession, payment_reference: str) -> 
     )
 
 
-async def _find_trial(session: AsyncSession, customer_id: uuid.UUID, agent_type: str, trial_id: uuid.UUID | None):
+async def _find_trial(session: AsyncSession, customer_id: uuid.UUID, agent_type: str, trial_id: uuid.UUID | None) -> object:
     # The row lock makes two payments that name the same trial take turns, so one trial converts once.
     lock = " FOR UPDATE" if session.bind is not None and session.bind.dialect.name == "postgresql" else ""
     if trial_id is not None:
         # The validated trial, exactly: it must belong to this customer and this professional.
-        query = text(
+        query = text(  # noqa: S608 (only the fixed " FOR UPDATE" suffix is concatenated; every value is a bound parameter)
             "SELECT trial_id, started_at, expires_at, status FROM trial_allocations "
             "WHERE trial_id = :trial_id AND customer_id = :customer_id AND agent_type = :agent_type" + lock
         ).bindparams(bindparam("trial_id", type_=_UUID), bindparam("customer_id", type_=_UUID))
@@ -183,7 +183,7 @@ async def _find_trial(session: AsyncSession, customer_id: uuid.UUID, agent_type:
             "agent_type": agent_type,
         }
     else:
-        query = text(
+        query = text(  # noqa: S608 (only the fixed " FOR UPDATE" suffix is concatenated; every value is a bound parameter)
             "SELECT trial_id, started_at, expires_at, status FROM trial_allocations "
             "WHERE customer_id = :customer_id AND agent_type = :agent_type AND status IN ('ACTIVE', 'EXPIRED') "
             "ORDER BY started_at DESC LIMIT 1" + lock

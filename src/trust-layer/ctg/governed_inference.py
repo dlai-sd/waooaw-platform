@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from conversation_generation import GenerationRequest, InferenceBinding, InferencePermit
 
 
-class GovernedSettlementFailed(RuntimeError):
+class GovernedSettlementFailed(RuntimeError):  # noqa: N818 (named for the condition, as the other refusal classes of this module)
     """Settlement failed after the provider answered. The outcome is uncertain; the output is never released by this failure."""
 
     def __init__(self, text: str, input_tokens: int, output_tokens: int) -> None:
