@@ -6,6 +6,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Waooaw.BusinessPlatform.Controllers;
+using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.FounderSwitches;
 using Waooaw.BusinessPlatform.Services.PlatformAccess;
 using Xunit;
@@ -239,6 +240,26 @@ public sealed class FounderSwitchApiTests
             .Founder()
             .SetAsync("trial_model_pass_enabled", SwitchRig.Change("true"), default);
         Assert.Equal(200, SwitchRig.StatusOf(met));
+    }
+
+    [Fact]
+    public async Task wc236_r021_purchase_readiness_is_a_live_founder_switch_that_is_off_until_the_founder_sets_it()
+    {
+        var definition = FounderSwitchCatalogue.All.Single(item =>
+            item.Key == PurchaseReadinessService.SwitchKey
+        );
+        Assert.True(definition.AppliesLive);
+        Assert.Equal("false", definition.DefaultValue);
+        Assert.Equal([PurchaseReadinessService.EnabledKey], definition.BpConfigKeys);
+
+        var switched = await new SwitchRig()
+            .Founder()
+            .SetAsync(
+                PurchaseReadinessService.SwitchKey,
+                SwitchRig.Change("true", acknowledge: true),
+                default
+            );
+        Assert.Equal(200, SwitchRig.StatusOf(switched));
     }
 
     [Fact]

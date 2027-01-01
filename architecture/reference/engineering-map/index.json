@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 1139,
-   "digest": "0ae4b54ead4c519f",
+   "digest": "6a6603c670bb3375",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -92,7 +92,7 @@
   },
   "postgres-init": {
    "files": 235,
-   "digest": "663c1bd48bf42fcf",
+   "digest": "8f5a1747b2029b1a",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "f3f95416c3191b56",
+   "digest": "3ef5b74fb4807988",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

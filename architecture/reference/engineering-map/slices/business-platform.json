@@ -3403,8 +3403,8 @@
   },
   {
    "path": "src/business-platform/Services/EmploymentRelationshipService.cs",
-   "sha": "f8ec11c3bffc89ff",
-   "lines": 1246,
+   "sha": "a02be5c584cbc353",
+   "lines": 1251,
    "symbols": [
     "record AdmitRelationshipResult:15",
     "record RelationshipAcquisitionEvidence:17",
@@ -3488,8 +3488,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "53fa11eef965036a",
-   "lines": 793,
+   "sha": "8c78af154abb7ff5",
+   "lines": 801,
    "symbols": [
     "enum SwitchNeedKind:10",
     "record SwitchNeedDefinition:30",
@@ -5593,8 +5593,8 @@
   },
   {
    "path": "src/business-platform/Services/PurchaseReadiness.cs",
-   "sha": "0e5e113bb6ac38fb",
-   "lines": 114,
+   "sha": "0e72fd3f026a259e",
+   "lines": 117,
    "symbols": [
     "record PurchasedSkillBinding:9",
     "record PurchaseReadiness:17",
@@ -6916,8 +6916,8 @@
   },
   {
    "path": "src/business-platform/Services/WhatsAppOutboxService.cs",
-   "sha": "f1d47bd3a8df4659",
-   "lines": 2204,
+   "sha": "8a44b377ea36bff0",
+   "lines": 2206,
    "symbols": [
     "record WhatsAppOutboundEligibility:17",
     "enum WhatsAppMessageClass:31",
@@ -8119,8 +8119,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs",
-   "sha": "4ce1261a8b9581a7",
-   "lines": 2014,
+   "sha": "14334355fdced8b6",
+   "lines": 2018,
    "symbols": [
     "class HttpConversationExecutionGatewayTests:19"
    ]
@@ -8469,8 +8469,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/WhatsAppRelationshipOutboxLeaseTests.cs",
-   "sha": "29f91d7e2885a1c5",
-   "lines": 303,
+   "sha": "1ac2050294fe5595",
+   "lines": 529,
    "symbols": [
     "class WhatsAppRelationshipOutboxLeaseTests:12"
    ]
@@ -8889,10 +8889,10 @@
   },
   {
    "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs",
-   "sha": "e0b843cd8bced111",
-   "lines": 772,
+   "sha": "86f1e4d6c5dc2327",
+   "lines": 793,
    "symbols": [
-    "class FounderSwitchApiTests:14"
+    "class FounderSwitchApiTests:15"
    ]
   },
   {
@@ -10827,8 +10827,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPlanner/Wc236TurnLeaseTests.cs",
-   "sha": "87430c9b20c8e5ee",
-   "lines": 231,
+   "sha": "a51e3663a167131b",
+   "lines": 258,
    "symbols": [
     "class Wc236TurnLeaseTests:13",
     "class Wc236TurnOrderTests:111"
@@ -11583,8 +11583,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc236DiagConversionAuthorityTests.cs",
-   "sha": "7ba6b0392750626a",
-   "lines": 1131,
+   "sha": "77a2c2aa8d9574b5",
+   "lines": 1132,
    "symbols": [
     "class Wc236DiagConversionAuthorityTests:34"
    ]
@@ -11613,8 +11613,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc236DiagStopReleasePostgresTests.cs",
-   "sha": "e206bd81af926d06",
-   "lines": 1047,
+   "sha": "327524a674ac53ad",
+   "lines": 1170,
    "symbols": [
     "class Wc236DiagStopReleaseFixture:39",
     "class Wc236DiagStopReleasePostgresTests:152"

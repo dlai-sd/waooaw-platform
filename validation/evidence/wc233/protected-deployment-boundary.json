@@ -20,7 +20,7 @@
     },
     "infrastructure": {
       "files": 376,
-      "sha256": "c92b073e670503af89efd5e02adea06465ecc8f2b69ebd0357babc8de5683225"
+      "sha256": "068540b3a3907c056906019c6ee550f5aedc0ec112f8533784a551ca50b1a3df"
     },
     "scripts/goal006_*": {
       "files": 43,
@@ -31,7 +31,17 @@
     "scripts/goal006_*": {
       "amended": {
         "files": 43,
-        "sha256": "8c5d55b2005eb14ba376866d62f84d23f2d9fd2672124cfc5da06f026ff5898e"
+        "sha256": "363a6077114ef9c08ece7786a5e9f00e6b08332036f5e6ccc84cc1dea8258782"
+      },
+      "further_authorization": {
+        "authorization": "Founder decision, 1 January 2027 (issue #806): a narrowly scoped Demo boundary exception for the wallet hold reconciliation setting with a 10-minute grace; declared, off, and not enabled or deployed by this change",
+        "paths": [
+          "scripts/goal006_deployment_inputs.py",
+          "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
+          "infrastructure/platform-settings/demo.json",
+          "validation/engineering-validation.yaml"
+        ],
+        "requirement": "WC236-R007"
       },
       "amended_file_sha256": "49d1d3b97934d00020dc57347c0206008b64a1bd298dbba8813ee7e23bfaa293",
       "authorization": "Founder decision, 30 December 2026: Option B, a narrowly scoped exception for carried-forward release members",

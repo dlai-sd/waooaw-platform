@@ -323,6 +323,14 @@ public static class FounderSwitchCatalogue
                 live: true
             ),
             Flag(
+                PurchaseReadinessService.SwitchKey,
+                "Purchase readiness: before any payment is taken for a hire, check that every purchased capability is admitted, published, bound and available (fails closed: an unavailable offering never captures payment)",
+                Safety,
+                Bp,
+                [PurchaseReadinessService.EnabledKey],
+                live: true
+            ),
+            Flag(
                 TrialEndHireSwitches.Funnel,
                 "Record the bounded trial funnel events J0 to J8",
                 Safety,

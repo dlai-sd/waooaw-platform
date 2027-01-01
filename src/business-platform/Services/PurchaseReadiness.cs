@@ -58,6 +58,9 @@ public sealed class PurchaseReadinessService(
 {
     public const string EnabledKey = "PurchaseReadiness:Enabled";
 
+    /// <summary>The Founder switch that writes <see cref="EnabledKey"/> at runtime (WC236-R021); off unless a value says exactly true.</summary>
+    public const string SwitchKey = "purchase_readiness_enabled";
+
     public async Task RequireReadyAsync(
         Guid tenantId,
         Guid participantId,

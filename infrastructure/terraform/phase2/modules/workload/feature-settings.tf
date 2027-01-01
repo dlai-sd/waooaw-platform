@@ -125,6 +125,10 @@ variable "feature_settings" {
     }), {})
     # The trial spend cap the billing engine enforces; off by default, on for Demo only until the Founder authorizes it elsewhere.
     trial_spend_cap_enabled = optional(bool, false)
+    # WC236-R007: the wallet hold reconciler of the billing engine. Off by default; it only moves an expired hold to UNKNOWN with an obligation, and a settle or
+    # release still needs outcome evidence. The grace is minutes after the hold's expiry (computed from the system timings at about 10); 1 to 1440.
+    wallet_hold_reconciliation_enabled       = optional(bool, false)
+    wallet_hold_reconciliation_grace_minutes = optional(number, 10)
     # Seconds the Professional Runtime waits on a trial page reader; 1 to 20.
     trial_reader_timeout_seconds = optional(number, 12)
     # WC-225 (CS-11): the employed turn's adapter execution gateway, the registry targets it may reach and the allowance estimate read of the
@@ -326,6 +330,15 @@ variable "feature_settings" {
 
   validation {
     condition = (
+      var.feature_settings.wallet_hold_reconciliation_grace_minutes >= 1 &&
+      var.feature_settings.wallet_hold_reconciliation_grace_minutes <= 1440 &&
+      var.feature_settings.wallet_hold_reconciliation_grace_minutes == floor(var.feature_settings.wallet_hold_reconciliation_grace_minutes)
+    )
+    error_message = "wallet_hold_reconciliation_grace_minutes must be a whole number from 1 to 1440."
+  }
+
+  validation {
+    condition = (
       length(var.feature_settings.employed_adapters) <= 20 &&
       alltrue([for adapter in var.feature_settings.employed_adapters : can(regex("^[a-z0-9][a-z0-9-]{0,62}$", adapter.name))]) &&
       alltrue([for adapter in var.feature_settings.employed_adapters : can(regex("^https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]{0,200})?$", adapter.baseUrl))]) &&
@@ -474,12 +487,14 @@ locals {
       var.feature_settings.graph_api_version == null ? {} : { META_GRAPH_API_VERSION = var.feature_settings.graph_api_version }
     )
     "billing-engine" = {
-      WALLET_AUTHORITY               = var.feature_settings.wallet_authority
-      TRIAL_IDENTITY_BINDING_MODE    = var.feature_settings.trial_identity_binding_mode
-      PAYMENT_CONFIRMATION_MODE      = var.feature_settings.payment_confirmation_mode
-      DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
-      DMA_RESERVATION_EXPIRY_ENABLED = tostring(var.feature_settings.dma_reservation_expiry_enabled)
-      TRIAL_SPEND_CAP_ENABLED        = tostring(var.feature_settings.trial_spend_cap_enabled)
+      WALLET_AUTHORITY                         = var.feature_settings.wallet_authority
+      TRIAL_IDENTITY_BINDING_MODE              = var.feature_settings.trial_identity_binding_mode
+      PAYMENT_CONFIRMATION_MODE                = var.feature_settings.payment_confirmation_mode
+      DMA_CREDIT_ESTIMATE_ENABLED              = tostring(var.feature_settings.dma_credit_estimate_enabled)
+      DMA_RESERVATION_EXPIRY_ENABLED           = tostring(var.feature_settings.dma_reservation_expiry_enabled)
+      TRIAL_SPEND_CAP_ENABLED                  = tostring(var.feature_settings.trial_spend_cap_enabled)
+      WALLET_HOLD_RECONCILIATION_ENABLED       = tostring(var.feature_settings.wallet_hold_reconciliation_enabled)
+      WALLET_HOLD_RECONCILIATION_GRACE_MINUTES = tostring(var.feature_settings.wallet_hold_reconciliation_grace_minutes)
     }
     # WC-212 (pack A, C, D, F, K, E, O): the DMA mesh switches Professional Runtime reads. Lists and the quiet window are
     # passed as JSON or plain text; a value that is absent means off.

@@ -22,6 +22,8 @@
       "output_paise_per_million": 21200
     },
     "trial_spend_cap_enabled": true,
+    "wallet_hold_reconciliation_enabled": false,
+    "wallet_hold_reconciliation_grace_minutes": 10,
     "trial_reader_timeout_seconds": 12,
     "dma_skill_completion_enabled": true,
     "dma_context_read_enabled": true,

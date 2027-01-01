@@ -511,6 +511,8 @@ config_dependencies:
       feature_settings.trial_observation_enabled: {}
       feature_settings.trial_spend_enabled: {}
       feature_settings.trial_spend_cap_enabled: {}
+      feature_settings.wallet_hold_reconciliation_enabled: {}
+      feature_settings.wallet_hold_reconciliation_grace_minutes: {}
       feature_settings.trial_reader_timeout_seconds: {}
       feature_settings.dma_skill_completion_enabled: {}
       feature_settings.dma_context_read_enabled: {}
