@@ -120,11 +120,11 @@ Grounded in WC-229, WC-230, WC-231 and their dependencies; the analysis is `vali
 | Story | Requirements | What it delivers | Depends on |
 |---|---|---|---|
 | S1 Ground truth and discrepancy closure | R018, R009 | One register of what is admitted, published and in force (skills, DMA version, layers, languages, model policy, effective settings), each discrepancy resolved or decided | None; goes first |
-| S2 Profiling on the common path, trial and hire | R001, R003, R005, R010 | The route is chosen by the skill, not the engagement; the trial's induction turn is the profiling skill's own `INDUCTION_TURN` operation; trial and hire differ only in policy (authority, entitlement, budget) | S1 |
+| S2 Profiling on the common path, trial and hire | R001, R003, R005, R010, R020, R021, R022 | The route is chosen by the skill, not the engagement; the trial's induction turn is the profiling skill's own `INDUCTION_TURN` operation; trial and hire differ only in policy (authority, entitlement, budget) | S1 |
 | S3 One expression stage | R011, R015 | The ADR-070 layer evaluated against its approved intent; the layer's composer and the WC-235 trial composer converge; work-product prose keeps its integrity | S1 |
 | S4 One governed inference envelope | R016 | `PROFESSIONAL_RESPONSE` scrub gap closed, the replacement qualified, then retired as a declared operation and competing route | S1 |
 | S5 Financial integrity of the path | R007, R008, R002 | Cost cap enforced, reserves sized from measured cost, one pricing and settlement basis, hold recovery, setup-grant spend bounded | S1; precondition for any customer use (WC-229 commercial control) |
-| S6 Professional review of profiling | R017, R012, R013 | DMA Review Expert review of the profiling instruction layer and expertise; diagnosis before package fit; the right expertise bound | S2, S3 |
+| S6 Professional review of profiling | R017, R012, R013, R004 | DMA Review Expert review of the profiling instruction layer and expertise; diagnosis before package fit; the right expertise bound | S2, S3 |
 | S7 End-to-end qualification | R006, R014 | Trial and hire journeys through the customer UI, budgeted and evidence-preserving, against the corrected harness | S2 to S6 |
 | S8 Retire superseded routes | R014 | Trial induction route, employed-only fallbacks and duplicate composers retired once the replacement is qualified | S7 |
 | S9 Authority control integrity (new; inclusion confirmed) | R019 | Emergency stop and release truthful and restorable, reusing the existing latch, dispatch-stop fence and evidence mechanisms | S1 |
