@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: b4f55239012b0bb3c730ac519fb51becd0abd88eb5c6295db78b199c941b2830
+contract_digest: fd3e66e09b98b764697437b6dff45bf280e5e5766c4db4cf44078e6e35e02b6a
 implementation_scope: true
 result: PLANNED
 
@@ -111,4 +111,10 @@ requirements:
     source: Founder grooming disposition G3, 1 January 2027 (DMA Review Expert role). CANDIDATE
     observable_outcome: The DMA Review Expert role is defined with responsibilities, competency assessment (professional knowledge, methodology, judgement, customer collaboration, work-product quality, business outcomes) and independence from skill authors and implementers; language-specific reviewers may be qualified separately; no named holder is required
     test_path_or_plan: Role definition reviewed by the Founder; reviewer independence and competency criteria recorded against WC-229 P0.3 and WD-29
+    dependencies: none
+  - <<: *defaults
+    requirement_id: WC236-R018
+    source: Founder direction 1 January 2027 (remove the discrepancy of published skills, DMA version and published assets in the same work contract); discrepancy register D1 to D7
+    observable_outcome: One source of truth for admitted skills, the DMA version, published layers and policies, languages, model policy and effective settings; every discrepancy reconciled or decided; the admission Demo trusts derives from a governed source and its artifact binding is verified against the running image
+    test_path_or_plan: A reproducible read-back comparing admission, catalogue, declaration, published layers, live settings and the running image, with a test that fails on any new disagreement
     dependencies: none
