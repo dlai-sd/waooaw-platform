@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-236 | Professional induction, business understanding and intelligence convergence across trial, direct hire and trial-to-hire (PROPOSED NUMBER; w… | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (1 January 2027) within the scope below, after the bounded corrections in "Fo | #803, #802 (IN PROGRESS: ledger rows open) |
+| WC-236 | Professional induction, business understanding and intelligence convergence across trial, direct hire and trial-to-hire (PROPOSED NUMBER; w… | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (1 January 2027) within the scope below, after the bounded corrections in "Fo | #804, #803, #802 (IN PROGRESS: ledger rows open) |
 | WC-235 | Unblock the native AI core and native AI experience: defects, root causes and fixes from synthetic testing (PROPOSED NUMBER) | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (31 December 2026: "now i want you to implement this work contract").** Parti | #803, #802 (IN PROGRESS: ledger rows open) |
 | WC-234 | Demo-only synthetic customer sign-in | **IMPLEMENTATION AUTHORISED BY THE FOUNDER (30 December 2026)** as a narrowly scoped change; the Founder's WC-233 closur | #790, #789, #788, #775, #778, #779, #786, #777, #776, #774 (IN PROGRESS: ledger rows open) |
 | WC-233 | CI/CD optimization and engineering productivity transformation (PROPOSED NUMBER) | **APPROVED BY THE FOUNDER (30 December 2026) AS A STRATEGIC ENGINEERING PRODUCTIVITY INITIATIVE | #802, #775, #773, #772 (IN PROGRESS: ledger rows open) |
