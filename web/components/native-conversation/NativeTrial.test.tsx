@@ -1111,7 +1111,11 @@ describe('what we did together, from trial-story (R032)', () => {
       />
     );
     expect(screen.queryByRole('group', { name: 'What we did together' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Continue to hire' })).not.toBeInTheDocument();
+    // WC235-R008 (Founder-approved 31 Dec 2026): a live trial can be hired before its story exists, and the link carries the trial's own id.
+    expect(screen.getByRole('link', { name: 'Continue to hire' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('intent=hire&fromTrial=')
+    );
   });
 
   it("says the server's own plain words, and offers no link, when the hire step is not offered", () => {

@@ -85,6 +85,10 @@ const en = {
   startTitle: 'Let us start with our business',
   startLine: 'I will draw our puzzle once we have started. A short note in our own words is all I need to begin.',
   startButton: 'Tell me about our business',
+  hireNextTitle: 'What happens next',
+  hireNextLead: 'I can talk with you about our work once two things are done. I will not guess before that.',
+  hireNextProfile: 'Our business profile is approved',
+  hireNextGoal: 'We confirm one goal together',
   fallbackTitle: 'I could not draw this one, here it is in words',
   goalsTitle: 'Our goals',
   goalsEmpty:
@@ -262,6 +266,10 @@ const hi: BaseCopy = {
   startTitle: 'आइए अपने व्यवसाय से शुरू करें',
   startLine: 'शुरू होने पर मैं हमारा पज़ल बनाऊँगा। शुरुआत के लिए अपने शब्दों में एक छोटा नोट काफ़ी है।',
   startButton: 'हमारे व्यवसाय के बारे में बात करें',
+  hireNextTitle: 'आगे क्या होगा',
+  hireNextLead: 'दो बातें पूरी होने पर मैं हमारे काम के बारे में आपसे बात कर सकूँगा। उससे पहले मैं अंदाज़ा नहीं लगाऊँगा।',
+  hireNextProfile: 'हमारी व्यवसाय प्रोफ़ाइल स्वीकृत हो',
+  hireNextGoal: 'हम मिलकर एक लक्ष्य की पुष्टि करें',
   fallbackTitle: 'मैं इसे बना नहीं सका, यह शब्दों में है',
   goalsTitle: 'हमारे लक्ष्य',
   goalsEmpty:
@@ -435,6 +443,10 @@ const mr: BaseCopy = {
   startTitle: 'चला, आपल्या व्यवसायापासून सुरुवात करूया',
   startLine: 'सुरुवात झाल्यावर मी आमचे पझल तयार करेन. सुरू करण्यासाठी आपल्या शब्दांत एक छोटी नोंद पुरेशी आहे.',
   startButton: 'आमच्या व्यवसायाबद्दल बोलूया',
+  hireNextTitle: 'पुढे काय होईल',
+  hireNextLead: 'दोन गोष्टी पूर्ण झाल्यावर मी आपल्या कामाबद्दल तुमच्याशी बोलू शकेन. त्याआधी मी अंदाज करणार नाही.',
+  hireNextProfile: 'आमचे व्यवसाय प्रोफाइल मंजूर व्हावे',
+  hireNextGoal: 'आम्ही मिळून एक उद्दिष्ट निश्चित करावे',
   fallbackTitle: 'मला हे काढता आले नाही, हे शब्दांत आहे',
   goalsTitle: 'आमची उद्दिष्टे',
   goalsEmpty:

@@ -29,6 +29,7 @@ export const newAttempt = (text: string): Attempt => ({
 export type SendOutcome =
   | { kind: 'ACCEPTED'; operationId: string; replayed: boolean; contextVersion: string }
   | { kind: 'CLARIFY' }
+  | { kind: 'NOT_READY'; title: string }
   | { kind: 'STOPPED' }
   | {
       kind: 'FAILED';
@@ -80,6 +81,8 @@ function outcomeOf(result: ContributionResult, contextVersion: string): SendOutc
       return { kind: 'STOPPED' };
     case 'SKILL_SELECTION_REQUIRED':
       return { kind: 'CLARIFY' };
+    case 'NOT_READY':
+      return { kind: 'NOT_READY', title: result.title };
     case 'NOT_ACCESSIBLE':
       return failed('NOT_ACCESSIBLE', false);
     case 'SIGNED_OUT':
@@ -120,6 +123,8 @@ export function noticeFor(outcome: SendOutcome, copy: ComposerCopy): Notice | nu
       return null;
     case 'CLARIFY':
       return { tone: 'info', text: copy.clarify };
+    case 'NOT_READY':
+      return { tone: 'info', text: outcome.title };
     case 'STOPPED':
       return { tone: 'error', text: copy.stoppedNotice };
     case 'FAILED': {

@@ -121,8 +121,8 @@
   },
   {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
-   "sha": "3e77a50d09bc9150",
-   "lines": 1385,
+   "sha": "0bb0a72cabaa15f0",
+   "lines": 1436,
    "symbols": [
     "record RegisteredContextHintV1:16",
     "record ConversationContributionRequestV1:18",
@@ -379,8 +379,8 @@
   },
   {
    "path": "src/business-platform/Controllers/IdentityController.cs",
-   "sha": "aa6eefc3d6011b96",
-   "lines": 2626,
+   "sha": "01fba15ec906ddfd",
+   "lines": 2640,
    "symbols": [
     "record StartRegistrationRequest:20",
     "record UpdateRegistrationProfileRequest:22",
@@ -1286,16 +1286,17 @@
   },
   {
    "path": "src/business-platform/Services/AcceptanceSynthetic/SyntheticAcceptanceRegistry.cs",
-   "sha": "e26dc80aec35e58c",
-   "lines": 389,
+   "sha": "8f2be2d37ec1b264",
+   "lines": 400,
    "symbols": [
     "enum SyntheticSubjectRegistration:12",
-    "enum SandboxRecipientRegistration:20",
-    "record SyntheticRunDeactivation:28",
-    "class SyntheticAcceptanceTelemetry:30",
-    "class SyntheticRecipient:41",
-    "interface ISyntheticAcceptanceRegistry:61",
-    "class PostgresSyntheticAcceptanceRegistry:112"
+    "enum SyntheticTenantLabelOutcome:22",
+    "enum SandboxRecipientRegistration:28",
+    "record SyntheticRunDeactivation:36",
+    "class SyntheticAcceptanceTelemetry:38",
+    "class SyntheticRecipient:49",
+    "interface ISyntheticAcceptanceRegistry:69",
+    "class PostgresSyntheticAcceptanceRegistry:121"
    ]
   },
   {
@@ -3479,8 +3480,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "fefe65058864321a",
-   "lines": 780,
+   "sha": "53fa11eef965036a",
+   "lines": 793,
    "symbols": [
     "enum SwitchNeedKind:10",
     "record SwitchNeedDefinition:30",
@@ -3490,18 +3491,18 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchService.cs",
-   "sha": "ea3c45022c8b0526",
-   "lines": 361,
+   "sha": "842cf14aa0bdf127",
+   "lines": 377,
    "symbols": [
-    "interface ISwitchNeedsProbe:11",
-    "class UnreadableSwitchNeedsProbe:17",
-    "class ProviderRegistrySwitchNeedsProbe:22",
-    "record SwitchNeedView:40",
-    "record SwitchView:42",
-    "record SwitchListView:61",
-    "enum SwitchSetStatus:63",
-    "record SwitchSetResult:77",
-    "class FounderSwitchService:90"
+    "interface ISwitchNeedsProbe:12",
+    "class UnreadableSwitchNeedsProbe:18",
+    "class ProviderRegistrySwitchNeedsProbe:23",
+    "record SwitchNeedView:41",
+    "record SwitchView:43",
+    "record SwitchListView:62",
+    "enum SwitchSetStatus:64",
+    "record SwitchSetResult:78",
+    "class FounderSwitchService:91"
    ]
   },
   {
@@ -6430,8 +6431,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "dc1dc2d353cb9431",
-   "lines": 983,
+   "sha": "a8466ae504d716fc",
+   "lines": 989,
    "symbols": [
     "class TrialModelPassException:16",
     "class TrialModelPassCodes:21",
@@ -6449,7 +6450,7 @@
     "class UnconfiguredTrialReservationProof:178",
     "interface ITrialModelPassStore:187",
     "class TrialModelPassService:234",
-    "class InMemoryTrialModelPassStore:878"
+    "class InMemoryTrialModelPassStore:884"
    ]
   },
   {
@@ -7349,7 +7350,7 @@
   },
   {
    "path": "tests/business-platform.Tests/AcceptanceSynthetic/FakeSyntheticAcceptanceRegistry.cs",
-   "sha": "b2c682f934e2c61d",
+   "sha": "707a1b950c6fdcdc",
    "lines": 104,
    "symbols": [
     "class FakeSyntheticAcceptanceRegistry:7"
@@ -7357,8 +7358,8 @@
   },
   {
    "path": "tests/business-platform.Tests/AcceptanceSynthetic/SyntheticAcceptanceRegistryPostgresTests.cs",
-   "sha": "f8923d6f863a240b",
-   "lines": 528,
+   "sha": "6e87f282eaecebdb",
+   "lines": 574,
    "symbols": [
     "class ManualTime:17",
     "class SyntheticAcceptanceRegistryPostgresTests:29"
@@ -8828,8 +8829,8 @@
   },
   {
    "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs",
-   "sha": "72a8404e3a498660",
-   "lines": 691,
+   "sha": "f2aa0643cadc333e",
+   "lines": 716,
    "symbols": [
     "class FounderSwitchApiTests:14"
    ]
@@ -9074,35 +9075,35 @@
   },
   {
    "path": "tests/business-platform.Tests/Identity/IdentityControllerTests.cs",
-   "sha": "8c4ac2d0f464a2e0",
-   "lines": 5700,
+   "sha": "2ee45316933d1eb3",
+   "lines": 5733,
    "symbols": [
     "class InMemoryIdentityDbContextFactory:23",
     "class CapturingVerificationDispatcher:37",
     "class TestIdentityConstitutionalGateway:53",
     "class FailingVerificationDispatcher:73",
     "class IdentityTestHelpers:85",
-    "class IdentityProviderProjectionTests:358",
-    "class IdentityAuthorityContractRecordTests:815",
-    "class IdentitySessionProjectionTests:1125",
-    "class CustomerPortalIdentityTests:1237",
-    "class IdentityRegistrationTests:1641",
-    "class IdentityEmailVerificationTests:2228",
-    "class IdentityIdempotencyTests:2509",
-    "class IdentityAccountLinkTests:2573",
-    "class IdentityProgressiveMobileTests:2945",
-    "class IdentityProviderSubjectBindingTests:3145",
-    "class IdentityPrivacyTests:3276",
-    "class IdentityWhatsAppBoundaryTests:3358",
-    "class IdentityInputAndConfigurationTests:3390",
-    "class IdentityUpdateProfileErrorTests:3614",
-    "class IdentityEmailVerificationAdditionalTests:3752",
-    "class IdentityRegistrationMobileVerificationTests:4105",
-    "class IdentityAccountMobileErrorTests:4792",
-    "class IdentityCompleteRegistrationErrorTests:5029",
-    "class IdentityAccountLinkFullFlowTests:5153",
-    "class IdentityRegistrationStateAdditionalTests:5526",
-    "class IdentityEdgeCaseTests:5612"
+    "class IdentityProviderProjectionTests:360",
+    "class IdentityAuthorityContractRecordTests:817",
+    "class IdentitySessionProjectionTests:1127",
+    "class CustomerPortalIdentityTests:1270",
+    "class IdentityRegistrationTests:1674",
+    "class IdentityEmailVerificationTests:2261",
+    "class IdentityIdempotencyTests:2542",
+    "class IdentityAccountLinkTests:2606",
+    "class IdentityProgressiveMobileTests:2978",
+    "class IdentityProviderSubjectBindingTests:3178",
+    "class IdentityPrivacyTests:3309",
+    "class IdentityWhatsAppBoundaryTests:3391",
+    "class IdentityInputAndConfigurationTests:3423",
+    "class IdentityUpdateProfileErrorTests:3647",
+    "class IdentityEmailVerificationAdditionalTests:3785",
+    "class IdentityRegistrationMobileVerificationTests:4138",
+    "class IdentityAccountMobileErrorTests:4825",
+    "class IdentityCompleteRegistrationErrorTests:5062",
+    "class IdentityAccountLinkFullFlowTests:5186",
+    "class IdentityRegistrationStateAdditionalTests:5559",
+    "class IdentityEdgeCaseTests:5645"
    ]
   },
   {
@@ -11352,7 +11353,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc229AutonomousEventTests.cs",
-   "sha": "f481d5bb09a8aa58",
+   "sha": "b25093b5cb6f227b",
    "lines": 1119,
    "symbols": [
     "class Wc229AutonomousDatabase:16",

@@ -687,7 +687,58 @@ public sealed class ChannelNeutralConversationController(
                 )
             );
         }
+        // WC235-R001: a not-ready relationship is a refusal with a next step, never a 500.
+        catch (OperationalMandateUnavailableException exception)
+        {
+            return Conflict(
+                ProblemBody(
+                    StatusCodes.Status409Conflict,
+                    "CONVERSATION_STATE_CONFLICT",
+                    PrerequisiteTitle(exception.Reason)
+                )
+            );
+        }
+        catch (ConversationExecutionUnavailableException)
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                ProblemBody(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "CONVERSATION_UNAVAILABLE",
+                    "Your professional cannot answer right now. Please try again shortly."
+                )
+            );
+        }
+        catch (ConstitutionalActionDeniedException)
+        {
+            return Conflict(
+                ProblemBody(
+                    StatusCodes.Status409Conflict,
+                    "CONVERSATION_STATE_CONFLICT",
+                    "This message is not permitted in the current state of your relationship."
+                )
+            );
+        }
     }
+
+    // The reason is a code, never message content; the owner reads the next step in business language.
+    private static string PrerequisiteTitle(string reason) =>
+        reason switch
+        {
+            ConversationRefusalReason.GoalNotVerified =>
+                "Your professional needs a verified goal before it can answer. Finish your business profile and confirm a goal first.",
+            ConversationRefusalReason.NoAcceptedSkill
+            or ConversationRefusalReason.SkillNotCurrent
+            or ConversationRefusalReason.SkillNotAdmitted =>
+                "Choose and accept a skill for your professional before it can answer.",
+            ConversationRefusalReason.ContractMissing =>
+                "Accept your employment agreement before your professional can answer.",
+            ConversationRefusalReason.AdmissionInactive
+            or ConversationRefusalReason.RelationshipNotActive =>
+                "Your professional is not active yet. Finish setting up your hire first.",
+            _ =>
+                "Your professional is not ready to answer yet. Finish the setup steps shown on this page.",
+        };
 
     [HttpGet("contexts")]
     public async Task<IActionResult> ListContextsAsync(

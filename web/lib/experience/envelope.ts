@@ -27,6 +27,7 @@ export type ContributionResult =
   | { kind: 'STALE' }
   | { kind: 'STOPPED' }
   | { kind: 'SKILL_SELECTION_REQUIRED' }
+  | { kind: 'NOT_READY'; title: string }
   | { kind: 'NOT_ACCESSIBLE' }
   | { kind: 'IDEMPOTENCY_CONFLICT' }
   | { kind: 'SIGNED_OUT' }
@@ -78,8 +79,11 @@ export async function buildContributionBody(
 
 // The server answers `context_stale`, `stop_active`, `not_accessible`, `idempotency_conflict` (mapped) and
 // CONVERSATION_SKILL_SELECTION_REQUIRED (raw); the web proxy may pass either spelling, so both are read.
-export function classifyContributionProblem(status: number, code: unknown): ContributionResult {
+export function classifyContributionProblem(status: number, code: unknown, title?: unknown): ContributionResult {
   const text = typeof code === 'string' ? code : '';
+  // WC235-R001: a not-ready relationship answers 409 with the next step in business language.
+  if (status === 409 && text === 'source_version_conflict' && typeof title === 'string' && title)
+    return { kind: 'NOT_READY', title };
   if (status === 401) return { kind: 'SIGNED_OUT' };
   if (status === 423 || text === 'CONVERSATION_STOPPED' || text === 'stop_active') return { kind: 'STOPPED' };
   if (text === 'CONVERSATION_SKILL_SELECTION_REQUIRED' || text === 'context_ambiguous')
@@ -120,5 +124,5 @@ export async function submitContribution(
     if (!operationId) return { kind: 'UNAVAILABLE', retryable: false };
     return { kind: 'ACCEPTED', operationId, replayed: response.status === 200 };
   }
-  return classifyContributionProblem(response.status, json?.code);
+  return classifyContributionProblem(response.status, json?.code, json?.title);
 }

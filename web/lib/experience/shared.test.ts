@@ -199,3 +199,16 @@ describe('declaration plan', () => {
     expect(publicIdentity(null)).toBe('');
   });
 });
+
+describe('WC235-R001 not-ready refusal', () => {
+  it('keeps the next step the server named for a 409 state conflict', () => {
+    expect(classifyContributionProblem(409, 'source_version_conflict', 'Confirm a goal first.')).toEqual({
+      kind: 'NOT_READY',
+      title: 'Confirm a goal first.',
+    });
+  });
+
+  it('never treats a 409 without a title as ready', () => {
+    expect(classifyContributionProblem(409, 'source_version_conflict').kind).toBe('UNAVAILABLE');
+  });
+});

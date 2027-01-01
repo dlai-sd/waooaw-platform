@@ -734,6 +734,22 @@ async def _dispatch_trial_induction(
                 first = None
             if first is not None:
                 text = f"{first.text}\n\n{text}"
+            # WC235-R005: the model writes the reply from the agent's draft and the confirmed facts; any failure sends the declared wording unchanged.
+            try:
+                composed = await run_in_threadpool(
+                    hook.compose_reply,
+                    relationship_id,
+                    body.content.text,
+                    text,
+                    execution_ref=str(execution_id),
+                    piece_states=new_call.get("piece_states"),
+                    language=body.content.language or "en",
+                )
+            except Exception:
+                logger.warning("Trial composer unavailable: the declared wording goes out", exc_info=True)
+                composed = None
+            if composed is not None:
+                text = composed
     except TrialInductionError as error:
         logger.warning("Trial induction reply unavailable: code=%s adapter_code=%s", error.code, error.adapter_code)
         await handle.signal(

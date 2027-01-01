@@ -516,7 +516,9 @@ async def test_generation_store_preserves_exact_claim_and_result_identity():
         "result_json": result.model_dump_json(by_alias=True),
         "completed_at": datetime.now(timezone.utc),
     }
-    with pytest.raises(ValueError, match="idempotency binding conflict"):
+    from conversation_generation import GenerationIdempotencyBindingConflict
+
+    with pytest.raises(GenerationIdempotencyBindingConflict, match="idempotency binding conflict"):
         store._result({**row, "request_digest": "b" * 64}, request)
 
     connection.fetchval.return_value = False
@@ -1155,3 +1157,37 @@ async def test_only_the_owners_spend_cap_refusal_gets_the_cap_reason(status, cod
     gateway, _, seen = hosted_gateway(owner, openai_reply())
     result = await GovernedGenerationService(Store(), owner, gateway).execute(request, context, key, recovery=False)
     assert result.state == "FAILED" and result.reason == "POLICY_OR_DEPENDENCY_UNAVAILABLE" and not seen
+
+
+def _execute_with(raised: Exception | None, result=None):
+    from conversation_generation import _execute
+
+    class Auth:
+        def authorize(self, *args):
+            return SimpleNamespace(purpose="CONVERSATION_GENERATION")
+
+    class Service:
+        async def execute(self, body, context, key, *, recovery):
+            if raised is not None:
+                raise raised
+            return result
+
+    app = SimpleNamespace(state=SimpleNamespace(employment_workload_auth=Auth(), conversation_generation_service=Service()))
+    body = SimpleNamespace(relationship_ref="r", model_dump=lambda **kwargs: {})
+    return _execute(body, SimpleNamespace(app=app), uuid4(), False)
+
+
+async def test_only_the_durable_idempotency_conflict_is_the_pre_dispatch_refusal_code():
+    from conversation_generation import GenerationIdempotencyBindingConflict
+
+    refused = await _execute_with(GenerationIdempotencyBindingConflict("Generation idempotency binding conflict"))
+    assert (refused.status_code, json.loads(refused.body)) == (409, {"code": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"})
+    # a ValueError raised after a provider call (for example an unbounded completed result) keeps the broader code
+    after = await _execute_with(ValueError("Completed generation lacks bounded output and evidence"))
+    assert (after.status_code, json.loads(after.body)) == (409, {"code": "GENERATION_BINDING_CONFLICT"})
+
+
+async def test_a_successful_generation_is_a_plain_200_and_another_failure_is_not_a_conflict():
+    ok = GenerationResult(executionId=uuid4(), requestDigest="a" * 64, state="UNRESOLVED", reason="PROVIDER_OUTCOME_UNKNOWN")
+    response = await _execute_with(None, ok)
+    assert response.status_code == 200 and json.loads(response.body)["reason"] == "PROVIDER_OUTCOME_UNKNOWN"

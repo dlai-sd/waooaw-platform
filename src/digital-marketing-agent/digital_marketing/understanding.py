@@ -1243,7 +1243,8 @@ def understand_turn(
     if (
         check_piece is not None
         and (reader is None or reply_word(safe) in ("YES", "NO") or choice_side(safe) is not None)
-        and not usable
+        # WC235-R007: a bare yes, no, 1 or 2 answers the question put to the customer whatever the model made of it; only free text defers to the model.
+        and (not usable or reply_word(safe) in ("YES", "NO") or choice_side(safe) is not None)
         and pointed in (None, check_piece)
         and safe.strip()
     ):

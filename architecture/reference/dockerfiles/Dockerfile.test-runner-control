@@ -32,7 +32,7 @@ COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
 
 RUN --mount=type=cache,id=wc233-control-pip,target=/root/.cache/pip,sharing=locked \
-    pip install "PyYAML==6.0.2"
+    pip install "PyYAML==6.0.2" "cryptography==50.0.0"
 
 USER waooaw
 

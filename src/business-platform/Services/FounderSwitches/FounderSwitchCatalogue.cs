@@ -215,6 +215,18 @@ public static class FounderSwitchCatalogue
             TrialModelSettingsTarget
         );
 
+    /// <summary>WC235-R010: the daily ceiling and the first tranche must be set before the ceiling can be switched on; absent amounts count as zero and
+    /// would queue every new trial start.</summary>
+    public const string TrialCeilingAmountsTarget = "trial_ceiling_amounts";
+
+    private static SwitchNeedDefinition TrialCeilingAmounts() =>
+        new(
+            "The daily ceiling and the first tranche are set for this environment (both above zero).",
+            true,
+            SwitchNeedKind.Setting,
+            TrialCeilingAmountsTarget
+        );
+
     private static IReadOnlyList<SwitchDefinition> Build()
     {
         const string sandbox =
@@ -299,6 +311,7 @@ public static class FounderSwitchCatalogue
                 Safety,
                 ["bp", "billing"],
                 [TrialEndHireSwitches.DailyCeilingKey],
+                [TrialCeilingAmounts()],
                 live: true
             ),
             Flag(

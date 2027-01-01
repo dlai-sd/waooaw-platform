@@ -9,7 +9,7 @@ from uuid import UUID
 
 import asyncpg
 
-from conversation_generation import GenerationRequest, GenerationResult
+from conversation_generation import GenerationIdempotencyBindingConflict, GenerationRequest, GenerationResult
 from employment_persistence import DatabaseConnection, EmploymentDispatchStoppedError
 
 
@@ -31,7 +31,7 @@ class ConversationGenerationStore:
     @staticmethod
     def _result(row: asyncpg.Record, request: GenerationRequest) -> GenerationResult | None:
         if row["request_digest"] != request.request_digest or row["execution_id"] != request.execution_id:
-            raise ValueError("Generation idempotency binding conflict")
+            raise GenerationIdempotencyBindingConflict("Generation idempotency binding conflict")
         raw = row["result_json"]
         return GenerationResult.model_validate(json.loads(raw) if isinstance(raw, str) else raw) if raw is not None else None
 

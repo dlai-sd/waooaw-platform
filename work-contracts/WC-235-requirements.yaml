@@ -1,0 +1,79 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-235
+contract_path: work-contracts/WC-235-native-ai-core-and-ux-unblock.md
+contract_digest: b8e77218ee01a956f16ff72bf81a7667727d539ff0cb5dcffa60555f91c90338
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements only after the Founder's written authorisation of that requirement; the Founder accepts and merges
+  evidence_class: Docker test log bound to the exact candidate commit, plus a live Demo journey through the customer UI only (no API, database or state shortcut) recorded after deployment through deploy.yaml
+  initial_state: new
+  dependencies: none
+  completion_rule: Complete only when the requirement is PASS at the exact candidate commit with named evidence. BLOCKED and FOUNDER_RESERVED are truthful reporting states, not completion. A merge never completes a requirement by itself
+  residual_risk: Root cause is open for R003, R007, R008 and R009 until their read-only diagnostic is recorded; the proposed fix may change
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC235-R001
+    source: Issue #796; WC-232 R005; QX-1 evidence 31 December 2026
+    observable_outcome: The neutral contribution route refuses a not-ready employed message with a typed business-language problem naming the missing prerequisite (skill, confirmed context, verified goal, Decision Space, accepted contract) and never a 500
+    test_path_or_plan: Business Platform contract tests per prerequisite and per exception, plus a live Demo hire with no verified goal
+  - <<: *defaults
+    requirement_id: WC235-R002
+    source: Issue #797; WC-232 R004 and R016
+    observable_outcome: A hire lands on the native workspace by default under wc232_experience_enabled; the legacy page remains only as the declared fallback; parity evidence recorded before any retirement
+    test_path_or_plan: Web route tests for trial and hire, flag off and on, and a live Demo hire
+    dependencies: none
+  - <<: *defaults
+    requirement_id: WC235-R003
+    source: Issue #798; WC-232 R004
+    observable_outcome: A directly hired customer can start induction from the native workspace with no URL editing, and every disabled control states its reason
+    test_path_or_plan: Web component tests and a live Demo hire; begins with a read-only look at hire-start and hire-plan for the diagnostic
+    dependencies: WC235-R001, WC235-R002
+  - <<: *defaults
+    requirement_id: WC235-R004
+    source: Issue #796; OperationalMandateResolver; WC-232 R004 and R005
+    observable_outcome: The professional guides a hire from Active to a verified goal and then replies with a model-composed answer, using the customer UI only, with step-up, the Constitutional Engine decision and the mandate check unchanged
+    test_path_or_plan: Business Platform and web tests plus a live Demo hire reaching a verified goal and three replies within the approved spend ceiling
+    dependencies: WC235-R001, WC235-R003
+  - <<: *defaults
+    requirement_id: WC235-R005
+    source: QX-1 trial turns 1 to 8; planner-declaration and understanding-checks contracts; WC-220; WC-232
+    observable_outcome: The trial composes its reply with the model inside the trial allowance, reservation and Constitutional Engine decision; declared wording is the fallback only; a direct advice question is answered with a reasoned suggestion grounded in confirmed facts
+    test_path_or_plan: Professional Runtime tests with a fake model, a fallback test with the model unavailable, a new versioned prompt layer through the existing process, and a live Demo trial within the approved spend ceiling
+  - <<: *defaults
+    requirement_id: WC235-R006
+    source: QX-1 evidence; WC-229 honest limitation; C-049
+    observable_outcome: Observation wording matches the recorded read state (not attempted, attempted and found nothing, not permitted); no negative observation is stated without a recorded read
+    test_path_or_plan: Professional Runtime wording tests for the three states and a live Demo trial
+    dependencies: WC235-R005
+  - <<: *defaults
+    requirement_id: WC235-R007
+    source: Issue #800 items 1 to 3
+    observable_outcome: After a confirmed answer the tile, the counters and the next reply agree, fed by one authoritative projection
+    test_path_or_plan: Read-only trace of the outputs response for the preserved trial first; then web and Business Platform projection tests and a live Demo trial
+    dependencies: none
+  - <<: *defaults
+    requirement_id: WC235-R008
+    source: Issues #799 and #800 item 8; WC-232 R004 and S04
+    observable_outcome: A hire from a live trial carries the picture exactly once through FromTrialId, or states a fresh start; the trial page hire-control rule is established and recorded
+    test_path_or_plan: Read-only look at trial-status and trial-story first; then Business Platform and web tests and a live Demo trial-to-hire
+    dependencies: WC235-R002
+  - <<: *defaults
+    requirement_id: WC235-R009
+    source: Runtime switch overlay behaviour; issue #795; Founder switch screen versus database
+    observable_outcome: Effective switch values, their source and freshness are readable in one place; a reload failure is visible; Business Platform restart cause and stability evidence recorded; employed-turn behaviour measured on a prepared synthetic hire
+    test_path_or_plan: Diagnostic of the screen mismatch, Business Platform tests for freshness, 24 hour restart evidence from Log Analytics, and Founder trace and reservation lifecycle reads
+  - <<: *defaults
+    requirement_id: WC235-R010
+    source: Issues #792, #793 and #794
+    observable_outcome: Enabling the daily ceiling with unset amounts is refused with a reason; the amounts have a Founder setting; a queued trial shows position and reason to the customer; the binding spend ceiling is stated in one place
+    test_path_or_plan: Business Platform switch-need tests, web test for the 202 queued answer, and a live Demo check
+  - <<: *defaults
+    requirement_id: WC235-R011
+    source: Founder instruction 31 December 2026 (continuity, tone and behaviour the same everywhere); AI-Native Standard rules 3, 4, 8; WC-232 D15
+    observable_outcome: Voice, honesty wording and refusal behaviour of the trial layers, employed layers, declared wording and WhatsApp wording are compared and every difference recorded as a finding; no behaviour changes and no ADR is written
+    test_path_or_plan: Read-only comparison table with source paths recorded in the contract; no test
+    dependencies: WC235-R005

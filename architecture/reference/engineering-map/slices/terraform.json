@@ -590,13 +590,14 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/main.tf",
-   "sha": "8b6e11a16e5cda6f",
-   "lines": 3222,
+   "sha": "4b42185b66de7315",
+   "lines": 3250,
    "symbols": [
     "resource azurerm_user_assigned_identity member",
     "resource azurerm_user_assigned_identity auth_redis",
     "resource azurerm_role_assignment member_secret",
     "resource azurerm_role_assignment professional_runtime_bp_secret",
+    "resource azurerm_role_assignment business_platform_billing_ops_secret",
     "resource azurerm_role_assignment workload_trust_secret",
     "resource azurerm_role_assignment identity_hmac_secret",
     "resource azurerm_role_assignment identity_lifecycle_writer_secret",

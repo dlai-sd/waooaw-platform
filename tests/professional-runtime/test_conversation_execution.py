@@ -440,7 +440,7 @@ def _body(**overrides: Any) -> dict[str, Any]:
             "operationalPurpose": "Prepare the next update",
             "permittedActions": ["CUSTOMER_PROFILING"],
             "exclusions": ["PUBLISH_WITHOUT_APPROVAL"],
-            "deadline": "2027-01-01T00:00:00Z",
+            "deadline": (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "idempotencyIdentity": str(idempotency_identity),
             "constitutionalDecisionRef": "decision-a",
             "constitutionalEvidenceRef": "evidence-a",

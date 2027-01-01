@@ -1,0 +1,66 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-236
+contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
+contract_digest: 9eaf43427a6be5774d86049b3f139f438dc4f0e8036b2d882c87485667b461f1
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (Office 10) implements only after the Founder's written authorisation; the Founder accepts and merges
+  evidence_class: Consolidated Docker test log bound to the exact candidate commit, plus a live Demo journey through the customer UI only recorded after deployment through deploy.yaml
+  initial_state: new
+  dependencies: none
+  completion_rule: Complete only when the requirement is PASS at the exact candidate commit with named evidence. BLOCKED and FOUNDER_RESERVED are truthful reporting states, not completion. A merge never completes a requirement by itself
+  residual_risk: The six coupling points are verified in source; the mandate digest and constitutional action names are settled in the design section before code
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC236-R001
+    source: Founder direction 31 December 2026; WC-235 R004 scoping; WC-232 R004
+    observable_outcome: A hired professional without a verified goal runs the same profiling skill, jigsaw and planner as the trial in the native workspace
+    test_path_or_plan: Business Platform, Professional Runtime and web tests plus a live Demo hire
+  - <<: *defaults
+    requirement_id: WC236-R002
+    source: Founder decision 31 December 2026 (setup grant as allowance)
+    observable_outcome: Hire profiling is bounded by the per-hire setup grant and refuses to spend beyond it; the trial path is unchanged
+    test_path_or_plan: Billing Engine and Professional Runtime tests, spend reconciliation on a live Demo hire
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R003
+    source: WC-235 R004 scoping; AI-Native rules 6 and 10
+    observable_outcome: The hire envelope has its own advisory mandate profile and constitutional action names; every other skill still requires the verified goal, Decision Space and accepted contract
+    test_path_or_plan: Mandate resolver tests for both envelopes and every refusal, Constitutional Engine action tests
+  - <<: *defaults
+    requirement_id: WC236-R004
+    source: Founder direction 31 December 2026; WC-232 S08
+    observable_outcome: When profiling yields a score a hire sees a package-fit suggestion, upgrade or stay, with the reason, from existing authoritative producers and no frontend scoring
+    test_path_or_plan: Web and Business Platform tests with a live Demo hire
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R005
+    source: WC-232 S04
+    observable_outcome: Facts told in a trial are carried into the hire once, custody-safe, and are never asked again
+    test_path_or_plan: Business Platform tests and a live trial-to-hire journey
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R006
+    source: Regression guard
+    observable_outcome: The trial's behaviour, spend and tests are unchanged
+    test_path_or_plan: The existing trial suites in the consolidated qualification and a live trial journey
+  - <<: *defaults
+    requirement_id: WC236-R007
+    source: WC-235 incident record, finding B1 and B3 (Founder-accepted 1 January 2027)
+    observable_outcome: Every uncertain or kept trial wallet hold carries an identifiable reconciliation obligation and is recovered or resolved by a mechanism, and reports distinguish held exposure from settled consumption
+    test_path_or_plan: Billing Engine wallet tests for an unknown hold and its resolution, and the lifecycle evidence view on a live Demo trial
+  - <<: *defaults
+    requirement_id: WC236-R008
+    source: WC-235 incident record, finding B2 and B3 (Founder-accepted 1 January 2027)
+    observable_outcome: One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime, and a missing price configuration fails visibly and never silently raises a customer charge
+    test_path_or_plan: Cross-service pricing tests on the same token counts, a missing-rate refusal test, and a live Demo call reconciled to the provider measure
+    dependencies: WC236-R002
+  - <<: *defaults
+    requirement_id: WC236-R009
+    source: WC-235 incident record, finding B4 (Founder-accepted 1 January 2027)
+    observable_outcome: The effective runtime configuration of a switch or setting is distinguishable from superseded static configuration so an operator can tell which value is in force
+    test_path_or_plan: Founder switch view tests showing effective value and source, and a live Demo read
