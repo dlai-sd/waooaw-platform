@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: 61918b054d23525206462367ecd93d2cdc139cdcd9f8fb36c3bb293d1a552f5c
+contract_digest: c66507122005219bbf7c2ac58569e202f4eae0517fc764a5685718592a7fc5b7
 implementation_scope: true
 result: PLANNED
 

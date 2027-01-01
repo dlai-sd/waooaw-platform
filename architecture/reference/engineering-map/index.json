@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 363,
-   "digest": "ec8c3684e453ae2e",
+   "digest": "9baf3ba322df78d0",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -26,7 +26,7 @@
   },
   "ai-runtime": {
    "files": 93,
-   "digest": "b52c26380b61db12",
+   "digest": "7fd3a90d32f3c691",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 247,
-   "digest": "7275bb655b6f1f0d",
+   "digest": "a1b88cfa5d2822c6",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
