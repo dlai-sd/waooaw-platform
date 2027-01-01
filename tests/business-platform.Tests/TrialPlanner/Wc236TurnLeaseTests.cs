@@ -210,16 +210,43 @@ public sealed class Wc236TurnOrderTests
 
         Assert.Equal(
             TurnGate.BusyEarlier,
-            await store.AcquireLeaseAsync(tenant, relationship, "x:two", Lifetime, 6, 4, Grace, default)
+            await store.AcquireLeaseAsync(
+                tenant,
+                relationship,
+                "x:two",
+                Lifetime,
+                6,
+                4,
+                Grace,
+                default
+            )
         );
         Assert.Equal(
             TurnGate.Granted,
-            await store.AcquireLeaseAsync(tenant, relationship, "x:one", Lifetime, 4, null, Grace, default)
+            await store.AcquireLeaseAsync(
+                tenant,
+                relationship,
+                "x:one",
+                Lifetime,
+                4,
+                null,
+                Grace,
+                default
+            )
         );
         await store.ReleaseLeaseAsync(tenant, relationship, "x:one", true, default);
         Assert.Equal(
             TurnGate.Granted,
-            await store.AcquireLeaseAsync(tenant, relationship, "x:two", Lifetime, 6, 4, Grace, default)
+            await store.AcquireLeaseAsync(
+                tenant,
+                relationship,
+                "x:two",
+                Lifetime,
+                6,
+                4,
+                Grace,
+                default
+            )
         );
     }
 

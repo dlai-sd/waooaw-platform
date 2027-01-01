@@ -947,7 +947,9 @@ public sealed class WhatsAppOutboxService(
         )
         {
             record.State = "BLOCKED";
-            record.BlockedReason = stoppedByStop ? StopSuppressedReason : "CURRENT_ELIGIBILITY_DENIED";
+            record.BlockedReason = stoppedByStop
+                ? StopSuppressedReason
+                : "CURRENT_ELIGIBILITY_DENIED";
             record.LeaseOwner = null;
             record.LeaseExpiresAt = null;
             record.HeartbeatAt = null;

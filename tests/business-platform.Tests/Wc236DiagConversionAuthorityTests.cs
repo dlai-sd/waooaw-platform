@@ -398,6 +398,7 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
                 StringComparison.Ordinal
             );
     }
+
     // ------------------------------------------------------------------------------------------------------------------------------------
 
     private async Task<OperationalMandateResolverTests.Fixture> HireFixtureAsync(
