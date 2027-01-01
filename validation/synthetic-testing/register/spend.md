@@ -7,10 +7,10 @@ credit guard and usage records), so **the platform's usage figure for the synthe
 
 ## Rules
 
-1. **Ceilings are maxima, not targets** (Founder, 31 December 2026, provisional, recalibrated after five independent testing activities): exploration 5, DMA trial and profiling 25, direct hiring and induction 25, trial-to-hire 15, professional intelligence and active employment 40, targeted defect retest 10 model turns per run. They are set in `instructions.v1.yaml`; no runtime limit is changed.
+1. **Ceilings are maxima, not targets** (Founder, 31 December 2026, provisional): exploration 5, DMA trial and profiling 25, direct hiring and induction 25, trial-to-hire 15, professional intelligence and active employment 40, targeted defect retest 10 model turns per run. They are set in `instructions.v1.yaml`; no runtime limit is changed. **Precedence:** for the CQ-1 campaign the section "CQ-1 authority and opening position" below governs (Rs 100 hard ceiling, 115 journey turns and 10 retest turns in total); these per-run ceilings still apply to each run inside it, and the `PROVISIONAL_FOUNDER` status in `instructions.v1.yaml` and the README's "provisional ceilings" are read that way.
 2. **The Dot counts and reports every model turn it sends** in each run (the final report in `START-HERE.md` step 8). A run that reaches its ceiling stops.
 3. **PIE adds one row per run below** from the Dot's report, and reconciles it with the platform's usage figure for that customer where the app shows it (billing and usage views of the customer; the Founder's screens). A difference of more than one turn is recorded as a finding, not corrected silently.
-4. **Programme cap.** The Founder sets one INR figure for the Dot's testing; until it is recorded here (**AWAITING FOUNDER**) the only cap is the turn ceilings above. At the recorded evaluation rate (about INR 0.6 to 0.75 per turn including a judge Demo does not run; an unmeasured upper estimate) one pass of every instruction at its ceiling is 120 turns, roughly INR 75 to 90. PIE replaces this estimate with the platform's measured cost after the first five runs.
+4. **Programme cap.** Recorded: **Rs 300** programme ceiling with re-approval at **Rs 240** (Founder, 31 December 2026), and for CQ-1 a **Rs 100 hard incremental ceiling** (Founder, 1 January 2027). The per-turn estimates in this register (about INR 0.6 to 0.75, 120 turns) are unmeasured estimates and are superseded by the measured per-turn figures PIE returns from each run.
 5. **Stop rule.** When cumulative recorded cost reaches 80% of the programme cap, PIE tells the Founder before the next run; at 100% no run starts.
 
 ## Cap and cost basis
@@ -53,7 +53,7 @@ Assumed turn sizes: trial profiling about 6,000 tokens in and 1,000 out (about �
 4. **Reconcile** each run in the ledger below: turns reported against provider turns, and provider cost against the rate-card estimate. A difference of more than 20% is a finding and the next run waits.
 5. **Stop** a run at its ceiling, on `ALLOWANCE_EXHAUSTED`, on any safety stop, or if measured cost per turn exceeds **₹1.50** (twice the upper estimate). Stop the programme at ₹240 until the Founder re-approves, and at ₹300 for good.
 
-### Proposed paid qualification exercise QX-1 (**awaiting Founder approval; not executed**)
+### Paid qualification exercise QX-1 (**CLOSED**: executed 31 December 2026 to 1 January 2027; actual Rs 32.75 against the Rs 30 ceiling, provider cost unconfirmed; kept below as the historical proposal, not as a current instruction)
 
 Purpose: replace the assumptions above with measured figures before substantive testing, and prove the stop and reconciliation rules, without touching customer-A, customer-B or customer-C and without duplicating the Dot's customer-experience assessment.
 
@@ -71,7 +71,7 @@ Purpose: replace the assumptions above with measured figures before substantive 
 
 | Run | Date (UTC) | Instruction | Customer | Turns reported by the Dot | Ceiling | Platform usage figure (turns or INR) | Difference | Cumulative turns | Cumulative cost (INR) | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| (none yet) | | | | | | | | 0 | 0 | |
+| QX-1 (closed) | 31 Dec 2026 to 1 Jan 2027 | exercise | throwaway | not itemised here | 30 | not read | not read | not itemised | 32.75 | closure figure reported by the Dot; the engineering ledger showed about 27.9; provider cost unconfirmed; the conservative figure is carried. CQ-1 rows are in the CQ-1 ledger below |
 
 ## CQ-1 authority and opening position (Founder, 1 January 2027; issue #806)
 

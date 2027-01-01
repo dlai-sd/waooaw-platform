@@ -1,6 +1,6 @@
 schema: waooaw.synthetic-testing-instructions/v1
 version: 1
-status: PROPOSED_FOR_FOUNDER_REVIEW   # budgets set provisionally by the Founder on 31 December 2026
+status: IN_USE_FOR_CQ1   # Founder authorised J1 to J5 on 1 January 2027 (issue #806); budgets below are per-run maxima inside the CQ-1 authority in register/spend.md, which governs
 purpose: >
   Five business-level testing instructions for PIE and waooawSyntheticTester. Every field points at an existing authoritative
   file; nothing here restates a dossier, criterion, state machine or acceptance step. Read README.md first for the rules that

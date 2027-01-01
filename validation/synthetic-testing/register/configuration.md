@@ -1,6 +1,7 @@
 # Demo configuration the testing depends on (qualified 31 December 2026)
 
 One list of every setting that decides whether a complete customer journey can run on Demo, where it lives, what it shows today, and what is required.
+**The "Current value" columns in the tables below are the 31 December 2026 readings. The values read on 1 January 2027 (release `6ab34aff2`) are in the last section, "Effective Demo values read on 1 January 2027", and govern wherever the two differ.**
 **Required** settings must hold before the Dot starts the journey named. **Optional** capabilities are not needed for the first independent assessments.
 The Founder works through the Founder session below in one sitting; after it, the Dot and PIE need no further configuration decisions. A blocker is
 classified as **configuration** (a setting or approval the Founder holds) or **product defect** (the product misbehaves with correct settings).

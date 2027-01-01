@@ -6,9 +6,9 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 
 | Ref | Username | Lifecycle state (observed) | Dossier | Registry coverage | State-changing authority | Last observed |
 |---|---|---|---|---|---|---|
-| customer-A | `acc-persistent05-a` | Registered, no trial, no hire, not profiled; eligible for a fresh trial (**reserved for the Dot's DMA trial and its later conversion; PIE makes no sign-in or change**) | not yet assigned (proposed `salon-new`) | Keycloak verified; tenant labelled, in registry run `persistent05` (verified 31 Dec 2026 after deployment, read-only registry route) | **None recorded** (individual journey authority will be issued to the Dot by the Founder) | 31 Dec 2026; the Dot has signed in through 1Password (Founder report, not PIE-verified) |
-| customer-B | `acc-persistent01-c` | Hire ACTIVE (plan Digital Marketing Agent Starter, locked price ₹1,800 incl. GST), relationship `a76d084c-5dc1-4982-a9ac-2d3ca6bddd0f`; allowance 0 of 47 units used (1 plan, 4 drafts, 4 assets, 4 observations, 4 publications, 30 proactive messages) | proposed `dental-established` (Smile Craft Dental Clinic); hire setup for the persistent customers used a Pune dental clinic. **The Dot confirms in the workspace's "Our Business" that it is a dental business before the first assessment** | Keycloak verified; tenant `051befb7…` labelled, in registry run `persistent01`; the deployed sign-in check logged `AlreadyLabelled` (31 Dec 2026 08:22 UTC) | **None recorded** | 31 Dec 2026, read-only sign-ins (PIE) |
-| customer-C | `acc-persistent04-a` | **Registered by PIE on 31 Dec 2026 08:29 UTC**; no trial, no hire (Marketplace offers the trial and an enabled Review Hire) | none assigned (proposed `dental-established` is for B; use `restaurant-local` or another not used for B) | Keycloak verified; tenant `6efea580…` labelled **at creation** in registry run `persistent04` (the persistent-run rule of #778, with the 24-hour registration long expired) | **None recorded** | 31 Dec 2026 (PIE) |
+| customer-A | `acc-persistent05-a` | Registered, no trial, no hire, not profiled; eligible for a fresh trial (**reserved for the Dot's CQ-1 J1 trial and its J3 conversion; PIE makes no sign-in or change**) | **salon-new** (CQ-1) | Keycloak verified; tenant labelled, in registry run `persistent05` (verified 31 Dec 2026 after deployment, read-only registry route) | **Recorded for CQ-1 J1 then J3** (Founder, 1 Jan 2027, issue #806) | 31 Dec 2026; the Dot has signed in through 1Password (Founder report, not PIE-verified) |
+| customer-B | `acc-persistent01-c` | Hire ACTIVE (plan Digital Marketing Agent Starter, locked price ₹1,800 incl. GST), relationship `a76d084c-5dc1-4982-a9ac-2d3ca6bddd0f`; allowance 0 of 47 units used (1 plan, 4 drafts, 4 assets, 4 observations, 4 publications, 30 proactive messages) | `dental-established` (CQ-1; originally proposed as Smile Craft Dental Clinic); hire setup for the persistent customers used a Pune dental clinic. **The Dot confirms in the workspace's "Our Business" that it is a dental business before the first assessment** | Keycloak verified; tenant `051befb7…` labelled, in registry run `persistent01`; the deployed sign-in check logged `AlreadyLabelled` (31 Dec 2026 08:22 UTC) | **Recorded for CQ-1 J4 (Founder, 1 Jan 2027); J4 blocked until employed inference has an enforceable currency limit** | 31 Dec 2026, read-only sign-ins (PIE) |
+| customer-C | `acc-persistent04-a` | **Registered by PIE on 31 Dec 2026 08:29 UTC**; no trial, no hire (Marketplace offers the trial and an enabled Review Hire) | `restaurant-local` (CQ-1) | Keycloak verified; tenant `6efea580…` labelled **at creation** in registry run `persistent04` (the persistent-run rule of #778, with the 24-hour registration long expired) | **Recorded for CQ-1 J2 (Founder, 1 Jan 2027); J2 blocked until purchase readiness is on and the pinned layers are published** | 31 Dec 2026 (PIE) |
 | persistent01 A, B, D | `acc-persistent01-a`, `-b`, `-d` | Hire ACTIVE (read-only check, 30 Dec 2026) | not recorded | Keycloak verified; registry not individually checked | None recorded | 30 Dec 2026 (PIE) |
 | persistent02 A to D, persistent03 A to D | `acc-persistent02-*`, `acc-persistent03-*` | `-a` of each: Keycloak user exists but **not registered** (answered as a visitor, 31 Dec 2026); others not inspected | not recorded | Keycloak verified; not checked | None recorded | 31 Dec 2026 (PIE, read-only, `-a` only) |
 
@@ -22,7 +22,7 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 | Direct hiring and induction | **customer-C** | registered, no trial, no hire, labelled at creation | the hire consumes its eligibility; payment in test mode only |
 | Professional intelligence and active employment | **customer-B** | hire ACTIVE, 47 allowance units unused, labelled | a conversation spends model allowance and can change the professional's memory |
 | Targeted defect retest | the customer named in the issue | | model turns only where the finding needs them |
-| Paid qualification exercise (proposed, awaiting Founder approval) | a **throwaway** customer created for it | none of A, B or C is touched | see `register/spend.md` |
+| Paid qualification exercise QX-1 | a **throwaway** customer | **Closed** (31 Dec 2026 to 1 Jan 2027); none of A, B or C was touched; closure figures in `register/spend.md`. The CQ-1 assignments below apply now | see `register/spend.md` |
 
 ## Authentication status (kept apart on purpose)
 
@@ -30,10 +30,10 @@ Founder and in the approved 1Password item. Update the row whenever a run change
 |---|---|---|
 | Synthetic sign-in works through ordinary browser steps (Q01) | **Verified by PIE** on customer-A and customer-B, 31 Dec 2026; reported by the Founder for the Dot on customer-A | `validation/evidence/wc234/qualification-report.md`; the Dot's run is the Founder's report, not PIE-verified |
 | Credential entry through the approved 1Password item (Q02) | Reported by the Founder as working for customer-A, not independently qualified | Founder report |
-| Session continuity across separate Dot activities (Q03) | **Not yet qualified** | none |
-| **Unattended authentication**: re-authentication after expiry (Q04) and scheduled runs with the Founder away (Q05) | **Not independently qualified.** The Dot's credential-reuse experiment on customer-A is in progress | none yet |
+| Session continuity across separate Dot activities (Q03) | Reported by the Dot (1 Jan 2027, issue #806): same-day continuity and supervised fill succeeded; not PIE-verified | the Dot's report |
+| **Unattended authentication**: re-authentication after expiry (Q04) and scheduled runs with the Founder away (Q05) | **Blocked, not qualified** (the Dot, 1 Jan 2027): one approved-credential reuse request published an approval card and returned cancelled, and no login happened. CQ-1 therefore uses **secure attended sign-in** (the Founder supports it); no alternative credential store and no automation is introduced | the Dot's report, issue #806 |
 
-A successful sign-in is therefore not unattended authentication. Recurring autonomous testing is not operational until Q04 and Q05 pass.
+A successful sign-in is therefore not unattended authentication. Recurring autonomous testing is not operational until Q04 and Q05 pass; CQ-1 runs attended.
 
 ## Identity and safeguard verification (PIE, 31 December 2026)
 
@@ -60,11 +60,11 @@ Notes:
 
 ## Reporting route
 
-GitHub issues with the **Synthetic finding** form (`../README.md`). The Dot's GitHub access (open issues and comment only) is **not yet confirmed by the Founder**; until it is, the Dot gives the same fields to the Founder and PIE opens the issue and says so in its first comment.
+GitHub issues with the **Synthetic finding** form (`../README.md`). The Dot now comments in the CQ-1 coordination issue #806 (1 January 2027), which is the authoritative record for CQ-1 findings, engineering responses and retests.
 
 ## Concurrent activity
 
-The Dot has scheduled its own unattended authentication experiment for customer-A (31 December 2026). **PIE makes no sign-in attempt with customer-A until the Founder says the experiment has ended.** Do not start a second testing activity on a customer another activity is using.
+The Dot's 31 December unattended authentication experiment on customer-A has ended without submitting credentials (the Dot, 1 January 2027). For CQ-1 the Dot uses customer-A for J1 and J3; **PIE makes no sign-in attempt with customer-A.** Do not start a second testing activity on a customer another activity is using.
 
 ## State change log
 
