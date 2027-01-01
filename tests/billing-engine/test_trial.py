@@ -12,9 +12,9 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -731,6 +731,7 @@ async def test_shadow_credit_failure_never_fails_the_legacy_trial(session_factor
 @pytest.mark.asyncio
 async def test_wallet_mode_credit_failure_fails_the_start_and_commits_nothing(session_factory, monkeypatch):
     monkeypatch.setattr(PlatformAccounts, "credit_trial_grant", AsyncMock(side_effect=RuntimeError("wallet down")))
+    monkeypatch.setattr(TrialService, "_lookup_trial_grant", AsyncMock(return_value=None))  # the pricing read is not what fails here
     service = TrialService(session_factory=session_factory, settings=_settings(WALLET_AUTHORITY="WALLET"))
 
     with pytest.raises(RuntimeError):
@@ -742,15 +743,18 @@ async def test_wallet_mode_credit_failure_fails_the_start_and_commits_nothing(se
 
 
 @pytest.mark.asyncio
-async def test_unavailable_pricing_falls_back_to_settings_in_wallet_mode(session_factory):
-    """Without the pricing table the grant lookup fails soft; the credit then fails closed in WALLET mode."""
+async def test_unavailable_pricing_in_wallet_mode_starts_no_trial_and_credits_no_fallback_lot(session_factory):
+    """WC236-R002: without the pricing table the lookup ERRORS; under WALLET authority the start is refused (503), never credited from the settings fallback."""
     service = TrialService(session_factory=session_factory, settings=_settings(WALLET_AUTHORITY="WALLET"))
 
-    assert await service._lookup_trial_grant("DMA", "1.0.0") is None
-    with pytest.raises(SQLAlchemyError):
+    assert await service._lookup_trial_grant("DMA", "1.0.0") is None  # outside the fail-closed path the delivered fallback is unchanged
+    with pytest.raises(HTTPException) as refused:
         await service.start_trial(
             uuid.uuid4(), "DMA", phone_verified=True, tenant_id=uuid.uuid4(), relationship_id=uuid.uuid4()
         )
+
+    assert refused.value.status_code == 503 and refused.value.detail["code"] == "TRIAL_GRANT_UNAVAILABLE"
+    assert await _scalar(session_factory, "SELECT COUNT(*) FROM trial_allocations") == 0
 
 
 # ---------------------------------------------------------------------------
