@@ -234,6 +234,14 @@
    ]
   },
   {
+   "path": "tests/constitutional-engine.Tests/EmergencyStop/Wc236DiagEmergencyStopTemporalTests.cs",
+   "sha": "2140021d112bc27a",
+   "lines": 206,
+   "symbols": [
+    "class Wc236DiagEmergencyStopTemporalTests:24"
+   ]
+  },
+  {
    "path": "tests/constitutional-engine.Tests/Evaluators/AgentAdmissionTransitionEvaluatorTests.cs",
    "sha": "5147463abca2d6d6",
    "lines": 115,

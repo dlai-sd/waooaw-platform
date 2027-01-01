@@ -1345,6 +1345,42 @@
    ]
   },
   {
+   "path": "tests/ai-runtime/test_wc236_diag_settlement_air.py",
+   "sha": "c2f40280d953c663",
+   "lines": 218,
+   "symbols": [
+    "class ScriptedBusinessPlatform:29",
+    "def _real_owner:49",
+    "def _delegated:62",
+    "class SettleOwner:92",
+    "def test_b1_a_failed_settle_after_the_provider_answered_withholds_the_text_and_stores_unresolved_without_releasing:108",
+    "def test_b1_the_hosted_gateway_path_withholds_the_text_the_provider_really_returned_when_the_settle_fails:132",
+    "def test_b2_a_non_listed_exception_from_the_settle_escapes_the_service_and_nothing_is_stored_or_released:153",
+    "def test_b2_through_the_http_handler_the_same_escape_is_an_unhandled_exception_not_a_governed_answer:175",
+    "def test_b3_a_replay_with_the_same_key_never_dispatches_again_and_even_a_healed_reservation_does_not_restore_the_text:186"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc236_diag_stop_release_air.py",
+   "sha": "c1ed8b6cfb27a9ca",
+   "lines": 323,
+   "symbols": [
+    "class StopWindowStore:40",
+    "def _http:60",
+    "def test_s3_stop_between_reserve_and_begin_dispatch_leaves_the_reservation_neither_released_nor_settled_in_memory:69",
+    "def test_s3_stop_after_the_provider_started_settles_actual_tokens_then_discards_the_text_in_memory:91",
+    "def test_s3_hosted_gateway_settles_actual_usage_before_the_post_call_authorize_and_the_stopped_text_is_not_returned:110",
+    "def _admin:161",
+    "def _app_url:167",
+    "def database:175",
+    "def _latch:212",
+    "def _row:221",
+    "def test_s3_stop_between_reserve_and_begin_dispatch_real_store_postgres:231",
+    "def test_s3_stop_after_provider_started_real_store_postgres:260",
+    "def test_s2_air_store_refuses_every_entry_while_the_dispatch_stop_row_exists_and_the_app_login_cannot_remove_it_real_postgres:284"
+   ]
+  },
+  {
    "path": "tests/ai-runtime/wc218_media_support.py",
    "sha": "4e428166a3a5b164",
    "lines": 156,

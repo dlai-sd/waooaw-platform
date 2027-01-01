@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: 9eaf43427a6be5774d86049b3f139f438dc4f0e8036b2d882c87485667b461f1
+contract_digest: c66507122005219bbf7c2ac58569e202f4eae0517fc764a5685718592a7fc5b7
 implementation_scope: true
 result: PLANNED
 
@@ -25,7 +25,7 @@ requirements:
     source: Founder decision 31 December 2026 (setup grant as allowance)
     observable_outcome: Hire profiling is bounded by the per-hire setup grant and refuses to spend beyond it; the trial path is unchanged
     test_path_or_plan: Billing Engine and Professional Runtime tests, spend reconciliation on a live Demo hire
-    dependencies: WC236-R001
+    dependencies: WC236-R001, WC236-R007, WC236-R008
   - <<: *defaults
     requirement_id: WC236-R003
     source: WC-235 R004 scoping; AI-Native rules 6 and 10
@@ -58,9 +58,87 @@ requirements:
     source: WC-235 incident record, finding B2 and B3 (Founder-accepted 1 January 2027)
     observable_outcome: One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime, and a missing price configuration fails visibly and never silently raises a customer charge
     test_path_or_plan: Cross-service pricing tests on the same token counts, a missing-rate refusal test, and a live Demo call reconciled to the provider measure
-    dependencies: WC236-R002
+    dependencies: WC236-R007
   - <<: *defaults
     requirement_id: WC236-R009
     source: WC-235 incident record, finding B4 (Founder-accepted 1 January 2027)
     observable_outcome: The effective runtime configuration of a switch or setting is distinguishable from superseded static configuration so an operator can tell which value is in force
     test_path_or_plan: Founder switch view tests showing effective value and source, and a live Demo read
+  - <<: *defaults
+    requirement_id: WC236-R010
+    source: Founder assessment 1 January 2027 (gap G1); WC-235 R004; WC-232 R004. CANDIDATE
+    observable_outcome: On any engagement, irrespective of goal readiness, DMA introduces itself, sets a professional agenda and begins understanding the customer's business inside the engagement's authority
+    test_path_or_plan: To be set after the integrated testing round; a live Demo journey through the customer UI only
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R011
+    source: Founder assessment 1 January 2027; WC-235 R011 F5 (deferred WhatsApp wording comparison). CANDIDATE
+    observable_outcome: Advice is contextual and skill-driven with no disguised templated response, and the deferred WhatsApp wording comparison is recorded and reconciled as its own traceable item
+    test_path_or_plan: To be set after the integrated testing round; customer-UI and WhatsApp wording comparison evidence
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R012
+    source: Founder assessment 1 January 2027 (principle P4). CANDIDATE
+    observable_outcome: DMA identifies meaningful marketing problems and opportunities, explains its reasoning, recommends priorities and reasonable outcomes, and only then states whether the current package suffices
+    test_path_or_plan: To be set after the integrated testing round; synthetic customer assessment
+    dependencies: WC236-R010
+  - <<: *defaults
+    requirement_id: WC236-R013
+    source: Founder assessment 1 January 2027 (principle P8). CANDIDATE
+    observable_outcome: The actual reasoning uses the correct admitted expertise, skill version, customer context and model configuration, and the binding in force is observable
+    test_path_or_plan: To be set after the integrated testing round; activation-versus-expertise diagnosis
+    dependencies: WC236-R009
+  - <<: *defaults
+    requirement_id: WC236-R014
+    source: Founder assessment 1 January 2027 (principles P2 and P9). CANDIDATE
+    observable_outcome: Shared profiling and induction replace obsolete or competing paths once the replacement is qualified, with no parallel intelligence path left behind
+    test_path_or_plan: To be set after the integrated testing round; retirement evidence after the replacement passes
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R015
+    source: Founder grooming disposition G1, 1 January 2027 (ADR-070 retained; WC-229, WC-230, WC-231 grounding). CANDIDATE
+    observable_outcome: One common conversation layer expresses customer-facing communication; the duplicate composition mechanisms converge into it; professional work products (content, screenplay, advertisement copy) keep their meaning and integrity
+    test_path_or_plan: To be set after the integrated testing round; evaluation of the existing layer against ADR-070's approved intent, and a work-product integrity check
+    dependencies: WC236-R011
+  - <<: *defaults
+    requirement_id: WC236-R016
+    source: Founder grooming disposition G2, 1 January 2027 (PROFESSIONAL_RESPONSE retirement). CANDIDATE
+    observable_outcome: PROFESSIONAL_RESPONSE is retired as a declared skill operation and competing reply route; prompt and model governance, financial authority, evidence and attribution are reused; the scrubbing gap is closed and the replacement qualified before retirement
+    test_path_or_plan: To be set after the integrated testing round; scrub leak test on the replacement, versioned re-admission of the admitted skills, and qualification before retirement
+    dependencies: WC236-R014
+  - <<: *defaults
+    requirement_id: WC236-R017
+    source: Founder grooming disposition G3, 1 January 2027 (DMA Review Expert role). CANDIDATE
+    observable_outcome: The DMA Review Expert role is defined with responsibilities, competency assessment (professional knowledge, methodology, judgement, customer collaboration, work-product quality, business outcomes) and independence from skill authors and implementers; language-specific reviewers may be qualified separately; no named holder is required
+    test_path_or_plan: Role definition reviewed by the Founder; reviewer independence and competency criteria recorded against WC-229 P0.3 and WD-29
+    dependencies: none
+  - <<: *defaults
+    requirement_id: WC236-R018
+    source: Founder direction 1 January 2027 (remove the discrepancy of published skills, DMA version and published assets in the same work contract); discrepancy register D1 to D7
+    observable_outcome: One source of truth for admitted skills, the DMA version, published layers and policies, languages, model policy and effective settings; every discrepancy reconciled or decided; the admission Demo trusts derives from a governed source and its artifact binding is verified against the running image
+    test_path_or_plan: A reproducible read-back comparing admission, catalogue, declaration, published layers, live settings and the running image, with a test that fails on any new disagreement
+    dependencies: none
+  - <<: *defaults
+    requirement_id: WC236-R019
+    source: Diagnostic batch 1 (stop and release), 1 January 2027; reference architecture 12.5. NEW; inclusion confirmed by the Founder, 1 January 2027
+    observable_outcome: Emergency stop reports completion only when new execution is prevented and in-flight execution is interrupted or its result suppressed, and reports pending otherwise; every stop consumer reads the current effective stop state; a release records a new effective state, restores dispatch and does not re-authorise halted work; a reservation stranded by a stop is reconciled from evidence of whether execution occurred
+    test_path_or_plan: The diagnostic stop and release tests turned into assertions of the desired behaviour on real Postgres; a deployed Constitutional Engine with and without Temporal; a live Demo stop and release through the customer UI
+    dependencies: WC236-R018
+  - <<: *defaults
+    requirement_id: WC236-R020
+    source: Diagnostic batch 4 (consecutive messages), 1 January 2027; reference architecture 12.1. NEW
+    observable_outcome: Consecutive or overlapping messages of one relationship are ordered so that a later message neither re-binds an earlier turn's mandate nor repeats an answered question; a failing planner, reader or composer stage degrades visibly and by stage
+    test_path_or_plan: Concurrency test with a slow model on the real turn pipeline; per-stage degradation test; a live Demo conversation of ten consecutive messages
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R021
+    source: Diagnostic batch 3 and the goal-status verification, 1 January 2027; reference architecture 12.3. NEW
+    observable_outcome: A hire holds its first conversation or the customer is told before paying; the mandate accepts goal status ACCEPTED with a VERIFIED decision for the same goal version and skill (no schema change), the confirmation step moves a PROPOSED trial-hire goal to ACCEPTED in the same transaction as the decision, and hire readiness is read by the existing mandate readiness check before payment is taken
+    test_path_or_plan: Real-Postgres mandate test for direct hire and trial hire; a hire refused before payment when not ready; a live Demo hire through the customer UI
+    dependencies: WC236-R018
+  - <<: *defaults
+    requirement_id: WC236-R022
+    source: Diagnostic batch 4 (stage influence), 1 January 2027; reference architecture 12.1. NEW; the Founder decided on 1 January 2027 that the planner is made outcome-aware
+    observable_outcome: Each planner step's outcome reaches its next decision and the planner's decision influences the professional's action (its ASK, observation and stop drive the owner's reply through the existing adapter operation and the composer), with repeat suppression; reserves are not spent on steps that cannot change the reply
+    test_path_or_plan: Scripted and measured tests that a changed observation changes a later decision and the reply; calls and paise per turn within the budget set for the qualification run
+    dependencies: WC236-R001

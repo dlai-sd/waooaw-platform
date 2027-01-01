@@ -4239,6 +4239,22 @@
    ]
   },
   {
+   "path": "tests/billing-engine/test_wc236_diag_conversion_billing.py",
+   "sha": "3babb11bb5bb9849",
+   "lines": 301,
+   "symbols": [
+    "def factory:69",
+    "def _trial:84",
+    "def _statuses:104",
+    "def _activate_source:109",
+    "def _calls_in_order:117",
+    "def test_s3_billing_converts_the_latest_active_or_expired_trial_of_the_agent_type_not_the_trial_bp_validated:126",
+    "def test_s3_with_the_end_hire_switch_off_payment_converts_every_active_trial_of_the_customer_of_any_agent_type:175",
+    "def test_s3_conversion_touches_only_the_trial_allocation_and_hire_start_so_the_trial_grant_lot_stays_spendable:208",
+    "def test_s4_activation_captures_then_activates_converts_pins_credits_and_commits_with_no_readiness_read:275"
+   ]
+  },
+  {
    "path": "tests/billing-engine/test_whatsapp_notifier.py",
    "sha": "49624bdec4c7108c",
    "lines": 275,
