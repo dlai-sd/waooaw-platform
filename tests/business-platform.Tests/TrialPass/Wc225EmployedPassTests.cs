@@ -184,6 +184,7 @@ public sealed class Wc225EmployedPassTests
             ["engagementMode"] = mode,
             ["skillId"] = "CUSTOMER_PROFILING",
             ["skillVersion"] = "1.0.0",
+            ["budgetAllowanceRef"] = "allowance:test",
             ["inputSchemaDigest"] = "sha256:" + new string('c', 64),
             ["outputSchemaDigest"] = "sha256:" + new string('d', 64),
             ["approvalRefs"] = new JsonArray("ce-evidence:1"),

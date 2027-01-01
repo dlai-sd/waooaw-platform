@@ -279,6 +279,9 @@ internal static class Wc225Kit
             ["professionalVersion"] = mandate.ProfessionalVersion,
             ["skillId"] = mandate.SkillId,
             ["skillVersion"] = mandate.SkillVersion,
+            ["relationshipLifecycle"] = mandate.RelationshipLifecycle,
+            ["engagementMode"] = mandate.EngagementMode,
+            ["budgetAllowanceRef"] = mandate.BudgetAllowanceRef,
         };
 
     public static async Task<ContextReadService> ReaderAsync(
