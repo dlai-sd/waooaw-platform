@@ -37,5 +37,19 @@
 | The Business Platform Dockerfile runs `dotnet restore` without `-p:DeclaredDataRoot=...`, so the project's `$(DeclaredDataRoot)**/` globs resolve to `/**/` and MSBuild walks the whole container filesystem (including `/proc`); memory grows past 17 GB and the kernel kills it (exit 143) | Environment and build defect | Failed builds 1 and 2; build 3 with `-p:DeclaredDataRoot=/declared/` on `restore` finished in under three minutes. The build used a temporary copy of the Dockerfile outside the repository (`test-results/`, untracked). The repository fix is one flag on that line and is proposed for the retrospective PR |
 | Docker disk was at 88 to 89 per cent | Environment | Removed unused local images (pgvector, openapi-generator) |
 
+## Reconciliation against the versioned release (Founder task 3, 1 January 2027)
+| Live change | Versioned form on the branch | After the formal deployment, verify |
+|---|---|---|
+| Composer layer `skill_trial_composer` v1 (row 1) | `infrastructure/postgres/init/99zzzzzzzz-wc235-01-trial-composer-layer.sql` (idempotent, `-- wc177-apply: update`), same text as `skill_trial_composer.v1.l4.md`; a test compares them | The layer row still exists and the update job reports the file already applied, with no second publish |
+| `TRIAL_COMPOSER_RESERVE_PAISE=70` on Professional Runtime (row 7) | The declaration `composer.reservePaise` is 70 in `planner-declaration.v1.json`; the setting is redundant | The release revision carries no override and the composer still reserves 70 (a `trial.measure` line shows `reserved_paise:70`) |
+| Images by digest: Business Platform, Professional Runtime, Web (rows 2 to 4, 6) | The release builds replace them from the branch (includes the Dockerfile `DeclaredDataRoot` fix) | Running digests equal the release manifest; no live-only digest remains |
+| DMA adapter image and admission digest | Never swapped live; the release carries the new DMA digest and its admission record together | Admission and the app digest agree; R006 wording and R007 become testable |
+| WhatsApp capability binding to the previous Business Platform digest | The release activation binds the capability to the new Business Platform digest | WhatsApp activation succeeds (it fails closed on Demo until then) |
+| Business Platform without the billing ops token | Workload module: role, secret block and `BillingEngine__OpsAuthToken` for the business-platform identity only (commit `e1b6e7ea0`); Terraform format, validate and 25 native tests pass | Hire readiness returns a hire step instead of `STATUS_UNREADABLE` (R008) |
+| Generation refused for a binding conflict settled at the reserve | `trial_model_pass.py` now refuses it at 0 (test in `test_wc235_composer.py`) | No `UNKNOWN` composer measure with 0 tokens |
+
+## Additional test customers
+E2 `s1231d705` (trial `1c0783af-c029-4325-8506-55e5d3fdd7aa`) was created with E1 for the capped run. E1, E2, D2 and Customers A to C are preserved. Incident: `incident-composer-reservation-2160-paise.md`.
+
 ## After the formal deployment
 Verify: the layer row `skill_trial_composer` v1 remains; the new revisions are replaced by the release builds; the WhatsApp activation succeeds; re-run the journeys once.

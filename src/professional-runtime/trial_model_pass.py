@@ -213,6 +213,14 @@ class TrialPassGeneration:
             correlation_id=str(execution),
         )
         response = self._bridge.call(self._gateway.generate(trusted, idempotency, payload))
+        if getattr(response, "status_code", 500) == 409:
+            try:
+                refused_code = response.json().get("code")
+            except (ValueError, AttributeError):
+                refused_code = None
+            if refused_code == "GENERATION_BINDING_CONFLICT":
+                # AI Runtime refuses this before it resolves, reserves or dispatches: nothing was sent to a provider, so nothing is owed.
+                return {"state": "REFUSED", "reason": "GENERATION_BINDING_CONFLICT"}
         if getattr(response, "status_code", 500) != 200:
             return {"state": "UNRESOLVED", "reason": "POLICY_OR_DEPENDENCY_UNAVAILABLE"}
         answer = response.json()

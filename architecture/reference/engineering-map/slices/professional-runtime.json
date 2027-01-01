@@ -2053,15 +2053,15 @@
   },
   {
    "path": "src/professional-runtime/tool_handlers/inference.py",
-   "sha": "d650c685e88f8408",
-   "lines": 122,
+   "sha": "8efaa5e6a52531a2",
+   "lines": 123,
    "symbols": [
-    "class GenerationPort:29",
-    "class EstimatePort:35",
-    "def skill_completion_identity:39",
-    "def idempotency_key:50",
-    "def quote_evidence:55",
-    "class InferenceToolHandler:61"
+    "class GenerationPort:30",
+    "class EstimatePort:36",
+    "def skill_completion_identity:40",
+    "def idempotency_key:51",
+    "def quote_evidence:56",
+    "class InferenceToolHandler:62"
    ]
   },
   {
@@ -2187,8 +2187,8 @@
   },
   {
    "path": "src/professional-runtime/trial_model_pass.py",
-   "sha": "b576ff4ed0ba277d",
-   "lines": 243,
+   "sha": "a11486688c51ed68",
+   "lines": 251,
    "symbols": [
     "class PassGrant:35",
     "def active_grant:53",
@@ -2196,7 +2196,7 @@
     "def skill_completion_key:71",
     "class TrialPassSource:76",
     "class TrialPassGeneration:149",
-    "class ReservedEstimate:222"
+    "class ReservedEstimate:230"
    ]
   },
   {
@@ -6245,8 +6245,8 @@
   },
   {
    "path": "tests/professional-runtime/test_wc235_composer.py",
-   "sha": "f9f4afc6fa3e5add",
-   "lines": 116,
+   "sha": "33e598c8cd84b2dd",
+   "lines": 151,
    "symbols": [
     "class _Declaration:23",
     "def test_the_composer_is_off_until_a_reserve_is_named:31",
@@ -6254,7 +6254,8 @@
     "def test_with_no_composer_or_an_inactive_relationship_the_declared_wording_stands:52",
     "def test_an_active_relationship_gets_the_models_reply_and_a_slow_model_gets_the_declared_wording:64",
     "def test_the_published_layer_is_the_text_of_its_file_and_the_init_file_is_idempotent:94",
-    "def test_a_promise_or_personal_data_in_a_composed_reply_is_refused_by_the_declared_guards:106"
+    "def test_a_promise_or_personal_data_in_a_composed_reply_is_refused_by_the_declared_guards:106",
+    "def test_a_generation_refused_for_a_binding_conflict_settles_nothing:118"
    ]
   },
   {

@@ -23,6 +23,7 @@ REASON_CODES = {
     "PROVIDER_OUTCOME_UNKNOWN": "outcome_unknown",
     "RESERVATION_OUTCOME_UNKNOWN": "outcome_unknown",
     "POLICY_OR_DEPENDENCY_UNAVAILABLE": "model_unavailable",
+    "GENERATION_BINDING_CONFLICT": "binding_conflict",
 }
 
 

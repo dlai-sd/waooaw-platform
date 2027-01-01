@@ -113,3 +113,38 @@ def test_a_promise_or_personal_data_in_a_composed_reply_is_refused_by_the_declar
     ]
     assert violates_declared_guards("We guarantee the result for your bakery.", guards)
     assert not violates_declared_guards("A lunch-hour offer is one suggestion to try. Who are your customers?", guards)
+
+
+def test_a_generation_refused_for_a_binding_conflict_settles_nothing() -> None:
+    import asyncio
+
+    import httpx
+    from test_wc220_trial_eyes_and_pass import RELATIONSHIP, context, scope_with_turn
+    from tool_handlers.inference import REASON_CODES
+    from trial_model_pass import PassGrant, TrialPassGeneration, use_grant
+
+    class Gateway:
+        async def generate(self, trusted, key, payload):
+            return httpx.Response(409, json={"code": "GENERATION_BINDING_CONFLICT"})
+
+    class Bridge:
+        def call(self, coroutine):
+            return asyncio.run(coroutine)
+
+    grant = PassGrant(
+        RELATIONSHIP,
+        "model:r1:0:0",
+        "res_1",
+        70,
+        1,
+        "tr_planner0",
+        "22222222-2222-4222-8222-222222222222",
+        {"mandateId": "p1"},
+        70,
+    )
+    body = {"promptLayers": {"L4": "x"}, "tier": "MID", "input": {"text": "facts only", "language": "en"}}
+    with use_grant(grant):
+        answer = TrialPassGeneration(Gateway(), Bridge(), scope_with_turn().turn).generate(context(), body)
+    # AI Runtime raises this before it dispatches, so it is a refusal (settled at 0), not an unknown outcome (settled at the reserve)
+    assert answer == {"state": "REFUSED", "reason": "GENERATION_BINDING_CONFLICT"}
+    assert REASON_CODES["GENERATION_BINDING_CONFLICT"] == "binding_conflict"

@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 356,
-   "digest": "ebecaee60de3dfff",
+   "digest": "b8a1575bc175426a",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "b1f4369e3dfc73f5",
+   "digest": "f3f95416c3191b56",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"
